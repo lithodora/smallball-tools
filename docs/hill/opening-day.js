@@ -127,8 +127,10 @@
   }
   // ───────────── the intro ─────────────
   function intro(w, force) {
-    // Plays on every visit during Opening Day, but not when the board reloads itself for new data mid-visit.
+    // Plays on your first visit during Opening Day (not on every visit, and not when the board reloads itself).
     if (!force) { var auto = false; try { auto = sessionStorage.getItem('hth-autoreload') === '1'; sessionStorage.removeItem('hth-autoreload'); } catch (e) { } if (auto) return; }
+    // Once per browser: after that the board opens straight away (the replay button still plays it).
+    if (!force) { try { if (localStorage.getItem('hth-od-seen') === String(D().openingDay || '')) return; localStorage.setItem('hth-od-seen', String(D().openingDay || '')); } catch (e) { } }
     var d = D(), A = d.ace, lad = (d.ladder || []).slice(0, 8);
     var el = document.createElement('div'); el.id = 'od-intro';
     el.innerHTML = '<canvas></canvas><button class="skip" type="button">Skip ⏭</button>' +
