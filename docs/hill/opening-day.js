@@ -48,7 +48,7 @@
     '#od-intro .card .c{font-size:18px;opacity:.85}',
     '#od-intro .roll{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);width:min(600px,92vw);max-height:80vh;overflow:hidden;opacity:0;transition:opacity .9s}',
     '#od-intro .roll h3{margin:0 0 4px;font:400 26px "Bebas Neue",sans-serif;letter-spacing:.3em;color:#ffd166;text-align:center}',
-    '#od-intro .roll .step{animation:none;opacity:0;translate:-60px 0;transition:opacity .8s,translate .8s;position:relative}',
+    '#od-intro .roll .step{animation:none;opacity:0;translate:-60px 0;transition:opacity .62s,translate .62s;position:relative}',
     '#od-intro .roll .step.show{opacity:1;translate:0 0}',
     '#od-intro .go{pointer-events:auto;margin-top:26px;font:400 34px "Bebas Neue",Impact,sans-serif;letter-spacing:.12em;background:#C8102E;color:#fff;border:3px solid #ffd166;border-radius:999px;padding:8px 38px;cursor:pointer;opacity:0;transform:scale(.6);transition:all .9s cubic-bezier(.2,1.6,.4,1);box-shadow:0 0 30px rgba(200,16,46,.6)}',
     '#od-intro .go:hover{background:#e11d48}',
@@ -58,19 +58,19 @@
     '#od-intro .punch.on{opacity:1}',
     '#od-intro .punch svg{width:100%;height:auto;overflow:visible}',
     '#od-intro .punch .glove{transform:translateX(-520px);}',
-    '#od-intro .punch.hit .glove{animation:odGlove 2.6s cubic-bezier(.5,0,.2,1) forwards}',
+    '#od-intro .punch.hit .glove{animation:odGlove 2.03s cubic-bezier(.5,0,.2,1) forwards}',
     '@keyframes odGlove{0%{transform:translateX(-520px)}35%{transform:translateX(-420px) rotate(-6deg)}52%{transform:translateX(0) rotate(4deg)}60%{transform:translateX(-30px)}100%{transform:translateX(-1100px)}}',
     '#od-intro .punch .ball{transform-box:fill-box;transform-origin:center}',
-    '#od-intro .punch.hit .ball{animation:odBall 3.4s cubic-bezier(.3,0,.3,1) forwards}',
+    '#od-intro .punch.hit .ball{animation:odBall 2.65s cubic-bezier(.3,0,.3,1) forwards}',
     '@keyframes odBall{0%,38%{transform:translate(0,0) scale(1,1) rotate(0)}41%{transform:translate(16px,0) scale(.6,1.25) rotate(0)}47%{transform:translate(34px,-4px) scale(1.08,.94) rotate(14deg)}55%{transform:translate(30px,0) rotate(-8deg)}63%{transform:translate(32px,0) rotate(6deg)}72%{transform:translate(30px,0) rotate(-3deg)}100%{transform:translate(900px,-520px) scale(.5) rotate(1080deg)}}',
     '#od-intro .punch .bruise{opacity:0}',
-    '#od-intro .punch.hit .bruise{animation:odBruise 3.4s forwards}',
+    '#od-intro .punch.hit .bruise{animation:odBruise 2.65s forwards}',
     '@keyframes odBruise{0%,40%{opacity:0}45%,100%{opacity:1}}',
     '#od-intro .punch .pow{opacity:0;transform-box:fill-box;transform-origin:center}',
-    '#od-intro .punch.hit .pow{animation:odPow 3.4s forwards}',
+    '#od-intro .punch.hit .pow{animation:odPow 2.65s forwards}',
     '@keyframes odPow{0%,39%{opacity:0;transform:scale(.2) rotate(-12deg)}43%{opacity:1;transform:scale(1.3) rotate(-8deg)}50%{transform:scale(1) rotate(-8deg)}78%{opacity:1}92%,100%{opacity:0;transform:scale(1.1) rotate(-8deg)}}',
     '#od-intro .punch .cap{font:400 clamp(20px,3vw,32px) "Bebas Neue",Impact,sans-serif;letter-spacing:.28em;color:#ffd166;text-align:center;margin-top:6px;opacity:0;transition:opacity 1s}',
-    '#od-intro .punch.hit .cap{opacity:1;transition-delay:1.5s}',
+    '#od-intro .punch.hit .cap{opacity:1;transition-delay:1.17s}',
     '#od-banner{position:relative;overflow:hidden;margin:18px 0 6px;border:3px solid #ffd166;border-radius:18px;background:linear-gradient(135deg,#1b0f2e 0%,#16305e 45%,#3a0d18 100%);padding:16px 18px 14px;box-shadow:0 0 34px rgba(255,209,102,.25)}',
     '#od-banner::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 14px,transparent 14px 28px);pointer-events:none}',
     '#od-banner .bunting{position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,#C8102E 0 26px,#F4EBD9 26px 52px,#1d4ed8 52px 78px);clip-path:polygon(0 0,100% 0,100% 40%,98% 100%,96% 40%,94% 100%,92% 40%,90% 100%,88% 40%,86% 100%,84% 40%,82% 100%,80% 40%,78% 100%,76% 40%,74% 100%,72% 40%,70% 100%,68% 40%,66% 100%,64% 40%,62% 100%,60% 40%,58% 100%,56% 40%,54% 100%,52% 40%,50% 100%,48% 40%,46% 100%,44% 40%,42% 100%,40% 40%,38% 100%,36% 40%,34% 100%,32% 40%,30% 100%,28% 40%,26% 100%,24% 40%,22% 100%,20% 40%,18% 100%,16% 40%,14% 100%,12% 40%,10% 100%,8% 40%,6% 100%,4% 40%,2% 100%,0 40%);opacity:.9}',
@@ -152,10 +152,10 @@
       '<div class="roll"><h3>THE CLIMB · OPENING DAY</h3><div class="climb">' + climb(A, lad) + '</div></div>' +
       '<div class="stage" style="justify-content:flex-end;padding-bottom:12vh"><button class="go" type="button">PLAY BALL! ⚾</button></div>';
     document.body.appendChild(el);
-    var cv = el.querySelector('canvas'), cx = cv.getContext('2d'), W = 0, H = 0, parts = [], timers = [], alive = true, lights = 0, t0 = performance.now();
+    var SPD = 0.78, cv = el.querySelector('canvas'), cx = cv.getContext('2d'), W = 0, H = 0, parts = [], timers = [], alive = true, lights = 0, t0 = performance.now();
     function size() { W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio; }
     size(); addEventListener('resize', size);
-    function later(ms, fn) { timers.push(setTimeout(function () { if (alive) fn(); }, RM ? Math.min(ms, 300) : ms)); }
+    function later(ms, fn) { timers.push(setTimeout(function () { if (alive) fn(); }, RM ? Math.min(ms, 300) : ms * SPD)); }   // SPD: the whole show runs a touch faster
     function burst(x, y, n, hue) {
       for (var i = 0; i < n; i++) { var a = Math.random() * Math.PI * 2, v = (2 + Math.random() * 5) * devicePixelRatio; parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 60 + Math.random() * 40, h: hue + Math.random() * 30 - 15, s: 2 + Math.random() * 2 }); }
     }

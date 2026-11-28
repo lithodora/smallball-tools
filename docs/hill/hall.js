@@ -62,6 +62,9 @@
     + '.rest-clk{display:inline-flex;align-items:center;gap:6px;margin-top:3px;padding:2px 9px;border-radius:999px;background:rgba(200,16,46,.22);border:1px solid rgba(255,120,120,.55);color:#ffd0d0;font:600 12.5px/1.3 Oswald,sans-serif;letter-spacing:.02em;white-space:nowrap}'
     + '.rest-clk b{font-family:Anton,sans-serif;font-weight:400;font-size:15px;color:#fff;font-variant-numeric:tabular-nums}'
     + '@media(max-width:600px){.rest-clk .rc-at{display:none}}'
+    + '.step.chg{box-shadow:inset 5px 0 0 var(--cc),0 0 0 1px var(--cc)}'
+    + '.cpill{display:inline-flex;align-items:center;gap:4px;margin:3px 6px 0 0;padding:1px 8px;border-radius:999px;border:1px solid var(--cc);color:var(--cc);background:rgba(0,0,0,.25);font:600 12px/1.4 Oswald,sans-serif;letter-spacing:.02em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}'
+    + '.fights .fight.chg{box-shadow:inset 5px 0 0 var(--cc)}'
     + '.soon .lede{opacity:.85;max-width:720px}'
     + '.tz{position:relative;margin:20px 0 6px;padding:22px 20px;overflow:hidden;border:2px solid rgba(255,255,255,.15)}'
     + '.tz h3{margin:0;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:clamp(32px,6vw,52px);line-height:1}.tz .kick{letter-spacing:.25em;font-size:12px;opacity:.85}.tz .clk{font-family:Anton,sans-serif;font-size:clamp(24px,4vw,34px);font-variant-numeric:tabular-nums}'
@@ -230,6 +233,32 @@
       if (el.dataset.h !== txt) { el.innerHTML = txt; el.dataset.h = txt; }
     });
   }
+  /* 🥊 Who's charging whom: each open charge gets its own color; both clubs on the climb wear it, with a small
+     "🥊 → #2 rgbartley" / "🛡️ vs #4 Jwizz" tag, and the matching fight card on the right gets the same stripe. */
+  var CCOL = ['#ff9f1c', '#38bdf8', '#f472b6', '#a3e635', '#c084fc', '#facc15'];
+  function chargeMarks() {
+    [['p-hill', D()], ['p-farm', D().farm]].forEach(function (x) {
+      var pane = document.getElementById(x[0]), d = x[1]; if (!pane || !d) return;
+      var ch = d.charges || [], lad = d.ladder || [], ace = d.ace;
+      pane.querySelectorAll('.cpill').forEach(function (e) { e.remove(); });
+      pane.querySelectorAll('.chg').forEach(function (e) { e.classList.remove('chg'); e.style.removeProperty('--cc'); });
+      if (!ch.length) return;
+      var rankOf = function (name, r) { if (r === 0 || r) return Number(r); if (ace && ace.name === name) return 0; var p = lad.find(function (q) { return q.name === name; }); return p ? Number(p.rank) : null; };
+      var stepOf = function (r) {
+        if (r === 0) return pane.querySelector('.climb .step.ace');
+        var hit = null; pane.querySelectorAll('.climb .step:not(.ace)').forEach(function (s) { var k = s.querySelector('.rk'); if (k && k.textContent.trim() === '#' + r) hit = s; }); return hit;
+      };
+      var lab = function (r, name) { return (r === 0 ? '♠ ' : r != null ? '#' + r + ' ' : '') + name; };
+      var fights = pane.querySelectorAll('.fights .fight');
+      ch.forEach(function (c, i) {
+        var col = CCOL[i % CCOL.length], cr = rankOf(c.ch, c.chr), dr = rankOf(c.df, c.dfr), cs = stepOf(cr), ds = stepOf(dr);
+        var tag = function (s, txt) { if (!s) return; s.classList.add('chg'); s.style.setProperty('--cc', col); var w = s.querySelector('.who') || s, p = document.createElement('span'); p.className = 'cpill'; p.style.setProperty('--cc', col); p.textContent = txt; w.appendChild(p); };
+        tag(cs, '🥊 → ' + lab(dr, c.df));
+        tag(ds, '🛡️ vs ' + lab(cr, c.ch));
+        if (fights[i]) { fights[i].classList.add('chg'); fights[i].style.setProperty('--cc', col); }
+      });
+    });
+  }
   function mount() {
     var nav = document.querySelector('#app .tabs'), app = document.getElementById('app'); if (!nav || document.getElementById('p-hof')) return;
     var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
@@ -244,6 +273,7 @@
     show((location.hash || '').slice(1)); fabSync((location.hash || '').slice(1));
     window.addEventListener('hashchange', function () { var k = (location.hash || '').slice(1); show(k); fabSync(k); if (k === 'soon') { var s2 = document.getElementById('s2tab'); if (s2) s2.classList.add('seen'); try { localStorage.setItem('hth-s2-seen', '1'); } catch (e) { } } if (k === 'hof') window.scrollTo({ top: document.querySelector('#app .tabs').offsetTop, behavior: RM ? 'auto' : 'smooth' }); });
     try { restClocks(); } catch (e) { }
+    try { chargeMarks(); } catch (e) { }
     setInterval(function () {
       try { restClocks(); } catch (e) { }
       var n = Date.now(), d = D(), lk = document.getElementById('hof-lock'), xc = document.getElementById('xc'), xk = document.getElementById('xk');
