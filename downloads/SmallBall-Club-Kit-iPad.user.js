@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.58.0
+// @version      1.58.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.58.0";   // filled in by the build
+  const KIT_VERSION = "1.58.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1303,6 +1303,9 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.58.1", d: "Nov 29", items: [
+      "↕ Wing height: ✏️ Edit layout has ↕ Wing height and ⬇ Wing top sliders, plus a ⇕ handle at the bottom of each wing to drag. Shorter wings keep their panel first: the ad steps aside and the toolbar turns into a row of icons.",
+    ] },
     { v: "1.58.0", d: "Nov 29", items: [
       "📰 Scores that matter to you: instead of every game in SmallBall, the left wing shows the 10 finals that involve your clubs, tournament games, your rivals, and clubs in your ProLeague, star list or the Hill. Each one says why it's there.",
       "⚔️ New Rivals panel: the clubs yours meet most this season, your record against each, the last result, and your 😈 Nemesis and 🍰 Favorite victim.",
@@ -2333,7 +2336,7 @@ const SBX_TABLET = true;
   // video board and play by play in the player beside SmallBall's scoreboard. Full: that plus the big wings out to
   // the screen edges. The mode and the tuning (text size, wing widths, box size) are kept per zoom level and window
   // width, so 75% and 100% each keep their own layout. ✏️ Layout (bottom left of the player) changes them.
-  const WL_KEY = "sbx-watch-layouts", WL_DEF = { mode: "full", text: 1, wl: 1, wr: 1, box: 1 };
+  const WL_KEY = "sbx-watch-layouts", WL_DEF = { mode: "full", text: 1, wl: 1, wr: 1, box: 1, ht: 1, top: 0 };
   const wlKey = () => Math.round((window.devicePixelRatio || 1) * 100) + "@" + Math.round((window.outerWidth || screen.width) / 100) * 100;
   function wlAll() { try { return JSON.parse(localStorage.getItem(WL_KEY) || "{}") || {}; } catch (_) { return {}; } }
   function wlGet() { const A = wlAll(), k = wlKey(); return { ...WL_DEF, ...(A._last || {}), ...(A[k] || {}) }; }
@@ -2566,7 +2569,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 #sbx-wl-ed .wl-tip{font-size:12px;color:#94a3b8;margin:6px 0}
 #sbx-wl-ed .wl-b{display:flex;justify-content:space-between;margin-top:10px}#sbx-wl-ed .wl-b button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:#1e293b;font-weight:800}#sbx-wl-ed .wl-b button.go{background:#ffc23d;color:#1b1300}
 .sbx-dash.wedit{box-shadow:0 0 0 2px #ffc23d,0 10px 30px rgba(0,0,0,.4)!important}
-.sbx-dash .wdrag{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent,rgba(255,194,61,.35),transparent);z-index:5;touch-action:none}.sbx-dash .wdrag.l{right:-2px}.sbx-dash .wdrag.r{left:-2px}
+.sbx-dash .wdrag{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent,rgba(255,194,61,.35),transparent);z-index:5;touch-action:none}.sbx-dash .wdrag.l{right:-2px}.sbx-dash .wdrag.r{left:-2px}.sbx-dash .wdrag.b{top:auto;left:0;right:0;bottom:-2px;width:auto;height:16px;cursor:ns-resize;background:linear-gradient(0deg,transparent,rgba(255,194,61,.35),transparent)}.sbx-dash .wdrag.b i{padding:2px 8px}
 .sbx-dash .wdrag i{font-style:normal;background:#ffc23d;color:#1b1300;border-radius:999px;padding:6px 3px;font-weight:900;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .sbx-gut.sbx-dash{position:absolute;padding:10px;gap:8px;border-radius:14px;background:linear-gradient(#0b1220f2,#070b14f5);backdrop-filter:blur(6px)}
 .sbx-dash .box.wcast{padding:0!important;background:none!important;border:0!important;flex:none}.sbx-dash .wcast .jt-wing{border-radius:10px;padding:8px 11px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
@@ -2609,6 +2612,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
 .sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
 .sbx-dash .wtools button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 11.5px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b;white-space:nowrap}
+.sbx-dash .wtools.ico{grid-template-columns:repeat(7,1fr)}.sbx-dash .wtools.ico button span{display:none}.sbx-dash .wtools.ico button{padding:7px 0}
 .sbx-dash .wtools button:hover{background:#1e293b}.sbx-dash .wtools button i{font-style:normal}.sbx-dash .wtools button.on{background:linear-gradient(135deg,#991b1b,#ef4444)}.sbx-dash .wtools button.gold{background:#facc15;color:#1b1300;box-shadow:none}
 .sbx-gut .tcards{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .sbx-gut .tcard{position:relative;display:block;text-decoration:none;color:#fff;border-radius:12px;padding:8px 11px;overflow:hidden;background:linear-gradient(120deg,var(--t1),var(--t2));box-shadow:0 4px 14px color-mix(in srgb,var(--t1) 35%,transparent),inset 0 0 0 1px rgba(255,255,255,.18)}
@@ -2999,18 +3003,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const P = document.getElementById("sbx-wl-ed"); if (!P) return;
     const L = wlGet(), z = Math.round((window.devicePixelRatio || 1) * 100), W = Math.round((window.outerWidth || screen.width) / 100) * 100;
     const modes = [["cast", "📡", "SmallCast", "The classic panel: above, below, floating or on the board"], ["board", "🟦", "Scoreboard", "Video board and play by play inside the player"], ["full", "🟩", "Full", "Scoreboard plus big wings out to the screen edges"]];
-    const sl = (k, label, min, max, show) => show ? `<label class="wl-s"><span>${label}</span><input type="range" min="${min}" max="${max}" step="5" value="${Math.round((L[k] || 1) * 100)}" data-wls="${k}"><output>${Math.round((L[k] || 1) * 100)}%</output></label>` : "";
+    const sl = (k, label, min, max, show) => { const v = Math.round((L[k] == null ? WL_DEF[k] : L[k]) * 100); return show ? `<label class="wl-s"><span>${label}</span><input type="range" min="${min}" max="${max}" step="5" value="${v}" data-wls="${k}"><output>${v}%</output></label>` : ""; };
     P.innerHTML = `<div class="wl-h"><b>✏️ Watch layout</b><span>Saved for <b>${z}% zoom</b> · ${W}px window</span></div>` +
       `<div class="wl-m">${modes.map(([k, ic, nm, d]) => `<button type="button" data-wlm="${k}" class="${L.mode === k ? "on" : ""}"><i>${ic}</i><b>${nm}</b><small>${d}</small></button>`).join("")}</div>` +
-      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") +
-      (L.mode === "full" ? `<div class="wl-tip">Or drag the gold handles on the wings' inner edges.</div>` : L.mode === "cast" ? `<div class="wl-tip">Pick where SmallCast sits from the buttons in its title bar.</div>` : "") +
+      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") + sl("ht", "↕ Wing height", 30, 100, L.mode === "full") + sl("top", "⬇ Wing top (move down)", 0, 60, L.mode === "full") +
+      (L.mode === "full" ? `<div class="wl-tip">Or drag the gold handles: ⇔ on the wings' inner edges for width, ⇕ at the bottom for height.</div>` : L.mode === "cast" ? `<div class="wl-tip">Pick where SmallCast sits from the buttons in its title bar.</div>` : "") +
       `<div class="wl-b"><button type="button" data-wlreset>↺ Reset this zoom</button><button type="button" data-wltour>🎓 Walkthrough</button><button type="button" class="go" data-wldone>Done</button></div>`;
   }
   document.addEventListener("pointerdown", (e) => {
     const hd = e.target.closest(".wdrag"); if (!hd) return;
-    const w = hd.closest(".sbx-dash"), k = w.dataset.side, avail = +w.dataset.avail || 1, x0 = e.clientX, w0 = w.getBoundingClientRect().width;
+    const w = hd.closest(".sbx-dash"), k = w.dataset.side, avail = +w.dataset.avail || 1, x0 = e.clientX, y0 = e.clientY, R0 = w.getBoundingClientRect(), w0 = R0.width, h0 = R0.height, H0 = +w.dataset.h0 || h0, vert = hd.classList.contains("b");
     e.preventDefault(); hd.setPointerCapture(e.pointerId);
-    const mv = (ev) => { const nw = k === "l" ? w0 + (ev.clientX - x0) : w0 - (ev.clientX - x0); wlSet({ ["w" + k]: Math.max(0.3, Math.min(1, nw / avail)) }); castWings(CAST ? 1 : null); };
+    const mv = (ev) => {
+      if (vert) wlSet({ ht: Math.max(0.3, Math.min(1, (h0 + ev.clientY - y0) / H0)) });
+      else { const nw = k === "l" ? w0 + (ev.clientX - x0) : w0 - (ev.clientX - x0); wlSet({ ["w" + k]: Math.max(0.3, Math.min(1, nw / avail)) }); }
+      castWings(CAST ? 1 : null); };
     const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); wlPaintEd(); };
     hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
   }, true);
@@ -3042,7 +3049,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       document.getElementById("sbx-cw-strip")?.remove();
       document.documentElement.classList.add("sbx-wdash");
       const LY = wlGet(), edit = WLE.on;
-      const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]); cap.l = cap.r = [T0, B0];   // both wings the same height
+      // both wings the same height: your wing top (a share of the player's height) and wing height
+      const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
+      const wt = T0 + H0 * Math.max(0, Math.min(0.6, LY.top || 0)), wb = Math.min(B0, wt + Math.max(200, H0 * Math.max(0.3, Math.min(1, LY.ht == null ? 1 : LY.ht))));
+      cap.l = cap.r = [wt, wb];
       const eb = `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
       for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
         const w = wingBox(id, "sbx-gut sbx-dash" + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
@@ -3053,8 +3063,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         let sc = Math.max(0.5, Math.min(1.3, width / 340)) * Math.max(0.6, Math.min(1.6, LY.text || 1)); sc = Math.max(0.45, Math.min(2, sc)); const BASE = width / sc;
         const st = `left:${(x0 + scrollX).toFixed(1)}px;top:${(top + scrollY).toFixed(1)}px;width:${BASE.toFixed(1)}px;height:${(height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
         if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
-        w.dataset.avail = String(avail); w.dataset.side = k;
-        const h = head + wingPanel(k) + (k === "l" ? WING_PANES.ad() + wingTools() : "") + (edit ? `<div class="wdrag ${k}" title="Drag to resize"><i>⇔</i></div>` : "");
+        w.dataset.avail = String(avail); w.dataset.side = k; w.dataset.h0 = String(H0);
+        // a short wing keeps the panel first: the ad goes when there's no room for it, then the toolbar shrinks to icons
+        const room = height / sc;
+        const h = head + wingPanel(k) + (k === "l" ? (room >= 640 ? WING_PANES.ad() : "") + wingTools().replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`) : "") + (edit ? `<div class="wdrag ${k}" title="Drag to change the width"><i>⇔</i></div><div class="wdrag b" title="Drag to change the height"><i>⇕</i></div>` : "");
         if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
         wingFill(w, k);
       }
