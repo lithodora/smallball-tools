@@ -10,6 +10,7 @@
 //   SHARED_SECRET       from 🏆 Tournament → 🤖 Discord bot keys          SECRET
 //   TOURNEY_URL         tournament script Web app URL (…/exec)            SECRET
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
+// Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
 
 const API = 'https://discord.com/api/v10';
@@ -26,14 +27,21 @@ const STR = 3, INT = 4;
 const COMMANDS = [
   // 🏆 tournaments → TOURNEY_URL
   { name: 'signup', description: '🏆 Sign up for the tournament in this channel', options: [
-    { type: STR, name: 'club_id', description: 'Your SmallBall club ID (blank = your usual club)', required: false, max_length: 12 },
+    { type: STR, name: 'club_id', description: 'Which club (pick from your clubs, or type a club ID)', required: false, max_length: 12, autocomplete: true },
     { type: STR, name: 'club_name', description: 'Club name (only if we don\'t know it yet)', required: false, max_length: 60 },
     { type: INT, name: 'stars', description: 'Club stars (0-10)', required: false, min_value: 0, max_value: 10 },
     { type: STR, name: 'tournament', description: 'Which tournament (only outside its channel)', required: false, max_length: 60 }] },
   { name: 'withdraw', description: '👋 Take your club out of the tournament in this channel', options: [
-    { type: STR, name: 'club_id', description: 'Which club (only if you have two in)', required: false, max_length: 12 },
+    { type: STR, name: 'club_id', description: 'Which club (only if you have two in)', required: false, max_length: 12, autocomplete: true },
     { type: STR, name: 'tournament', description: 'Which tournament (only outside its channel)', required: false, max_length: 60 }] },
   { name: 'entry', description: '🎟️ See which tournaments you\'re signed up for' },
+  // 🎟️ get in: save every club once (tournaments), and step onto the Hill
+  { name: 'join', description: '🎟️ Save your clubs once, and join Hold the Hill if you want', options: [
+    { type: STR, name: 'clubs', description: 'All your club IDs, separated by spaces (like 8897 3247)', required: true, max_length: 120 },
+    { type: STR, name: 'hill_club', description: 'Join Hold the Hill with this club (its club ID)', required: false, max_length: 12 },
+    { type: INT, name: 'stars', description: 'That Hill club\'s stars (0-10). 6★ and under play the 🌱 Farm', required: false, min_value: 0, max_value: 10 }] },
+  { name: 'myclubs', description: '📋 See your saved clubs (or remove one)', options: [
+    { type: STR, name: 'remove', description: 'Remove this club from your list', required: false, autocomplete: true }] },
   // ⛰️ Hold the Hill → HILL_URL
   { name: 'charge', description: '🥊 Charge the Hill (same rules as the Master Form)', options: [
     { type: STR, name: 'opponent', description: 'Who you\'re charging (start typing)', required: true, autocomplete: true },
@@ -47,7 +55,7 @@ const COMMANDS = [
   { name: 'reach', description: '🔎 Who can I charge?' },
   { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
 ];
-const ROUTE = { signup: 'tourney', withdraw: 'tourney', entry: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
 
 export default {
   async fetch(req, env, ctx) {
@@ -65,26 +73,45 @@ export default {
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
     const i = JSON.parse(body);
     if (i.type === 1) return json({ type: 1 });                      // PING
-    if (i.type === 4) return json({ type: 8, data: { choices: await suggest(i) } });   // autocomplete
+    if (i.type === 4) return json({ type: 8, data: { choices: await suggest(i, env) } });   // autocomplete
     const user = (i.member && i.member.user) || i.user || {};
     const base = { user: { id: user.id, username: user.username, global_name: user.global_name }, channel_id: i.channel_id, guild_id: i.guild_id, app_id: i.application_id, token: i.token };
 
-    // 🏆 buttons on the tournament sign-up post
+    // 🏆 / 🎟️ buttons
     if (i.type === 3) {
       const id = i.data.custom_id;
-      if (id === 'tsignup') return json({ type: 9, data: { custom_id: 'tsignup_modal', title: '🏆 Sign me up', components: [
-        { type: 1, components: [{ type: 4, custom_id: 'club_id', label: 'Club ID (blank = your usual club)', style: 1, required: false, max_length: 12, placeholder: 'e.g. 8897' }] },
-        { type: 1, components: [{ type: 4, custom_id: 'stars', label: 'Club stars (optional)', style: 1, required: false, max_length: 3, placeholder: '0-10' }] }] } });
-      const act = id === 'tentry' ? 'entry' : id === 'twithdraw' ? 'withdraw' : '';
+      if (id === 'tsignup') {   // your saved clubs as buttons; first time → the box
+        const clubs = await myClubs(env, base.user.id);
+        if (!clubs.length) return json(signupModal());
+        return json({ type: 4, data: { flags: EPHEMERAL, content: '🏆 Which club?', components: rows(clubs.slice(0, 9).map((c) => ({ type: 2, style: 1, label: cut40(c.name + ' · ' + c.id), custom_id: 'tsu:' + c.id }))
+          .concat([{ type: 2, style: 2, label: 'Another club', emoji: { name: '➕' }, custom_id: 'tsignup_new' }])) } });
+      }
+      if (id === 'tsignup_new') return json(signupModal());
+      if (id === 'tjoin') return json(joinModal());
+      if (id.indexOf('tsu:') === 0) {   // picked a club: the picker turns into the answer
+        ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'signup', club_id: id.slice(4) })));
+        return json({ type: 6 });
+      }
+      const act = id === 'tentry' ? 'entry' : id === 'twithdraw' ? 'withdraw' : id === 'tmyclubs' ? 'myclubs' : '';
       if (!act) return json({ type: 4, data: { flags: EPHEMERAL, content: 'That button is out of date.' } });
       ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: act })));
       return json({ type: 5, data: { flags: EPHEMERAL } });
     }
-    // 🏆 the sign-up box
-    if (i.type === 5 && i.data.custom_id === 'tsignup_modal') {
+    // the boxes
+    if (i.type === 5) {
       const v = {}; (i.data.components || []).forEach((row) => (row.components || []).forEach((c) => { v[c.custom_id] = c.value; }));
-      ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'signup', club_id: v.club_id || '', stars: v.stars || '' })));
-      return json({ type: 5, data: { flags: EPHEMERAL } });
+      if (i.data.custom_id === 'tsignup_modal') {   // first time: save the club(s), then sign up with the first
+        const first = (String(v.club_id || '').match(/\d{2,9}/) || [''])[0];
+        ctx.waitUntil((async () => {
+          if (/\d{2,9}\D+\d{2,9}/.test(v.club_id || '')) await call(env, 'tourney', Object.assign({}, base, { action: 'join', clubs: v.club_id, no_reply: true }));
+          await forward(env, 'tourney', Object.assign(base, { action: 'signup', club_id: first, stars: v.stars || '' }));
+        })());
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
+      if (i.data.custom_id === 'tjoin_modal') {
+        ctx.waitUntil(joinFlow(env, base, { clubs: v.clubs || '', hill_club: v.hill_club || '', stars: v.stars || '' }));
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
     }
     // slash commands
     if (i.type === 2) {
@@ -92,6 +119,7 @@ export default {
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
       console.log('cmd', name, JSON.stringify(opts));
+      if (name === 'join') { ctx.waitUntil(joinFlow(env, base, opts)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       ctx.waitUntil(forward(env, where, Object.assign(base, opts, { action: name })));
       return json({ type: 5, data: { flags: EPHEMERAL } });
     }
@@ -115,16 +143,53 @@ async function verify(env, req, body) {
 }
 
 // Hand the request to Apps Script. It edits the reply itself; we only step in if it never answered.
-async function forward(env, where, payload) {
+// One Apps Script call. Returns its JSON (or null), and remembers the player's clubs it reports.
+async function call(env, where, payload) {
   const target = where === 'hill' ? env.HILL_URL : env.TOURNEY_URL;
-  let content = '';
   try {
     const r = await fetch(target, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ secret: env.SHARED_SECRET }, payload)), redirect: 'follow' });
     const o = await r.json().catch(() => null);
+    if (o && Array.isArray(o.clubs) && env.CLUBS && payload.user && payload.user.id) await env.CLUBS.put('c:' + payload.user.id, JSON.stringify(o.clubs)).catch(() => {});
+    return o;
+  } catch (e) { return null; }
+}
+async function patch(payload, content) {
+  await fetch(`${API}/webhooks/${payload.app_id}/${payload.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: String(content).slice(0, 1990), components: [], allowed_mentions: { parse: [] } }) });
+}
+// 🎟️ /join and the Join box: save the clubs (tournament script), then the Hill if asked, as one reply.
+async function joinFlow(env, base, o) {
+  const a = await call(env, 'tourney', Object.assign({}, base, { action: 'join', clubs: o.clubs, no_reply: true }));
+  let text = (a && a.content) || '❌ Couldn\'t save your clubs. Try again in a minute.';
+  const hill = String(o.hill_club || '').replace(/\D/g, '');
+  if (hill) {
+    const h = await call(env, 'hill', Object.assign({}, base, { action: 'join', hill_club: hill, stars: o.stars === undefined ? '' : String(o.stars), no_reply: true }));
+    text += '\n\n⛰️ ' + ((h && h.content) || '❌ The Hill didn\'t answer. Try `/join` again with hill_club.');
+  } else text += '\n-# Want in on ⛰️ Hold the Hill? `/join clubs:… hill_club:<club ID> stars:<0-10>`';
+  await patch(base, text);
+}
+async function myClubs(env, uid) {
+  if (!env.CLUBS || !uid) return [];
+  try { return JSON.parse((await env.CLUBS.get('c:' + uid)) || '[]'); } catch (e) { return []; }
+}
+const cut40 = (s) => String(s).slice(0, 80);
+const rows = (btns) => { const out = []; for (let k = 0; k < btns.length; k += 5) out.push({ type: 1, components: btns.slice(k, k + 5) }); return out; };
+const box = (id, label, opt) => ({ type: 1, components: [Object.assign({ type: 4, custom_id: id, label, style: 1, required: false }, opt || {})] });
+const signupModal = () => ({ type: 9, data: { custom_id: 'tsignup_modal', title: '🏆 Sign me up', components: [
+  box('club_id', 'Club ID (add your other clubs after it to save them)', { required: true, max_length: 120, placeholder: 'e.g. 8897   or   8897 3247 1064' }),
+  box('stars', 'Its stars (optional)', { max_length: 3, placeholder: '0-10' })] } });
+const joinModal = () => ({ type: 9, data: { custom_id: 'tjoin_modal', title: '🎟️ Join SmallBall', components: [
+  box('clubs', 'All your club IDs (spaces between)', { required: true, max_length: 120, placeholder: 'e.g. 8897 3247 1064' }),
+  box('hill_club', 'Join Hold the Hill with club ID (optional)', { max_length: 12, placeholder: 'leave blank to skip the Hill' }),
+  box('stars', 'That club\'s stars (6★ and under → 🌱 Farm)', { max_length: 3, placeholder: '0-10' })] } });
+
+async function forward(env, where, payload) {
+  let content = '';
+  {
+    const o = await call(env, where, payload);
     if (o && o.replied) return;
     content = (o && o.content) || '❌ The ' + (where === 'hill' ? 'Hill' : 'tournament') + ' didn\'t answer. Try again in a minute.';
-  } catch (e) { content = '❌ Couldn\'t reach the ' + (where === 'hill' ? 'Hill' : 'tournament') + '. Try again in a minute.'; }
-  await fetch(`${API}/webhooks/${payload.app_id}/${payload.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content, allowed_mentions: { parse: [] } }) });
+  }
+  await patch(payload, content);
 }
 
 // Pick lists while typing (/charge opponent, /bet pick), from the public HtH Leaderboard data.
@@ -135,10 +200,17 @@ async function board() {
   return boardCache.d || {};
 }
 const cut = (s) => String(s).slice(0, 100);
-async function suggest(i) {
+async function suggest(i, env) {
   const focus = (i.data.options || []).find((o) => o.focused) || {}, typed = String(focus.value || '').toLowerCase().trim();
-  const D = await board();
   let list = [];
+  if (['signup', 'withdraw', 'myclubs'].indexOf(i.data.name) >= 0) {   // your own clubs
+    const user = (i.member && i.member.user) || i.user || {};
+    (await myClubs(env, user.id)).forEach((c) => list.push({ name: c.name + ' · ' + c.id + (c.stars !== '' && c.stars != null ? ' · ' + c.stars + '★' : ''), value: String(c.id) }));
+    if (/^\d{2,9}$/.test(typed) && !list.some((c) => c.value === typed)) list.unshift({ name: 'Club ID ' + typed, value: typed });
+    if (typed) list = list.filter((c) => c.name.toLowerCase().indexOf(typed) >= 0 || c.value === typed);
+    return list.slice(0, 25).map((c) => ({ name: cut(c.name), value: cut(c.value) }));
+  }
+  const D = await board();
   if (i.data.name === 'charge') {
     if (D.ace) list.push({ name: '♠ THE ACE: ' + D.ace.name + ' (title shot)', value: 'ace' });
     (D.ladder || []).forEach((p) => p.opt && list.push({ name: p.opt, value: p.opt }));
