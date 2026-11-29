@@ -66,6 +66,13 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
     // The scripts post bot messages (the 🏆 Sign me up button) through here: Discord turns away Google's servers.
+    // The scripts' webhook posts come through here when Discord's Cloudflare turns Google's servers away (error 1015).
+    if (req.method === 'POST' && url.pathname === '/hook') {
+      const o = await req.json().catch(() => ({}));
+      if (!o.secret || o.secret !== env.SHARED_SECRET || !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+(\?[\w=&]*)?$/.test(String(o.url || ''))) return new Response('not allowed', { status: 403 });
+      const r = await fetch(o.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o.body || {}) });
+      return new Response(await r.text(), { status: r.status });
+    }
     if (req.method === 'POST' && url.pathname === '/send') {
       const o = await req.json().catch(() => ({}));
       if (!o.secret || o.secret !== env.SHARED_SECRET || !/^\d{15,21}$/.test(String(o.channel_id || ''))) return new Response('not allowed', { status: 403 });
