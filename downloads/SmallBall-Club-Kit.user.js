@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.49.6
+// @version      1.50.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.49.6";   // filled in by the build
+  const KIT_VERSION = "1.50.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -594,6 +594,13 @@ const SBX_MOBILE = true;
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .lite { display: none; }
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .acts .play, html.sbx-m :is(#sbx-dash, .sbx-tabbody) .acts .trn { min-height: 46px; font-size: 15px; }
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .card { padding: 14px; }
+      html.sbx-m #sbx-dash .card.pmini { padding: 10px 12px; }
+      html.sbx-m #sbx-dash .card.pmini > :not(h3):not(.stars):not(.tp):not(.acts):not(.badge.ok) { display: none; }
+      html.sbx-m #sbx-dash .card.pmini .tp .tptxt ~ .tptxt, html.sbx-m #sbx-dash .card.pmini .stars .avg { display: none; }
+      html.sbx-m #sbx-dash .card.pmini .acts { margin-top: 8px; }
+      html.sbx-m #sbx-dash .card h3 .pfold { margin-left: 8px; flex: none; font: 800 13px/1 system-ui, sans-serif; padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.5); background: rgba(127,127,127,.15); color: inherit; cursor: pointer; }
+      html.sbx-m #sbx-tabs .tmin { font-size: 13px; padding: 8px 12px; }
+      html.sbx-m #sbx-tabs.tabsmin > button[data-club] { display: none; }
       #sbx-dash-head .tog { cursor: pointer; user-select: none; }
       :is(#sbx-dash, .sbx-tabbody) .card.on { cursor: pointer; }
       :is(#sbx-dash, .sbx-tabbody) h3 { margin: 0 0 2px; font-size: 16px; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
@@ -844,6 +851,13 @@ const SBX_MOBILE = true;
       return attach ? `<span class="sbx-tabc" data-club="${id}">${btn}<span class="sbx-tabbody"></span></span>` : btn;
     }).join("");
     bar.insertAdjacentHTML("beforeend", `<button type="button" class="gear" title="Club Kit settings: your clubs and which features are on">⚙</button>`);
+    // 📱 Phone: the club tabs fold away behind one "🧢 Clubs" button (remembered in this browser)
+    if (MOBILE && on("tabs")) {
+      let tmin = false; try { tmin = localStorage.getItem("sbx-tabs-min") === "1"; } catch (_) {}
+      bar.classList.toggle("tabsmin", tmin);
+      bar.insertAdjacentHTML("afterbegin", `<button type="button" class="tmin" title="${tmin ? "Show your club tabs" : "Fold the club tabs away"}">${tmin ? "🧢 Clubs ▸" : "▴"}</button>`);
+      bar.querySelector(".tmin").onclick = (e) => { e.stopPropagation(); try { localStorage.setItem("sbx-tabs-min", tmin ? "0" : "1"); } catch (_) {} bar.dataset.key = ""; mountTabs(); };
+    }
     bar.querySelector(".gear").onclick = (e) => { e.stopPropagation(); togglePicker(sel, bar); };
     const goTeam = (id) => {
       if (sel.value !== id) { sel.value = id; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
@@ -1213,6 +1227,9 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.50.0", d: "Nov 29", items: [
+      "📱 <b>Phone: fold your club cards and tabs</b>: each club card starts as a mini (name, stars, TP bar, ▶ Play and 🏋️ Training); ▾ More shows the whole card, ▴ Less folds it back. The club tabs fold away behind one 🧢 Clubs button (▴ to fold, tap to bring them back). Remembered on your phone.",
+    ] },
     { v: "1.49.6", d: "Nov 29", items: [
       "📱 <b>Bigger cards on phones</b>: the Hill, Farm and tournament cards get thumb-sized buttons (▸ Full, ▁ Hide, 🥊 Charge, ▶ Start) and bigger text in the phone and iPad editions.",
     ] },
@@ -4087,12 +4104,29 @@ const SBX_MOBILE = true;
     box.querySelectorAll("[data-passive]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); ev.preventDefault(); goPassive(b.dataset.passive); }));
     box.querySelectorAll(".card [data-play]").forEach((b) => (b.onclick = (ev) => { ev.stopPropagation(); goPlay(b.dataset.play); }));
     box.querySelectorAll(".card .trn").forEach((a) => (a.onclick = (ev) => ev.stopPropagation()));
+    if (MOBILE) phoneFold(box);
     box.querySelectorAll(".card[data-club]").forEach((c) => (c.onclick = () => {
       const sel = document.getElementById("who-team");
       const id = c.dataset.club;
       if (sel && sel.value !== id) { sel.value = id; sel.dispatchEvent(new Event("change", { bubbles: true })); }
       location.hash = "#/team/" + id;
     }));
+  }
+
+  // 📱 Phone: each club card folds to a mini (name, stars, TP bar, ▶ Play / 🏋️ Training). ▾ shows the whole card,
+  // ▴ folds it back. Cards start folded; your choice per club is remembered in this browser.
+  const PCARD_KEY = "sbx-pcard-open";
+  const pcardOpen = () => { try { return JSON.parse(localStorage.getItem(PCARD_KEY) || "{}"); } catch (_) { return {}; } };
+  function phoneFold(box) {
+    const o = pcardOpen();
+    box.querySelectorAll(".card[data-club]").forEach((c) => {
+      const id = c.dataset.club, open = !!o[id];
+      c.classList.toggle("pmini", !open);
+      let t = c.querySelector(".pfold");
+      if (!t) { t = document.createElement("button"); t.type = "button"; t.className = "pfold"; const h = c.querySelector("h3"); if (h) h.appendChild(t); }
+      t.textContent = open ? "▴ Less" : "▾ More"; t.title = open ? "Fold this card" : "Show the whole card";
+      t.onclick = (ev) => { ev.stopPropagation(); ev.preventDefault(); const p = pcardOpen(); if (p[id]) delete p[id]; else p[id] = 1; try { localStorage.setItem(PCARD_KEY, JSON.stringify(p)); } catch (_) {} phoneFold(box); };
+    });
   }
 
   const DASH_KEY = "sbx-dash-cache", DASH_FOLD = "sbx-dash-collapsed", DASH_TTL = 120000;
