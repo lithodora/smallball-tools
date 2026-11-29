@@ -1,6 +1,26 @@
 SmallBall Club Kit
 A little make-over for play.smallball.com. Everything stays in your own browser.
 
+🧩 LINEUP BUILDER (new in 1.36.0, every edition)
+  On your own club page, above SmallBall's lineup editor: your field, bench and batting order as cards.
+  - Drag a man onto another spot and the two swap: field, bench, or a bench man onto a starter.
+  - Drag a batter up or down the order. Drop a bench man on a batter and he takes that man's position.
+  - No mouse? Tap one man, then tap where he should go (phones and iPads).
+  - ⚡ Optimize my way builds the lineup and batting order from YOUR settings (⚙️ My settings):
+    presets (Balanced, Moneyball, Small Ball, Power, Defense first, Passive Training), sliders for
+    contact, batting skill, power, speed, defense and training (TP), a batting order style, "pitcher bats
+    9th", "only change the batting order", and 🔒 locks (Optimize leaves a locked man where he is).
+    It explains each pick: fit = glove, arm and speed for that position; bat = your mix.
+  - ↺ Undo my changes puts the form back the way it was.
+  - 💾 Saved lineups (1.37.0): ＋ Save this lineup stores the form under a name; tap the name to put it back.
+  It only fills in SmallBall's form: nothing is saved until you press Save. Settings are kept per club in
+  this browser. Off switch: ⚙ Club Kit settings → Features.
+
+⚙ CLUB KIT SETTINGS: TOOLS (new in 1.37.0)
+  ✨ What's new: shows once after each update; reopen it any time.
+  🩺 Health check: checks your sign-in, clubs, Hill and tournament data, and your kit version; 📋 copy the report for slipnsliders.
+  💾 Back up / restore: one code (or a file) with your clubs, notes, switches and saved lineups, for a new device or a reinstall.
+
 🧪 PLAYEROPTIMIZER III BY JON2S (new in 1.26.0, computer editions)
   Jon2s's lineup optimizer, built in with his blessing. Open one of your clubs and scroll to LINEUP:
   AUTO-OPTIMIZE (blue, next to Save) suggests positions and a 1-9 batting order, with the reasons.
@@ -41,7 +61,7 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
 
 ⛰️ REPORT TO HOLD THE HILL (new in 1.24.0)
   On your own club's page, each BigLeague game in the game list has a ⛰️ Report button next to 📰 Box
-  score. It opens the Hold the Hill form in a new tab with "Report my game", the game ID, BigLeague and
+  score. It opens the Hold the Hill Master Form in a new tab with "Report my game", the game ID, BigLeague and
   both scores already filled in from SmallBall's own game record. Press Next and Submit. Both players
   still report (the form is how the Hill knows it's you). Turn the button off in ⚙ if you don't play.
 
@@ -224,3 +244,38 @@ STADIUM SKINS (computer editions)
   player" to switch them all off. The kit ships no skins: you bring your own.
   How it works: the player draws each park from a picture built into its page; the kit's small skins.js
   file hands it your image instead when it loads that park. It changes nothing else and sends nothing.
+
+⛰️ HOLD THE HILL CARD (new in 1.32.0)
+If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),
+record, Brawl Bucks, 🔥 streak and items held, then who you can charge (with their club IDs and how much you need to
+win by), a 🪜 Ladder Jump target, and a 🥊 Charge button that opens the Master Form. Team names on the card open their club pages, and the card links the 📝 Master Form and the 📊 Live Hold the Hill Leaderboard. In a charge, it shows who and the
+deadline instead (with a ▶ Start button when you're the challenger). The Ace sees their next defense. Cooldowns and
+items aren't counted here; the form's 🔎 Who can I charge? has the exact list. The tournament cards got a little
+bolder too, and the ▾ Hide cards / ▴ Show cards button under them is labeled now. Turn it off in the kit's
+settings: "Hold the Hill card".
+
+🏅 ACHIEVEMENTS, TIDIED (new in 1.31.0)
+SmallBall's Achievements section on club pages, rearranged (nothing is recalculated; it's all the commish's data):
+your Earned badges come first; each stadium's medal and "next" goal sit on its card in the Stadiums section
+(next to your Club Kit record there: "🥉 2 official wins all-time · next: 10 wins"), so the second stadium wall is
+folded away; and the Country tour shows only countries you've played, best first, with a one-line summary
+("🌍 6 of 61 countries played · 1 beaten · Globetrotter 6/10") and a "Show all" button. Turn it off in the kit's
+settings ("Tidy the Achievements section") to see his original.
+
+🏆 TOURNAMENTS BUTTON + YOUR MATCH CARDS (new in 1.30.0)
+A 🏆 Tournaments button sits at the bottom right of play.smallball.com and opens the SmallBall Tournaments page
+(brackets, sign-ups, the Hall of Champions). It shows "sign-ups open" when a tournament is taking entries.
+When one of your clubs is in a tournament (the Black Friday Brawl, the Sunday Sandlot Scramble and whatever
+comes next), a card stacks above the button: your open match, who you play (with their club ID), the deadline,
+and a ▶ Start button when it's your turn to start the game. In a ⛳ Scramble it lists both of your games, which
+one you tee off and which are already found. It also tells you when you're through and waiting for an opponent.
+▾ folds the cards away (the button then shows how many are waiting), × hides one until something changes.
+It reads the tournaments' public bracket files on GitHub every few minutes: no login, nothing sent, and no
+spoilers (results only show once Discord has posted them). Turn it off in the kit's settings: "🏆 Tournaments button".
+
+🥊 CHALLENGE LINKS (new in 1.28.0)
+Hold the Hill, the Black Friday Brawl and head-to-head wagers now post a "Start the game in SmallBall" link.
+It opens SmallBall right on your opponent's page, with the big Play button. With the kit on, a banner shows
+which of your clubs you're about to play as. Wrong club picked? One click switches it. You still press
+SmallBall's own Play button (BigLeague, not Exhibition): the kit never plays for you.
+Turn it off in the kit's settings: "🥊 Challenge links".
