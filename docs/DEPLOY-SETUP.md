@@ -4,6 +4,13 @@ After this, every change pushed to `hold-the-hill/HoldTheHill.gs` or `tournament
 
 It uses Google's Apps Script API with a login token for the Google account that **owns the scripts**. If the two scripts are on different accounts, make one token per account (step 4).
 
+## How it's set up now (Nov 29, 2026)
+- **Tournament Central** is owned by **benton@turf2050.com** → secret `GAS_REFRESH_TOKEN`.
+- **Hold the Hill** is owned by **bphodges@gmail.com** (Gmail) → secret `HILL_REFRESH_TOKEN`. Google only lets the owner's own account deploy a script, which is why the Hill needs its own token.
+- The Google Cloud project is **sbtc-deploy** (on turf2050), app **SBTC Deploy**, user type **External**.
+- ⚠️ While the app is in **Testing**, the Gmail token **expires after 7 days** (about Dec 6). Fix it for good: Google Auth Platform → **Branding** (fill in what's missing) → **Audience → Publish app** → make a new Gmail token in the OAuth Playground → update the `HILL_REFRESH_TOKEN` secret. Tokens made after publishing don't expire. If the Hill deploy fails with `invalid_grant`, this is why.
+- Paste mistakes the deploy now forgives: stray spaces, line breaks and quotes around secrets.
+
 ## 1. Turn on the Apps Script API (each owning account)
 Go to **script.google.com/home/usersettings** (signed in as the owner) and switch **Google Apps Script API** to **On**.
 
