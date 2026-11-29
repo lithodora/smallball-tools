@@ -5334,11 +5334,11 @@ function botChannelOf_(url) {
   let cid = ''; try { const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); if (r.getResponseCode() === 200) cid = norm_(JSON.parse(r.getContentText()).channel_id); } catch (e) { }
   cache.put(key, cid, 21600); return cid;
 }
-function botSend_(cid, body) {
+function botSend_(cid, body, why) {
   const pr = PropertiesService.getScriptProperties(), secret = norm_(pr.getProperty('BOT_SECRET'));
-  if (!secret || !cid) return 0;
+  if (!secret || !cid) { if (why) why.text = !secret ? 'no shared secret saved' : 'no channel found'; return 0; }
   const worker = norm_(pr.getProperty('BOT_WORKER_URL')) || 'https://smallball-bot.bamafan425.workers.dev';
-  try { return UrlFetchApp.fetch(worker.replace(/\/$/, '') + '/send', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify({ secret: secret, channel_id: cid, body: body }) }).getResponseCode(); } catch (e) { return 0; }
+  try { const r = UrlFetchApp.fetch(worker.replace(/\/$/, '') + '/send', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify({ secret: secret, channel_id: cid, body: body }) }); if (why) why.text = r.getContentText().slice(0, 200); return r.getResponseCode(); } catch (e) { if (why) why.text = String(e); return 0; }
 }
 function adminBotPostHillPanel() {
   const ui = SpreadsheetApp.getUi(), C = cfg_();
@@ -5353,8 +5353,8 @@ function adminBotPostHillPanel() {
       { type: 2, style: 1, label: 'Shop', emoji: { name: '🛒' }, custom_id: 'hshop' },
       { type: 2, style: 2, label: 'Me', emoji: { name: '💰' }, custom_id: 'hme' },
       { type: 2, style: 2, label: 'Join', emoji: { name: '🎟️' }, custom_id: 'tjoin' }] }] };
-  const code = botSend_(cid, body);
-  ui.alert(code === 200 ? '⛰️ Hill panel posted.' : 'Couldn\'t post it (' + code + '). Is the bot shared secret saved (🤖 menu), and is Spidey Bot in that channel?');
+  const why = {}, code = botSend_(cid, body, why);
+  ui.alert(code === 200 ? '⛰️ Hill panel posted.' : 'Couldn\'t post it (' + code + ': ' + (why.text || '') + ') in channel ' + cid + '.\n\n"not allowed" = the shared secret here doesn\'t match Cloudflare (🤖 menu). "Missing Access" = Spidey Bot can\'t see that channel (give it View Channel + Send Messages there).');
 }
 // 🃏 Feed posts as cards: a colored stripe, a bold title, the rest below. Pings stay above the card so they still
 // ping. CARD_POSTS = false on Config turns it off. Charges, new Aces and the Prop of the Hour go out through the
