@@ -484,10 +484,10 @@ function botSignup_(p, me) {
       const sub = { email: key, discord: me.name, discordId: me.uid, owner: '', club: norm_(p.club_name).slice(0, 60), clubId: norm_(p.club_id).replace(/[^\d]/g, ''), stars: norm_(p.stars), partner: norm_(p.partner) };
       const saved = myClubs_(me.uid);
       if (!sub.clubId && saved.length === 1) sub.clubId = norm_(saved[0].ClubID);
-      if (!sub.clubId && saved.length > 1) fail_('Which club? ' + saved.map((r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '`').join(' · ') + '\nTap **🏆 Sign me up** and pick one, or `/signup club_id:` and pick from the list.');
+      if (!sub.clubId && saved.length > 1) fail_('Which club? ' + saved.map((r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '`').join(' · ') + '\nPress the `🏆 Sign me up` button and pick one, or `/signup club_id:` and pick from the list.');
       const sv = saved.find((r) => norm_(r.ClubID) === sub.clubId);
       if (sv) { if (!sub.club) sub.club = norm_(sv.Club); if (sub.stars === '' && norm_(sv.Stars) !== '') sub.stars = norm_(sv.Stars); }
-      if (!sub.clubId && !knownPerson_(key, C).ClubID) fail_('We don\'t have a club on record for you yet. Tap **🏆 Sign me up** and type your club ID (the number on your SmallBall club page), or use `/signup club_id:12345`.');
+      if (!sub.clubId && !knownPerson_(key, C).ClubID) fail_('We don\'t have a club on record for you yet. Press the `🏆 Sign me up` button and type your club ID (the number on your SmallBall club page), or use `/signup club_id:12345`.');
       if (sub.clubId && !sub.club) { const k = knownPerson_(key, C); if (norm_(k.ClubID) !== sub.clubId) sub.club = botClubName_(sub.clubId); }
       try { register_(sub); }
       catch (err) { log_(key, 'Rejected (Discord)', String(err.message || err)); throw err; }
@@ -520,7 +520,7 @@ function botWithdraw_(p, me) {
       log_(key, 'Withdrew (Discord)', row.Club + ' (' + row.ClubID + ')');
       post_('👋 Withdrew: **@' + esc_(row.Discord) + '** · ' + clubTxt_(row));
       snapshot_();
-      return '👋 Done. **' + esc_(row.Club) + '** is out of the **' + esc_(C.TOURNEY_NAME) + '**. Tap **🏆 Sign me up** any time before sign-ups close to get back in.';
+      return '👋 Done. **' + esc_(row.Club) + '** is out of the **' + esc_(C.TOURNEY_NAME) + '**. Press the `🏆 Sign me up` button any time before sign-ups close to get back in.';
     } finally { lock.releaseLock(); }
   });
 }
@@ -530,7 +530,7 @@ function botEntry_(me) {
     const C = cfg_(), key = botKey_(me.uid, C);
     botMine_(key, me.uid).forEach((r) => lines.push('• **' + esc_(C.TOURNEY_NAME) + '**: ' + esc_(r.Club) + ' (' + norm_(r.ClubID) + ')' + (norm_(r.Stars) !== '' ? ' · ' + r.Stars + '★' : '')));
   }));
-  return lines.length ? '🎟️ Your entries:\n' + lines.join('\n') : 'You\'re not signed up for anything yet. Tap **🏆 Sign me up** in a tournament channel.';
+  return lines.length ? '🎟️ Your entries:\n' + lines.join('\n') : 'You\'re not signed up for anything yet. Press the `🏆 Sign me up` button in a tournament channel.';
 }
 // 🎟️ My clubs: every club a player might bring, saved once to their Discord ID (the Clubs tab, shared by every
 // tournament). /signup and the 🏆 button then offer them as a pick list.
@@ -573,7 +573,7 @@ function botJoin_(p, me) {
   const mine = myClubs_(me.uid);
   return '🎟️ **Your clubs** (' + mine.length + '):\n' + mine.map((r) => '• ' + esc_(r.Club) + ' `' + norm_(r.ClubID) + '`' + (norm_(r.Stars) !== '' ? ' · ' + r.Stars + '★' : '')).join('\n') +
     (bad.length ? '\n⚠️ SmallBall shows no games for ' + bad.join(', ') + ', so those weren\'t saved. Check the number on the club page.' : '') +
-    '\n\nTournaments: tap **🏆 Sign me up** in a tournament channel and pick a club.';
+    '\n\nTournaments: press the `🏆 Sign me up` button in a tournament channel and pick a club.';
 }
 function botMyClubs_(p, me) {
   const rm = norm_(p.remove).replace(/[^\d]/g, '');
@@ -592,7 +592,7 @@ function botAccount_(me) {
     const C = cfg_(), key = botKey_(me.uid, C), cl = when_(C.SIGNUP_CLOSE, C), open = !stateGet_() && !(cl && Date.now() >= cl);
     botMine_(key, me.uid).forEach((r) => ent.push('• **' + esc_(C.TOURNEY_NAME) + '**: ' + esc_(r.Club) + ' `' + norm_(r.ClubID) + '`' + (open && cl ? ' · sign-ups close ' + ts_(cl) : !open ? ' · 🎲 bracket drawn' : '')));
   }));
-  return '🎟️ **Clubs:** ' + (clubs.length ? clubs.map((r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '`' + (norm_(r.Stars) !== '' ? ' ' + r.Stars + '★' : '')).join(' · ') : '*none saved yet: tap ➕ Add club*') +
+  return '🎟️ **Clubs:** ' + (clubs.length ? clubs.map((r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '`' + (norm_(r.Stars) !== '' ? ' ' + r.Stars + '★' : '')).join(' · ') : '*none saved yet: press the `➕ Add club` button*') +
     '\n🏆 **Tournaments:** ' + (ent.length ? '\n' + ent.join('\n') : '*not signed up for anything right now*');
 }
 // 🤖 Menu: post the 🎟️ Join SmallBall panel (one tap to save your clubs and step onto the Hill) in any channel.
@@ -602,7 +602,7 @@ function adminBotPostJoin() {
     if (r.getSelectedButton() !== ui.Button.OK) return '';
     const cid = norm_(r.getResponseText()).replace(/[^\d]/g, ''); if (!/^\d{15,21}$/.test(cid)) return 'That isn\'t a channel ID (a long number).';
     const body = { content: '', allowed_mentions: { parse: [] },
-      embeds: [{ color: 0x2ECC71, title: '🪪 My SBTC Account', description: '**SmallBall Tournament Central**: tournaments, ⛰️ Hold the Hill, the 🌱 Farm and the sportsbook, all on one account.\n\n🪪 **My Account**: your clubs, your Hill spot, Brawl Bucks, items and tournament entries, with buttons to add or remove clubs, join the Hill and manage entries.\n🎟️ **New here? Join**: type your club IDs once (and pick a club for the Hill if you want in). Done.\n\nAfter that: 🏆 tap **Sign me up** in a tournament channel and pick your club · ⛰️ use the Hill panel or `/charge` `/bet` `/item`\n\n-# Only you see your account.' }],
+      embeds: [{ color: 0x2ECC71, title: '🪪 My SBTC Account', description: '**SmallBall Tournament Central**: tournaments, ⛰️ Hold the Hill, the 🌱 Farm and the sportsbook, all on one account. Use the buttons below this message; only you see your account.\n\n`🪪 My Account` shows your clubs, Hill spot, Brawl Bucks, items and tournament entries, with buttons to add or remove clubs, join the Hill and manage entries.\n`🎟️ New here? Join` saves your club IDs once (and puts a club on the Hill if you want).\n`❓ How it works` walks you through everything.\n\n-# Then: the `🏆 Sign me up` button in a tournament channel · the Hill panel\'s buttons, or `/charge` `/bet` `/item`.' }],
       components: [{ type: 1, components: [
         { type: 2, style: 1, label: 'My Account', emoji: { name: '🪪' }, custom_id: 'acct' },
         { type: 2, style: 3, label: 'New here? Join', emoji: { name: '🎟️' }, custom_id: 'tjoin' },
@@ -632,7 +632,7 @@ function adminBotPostButton() {
     const cid = botChannel_(C); if (!cid) return 'Couldn\'t find this tournament\'s channel from its webhook.';
     const cl = when_(C.SIGNUP_CLOSE, C);
     const body = { content: '', allowed_mentions: { parse: [] },
-      embeds: [{ color: 0xF5B301, title: '🏆 ' + norm_(C.TOURNEY_NAME) + ': sign-ups are open', description: 'Tap **🏆 Sign me up** and pick your club. New here? It asks for your club ID once and remembers it.\n\nOnly you see the reply. `/withdraw` takes you back out.' + (cl ? '\n\n⏰ Sign-ups close ' + ts_(cl) + ' (' + tsR_(cl) + ').' : '') }],
+      embeds: [{ color: 0xF5B301, title: '🏆 ' + norm_(C.TOURNEY_NAME) + ': sign-ups are open', description: 'Press the `🏆 Sign me up` button and pick your club. New here? It asks for your club ID once and remembers it.\n\nOnly you see the reply. `/withdraw` takes you back out.' + (cl ? '\n\n⏰ Sign-ups close ' + ts_(cl) + ' (' + tsR_(cl) + ').' : '') }],
       components: [{ type: 1, components: [
         { type: 2, style: 3, label: 'Sign me up', emoji: { name: '🏆' }, custom_id: 'tsignup' },
         { type: 2, style: 2, label: 'My entry', emoji: { name: '🎟️' }, custom_id: 'tentry' },

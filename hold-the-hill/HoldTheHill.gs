@@ -5230,7 +5230,7 @@ function hillBotReply_(appId, token, content, comps) {
 // Your Google account on the Hill, from your Discord user ID (either ladder).
 function hillBotEmail_(uid) {
   const hit = ownerRows_().rows.find(function (r) { return norm_(r.DiscordID).replace(/\D/g, '') === uid; });
-  if (!hit) fail_('You\'re not on the Hill yet. Tap **🎟️ Join** (or `/join clubs:12345 hill_club:12345 stars:8`) to step on. Already on it from the form? Send the Master Form once with **🔔 Update my Discord ID** to link this Discord.');
+  if (!hit) fail_('You\'re not on the Hill yet. Press the `🎟️ Join` button (or `/join clubs:12345 hill_club:12345 stars:8`) to step on. Already on it from the form? Send the Master Form once with **🔔 Update my Discord ID** to link this Discord.');
   return lc_(acct_(hit.Email));
 }
 // Run a form action as this player and turn the outcome into the private reply.
@@ -5314,7 +5314,7 @@ function hillBotChargeMenu_(email) {
       });
     });
   });
-  if (!mine.length) fail_('You\'re not on the Hill yet. Tap 🎟️ Join first.');
+  if (!mine.length) fail_('You\'re not on the Hill yet. Press the `🎟️ Join` button first.');
   return { content: '🥊 **Who are you charging?**' + (notes.length ? '\n' + notes.join('\n') : '') + (btns.length ? '\n-# 🪜 = one spot past your reach: needs a Ladder Jump.' : '\nNobody is in reach right now.'), components: btnRows_(btns.slice(0, 25)) };
 }
 // Picked a target: offer the items you hold that could go on this charge, or charge straight away.
@@ -5347,7 +5347,7 @@ function adminBotPostHillPanel() {
   if (r.getSelectedButton() !== ui.Button.OK) return;
   const cid = norm_(r.getResponseText()).replace(/\D/g, '') || botChannelOf_(norm_(C.DISCORD_WEBHOOK_URL));
   const body = { content: '', allowed_mentions: { parse: [] },
-    embeds: [{ color: 0xF5B301, title: '⛰️ Hold the Hill', description: 'Tap and play. Only you see the replies.\n\n🥊 **Charge**: pick who you\'re charging from who\'s in reach\n🎰 **Bet**: today\'s lines, pick one and set a stake (0 = your free bet)\n🛒 **Shop**: buy an item with Brawl Bucks\n💰 **Me**: your Brawl Bucks, items, fight and recovery\n🎟️ **Join**: new here? Step onto the Hill (6★ and under → 🌱 Farm)\n\n-# Same rules as the Master Form, which still works too.' }],
+    embeds: [{ color: 0xF5B301, title: '⛰️ Hold the Hill', description: 'Use the buttons below this message. Only you see the replies.\n\n`🥊 Charge` picks who you\'re charging from who\'s in reach\n`🎰 Bet` shows today\'s lines: pick one, set a stake (0 = your free bet)\n`🛒 Shop` buys an item with Brawl Bucks\n`💰 Me` opens your account: spot, Brawl Bucks, items, fight, recovery\n`🎟️ Join` puts you on the Hill (6★ and under → 🌱 Farm)\n`❓ How it works` walks you through it\n\n-# Same rules as the Master Form, which still works too.' }],
     components: [{ type: 1, components: [
       { type: 2, style: 4, label: 'Charge', emoji: { name: '🥊' }, custom_id: 'hcharge' },
       { type: 2, style: 3, label: 'Bet', emoji: { name: '🎰' }, custom_id: 'hbet' },
@@ -5422,7 +5422,7 @@ function hillBotRun_(p) {
   if (p.action === 'join') return hillBotJoin_(p, uid);
   if (p.action === 'account') {   // 🪪 the Hill part of My SBTC Account (no error when you're not on it)
     const on = ownerRows_().rows.find(function (r) { return norm_(r.DiscordID).replace(/\D/g, '') === uid; });
-    return on ? { content: hillBotMe_(lc_(acct_(on.Email))), components: [], onHill: true } : { content: '⛰️ **Hill:** *not on it yet: tap ⛰️ Join the Hill*', components: [], onHill: false };
+    return on ? { content: hillBotMe_(lc_(acct_(on.Email))), components: [], onHill: true } : { content: '⛰️ **Hill:** *not on it yet: press the `⛰️ Join the Hill` button*', components: [], onHill: false };
   }
   const email = hillBotEmail_(uid);
   if (p.action === 'charge_menu') return hillBotChargeMenu_(email);
