@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.58.2
+// @version      1.58.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.58.2";   // filled in by the build
+  const KIT_VERSION = "1.58.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1303,6 +1303,9 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.58.3", d: "Nov 29", items: [
+      "🔴 In the Full layout, SmallBall's LIVE badge moves to the bottom-left corner of the park, just inside the left wing, instead of sitting on top of the wing's header.",
+    ] },
     { v: "1.58.2", d: "Nov 29", items: [
       "↕ Taller wings: Wing height goes up to 200% of the player, and Wing top can move the wings up above the player (−80%) as well as down.",
     ] },
@@ -2551,6 +2554,7 @@ const SBX_TABLET = true;
 html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
 #sbx-cast.jumbo .jt-wing > *{zoom:var(--jbz,1)}
+html.sbx-wdash .stage-wrap #live-badge{position:absolute!important;left:calc(var(--sbx-picl,0px) + 12px)!important;right:auto!important;top:auto!important;bottom:14px!important;transform:none!important;z-index:25!important;margin:0!important}
 #sbx-wl-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 7px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#ffd24d,#f59e0b);color:#1b1300;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.25) inset;animation:wlGlow 2.6s ease-in-out infinite}
 #sbx-wl-btn span{writing-mode:vertical-rl;transform:rotate(180deg)}#sbx-wl-btn i{font-style:normal;font-size:15px}#sbx-wl-btn:hover,#sbx-wl-btn.on{padding-left:11px;filter:brightness(1.08)}
 @keyframes wlGlow{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 0 rgba(255,194,61,.0)}50%{box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 18px 3px rgba(255,194,61,.55)}}
@@ -3038,7 +3042,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // the player's own controls in the blur (speed, size, live badge…) stay uncovered: the wing stops above or below them
     const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] };
     for (const el of sw.querySelectorAll("button, a, input, select, [id], [class*='ctrl'], [class*='speed']")) {
-      if (el.id === "rv-share" || el.closest("#sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
+      if (el.id === "rv-share" || el.id === "live-badge" || el.closest("#live-badge, #sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
       const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.width > r0.width * 0.5 || getComputedStyle(el).visibility === "hidden") continue;
       for (const k of ["l", "r"]) {
         if (b.right <= zone[k][0] || b.left >= zone[k][1]) continue;
@@ -3051,6 +3055,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (wL >= 150 && wR >= 150) {
       document.getElementById("sbx-cw-strip")?.remove();
       document.documentElement.classList.add("sbx-wdash");
+      // SmallBall's LIVE badge moves to the park's bottom-left corner, just inside where the left wing ends
+      const pl = Math.max(0, Math.round(pe.L - r0.left)) + "px"; if (sw.style.getPropertyValue("--sbx-picl") !== pl) sw.style.setProperty("--sbx-picl", pl);
       const LY = wlGet(), edit = WLE.on;
       // both wings the same height: your wing top (a share of the player's height) and wing height
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
