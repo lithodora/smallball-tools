@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.56.1
+// @version      1.57.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.56.1";   // filled in by the build
+  const KIT_VERSION = "1.57.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1303,6 +1303,10 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.57.0", d: "Nov 29", items: [
+      "✏️ Watch layouts: a ✏️ Layout button at the bottom left of the game player picks one of three modes. 📡 SmallCast is the classic panel. 🟦 Scoreboard puts the video board and play by play beside SmallBall's scoreboard. 🟩 Full adds big wings out to the screen edges.",
+      "✏️ Tune it to your screen: sliders for the scoreboard boxes, wing text size and each wing's width, plus drag handles on the wings. Each zoom level and window size keeps its own layout, so 75% and 100% can look different.",
+    ] },
     { v: "1.56.1", d: "Nov 29", items: [
       "🏆 Tournament games stand out while you watch. Each tournament gets its own colors. Games on the air get a glowing 🔴 ON AIR card with a 📺 Watch button, open matches get an ⏳ Up next card, and finished tournament games get a gradient row and a badge in Final scores.",
     ] },
@@ -2312,7 +2316,18 @@ const SBX_TABLET = true;
   // never runs ahead of the picture: no spoilers. "Coming in" uses only games played before this one.
   const onWatch = () => location.pathname === "/training" && /[?&](watch|game)=\d+/.test(location.search);
   const CAST_FOLD = "sbx-cast-fold", CAST_TAB = "sbx-cast-tab", CAST_PLACE = "sbx-cast-place", CAST_POS = "sbx-cast-pos";
-  const castPlace = () => { try { return localStorage.getItem(CAST_PLACE) || "jumbo"; } catch (_) { return "jumbo"; } };
+  // 📺 Watch modes. SmallCast: the classic panel (above, below, floating or on the board). Scoreboard: SmallCast's
+  // video board and play by play in the player beside SmallBall's scoreboard. Full: that plus the big wings out to
+  // the screen edges. The mode and the tuning (text size, wing widths, box size) are kept per zoom level and window
+  // width, so 75% and 100% each keep their own layout. ✏️ Layout (bottom left of the player) changes them.
+  const WL_KEY = "sbx-watch-layouts", WL_DEF = { mode: "full", text: 1, wl: 1, wr: 1, box: 1 };
+  const wlKey = () => Math.round((window.devicePixelRatio || 1) * 100) + "@" + Math.round((window.outerWidth || screen.width) / 100) * 100;
+  function wlAll() { try { return JSON.parse(localStorage.getItem(WL_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  function wlGet() { const A = wlAll(), k = wlKey(); return { ...WL_DEF, ...(A._last || {}), ...(A[k] || {}) }; }
+  function wlSet(patch) { const A = wlAll(), k = wlKey(), v = { ...WL_DEF, ...(A._last || {}), ...(A[k] || {}), ...patch }; A[k] = v; A._last = { mode: v.mode }; try { localStorage.setItem(WL_KEY, JSON.stringify(A)); } catch (_) {} return v; }
+  const castMode = () => wlGet().mode;
+  const castPlace = () => { const m = castMode(); if (m !== "cast") return "jumbo"; let p = "below"; try { p = localStorage.getItem(CAST_PLACE) || "below"; } catch (_) {} return p === "jumbo" ? "below" : p; };
+  function castSetPlace(pl) { if (pl === "jumbo") wlSet({ mode: castMode() === "full" ? "full" : "board" }); else { wlSet({ mode: "cast" }); try { localStorage.setItem(CAST_PLACE, pl); } catch (_) {} } }
   // The SmallCast mark: a ball sending out a signal, and the name in two colors.
   const CAST_MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 6.5a12 12 0 0 1 0 19" fill="none" stroke="#ffc23d" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M20 10a7.5 7.5 0 0 1 0 12" fill="none" stroke="#ffc23d" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="16" r="8" fill="#fff"/><path d="M6 10.5c2.2 3 2.2 8 0 11M16 10.5c-2.2 3-2.2 8 0 11" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="1.6 1.4"/></svg>';
   const castLogo = (cls) => `<span class="sc-logo ${cls || ""}">${CAST_MARK}<b>SMALL</b><i>CAST</i></span>`;
@@ -2516,8 +2531,21 @@ const SBX_TABLET = true;
 .sbx-gut .ch.pro{background:#3b2a05;color:#fde68a}.sbx-gut .ch.hill{background:#3f0d16;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
 html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
-#sbx-cast.sbx-indash{display:none!important}
-.sbx-gut.sbx-dash{padding:10px;gap:8px;border-radius:14px;background:linear-gradient(#0b1220f2,#070b14f5);backdrop-filter:blur(6px)}
+#sbx-cast.jumbo .jt-wing > *{zoom:var(--jbz,1)}
+#sbx-wl-btn{position:absolute;left:8px;bottom:8px;z-index:30;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border:0;border-radius:999px;background:rgba(11,18,32,.82);color:#fde68a;font:800 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 0 0 1px rgba(255,194,61,.55),0 4px 12px rgba(0,0,0,.4);backdrop-filter:blur(4px)}
+#sbx-wl-btn:hover,#sbx-wl-btn.on{background:#ffc23d;color:#1b1300}
+#sbx-wl-ed{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483100;width:min(560px,94vw);background:#0b1220;color:#e5e7eb;border-radius:16px;padding:14px 16px;font:13px/1.4 system-ui,sans-serif;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px #ffc23d}
+#sbx-wl-ed .wl-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}#sbx-wl-ed .wl-h b{font-size:15px;color:#fde68a}#sbx-wl-ed .wl-h span{font-size:12px;color:#94a3b8}#sbx-wl-ed .wl-h span b{font-size:12px;color:#e5e7eb}
+#sbx-wl-ed .wl-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+#sbx-wl-ed .wl-m button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:3px;padding:10px;border-radius:12px;background:#111a2e;box-shadow:inset 0 0 0 1px #1e293b}#sbx-wl-ed .wl-m button i{font-style:normal;font-size:20px}#sbx-wl-ed .wl-m button b{font-size:14px}#sbx-wl-ed .wl-m button small{font-size:11px;color:#94a3b8;line-height:1.3}
+#sbx-wl-ed .wl-m button.on{background:linear-gradient(135deg,#3b2a05,#1b1300);box-shadow:inset 0 0 0 2px #ffc23d}#sbx-wl-ed .wl-m button.on b{color:#fde68a}
+#sbx-wl-ed .wl-s{display:grid;grid-template-columns:150px 1fr 46px;align-items:center;gap:10px;margin:6px 0}#sbx-wl-ed .wl-s input{accent-color:#ffc23d;width:100%}#sbx-wl-ed .wl-s output{text-align:right;font-weight:800;color:#fde68a}
+#sbx-wl-ed .wl-tip{font-size:12px;color:#94a3b8;margin:6px 0}
+#sbx-wl-ed .wl-b{display:flex;justify-content:space-between;margin-top:10px}#sbx-wl-ed .wl-b button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:#1e293b;font-weight:800}#sbx-wl-ed .wl-b button.go{background:#ffc23d;color:#1b1300}
+.sbx-dash.wedit{box-shadow:0 0 0 2px #ffc23d,0 10px 30px rgba(0,0,0,.4)!important}
+.sbx-dash .wdrag{position:absolute;top:0;bottom:0;width:16px;cursor:ew-resize;display:flex;align-items:center;justify-content:center;background:linear-gradient(90deg,transparent,rgba(255,194,61,.35),transparent);z-index:5;touch-action:none}.sbx-dash .wdrag.l{right:-2px}.sbx-dash .wdrag.r{left:-2px}
+.sbx-dash .wdrag i{font-style:normal;background:#ffc23d;color:#1b1300;border-radius:999px;padding:6px 3px;font-weight:900;font-size:12px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.sbx-gut.sbx-dash{position:absolute;padding:10px;gap:8px;border-radius:14px;background:linear-gradient(#0b1220f2,#070b14f5);backdrop-filter:blur(6px)}
 .sbx-dash .box.wcast{padding:0!important;background:none!important;border:0!important;flex:none}.sbx-dash .wcast .jt-wing{border-radius:10px;padding:8px 11px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
 .sbx-dash .wcast .jt-l{align-items:center;text-align:center}.sbx-dash .wcast .jt-show{font-size:30px}.sbx-dash .wcast .jt-bat b{font-size:16px}
 .sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:thin;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
@@ -2638,7 +2666,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
         else if (b.dataset.cradio != null) document.getElementById("sbx-radio-launch")?.click();
         else if (b.dataset.cbc != null) document.getElementById("tk-launch")?.click();
         else if (b.dataset.cbox) bs_boxOpen(Number(b.dataset.cbox));
-        else if (b.dataset.cplace) { try { localStorage.setItem(CAST_PLACE, b.dataset.cplace); } catch (_) {} CAST.sig = ""; castPaint(); }
+        else if (b.dataset.cplace) { castSetPlace(b.dataset.cplace); CAST.sig = ""; castPaint(); }
       });
       // Floating: drag it by its title bar; it remembers where you left it.
       el.addEventListener("pointerdown", (e) => {
@@ -2678,7 +2706,11 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
     if (place === "jumbo") {
       const sw = sw0; if (el.parentNode !== sw) sw.appendChild(el);
       const cols = jl === "both" ? `${Math.round(roomL)}px ${Math.round(B.w + 12)}px minmax(0,1fr)` : jl === "right" ? `${Math.round(B.x + B.w)}px minmax(0,.8fr) minmax(0,1fr)` : `minmax(0,.8fr) minmax(0,1fr) ${Math.round(B.W - B.x - 12)}px`;
-      const st = `left:6px;right:6px;top:${Math.round(B.y)}px;height:${Math.round(B.h)}px;grid-template-columns:${cols};--pl:${Math.round(jl === "right" ? B.pr : B.pl)}px;--pr:${Math.round(jl === "left" ? B.pl : B.pr)}px`;
+      const bz = Math.max(0.6, Math.min(1.8, wlGet().box || 1)), bh = Math.min(B.H * 0.45, B.h * bz);
+      // Full mode: the wings cover the blur beside the park, so the boxes keep to the park's picture
+      let ins = 0; if (castMode() === "full") { const rr = sw0.getBoundingClientRect(), pe = picEdges(rr); ins = Math.max(0, Math.round(pe.L - rr.left - 3)); }
+      const cols2 = ins && jl === "both" ? `${Math.max(90, Math.round(roomL - ins))}px ${Math.round(B.w + 12)}px minmax(0,1fr)` : cols;
+      const st = `left:${6 + ins}px;right:${6 + ins}px;top:${Math.round(B.y)}px;height:${Math.round(bh)}px;--jbz:${bz.toFixed(2)};grid-template-columns:${cols2};--pl:${Math.round(jl === "right" ? B.pr : B.pl)}px;--pr:${Math.round(jl === "left" ? B.pl : B.pr)}px`;
       el.dataset.jl = jl;
       if (el.dataset.bst !== st) { el.dataset.bst = st; el.style.cssText = st; }
     }
@@ -2699,7 +2731,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
       else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     }
     let fold = false, tab = "game"; try { fold = localStorage.getItem(CAST_FOLD) === "1"; tab = localStorage.getItem(CAST_TAB) || "game"; } catch (_) {}
-    const sig = [place, el.dataset.bst || "", C.jumbo ? C.jumbo.txt : "", place === "jumbo" && Math.floor(Date.now() / 1000) % 30 < 5, fold, tab, C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, !!C.coming, !!C.meta, !!document.getElementById("sbx-radio-launch"), !!document.getElementById("tk-launch")].join("|");
+    const sig = [place, JSON.stringify(wlGet()), WLE.on, el.dataset.bst || "", C.jumbo ? C.jumbo.txt : "", place === "jumbo" && Math.floor(Date.now() / 1000) % 30 < 5, fold, tab, C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, !!C.coming, !!C.meta, !!document.getElementById("sbx-radio-launch"), !!document.getElementById("tk-launch")].join("|");
     if (sig === C.sig) return; C.sig = sig;
     el.classList.toggle("fold", fold);
     const M = C.meta || {}, A = M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), H = M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim();
@@ -2710,7 +2742,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
       (C.final && C.gid ? `<button type="button" data-cbox="${C.gid}">📰 Box score</button>` : "") +
       `<span class="cpl" title="Where SmallCast sits">${[["above", "⬆ Above"], ["below", "⬇ Below"], ["float", "🪟 Float"], ["board", "🏟 With the board"], ["jumbo", "📺 Jumbotron"]].map(([k, l]) => `<button type="button" data-cplace="${k}" class="${place === k ? "on" : ""}">${l}</button>`).join("")}</span>` +
       `<button type="button" data-cfold title="${fold ? "Show" : "Hide"} SmallCast">${fold ? "▾ Show" : "▴ Hide"}</button></div>`;
-    if (fold && place !== "board" && place !== "jumbo") { castWings(place === "float" ? null : A); el.innerHTML = head; return; }
+    if (fold && place !== "board" && place !== "jumbo") { castWings(null); el.innerHTML = head; return; }
     // Line score: the halves we've seen, plus any played before you tuned in (read from the play-by-play).
     const runsIn = {}, hits = [0, 0], ks = [0, 0];
     for (const e of C.ev) {
@@ -2761,15 +2793,14 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
       const left = J ? `<div class="jt-show jt-${J.k}">${esc(J.txt)}</div>` : brand ? `<div class="jt-brand">${castLogo("big")}<div class="jt-tag">EVERY PITCH · NO SPOILERS</div></div>`
         : `<div class="jt-bat">${C.final ? `<div class="jt-lbl">FINAL</div><b>${esc(A)} ${C.score[0]} · ${esc(H)} ${C.score[1]}</b>` : cur ? `<div class="jt-lbl">NOW BATTING</div><b>${cur}</b>` : `<div class="jt-lbl">📡 SMALLCAST</div><b>${esc(A)} at ${esc(H)}</b>`}<div class="jt-k">K: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · ⚡${C.fast} mph` : ""}</div></div>`;
       const pbp = evs.slice(-14).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>';
-      if (castWings(A, { l: left, pbp, plBtns }) === "dash") { el.innerHTML = ""; el.classList.add("sbx-indash"); return; }
-      el.classList.remove("sbx-indash");
+      castWings(castMode() === "full" ? A : null);
       const jl = el.dataset.jl || "both", wl = `<div class="jt-wing jt-l">${left}</div>`;
       el.innerHTML = (jl === "right" ? `<div></div>${wl}` : jl === "left" ? wl : `${wl}<div></div>`) + `<div class="jt-wing jt-r"><div class="jt-top">${castLogo("sm")}<span class="jt-lbl">PLAY BY PLAY</span>${plBtns}</div>${evs.slice(-n).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>'}</div>` + (jl === "left" ? "<div></div>" : "");
       el.classList.toggle("jt-one", jl !== "both");
       return;
     }
     if (place === "board") {
-      castWings(A); el.classList.remove("sbx-indash");
+      castWings(null);
       const last = evs[evs.length - 1], cur = C.batter ? `${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)} ${(day[C.batter] || []).map(pillOf).join("")}` : "";
       // What the board leaves out: who's up and how his day's gone, the last few plays, the strikeouts.
       const more = fold, recent = evs.slice(-(more ? 12 : 4)).reverse();
@@ -2779,7 +2810,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
         `<div class="ob-k">Strikeouts pitched: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · fastest ${C.fast} mph` : ""}</div>`;
       return;
     }
-    el.classList.remove("sbx-indash"); castWings(place === "float" ? null : A);   // above or below: the league strip still shows (it's about other games)
+    castWings(null);
     el.innerHTML = head + `<div class="body"><div class="grid"><div><div class="box">${ls}${situ}${staff}</div>${cin}</div><div class="box">${tabs}${pane}</div></div></div>`;
   }
   // 📡 SmallCast wings: when SmallCast lives in the picture (Jumbotron or With the board), the empty page beside the
@@ -2804,7 +2835,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wt = e.target.closest("[data-wtab]"); if (wt) { e.preventDefault(); const [sd, j] = wt.dataset.wtab.split(":"); ROT["w" + sd] = +j; ROT.hold["w" + sd] = Date.now(); wingsRepaint("w" + sd); return; }
-    const pl = e.target.closest("[data-cplace]"); if (pl) { const sc = document.querySelector(`#sbx-cast [data-cplace="${pl.dataset.cplace}"]`); if (sc) { sc.click(); return; } try { localStorage.setItem(CAST_PLACE, pl.dataset.cplace); } catch (_) {} if (CAST) { CAST.sig = ""; castPaint(); } return; }
+    const pl = e.target.closest("[data-cplace]"); if (pl) { castSetPlace(pl.dataset.cplace); if (CAST) { CAST.sig = ""; castPaint(); } return; }
     const ar = e.target.closest("[data-rot]"); if (!ar) return;
     e.preventDefault(); const [k, dir] = ar.dataset.rot.split(":"); ROT[k] += dir === "n" ? 1 : -1; ROT.hold[k] = Date.now(); wingsRepaint(k);
   }
@@ -2829,7 +2860,7 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
   function wingTools() {
     const has = (id) => !!document.getElementById(id), q = document.getElementById("tk-qthis"), radio = document.getElementById("sbx-radio-launch");
     const b = [["sbx-radio-launch", "📻", "Radio", radio && radio.classList.contains("on") ? "on" : ""], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"],
-      ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
+      ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-wl-btn", "✏️", "Layout"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
     return `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}</div>`;
   }
   // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
@@ -2839,8 +2870,52 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
     const w = Math.min(r0.width, r0.height * aw / ah), L = r0.left + (r0.width - w) / 2;
     return { L: L + 3, R: L + w - 3 };
   }
-  function castWings(A, cast) {
+  const WLE = { on: false };
+  function wlPencil(sw) {
+    let b = document.getElementById("sbx-wl-btn");
+    if (!sw || !onWatch() || !on("cast")) { b?.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.id = "sbx-wl-btn"; b.type = "button"; b.innerHTML = "✏️ <span>Layout</span>"; b.title = "Watch layout: SmallCast, Scoreboard or Full, sized for this zoom";
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); wlEditor(!WLE.on); }); }
+    if (b.parentNode !== sw) sw.appendChild(b);
+  }
+  const wlRepaint = () => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } };
+  function wlEditor(open) {
+    WLE.on = open; let P = document.getElementById("sbx-wl-ed");
+    document.getElementById("sbx-wl-btn")?.classList.toggle("on", open);
+    if (!open) { P?.remove(); wlRepaint(); return; }
+    if (!P) {
+      P = document.createElement("div"); P.id = "sbx-wl-ed"; document.body.appendChild(P);
+      P.addEventListener("click", (e) => {
+        const m = e.target.closest("[data-wlm]"); if (m) { wlSet({ mode: m.dataset.wlm }); wlPaintEd(); wlRepaint(); return; }
+        if (e.target.closest("[data-wlreset]")) { const A = wlAll(); delete A[wlKey()]; try { localStorage.setItem(WL_KEY, JSON.stringify(A)); } catch (_) {} wlPaintEd(); wlRepaint(); return; }
+        if (e.target.closest("[data-wldone]")) wlEditor(false);
+      });
+      P.addEventListener("input", (e) => { const r = e.target.closest("[data-wls]"); if (!r) return; wlSet({ [r.dataset.wls]: +r.value / 100 }); const o = r.parentNode.querySelector("output"); if (o) o.textContent = r.value + "%"; wlRepaint(); });
+    }
+    wlPaintEd(); wlRepaint();
+  }
+  function wlPaintEd() {
+    const P = document.getElementById("sbx-wl-ed"); if (!P) return;
+    const L = wlGet(), z = Math.round((window.devicePixelRatio || 1) * 100), W = Math.round((window.outerWidth || screen.width) / 100) * 100;
+    const modes = [["cast", "📡", "SmallCast", "The classic panel: above, below, floating or on the board"], ["board", "🟦", "Scoreboard", "Video board and play by play inside the player"], ["full", "🟩", "Full", "Scoreboard plus big wings out to the screen edges"]];
+    const sl = (k, label, min, max, show) => show ? `<label class="wl-s"><span>${label}</span><input type="range" min="${min}" max="${max}" step="5" value="${Math.round((L[k] || 1) * 100)}" data-wls="${k}"><output>${Math.round((L[k] || 1) * 100)}%</output></label>` : "";
+    P.innerHTML = `<div class="wl-h"><b>✏️ Watch layout</b><span>Saved for <b>${z}% zoom</b> · ${W}px window</span></div>` +
+      `<div class="wl-m">${modes.map(([k, ic, nm, d]) => `<button type="button" data-wlm="${k}" class="${L.mode === k ? "on" : ""}"><i>${ic}</i><b>${nm}</b><small>${d}</small></button>`).join("")}</div>` +
+      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") +
+      (L.mode === "full" ? `<div class="wl-tip">Or drag the gold handles on the wings' inner edges.</div>` : L.mode === "cast" ? `<div class="wl-tip">Pick where SmallCast sits from the buttons in its title bar.</div>` : "") +
+      `<div class="wl-b"><button type="button" data-wlreset>↺ Reset this zoom</button><button type="button" class="go" data-wldone>Done</button></div>`;
+  }
+  document.addEventListener("pointerdown", (e) => {
+    const hd = e.target.closest(".wdrag"); if (!hd) return;
+    const w = hd.closest(".sbx-dash"), k = w.dataset.side, avail = +w.dataset.avail || 1, x0 = e.clientX, w0 = w.getBoundingClientRect().width;
+    e.preventDefault(); hd.setPointerCapture(e.pointerId);
+    const mv = (ev) => { const nw = k === "l" ? w0 + (ev.clientX - x0) : w0 - (ev.clientX - x0); wlSet({ ["w" + k]: Math.max(0.3, Math.min(1, nw / avail)) }); castWings(CAST ? 1 : null); };
+    const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); wlPaintEd(); };
+    hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
+  }, true);
+  function castWings(A) {
     const sw = document.querySelector(".stage-wrap"), r0 = sw && sw.getBoundingClientRect();
+    wlPencil(sw);
     const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); document.documentElement.classList.remove("sbx-wdash"); return "none"; };
     if (A == null || !on("castwings") || !r0 || r0.width < 300) return gone();
     const vw = document.documentElement.clientWidth || innerWidth, pe = picEdges(r0);
@@ -2865,18 +2940,21 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
     if (wL >= 150 && wR >= 150) {
       document.getElementById("sbx-cw-strip")?.remove();
       document.documentElement.classList.add("sbx-wdash");
-      const C = cast || null;
-      for (const [id, k, head] of [["sbx-cw-l", "l", (C ? `<div class="box wcast"><div class="jt-wing jt-l">${C.l}</div></div>` : `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div>`)],
-        ["sbx-cw-r", "r", (C ? `<div class="box wcast wpbp"><div class="jt-wing jt-r"><div class="jt-top">${castLogo("sm")}<span class="jt-lbl">PLAY BY PLAY</span>${C.plBtns || ""}</div><div class="wpbp-l">${C.pbp}</div></div></div>` : `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span></div>`)]]) {
-        const w = wingBox(id, "sbx-gut sbx-dash", document.body), width = zone[k][1] - zone[k][0], top = cap[k][0], height = cap[k][1] - cap[k][0];
-        // laid out for a 340px panel and scaled to the room (between 62% and 125%); narrower than that, it reflows
-        let BASE = 340, sc = width / BASE; if (sc > 1.25) { sc = 1.25; BASE = width / sc; } if (sc < 0.62) { sc = 0.62; BASE = width / sc; }
-        const st = `left:${(zone[k][0] + scrollX).toFixed(1)}px;top:${(top + scrollY).toFixed(1)}px;width:${BASE.toFixed(1)}px;height:${(height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
+      const LY = wlGet(), edit = WLE.on;
+      for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span></div>`]]) {
+        const w = wingBox(id, "sbx-gut sbx-dash" + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
+        // your width (a share of the room, held at the screen edge) and text size for this zoom
+        const width = Math.max(150, avail * Math.max(0.3, Math.min(1, LY["w" + k] || 1))), x0 = k === "l" ? zone.l[0] : zone.r[1] - width;
+        const top = cap[k][0], height = cap[k][1] - cap[k][0];
+        // laid out for a 340px panel, scaled to the room times your text size; past the limits it reflows instead
+        let sc = Math.max(0.5, Math.min(1.3, width / 340)) * Math.max(0.6, Math.min(1.6, LY.text || 1)); sc = Math.max(0.45, Math.min(2, sc)); const BASE = width / sc;
+        const st = `left:${(x0 + scrollX).toFixed(1)}px;top:${(top + scrollY).toFixed(1)}px;width:${BASE.toFixed(1)}px;height:${(height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
         if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
-        const h = head + wingPanel(k) + (k === "l" ? WING_PANES.ad() + wingTools() : "");
+        w.dataset.avail = String(avail); w.dataset.side = k;
+        const h = head + wingPanel(k) + (k === "l" ? WING_PANES.ad() + wingTools() : "") + (edit ? `<div class="wdrag ${k}" title="Drag to resize"><i>⇔</i></div>` : "");
         if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
       }
-      return C ? "dash" : "side";
+      return "side";
     }
     // Not enough room even over the blur: one strip right under the player.
     document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); document.documentElement.classList.remove("sbx-wdash");
