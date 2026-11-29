@@ -1,5 +1,5 @@
 /**
- * ⛰️ HOLD THE HILL — SmallBall ladder (v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
+ * ⛰️ HOLD THE HILL — SmallBall ladder (v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
  * Google Sheets + Google Form + Discord webhook engine
  * Version 1.1
  *
@@ -2096,7 +2096,7 @@ function ensureItemsForm_(form) {
     const t = it.getTitle();
     if (t === Q.W_STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.WAGER_MAX_PCT, 4.2) + '% of your Brawl Bucks (' + pctOf_(C.WAGER_BIG_PCT, 10) + '% with the commish\'s OK).')
       .setValidation(FormApp.createTextValidation().requireWholeNumber().setHelpText('A whole number of Brawl Bucks').build());
-    if (t === Q.STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Brawl Bucks per bet. Type 0 to use your daily 🎟️ free bet (' + FREE_BET + ' BB on any 🎯 🌙 🎲 bet: keep what you win, lose nothing).');
+    if (t === Q.STAKE) it.asTextItem().setHelpText('Up to ' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Brawl Bucks per bet. Type 0 to use your daily 🎟️ free bet (' + FREE_BET + ' BB on any bet: keep what you win, lose nothing).');
   });
   const action = form.getItems(FormApp.ItemType.MULTIPLE_CHOICE).find(function (i) { return i.getTitle() === Q.ACTION; });
   if (!action) return;
@@ -2932,7 +2932,7 @@ function doBet_(sub, C) {
   const pt = players_();
   const me = ownerMe_(sub.email);
   const label = norm_(sub.f[Q.BET]);
-  const stake = Math.floor(Number(norm_(sub.f[Q.STAKE]).replace(/[^\d]/g, '')));
+  let stake = Math.floor(Number(norm_(sub.f[Q.STAKE]).replace(/[^\d]/g, '')));
   if (stake >= 1) { const cap = betCap_(C, me.Email); if (stake > cap) fail_('The most you can bet right now is **' + cap + ' BB** (' + pctOf_(C.BET_MAX_PCT, 4.2) + '% of your Brawl Bucks, ' + flat_(C) + ' BB max). Bet that or less.'); }
   if (/^🔮 /.test(label)) {
     if (doPotBet_(sub, C, me, label, stake)) return;
@@ -2948,11 +2948,11 @@ function doBet_(sub, C) {
     const f = futChoices_().find(function (o) { return o.label === label; });
     if (!f) fail_('Those futures odds have moved since you loaded the form. Reload it and pick again.');
     if (f.pick === lc_(me.Email)) fail_('Futures: No betting on yourself or your own games: that’s what 🤝 head-to-head wagers are for.');
-    if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck.');
-    const brf = bankrolls_(C), havef = (lc_(me.Email) in brf.bank) ? brf.bank[lc_(me.Email)] : brf.base;
-    if (stake > havef) fail_('You only have ' + havef + ' Brawl Bucks available.');
+    const sf = stakeFor_(sub, me, stake); stake = sf.stake;
+    if (!sf.free) { const brf = bankrolls_(C), havef = (lc_(me.Email) in brf.bank) ? brf.bank[lc_(me.Email)] : brf.base;
+      if (stake > havef) fail_('You only have ' + havef + ' Brawl Bucks available.'); }
     const btf = readTable_(SHEETS.BETS);
-    appendObj_(SHEETS.BETS, { BetID: 'B-' + pad_(btf.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
+    appendObj_(SHEETS.BETS, { BetID: (sf.free ? 'FB-' : 'B-') + pad_(btf.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
       ChallengeID: 'FUT-S' + C.SEASON, Market: 'FUT', Pick: f.pick, Odds: f.odds, Stake: stake, Status: 'Open', Profit: '' });
     log_(sub.email, 'Bet', 'Futures ' + f.odds + ' x' + stake);
     if (lc_(C.BOOK_POST_BETS) !== 'false') betAnnounce_(me.Discord, stake, me.Discord + ' to finish Season ' + C.SEASON + ' as the Ace', f.odds, '♠️ Season Ace futures', true);
@@ -2962,11 +2962,11 @@ function doBet_(sub, C) {
   if (!openLines_().some(function (x) { return x.ChallengeID === L.ChallengeID; })) fail_('Betting on ' + L.ChallengeID + ' is closed.');
   const mine = lc_(me.Email) === lc_(L.AwayEmail) ? 'away' : lc_(me.Email) === lc_(L.HomeEmail) ? 'home' : '';
   if (mine) fail_("You're in this game. No betting on yourself or your own games: that's what 🤝 head-to-head wagers are for.");
-  if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck.');
-  const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
-  if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.');
+  const sl = stakeFor_(sub, me, stake); stake = sl.stake;
+  if (!sl.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
+    if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.'); }
   const bt = readTable_(SHEETS.BETS);
-  const bet = { BetID: 'B-' + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
+  const bet = { BetID: (sl.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
     ChallengeID: L.ChallengeID, Market: pick.market, Pick: pick.pick, Odds: pick.odds, Stake: stake, Status: 'Open', Profit: '' };
   appendObj_(SHEETS.BETS, bet);
   log_(sub.email, 'Bet', bet.BetID + ' ' + label + ' x' + stake);
@@ -3047,7 +3047,7 @@ function bookSettle_(c, ar, hr, isVoid) {
         res = ((ar + hr > T) === (b.Pick === 'over')) ? 'Won' : 'Lost';
       }
       b.Status = res;
-      b.Profit = res === 'Won' ? profit_(stake, b.Odds) : res === 'Lost' ? -stake : 0;
+      b.Profit = res === 'Won' ? profit_(stake, b.Odds) : res === 'Lost' && !/^FB-/.test(b.BetID) ? -stake : 0;
       writeRow_(bt, b);
       if (res === 'Won' && (!best || b.Profit > best.Profit)) best = b;
     });
@@ -4000,11 +4000,11 @@ function doPotBet_(sub, C, me, label, stake) {
   if (open) fail_('That charge has already been made, so betting on it is locked.');
   const mine = lc_(me.Email) === L.chEmail ? 'away' : lc_(me.Email) === L.dfEmail ? 'home' : '';
   if (mine) fail_("You're in that matchup. No betting on yourself or your own games: that's what 🤝 head-to-head wagers are for.");
-  if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck.');
-  const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
-  if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.');
+  const sp = stakeFor_(sub, me, stake); stake = sp.stake;
+  if (!sp.free) { const br = bankrolls_(C), have = (lc_(me.Email) in br.bank) ? br.bank[lc_(me.Email)] : br.base;
+    if (stake > have) fail_('You only have ' + have + ' Brawl Bucks available.'); }
   const bt = readTable_(SHEETS.BETS);
-  appendObj_(SHEETS.BETS, { BetID: 'B-' + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
+  appendObj_(SHEETS.BETS, { BetID: (sp.free ? 'FB-' : 'B-') + pad_(bt.rows.length + 1), Placed: now_(), Season: C.SEASON, Email: me.Email, Bettor: norm_(me.Discord),
     ChallengeID: L.key, Market: 'PML', Pick: pick.pick, Odds: pick.odds, Stake: stake, Status: 'Open', Profit: '' });
   log_(sub.email, 'Bet', 'Matchup ' + L.ch + ' @ ' + L.df + ' ' + pick.pick + ' ' + pick.odds + ' x' + stake);
   const hold = Number(C.BOOK_HOLD_HOURS) || 48;
@@ -4020,7 +4020,7 @@ function potSettle_(c, ar, hr, isVoid) {
     if (b.Market !== 'PML' || b.Status !== 'Open' || b.ChallengeID !== key || new Date(b.Placed).getTime() > made) return;
     n++;
     if (isVoid || ar === hr) { b.Status = isVoid ? 'Void' : 'Push'; b.Profit = 0; }
-    else { const w = (ar > hr) === (b.Pick === 'away'); b.Status = w ? 'Won' : 'Lost'; b.Profit = w ? profit_(num_(b.Stake), b.Odds) : -num_(b.Stake); if (w) won++; }
+    else { const w = (ar > hr) === (b.Pick === 'away'); b.Status = w ? 'Won' : 'Lost'; b.Profit = w ? profit_(num_(b.Stake), b.Odds) : /^FB-/.test(b.BetID) ? 0 : -num_(b.Stake); if (w) won++; }
     writeRow_(bt, b);
   });
   return n ? (isVoid ? '🔮 ' + n + ' matchup bet(s) refunded.' : '🔮 ' + n + ' matchup bet(s) settled, ' + won + ' winner(s).') : '';
@@ -4332,7 +4332,7 @@ function dayBoardText_(B) {
   return '## 🌙 Today\'s board · ' + Utilities.formatDate(new Date(B.ends.replace(/T.*/, 'T12:00:00Z')), 'America/Denver', 'EEE MMM d') + '\n' +
     '**Who\'s the Ace at midnight?**\n' + B.ace.map(function (r) { return '> ' + (r.hold ? '♠ ' : r.email === 'field' ? '🎲 ' : '#' + r.rank + ' ') + '**' + esc_(r.name) + '** ' + fmtOdds_(r.odds) + (r.hold ? ' (holds)' : ''); }).join('\n') +
     '\n**🎲 Fun props (YES / NO)**\n' + B.props.map(function (p) { return '> ' + p.q + ': ' + (D[p.key] ? '✅ already hit' : 'YES ' + fmtOdds_(p.yes) + ' · NO ' + fmtOdds_(p.no)); }).join('\n') +
-    '\n🎟️ **Daily free bet:** stake 0 on any 🎯 🌙 🎲 bet (' + FREE_BET + ' BB, nothing to lose). 🎯 A boosted **Prop of the Hour** drops in the Hill feed every hour, 8 AM – 10 PM.' +
+    '\n🎟️ **Daily free bet:** stake 0 on any bet (' + FREE_BET + ' BB, nothing to lose). 🎯 A boosted **Prop of the Hour** drops in the Hill feed every hour, 8 AM – 10 PM.' +
     '\n-# Bet on the Master Form. Props only count games charged after your bet. YES pays the moment it happens, NO pays at midnight. Odds move every hour.';
 }
 
@@ -4463,6 +4463,16 @@ function lastCallTick_(C, B) {
     (top && !titleLive_() ? '🌙 **Ace at midnight:** ' + top + '\n' : '') +
     '🎟️ Haven\'t used today\'s free bet? Stake **0**. It\'s gone at midnight.');
 }
+// 🎟️ The daily free bet works on any sportsbook bet: stake 0 → a FREE_BET stake that costs nothing if it loses.
+// Returns the stake to use and whether it's the free one (bankroll checks are skipped for it).
+function stakeFor_(sub, me, stake) {
+  if (norm_(sub.f[Q.STAKE]) !== '0') {
+    if (!(stake >= 1)) fail_('Enter a stake of at least 1 Brawl Buck (or 0 for your daily 🎟️ free bet).');
+    return { stake: stake, free: false };
+  }
+  if (freeBetUsed_(me.Email, denverDay_(now_()))) fail_('You already used today\'s 🎟️ free bet. A new one is waiting after midnight.');
+  return { stake: FREE_BET, free: true };
+}
 function freeBetUsed_(email, day) {
   const a = lc_(acct_(email));
   return readTable_(SHEETS.BETS).rows.some(function (b) { return /^FB-/.test(b.BetID) && lc_(acct_(b.Email)) === a && denverDay_(new Date(b.Placed)) === day; });
@@ -4479,7 +4489,7 @@ function settleFutures_(C) {
   bt.rows.forEach(function (b) {
     if (b.Market !== 'FUT' || b.Status !== 'Open' || String(b.Season) !== String(C.SEASON)) return;
     b.Status = lc_(b.Pick) === winner ? 'Won' : 'Lost';
-    b.Profit = b.Status === 'Won' ? profit_(num_(b.Stake), b.Odds) : -num_(b.Stake);
+    b.Profit = b.Status === 'Won' ? profit_(num_(b.Stake), b.Odds) : /^FB-/.test(b.BetID) ? 0 : -num_(b.Stake);
     writeRow_(bt, b);
   });
 }
