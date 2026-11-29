@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.51.0
+// @version      1.52.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.51.0";   // filled in by the build
+  const KIT_VERSION = "1.52.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -157,7 +157,7 @@ const SBX_TABLET = true;
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
-    ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad: the squad and the games list as tidy cards (skills and stats in the color-coded star scale)"],
+    ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 Radio button in the game player (Mack and Dewey call the game out loud)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
     ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
@@ -166,7 +166,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "tabs", "selector", "logos", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "tabs", "selector", "logos", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -596,34 +596,23 @@ const SBX_TABLET = true;
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .acts .play, html.sbx-m :is(#sbx-dash, .sbx-tabbody) .acts .trn { min-height: 46px; font-size: 15px; }
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .card { padding: 14px; }
       .sbx-sqc-hide { display: none !important; }
-      #sbx-sqc { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 8px; margin: 8px 0 14px; }
-      #sbx-sqc .sqc { border: 1px solid rgba(127,127,127,.35); border-left: 4px solid var(--e, rgba(127,127,127,.5)); border-radius: 12px; padding: 9px 10px; cursor: pointer; background: rgba(127,127,127,.06); }
-      #sbx-sqc .hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
-      #sbx-sqc .hd .ps { flex: none; min-width: 30px; text-align: center; font: 800 12px/1 system-ui, sans-serif; padding: 5px 6px; border-radius: 7px; background: rgba(127,127,127,.2); }
-      #sbx-sqc .hd .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      #sbx-sqc .hd .sbx-grade { flex: none; margin: 0; }
-      #sbx-sqc .hd .m { flex: none; font-size: 13px; }
-      #sbx-sqc .ks, #sbx-sqc .ss { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
-      #sbx-sqc .k, #sbx-sqc .s { display: inline-flex; align-items: baseline; gap: 3px; padding: 3px 6px; border-radius: 7px; border: 1px solid color-mix(in srgb, var(--c, #888) 55%, transparent); background: color-mix(in srgb, var(--c, #888) 14%, transparent); font-variant-numeric: tabular-nums; }
-      #sbx-sqc .k i, #sbx-sqc .s i { font-style: normal; font-size: 10.5px; font-weight: 700; opacity: .75; }
-      #sbx-sqc .k b, #sbx-sqc .s b { font-size: 13.5px; font-weight: 800; color: var(--c, inherit); }
-      #sbx-sqc .s:not([style]) { border-color: rgba(127,127,127,.3); background: transparent; }
-      #sbx-sqc .sbx-sqc-note { grid-column: 1 / -1; font-size: 11.5px; opacity: .6; }
-      /* 📱 the games list as stacked cards on phones and narrow iPads */
-      @media (max-width: 899px) {
-        html.sbx-gc #t-games table, html.sbx-gc #t-games tbody, html.sbx-gc #t-games tr, html.sbx-gc #t-games td { display: block; width: auto !important; }
-        html.sbx-gc #t-games thead { display: none; }
-        html.sbx-gc #t-games .scroll { overflow: visible; }
-        html.sbx-gc #t-games tbody tr { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; padding: 9px 10px; margin: 0 0 7px; border: 1px solid rgba(127,127,127,.3); border-radius: 12px; }
-        html.sbx-gc #t-games tbody td { padding: 0 !important; border: 0 !important; text-align: left !important; white-space: normal; }
-        html.sbx-gc #t-games tbody td:nth-child(1) { grid-column: 1; grid-row: 1; font-size: 11.5px; opacity: .8; }
-        html.sbx-gc #t-games tbody td:nth-child(2) { grid-column: 1; grid-row: 2; font-weight: 900; font-size: 16px; }
-        html.sbx-gc #t-games tbody td:nth-child(3) { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: 14px; min-width: 0; }
-        html.sbx-gc #t-games tbody td:nth-child(3) span.stars { display: none; }
-        html.sbx-gc #t-games tbody td:nth-child(4) { grid-column: 1 / -1; font-size: 12px; opacity: .75; margin-top: 4px !important; }
-        html.sbx-gc #t-games tbody td:nth-child(5) { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px !important; }
-        html.sbx-gc #t-games tbody td:nth-child(5) :is(a, button) { padding: 6px 10px; border-radius: 999px; border: 1px solid rgba(127,127,127,.4); text-decoration: none; }
-      }
+      #sbx-mdock { position: fixed; left: 10px; bottom: 74px; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
+      #sbx-mdock .pill { display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; border: 2px solid #60a5fa; background: #0b1220; color: #e5e7eb; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
+      #sbx-mdock .pan { display: none; width: min(420px, calc(100vw - 20px)); max-height: min(72vh, calc(100vh - 110px)); background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden; flex-direction: column; }
+      #sbx-mdock.open .pill { display: none; } #sbx-mdock.open .pan { display: flex; }
+      #sbx-mdock .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1f2937; }
+      #sbx-mdock .hd .min { font: 800 13px/1 system-ui, sans-serif; padding: 9px 12px; border-radius: 999px; border: 1px solid #475569; background: #1e293b; color: inherit; cursor: pointer; }
+      #sbx-mdock .body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px 12px; overscroll-behavior: contain; }
+      #sbx-mdock #sbx-tabs { display: flex; flex-wrap: wrap; margin: 0 0 8px; }
+      #sbx-mdock #sbx-dash-wrap { margin: 0; }
+      /* 📱 Phone & iPad squad table: Name stays put while the numbers scroll under it */
+      table.squad.sbx-sqt th, table.squad.sbx-sqt td { padding: 5px 6px; font-size: 13px; }
+      table.squad.sbx-sqt td[data-sqc] { font-weight: 700; }
+      table.squad.sbx-sqt .sqc-stick { position: sticky; left: 0; z-index: 2; background: var(--sqc-bg, #0e1a33); }
+      table.squad.sbx-sqt thead .sqc-stick { z-index: 3; }
+      table.squad.sbx-sqt .sqc-last { box-shadow: 6px 0 8px -6px rgba(0,0,0,.6); }
+      /* 📱 games list: the star row folds to its small badge so the table fits */
+      @media (max-width: 899px) { html.sbx-gc #t-games tbody td:nth-child(3) span.stars { display: none; } }
       html.sbx-m #sbx-dash .card.pmini { padding: 10px 12px; }
       html.sbx-m #sbx-dash .card.pmini > :not(h3):not(.stars):not(.tp):not(.acts):not(.badge.ok) { display: none; }
       html.sbx-m #sbx-dash .card.pmini .tp .tptxt ~ .tptxt, html.sbx-m #sbx-dash .card.pmini .stars .avg { display: none; }
@@ -850,6 +839,29 @@ const SBX_TABLET = true;
     sel.value = value;
   }
 
+  // 🧢 Phone: the club tabs and club cards live in a floating dock (bottom left) instead of the top of every page,
+  // so a team page starts right at the team. Minimized it's one 🧢 Clubs pill; open, a panel that scrolls by itself.
+  const MDOCK_KEY = "sbx-mdock-open";
+  function mdockBody() {
+    let d = document.getElementById("sbx-mdock");
+    if (!(MOBILE && on("mdock")) || /^#\/(login|new)\b/.test(location.hash)) {
+      if (d) { const bar = document.getElementById("sbx-tabs"), w = document.getElementById("sbx-dash-wrap"); bar?.remove(); w?.remove(); d.remove(); }
+      return null;
+    }
+    if (!d) {
+      d = document.createElement("div"); d.id = "sbx-mdock";
+      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b><button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
+      const set = (v) => { try { localStorage.setItem(MDOCK_KEY, v ? "1" : "0"); } catch (_) {} d.classList.toggle("open", v); };
+      d.querySelector(".pill").onclick = () => set(true);
+      d.querySelector(".min").onclick = () => set(false);
+      let open = false; try { open = localStorage.getItem(MDOCK_KEY) === "1"; } catch (_) {}
+      d.classList.toggle("open", open);
+      document.body.appendChild(d);
+      // tapping a club (its tab or card) takes you there: fold the dock out of the way
+      d.querySelector(".body").addEventListener("click", (e) => { if (e.target.closest(".card[data-club], .play, .trn") && !e.target.closest(".pfold")) setTimeout(() => set(false), 50); });
+    }
+    return d.querySelector(".body");
+  }
   function mountTabs() {
     const sel = document.getElementById("who-team");
     if (!sel) return;
@@ -866,7 +878,9 @@ const SBX_TABLET = true;
     const full = !MOBILE && on("dash") && on("tabs");
     const who = sel.closest("#who") || document.getElementById("who");
     const home = full && who ? who : chip;
-    if (home.nextElementSibling !== bar) home.insertAdjacentElement("afterend", bar);
+    const dk = mdockBody();
+    if (dk) { if (bar.parentNode !== dk) dk.prepend(bar); }
+    else if (home.nextElementSibling !== bar) home.insertAdjacentElement("afterend", bar);
     bar.classList.toggle("sbx-full", full && !!who);
     const opts = new Map(Array.from(sel.options).map((o) => [Number(o.value), o.textContent.replace(/\s*-XsT-\s*$/, "").trim()]));
     const want = clubList().filter((id) => opts.has(id));
@@ -882,7 +896,7 @@ const SBX_TABLET = true;
     }).join("");
     bar.insertAdjacentHTML("beforeend", `<button type="button" class="gear" title="Club Kit settings: your clubs and which features are on">⚙</button>`);
     // 📱 Phone: the club tabs fold away behind one "🧢 Clubs" button (remembered in this browser)
-    if (MOBILE && on("tabs")) {
+    if (MOBILE && on("tabs") && !document.getElementById("sbx-mdock")) {
       let tmin = false; try { tmin = localStorage.getItem("sbx-tabs-min") === "1"; } catch (_) {}
       bar.classList.toggle("tabsmin", tmin);
       bar.insertAdjacentHTML("afterbegin", `<button type="button" class="tmin" title="${tmin ? "Show your club tabs" : "Fold the club tabs away"}">${tmin ? "🧢 Clubs ▸" : "▴"}</button>`);
@@ -1109,7 +1123,7 @@ const SBX_TABLET = true;
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
-    ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
+    ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
@@ -1257,6 +1271,10 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.52.0", d: "Nov 29", items: [
+      "📱 <b>Back to SmallBall's own squad table</b>, tuned for phone and iPad: the Name column stays put while you scroll the numbers under it, tighter rows, and the stats join the color-coded star scale (each number colored by where it ranks in the squad; K and E: fewer is better). The games list is SmallBall's table again, with the 10-star rows folded to their small badges so it fits.",
+      "🧢 <b>Phone: a floating Clubs dock</b>: your club tabs and club cards live in a 🧢 Clubs pill at the bottom left instead of the top of every page. Tap it to open the panel (it scrolls on its own), ▾ Minimize to tuck it away; it folds itself when you jump to a club. Switch it off in ⚙ → 🧢 Squad & lineup.",
+    ] },
     { v: "1.51.0", d: "Nov 29", items: [
       "📱 <b>Squad and games, made for phone and iPad</b>: the squad is one card per man instead of a wide table. His position, name (with 🔥🧊 ⚾ badges) and overall star grade on top, then his skills as color-coded star chips and his stats in the same colors (each stat colored by where it ranks in the squad; K and E count the other way). Skills / Stats / All pick what shows; tap a man for his card. The season's games list turns into stacked cards: result, opponent, time and the Watch / Box score buttons. Switch: ⚙ → 🧢 Squad & lineup.",
     ] },
@@ -4246,7 +4264,8 @@ const SBX_TABLET = true;
   function mountDash() {
     const existing = document.getElementById("sbx-dash-wrap");
     if (/^#\/(login|new)\b/.test(location.hash)) { existing?.remove(); return; }
-    if (existing && existing.isConnected) return;
+    const dk0 = mdockBody();
+    if (existing && existing.isConnected) { if (dk0 && existing.parentNode !== dk0) dk0.appendChild(existing); else if (!dk0 && existing.closest("#sbx-mdock")) { const mm = document.querySelector("main"); if (mm) mm.insertAdjacentElement("afterbegin", existing); } return; }
     const main = document.querySelector("main");
     if (!main || !document.getElementById("who-team")) return;
     const wrap = document.createElement("section");
@@ -4254,7 +4273,7 @@ const SBX_TABLET = true;
     let folded = false; if (MOBILE) try { folded = localStorage.getItem(DASH_FOLD) === "1"; } catch (_) {}
     if (folded) wrap.classList.add("collapsed");
     wrap.innerHTML = `<div id="sbx-dash-head"><b class="tog" title="Show or hide">Your clubs <span class="arrow">${folded ? "▸" : "▾"}</span></b><span class="right"><span id="sbx-season"></span>${goodToggle()}<button type="button" id="sbx-dash-refresh">Refresh</button></span></div><div id="sbx-dash"></div>`;
-    main.insertAdjacentElement("afterbegin", wrap);
+    if (dk0) dk0.appendChild(wrap); else main.insertAdjacentElement("afterbegin", wrap);
     wrap.querySelector("#sbx-dash-refresh").onclick = () => buildDash(true);
     wrap.querySelector(".tog").onclick = () => {
       if (!MOBILE && on("dash")) { const s = expSet(); if (s.size) s.clear(); else clubList().forEach((id) => s.add(id)); applyExp(); return; }
@@ -5158,62 +5177,39 @@ const SBX_TABLET = true;
     if (on("hotcold")) hotTags(t, team);
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
   }
-  // 📱 Phone & iPad: the squad as one card per man instead of a table you scroll sideways. Skills keep the
-  // color-coded star scale (1–10★); stats join it: each number is colored by where it ranks in this squad
-  // (top of the squad = the 10★ color, bottom = the 1★ color; K and E count the other way). Tap a card for
-  // SmallBall's own player card. The Skills / Stats / All buttons pick what the cards show.
+  // 📱 Phone & iPad: SmallBall's own squad table, tuned to scroll: the Name column stays put while the
+  // numbers slide under them, the rows are tighter, and the stats join the color-coded star scale: each number is
+  // colored by where it ranks in this squad (top = the 10★ color, bottom = the 1★ color; K and E count the other way).
   const SQC_LOW = new Set(["K", "E", "SO", "CS", "GIDP", "ERA", "WHIP", "L", "BB/9", "H/9", "HR/9"]);
-  const sqcOn = () => (MOBILE || TABLET) && on("sqcards") && innerWidth < 900;
-  // His name as plain text plus the kit's own badges (🔥🧊 ⚾ L), without the site's table styling.
-  function sqcName(td) {
-    if (!td) return "";
-    const c = td.cloneNode(true), bd = Array.from(c.querySelectorAll('[class*="sbx-"]')).filter((el) => !(el.parentElement && el.parentElement.closest('[class*="sbx-"]')));
-    bd.forEach((el) => el.remove());
-    return esc(c.textContent.replace(/\s+/g, " ").trim()) + (bd.length ? " " + bd.map((el) => el.outerHTML).join("") : "");
-  }
+  const sqcOn = () => (MOBILE || TABLET) && on("sqcards");
   function squadCards(t) {
+    document.getElementById("sbx-sqc")?.remove();
     const host = t.closest(".scroll") || t;
-    let box = document.getElementById("sbx-sqc");
-    if (!sqcOn() || host.style.display === "none") { box?.remove(); host.classList.remove("sbx-sqc-hide"); return; }
+    host.classList.remove("sbx-sqc-hide");
+    const onNow = sqcOn();
+    t.classList.toggle("sbx-sqt", onNow);
+    if (!onNow) { for (const td of t.querySelectorAll("td[data-sqc]")) { td.style.color = ""; delete td.dataset.sqc; } return; }
     const hr = t.querySelector("thead tr"); if (!hr) return;
     const heads = Array.from(hr.children).map((th) => th.textContent.replace(/\?/g, "").trim());
     const nameAt = heads.indexOf("Name"); if (nameAt < 0) return;
-    let view = "skills"; try { view = localStorage.getItem(SQUAD_VIEW) || "skills"; } catch (_) {}
+    // sticky cells need a solid background: take the first solid one from the table up to the page
+    if (!t.dataset.sqcBg) { let bg = ""; for (let el = t; el && !bg; el = el.parentElement) { const c = getComputedStyle(el).backgroundColor; if (c && !/rgba\(.*,\s*0\)|transparent/.test(c)) bg = c; } t.dataset.sqcBg = bg || "#0e1a33"; t.style.setProperty("--sqc-bg", t.dataset.sqcBg); }
     const rows = Array.from(t.querySelectorAll("tr.man"));
-    const key = view + "|" + innerWidth + "|" + rows.map((r) => r.textContent).join("¦").length + "|" + t.textContent.length + "|" + rows.map((r) => r.dataset.sbxGrade || "").join(",");
-    if (box && box.dataset.k === key && box.isConnected) return;
-    // columns: skills are "N★" cells, Overall carries the grade badge, the rest after Name are stats
-    const isSkill = (i) => rows.some((r) => r.children[i] && /^\s*\d{1,2}★\s*$/.test(r.children[i].textContent));
-    const cols = heads.map((h, i) => ({ h, i, kind: i <= nameAt ? "" : /^Overall$/i.test(h) ? "ov" : /^(Mood|TP)$/.test(h) ? "meta" : isSkill(i) ? "skill" : "stat" }));
     const num = (td) => { const v = parseFloat(String(td ? td.textContent : "").replace(/[^\d.\-]/g, "")); return isFinite(v) ? v : null; };
-    // squad ranks for each stat column → 1..10 on the star scale
-    const rank = {};
-    cols.filter((c) => c.kind === "stat").forEach((c) => {
-      const vals = rows.map((r) => num(r.children[c.i])).filter((v) => v != null), lo = Math.min(...vals), hi = Math.max(...vals);
-      rank[c.i] = (v) => { if (v == null || !(hi > lo)) return 0; let f = (v - lo) / (hi - lo); if (SQC_LOW.has(c.h)) f = 1 - f; return Math.max(1, Math.min(10, Math.round(1 + f * 9))); };
+    heads.forEach((h, i) => {
+      if (i <= nameAt || /^(Overall|Mood|TP|)$/i.test(h)) return;
+      if (rows.some((r) => r.children[i] && /★/.test(r.children[i].textContent))) return;   // skills already wear their star colors
+      const vals = rows.map((r) => num(r.children[i])).filter((v) => v != null); if (vals.length < 2) return;
+      const lo = Math.min(...vals), hi = Math.max(...vals); if (!(hi > lo)) return;
+      for (const r of rows) {
+        const td = r.children[i], v = num(td); if (!td || v == null) continue;
+        let f = (v - lo) / (hi - lo); if (SQC_LOW.has(h)) f = 1 - f;
+        const c = tierColor(Math.max(1, Math.min(10, Math.round(1 + f * 9))));
+        if (td.dataset.sqc !== c) { td.dataset.sqc = c; td.style.color = c; }
+      }
     });
-    const showSk = view !== "stats", showSt = view !== "skills" || !cols.some((c) => c.kind === "skill");
-    const html = rows.map((r, ri) => {
-      const cell = (i) => r.children[i];
-      const pos = cols.find((c) => /^Pos$/i.test(c.h)), ov = cols.find((c) => c.kind === "ov");
-      const grade = ov && cell(ov.i) && cell(ov.i).querySelector(".sbx-grade") ? cell(ov.i).querySelector(".sbx-grade").outerHTML : r.querySelector(".sbx-grade") ? r.querySelector(".sbx-grade").outerHTML : "";
-      const edge = (r.children[0] && r.children[0].style.boxShadow.match(/#[0-9a-f]{3,6}|rgb\([^)]*\)/i) || [""])[0];
-      const sk = showSk ? cols.filter((c) => c.kind === "skill").map((c) => { const td = cell(c.i), n = parseInt(td ? td.textContent : "", 10); if (!isFinite(n)) return "";
-        const col = tierColor(Math.min(10, n)); return '<span class="k" style="--c:' + col + '"><i>' + esc(c.h) + "</i><b>" + n + "</b></span>"; }).join("") : "";
-      const st = showSt ? cols.filter((c) => c.kind === "stat" && cell(c.i) && cell(c.i).textContent.trim() !== "").map((c) => { const td = cell(c.i), v = num(td), g = rank[c.i] ? rank[c.i](v) : 0;
-        return '<span class="s"' + (g ? ' style="--c:' + tierColor(g) + '"' : "") + "><i>" + esc(c.h) + "</i><b>" + esc(td.textContent.trim()) + "</b></span>"; }).join("") : "";
-      const meta = cols.filter((c) => c.kind === "meta").map((c) => cell(c.i) ? '<span class="m">' + cell(c.i).innerHTML + "</span>" : "").join("");
-      return '<div class="sqc" data-r="' + ri + '"' + (edge ? ' style="--e:' + edge + '"' : "") + '><div class="hd"><span class="ps">' + esc(pos && cell(pos.i) ? cell(pos.i).textContent.trim() : "") + '</span><span class="nm">' + sqcName(cell(nameAt)) + "</span>" + grade + meta + "</div>" +
-        (sk ? '<div class="ks">' + sk + "</div>" : "") + (st ? '<div class="ss">' + st + "</div>" : "") + "</div>";
-    }).join("");
-    if (!box) {
-      box = document.createElement("div"); box.id = "sbx-sqc";
-      box.addEventListener("click", (e) => { const c = e.target.closest(".sqc"); if (!c || e.target.closest("a,button")) return; const r = t.querySelectorAll("tr.man")[Number(c.dataset.r)]; if (r) (r.querySelector("td:nth-child(" + (nameAt + 1) + ")") || r).click(); });
-    }
-    box.dataset.k = key;
-    box.innerHTML = html + '<div class="sbx-sqc-note">Skills on the star scale; stats colored by where they rank in this squad (K and E: fewer is better). Tap a man for his card.</div>';
-    if (box.previousElementSibling !== host) host.insertAdjacentElement("afterend", box);
-    host.classList.add("sbx-sqc-hide");
+    // the Name column stays put (left edge) while the numbers slide under it
+    for (const r of t.querySelectorAll("tr")) { const c = r.children[nameAt]; if (c && !c.classList.contains("sqc-last")) c.classList.add("sqc-stick", "sqc-last"); }
   }
   // Good matches only, in the squad's Stats columns: the site shows career totals, so with the switch
   // on, the kit swaps in this season's numbers from good-match box scores (and puts the site's back after).
