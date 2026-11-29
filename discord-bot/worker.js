@@ -83,6 +83,8 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
+    // /sync: bring the server's slash commands in step with this code now (same as the cron does; only ever adds this bot's own list)
+    if (req.method === 'GET' && url.pathname === '/sync') { const r = await syncCommands(env, true); return new Response(r, { headers: { 'content-type': 'text/plain; charset=utf-8' } }); }
     // The scripts post bot messages (the 🏆 Sign me up button) through here: Discord turns away Google's servers.
     // The scripts' webhook posts come through here when Discord's Cloudflare turns Google's servers away (error 1015).
     if (req.method === 'POST' && url.pathname === '/hook') {
@@ -348,14 +350,15 @@ async function suggest(i, env) {
 
 // Keeps the server's slash commands in step with COMMANDS: on each cron tick it compares names and descriptions,
 // and re-adds the whole set only when something changed (so a new command shows up without a /register visit).
-async function syncCommands(env) {
+async function syncCommands(env, report) {
   try {
     const url = `${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, H = { Authorization: 'Bot ' + env.BOT_TOKEN };
-    const r = await fetch(url, { headers: H }); if (!r.ok) return;
+    const r = await fetch(url, { headers: H }); if (!r.ok) return report ? '❌ Discord said ' + r.status + ' reading the commands' : '';
     const sig = (L) => L.map((c) => c.name + '|' + c.description + '|' + (c.options || []).length).sort().join('\n');
-    if (sig(await r.json()) === sig(COMMANDS)) return;
-    await fetch(url, { method: 'PUT', headers: Object.assign({ 'content-type': 'application/json' }, H), body: JSON.stringify(COMMANDS) });
-  } catch (e) { }
+    if (sig(await r.json()) === sig(COMMANDS)) return report ? '✅ Already in step: /' + COMMANDS.map((c) => c.name).join(' /') : '';
+    const p = await fetch(url, { method: 'PUT', headers: Object.assign({ 'content-type': 'application/json' }, H), body: JSON.stringify(COMMANDS) });
+    return report ? (p.ok ? '✅ Updated: /' + COMMANDS.map((c) => c.name).join(' /') : '❌ Discord said ' + p.status + ': ' + (await p.text()).slice(0, 300)) : '';
+  } catch (e) { return report ? '❌ ' + (e && e.message || e) : ''; }
 }
 
 async function register(env, key) {
