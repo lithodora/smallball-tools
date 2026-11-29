@@ -73,6 +73,25 @@ details.rules summary::-webkit-details-marker{display:none}
 .nas b{display:block;font:800 18px 'Playfair Display',Georgia,serif;color:var(--deep)}
 .nas span{font-size:12px;color:var(--muted)}
 .pair{font:600 13px 'IBM Plex Mono',monospace;background:#f3ecd7;border-radius:8px;padding:8px 10px;margin:6px 0}
+.tsteps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.tsteps button{border:0;cursor:pointer;font:700 12px system-ui,sans-serif;border-radius:999px;padding:6px 10px;background:#efe9d6;color:#5b5236}
+.tsteps button.on{background:var(--deep);color:var(--cream)}
+.tk{font:700 11px system-ui,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold)}
+.rulebox h4.tt{margin:2px 0 8px;font-size:20px}
+.tnav{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.tnav .btn{margin:0}.tnav .btn[disabled]{opacity:.35;cursor:default}
+.callout{background:#eef6ef;border-left:4px solid var(--turf);border-radius:8px;padding:10px 12px;margin:10px 0;color:#1d2a22}
+.tlist{margin:6px 0;padding-left:20px}.tlist li{margin:6px 0}
+.wrapx{overflow-x:auto;margin:8px 0}
+table.ex{min-width:330px}
+.ex td{font:700 13px 'IBM Plex Mono',monospace;padding:5px 2px;border-bottom:1px solid #efe7d2}
+.ex td.nm{text-align:left;font:600 12px system-ui,sans-serif;white-space:nowrap;padding:5px 6px;color:var(--ink)}
+.ex td.ih{color:var(--muted);font-size:11px}
+.ex tr.best td{background:#f3ecd7;font-weight:800;color:var(--deep)}
+.ex tr.gap td{border:0;padding:3px}
+.ex td.hi{box-shadow:inset 2px 0 0 var(--gold),inset -2px 0 0 var(--gold)}
+.ex .wa,.ex .wb{display:inline-block;min-width:20px;border-radius:5px;color:#fff;font-size:12px;padding:1px 4px}
+.ex .wa{background:var(--turf)}.ex .wb{background:var(--flag)}.ex .hv{color:var(--muted)}
 .empty{color:var(--cream);opacity:.9;padding:12px 0}
 .upd{color:#cfe0d2;font-size:12px;text-align:center;margin-top:20px}
 .sc.tap{cursor:pointer}.sc.tap:hover{transform:translateY(-1px);box-shadow:0 10px 24px rgba(0,0,0,.3)}
@@ -153,16 +172,54 @@ function card(m){
     return '<span class="'+cls+'">'+ic+' '+(g.g?'<a href="https://play.smallball.com/training?watch='+esc(g.g)+'" target="_blank">'+lab+'</a>':lab+' · '+esc(g.teen)+' tees off')+'</span>'}).join('')+'</div>'}
   if(m.w&&n&&m.how!=='no-show')h+='<div class="foot">Front <b>'+n.f.join('–')+'</b> · Back <b>'+n.k.join('–')+'</b> · Overall <b>'+n.t.join('–')+'</b></div>';
   return h+'</div>'}
-function rules(){return '<details class="rules"'+(D.matches?'':' open')+'><summary>⛳ How the Two Man Scramble works ▾</summary><div class="card rulebox">'+
-  '<p>Teams of two. Name a partner on the sign-up form (they sign up too), or leave it blank and get drawn a partner at random when sign-ups close. Single elimination, random seeds.</p>'+
-  '<h4>A match is four games</h4><p>Every club plays both clubs on the other team, BigLeague games only:</p>'+
+var TS=0;
+var TOUR=[
+ {c:'Teams',t:'👥 Two clubs, one team',h:function(){var sd=D.seeding==='random'?'random seeds':D.seeding==='stars'?'seeded by stars':'seeded in sign-up order';
+  return '<p>Every team is <b>two clubs</b>. Name a partner when you sign up (they sign up too and name you back), or leave it blank and get a partner drawn at random when sign-ups close. An odd club out is the alternate.</p>'+
+  '<p>Single elimination, '+sd+'. Win your match and you move on.</p>'}},
+ {c:'Games',t:'⚾ A match is four games',h:function(){
+  return '<p>Each of your clubs plays <b>both</b> clubs on the other team. BigLeague games only.</p>'+
   '<div class="pair">Front nine: A1 v B1 · A2 v B2<br>Back nine:&nbsp; A1 v B2 · A2 v B1</div>'+
-  '<p>Each team tees off (starts the game from its club) once on the front nine and once on the back. The tee times and one-click links post in Discord when your match opens.</p>'+
-  '<h4>18 holes of match play</h4><p>Holes 1–9 are innings 1–9 of your front-nine games; holes 10–18 are your back-nine games. On every hole your team takes its <b>better inning</b> of your two clubs (that’s the scramble). More runs wins the hole, the same halves it, and most holes won takes the match: <i>3 &amp; 2</i> means 3 up with 2 to play.</p>'+
+  '<p>Each team tees off (starts the game from its club) once on the front nine and once on the back. Tee times and one-click start links post in Discord when your match opens.</p>'}},
+ {c:'Innings',t:'⛳ Innings, not wins',h:function(){
+  return '<div class="callout">Winning or losing the ballgame doesn’t matter. <b>Innings do.</b></div>'+
+  '<p>Every inning is a <b>hole</b>. Innings 1–9 of your front-nine games are holes 1–9; innings 1–9 of your back-nine games are holes 10–18.</p>'+
+  '<p>On each hole your team keeps its <b>better inning</b> of your two clubs (that’s the scramble) and puts it up against the other team’s better inning. More runs wins the hole; the same runs halves it (a tie). Win the most holes and you win the match.</p>'}},
+ {c:'Example',t:'📋 Example: a front nine',h:function(){
+  var A1=[0,2,0,1,0,0,3,0,0],A2=[1,0,0,0,0,1,0,0,0],B1=[0,0,1,0,0,0,0,5,0],B2=[1,0,0,0,0,0,0,0,1],i,a=[],b=[],wa=0,wb=0,hv=0;
+  for(i=0;i<9;i++){a.push(Math.max(A1[i],A2[i]));b.push(Math.max(B1[i],B2[i]));if(a[i]>b[i])wa++;else if(b[i]>a[i])wb++;else hv++}
+  function row(n,x,cl){var r='<tr'+(cl?' class="'+cl+'"':'')+'><td class="nm">'+n+'</td>';for(i=0;i<9;i++)r+='<td'+(i===7?' class="hi"':'')+'>'+x[i]+'</td>';return r+'</tr>'}
+  var w='<tr class="win"><td class="nm">Hole goes to</td>';for(i=0;i<9;i++)w+='<td'+(i===7?' class="hi"':'')+'>'+(a[i]>b[i]?'<span class="wa">A</span>':b[i]>a[i]?'<span class="wb">B</span>':'<span class="hv">=</span>')+'</td>';w+='</tr>';
+  var h='<tr><td class="nm">Inning</td>';for(i=1;i<=9;i++)h+='<td class="ih">'+i+'</td>';h+='</tr>';
+  return '<p>Team A (Club 1 + Club 2) vs Team B (Club 3 + Club 4). Runs by inning:</p>'+
+  '<div class="wrapx"><table class="ex">'+h+row('Club 1',A1)+row('Club 2',A2)+row('Team A best',a,'best')+'<tr class="gap"><td colspan="10"></td></tr>'+row('Club 3',B1)+row('Club 4',B2)+row('Team B best',b,'best')+w+'</table></div>'+
+  '<p>Team A wins <b>'+wa+'</b> holes, Team B wins <b>'+wb+'</b>, and <b>'+hv+'</b> are halved, so <b>Team A is 1 UP</b> heading to the back nine.</p>'+
+  '<div class="callout">Look at the 8th: Team B’s 5-run inning still won only <b>one</b> hole. Team A’s 1-run innings counted just as much.</div>'}},
+ {c:'Strategy',t:'🎯 What you want',h:function(){
+  return '<p><b>Runs in as many innings as possible.</b> A 1-run inning wins a hole just as well as a 5-run inning.</p>'+
+  '<ul class="tlist"><li>Steady scoring beats one big inning.</li>'+
+  '<li>Your club can lose its game 6–2 and still win the match for your team, if its 2 runs come in innings where your partner was held scoreless.</li>'+
+  '<li>Your partner has your back: a scoreless inning only hurts if your partner was scoreless in that inning too.</li></ul>'+
+  '<p>The scorecard talks golf:</p>'+
   '<div class="nas"><div><b>Birdie</b><span>1 run on a hole</span></div><div><b>Eagle</b><span>2 runs</span></div><div><b>Albatross</b><span>3 or more</span></div></div>'+
-  '<p>No runs is par. A home club that didn’t need its bottom of the 9th gets a gimme (1 run). Extra innings don’t count. All square after 18: the lower total score wins, then the biggest single game, then the higher seed.</p>'+
-  '<p style="font-size:13px;color:#5e6b62">If the box scores can’t be read, a match is scored as a Nassau instead: Front 9 and Back 9 = your better score of the two games, Overall = every run; one point each, 2 points wins.</p>'+
-  '<h4>Timing</h4><p>All four games inside the match window'+(D.waveMin?' ('+D.waveMin+' minutes)':'')+'. Games not played count for nothing. Scores post once all four games have aired: no spoilers.</p></div></details>'}
+  '<p>No runs is par. <i>3 &amp; 2</i> means 3 holes up with only 2 to play, so the match is over.</p>'}},
+ {c:'Fine print',t:'📜 Fine print',h:function(){
+  return '<ul class="tlist">'+
+  '<li><b>Gimme:</b> a home club that didn’t need its bottom of the 9th gets 1 run on that hole.</li>'+
+  '<li><b>Extra innings</b> don’t count.</li>'+
+  '<li><b>All square after 18:</b> the team with <b>more total runs</b> wins (the lower golf score), then the biggest single game, then the higher seed.</li>'+
+  '<li><b>Timing:</b> '+(D.noClock?'no clock: play each game as soon as you can.':'all four games inside the match window'+(D.waveMin?' ('+D.waveMin+' minutes)':'')+'.')+'</li>'+
+  '<li><b>A game that isn’t played</b> counts for nothing, but your partner’s innings still count. If your team has no inning at all on a hole, the other team wins it; if neither team does, it’s halved.</li>'+
+  '<li><b>No spoilers:</b> scores post once all four games have aired.</li></ul>'+
+  '<p style="font-size:13px;color:#5e6b62">If the box scores can’t be read, a match is scored as a Nassau instead: Front 9 and Back 9 = your better score of the two games, Overall = every run; one point each, 2 points wins.</p>'}}
+];
+function tourHtml(){var s=TOUR[TS],i,h='<div class="tsteps">';
+ for(i=0;i<TOUR.length;i++)h+='<button class="'+(i===TS?'on':'')+'" onclick="tour('+i+')">'+(i+1)+' · '+TOUR[i].c+'</button>';
+ return h+'</div><div class="tk">Step '+(TS+1)+' of '+TOUR.length+'</div><h4 class="tt">'+s.t+'</h4>'+s.h()+
+ '<div class="tnav"><button class="btn" onclick="tour('+(TS-1)+')"'+(TS?'':' disabled')+'>← Back</button>'+
+ (TS<TOUR.length-1?'<button class="btn flag" onclick="tour('+(TS+1)+')">Next →</button>':'<button class="btn" onclick="tour(0)">↺ Start over</button>')+'</div>'}
+function tour(i){TS=Math.max(0,Math.min(TOUR.length-1,i));var b=document.getElementById('tourbox');if(b)b.innerHTML=tourHtml()}
+function rules(){return '<details class="rules"'+(D.matches?'':' open')+'><summary>⛳ How the Two Man Scramble works ▾</summary><div class="card rulebox tour" id="tourbox">'+tourHtml()+'</div></details>'}
 var PAIRS=[{k:'F1',nine:'Front',a:0,b:0,tee:'A'},{k:'F2',nine:'Front',a:1,b:1,tee:'B'},{k:'K1',nine:'Back',a:0,b:1,tee:'B'},{k:'K2',nine:'Back',a:1,b:0,tee:'A'}];
 function findM(id){return (D.matches||[]).filter(function(m){return m.id===id})[0]}
 function canMU(m){return m&&m.a&&m.z&&m.a.clubs&&m.z.clubs&&!m.bye}
