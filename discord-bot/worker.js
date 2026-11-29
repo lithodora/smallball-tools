@@ -50,6 +50,7 @@ const COMMANDS = [
     { type: STR, name: 'school', description: 'Your school (start typing). Leave blank to see yours', required: false, max_length: 40, autocomplete: true },
     { type: STR, name: 'since', description: 'Fan since? (optional, like 1998 or birth)', required: false, max_length: 24 }] },
   { name: 'bracket', description: '🏆 Link to the live bracket (lists them all if more than one is running)' },
+  { name: 'challenges', description: '⚔️ Who\'s in a Hill or Farm challenge right now, with the clock on each' },
   { name: 'name', description: '🏷️ Your SBTC display name (defaults to your SmallBall owner name)', options: [
     { type: STR, name: 'name', description: 'The name to show in tournaments (2-24 characters), or "reset". Blank shows your current one', required: false, max_length: 24 }] },
   { name: 'myclubs', description: '📋 See your saved clubs (or remove one)', options: [
@@ -71,10 +72,10 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', bracket: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
 
 export default {
-  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); },
+  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
@@ -196,7 +197,7 @@ export default {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       if (where === 'local') return json({ type: 4, data: helpMsg(((i.data.options || [])[0] || {}).value) });
-      if (where === 'bracket') { ctx.waitUntil(bracketReply(base)); return json({ type: 5 }); }   // public: anyone in the channel can tap the link
+      if (where === 'bracket') { ctx.waitUntil(name === 'challenges' ? challengesReply(base) : bracketReply(base)); return json({ type: 5 }); }   // public: anyone in the channel can tap the link
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
       console.log('cmd', name, JSON.stringify(opts));
       if (name === 'join') { ctx.waitUntil(joinFlow(env, base, opts)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
@@ -267,7 +268,7 @@ const HELP = {
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who's in a challenge now, with the clock\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
@@ -333,6 +334,18 @@ async function suggest(i, env) {
   return list.slice(0, 25).map((c) => ({ name: cut(c.name), value: cut(c.value) }));
 }
 
+// Keeps the server's slash commands in step with COMMANDS: on each cron tick it compares names and descriptions,
+// and re-adds the whole set only when something changed (so a new command shows up without a /register visit).
+async function syncCommands(env) {
+  try {
+    const url = `${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, H = { Authorization: 'Bot ' + env.BOT_TOKEN };
+    const r = await fetch(url, { headers: H }); if (!r.ok) return;
+    const sig = (L) => L.map((c) => c.name + '|' + c.description + '|' + (c.options || []).length).sort().join('\n');
+    if (sig(await r.json()) === sig(COMMANDS)) return;
+    await fetch(url, { method: 'PUT', headers: Object.assign({ 'content-type': 'application/json' }, H), body: JSON.stringify(COMMANDS) });
+  } catch (e) { }
+}
+
 async function register(env, key) {
   if (!key || key !== env.SHARED_SECRET) return new Response('not allowed', { status: 403 });
   const r = await fetch(`${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, { method: 'PUT', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(COMMANDS) });
@@ -367,6 +380,28 @@ async function bracketReply(base) {
   }
   if (!idx) text = '❌ Couldn\'t load the tournament list. Try the [Tournaments page](<' + SITE + 'tournaments/>).';
   await patch(base, text + '\n-# All tournaments: <' + SITE + 'tournaments/>');
+}
+
+// /challenges: every open Hill and Farm challenge, who's in it and a live Discord countdown (the clock ticks on its own).
+// Clubs in a challenge can't be charged until it's settled.
+async function challengesReply(base) {
+  const H = await getJson('hill/board.json');
+  if (!H) { await patch(base, '❌ Couldn\'t load the Hill. Try the [leaderboard](<' + SITE + 'hill/>).'); return; }
+  const tsR = (ms) => '<t:' + Math.floor(ms / 1000) + ':R>';
+  const block = (label, list, aceName) => {
+    const L = (list || []).filter((c) => c.ch && c.df);
+    if (!L.length) return '**' + label + '**: no challenges on. Everyone\'s free to charge.';
+    return '**' + label + '** · ' + L.length + ' on\n' + L.map((c) => {
+      const tgt = Number(c.dfr) === 0 || c.df === aceName ? '♠ ' : (c.dfr != null ? '#' + c.dfr + ' ' : '');
+      const done = /reported|airing/i.test(c.status || ''), dl = Date.parse(c.deadline);
+      return '⚔️ ' + (c.chr != null ? '#' + c.chr + ' ' : '') + '**' + c.ch + '** → ' + tgt + '**' + c.df + '**' +
+        (done ? ' · 📡 game played, result posts when it airs' : isFinite(dl) ? ' · ⏱ play by ' + tsR(dl) : '');
+    }).join('\n');
+  };
+  const F = H.farm || {};
+  const text = block('⛰️ Hold the Hill', H.charges, H.ace && H.ace.name) + '\n\n' + block('🌱 Farm Hill', F.charges, F.ace && F.ace.name) +
+    '\n-# 🔒 Clubs listed here can\'t be charged until their challenge is settled · <' + SITE + 'hill/>';
+  await patch(base, text);
 }
 
 function hofPanel(idx) {
