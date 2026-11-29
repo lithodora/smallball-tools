@@ -91,6 +91,7 @@ export default {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
+      console.log('cmd', name, JSON.stringify(opts));
       ctx.waitUntil(forward(env, where, Object.assign(base, opts, { action: name })));
       return json({ type: 5, data: { flags: EPHEMERAL } });
     }
