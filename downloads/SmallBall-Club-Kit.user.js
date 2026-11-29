@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.49.3
+// @version      1.49.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.49.3";   // filled in by the build
+  const KIT_VERSION = "1.49.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1213,6 +1213,9 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.49.4", d: "Nov 29", items: [
+      "▁ <b>Hide a single card</b>: every Hill, Farm and tournament card has a ▁ Hide button that folds it to a slim one-line bar; tap the bar (▸ Show) to bring it back. Remembered in this browser.",
+    ] },
     { v: "1.49.3", d: "Nov 29", items: [
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
@@ -6047,7 +6050,10 @@ const SBX_MOBILE = true;
   function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(LIVE_GRP_KEY, JSON.stringify(g)); } catch (_) {} }
   const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
-  const CARD_OPEN_KEY = "sbx-card-open";
+  const CARD_OPEN_KEY = "sbx-card-open", CARD_MIN_KEY = "sbx-card-min";
+  // ▁ Minimized cards: folded down to one slim bar (title + ▸ Show). Remembered in this browser until you show them again.
+  const cardMin = () => { try { return JSON.parse(localStorage.getItem(CARD_MIN_KEY) || "{}"); } catch (_) { return {}; } };
+  function setCardMin(k, v) { const o = cardMin(); if (v) o[k] = 1; else delete o[k]; try { localStorage.setItem(CARD_MIN_KEY, JSON.stringify(o)); } catch (_) {} }
   const cardOpen = () => { try { return JSON.parse(sessionStorage.getItem(CARD_OPEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setCardOpen(k, v) { const o = cardOpen(); if (v) o[k] = 1; else delete o[k]; try { sessionStorage.setItem(CARD_OPEN_KEY, JSON.stringify(o)); } catch (_) {} }
   // what counts as news on a card: its lines without the ticking countdowns
@@ -6062,7 +6068,8 @@ const SBX_MOBILE = true;
     ["hill", "farm", "tour"].forEach((g) => { if (go[g] && by[g].length && seen[g] !== sig[g]) { setGrpSeen(g, sig[g]); seen[g] = sig[g]; } });
     const news = (g) => !go[g] && by[g].length && seen[g] !== sig[g];
     const items = LIVE.items.filter((x) => go[cardGroup(x)]);
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/");
+    const cmin = cardMin();
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/");
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -6073,11 +6080,16 @@ const SBX_MOBILE = true;
     const cards = items.map((x, i) => {
       const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.farm ? "linear-gradient(180deg,#1f5a2a,#0c2b14)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
       const edge = x.bell ? "#facc15" : x.farm ? "#22c55e" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
+      const hideB = '<button data-min="' + i + '" title="Minimize this card to a slim bar" style="flex:none;border:0;border-radius:999px;padding:4px 8px;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(0,0,0,.25);color:inherit">▁ Hide</button>';
+      if (cmin[x.k]) {
+        return '<div data-min="' + i + '" title="Show this card" style="pointer-events:auto;cursor:pointer;background:' + bg + ';color:#f4efe2;border-radius:10px;padding:5px 8px 5px 10px;box-shadow:0 4px 12px rgba(0,0,0,.4),0 0 0 1px rgba(255,255,255,.1);border-left:4px solid ' + edge + ';display:flex;align-items:center;gap:8px">' +
+          '<b style="flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.title) + '</b><span style="flex:none;font:800 11.5px/1 system-ui,sans-serif;opacity:.85">▸ Show</span></div>';
+      }
       // 🃏 Hill & Farm cards start as minis (one line + one button); ▸ Full opens the whole card (⚙ switch "hillmini")
       if (x.mini && on("hillmini") && !opn[x.k]) {
         return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);border-left:4px solid ' + edge + '">' +
           '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.title) + "</b>" +
-          '<button data-open="' + i + '" title="Show the full card" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit">▸ Full</button></div>' +
+          '<button data-open="' + i + '" title="Show the full card" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit">▸ Full</button>' + hideB + '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;min-width:0;font-size:12.5px;line-height:1.35"><div style="opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.mini.top + "</div><div>" + (x.mini.s || "") + "</div></div>" +
           (x.mini.go ? '<a href="' + esc(x.mini.go) + '"' + (x.mini.ext ? ' target="_blank" rel="noopener"' : "") + ' style="flex:none;background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 10px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis">' + x.mini.btn + "</a>" : "") + "</div></div>";
       }
@@ -6095,7 +6107,7 @@ const SBX_MOBILE = true;
           : l.go ? '<a href="' + esc(l.go) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : "") + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("");
       return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + '">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;font-size:15px;letter-spacing:.2px;min-width:140px">' + esc(x.title) + "</b>" + cue +
-        '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a></div>" +
+        '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a>" + hideB + "</div>" +
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
     const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 10px" : "9px 11px");
@@ -6113,6 +6125,7 @@ const SBX_MOBILE = true;
     const cardsBox = cards ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : "";
     el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
+    el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
     el.querySelectorAll("code").forEach((c) => { c.style.cssText = "font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:1px 5px"; });
     paintCdn(); liveLift();
