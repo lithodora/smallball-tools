@@ -70,13 +70,16 @@ const COMMANDS = [
     { type: STR, name: 'pick', description: 'Your bet (start typing)', required: true, autocomplete: true },
     { type: INT, name: 'stake', description: 'Brawl Bucks (0 = your daily free bet)', required: false, min_value: 0 }] },
   { name: 'reach', description: '🔎 Who can I charge?' },
+  { name: 'assassins', description: '🗡️ The Ajax Assassins Rule: join the gang going after the Ace', options: [
+    { type: STR, name: 'do', description: 'Join (default), leave, or see the gang', required: false, choices: [
+      { name: '🗡️ Join the gang', value: 'join' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }] }] },
   { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
   { name: 'help', description: '❓ How SmallBall Tournament Central works (only you see it)', options: [
     { type: STR, name: 'topic', description: 'What do you want to learn?', required: false, choices: [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', assassins: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
@@ -136,6 +139,10 @@ export default {
       if (id.indexOf('acct_rm:') === 0) { ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'myclubs', remove: id.slice(8) }))); return json({ type: 6 }); }
       if (id === 'acct_hill') return json(joinModal(true));
       // ⛰️ Hill panel + card buttons
+      if (id === 'hassn') {
+        ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'assassins', do: 'join' })));
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
       if (id === 'hcharge') {
         ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'charge_menu' })));
         return json({ type: 5, data: { flags: EPHEMERAL } });
