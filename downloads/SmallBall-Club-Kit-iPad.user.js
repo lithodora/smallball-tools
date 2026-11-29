@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.49.0
+// @version      1.49.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.49.0";   // filled in by the build
+  const KIT_VERSION = "1.49.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1214,6 +1214,9 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.49.1", d: "Nov 29", items: [
+      "🏷️ Name tags now cover the bench too (a little smaller, so the dugout stays readable).",
+    ] },
     { v: "1.49.0", d: "Nov 29", items: [
       "🏷️ <b>Name tags in the trainer</b>: every man's name stays over his head the whole session, not just when your mouse is on him. The man you picked gets a gold tag, men in the rest area are dimmed. Switch it off in ⚙ → 🏋️ Training.",
     ] },
@@ -6929,13 +6932,13 @@ const SBX_TABLET = true;
       TAGS.box.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50";
       document.body.appendChild(TAGS.box);
       const css = document.createElement("style");
-      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
+      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.bn{font-size:10px;padding:2px 5px;background:rgba(15,26,58,.6)}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
       document.head.appendChild(css);
     }
     TAGS.box.style.display = "";
     const r = st.getBoundingClientRect(), OW = (ov && ov.width) || 1160, OH = (ov && ov.height) || 730, seen = new Set();
     for (const m of D.field.men || []) {
-      if (m.gone || !isFinite(m.x) || m.spot === "BENCH") continue;
+      if (m.gone || !isFinite(m.x)) continue;
       let q; try { q = V.project(m.x, m.y, 6.5); } catch (_) { continue; }
       if (!q || !isFinite(q.x)) continue;
       const x = r.left + q.x / OW * r.width, y = r.top + q.y / OH * r.height - 6;
@@ -6944,7 +6947,7 @@ const SBX_TABLET = true;
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
       const txt = short(m.name); if (el.textContent !== txt) el.textContent = txt;
-      el.className = (m.sat ? "sat" : "") + (D.field.focus === m ? " fo" : "");
+      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
