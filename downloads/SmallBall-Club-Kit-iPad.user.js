@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.52.0
+// @version      1.52.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.52.0";   // filled in by the build
+  const KIT_VERSION = "1.52.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -166,7 +166,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "tabs", "selector", "logos", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "tabs", "selector", "logos", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -596,6 +596,10 @@ const SBX_TABLET = true;
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .acts .play, html.sbx-m :is(#sbx-dash, .sbx-tabbody) .acts .trn { min-height: 46px; font-size: 15px; }
       html.sbx-m :is(#sbx-dash, .sbx-tabbody) .card { padding: 14px; }
       .sbx-sqc-hide { display: none !important; }
+      /* 📱 phone: the view buttons on the squad and games headings drop to their own row, thumb-sized */
+      html.sbx-m main h2 .sbx-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin: 8px 0 2px; }
+      html.sbx-m main h2 .sbx-seg button { flex: 1 1 auto; min-height: 36px; padding: 8px 10px; font-size: 13.5px; }
+      html.sbx-m main h2 .sbx-good { margin-top: 6px; }
       #sbx-mdock { position: fixed; left: 10px; bottom: 74px; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
       #sbx-mdock .pill { display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; border: 2px solid #60a5fa; background: #0b1220; color: #e5e7eb; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
       #sbx-mdock .pan { display: none; width: min(420px, calc(100vw - 20px)); max-height: min(72vh, calc(100vh - 110px)); background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden; flex-direction: column; }
@@ -1271,6 +1275,9 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.52.1", d: "Nov 29", items: [
+      "📱 <b>Summary / Last 10 / Full season on the phone</b>: the season games views (and the squad's Skills / Stats / All) now work in the phone edition, with the buttons on their own thumb-sized row under each heading.",
+    ] },
     { v: "1.52.0", d: "Nov 29", items: [
       "📱 <b>Back to SmallBall's own squad table</b>, tuned for phone and iPad: the Name column stays put while you scroll the numbers under it, tighter rows, and the stats join the color-coded star scale (each number colored by where it ranks in the squad; K and E: fewer is better). The games list is SmallBall's table again, with the 10-star rows folded to their small badges so it fits.",
       "🧢 <b>Phone: a floating Clubs dock</b>: your club tabs and club cards live in a 🧢 Clubs pill at the bottom left instead of the top of every page. Tap it to open the panel (it scrolls on its own), ▾ Minimize to tuck it away; it folds itself when you jump to a club. Switch it off in ⚙ → 🧢 Squad & lineup.",
