@@ -64,12 +64,14 @@ h2 .n{font:700 14px Oswald,sans-serif;background:var(--gold);color:#2a1f00;borde
 /* bracket */
 .br{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
 .col h4{margin:0 0 8px;font:700 13px Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold);text-align:center}
-.col .list{display:flex;flex-direction:column;justify-content:space-around;gap:10px;height:100%}
+.col{display:flex;flex-direction:column}.col .list{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:1}
 .m{background:var(--paper);border-radius:10px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25);font-size:14px}
 .m div{padding:6px 10px;border-bottom:1px solid #eee3c7;display:flex;gap:8px;align-items:center}
 .m div:last-child{border-bottom:0}
 .sd{font:700 11px 'IBM Plex Mono',monospace;background:#0e2a17;color:#fff;border-radius:4px;padding:1px 5px;min-width:24px;text-align:center}
 .m .bye{color:var(--muted);font-style:italic}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.proj{background:#fff7dc;border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
 .m .when{background:#f3ecd7;font:600 11px system-ui,sans-serif;color:#6b5a1a;justify-content:center}
 /* questions */
 .qa{display:grid;gap:12px}
@@ -84,7 +86,7 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
 </style></head>
 <body><div class="wrap">
 <a class="home" href="../">← SmallBall ToolKits</a> · <a class="home" href="../tournaments/">🏆 Tournaments</a><br>
-<span class="preview">🚧 Preview · rules not final · tell us what you think</span>
+<span class="preview">🚧 Preview · projected field · rules not final</span>
 
 <header>
  <div class="kick">SmallBall Tournament Central presents</div>
@@ -109,10 +111,10 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
  <p class="note">Each squad's clubs are ranked by their SmallBall stars, so like plays like every quarter.</p>
  <div class="board"><table>
   <tr><th>Example</th><th>Q1</th><th>Q2</th><th>Q3</th><th>Q4</th><th>Final</th></tr>
-  <tr class="w"><td class="t"><b>ALABAMA</b><span class="cl">4 clubs · 2 owners</span></td><td>4</td><td>6</td><td>5</td><td>8</td><td class="f">23</td></tr>
-  <tr><td class="t"><b>GEORGIA</b><span class="cl">4 clubs · 3 owners</span></td><td>2</td><td>7</td><td>3</td><td>7</td><td class="f">19</td></tr>
+  <tr class="w"><td class="t"><b>TENNESSEE</b><span class="cl">4 clubs · 2 owners</span></td><td>4</td><td>6</td><td>5</td><td>8</td><td class="f">23</td></tr>
+  <tr><td class="t"><b>IOWA</b><span class="cl">4 clubs · 3 owners</span></td><td>2</td><td>7</td><td>3</td><td>7</td><td class="f">19</td></tr>
  </table></div>
- <p class="note">Made-up example. Georgia won the 2nd quarter, but Alabama took the game 23–19 on total runs.</p>
+ <p class="note">Made-up score for a projected first-round game. Iowa won the 2nd quarter, but Tennessee took it 23–19 on total runs.</p>
 </div>
 
 <h2><span class="n">2</span> Squads</h2>
@@ -139,27 +141,28 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
  <div class="day big"><div class="date"><div class="mo">JAN</div><div class="d">25</div><div class="w">Monday</div></div><div><h3>🏆 Title game · Las Vegas</h3><p>The SBTC title game, live on SBSN.</p></div></div>
 </div>
 
-<h2><span class="n">4</span> The bracket</h2>
-<div class="card" style="margin-bottom:12px"><p><b>Same shape as the real one:</b> 12 schools, seeds 1–4 get a bye, and 5–12 play the first round. <b>SBTC results decide who moves on.</b> If SBTC Alabama wins but the real Alabama loses, SBTC Alabama keeps going. It's the alternate-universe bracket.</p><p class="note">A school nobody claims is a walkover. Seeds and schools fill in on Dec 6.</p></div>
+<h2><span class="n">4</span> The projected bracket</h2>
+<div class="card" style="margin-bottom:12px"><p><b>Same shape as the real one:</b> 12 schools, seeds 1–4 get a bye, and 5–12 play the first round. <b>SBTC results decide who moves on.</b> If SBTC Iowa wins but the real Iowa loses, SBTC Iowa keeps going. It's the alternate-universe bracket.</p><p class="note">A school nobody claims is a walkover.</p></div>
+<div class="proj">📊 <b>Projected field</b> going into Tuesday's CFP rankings, based on media projections after Rivalry Week (Nov 29). The real bracket comes out <b>Selection Sunday, Dec 6</b>. Sorry, Bama fans: the Tide is projected just outside after the Iron Bowl. 🐘</div>
 <div class="br">
- <div class="col"><h4>First round</h4><div class="list">
-  <div class="m"><div><span class="sd">8</span>Seed 8</div><div><span class="sd">9</span>Seed 9</div><div class="when">Dec 18–19</div></div>
-  <div class="m"><div><span class="sd">5</span>Seed 5</div><div><span class="sd">12</span>Seed 12</div><div class="when">Dec 18–19</div></div>
-  <div class="m"><div><span class="sd">6</span>Seed 6</div><div><span class="sd">11</span>Seed 11</div><div class="when">Dec 18–19</div></div>
-  <div class="m"><div><span class="sd">7</span>Seed 7</div><div><span class="sd">10</span>Seed 10</div><div class="when">Dec 18–19</div></div>
+ <div class="col"><h4>First round · Dec 18–19</h4><div class="list">
+  <div class="m"><div><span class="sd">8</span><i class="dot" style="background:#9E7E38"></i>Wake Forest</div><div><span class="sd">9</span><i class="dot" style="background:#002E5D"></i>BYU</div><div class="when">at Wake Forest</div></div>
+  <div class="m"><div><span class="sd">5</span><i class="dot" style="background:#BF5700"></i>Texas</div><div><span class="sd">12</span><i class="dot" style="background:#0033A0"></i>Boise State</div><div class="when">at Texas</div></div>
+  <div class="m"><div><span class="sd">6</span><i class="dot" style="background:#FF8200"></i>Tennessee</div><div><span class="sd">11</span><i class="dot" style="background:#FFCD00"></i>Iowa</div><div class="when">at Tennessee</div></div>
+  <div class="m"><div><span class="sd">7</span><i class="dot" style="background:#990000"></i>Indiana</div><div><span class="sd">10</span><i class="dot" style="background:#CC0000"></i>Texas Tech</div><div class="when">at Indiana</div></div>
  </div></div>
  <div class="col"><h4>Quarterfinals</h4><div class="list">
-  <div class="m"><div><span class="sd">1</span>Seed 1</div><div class="bye">8 / 9 winner</div><div class="when">Dec 30 or Jan 1</div></div>
-  <div class="m"><div><span class="sd">4</span>Seed 4</div><div class="bye">5 / 12 winner</div><div class="when">Dec 30 or Jan 1</div></div>
-  <div class="m"><div><span class="sd">3</span>Seed 3</div><div class="bye">6 / 11 winner</div><div class="when">Dec 30 or Jan 1</div></div>
-  <div class="m"><div><span class="sd">2</span>Seed 2</div><div class="bye">7 / 10 winner</div><div class="when">Dec 30 or Jan 1</div></div>
+  <div class="m"><div><span class="sd">1</span><i class="dot" style="background:#BA0C2F"></i>Georgia</div><div class="bye">8/9 winner</div><div class="when">🍑 Peach Bowl · Jan 1</div></div>
+  <div class="m"><div><span class="sd">4</span><i class="dot" style="background:#F47321"></i>Miami</div><div class="bye">5/12 winner</div><div class="when">⭐ Cotton Bowl · Jan 1</div></div>
+  <div class="m"><div><span class="sd">3</span><i class="dot" style="background:#0C2340"></i>Notre Dame</div><div class="bye">6/11 winner</div><div class="when">🌵 Fiesta Bowl · Dec 30</div></div>
+  <div class="m"><div><span class="sd">2</span><i class="dot" style="background:#CC0000"></i>Utah</div><div class="bye">7/10 winner</div><div class="when">🌹 Rose Bowl · Jan 1</div></div>
  </div></div>
  <div class="col"><h4>Semifinals</h4><div class="list">
-  <div class="m"><div class="bye">Quarterfinal winner</div><div class="bye">Quarterfinal winner</div><div class="when">Jan 14</div></div>
-  <div class="m"><div class="bye">Quarterfinal winner</div><div class="bye">Quarterfinal winner</div><div class="when">Jan 15</div></div>
+  <div class="m"><div class="bye">Peach winner</div><div class="bye">Cotton winner</div><div class="when">🍬 Sugar Bowl · Jan 15</div></div>
+  <div class="m"><div class="bye">Fiesta winner</div><div class="bye">Rose winner</div><div class="when">🍊 Orange Bowl · Jan 14</div></div>
  </div></div>
  <div class="col"><h4>Title game</h4><div class="list">
-  <div class="m" style="box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(0,0,0,.25)"><div class="bye">Semifinal winner</div><div class="bye">Semifinal winner</div><div class="when">Jan 25 · 🏆 on SBSN</div></div>
+  <div class="m" style="box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(0,0,0,.25)"><div class="bye">Sugar winner</div><div class="bye">Orange winner</div><div class="when">Jan 25 · Las Vegas · 🏆 on SBSN</div></div>
  </div></div>
 </div>
 
