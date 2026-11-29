@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.52.1
+// @version      1.52.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.52.1";   // filled in by the build
+  const KIT_VERSION = "1.52.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1297,6 +1297,7 @@ const SBX_TABLET = true;
     { v: "1.49.3", d: "Nov 29", items: [
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
+    { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
     { v: "1.49.1", d: "Nov 29", items: [
       "🏷️ Name tags now cover the bench too (a little smaller, so the dugout stays readable).",
     ] },
@@ -6177,8 +6178,11 @@ const SBX_TABLET = true;
   const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
   const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
   const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
-  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(LIVE_GRP_KEY) || "null"); } catch (_) {} if (!g) { const v = !liveMob(); g = { hill: v, farm: v, tour: v }; } return g; };
-  function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(LIVE_GRP_KEY, JSON.stringify(g)); } catch (_) {} }
+  // The Games page keeps its own setting and starts with every group tucked away (just the chips), so the cards
+  // never sit on top of the opponent list; open a group there and it stays open on the Games page.
+  const grpKey = () => (/^#\/games\b/.test(location.hash) ? LIVE_GRP_KEY + "-games" : LIVE_GRP_KEY);
+  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) { const v = grpKey() === LIVE_GRP_KEY && !liveMob(); g = { hill: v, farm: v, tour: v }; } return g; };
+  function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(grpKey(), JSON.stringify(g)); } catch (_) {} }
   const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
   const CARD_OPEN_KEY = "sbx-card-open", CARD_MIN_KEY = "sbx-card-min";
@@ -6327,6 +6331,7 @@ const SBX_TABLET = true;
   const OBS = new MutationObserver(tick);
   OBS.observe(document.body, { childList: true, subtree: true });
   window.addEventListener("hashchange", () => setTimeout(tick, 0));
+  window.addEventListener("hashchange", () => setTimeout(() => { try { if (LIVE.items) mountLive(); } catch (_) {} }, 0));   // Games page vs elsewhere: each keeps its own card setting
   setTimeout(tick, 0);
   loadLogos();
   function setGood(v) {
