@@ -53,6 +53,13 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
+    // The scripts post bot messages (the 🏆 Sign me up button) through here: Discord turns away Google's servers.
+    if (req.method === 'POST' && url.pathname === '/send') {
+      const o = await req.json().catch(() => ({}));
+      if (!o.secret || o.secret !== env.SHARED_SECRET || !/^\d{15,21}$/.test(String(o.channel_id || ''))) return new Response('not allowed', { status: 403 });
+      const r = await fetch(`${API}/channels/${o.channel_id}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
+      return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
+    }
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
