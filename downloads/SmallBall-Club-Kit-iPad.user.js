@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.48.1
+// @version      1.48.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.48.1";   // filled in by the build
+  const KIT_VERSION = "1.48.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1214,6 +1214,10 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.48.2", d: "Nov 29", items: [
+      "⬆️ <b>Update banner</b>: when a newer Club Kit is out, a small banner at the top says so, with an Update button that goes to the right file for your edition (✕ hides it until the next version).",
+      "📱 <b>Trainer buttons on phones and iPad</b>: 📍 Send to and 😴 All to rest now work in the iPad and phone editions too.",
+    ] },
     { v: "1.48.1", d: "Nov 29", items: [
       "🃏 <b>Three chips for your cards</b>: 🥊 Hill, 🌱 Farm and 🏆 Tournaments sit at the bottom right. Tap one to show or hide its cards. A hidden group shows how many cards it has, with a red count when something changed. (The old ▾ Hide cards button and per-card Hide are gone.)",
       "🔒 <b>Busy clubs are clearly off limits</b>: a club in your \"You can charge\" list that's already in a challenge gets a 🔒 Busy tag instead of Charge, and a note saying who it's playing and a ticking clock on that challenge.",
@@ -6074,6 +6078,26 @@ const SBX_TABLET = true;
     paintCdn(); liveLift();
   }
   setTimeout(() => liveRefresh(true), 3000);
+  // ⬆️ A newer kit is out: a small banner with the right one-tap update for this edition (once per version; ✕ hides it).
+  // The private kit updates itself, so it never shows there.
+  const UPD_KEY = "sbx-upd-dismissed";
+  async function updBanner() {
+    if (DEFAULT_CLUBS.length || document.getElementById("sbx-upd")) return;
+    let latest = ""; try { const v = await liveGet("downloads/version.json"); latest = v && v.version; } catch (_) {}
+    if (!latest || verNum(latest) <= verNum(KIT_VERSION)) return;
+    try { if (localStorage.getItem(UPD_KEY) === latest) return; } catch (_) {}
+    const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/";
+    const href = TABLET ? RAW + "SmallBall-Club-Kit-iPad.user.js" : MOBILE ? RAW + "SmallBall-Club-Kit.user.js" : "https://slipnsliders.github.io/smallball-tools/club-kit/";
+    const how = TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
+    const el = document.createElement("div"); el.id = "sbx-upd";
+    el.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483001;max-width:min(560px,94vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#0b1220);color:#fff;border:1px solid #60a5fa;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)";
+    el.innerHTML = '<span style="flex:1 1 220px">⬆️ <b>Club Kit ' + esc(latest) + '</b> is out (you have ' + esc(KIT_VERSION) + '). <span style="opacity:.8;font-weight:500">' + how + "</span></span>" +
+      '<a href="' + href + '" target="_blank" rel="noopener" style="background:#facc15;color:#1b1300;font-weight:800;padding:7px 14px;border-radius:999px;text-decoration:none;white-space:nowrap">Update</a>' +
+      '<button type="button" title="Hide until the next version" style="background:none;border:0;color:inherit;font-size:18px;cursor:pointer;opacity:.75">✕</button>';
+    el.querySelector("button").onclick = () => { try { localStorage.setItem(UPD_KEY, latest); } catch (_) {} el.remove(); };
+    document.body.appendChild(el);
+  }
+  setTimeout(() => { try { updBanner(); } catch (_) {} }, 8000);
   setInterval(() => liveRefresh(false), 180000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - LIVE.at > 60000) liveRefresh(false); });
   // Keep everything mounted as the page re-renders.
@@ -6844,4 +6868,75 @@ const SBX_TABLET = true;
   document.addEventListener("change", (e) => { if (!busy && e.target && e.target.matches && e.target.matches("select[data-pos]")) { clearTimeout(t); t = setTimeout(mount, 150); } }, true);
   window.addEventListener("hashchange", () => setTimeout(mount, 300));
   setTimeout(mount, 500);
+})();
+// SmallBall Club Kit: a small helper that runs inside the trainer page itself, for the Asst. Trainer's buttons.
+// SmallBall publishes window.smallballView (turns field spots into screen points) and window.smallballPractice (the
+// trainer you're using). The kit's buttons do exactly what your own drag-and-drop does, through the trainer's own
+// calls: pick a man up and set him down on a spot (SmallBall then swaps, rests or puts him on deck by its own rules),
+// or select him. It only acts when you press a kit button; it never plays, trains or saves anything by itself.
+(() => {
+  const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const REST = { x: 160, y: 60 };   // inside SmallBall's rest area (foul ground past first base)
+  function findMan(f, d) {
+    const men = (f.men || []).filter((m) => !m.gone);
+    if (d.pid != null) { const m = men.find((m) => String(m.pid) === String(d.pid)); if (m) return m; }
+    const want = key(d.name);
+    return men.find((m) => key(m.name) === want) || men.find((m) => want && key(m.name) && (key(m.name).startsWith(want) || want.startsWith(key(m.name)))) || null;
+  }
+  function trainer() { const D = window.smallballPractice; return D && D.active && D.field ? D : null; }
+  function place(D, man, spot) {
+    const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
+    let xy;
+    if (spot === "REST") xy = REST;
+    else if (spot === "BOX" || spot === "DECK") xy = f.spotXY({ spot: "DECK", benchAt: -1 });
+    else xy = f.spotXY({ spot, benchAt: -1 });
+    if (!xy || !isFinite(xy.x)) return { ok: false, msg: "SmallBall has no " + spot + " spot here." };
+    f.hold(man); f.drop(man, xy.x, xy.y);
+    try { D.benchSwap(before); } catch (_) {}
+    // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
+    // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
+    if (spot === "BOX" && man.spot === "DECK") { try { f.rotateBatter(); } catch (_) {} }
+    D.dirty = true;
+    const swap = f.men.find((o) => o !== man && before.get(o.pid) === spot && o.spot !== spot);
+    return { ok: true, spot: man.spot, sat: !!man.sat, swap: swap ? swap.name : "" };
+  }
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!d || !d.sbxAt || e.source !== window) return;
+    let out = null;
+    try {
+      if (d.sbxAt === "project") {
+        const v = window.smallballView; if (v && v.project) out = d.pts.map((p) => { const r = v.project(p[0], p[1], p[2] || 0); return [r.x, r.y]; });
+      } else if (d.sbxAt === "restall") {
+        // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
+        const D = trainer();
+        if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
+        else {
+          const men = (D.field.men || []).filter((m) => !m.gone && !m.sat);
+          let n = 0, i = 0;
+          for (const man of men) {
+            const before = new Map(D.field.men.map((a) => [a.pid, a.spot]));
+            const xy = { x: REST.x + ((i % 4) - 1.5) * 8, y: REST.y + (Math.floor(i / 4) - 1) * 8 }; i++;
+            try { D.field.hold(man); D.field.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} } catch (_) {}
+            if (man.sat) n++;
+          }
+          D.dirty = true;
+          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length;
+          out = { ok: n > 0 || !men.length, n, left, msg: men.length ? "" : "Everyone's already resting." };
+        }
+      } else if (d.sbxAt === "send" || d.sbxAt === "focus") {
+        const D = trainer();
+        if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else {
+          const man = findMan(D.field, d);
+          if (!man) out = { ok: false, msg: "Couldn't find " + (d.name || "him") + " in the trainer." };
+          else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
+          else if (d.sbxAt === "focus") { D.field.setFocus(man); D.dirty = true; out = { ok: true }; }
+          else out = place(D, man, d.spot);
+        }
+      }
+    } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }
+    window.postMessage({ sbxAtR: d.id, out }, "*");
+  });
 })();
