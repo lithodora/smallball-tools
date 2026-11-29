@@ -37,6 +37,7 @@ function render(s,chars){
     s.sources.forEach(([t,id])=>{const li=el('li');li.append(link(t,thread(id)));ul.append(li)});ss.append(ul);
     ss.append(el('p','st-note',s.note||'Quotes are kept short and posts are summarized. Real names, contact details and personal matters that came up in the threads are left out on purpose.'));
     root.append(ss)}
+  else if(s.note){const ss=el('section','st-sec');ss.append(el('p','st-note',s.note));root.append(ss)}
   app.replaceChildren(root);
   if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
 }
