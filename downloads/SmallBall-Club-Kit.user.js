@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.48.2
+// @version      1.48.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.48.2";   // filled in by the build
+  const KIT_VERSION = "1.48.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1213,6 +1213,9 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.48.3", d: "Nov 29", items: [
+      "💸 <b>Unclaimed Brawl Bucks</b>: tournaments pay Brawl Bucks now. If you've won some but aren't on Hold the Hill yet, a gold card says how much is waiting and how to collect it (<code>/join</code> in Discord).",
+    ] },
     { v: "1.48.2", d: "Nov 29", items: [
       "⬆️ <b>Update banner</b>: when a newer Club Kit is out, a small banner at the top says so, with an Update button that goes to the right file for your edition (✕ hides it until the next version).",
       "📱 <b>Trainer buttons on phones and iPad</b>: 📍 Send to and 😴 All to rest now work in the iPad and phone editions too.",
@@ -5981,7 +5984,11 @@ const SBX_MOBILE = true;
         const D = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json");
         if (D && D.name) { try { items.push(...liveItems(D, t, mine)); } catch (_) {} }
       }
-      if (on("hillcard") && mine.size) { try { const H = await liveGet("docs/hill/board.json"); LIVE.H = H; LIVE.Hat = Date.now(); items.unshift(...hillViews(H).flatMap((V) => hillItems(V, mine))); } catch (_) {} }
+      if (on("hillcard") && mine.size) { try { const H = await liveGet("docs/hill/board.json"); LIVE.H = H; LIVE.Hat = Date.now(); items.unshift(...hillViews(H).flatMap((V) => hillItems(V, mine)));
+          // 💸 Tournament winnings waiting for an owner who isn't on the Hill yet
+          (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))).forEach((u) => items.unshift({ k: "unclaimed:" + u.name, hill: true, bell: true, title: "💸 " + u.bb + " Brawl Bucks waiting for you", sub: "Tournament winnings for <b>" + esc(u.name) + "</b>, held until you join Hold the Hill.", url: HILL_BOARD,
+            lines: [{ t: "Join the Hill and they land in your wallet: in Discord type <code>/join</code> with your club IDs and pick your Hill club. Spend them on items and the sportsbook." }] }));
+        } catch (_) {} }
       LIVE.items = items; LIVE.at = Date.now(); mountLive();
       try { alertsRun(); } catch (_) {}
     } finally { LIVE.busy = false; }
