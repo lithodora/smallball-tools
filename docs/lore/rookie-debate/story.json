@@ -1,0 +1,25 @@
+{
+"kicker":"Storyline · The relaunch · SmallBall Discord",
+"title":"The Great Rookie Debate",
+"titleAccent":"Genes vs. Owners",
+"dates":"November 2026",
+"accent":"#f472b6",
+"dek":"Twenty years after the forum argued about Ultimate Frisbee, the Discord argued about rookie prices, running gains and whether great teams are born or made. Commish settled it in one line.",
+"stats":[["1 day","from 9:58 AM to the last IPA joke"],["3","fixes pitched for rookies"],["9★","running on a 4★ team"],["0","genetically perfect teams without an owner"]],
+"logTitle":"How the day went",
+"chapters":[
+{"date":"9:58 AM","title":"The price is the problem, or is it?","text":["The opening argument: rookie prices only feel outlandish because the established teams were already built on cheap rookies years ago. Another owner is fine with it. The legacy teams carry so much history that they should be the standard to reach for.","The real question, someone points out, is what Commish wants: a carbon copy of the old game, or something built on top of it."],"quotes":[["Like it's the highest standard to reach for yaknow?","a legacy-team defender"]]},
+{"date":"10:07 AM","title":"Commish weighs in","text":"Short and sweet. Someone floats a salary cap. Someone else says rookies at that price had better be guaranteed not to be duds, and if rookies are $20 the DT would be worth $50. The room begs him not to get ideas.","quotes":[["Rookies are reasonable. imo","Commish"],["Lets not go giving him any ideas like that","the room"],["hahaha","Commish"]]},
+{"date":"10:15 AM","title":"Are running gains too steep?","text":["While he's there: one owner thinks running gains are too generous, because 4★ teams are running like 9★s. The old-timers disagree. That's how it always worked. Focus one skill and it maxes out while the rest of the team stays low, no different from a running QT.","Commish explains the physics. Running is easy to train if you burn all your TP on running reps. Acceleration from a standstill depends on running skill too. And you can just as easily have 9★ pitchers on a 4★ team."],"quotes":[["everything is a race. so running speed is huge.","Commish"],["Gotta get their fast twitch fibers going","Slip'N'Sliders, on the magnet"]]},
+{"date":"10:24 AM","title":"The batting magnet","text":"With no pitching or batting magnet, running QTs stop making sense, but batting and pitching tickets still do. Commish likes the thought of a batting magnet. A suggested design: hold a bat at home plate, and a torch on the mound. One owner admits he bought a coffee cup and a mouse pad with the DT on them, and stares at them dreaming.","quotes":[["Fun to think about a batting magnet","Commish"]]},
+{"date":"10:56 AM","title":"How to fix rookies","text":["Three ideas hit the table. First: give a rookie to whoever wins their PL. Slip shoots that down as the rich getting richer.","Second: once a season, let any owner drop a player for a random rookie. It's quickly stretched to every two seasons, about once a month and twelve players a year. The ticket expires if you don't use it, so nobody stockpiles a dozen.","Third: an hourly free agent pool of randomly generated players, where dropped players go back into the pool. The room likes the bones of it, but less often."],"quotes":[["Rewards people for being active and planning for their teams","the drop-a-player camp"]]},
+{"date":"11:04 AM","title":"Meanwhile, in the ST","text":"An owner thanks Commish for the batting change in the standard trainer: the little dudes no longer take off running when they get a hit. One request: leave the third baseman out, since he keeps throwing to the batter and burning TP on catch and throw."},
+{"date":"3:52 PM","title":"The verdict","text":"Hours later, Commish comes back and ends the debate. Someone pushes back that some teams really are genetically perfect. Commish isn't having it.","quotes":[["you can start a new team with 12 rookies, anytime. Its YOU that makes them great. Not their genes.","Commish"],["they are worthless without the genetically perfect owner who knows her team","Commish"],["Preach, Commish, preach","Slip'N'Sliders"]],"tag":"Commish-ism"},
+{"date":"3:54 PM","title":"The training plan","text":"Then, free advice from the creator on how to build a winner.","quotes":[["find one opponent, train to beat only them. when you do, find another","Commish"]]},
+{"date":"3:57 PM","title":"Ticket ideas, rejected","text":"The room starts pitching tickets for their own shortcomings. Commish has one request of his own. Someone hopes the hobby is paying for his IPAs and the rental space for the first annual SmallBall convention and awards ceremony.","quotes":[["I need an IPA ticket","Commish"]]}
+],
+"cast":["commish","slip"],
+"nav":[["Lore","Straight from the Commish","../#commish-isms"],["Storyline","Strange SmallBall","../strange-smallball/"]],
+"sources":[],
+"note":"From the SmallBall Discord, November 2026. Owners other than Commish and Slip are described by their side of the argument instead of by name. Contact details shared in the chat are left out."
+}
