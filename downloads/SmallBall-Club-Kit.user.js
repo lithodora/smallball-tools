@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.58.1
+// @version      1.58.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.58.1";   // filled in by the build
+  const KIT_VERSION = "1.58.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1302,6 +1302,9 @@ const SBX_MOBILE = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.58.2", d: "Nov 29", items: [
+      "↕ Taller wings: Wing height goes up to 200% of the player, and Wing top can move the wings up above the player (−80%) as well as down.",
+    ] },
     { v: "1.58.1", d: "Nov 29", items: [
       "↕ Wing height: ✏️ Edit layout has ↕ Wing height and ⬇ Wing top sliders, plus a ⇕ handle at the bottom of each wing to drag. Shorter wings keep their panel first: the ad steps aside and the toolbar turns into a row of icons.",
     ] },
@@ -3005,7 +3008,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sl = (k, label, min, max, show) => { const v = Math.round((L[k] == null ? WL_DEF[k] : L[k]) * 100); return show ? `<label class="wl-s"><span>${label}</span><input type="range" min="${min}" max="${max}" step="5" value="${v}" data-wls="${k}"><output>${v}%</output></label>` : ""; };
     P.innerHTML = `<div class="wl-h"><b>✏️ Watch layout</b><span>Saved for <b>${z}% zoom</b> · ${W}px window</span></div>` +
       `<div class="wl-m">${modes.map(([k, ic, nm, d]) => `<button type="button" data-wlm="${k}" class="${L.mode === k ? "on" : ""}"><i>${ic}</i><b>${nm}</b><small>${d}</small></button>`).join("")}</div>` +
-      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") + sl("ht", "↕ Wing height", 30, 100, L.mode === "full") + sl("top", "⬇ Wing top (move down)", 0, 60, L.mode === "full") +
+      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") + sl("ht", "↕ Wing height", 30, 200, L.mode === "full") + sl("top", "⬍ Wing top (− up, + down)", -80, 60, L.mode === "full") +
       (L.mode === "full" ? `<div class="wl-tip">Or drag the gold handles: ⇔ on the wings' inner edges for width, ⇕ at the bottom for height.</div>` : L.mode === "cast" ? `<div class="wl-tip">Pick where SmallCast sits from the buttons in its title bar.</div>` : "") +
       `<div class="wl-b"><button type="button" data-wlreset>↺ Reset this zoom</button><button type="button" data-wltour>🎓 Walkthrough</button><button type="button" class="go" data-wldone>Done</button></div>`;
   }
@@ -3014,7 +3017,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const w = hd.closest(".sbx-dash"), k = w.dataset.side, avail = +w.dataset.avail || 1, x0 = e.clientX, y0 = e.clientY, R0 = w.getBoundingClientRect(), w0 = R0.width, h0 = R0.height, H0 = +w.dataset.h0 || h0, vert = hd.classList.contains("b");
     e.preventDefault(); hd.setPointerCapture(e.pointerId);
     const mv = (ev) => {
-      if (vert) wlSet({ ht: Math.max(0.3, Math.min(1, (h0 + ev.clientY - y0) / H0)) });
+      if (vert) wlSet({ ht: Math.max(0.3, Math.min(2, (h0 + ev.clientY - y0) / H0)) });
       else { const nw = k === "l" ? w0 + (ev.clientX - x0) : w0 - (ev.clientX - x0); wlSet({ ["w" + k]: Math.max(0.3, Math.min(1, nw / avail)) }); }
       castWings(CAST ? 1 : null); };
     const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); wlPaintEd(); };
@@ -3050,7 +3053,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const LY = wlGet(), edit = WLE.on;
       // both wings the same height: your wing top (a share of the player's height) and wing height
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
-      const wt = T0 + H0 * Math.max(0, Math.min(0.6, LY.top || 0)), wb = Math.min(B0, wt + Math.max(200, H0 * Math.max(0.3, Math.min(1, LY.ht == null ? 1 : LY.ht))));
+      // the wings can start above the player (up to the top of the page) and run taller than it
+      const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(2, LY.ht == null ? 1 : LY.ht)));
       cap.l = cap.r = [wt, wb];
       const eb = `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
       for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
