@@ -2,9 +2,9 @@
 // Mack Ramsey and Dewey Seeds (plus a guest) call the game you're watching out loud, in step with the picture.
 // They only talk about what the player has already shown, so nothing is spoiled. Speech is the browser's own;
 // nothing is sent anywhere. Read-only: it never plays, trains or saves anything.
-// The booth itself is the same engine as the SmallBall Broadcast Kit's radio (copied in at build time).
+// The booth itself is the same engine as the SmallBall Multiview's radio (copied in at build time).
 (() => {
-  if (window.top !== window) return;                         // not inside the Broadcast Kit's tiles
+  if (window.top !== window) return;                         // not inside Multiview's tiles
   if (document.getElementById("sbx-radio-launch")) return;
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   if (FEAT.radio === false) return;
@@ -15,7 +15,7 @@
   const KIND = { big: "BigLeague", pro: "ProLeague", exhibition: "Exhibition" };
   const nm = (s) => String(s || "").trim();
   const label = (m) => m ? `${esc(nm(m.away))} at ${esc(nm(m.home))}` : "Game";
-  // The Broadcast Kit's state, cut down to one game: the one in the player on this page.
+  // Multiview's state, cut down to one game: the one in the player on this page.
   const S = { meta: {}, layout: "single", air: [], main: 0 };
   let live = true;
   const tvCard = () => {}, tvCap = () => {}, tvSpoilClubs = () => new Set(), paintBooth = () => {};
@@ -135,12 +135,12 @@
   // Voices: "standard" (the browser's own speech) or "enhanced" (Kokoro, below). Standard voices: pbp, color (both
   // shared with the Broadcast Kit, which reads the same settings) and gv, one per guest. Enhanced voices: ev, a Kokoro
   // voice per character, "" for none (that character uses his Standard voice).
-  const RDEF = { on: false, style: "pbp", quips: "some", updates: "half", air: "nonstop", sit: "some", lean: "fair", pbp: "", color: "", guestVoice: "", vol: 1, organ: true, game: 0, pitches: "all", guests: { quiz: true, qb: true, obvious: true }, engine: "standard", ksetup: null, kgpu: null };
+  const RDEF = { synthia: true, synthiaVoice: "", on: false, style: "pbp", quips: "some", updates: "half", air: "nonstop", sit: "some", lean: "fair", pbp: "", color: "", guestVoice: "", vol: 1, organ: true, game: 0, pitches: "all", guests: { quiz: true, qb: true, obvious: true }, engine: "standard", ksetup: null, kgpu: null };
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
   // The Enhanced cast: one Kokoro voice per character by default. (Kokoro has no pitch control; the voices differ instead.)
-  const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable" };
-  const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92 };
+  const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable", s: "bf_isabella" };
+  const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92, s: 0.88 };
   // Settings saved by the first Kokoro version: Voices was "browser" or "kokoro", and the Mack/Dewey/Guest pickers could hold a Kokoro
   // voice ("kokoro:am_michael") or, in Kokoro mode, a browser voice to mix the two. Carry each choice over.
   if (!R.ev || typeof R.ev !== "object") {
@@ -181,12 +181,13 @@
     if ((m = /put up (\d+) in the (top|bottom) of the (\d+)/i.exec(t))) return { k: "bigfirst", runs: +m[1], first };
     if (/double play/i.test(t)) return { k: "dp", t, first };
     if (first && (m = /^(\d+)\s+(.+?)\s+—\s+(.+)$/.exec(t))) return { k: "milestone", name: nmClean(m[2]), what: m[3], t };
-    if ((m = /^(\d+)\s+(.+?):\s*(.+?)(?:,\s*(\d+)\s+scored)?$/i.exec(t))) {
+    if ((m = /^(.+?):\s*(forced at|out at|thrown out at|caught stealing|steals|picked off)\s*(\w+)?/i.exec(t)) && !/^\d+\s/.test(t)) return { k: "runner", name: nmClean(m[1]), what: m[2].toLowerCase(), base: (m[3] || "").toLowerCase(), first };
+    if ((m = /^(?:(\d+)\s+)?([^:—]+?):\s*(.+?)(?:,\s*(\d+)\s+scored)?$/i.exec(t))) {
       const what = m[3].toLowerCase(), sc = +(m[4] || 0), name = nmClean(m[2]);
       const k = /grand slam|home run|homer/.test(what) ? "hr" : /triple/.test(what) ? "3b" : /double/.test(what) ? "2b" : /base hit|single|bunt hit|infield hit/.test(what) ? "1b" : "other";
-      return { k, name, what, scored: sc, num: +m[1], first };
+      return { k, name, what, scored: sc, num: +(m[1] || 0), first };
     }
-    if ((m = /^(\d+)\s+(.+?)\s+(strikes out|walks|called out|is hit by(?: a)? pitch|hit by pitch)(?:,\s*(\d+)\s+scored)?/i.exec(t))) {
+    if ((m = /^(?:(\d+)\s+)?(.+?)\s+(strikes out|walks|called out|is hit by(?: a)? pitch|hit by pitch)(?:,\s*(\d+)\s+scored)?/i.exec(t))) {
       const w = m[3].toLowerCase();
       return { k: /strikes/.test(w) ? "k" : /called/.test(w) ? "kc" : /walk/.test(w) ? "bb" : "hbp", name: nmClean(m[2]), scored: +(m[4] || 0), first };
     }
@@ -340,6 +341,40 @@
       "SmallBall used to be run by a company called AndNow. Owners had opinions about AndNow. Strong ones.",
       "The old forums had a thread called The Search for Commish. Two hundred eighty-six replies. The man vanished and the whole league turned detective.",
       "One owner wrote it plain back in 2006: PL4 was a breeze, PL3 is the devil. Five seasons in Third League. Still the truest thing ever posted.",
+      // The Commish Returns: the SmallBall chat room, August 16, 2007 (the log on the ToolKits lore page)
+      "August sixteenth, two thousand seven. The Commish walks into the chat room after two years gone. His first word was hell. Then he fixed it to hello.",
+      "First thing the Commish wanted to know after two years away: is my form ID really six sixty-six? Priorities, Dewey.",
+      "Two minutes into his big comeback, the Commish asks the chat room where the guys who want to sue him are. Reading the room, Mack.",
+      "Right as the Commish logged back in, one guy announced hockey comes out tomorrow. Got kicked from the room for five minutes. Missed the return of the king.",
+      "They asked the Commish what's next for SmallBall. His answer: fix stuff. Well. He used a stronger word than stuff.",
+      "Mid Q and A, the Commish types brb. Somebody says brb in Commish time means two years. He was back in ten minutes. Growth.",
+      "The night the Commish came back, the chat room hit thirty-nine people. Old record was twenty-nine. Somebody typed eat it, Grapevine.",
+      "Lefty Ticket, five bucks. Seven hundred team, eighty-five. The Commish coming back to SmallBall? Priceless. Somebody actually typed that in the chat in oh-seven.",
+      "The Commish came back on August sixteenth, oh-seven. Thirtieth anniversary of Elvis. One owner set his recorder for CNN in case the King came back too.",
+      "Somebody asked the Commish if he was going to ban them. He asked right back: are you going to ban ME? Mutual assured banning.",
+      "The Commish called SmallBall his baby. Said he never meant to be away so long. Time just kept on marching by.",
+      "Hockey was so close, the Commish said, back in oh-seven. Hockey has been coming out tomorrow for about twenty years now.",
+      "There was a SmallBall for the PlayStation 2, Mack. Really cool, the Commish said. Then the company paying for it went under.",
+      "SmallBall Boxing. The Commish loved the idea. Said the training alone would make it worth it. I'd have trained a heavyweight.",
+      "In oh-seven the Commish said new stadiums were coming. Maybe one for season two hundred. We're in the four hundreds, Dewey. I'm still refreshing.",
+      "Somebody made the Commish promise to say something before he ever vanished again. He said yes, or he'd mail them his little finger.",
+      "Alice, Ocean, Jurassic. The rare parks. In oh-seven the Commish swore they'd stay rare. Prizes only.",
+      "The Commish once said six hundred clubs should only ever be prizes, never sold. Somebody write that on a napkin.",
+      "Slip missed the Commish's whole comeback because he was in school. Somebody saved the chat log for him. That's the only reason anybody knows what got said.",
+      "The Commish asked the room for the top ten things he missed while he was gone. Number one: the season crash. Number two: everybody complaining he left.",
+      "The Commish told the chat he was now the newb of SmallBall. Typed not the newb first. Then corrected it. Honest man.",
+      "Autotraining in the Deluxe Trainer, the Commish said, is kind of like a training bot. No little balls, no glory.",
+      "The famous oh-seven chat ends with the Commish typing sniff, then poof. And he was gone. Again.",
+      "Footy came back on the same morning the Commish did. SmallBall Football, Mack. Some guys had their teams at a hundred percent when it went down.",
+      "Somebody in that oh-seven chat pitched a Commish welcome back tournament. Winner gets a seven hundred club. Nobody knows if it ever got played.",
+      "The Commish told the old chat that if people are angry, they don't have to hold back. Bold thing to say to SmallBall owners.",
+      "Which Commish comeback was your favorite, Dewey? Oh-seven or twenty twenty-six? Or are we missing a few?",
+      "The Commish has come back at least twice now, Mack. August oh-seven in a chat room, and November twenty twenty-six with the whole league. I'm starting to think he likes the entrance.",
+      "Oh-seven, he came back to a chat room of thirty-nine people. Twenty twenty-six, he came back to two hundred forty thousand clubs. Bigger crowd, Dewey.",
+      "Rank the Commish comebacks. Oh-seven had the brb and the poof. Twenty twenty-six had seven years of dust and two point nine million men waking up. Tough call.",
+      "If you've got a Commish comeback we don't know about, call the booth. Somebody out there saved a chat log. Somebody always does.",
+      "Three things you can count on in SmallBall: the Commish disappears, the Commish comes back, and somebody asks about hockey.",
+      "Where'd the Commish go for two years? Jobs and projects around San Francisco, he said. Nokia for a while. Even a pinball game for a phone.",
       "Old-timers used to hand out free Deluxe Trainer clubs to new owners on the forums. That's SmallBall. Somebody always hands you a glove.",
     ],
     park: {
@@ -451,7 +486,7 @@
       const score = [Number(tx("#score-a")) || 0, Number(tx("#score-b")) || 0];
       const inn = tx("#inning"), mph = +((/(\d+)\s*MPH/i.exec(tx(".sb-mph")) || [])[1] || 0);
       const outsTxt = tx("#outs");
-      const msg = tx(".sb-msg"), bm = /Now batting:\s*#\d+\s+(?:\d+\s+)?(.+?),\s*(1B|2B|3B|SS|LF|CF|RF|P|C|DH)\b/.exec(msg);
+      const msg = tx(".sb-msg"), bm = /Now batting:\s*#\d+\s+(?:\d+\s+)?(.+?),\s*(1B|2B|3B|SS|LF|CF|RF|DH|P|C)(?![A-Z0-9])/.exec(tx(".sb-msg b") || msg);
       const stats = tx("#stats"), hrN = +((/(\d+)\s*HR/.exec(stats) || [])[1] || 0);
       const errs = [...d.querySelectorAll(".sb-line .e")].map((e) => Number(e.textContent.trim())).filter((x) => !isNaN(x));
       const fastest = +((/fastest today\s*(\d+)/i.exec(tx(".sb-mph")) || [])[1] || 0);
@@ -632,6 +667,71 @@
     const st = pickFresh("story", STORIES);
     st.forEach(([w, t], i) => say(w, t, 2, { maxAge: 90000, seg: true, on: i === 0 ? () => tvCard({ k: "From the archives", h: "Tales from the Dugout", p: "Mack and Dewey dig into SmallBall history." }, 9000 * st.length) : null }));
   }
+  // 📼 Synthia Small: the original voice of SmallBall Radio (2002), still in the booth and a little off her rocker.
+  // Once a game she reads a "season report" from whatever year she thinks it is, and now and then she pipes up mid-game.
+  const SYN = {
+    intro: [
+      "And now, back to the O.G. of SmallBall Radio. She's been doing this since two thousand two. Synthia Small.",
+      "Folks, the original voice of SmallBall Radio is in the building. Synthia, the mic is yours.",
+      "Now back to the O.G. of SmallBall Radio, Synthia Small. Somebody help her find the microphone.",
+      "It's that time, everybody. The first lady of SmallBall Radio, the one, the only, Synthia Small.",
+    ],
+    hello: [
+      "Thank you, Mack. Or is it Mark? It's always been one of you.",
+      "Is this thing on? Johnny, stop chewing on the cord.",
+      "Hello, hello. This is Synthia Small with your season report. Which season? A good one, dear.",
+      "Good evening, SmallBallers. Or good morning. I don't have a window in here.",
+    ],
+    report: [
+      "Here is your season report. The pies are refilling every twelve hours now, so set your alarm clocks, everybody.",
+      "Big news from the Eighth League. There is an Eighth League now. I've been told that's news.",
+      "The Deluxe Trainer is out, and Free DT Fridays are back. Or they're gone. One of those.",
+      "A reminder from the Commissioner: he will never ask for your password. I asked for his once. He didn't give me his either.",
+      "First League standings this week: Ryes Crew is on top. Ryes Crew is always on top. I checked in two thousand three and I haven't needed to check since.",
+      "We have a caller on the open line from Northern California. Go ahead, caller. ... He hung up. They always hang up.",
+      "My grandson tells me the game came back after seven years. I never left, dear. I've been sitting right here in this booth the whole time. Nobody brought me lunch.",
+      "The weather in Half Moon Bay is lovely. That's where the stickers come from. I have four hundred of them in my purse. Would you like one?",
+      "Johnny Bosco the frog sends his regards. He says ribbit. I think he means it this time.",
+      "Don't forget to train your running, folks. Unless it eats your whole pie. Then don't.",
+      "I'm told the score is something to something. I leave the numbers to the young men.",
+      "In my day we loaded the team page on dial-up. Fifteen minutes. It built character. And dust.",
+      "The Fourth League is a crime against humanity. I said that on the air in two thousand four and they made me apologize. I'm not sorry.",
+      "A big hello to the Official SmallBall Chat. Thirty-nine people last night! A record! Somebody tell the Grapevine.",
+      "And the Commish is back! Again! I've baked a pie. A two-day pie. It's in the jar with the jelly beans.",
+      "Hockey comes out tomorrow. I've been saying that since two thousand seven, and one of these days I'm going to be right.",
+      "Somebody asked me what a spawner is. I said it's a fish. They said no. I'm sticking with fish.",
+      "Ten-star clubs are very nice, but I've always liked a nice four-star club. They call more often.",
+    ],
+    out: [
+      "That's your season report. Back to you, Mack. Mack? Where did he go?",
+      "This has been Synthia Small. Eat your vegetables and train your catchers.",
+      "Back to the boys. Somebody wake up Dewey.",
+      "That's all from me. I'll be right here. I'm always right here.",
+    ],
+    react: [
+      ["c", "Thank you, Synthia. Some of that was even from this century."],
+      ["p", "Synthia Small, everybody. A national treasure. Mostly national."],
+      ["c", "She's been in that booth since two thousand two, Mack. Nobody knows how. The door's been locked from the outside."],
+      ["p", "We love you, Synthia. Somebody walk her back to the lounge. The good chair."],
+      ["c", "I'm checking, Mack. There is no Eighth League. There hasn't been for years. Don't tell her."],
+    ],
+    cameo: [
+      "Was that a home run? In my day we called those doubles and we were grateful.",
+      "Is it the seventh inning yet? I brought peanuts. They're from two thousand three but they're sealed.",
+      "That young man in center field looks just like my second husband. He couldn't catch either.",
+      "Mack, dear, is this the Fourth League? It feels like the Fourth League.",
+      "Somebody tell Johnny the frog to get off the scorer's table.",
+      "I'd like to dedicate this pitch to everyone still on dial-up.",
+      "Oh, a walk. Lovely. I love a walk. Good for the heart.",
+    ],
+  };
+  function synthiaSeg() {
+    say("p", pickFresh("synin", SYN.intro), 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "SmallBall Radio Classic", h: "📼 Synthia Small", p: "The original voice of SmallBall Radio, since 2002" }, 15000) });
+    say("s", pickFresh("synhi", SYN.hello), 2, { maxAge: 90000, seg: true });
+    const n = Math.random() < 0.5 ? 2 : 3; for (let i = 0; i < n; i++) say("s", pickFresh("synrep", SYN.report), 2, { maxAge: 90000, seg: true });
+    say("s", pickFresh("synout", SYN.out), 2, { maxAge: 90000, seg: true });
+    const [w, t] = pick(SYN.react); say(w, t, 2, { maxAge: 90000, seg: true });
+  }
   function triviaSeg(g) {
     const [qq, a] = pickFresh("trivia", TRIVIA), host = g.guestIn && g.guest === "quiz" ? "g" : "p";
     say("p", pickFresh("trivh", TRIV_OPEN), 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "SmallBall Trivia", h: qq, p: "Answer in chat before the booth does." }, 60000) });
@@ -691,6 +791,8 @@
     if (k === "B3" || k === "B6") return triviaSeg(g);
     if (k === "T5") { leagueSeg(id); return; }
     if (k === "T7") return stretchSeg();
+    if (k === "T6" && R.synthia !== false && Math.random() < 0.8) return synthiaSeg();
+    if (R.synthia !== false && Math.random() < 0.07) return say("s", pickFresh("syncam", SYN.cameo), 1, { maxAge: 20000, ev: e });
     if (Math.random() < 0.6) say(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore), 1, { maxAge: 20000, ev: e });
   }
 
@@ -807,14 +909,15 @@
   function loadVoices() { VO = TTS ? speechSynthesis.getVoices() : []; if (isOpen()) paintRadio(); }
   if (TTS) { loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
   function voiceFor(who, localOnly, gk) {   // the Standard voice for Mack ("p"), Dewey ("c") or a guest ("g", gk = which one)
-    const en = VO.filter((v) => /^en/i.test(v.lang) && !BADV.has(v.name) && (!localOnly || v.localService)); const want = who === "c" ? R.color : who === "g" ? R.gv[gk] || "" : R.pbp;
+    const en = VO.filter((v) => /^en/i.test(v.lang) && !BADV.has(v.name) && (!localOnly || v.localService)); const want = who === "c" ? R.color : who === "g" ? R.gv[gk] || "" : who === "s" ? R.synthiaVoice : R.pbp;
     const byName = en.find((v) => v.name === want); if (byName) return byName;
     const taken = who === "p" ? [] : who === "c" ? [(voiceFor("p", localOnly) || {}).name] : [(voiceFor("p", localOnly) || {}).name, (voiceFor("c", localOnly) || {}).name];
+    if (who === "s") { for (const re of [/Moira|Fiona|Karen|Tessa/i, /UK English Female/i, /Victoria|Samantha|Zira|Hazel|Susan/i, /Female/i]) { const v = en.find((x) => re.test(x.name) && !taken.includes(x.name)); if (v) return v; } }
     const pref = who === "c" ? [/UK English Male/i, /Daniel/i, /Fred/i, /Guy|Ryan|George/i, /Male/i] : who === "g" ? [/UK English Female/i, /Australia|Karen|Moira|Tessa/i, /Samantha|Victoria/i, /Female/i] : [/US English/i, /Alex/i, /Samantha/i, /Aria|Jenny|Mark/i];
     for (const re of pref) { const v = en.find((x) => re.test(x.name) && !taken.includes(x.name)); if (v) return v; }
     return en.find((x) => !taken.includes(x.name)) || en[0] || null;
   }
-  const who2name = (w, gk) => (w === "p" ? "Mack" : w === "c" ? "Dewey" : (GUESTS[gk] || {}).name || "Guest");
+  const who2name = (w, gk) => (w === "p" ? "Mack" : w === "c" ? "Dewey" : w === "s" ? "Synthia Small" : (GUESTS[gk] || {}).name || "Guest");
   function pump() {
     if (speaking || !RQ.length || !talking()) return;
     if (Date.now() - cutAt < 120) { setTimeout(pump, 130); return; }
@@ -831,8 +934,8 @@
     const G = it.who === "g" ? GUESTS[it.g] : null;
     const u = new SpeechSynthesisUtterance(it.text), v = voiceFor(it.who, it.retry, it.g);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
-    u.rate = it.who === "c" ? 1.0 : it.who === "g" ? (G ? G.rate : 1) : RQ.length > 2 ? 1.2 : 1.1;   // Mack talks faster when he's behind
-    u.pitch = it.who === "c" ? 0.8 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = Math.max(0.05, R.vol);
+    u.rate = it.who === "c" ? 1.0 : it.who === "s" ? 0.86 : it.who === "g" ? (G ? G.rate : 1) : RQ.length > 2 ? 1.2 : 1.1;   // Mack talks faster when he's behind; Synthia takes her time
+    u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = Math.max(0.05, R.vol);
     speaking = it; KEEP.push(u); if (KEEP.length > 30) KEEP.shift();
     let started = false;
     const done = () => { if (speaking !== it) return; speaking = null; clearTimeout(rT); setTimeout(pump, it.who === "p" ? 120 : 280); };
@@ -908,14 +1011,14 @@
     ["bm_george", "George (UK man)"], ["bm_fable", "Fable (UK man)"], ["bm_lewis", "Lewis (UK man)"], ["bm_daniel", "Daniel (UK man)"],
     ["af_heart", "Heart (US woman)"], ["af_bella", "Bella (US woman)"], ["af_nicole", "Nicole (US woman)"], ["af_aoede", "Aoede (US woman)"], ["af_kore", "Kore (US woman)"], ["af_sarah", "Sarah (US woman)"], ["af_nova", "Nova (US woman)"], ["af_sky", "Sky (US woman)"], ["af_alloy", "Alloy (US woman)"], ["af_jessica", "Jessica (US woman)"], ["af_river", "River (US woman)"],
     ["bf_emma", "Emma (UK woman)"], ["bf_isabella", "Isabella (UK woman)"], ["bf_alice", "Alice (UK woman)"], ["bf_lily", "Lily (UK woman)"]];
-  const KCHAR = [["p", "Mack Ramsey"], ["c", "Dewey Seeds"], ["quiz", "Chet Lambert"], ["qb", "Brock Callahan"], ["obvious", "Gary Plainfield"]];
+  const KCHAR = [["p", "Mack Ramsey"], ["c", "Dewey Seeds"], ["s", "Synthia Small"], ["quiz", "Chet Lambert"], ["qb", "Brock Callahan"], ["obvious", "Gary Plainfield"]];
   const K = { st: "off", want: false, op: "", frame: null, port: null, dev: "", dtype: "", phase: "", loaded: 0, total: 0, err: "", note: "", busy: null, seq: 0, mem: new Map(), memBytes: 0, gens: [], fails: 0, rtf: 1, slow: false, late: 0, made: 0, hits: 0, disk: new Set(), getting: new Set(), fixed: new Set(), pre: null, src: null, usage: null, helloT: 0, after: null, vT: 0 };
   const UA = navigator.userAgent;
   const kGpu = () => (R.kgpu && R.kgpu.ua === UA ? R.kgpu : null);              // the last graphics-card check, in this browser version
   const kAvail = () => K_OK && !(kGpu() && !kGpu().ok);                          // Enhanced can be picked (not known to be unable)
   const kEff = () => kAvail() && R.engine === "enhanced";                        // Enhanced is picked and can run here
   const kSetUp = () => !!(R.ksetup && R.ksetup.done);
-  const kChar = (it) => (it.who === "p" || it.who === "c" ? it.who : it.who === "g" ? it.g || "quiz" : "");
+  const kChar = (it) => (it.who === "p" || it.who === "c" || it.who === "s" ? it.who : it.who === "g" ? it.g || "quiz" : "");
   let stdOnly = false;   // "Start with Standard voices": this broadcast (or test) skips Enhanced; the setting stays
   const kVoice = (it) => { const ch = kChar(it); return ch && kEff() && !stdOnly ? R.ev[ch] || "" : ""; };   // "" = this character uses Standard
   const kLive = (it) => K.st === "ready" && !(K.slow && TTS) && !!kVoice(it);
@@ -988,6 +1091,7 @@
     TRIVIA.forEach(([q, a]) => { add("p", q); add("p", "The answer: " + a); if (R.guests.quiz) { add("quiz", q); add("quiz", "The correct question was... " + a); } });
     STORIES.forEach((st) => st.forEach(([w, t]) => add(w, t)));
     L_COL.lore.forEach((t) => { add("c", t); add("p", t); });   // lore comes from either of them
+    SYN.intro.forEach((t) => add("p", t)); [...SYN.hello, ...SYN.report, ...SYN.out, ...SYN.cameo].forEach((t) => add("s", t)); SYN.react.forEach(([w, t]) => add(w, t));   // 📼 Synthia Small
     return out;
   }
   // The lines to pre-record for the current Enhanced voices (characters without one are skipped), one per clip.
@@ -1313,11 +1417,11 @@
     const en = VO.filter((v) => /^en/i.test(v.lang));
     const seg = (key, vals) => `<span class="seg" data-seg="${key}">${vals.map(([v, l]) => `<button data-v="${v}" class="${R[key] === v ? "on" : ""}">${l}</button>`).join("")}</span>`;
     // Standard voices (the browser's) and Enhanced voices (Kokoro) are set separately, five characters each.
-    const sv = (ch) => (ch === "p" ? R.pbp : ch === "c" ? R.color : R.gv[ch] || "");
+    const sv = (ch) => (ch === "p" ? R.pbp : ch === "c" ? R.color : ch === "s" ? R.synthiaVoice : R.gv[ch] || "");
     const sOpts = (cur, who, gk) => { const a = (voiceFor(who, false, gk) || {}).name || ""; return `<option value="">Automatic${a ? ` (${esc(a)})` : ""}</option>` + en.map((v) => `<option${v.name === cur ? " selected" : ""}>${esc(v.name)}</option>`).join(""); };
     const eOpts = (cur) => `<option value=""${cur ? "" : " selected"}>Not set — use Standard</option>` + KALL.map(([id, n]) => `<option value="${id}"${cur === id ? " selected" : ""}>${esc(n)}</option>`).join("");
     const first = (n) => esc(n.split(" ")[0]);
-    const sRows = TTS ? KCHAR.map(([ch, n]) => `<div class="rrow"><span class="lbl">${first(n)}</span><select data-sv="${ch}" aria-label="${esc(n)}: Standard voice">${sOpts(sv(ch), ch === "p" || ch === "c" ? ch : "g", ch)}</select></div>`).join("") : `<p class="note">This browser has no speech voices.</p>`;
+    const sRows = TTS ? KCHAR.map(([ch, n]) => `<div class="rrow"><span class="lbl">${first(n)}</span><select data-sv="${ch}" aria-label="${esc(n)}: Standard voice">${sOpts(sv(ch), ch === "p" || ch === "c" || ch === "s" ? ch : "g", ch)}</select></div>`).join("") : `<p class="note">This browser has no speech voices.</p>`;
     const eRows = KCHAR.map(([ch, n]) => `<div class="rrow"><span class="lbl">${first(n)}</span><select data-ev="${ch}" aria-label="${esc(n)}: Enhanced voice">${eOpts(R.ev[ch])}</select></div>`).join("");
     const gpu = kGpu(), checking = K_OK && !gpu, on = kEff();
     const why = !K_OK ? "this browser is missing something they need (WebAssembly or Web Audio in an extension)" : gpu && !gpu.ok ? gpu.why : "";
@@ -1334,7 +1438,7 @@
       </div>
       <details class="kbox"><summary>Standard voices · the backup, and for anyone not set above</summary>${sRows}</details>` : `<div class="kbox"><b>Standard voices · your browser's own</b>${sRows}
         ${R.ksetup && K_OK ? `<div class="rrow"><span class="note">Enhanced voices are set up in this browser.</span><button class="mini" data-act="kclear">Clear Enhanced downloads</button></div>` : ""}</div>`}
-      <div class="rrow"><span class="lbl">Guests</span>${Object.entries(GUESTS).map(([k, G]) => `<label class="sw"><input type="checkbox" data-g="${k}"${R.guests[k] ? " checked" : ""}> ${esc(G.name.split(" ")[0])}</label>`).join("")}</div>
+      <div class="rrow"><span class="lbl">Guests</span>${Object.entries(GUESTS).map(([k, G]) => `<label class="sw"><input type="checkbox" data-g="${k}"${R.guests[k] ? " checked" : ""}> ${esc(G.name.split(" ")[0])}</label>`).join("")}<label class="sw" title="Synthia Small, the original voice of SmallBall Radio: a season report once a game, and the odd remark"><input type="checkbox" data-r="synthia"${R.synthia !== false ? " checked" : ""}> 📼 Synthia</label></div>
       <div class="rrow"><span class="lbl">Booth style</span>${seg("style", [["show", "The show"], ["pbp", "Play-by-play"]])}</div>
       <div class="rrow"><span class="lbl">Quips</span>${seg("quips", [["off", "Off"], ["some", "Some"], ["lots", "Lots"]])}</div>
       <div class="rrow"><span class="lbl">Pitch calls</span>${seg("pitches", [["some", "Now and then"], ["all", "Every pitch"], ["off", "Off"]])}</div>
@@ -1430,7 +1534,7 @@
     if (!show) { launch.remove(); ov.classList.remove("open"); return; }
     if (!launch.isConnected) document.body.appendChild(launch);
     if (!ov.parentNode) document.body.appendChild(ov);
-    const tops = ["sbx-skin-launch", "tk-launch", "tt-launch"].map((x) => document.getElementById(x)).filter(Boolean).map((e) => e.getBoundingClientRect().top).filter((t) => t > 0);
+    const tops = ["sbx-skin-launch", "tk-launch", "tt-launch", "sbx-set-launch"].map((x) => document.getElementById(x)).filter(Boolean).map((e) => e.getBoundingClientRect().top).filter((t) => t > 0);
     const bottom = tops.length ? Math.round(window.innerHeight - Math.min(...tops) + 10) : 16;
     launch.style.bottom = bottom + "px"; ov.style.bottom = bottom + 50 + "px";
   };
@@ -1462,7 +1566,7 @@
   ov.addEventListener("input", (e) => {
     const d = e.target.dataset || {};
     if (d.g) { R.guests[d.g] = e.target.checked; rsave(); kVoicesChanged(); return; }
-    if (d.sv) { const v = e.target.value; if (d.sv === "p") R.pbp = v; else if (d.sv === "c") R.color = v; else R.gv[d.sv] = v; rsave(); paintRadio(); return; }
+    if (d.sv) { const v = e.target.value; if (d.sv === "p") R.pbp = v; else if (d.sv === "c") R.color = v; else if (d.sv === "s") R.synthiaVoice = v; else R.gv[d.sv] = v; rsave(); paintRadio(); return; }
     if (d.ev) { R.ev[d.ev] = e.target.value; rsave(); kVoicesChanged(); paintRadio(); return; }
     const k = d.r; if (!k) return;
     R[k] = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" ? Number(e.target.value) : e.target.value; rsave();

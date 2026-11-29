@@ -1,21 +1,25 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.26.1",
-  "description": "Quick club tabs, a readable club selector, your own club logos, a club dashboard, stadium records, PlayerOptimizer III by Jon2s and SmallBall Radio for play.smallball.com. Read-only: it never plays, trains or saves for you.",  "browser_specific_settings": {
+  "version": "1.58.0",
+  "description": "Quick club tabs, a readable club selector, your own club logos, a club dashboard, stadium records, PlayerOptimizer III by Jon2s and SmallBall Radio for play.smallball.com. Read-only: it never plays, trains or saves for you.",
+  "browser_specific_settings": {
     "gecko": {
       "id": "smallball-club-kit@slipnsliders",
       "strict_min_version": "128.0",
       "data_collection_permissions": { "required": ["none"] }
     }
   },
-  "permissions": ["storage"],
+  "permissions": ["storage", "notifications", "alarms"],
+  "host_permissions": ["https://raw.githubusercontent.com/*"],
+  "background": { "service_worker": "alerts-bg.js", "scripts": ["alerts-bg.js"] },
   "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
   "web_accessible_resources": [{ "resources": ["kokoro/engine.html"], "matches": ["https://play.smallball.com/*"] }],
   "content_scripts": [
     { "matches": ["https://play.smallball.com/*"], "js": ["freeze.js", "po3-interceptor.js"], "run_at": "document_start", "world": "MAIN" },
-    { "matches": ["https://play.smallball.com/*"], "js": ["po3-content.js", "freeze.js", "kit.js", "rotate.js"], "run_at": "document_idle" },
+    { "matches": ["https://play.smallball.com/*"], "js": ["po3-content.js", "freeze.js", "kit.js", "rotate.js", "builder.js"], "run_at": "document_idle" },
     { "matches": ["https://play.smallball.com/*"], "js": ["radio.js"], "run_at": "document_idle" },
-    { "matches": ["https://play.smallball.com/training*"], "js": ["skins.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true }
+    { "matches": ["https://play.smallball.com/training*"], "js": ["skins.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
+    { "matches": ["https://play.smallball.com/training*"], "js": ["trainer-bridge.js"], "run_at": "document_idle", "world": "MAIN" }
   ]
 }
