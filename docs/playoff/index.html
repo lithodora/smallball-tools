@@ -53,6 +53,10 @@ h2 .n{font:800 13px Inter,sans-serif;background:var(--gold);color:#000;border-ra
 .board td.f{color:var(--gold2);font-size:30px}
 .board tr.w td.t b:after{content:" ◂";color:var(--gold2)}
 .board .cl{font:500 11px Inter,sans-serif;color:#888;display:block;letter-spacing:0}
+.airline{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.airline div{background:#000;color:#fff;border-radius:10px;padding:10px;border-top:3px solid var(--gold)}
+.airline b{display:block;font:800 14px Archivo,sans-serif;font-stretch:115%;text-transform:uppercase;color:var(--gold2)}
+.airline span{font-size:13px;color:#ccc}
 .note{font-size:14px;color:var(--muted)}
 .sq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
 .sq div{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fafafa}
@@ -108,7 +112,7 @@ h2 .n{font:800 13px Inter,sans-serif;background:var(--gold);color:#000;border-ra
 .dnote{font-size:13px;color:#999!important}
 #dtxt{width:100%;min-height:70px;border-radius:10px;border:2px solid var(--gold);background:#111;color:#fff;padding:10px;font:14px ui-monospace,monospace;margin-top:8px}
 footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
-@media(max-width:600px){header{padding:26px 20px 22px}.qs{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:76px 1fr;gap:12px}.date .d{font-size:22px}.board{padding:10px 8px}.board td{font-size:19px;padding:5px 2px}.board td.f{font-size:23px}.board td.t{font-size:14px}.board th{letter-spacing:1px}.br{grid-template-columns:1fr;overflow:visible}.col{margin-bottom:8px}h2{font-size:22px}}
+@media(max-width:600px){.airline{grid-template-columns:1fr}header{padding:26px 20px 22px}.qs{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:76px 1fr;gap:12px}.date .d{font-size:22px}.board{padding:10px 8px}.board td{font-size:19px;padding:5px 2px}.board td.f{font-size:23px}.board td.t{font-size:14px}.board th{letter-spacing:1px}.br{grid-template-columns:1fr;overflow:visible}.col{margin-bottom:8px}h2{font-size:22px}}
 </style></head>
 <body>
 <div class="topbar"><div class="in"><div class="mark">SBTC<i></i><small>SMALLBALL TOURNAMENT CENTRAL</small></div><span class="sp"></span><a class="home" href="../">ToolKits</a><a class="home" href="../tournaments/">Tournaments</a><a class="home" href="#declare">Declare</a><a class="home dlink" href="https://discord.com/channels/1575052455345922048/1576637522719543317" target="_blank" rel="noopener">#🏈・cfb-playoff</a></div></div>
@@ -182,14 +186,18 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 <p class="note">Proposed dates. Tell us below if they work.</p>
 
 <h2 id="calendar"><span class="n">3</span> Real game days</h2>
-<div class="card" style="margin-bottom:12px"><p>Every SBTC game is played <b>on the same day as its real playoff game</b>. Play your quarters any time that day. To keep it spoiler-free, quarter scores post at the real halftime and the final posts after the real final whistle. It's a watch party in two sports.</p></div>
+<div class="card" style="margin-bottom:12px">
+ <p><b>Your SBTC game airs 1 hour before the real kickoff.</b> It's the pregame show: watch your squad's result, then settle in for the real thing without anything interrupting it.</p>
+ <div class="airline"><div><b>⏳ 24-hour window</b><span>Play your quarter any time in the 24 hours before air time</span></div><div><b>📺 Air time</b><span>1 hour before kickoff, all four quarters in one reveal</span></div><div><b>🏈 Kickoff</b><span>Your phone stays quiet for the real game</span></div></div>
+ <p class="note">Example: a 6 PM MT kickoff means play by 5 PM MT, and the SBTC result airs at 5 PM MT.</p>
+</div>
 <div class="cal">
  <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">6</div><div class="w">Sunday</div></div><div><h3>🗳️ Selection Sunday</h3><p>The real bracket comes out. Squads claim their schools.</p></div></div>
- <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">18–19</div><div class="w">Fri–Sat</div></div><div><h3>🏟️ First round</h3><p>4 games on campus: one Friday night, three Saturday. Seeds 1–4 have a bye.</p></div></div>
- <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">30</div><div class="w">Wednesday</div></div><div><h3>🌵 Quarterfinal · Fiesta Bowl</h3><p>The first quarterfinal.</p></div></div>
- <div class="day big"><div class="date"><div class="mo">JAN</div><div class="d">1</div><div class="w">Friday</div></div><div><h3>🎆 New Year's Day triple-header</h3><p>Quarterfinals at the Cotton, Rose and Peach Bowls.</p></div></div>
+ <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">18–19</div><div class="w">Fri–Sat</div></div><div><h3>🏟️ First round</h3><p>4 games on campus. Seeds 1–4 have a bye. SBTC air times (1 hour before kickoff): <b>Fri 5 PM MT</b> · <b>Sat 9 AM, 12:30 PM and 4:30 PM MT</b>.</p></div></div>
+ <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">30</div><div class="w">Wednesday</div></div><div><h3>🌵 Quarterfinal · Fiesta Bowl</h3><p>The first quarterfinal. SBTC airs <b>4:30 PM MT</b>.</p></div></div>
+ <div class="day big"><div class="date"><div class="mo">JAN</div><div class="d">1</div><div class="w">Friday</div></div><div><h3>🎆 New Year's Day triple-header</h3><p>Quarterfinals at the Cotton, Rose and Peach Bowls. SBTC air times once the kickoffs are set.</p></div></div>
  <div class="day"><div class="date"><div class="mo">JAN</div><div class="d">14–15</div><div class="w">Thu–Fri</div></div><div><h3>🍊 Semifinals</h3><p>Orange Bowl Thursday, Sugar Bowl Friday.</p></div></div>
- <div class="day big"><div class="date"><div class="mo">JAN</div><div class="d">25</div><div class="w">Monday</div></div><div><h3>🏆 Title game · Las Vegas</h3><p>The SBTC title game, live on SBSN.</p></div></div>
+ <div class="day big"><div class="date"><div class="mo">JAN</div><div class="d">25</div><div class="w">Monday</div></div><div><h3>🏆 Title game · Las Vegas</h3><p>The SBTC title game airs <b>4:30 PM MT</b>, live on SBSN, an hour before the real one.</p></div></div>
 </div>
 
 <h2><span class="n">4</span> The projected bracket</h2>
