@@ -188,6 +188,14 @@ header{display:block}.meta{display:none}
 .scn{background:#fff4d6;border:1px solid #e8d6a6;border-radius:10px;padding:8px 10px;font-size:14px}
 .hct{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}.hct th{text-align:left;font:800 11px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#5e6b62;border-bottom:1px solid #e0d4b2;padding:5px 6px}
 .hct td{padding:6px;border-bottom:1px solid #efe6cf}.hct td i{color:#5e6b62;font-style:normal;font-size:12.5px}.hct th:nth-child(n+2),.hct td:nth-child(n+2){text-align:right;white-space:nowrap}.hct tr.mi td{background:#e7f4ea;font-weight:700}
+.nf{background:#fff4d6;border:2px dashed #c9a227;color:#3b2f08;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:15px}
+.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.pt{padding:0 0 6px;overflow:hidden;opacity:.97;background-image:repeating-linear-gradient(135deg,rgba(201,162,39,.06) 0 8px,transparent 8px 16px)}
+.ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:9px 14px;background:#0c3322;color:#f7f2e4;font:800 14px system-ui,sans-serif}.ph b{font:700 12.5px system-ui,sans-serif;color:#e8d6a6}
+.pc{display:flex;justify-content:space-between;gap:8px;padding:8px 14px;border-top:1px solid #efe6cf;font-size:15px}.pc:first-of-type{border-top:0}.pc i{font-style:normal;color:#5e6b62;font-size:13px}.pc b{font:700 14px system-ui,sans-serif;color:#1f5a36;white-space:nowrap}.pc.mi{background:#e7f4ea;font-weight:700}
+.pa{color:#f7f2e4;font-size:14.5px;margin:10px 2px}
+.ex{margin-top:14px;padding-bottom:8px}.em{display:grid;grid-template-columns:1fr;gap:2px;margin:0 14px 10px;padding:9px 12px;border:1px dashed #d9d0b8;border-radius:10px;font:600 15px system-ui,sans-serif}.em i{font-style:normal;color:#5e6b62;font-weight:500;font-size:13px}
+.em .el{font:800 11px system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a6a0c}.em .vs{font:700 12px system-ui,sans-serif;color:#5e6b62}.em.fin{background:#f5efdc}
 .scc .hct td,.scc .hct th{font-family:system-ui,-apple-system,sans-serif!important;text-align:left;letter-spacing:0;background:none}.scc .hct th{letter-spacing:.08em}.scc .hct td:nth-child(n+2),.scc .hct th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}.scc .hct tr.mi td{background:#e7f4ea}
 
 @media(max-width:700px){.k-bar b{display:none}}
@@ -218,7 +226,7 @@ function gMine(){
   if(!ME)return '';
   if(!D.matches){var e=(D.entrants||[]).filter(function(c){return c.id===ME})[0];
     if(!e)return '<div class="mine"><b>That club isn’t signed up.</b> Use <code>/signup</code> in Discord. '+changeLink()+'</div>';
-    return '<div class="mine"><div class="mh">'+esc(e.n)+changeLink()+'</div><p>✅ <b>You’re on the tee sheet.</b> Your partner is drawn when sign-ups close'+(D.signupClose?' ('+t(D.signupClose)+')':'')+(D.partners==='picks'?'.':', matched by stars: highest with lowest.')+' First tee time: '+(D.start?t(D.start):'right after the draw')+'.</p></div>'}
+    return '<div class="mine"><div class="mh">'+esc(e.n)+changeLink()+'</div><p>✅ <b>You’re on the tee sheet.</b> Your partner is drawn when sign-ups close'+(D.signupClose?' ('+t(D.signupClose)+')':'')+(D.partners==='picks'?'.':', matched by stars: highest with lowest.')+' First tee time: '+(D.start?t(D.start):'right after the draw')+'.</p>'+(function(){var P=D.proj,tm=P&&(P.teams||[]).filter(function(x){return x.clubs.some(function(c){return c.id===ME})})[0],pal=tm&&tm.clubs.filter(function(c){return c.id!==ME})[0];return pal?'<p>👀 <b>Projected partner right now:</b> '+esc(pal.n)+(pal.o?' ('+esc(pal.o)+')':'')+' · <i>not final</i>, it can change until the draw.</p>':P&&P.alt&&P.alt.id===ME?'<p>🪑 Right now you’re the <b>alternate</b>: one more sign-up and you’re in.</p>':''})()+'</div>'}
   var T=myTeam(),me=gClubs().filter(function(c){return c.id===ME})[0];
   if(!T||!me)return '<div class="mine"><b>That club isn’t in this week’s draw.</b> '+changeLink()+'</div>';
   var pal=(T.clubs||[]).filter(function(c){return c.id!==ME})[0];
@@ -237,6 +245,26 @@ function gMine(){
   var lost=M.filter(function(m){return m.w&&m.w!==T.id})[0];
   if(lost)return h+'<p>⛳ <b>Your run is over</b> ('+esc(rnd(lost))+'). '+(D.done?'Thanks for playing!':'Stick around: scores post in Discord as they air.')+'</p></div>';
   return h+'<p>⏳ <b>Waiting for your next match.</b> You get tagged in Discord when it opens.</p></div>'}
+function projSec(){
+  var P=D.proj;if(!P||!P.teams||!P.teams.length)return '';
+  var mineT=function(tm){return tm.clubs.some(function(c){return c.id===ME})};
+  var cl=function(c){return '<div class="pc'+(c.id===ME?' mi':'')+'"><span>'+esc(c.n)+(c.o?' <i>'+esc(c.o)+'</i>':'')+'</span><b>'+(c.st!=null?c.st+'★':'?')+'</b></div>'};
+  var team=function(tm,i){return '<div class="card pt'+(mineT(tm)?' k-me':'')+'"><div class="ph"><span>Team '+(i+1)+'</span><b>'+tm.st+'★ together</b></div>'+tm.clubs.map(cl).join('')+'</div>'};
+  var h='<h2 id="proj">👀 Projected teams <small>not final</small></h2><div class="nf">🚧 <b>Preview only: not final.</b> If sign-ups closed right now, these are the teams you’d get. The real teams are drawn at '+(D.signupClose?'<b>'+t(D.signupClose)+'</b>':'sign-up close')+' with SmallBall’s stars at that moment, so a new sign-up or a star change can reshuffle everything.</div>';
+  h+='<div class="pg">'+P.teams.map(team).join('')+'</div>';
+  if(P.alt)h+='<p class="pa">🪑 <b>Alternate</b> (odd one out, the last to sign up): '+esc(P.alt.n)+(P.alt.o?' · '+esc(P.alt.o):'')+'. One more sign-up and they’re in.</p>';
+  var T=P.teams;
+  if(T.length>=2){
+    var nm=function(i){return T[i]?'Team '+(i+1)+' <i>'+T[i].clubs.map(function(c){return esc(c.o||c.n)}).join(' &amp; ')+'</i>':'Bye'};
+    var size=1;while(size<T.length)size*=2;
+    var order=[[0,3],[1,2],[4,7],[5,6]],ms=[];
+    if(T.length===2)ms=[[0,1]];else if(T.length<=4)ms=[[0,3],[1,2]];else ms=[[0,7],[3,4],[1,6],[2,5]];
+    h+='<div class="card ex"><div class="ph"><span>Example draw</span><b>not the real seeding</b></div><p class="k-sub" style="margin:6px 14px 8px">Seeds are drawn at random when sign-ups close, so who meets whom will change. This just shows the shape.</p>'+
+      ms.map(function(p,i){return '<div class="em"><span class="el">'+(T.length<=2?'Final':T.length<=4?'Semifinal '+(i+1):'Quarterfinal '+(i+1))+'</span><div>'+nm(p[0])+'</div><div class="vs">vs</div><div>'+nm(p[1])+'</div></div>'}).join('')+
+      (T.length>2?'<div class="em fin"><span class="el">Final</span><div>Winners meet for the title</div></div>':'')+'</div>';
+  }
+  return h;
+}
 function scoringSec(){
   var S=D.scoring;if(!S)return '';
   var nm={};(D.entrants||[]).forEach(function(e){nm[e.id]=e});gClubs().forEach(function(c){nm[c.id]=nm[c.id]||c});
@@ -431,7 +459,7 @@ window.addEventListener('hashchange',function(){var h=/^#m=(.+)$/.exec(location.
 
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('.sc.tap'):null;if(el&&!e.target.closest('a'))openM(el.getAttribute('data-m'))});
 function render(){
-  var h=kbar(D.name,D.matches?[['now','Now'],['draw','The draw'],D.scoring&&['scoring','Scoring'],['teams','Teams'],['rules','How it works']]:[['now','How to play'],D.scoring&&['scoring','Scoring'],['tee','Tee sheet'],['rules','How it works']]);
+  var h=kbar(D.name,D.matches?[['now','Now'],['draw','The draw'],D.scoring&&['scoring','Scoring'],['teams','Teams'],['rules','How it works']]:[['now','How to play'],D.proj&&['proj','Teams (preview)'],D.scoring&&['scoring','Scoring'],['tee','Tee sheet'],['rules','How it works']]);
   h+='<a class="home" href="'+HOME+'" target="_top">← 🏆 All tournaments</a><header><div><div class="kick">⛳ Two Man Scramble · Match play</div><h1>'+esc(D.name||'Scramble')+'</h1><div class="sub">SmallBall · single elimination · two-club teams</div>'+chipRow([D.noClock?'⚡ Quick Draw':'⏱ '+(D.waveMin||60)+'-min matches',D.weekly?'🔁 Every Sunday':'',D.matches?(D.seeds||[]).length+' teams':(D.entrants||[]).length+' signed up',D.prizes?'🎁 '+(D.prizes.length<=40?esc(D.prizes):'Prizes: see How it works'):''])+'</div><div class="meta">';
   if(!D.matches)h+=(D.signupClose?'Sign-ups close <b>'+t(D.signupClose)+'</b><br>':'')+(D.start?'First tee time <b>'+t(D.start)+'</b>':'')+(D.form?'<br><a class="btn flag" href="'+esc(D.form)+'" target="_blank">📝 Sign up</a>':'');
   else h+=(D.done?'<b>Final</b>':'<b>On the course</b> · '+(D.noClock?'⚡ Quick Draw, no clock':(D.waveMin||60)+'-minute matches'))+(D.weekly?' · 🔁 weekly':'')+'<br>'+(D.seeds||[]).length+' teams'+(D.prizes?'<br>🎁 '+esc(D.prizes):'');
@@ -440,7 +468,7 @@ function render(){
   if(D.champ)h+='<div class="champ"><span class="t">🏆</span><div>'+esc(D.champ.n)+' win the '+esc(D.name)+'!<small>'+(D.champ.clubs||[]).map(function(c){return esc(c.n)}).join(' + ')+(D.prizes?' · 🎁 '+esc(D.prizes):'')+'</small></div></div>';
   if(!D.matches){
     var E=D.entrants||[];
-    h+=scoringSec();
+    h+=projSec()+scoringSec();
     h+='<h2 id="tee">📋 Tee sheet <small>'+E.length+' signed up · '+Math.floor(E.length/2)+' team'+(Math.floor(E.length/2)===1?'':'s')+'</small></h2><div class="card tee">'+
       (E.length?E.map(function(e,i){return '<div class="row"><span class="n">'+(i+1)+'</span><span class="who">'+esc(e.o)+'</span><span class="club">'+esc(e.n)+'</span>'+cid(e)+(e.p&&D.partners==='picks'?'<span class="pr">🤝 with '+esc(e.p)+'</span>':'')+'</div>'}).join(''):'<div class="row">Nobody yet. Be the first on the tee sheet!</div>')+
       '<div class="note">Teams are made when sign-ups close: '+(D.partners==='picks'?'partners who named each other first. Everyone else is matched by stars:':'everyone is matched by stars, so')+' the highest-star club gets the lowest, 2nd highest gets 2nd lowest, and so on. An odd one out (the last to sign up) is the alternate.</div></div>';
