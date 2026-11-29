@@ -1,5 +1,5 @@
 /**
- * ⛰️ HOLD THE HILL — SmallBall ladder (v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
+ * ⛰️ HOLD THE HILL — SmallBall ladder (v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
  * Google Sheets + Google Form + Discord webhook engine
  * Version 1.1
  *
@@ -897,6 +897,7 @@ function ladPost_(content, where) { if (isFarm_() && where !== 'book' && where !
 const POST_BREAK_ = '━━━━━━━━━━━━━━━━━━━━━━';
 function post_(content, where) {
   content = ladPost_(content, where);
+  if (BOT_) BOT_.posts.push(content);
   try { if (where !== 'help' && content.indexOf('Hold the Hill Leaderboard') < 0 && content.indexOf('HtH Leaderboard') < 0) { const b = norm_(cfg_().BOARD_LINK) || 'https://slipnsliders.github.io/smallball-tools/hill/'; content += '\n📊 [Live HtH Leaderboard](<' + b + '>)'; } } catch (e) { }
   content = content.replace(/\s+$/, '') + '\n' + POST_BREAK_;   // a clean break, so one announcement doesn't run into the next
   snapshotBoard_();   // the HtH Leaderboard shows what Discord has been told
@@ -1120,7 +1121,10 @@ function handleSubmission_(sub) {
       default: fail_('Unknown action.');
     }
   } catch (err) {
-    if (err instanceof HillError) {
+    if (BOT_ && sub.bot) {
+      BOT_.err = err instanceof HillError ? err.message : 'Something went wrong on our end. The commish has been flagged.';
+      log_(sub.email, err instanceof HillError ? 'Rejected (Discord)' : 'ERROR', (sub.action || '?') + ': ' + (err instanceof HillError ? err.message : String(err && err.stack || err)));
+    } else if (err instanceof HillError) {
       log_(sub.email, 'Rejected', (sub.action || '?') + ': ' + err.message);
       notifyReject_(sub, err.message);
       try { rejectPost_(sub, err.message); } catch (e) { }
@@ -2567,6 +2571,7 @@ function onOpen() {
     .addItem('🌱 Set up the Farm Hill', 'adminSetupFarm')
     .addItem('⬇️ Move 6★-and-under clubs to the Farm', 'adminMoveDownToFarm')
     .addItem('🔑 Connect SmallBall (star ratings)', 'adminConnectSmallBall')
+    .addItem('🤖 Discord bot: shared secret', 'adminBotSecret')
     .addItem('🥊 Tidy up the form (emoji labels, Charge first)', 'adminTidyForm')
     .addItem('🐙 Connect the GitHub HtH Leaderboard', 'adminConnectGithub')
     .addToUi();
@@ -2743,11 +2748,7 @@ function refreshFormChoices() {
   try { item.setHelpText('Each club shows its ladder spot and SmallBall club ID. After you charge, start a BigLeague game in SmallBall against that club ID, as the visitor, within the hour. The Hill finds the game by itself.'); } catch (e) { }
   const bi = form.getItems(FormApp.ItemType.LIST).find(function (i) { return i.getTitle() === Q.BET; });
   if (bi) {
-    let opts = [];
-    try { openLines_().forEach(function (L) { opts = opts.concat(betChoices_(L).map(function (o) { return o.label; })); }); } catch (e) { opts = []; }
-    try { const C1 = cfg_(); if (seasonOpen_(C1)) potCurrent_().forEach(function (L) { opts = opts.concat(potChoices_(L).map(function (o) { return o.label; })); }); } catch (e) { }
-    try { const C0 = cfg_(); if (seasonOpen_(C0) && !seasonOver_(C0)) opts = opts.concat(futChoices_().map(function (o) { return o.label; })); } catch (e) { }
-    try { const C2 = cfg_(); if (bookOn_(C2) && seasonOpen_(C2) && !seasonOver_(C2)) opts = opts.concat(pothChoices_().map(function (o) { return o.label; }), dayChoices_(dayBook_(), C2).map(function (o) { return o.label; })); } catch (e) { }
+    const opts = betOpts_();
     bi.asListItem().setChoiceValues(opts.length ? opts : [NO_LINES]);
   }
 }
@@ -4567,7 +4568,7 @@ function snapshotMain_() {
         snap.wagers = wagerOn_(C) ? wagerBoard_(C) : null;
         try { snap.items = itemsOn_(C) ? itemBoard_(C) : null; } catch (e) { snap.items = null; }
         try { snap.streaks = itemsOn_(C) ? streakBoard_(C) : null; } catch (e) { snap.streaks = null; }
-        if (bookOn_(C)) { try { const DB = dayBook_(); snap.day = DB ? { day: DB.day, at: DB.at, ends: DB.ends, props: DB.props, done: dayDecided_(DB), live: titleLive_(), ace: DB.ace.map(function (r) { return { name: r.name, club: r.club, rank: r.rank, hold: !!r.hold, field: r.email === 'field', pct: r.pct, odds: r.odds, lab: '🌙 TONIGHT · ' + (r.email === 'field' ? 'Anyone else' : r.name) + (r.hold ? ' holds the mound' : '') + ' is the Ace at midnight (' + fmtOdds_(r.odds) + ')' }; }), labs: DB.props.map(function (p) { return { y: '🎲 TODAY · ' + p.q + ': YES (' + fmtOdds_(p.yes) + ')', n: '🎲 TODAY · ' + p.q + ': NO (' + fmtOdds_(p.no) + ')' }; }) } : null;   /* no emails on the public board */ } catch (e) { snap.day = null; } try { const PH = pothLive_(); snap.poth = PH ? { label: PH.label, desc: PH.desc, odds: PH.odds, orig: PH.orig, until: PH.until } : null; const BL = betLinkInfo_(C); snap.betLink = BL && BL.action ? { url: BL.url, action: BL.action, actionVal: BL.actionVal, bet: BL.bet } : null; snap.freeBet = FREE_BET; } catch (e) { } snap.book = null; const fu = futures_(); snap.futures = fu ? { at: fu.at, rows: fu.rows.map(function (x) { return { name: x.name, club: x.club, rank: x.rank, pct: x.pct, odds: x.odds, move: x.move }; }) } : null; }
+        if (bookOn_(C)) { try { const DB = dayBook_(); snap.day = DB ? { day: DB.day, at: DB.at, ends: DB.ends, props: DB.props, done: dayDecided_(DB), live: titleLive_(), ace: DB.ace.map(function (r) { return { name: r.name, club: r.club, rank: r.rank, hold: !!r.hold, field: r.email === 'field', pct: r.pct, odds: r.odds, lab: '🌙 TONIGHT · ' + (r.email === 'field' ? 'Anyone else' : r.name) + (r.hold ? ' holds the mound' : '') + ' is the Ace at midnight (' + fmtOdds_(r.odds) + ')' }; }), labs: DB.props.map(function (p) { return { y: '🎲 TODAY · ' + p.q + ': YES (' + fmtOdds_(p.yes) + ')', n: '🎲 TODAY · ' + p.q + ': NO (' + fmtOdds_(p.no) + ')' }; }) } : null;   /* no emails on the public board */ } catch (e) { snap.day = null; } try { const PH = pothLive_(); snap.poth = PH ? { label: PH.label, desc: PH.desc, odds: PH.odds, orig: PH.orig, until: PH.until } : null; const BL = betLinkInfo_(C); snap.betLink = BL && BL.action ? { url: BL.url, action: BL.action, actionVal: BL.actionVal, bet: BL.bet } : null; snap.freeBet = FREE_BET; snap.betOpts = betOpts_(); } catch (e) { } snap.book = null; const fu = futures_(); snap.futures = fu ? { at: fu.at, rows: fu.rows.map(function (x) { return { name: x.name, club: x.club, rank: x.rank, pct: x.pct, odds: x.odds, move: x.move }; }) } : null; }
       } catch (e) { log_('system', 'Awards error', String(e)); }
     }
     try { snap.farm = farmReady_() ? withLad_('farm', farmSnap_) : null; } catch (e) { log_('system', 'Farm board error', String(e)); }
@@ -5183,3 +5184,125 @@ else document.getElementById('tick').innerHTML=t.map(esc).join('<i>★</i>');
 document.querySelectorAll('.cnt').forEach(function(el){var n=+el.dataset.n,k=0,s=Math.max(1,Math.ceil(n/30));var iv=setInterval(function(){k=Math.min(n,k+s);el.textContent=k;if(k>=n)clearInterval(iv);},30);});
 </script></body></html>
 `;
+
+// ───────────────────────────── 🤖 Discord bot: /charge /item /bet /reach /me ─────────────────────────────
+// Discord → Cloudflare Worker (checks Discord's signature) → doPost here. Each command runs the same steps as the
+// Master Form (same rules, same public posts in the Hill feed); the player gets a private reply with the outcome.
+// Who you are = your Discord user ID on the Players tab (set once with 🔔 Update my Discord ID on the form).
+let BOT_ = null;   // set while a Discord command runs: collects posts and the rejection instead of the public ❌ post
+function doPost(e) {
+  let p = {}; try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) { }
+  const out = function (o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); };
+  const secret = norm_(PropertiesService.getScriptProperties().getProperty('BOT_SECRET'));
+  if (!secret || norm_(p.secret) !== secret) return out({ ok: false, content: '🔒 Not allowed.' });
+  let content = '';
+  try { content = hillBotRun_(p); }
+  catch (err) { content = err instanceof HillError ? '❌ ' + err.message : '❌ Something went wrong on our end. The commish has been flagged.'; if (!(err instanceof HillError)) try { log_('bot', 'ERROR', String(err && err.stack || err)); } catch (x) { } }
+  finally { BOT_ = null; }
+  content = String(content).replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(email hidden)');
+  if (p.app_id && p.token) hillBotReply_(p.app_id, p.token, content);
+  return out({ ok: true, content: content, replied: !!(p.app_id && p.token) });
+}
+function hillBotReply_(appId, token, content) {
+  try {
+    UrlFetchApp.fetch('https://discord.com/api/v10/webhooks/' + appId + '/' + token + '/messages/@original', { method: 'patch', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ content: String(content).slice(0, 1990), allowed_mentions: { parse: [] } }) });
+  } catch (e) { }
+}
+// Your Google account on the Hill, from your Discord user ID (either ladder).
+function hillBotEmail_(uid) {
+  const hit = ownerRows_().rows.find(function (r) { return norm_(r.DiscordID).replace(/\D/g, '') === uid; });
+  if (!hit) fail_('Your Discord isn\'t linked to a Hill club yet. Send the Master Form once with **🔔 Update my Discord ID** (or register first), then commands work here.' + (norm_(cfg_().FORM_LINK) ? '\n' + norm_(cfg_().FORM_LINK) : ''));
+  return lc_(acct_(hit.Email));
+}
+// Run a form action as this player and turn the outcome into the private reply.
+function hillBotForm_(email, action, f) {
+  BOT_ = { posts: [], err: '' };
+  f[Q.ACTION] = action;
+  handleSubmission_({ email: email, action: action, f: f, bot: true });
+  if (BOT_.err) return '❌ ' + BOT_.err;
+  const said = BOT_.posts.map(function (s) { return String(s).split('\n').filter(function (l) { return l.indexOf(POST_BREAK_) < 0 && !/Live HtH Leaderboard/.test(l); }).join('\n').trim(); }).filter(Boolean);
+  return said.length ? '✅ ' + said.join('\n\n').replace(/<@!?(\d+)>/g, '@member') : '✅ Done.';
+}
+// A list pick from Discord: exact, or the one label that starts with what Discord sent (choices are cut at 100).
+function hillBotPick_(want, labels, what) {
+  const w = lc_(want); if (!w) fail_('Pick ' + what + '.');
+  const exact = labels.filter(function (l) { return lc_(l) === w; }); if (exact.length) return exact[0];
+  const pre = labels.filter(function (l) { return lc_(l).indexOf(w) === 0; }); if (pre.length === 1) return pre[0];
+  const has = labels.filter(function (l) { return lc_(l).indexOf(w) >= 0; }); if (has.length === 1) return has[0];
+  fail_((pre.length || has.length ? 'More than one ' + what + ' matches "' + want + '". Pick one from the list as you type.' : 'No ' + what + ' matches "' + want + '" right now. Start typing and pick one from the list.'));
+}
+// Everyone you could name on a charge (both ladders), as the form shows them.
+function hillBotOpps_() {
+  const ranked = function () { return players_().rows.filter(function (p) { return p.Status === 'Active' && hasRank_(p) && Number(p.Rank) > 0; }).sort(function (a, b) { return Number(a.Rank) - Number(b.Rank); }); };
+  const out = ranked().map(function (p) { return { label: oppLabel_(p), id: norm_(p.ClubID), name: lc_(p.Discord), rank: Number(p.Rank), farm: false }; });
+  if (farmReady_()) try { withLad_('farm', function () { ranked().forEach(function (p) { out.push({ label: oppLabel_(p), id: norm_(p.ClubID), name: lc_(p.Discord), rank: Number(p.Rank), farm: true }); }); }); } catch (e) { }
+  return out;
+}
+function hillBotCharge_(email, p) {
+  const want = norm_(p.opponent), l = lc_(want).replace(/[^\w#🌱 ]/g, ' ').trim();
+  let label = '';
+  if (/^(ace|the ace|mound|title)$/.test(l) || /^♠/.test(want)) label = ACE_CHOICE;
+  else if (/^(farm ?dog|dog|🌱 🐕.*)$/.test(lc_(want))) label = FARM_ACE_CHOICE;
+  else {
+    const all = hillBotOpps_(), farmOnly = /^🌱|farm/.test(lc_(want));
+    const pool = farmOnly ? all.filter(function (o) { return o.farm; }) : all;
+    const m = /^#?(\d{1,3})$/.exec(want);
+    let hit = pool.filter(function (o) { return o.id === want.replace(/\D/g, '') && want.replace(/\D/g, '').length >= 3; });
+    if (!hit.length && m) hit = pool.filter(function (o) { return !o.farm && o.rank === Number(m[1]); });
+    if (!hit.length) hit = pool.filter(function (o) { return o.name === lc_(want); });
+    label = hit.length === 1 ? hit[0].label : hillBotPick_(want, pool.map(function (o) { return o.label; }), 'club to charge');
+  }
+  const f = {}; f[Q.OPPONENT] = label;
+  if (norm_(p.item)) { const k = itemKeyOf_(p.item); if (!k) fail_('No item called "' + norm_(p.item) + '".'); f[Q.USE_ITEM] = itemLabel_(k); }
+  if (norm_(p.club)) f[Q.MY_CLUB] = norm_(p.club);
+  return hillBotForm_(email, ACTIONS.CHALLENGE, f);
+}
+// Every bet the form offers right now (also on the public board as betOpts, for the bot's pick list).
+function betOpts_() {
+  let opts = [];
+  try { openLines_().forEach(function (L) { opts = opts.concat(betChoices_(L).map(function (o) { return o.label; })); }); } catch (e) { }
+  try { const C1 = cfg_(); if (seasonOpen_(C1)) potCurrent_().forEach(function (L) { opts = opts.concat(potChoices_(L).map(function (o) { return o.label; })); }); } catch (e) { }
+  try { const C0 = cfg_(); if (seasonOpen_(C0) && !seasonOver_(C0)) opts = opts.concat(futChoices_().map(function (o) { return o.label; })); } catch (e) { }
+  try { const C2 = cfg_(); if (bookOn_(C2) && seasonOpen_(C2) && !seasonOver_(C2)) opts = opts.concat(pothChoices_().map(function (o) { return o.label; }), dayChoices_(dayBook_(), C2).map(function (o) { return o.label; })); } catch (e) { }
+  return opts;
+}
+function hillBotBet_(email, p) {
+  const f = {}; f[Q.BET] = hillBotPick_(p.pick, betOpts_(), 'bet');
+  const st = norm_(p.stake); f[Q.STAKE] = st === '' ? '0' : st;
+  return hillBotForm_(email, ACTIONS.BET, f);
+}
+function hillBotMe_(email) {
+  const C = cfg_(), lines = [], mine = ownerRows_().rows.filter(function (r) { return lc_(acct_(r.Email)) === email; });
+  mine.forEach(function (r) {
+    withLad_(r._lad || '', function () {
+      const ct = challenges_(), open = openFor_(ct, r.Email), rest = restUntil_(r.Email);
+      lines.push((r._lad === 'farm' ? '🌱 ' : '⛰️ ') + '**' + esc_(r.Club) + '** (' + norm_(r.ClubID) + ') · ' + (Number(r.Rank) === 0 ? (r._lad === 'farm' ? '🐕 Farm Dog' : '♠ the Ace') : '#' + r.Rank) +
+        (open ? ' · 🥊 ' + open.ID + ' (' + open.Status + ')' : '') + (rest ? ' · 🩹 back ' + Utilities.formatDate(rest, 'America/Denver', 'EEE h:mm a') + ' MT' : ''));
+    });
+  });
+  const br = bankrolls_(C), bank = email in br.bank ? br.bank[email] : br.base;
+  lines.push('💰 **' + bank + ' BB** · biggest bet now **' + betCap_(C, email) + ' BB**' + (bookOn_(C) ? (freeBetUsed_(email, denverDay_(now_())) ? ' · 🎟️ free bet used today' : ' · 🎟️ free bet ready (`/bet` with stake 0)') : ''));
+  if (itemsOn_(C)) { const inv = inventory_(C), have = Object.keys(ITEMS).filter(function (k) { return holds_(inv, email, k) > 0; }).map(function (k) { return itemLabel_(k) + (holds_(inv, email, k) > 1 ? ' ×' + holds_(inv, email, k) : ''); });
+    lines.push('🎒 ' + (have.length ? have.join(' · ') : 'no items')); }
+  return lines.join('\n');
+}
+function hillBotRun_(p) {
+  const uid = norm_(p.user && p.user.id).replace(/\D/g, '');
+  if (!/^\d{15,21}$/.test(uid)) fail_('Discord didn\'t tell us who you are. Try again.');
+  const email = hillBotEmail_(uid);
+  if (p.action === 'charge') return hillBotCharge_(email, p);
+  if (p.action === 'item') { const k = itemKeyOf_(p.item); if (!k) fail_('Pick an item.'); const f = {}; f[Q.ITEM] = itemLabel_(k); return hillBotForm_(email, ACTIONS.SHOP, f); }
+  if (p.action === 'bet') return hillBotBet_(email, p);
+  if (p.action === 'reach') return hillBotForm_(email, ACTIONS.REACH, {});
+  if (p.action === 'me') return hillBotMe_(email);
+  fail_('Unknown command.');
+}
+// 🤖 Menu: the shared secret (same one as the tournament script, for the Cloudflare Worker).
+function adminBotSecret() {
+  const ui = SpreadsheetApp.getUi(), pr = PropertiesService.getScriptProperties(), have = pr.getProperty('BOT_SECRET');
+  const r = ui.prompt('🤖 Discord bot: shared secret', (have ? 'A secret is saved. Paste a new one to replace it, or leave blank to keep it.' : 'Paste the shared secret from the tournament script (🏆 Tournament → 🤖 Discord bot keys).'), ui.ButtonSet.OK_CANCEL);
+  if (r.getSelectedButton() !== ui.Button.OK) return;
+  if (norm_(r.getResponseText())) pr.setProperty('BOT_SECRET', norm_(r.getResponseText()));
+  ui.alert(pr.getProperty('BOT_SECRET') ? '🤖 Saved. Deploy → Manage deployments → Edit → New version, then put the Web app URL in the Worker as HILL_URL.' : 'No secret saved yet.');
+}

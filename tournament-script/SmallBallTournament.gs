@@ -1,5 +1,5 @@
 /**
- * SmallBall Tournament (v2.35: Game found posts: the two clubs, watch link, when it's over; v2.34: one clean club line in every Discord post: @member · Club · ID; v2.33: no match clock: a match stays open until it's played, either club can start the game (the two decide in chat), and slow matches are the organizer's call; v2.32: Discord posts put each club's ID right after its name, and match posts drop the "check YOUR CLUB" note; v2.31: as soon as one grand finalist is known, the grand final jumps to the top of the bracket page and shines; finished rounds shrink to slim columns on the bracket page, so the rounds still being played get the room and sit in view without scrolling sideways; v2.30: every club named in a Discord post links to its team page in SmallBall; v2.29: knocked-out clubs are crossed off the club ID list with a 🥊 and their finish (#16 of 23), still-alive clubs first; v2.28: finished games and finished rounds fade back on the bracket page (hover to bring one up); v2.27: 🏁 knocked-out leaderboard: places by how far each club got, total runs breaking ties between clubs out in the same round; v2.26: once the bracket is live, the club ID list moves below the bracket; v2.25: the page's results timing follows POST_DELAY_MINUTES; v2.24: 🎯 Count a game for a match (a game played a little before the match opened, or one the search missed); v2.23: ⏩ Post a found result now (skips the airing wait for one match); v2.22: while the losers bracket's first round waits for the play-ins, the page lists who has dropped so far; v2.21: every tournament post carries the live bracket link (the sign-up link drops off once the bracket is drawn); v2.20: the rules box starts closed; v2.19: losers-bracket round 1 is re-paired by stars once the first-round games are done, so the low-star clubs who drop meet each other; v2.18: with byes, the lowest-star clubs play the first-round play-in games and the bigger clubs get the byes; v2.17: the seeding search finishes with seed swaps, so first games really pair similar stars; v2.16: big brackets (16+) draw compact one-line match cards, and first-round byes (and open spots on the preview) fold into a list instead of empty boxes; the bracket page republishes itself when its template changes; v2.15: club stars read the number out of answers like "8*" or "8 stars"; 🔁 Retry sign-ups menu item re-runs chosen form answers; v2.14: seeds also redraw when a club's stars or owner change; the same owner is found by Discord ID, then owner name, then sign-in, so two Google accounts don't hide it; v2.13: random seeding is redrawn with every new sign-up, shown on the preview, and that's the bracket that gets drawn; the page picks up Config changes (prizes...) on the next check; ⏰ sign-up reminder post; v2.12: the champion post names the grand finalists (winners- and losers-bracket champs) and the best low-star club (LOW_STAR_PRIZE); 🎙️ MVC poll menu item posts a Discord poll; v2.11: random seeding pairs similar-star clubs in their first games (and still keeps one owner's clubs apart); v2.10: 🏦 the Prize Vault credits every ticket to its SmallBall owner and club, including ones the vault club bought in the shop; v2.9: random seeding keeps one owner's clubs apart (opposite halves, as late a meeting as the bracket allows); v2.8: 🧪 Mock tournament: plays a whole pretend bracket through the real Discord posts, then 🗑️ deletes them; v2.7: every time says its zone (MT in the Sheet and form, "your time" in Discord, your zone on the pages); MAX_PER_OWNER lets an owner enter more than one club (🛠 Allow two clubs per owner); v2.6: 🏦 Prize Vault: club 1008's ticket tray published hourly for the Prize Vault page, with donors credited automatically, and a 🎁 Donate link on every bracket board; v2.5: ⛳ Scramble matches are 18 holes of match play from the box scores, with birdie/eagle scorecards (🔑 Connect SmallBall box scores; Nassau if they can't be read); v2.4: 📣 announcement menu item, 🔎 matchup cards; v2.3: ⛳ Two Man Scramble format (two-club teams, Nassau scoring) with its own golf-course bracket page; v2.2: the 🆕 New tournament pop-up is back, with run-alongside; v2.1: several tournaments at once in one Sheet, each with its own form, tabs and page; v2.0: Tournament Central: one Sheet runs tournament after tournament (🆕 New tournament), a ✅ Health check, and a Tournaments page; v1.4: the live bracket can live on GitHub Pages; v1.3: sleeps when nothing is due, to save Google run time; v1.2: a bracket preview while sign-ups are open; v1.1: blank-form sign-ups for returning players) · by Slip (slipnsliders) for the SmallBall community
+ * SmallBall Tournament (v2.36: 🤖 Discord sign-ups: 🏆 Sign me up button, /signup, /withdraw, /entry through a Cloudflare Worker; v2.35: Game found posts: the two clubs, watch link, when it's over; v2.34: one clean club line in every Discord post: @member · Club · ID; v2.33: no match clock: a match stays open until it's played, either club can start the game (the two decide in chat), and slow matches are the organizer's call; v2.32: Discord posts put each club's ID right after its name, and match posts drop the "check YOUR CLUB" note; v2.31: as soon as one grand finalist is known, the grand final jumps to the top of the bracket page and shines; finished rounds shrink to slim columns on the bracket page, so the rounds still being played get the room and sit in view without scrolling sideways; v2.30: every club named in a Discord post links to its team page in SmallBall; v2.29: knocked-out clubs are crossed off the club ID list with a 🥊 and their finish (#16 of 23), still-alive clubs first; v2.28: finished games and finished rounds fade back on the bracket page (hover to bring one up); v2.27: 🏁 knocked-out leaderboard: places by how far each club got, total runs breaking ties between clubs out in the same round; v2.26: once the bracket is live, the club ID list moves below the bracket; v2.25: the page's results timing follows POST_DELAY_MINUTES; v2.24: 🎯 Count a game for a match (a game played a little before the match opened, or one the search missed); v2.23: ⏩ Post a found result now (skips the airing wait for one match); v2.22: while the losers bracket's first round waits for the play-ins, the page lists who has dropped so far; v2.21: every tournament post carries the live bracket link (the sign-up link drops off once the bracket is drawn); v2.20: the rules box starts closed; v2.19: losers-bracket round 1 is re-paired by stars once the first-round games are done, so the low-star clubs who drop meet each other; v2.18: with byes, the lowest-star clubs play the first-round play-in games and the bigger clubs get the byes; v2.17: the seeding search finishes with seed swaps, so first games really pair similar stars; v2.16: big brackets (16+) draw compact one-line match cards, and first-round byes (and open spots on the preview) fold into a list instead of empty boxes; the bracket page republishes itself when its template changes; v2.15: club stars read the number out of answers like "8*" or "8 stars"; 🔁 Retry sign-ups menu item re-runs chosen form answers; v2.14: seeds also redraw when a club's stars or owner change; the same owner is found by Discord ID, then owner name, then sign-in, so two Google accounts don't hide it; v2.13: random seeding is redrawn with every new sign-up, shown on the preview, and that's the bracket that gets drawn; the page picks up Config changes (prizes...) on the next check; ⏰ sign-up reminder post; v2.12: the champion post names the grand finalists (winners- and losers-bracket champs) and the best low-star club (LOW_STAR_PRIZE); 🎙️ MVC poll menu item posts a Discord poll; v2.11: random seeding pairs similar-star clubs in their first games (and still keeps one owner's clubs apart); v2.10: 🏦 the Prize Vault credits every ticket to its SmallBall owner and club, including ones the vault club bought in the shop; v2.9: random seeding keeps one owner's clubs apart (opposite halves, as late a meeting as the bracket allows); v2.8: 🧪 Mock tournament: plays a whole pretend bracket through the real Discord posts, then 🗑️ deletes them; v2.7: every time says its zone (MT in the Sheet and form, "your time" in Discord, your zone on the pages); MAX_PER_OWNER lets an owner enter more than one club (🛠 Allow two clubs per owner); v2.6: 🏦 Prize Vault: club 1008's ticket tray published hourly for the Prize Vault page, with donors credited automatically, and a 🎁 Donate link on every bracket board; v2.5: ⛳ Scramble matches are 18 holes of match play from the box scores, with birdie/eagle scorecards (🔑 Connect SmallBall box scores; Nassau if they can't be read); v2.4: 📣 announcement menu item, 🔎 matchup cards; v2.3: ⛳ Two Man Scramble format (two-club teams, Nassau scoring) with its own golf-course bracket page; v2.2: the 🆕 New tournament pop-up is back, with run-alongside; v2.1: several tournaments at once in one Sheet, each with its own form, tabs and page; v2.0: Tournament Central: one Sheet runs tournament after tournament (🆕 New tournament), a ✅ Health check, and a Tournaments page; v1.4: the live bracket can live on GitHub Pages; v1.3: sleeps when nothing is due, to save Google run time; v1.2: a bracket preview while sign-ups are open; v1.1: blank-form sign-ups for returning players) · by Slip (slipnsliders) for the SmallBall community
  * A Google Sheet + Form + Apps Script that runs a SmallBall tournament on its own:
  *   sign-ups on a Google Form → a seeded bracket → fixed waves of matches → BigLeague games found on
  *   SmallBall automatically → results posted to Discord once each game has aired (no spoilers) → a live
@@ -399,6 +399,158 @@ function register_(sub) {
 function rejectPost_(sub, msg) {
   const C = cfg_(), who = sub && sub.discordId && /^\d{15,21}$/.test(sub.discordId) ? '<@' + sub.discordId + '> ' : sub && sub.discord ? '**' + esc_(sub.discord) + '** ' : '';
   post_(who + '❌ Your sign-up didn\'t go through.', [{ color: 0xC8102E, title: '❌ Sign-up rejected', description: msg + (norm_(C.FORM_LINK) ? '\n\n🔁 Fix it and [send the form again](<' + norm_(C.FORM_LINK) + '>)' : '') }]);
+}
+
+// ===================== Discord bot: 🏆 Sign me up, /signup, /withdraw, /entry =====================
+// Discord → Cloudflare Worker (checks Discord's signature, answers in under 3 s) → doPost here → we edit the
+// private reply ourselves through the interaction token. The Worker and this script share BOT_SECRET.
+// Who you are comes from Discord itself (your user ID), so nobody can sign up as someone else.
+const BOT_API_ = 'https://discord.com/api/v10';
+function botProps_() { return PropertiesService['getScriptProperties'](); }
+function doPost(e) {
+  let p = {}; try { p = JSON.parse((e && e.postData && e.postData.contents) || '{}'); } catch (x) { }
+  const out = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+  const secret = norm_(botProps_().getProperty('BOT_SECRET'));
+  if (!secret || norm_(p.secret) !== secret) return out({ ok: false, content: '🔒 Not allowed.' });
+  let content = '';
+  try { content = botRun_(p); }
+  catch (err) { content = err.userFacing ? '❌ ' + err.message : '❌ Something went wrong on our end. The commish has been flagged.'; if (!err.userFacing) try { log_('bot', 'Bot error', String(err.stack || err)); } catch (x) { } }
+  if (p.app_id && p.token) botReply_(p.app_id, p.token, content);
+  return out({ ok: true, content: content, replied: !!(p.app_id && p.token) });
+}
+function botReply_(appId, token, content) {
+  try {
+    UrlFetchApp.fetch(BOT_API_ + '/webhooks/' + appId + '/' + token + '/messages/@original', { method: 'patch', contentType: 'application/json', muteHttpExceptions: true,
+      payload: JSON.stringify({ content: String(content).slice(0, 1990), allowed_mentions: { parse: [] } }) });
+  } catch (e) { }
+}
+function botRun_(p) {
+  const u = p.user || {}, uid = norm_(u.id).replace(/[^\d]/g, '');
+  if (!/^\d{15,21}$/.test(uid)) fail_('Discord didn\'t tell us who you are. Try again.');
+  const me = { uid: uid, name: norm_(u.username || u.global_name) };
+  if (p.action === 'signup') return botSignup_(p, me);
+  if (p.action === 'withdraw') return botWithdraw_(p, me);
+  if (p.action === 'entry') return botEntry_(me);
+  fail_('Unknown command.');
+}
+// The tournament: the one whose channel this is, else the one named, else the only one taking sign-ups.
+function botSlot_(p) {
+  const all = slots_(), open = (sl) => withSlot_(sl, () => { const C = cfg_(), cl = when_(C.SIGNUP_CLOSE, C); return !stateGet_() && !(cl && Date.now() >= cl); });
+  const cid = norm_(p.channel_id);
+  if (cid) { const hit = all.find((sl) => withSlot_(sl, () => botChannel_(cfg_()) === cid)); if (hit !== undefined) return hit; }
+  const want = lc_(p.tournament);
+  if (want) { const hit = all.find((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hit !== undefined) return hit; }
+  const op = all.filter(open);
+  if (op.length === 1) return op[0];
+  const names = all.map((sl) => withSlot_(sl, () => norm_(cfg_().TOURNEY_NAME)));
+  fail_(op.length ? 'More than one tournament is taking sign-ups. Use this in that tournament\'s channel, or add `tournament:` (' + names.join(', ') + ').' : 'No tournament is taking sign-ups right now.');
+}
+// A tournament's channel = the channel its webhook posts to (asked once, remembered for 6 hours).
+function botChannel_(C) {
+  const url = webhook_(C); if (!url) return '';
+  const key = 'chan_' + Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, url)).slice(0, 20), cache = CacheService.getScriptCache();
+  const got = cache.get(key); if (got !== null) return got;
+  let cid = ''; try { const r = UrlFetchApp.fetch(url, { muteHttpExceptions: true }); if (r.getResponseCode() === 200) cid = norm_(JSON.parse(r.getContentText()).channel_id); } catch (e) { }
+  cache.put(key, cid, 21600); return cid;
+}
+// Your owner key: the Google account already tied to your Discord ID (Roster, then the Hill), else discord:<id>.
+function botKey_(uid, C) {
+  try { const r = readTable_(SHEETS.ROSTER, ROSTER_COLS).rows.find((x) => norm_(x.DiscordID).replace(/[^\d]/g, '') === uid && norm_(x.Email)); if (r) return lc_(r.Email); } catch (e) { }
+  if (norm_(C.HILL_SHEET_ID)) try {
+    const sh = SpreadsheetApp.openById(norm_(C.HILL_SHEET_ID)).getSheetByName('Players');
+    if (sh) { const v = sh.getDataRange().getValues(), h = v[0].map(norm_), ie = h.indexOf('Email'), id = h.indexOf('DiscordID');
+      if (ie >= 0 && id >= 0) { const row = v.slice(1).find((x) => norm_(x[id]).replace(/[^\d]/g, '') === uid && norm_(x[ie])); if (row) return lc_(row[ie]); } }
+  } catch (e) { }
+  return 'discord:' + uid;
+}
+// A club's name from its public game list (so a club ID alone is enough).
+function botClubName_(clubId) {
+  try { const g = clubGames_(clubId)[0]; if (g) return norm_(String(g.away_team_id) === String(clubId) ? g.away_name : g.home_name); } catch (e) { }
+  return '';
+}
+function botSignup_(p, me) {
+  const slot = botSlot_(p);
+  return withSlot_(slot, () => {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const C = cfg_(), key = botKey_(me.uid, C);
+      const sub = { email: key, discord: me.name, discordId: me.uid, owner: '', club: norm_(p.club_name).slice(0, 60), clubId: norm_(p.club_id).replace(/[^\d]/g, ''), stars: norm_(p.stars), partner: norm_(p.partner) };
+      if (!sub.clubId && !knownPerson_(key, C).ClubID) fail_('We don\'t have a club on record for you yet. Tap **🏆 Sign me up** and type your club ID (the number on your SmallBall club page), or use `/signup club_id:12345`.');
+      if (sub.clubId && !sub.club) { const k = knownPerson_(key, C); if (norm_(k.ClubID) !== sub.clubId) sub.club = botClubName_(sub.clubId); }
+      try { register_(sub); }
+      catch (err) { log_(key, 'Rejected (Discord)', String(err.message || err)); throw err; }
+      const mine = entrants_().rows.find((r) => r.Status !== 'Withdrawn' && norm_(r.ClubID) === norm_(sub.clubId));
+      const n = entrants_().rows.filter((r) => r.Status !== 'Withdrawn').length;
+      return '✅ You\'re in the **' + esc_(C.TOURNEY_NAME) + '**: **' + esc_(mine ? mine.Club : sub.club) + '** (' + norm_(sub.clubId) + ')' + (norm_(mine && mine.Stars) !== '' ? ' · ' + mine.Stars + '★' : '') + ' · ' + n + ' club' + (n === 1 ? '' : 's') + ' signed up.' +
+        (when_(C.SIGNUP_CLOSE, C) ? '\nSign-ups close ' + ts_(when_(C.SIGNUP_CLOSE, C)) + '.' : '') + '\n-# Changed your mind? `/withdraw` · Wrong club? Sign up again with the right club ID.';
+    } finally { lock.releaseLock(); }
+  });
+}
+function botMine_(key, uid) {
+  return entrants_().rows.filter((r) => r.Status !== 'Withdrawn' && (lc_(r.Email) === key || norm_(r.DiscordID).replace(/[^\d]/g, '') === uid));
+}
+function botWithdraw_(p, me) {
+  const slot = botSlot_(p);
+  return withSlot_(slot, () => {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    try {
+      const C = cfg_(), key = botKey_(me.uid, C), want = norm_(p.club_id).replace(/[^\d]/g, '');
+      let mine = botMine_(key, me.uid);
+      if (!mine.length) fail_('You don\'t have a club in the **' + esc_(C.TOURNEY_NAME) + '**.');
+      if (stateGet_()) fail_('The bracket has been drawn, so withdrawing goes through the commish now.');
+      if (want) mine = mine.filter((r) => norm_(r.ClubID) === want);
+      if (!mine.length) fail_('That club isn\'t one of your entries.');
+      if (mine.length > 1) fail_('You have ' + mine.length + ' clubs in. Say which: ' + mine.map((r) => '`/withdraw club_id:' + norm_(r.ClubID) + '` (' + esc_(r.Club) + ')').join(' or '));
+      const et = entrants_(), row = et.rows.find((r) => r._row === mine[0]._row);
+      row.Status = 'Withdrawn'; writeRow_(et, row);
+      log_(key, 'Withdrew (Discord)', row.Club + ' (' + row.ClubID + ')');
+      post_('👋 Withdrew: **@' + esc_(row.Discord) + '** · ' + clubTxt_(row));
+      snapshot_();
+      return '👋 Done. **' + esc_(row.Club) + '** is out of the **' + esc_(C.TOURNEY_NAME) + '**. Tap **🏆 Sign me up** any time before sign-ups close to get back in.';
+    } finally { lock.releaseLock(); }
+  });
+}
+function botEntry_(me) {
+  const lines = [];
+  slots_().forEach((sl) => withSlot_(sl, () => {
+    const C = cfg_(), key = botKey_(me.uid, C);
+    botMine_(key, me.uid).forEach((r) => lines.push('• **' + esc_(C.TOURNEY_NAME) + '**: ' + esc_(r.Club) + ' (' + norm_(r.ClubID) + ')' + (norm_(r.Stars) !== '' ? ' · ' + r.Stars + '★' : '')));
+  }));
+  return lines.length ? '🎟️ Your entries:\n' + lines.join('\n') : 'You\'re not signed up for anything yet. Tap **🏆 Sign me up** in a tournament channel.';
+}
+// 🤖 Menu: save the bot token + make the shared secret (shown once, for the Cloudflare Worker).
+function adminBotKeys() {
+  withUi_((ui) => {
+    const pr = botProps_();
+    const t = ui.prompt('🤖 Discord bot token', 'Paste the bot token from the Discord Developer Portal → your app → Bot → Reset Token.\n(Kept in this script\'s private settings. Leave blank to keep the saved one.)', ui.ButtonSet.OK_CANCEL);
+    if (t.getSelectedButton() !== ui.Button.OK) return '';
+    if (norm_(t.getResponseText())) pr.setProperty('BOT_TOKEN', norm_(t.getResponseText()));
+    let s = pr.getProperty('BOT_SECRET');
+    if (!s) { s = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); pr.setProperty('BOT_SECRET', s); }
+    return '🤖 Saved.\n\nShared secret for the Cloudflare Worker (SHARED_SECRET):\n\n' + s + '\n\nThe Hill script uses the same one.';
+  });
+}
+// 🤖 Menu: post the 🏆 Sign me up button in this tournament's channel (as the bot).
+function adminBotPostButton() {
+  withUi_(() => {
+    const C = cfg_(), tok = norm_(botProps_().getProperty('BOT_TOKEN'));
+    if (!tok) return 'Save the bot token first (🤖 Discord bot keys).';
+    const cid = botChannel_(C); if (!cid) return 'Couldn\'t find this tournament\'s channel from its webhook.';
+    const cl = when_(C.SIGNUP_CLOSE, C);
+    const body = { content: '', allowed_mentions: { parse: [] },
+      embeds: [{ color: 0xF5B301, title: '🏆 ' + norm_(C.TOURNEY_NAME) + ': sign-ups are open', description: 'Tap **🏆 Sign me up** and type your club ID. Leave it blank to use your usual club.\n\nOnly you see the reply. `/withdraw` takes you back out.' + (cl ? '\n\n⏰ Sign-ups close ' + ts_(cl) + ' (' + tsR_(cl) + ').' : '') }],
+      components: [{ type: 1, components: [
+        { type: 2, style: 3, label: 'Sign me up', emoji: { name: '🏆' }, custom_id: 'tsignup' },
+        { type: 2, style: 2, label: 'My entry', emoji: { name: '🎟️' }, custom_id: 'tentry' },
+        { type: 2, style: 4, label: 'Withdraw', custom_id: 'twithdraw' }] }] };
+    const r = UrlFetchApp.fetch(BOT_API_ + '/channels/' + cid + '/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bot ' + tok }, payload: JSON.stringify(body) });
+    if (r.getResponseCode() !== 200) return 'Discord said ' + r.getResponseCode() + ': ' + r.getContentText().slice(0, 300) + '\n\n(Is the bot in the server, with Send Messages in that channel?)';
+    return '🏆 Sign-up button posted in the ' + norm_(C.TOURNEY_NAME) + ' channel.';
+  });
+}
+// 🤖 Menu: the web address the Worker sends to (Deploy → Manage deployments → Web app URL).
+function adminBotHelp() {
+  withUi_(() => 'Bot set-up checklist:\n\n1. 🤖 Discord bot keys (saves the token, shows the shared secret).\n2. Deploy → Manage deployments → the web app → Edit → New version → Deploy. Copy the Web app URL into the Worker as TOURNEY_URL.\n3. Open https://<your worker>/register?key=<shared secret> once to add the slash commands.\n4. 🏆 Post the Sign me up button.');
 }
 
 // ===================== Bracket engine (from the SmallBall Tournament Kit) =====================
@@ -1137,6 +1289,9 @@ function onOpen() {
     .addItem('👥 Allow two clubs per owner', 'adminTwoPerOwner')
     .addItem('🐙 Connect the GitHub bracket page', 'adminConnectGithub')
     .addItem('🔑 Connect SmallBall box scores (Scramble)', 'adminConnectSmallBall')
+    .addItem('🤖 Discord bot keys (token + shared secret)', 'adminBotKeys')
+    .addItem('🏆 Post the Sign me up button (bot)', 'adminBotPostButton')
+    .addItem('🤖 Discord bot set-up checklist', 'adminBotHelp')
     .addItem('🧪 Practice round (Scramble box-score test)', 'adminPracticeRound')
     .addSeparator()
     .addItem('🆕 New tournament (question boxes)', 'adminNewTournamentBoxes')
