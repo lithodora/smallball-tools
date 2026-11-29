@@ -27,6 +27,10 @@
 [
 "Season 100",
 "season-100/"
+],
+[
+"The Great Rookie Debate",
+"rookie-debate/"
 ]
 ]
 },
@@ -84,6 +88,10 @@
 [
 "The Search for Commish",
 "search-for-commish/"
+],
+[
+"The Great Rookie Debate",
+"rookie-debate/"
 ]
 ],
 "timeline": "people/slipnsliders/"
@@ -409,6 +417,190 @@
 "bio": "The Minnesota Twins won four titles in their first year, the Country Bumpkins won three, and the Neener Beaners went back to back (Booya!). Only 38 different clubs won First League between seasons 13 and 82.",
 "quote": "",
 "links": []
+},
+{
+"id": "crez",
+"name": "Crez",
+"type": "relaunch",
+"era": "2026–",
+"bio": "The Rookie Debate's balance hawk. Thought running gains were too steep when 4★ teams run like 9★s, wants rookie tickets that expire so nobody stockpiles them, and still respects the legacy teams as the standard to reach for.",
+"quote": "Like it's the highest standard to reach for yaknow?",
+"aka": "",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "gohootergo",
+"name": "GoHooterGo",
+"aka": "Go Hooter Go",
+"type": "relaunch",
+"era": "2004, back in 2026",
+"bio": "Probably the same Go Hooter Go who wished Slip a happy birthday on the old forums in 2004. Old-school trainer: focus one skill and it maxes out. Floated a salary cap, recalls his rookies as mostly duds, and claims the best first-time skill gain anyone mentioned: 642. Wishes for a rebirth.",
+"quote": "$20 donation with the possibility of improvement",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "iso",
+"name": "iSo",
+"aka": "iSo (DaM)",
+"type": "relaunch",
+"era": "2005, 2021, 2026",
+"bio": "A gene hunter. Posting in the clan wars thread back in 2005, keeping the loader alive in the 2021 Discord, and in 2026 weeding new teams for genetic gems. Ran the Stock Trainer Challenge. Once had a team with run, throw and catch all over 500 that won First League.",
+"quote": "That is why its better to search for a genetically superior team.",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "small-sports-doc",
+"name": "Small Sports Doc",
+"type": "relaunch",
+"era": "2026–",
+"bio": "Author of the 25-team scouting method: open new teams, train running on day one, and toss any team with more than one player stuck in the 20s. Also proof the other way works, grinding out a terrible lottery team in the Stock Trainer Challenge.",
+"quote": "Just use your own judgment.",
+"aka": "",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "fightin-chickens",
+"name": "Cantrememb",
+"aka": "Fightin' Chickens",
+"type": "relaunch",
+"era": "2026–",
+"bio": "The debate's designer. Argued rookie prices only sting because legacy teams were built cheap, then pitched the fix the room liked best: drop a player for a random rookie every two seasons. Asked the question nobody answered: are genes a random roll per skill, or built for positions?",
+"quote": "Rewards people for being active and planning for their teams",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "sua",
+"name": "suA",
+"aka": "suA [GOAT]",
+"type": "relaunch",
+"era": "2026–",
+"bio": "The price skeptic. Doesn't find the rookie prices reasonable and won't invest at them, but sided with the old-timers on running gains: no different than a running QT.",
+"quote": "$20 for a dud",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "archhen",
+"name": "ArchHen",
+"type": "relaunch",
+"era": "2026–",
+"bio": "Pushed back on Commish that some teams really are genetically perfect, and got the most quoted Commish line of the relaunch in reply. Also shares fancy home-screen icons and hopes for a first annual SmallBall convention.",
+"quote": "Welp, my little dudes are screwed",
+"aka": "",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "mr-crowley",
+"name": "Mr. Crowley",
+"type": "relaunch",
+"era": "2026–",
+"bio": "Thanked Commish for fixing ST batting so the little dudes stop running on hits, asked him to bench the TP-burning third baseman, and briefly believed he was the chosen one when the SmallBall app shortcut popped up.",
+"quote": "I'm the one. Call me NEO",
+"aka": "",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "hogziller",
+"name": "hogziller",
+"type": "relaunch",
+"era": "2021, 2026",
+"bio": "Helping newcomers find the beginner's guide in the 2021 Discord and checking in on Commish's progress. In 2026 pitched an hourly free agent pool where dropped players go back in.",
+"quote": "",
+"aka": "",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "rgbartley",
+"name": "rgbartley",
+"aka": "The Usual Suspects",
+"type": "relaunch",
+"era": "2021, 2026",
+"bio": "Of The Usual Suspects. Asking after DT progress in 2021, designing the batting magnet in 2026: a bat at home plate and a torch on the mound.",
+"quote": "Hold a bat at home plate",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "supr65",
+"name": "Supr_65",
+"aka": "supr_65",
+"type": "relaunch",
+"era": "2004, back in 2026",
+"bio": "Old forum veteran whose ProLeague career began before the recorded history, by his own 2004 account. In 2026: some really good rookies, mostly not, and it's all about using the bench TP boost to overcome.",
+"quote": "i really need the DT back lol",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+]
+]
+},
+{
+"id": "mo",
+"name": "Mo",
+"aka": "Mo™",
+"type": "relaunch",
+"era": "2007, 2026",
+"bio": "There in the 2007 chat when Commish returned (and the one who noted Slippay was in school). Still around in 2026 to clear things up: it's a browser shortcut.",
+"quote": "It's a browser shortcut.",
+"links": [
+[
+"The Great Rookie Debate",
+"rookie-debate/"
+],
+[
+"The Commish Returns",
+"commish-returns/"
+]
+]
 },
 {
 "id": "synthia",

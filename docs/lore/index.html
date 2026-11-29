@@ -187,6 +187,7 @@ Please:
 <button class="chip" data-f="founder" aria-pressed="false">The Commish</button>
 <button class="chip" data-f="community" aria-pressed="false">Community</button>
 <button class="chip" data-f="legend" aria-pressed="false">Legends</button>
+<button class="chip" data-f="relaunch" aria-pressed="false">The 2026 Crew</button>
 <button class="chip" data-f="booth" aria-pressed="false">The Booth</button>
 <button class="chip" data-f="myth" aria-pressed="false">Myths &amp; mascots</button>
 <input type="search" id="cq" placeholder="Search names" aria-label="Search characters">
@@ -305,8 +306,8 @@ Please:
 
 <script>
 {
-const COLORS={founder:'#c8102e',community:'#2f6bf0',legend:'#b8860b',booth:'#16a34a',myth:'#7c3aed'};
-const LABEL={founder:'Founder',community:'Community',legend:'Legend',booth:'The Booth',myth:'Myth'};
+const COLORS={relaunch:'#db2777',founder:'#c8102e',community:'#2f6bf0',legend:'#b8860b',booth:'#16a34a',myth:'#7c3aed'};
+const LABEL={relaunch:'2026 Crew',founder:'Founder',community:'Community',legend:'Legend',booth:'The Booth',myth:'Myth'};
 const roster=document.getElementById('roster'),cq=document.getElementById('cq');
 let all=[],f='all';
 const el=(t,c,txt)=>{const e=document.createElement(t);if(c)e.className=c;if(txt!=null)e.textContent=txt;return e};

@@ -41,3 +41,14 @@
 .st-note{font-size:14px;color:var(--muted);max-width:70ch}
 .st-load{color:var(--muted);padding:40px 0}
 @media(max-width:600px){.st-card{grid-template-columns:1fr}.st-log>li{padding-left:20px}}
+.st-cdek{color:var(--muted);font-size:17px;margin:-4px 0 18px}
+.st-camps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.st-camp{background:var(--panel);border:1px solid var(--edge);border-top:5px solid var(--ac);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:8px}
+.st-camp h3{margin:0;font-size:24px}
+.st-camp p{margin:0;color:var(--muted)}
+.st-camp blockquote{margin:2px 0;padding:8px 12px;border-left:3px solid var(--ac);background:rgba(255,255,255,.03);border-radius:0 8px 8px 0}
+.st-camp blockquote p{color:var(--ink);font-style:italic}
+.st-camp cite{display:block;font-size:13px;color:var(--muted);font-style:normal;margin-top:2px}
+.st-who{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+.st-who a{font:700 13px Barlow,sans-serif;text-decoration:none;color:var(--ink);background:rgba(255,255,255,.06);border:1px solid var(--edge);padding:4px 9px;border-radius:999px}
+.st-who a:hover{border-color:var(--ac)}
