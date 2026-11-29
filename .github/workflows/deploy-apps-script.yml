@@ -47,6 +47,19 @@ jobs:
             echo "$files" | grep -q 'tournament-script/SmallBallTournament.gs\|tools/deploy-apps-script.mjs' && echo "tourney=1" >> "$GITHUB_OUTPUT"
           fi
           true
+      - name: Which secrets are set (names only, never values)
+        env:
+          A: ${{ secrets.GAS_CLIENT_ID }}
+          B: ${{ secrets.GAS_CLIENT_SECRET }}
+          C: ${{ secrets.GAS_REFRESH_TOKEN }}
+          D: ${{ secrets.HILL_REFRESH_TOKEN }}
+          E: ${{ secrets.TOURNEY_REFRESH_TOKEN }}
+          F: ${{ vars.GAS_REFRESH_TOKEN }}
+        run: |
+          for x in "GAS_CLIENT_ID:$A" "GAS_CLIENT_SECRET:$B" "GAS_REFRESH_TOKEN:$C" "HILL_REFRESH_TOKEN:$D" "TOURNEY_REFRESH_TOKEN:$E"; do
+            n=${x%%:*}; v=${x#*:}; if [ -n "$v" ]; then echo "✅ secret $n is set (${#v} characters)"; else echo "▫️ secret $n is not set"; fi
+          done
+          [ -n "$F" ] && echo "⚠️ GAS_REFRESH_TOKEN is on the Variables tab: it has to be on the Secrets tab" || true
       - name: Check the code parses
         run: |
           cp hold-the-hill/HoldTheHill.gs /tmp/h.js && node --check /tmp/h.js
