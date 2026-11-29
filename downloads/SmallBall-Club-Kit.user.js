@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.49.4
+// @version      1.49.6
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.49.4";   // filled in by the build
+  const KIT_VERSION = "1.49.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1213,6 +1213,9 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.49.6", d: "Nov 29", items: [
+      "📱 <b>Bigger cards on phones</b>: the Hill, Farm and tournament cards get thumb-sized buttons (▸ Full, ▁ Hide, 🥊 Charge, ▶ Start) and bigger text in the phone and iPad editions.",
+    ] },
     { v: "1.49.4", d: "Nov 29", items: [
       "▁ <b>Hide a single card</b>: every Hill, Farm and tournament card has a ▁ Hide button that folds it to a slim one-line bar; tap the bar (▸ Show) to bring it back. Remembered in this browser.",
     ] },
@@ -6128,6 +6131,13 @@ const SBX_MOBILE = true;
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
     el.querySelectorAll("code").forEach((c) => { c.style.cssText = "font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:1px 5px"; });
+    // 📱 Phones: thumb-sized buttons and readable text on every card (the desktop sizes are too small to tap)
+    if (mob) {
+      el.querySelectorAll("[data-open],[data-min],a[href]").forEach((b) => { if (b.closest("#sbx-live > div:last-child") && !b.matches("[data-grp]")) return;
+        if (b.tagName === "DIV") return; b.style.minHeight = "36px"; b.style.display = "inline-flex"; b.style.alignItems = "center"; b.style.fontSize = "14px"; b.style.padding = "6px 12px"; b.style.maxWidth = "none"; });
+      el.querySelectorAll("#sbx-live b, #sbx-live span, #sbx-live div").forEach((t) => { const fs = parseFloat(t.style.fontSize); if (fs && fs < 13.5) t.style.fontSize = "13.5px"; });
+      el.querySelectorAll("[data-min]").forEach((b) => { if (b.tagName === "DIV") { b.style.padding = "10px 12px"; b.style.minHeight = "44px"; } });
+    }
     paintCdn(); liveLift();
   }
   setTimeout(() => liveRefresh(true), 3000);
