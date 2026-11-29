@@ -175,8 +175,8 @@ function card(m){
 var TS=0;
 var TOUR=[
  {c:'Teams',t:'👥 Two clubs, one team',h:function(){
-  return '<p>Every team is <b>two clubs</b>. Name a partner when you sign up (they sign up too and name you back), or leave the box blank and get matched when sign-ups close.</p>'+
-  '<div class="callout"><b>⚖️ High with low.</b> Clubs without a partner are ranked by their SmallBall stars at sign-up close. The <b>highest</b> is paired with the <b>lowest</b>, the 2nd highest with the 2nd lowest, and so on, so every team comes out close to even.</div>'+
+  return '<p>Every team is <b>two clubs</b>. '+(D.partners==='picks'?'Name a partner when you sign up (they sign up too and name you back), or leave the box blank and get matched when sign-ups close.':'Sign up solo: <b>every team is matched by stars</b> when sign-ups close. No picking partners.')+'</p>'+
+  '<div class="callout"><b>⚖️ High with low.</b> '+(D.partners==='picks'?'Clubs without a partner are':'All the clubs are')+' ranked by their SmallBall stars at sign-up close. The <b>highest</b> is paired with the <b>lowest</b>, the 2nd highest with the 2nd lowest, and so on, so every team comes out close to even.</div>'+
   '<p>Example with 8 clubs, best to worst: 8.8, 8.8, 8.3, 8.3, 8.0, 7.7, 7.3, 3.2★</p><div class="pair">Team 1: 8.8★ + 3.2★<br>Team 2: 8.8★ + 7.3★<br>Team 3: 8.3★ + 7.7★<br>Team 4: 8.3★ + 8.0★</div>'+
   '<p>An odd club out (the last to sign up) is the alternate. Single elimination, random seeds. Win your match and you move on.</p>'}},
  {c:'Games',t:'⚾ A match is four games',h:function(){
@@ -317,8 +317,8 @@ function render(){
   if(!D.matches){
     var E=D.entrants||[];
     h+='<h2>📋 Tee sheet <small>'+E.length+' signed up · '+Math.floor(E.length/2)+' team'+(Math.floor(E.length/2)===1?'':'s')+'</small></h2><div class="card tee">'+
-      (E.length?E.map(function(e,i){return '<div class="row"><span class="n">'+(i+1)+'</span><span class="who">'+esc(e.o)+'</span><span class="club">'+esc(e.n)+'</span>'+cid(e)+(e.p?'<span class="pr">🤝 with '+esc(e.p)+'</span>':'')+'</div>'}).join(''):'<div class="row">Nobody yet. Be the first on the tee sheet!</div>')+
-      '<div class="note">Teams are made when sign-ups close: partners who named each other first. Everyone else is matched by stars: the highest-star club gets the lowest, 2nd highest gets 2nd lowest, and so on. An odd one out (the last to sign up) is the alternate.</div></div>';
+      (E.length?E.map(function(e,i){return '<div class="row"><span class="n">'+(i+1)+'</span><span class="who">'+esc(e.o)+'</span><span class="club">'+esc(e.n)+'</span>'+cid(e)+(e.p&&D.partners==='picks'?'<span class="pr">🤝 with '+esc(e.p)+'</span>':'')+'</div>'}).join(''):'<div class="row">Nobody yet. Be the first on the tee sheet!</div>')+
+      '<div class="note">Teams are made when sign-ups close: '+(D.partners==='picks'?'partners who named each other first. Everyone else is matched by stars:':'everyone is matched by stars, so')+' the highest-star club gets the lowest, 2nd highest gets 2nd lowest, and so on. An odd one out (the last to sign up) is the alternate.</div></div>';
     h+=rules();
   } else {
     h+='<h2>🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
