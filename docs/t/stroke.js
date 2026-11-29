@@ -31,8 +31,7 @@
   function draw() {
     place();
     var S = data && data.stroke;
-    var head = '<div class="sh"><div><h2>🏅 Stroke play · Round 1</h2><div class="sub">Everyone\'s first 18, scored like golf: each hole is minus the runs on it (🐦 1 run = −1, 🦅 2 = −2). <b>Net</b> = gross minus handicap strokes, one stroke per ' +
-      (S && S.rate ? (1 / S.rate).toFixed(1).replace(/\.0$/, '') : '3') + ' stars behind the best in the field (stars locked at sign-up, max ' + ((S && S.max) || 18) + '). Teams count their better inning per hole; players count their own club\'s 18.</div></div>' +
+    var head = '<div class="sh"><div><h2>🏅 Stroke play · Round 1</h2><div class="sub">Everyone\'s first 18, scored like golf: each hole is minus the runs on it (🐦 1 run = −1, 🦅 2 = −2). <b>Net</b> = gross minus handicap strokes, ' + (S && S.rate ? Math.round(S.rate * 10) : 3) + ' strokes for every star (10-star scale) behind the best in the field (stars locked at sign-up, max ' + ((S && S.max) || 18) + '). Teams count their better inning per hole; players count their own club\'s 18.</div></div>' +
       '<div class="ctl"><span class="seg">' + ['teams', 'players'].map(function (k) { return '<button type="button" data-who="' + k + '" class="' + (view.who === k ? 'on' : '') + '">' + (k === 'teams' ? 'Teams' : 'Players') + '</button>'; }).join('') + '</span>' +
       '<span class="seg">' + ['net', 'gross'].map(function (k) { return '<button type="button" data-by="' + k + '" class="' + (view.by === k ? 'on' : '') + '">' + (k === 'net' ? 'Net' : 'Gross') + '</button>'; }).join('') + '</span></div></div>';
     if (!S || !(S.teams || []).length) {

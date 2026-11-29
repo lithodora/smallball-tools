@@ -20,7 +20,7 @@ const DEFAULTS = {
   FORMAT: ['double', 'double (double elimination), single (single elimination) or scramble (⛳ two-club teams, 18 holes of match play)'],
   GRAND_FINAL_RESET: ['yes', 'Double elimination: if the losers-bracket champ wins the grand final, play once more (yes/no)'],
   SEEDING: ['signup', 'signup (sign-up order), stars (most stars first) or random'],
-  STROKE_HCP_RATE: ['0.3', 'Scramble stroke play: handicap strokes (runs) per 18 holes for each star behind the best in the field'],
+  STROKE_HCP_RATE: ['3', 'Scramble stroke play: handicap strokes (runs) per 18 holes for each star (10-star scale) behind the best in the field'],
   STROKE_HCP_MAX: ['18', 'Scramble stroke play: most handicap strokes anyone gets per 18 holes'],
   SIGNUP_CLOSE: ['2026-11-26 21:00', 'Not used any more: sign-ups now close 5 minutes before START, when the bracket is drawn'],
   START: ['2026-11-27 09:00', 'Wave 1 starts (yyyy-MM-dd HH:mm, Mountain time)'],
@@ -2458,7 +2458,9 @@ function scrPostDue_(T, C, atDeadline) {
 function strokePlay_(T, E) {
   if (!T || T.fmt !== 'scramble' || !T.matches) return null;
   const r1 = T.matches.filter((m) => m.round === 1 && m.bracket !== 'L' && !m.void && !m.bye);
-  const st = (id) => Number(String((E[id] || {}).Stars || '').replace(/[^\d.]/g, '')) || 0;
+  // Stars on SmallBall's 100 scale: the ones locked at the draw (T.stars, 0-10 with a decimal), else the form's.
+  const st = (id) => { const v = T.stars ? T.stars[String(id)] : null; if (v != null && !isNaN(v) && v !== '') return Math.round(Number(v) * 10);
+    const e = Number(String((E[id] || {}).Stars || '').replace(/[^\d.]/g, '')) || 0; return e <= 10 ? Math.round(e * 10) : e; };
   const P = {}, TM = {};
   const inn = (g, side, i) => {
     const line = side === 'a' ? g.la : g.lb, home = side === 'a' ? (g.homeA != null ? g.homeA : !g.aAway) : (g.homeB != null ? g.homeB : g.aAway), v = line[i];
@@ -2483,12 +2485,12 @@ function strokePlay_(T, E) {
   if (!pl.length && !tl.length) return null;
   tl.forEach((t) => { t.st = t.clubs.reduce((s, c) => s + st(c), 0); });
   pl.forEach((p) => { p.st = st(p.id); });
-  const topP = Math.max.apply(null, [0].concat(Object.keys(E).map((k) => st(k)))), topT = Math.max.apply(null, [0].concat(tl.map((t) => t.st)));
-  const C = cfg_(), rate = Number(C.STROKE_HCP_RATE) || 0.3, mx = Number(C.STROKE_HCP_MAX) || 18;
+  const topP = Math.max.apply(null, [0].concat(pl.map((p) => p.st))), topT = Math.max.apply(null, [0].concat(tl.map((t) => t.st)));
+  const C = cfg_(), rate = (Number(C.STROKE_HCP_RATE) || 3) / 10, mx = Number(C.STROKE_HCP_MAX) || 18;
   const hcp = (gap) => Math.max(0, Math.min(mx, Math.round(gap * rate)));
   const fin = (x, top) => { x.hcp = hcp(top - x.st); x.gross = -x.runs; x.net = x.gross - x.hcp; return x; };
-  const players = pl.map((p) => fin(p, topP)).map((p) => ({ id: p.id, n: E[p.id] ? norm_(E[p.id].Club) : 'Club ' + p.id, o: E[p.id] ? dn_(E[p.id]) : '', st: p.st, hcp: p.hcp, gross: p.gross, net: p.net, holes: p.holes, back: -p.back }));
-  const teams = tl.map((t) => fin(t, topT)).map((t) => ({ id: t.id, n: 'Team ' + teamName_(E, teamOf_(T, t.id)), clubs: teamClubs_(E, teamOf_(T, t.id)), st: t.st, hcp: t.hcp, gross: t.gross, net: t.net, holes: t.holes, back: -t.back }));
+  const players = pl.map((p) => fin(p, topP)).map((p) => ({ id: p.id, n: E[p.id] ? norm_(E[p.id].Club) : 'Club ' + p.id, o: E[p.id] ? dn_(E[p.id]) : '', st: (p.st / 10).toFixed(1), hcp: p.hcp, gross: p.gross, net: p.net, holes: p.holes, back: -p.back }));
+  const teams = tl.map((t) => fin(t, topT)).map((t) => ({ id: t.id, n: 'Team ' + teamName_(E, teamOf_(T, t.id)), clubs: teamClubs_(E, teamOf_(T, t.id)), st: (t.st / 10).toFixed(1), hcp: t.hcp, gross: t.gross, net: t.net, holes: t.holes, back: -t.back }));
   const done = r1.length > 0 && r1.every((m) => m.winner);
   return { round: 1, done, teams, players, max: mx, rate };
 }
