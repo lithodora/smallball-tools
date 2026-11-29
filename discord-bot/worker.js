@@ -12,9 +12,14 @@
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
 // Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
+// Panels: open https://<worker>/panels?key=<SHARED_SECRET>&hof=<channel ID>&vault=<channel ID> to post the 🏆 Hall of Fame
+// and 🏦 Prize Vault panels (either one alone is fine). They refresh themselves on the Worker's Cron Trigger
+// (Settings → Triggers → Cron: */15 * * * *), editing the same message each time. The message IDs live in the CLUBS KV.
 
 const API = 'https://discord.com/api/v10';
 const BOARD = 'https://slipnsliders.github.io/smallball-tools/hill/board.json';
+const SITE = 'https://slipnsliders.github.io/smallball-tools/';
+const RAW = 'https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/';
 const EPHEMERAL = 64;
 
 const ITEM_CHOICES = [
@@ -40,6 +45,7 @@ const COMMANDS = [
     { type: STR, name: 'clubs', description: 'All your club IDs, separated by spaces (like 8897 3247)', required: true, max_length: 120 },
     { type: STR, name: 'hill_club', description: 'Join Hold the Hill with this club (its club ID)', required: false, max_length: 12 },
     { type: INT, name: 'stars', description: 'That Hill club\'s stars (0-10). 6★ and under play the 🌱 Farm', required: false, min_value: 0, max_value: 10 }] },
+  { name: 'bracket', description: '🏆 Link to the live bracket (lists them all if more than one is running)' },
   { name: 'name', description: '🏷️ Your SBTC display name (defaults to your SmallBall owner name)', options: [
     { type: STR, name: 'name', description: 'The name to show in tournaments (2-24 characters), or "reset". Blank shows your current one', required: false, max_length: 24 }] },
   { name: 'myclubs', description: '📋 See your saved clubs (or remove one)', options: [
@@ -61,9 +67,10 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', bracket: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
 
 export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); },
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (req.method === 'GET' && url.pathname === '/register') return register(env, url.searchParams.get('key'));
@@ -74,6 +81,11 @@ export default {
       if (!o.secret || o.secret !== env.SHARED_SECRET || !/^https:\/\/(discord\.com|discordapp\.com)\/api\/webhooks\/\d+\/[\w-]+(\?[\w=&]*)?$/.test(String(o.url || ''))) return new Response('not allowed', { status: 403 });
       const r = await fetch(o.url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(o.body || {}) });
       return new Response(await r.text(), { status: r.status });
+    }
+    if (req.method === 'GET' && url.pathname === '/panels') {
+      if (!env.SHARED_SECRET || url.searchParams.get('key') !== env.SHARED_SECRET) return new Response('not allowed', { status: 403 });
+      const out = await refreshPanels(env, { hof: url.searchParams.get('hof'), vault: url.searchParams.get('vault') });
+      return new Response(JSON.stringify(out, null, 1), { headers: { 'content-type': 'application/json' } });
     }
     if (req.method === 'POST' && url.pathname === '/send') {
       const o = await req.json().catch(() => ({}));
@@ -180,6 +192,7 @@ export default {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       if (where === 'local') return json({ type: 4, data: helpMsg(((i.data.options || [])[0] || {}).value) });
+      if (where === 'bracket') { ctx.waitUntil(bracketReply(base)); return json({ type: 5 }); }   // public: anyone in the channel can tap the link
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
       console.log('cmd', name, JSON.stringify(opts));
       if (name === 'join') { ctx.waitUntil(joinFlow(env, base, opts)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
@@ -315,4 +328,95 @@ async function register(env, key) {
   const r = await fetch(`${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, { method: 'PUT', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(COMMANDS) });
   const t = await r.text();
   return new Response(r.ok ? '✅ ' + COMMANDS.length + ' slash commands added: /' + COMMANDS.map((c) => c.name).join(' /') : '❌ Discord said ' + r.status + ': ' + t.slice(0, 500), { status: r.ok ? 200 : 500, headers: { 'content-type': 'text/plain; charset=utf-8' } });
+}
+
+// ===================== 🏆 /bracket, 🏆 Hall of Fame, 🏦 Prize Vault =====================
+async function getJson(path) {
+  for (const u of [RAW + path + '?t=' + Math.floor(Date.now() / 60000), SITE + path]) {
+    try { const r = await fetch(u, { cf: { cacheTtl: 30 } }); if (r.ok) return await r.json(); } catch (e) { }
+  }
+  return null;
+}
+const tsD = (ms) => (ms ? '<t:' + Math.floor(ms / 1000) + ':D>' : '');
+const tsF = (ms) => (ms ? '<t:' + Math.floor(ms / 1000) + ':f>' : '');
+const fmtName = (f) => ({ scramble: '⛳ two-man scramble', single: 'single elimination', double: 'double elimination' }[f] || f || '');
+const who = (c) => (c ? '**' + c.n + '**' + (c.o ? ' (' + c.o + ')' : '') : 'TBA');
+
+// /bracket: the live bracket link; a list when more than one is running; the last champion when none is.
+async function bracketReply(base) {
+  const idx = await getJson('tournaments/index.json'), list = (idx && idx.list) || [];
+  const on = list.filter((x) => x.status !== 'done').sort((a, b) => (a.start || 0) - (b.start || 0));
+  const line = (x) => '🏆 **[' + x.name + '](<' + x.url + '>)** · ' + (x.status === 'live' ? '🔴 live now' : '📝 sign-ups open, close ' + tsF(x.signupClose)) +
+    (x.clubs ? ' · ' + x.clubs + ' clubs' : '') + (x.status !== 'live' && x.form ? ' · [Sign up](<' + x.form + '>)' : '');
+  let text;
+  if (on.length === 1) text = line(on[0]);
+  else if (on.length > 1) text = '**' + on.length + ' tournaments running:**\n' + on.map(line).join('\n');
+  else {
+    const last = list.filter((x) => x.status === 'done').sort((a, b) => (b.finished || 0) - (a.finished || 0))[0];
+    text = 'No tournament is running right now.' + (last ? '\nLast one: **[' + last.name + '](<' + last.url + '>)**, won by ' + who(last.champ) + '.' : '');
+  }
+  if (!idx) text = '❌ Couldn\'t load the tournament list. Try the [Tournaments page](<' + SITE + 'tournaments/>).';
+  await patch(base, text + '\n-# All tournaments: <' + SITE + 'tournaments/>');
+}
+
+function hofPanel(idx) {
+  const list = (idx && idx.list) || [], done = list.filter((x) => x.status === 'done' && x.champ).sort((a, b) => (b.finished || 0) - (a.finished || 0));
+  const on = list.filter((x) => x.status !== 'done');
+  const titles = {}; done.forEach((x) => { const k = x.champ.o || x.champ.n; titles[k] = (titles[k] || 0) + 1; });
+  const most = Object.keys(titles).filter((k) => titles[k] > 1).sort((a, b) => titles[b] - titles[a]).slice(0, 5);
+  const fields = done.slice(0, 18).map((x) => ({ name: '🏆 ' + x.name + ' · ' + new Date(x.finished).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Denver' }),
+    value: ('👑 ' + who(x.champ) + '\n🥈 ' + who(x.runner) + '\n' + [x.clubs ? x.clubs + ' clubs' : '', fmtName(x.fmt), '[bracket](<' + x.url + '>)'].filter(Boolean).join(' · ')).slice(0, 1024) }));
+  if (most.length) fields.push({ name: '🔁 Most titles', value: most.map((k) => '**' + k + '** · ' + titles[k] + ' 🏆').join('\n') });
+  if (on.length) fields.push({ name: '⛳ Playing now', value: on.map((x) => '[' + x.name + '](<' + x.url + '>) · ' + (x.status === 'live' ? '🔴 live' : '📝 sign-ups open')).join('\n').slice(0, 1024) });
+  return { content: '', allowed_mentions: { parse: [] },
+    embeds: [{ color: 0xC9A227, title: '🏆 SBTC Hall of Fame', url: SITE + 'tournaments/',
+      description: done.length ? 'Every **SmallBall Tournament Central** champion, newest first. ' + done.length + ' title' + (done.length === 1 ? '' : 's') + ' and counting.' : 'No champions yet. The first name goes up here as soon as a final is won.',
+      fields, footer: { text: 'Updates itself after every final · /bracket for the live one' }, timestamp: new Date().toISOString() }],
+    components: [{ type: 1, components: [
+      { type: 2, style: 5, label: 'All tournaments', emoji: { name: '📋' }, url: SITE + 'tournaments/' },
+      { type: 2, style: 5, label: 'Prize Vault', emoji: { name: '🏦' }, url: SITE + 'vault/' }] }] };
+}
+
+function vaultPanel(v) {
+  const t = (v && v.tickets) || [], tiers = {}, club = (v && v.club) || { id: 1008, name: 'Teton Sliders' };
+  t.forEach((x) => { const k = x.tier || 2; (tiers[k] = tiers[k] || {})[x.label] = (tiers[k][x.label] || 0) + 1; });
+  const place = { 1: '🥇 Tier 1 · 1st place', 2: '🥈 Tier 2 · 2nd place', 3: '🥉 Tier 3 · 3rd place and specials' };
+  const fields = Object.keys(tiers).sort().map((k) => ({ name: place[k] || 'Tier ' + k,
+    value: Object.keys(tiers[k]).sort((a, b) => tiers[k][b] - tiers[k][a]).map((l) => '• ' + l + (tiers[k][l] > 1 ? ' ×' + tiers[k][l] : '')).join('\n').slice(0, 1024) }));
+  const by = {}; ((v && v.donors) || []).forEach((d) => { const k = d.name || d.team; by[k] = (by[k] || 0) + (d.n || 0); });   // one line per owner, all their clubs together
+  const donors = Object.keys(by).sort((a, b) => by[b] - by[a]).slice(0, 8);
+  if (donors.length) fields.push({ name: '🎁 Donors · thank you!', value: donors.map((k) => '**' + k + '** · ' + by[k] + ' 🎟️').join('\n').slice(0, 1024) });
+  const given = ((v && v.given) || []).slice(0, 6);
+  if (given.length) fields.push({ name: '📦 Recently paid out', value: given.map((g) => '• ' + g.label + ' → **' + (g.owner || g.team) + '**' + (g.out ? ' · ' + tsD(g.out) : '')).join('\n').slice(0, 1024) });
+  return { content: '', allowed_mentions: { parse: [] },
+    embeds: [{ color: 0x2E8B57, title: '🏦 The Prize Vault', url: SITE + 'vault/',
+      description: '**' + t.length + ' ticket' + (t.length === 1 ? '' : 's') + '** waiting to be won. Tournament prizes come out of here, by tier: 1st place picks from Tier 1, 2nd from Tier 2, and so on.\n\n' +
+        '**🎁 Donate a ticket:** open your trainer tray in SmallBall and gift any ticket to **' + club.name + '** (club `' + club.id + '`). It shows up here within the hour, with your name on it.',
+      fields, footer: { text: 'Updates itself hourly' }, timestamp: new Date().toISOString() }],
+    components: [{ type: 1, components: [
+      { type: 2, style: 5, label: 'Prize Vault page', emoji: { name: '🏦' }, url: SITE + 'vault/' },
+      { type: 2, style: 5, label: 'Hall of Fame', emoji: { name: '🏆' }, url: SITE + 'tournaments/' }] }] };
+}
+
+// Post a panel the first time (given a channel), then edit that same message on every refresh.
+async function refreshPanels(env, ch) {
+  const out = {};
+  const jobs = [['hof', async () => hofPanel(await getJson('tournaments/index.json'))], ['vault', async () => vaultPanel(await getJson('vault/vault.json'))]];
+  for (const [k, make] of jobs) {
+    let saved = null; try { saved = env.CLUBS ? JSON.parse((await env.CLUBS.get('panel:' + k)) || 'null') : null; } catch (e) { }
+    const newCh = /^\d{15,21}$/.test(String(ch[k] || '')) ? String(ch[k]) : null;
+    if (!saved && !newCh) { out[k] = 'not set up'; continue; }
+    const body = await make(), H = { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN };
+    if (saved && (!newCh || newCh === saved.c)) {
+      const r = await fetch(`${API}/channels/${saved.c}/messages/${saved.m}`, { method: 'PATCH', headers: H, body: JSON.stringify(body) });
+      if (r.ok) { out[k] = 'updated'; continue; }
+      if (r.status !== 404) { out[k] = 'Discord said ' + r.status + ': ' + (await r.text()).slice(0, 200); continue; }
+    }
+    const c = newCh || saved.c, r = await fetch(`${API}/channels/${c}/messages`, { method: 'POST', headers: H, body: JSON.stringify(body) });
+    if (!r.ok) { out[k] = 'Discord said ' + r.status + ': ' + (await r.text()).slice(0, 200) + ' (give the bot View Channel, Send Messages and Embed Links there)'; continue; }
+    const m = await r.json();
+    if (env.CLUBS) await env.CLUBS.put('panel:' + k, JSON.stringify({ c, m: m.id }));
+    out[k] = 'posted in ' + c;
+  }
+  return out;
 }

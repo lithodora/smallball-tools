@@ -5,6 +5,7 @@ One bot serves the tournaments and Hold the Hill. It relays through a Cloudflare
 | Where | What |
 |---|---|
 | Tournament channels | **🏆 Sign me up** / **🎟️ My entry** / **Withdraw** buttons, plus `/signup`, `/withdraw`, `/entry` |
+| Anywhere in the server | `/bracket` (live bracket link, or a list when several are running), `/name` (your SBTC display name) |
 | Anywhere in the server | `/charge`, `/item`, `/bet`, `/reach`, `/me` for the Hill (same rules as the Master Form) |
 
 Replies are private: only the player sees them. Public posts (new sign-up, charge, bet) still go to the usual channels.
@@ -32,3 +33,4 @@ Players are identified by their Discord user ID:
    1. Set *Interactions Endpoint URL* to the Worker's address and save. Discord tests it right away.
 6. **Slash commands:** open `https://<worker>/register?key=<shared secret>` once.
 7. **Sign-up button:** run 🏆 Tournament → 🏆 Post the Sign me up button (bot) for each tournament.
+8. **🏆 Hall of Fame and 🏦 Prize Vault panels:** open `https://<worker>/panels?key=<shared secret>&hof=<channel ID>&vault=<channel ID>` once. Then add a Cron Trigger to the Worker (Settings → Triggers → Cron Triggers: `*/15 * * * *`) so both panels keep themselves up to date. They edit the same message each time.
