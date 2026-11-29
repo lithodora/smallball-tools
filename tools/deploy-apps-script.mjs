@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 
 const [file, label = 'script'] = process.argv.slice(2);
-const { SCRIPT_ID, DEPLOYMENT_ID, CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN } = process.env;
+const clean = (v) => String(v || '').trim().replace(/^["']|["']$/g, '');   // stray spaces, line breaks or quotes from pasting
+const [SCRIPT_ID, DEPLOYMENT_ID, CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN] = ['SCRIPT_ID', 'DEPLOYMENT_ID', 'CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN'].map((k) => clean(process.env[k]));
 const die = (m) => { console.error('❌ ' + label + ': ' + m); process.exit(1); };
 if (!file) die('no file given');
 if (!SCRIPT_ID) { console.log('⏭️ ' + label + ': no script ID set, skipping.'); process.exit(0); }
@@ -19,7 +20,7 @@ async function token() {
   const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: new URLSearchParams({ client_id: CLIENT_ID, client_secret: CLIENT_SECRET, refresh_token: REFRESH_TOKEN, grant_type: 'refresh_token' }) });
   const j = await r.json();
-  if (!j.access_token) die('Google login failed: ' + JSON.stringify(j));
+  if (!j.access_token) die('Google login failed: ' + JSON.stringify(j) + (j.error === 'invalid_client' ? ' → the Client ID or Client secret secret is off (Client ID ends in .apps.googleusercontent.com and is ' + CLIENT_ID.length + ' characters here)' : j.error === 'invalid_grant' ? ' → the refresh token is wrong or expired: make a new one in the OAuth Playground' : ''));
   return j.access_token;
 }
 async function call(tok, method, url, body) {
