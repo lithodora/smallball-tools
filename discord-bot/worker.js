@@ -203,7 +203,6 @@ async function verify(env, req, body) {
   }
 }
 
-// Hand the request to Apps Script. It edits the reply itself; we only step in if it never answered.
 // One Apps Script call. Returns its JSON (or null), and remembers the player's clubs it reports.
 async function call(env, where, payload) {
   const target = where === 'hill' ? env.HILL_URL : env.TOURNEY_URL;
@@ -214,8 +213,8 @@ async function call(env, where, payload) {
     return o;
   } catch (e) { return null; }
 }
-async function patch(payload, content) {
-  await fetch(`${API}/webhooks/${payload.app_id}/${payload.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: String(content).slice(0, 1990), components: [], allowed_mentions: { parse: [] } }) });
+async function patch(payload, content, components) {
+  await fetch(`${API}/webhooks/${payload.app_id}/${payload.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: String(content).slice(0, 1990), components: components || [], allowed_mentions: { parse: [] } }) });
 }
 // 🎟️ /join and the Join box: save the clubs (tournament script), then the Hill if asked, as one reply.
 async function joinFlow(env, base, o) {
@@ -272,14 +271,11 @@ const joinModal = (hillOnly) => ({ type: 9, data: { custom_id: 'tjoin_modal', ti
   box('hill_club', 'Join Hold the Hill with club ID (optional)', { max_length: 12, placeholder: 'leave blank to skip the Hill' }),
   box('stars', 'That club\'s stars (6★ and under → 🌱 Farm)', { max_length: 3, placeholder: '0-10' })] } });
 
+// The Worker always edits the private reply itself: Discord throttles replies sent from Google's servers (1015).
 async function forward(env, where, payload) {
-  let content = '';
-  {
-    const o = await call(env, where, payload);
-    if (o && o.replied) return;
-    content = (o && o.content) || '❌ The ' + (where === 'hill' ? 'Hill' : 'tournament') + ' didn\'t answer. Try again in a minute.';
-  }
-  await patch(payload, content);
+  const o = await call(env, where, Object.assign({}, payload, { no_reply: true }));
+  const content = (o && o.content) || '❌ The ' + (where === 'hill' ? 'Hill' : 'tournament') + ' didn\'t answer. Try again in a minute.';
+  await patch(payload, content, (o && o.components) || []);
 }
 
 // Pick lists while typing (/charge opponent, /bet pick), from the public HtH Leaderboard data.
