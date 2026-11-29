@@ -1,5 +1,5 @@
 {
- "updated": 1795968096920,
+ "updated": 1795975251167,
  "list": [
   {
    "slug": "sunday-sandlot-scramble",
@@ -22,28 +22,20 @@
   {
    "slug": "black-friday-brawl",
    "name": "Black Friday Brawl",
-   "url": "https://slipnsliders.github.io/smallball-tools/brawl/",
-   "form": "https://docs.google.com/forms/d/e/1FAIpQLSdw7iob8IqSjfbZ5BJUFh1o4WuJW6l9WO9LHMhmd7lL7G1biw/viewform",
-   "prizes": "Field of Dreams stadium for the champion · ⚾ Batting Camp for the best club at 6★ and under · ⚡ a Quick Train each for the two grand finalists (winners-bracket champ and losers-bracket champ) · 🎙️ a Quick Train for the MVC, Most Valuable Chatter (chat poll)",
+   "url": "https://script.google.com/a/turf2050.com/macros/s/AKfycbxx28rfJ9u3_tPMuNPnkPhzVjsC38gYUggUgO__0HT1VwuNII3y/exec",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLScUT0nfkb4MADfRVQdnoK7X2oKSb2B9AgPoKx3_C6Fjce_cQw/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
    "fmt": "double",
    "kinds": "BigLeague",
    "stars": "Any club",
    "wave": 60,
-   "signupClose": 1795827300000,
-   "start": 1795827600000,
-   "clubs": 23,
-   "status": "done",
-   "finished": 1795851088528,
-   "champ": {
-    "n": "Ajax Assassins",
-    "o": "N*S",
-    "id": 643394
-   },
-   "runner": {
-    "n": "TBA -XsT-",
-    "o": "ArchHen",
-    "id": 563372
-   }
+   "signupClose": 1795794900000,
+   "start": 1795795200000,
+   "clubs": 0,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
   }
  ]
 }
