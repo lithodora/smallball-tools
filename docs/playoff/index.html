@@ -22,6 +22,17 @@ h1{font:400 clamp(34px,8vw,64px)/1 Graduate,Georgia,serif;margin:8px 0 10px;lett
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative}
 .btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 15px system-ui,sans-serif;border-radius:999px;padding:11px 18px;background:var(--chalk);color:#1a1a1a;border:0;cursor:pointer}
 .btn.red{background:var(--red);color:#fff}
+.btn.gold{background:var(--gold);color:#2a1f00}.btn.big{font-size:17px;padding:13px 22px;justify-content:center}
+.declare{margin-top:18px;background:linear-gradient(135deg,#fff6d6,#f4dc8e);border-radius:18px;padding:22px 22px 18px;box-shadow:0 0 0 4px var(--gold),0 16px 34px rgba(0,0,0,.35);position:relative;overflow:hidden;animation:glow 2.4s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 0 4px var(--gold),0 16px 34px rgba(0,0,0,.35)}to{box-shadow:0 0 0 4px var(--gold),0 0 30px 6px rgba(212,167,44,.55),0 16px 34px rgba(0,0,0,.35)}}
+.declare:after{content:"🏈";position:absolute;right:-8px;top:-14px;font-size:90px;opacity:.13;transform:rotate(-25deg);pointer-events:none}
+.dk{font:700 12px Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#8a5a00}
+.declare h2.dh{color:#1d1500;text-shadow:none;margin:4px 0 6px;font-size:32px}
+.declare p{margin:6px 0;color:#2b2410}
+.dform{display:grid;gap:10px;margin:14px 0 6px;max-width:520px}
+.dform input{font:600 17px system-ui,sans-serif;padding:13px 14px;border-radius:12px;border:2px solid #c9a227;background:#fff}
+.dnote{font-size:13px;color:#5b4a14!important}
+#dtxt{width:100%;min-height:70px;border-radius:10px;border:2px solid #c9a227;padding:10px;font:14px 'IBM Plex Mono',monospace;margin-top:8px}
 h2{font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--chalk);margin:34px 0 12px;display:flex;align-items:center;gap:10px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
 h2 .n{font:700 14px Oswald,sans-serif;background:var(--gold);color:#2a1f00;border-radius:6px;padding:3px 8px}
 .card{background:var(--paper);border-radius:14px;padding:18px 20px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
@@ -93,11 +104,26 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
  <h1>SBTC Playoff</h1>
  <p class="lead">Four-club squads. Four quarters. Played on the <b>same days as the real College Football Playoff</b>, from the first round in December to the title game in January.</p>
  <div class="btns">
+  <a class="btn gold" href="#declare">🙋 Declare your school</a>
   <a class="btn red" href="#feedback">🗳️ Give feedback</a>
   <a class="btn" href="#game">🏈 How a game works</a>
   <a class="btn" href="#calendar">📅 The calendar</a>
  </div>
 </header>
+
+<section id="declare" class="declare">
+ <div class="dk">🙋 Step one · do it before Dec 5</div>
+ <h2 class="dh">Declare your school</h2>
+ <p>Real fans get <b>first dibs</b> on their school and squad up with fellow fans. Name the school you actually root for <b>now</b>, before the bracket is out. Once you declare, it's locked: no bandwagons after Selection Sunday.</p>
+ <div class="dform">
+  <input id="sch" list="schools" placeholder="Your school (start typing)" autocomplete="off">
+  <datalist id="schools"><option value="Georgia"><option value="Utah"><option value="Notre Dame"><option value="Miami"><option value="Texas"><option value="Tennessee"><option value="Indiana"><option value="Wake Forest"><option value="BYU"><option value="Texas Tech"><option value="Iowa"><option value="Boise State"><option value="Alabama"><option value="Auburn"><option value="Ohio State"><option value="Michigan"><option value="Oregon"><option value="Washington"><option value="Penn State"><option value="LSU"><option value="Ole Miss"><option value="Texas A&M"><option value="Oklahoma"><option value="Florida"><option value="Florida State"><option value="Clemson"><option value="USC"><option value="UCLA"><option value="Nebraska"><option value="Wisconsin"><option value="Missouri"><option value="South Carolina"><option value="Kentucky"><option value="Arkansas"><option value="Mississippi State"><option value="Vanderbilt"><option value="Colorado"><option value="Arizona"><option value="Arizona State"><option value="Kansas State"><option value="Oklahoma State"><option value="TCU"><option value="Baylor"><option value="SMU"><option value="Louisville"><option value="Virginia Tech"><option value="North Carolina"><option value="Duke"><option value="Michigan State"><option value="Minnesota"><option value="Illinois"><option value="Purdue"><option value="Iowa State"><option value="Pittsburgh"><option value="Syracuse"><option value="Army"><option value="Navy"><option value="Air Force"><option value="Tulane"><option value="Memphis"><option value="UNLV"><option value="Liberty"><option value="James Madison"></datalist>
+  <input id="since" placeholder="Fan since? (optional, like 1998 or 'birth')" autocomplete="off">
+  <button class="btn gold big" onclick="declare()">📋 Copy my declaration</button>
+ </div>
+ <p class="dnote">Then paste it in the Discord. Your school doesn't need to be in the projected field: if it misses, you can still join a squad in open claims.</p>
+ <div id="dout" style="display:none"><textarea id="dtxt" readonly></textarea><a class="btn" href="https://discord.gg/DH6KxXHgR" target="_blank" rel="noopener" style="background:#5865F2;color:#fff;margin-top:8px">💬 Paste it in the Discord</a></div>
+</section>
 
 <h2 id="game"><span class="n">1</span> How a game works</h2>
 <div class="card">
@@ -132,7 +158,7 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
 
 <h2><span class="n">★</span> Who gets which school</h2>
 <div class="cal">
- <div class="day"><div class="date"><div class="mo">NOW</div><div class="d">🙋</div><div class="w">to Dec 5</div></div><div><h3>1 · Declare your school</h3><p>Tell us the school you actually root for, <b>before</b> the bracket is out. It's locked once you declare, so no jumping on a bandwagon after Selection Sunday.</p></div></div>
+ <div class="day"><div class="date"><div class="mo">NOW</div><div class="d">🙋</div><div class="w">to Dec 5</div></div><div><h3>1 · <a href="#declare">Declare your school</a> ⬆️</h3><p>Tell us the school you actually root for, <b>before</b> the bracket is out. It's locked once you declare, so no jumping on a bandwagon after Selection Sunday.</p></div></div>
  <div class="day big"><div class="date"><div class="mo">DEC</div><div class="d">6–9</div><div class="w">Sun–Wed</div></div><div><h3>2 · Fans claim first</h3><p>If your school makes the field, it's yours first. Fans of the same school form squads together (2+ owners, 4 clubs). Two fan squads for one school? The first full squad gets it.</p></div></div>
  <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">10–16</div><div class="w">Thu–Wed</div></div><div><h3>3 · Open claims</h3><p>Schools with no fan squad open to everyone. Fans whose school missed the playoff can join a squad here. Squads lock Dec 16, two days before kickoff.</p></div></div>
 </div>
@@ -203,6 +229,13 @@ function copyPicks(){
  if(lines.length===1)lines.push('(no picks yet)');
  var txt=lines.join('\n'),box=document.getElementById('mine'),ta=document.getElementById('picks');
  ta.value=txt;box.style.display='block';
+ try{navigator.clipboard.writeText(txt)}catch(e){ta.select()}
+}
+function declare(){
+ var sc=document.getElementById('sch').value.trim(),si=document.getElementById('since').value.trim();
+ if(!sc){document.getElementById('sch').focus();document.getElementById('sch').placeholder='👆 Type your school first';return}
+ var txt='🙋 **SBTC Playoff · I root for '+sc+'**'+(si?' (fan since '+si+')':'')+'\nDeclared before Selection Sunday. 🏈';
+ var ta=document.getElementById('dtxt');ta.value=txt;document.getElementById('dout').style.display='block';
  try{navigator.clipboard.writeText(txt)}catch(e){ta.select()}
 }
 draw();
