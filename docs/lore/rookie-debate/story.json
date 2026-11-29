@@ -162,6 +162,79 @@
    ]
   },
   {
+   "date": "Day 1 · 3:59 PM",
+   "title": "Then why sell rookies?",
+   "text": [
+    "Cantrememb asks the obvious follow-up: if the owner who knows their team is what matters, should the rookie ticket exist at all? Commish offers to make it vanish on the spot. Nobody wants that, Cantrememb says. The point was finding a way for genetically weaker teams to catch the ones already optimized.",
+    "Commish holds the line, with Crez and Cantrememb ready to trust the process. N*S argues the other way: charge more, you need to get paid."
+   ],
+   "quotes": [
+    [
+     "do you really want it not to exist? I mean, 2 seconds it can be gone.",
+     "Commish"
+    ],
+    [
+     "I know the game on a system design level, rookies are fair and good for the engaged user.",
+     "Commish"
+    ],
+    [
+     "You don't win on genetics. bottom line",
+     "Commish"
+    ],
+    [
+     "its kinda just math",
+     "Commish"
+    ],
+    [
+     "and theres no right or wrong",
+     "Commish"
+    ],
+    [
+     "I trust the vision commish",
+     "Crez"
+    ]
+   ],
+   "tag": "Commish-ism"
+  },
+  {
+   "date": "Day 1 · 4:10 PM",
+   "title": "Beyond the biological body",
+   "text": "Asked about the money, Commish answers with the long game. ArchHen notes that it's coming from the guy who already has the genetics. Commish answers with a horse.",
+   "quotes": [
+    [
+     "my goal is to have smallball live way beyond my biological body.",
+     "Commish"
+    ],
+    [
+     "I grew up with race horses. Secretariat was a horse with crap genes.",
+     "Commish"
+    ],
+    [
+     "Im just glad youre open to hearing us out",
+     "Crez"
+    ],
+    [
+     "always",
+     "Commish"
+    ]
+   ]
+  },
+  {
+   "date": "Day 1 · 4:13 PM",
+   "title": "Exhibit A for the owners",
+   "text": "Supr_65 offers the evidence: his best genetic team, easy to keep at 10★, never won anything of value. Padre Martin says it did get them a full crab. Supr_65 says it had a great big heart. The room moves on to whether learn skill ever changes and when the DT is coming back (with the new season, Crez says). Slip closes it out.",
+   "quotes": [
+    [
+     "my best genetic team who was easy to keep 10* never won anything of value",
+     "Supr_65"
+    ],
+    [
+     "We got you C-man",
+     "Slip'N'Sliders"
+    ]
+   ]
+  },
+  {
    "date": "Day 2 · 12:16 PM",
    "title": "Mostly duds",
    "text": [
@@ -285,14 +358,15 @@
  "camps": [
   {
    "name": "Owners make champions",
-   "belief": "Genes don't matter much. Any twelve rookies can become a great team, and training decides who wins. Pick one opponent, train to beat them, then pick the next.",
+   "belief": "Genes don't win, owners do. Any twelve rookies can become a great team, and the math of training decides it. Pick one opponent, train to beat them, then pick the next. Even the best genetic teams can come up empty.",
    "quote": [
     "Its YOU that makes them great. Not their genes.",
     "Commish"
    ],
    "who": [
     "commish",
-    "slip"
+    "slip",
+    "supr65"
    ]
   },
   {
@@ -345,7 +419,7 @@
   },
   {
    "name": "Fix the system",
-   "belief": "Keep rookies, change the rules: a drop-a-player rookie ticket every two seasons that expires, an hourly free agent pool, or a salary cap. Reward active owners without letting the rich get richer.",
+   "belief": "Keep rookies, change the rules: a drop-a-player rookie ticket every two seasons that expires, an hourly free agent pool, or a salary cap. Reward active owners without letting the rich get richer. Or, per N*S, charge more for rookies so Commish gets paid.",
    "quote": [
     "Rewards people for being active and planning for their teams",
     "Cantrememb (Fightin' Chickens)"
