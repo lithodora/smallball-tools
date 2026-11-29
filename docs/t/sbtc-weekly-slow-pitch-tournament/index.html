@@ -197,7 +197,13 @@ h1{font-size:44px;line-height:.98}h1 small{font-size:12px;letter-spacing:.18em;m
 details.pvb{margin:10px 16px}details.pvb>summary{cursor:pointer;list-style:none;font:700 16px system-ui,sans-serif;background:var(--panel);border:1px dashed var(--gold);border-radius:14px;padding:12px 16px}details.pvb>summary::-webkit-details-marker{display:none}details.pvb>summary span{color:var(--muted);font-weight:500;font-size:14px}
 details.pvb[open]>summary{margin-bottom:8px}details.pvb .sec.wb,details.pvb .sec.lb,details.pvb .sec.gf{margin:10px 0}
 .rules summary h2{font-size:26px}
-@media(max-width:700px){.k-bar b{display:none}}.rules summary span{display:block;margin:4px 0 0}
+@media(max-width:700px){.k-bar b{display:none}}
+.lgbar{display:flex;gap:6px;max-width:900px;margin:10px auto 0;padding:5px;border-radius:16px;background:var(--k-field);border:1px solid var(--k-edge)}
+.lgbar button{flex:1;cursor:pointer;border:0;border-radius:12px;padding:10px 8px;background:transparent;color:var(--k-muted);font:800 15.5px/1.2 system-ui,sans-serif}
+.lgbar button small{display:block;font:600 12px system-ui,sans-serif;margin-top:3px;opacity:.85}
+.lgbar button.on{background:var(--k-accent);color:#1b1300;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+@media(max-width:700px){.lgbar{margin:8px 8px 0}}
+.rules summary span{display:block;margin:4px 0 0}
 @media(max-width:700px){h1{font-size:32px}.sec h2{font-size:24px}.rules summary h2{font-size:22px}.swipe{display:block}.todo{margin:8px;padding:12px}details.pvb{margin:8px}
   .ids{flex-direction:column}.ids a{justify-content:space-between}}
 </style></head><body><div id="app"></div>
@@ -285,6 +291,14 @@ function mine(){
   if(M[0])return h+'<p>⏳ <b>Waiting for your next opponent</b> ('+esc(rnd(M[0]))+'). You get tagged in Discord the moment it opens'+(D.pace==='slowpitch'?' (new rounds open at the daily turnover)':'')+'.</p></div>';
   return h+'<p>Nothing to play right now. Check back soon.</p></div>';
 }
+function leagueBar(){var L=D.leagues;if(!L||L.length<2)return '';
+  return '<div class="lgbar" role="tablist">'+L.map(function(x){return '<button data-s="'+esc(x.slug)+'" onclick="league(this.dataset.s)" class="'+(x.n===D.name?'on':'')+'">'+(x.minor?'🌱 Minor League':'⚾ Major League')+'<small>'+esc(x.stars)+(x.clubs!=null?' · '+x.clubs+' in':'')+'</small></button>'}).join('')+'</div>'}
+function league(sl){if(typeof SRC==='undefined')return;
+  SRC=SRC.map(function(u){var i=u.indexOf('docs/t/');if(i>=0){var j=u.indexOf('/bracket.json',i);return u.slice(0,i)+'docs/t/'+sl+u.slice(j)}return '../'+sl+'/bracket.json'});
+  last='';try{history.replaceState(null,'','#league='+sl)}catch(e){}load();}
+function bothNote(){var L=D.leagues;if(!L||L.length<2)return '';var maj=L.filter(function(x){return !x.minor})[0];
+  return '<div class="k-sub">⚾🌱 Two leagues share this channel, and <b>6★-and-under clubs can play in both</b>. <code>/signup</code> puts them in the Minor League first'+(maj?'; add <code>tournament:'+esc(maj.n)+'</code> to enter the Major League too':'')+'.</div>'}
+setTimeout(function(){var m=/league=([a-z0-9-]+)/i.exec(location.hash);if(m&&typeof SRC!=='undefined'&&SRC[0].indexOf('/'+m[1]+'/')<0)league(m[1])},0);
 function nowPanel(){
   if(!D.matches){var cl=D.signupClose,open=!cl||cl>Date.now();
     return '<section class="now su" id="now">'+nowHead(open?'Sign-ups are open'+(cl?' <em>closes in '+cnt(cl)+'</em>':''):'Sign-ups are closed · the bracket is drawing')+
@@ -292,7 +306,7 @@ function nowPanel(){
       '<b>Sign up in Discord.</b> Type <code>/signup</code> in '+chatLink('the tournament channel')+', or tap <b>🏆 Sign me up</b> on the tournament post.'+(D.form?'<div class="k-sub">No Discord handy? <a href="'+esc(D.form)+'" target="_blank">Use the sign-up form</a>.</div>':''),
       '<b>The bracket draws</b> when sign-ups close'+(cl?', <b>'+t(cl)+'</b>':'')+'.',
       '<b>Round 1 opens</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. You get tagged in Discord with a Start link. '+(D.pace==='slowpitch'?'Each club starts <b>one game</b> against its opponent, and <b>total runs over both games</b> wins. Each round lasts 24 hours.':D.noClock?'<b>No clock:</b> play as soon as you’re both on. Either club can start the game.':'You have '+(D.waveMin||60)+' minutes to play.')])+
-      signupBtn()+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';}
+      bothNote()+signupBtn()+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';}
   var R=D.matches.filter(function(m){return !m.v&&!m.bye}),done=R.filter(function(m){return m.w}).length;
   if(D.done)return '<section class="now fin" id="now">'+nowHead('Finished'+(D.champ?' · 👑 <b>'+esc(D.champ.n)+'</b> wins it':''))+(D.prizes?'<p class="k-sub">🎁 '+esc(D.prizes)+'</p>':'')+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';
   var op=R.filter(function(m){return m.open&&!m.live&&!m.w}),lv=R.filter(function(m){return m.live&&!m.w}),rds=[];
@@ -336,6 +350,7 @@ function rules(){
 function render(){
   var HOME=/github.io$/.test(location.host)?location.pathname.split('/').slice(0,2).join('/')+'/tournaments/':'https://slipnsliders.github.io/smallball-tools/tournaments/';
   var h=kbar(D.name,D.matches?[['now','Now'],!D.done&&['field','On the field'],['bracket','Bracket'],D.out&&D.out.length&&['standings',D.done?'Standings':'Knocked out'],['clubs','Clubs'],['rules','Rules']]:[['now','How to join'],['clubs','Who’s in'],['rules','Rules'],['bracket','Preview']]);
+  h+=leagueBar();
   h+='<header><a class="home" href="'+HOME+'" target="_top">← 🏆 All tournaments</a><h1 class="bb"><small>SMALLBALL TOURNAMENT</small>'+esc(D.name||'Tournament')+'</h1>';
   h+=chipRow([paceChip(),fmtOf()==='single'?'Single elimination':'Double elimination',D.stars?esc(D.stars):'',D.weekly?'🔁 Every week':'',allClubs().length+' club'+(allClubs().length===1?'':'s'),D.prizes?'🎁 '+(D.prizes.length<=40?esc(D.prizes):'Prizes: see the rules'):'']);
   h+=D.matches?'<div class="hbtn">'+(D.chat?'<a class="btn" href="'+esc(D.chat)+'" target="_blank">💬 Discord channel</a>':'')+'<button class="btn" onclick="png()">📷 Save as image</button></div>':'';
