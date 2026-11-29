@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.56.0
+// @version      1.56.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.56.0";   // filled in by the build
+  const KIT_VERSION = "1.56.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1303,6 +1303,9 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.56.1", d: "Nov 29", items: [
+      "🏆 Tournament games stand out while you watch. Each tournament gets its own colors. Games on the air get a glowing 🔴 ON AIR card with a 📺 Watch button, open matches get an ⏳ Up next card, and finished tournament games get a gradient row and a badge in Final scores.",
+    ] },
     { v: "1.56.0", d: "Nov 29", items: [
       "📺 Watching a game is now a dashboard: two big wings run from the screen edge right up to the park's picture, over the blurred strips beside it, as tall as the player and sized to your screen.",
       "📡 SmallCast's video board tops the left wing and its play by play tops the right. Each wing turns between panels (◀ ▶ or the tabs): final scores and standings on the left, your clubs and the Hill ladder on the right.",
@@ -2526,6 +2529,19 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
 .sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
 .sbx-dash .wtools button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 11.5px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b;white-space:nowrap}
 .sbx-dash .wtools button:hover{background:#1e293b}.sbx-dash .wtools button i{font-style:normal}.sbx-dash .wtools button.on{background:linear-gradient(135deg,#991b1b,#ef4444)}.sbx-dash .wtools button.gold{background:#facc15;color:#1b1300;box-shadow:none}
+.sbx-gut .tcards{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.sbx-gut .tcard{position:relative;display:block;text-decoration:none;color:#fff;border-radius:12px;padding:8px 11px;overflow:hidden;background:linear-gradient(120deg,var(--t1),var(--t2));box-shadow:0 4px 14px color-mix(in srgb,var(--t1) 35%,transparent),inset 0 0 0 1px rgba(255,255,255,.18)}
+.sbx-gut .tcard::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-100%);animation:tShine 4.5s ease-in-out infinite;pointer-events:none}
+@keyframes tShine{0%,55%{transform:translateX(-100%)}85%,100%{transform:translateX(100%)}}
+.sbx-gut .tcard.next{background:linear-gradient(120deg,color-mix(in srgb,var(--t1) 40%,#0b1220),color-mix(in srgb,var(--t2) 35%,#0b1220));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t1) 60%,transparent)}
+.sbx-gut .tc-k{font:900 10px/1.2 system-ui,sans-serif;letter-spacing:.1em;display:flex;align-items:center;gap:6px;text-shadow:0 1px 2px rgba(0,0,0,.35);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbx-gut .tc-dot{width:8px;height:8px;border-radius:50%;background:#fff;flex:none;box-shadow:0 0 0 0 rgba(255,255,255,.8);animation:tPing 1.4s ease-out infinite}@keyframes tPing{to{box-shadow:0 0 0 7px rgba(255,255,255,0)}}
+.sbx-gut .tc-m{font:900 14px/1.25 system-ui,sans-serif;margin:3px 0;text-shadow:0 1px 3px rgba(0,0,0,.4)}.sbx-gut .tc-m i{font-style:normal;font-weight:600;opacity:.8;font-size:11px;margin:0 3px}
+.sbx-gut .tc-f{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;opacity:.95}.sbx-gut .tc-f span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbx-gut .tc-go{flex:none;font:900 11px/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;background:rgba(255,255,255,.95);color:#111;text-decoration:none}.sbx-gut .tcard.next .tc-go{background:rgba(255,255,255,.14);color:#fff}
+.sbx-gut tr.tg td{background:linear-gradient(90deg,color-mix(in srgb,var(--t1) 30%,transparent),color-mix(in srgb,var(--t2) 14%,transparent));border-bottom:0}.sbx-gut tr.tg td:first-child{box-shadow:inset 3px 0 0 var(--t1);font-size:12px}
+.sbx-gut tr.tg td a.lg-a{color:#fff}.sbx-gut tr.tgb td{padding:0 4px 4px!important;background:linear-gradient(90deg,color-mix(in srgb,var(--t1) 30%,transparent),color-mix(in srgb,var(--t2) 14%,transparent));box-shadow:inset 3px 0 0 var(--t1)}
+.sbx-gut tr.tgb a{display:inline-block;font:900 9.5px/1 system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:linear-gradient(90deg,var(--t1),var(--t2));color:#fff;text-decoration:none;text-shadow:0 1px 1px rgba(0,0,0,.3)}
 .sbx-gut .box.lg{animation:sbxLg .5s ease}@keyframes sbxLg{from{opacity:.3}to{opacity:1}}
 .sc-logo{display:inline-flex;align-items:center;gap:3px;font:900 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;vertical-align:middle}
 .sc-logo svg{width:1.45em;height:1.45em;margin-right:2px;filter:drop-shadow(0 0 4px rgba(255,194,61,.45))}
@@ -2902,13 +2918,57 @@ html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash 
     if (!LG.sAt["busy" + n]) { LG.sAt["busy" + n] = 1; getJSON("/season/stars?star=" + n).then((d) => { LG.stars[n] = (d && d.rows) || []; LG.sAt[n] = Date.now(); }).catch(() => {}).finally(() => { delete LG.sAt["busy" + n]; }); }
     return LG.stars[n] || null;
   }
+  // 🏆 Tournament games get dressed up wherever they show: each tournament has its own colors, its games on the
+  // air get a card with a Watch button, its open matches an "up next" card, and its finals a gradient row with a
+  // badge. The game list is built from the brackets (each match carries its game and its two clubs).
+  const TOUR_PAL = [["#f59e0b", "#ef4444"], ["#8b5cf6", "#ec4899"], ["#06b6d4", "#3b82f6"], ["#22c55e", "#14b8a6"], ["#f97316", "#facc15"], ["#e11d48", "#7c3aed"]];
+  const tourColor = (slug, scr) => { if (scr) return ["#16a34a", "#84cc16"]; let h = 0; for (const c of String(slug)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TOUR_PAL[h % TOUR_PAL.length]; };
+  const TG = { at: -1, gid: {}, pairs: [], live: [], next: [] };
+  function tourGames() {
+    if (TG.at === CLW.brAt) return TG;
+    TG.at = CLW.brAt; TG.gid = {}; TG.pairs = []; TG.live = []; TG.next = [];
+    const ids = (x) => !x ? [] : (x.clubs && x.clubs.length ? x.clubs.map((c) => String(c.id)) : [String(x.id)]);
+    for (const { t, D } of Object.values(CLW.br)) {
+      if (!D.matches) continue;
+      const scr = D.fmt === "scramble" || D.fmt === "stroke", col = tourColor(t.slug, scr), T = { name: D.name || t.name, url: t.url, col, scr, icon: scr ? "⛳" : "🏆" };
+      for (const m of D.matches) {
+        const tag = { ...T, lbl: m.l || "", a: m.a, z: m.z };
+        if (m.g) TG.gid[String(m.g)] = tag;
+        (m.games || []).forEach((g) => { if (g.g) TG.gid[String(g.g)] = { ...tag, lbl: (m.l || "") + (g.nine ? " · " + g.nine : "") }; });
+        if (m.a && m.z && !m.w && !m.v) {
+          TG.pairs.push({ a: ids(m.a), z: ids(m.z), tag });
+          if (m.live && m.g) TG.live.push({ tag, g: String(m.g) });
+          else if (m.open && !m.bye) TG.next.push({ tag, dl: m.dl || 0 });
+        }
+      }
+    }
+    TG.next.sort((x, y) => (x.dl || 9e15) - (y.dl || 9e15));
+    return TG;
+  }
+  function tourOf(x) {
+    const G = tourGames(), t = G.gid[String(x.game_id)]; if (t) return t;
+    const a = String(x.away_team_id), h = String(x.home_team_id);
+    const p = G.pairs.find((q) => (q.a.includes(a) && q.z.includes(h)) || (q.a.includes(h) && q.z.includes(a)));
+    return p ? p.tag : null;
+  }
+  const tStyle = (T) => `--t1:${T.col[0]};--t2:${T.col[1]}`;
+  const tName = (x) => esc(String((x && x.n) || "TBD").replace(/\s*-XsT-\s*$/, ""));
+  function tourOnAir() {
+    const G = tourGames(), gid = CAST ? String(CAST.gid) : "", out = [];
+    for (const L of G.live.slice(0, 3)) out.push(`<div class="tcard" style="${tStyle(L.tag)}"><div class="tc-k"><span class="tc-dot"></span>${L.g === gid ? "YOU'RE WATCHING" : "ON AIR NOW"} · ${L.tag.icon} ${esc(L.tag.name)}</div>` +
+      `<div class="tc-m">${tName(L.tag.a)} <i>vs</i> ${tName(L.tag.z)}</div><div class="tc-f"><span>${esc(L.tag.lbl)}</span>${L.g === gid ? "" : `<a class="tc-go" href="/training?watch=${L.g}" target="_blank" rel="noopener">📺 Watch</a>`}</div></div>`);
+    for (const N of G.next.slice(0, Math.max(0, 3 - out.length))) out.push(`<a class="tcard next" style="${tStyle(N.tag)}" href="${esc(N.tag.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener"><div class="tc-k">⏳ UP NEXT · ${N.tag.icon} ${esc(N.tag.name)}</div>` +
+      `<div class="tc-m">${tName(N.tag.a)} <i>vs</i> ${tName(N.tag.z)}</div><div class="tc-f"><span>${esc(N.tag.lbl)}${N.dl ? " · play by " + esc(new Date(N.dl).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) : ""}</span><span class="tc-go">🗂️ Bracket</span></div></a>`);
+    return out.length ? `<div class="tcards">${out.join("")}</div>` : "";
+  }
   // Final scores from around the league: only finals 30+ minutes old (long since aired), never the game you're watching.
   function lgScores() {
-    lgLoad();
+    lgLoad(); brLoad();
     const gid = CAST ? CAST.gid : 0, cut = Date.now() - 30 * 60000;
     const g = LG.games.filter((x) => x.game_id !== gid && x.finished_at && Date.parse(x.finished_at) < cut && x.kind !== "exhibition").slice(0, 20);
-    return `<h4>📰 Final scores</h4>` + (g.length ? `<table class="lg-t">${g.map((x) => { const aw = x.away_runs > x.home_runs;
-      return `<tr><td class="lg-k">${x.kind === "pro" ? "PRO" : "BIG"}</td><td class="${aw ? "w" : ""}">${teamA(x.away_team_id, x.away_name)}</td><td class="lg-sc">${x.away_runs}</td><td class="lg-sc">${x.home_runs}</td><td class="${aw ? "" : "w"}">${teamA(x.home_team_id, x.home_name)}</td></tr>`; }).join("")}</table><div class="muted lg-f">Finals from 30+ minutes ago: nothing still on the air.</div>` : '<div class="muted">Loading scores…</div>');
+    return tourOnAir() + `<h4>📰 Final scores</h4>` + (g.length ? `<table class="lg-t">${g.map((x) => { const aw = x.away_runs > x.home_runs, T = tourOf(x);
+      const row = `<tr class="${T ? "tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><td class="lg-k">${T ? T.icon : x.kind === "pro" ? "PRO" : "BIG"}</td><td class="${aw ? "w" : ""}">${teamA(x.away_team_id, x.away_name)}</td><td class="lg-sc">${x.away_runs}</td><td class="lg-sc">${x.home_runs}</td><td class="${aw ? "" : "w"}">${teamA(x.home_team_id, x.home_name)}</td></tr>`;
+      return T ? row + `<tr class="tgb" style="${tStyle(T)}"><td colspan="5"><a href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(T.name)}${T.lbl ? " · " + esc(T.lbl) : ""}</a></td></tr>` : row; }).join("")}</table><div class="muted lg-f">Finals from 30+ minutes ago: nothing still on the air.</div>` : '<div class="muted">Loading scores…</div>');
   }
   function lgHtml() {
     lgLoad();
