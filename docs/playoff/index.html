@@ -132,9 +132,9 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 </header>
 
 <section id="declare" class="declare">
- <div class="dk">🙋 Step one · do it before Dec 5</div>
+ <div class="dk">🙋 Step one · fans get first dibs</div>
  <h2 class="dh">Declare your school</h2>
- <p>Real fans get <b>first dibs</b> on their school and squad up with fellow fans. Name the school you actually root for <b>now</b>, before the bracket is out. Once you declare, it's locked: no bandwagons after Selection Sunday.</p>
+ <p>Real fans get <b>first dibs</b> on their school, even if they sign up after somebody else. Name the school you actually root for. Once you declare, it's locked, so pick your real one.</p>
  <div class="dform">
   <input id="sch" list="schools" placeholder="Your school (start typing)" autocomplete="off">
   <datalist id="schools"><option value="Georgia"><option value="Utah"><option value="Notre Dame"><option value="Miami"><option value="Texas"><option value="Tennessee"><option value="Indiana"><option value="Wake Forest"><option value="BYU"><option value="Texas Tech"><option value="Iowa"><option value="Boise State"><option value="Alabama"><option value="Auburn"><option value="Ohio State"><option value="Michigan"><option value="Oregon"><option value="Washington"><option value="Penn State"><option value="LSU"><option value="Ole Miss"><option value="Texas A&M"><option value="Oklahoma"><option value="Florida"><option value="Florida State"><option value="Clemson"><option value="USC"><option value="UCLA"><option value="Nebraska"><option value="Wisconsin"><option value="Missouri"><option value="South Carolina"><option value="Kentucky"><option value="Arkansas"><option value="Mississippi State"><option value="Vanderbilt"><option value="Colorado"><option value="Arizona"><option value="Arizona State"><option value="Kansas State"><option value="Oklahoma State"><option value="TCU"><option value="Baylor"><option value="SMU"><option value="Louisville"><option value="Virginia Tech"><option value="North Carolina"><option value="Duke"><option value="Michigan State"><option value="Minnesota"><option value="Illinois"><option value="Purdue"><option value="Iowa State"><option value="Pittsburgh"><option value="Syracuse"><option value="Army"><option value="Navy"><option value="Air Force"><option value="Tulane"><option value="Memphis"><option value="UNLV"><option value="Liberty"><option value="James Madison"></datalist>
@@ -168,7 +168,7 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 <div class="grid">
  <div class="tile"><b>👥 2+ owners</b><span>Every squad has at least two owners. Nobody carries a school alone.</span></div>
  <div class="tile"><b>⚾ Up to 3 clubs each</b><span>An owner can put in 1, 2 or 3 of their clubs. A squad is 4 clubs total, one per quarter.</span></div>
- <div class="tile"><b>🏫 Fans first</b><span>Real fans of a school get first dibs on it, and squad up with fellow fans of that school.</span></div>
+ <div class="tile"><b>🏫 Fans first</b><span>Real fans of a school get first dibs on it, even if they sign up later. Everyone else is a walk-on and plays for a school that needs clubs.</span></div>
 </div>
 <div class="card" style="margin-top:12px">
  <p><b>Squads that work:</b></p>
@@ -179,11 +179,11 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 
 <h2><span class="n">★</span> Who gets which school</h2>
 <div class="cal">
- <div class="day"><div class="date"><div class="mo">NOW</div><div class="d">🙋</div><div class="w">to Dec 5</div></div><div><h3>1 · <a href="#declare">Declare your school</a> ⬆️</h3><p>Tell us the school you actually root for, <b>before</b> the bracket is out. It's locked once you declare, so no jumping on a bandwagon after Selection Sunday.</p></div></div>
- <div class="day big"><div class="date"><div class="mo">DEC</div><div class="d">6–9</div><div class="w">Sun–Wed</div></div><div><h3>2 · Fans claim first</h3><p>If your school makes the field, it's yours first. Fans of the same school form squads together (2+ owners, 4 clubs). Two fan squads for one school? The first full squad gets it.</p></div></div>
- <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">10–16</div><div class="w">Thu–Wed</div></div><div><h3>3 · Open claims</h3><p>Schools with no fan squad open to everyone. Fans whose school missed the playoff can join a squad here. Squads lock Dec 16, two days before kickoff.</p></div></div>
+ <div class="day big"><div class="date"><div class="mo">ANY</div><div class="d">🙋</div><div class="w">time</div></div><div><h3>1 · <a href="#declare">Declare your school</a> ⬆️</h3><p>Tell us the school you actually root for, any time. Earlier is better, but late fans still count. Once you declare, it's locked.</p></div></div>
+ <div class="day"><div class="date"><div class="mo">FANS</div><div class="d">🏫</div><div class="w">first</div></div><div><h3>2 · Fans get priority</h3><p>If your school makes the field, a spot on its squad is yours, <b>even if walk-ons got there first</b>. A fan can take a walk-on's spot right up until squads lock, and the walk-on moves to another school that needs clubs.</p></div></div>
+ <div class="day"><div class="date"><div class="mo">WALK</div><div class="d">🎒</div><div class="w">-ons</div></div><div><h3>3 · Walk-ons fill the rest</h3><p>Everyone else signs up as a walk-on and plays for a school that needs clubs. Yes, that might mean repping your rival. Fans whose school missed the playoff walk on too.</p></div></div>
+ <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">16</div><div class="w">Wednesday</div></div><div><h3>🔒 Squads lock</h3><p>Two days before the first round. After that, no more bumps or switches.</p></div></div>
 </div>
-<p class="note">Proposed dates. Tell us below if they work.</p>
 
 <h2 id="calendar"><span class="n">3</span> Real game days</h2>
 <div class="card" style="margin-bottom:12px">
@@ -240,8 +240,8 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 var CHANNEL_URL='https://discord.com/channels/1575052455345922048/1576637522719543317';
 if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=CHANNEL_URL});
 var Q=[
- {k:'claim',t:'🏫 How do we know you\'re a real fan?',o:['Honor system','Declare before Dec 6 (locked)','Another fan vouches for you','Your club name or history shows it']},
- {k:'open',t:'🔓 Leftover schools (no fan squad) go to…',o:['First come, first served','A draft (lowest-star squad picks first)','Random draw']},
+ {k:'claim',t:'🏫 How do we know you\'re a real fan?',o:['Honor system','Another fan vouches for you','Your club name or history shows it','A mix of those']},
+ {k:'open',t:'🎒 Walk-ons get placed by…',o:['First come, first served','Filling the shortest squads first','Random draw','Balancing squad stars']},
  {k:'cap',t:'🛑 Mercy rule: cap each quarter at a 10-run margin?',o:['Yes, cap it','No cap, every run counts','Cap it, but at a different number']},
  {k:'ot',t:'⏱️ Tied after 4 quarters?',o:['Overtime: the #1 clubs play again','More runs in Q4 wins','Both: overtime, then Q4 if still tied']},
  {k:'real',t:'📺 Bonus when your real school wins too?',o:['+2 run head start next game','No bonus, keep it pure SmallBall']},
@@ -262,7 +262,7 @@ function copyPicks(){
 function declare(){
  var sc=document.getElementById('sch').value.trim(),si=document.getElementById('since').value.trim();
  if(!sc){document.getElementById('sch').focus();document.getElementById('sch').placeholder='👆 Type your school first';return}
- var txt='🙋 **SBTC Playoff · I root for '+sc+'**'+(si?' (fan since '+si+')':'')+'\nDeclared before Selection Sunday. 🏈';
+ var txt='🙋 **SBTC Playoff · I root for '+sc+'**'+(si?' (fan since '+si+')':'')+'\nFans first. 🏈';
  var ta=document.getElementById('dtxt');ta.value=txt;document.getElementById('dout').style.display='block';
  try{navigator.clipboard.writeText(txt)}catch(e){ta.select()}
 }
