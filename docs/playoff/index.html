@@ -21,6 +21,14 @@ a{color:inherit}
 .home{color:#ddd;font:600 13px Inter,sans-serif;text-decoration:none}.home:hover{color:#fff;text-decoration:underline}
 .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
 .preview{display:inline-block;margin:0 0 14px;background:#000;color:var(--gold2);font:700 11px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+.promo{display:grid;gap:4px;text-decoration:none;color:#000;background:linear-gradient(100deg,#f3cf6a,#C9920E 60%,#e7b53a);border-radius:14px;padding:14px 18px;margin:0 0 14px;box-shadow:0 10px 26px rgba(201,146,14,.35);position:relative;overflow:hidden}
+.promo:after{content:"";position:absolute;top:0;left:-40%;width:30%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{0%{left:-40%}60%,100%{left:120%}}
+.pk{font:800 11px Inter,sans-serif;letter-spacing:2.5px;text-transform:uppercase}
+.pt{font:900 clamp(20px,4.6vw,30px)/1.05 Archivo,sans-serif;font-stretch:125%;text-transform:uppercase}
+.pm{font:500 14px Inter,sans-serif}.pm b{font-weight:800}
+.pc{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px;font:700 13px Inter,sans-serif}
+.go{background:#000;color:var(--gold2);border-radius:999px;padding:7px 14px}
 header{background:#000;color:#fff;border-radius:14px;padding:34px 28px 28px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25)}
 header:before{content:"✦";position:absolute;right:34px;top:20px;color:var(--gold2);font-size:46px;opacity:.9}
 header:after{content:"✦";position:absolute;right:96px;top:74px;color:var(--gold2);font-size:20px;opacity:.7}
@@ -123,6 +131,12 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 <div class="wrap">
 <span class="preview">🚧 Preview · projected field · rules not final</span>
 
+<a class="promo" href="#warmup">
+ <span class="pk">🔥 This weekend · warm-up</span>
+ <span class="pt">Championship Weekend · Dec 4–5</span>
+ <span class="pm"><b>Texas Tech–Utah</b> · <b>Miami–Wake Forest</b> · <b>Georgia–Texas</b> · <b>Indiana–UCLA</b></span>
+ <span class="pc"><span id="cd">Rep any school, just for fun</span><span class="go">See the games →</span></span>
+</a>
 <header>
  <img class="hmark" src="mark.svg" alt="SmallBall College Football Playoff mark" width="88" height="88">
  <div class="kick">SBTC presents</div>
@@ -277,6 +291,7 @@ function declare(){
  var ta=document.getElementById('dtxt');ta.value=txt;document.getElementById('dout').style.display='block';
  try{navigator.clipboard.writeText(txt)}catch(e){ta.select()}
 }
+(function(){var t=Date.UTC(2026,11,4,7,0),el=document.getElementById('cd');function f(){var d=t-Date.now();if(d<=0){el.textContent='🔴 Championship Weekend is on';return}var dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5);el.textContent='⏳ Starts in '+(dd?dd+'d ':'')+hh+'h · rep any school, just for fun'}f();setInterval(f,60000)})();
 draw();
 </script>
 </body></html>
