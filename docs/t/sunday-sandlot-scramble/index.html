@@ -242,6 +242,8 @@ function gMine(){
       h+=need?'<p class="do">👉 <b>Your move:</b> tee off against '+esc(need.n)+'.</p>'+playBtn(me,need,'Tee off vs '+need.n):'<p class="do">'+(G.every(function(g){return g.g})?'✅ <b>Your games are in.</b> Scores post as they air.':'⏳ <b>Waiting on your opponent</b> to tee off. Give them a nudge in Discord.')+'</p>';
     } else h+='<p class="do">👉 <b>Your match is on.</b> Each club plays one game per nine. Your Discord tag says who tees off.</p>';
     return h+(now.dl?'<p class="k-sub">Play by '+t(now.dl)+' · '+cnt(now.dl)+' left.</p>':'')+'</div>'}
+  var pend=M.filter(function(m){return !m.w&&!m.open})[0];
+  if(pend)return h+'<p>⏳ <b>Next: '+esc(rnd(pend))+'.</b> '+(pend.b==='C'?'You lost your first match, but your night isn’t over: the consolation opens as soon as the other first-round match is done.':'It opens as soon as your opponent is known.')+' You get tagged in Discord.</p></div>';
   var lost=M.filter(function(m){return m.w&&m.w!==T.id})[0];
   if(lost)return h+'<p>⛳ <b>Your run is over</b> ('+esc(rnd(lost))+'). '+(D.done?'Thanks for playing!':'Stick around: scores post in Discord as they air.')+'</p></div>';
   return h+'<p>⏳ <b>Waiting for your next match.</b> You get tagged in Discord when it opens.</p></div>'}
@@ -286,7 +288,7 @@ function gNow(){
     return '<section class="now su" id="now">'+nowHead(open?'Sign-ups are open'+(cl?' <em>closes in '+cnt(cl)+'</em>':''):'Sign-ups are closed · teams are being drawn')+'<div class="nt">How to play this week</div>'+steps([
       '<b>Sign up in Discord.</b> Type <code>/signup</code> in '+chatLink('the Scramble channel')+', or tap <b>🏆 Sign me up</b> on the post. Just your club: no partner needed.'+(D.form?'<div class="k-sub">No Discord handy? <a href="'+esc(D.form)+'" target="_blank">Use the sign-up form</a>.</div>':''),
       '<b>Teams are drawn</b> when sign-ups close'+(cl?', <b>'+t(cl)+'</b>':'')+'. '+(D.partners==='picks'?'Partners who named each other team up; everyone else is matched by stars.':'Every club is paired by stars: <b>highest with lowest</b>, 2nd with 2nd-lowest, and so on.'),
-      '<b>Tee off</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. Your match is <b>four games</b>: each club plays one opponent on the front nine and the other on the back. Your Discord tag says who tees off.'+(D.noClock?' No clock: play as soon as you can.':'')])+
+      '<b>Tee off</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. Your match is <b>four games</b>: each club plays one opponent on the front nine and the other on the back. Your Discord tag says who tees off.'+(D.noClock?' No clock: play as soon as you can.':'')+(D.consol?' <b>Lose your first match? You still play</b> a consolation match.':'')])+
       signupBtn()+'<div class="you">'+picker(gClubs())+gMine()+'</div></section>';}
   var R=D.matches.filter(function(m){return !m.v&&!m.bye}),done=R.filter(function(m){return m.w}).length;
   if(D.done)return '<section class="now fin" id="now">'+nowHead('Final'+(D.champ?' · 🏆 <b>'+esc(D.champ.n)+'</b> win it':''))+'<div class="you">'+picker(gClubs())+gMine()+'</div></section>';
@@ -358,7 +360,7 @@ var TOUR=[
  {c:'Fine print',t:'📜 Fine print',h:function(){
   return '<ul class="tlist">'+
   '<li><b>Gimme:</b> a home club that didn’t need its bottom of the 9th gets 1 run on that hole.</li>'+
-  '<li><b>Extra innings</b> don’t count.</li>'+
+  '<li><b>Extra innings</b> don’t count.</li>'+(D.consol?'<li><b>Consolation:</b> lose your first match and you still play. The first-round losers meet in a consolation match while the final is on.</li>':'')+
   '<li><b>All square after 18:</b> the team with <b>more total runs</b> wins (the lower golf score), then the biggest single game, then the higher seed.</li>'+
   '<li><b>Timing:</b> '+(D.noClock?'no clock: play each game as soon as you can.':'all four games inside the match window'+(D.waveMin?' ('+D.waveMin+' minutes)':'')+'.')+'</li>'+
   '<li><b>A game that isn’t played</b> counts for nothing, but your partner’s innings still count. If your team has no inning at all on a hole, the other team wins it; if neither team does, it’s halved.</li>'+
