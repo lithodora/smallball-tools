@@ -74,7 +74,7 @@ jobs:
           REFRESH_TOKEN: ${{ secrets.HILL_REFRESH_TOKEN || secrets.GAS_REFRESH_TOKEN }}
         run: node tools/deploy-apps-script.mjs hold-the-hill/HoldTheHill.gs "Hold the Hill"
       - name: 🏆 Tournament Central
-        if: steps.changed.outputs.tourney == '1'
+        if: always() && steps.changed.outputs.tourney == '1'
         env:
           SCRIPT_ID: ${{ vars.TOURNEY_SCRIPT_ID }}
           DEPLOYMENT_ID: ${{ vars.TOURNEY_DEPLOYMENT_ID }}
