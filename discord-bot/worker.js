@@ -72,7 +72,8 @@ const COMMANDS = [
   { name: 'reach', description: '🔎 Who can I charge?' },
   { name: 'gang', description: '🗡️ The Ajax Assassins Rule: join the gang going after the Ace', options: [
     { type: STR, name: 'do', description: 'Join (default), leave, or see the gang', required: false, choices: [
-      { name: '🗡️ Join the gang', value: 'join' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }] }] },
+      { name: '🗡️ Join the gang', value: 'join' }, { name: '🔫 Go: pull the trigger (#1 only)', value: 'go' }, { name: '👀 Show the gang', value: 'show' }, { name: '👋 Leave the gang', value: 'leave' }] },
+    { type: INT, name: 'bb', description: 'Brawl Bucks into the gang pot (more = more firepower)', required: false, min_value: 1, max_value: 5000 }] },
   { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
   { name: 'help', description: '❓ How SmallBall Tournament Central works (only you see it)', options: [
     { type: STR, name: 'topic', description: 'What do you want to learn?', required: false, choices: [
