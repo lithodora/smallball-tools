@@ -605,7 +605,8 @@ function adminBotPostJoin() {
       embeds: [{ color: 0x2ECC71, title: '🪪 My SBTC Account', description: '**SmallBall Tournament Central**: tournaments, ⛰️ Hold the Hill, the 🌱 Farm and the sportsbook, all on one account.\n\n🪪 **My Account**: your clubs, your Hill spot, Brawl Bucks, items and tournament entries, with buttons to add or remove clubs, join the Hill and manage entries.\n🎟️ **New here? Join**: type your club IDs once (and pick a club for the Hill if you want in). Done.\n\nAfter that: 🏆 tap **Sign me up** in a tournament channel and pick your club · ⛰️ use the Hill panel or `/charge` `/bet` `/item`\n\n-# Only you see your account.' }],
       components: [{ type: 1, components: [
         { type: 2, style: 1, label: 'My Account', emoji: { name: '🪪' }, custom_id: 'acct' },
-        { type: 2, style: 3, label: 'New here? Join', emoji: { name: '🎟️' }, custom_id: 'tjoin' }] }] };
+        { type: 2, style: 3, label: 'New here? Join', emoji: { name: '🎟️' }, custom_id: 'tjoin' },
+        { type: 2, style: 2, label: 'How it works', emoji: { name: '❓' }, custom_id: 'help' }] }] };
     const worker = norm_(botProps_().getProperty('BOT_WORKER_URL')) || 'https://smallball-bot.bamafan425.workers.dev';
     const res = UrlFetchApp.fetch(worker.replace(/\/$/, '') + '/send', { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify({ secret: norm_(botProps_().getProperty('BOT_SECRET')), channel_id: cid, body: body }) });
     return res.getResponseCode() === 200 ? '🪪 Account panel posted.' : 'Discord said ' + res.getResponseCode() + ': ' + res.getContentText().slice(0, 300) + '\n\n(Missing Permissions = give Spidey Bot View Channel + Send Messages + Embed Links in that channel.)';

@@ -54,8 +54,12 @@ const COMMANDS = [
     { type: INT, name: 'stake', description: 'Brawl Bucks (0 = your daily free bet)', required: false, min_value: 0 }] },
   { name: 'reach', description: '🔎 Who can I charge?' },
   { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
+  { name: 'help', description: '❓ How SmallBall Tournament Central works (only you see it)', options: [
+    { type: STR, name: 'topic', description: 'What do you want to learn?', required: false, choices: [
+      { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
+      { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
 
 export default {
   async fetch(req, env, ctx) {
@@ -87,6 +91,7 @@ export default {
           .concat([{ type: 2, style: 2, label: 'Another club', emoji: { name: '➕' }, custom_id: 'tsignup_new' }])) } });
       }
       if (id === 'tsignup_new') return json(signupModal());
+      if (id === 'help' || id.indexOf('help:') === 0) return json({ type: id === 'help' ? 4 : 7, data: helpMsg(id.slice(5)) });
       // 🪪 My SBTC Account (the Hill panel's 💰 Me opens it too)
       if (id === 'acct' || id === 'tmyclubs' || id === 'hme') { ctx.waitUntil(accountCard(env, base)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       if (id === 'acct_add') return json({ type: 9, data: { custom_id: 'acct_add_modal', title: '➕ Add clubs', components: [
@@ -165,6 +170,7 @@ export default {
     if (i.type === 2) {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
+      if (where === 'local') return json({ type: 4, data: helpMsg(((i.data.options || [])[0] || {}).value) });
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
       console.log('cmd', name, JSON.stringify(opts));
       if (name === 'join') { ctx.waitUntil(joinFlow(env, base, opts)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
@@ -228,6 +234,21 @@ async function accountCard(env, base) {
   if (h && h.onHill === false) btns.push({ type: 2, style: 1, label: 'Join the Hill', emoji: { name: '⛰️' }, custom_id: 'acct_hill' });
   btns.push({ type: 2, style: 2, label: 'My entries', emoji: { name: '🏆' }, custom_id: 'tentry' });
   await fetch(`${API}/webhooks/${base.app_id}/${base.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text.slice(0, 1990), components: rows(btns), allowed_mentions: { parse: [] } }) });
+}
+// ❓ /help and the ❓ buttons: the how-to, inside Discord. Static text, so it answers instantly.
+const HELP = {
+  start: ['🎟️ Getting started', '**One time:** in **#🪪・my-sbtc-account** tap **🎟️ New here? Join**. Type every club ID you might play with (the number on each SmallBall club page). Want in on ⛰️ Hold the Hill? Add which club and its stars (6★ and under start on the 🌱 Farm).\n\nThat\'s your SBTC account. From then on everything is a tap, and **only you see the replies**.\n\nAlready on the Hill from the Master Form? Tap **🪪 My Account**. If it says you\'re not on the Hill, send the form once with **🔔 Update my Discord ID** to link this Discord.'],
+  hill: ['⛰️ Hold the Hill', '**🥊 Charge:** tap **🥊 Charge** on the Hill panel (or `/charge`). You get buttons for everyone in reach (and ♠ the Ace when the mound\'s open to you). Pick one; if you hold items it asks whether to use one. Then start the BigLeague game in SmallBall as the visitor, within the hour. The Hill finds the game by itself.\n\n**🔎 Who can I charge?** `/reach`\n**🛒 Items:** tap **🛒 Shop** or `/item`.\n**💰 Your spot, Brawl Bucks, items, recovery:** tap **💰 Me** or `/me`.\n\n-# Same rules as the Master Form (which still works).'],
+  bet: ['🎰 Betting', 'Tap **🎰 Bet** (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
+  tourney: ['🏆 Tournaments', 'In a tournament\'s channel, tap **🏆 Sign me up** and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
+  account: ['🪪 My account', 'Tap **🪪 My Account** in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/myclubs` your saved clubs (or remove one)\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+};
+function helpMsg(topic) {
+  const t = HELP[topic] ? topic : '', h = HELP[t];
+  const content = h ? '## ' + h[0] + '\n' + h[1] : '## ❓ SmallBall Tournament Central\nTournaments, ⛰️ Hold the Hill, the 🌱 Farm and the sportsbook, all from Discord. **Only you see the bot\'s replies.**\n\nNew? Start with **🎟️ Getting started**. Tap a topic:';
+  const btns = Object.keys(HELP).map((k) => ({ type: 2, style: k === t ? 1 : 2, label: HELP[k][0].replace(/^\S+\s/, ''), emoji: { name: HELP[k][0].split(' ')[0] }, custom_id: 'help:' + k }));
+  return { flags: EPHEMERAL, content: content.slice(0, 1990), components: rows(btns), allowed_mentions: { parse: [] } };
 }
 async function myClubs(env, uid) {
   if (!env.CLUBS || !uid) return [];

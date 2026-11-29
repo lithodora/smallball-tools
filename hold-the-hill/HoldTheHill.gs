@@ -5353,7 +5353,8 @@ function adminBotPostHillPanel() {
       { type: 2, style: 3, label: 'Bet', emoji: { name: '🎰' }, custom_id: 'hbet' },
       { type: 2, style: 1, label: 'Shop', emoji: { name: '🛒' }, custom_id: 'hshop' },
       { type: 2, style: 2, label: 'Me', emoji: { name: '💰' }, custom_id: 'hme' },
-      { type: 2, style: 2, label: 'Join', emoji: { name: '🎟️' }, custom_id: 'tjoin' }] }] };
+      { type: 2, style: 2, label: 'Join', emoji: { name: '🎟️' }, custom_id: 'tjoin' }] }, { type: 1, components: [
+      { type: 2, style: 2, label: 'How it works', emoji: { name: '❓' }, custom_id: 'help:hill' }] }] };
   const why = {}, code = botSend_(cid, body, why);
   ui.alert(code === 200 ? '⛰️ Hill panel posted.' : 'Couldn\'t post it (' + code + ': ' + (why.text || '') + ') in channel ' + cid + '.\n\n"not allowed" = the shared secret here doesn\'t match Cloudflare (🤖 menu). "Missing Access" = Spidey Bot can\'t see that channel (give it View Channel + Send Messages there).');
 }
