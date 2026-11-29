@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.54.0
+// @version      1.54.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.54.0";   // filled in by the build
+  const KIT_VERSION = "1.54.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -159,7 +159,7 @@ const SBX_MOBILE = true;
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 Radio button in the game player (Mack and Dewey call the game out loud)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league beside the game: final scores, standings and ladders, SBTC spots and your own clubs fill the empty page on both sides (wide windows)"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league beside the game: final scores, standings and ladders, SBTC spots and your own clubs fill the empty page on both sides (wide windows)"], ["castwide", "📡 Around the league may cover the black bars beside the field for more room (never the stadium itself)"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
@@ -1127,7 +1127,7 @@ const SBX_MOBILE = true;
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "castwide", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "charge", "live", "alerts"]],
@@ -1297,6 +1297,10 @@ const SBX_MOBILE = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.54.1", d: "Nov 29", items: [
+      "📡 Around the league fits any zoom: the panels are laid out for 100% and scale to the room beside the player, getting narrower (not unreadable) on small screens.",
+      "📡 The panels can cover the black bars beside the field for extra width. The kit reads each stadium's picture to find where its art ends, so it never covers the stadium. Turn this off in ⚙ → Games & box scores.",
+    ] },
     { v: "1.54.0", d: "Nov 29", items: [
       "📡 Watching a game: the panels beside the player now match its height. Every club name opens its club page in a new tab.",
       "◀ ▶ arrows on the standings (ProLeague, BigLeague, the Hill and Farm ladders, each star league), the SBTC spots and your clubs. Tap one and it holds still for 40 seconds.",
@@ -2456,7 +2460,7 @@ const SBX_MOBILE = true;
 #sbx-cast table.bat td{padding:3px 4px;border-bottom:1px solid #16213a;vertical-align:top}
 #sbx-cast table.bat td.n{white-space:nowrap;font-weight:700}
 #sbx-cast.fold .body{display:none}
-.sbx-gut{position:absolute;z-index:5;box-sizing:border-box;overflow:hidden;background:#0b1220;color:#e5e7eb;border:1px solid #1e293b;border-radius:16px;padding:12px;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
+.sbx-gut{position:absolute;z-index:20;box-sizing:border-box;overflow:hidden;background:#0b1220;color:#e5e7eb;border:1px solid #1e293b;border-radius:16px;padding:12px;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:10px}
 .sbx-gut .cw-h{display:flex;align-items:center;gap:8px;font-weight:800}.sbx-gut .cw-h span{opacity:.75;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sbx-gut .box{margin-top:0!important}.sbx-gut .tabs{margin-top:0}.sbx-gut .feed{max-height:260px}
 .sbx-gut table.ls th,.sbx-gut table.ls td{padding:3px 2px!important;font-size:11.5px}.sbx-gut table.ls td:first-child,.sbx-gut table.ls th:first-child{max-width:84px!important}
@@ -2727,12 +2731,18 @@ const SBX_MOBILE = true;
   function castWings(A) {
     const sw = document.querySelector(".stage-wrap"), r = sw && sw.getBoundingClientRect();
     const vw = document.documentElement.clientWidth || innerWidth;
-    const gapL = r ? r.left - 24 : 0, gapR = r ? vw - r.right - 24 : 0;
+    // The field itself is a 1160x730 picture; when the player is wider than that, the rest is black bars. The
+    // wings may cover those bars, so measure the picture, not the player box.
+    let pl = r ? r.left : 0, pr = r ? r.right : 0;
+    const cv = sw && (sw.querySelector("canvas#stage") || sw.querySelector("canvas"));
+    if (cv && r && on("castwide")) { const c = cv.getBoundingClientRect(), f = wingFit(cv);
+      if (c.width > 100 && c.height > 100 && f) { pl = Math.max(r.left, c.left + c.width * f.l); pr = Math.min(r.right, c.left + c.width * f.r); } }
+    const gapL = r ? pl - 20 : 0, gapR = r ? vw - pr - 20 : 0;
     const want = A != null && on("castwings") && r && r.width > 300;
     for (const [id, gap, html] of [["sbx-cw-l", gapL, () => `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div><div class="box grow" id="sbx-lg-sc">${lgScores()}</div><div class="box ad-box" id="sbx-ad">${adHtml()}</div>`],
       ["sbx-cw-r", gapR, () => `<div class="cw-h">📊 <span>STANDINGS &amp; YOUR CLUBS</span></div><div class="box lg" id="sbx-lg">${lgHtml()}</div><div class="box grow" id="sbx-cl">${clHtml()}</div>`]]) {
       let w = document.getElementById(id);
-      if (!want || gap < 220) { w?.remove(); continue; }
+      if (!want || gap < 180) { w?.remove(); continue; }
       if (!w) {
         w = document.createElement("div"); w.id = id; w.className = "sbx-gut";
         w.addEventListener("click", (e) => {
@@ -2742,17 +2752,51 @@ const SBX_MOBILE = true;
         });
         document.body.appendChild(w);
       }
-      const width = Math.min(440, gap), left = id === "sbx-cw-l" ? r.left - 12 - width : r.right + 12;
-      const st = `left:${Math.round(left + scrollX)}px;top:${Math.round(r.top + scrollY)}px;width:${Math.round(width)}px;height:${Math.round(r.height)}px`;
+      // One layout, drawn for a 380px panel (what 100% zoom leaves on a 1080p-1440p screen), then scaled to fit
+      // whatever room the player leaves at this zoom: smaller when zoomed in, a little bigger when zoomed out.
+      // Below ~80% the text gets hard to read, so past that it keeps a readable size and lays out narrower instead.
+      let BASE = 380, sc = Math.min(1.2, gap / BASE); const isL = id === "sbx-cw-l";
+      if (sc < 0.8) { sc = Math.max(0.66, Math.min(0.8, gap / 300)); BASE = Math.round(gap / sc); }
+      const outW = BASE * sc, left = isL ? pl - 8 - outW : pr + 8;
+      const st = `left:${(left + scrollX).toFixed(1)}px;top:${(r.top + scrollY).toFixed(1)}px;width:${BASE}px;height:${(r.height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
       if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
       const h = html(); if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
     }
+  }
+  // Where the stadium picture really starts and ends inside the player canvas, as fractions of its width. Read from
+  // the canvas's own pixels (every stadium draws differently): columns that are near-black top to bottom are bars
+  // the wings may cover; anything with stadium art in it stays clear. Checked again every 5 s (a new stadium, a
+  // resize). If the pixels can't be read, it falls back to the 1160x730 field shape, centered, with a safety margin.
+  const WFIT = { el: null, at: 0, k: "", v: null, how: "" };
+  function wingFit(cv) {
+    const k = cv.width + "x" + cv.height;
+    if (WFIT.el === cv && WFIT.k === k && Date.now() - WFIT.at < 5000) return WFIT.v;
+    WFIT.el = cv; WFIT.k = k; WFIT.at = Date.now();
+    let v = null, how = "shape";
+    try {
+      const W = 240, H = Math.max(40, Math.round(W * cv.height / Math.max(1, cv.width))), t = document.createElement("canvas"); t.width = W; t.height = H;
+      const g = t.getContext("2d", { willReadFrequently: true }); g.drawImage(cv, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data; let lit = 0;
+      const colDark = (x) => { let n = 0, dark = 0; for (let y = Math.round(H * 0.08); y < H * 0.92; y += 3) { const i = (y * W + x) * 4, a = d[i + 3];
+        const L = a ? (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) : 0; if (a && L > 4) lit++; n++; if (!a || L < 22) dark++; } return dark >= n * 0.97; };
+      let a = 0, b = W - 1; while (a < W / 2 && colDark(a)) a++; while (b > W / 2 && colDark(b)) b--;
+      if (lit > 50 && b - a > W * 0.3) { v = { l: Math.max(0, (a - 2) / W), r: Math.min(1, (b + 3) / W) }; how = "pixels"; }
+    } catch (_) {}
+    if (!v) { const ar = cv.width / Math.max(1, cv.height), pw = Math.min(1, (1160 / 730) / ar) + 0.02; v = { l: Math.max(0, (1 - pw) / 2), r: Math.min(1, (1 + pw) / 2) }; }
+    WFIT.v = v; WFIT.how = how; window.sbxWingFit = { how, left: +(v.l * 100).toFixed(1), right: +(v.r * 100).toFixed(1) };
+    return v;
   }
   function wingsRepaint(k) {
     const map = { lg: ["sbx-lg", lgHtml], ad: ["sbx-ad", adHtml], cl: ["sbx-cl", clHtml], sc: ["sbx-lg-sc", lgScores] };
     for (const key of k ? [k] : Object.keys(map)) { const [id, fn] = map[key], el = document.getElementById(id); if (el) el.innerHTML = fn(); }
   }
-  addEventListener("resize", () => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } });
+  // zooming fires resize; the player can also change size on its own (sidebars, the cast moving), so watch it too
+  const wingsRefit = () => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } };
+  addEventListener("resize", wingsRefit);
+  let wingsRO = null;
+  setInterval(() => { const sw = document.querySelector(".stage-wrap"); if (!sw || !window.ResizeObserver || (wingsRO && wingsRO.el === sw)) return;
+    wingsRO?.disconnect(); wingsRO = new ResizeObserver(() => wingsRefit()); wingsRO.el = sw; wingsRO.observe(sw); }, 2000);
+  setInterval(() => { if (document.getElementById("sbx-cw-l") || document.getElementById("sbx-cw-r")) wingsRefit(); }, 5000);   // a new stadium can move the bars
   const teamA = (id, name) => id ? `<a class="lg-n lg-a" href="https://play.smallball.com/#/team/${id}" target="_blank" rel="noopener" title="Open ${esc(name)} (new tab)">${esc(String(name || "").replace(/\s*-XsT-\s*$/, ""))}</a>` : `<span class="lg-n">${esc(name)}</span>`;
   const arrows = (k, label, n, i) => `<span class="lg-ar"><button type="button" data-rot="${k}:p" title="Back">◀</button>${n > 1 ? `<span class="lg-dots">${Array.from({ length: n }, (_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</span>` : ""}<button type="button" data-rot="${k}:n" title="Next">▶</button></span>`;
   const mod = (a, n) => ((a % n) + n) % n;
