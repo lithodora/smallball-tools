@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.48.0
+// @version      1.48.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.48.0";   // filled in by the build
+  const KIT_VERSION = "1.48.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1214,6 +1214,11 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.48.1", d: "Nov 29", items: [
+      "🃏 <b>Three chips for your cards</b>: 🥊 Hill, 🌱 Farm and 🏆 Tournaments sit at the bottom right. Tap one to show or hide its cards. A hidden group shows how many cards it has, with a red count when something changed. (The old ▾ Hide cards button and per-card Hide are gone.)",
+      "🔒 <b>Busy clubs are clearly off limits</b>: a club in your \"You can charge\" list that's already in a challenge gets a 🔒 Busy tag instead of Charge, and a note saying who it's playing and a ticking clock on that challenge.",
+      "⏱ Countdowns tick by the second in the last hour (12:07 left).",
+    ] },
     { v: "1.48.0", d: "Nov 29", items: [
       "😴 <b>Send all to rest area</b>: one tap sits every man out in the trainer (the trainer's own moves, same as sending each man by hand). It's on the Trainer Board under Finish training, at the bottom of the side rails (😴 All) and on the Asst. Trainer board. Moving men changes your real lineup, so ✅ Finish training can put it back.",
       "⚔️ <b>Challenges on your Hill cards</b>: every club in your \"You can charge\" list shows if it's already in a challenge, who with and a live countdown (no Charge button while it's busy). Each card also lists the challenges on now with their time left, and the ⚔️ bar on another club's page says when they're in one.",
@@ -5896,13 +5901,14 @@ const SBX_TABLET = true;
   function paintCdn() {
     document.querySelectorAll(".sbx-cdn[data-until]").forEach((el) => {
       const ms = Date.parse(el.dataset.until) - Date.now();
-      const m = Math.round(ms / 60000), txt = ms <= 0 ? "time's up" : m < 60 ? m + " min left" : Math.floor(m / 60) + " h " + (m % 60) + " min left";
+      // a ticking clock in the last hour (12:07 left), hours and minutes before that
+      const m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60, txt = ms <= 0 ? "time's up" : m < 60 ? m + ":" + String(sec).padStart(2, "0") + " left" : Math.floor(m / 60) + " h " + (m % 60) + " min left";
       if (el.textContent !== txt) el.textContent = txt;
-      el.style.cssText = "display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font:700 11.5px/1.5 system-ui,sans-serif;white-space:nowrap;" +
+      el.style.cssText = "display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;font:700 11.5px/1.5 system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums;" +
         (ms <= 30 * 60000 ? "background:#dc2626;color:#fff" : ms <= 2 * 3600000 ? "background:#f59e0b;color:#1b1300" : "background:rgba(255,255,255,.16);color:inherit");
     });
   }
-  setInterval(paintCdn, 30000);
+  setInterval(() => { if (!document.hidden && document.querySelector(".sbx-cdn[data-until]")) paintCdn(); }, 1000);
   function hillItems(H, mine) {
     if (!H || !H.ladder) return [];
     const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Ace" : "the Ace";
@@ -5911,8 +5917,11 @@ const SBX_TABLET = true;
     // ⚔️ Who's in a challenge right now, with the time left to play it (or 📡 once the game is in).
     const chs = (H.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
     const inGame = (c) => /reported|airing/i.test(c.status || "");
+    // A club that's busy can't be charged: its row says so in plain words, with the clock on its challenge.
     const fightTag = (n) => { const c = fightOf(n); if (!c) return ""; const o = c.ch === n ? c.df : c.ch;
-      return ' · <span style="white-space:nowrap">⚔️ ' + (inGame(c) ? "📡 game in vs " : "in a challenge vs ") + "<b>" + esc(o) + "</b></span>" + (inGame(c) ? "" : cdn(c.deadline)); };
+      return '<div style="margin-top:3px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.35);font-size:12.5px">🔒 <b>Can\'t charge yet</b>: in a challenge with <b>' + esc(o) + "</b>" +
+        (inGame(c) ? " · 📡 game played, frees up when the result posts" : " · ⏱" + cdn(c.deadline)) + "</div>"; };
+    const lockOf = (n) => { const c = fightOf(n); return c ? "In a challenge with " + (c.ch === n ? c.df : c.ch) + " right now" : ""; };
     const out = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
       const r = Number(me.rank), w = wal[me.name];
@@ -5938,9 +5947,9 @@ const SBX_TABLET = true;
         const openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0;
         if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Charge ♠ <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> <code>" + esc(H.ace.clubId) + "</code>: win by " + (B.margin || 3) + "+ for the title, a smaller win makes you #1 contender. First one in.", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🔔 Charge", ext: 1 });
         else if (H.ace && B && B.soon && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for an hour, anyone can charge the Ace." });
-        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + fightTag(H.ace.name), go: fightOf(H.ace.name) ? "" : chargeUrl(H, H.ace, true, me.clubId), btn: "🥊 Charge", ext: 1 });
+        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + fightTag(H.ace.name), go: fightOf(H.ace.name) ? "" : chargeUrl(H, H.ace, true, me.clubId), lock: lockOf(H.ace.name), btn: "🥊 Charge", ext: 1 });
         H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank).forEach((p) => {
-          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + fightTag(p.name), go: fightOf(p.name) ? "" : chargeUrl(H, p, false, me.clubId), btn: "🥊 Charge", ext: 1 });
+          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + fightTag(p.name), go: fightOf(p.name) ? "" : chargeUrl(H, p, false, me.clubId), lock: lockOf(p.name), btn: "🥊 Charge", ext: 1 });
         });
         const j = H.ladder.find((p) => r - Number(p.rank) === reach + 1);
         if (j) tg.push({ t: "🪜 #" + j.rank + " <b>" + clubA(j.name, j.clubId) + "</b> with a Ladder Jump" });
@@ -5993,38 +6002,33 @@ const SBX_TABLET = true;
   // The 🏆 Tournaments button (always there: it opens the Tournaments page) with a card above it for each
   // tournament you're in. ▾ on the button folds the cards away; the button then shows how many are waiting.
   const TOURNEY_HOME = "https://slipnsliders.github.io/smallball-tools/tournaments/";
-  const LIVE_MIN_KEY = "sbx-live-min";
-  // Cards you put away stay away (this browser) until you bring them back: 🥊 Hill cards, 🌱 Farm cards and
-  // 🏆 tournament cards each have their own button below that peeks at them. A hidden card whose news changed
-  // lights that button up with a red dot.
-  const CARD_HIDE_KEY = "sbx-card-hidden", PEEK_KEY = "sbx-card-peek";
-  const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
-  const cardSig = (x) => JSON.stringify(x.lines);
-  const cardHidden = () => {
-    let h = {}; try { h = JSON.parse(localStorage.getItem(CARD_HIDE_KEY) || "{}"); } catch (_) {}
-    try { const old = JSON.parse(localStorage.getItem("sbx-farm-hidden") || "null"); if (old) { Object.keys(old).forEach((k) => { if (!(k in h)) h[k] = ""; }); localStorage.setItem(CARD_HIDE_KEY, JSON.stringify(h)); localStorage.removeItem("sbx-farm-hidden"); } } catch (_) {}
-    return h;
-  };
-  function setCardHidden(x, hide) { const h = cardHidden(); if (hide) h[x.k] = cardSig(x); else delete h[x.k]; try { localStorage.setItem(CARD_HIDE_KEY, JSON.stringify(h)); } catch (_) {} }
-  const peeks = () => { try { return JSON.parse(sessionStorage.getItem(PEEK_KEY) || "{}"); } catch (_) { return {}; } };
-  function setPeek(g, v) { const p = peeks(); p[g] = v ? 1 : 0; try { sessionStorage.setItem(PEEK_KEY, JSON.stringify(p)); if (v) sessionStorage.setItem(LIVE_MIN_KEY, "0"); } catch (_) {} }
-  // 📱 On a phone the cards start tucked away behind a big "Show cards" button, and each card opens on its own
-  // (tap its title bar), so they never cover the page you came to see.
+  // Three chips at the bottom right, one per kind of card: 🥊 Hill, 🌱 Farm and 🏆 Tournaments. Each one shows or
+  // hides its own cards (this tab remembers). A chip whose cards are hidden shows how many there are, and a red dot
+  // when something on them changed since you last looked. On a phone they all start hidden, and each card opens
+  // on its own (▸ Open), so nothing covers the page you came to see.
+  const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
   const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
-  const liveMin = () => { try { const v = sessionStorage.getItem(LIVE_MIN_KEY); return v == null ? liveMob() : v === "1"; } catch (_) { return false; } };   // open until you tuck them away (this tab remembers); phones start tucked away
+  const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
+  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(LIVE_GRP_KEY) || "null"); } catch (_) {} if (!g) { const v = !liveMob(); g = { hill: v, farm: v, tour: v }; } return g; };
+  function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(LIVE_GRP_KEY, JSON.stringify(g)); } catch (_) {} }
+  const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
+  function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
   const CARD_OPEN_KEY = "sbx-card-open";
   const cardOpen = () => { try { return JSON.parse(sessionStorage.getItem(CARD_OPEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setCardOpen(k, v) { const o = cardOpen(); if (v) o[k] = 1; else delete o[k]; try { sessionStorage.setItem(CARD_OPEN_KEY, JSON.stringify(o)); } catch (_) {} }
+  // what counts as news on a card: its lines without the ticking countdowns
+  const grpSig = (list) => list.map((x) => x.k + ":" + JSON.stringify(x.lines).replace(/<span class=\\"sbx-cdn[^>]*><\/span>/g, "")).join("|");
   function mountLive() {
     if (!on("live")) return;
     let el = document.getElementById("sbx-live");
-    const ch = cardHidden(), pk = peeks();
-    const away = { hill: [], farm: [], tour: [] }, news = { hill: false, farm: false, tour: false };
-    LIVE.items.forEach((x) => { if (x.k in ch) { const g = cardGroup(x); away[g].push(x); if (ch[x.k] && ch[x.k] !== cardSig(x)) news[g] = true; } });
-    const items = LIVE.items.filter((x) => !(x.k in ch) || pk[cardGroup(x)]);
-    const tourN = LIVE.items.filter((x) => cardGroup(x) === "tour").length;
-    const min = liveMin(), su = LIVE.signups || 0, mob = liveMob(), opn = cardOpen();
-    const key = JSON.stringify(items) + min + su + mob + JSON.stringify(opn) + JSON.stringify(pk) + JSON.stringify(away.hill.length + "/" + away.farm.length + "/" + away.tour.length) + JSON.stringify(news) + tourN;
+    const mob = liveMob(), go = grpOpen(), seen = grpSeen(), opn = cardOpen(), su = LIVE.signups || 0;
+    const by = { hill: [], farm: [], tour: [] }; LIVE.items.forEach((x) => by[cardGroup(x)].push(x));
+    const sig = { hill: grpSig(by.hill), farm: grpSig(by.farm), tour: grpSig(by.tour) };
+    // an open group is being looked at: whatever it shows now is seen
+    ["hill", "farm", "tour"].forEach((g) => { if (go[g] && by[g].length && seen[g] !== sig[g]) { setGrpSeen(g, sig[g]); seen[g] = sig[g]; } });
+    const news = (g) => !go[g] && by[g].length && seen[g] !== sig[g];
+    const items = LIVE.items.filter((x) => go[cardGroup(x)]);
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/");
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -6032,43 +6036,41 @@ const SBX_TABLET = true;
     }
     if (!el.isConnected) document.body.appendChild(el);
     el.dataset.key = key;
-    const pill = "white-space:nowrap;flex:none;border:0;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px";
-    const cards = min ? "" : items.map((x, i) => {
-      const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
-      const edge = x.bell ? "#facc15" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
-      const ln = x.lines.map((l) => '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:180px">' + l.t + "</span>" +
-        (l.go ? '<a href="' + esc(l.go) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : "") + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("");
+    const cards = items.map((x, i) => {
+      const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.farm ? "linear-gradient(180deg,#1f5a2a,#0c2b14)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
+      const edge = x.bell ? "#facc15" : x.farm ? "#22c55e" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
       const shut = mob && !opn[x.k];
       const cue = mob ? '<button data-open="' + i + '" title="' + (shut ? "Open this card" : "Close this card") + '" style="flex:none;border:0;border-radius:999px;padding:6px 11px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer;' + (shut ? "background:#facc15;color:#1b1300" : "background:rgba(255,255,255,.16);color:inherit") + '">' + (shut ? "▸ Open" : "▾ Close") + "</button>" : "";
       if (shut) {
-        // closed on a phone: one tappable bar with the card's title and the first thing that matters
-        const peek = (x.lines[0] && x.lines[0].t ? String(x.lines[0].t).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : "");
+        const peek = x.lines[0] && x.lines[0].t ? String(x.lines[0].t).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : "";
         return '<div data-open="' + i + '" style="pointer-events:auto;cursor:pointer;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + ';display:flex;align-items:center;gap:10px">' +
           '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.title) + "</b>" + (peek ? '<div style="font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(peek) + "</div>" : "") + "</div>" + cue + "</div>";
       }
+      const ln = x.lines.map((l) => '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap' + (l.lock ? ";opacity:.95" : "") + '"><span style="flex:1;min-width:180px">' + l.t + "</span>" +
+        (l.lock ? '<span title="' + esc(l.lock) + '" style="background:#3f3f46;color:#e4e4e7;border:1px dashed #a1a1aa;font-weight:800;border-radius:999px;padding:5px 11px;white-space:nowrap;cursor:not-allowed">🔒 Busy</span>'
+          : l.go ? '<a href="' + esc(l.go) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : "") + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("");
       return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + '">' +
         '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;font-size:15px;letter-spacing:.2px;min-width:140px">' + esc(x.title) + "</b>" + cue +
-        '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a>" +
-        ((x.k in ch) ? '<button data-keep="' + i + '" title="Show this card all the time again" style="background:#14532d;border:0;color:#bbf7d0;cursor:pointer;font:700 11.5px system-ui,sans-serif;border-radius:999px;padding:4px 9px;white-space:nowrap">📌 Keep</button>'
-          : '<button data-hide="' + i + '" title="Put this card away. Bring it back any time from the ' + ({ hill: "🥊 Hill", farm: "🌱 Farm", tour: "🏆 Tournaments" })[cardGroup(x)] + ' button below" style="background:rgba(255,255,255,.12);border:0;color:inherit;cursor:pointer;font:700 11.5px system-ui,sans-serif;border-radius:999px;padding:4px 9px;white-space:nowrap">' + ({ hill: "🥊", farm: "🌱", tour: "🏆" })[cardGroup(x)] + ' Hide</button>') + '</div>' +
+        '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a></div>" +
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
-    const fold = items.length ? '<button data-fold title="' + (min ? "Show your Hill and tournament cards" : "Tuck these cards away (the button stays)") + '" style="' + pill + ';position:relative;padding:9px 14px;background:#0b1220;color:#fde68a;border:1px solid #475569">' +
-      (min ? (mob ? "🃏 Show my cards ▴" : "▴ Cards") + '<span title="' + items.length + ' card' + (items.length === 1 ? "" : "s") + ' waiting" style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1220,0 2px 6px rgba(0,0,0,.5)">' + items.length + "</span>" : "▾ Hide cards") + "</button>" : "";
-    const home = '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';padding:10px 16px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917">🏆 Tournaments' +
-      (su ? '<span style="font:700 11px/1 system-ui,sans-serif;background:#14532d;color:#bbf7d0;border-radius:999px;padding:4px 7px">sign-ups open</span>' : "") + "</a>";
-    const dot = (on) => (on ? '<span title="Something changed on a hidden card" style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:999px;background:#dc2626;box-shadow:0 0 0 2px #0b1220"></span>' : "");
-    const peekBtn = (g, ico, name, bg, fg, bd) => away[g].length ? '<button data-peek="' + g + '" title="' + (pk[g] ? "Put the " + name + " cards you hid away again" : "Peek at the " + name + " cards you hid") + '" style="' + pill + ';position:relative;padding:9px 12px;background:' + bg + ';color:' + fg + ';border:1px solid ' + bd + '">' + ico + " " + (pk[g] ? "Hide" : away[g].length) + dot(news[g] && !pk[g]) + "</button>" : "";
-    const tourBadge = tourN ? '<button data-peek="tour" title="' + tourN + " tournament" + (tourN === 1 ? "" : "s") + " you're in" + (away.tour.length ? (pk.tour ? ". Click to put the hidden ones away again" : ". Click to peek at the " + away.tour.length + " you hid") : "") + '" style="' + pill + ';position:relative;padding:9px 11px;background:#7c2d12;color:#fde68a;border:1px solid #f59e0b;cursor:' + (away.tour.length ? "pointer" : "default") + '">🏆 ' + tourN + dot(news.tour && !pk.tour) + "</button>" : "";
-    const cardsBox = cards && mob ? '<div style="pointer-events:auto;max-height:calc(100vh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : cards;
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">' + peekBtn("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + peekBtn("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + fold + tourBadge + home + "</div>";
-    el.querySelectorAll("[data-hide]").forEach((b) => { b.onclick = () => { const x = items[Number(b.dataset.hide)]; setCardHidden(x, true); setPeek(cardGroup(x), false); mountLive(); }; });
-    el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a,[data-hide],[data-keep]")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
-    el.querySelectorAll("[data-keep]").forEach((b) => { b.onclick = () => { setCardHidden(items[Number(b.dataset.keep)], false); mountLive(); }; });
-    el.querySelectorAll("[data-peek]").forEach((b) => { b.onclick = () => { const g = b.dataset.peek; if (!away[g].length) return; setPeek(g, !pk[g]); mountLive(); }; });
-    const fb = el.querySelector("[data-fold]"); if (fb) fb.onclick = () => { try { sessionStorage.setItem(LIVE_MIN_KEY, min ? "0" : "1"); } catch (_) {} mountLive(); };
+    const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 10px" : "9px 11px");
+    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:' + (red ? "#dc2626" : "rgba(0,0,0,.35)") + ';color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
+    const chip = (g, ico, name, bg, fg, bd) => {
+      const n = by[g].length, o = go[g] && n;
+      if (!n) return "";
+      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + name + " " + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
+    };
+    // sign-ups open: a little green ✍️ tag on the 🏆 chip (it stays three chips)
+    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;left:-6px;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️ sign-ups</span>' : "";
+    // 🏆 with no tournament cards of yours: the chip just opens the Tournaments page
+    const tourChip = by.tour.length ? chip("tour", "🏆", mob ? "Tourneys" : "Tournaments", "#7c2d12", "#fde68a", "#f59e0b")
+      : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆 ' + (mob ? "Tourneys" : "Tournaments") + suTag + "</a>";
+    const cardsBox = cards ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : "";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
+    el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
+    el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
     el.querySelectorAll("code").forEach((c) => { c.style.cssText = "font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:1px 5px"; });
-    if (mob) { const fb2 = el.querySelector("[data-fold]"); if (fb2 && min) fb2.style.cssText += ";padding:12px 18px;font-size:15px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1b1300;border:0"; el.querySelectorAll("[data-home]").forEach((h) => { h.style.padding = "12px 14px"; }); }
     paintCdn(); liveLift();
   }
   setTimeout(() => liveRefresh(true), 3000);
