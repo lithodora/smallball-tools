@@ -40,6 +40,8 @@ const COMMANDS = [
     { type: STR, name: 'clubs', description: 'All your club IDs, separated by spaces (like 8897 3247)', required: true, max_length: 120 },
     { type: STR, name: 'hill_club', description: 'Join Hold the Hill with this club (its club ID)', required: false, max_length: 12 },
     { type: INT, name: 'stars', description: 'That Hill club\'s stars (0-10). 6★ and under play the 🌱 Farm', required: false, min_value: 0, max_value: 10 }] },
+  { name: 'name', description: '🏷️ Your SBTC display name (defaults to your SmallBall owner name)', options: [
+    { type: STR, name: 'name', description: 'The name to show in tournaments (2-24 characters), or "reset". Blank shows your current one', required: false, max_length: 24 }] },
   { name: 'myclubs', description: '📋 See your saved clubs (or remove one)', options: [
     { type: STR, name: 'remove', description: 'Remove this club from your list', required: false, autocomplete: true }] },
   // ⛰️ Hold the Hill → HILL_URL
@@ -59,7 +61,7 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
 
 export default {
   async fetch(req, env, ctx) {
@@ -247,8 +249,8 @@ const HELP = {
   hill: ['⛰️ Hold the Hill', '**🥊 Charge:** press the `🥊 Charge` button on the Hill panel (or `/charge`). You get buttons for everyone in reach (and ♠ the Ace when the mound\'s open to you). Pick one; if you hold items it asks whether to use one. Then start the BigLeague game in SmallBall as the visitor, within the hour. The Hill finds the game by itself.\n\n**🔎 Who can I charge?** `/reach`\n**🛒 Items:** press the `🛒 Shop` button or `/item`.\n**💰 Your spot, Brawl Bucks, items, recovery:** press the `💰 Me` button or `/me`.\n\n-# Same rules as the Master Form (which still works).'],
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
-  account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/myclubs` your saved clubs (or remove one)\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
