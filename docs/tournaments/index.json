@@ -1,5 +1,5 @@
 {
- "updated": 1795984202739,
+ "updated": 1795984836289,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament",
@@ -32,24 +32,6 @@
    "signupClose": 1796000100000,
    "start": 1796000400000,
    "clubs": 8,
-   "status": "signups",
-   "finished": 0,
-   "champ": null,
-   "runner": null
-  },
-  {
-   "slug": "black-friday-brawl",
-   "name": "Black Friday Brawl",
-   "url": "https://script.google.com/a/turf2050.com/macros/s/AKfycbxx28rfJ9u3_tPMuNPnkPhzVjsC38gYUggUgO__0HT1VwuNII3y/exec",
-   "form": "https://docs.google.com/forms/d/e/1FAIpQLSfvj2ovVZmPT2LoRzNX1R7QJCG8skQP9oVfgJSrvWvkE7iXjw/viewform",
-   "prizes": "SmallBall Tickets and pictures of dogs",
-   "fmt": "double",
-   "kinds": "BigLeague",
-   "stars": "Any club",
-   "wave": 60,
-   "signupClose": 1795794900000,
-   "start": 1795795200000,
-   "clubs": 0,
    "status": "signups",
    "finished": 0,
    "champ": null,
