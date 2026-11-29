@@ -1,5 +1,5 @@
 /**
- * SmallBall Tournament (v2.50: ✍️ announcements lead with Discord sign-ups: the card itself carries 🏆 Sign me up / My entry / Withdraw buttons (through the bot), /signup and /join are the main way in, and the form is the backup; v2.49: 🃏 Discord posts go out as cards like the Hill's (CARD_POSTS); the announcement follows the pace: 🐢 Slow Pitch explains rounds, two games and total runs, ⚡ Quick Draw says no clock; v2.48: ⛳ SCRAMBLE_PARTNERS = matched (default): every Scramble team is paired by stars, highest with lowest, and partner picks are ignored; picks brings them back; v2.47: ⚡ Quick Draw / 🐢 Slow Pitch pace (PACE): Quick Draw = no clock, either club starts, the Scramble too; Slow Pitch = 24-hour rounds, each club starts one game, total runs wins, results revealed when the round closes (road runs, then the higher seed break ties; skip your game and you're out); 🔁 REPEAT_WEEKLY sets up next week's by itself an hour after the champion is crowned; v2.46: 🏈 SmallBall College Football Playoff: /fan declarations (Fans tab, docs/playoff/fans.json) and /squad squads (4 clubs, max 3 per owner, fans bump walk-ons in the playoff), the CFB Games tab, 24-hour windows, quarters by stars, the air-time reveal in #🏈・cfb-playoff (docs/playoff/cfb.json); v2.45: 🏅 Scramble stroke play: Round 1 is also a stroke-play round (low team net, low player net and gross, handicaps from stars), on the page and in Discord; v2.44: sign-ups always close 5 minutes before the start, when the bracket draws; v2.43: 🏷️ names: everyone shows as their SBTC display name (/name in Discord), else their SmallBall owner name, else the name they signed up with; Discord pings are unchanged; partners can be named by any of those; v2.42: ⚖️ Scramble partners without a pick are matched high with low by stars (SmallBall's own stars, locked at sign-up close): highest with lowest, 2nd with 2nd-lowest, and so on; v2.41: ⛳ the Scramble rules box is a 6-step walkthrough (teams, games, innings not wins, a worked front-nine example, what you want, fine print), and the all-square tiebreak now says plainly that more total runs wins; v2.40: Discord's 1015 block on Google goes through the bot relay right away instead of waiting; ⚕️ health check covers the bot; v2.39: 🪪 My SBTC Account panel: clubs + entries on one private card; v2.38: 🎟️ My clubs: /join saves every club once, /signup and 🏆 offer them as a pick list, a Join panel; v2.37: the bot's 🏆 button post goes through the Worker (Discord blocks Google); a club ID typed in another /signup box still counts; v2.36: 🤖 Discord sign-ups: 🏆 Sign me up button, /signup, /withdraw, /entry through a Cloudflare Worker; v2.35: Game found posts: the two clubs, watch link, when it's over; v2.34: one clean club line in every Discord post: @member · Club · ID; v2.33: no match clock: a match stays open until it's played, either club can start the game (the two decide in chat), and slow matches are the organizer's call; v2.32: Discord posts put each club's ID right after its name, and match posts drop the "check YOUR CLUB" note; v2.31: as soon as one grand finalist is known, the grand final jumps to the top of the bracket page and shines; finished rounds shrink to slim columns on the bracket page, so the rounds still being played get the room and sit in view without scrolling sideways; v2.30: every club named in a Discord post links to its team page in SmallBall; v2.29: knocked-out clubs are crossed off the club ID list with a 🥊 and their finish (#16 of 23), still-alive clubs first; v2.28: finished games and finished rounds fade back on the bracket page (hover to bring one up); v2.27: 🏁 knocked-out leaderboard: places by how far each club got, total runs breaking ties between clubs out in the same round; v2.26: once the bracket is live, the club ID list moves below the bracket; v2.25: the page's results timing follows POST_DELAY_MINUTES; v2.24: 🎯 Count a game for a match (a game played a little before the match opened, or one the search missed); v2.23: ⏩ Post a found result now (skips the airing wait for one match); v2.22: while the losers bracket's first round waits for the play-ins, the page lists who has dropped so far; v2.21: every tournament post carries the live bracket link (the sign-up link drops off once the bracket is drawn); v2.20: the rules box starts closed; v2.19: losers-bracket round 1 is re-paired by stars once the first-round games are done, so the low-star clubs who drop meet each other; v2.18: with byes, the lowest-star clubs play the first-round play-in games and the bigger clubs get the byes; v2.17: the seeding search finishes with seed swaps, so first games really pair similar stars; v2.16: big brackets (16+) draw compact one-line match cards, and first-round byes (and open spots on the preview) fold into a list instead of empty boxes; the bracket page republishes itself when its template changes; v2.15: club stars read the number out of answers like "8*" or "8 stars"; 🔁 Retry sign-ups menu item re-runs chosen form answers; v2.14: seeds also redraw when a club's stars or owner change; the same owner is found by Discord ID, then owner name, then sign-in, so two Google accounts don't hide it; v2.13: random seeding is redrawn with every new sign-up, shown on the preview, and that's the bracket that gets drawn; the page picks up Config changes (prizes...) on the next check; ⏰ sign-up reminder post; v2.12: the champion post names the grand finalists (winners- and losers-bracket champs) and the best low-star club (LOW_STAR_PRIZE); 🎙️ MVC poll menu item posts a Discord poll; v2.11: random seeding pairs similar-star clubs in their first games (and still keeps one owner's clubs apart); v2.10: 🏦 the Prize Vault credits every ticket to its SmallBall owner and club, including ones the vault club bought in the shop; v2.9: random seeding keeps one owner's clubs apart (opposite halves, as late a meeting as the bracket allows); v2.8: 🧪 Mock tournament: plays a whole pretend bracket through the real Discord posts, then 🗑️ deletes them; v2.7: every time says its zone (MT in the Sheet and form, "your time" in Discord, your zone on the pages); MAX_PER_OWNER lets an owner enter more than one club (🛠 Allow two clubs per owner); v2.6: 🏦 Prize Vault: club 1008's ticket tray published hourly for the Prize Vault page, with donors credited automatically, and a 🎁 Donate link on every bracket board; v2.5: ⛳ Scramble matches are 18 holes of match play from the box scores, with birdie/eagle scorecards (🔑 Connect SmallBall box scores; Nassau if they can't be read); v2.4: 📣 announcement menu item, 🔎 matchup cards; v2.3: ⛳ Two Man Scramble format (two-club teams, Nassau scoring) with its own golf-course bracket page; v2.2: the 🆕 New tournament pop-up is back, with run-alongside; v2.1: several tournaments at once in one Sheet, each with its own form, tabs and page; v2.0: Tournament Central: one Sheet runs tournament after tournament (🆕 New tournament), a ✅ Health check, and a Tournaments page; v1.4: the live bracket can live on GitHub Pages; v1.3: sleeps when nothing is due, to save Google run time; v1.2: a bracket preview while sign-ups are open; v1.1: blank-form sign-ups for returning players) · by Slip (slipnsliders) for the SmallBall community
+ * SmallBall Tournament (v2.51: 🐢 Slow Pitch scores post game by game: each game's score as soon as it airs (with who leads on total runs), and a match is decided the moment both games are in; the round's close only settles anyone who didn't play; v2.50: ✍️ announcements lead with Discord sign-ups: the card itself carries 🏆 Sign me up / My entry / Withdraw buttons (through the bot), /signup and /join are the main way in, and the form is the backup; v2.49: 🃏 Discord posts go out as cards like the Hill's (CARD_POSTS); the announcement follows the pace: 🐢 Slow Pitch explains rounds, two games and total runs, ⚡ Quick Draw says no clock; v2.48: ⛳ SCRAMBLE_PARTNERS = matched (default): every Scramble team is paired by stars, highest with lowest, and partner picks are ignored; picks brings them back; v2.47: ⚡ Quick Draw / 🐢 Slow Pitch pace (PACE): Quick Draw = no clock, either club starts, the Scramble too; Slow Pitch = 24-hour rounds, each club starts one game, total runs wins, results revealed when the round closes (road runs, then the higher seed break ties; skip your game and you're out); 🔁 REPEAT_WEEKLY sets up next week's by itself an hour after the champion is crowned; v2.46: 🏈 SmallBall College Football Playoff: /fan declarations (Fans tab, docs/playoff/fans.json) and /squad squads (4 clubs, max 3 per owner, fans bump walk-ons in the playoff), the CFB Games tab, 24-hour windows, quarters by stars, the air-time reveal in #🏈・cfb-playoff (docs/playoff/cfb.json); v2.45: 🏅 Scramble stroke play: Round 1 is also a stroke-play round (low team net, low player net and gross, handicaps from stars), on the page and in Discord; v2.44: sign-ups always close 5 minutes before the start, when the bracket draws; v2.43: 🏷️ names: everyone shows as their SBTC display name (/name in Discord), else their SmallBall owner name, else the name they signed up with; Discord pings are unchanged; partners can be named by any of those; v2.42: ⚖️ Scramble partners without a pick are matched high with low by stars (SmallBall's own stars, locked at sign-up close): highest with lowest, 2nd with 2nd-lowest, and so on; v2.41: ⛳ the Scramble rules box is a 6-step walkthrough (teams, games, innings not wins, a worked front-nine example, what you want, fine print), and the all-square tiebreak now says plainly that more total runs wins; v2.40: Discord's 1015 block on Google goes through the bot relay right away instead of waiting; ⚕️ health check covers the bot; v2.39: 🪪 My SBTC Account panel: clubs + entries on one private card; v2.38: 🎟️ My clubs: /join saves every club once, /signup and 🏆 offer them as a pick list, a Join panel; v2.37: the bot's 🏆 button post goes through the Worker (Discord blocks Google); a club ID typed in another /signup box still counts; v2.36: 🤖 Discord sign-ups: 🏆 Sign me up button, /signup, /withdraw, /entry through a Cloudflare Worker; v2.35: Game found posts: the two clubs, watch link, when it's over; v2.34: one clean club line in every Discord post: @member · Club · ID; v2.33: no match clock: a match stays open until it's played, either club can start the game (the two decide in chat), and slow matches are the organizer's call; v2.32: Discord posts put each club's ID right after its name, and match posts drop the "check YOUR CLUB" note; v2.31: as soon as one grand finalist is known, the grand final jumps to the top of the bracket page and shines; finished rounds shrink to slim columns on the bracket page, so the rounds still being played get the room and sit in view without scrolling sideways; v2.30: every club named in a Discord post links to its team page in SmallBall; v2.29: knocked-out clubs are crossed off the club ID list with a 🥊 and their finish (#16 of 23), still-alive clubs first; v2.28: finished games and finished rounds fade back on the bracket page (hover to bring one up); v2.27: 🏁 knocked-out leaderboard: places by how far each club got, total runs breaking ties between clubs out in the same round; v2.26: once the bracket is live, the club ID list moves below the bracket; v2.25: the page's results timing follows POST_DELAY_MINUTES; v2.24: 🎯 Count a game for a match (a game played a little before the match opened, or one the search missed); v2.23: ⏩ Post a found result now (skips the airing wait for one match); v2.22: while the losers bracket's first round waits for the play-ins, the page lists who has dropped so far; v2.21: every tournament post carries the live bracket link (the sign-up link drops off once the bracket is drawn); v2.20: the rules box starts closed; v2.19: losers-bracket round 1 is re-paired by stars once the first-round games are done, so the low-star clubs who drop meet each other; v2.18: with byes, the lowest-star clubs play the first-round play-in games and the bigger clubs get the byes; v2.17: the seeding search finishes with seed swaps, so first games really pair similar stars; v2.16: big brackets (16+) draw compact one-line match cards, and first-round byes (and open spots on the preview) fold into a list instead of empty boxes; the bracket page republishes itself when its template changes; v2.15: club stars read the number out of answers like "8*" or "8 stars"; 🔁 Retry sign-ups menu item re-runs chosen form answers; v2.14: seeds also redraw when a club's stars or owner change; the same owner is found by Discord ID, then owner name, then sign-in, so two Google accounts don't hide it; v2.13: random seeding is redrawn with every new sign-up, shown on the preview, and that's the bracket that gets drawn; the page picks up Config changes (prizes...) on the next check; ⏰ sign-up reminder post; v2.12: the champion post names the grand finalists (winners- and losers-bracket champs) and the best low-star club (LOW_STAR_PRIZE); 🎙️ MVC poll menu item posts a Discord poll; v2.11: random seeding pairs similar-star clubs in their first games (and still keeps one owner's clubs apart); v2.10: 🏦 the Prize Vault credits every ticket to its SmallBall owner and club, including ones the vault club bought in the shop; v2.9: random seeding keeps one owner's clubs apart (opposite halves, as late a meeting as the bracket allows); v2.8: 🧪 Mock tournament: plays a whole pretend bracket through the real Discord posts, then 🗑️ deletes them; v2.7: every time says its zone (MT in the Sheet and form, "your time" in Discord, your zone on the pages); MAX_PER_OWNER lets an owner enter more than one club (🛠 Allow two clubs per owner); v2.6: 🏦 Prize Vault: club 1008's ticket tray published hourly for the Prize Vault page, with donors credited automatically, and a 🎁 Donate link on every bracket board; v2.5: ⛳ Scramble matches are 18 holes of match play from the box scores, with birdie/eagle scorecards (🔑 Connect SmallBall box scores; Nassau if they can't be read); v2.4: 📣 announcement menu item, 🔎 matchup cards; v2.3: ⛳ Two Man Scramble format (two-club teams, Nassau scoring) with its own golf-course bracket page; v2.2: the 🆕 New tournament pop-up is back, with run-alongside; v2.1: several tournaments at once in one Sheet, each with its own form, tabs and page; v2.0: Tournament Central: one Sheet runs tournament after tournament (🆕 New tournament), a ✅ Health check, and a Tournaments page; v1.4: the live bracket can live on GitHub Pages; v1.3: sleeps when nothing is due, to save Google run time; v1.2: a bracket preview while sign-ups are open; v1.1: blank-form sign-ups for returning players) · by Slip (slipnsliders) for the SmallBall community
  * A Google Sheet + Form + Apps Script that runs a SmallBall tournament on its own:
  *   sign-ups on a Google Form → a seeded bracket → fixed waves of matches → BigLeague games found on
  *   SmallBall automatically → results posted to Discord once each game has aired (no spoilers) → a live
@@ -1289,7 +1289,7 @@ function nextWork_(T, C) {
   const start = when_(C.START, C); if (start > t) soon.push(start);
   if (isSlow_(C, T)) {
     if (start) soon.push(start + Math.ceil((t - start) / SP_DAY_) * SP_DAY_ + 30000);
-    T.matches.forEach((m) => { if (m.openAt && !m.winner && !m.void && !m.flag) { soon.push(m.deadline + 30000); if (!(m.legs && m.legs.A && m.legs.B)) soon.push(t + 15 * 60000); } });
+    T.matches.forEach((m) => { if (m.openAt && !m.winner && !m.void && !m.flag) { soon.push(m.deadline + 30000); const L = m.legs || {}; if (!(L.A && L.B)) soon.push(t + 15 * 60000); [L.A, L.B].forEach((x) => { if (x && !x.posted) soon.push(x.airs + 15000); }); } });
     return Math.max(t + 50000, Math.min.apply(null, soon.filter((x) => x > t - 1)));
   }
   for (const m of T.matches) {
@@ -1393,82 +1393,105 @@ const isSlow_ = (C, T) => lc_((C || cfg_()).PACE) === 'slowpitch' && !(T && T.fm
 const isQuick_ = (C) => lc_((C || cfg_()).PACE) === 'quickdraw';
 const spRound_ = (C, m) => Math.floor(((m.openAt || Date.now()) - when_(C.START, C)) / SP_DAY_) + 1;
 // Open every match whose clubs are known, at the start of a 24-hour round (a late clock still opens it in the first 3 hours).
+// A match that becomes ready during a round (its feeders finished early) waits for the next round.
 function spWaves_(T, C) {
   const t = Date.now(), start = when_(C.START, C);
-  if (!start || t < start) return false;
+  if (!start) return false;
+  let ready = false;
+  T.matches.forEach((m) => { if (!m.winner && !m.void && !m.openAt && !m.readyAt && sideClub_(T, m.a) > 0 && sideClub_(T, m.b) > 0) { m.readyAt = t; ready = true; } });
+  if (t < start) return ready;
   T.noClock = true;
   const b = start + Math.floor((t - start) / SP_DAY_) * SP_DAY_;
-  if (t - b > 3 * 36e5) return false;
+  if (t - b > 3 * 36e5) return ready;
   const E = entrantMap_(), opened = [];
   for (const m of T.matches) {
-    if (m.winner || m.void || m.openAt) continue;
+    if (m.winner || m.void || m.openAt || !m.readyAt || m.readyAt > b + 15 * 60000) continue;
     if (T.lbHold && m.bracket === 'L' && m.round === 1) continue;
-    const a = sideClub_(T, m.a), b2 = sideClub_(T, m.b);
-    if (!(a > 0 && b2 > 0)) continue;
     m.openAt = b; m.deadline = b + SP_DAY_; m.legs = {}; opened.push(m);
   }
-  if (!opened.length) return false;
+  if (!opened.length) return ready;
   T.wave = (T.wave || 0) + 1; opened.forEach((m) => { m.wave = T.wave; });
   const st = (me, op) => '[' + esc_(E[me] ? E[me].Club : me).replace(/[\[\]]/g, '') + ' starts its game](<https://play.smallball.com/?sbx_as=' + me + '#/team/' + op + '>)';
   const r = Math.floor((b - start) / SP_DAY_) + 1;
   post_('## 🐢 Round ' + r + ' of the ' + esc_(C.TOURNEY_NAME) + ' is open\nPlay any time before ' + ts_(b + SP_DAY_) + '. **Each club starts ONE BigLeague game** against its opponent: total runs over the two games wins.\n\n' +
     opened.map((m) => { const a = sideClub_(T, m.a), b2 = sideClub_(T, m.b);
       return '**' + esc_(m.label) + '**\n> ⚾ ' + nameOf_(E, T, a) + '\n> ⚾ ' + nameOf_(E, T, b2) + '\n> 👉 ' + st(a, b2) + ' · ' + st(b2, a); }).join('\n') +
-    '\n-# Skip your game and you\'re out. Scores stay secret: everything posts when the round closes. Tie on total runs: road runs (runs in the game you started), then the higher seed.' + linksLine_(C));
+    '\n-# Each game\'s score posts as soon as it airs, and a match is decided the moment both games are in. Skip your game and you\'re out. Tie on total runs: road runs (runs in the game you started), then the higher seed.' + linksLine_(C));
   log_('system', 'Slow Pitch round ' + r, opened.map((m) => m.id).join(', '));
   return true;
 }
-// Find each club's leg: the first BigLeague game it started (away team) against its opponent inside the round.
+// Find each club's game (the first BigLeague game it started against its opponent inside the round), post each score once
+// it has aired, and decide the match as soon as both games are in.
 function spDetect_(T, C) {
-  const open = T.matches.filter((m) => m.openAt && !m.winner && !m.void && !m.flag && m.legs && (!m.legs.A || !m.legs.B));
+  const open = T.matches.filter((m) => m.openAt && !m.winner && !m.void && !m.flag && m.legs);
   if (!open.length) return false;
-  const kinds = norm_(C.ALLOWED_KINDS || 'big').split(',').map(lc_).filter(String), E = entrantMap_(), used = {};
+  const kinds = norm_(C.ALLOWED_KINDS || 'big').split(',').map(lc_).filter(String), E = entrantMap_(), used = {}, t = Date.now(), delay = Math.max(0, Number(C.POST_DELAY_MINUTES) || 0) * 60000;
   T.matches.forEach((m) => { const L = m.legs || {}; [L.A, L.B].forEach((x) => { if (x) used[x.gid] = 1; }); (m.used || []).forEach((g) => { used[g] = 1; }); });
   let changed = false;
   for (const m of open) {
     const a = sideClub_(T, m.a), b = sideClub_(T, m.b);
-    let rows; try { rows = clubGames_(a); } catch (e) { log_('system', 'SmallBall error', String(e.message || e)); continue; }
-    const games = rows.filter((g) => { const ft = Date.parse(g.finished_at), ids = [String(g.away_team_id), String(g.home_team_id)];
-      return ids.indexOf(String(a)) >= 0 && ids.indexOf(String(b)) >= 0 && kinds.indexOf(lc_(g.kind)) >= 0 && ft >= m.openAt - 120000 && ft <= m.deadline && !used[String(g.game_id)] && g.away_runs != null && g.home_runs != null; })
-      .sort((x, y) => Date.parse(x.finished_at) - Date.parse(y.finished_at));
-    [['A', a], ['B', b]].forEach(([k, starter]) => {
-      if (m.legs[k]) return;
-      const g = games.find((x) => String(x.away_team_id) === String(starter) && !used[String(x.game_id)]); if (!g) return;
-      const aAway = String(g.away_team_id) === String(a);
-      m.legs[k] = { gid: String(g.game_id), ra: Number(aAway ? g.away_runs : g.home_runs), rb: Number(aAway ? g.home_runs : g.away_runs), at: Date.parse(g.finished_at) };
-      used[m.legs[k].gid] = 1; changed = true;
-      log_('system', 'Leg found', m.id + ' ' + k + ' game ' + g.game_id);
-      post_('✅ ' + who_(E, starter, false) + ' played its game in **' + esc_(m.label) + '**' + (m.legs.A && m.legs.B ? ' · both games are in 🔒' : ' · waiting on ' + who_(E, starter === a ? b : a, true)) + '\n-# Score sealed until the round closes ' + ts_(m.deadline) + '.');
+    if (!m.legs.A || !m.legs.B) {
+      let rows = null; try { rows = clubGames_(a); } catch (e) { log_('system', 'SmallBall error', String(e.message || e)); }
+      const games = (rows || []).filter((g) => { const ft = Date.parse(g.finished_at), ids = [String(g.away_team_id), String(g.home_team_id)];
+        return ids.indexOf(String(a)) >= 0 && ids.indexOf(String(b)) >= 0 && kinds.indexOf(lc_(g.kind)) >= 0 && ft >= m.openAt - 120000 && ft <= m.deadline && !used[String(g.game_id)] && g.away_runs != null && g.home_runs != null; })
+        .sort((x, y) => Date.parse(x.finished_at) - Date.parse(y.finished_at));
+      [['A', a], ['B', b]].forEach(([k, starter]) => {
+        if (m.legs[k]) return;
+        const g = games.find((x) => String(x.away_team_id) === String(starter) && !used[String(x.game_id)]); if (!g) return;
+        const aAway = String(g.away_team_id) === String(a), at = Date.parse(g.finished_at);
+        m.legs[k] = { gid: String(g.game_id), ra: Number(aAway ? g.away_runs : g.home_runs), rb: Number(aAway ? g.home_runs : g.away_runs), at, airs: at + delay };
+        used[m.legs[k].gid] = 1; changed = true;
+        log_('system', 'Leg found', m.id + ' ' + k + ' game ' + g.game_id);
+        post_('📡 ' + who_(E, starter, false) + ' played its game in **' + esc_(m.label) + '** · [watch it](<' + watchUrl_(g.game_id) + '>)\n-# The score posts ' + ts_(m.legs[k].airs) + ', once it has aired.');
+      });
+    }
+    // 📺 Scores, in the order the games aired.
+    const L = m.legs, aired = ['A', 'B'].filter((k) => L[k] && !L[k].posted && L[k].airs <= t).sort((x, y) => L[x].airs - L[y].airs);
+    aired.forEach((k) => {
+      const g = L[k], starter = k === 'A' ? a : b, other = starter === a ? b : a, n = ['A', 'B'].filter((x) => L[x] && L[x].posted).length + 1;
+      g.posted = true; changed = true;
+      const line = '📺 **' + esc_(m.label) + ' · game ' + n + '** (' + esc_(E[starter] ? E[starter].Club : starter) + ' started): **' + esc_(E[a] ? E[a].Club : a) + ' ' + g.ra + ', ' + esc_(E[b] ? E[b].Club : b) + ' ' + g.rb + '**';
+      if (n === 1) {
+        const sa = g.ra, sb = g.rb, lead = sa === sb ? 'All square at ' + sa + '–' + sb : (sa > sb ? nm_(E, a) : nm_(E, b)) + ' leads **' + Math.max(sa, sb) + '–' + Math.min(sa, sb) + '** on total runs';
+        post_(line + '\n> ' + lead + ' heading into ' + nm_(E, other) + '\'s game, due by ' + ts_(m.deadline) + '.');
+      } else post_(spDecide_(T, m, C, E, line));
     });
   }
   return changed;
 }
-// The round closes: decide every match, then post all the results together.
+// Decide one match from its two games (or the missing one). Returns the post.
+function spDecide_(T, m, C, E, lead) {
+  const a = sideClub_(T, m.a), b = sideClub_(T, m.b), L = m.legs || {}, A = L.A, B = L.B, hi = seedOf_(T, a) < seedOf_(T, b) ? a : b;
+  let w, how = '', p = null, note = '';
+  if (A && B) {
+    const sa = A.ra + B.ra, sb = A.rb + B.rb; p = { gid: B.gid, ra: sa, rb: sb };
+    note = '🐢 Total runs: **' + esc_(E[a] ? E[a].Club : a) + ' ' + sa + ', ' + esc_(E[b] ? E[b].Club : b) + ' ' + sb + '**';
+    if (sa !== sb) w = sa > sb ? a : b;
+    else if (A.ra !== B.rb) { w = A.ra > B.rb ? a : b; how = 'road runs'; note += '\n🤝 Level on total runs: road runs decide it (' + A.ra + ' to ' + B.rb + ').'; }
+    else { w = hi; how = 'higher seed'; note += '\n🤝 Level on total runs and road runs: the higher seed moves on.'; }
+  } else if (A || B) {
+    w = A ? a : b; how = 'skipped game'; note = '⏰ ' + nm_(E, A ? b : a) + ' didn\'t start its game in time, so ' + nm_(E, w) + ' moves on.';
+  } else {
+    if (lc_(C.NO_SHOW) === 'commish') { m.flag = true; return '⏰ **' + esc_(m.label) + '** · neither club played: the organizer will decide.'; }
+    w = hi; how = 'no-show'; note = '⏰ Neither club played, so the higher seed moves on.';
+  }
+  finish_(T, m, w, p, how);
+  if (p) m.score = w === a ? [p.ra, p.rb] : [p.rb, p.ra];
+  const txt = resultText_(T, m, E, C, note);
+  return (lead ? lead + '\n' : '') + txt;
+}
+// The round closes: matches still waiting (a game not played, or not aired yet) are decided now.
 function spClose_(T, C) {
   const t = Date.now(), E = entrantMap_(), done = [];
   for (const m of T.matches) {
     if (!m.openAt || m.winner || m.void || m.flag || !m.deadline || t < m.deadline) continue;
-    const a = sideClub_(T, m.a), b = sideClub_(T, m.b), L = m.legs || {}, A = L.A, B = L.B, hi = seedOf_(T, a) < seedOf_(T, b) ? a : b;
-    let w, how = '', p = null, note = '';
-    if (A && B) {
-      const sa = A.ra + B.ra, sb = A.rb + B.rb; p = { gid: A.gid, ra: sa, rb: sb };
-      if (sa !== sb) w = sa > sb ? a : b;
-      else if (A.ra !== B.rb) { w = A.ra > B.rb ? a : b; how = 'road runs'; note = '🤝 Level at ' + sa + '–' + sb + ' on total runs: road runs decide it (' + A.ra + ' to ' + B.rb + ').'; }
-      else { w = hi; how = 'higher seed'; note = '🤝 Level on total runs and road runs: the higher seed moves on.'; }
-      note = '🐢 Game 1 (' + esc_(E[a] ? E[a].Club : a) + ' started): **' + A.ra + '–' + A.rb + '** · Game 2 (' + esc_(E[b] ? E[b].Club : b) + ' started): **' + B.ra + '–' + B.rb + '** · total **' + sa + '–' + sb + '**' + (note ? '\n' + note : '');
-    } else if (A || B) {
-      w = A ? a : b; how = 'skipped game'; note = '⏰ ' + nm_(E, A ? b : a) + ' didn\'t start its game, so ' + nm_(E, w) + ' moves on.';
-    } else {
-      if (lc_(C.NO_SHOW) === 'commish') { m.flag = true; done.push('⏰ **' + esc_(m.label) + '** · neither club played: the organizer will decide.'); continue; }
-      w = hi; how = 'no-show'; note = '⏰ Neither club played, so the higher seed moves on.';
-    }
-    finish_(T, m, w, p, how);
-    if (p) m.score = w === a ? [p.ra, p.rb] : [p.rb, p.ra];
-    done.push(resultText_(T, m, E, C, note).replace(linksLine_(C), ''));
+    const L = m.legs || {};
+    if ((L.A && !L.A.posted && L.A.airs > t) || (L.B && !L.B.posted && L.B.airs > t)) continue;   // a game still airing: its score posts first
+    done.push(spDecide_(T, m, C, E, '').replace(linksLine_(C), ''));
   }
   if (!done.length) return false;
   const r = Math.max.apply(null, T.matches.filter((m) => m.openAt && m.deadline && m.deadline <= t).map((m) => Math.floor((m.openAt - when_(C.START, C)) / SP_DAY_) + 1));
-  post_('# 📺 ' + esc_(C.TOURNEY_NAME) + ' · Round ' + r + ' results\n\n' + done.join('\n\n') + linksLine_(C));
+  post_('## ⏰ ' + esc_(C.TOURNEY_NAME) + ' · Round ' + r + ' is closed\n\n' + done.join('\n\n') + linksLine_(C));
   return true;
 }
 // 🔁 Weekly: an hour after the champion is crowned, next week's opens for sign-ups (same settings, 7 days later).
@@ -2430,7 +2453,7 @@ function announceText_(C) {
   if (slow) {
     if (start) lines.push('🔔 **Round 1 opens ' + full(start) + '.** Every round lasts **24 hours**, and the next one opens the moment it closes.');
     lines.push('⚾ **Each club starts ONE BigLeague game** against its opponent. **Total runs over the two games wins.** Play whenever you like inside the round.');
-    lines.push('🤫 Scores stay sealed: when the round closes, every result posts at once.');
+    lines.push('📺 Each game\'s score posts as soon as it airs, and your match is decided the moment both games are in.');
     lines.push('⏰ Skip your game and you\'re out. Tied on total runs: road runs (runs in the game you started), then the higher seed.');
   } else {
     if (start) lines.push('🔔 **Wave 1 starts ' + full(start) + '.** Your next match opens the moment both clubs are known.');
@@ -3551,13 +3574,13 @@ function rules(){
   function li(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
   function card(t,a){return '<div class="rcard"><h3>'+t+'</h3>'+li(a)+'</div>'}
   var h='<div class="sec"><details class="rules"><summary><h2 class="bb">📜 Rules &amp; how it works</h2><span>tap to show or hide</span></summary>';
-  h+='<div class="when">'+(D.signupClose?'<span>📝 Sign-ups close <b>'+t(D.signupClose)+'</b></span>':'')+(D.start?'<span>⚾ Wave 1 opens <b>'+t(D.start)+'</b></span>':'')+(D.pace==='slowpitch'?'<span>🐢 <b>Slow Pitch</b>: 24-hour rounds, results at the end of each round</span>':D.noClock?'<span>⏱ <b>No clock</b>: play each match as soon as you can</span>':'<span>⏱ Each match: <b>'+w+' minutes to play</b></span>')+'<span>📺 Results: <b>'+(D.delay!=null?'~'+D.delay+' min':'soon')+' after the game</b></span></div>';
+  h+='<div class="when">'+(D.signupClose?'<span>📝 Sign-ups close <b>'+t(D.signupClose)+'</b></span>':'')+(D.start?'<span>⚾ Wave 1 opens <b>'+t(D.start)+'</b></span>':'')+(D.pace==='slowpitch'?'<span>🐢 <b>Slow Pitch</b>: 24-hour rounds, each score posts as it airs</span>':D.noClock?'<span>⏱ <b>No clock</b>: play each match as soon as you can</span>':'<span>⏱ Each match: <b>'+w+' minutes to play</b></span>')+'<span>📺 Results: <b>'+(D.delay!=null?'~'+D.delay+' min':'soon')+' after the game</b></span></div>';
   h+='<div class="rgrid">';
   h+=card('✍️ Signing up',['<b>In Discord:</b> type <code>/signup</code> in the tournament channel, or tap its <b>🏆 Sign me up</b> button. New? <code>/join</code> saves your clubs once. No Discord handy? The form works too.',(Number(D.perOwner) > 1 ? 'Up to ' + D.perOwner + ' clubs per owner (one form each).' : 'One club per owner.') + ' <b>BigLeague</b> clubs, any star level.',(D.seeding==='random'?'Seeded by a <b>random draw</b>, reshuffled with every sign-up: similar stars meet first, and one owner\u2019s clubs are kept apart.':D.seeding==='stars'?'Seeded by <b>stars</b>, most first.':'Seeded by <b>sign-up order</b>: first in is the #1 seed.'),'Changing clubs? Send the form again with the same email before sign-ups close. After the draw, your club is locked in.','Already on Hold the Hill? Enter your email and submit; the rest fills in.']);
   if(D.pace==='slowpitch'){
   h+=card('🐢 Slow Pitch rounds',['Every round lasts <b>24 hours</b>. Round 1 opens'+(D.start?' '+t(D.start):' at the start')+', and a new round opens every day at the same time.','Play whenever you like inside the round. Nobody has to be online at the same time.','You get tagged in Discord when your match opens, with a Start link for your game.']);
   h+=card('⚾ Two games, total runs',['<b>Each club starts ONE BigLeague game</b> against its opponent: you start one, they start one.','<b>Total runs over the two games wins.</b> A 9–2 win and a 3–5 loss is 12–7: you move on.','<b>Skip your game and you’re out</b>, whatever the score of the other one.','Tied on total runs: <b>road runs</b> (runs in the game you started), then the higher seed.']);
-  h+=card('🤫 Sealed until the round closes',['Discord says when each club has played, but <b>no scores</b>.','When the round closes, every result posts at once and the next round opens.','Please don’t post scores early: let everyone enjoy the reveal.']);
+  h+=card('📺 Scores as they happen',['Each game’s score posts in Discord <b>as soon as it airs</b>, with who leads on total runs.','A match is decided <b>the moment both games are in</b>. No waiting for the round to end.','When the round closes, anyone who didn’t play is settled and the next round opens.']);
   h+=card('⚖️ Good to know',['<b>Double elimination:</b> one loss drops you to the losers bracket; two and you’re out.','Exhibitions and pro games don’t count, and warm-up games against your opponent don’t either: only the first game each club starts.','Problem with a result? Ping the organizer; results can be fixed by hand.']);
   } else if(D.noClock){
   h+=card('⏱ When you play',['<b>Wave 1</b> opens every first-round match at once'+(D.start?' ('+t(D.start)+')':'')+'.','After that, <b>your next match opens the moment both clubs are known</b>. You get tagged in the Brawl channel.','<b>No clock.</b> SmallBall can make a club wait out its open challenges before it starts a game, so there\u2019s no time limit: play as soon as you can.','Someone missing for a bit? We give grace. If a match really stalls, the organizer decides.']);
