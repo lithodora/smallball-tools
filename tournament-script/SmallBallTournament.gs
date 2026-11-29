@@ -643,6 +643,15 @@ function adminBotPostButton() {
     return '🏆 Sign-up button posted in the ' + norm_(C.TOURNEY_NAME) + ' channel.';
   });
 }
+// 🤖 Menu: add / refresh the slash commands (no secret to copy: the script sends its own).
+function adminBotRegister() {
+  withUi_(() => {
+    const secret = norm_(botProps_().getProperty('BOT_SECRET')); if (!secret) return 'Run 🤖 Discord bot keys first.';
+    const worker = norm_(botProps_().getProperty('BOT_WORKER_URL')) || 'https://smallball-bot.bamafan425.workers.dev';
+    const r = UrlFetchApp.fetch(worker.replace(/\/$/, '') + '/register?key=' + encodeURIComponent(secret), { muteHttpExceptions: true });
+    return r.getResponseCode() === 200 ? r.getContentText() : 'Didn\'t work (' + r.getResponseCode() + '): ' + r.getContentText().slice(0, 300) + (r.getResponseCode() === 403 ? '\n\nThe secret here doesn\'t match SHARED_SECRET in Cloudflare.' : '');
+  });
+}
 // 🤖 Menu: the web address the Worker sends to (Deploy → Manage deployments → Web app URL).
 function adminBotHelp() {
   withUi_(() => 'Bot set-up checklist:\n\n1. 🤖 Discord bot keys (saves the token, shows the shared secret).\n2. Deploy → Manage deployments → the web app → Edit → New version → Deploy. Copy the Web app URL into the Worker as TOURNEY_URL.\n3. Open https://<your worker>/register?key=<shared secret> once to add the slash commands.\n4. 🏆 Post the Sign me up button.');
@@ -1387,6 +1396,7 @@ function onOpen() {
     .addItem('🤖 Discord bot keys (token + shared secret)', 'adminBotKeys')
     .addItem('🏆 Post the Sign me up button (bot)', 'adminBotPostButton')
     .addItem('🪪 Post the My SBTC Account panel (bot)', 'adminBotPostJoin')
+    .addItem('🤖 Add / refresh the slash commands', 'adminBotRegister')
     .addItem('🤖 Discord bot set-up checklist', 'adminBotHelp')
     .addItem('🧪 Practice round (Scramble box-score test)', 'adminPracticeRound')
     .addSeparator()
