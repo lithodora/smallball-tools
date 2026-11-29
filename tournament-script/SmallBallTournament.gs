@@ -845,7 +845,7 @@ function botPick_(hits, p, me, mode) {
   return pick.sl;
 }
 // Bump when the page data (snapshot) gains something, so a pasted script republishes every page by itself.
-const PAGE_DATA_VER_ = '2.58';
+const PAGE_DATA_VER_ = '2.63';
 // A tournament's channel = the channel its webhook posts to (asked once, remembered for 6 hours).
 function botChannel_(C) {
   const url = webhook_(C); if (!url) return '';
