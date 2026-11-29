@@ -141,9 +141,109 @@ table.ex{min-width:330px}
 .legend{font:500 11px system-ui,sans-serif;color:var(--muted);text-align:center;padding:2px 0 8px}
 .wrap18{overflow-x:auto;padding:4px 20px 8px}
 @media(max-width:640px){header{padding:16px}.meta{text-align:left}.col{min-width:84vw}.nas{grid-template-columns:1fr}}
+/* ===== SBTC page kit (shared by every tournament page; themed with --k-* colors) ===== */
+html{scroll-behavior:smooth;scroll-padding-top:58px}
+.k-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;padding:8px 12px;margin:0 0 4px;background:var(--k-bar);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--k-edge);font:700 13px/1 system-ui,-apple-system,sans-serif;scrollbar-width:none}
+.k-bar::-webkit-scrollbar{display:none}
+.k-bar b{color:var(--k-barink);margin-right:8px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.k-bar a{color:var(--k-barmuted);text-decoration:none;padding:7px 11px;border-radius:999px}.k-bar a:hover{background:rgba(127,127,127,.18);color:var(--k-barink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border-radius:999px;padding:4px 11px;font:700 12.5px/1.2 system-ui,sans-serif;background:var(--k-chip);color:var(--k-chipink);border:1px solid var(--k-chipedge)}
+.now{position:relative;margin:12px auto;max-width:900px;padding:16px 18px 18px;border-radius:16px;background:var(--k-panel);color:var(--k-ink);border:1px solid var(--k-edge);border-top:5px solid var(--k-state,var(--k-accent));box-shadow:0 10px 26px rgba(0,0,0,.25);font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.now.su{--k-state:var(--k-ok)}.now.live{--k-state:var(--k-go)}.now.fin{--k-state:var(--k-accent)}
+.nowh{display:flex;align-items:flex-start;gap:10px;font:800 20px/1.25 system-ui,sans-serif}.nowh>span:last-child{flex:1}
+.nowh em{font-style:normal;font:700 14px/1 system-ui,sans-serif;white-space:nowrap;display:inline-block;vertical-align:3px;margin-left:4px;padding:5px 10px;border-radius:999px;background:var(--k-field);color:var(--k-accent);border:1px solid var(--k-edge)}
+.dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;margin-top:6px;background:var(--k-state,var(--k-accent));box-shadow:0 0 0 4px rgba(127,127,127,.18)}.now.live .dot{animation:k-blink 1.4s ease-in-out infinite}
+@keyframes k-blink{50%{opacity:.3}}
+.nt{margin:16px 0 4px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--k-accent)}
+.steps{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}.steps li{counter-increment:k;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--k-line)}.steps li:first-child{border-top:0}
+.steps li::before{content:counter(k);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--k-go);color:#fff;font:800 14px/28px system-ui,sans-serif;text-align:center}
+.now a:not(.k-btn),.k-sub a{color:var(--k-link)}
+.now code{background:var(--k-field);border:1px solid var(--k-edge);border-radius:6px;padding:1px 6px;font:700 14px ui-monospace,Menlo,monospace;color:var(--k-code)}
+.k-sub{color:var(--k-muted);font-size:14px;margin:4px 0 0}
+.k-btn{display:inline-block;background:var(--k-go);color:#fff!important;text-decoration:none;border-radius:999px;padding:11px 20px;font:800 15.5px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);margin:4px 8px 4px 0}.k-btn.alt{background:transparent;color:var(--k-ink)!important;border:1px solid var(--k-edge);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 2px}.stats div{background:var(--k-field);border:1px solid var(--k-edge);border-radius:12px;padding:10px 6px;text-align:center}
+.stats b{display:block;font:800 28px/1 system-ui,sans-serif;color:var(--k-ink)}.stats b small{font-size:16px;color:var(--k-muted);font-weight:700}.stats span{display:block;margin-top:4px;font:700 12px/1.2 system-ui,sans-serif;color:var(--k-muted)}
+.you{margin-top:14px;padding-top:14px;border-top:1px dashed var(--k-line)}
+.find{display:block}.find span{display:block;margin-bottom:6px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--k-accent)}
+.find select{width:100%;font:700 16px system-ui,sans-serif;color:var(--k-ink);background:var(--k-field);border:1px solid var(--k-edge);border-radius:10px;padding:11px 12px}
+.mine{margin-top:10px;background:var(--k-field);border:2px solid var(--k-ok);border-radius:14px;padding:12px 14px}.mine p{margin:6px 0}
+.mh{font:800 18px/1.25 system-ui,sans-serif}.mh i{font-style:normal;color:var(--k-muted);font-weight:700;font-size:13px;margin-left:4px}.mh a{font:700 13px system-ui,sans-serif;margin-left:6px}
+.mlab{color:var(--k-muted)}.mlab b{color:var(--k-ink)}.do{font-size:16px}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.legs>div{background:var(--k-panel);border:1px solid var(--k-edge);border-radius:10px;padding:8px 10px;font-size:14px}.legs.one{grid-template-columns:1fr}
+.legs span{display:block;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--k-accent);margin-bottom:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.lg{font:700 12.5px/1 system-ui,sans-serif;border-radius:999px;padding:6px 10px;background:var(--k-field);color:var(--k-ink);border:1px solid var(--k-edge)}.lg.o{border-color:var(--k-go)}.lg.l{border-color:var(--k-accent)}
+.k-me{outline:3px solid var(--k-ok)!important;outline-offset:3px}
+@media(max-width:700px){.now{margin:10px 8px;padding:14px 14px 16px}.nowh{font-size:18.5px}#vault-pill{font-size:0!important;gap:0!important;padding:12px!important;left:auto!important;right:12px!important}#vault-pill::before{content:"🏦";font-size:20px}}
+
+/* ── Golf theme for the SBTC page kit ── */
+:root{--k-panel:#fffdf6;--k-field:#f5efdc;--k-edge:#e0d4b2;--k-line:#e6dcc0;--k-ink:#1d2a22;--k-muted:#5e6b62;--k-accent:#8a6a0c;--k-go:#c8102e;--k-ok:#1f7a45;--k-link:#1f5a36;--k-code:#3b2f08;
+  --k-bar:rgba(12,51,34,.92);--k-barink:#fff;--k-barmuted:#cfe0d2;--k-chip:rgba(255,255,255,.1);--k-chipink:#f7f2e4;--k-chipedge:rgba(201,162,39,.5)}
+body{padding-bottom:84px}
+#app.wrap{padding-top:0}
+.k-bar{margin:0 -14px 10px}
+header{display:block}.meta{display:none}
+.sc.me{outline:3px solid var(--k-ok);outline-offset:3px}
+.games span{white-space:normal!important;max-width:100%;overflow-wrap:anywhere}
+@media(max-width:700px){.k-bar b{display:none}}
 </style></head><body><div class="wrap" id="app"></div>
 <script>
 var D={"name":"Sunday Sandlot Scramble"};
+// ===== SBTC page kit: helpers every tournament page shares =====
+function cnt(ms){var s=Math.max(0,ms-Date.now())/1000,d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'d '+h+'h':h?h+'h '+m+'m':Math.max(1,m)+' min'}
+var ME=(function(){var q=/[?&]club=(\d+)/.exec(location.search);if(q)return +q[1];try{return +(localStorage.getItem('sbtc_club')||0)}catch(e){return 0}})();
+function pick(v){try{v?localStorage.setItem('sbtc_club',v):localStorage.removeItem('sbtc_club')}catch(e){}ME=+v||0;render();var b=document.getElementById('now');if(b&&ME)b.scrollIntoView({block:'start',behavior:'smooth'})}
+function picker(L,label){L=(L||[]).filter(function(c){return c&&c.id>0}).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n))});if(!L.length)return '';
+  return '<label class="find"><span>'+(label||'Your club')+'</span><select onchange="pick(this.value)"><option value="">Pick your club to see your next step…</option>'+L.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===ME?' selected':'')+'>'+esc(c.n)+(c.o?' · '+esc(c.o):'')+'</option>'}).join('')+'</select></label>'}
+function steps(a){return '<ol class="steps">'+a.filter(Boolean).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'}
+function chipRow(a){return '<div class="chips">'+a.filter(Boolean).map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'}
+function stats(a){return '<div class="stats">'+a.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'}
+function nowHead(txt){return '<div class="nowh"><span class="dot"></span><span>'+txt+'</span></div>'}
+function kbar(name,links){return '<nav class="k-bar"><b>'+esc(name||'')+'</b>'+links.filter(Boolean).map(function(l){return '<a href="#'+l[0]+'">'+l[1]+'</a>'}).join('')+'</nav>'}
+function playBtn(me,opp,txt){return '<a class="k-btn" href="https://play.smallball.com/?sbx_as='+esc(me.id)+'#/team/'+esc(opp.id)+'" target="_blank">▶ '+txt+'</a>'}
+function changeLink(){return '<a href="#" onclick="pick(0);return false">change</a>'}
+function signupBtn(){return D.chat?'<a class="k-btn" href="'+esc(D.chat)+'" target="_blank">💬 Sign up in Discord</a>':D.form?'<a class="k-btn" href="'+esc(D.form)+'" target="_blank">📝 Sign up</a>':''}
+function chatLink(txt){return D.chat?'<a href="'+esc(D.chat)+'" target="_blank">'+txt+'</a>':txt}
+function rnd(m){return ((m&&m.l)||'').split(' · ')[0]}
+
+function gClubs(){if(!D.matches)return D.entrants||[];var L=[];(D.seeds||[]).forEach(function(x){(x.clubs||[]).forEach(function(c){L.push({id:c.id,n:c.n,o:c.o})})});return L}
+function myTeam(){if(!ME||!D.matches)return null;return (D.seeds||[]).filter(function(x){return (x.clubs||[]).some(function(c){return c.id===ME})})[0]||null}
+function tHas(m,T){return !!T&&((m.a&&m.a.id===T.id)||(m.z&&m.z.id===T.id))}
+function gMine(){
+  if(!ME)return '';
+  if(!D.matches){var e=(D.entrants||[]).filter(function(c){return c.id===ME})[0];
+    if(!e)return '<div class="mine"><b>That club isn’t signed up.</b> Use <code>/signup</code> in Discord. '+changeLink()+'</div>';
+    return '<div class="mine"><div class="mh">'+esc(e.n)+changeLink()+'</div><p>✅ <b>You’re on the tee sheet.</b> Your partner is drawn when sign-ups close'+(D.signupClose?' ('+t(D.signupClose)+')':'')+(D.partners==='picks'?'.':', matched by stars: highest with lowest.')+' First tee time: '+(D.start?t(D.start):'right after the draw')+'.</p></div>'}
+  var T=myTeam(),me=gClubs().filter(function(c){return c.id===ME})[0];
+  if(!T||!me)return '<div class="mine"><b>That club isn’t in this week’s draw.</b> '+changeLink()+'</div>';
+  var pal=(T.clubs||[]).filter(function(c){return c.id!==ME})[0];
+  var h='<div class="mine"><div class="mh">'+esc(me.n)+changeLink()+'</div><p class="mlab">Team '+esc(T.s)+(pal?' · your partner: <b>'+esc(pal.n)+'</b>'+(pal.o?' ('+esc(pal.o)+')':''):'')+'</p>';
+  if(D.champ&&D.champ.id===T.id)return h+'<p>🏆 <b>Champions!</b> You and your partner won the '+esc(D.name)+'.</p></div>';
+  var M=(D.matches||[]).filter(function(m){return tHas(m,T)&&!m.v&&!m.bye}),now=M.filter(function(m){return !m.w&&m.open})[0];
+  if(now){var opp=now.a.id===T.id?now.z:now.a,G=(now.games||[]).filter(function(g){return g.an===me.n||g.bn===me.n}),need=null;
+    h+='<p class="mlab">'+esc(rnd(now)||'Your match')+' · vs <b>'+esc(opp.n)+'</b></p>';
+    if(G.length){
+      h+='<div class="legs one">'+G.map(function(g){var oN=g.an===me.n?g.bn:g.an,oc=(opp.clubs||[]).filter(function(c){return c.n===oN})[0],tee=!!(g.teen&&me.o&&g.teen===me.o);
+        if(!g.g&&tee&&oc&&!need)need=oc;
+        return '<div><span>'+esc(g.nine)+' nine · vs '+esc(oN)+'</span>'+(g.aired?'✅ Final':g.g?'📡 Played · score posts once it airs':'⏳ Not played yet · '+(tee?'<b>you tee off</b>':esc(g.teen||'they')+' tees off'))+'</div>'}).join('')+'</div>';
+      h+=need?'<p class="do">👉 <b>Your move:</b> tee off against '+esc(need.n)+'.</p>'+playBtn(me,need,'Tee off vs '+need.n):'<p class="do">'+(G.every(function(g){return g.g})?'✅ <b>Your games are in.</b> Scores post as they air.':'⏳ <b>Waiting on your opponent</b> to tee off. Give them a nudge in Discord.')+'</p>';
+    } else h+='<p class="do">👉 <b>Your match is on.</b> Each club plays one game per nine. Your Discord tag says who tees off.</p>';
+    return h+(now.dl?'<p class="k-sub">Play by '+t(now.dl)+' · '+cnt(now.dl)+' left.</p>':'')+'</div>'}
+  var lost=M.filter(function(m){return m.w&&m.w!==T.id})[0];
+  if(lost)return h+'<p>⛳ <b>Your run is over</b> ('+esc(rnd(lost))+'). '+(D.done?'Thanks for playing!':'Stick around: scores post in Discord as they air.')+'</p></div>';
+  return h+'<p>⏳ <b>Waiting for your next match.</b> You get tagged in Discord when it opens.</p></div>'}
+function gNow(){
+  if(!D.matches){var cl=D.signupClose,open=!cl||cl>Date.now();
+    return '<section class="now su" id="now">'+nowHead(open?'Sign-ups are open'+(cl?' <em>closes in '+cnt(cl)+'</em>':''):'Sign-ups are closed · teams are being drawn')+'<div class="nt">How to play this week</div>'+steps([
+      '<b>Sign up in Discord.</b> Type <code>/signup</code> in '+chatLink('the Scramble channel')+', or tap <b>🏆 Sign me up</b> on the post. Just your club: no partner needed.'+(D.form?'<div class="k-sub">No Discord handy? <a href="'+esc(D.form)+'" target="_blank">Use the sign-up form</a>.</div>':''),
+      '<b>Teams are drawn</b> when sign-ups close'+(cl?', <b>'+t(cl)+'</b>':'')+'. '+(D.partners==='picks'?'Partners who named each other team up; everyone else is matched by stars.':'Every club is paired by stars: <b>highest with lowest</b>, 2nd with 2nd-lowest, and so on.'),
+      '<b>Tee off</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. Your match is <b>four games</b>: each club plays one opponent on the front nine and the other on the back. Your Discord tag says who tees off.'+(D.noClock?' No clock: play as soon as you can.':'')])+
+      signupBtn()+'<div class="you">'+picker(gClubs())+gMine()+'</div></section>';}
+  var R=D.matches.filter(function(m){return !m.v&&!m.bye}),done=R.filter(function(m){return m.w}).length;
+  if(D.done)return '<section class="now fin" id="now">'+nowHead('Final'+(D.champ?' · 🏆 <b>'+esc(D.champ.n)+'</b> win it':''))+'<div class="you">'+picker(gClubs())+gMine()+'</div></section>';
+  var op=R.filter(function(m){return m.open&&!m.w}),gf=0,rds=[];op.forEach(function(m){(m.games||[]).forEach(function(g){if(g.g&&!g.aired)gf++});var r=rnd(m);if(r&&rds.indexOf(r)<0)rds.push(r)});
+  return '<section class="now live" id="now">'+nowHead('On the course'+(rds.length?' · '+esc(rds.join(' & ')):''))+stats([[op.length,'match'+(op.length===1?'':'es')+' on'],[gf,'game'+(gf===1?'':'s')+' airing'],[done+'<small>/'+R.length+'</small>','matches done']])+
+    '<div class="you">'+picker(gClubs())+(ME?gMine():'<p class="k-sub">Pick your club and this box tells you exactly what to do next.</p>')+'</div></section>';
+}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function t(ms){return ms?new Date(ms).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):''}
 function tp(n){return n===0?'E':n>0?'+'+n:'−'+(-n)}
@@ -156,13 +256,13 @@ function teamCell(x,seedOn){
   return '<td class="tm">'+(seedOn&&x.s?'<span class="seed">'+x.s+'</span>':'')+esc(x.n)+'<span class="cl">'+cl+'</span></td>'}
 function mpCard(m,tap){
   var M=m.mp,aw=m.a&&m.w===m.a.id;
-  var h='<div class="sc tap" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+'<span class="mu">🔎 Scorecard</span></span><span class="st">Final · '+esc(M.res==='AS'?'AS, '+(m.how==='to par'?'on total':m.how):M.res)+'</span></div><table><tr><th>Team</th><th>Out</th><th>In</th><th>Tot</th><th></th></tr>';
+  var h='<div class="sc tap'+(tHas(m,myTeam())?' me':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+'<span class="mu">🔎 Scorecard</span></span><span class="st">Final · '+esc(M.res==='AS'?'AS, '+(m.how==='to par'?'on total':m.how):M.res)+'</span></div><table><tr><th>Team</th><th>Out</th><th>In</th><th>Tot</th><th></th></tr>';
   function row(x,c,won){return '<tr'+(won?' class="w"':'')+'>'+teamCell(x,true)+'<td>'+tp(c.out)+'</td><td>'+tp(c.inn)+'</td><td>'+tp(c.par)+'</td><td class="pt">'+(won?'⛳ '+esc(M.res==='AS'?'AS':M.res):'')+'</td></tr>'}
   return h+row(m.a,M.ca,aw)+row(m.z,M.cb,!aw)+'</table><div class="foot">'+(function(){var b=M.ca.bird+M.cb.bird,e=M.ca.eagle+M.cb.eagle,a=M.ca.alb+M.cb.alb,o=[];if(b)o.push('🐦 '+b+' birdie'+(b>1?'s':''));if(e)o.push('🦅 '+e+' eagle'+(e>1?'s':''));if(a)o.push(a+' albatross'+(a>1?'es':''));return o.length?o.join(' · ')+' in this match':'All pars: a defensive grind'})()+'</div></div>'}
 function card(m){
   var live=m.open&&!m.w, n=m.nas, aw=m.w&&m.a&&m.w===m.a.id, zw=m.w&&m.z&&m.w===m.z.id;
-  var st=m.w?(m.how==='no-show'?'Walkover':'Final'+(m.how?' · '+m.how:'')):live?(m.found?m.found+' of 4 games found':'On the tee · by '+t(m.dl)):'Waiting';
-  var tap=canMU(m);if(m.mp)return mpCard(m,tap);var h='<div class="sc'+(live?' live':'')+(tap?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+(tap?'<span class="mu">🔎 Matchup</span>':'')+'</span><span class="st">'+esc(st)+'</span></div><table><tr><th>Team</th><th>F9</th><th>B9</th><th>Tot</th><th>Pts</th></tr>';
+  var st=m.w?(m.how==='no-show'?'Walkover':'Final'+(m.how?' · '+m.how:'')):live?(m.found?m.found+' of 4 games found':'On the tee'+(m.dl?' · by '+t(m.dl):'')):'Waiting';
+  var tap=canMU(m);if(m.mp)return mpCard(m,tap);var h='<div class="sc'+(tHas(m,myTeam())?' me':'')+(live?' live':'')+(tap?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+(tap?'<span class="mu">🔎 Matchup</span>':'')+'</span><span class="st">'+esc(st)+'</span></div><table><tr><th>Team</th><th>F9</th><th>B9</th><th>Tot</th><th>Pts</th></tr>';
   function row(x,i,won){var p=n?[n.f[i],n.k[i],n.t[i],hf(n.p[i])]:['','','',''];
     return '<tr'+(won?' class="w"':'')+'>'+teamCell(x,true)+'<td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td class="pt">'+(won?'⛳ ':'')+p[3]+'</td></tr>'}
   h+=row(m.a,0,aw)+row(m.z,1,zw)+'</table>';
@@ -221,7 +321,7 @@ function tourHtml(){var s=TOUR[TS],i,h='<div class="tsteps">';
  '<div class="tnav"><button class="btn" onclick="tour('+(TS-1)+')"'+(TS?'':' disabled')+'>← Back</button>'+
  (TS<TOUR.length-1?'<button class="btn flag" onclick="tour('+(TS+1)+')">Next →</button>':'<button class="btn" onclick="tour(0)">↺ Start over</button>')+'</div>'}
 function tour(i){TS=Math.max(0,Math.min(TOUR.length-1,i));var b=document.getElementById('tourbox');if(b)b.innerHTML=tourHtml()}
-function rules(){return '<details class="rules"'+(D.matches?'':' open')+'><summary>⛳ How the Two Man Scramble works ▾</summary><div class="card rulebox tour" id="tourbox">'+tourHtml()+'</div></details>'}
+function rules(){return '<details id="rules" class="rules"><summary>⛳ How the Two Man Scramble works ▾</summary><div class="card rulebox tour" id="tourbox">'+tourHtml()+'</div></details>'}
 var PAIRS=[{k:'F1',nine:'Front',a:0,b:0,tee:'A'},{k:'F2',nine:'Front',a:1,b:1,tee:'B'},{k:'K1',nine:'Back',a:0,b:1,tee:'B'},{k:'K2',nine:'Back',a:1,b:0,tee:'A'}];
 function findM(id){return (D.matches||[]).filter(function(m){return m.id===id})[0]}
 function canMU(m){return m&&m.a&&m.z&&m.a.clubs&&m.z.clubs&&!m.bye}
@@ -309,22 +409,24 @@ window.addEventListener('hashchange',function(){var h=/^#m=(.+)$/.exec(location.
 
 document.addEventListener('click',function(e){var el=e.target.closest?e.target.closest('.sc.tap'):null;if(el&&!e.target.closest('a'))openM(el.getAttribute('data-m'))});
 function render(){
-  var h='<a class="home" href="'+HOME+'" target="_top">← 🏆 All tournaments</a><header><div><div class="kick">⛳ Two Man Scramble · Match play</div><h1>'+esc(D.name||'Scramble')+'</h1><div class="sub">SmallBall · single elimination · two-club teams</div></div><div class="meta">';
+  var h=kbar(D.name,D.matches?[['now','Now'],['draw','The draw'],['teams','Teams'],['rules','How it works']]:[['now','How to play'],['tee','Tee sheet'],['rules','How it works']]);
+  h+='<a class="home" href="'+HOME+'" target="_top">← 🏆 All tournaments</a><header><div><div class="kick">⛳ Two Man Scramble · Match play</div><h1>'+esc(D.name||'Scramble')+'</h1><div class="sub">SmallBall · single elimination · two-club teams</div>'+chipRow([D.noClock?'⚡ Quick Draw':'⏱ '+(D.waveMin||60)+'-min matches',D.weekly?'🔁 Every Sunday':'',D.matches?(D.seeds||[]).length+' teams':(D.entrants||[]).length+' signed up',D.prizes?'🎁 '+(D.prizes.length<=40?esc(D.prizes):'Prizes: see How it works'):''])+'</div><div class="meta">';
   if(!D.matches)h+=(D.signupClose?'Sign-ups close <b>'+t(D.signupClose)+'</b><br>':'')+(D.start?'First tee time <b>'+t(D.start)+'</b>':'')+(D.form?'<br><a class="btn flag" href="'+esc(D.form)+'" target="_blank">📝 Sign up</a>':'');
   else h+=(D.done?'<b>Final</b>':'<b>On the course</b> · '+(D.noClock?'⚡ Quick Draw, no clock':(D.waveMin||60)+'-minute matches'))+(D.weekly?' · 🔁 weekly':'')+'<br>'+(D.seeds||[]).length+' teams'+(D.prizes?'<br>🎁 '+esc(D.prizes):'');
   h+='</div></header>';
+  h+=gNow();
   if(D.champ)h+='<div class="champ"><span class="t">🏆</span><div>'+esc(D.champ.n)+' win the '+esc(D.name)+'!<small>'+(D.champ.clubs||[]).map(function(c){return esc(c.n)}).join(' + ')+(D.prizes?' · 🎁 '+esc(D.prizes):'')+'</small></div></div>';
   if(!D.matches){
     var E=D.entrants||[];
-    h+='<h2>📋 Tee sheet <small>'+E.length+' signed up · '+Math.floor(E.length/2)+' team'+(Math.floor(E.length/2)===1?'':'s')+'</small></h2><div class="card tee">'+
+    h+='<h2 id="tee">📋 Tee sheet <small>'+E.length+' signed up · '+Math.floor(E.length/2)+' team'+(Math.floor(E.length/2)===1?'':'s')+'</small></h2><div class="card tee">'+
       (E.length?E.map(function(e,i){return '<div class="row"><span class="n">'+(i+1)+'</span><span class="who">'+esc(e.o)+'</span><span class="club">'+esc(e.n)+'</span>'+cid(e)+(e.p&&D.partners==='picks'?'<span class="pr">🤝 with '+esc(e.p)+'</span>':'')+'</div>'}).join(''):'<div class="row">Nobody yet. Be the first on the tee sheet!</div>')+
       '<div class="note">Teams are made when sign-ups close: '+(D.partners==='picks'?'partners who named each other first. Everyone else is matched by stars:':'everyone is matched by stars, so')+' the highest-star club gets the lowest, 2nd highest gets 2nd lowest, and so on. An odd one out (the last to sign up) is the alternate.</div></div>';
     h+=rules();
   } else {
-    h+='<h2>🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
     var R={},order=[];(D.matches||[]).forEach(function(m){if(m.v)return;if(!R[m.r]){R[m.r]=[];order.push(m.r)}R[m.r].push(m)});
-    h+='<h2>⛳ The draw</h2><div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
+    h+='<h2 id="draw">⛳ The draw</h2><div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
       var nm=L[0].l.split(' · ')[0];return '<div class="col"><h3>'+esc(nm)+'</h3><div class="list">'+L.map(card).join('')+'</div></div>'}).join('')+'</div>';
+    h+='<h2 id="teams">🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
     h+=rules();
   }
   if(D.updated)h+='<div class="upd">Updated '+t(D.updated)+' · refreshes by itself</div>';
