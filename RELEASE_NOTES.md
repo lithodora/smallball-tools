@@ -2,16 +2,17 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave) | 1.26.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.26.1 |
-| 📺 **SmallBall-Broadcast-Kit.zip** | 0.11.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave) | 1.58.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.58.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.58.0 |
+| 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.5 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.65 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.54 |
 
-**New in Club Kit 1.25:** 📻 SmallBall Radio in the site's own game player. Mack and Dewey call the game out loud, with score updates at every change of inning, situation updates, stories, trivia and a guest in the booth. No spoilers, no dead air.
+Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
-**New in Broadcast Kit 0.9.4:** the same radio upgrades (score updates, steady chatter, new booth settings, "How the show goes").
-
-**New in Hold the Hill 3.4:** the Ace gets a crowned spot on top of the Climb, every spot shows who it can charge, and "🔎 Who can I charge?" on the form posts your list in #hill-help.
-
-Install: unzip, open `chrome://extensions`, turn on Developer mode, **Load unpacked**, pick the folder. Updating: unzip over the old folder and click ↻ reload.
+## Unreleased (in the code, coming in the next release)
+- 🦊 **Club Kit on Firefox (computer).** Thanks, Lithodora!
+  Website to-do at release: add these steps to the Club Kit page: download and unzip the kit to a folder you'll keep → open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json` in the folder → refresh play.smallball.com. Firefox removes it when you close the browser, so repeat after each restart (it isn't signed yet).
+- 🎙️ **Enhanced radio voices.** Natural-sounding voices for Mack, Dewey, Synthia Small and the guests, made right on your computer (free, nothing sent anywhere). Radio → ⚙ → Voices → Enhanced. Thanks, Lithodora!
