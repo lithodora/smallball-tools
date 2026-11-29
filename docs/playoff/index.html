@@ -21,6 +21,15 @@ a{color:inherit}
 .home{color:#ddd;font:600 13px Inter,sans-serif;text-decoration:none}.home:hover{color:#fff;text-decoration:underline}
 .wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
 .preview{display:inline-block;margin:0 0 14px;background:#000;color:var(--gold2);font:700 11px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+.slash{background:#111;border:2px solid var(--gold);border-radius:12px;padding:14px 16px;margin:14px 0 8px;display:grid;gap:6px}
+.slash code{font:800 clamp(18px,4.6vw,24px) ui-monospace,Menlo,monospace;color:var(--gold2)}
+.slash code i{color:#fff;font-style:normal;opacity:.75}
+.sk{font-size:13px;color:#bbb}
+.dor{font-size:13px;color:#999!important;margin-top:12px!important}
+.fboard{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.fchip{display:inline-flex;align-items:center;gap:8px;background:#000;color:#fff;border-radius:999px;padding:7px 12px;font:700 14px Inter,sans-serif;cursor:default}
+.fchip b{background:var(--gold);color:#000;border-radius:999px;padding:1px 8px;font-size:12px}
+.fchip.pf{box-shadow:0 0 0 2px var(--gold)}
 .promo{display:grid;gap:4px;text-decoration:none;color:#000;background:linear-gradient(100deg,#f3cf6a,#C9920E 60%,#e7b53a);border-radius:14px;padding:14px 18px;margin:0 0 14px;box-shadow:0 10px 26px rgba(201,146,14,.35);position:relative;overflow:hidden}
 .promo:after{content:"";position:absolute;top:0;left:-40%;width:30%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 3.5s ease-in-out infinite}
 @keyframes shine{0%{left:-40%}60%,100%{left:120%}}
@@ -144,6 +153,7 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
  <p class="lead">Four-club squads. Four quarters. Played on the <b>same days as the real College Football Playoff</b>, from the first round in December to the title game in January.</p>
  <div class="btns">
   <a class="btn gold" href="#declare">🙋 Declare your school</a>
+  <a class="btn" href="#fans">📊 Fan board</a>
   <a class="btn red" href="#feedback">🗳️ Give feedback</a>
   <a class="btn" href="#warmup">🔥 Warm-up Dec 4–5</a>
   <a class="btn" href="#game">🏈 How a game works</a>
@@ -155,16 +165,21 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
  <div class="dk">🙋 Step one · fans get first dibs</div>
  <h2 class="dh">Declare your school</h2>
  <p>Real fans get <b>first dibs</b> on their school, even if they sign up after somebody else. Name the school you actually root for. Once you declare, it's locked, so pick your real one.</p>
+ <div class="slash"><span class="sk">In Discord, type</span><code>/fan school:<i>your school</i></code><span class="sk">It's locked once saved, and you'll show up on the fan board below.</span></div>
+ <p class="dor">No Discord bot handy? Copy a declaration instead:</p>
  <div class="dform">
   <input id="sch" list="schools" placeholder="Your school (start typing)" autocomplete="off">
   <datalist id="schools"><option value="Georgia"><option value="Utah"><option value="Notre Dame"><option value="Miami"><option value="Texas"><option value="Tennessee"><option value="Indiana"><option value="Wake Forest"><option value="BYU"><option value="Texas Tech"><option value="Iowa"><option value="Boise State"><option value="Alabama"><option value="Auburn"><option value="Ohio State"><option value="Michigan"><option value="Oregon"><option value="Washington"><option value="Penn State"><option value="LSU"><option value="Ole Miss"><option value="Texas A&M"><option value="Oklahoma"><option value="Florida"><option value="Florida State"><option value="Clemson"><option value="USC"><option value="UCLA"><option value="Nebraska"><option value="Wisconsin"><option value="Missouri"><option value="South Carolina"><option value="Kentucky"><option value="Arkansas"><option value="Mississippi State"><option value="Vanderbilt"><option value="Colorado"><option value="Arizona"><option value="Arizona State"><option value="Kansas State"><option value="Oklahoma State"><option value="TCU"><option value="Baylor"><option value="SMU"><option value="Louisville"><option value="Virginia Tech"><option value="North Carolina"><option value="Duke"><option value="Michigan State"><option value="Minnesota"><option value="Illinois"><option value="Purdue"><option value="Iowa State"><option value="Pittsburgh"><option value="Syracuse"><option value="Army"><option value="Navy"><option value="Air Force"><option value="Tulane"><option value="Memphis"><option value="UNLV"><option value="Liberty"><option value="James Madison"></datalist>
   <input id="since" placeholder="Fan since? (optional, like 1998 or 'birth')" autocomplete="off">
-  <button class="btn gold big" onclick="declare()">📋 Copy my declaration</button>
+  <button class="btn big" onclick="declare()">📋 Copy my declaration</button>
  </div>
  <div class="where">📍 Then paste it in <span class="chan">#🏈・cfb-playoff</span> on the SBTC Discord.</div>
  <p class="dnote">Your school doesn't need to be in the projected field: if it misses, you can still join a squad in open claims.</p>
  <div id="dout" style="display:none"><textarea id="dtxt" readonly></textarea><a class="btn dlink" href="https://discord.com/channels/1575052455345922048/1576637522719543317" target="_blank" rel="noopener" style="background:#5865F2;color:#fff;margin-top:8px">💬 Open #🏈・cfb-playoff</a></div>
 </section>
+
+<h2 id="fans"><span class="n">🙋</span> Fan board</h2>
+<div class="card"><p id="fsum" class="note">Loading declared fans…</p><div id="fboard" class="fboard"></div><p class="note">⭐ = in the projected playoff field. Updates a minute or two after each <code>/fan</code>.</p></div>
 
 <h2 id="warmup"><span class="n">🔥</span> Warm-up · Championship Weekend</h2>
 <div class="proj">🏟️ <b>Dec 4–5, the weekend before Selection Sunday.</b> Same game (4-club squads, 4 quarters, total runs, airs 1 hour before kickoff), but <b>nothing's locked</b>: rep any school you want, just for fun, then pick again for the playoff. Champions get a line in the 🏆 Hall of Fame.</div>
@@ -292,6 +307,15 @@ function declare(){
  try{navigator.clipboard.writeText(txt)}catch(e){ta.select()}
 }
 (function(){var t=Date.UTC(2026,11,4,7,0),el=document.getElementById('cd');function f(){var d=t-Date.now();if(d<=0){el.textContent='🔴 Championship Weekend is on';return}var dd=Math.floor(d/864e5),hh=Math.floor(d%864e5/36e5);el.textContent='⏳ Starts in '+(dd?dd+'d ':'')+hh+'h · rep any school, just for fun'}f();setInterval(f,60000)})();
+(function(){var PF=['Georgia','Utah','Notre Dame','Miami','Texas','Tennessee','Indiana','Wake Forest','BYU','Texas Tech','Iowa','Boise State'];
+ var srcs=['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/playoff/fans.json?t='+Date.now(),'fans.json'];
+ function esc(x){return String(x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+ function show(d){var b=document.getElementById('fboard'),sm=document.getElementById('fsum'),L=(d&&d.schools)||[];
+  if(!L.length){sm.textContent='No fans declared yet. Be the first: /fan in Discord.';b.innerHTML='';return}
+  sm.innerHTML='<b>'+d.total+'</b> fan'+(d.total===1?'':'s')+' declared for <b>'+L.length+'</b> school'+(L.length===1?'':'s')+'.';
+  b.innerHTML=L.map(function(x){var pf=PF.indexOf(x.school)>=0;return '<span class="fchip'+(pf?' pf':'')+'" title="'+esc(x.fans.map(function(f){return f.n+(f.s?' (since '+f.s+')':'')}).join(', '))+'">'+(pf?'⭐ ':'')+esc(x.school)+'<b>'+x.n+'</b></span>'}).join('')}
+ function load(i){if(i>=srcs.length)return show(null);fetch(srcs[i],{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(show).catch(function(){load(i+1)})}
+ load(0);setInterval(function(){srcs[0]=srcs[0].replace(/t=\d+/,'t='+Date.now());load(0)},120000)})();
 draw();
 </script>
 </body></html>

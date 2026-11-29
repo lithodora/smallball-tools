@@ -351,6 +351,58 @@ function botName_(p, me) {
   return '🏷️ Done: SBTC tournaments now show you as **' + esc_(nm) + '**.\n-# Pages update on their next refresh. `/name name:reset` goes back to your SmallBall owner name.';
 }
 
+// ===================== 🏈 SmallBall College Football Playoff: fans =====================
+// /fan in Discord declares the school you root for. It's locked once saved (delete the row on the Fans tab to undo one).
+// Declared fans get first dibs on their school's squad. The page shows how many fans each school has (docs/playoff/fans.json).
+const FAN_COLS_ = ['DiscordID', 'Discord', 'School', 'Since', 'Declared'];
+const CFB_SCHOOLS_ = ["Alabama", "Arkansas", "Auburn", "Florida", "Georgia", "Kentucky", "LSU", "Ole Miss", "Mississippi State", "Missouri", "Oklahoma", "South Carolina", "Tennessee", "Texas", "Texas A&M", "Vanderbilt", "Illinois", "Indiana", "Iowa", "Maryland", "Michigan", "Michigan State", "Minnesota", "Nebraska", "Northwestern", "Ohio State", "Oregon", "Penn State", "Purdue", "Rutgers", "UCLA", "USC", "Washington", "Wisconsin", "Arizona", "Arizona State", "Baylor", "BYU", "Cincinnati", "Colorado", "Houston", "Iowa State", "Kansas", "Kansas State", "Oklahoma State", "TCU", "Texas Tech", "UCF", "Utah", "West Virginia", "Boston College", "California", "Clemson", "Duke", "Florida State", "Georgia Tech", "Louisville", "Miami", "NC State", "North Carolina", "Pittsburgh", "SMU", "Stanford", "Syracuse", "Virginia", "Virginia Tech", "Wake Forest", "Notre Dame", "Boise State", "Oregon State", "Washington State", "Fresno State", "San Diego State", "UNLV", "Air Force", "Army", "Navy", "Tulane", "Memphis", "South Florida", "North Texas", "UTSA", "Liberty", "James Madison", "Appalachian State", "Coastal Carolina", "Marshall", "Toledo", "Western Michigan", "Miami (OH)", "Georgia State", "Texas State", "Hawaii", "Utah State", "Colorado State", "New Mexico", "Nevada", "Wyoming", "San Jose State", "Louisiana", "Troy", "South Alabama", "Southern Miss", "UAB", "Rice", "Temple", "East Carolina", "Charlotte", "FAU", "FIU", "Western Kentucky", "Middle Tennessee", "Jacksonville State", "Sam Houston", "New Mexico State", "Kennesaw State", "UConn", "UMass", "Buffalo", "Ohio", "Bowling Green", "Kent State", "Akron", "Ball State", "Central Michigan", "Eastern Michigan", "Northern Illinois", "Arkansas State", "Old Dominion", "Georgia Southern", "Louisiana Tech", "UTEP", "Tulsa", "Delaware", "Missouri State"];
+function cfbSchool_(s) {
+  const t = norm_(s).replace(/[*_`~|<>@#\[\]\\]/g, '').replace(/\s+/g, ' ').trim();
+  const al = { 'miami (fl)': 'Miami', 'the u': 'Miami', 'bama': 'Alabama', 'ut': 'Texas', 'uga': 'Georgia', 'osu': 'Ohio State', 'tamu': 'Texas A&M', 'ole miss': 'Ole Miss', 'pitt': 'Pittsburgh', 'nd': 'Notre Dame', 'tech': 'Texas Tech', 'ttu': 'Texas Tech', 'iu': 'Indiana', 'wake': 'Wake Forest' };
+  return CFB_SCHOOLS_.find((x) => lc_(x) === lc_(t)) || al[lc_(t)] || t;
+}
+function fanName_(uid, fallback) {
+  const set = sbtcNames_()[uid]; if (set) return set;
+  try { const c = myClubs_(uid)[0]; if (c) { const o = sbOwner_(c.ClubID); if (o) return o; } } catch (e) { }
+  return norm_(fallback) || 'A fan';
+}
+function botFan_(p, me) {
+  const want = norm_(p.school), since = norm_(p.since).replace(/[*_`~|<>@#\[\]\\]/g, '').slice(0, 24);
+  const find = (t) => t.rows.find((r) => norm_(r.DiscordID).replace(/[^\d]/g, '') === me.uid);
+  const mine = find(readTable_('Fans', FAN_COLS_));
+  if (!want) return mine ? '🏈 You\'re a declared **' + esc_(mine.School) + '** fan' + (norm_(mine.Since) ? ' (since ' + esc_(mine.Since) + ')' : '') + '. Locked in.'
+    : '🙋 You haven\'t declared a school yet. `/fan school:<your school>` (add `since:` if you like). Real fans get first dibs on their school in the SmallBall College Football Playoff.';
+  const sc = cfbSchool_(want);
+  if (sc.length < 2 || sc.length > 40) fail_('That doesn\'t look like a school name. Try again, like `/fan school:Tennessee`.');
+  if (mine) {
+    if (lc_(mine.School) === lc_(sc)) return '🏈 Already locked in: you\'re a **' + esc_(mine.School) + '** fan.';
+    fail_('You already declared **' + esc_(mine.School) + '**, and declarations are locked. If that was a mistake, ask the commish.');
+  }
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let n = 0;
+  try {
+    const t = readTable_('Fans', FAN_COLS_);
+    if (find(t)) fail_('You already declared a school.');
+    appendRow_(t, { DiscordID: me.uid, Discord: me.name, School: sc, Since: since, Declared: now_() });
+    try { t.sh.getRange('A:A').setNumberFormat('@'); } catch (e) { }
+    n = t.rows.filter((r) => lc_(r.School) === lc_(sc)).length + 1;
+  } finally { lock.releaseLock(); }
+  log_('discord:' + me.uid, 'Fan', sc + (since ? ' (since ' + since + ')' : ''));
+  try { publishFans_(); } catch (e) { }
+  const known = CFB_SCHOOLS_.some((x) => x === sc);
+  return '🙋 Locked in: you\'re a **' + esc_(sc) + '** fan' + (since ? ' (since ' + esc_(since) + ')' : '') + '. ' + (n === 1 ? 'You\'re the first one! 🎉' : 'That makes **' + n + '** ' + esc_(sc) + ' fans.') +
+    '\nIf ' + esc_(sc) + ' makes the field, you get first dibs on its squad.' + (known ? '' : '\n-# We didn\'t recognize that name, so it was saved as typed. Tell the commish if it needs fixing.');
+}
+// docs/playoff/fans.json: fans per school (display names only, never Discord IDs).
+function publishFans_() {
+  const rows = readTable_('Fans', FAN_COLS_).rows.filter((r) => norm_(r.School)), by = {};
+  rows.forEach((r) => { const k = norm_(r.School); (by[k] = by[k] || []).push({ n: fanName_(norm_(r.DiscordID).replace(/[^\d]/g, ''), r.Discord), s: norm_(r.Since) }); });
+  const schools = Object.keys(by).map((k) => ({ school: k, n: by[k].length, fans: by[k] })).sort((a, b) => b.n - a.n || a.school.localeCompare(b.school));
+  return withSlot_(null, () => ghPut_('docs/playoff/fans.json', JSON.stringify({ updated: Date.now(), total: rows.length, schools }), '🏈 Fans: ' + rows.length + ' declared'));
+}
+// Menu: republish the fans list (after editing the Fans tab by hand).
+function adminPublishFans() { withUi_(() => { publishFans_(); return '🏈 Fans list published.'; }); }
+
 // ===================== The form =====================
 // Each form's sign-ups go to its own tournament.
 function onTourneyFormSubmit(e) {
@@ -510,6 +562,7 @@ function botRun_(p) {
   if (p.action === 'myclubs') return botMyClubs_(p, me);
   if (p.action === 'account') return botAccount_(me);
   if (p.action === 'name') return botName_(p, me);
+  if (p.action === 'fan') return botFan_(p, me);
   fail_('Unknown command.');
 }
 // The tournament: the one whose channel this is, else the one named, else the only one taking sign-ups.
@@ -1473,6 +1526,7 @@ function onOpen() {
     .addItem('🤖 Discord bot keys (token + shared secret)', 'adminBotKeys')
     .addItem('🏆 Post the Sign me up button (bot)', 'adminBotPostButton')
     .addItem('🪪 Post the My SBTC Account panel (bot)', 'adminBotPostJoin')
+    .addItem('🏈 Republish the CFB Playoff fans list', 'adminPublishFans')
     .addItem('🤖 Add / refresh the slash commands', 'adminBotRegister')
     .addItem('🤖 Discord bot set-up checklist', 'adminBotHelp')
     .addItem('🧪 Practice round (Scramble box-score test)', 'adminPracticeRound')
