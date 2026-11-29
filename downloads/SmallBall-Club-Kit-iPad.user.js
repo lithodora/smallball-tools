@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.55.0
+// @version      1.56.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.55.0";   // filled in by the build
+  const KIT_VERSION = "1.56.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1303,6 +1303,11 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.56.0", d: "Nov 29", items: [
+      "📺 Watching a game is now a dashboard: two big wings run from the screen edge right up to the park's picture, over the blurred strips beside it, as tall as the player and sized to your screen.",
+      "📡 SmallCast's video board tops the left wing and its play by play tops the right. Each wing turns between panels (◀ ▶ or the tabs): final scores and standings on the left, your clubs and the Hill ladder on the right.",
+      "🧰 Radio, Skins, Multiview, Add this game, Share and Club Kit Settings move into a toolbar at the bottom of the left wing. Hill and tournament cards stay off the watch page.",
+    ] },
     { v: "1.55.0", d: "Nov 29", items: [
       "📡 Fixed: Around the league didn't show at 100% on most screens. Now it always shows: beside the player when there's room (bigger screens, or zoom out), otherwise in a strip right under it. It works with SmallCast in any spot.",
       "⛰️ The Hold the Hill ladder has its own panel (◀ ▶ for the Farm), with your clubs highlighted.",
@@ -2333,6 +2338,7 @@ const SBX_TABLET = true;
   const CAST_ABBR = { "1b": "1B", "2b": "2B", "3b": "3B", hr: "HR", k: "K", bb: "BB", hbp: "HBP", dp: "DP" };
   const castShort = (e) => CAST_ABBR[e.p.k] || (e.p.k === "out" ? (/fly/i.test(e.p.how) ? "F" : /line/i.test(e.p.how) ? "L" : /pop/i.test(e.p.how) ? "P" : /ground/i.test(e.p.how) ? "G" : "out") + e.p.pos : "out");
   function castTick() {
+    document.documentElement.classList.toggle("sbx-watch", onWatch());   // watching a game: no Hill or tournament cards (the dashboard has the Hill)
     if (!on("cast") || !onWatch()) { if (CAST) { document.getElementById("sbx-cast")?.remove(); document.getElementById("sbx-kk")?.remove(); CAST = null; } document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); return; }
     const pl = document.getElementById("playlog"); if (!pl) return;
     const gid = Number(new URLSearchParams(location.search).get("watch") || new URLSearchParams(location.search).get("game") || 0);
@@ -2422,7 +2428,7 @@ const SBX_TABLET = true;
     try {
       const g = await getJSON(`/games/${gid}`, true);   // who's playing and where, never the score
       if (!CAST || CAST.gid !== gid) return;
-      CAST.meta = { kind: g.kind || "", aid: g.away_team_id, hid: g.home_team_id, away: g.away_name || "", home: g.home_name || "" };
+      CAST.meta = { kind: g.kind || "", aid: g.away_team_id, hid: g.home_team_id, away: g.away_name || "", home: g.home_name || "", park: g.park_id };
       // Coming in: each club's last 10 and the season series, from games played before this one.
       const rec = async (tid) => { const d = await getJSON(`/games/all?club=${tid}`, true); return (d.rows || []).filter((r) => r.game_id < gid && r.finished_at && (r.home_team_id === tid || r.away_team_id === tid)).sort((a, b) => b.game_id - a.game_id); };
       const [ra, rh] = await Promise.all([rec(CAST.meta.aid).catch(() => []), rec(CAST.meta.hid).catch(() => [])]);
@@ -2437,7 +2443,7 @@ const SBX_TABLET = true;
   function castStyle() {
     if (document.getElementById("sbx-cast-css")) return;
     const s = document.createElement("style"); s.id = "sbx-cast-css";
-    setTimeout(() => { s.textContent += "\n" + s.textContent.split("\n").filter((l) => l.startsWith("#sbx-cast ")).map((l) => l.replace(/#sbx-cast (?=[.a-z])/g, ".sbx-gut ")).join("\n"); }, 0);   // the wings wear SmallCast's look
+    setTimeout(() => { s.textContent += "\n" + s.textContent.split("\n").filter((l) => l.startsWith("#sbx-cast ")).map((l) => l.replace(/#sbx-cast (?=[.a-z])/g, ".sbx-gut ")).join("\n") + "\n" + s.textContent.split("\n").filter((l) => l.startsWith("#sbx-cast.jumbo ")).map((l) => l.replace(/#sbx-cast\.jumbo /g, ".sbx-gut .wcast ")).join("\n"); }, 0);   // the wings wear SmallCast's look
     s.textContent = `
 #sbx-cast{margin:14px auto 28px;max-width:1200px;background:#0b1220;color:#e5e7eb;border:1px solid #1e293b;border-radius:16px;padding:12px 16px 14px;font:13px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #sbx-cast .ch{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -2505,6 +2511,21 @@ const SBX_TABLET = true;
 .sbx-gut .cll{display:flex;align-items:center;gap:6px;margin-top:4px}.sbx-gut .l10{display:inline-flex;gap:2px}.sbx-gut .l10 i{font:900 9px/14px system-ui;width:14px;text-align:center;border-radius:3px;font-style:normal;color:#fff;background:#475569}.sbx-gut .l10 i.w{background:#16a34a}.sbx-gut .l10 i.l{background:#dc2626}
 .sbx-gut .clc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sbx-gut .ch{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#1e293b;color:#cbd5e1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .sbx-gut .ch.pro{background:#3b2a05;color:#fde68a}.sbx-gut .ch.hill{background:#3f0d16;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
+html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
+html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
+#sbx-cast.sbx-indash{display:none!important}
+.sbx-gut.sbx-dash{padding:10px;gap:8px;border-radius:14px;background:linear-gradient(#0b1220f2,#070b14f5);backdrop-filter:blur(6px)}
+.sbx-dash .box.wcast{padding:0!important;background:none!important;border:0!important;flex:none}.sbx-dash .wcast .jt-wing{border-radius:10px;padding:8px 11px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.sbx-dash .wcast .jt-l{align-items:center;text-align:center}.sbx-dash .wcast .jt-show{font-size:30px}.sbx-dash .wcast .jt-bat b{font-size:16px}
+.sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:thin;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
+.sbx-dash .wpbp .jt-top{display:flex;align-items:center;gap:6px}.sbx-dash .wpbp .cpl button{all:unset;cursor:pointer;font-size:11px;padding:1px 4px;border-radius:5px;opacity:.6}.sbx-dash .wpbp .cpl button.on,.sbx-dash .wpbp .cpl button:hover{opacity:1;background:#1e293b}
+.sbx-dash .wtabs{display:flex;align-items:center;gap:6px;flex:none}.sbx-dash .wt-n{display:flex;gap:4px;flex:1;min-width:0}
+.sbx-dash .wt-n button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:#111a2e;color:#94a3b8;white-space:nowrap;box-shadow:inset 0 0 0 1px #1e293b}.sbx-dash .wt-n button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
+.sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:thin;animation:sbxLg .4s ease}
+.sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
+.sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
+.sbx-dash .wtools button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 11.5px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b;white-space:nowrap}
+.sbx-dash .wtools button:hover{background:#1e293b}.sbx-dash .wtools button i{font-style:normal}.sbx-dash .wtools button.on{background:linear-gradient(135deg,#991b1b,#ef4444)}.sbx-dash .wtools button.gold{background:#facc15;color:#1b1300;box-shadow:none}
 .sbx-gut .box.lg{animation:sbxLg .5s ease}@keyframes sbxLg{from{opacity:.3}to{opacity:1}}
 .sc-logo{display:inline-flex;align-items:center;gap:3px;font:900 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;vertical-align:middle}
 .sc-logo svg{width:1.45em;height:1.45em;margin-right:2px;filter:drop-shadow(0 0 4px rgba(255,194,61,.45))}
@@ -2717,20 +2738,22 @@ const SBX_TABLET = true;
     }
     const plBtns = `<span class="cpl">${[["below", "⬇"], ["float", "🪟"], ["board", "🏟"], ["jumbo", "📺"]].map(([k, l]) => `<button type="button" data-cplace="${k}" class="${place === k ? "on" : ""}" title="${{ below: "Below the player", float: "Float beside it", board: "Under the scoreboard", jumbo: "Jumbotron: both sides of the scoreboard" }[k]}">${l}</button>`).join("")}</span>`;
     if (place === "jumbo") {
-      castWings(A, H, ls, situ, staff, cin, tabs, pane);
       // Left wing: the video board (big plays, crowd prompts) or who's up; right wing: the last few plays.
       const cur = C.batter ? `${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)} ${(day[C.batter] || []).map(pillOf).join("")}` : "";
       const J = C.jumbo && Date.now() < C.jumbo.until ? C.jumbo : null, n = Math.max(2, Math.floor((B.h - 24 - (el.dataset.jl === "left" ? B.pl : B.pr)) / 17));
       const brand = !J && Math.floor(Date.now() / 1000) % 30 < 5;   // every 30 seconds the video board shows the SmallCast card
       const left = J ? `<div class="jt-show jt-${J.k}">${esc(J.txt)}</div>` : brand ? `<div class="jt-brand">${castLogo("big")}<div class="jt-tag">EVERY PITCH · NO SPOILERS</div></div>`
         : `<div class="jt-bat">${C.final ? `<div class="jt-lbl">FINAL</div><b>${esc(A)} ${C.score[0]} · ${esc(H)} ${C.score[1]}</b>` : cur ? `<div class="jt-lbl">NOW BATTING</div><b>${cur}</b>` : `<div class="jt-lbl">📡 SMALLCAST</div><b>${esc(A)} at ${esc(H)}</b>`}<div class="jt-k">K: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · ⚡${C.fast} mph` : ""}</div></div>`;
+      const pbp = evs.slice(-14).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>';
+      if (castWings(A, { l: left, pbp, plBtns }) === "dash") { el.innerHTML = ""; el.classList.add("sbx-indash"); return; }
+      el.classList.remove("sbx-indash");
       const jl = el.dataset.jl || "both", wl = `<div class="jt-wing jt-l">${left}</div>`;
       el.innerHTML = (jl === "right" ? `<div></div>${wl}` : jl === "left" ? wl : `${wl}<div></div>`) + `<div class="jt-wing jt-r"><div class="jt-top">${castLogo("sm")}<span class="jt-lbl">PLAY BY PLAY</span>${plBtns}</div>${evs.slice(-n).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>'}</div>` + (jl === "left" ? "<div></div>" : "");
       el.classList.toggle("jt-one", jl !== "both");
       return;
     }
     if (place === "board") {
-      castWings(A, H, ls, situ, staff, cin, tabs, pane);
+      castWings(A); el.classList.remove("sbx-indash");
       const last = evs[evs.length - 1], cur = C.batter ? `${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)} ${(day[C.batter] || []).map(pillOf).join("")}` : "";
       // What the board leaves out: who's up and how his day's gone, the last few plays, the strikeouts.
       const more = fold, recent = evs.slice(-(more ? 12 : 4)).reverse();
@@ -2740,7 +2763,7 @@ const SBX_TABLET = true;
         `<div class="ob-k">Strikeouts pitched: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · fastest ${C.fast} mph` : ""}</div>`;
       return;
     }
-    castWings(place === "float" ? null : A);   // above or below: the league strip still shows (it's about other games)
+    el.classList.remove("sbx-indash"); castWings(place === "float" ? null : A);   // above or below: the league strip still shows (it's about other games)
     el.innerHTML = head + `<div class="body"><div class="grid"><div><div class="box">${ls}${situ}${staff}</div>${cin}</div><div class="box">${tabs}${pane}</div></div></div>`;
   }
   // 📡 SmallCast wings: when SmallCast lives in the picture (Jumbotron or With the board), the empty page beside the
@@ -2753,7 +2776,7 @@ const SBX_TABLET = true;
   // they sit in a strip right under the player instead, so they always show. They never cover SmallBall's own
   // side column (Bases, Player, highlights). Every club name opens its page in a new tab.
   const SBX_SITE = "https://slipnsliders.github.io/smallball-tools/", SBTC_DISCORD = "https://discord.gg/6GR4nPe9h", SUPPORT_URL = "https://paypal.me/slipnsliders";
-  const ROT = { lg: 0, ad: 0, hl: 0, hold: {} };   // where each carousel is; a ◀ ▶ tap holds that one still for 40 seconds
+  const ROT = { lg: 0, ad: 0, hl: 0, wl: 0, wr: 0, hold: {} };   // where each carousel is; a ◀ ▶ tap holds that one still for 40 seconds
   const WING_PANES = {
     sc: () => `<div class="box grow" id="sbx-lg-sc">${lgScores()}</div>`,
     lg: () => `<div class="box lg" id="sbx-lg">${lgHtml()}</div>`,
@@ -2763,6 +2786,9 @@ const SBX_TABLET = true;
   };
   function wingClick(e) {
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
+    const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    const wt = e.target.closest("[data-wtab]"); if (wt) { e.preventDefault(); const [sd, j] = wt.dataset.wtab.split(":"); ROT["w" + sd] = +j; ROT.hold["w" + sd] = Date.now(); wingsRepaint("w" + sd); return; }
+    const pl = e.target.closest("[data-cplace]"); if (pl) { const sc = document.querySelector(`#sbx-cast [data-cplace="${pl.dataset.cplace}"]`); if (sc) { sc.click(); return; } try { localStorage.setItem(CAST_PLACE, pl.dataset.cplace); } catch (_) {} if (CAST) { CAST.sig = ""; castPaint(); } return; }
     const ar = e.target.closest("[data-rot]"); if (!ar) return;
     e.preventDefault(); const [k, dir] = ar.dataset.rot.split(":"); ROT[k] += dir === "n" ? 1 : -1; ROT.hold[k] = Date.now(); wingsRepaint(k);
   }
@@ -2773,70 +2799,83 @@ const SBX_TABLET = true;
     if (before ? w.parentNode !== parent || w.nextSibling !== before : w.parentNode !== parent) parent.insertBefore(w, before || null);
     return w;
   }
-  // Some parks' pictures are squarer than the player (Home field, Homerun stadium, Jurassic Park…), so SmallBall
-  // draws them with black bars left and right. The side panels may cover those bars, never the park: the kit reads
-  // the field's own pixels and only counts a bar when both sides are the same width and solid near-black top to
-  // bottom (letterboxing always is). Anything else, or a canvas it can't read, counts as all stadium.
-  const WFIT = { k: "", at: 0, v: 0 };
-  function wingBar(cv) {
-    const k = cv.width + "x" + cv.height;
-    if (WFIT.k === k && Date.now() - WFIT.at < 5000) return WFIT.v;
-    WFIT.k = k; WFIT.at = Date.now(); WFIT.v = 0;
-    try {
-      const W = 290, H = Math.max(60, Math.round(W * cv.height / Math.max(1, cv.width))), t = document.createElement("canvas"); t.width = W; t.height = H;
-      const g = t.getContext("2d", { willReadFrequently: true }); g.drawImage(cv, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data;
-      const dark = (x) => { let n = 0, ok = 0; for (let y = 2; y < H - 2; y += 2) { const i = (y * W + x) * 4, L = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; n++; if (d[i + 3] > 200 && L < 26) ok++; } return ok >= n * 0.985; };
-      let a = 0, b = 0; while (a < W * 0.3 && dark(a)) a++; while (b < W * 0.3 && dark(W - 1 - b)) b++;
-      const lit = !dark(Math.round(W / 2));   // a blank (unreadable) canvas reads as all dark: then no bars
-      if (lit && a >= W * 0.02 && Math.abs(a - b) <= Math.max(2, W * 0.012)) WFIT.v = Math.max(0, (Math.min(a, b) - 2) / W);
-    } catch (_) {}
-    return WFIT.v;
+
+  // 📺 The watch-page dashboard. The player draws each park's picture at full height and fills what's left beside
+  // it with a blurred copy; the wings cover that blur and the empty page out to the screen edge, as tall as the
+  // player. Left: SmallCast's video board, a rotating panel (final scores · standings), SBTC spots and the toolbar
+  // (Radio, Skins, Multiview, Add game, Share, Settings). Right: play by play and a rotating panel (your clubs ·
+  // the Hill ladder). Too little room even so (very narrow window): a strip under the player instead.
+  const WPAN = { l: [["sc", "📰 Final scores"], ["lg", "📊 Standings"]], r: [["cl", "🧢 Your clubs"], ["hl", "⛰️ The Hill"]] };
+  function wingPanel(side) {
+    const P = WPAN[side], n = P.length, i = mod(ROT["w" + side] || 0, n), [k, label] = P[i];
+    return `<div class="wtabs"><span class="wt-n">${P.map(([, lb], j) => `<button type="button" data-wtab="${side}:${j}" class="${j === i ? "on" : ""}">${lb}</button>`).join("")}</span>${arrows("w" + side, "", n, i).replace(/<span class="lg-dots">[\s\S]*?<\/span>/, "")}</div>` + WING_PANES[k]().replace('class="box', 'class="box wp');
   }
-  function castWings(A) {
+  function wingTools() {
+    const has = (id) => !!document.getElementById(id), q = document.getElementById("tk-qthis"), radio = document.getElementById("sbx-radio-launch");
+    const b = [["sbx-radio-launch", "📻", "Radio", radio && radio.classList.contains("on") ? "on" : ""], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"],
+      ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
+    return `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}</div>`;
+  }
+  // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
+  // enough to fill the width instead, so it has no blur at the sides)
+  function picEdges(r0) {
+    const park = CAST && CAST.meta && CAST.meta.park, [aw, ah] = SKIN_SIZE[park] || [800, 600];
+    const w = Math.min(r0.width, r0.height * aw / ah), L = r0.left + (r0.width - w) / 2;
+    return { L: L + 3, R: L + w - 3 };
+  }
+  function castWings(A, cast) {
     const sw = document.querySelector(".stage-wrap"), r0 = sw && sw.getBoundingClientRect();
-    // the park picture's own edges: the player box less any letterbox bars
-    const cv = sw && sw.querySelector("canvas#stage"), bar = cv && r0 && r0.width > 300 ? wingBar(cv) * r0.width : 0;
-    let L = r0 ? r0.left + bar : 0, Rr = r0 ? r0.right - bar : 0;
-    // SmallCast's Jumbotron and the stadium board can reach into the bars: stop at them too
-    if (bar) for (const el of [document.getElementById("sbx-cast"), sw.querySelector(".sb")]) { const b = el && el.offsetWidth ? el.getBoundingClientRect() : null;
-      if (b && b.bottom > r0.top && b.top < r0.bottom) { L = Math.max(r0.left, Math.min(L, b.left)); Rr = Math.min(r0.right, Math.max(Rr, b.right)); } }
-    const r = r0 && { left: L, right: Rr, top: r0.top, height: r0.height, width: Rr - L, bar };
-    const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); };
-    if (A == null || !on("castwings") || !r || r.width < 300) return gone();
-    const vw = document.documentElement.clientWidth || innerWidth;
-    // SmallBall's side column sits right of the player; when it shows, the right wing starts past it
+    const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); document.documentElement.classList.remove("sbx-wdash"); return "none"; };
+    if (A == null || !on("castwings") || !r0 || r0.width < 300) return gone();
+    const vw = document.documentElement.clientWidth || innerWidth, pe = picEdges(r0);
+    // SmallBall's side column, when it shows to the right of the player, stays clear
     const side = document.querySelector(".main > .side"), sr = side && side.offsetWidth && getComputedStyle(side).display !== "none" ? side.getBoundingClientRect() : null;
-    const rightEdge = sr && sr.left >= r0.right - 4 ? Math.max(r0.right, sr.right) : r.right;
-    const gapL = r.left - 16, gapR = vw - rightEdge - 16, MIN = 200;
-    const fill = (w, keys) => { const h = keys.map((k) => WING_PANES[k]()).join(""); if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; } };
-    if (gapL >= MIN && gapR >= MIN) {
-      document.getElementById("sbx-cw-strip")?.remove();
-      // Laid out for a 360px panel, scaled to the room: never below ~75% (narrower instead), never above 120%.
-      for (const [id, gap, keys, head] of [["sbx-cw-l", gapL, ["sc", "ad"], `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div>`],
-        ["sbx-cw-r", gapR, ["lg", "hl", "cl"], `<div class="cw-h">📊 <span>STANDINGS · THE HILL · YOUR CLUBS</span></div>`]]) {
-        const w = wingBox(id, "sbx-gut", document.body);
-        let BASE = 360, sc = Math.min(1.2, gap / BASE);
-        if (sc < 0.8) { sc = Math.max(0.74, Math.min(0.8, gap / 270)); BASE = Math.floor(gap / sc); }
-        const left = id === "sbx-cw-l" ? r.left - 8 - BASE * sc : rightEdge + 8;
-        const st = `left:${(left + scrollX).toFixed(1)}px;top:${(r.top + scrollY).toFixed(1)}px;width:${BASE}px;height:${(r.height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
-        if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
-        const h = head + keys.map((k) => WING_PANES[k]()).join(""); if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
+    const sideL = sr && sr.left >= r0.right - 4 && sr.height > 40 ? sr : null;
+    const zone = { l: [8, pe.L - 6], r: [sideL ? sideL.right + 8 : pe.R + 6, vw - 8] };
+    if (sideL) zone.r[0] = Math.max(zone.r[0], sideL.right + 8);
+    // the player's own controls in the blur (speed, size, live badge…) stay uncovered: the wing stops above or below them
+    const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] };
+    for (const el of sw.querySelectorAll("button, a, input, select, [id], [class*='ctrl'], [class*='speed']")) {
+      if (el.id === "rv-share" || el.closest("#sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
+      const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.width > r0.width * 0.5 || getComputedStyle(el).visibility === "hidden") continue;
+      for (const k of ["l", "r"]) {
+        if (b.right <= zone[k][0] || b.left >= zone[k][1]) continue;
+        const c = cap[k], mid = (r0.top + r0.bottom) / 2;
+        if (b.top > mid) { if (b.top - 6 - c[0] > r0.height * 0.6) c[1] = Math.min(c[1], b.top - 6); }
+        else if (c[1] - (b.bottom + 6) > r0.height * 0.6) c[0] = Math.max(c[0], b.bottom + 6);
       }
-      return;
     }
-    // Not enough room beside the player: one strip right under it, four columns (two on a narrow window).
-    document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove();
-    const main = sw.closest(".main") || sw.parentNode, host = main.parentNode, cast = document.getElementById("sbx-cast");
-    const after = cast && main.nextElementSibling === cast ? cast : main;   // SmallCast set Below keeps its spot right under the player
+    const wL = zone.l[1] - zone.l[0], wR = zone.r[1] - zone.r[0];
+    if (wL >= 150 && wR >= 150) {
+      document.getElementById("sbx-cw-strip")?.remove();
+      document.documentElement.classList.add("sbx-wdash");
+      const C = cast || null;
+      for (const [id, k, head] of [["sbx-cw-l", "l", (C ? `<div class="box wcast"><div class="jt-wing jt-l">${C.l}</div></div>` : `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div>`)],
+        ["sbx-cw-r", "r", (C ? `<div class="box wcast wpbp"><div class="jt-wing jt-r"><div class="jt-top">${castLogo("sm")}<span class="jt-lbl">PLAY BY PLAY</span>${C.plBtns || ""}</div><div class="wpbp-l">${C.pbp}</div></div></div>` : `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span></div>`)]]) {
+        const w = wingBox(id, "sbx-gut sbx-dash", document.body), width = zone[k][1] - zone[k][0], top = cap[k][0], height = cap[k][1] - cap[k][0];
+        // laid out for a 340px panel and scaled to the room (between 62% and 125%); narrower than that, it reflows
+        let BASE = 340, sc = width / BASE; if (sc > 1.25) { sc = 1.25; BASE = width / sc; } if (sc < 0.62) { sc = 0.62; BASE = width / sc; }
+        const st = `left:${(zone[k][0] + scrollX).toFixed(1)}px;top:${(top + scrollY).toFixed(1)}px;width:${BASE.toFixed(1)}px;height:${(height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
+        if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
+        const h = head + wingPanel(k) + (k === "l" ? WING_PANES.ad() + wingTools() : "");
+        if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
+      }
+      return C ? "dash" : "side";
+    }
+    // Not enough room even over the blur: one strip right under the player.
+    document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); document.documentElement.classList.remove("sbx-wdash");
+    const main = sw.closest(".main") || sw.parentNode, host = main.parentNode, cst = document.getElementById("sbx-cast");
+    const after = cst && main.nextElementSibling === cst ? cst : main;
     const w = wingBox("sbx-cw-strip", "sbx-gut sbx-strip", host, after.nextSibling);
     const cols = `<div class="st-col">${WING_PANES.sc()}</div><div class="st-col">${WING_PANES.lg()}${WING_PANES.hl()}</div><div class="st-col">${WING_PANES.cl()}</div><div class="st-col">${WING_PANES.ad()}</div>`;
-    const h = `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span><em>Zoom out (Ctrl −) to move these beside the game</em></div><div class="st-grid">${cols}</div>`;
+    const h = `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span><em>Widen the window or zoom out (Ctrl −) to move these beside the game</em></div><div class="st-grid">${cols}</div>`;
     if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
     if (w.style.cssText) w.style.cssText = "";
+    return "strip";
   }
   function wingsRepaint(k) {
     const map = { lg: ["sbx-lg", lgHtml], ad: ["sbx-ad", adHtml], cl: ["sbx-cl", clHtml], sc: ["sbx-lg-sc", lgScores], hl: ["sbx-hl", hillHtml] };
+    if (k === "wl" || k === "wr") { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } return; }
     for (const key of k ? [k] : Object.keys(map)) { const [id, fn] = map[key], el = document.getElementById(id); if (el) el.innerHTML = fn(); }
   }
   // zooming fires resize; the player can also change size on its own (sidebars, the cast moving), so watch it too
@@ -2989,6 +3028,7 @@ const SBX_TABLET = true;
     if (!held("lg")) { ROT.lg++; wingsRepaint("lg"); } }, 12000);
   setInterval(() => { if (Date.now() - (ROT.hold.ad || 0) >= 40000) { ROT.ad++; wingsRepaint("ad"); } }, 10000);
   setInterval(() => { wingsRepaint("cl"); wingsRepaint("sc"); wingsRepaint("hl"); }, 15000);
+  setInterval(() => { if (!document.getElementById("sbx-cw-l")) return; let ch = false; for (const k of ["wl", "wr"]) if (Date.now() - (ROT.hold[k] || 0) >= 60000) { ROT[k] = (ROT[k] || 0) + 1; ch = true; } if (ch) wingsRepaint("wl"); }, 20000);   // each wing turns to its next panel every 20 s (a tap holds it a minute)
   setInterval(() => { try { castTick(); } catch (_) {} }, 1000);
 
   // 🎯 The player bug: click a man in the trainer and a small floating card shows his skills, this session's gains
