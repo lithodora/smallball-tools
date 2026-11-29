@@ -13,7 +13,7 @@ Every SBTC tournament page (the ballpark bracket, the golf Scramble, and anythin
    - Every phase ends with the **Your club** picker (`picker(list)`) and the page's own **next-step card** (`<div class="mine">`). The card always answers "what do I do now?" in one bold line ("👉 Your move: …"), with a big `playBtn(me, opp, 'Start the game')` when there's an action.
 4. **What's live now:** the matches being played right now as full-width cards (ballpark: "On the field now"; Scramble: "The draw"). The player's own match gets `.me` / `.k-me` (green outline, "⭐ YOURS").
 5. **The full bracket / roster / standings.**
-6. **Rules** (folded `<details id="rules">`).
+6. **Rules / How it works** (`<details id="rules" open>`: open by default, players can fold it).
 7. Updated time in the footer.
 
 ## Rules of thumb
