@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.57.1
+// @version      1.58.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.57.1";   // filled in by the build
+  const KIT_VERSION = "1.58.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1302,6 +1302,13 @@ const SBX_MOBILE = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.58.0", d: "Nov 29", items: [
+      "📰 Scores that matter to you: instead of every game in SmallBall, the left wing shows the 10 finals that involve your clubs, tournament games, your rivals, and clubs in your ProLeague, star list or the Hill. Each one says why it's there.",
+      "⚔️ New Rivals panel: the clubs yours meet most this season, your record against each, the last result, and your 😈 Nemesis and 🍰 Favorite victim.",
+      "🏆 New Tourneys panel next to your clubs and the Hill: every open tournament in its own colors, with status, format, star range, clubs in, prizes, which of your clubs are in, and Sign up and Bracket buttons.",
+      "⭐ The star lists rank clubs like SmallBall's own lists (by stars, with owners and records), and your club cards say where you sit, e.g. \"8★ list #6 of 52\".",
+      "💬 A new SBTC Discord spot joins the ads.",
+    ] },
     { v: "1.57.1", d: "Nov 29", items: [
       "📺 Both wings are the same height now, and a short panel (a small Hill ladder, a couple of clubs) no longer leaves the wing half empty: the wing's other panel fills the rest.",
       "✏️ Edit layout is always on screen: a gold button in each wing's header, and a glowing tab on the screen's left edge in the other layouts.",
@@ -2575,6 +2582,27 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash #sbx-hl{border-top:3px solid #e11d48;background:repeating-linear-gradient(-45deg,rgba(225,29,72,.06) 0 6px,transparent 6px 14px),linear-gradient(180deg,#24090f,#0d0b12)!important}
 .sbx-dash #sbx-cl{border-top:3px solid #14b8a6;background:radial-gradient(rgba(94,234,212,.07) 1px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,#062120,#0a1118)!important}
 .sbx-dash #sbx-lg-sc h4,.sbx-dash #sbx-lg-sc h4 *{color:#93c5fd}.sbx-dash #sbx-lg h4,.sbx-dash #sbx-lg h4 span{color:#fcd34d}.sbx-dash #sbx-hl h4,.sbx-dash #sbx-hl h4 span{color:#fda4af}.sbx-dash #sbx-cl h4{color:#5eead4}
+.sbx-gut table.sc-t tr.why td{padding:0 4px 5px!important;border-bottom:1px solid #16213a;font-size:10px;color:#64748b}.sbx-gut tr.why span{font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:999px}.sbx-gut tr.why i{font-style:normal;margin-left:4px}
+.sbx-gut table.sc-t tr:not(.why):not(.tgb) td{border-bottom:0;padding-top:5px}
+.sbx-dash #sbx-tr{border-top:3px solid #8b5cf6;background:radial-gradient(120% 50% at 100% 0%,rgba(139,92,246,.14),transparent 60%),repeating-linear-gradient(45deg,rgba(196,181,253,.035) 0 1px,transparent 1px 10px),linear-gradient(180deg,#160f2e,#0b0c18)!important}
+.sbx-dash #sbx-rv{border-top:3px solid #f97316;background:repeating-linear-gradient(135deg,rgba(249,115,22,.05) 0 3px,transparent 3px 11px),linear-gradient(180deg,#22120a,#0e0b10)!important}
+.sbx-dash #sbx-tr h4{color:#c4b5fd}.sbx-dash #sbx-rv h4{color:#fdba74}
+.sbx-gut .tr-c{font-size:10px;margin-left:6px;padding:2px 7px;border-radius:999px;background:#8b5cf6;color:#fff;letter-spacing:0}
+.sbx-gut .tr-none{text-align:center;color:#94a3b8;padding:18px 6px;line-height:1.6}.sbx-gut .tr-none a{color:#c4b5fd;font-weight:800;text-decoration:none}
+.sbx-gut .trc{position:relative;margin-top:8px;border-radius:12px;padding:10px 12px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--t1) 38%,#0b1220),color-mix(in srgb,var(--t2) 26%,#0b1220));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t1) 55%,transparent),0 4px 14px rgba(0,0,0,.3)}
+.sbx-gut .trc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--t1),var(--t2))}
+.sbx-gut .trc-t{font:900 14px/1.25 system-ui,sans-serif;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.sbx-gut .tr-s{display:inline-block;margin:5px 0 3px;font:900 10px/1 system-ui,sans-serif;letter-spacing:.06em;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff}.sbx-gut .tr-s.live{background:#dc2626}.sbx-gut .tr-s.su{background:#16a34a}
+.sbx-gut .trc-m{font-size:11.5px;color:#e2e8f0;opacity:.9;margin-top:2px}.sbx-gut .trc-me{margin-top:5px;font-size:11.5px;color:#fde68a}
+.sbx-gut .trc-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sbx-gut .trc-b a{font:800 11px/1 system-ui,sans-serif;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none}.sbx-gut .trc-b a.go{background:#facc15;color:#1b1300}
+.sbx-gut .rv-sub{font-size:11px;color:#94a3b8;margin:-2px 0 6px}
+.sbx-gut .rvr{border-radius:10px;padding:7px 10px;margin-top:6px;background:rgba(255,255,255,.035);border-left:3px solid #64748b}.sbx-gut .rvr.up{border-left-color:#16a34a}.sbx-gut .rvr.dn{border-left-color:#dc2626}
+.sbx-gut .rvr-t{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13px;min-width:0}.sbx-gut .rvr-t a.lg-a{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sbx-gut .rv-rec{margin-left:auto;font:900 14px/1 system-ui,sans-serif;flex:none}.sbx-gut .rvr.up .rv-rec{color:#4ade80}.sbx-gut .rvr.dn .rv-rec{color:#f87171}
+.sbx-gut .rv-tag{flex:none;font:900 9.5px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px}.sbx-gut .rv-tag.nem{background:#7f1d1d;color:#fecaca}.sbx-gut .rv-tag.vic{background:#14532d;color:#bbf7d0}
+.sbx-gut .rvr-m{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#94a3b8;margin-top:3px}.sbx-gut .rvr-m span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbx-gut .rv-last{flex:none;font-weight:800}.sbx-gut .rv-last.w{color:#4ade80}.sbx-gut .rv-last.l{color:#f87171}
+.sbx-ad.ad-dc{background:linear-gradient(135deg,#5865f2,#1e1b4b 75%),#1e1b4b}.sbx-ad.ad-dc .ad-s b{color:#fde68a}
 .sbx-dash .box.wp.fitc{flex:0 1 auto!important}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
 .sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:thin;animation:sbxLg .4s ease}
 .sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
@@ -2854,6 +2882,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     hl: () => `<div class="box hl" id="sbx-hl">${hillHtml()}</div>`,
     cl: () => `<div class="box grow" id="sbx-cl">${clHtml()}</div>`,
     ad: () => `<div class="box ad-box" id="sbx-ad">${adHtml()}</div>`,
+    tr: () => `<div class="box grow" id="sbx-tr">${trHtml()}</div>`,
+    rv: () => `<div class="box grow" id="sbx-rv">${rvHtml()}</div>`,
   };
   function wingClick(e) {
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
@@ -2876,7 +2906,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // player. Left: SmallCast's video board, a rotating panel (final scores · standings), SBTC spots and the toolbar
   // (Radio, Skins, Multiview, Add game, Share, Settings). Right: play by play and a rotating panel (your clubs ·
   // the Hill ladder). Too little room even so (very narrow window): a strip under the player instead.
-  const WPAN = { l: [["sc", "📰 Final scores"], ["lg", "📊 Standings"]], r: [["cl", "🧢 Your clubs"], ["hl", "⛰️ The Hill"]] };
+  const WPAN = { l: [["sc", "📰 Scores"], ["lg", "📊 Standings"], ["rv", "⚔️ Rivals"]], r: [["cl", "🧢 Clubs"], ["hl", "⛰️ Hill"], ["tr", "🏆 Tourneys"]] };
   // A short panel (a 6-club Hill ladder, two clubs) leaves the wing half empty: the wing's other panel fills the rest.
   function wingFill(w, k) {
     const wp = w.querySelector(".box.wp"); if (!wp) return;
@@ -2885,11 +2915,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const used = [...wp.children].reduce((n, c) => n + c.offsetHeight, 0) + 24;
     if (used > wp.clientHeight - 150) return;
     const P = WPAN[k], cur = P[mod(ROT["w" + k] || 0, P.length)][0];
-    const others = P.map((x) => x[0]).filter((x) => x !== cur); if (!others.length) return;
+    const ci = P.findIndex((x) => x[0] === cur), others = P.length > 1 ? [P[(ci + 1) % P.length][0]] : []; if (!others.length) return;
     wp.classList.add("fitc");
     wp.insertAdjacentHTML("afterend", others.map((x) => WING_PANES[x]().replace('class="box', 'class="box wfill')).join(""));
   }
-  const WP_COL = { sc: "#3b82f6", lg: "#f59e0b", cl: "#14b8a6", hl: "#e11d48" };
+  const WP_COL = { sc: "#3b82f6", lg: "#f59e0b", cl: "#14b8a6", hl: "#e11d48", tr: "#8b5cf6", rv: "#f97316" };
   function wingPanel(side) {
     const P = WPAN[side], n = P.length, i = mod(ROT["w" + side] || 0, n), [k, label] = P[i];
     return `<div class="wtabs"><span class="wt-n">${P.map(([, lb], j) => `<button type="button" data-wtab="${side}:${j}" class="${j === i ? "on" : ""}" style="--tc:${WP_COL[P[j][0]]}">${lb}</button>`).join("")}</span>${arrows("w" + side, "", n, i).replace(/<span class="lg-dots">[\s\S]*?<\/span>/, "")}</div>` + WING_PANES[k]().replace('class="box', 'class="box wp');
@@ -3041,7 +3071,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return "strip";
   }
   function wingsRepaint(k) {
-    const map = { lg: ["sbx-lg", lgHtml], ad: ["sbx-ad", adHtml], cl: ["sbx-cl", clHtml], sc: ["sbx-lg-sc", lgScores], hl: ["sbx-hl", hillHtml] };
+    const map = { lg: ["sbx-lg", lgHtml], ad: ["sbx-ad", adHtml], cl: ["sbx-cl", clHtml], sc: ["sbx-lg-sc", lgScores], hl: ["sbx-hl", hillHtml], tr: ["sbx-tr", trHtml], rv: ["sbx-rv", rvHtml] };
     if (k === "wl" || k === "wr") { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } return; }
     for (const key of k ? [k] : Object.keys(map)) { const [id, fn] = map[key], el = document.getElementById(id); if (el) el.innerHTML = fn(); }
   }
@@ -3060,7 +3090,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function lgLoad() {
     if (LG.busy || Date.now() - LG.at < 300000) return;
     LG.busy = true;
-    Promise.all([getJSON("/season").catch(() => null), getJSON("/games/all").catch(() => null), liveGet("docs/tournaments/index.json").catch(() => null), LIVE.H && Date.now() - (LIVE.Hat || 0) < 120000 ? null : liveGet("docs/hill/board.json").catch(() => null)])
+    const gamesN = async () => { let rows = [], next = null; for (let p = 0; p < 4; p++) { const d = await getJSON("/games/all" + (next ? "?before=" + encodeURIComponent(next) : "")).catch(() => null); if (!d || !d.rows) break; rows = rows.concat(d.rows); next = d.next; if (!next) break; } return { rows }; };
+    Promise.all([getJSON("/season").catch(() => null), gamesN(), liveGet("docs/tournaments/index.json").catch(() => null), LIVE.H && Date.now() - (LIVE.Hat || 0) < 120000 ? null : liveGet("docs/hill/board.json").catch(() => null)])
       .then(([sn, ga, ti, hb]) => { if (hb) { LIVE.H = hb; LIVE.Hat = Date.now(); } if (sn) LG.season = sn; if (ga && ga.rows) LG.games = ga.rows; if (ti && ti.list) LG.tour = ti.list; LG.at = Date.now(); })
       .finally(() => { LG.busy = false; });
   }
@@ -3112,14 +3143,53 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       `<div class="tc-m">${tName(N.tag.a)} <i>vs</i> ${tName(N.tag.z)}</div><div class="tc-f"><span>${esc(N.tag.lbl)}${N.dl ? " · play by " + esc(new Date(N.dl).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) : ""}</span><span class="tc-go">🗂️ Bracket</span></div></a>`);
     return out.length ? `<div class="tcards">${out.join("")}</div>` : "";
   }
-  // Final scores from around the league: only finals 30+ minutes old (long since aired), never the game you're watching.
+  // 📰 Scores that matter to you: not every game in SmallBall, only finals (30+ minutes old, no spoilers) involving
+  // your clubs, tournament games, your rivals, and clubs that share a league, a star list or the Hill with yours.
+  // Each one says why it's there.
+  function rvData() {
+    const ids = clubList().map(String), own = new Set(ids.concat([...ownIds()])), R = {};
+    for (const id of ids) {
+      const tid = Number(id), mine = String((CLW.prof[id] || {}).name || "").replace(/\s*-XsT-\s*$/, "");
+      for (const g of CLW.games[id] || []) {
+        const home = g.home_team_id === tid, oid = String(home ? g.away_team_id : g.home_team_id); if (own.has(oid)) continue;
+        const a = home ? g.home_runs : g.away_runs, b = home ? g.away_runs : g.home_runs, res = a > b ? "w" : a < b ? "l" : "t";
+        const r = R[oid] = R[oid] || { id: oid, name: home ? g.away_name : g.home_name, w: 0, l: 0, t: 0, n: 0, last: null, by: {} };
+        r[res]++; r.n++; r.by[mine] = (r.by[mine] || 0) + 1;
+        if (!r.last || String(g.finished_at) > String(r.last.at)) r.last = { at: g.finished_at, res, a, b };
+      }
+    }
+    return R;
+  }
+  function scoreWhy() {
+    const W = {}, put = (id, score, tag) => { id = String(id); if (!W[id] || W[id].s < score) W[id] = { s: score, tag }; };
+    const ids = clubList().map(String), S = LG.season;
+    ids.forEach((id) => clLoad(id));
+    for (const id of ids) {
+      const tid = Number(id), p = CLW.prof[id];
+      if (S && S.pro) for (const lv of Object.keys(S.pro)) if ((S.pro[lv] || []).some((r) => r.team_id === tid)) (S.pro[lv] || []).forEach((r) => put(r.team_id, 50, `🏆 PL${lv}`));
+      const tier = p && p.stars != null ? Math.max(1, Math.ceil(p.stars / 10)) : 0, L = tier ? lgStars(tier) : null;
+      if (L) { const j = L.findIndex((r) => r.team_id === tid); L.forEach((r, k) => { if (j < 0 || Math.abs(k - j) <= 12) put(r.team_id, 30, `⭐ ${tier}★ list`); }); }
+    }
+    for (const V of [LIVE.H, LIVE.H && LIVE.H.farm]) if (V && V.ladder) (V.ace ? [V.ace] : []).concat(V.ladder).forEach((q) => put(q.clubId, 40, V === LIVE.H ? "⛰️ Hill" : "🌱 Farm"));
+    for (const r of Object.values(rvData())) if (r.n >= 2) put(r.id, 60, `⚔️ Rival`);
+    ids.forEach((id) => put(id, 100, "🧢 Yours"));
+    return W;
+  }
   function lgScores() {
     lgLoad(); brLoad();
-    const gid = CAST ? CAST.gid : 0, cut = Date.now() - 30 * 60000;
-    const g = LG.games.filter((x) => x.game_id !== gid && x.finished_at && Date.parse(x.finished_at) < cut && x.kind !== "exhibition").slice(0, 20);
-    return tourOnAir() + `<h4>📰 Final scores</h4>` + (g.length ? `<table class="lg-t">${g.map((x) => { const aw = x.away_runs > x.home_runs, T = tourOf(x);
+    const gid = CAST ? CAST.gid : 0, cut = Date.now() - 30 * 60000, W = scoreWhy();
+    const pool = LG.games.filter((x) => x.game_id !== gid && x.finished_at && Date.parse(x.finished_at) < cut && x.kind !== "exhibition");
+    const rated = pool.map((x) => { const T = tourOf(x), a = W[String(x.away_team_id)], h = W[String(x.home_team_id)];
+      let s = Math.max(a ? a.s : 0, h ? h.s : 0), tag = (a && h ? (a.s >= h.s ? a : h) : a || h || {}).tag || "";
+      if (T) { s = Math.max(s, 90); tag = ""; } if (a && h && a.tag === h.tag && tag && !/Yours/.test(tag)) s += 5;   // both clubs in it
+      return { x, T, s, tag }; }).filter((r) => r.s > 0);
+    rated.sort((p, q) => q.s - p.s || String(q.x.finished_at).localeCompare(String(p.x.finished_at)));
+    const show = rated.slice(0, 10).sort((p, q) => String(q.x.finished_at).localeCompare(String(p.x.finished_at)));
+    return tourOnAir() + `<h4>📰 Scores that matter to you</h4>` + (show.length ? `<table class="lg-t sc-t">${show.map(({ x, T, tag }) => { const aw = x.away_runs > x.home_runs;
       const row = `<tr class="${T ? "tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><td class="lg-k">${T ? T.icon : x.kind === "pro" ? "PRO" : "BIG"}</td><td class="${aw ? "w" : ""}">${teamA(x.away_team_id, x.away_name)}</td><td class="lg-sc">${x.away_runs}</td><td class="lg-sc">${x.home_runs}</td><td class="${aw ? "" : "w"}">${teamA(x.home_team_id, x.home_name)}</td></tr>`;
-      return T ? row + `<tr class="tgb" style="${tStyle(T)}"><td colspan="5"><a href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(T.name)}${T.lbl ? " · " + esc(T.lbl) : ""}</a></td></tr>` : row; }).join("")}</table><div class="muted lg-f">Finals from 30+ minutes ago: nothing still on the air.</div>` : '<div class="muted">Loading scores…</div>');
+      return T ? row + `<tr class="tgb" style="${tStyle(T)}"><td colspan="5"><a href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(T.name)}${T.lbl ? " · " + esc(T.lbl) : ""}</a></td></tr>`
+        : row + `<tr class="why"><td></td><td colspan="4"><span>${tag}</span> <i>${esc(new Date(x.finished_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</i></td></tr>`; }).join("")}</table><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
+      : `<div class="muted">${LG.at ? "No finals from your corner of SmallBall in the last stretch." : "Loading scores…"}</div>`);
   }
   function lgHtml() {
     lgLoad();
@@ -3131,6 +3201,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return hd("🏆 ProLeague · " + names[lv]) + (S && S.pro && S.pro[lv] ? tbl(S.pro[lv], (r) => `<td class="lg-s">${r.wins}–${r.losses}</td><td class="lg-s lg-d">${r.runs_for - r.runs_against > 0 ? "+" : ""}${r.runs_for - r.runs_against}</td>`) : wait); }
     if (k === "big") return hd("📈 BigLeague top 10") + (S && S.big ? tbl(S.big, (r) => `<td class="lg-s">${r.wins}–${r.losses}</td><td class="lg-s lg-d">${r.star10 ? r.star10 + "★" : ""}</td>`) : wait);
     const st = +k.slice(4), L = lgStars(st);
+    if (L) { const N = L.length, mine = ownIds();
+      return hd(`⭐ ${st}★ list · top 10 of ${N}`) + (N ? `<table class="lg-t">${L.slice(0, 10).map((r, j) => `<tr class="${mine.has(String(r.team_id)) ? "me" : ""}"><td class="lg-r">${j + 1}</td><td>${teamA(r.team_id, r.name)}${r.owner_nick ? `<span class="lg-o">${esc(r.owner_nick)}</span>` : ""}</td><td class="lg-s" style="color:${tierColor(st)}">${r.stars}</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td></tr>`).join("")}</table><div class="muted lg-f">Ranked by stars, like SmallBall's ${st}★ list (${(st - 1) * 10 + 1}–${st * 10} stars).</div>` : '<div class="muted">No clubs here yet.</div>'); }
     return hd(`⭐ ${st}★ league · top 10`) + (L ? (L.length ? tbl(L.slice(0, 10), (r) => `<td class="lg-s" style="color:${tierColor(Math.ceil((r.stars || 0) / 10))}">${((r.stars || 0) / 10).toFixed(1)}★</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td>`) : '<div class="muted">No clubs here yet.</div>') : wait);
   }
   // ⛰️ The Hold the Hill ladder, always on hand (◀ ▶ flips to the 🌱 Farm Hill). ⚔️ = in a challenge right now.
@@ -3142,6 +3214,43 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const busy = (nm) => (V.charges || []).some((c) => (c.ch === nm || c.df === nm) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
     const rows = (V.ace ? [V.ace] : []).concat(V.ladder);
     return `<h4 class="lg-h"><span>${title} ladder</span>${n > 1 ? arrows("hl", "", n, i) : ""}</h4><table class="lg-t">` + rows.map((p) => `<tr class="${mine.has(String(p.clubId)) ? "me" : ""}"><td class="lg-r">${Number(p.rank) === 0 ? "♠" : p.rank}</td><td>${teamA(p.clubId, p.club || p.name)}<span class="lg-o">${esc(p.name)}</span></td><td class="lg-sc">${busy(p.name) ? "⚔️" : ""}</td><td class="lg-s lg-d">${p.w}–${p.l}</td></tr>`).join("") + `</table><a class="cl-open" href="${SBX_SITE}hill/${i ? "#farm" : ""}" target="_blank" rel="noopener">Full leaderboard ↗</a>`;
+  }
+  // 🏆 Every open tournament, each in its own colors: status, format, who can play, prizes, your entries, buttons.
+  function trHtml() {
+    lgLoad(); brLoad();
+    const L = (LG.tour || []).filter((t) => t.status !== "done").sort((a, b) => (a.status === "live" ? -1 : 0) - (b.status === "live" ? -1 : 0) || (a.start || 9e15) - (b.start || 9e15));
+    if (!LG.at) return '<h4>🏆 Tournaments</h4><div class="muted">Loading…</div>';
+    if (!L.length) return `<h4>🏆 Tournaments</h4><div class="tr-none">No tournaments open right now.<br><a href="${SBTC_DISCORD}" target="_blank" rel="noopener">💬 The next one is announced in the SBTC Discord ↗</a></div>`;
+    const when = (ms) => ms ? new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+    const mine = ownIds();
+    return `<h4>🏆 Tournaments <span class="tr-c">${L.length} open</span></h4>` + L.map((t) => {
+      const B = CLW.br[t.slug], D = B && B.D, scr = /scramble|stroke/.test((D && D.fmt) || t.fmt || ""), col = tourColor(t.slug, scr);
+      const ents = D ? (D.entrants || []).concat(...(D.matches || []).flatMap((m) => [m.a, m.z])).filter(Boolean) : [];
+      const meIn = [...new Set(ents.flatMap((e) => (e.clubs && e.clubs.length ? e.clubs : [e])).filter((c) => mine.has(String(c.id))).map((c) => String(c.n || "").replace(/\s*-XsT-\s*$/, "")))];
+      const st = t.status === "live" ? `<span class="tr-s live">🔴 Live now</span>` : t.status === "signups" ? `<span class="tr-s su">📝 Sign-ups open${t.signupClose ? " · close " + esc(when(t.signupClose)) : ""}</span>` : `<span class="tr-s">⏳ ${esc(t.status || "Coming up")}</span>`;
+      const fmt = { double: "Double elimination", single: "Single elimination", scramble: "Scramble", stroke: "Stroke play" }[t.fmt] || t.fmt || "";
+      return `<div class="trc" style="${tStyle({ col })}"><div class="trc-t">${scr ? "⛳" : "🏆"} ${esc(t.name)}</div>${st}` +
+        `<div class="trc-m">${[t.stars, t.kinds, fmt].filter(Boolean).map(esc).join(" · ")}${t.start && t.status !== "live" ? ` · starts <b>${esc(when(t.start))}</b>` : ""}</div>` +
+        `<div class="trc-m">👥 ${t.clubs || 0} club${t.clubs === 1 ? "" : "s"} in${t.prizes ? ` · 🎁 ${esc(String(t.prizes).slice(0, 70))}` : " · pays Brawl Bucks"}</div>` +
+        (meIn.length ? `<div class="trc-me">🧢 You're in: <b>${meIn.map(esc).join(", ")}</b></div>` : "") +
+        `<div class="trc-b">${t.status === "signups" && t.form ? `<a class="go" href="${esc(t.form)}" target="_blank" rel="noopener">✍️ Sign up</a>` : ""}<a href="${esc(t.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">🗂️ ${t.status === "live" ? "Live bracket" : "Tournament page"}</a></div></div>`;
+    }).join("");
+  }
+  // ⚔️ Your rivalries: the clubs your clubs meet most this season, your record against each, and the last result.
+  function rvHtml() {
+    const ids = clubList().map(String); if (!ids.length) return '<h4>⚔️ Your rivalries</h4><div class="muted">Pick your clubs in ⚙ to see them here.</div>';
+    ids.forEach((id) => clLoad(id));
+    const R = rvData();
+    const list = Object.values(R).filter((r) => r.n >= 2).sort((x, y) => y.n - x.n || String(y.last.at).localeCompare(String(x.last.at))).slice(0, 12);
+    if (!list.length) return `<h4>⚔️ Your rivalries</h4><div class="muted">${Object.keys(CLW.games).length ? "No club has met yours twice yet this season." : "Loading your games…"}</div>`;
+    const pct = (r) => (r.w + r.t / 2) / r.n, big = list.filter((r) => r.n >= 3);
+    const nem = big.slice().sort((x, y) => pct(x) - pct(y) || y.n - x.n)[0], vic = big.slice().sort((x, y) => pct(y) - pct(x) || y.n - x.n)[0];
+    return `<h4>⚔️ Your rivalries</h4><div class="rv-sub">This season: the clubs yours meet most</div>` + list.map((r) => {
+      const top = Object.entries(r.by).sort((x, y) => y[1] - x[1])[0][0], lead = r.w > r.l ? "up" : r.w < r.l ? "dn" : "ev";
+      const tag = nem && r === nem && pct(r) < 0.5 ? `<span class="rv-tag nem">😈 Nemesis</span>` : vic && r === vic && pct(r) > 0.5 ? `<span class="rv-tag vic">🍰 Favorite victim</span>` : "";
+      return `<div class="rvr ${lead}"><div class="rvr-t">${teamA(r.id, r.name)}${tag}<span class="rv-rec">${r.w}–${r.l}${r.t ? "–" + r.t : ""}</span></div>` +
+        `<div class="rvr-m"><span>${r.n} games${Object.keys(r.by).length > 1 ? " · mostly" : ""} vs ${esc(top)}</span><span class="rv-last ${r.last.res}">Last: ${r.last.res.toUpperCase()} ${r.last.a}–${r.last.b}</span></div></div>`;
+    }).join("");
   }
   // 📣 SBTC spots, one at a time: Hold the Hill, the Farm, every tournament that's open or live, the Playoff, the kit.
   function adList() {
@@ -3155,6 +3264,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         s: [T.stars, T.kinds, T.fmt === "double" ? "double elimination" : T.fmt === "single" ? "single elimination" : T.fmt].filter(Boolean).map(esc).join(" · ") + (T.prizes ? "<br>🎁 " + esc(String(T.prizes).slice(0, 110)) + (String(T.prizes).length > 110 ? "…" : "") : " · pays Brawl Bucks"),
         b: T.status === "live" ? "🗂️ Live bracket" : "🗂️ Tournament page", b2: T.status !== "live" && T.form ? ["✍️ Sign up", T.form] : ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-cfb", url: SBX_SITE + "playoff/", t: "🏈 THE SMALLBALL COLLEGE FOOTBALL PLAYOFF", l: "4-club squads play on real playoff game days. Real fans get first dibs on their school.", s: "Type <b>/fan</b> in the SBTC Discord to claim yours", b: "🏈 Preview", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
+    ads.push({ c: "ad-dc", url: SBTC_DISCORD, t: "💬 THE SBTC DISCORD", l: "Where SmallBall's tool club hangs out: the Hill, tournaments, the sportsbook and the CFB Playoff, all run by slash commands.", s: "<b>/join</b> the Hill · <b>/fan</b> your school · <b>/challenges</b> · <b>/bracket</b> · live game calls and Bell alerts", b: "💬 Join the server" });
     ads.push({ c: "ad-kit", url: SBX_SITE + "club-kit/", t: "🧰 TELL A FRIEND: THE CLUB KIT", l: "Club cards, squad colors, box scores, SmallCast and all of this, free.", s: "Chrome, phone and iPad editions", b: "🧰 Get the Club Kit", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     return ads;
   }
@@ -3210,7 +3320,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (pro) chips.push(`<span class="ch pro">🏆 PL${pro.lv} #${pro.j + 1} · ${pro.r.wins}–${pro.r.losses}</span>`);
     else if (p.league_id > 0) chips.push(`<span class="ch pro">🏆 ${esc(p.league_name || "ProLeague")}</span>`);
     if (tier) { const L = lgStars(tier), j = L ? L.findIndex((r) => r.team_id === tid) : -1;
-      chips.push(`<span class="ch">⭐ ${tier}★ league ${L ? (j >= 0 ? "#" + (j + 1) : "outside the top " + L.length) : "…"}</span>`); }
+      chips.push(`<span class="ch">⭐ ${tier}★ list ${L ? (j >= 0 ? "#" + (j + 1) + " of " + L.length : "unranked") : "…"}</span>`); }
     const bigj = S && S.big ? S.big.findIndex((r) => r.team_id === tid) : -1; if (bigj >= 0) chips.push(`<span class="ch pro">📈 BigLeague top 10: #${bigj + 1}</span>`);
     // the Hill and the Farm
     for (const [V, ic] of [[LIVE.H, "⛰️ Hill"], [LIVE.H && LIVE.H.farm, "🌱 Farm"]]) {
@@ -3238,7 +3348,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   setInterval(() => { const t = Date.now(), held = (k) => t - (ROT.hold[k] || 0) < 40000;
     if (!held("lg")) { ROT.lg++; wingsRepaint("lg"); } }, 12000);
   setInterval(() => { if (Date.now() - (ROT.hold.ad || 0) >= 40000) { ROT.ad++; wingsRepaint("ad"); } }, 10000);
-  setInterval(() => { wingsRepaint("cl"); wingsRepaint("sc"); wingsRepaint("hl"); }, 15000);
+  setInterval(() => { for (const k of ["cl", "sc", "hl", "tr", "rv"]) wingsRepaint(k); }, 15000);
   setInterval(() => { if (!document.getElementById("sbx-cw-l")) return; let ch = false; for (const k of ["wl", "wr"]) if (Date.now() - (ROT.hold[k] || 0) >= 60000) { ROT[k] = (ROT[k] || 0) + 1; ch = true; } if (ch) wingsRepaint("wl"); }, 20000);   // each wing turns to its next panel every 20 s (a tap holds it a minute)
   setInterval(() => { try { castTick(); } catch (_) {} }, 1000);
 
