@@ -403,6 +403,193 @@ function publishFans_() {
 // Menu: republish the fans list (after editing the Fans tab by hand).
 function adminPublishFans() { withUi_(() => { publishFans_(); return '🏈 Fans list published.'; }); }
 
+// ===================== 🏈 SmallBall College Football Playoff: squads, games, the reveal =====================
+// CFB Games tab: one row per game (GameID, Event, Label, SchoolA, SchoolB, Kickoff as "yyyy-MM-dd HH:mm" Mountain time, or TBA).
+// Squads tab: one row per club on a school's squad for an event. A squad is 4 clubs, at most 3 from one owner (so 2+ owners),
+// and an owner reps one school per event. In the playoff, a declared fan can take a walk-on's spot until squads lock.
+// The window opens 24 hours before air time and squads lock then; quarters go by stars (Q1 #4 v #4 … Q4 #1 v #1).
+// Air time is 1 hour before the real kickoff: the four quarter games are found on SmallBall, scored and posted to the channel.
+const CFB_GAME_COLS_ = ['GameID', 'Event', 'Label', 'SchoolA', 'SchoolB', 'Kickoff', 'Status', 'Result'];
+const CFB_SQ_COLS_ = ['Event', 'School', 'DiscordID', 'Discord', 'ClubID', 'Club', 'Stars', 'Role', 'Joined'];
+const CFB_CHANNEL_DEFAULT_ = '1576637522719543317';
+const CFB_WINDOW_MS_ = 24 * 36e5, CFB_AIR_EARLY_MS_ = 60 * 60000;
+const cfbUid_ = (r) => norm_(r.DiscordID).replace(/[^\d]/g, '');
+function cfbKick_(v) {
+  if (v instanceof Date) return v.getTime();
+  const s = norm_(v); if (!s || /tba/i.test(s)) return 0;
+  try { return Utilities.parseDate(s, 'America/Denver', 'yyyy-MM-dd HH:mm').getTime(); } catch (e) { return 0; }
+}
+function cfbTimes_(g) { const k = cfbKick_(g.Kickoff); return k ? { kick: k, air: k - CFB_AIR_EARLY_MS_, open: k - CFB_AIR_EARLY_MS_ - CFB_WINDOW_MS_ } : { kick: 0, air: 0, open: 0 }; }
+const cfbLocked_ = (g) => { const t = cfbTimes_(g); return !!(norm_(g.Status) || (t.open && Date.now() >= t.open)); };
+function cfbGames_() { return readTable_('CFB Games', CFB_GAME_COLS_); }
+function cfbSquads_() { return readTable_('Squads', CFB_SQ_COLS_); }
+function cfbSquad_(rows, ev, school) { return rows.filter((r) => norm_(r.Event) === ev && lc_(r.School) === lc_(school)).sort((a, b) => new Date(a.Joined) - new Date(b.Joined)); }
+function cfbFanOf_(uid) { try { const r = readTable_('Fans', FAN_COLS_).rows.find((x) => cfbUid_(x) === uid); return r ? norm_(r.School) : ''; } catch (e) { return ''; } }
+// A club's name, stars (0-10) and SmallBall owner from its public profile.
+function cfbClub_(id) {
+  const ck = sbCookie_(), q = UrlFetchApp.fetch('https://play.smallball.com/teams/' + id + '/profile', { muteHttpExceptions: true, headers: ck ? { Accept: 'application/json', Cookie: ck } : { Accept: 'application/json' } });
+  if (q.getResponseCode() !== 200) fail_('SmallBall has no club ' + id + '. Check the number on the club page.');
+  const p = JSON.parse(q.getContentText());
+  return { id: String(id), name: norm_(p.name) || 'Club ' + id, stars: p.stars == null ? '' : Math.round(Number(p.stars)) / 10, owner: norm_(p.owner_nick) };
+}
+const cfbLine_ = (r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '` ' + (norm_(r.Stars) !== '' ? r.Stars + '★' : '') + ' · ' + esc_(fanName_(cfbUid_(r), r.Discord)) + (norm_(r.Role) === 'fan' ? ' 🙋' : ' 🎒');
+function cfbRoster_(rows, ev, school) {
+  const sq = cfbSquad_(rows, ev, school);
+  return '**' + esc_(school) + '** (' + sq.length + '/4)' + (sq.length ? '\n' + sq.map((r) => '> ' + cfbLine_(r)).join('\n') : '\n> *no clubs yet*');
+}
+
+// /squad: join (school + club), leave (club + leave:true), or show yours.
+function botSquad_(p, me) {
+  const want = norm_(p.school), clubId = norm_(p.club).replace(/[^\d]/g, ''), leave = String(p.leave) === 'true';
+  const G = cfbGames_().rows.filter((g) => norm_(g.GameID));
+  if (!G.length) fail_('No SmallBall College Football Playoff games are set up yet.');
+  if (leave) {
+    if (!clubId) fail_('Which club? `/squad club:<club ID> leave:True`');
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    let gone = null;
+    try {
+      const t = cfbSquads_(), row = t.rows.find((r) => cfbUid_(r) === me.uid && norm_(r.ClubID) === clubId && !G.some((g) => norm_(g.Event) === norm_(r.Event) && [lc_(g.SchoolA), lc_(g.SchoolB)].indexOf(lc_(r.School)) >= 0 && cfbLocked_(g)));
+      if (!row) fail_('Club ' + clubId + ' isn\'t on an open squad of yours (squads lock when the 24-hour window opens).');
+      t.sh.deleteRow(row._row); gone = row;
+    } finally { lock.releaseLock(); }
+    log_('discord:' + me.uid, 'Squad', 'left ' + gone.School + ' (' + clubId + ')'); try { publishCfb_(); } catch (e) { }
+    return '👋 ' + esc_(gone.Club) + ' left the **' + esc_(gone.School) + '** squad.';
+  }
+  if (!want) {   // show
+    const mine = cfbSquads_().rows.filter((r) => cfbUid_(r) === me.uid);
+    if (!mine.length) return '🏈 You\'re not on a squad yet. `/squad school:<school> club:<club ID>` joins one.\nOpen schools: ' + G.filter((g) => !cfbLocked_(g)).map((g) => esc_(g.SchoolA) + ', ' + esc_(g.SchoolB)).join(', ') + '.';
+    const all = cfbSquads_().rows, seen = {};
+    return mine.filter((r) => { const k = r.Event + '|' + lc_(r.School); if (seen[k]) return false; seen[k] = 1; return true; })
+      .map((r) => { const g = G.find((x) => norm_(x.Event) === norm_(r.Event) && [lc_(x.SchoolA), lc_(x.SchoolB)].indexOf(lc_(r.School)) >= 0); const t = g ? cfbTimes_(g) : {};
+        return '🏈 ' + (g ? esc_(g.Label) + ' · ' : '') + cfbRoster_(all, norm_(r.Event), norm_(r.School)) + (t.air ? '\n-# Window opens ' + ts_(t.open) + ' · airs ' + ts_(t.air) : ''); }).join('\n\n');
+  }
+  const school = cfbSchool_(want);
+  const g = G.filter((x) => !cfbLocked_(x) && [lc_(x.SchoolA), lc_(x.SchoolB)].indexOf(lc_(school)) >= 0)[0];
+  if (!g) fail_('**' + esc_(school) + '** isn\'t in an open game right now. Open schools: ' + (G.filter((x) => !cfbLocked_(x)).map((x) => esc_(x.SchoolA) + ', ' + esc_(x.SchoolB)).join(', ') || 'none') + '.');
+  const ev = norm_(g.Event), sc = lc_(g.SchoolA) === lc_(school) ? norm_(g.SchoolA) : norm_(g.SchoolB);
+  if (!clubId) return cfbRoster_(cfbSquads_().rows, ev, sc) + '\n-# Join with `/squad school:' + sc + ' club:<club ID>`.';
+  const info = cfbClub_(clubId), fanOf = cfbFanOf_(me.uid), isFan = lc_(fanOf) === lc_(sc);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let bumped = null, n = 0;
+  try {
+    const t = cfbSquads_(), evRows = t.rows.filter((r) => norm_(r.Event) === ev);
+    const on = evRows.find((r) => norm_(r.ClubID) === clubId);
+    if (on) fail_(esc_(info.name) + ' is already on the **' + esc_(on.School) + '** squad.');
+    const other = evRows.find((r) => cfbUid_(r) === me.uid && lc_(r.School) !== lc_(sc));
+    if (other) fail_('You\'re already repping **' + esc_(other.School) + '** this round. One school per owner (`/squad club:<id> leave:True` first).');
+    const sq = cfbSquad_(t.rows, ev, sc);
+    if (sq.filter((r) => cfbUid_(r) === me.uid).length >= 3) fail_('Max 3 of your clubs on one squad: every squad needs at least 2 owners.');
+    if (sq.length >= 4) {
+      const walk = sq.filter((r) => norm_(r.Role) !== 'fan' && cfbUid_(r) !== me.uid).pop();
+      if (ev !== 'warmup' && isFan && walk) { t.sh.deleteRow(walk._row); bumped = walk; }
+      else fail_('The **' + esc_(sc) + '** squad is full (4/4).' + (ev !== 'warmup' && !isFan ? '' : ev === 'warmup' ? ' Pick another school: it\'s the warm-up, anybody can rep anyone.' : ' It\'s all fans already.'));
+    }
+    appendRow_(t, { Event: ev, School: sc, DiscordID: me.uid, Discord: me.name, ClubID: clubId, Club: info.name, Stars: info.stars, Role: isFan ? 'fan' : 'walk-on', Joined: now_() });
+    try { t.sh.getRange('E:E').setNumberFormat('@'); t.sh.getRange('C:C').setNumberFormat('@'); } catch (e) { }
+    n = sq.length + (bumped ? 0 : 1);
+  } finally { lock.releaseLock(); }
+  try { saveClub_(me, clubId, info.name, info.stars); } catch (e) { }
+  log_('discord:' + me.uid, 'Squad', 'joined ' + sc + ' with ' + clubId + (bumped ? ' (bumped ' + bumped.ClubID + ')' : ''));
+  try { publishCfb_(); } catch (e) { }
+  if (bumped) try { cfbSend_('🙋 <@' + cfbUid_(bumped) + '>: a **' + esc_(sc) + '** fan took ' + esc_(bumped.Club) + '\'s walk-on spot. Fans first! Pick another school with `/squad`.', true); } catch (e) { }
+  const t2 = cfbTimes_(g);
+  return '🏈 ' + esc_(info.name) + ' joined **' + esc_(sc) + '** as a ' + (isFan ? 'fan 🙋' : 'walk-on 🎒') + ' for the ' + esc_(g.Label) + '. Squad: **' + n + '/4**.' +
+    (n >= 4 ? ' Full! 🔒' : '') + (t2.open ? '\n-# Squads lock ' + ts_(t2.open) + ' (the 24-hour window opens). Your quarter is set by stars then.' : '\n-# Kickoff TBA: the window opens 25 hours before it.');
+}
+
+// Post to #🏈・cfb-playoff as the bot (through the Worker). ping = let the @mentions notify.
+function cfbSend_(content, ping) {
+  const pr = botProps_(), worker = norm_(pr.getProperty('BOT_WORKER_URL')) || 'https://smallball-bot.bamafan425.workers.dev', ch = norm_(pr.getProperty('CFB_CHANNEL')) || CFB_CHANNEL_DEFAULT_;
+  const r = UrlFetchApp.fetch(worker.replace(/\/$/, '') + '/send', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ secret: norm_(pr.getProperty('BOT_SECRET')), channel_id: ch, body: { content: String(content).slice(0, 1990), allowed_mentions: { parse: ping ? ['users'] : [] } } }) });
+  if (r.getResponseCode() !== 200) log_('system', 'CFB post failed', r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+}
+
+// The first finished BigLeague game between two clubs inside [from, to].
+function cfbFind_(a, b, from, to) {
+  let rows = []; try { rows = clubGames_(a); } catch (e) { return null; }
+  const hit = rows.filter((x) => lc_(x.kind) === 'big' && ((String(x.away_team_id) === String(a) && String(x.home_team_id) === String(b)) || (String(x.away_team_id) === String(b) && String(x.home_team_id) === String(a))))
+    .map((x) => ({ x, t: Date.parse(x.finished_at) })).filter((o) => o.t >= from && o.t <= to && o.x.away_runs != null).sort((p, q) => p.t - q.t)[0];
+  if (!hit) return null;
+  const aAway = String(hit.x.away_team_id) === String(a);
+  return { gid: String(hit.x.game_id), ra: Number(aAway ? hit.x.away_runs : hit.x.home_runs), rb: Number(aAway ? hit.x.home_runs : hit.x.away_runs) };
+}
+
+// Every minute (from tick): lock squads when windows open, mark games played, score and post at air time.
+function cfbTick_() {
+  const sp = PropertiesService['getScriptProperties'](), now = Date.now();
+  if (now < Number(sp.getProperty('CFB_NEXT') || 0)) return;
+  let t; try { t = cfbGames_(); } catch (e) { sp.setProperty('CFB_NEXT', String(now + 36e5)); return; }
+  const G = t.rows.filter((g) => norm_(g.GameID)); let next = now + 6 * 36e5, changed = false, sq = null;
+  const squads = () => sq || (sq = cfbSquads_().rows);
+  G.forEach((g) => {
+    const tm = cfbTimes_(g), st = norm_(g.Status); if (!tm.kick || st === 'final') return;
+    let R = {}; try { R = JSON.parse(norm_(g.Result) || '{}'); } catch (e) { R = {}; }
+    if (!st && now >= tm.open) {   // 🔒 lock + set the quarters
+      const ev = norm_(g.Event), A = cfbSquad_(squads(), ev, g.SchoolA), B = cfbSquad_(squads(), ev, g.SchoolB);
+      const byStars = (L) => L.slice().sort((x, y) => (Number(y.Stars) || 0) - (Number(x.Stars) || 0));
+      const a = byStars(A), b = byStars(B);
+      R = { q: [3, 2, 1, 0].map((i, k) => ({ n: k + 1, a: a[i] ? norm_(a[i].ClubID) : '', b: b[i] ? norm_(b[i].ClubID) : '', an: a[i] ? norm_(a[i].Club) : '', bn: b[i] ? norm_(b[i].Club) : '', ua: a[i] ? cfbUid_(a[i]) : '', ub: b[i] ? cfbUid_(b[i]) : '' })) };
+      g.Status = 'open'; g.Result = JSON.stringify(R); writeRow_(t, g); changed = true;
+      const who = (u, n) => (u ? '<@' + u + '> ' : '') + '**' + esc_(n || 'open spot') + '**';
+      cfbSend_('# 🏈 ' + esc_(g.Label) + ': the window is open\n**' + esc_(g.SchoolA) + '** vs **' + esc_(g.SchoolB) + '** · play your quarter before ' + ts_(tm.air) + ' (air time, 1 hour before kickoff)\n\n' +
+        R.q.map((q) => '**Q' + q.n + '** ' + who(q.ua, q.an) + ' vs ' + who(q.ub, q.bn) + (q.a && q.b ? ' · 👉 [Start it](<https://play.smallball.com/?sbx_as=' + q.a + '#/team/' + q.b + '>)' : ' · forfeit (no club)')).join('\n') +
+        '\n-# Either club can start its quarter. BigLeague games only. Results stay secret until air time.', true);
+      next = Math.min(next, now + 10 * 60000);
+    }
+    if (norm_(g.Status) === 'open') {
+      const air = now >= tm.air, scanDue = now >= Number(R.scan || 0);
+      if (air || scanDue) {
+        (R.q || []).forEach((q) => { if (q.a && q.b && !q.gid) { const f = cfbFind_(q.a, q.b, tm.open, Math.min(now, tm.air)); if (f) Object.assign(q, f); } });
+        R.scan = now + 10 * 60000; changed = true;
+      }
+      if (air) {   // 📺 the reveal
+        let ta = 0, tb = 0; (R.q || []).forEach((q) => { ta += q.gid ? q.ra : 0; tb += q.gid ? q.rb : 0; });
+        let w = ta > tb ? 'a' : tb > ta ? 'b' : '';
+        for (let i = 3; !w && i >= 0; i--) { const q = R.q[i]; if (q && q.gid && q.ra !== q.rb) w = q.ra > q.rb ? 'a' : 'b'; }
+        R.ta = ta; R.tb = tb; R.w = w || 'tie'; delete R.scan;
+        g.Status = 'final'; g.Result = JSON.stringify(R); writeRow_(t, g); changed = true;
+        const W = w === 'a' ? g.SchoolA : w === 'b' ? g.SchoolB : '';
+        const qs = (R.q || []).map((q) => '`Q' + q.n + '` ' + (q.gid ? '**' + q.ra + '–' + q.rb + '** ' + esc_(q.an) + ' v ' + esc_(q.bn) + ' · [watch](<' + watchUrl_(q.gid) + '>)' : q.a && q.b ? '0–0 · not played' : 'forfeit')).join('\n');
+        cfbSend_('# 📺 ' + esc_(g.Label) + ' · FINAL\n## ' + esc_(g.SchoolA) + ' ' + ta + ', ' + esc_(g.SchoolB) + ' ' + tb + '\n' + qs + '\n\n' +
+          (W ? '🏆 **' + esc_(W) + '** wins the SmallBall ' + esc_(g.Label) + (ta === tb ? ' on the late quarters' : '') + '!' : '🤝 Dead even after four quarters: co-champions!') + '\n-# Enjoy the real game: kickoff ' + ts_(tm.kick) + '.');
+      } else next = Math.min(next, tm.air, Number(R.scan || tm.air));
+    } else if (!norm_(g.Status)) next = Math.min(next, tm.open);
+  });
+  if (changed) try { publishCfb_(); } catch (e) { }
+  sp.setProperty('CFB_NEXT', String(Math.max(now + 60000, next)));
+}
+
+// docs/playoff/cfb.json for the page: games, squads (display names), played flags, and scores only once final.
+function publishCfb_() {
+  const G = cfbGames_().rows.filter((g) => norm_(g.GameID)), S = cfbSquads_().rows;
+  const side = (ev, school) => ({ school: norm_(school), clubs: cfbSquad_(S, ev, school).map((r) => ({ n: norm_(r.Club), id: norm_(r.ClubID), st: norm_(r.Stars), o: fanName_(cfbUid_(r), r.Discord), fan: norm_(r.Role) === 'fan' })) });
+  const games = G.map((g) => { const tm = cfbTimes_(g), st = norm_(g.Status); let R = {}; try { R = JSON.parse(norm_(g.Result) || '{}'); } catch (e) { R = {}; }
+    const o = { id: norm_(g.GameID), event: norm_(g.Event), label: norm_(g.Label), kick: tm.kick, air: tm.air, open: tm.open, status: st || 'signups', a: side(norm_(g.Event), g.SchoolA), b: side(norm_(g.Event), g.SchoolB) };
+    if (R.q) o.q = R.q.map((q) => ({ n: q.n, a: q.an, b: q.bn, played: !!q.gid }));
+    if (st === 'final') { o.ta = R.ta; o.tb = R.tb; o.w = R.w; o.q = R.q.map((q) => ({ n: q.n, a: q.an, b: q.bn, played: !!q.gid, ra: q.gid ? q.ra : null, rb: q.gid ? q.rb : null, gid: q.gid || '' })); }
+    return o; });
+  return withSlot_(null, () => ghPut_('docs/playoff/cfb.json', JSON.stringify({ updated: Date.now(), games }), '🏈 CFB Playoff: ' + S.length + ' clubs on squads'));
+}
+
+// Menu: set up the CFB Games tab with the Championship Weekend warm-up (edit kickoffs there; Mountain time).
+function adminCfbSetup() {
+  withUi_(() => {
+    const t = cfbGames_(); cfbSquads_();
+    try { t.sh.getRange('F:F').setNumberFormat('@'); } catch (e) { }
+    if (!t.rows.some((g) => norm_(g.Event) === 'warmup')) [
+      ['W1', 'warmup', 'Big 12 Championship', 'Texas Tech', 'Utah', 'TBA'],
+      ['W2', 'warmup', 'ACC Championship', 'Miami', 'Wake Forest', '2026-12-05 10:00'],
+      ['W3', 'warmup', 'SEC Championship', 'Georgia', 'Texas', '2026-12-05 14:00'],
+      ['W4', 'warmup', 'Big Ten Championship', 'Indiana', 'UCLA', 'TBA']].forEach((r) => appendRow_(t, { GameID: r[0], Event: r[1], Label: r[2], SchoolA: r[3], SchoolB: r[4], Kickoff: r[5] }));
+    PropertiesService['getScriptProperties']().deleteProperty('CFB_NEXT');
+    publishCfb_();
+    return '🏈 CFB Games tab is ready with the Championship Weekend warm-up.\n\nKickoff = real kickoff in Mountain time, written like 2026-12-05 14:00 (TBA until known). The window opens 25 hours before kickoff and results air 1 hour before.';
+  });
+}
+// Menu: republish after editing the CFB tabs by hand.
+function adminCfbPublish() { withUi_(() => { PropertiesService['getScriptProperties']().deleteProperty('CFB_NEXT'); publishCfb_(); return '🏈 Published.'; }); }
+
 // ===================== The form =====================
 // Each form's sign-ups go to its own tournament.
 function onTourneyFormSubmit(e) {
@@ -563,6 +750,7 @@ function botRun_(p) {
   if (p.action === 'account') return botAccount_(me);
   if (p.action === 'name') return botName_(p, me);
   if (p.action === 'fan') return botFan_(p, me);
+  if (p.action === 'squad') return botSquad_(p, me);
   fail_('Unknown command.');
 }
 // The tournament: the one whose channel this is, else the one named, else the only one taking sign-ups.
@@ -1006,6 +1194,7 @@ const watchUrl_ = (gid) => 'https://play.smallball.com/training?watch=' + gid;
 // The one-minute clock: each tournament in turn (a sleeping one costs one property read).
 function tick() {
   slots_().forEach((sl) => { try { withSlot_(sl, tickOne_); } catch (e) { try { withSlot_(sl, () => log_('system', 'ERROR (clock)', String(e && e.stack || e))); } catch (x) { } } });
+  try { cfbTick_(); } catch (e) { try { log_('system', 'ERROR (CFB clock)', String(e && e.stack || e)); } catch (x) { } }
   const vsp = PropertiesService['getScriptProperties']();
   try { const why = vaultTick_(false); if (why) vsp.setProperty('VAULT_LAST_ERR', why); else vsp.deleteProperty('VAULT_LAST_ERR'); }
   catch (e) { vsp.setProperty('VAULT_LAST_ERR', 'Error: ' + String(e && e.stack || e).slice(0, 400)); vsp.setProperty('VAULT_NEXT', String(Date.now() + 10 * 60000)); }
@@ -1526,6 +1715,8 @@ function onOpen() {
     .addItem('🤖 Discord bot keys (token + shared secret)', 'adminBotKeys')
     .addItem('🏆 Post the Sign me up button (bot)', 'adminBotPostButton')
     .addItem('🪪 Post the My SBTC Account panel (bot)', 'adminBotPostJoin')
+    .addItem('🏈 CFB Playoff: set up games (warm-up)', 'adminCfbSetup')
+    .addItem('🏈 CFB Playoff: republish squads + games', 'adminCfbPublish')
     .addItem('🏈 Republish the CFB Playoff fans list', 'adminPublishFans')
     .addItem('🤖 Add / refresh the slash commands', 'adminBotRegister')
     .addItem('🤖 Discord bot set-up checklist', 'adminBotHelp')

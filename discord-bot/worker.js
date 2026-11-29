@@ -49,6 +49,10 @@ const COMMANDS = [
   { name: 'fan', description: '🏈 Declare the school you root for (SmallBall College Football Playoff). Locked once saved', options: [
     { type: STR, name: 'school', description: 'Your school (start typing). Leave blank to see yours', required: false, max_length: 40, autocomplete: true },
     { type: STR, name: 'since', description: 'Fan since? (optional, like 1998 or birth)', required: false, max_length: 24 }] },
+  { name: 'squad', description: '🏈 Join a school\'s squad with a club (SmallBall College Football Playoff), or see yours', options: [
+    { type: STR, name: 'school', description: 'The school (open games only). Leave blank to see your squad', required: false, max_length: 40, autocomplete: true },
+    { type: STR, name: 'club', description: 'Which of your clubs (pick, or type a club ID)', required: false, max_length: 12, autocomplete: true },
+    { type: 5, name: 'leave', description: 'True = take that club off its squad', required: false }] },
   { name: 'bracket', description: '🏆 Link to the live bracket (lists them all if more than one is running)' },
   { name: 'challenges', description: '⚔️ Who\'s in a Hill or Farm challenge right now, with the clock on each' },
   { name: 'name', description: '🏷️ Your SBTC display name (defaults to your SmallBall owner name)', options: [
@@ -72,7 +76,7 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
+const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
@@ -268,7 +272,7 @@ const HELP = {
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
@@ -309,7 +313,15 @@ const cut = (s) => String(s).slice(0, 100);
 async function suggest(i, env) {
   const focus = (i.data.options || []).find((o) => o.focused) || {}, typed = String(focus.value || '').toLowerCase().trim();
   let list = [];
-  if (['signup', 'withdraw', 'myclubs'].indexOf(i.data.name) >= 0) {   // your own clubs
+  if (i.data.name === 'squad' && focus.name === 'school') {   // schools in games that are still open
+    const d = await getJson('playoff/cfb.json'), now = Date.now(), seen = {};
+    ((d && d.games) || []).filter((g) => g.status === 'signups' && (!g.open || now < g.open)).forEach((g) => [g.a, g.b].forEach((s) => {
+      if (seen[s.school]) return; seen[s.school] = 1;
+      list.push({ name: s.school + ' · ' + g.label + ' · ' + s.clubs.length + '/4', value: s.school }); }));
+    if (typed) list = list.filter((c) => c.name.toLowerCase().indexOf(typed) >= 0);
+    return list.slice(0, 25).map((c) => ({ name: cut(c.name), value: cut(c.value) }));
+  }
+  if (['signup', 'withdraw', 'myclubs', 'squad'].indexOf(i.data.name) >= 0) {   // your own clubs
     const user = (i.member && i.member.user) || i.user || {};
     (await myClubs(env, user.id)).forEach((c) => list.push({ name: c.name + ' · ' + c.id + (c.stars !== '' && c.stars != null ? ' · ' + c.stars + '★' : ''), value: String(c.id) }));
     if (/^\d{2,9}$/.test(typed) && !list.some((c) => c.value === typed)) list.unshift({ name: 'Club ID ' + typed, value: typed });
