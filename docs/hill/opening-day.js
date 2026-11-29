@@ -97,7 +97,7 @@
     '#od-banner .ball{position:absolute;right:-30px;bottom:-30px;font-size:120px;opacity:.12;transform:rotate(-20deg);pointer-events:none}',
     '@media (max-width:760px){#od-banner .grid{grid-template-columns:1fr}}',
     '#od-banner .drops{max-height:190px;overflow:auto}',
-    '#hill-news{margin:18px 0 4px;padding:10px 12px 8px;background:linear-gradient(90deg,rgba(244,235,217,.10),rgba(244,235,217,.03));border-left:4px solid #C8102E}',
+    '#hill-news{margin:0;padding:10px 14px 8px;background:#13223f;border:1px solid rgba(244,235,217,.2);border-top:3px solid #C8102E;box-shadow:0 14px 32px rgba(0,0,0,.55)}#hn-chip{cursor:pointer;font:inherit;font:600 13px Oswald,sans-serif}#hn-chip:hover,#hn-chip.on{background:#C8102E;border-color:#C8102E}#hn-chip .hn-n{font-style:normal;background:#C8102E;color:#fff;border-radius:999px;padding:0 6px;font:700 11px system-ui;margin-left:2px}#hn-chip.on .hn-n{background:#fff;color:#C8102E}',
     '#hill-news .nh{display:flex;align-items:center;gap:10px;margin-bottom:4px}',
     '#hill-news .nh .bb{font-size:22px;color:#ffd166;letter-spacing:.12em}',
     '#mound-clock{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin:6px 0 10px;padding:8px 12px;background:rgba(244,235,217,.06);border-left:4px solid #ffd166;font-size:14.5px}',
@@ -228,37 +228,37 @@
     return (c.drops || []).filter(function (x) { return !x.at || Date.parse(x.at) <= now; }).filter(function (x) { return !x.until || Date.parse(x.until) > now; })
       .sort(function (a, b) { return (Date.parse(b.at || '') || 0) - (Date.parse(a.at || '') || 0) || (+!!b.pin) - (+!!a.pin); });
   }
+  // 📣 Hill News lives in a chip at the right end of the tabs (with a red count of anything you haven't seen).
+  // Press it and the news drops down under the tabs; press it again (or anywhere else) to close it.
   var NEWS_OPEN = false;
   function news(w) {
-    var app = document.getElementById('app'); if (!app) return;
-    var it = newsItems(), el = document.getElementById('hill-news');
-    if (!it.length) { if (el) el.remove(); return; }
-    if (!el) { el = document.createElement('section'); el.id = 'hill-news'; app.insertBefore(el, app.firstChild); }
-    // ▾ Tuck the news away (this browser remembers). Tucked, it's one slim line with a count of anything newer.
-    var tuck = 0; try { tuck = Number(localStorage.getItem('hth-news-min') || 0); } catch (e) { }
-    if (tuck) {
-      var fresh = it.filter(function (x) { return (Date.parse(x.at || '') || 0) > tuck; }).length;
-      var hm = '<div class="nh"><span class="bb">📣 HILL NEWS</span>' + (fresh ? '<span class="new">' + fresh + ' NEW</span>' : '') + '<button type="button" data-nmin>▸ Show</button></div>';
-      if (el.dataset.h !== hm) { el.innerHTML = hm; el.dataset.h = hm; el.classList.add('min'); el.querySelector('[data-nmin]').onclick = function () { try { localStorage.removeItem('hth-news-min'); } catch (e) { } el.dataset.h = ''; news(w); }; }
-      return;
+    var nav = document.querySelector('#app .tabs'); if (!nav) return;
+    var it = newsItems(), chip = document.getElementById('hn-chip'), el = document.getElementById('hill-news');
+    if (!it.length) { if (chip) chip.remove(); if (el) el.remove(); return; }
+    var host = nav.querySelector('.tchips') || nav;
+    if (!chip || !nav.contains(chip)) {
+      chip = document.createElement('button'); chip.type = 'button'; chip.id = 'hn-chip'; chip.className = 'tchip hn';
+      host.insertBefore(chip, host.firstChild);
+      chip.onclick = function (e) { e.stopPropagation(); NEWS_OPEN = !NEWS_OPEN; if (NEWS_OPEN) { try { news.prev = Number(localStorage.getItem('hth-news-seen') || localStorage.getItem('hth-news-min') || 0); localStorage.setItem('hth-news-seen', String(Date.now())); } catch (x) { } } news(w); };
+      if (!news.wired) { news.wired = true; document.addEventListener('click', function (e) { if (NEWS_OPEN && !e.target.closest('#hill-news,#hn-chip')) { NEWS_OPEN = false; news(w); } }); addEventListener('resize', function () { if (NEWS_OPEN) news(w); }); addEventListener('scroll', function () { if (NEWS_OPEN) news(w); }, { passive: true }); }
     }
-    el.classList.remove('min');
-    var show = NEWS_OPEN ? it : it.slice(0, 3);
-    var html = '<div class="nh"><span class="bb">📣 HILL NEWS</span>' + (w.on ? '<button type="button" data-odreplay>▶ Opening Day intro</button>' : '') + '<button type="button" data-nmin title="Tuck the news away">▾ Hide</button></div>' +
-      show.map(function (x) {
-        var at = Date.parse(x.at || ''), fresh = at && Date.now() - at < 24 * 3600e3;
-        return '<div class="ni"><span class="ic">' + esc(x.icon || '⚾') + '</span><div><b>' + esc(x.title || '') + (fresh ? '<span class="new">NEW</span>' : '') + '</b> ' + (x.html ? String(x.html) : esc(x.body || '')) + (at ? ' <small>' + t(at) + '</small>' : '') + '</div></div>';
-      }).join('') +
-      (it.length > 3 ? '<button type="button" class="more" data-more>' + (NEWS_OPEN ? '▴ Less' : '▾ ' + (it.length - 3) + ' more') + '</button>' : '');
-    if (el.dataset.h !== html) {
-      el.innerHTML = html; el.dataset.h = html;
-      var r = el.querySelector('[data-odreplay]'); if (r) r.onclick = function () { intro(w, true); };
-      var m = el.querySelector('[data-more]'); if (m) m.onclick = function () { NEWS_OPEN = !NEWS_OPEN; el.dataset.h = ''; news(w); };
-      var mn = el.querySelector('[data-nmin]'); if (mn) mn.onclick = function () { try { localStorage.setItem('hth-news-min', String(Date.now())); } catch (e) { } el.dataset.h = ''; news(w); };
-    }
+    var seen = 0; try { seen = Number(localStorage.getItem('hth-news-seen') || localStorage.getItem('hth-news-min') || 0); } catch (e) { }
+    var fresh = it.filter(function (x) { return (Date.parse(x.at || '') || 0) > seen; }).length;
+    var ch = '📣 Hill News' + (fresh ? '<i class="hn-n">' + fresh + '</i>' : '') + (NEWS_OPEN ? ' ▴' : ' ▾');
+    if (chip.dataset.h !== ch) { chip.innerHTML = ch; chip.dataset.h = ch; }
+    chip.classList.toggle('on', NEWS_OPEN);
+    if (!NEWS_OPEN) { if (el) el.style.display = 'none'; return; }
+    if (!el) { el = document.createElement('section'); el.id = 'hill-news'; document.body.appendChild(el); }
+    var html = '<div class="nh"><span class="bb">📣 HILL NEWS</span>' + (w.on ? '<button type="button" data-odreplay>▶ Opening Day intro</button>' : '') + '</div>' +
+      it.map(function (x) {
+        var at = Date.parse(x.at || ''), nw = at && at > (news.prev == null ? seen : news.prev);
+        return '<div class="ni"><span class="ic">' + esc(x.icon || '⚾') + '</span><div><b>' + esc(x.title || '') + (nw ? '<span class="new">NEW</span>' : '') + '</b> ' + (x.html ? String(x.html) : esc(x.body || '')) + (at ? ' <small>' + t(at) + '</small>' : '') + '</div></div>';
+      }).join('');
+    if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; var r = el.querySelector('[data-odreplay]'); if (r) r.onclick = function () { intro(w, true); }; }
+    var nr = nav.getBoundingClientRect(), cr = chip.getBoundingClientRect(), wdt = Math.min(520, innerWidth - 16);
+    el.style.cssText = 'display:block;position:fixed;z-index:60;top:' + Math.round(nr.bottom + 4) + 'px;left:' + Math.round(Math.max(8, Math.min(cr.right - wdt, innerWidth - wdt - 8))) + 'px;width:' + wdt + 'px;max-height:' + Math.round(innerHeight - nr.bottom - 70) + 'px;overflow:auto';
   }
 
-  // ⏳ The title-shot clock: who can charge the Ace right now, and a live countdown to the next spot opening.
   function moundClock() {
     var d = D(), climb = document.querySelector('.climb'), ace = climb && climb.querySelector('.step.ace');
     var el = document.getElementById('mound-clock');
