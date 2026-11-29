@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.47.2
+// @version      1.48.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.47.2";   // filled in by the build
+  const KIT_VERSION = "1.48.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1214,6 +1214,11 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.48.0", d: "Nov 29", items: [
+      "😴 <b>Send all to rest area</b>: one tap sits every man out in the trainer (the trainer's own moves, same as sending each man by hand). It's on the Trainer Board under Finish training, at the bottom of the side rails (😴 All) and on the Asst. Trainer board. Moving men changes your real lineup, so ✅ Finish training can put it back.",
+      "⚔️ <b>Challenges on your Hill cards</b>: every club in your \"You can charge\" list shows if it's already in a challenge, who with and a live countdown (no Charge button while it's busy). Each card also lists the challenges on now with their time left, and the ⚔️ bar on another club's page says when they're in one.",
+      "📱 <b>Cards on your phone</b>: they start tucked away behind a big 🃏 Show my cards button, and each card opens on its own: tap its bar (▸ Open) to see it, ▾ Close to fold it. Countdowns show right away now instead of after half a minute.",
+    ] },
     { v: "1.47.2", d: "Nov 29", items: [
       "📜 <b>Training log, rebuilt</b>: clean and quick to read. On top: this week's sessions, TP spent, skill gained, skill per 100 TP and the skill that gained most. Below: one line per session, grouped by day: the time, TP, skill gained and colored chips for where it went. Press a session for who gained what. The skill board is folded away at the bottom.",
     ] },
@@ -1816,6 +1821,7 @@ const SBX_TABLET = true;
       "#sbx-selbug{position:fixed;right:16px;top:120px;z-index:2147482990;width:260px;background:linear-gradient(#10182c,#0b1220);color:#f4ebd9;border-radius:14px;padding:10px 12px;box-shadow:0 14px 40px rgba(0,0,0,.6),0 0 0 2px #38bdf8;font:12px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}",
       "#sbx-selbug .bg-h{display:flex;align-items:baseline;gap:6px;cursor:move;user-select:none}#sbx-selbug .bg-h b{font:900 14px/1.2 system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-selbug .bg-h i{font-style:normal;opacity:.55;font-size:11px}#sbx-selbug .x{margin-left:auto;border:0;background:none;color:inherit;opacity:.6;cursor:pointer;font-size:14px}",
       "#sbx-dock .dk-finish{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:2px solid #bbf7d0;border-radius:999px;padding:7px 18px;font:900 15px/1 system-ui,sans-serif;letter-spacing:.3px;cursor:pointer;box-shadow:0 4px 14px rgba(34,197,94,.45);white-space:nowrap}#sbx-dock .dk-finish:hover{filter:brightness(1.1)}",
+      "#sbx-dock .dk-rall{background:linear-gradient(180deg,#14b8a6,#0f766e);color:#fff;border:2px solid #99f6e4;border-radius:999px;padding:7px 14px;font:800 13px/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}#sbx-dock .dk-rall:hover{filter:brightness(1.1)}",
       "#sbx-selbug .tpl{margin:-3px 0 8px}#sbx-selbug .tpl .at-bar{height:6px}",
       "#sbx-selbug .nums{display:flex;gap:8px;flex-wrap:wrap;margin:5px 0 7px;font-size:11px;opacity:.9}#sbx-selbug .nums b{color:#fde68a}#sbx-selbug .nums b.g{color:#4ade80}#sbx-selbug .nums b.r{color:#f87171}",
       "#sbx-selbug .sr{display:grid;grid-template-columns:86px 1fr 24px 24px;gap:5px;align-items:center;padding:2px 0}#sbx-selbug .sr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-selbug .sr b{text-align:right}#sbx-selbug .sr em{font-style:normal;color:#4ade80;font-weight:800;font-size:11px}",
@@ -1840,6 +1846,7 @@ const SBX_TABLET = true;
       ".sbx-rail button.rm:hover,.sbx-rail button.rp:hover{background:rgba(56,189,248,.16)}.sbx-rail button.rm.sel{background:rgba(56,189,248,.22);border-color:#38bdf8}",
       ".sbx-rail button.rp{grid-template-columns:auto minmax(0,1fr)}.sbx-rail button.rp b{font-weight:900;white-space:nowrap}.sbx-rail button.rp span{font-size:.88em;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}",
       ".sbx-rail button.rp.here{border-color:rgba(250,204,21,.6)}.sbx-rail.nosel button.rp{opacity:.55}",
+      ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
@@ -2666,6 +2673,16 @@ const SBX_TABLET = true;
       atToast("Sent " + name + " to " + S0[2].replace(/^\S+ /, "") + (onIt ? " (swapping with " + onIt.name + ")" : "") + ".");
     } finally { AT.sending = false; }
   }
+  // 😴 Send everyone to the rest area in one tap (the trainer's own moves, same as sending each man by hand).
+  async function atRestAll() {
+    if (AT.sending) return; AT.sending = true;
+    try {
+      const out = await atAsk({ sbxAt: "restall" }, 4000);
+      if (!out) atToast("The trainer didn't answer. Reload the trainer (and the kit in chrome://extensions) and try again.");
+      else if (!out.ok) atToast(out.msg || "SmallBall wouldn't move them.");
+      else atToast(out.n ? "😴 Sent " + out.n + " men to the rest area" + (out.left ? " (" + out.left + " stayed put)" : "") + ". Finish training can put your lineup back." : out.msg || "Everyone's already resting.");
+    } finally { AT.sending = false; setTimeout(atRedraw, 600); }
+  }
   async function atSelectInTrainer(name, from, pid) {
     const out = await atAsk({ sbxAt: "focus", name, pid });
     if (out && out.ok) { if (from) { from.classList.add("tapped"); setTimeout(() => from.classList.remove("tapped"), 700); } return; }
@@ -2781,6 +2798,7 @@ const SBX_TABLET = true;
       });
       R.addEventListener("click", (e) => {
         const t = e.target.closest("[data-rtog]"); if (t) { try { localStorage.setItem(AT_RAILS, t.dataset.rtog); } catch (_) {} L.dataset.sig = ""; atRedraw(); return; }
+        if (e.target.closest("[data-rall]")) { atRestAll(); return; }
         const b = e.target.closest("[data-rsend]"); if (!b) return;
         if (!AT.railSel) { atToast("Tap a man first (left rail, or on the field)."); return; }
         atSendTo(AT.railSel.name, b.dataset.rsend, AT.railSel.player_id);
@@ -2804,7 +2822,8 @@ const SBX_TABLET = true;
       const at = {}; roster.forEach((p) => { if (p.position) at[p.position] = p; });
       const spot = (k, label) => '<button type="button" class="rp' + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '" title="Send ' + (selP ? esc(selP.name) : "the man you picked") + " to " + label + '"><b>' + label + "</b><span>" + (at[k] ? esc(atShort(at[k].name)) : k === "BOX" ? "bats next" : k === "REST" ? "sit him out" : "open") + "</span></button>";
       R.innerHTML = hidden ? "" : '<div class="rt">📍 Send ' + (selP ? '<b>' + esc(atShort(selP.name)) + "</b>" : "to") + "</div>" + (selP ? "" : '<div class="rn">Tap a man on the left (or on the field) first.</div>') +
-        spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest");
+        spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") +
+        '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area"><b>😴 All</b><span>everyone rests</span></button>';
       R.classList.toggle("nosel", !selP);
     }
     R.style.visibility = hidden ? "hidden" : "";
@@ -2899,6 +2918,7 @@ const SBX_TABLET = true;
       "#sbx-tb .fz g.sp.deck rect,.sbx-tbs .fz g.sp.deck rect{fill:#3b2a07;stroke:#f59e0b}#sbx-tb .fz g.sp.rest rect,.sbx-tbs .fz g.sp.rest rect{fill:#063b33;stroke:#2dd4bf}#sbx-tb .fz.nosel g.sp,.sbx-tbs .fz.nosel g.sp{opacity:.6}",
       "#sbx-tb .az,.sbx-tbs .az{display:flex;flex-direction:column;gap:.35em}#sbx-tb .az .st,.sbx-tbs .az .st{font-size:.9em;opacity:.8}#sbx-tb .az .st b,.sbx-tbs .az .st b{color:#fde68a}",
       "#sbx-tb .az button.b,.sbx-tbs .az button.b{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:.4em .5em;border-radius:.6em;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);font-weight:800;font-size:.95em}#sbx-tb .az button.b:hover,.sbx-tbs .az button.b:hover{background:rgba(56,189,248,.18)}",
+      "#sbx-tb .az button.rall,.sbx-tbs .az button.rall{background:linear-gradient(180deg,#14b8a6,#0f766e);border-color:#99f6e4;color:#fff}",
       "#sbx-tb .az button.fin,.sbx-tbs .az button.fin{background:linear-gradient(180deg,#22c55e,#15803d);border-color:#bbf7d0;color:#fff;font-size:1.05em}#sbx-tb .az button.on,.sbx-tbs .az button.on{border-color:#38bdf8;background:rgba(56,189,248,.2)}",
       "#sbx-tb .az select,.sbx-tbs .az select{width:100%;background:#13213f;color:#f4ebd9;border:1px solid #2d4373;border-radius:.6em;padding:.3em .4em;font:700 .92em system-ui,sans-serif;cursor:pointer}#sbx-tb .az .dk-mode,.sbx-tbs .az .dk-mode{display:block}",
       "#sbx-tb .az .ls,.sbx-tbs .az .ls{font-size:.88em}#sbx-tb .az .ls .lh,.sbx-tbs .az .ls .lh{opacity:.6;text-transform:uppercase;letter-spacing:.07em;font-size:.85em;margin:.2em 0 .1em}#sbx-tb .az .ls button,.sbx-tbs .az .ls button{all:unset;cursor:pointer;display:flex;justify-content:space-between;gap:.4em;width:100%;box-sizing:border-box;padding:.12em .3em;border-radius:.35em}#sbx-tb .az .ls button:hover,.sbx-tbs .az .ls button:hover{background:rgba(56,189,248,.16)}.sbx-tbs .az .ls button.sel{background:rgba(56,189,248,.24);outline:1px solid #38bdf8}#sbx-tb .az .ls button b,.sbx-tbs .az .ls button b{color:#4ade80}#sbx-tb .az .ls button b.y,.sbx-tbs .az .ls button b.y{color:#fde68a}",
@@ -2998,6 +3018,7 @@ const SBX_TABLET = true;
         const a = e.target.closest("[data-tb]"); if (!a) return;
         const k = a.dataset.tb;
         if (k === "fin") atWrapUp(team);
+        else if (k === "restall") atRestAll();
         else if (k === "drop") { AT.tbDrop = !AT.tbDrop; el.dataset.sig = ""; atRedraw(); }
         else if (k === "ptag" && AT.tbSel) { ptagSet(team, AT.tbSel.player_id, +a.dataset.v); el.dataset.sig = ""; document.querySelectorAll("#sbx-dock,.sbx-rail,#sbx-selbug").forEach((x) => (x.dataset.sig = "")); atRedraw(); }
         else if (k === "hide") { try { localStorage.setItem(AT_TB, "0"); } catch (_) {} AT.tbDrop = false; tbRemove(); atRedraw(); }
@@ -3056,6 +3077,7 @@ const SBX_TABLET = true;
       const A = '<div class="az"><div class="zh">📋 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
+        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 Send all to rest area</button>' +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster || roster, srt) + tbLists(team, roster, S);
       el.innerHTML = M + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
@@ -3139,7 +3161,8 @@ const SBX_TABLET = true;
     const feed = atEv.filter((e) => e.team === team && e.at >= S.at).slice(-40).reverse().map((e) => "<div>" + fmtT(e.at) + " · " + esc(e.name) + ": " + esc(e.k) + " " + e.from + " → <b>" + e.to + "</b></div>").join("") || '<div style="opacity:.6">Gains show up here as they land.</div>';
     const sortBtn = atSortPick(srt);
     const doneBtn = on("builder") ? '<button type="button" data-atdone class="dk-finish" title="Done training: see what this session did, then sort out your lineup">✅ Finish training</button>' : "";
-    const modes = doneBtn + sortBtn + '<span class="dk-mode"><button type="button" data-mode="plan" class="' + (cmp ? "on" : "") + '" title="Gold = gains in his plan, grey = gains outside it, with his TP targets">🎯 Compare to plan</button><button type="button" data-mode="gains" class="' + (cmp ? "" : "on") + '" title="Just TP and gains, no plan">📈 Just track gains</button></span>';
+    const rallBtn = isTrainer() ? '<button type="button" data-atrall class="dk-rall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 All to rest</button>' : "";
+    const modes = doneBtn + rallBtn + sortBtn + '<span class="dk-mode"><button type="button" data-mode="plan" class="' + (cmp ? "on" : "") + '" title="Gold = gains in his plan, grey = gains outside it, with his TP targets">🎯 Compare to plan</button><button type="button" data-mode="gains" class="' + (cmp ? "" : "on") + '" title="Just TP and gains, no plan">📈 Just track gains</button></span>';
     if (pl === "bug") {
       // The bug: the session in a glance, and the latest gain as it lands.
       const left = roster.reduce((x, p) => x + Math.round(+p.tp || 0), 0);
@@ -3184,6 +3207,7 @@ const SBX_TABLET = true;
     el.querySelectorAll("[data-atsort]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const cur = atSort(), want = b.dataset.atsort; const next = cur === want ? (/^s/.test(want) ? "S" + want.slice(1) : "") : want; try { localStorage.setItem(AT_SORT, next); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
     el.querySelectorAll("[data-atsortsel]").forEach((b) => (b.onchange = () => { try { localStorage.setItem(AT_SORT, b.value); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
     el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
+    el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll()));
   }
 
   // 🔭 The site's Team explorer only has a footer link: add a quiet one at the end of the top menu.
@@ -5736,16 +5760,18 @@ const SBX_TABLET = true;
       else if (ok) opts.push({ me, need });
       else notes.push(esc(me.club) + " is #" + r + ": " + (isAce ? "the Ace is open to " + (openTo > 1 ? "#1–#" + openTo : "#1 only") + " right now" : t > r ? "they're below you" : "#" + t + " is out of reach (up to " + reach + " spots up)") + ".");
     });
-    if (busy(tgt.name)) notes.unshift("They're in a Hill fight right now.");
-    const key = id + "|" + JSON.stringify(opts.map((o) => o.me.clubId + o.need)) + notes.join("") + (H.updated || "");
+    const tb = busy(tgt.name);
+    const fightTxt = tb ? ' <span style="display:inline-block">⚔️ In a challenge with <b>' + esc(tb.ch === tgt.name ? tb.df : tb.ch) + "</b>" + (/reported|airing/i.test(tb.status || "") ? " · 📡 game in" : cdn(tb.deadline)) + "</span>" : "";
+    const key = id + "|" + JSON.stringify(opts.map((o) => o.me.clubId + o.need)) + notes.join("") + (H.updated || "") + fightTxt;
     if (el && el.dataset.k === key && el.isConnected) return;
     if (!el) { el = document.createElement("div"); el.id = "sbx-hillbar"; }
     el.dataset.k = key;
     el.style.cssText = "display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:10px 0;padding:10px 14px;border-radius:12px;background:linear-gradient(180deg,#7a1f2b,#2b0d12);color:#fff;font:14px/1.4 system-ui,sans-serif;box-shadow:inset 4px 0 0 #ef4444";
     const ttl = (H.isFarm ? "🌱" : "⛰️") + " <b>" + esc(tgt.name) + "</b> is " + (isAce ? (H.isFarm ? "🌱 <b>the Farm Ace</b>" : "♠ <b>the Ace</b>") : "<b>#" + t + "</b>") + " on " + (H.isFarm ? "the Farm Hill" : "Hold the Hill") + ".";
-    el.innerHTML = '<span style="flex:1 1 260px">' + ttl + (notes.length && !opts.length ? ' <span style="opacity:.8">' + notes.join(" ") + "</span>" : "") + "</span>" +
+    el.innerHTML = '<span style="flex:1 1 260px">' + ttl + fightTxt + (notes.length && !opts.length ? ' <span style="opacity:.8">' + notes.join(" ") + "</span>" : "") + "</span>" +
       opts.map((o) => '<a href="' + esc(chargeUrl(H, tgt, isAce, o.me.clubId)) + '" target="_blank" rel="noopener" title="Opens the Master Form with this charge filled in. Submit it signed in as ' + esc(o.me.name) + '. If the Opponent box comes up empty (an old draft of the form can do that), pick ' + esc(isAce ? "♠ THE ACE" : "#" + t + " · " + tgt.name) + '." style="background:#facc15;color:#1b1300;font-weight:800;padding:8px 14px;border-radius:999px;text-decoration:none;white-space:nowrap">⚔️ Charge them' + (opts.length > 1 ? " with " + esc(o.me.club) : "") + ' <span style="font-weight:600;opacity:.8">· ' + esc(o.need) + "</span></a>").join("");
     if (el.previousElementSibling !== head) head.insertAdjacentElement("afterend", el);
+    paintCdn();
   }
   function mountCharge() {
     let el = document.getElementById("sbx-charge");
@@ -5882,6 +5908,11 @@ const SBX_TABLET = true;
     const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Ace" : "the Ace";
     const all = (H.ace ? [H.ace] : []).concat(H.ladder), reach = H.isFarm ? 999 : Number(H.reach) || 3, form = H.formLink || HILL_BOARD;
     const wal = {}; (H.wallet || []).forEach((w) => { wal[w.name] = w; });
+    // ⚔️ Who's in a challenge right now, with the time left to play it (or 📡 once the game is in).
+    const chs = (H.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const inGame = (c) => /reported|airing/i.test(c.status || "");
+    const fightTag = (n) => { const c = fightOf(n); if (!c) return ""; const o = c.ch === n ? c.df : c.ch;
+      return ' · <span style="white-space:nowrap">⚔️ ' + (inGame(c) ? "📡 game in vs " : "in a challenge vs ") + "<b>" + esc(o) + "</b></span>" + (inGame(c) ? "" : cdn(c.deadline)); };
     const out = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
       const r = Number(me.rank), w = wal[me.name];
@@ -5907,15 +5938,18 @@ const SBX_TABLET = true;
         const openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0;
         if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Charge ♠ <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> <code>" + esc(H.ace.clubId) + "</code>: win by " + (B.margin || 3) + "+ for the title, a smaller win makes you #1 contender. First one in.", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🔔 Charge", ext: 1 });
         else if (H.ace && B && B.soon && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for an hour, anyone can charge the Ace." });
-        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🥊 Charge", ext: 1 });
+        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + fightTag(H.ace.name), go: fightOf(H.ace.name) ? "" : chargeUrl(H, H.ace, true, me.clubId), btn: "🥊 Charge", ext: 1 });
         H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank).forEach((p) => {
-          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win"), go: chargeUrl(H, p, false, me.clubId), btn: "🥊 Charge", ext: 1 });
+          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + fightTag(p.name), go: fightOf(p.name) ? "" : chargeUrl(H, p, false, me.clubId), btn: "🥊 Charge", ext: 1 });
         });
         const j = H.ladder.find((p) => r - Number(p.rank) === reach + 1);
         if (j) tg.push({ t: "🪜 #" + j.rank + " <b>" + clubA(j.name, j.clubId) + "</b> with a Ladder Jump" });
         if (tg.length) { lines.push({ t: "You can charge:" }); tg.forEach((x) => lines.push(x)); lines.push({ t: '<span style="opacity:.75;font-size:12px">🥊 Charge opens the Master Form with that charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</span>' }); }
         else lines.push({ t: "Nobody in reach right now. Win a defense or wait for the ladder to move." });
       }
+      const others = chs.filter((c) => c.ch !== me.name && c.df !== me.name);
+      if (others.length) { lines.push({ t: '<span style="opacity:.8;font-size:12px;font-weight:700;letter-spacing:.3px">⚔️ CHALLENGES ON NOW</span>' });
+        others.forEach((c) => lines.push({ t: '<span style="font-size:13px">#' + esc(c.chr != null ? c.chr : "?") + " <b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "#" + esc(c.dfr != null ? c.dfr : "?") + " ") + "<b>" + esc(c.df) + "</b>" + (inGame(c) ? " · 📡 game in" : cdn(c.deadline)) + "</span>" })); }
       lines.push({ t: '<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px"><a href="' + esc(form) + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📝 Master Form</a><a href="' + HILL_BOARD + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📊 Live Hold the Hill Leaderboard</a></span>' });
       out.push({ k: "hill:" + me.clubId, hill: true, farm: !!H.isFarm, bell: !!(B && B.open), title: r === 0 ? LBL + (H.isFarm ? " · 🌱 The Farm Ace" : " · ♠ The Ace") : LBL + " · #" + r + " of " + H.ladder.length, sub, lines, url: BURL });
     });
@@ -5974,7 +6008,13 @@ const SBX_TABLET = true;
   function setCardHidden(x, hide) { const h = cardHidden(); if (hide) h[x.k] = cardSig(x); else delete h[x.k]; try { localStorage.setItem(CARD_HIDE_KEY, JSON.stringify(h)); } catch (_) {} }
   const peeks = () => { try { return JSON.parse(sessionStorage.getItem(PEEK_KEY) || "{}"); } catch (_) { return {}; } };
   function setPeek(g, v) { const p = peeks(); p[g] = v ? 1 : 0; try { sessionStorage.setItem(PEEK_KEY, JSON.stringify(p)); if (v) sessionStorage.setItem(LIVE_MIN_KEY, "0"); } catch (_) {} }
-  const liveMin = () => { try { return sessionStorage.getItem(LIVE_MIN_KEY) === "1"; } catch (_) { return false; } };   // open until you tuck them away (this tab remembers)
+  // 📱 On a phone the cards start tucked away behind a big "Show cards" button, and each card opens on its own
+  // (tap its title bar), so they never cover the page you came to see.
+  const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
+  const liveMin = () => { try { const v = sessionStorage.getItem(LIVE_MIN_KEY); return v == null ? liveMob() : v === "1"; } catch (_) { return false; } };   // open until you tuck them away (this tab remembers); phones start tucked away
+  const CARD_OPEN_KEY = "sbx-card-open";
+  const cardOpen = () => { try { return JSON.parse(sessionStorage.getItem(CARD_OPEN_KEY) || "{}"); } catch (_) { return {}; } };
+  function setCardOpen(k, v) { const o = cardOpen(); if (v) o[k] = 1; else delete o[k]; try { sessionStorage.setItem(CARD_OPEN_KEY, JSON.stringify(o)); } catch (_) {} }
   function mountLive() {
     if (!on("live")) return;
     let el = document.getElementById("sbx-live");
@@ -5983,8 +6023,8 @@ const SBX_TABLET = true;
     LIVE.items.forEach((x) => { if (x.k in ch) { const g = cardGroup(x); away[g].push(x); if (ch[x.k] && ch[x.k] !== cardSig(x)) news[g] = true; } });
     const items = LIVE.items.filter((x) => !(x.k in ch) || pk[cardGroup(x)]);
     const tourN = LIVE.items.filter((x) => cardGroup(x) === "tour").length;
-    const min = liveMin(), su = LIVE.signups || 0;
-    const key = JSON.stringify(items) + min + su + JSON.stringify(pk) + JSON.stringify(away.hill.length + "/" + away.farm.length + "/" + away.tour.length) + JSON.stringify(news) + tourN;
+    const min = liveMin(), su = LIVE.signups || 0, mob = liveMob(), opn = cardOpen();
+    const key = JSON.stringify(items) + min + su + mob + JSON.stringify(opn) + JSON.stringify(pk) + JSON.stringify(away.hill.length + "/" + away.farm.length + "/" + away.tour.length) + JSON.stringify(news) + tourN;
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -5998,27 +6038,38 @@ const SBX_TABLET = true;
       const edge = x.bell ? "#facc15" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
       const ln = x.lines.map((l) => '<div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="flex:1;min-width:180px">' + l.t + "</span>" +
         (l.go ? '<a href="' + esc(l.go) + '"' + (l.ext ? ' target="_blank" rel="noopener"' : "") + ' style="background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;border-radius:999px;padding:5px 12px;white-space:nowrap">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("");
+      const shut = mob && !opn[x.k];
+      const cue = mob ? '<button data-open="' + i + '" title="' + (shut ? "Open this card" : "Close this card") + '" style="flex:none;border:0;border-radius:999px;padding:6px 11px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer;' + (shut ? "background:#facc15;color:#1b1300" : "background:rgba(255,255,255,.16);color:inherit") + '">' + (shut ? "▸ Open" : "▾ Close") + "</button>" : "";
+      if (shut) {
+        // closed on a phone: one tappable bar with the card's title and the first thing that matters
+        const peek = (x.lines[0] && x.lines[0].t ? String(x.lines[0].t).replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : "");
+        return '<div data-open="' + i + '" style="pointer-events:auto;cursor:pointer;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:10px 10px 10px 14px;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + ';display:flex;align-items:center;gap:10px">' +
+          '<div style="flex:1;min-width:0"><b style="display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.title) + "</b>" + (peek ? '<div style="font-size:12.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(peek) + "</div>" : "") + "</div>" + cue + "</div>";
+      }
       return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:14px;padding:11px 12px 11px 14px;box-shadow:0 10px 28px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.1);border-left:5px solid ' + edge + '">' +
-        '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;font-size:15px;letter-spacing:.2px">' + esc(x.title) + "</b>" +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="flex:1;font-size:15px;letter-spacing:.2px;min-width:140px">' + esc(x.title) + "</b>" + cue +
         '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a>" +
         ((x.k in ch) ? '<button data-keep="' + i + '" title="Show this card all the time again" style="background:#14532d;border:0;color:#bbf7d0;cursor:pointer;font:700 11.5px system-ui,sans-serif;border-radius:999px;padding:4px 9px;white-space:nowrap">📌 Keep</button>'
           : '<button data-hide="' + i + '" title="Put this card away. Bring it back any time from the ' + ({ hill: "🥊 Hill", farm: "🌱 Farm", tour: "🏆 Tournaments" })[cardGroup(x)] + ' button below" style="background:rgba(255,255,255,.12);border:0;color:inherit;cursor:pointer;font:700 11.5px system-ui,sans-serif;border-radius:999px;padding:4px 9px;white-space:nowrap">' + ({ hill: "🥊", farm: "🌱", tour: "🏆" })[cardGroup(x)] + ' Hide</button>') + '</div>' +
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
     const fold = items.length ? '<button data-fold title="' + (min ? "Show your Hill and tournament cards" : "Tuck these cards away (the button stays)") + '" style="' + pill + ';position:relative;padding:9px 14px;background:#0b1220;color:#fde68a;border:1px solid #475569">' +
-      (min ? "▴ Cards" + '<span title="' + items.length + ' card' + (items.length === 1 ? "" : "s") + ' waiting" style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1220,0 2px 6px rgba(0,0,0,.5)">' + items.length + "</span>" : "▾ Hide cards") + "</button>" : "";
+      (min ? (mob ? "🃏 Show my cards ▴" : "▴ Cards") + '<span title="' + items.length + ' card' + (items.length === 1 ? "" : "s") + ' waiting" style="position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0b1220,0 2px 6px rgba(0,0,0,.5)">' + items.length + "</span>" : "▾ Hide cards") + "</button>" : "";
     const home = '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';padding:10px 16px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917">🏆 Tournaments' +
       (su ? '<span style="font:700 11px/1 system-ui,sans-serif;background:#14532d;color:#bbf7d0;border-radius:999px;padding:4px 7px">sign-ups open</span>' : "") + "</a>";
     const dot = (on) => (on ? '<span title="Something changed on a hidden card" style="position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:999px;background:#dc2626;box-shadow:0 0 0 2px #0b1220"></span>' : "");
     const peekBtn = (g, ico, name, bg, fg, bd) => away[g].length ? '<button data-peek="' + g + '" title="' + (pk[g] ? "Put the " + name + " cards you hid away again" : "Peek at the " + name + " cards you hid") + '" style="' + pill + ';position:relative;padding:9px 12px;background:' + bg + ';color:' + fg + ';border:1px solid ' + bd + '">' + ico + " " + (pk[g] ? "Hide" : away[g].length) + dot(news[g] && !pk[g]) + "</button>" : "";
     const tourBadge = tourN ? '<button data-peek="tour" title="' + tourN + " tournament" + (tourN === 1 ? "" : "s") + " you're in" + (away.tour.length ? (pk.tour ? ". Click to put the hidden ones away again" : ". Click to peek at the " + away.tour.length + " you hid") : "") + '" style="' + pill + ';position:relative;padding:9px 11px;background:#7c2d12;color:#fde68a;border:1px solid #f59e0b;cursor:' + (away.tour.length ? "pointer" : "default") + '">🏆 ' + tourN + dot(news.tour && !pk.tour) + "</button>" : "";
-    el.innerHTML = cards + '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">' + peekBtn("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + peekBtn("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + fold + tourBadge + home + "</div>";
+    const cardsBox = cards && mob ? '<div style="pointer-events:auto;max-height:calc(100vh - 110px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : cards;
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">' + peekBtn("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + peekBtn("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + fold + tourBadge + home + "</div>";
     el.querySelectorAll("[data-hide]").forEach((b) => { b.onclick = () => { const x = items[Number(b.dataset.hide)]; setCardHidden(x, true); setPeek(cardGroup(x), false); mountLive(); }; });
+    el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a,[data-hide],[data-keep]")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-keep]").forEach((b) => { b.onclick = () => { setCardHidden(items[Number(b.dataset.keep)], false); mountLive(); }; });
     el.querySelectorAll("[data-peek]").forEach((b) => { b.onclick = () => { const g = b.dataset.peek; if (!away[g].length) return; setPeek(g, !pk[g]); mountLive(); }; });
     const fb = el.querySelector("[data-fold]"); if (fb) fb.onclick = () => { try { sessionStorage.setItem(LIVE_MIN_KEY, min ? "0" : "1"); } catch (_) {} mountLive(); };
     el.querySelectorAll("code").forEach((c) => { c.style.cssText = "font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:1px 5px"; });
-    liveLift();
+    if (mob) { const fb2 = el.querySelector("[data-fold]"); if (fb2 && min) fb2.style.cssText += ";padding:12px 18px;font-size:15px;background:linear-gradient(135deg,#facc15,#f59e0b);color:#1b1300;border:0"; el.querySelectorAll("[data-home]").forEach((h) => { h.style.padding = "12px 14px"; }); }
+    paintCdn(); liveLift();
   }
   setTimeout(() => liveRefresh(true), 3000);
   setInterval(() => liveRefresh(false), 180000);
