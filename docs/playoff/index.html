@@ -4,104 +4,117 @@
 <meta property="og:title" content="🏈 SBTC Playoff · preview">
 <meta property="og:description" content="Four-club squads, four quarters, played on real College Football Playoff game days. Take a look and tell us what you think.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='32' rx='28' ry='17' transform='rotate(-35 32 32)' fill='%238b4513' stroke='%235a2d0c' stroke-width='2'/%3E%3Cpath d='M22 42 42 22M27 33l4 4M31 29l4 4M35 25l4 4' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
-<link href="https://fonts.googleapis.com/css2?family=Graduate&family=Oswald:wght@500;700&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,700..900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--turf:#1d4d2b;--turf2:#235a33;--chalk:#f4f1e6;--ink:#17201a;--muted:#5f6b63;--gold:#d4a72c;--red:#b3122e;--paper:#fffdf7;--line:#ddd3b8}
+:root{--black:#000;--char:#262628;--ink:#111;--muted:#666;--grey:#969696;--line:#e8e8e8;--gold:#C9920E;--gold2:#e7b53a;--paper:#fff;--bg:#f4f4f4;--red:#c8102e;--turf:#000}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--turf);
- background-image:repeating-linear-gradient(180deg,transparent 0 78px,rgba(255,255,255,.13) 78px 80px),repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 60px,rgba(0,0,0,.04) 60px 120px)}
+body{margin:0;color:var(--ink);font:16px/1.55 Inter,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;background:var(--bg)}
 a{color:inherit}
-.wrap{max-width:980px;margin:0 auto;padding:16px 14px 60px}
-.home{color:#e9dfbf;font:600 13px system-ui,sans-serif;text-decoration:none}.home:hover{text-decoration:underline}
-.preview{display:inline-block;margin:12px 0 0;background:var(--gold);color:#2a1f00;font:700 12px/1 Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:7px 12px;border-radius:999px}
-header{margin-top:10px;background:linear-gradient(180deg,#0e2a17,#0a1f11);color:var(--chalk);border-radius:18px;padding:26px 24px;box-shadow:0 16px 36px rgba(0,0,0,.4),inset 0 0 0 2px rgba(212,167,44,.5);position:relative;overflow:hidden}
-header:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9.5%,rgba(255,255,255,.06) 9.5% 10%);pointer-events:none}
-.kick{font:700 12px Oswald,sans-serif;letter-spacing:4px;color:var(--gold);text-transform:uppercase}
-h1{font:400 clamp(34px,8vw,64px)/1 Graduate,Georgia,serif;margin:8px 0 10px;letter-spacing:1px}
-.lead{font-size:17px;color:#dfe8de;max-width:640px;margin:0}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;position:relative}
-.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 15px system-ui,sans-serif;border-radius:999px;padding:11px 18px;background:var(--chalk);color:#1a1a1a;border:0;cursor:pointer}
-.btn.red{background:var(--red);color:#fff}
-.btn.gold{background:var(--gold);color:#2a1f00}.btn.big{font-size:17px;padding:13px 22px;justify-content:center}
-.declare{margin-top:18px;background:linear-gradient(135deg,#fff6d6,#f4dc8e);border-radius:18px;padding:22px 22px 18px;box-shadow:0 0 0 4px var(--gold),0 16px 34px rgba(0,0,0,.35);position:relative;overflow:hidden;animation:glow 2.4s ease-in-out infinite alternate}
-@keyframes glow{from{box-shadow:0 0 0 4px var(--gold),0 16px 34px rgba(0,0,0,.35)}to{box-shadow:0 0 0 4px var(--gold),0 0 30px 6px rgba(212,167,44,.55),0 16px 34px rgba(0,0,0,.35)}}
-.declare:after{content:"🏈";position:absolute;right:-8px;top:-14px;font-size:90px;opacity:.13;transform:rotate(-25deg);pointer-events:none}
-.dk{font:700 12px Oswald,sans-serif;letter-spacing:3px;text-transform:uppercase;color:#8a5a00}
-.declare h2.dh{color:#1d1500;text-shadow:none;margin:4px 0 6px;font-size:32px}
-.declare p{margin:6px 0;color:#2b2410}
-.dform{display:grid;gap:10px;margin:14px 0 6px;max-width:520px}
-.dform input{font:600 17px system-ui,sans-serif;padding:13px 14px;border-radius:12px;border:2px solid #c9a227;background:#fff}
-.dnote{font-size:13px;color:#5b4a14!important}
-#dtxt{width:100%;min-height:70px;border-radius:10px;border:2px solid #c9a227;padding:10px;font:14px 'IBM Plex Mono',monospace;margin-top:8px}
-h2{font:700 26px/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:1px;color:var(--chalk);margin:34px 0 12px;display:flex;align-items:center;gap:10px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
-h2 .n{font:700 14px Oswald,sans-serif;background:var(--gold);color:#2a1f00;border-radius:6px;padding:3px 8px}
-.card{background:var(--paper);border-radius:14px;padding:18px 20px;box-shadow:0 10px 24px rgba(0,0,0,.28)}
+.topbar{background:#000;color:#fff;border-bottom:3px solid var(--gold)}
+.topbar .in{max-width:1000px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mark{font:800 20px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:.5px;display:flex;align-items:center;gap:10px}
+.mark i{display:inline-block;width:3px;height:22px;background:var(--gold);border-radius:2px;font-style:normal}
+.mark small{font:600 11px Inter,sans-serif;letter-spacing:2px;color:#bbb;font-stretch:100%}
+.topbar .sp{flex:1}
+.home{color:#ddd;font:600 13px Inter,sans-serif;text-decoration:none}.home:hover{color:#fff;text-decoration:underline}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 16px 60px}
+.preview{display:inline-block;margin:0 0 14px;background:#000;color:var(--gold2);font:700 11px/1 Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+header{background:#000;color:#fff;border-radius:14px;padding:34px 28px 28px;position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+header:before{content:"✦";position:absolute;right:34px;top:20px;color:var(--gold2);font-size:46px;opacity:.9}
+header:after{content:"✦";position:absolute;right:96px;top:74px;color:var(--gold2);font-size:20px;opacity:.7}
+.kick{font:700 12px Inter,sans-serif;letter-spacing:3px;color:var(--gold2);text-transform:uppercase}
+h1{font:900 clamp(38px,9vw,74px)/.95 Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;margin:10px 0 12px;letter-spacing:-.5px}
+h1 span{color:var(--gold2)}
+.lead{font-size:17px;color:#d8d8d8;max-width:640px;margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;position:relative}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 15px Inter,sans-serif;border-radius:999px;padding:11px 20px;background:#fff;color:#000;border:0;cursor:pointer}
+.btn.red{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn.gold{background:var(--gold);color:#000}
+.btn.big{font-size:17px;padding:14px 22px;justify-content:center}
+.card .btn.red,.qa .btn.red{background:#000;color:#fff;box-shadow:none}
+h2{font:900 26px/1.05 Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;color:#000;margin:40px 0 14px;display:flex;align-items:center;gap:12px;letter-spacing:-.2px}
+h2 .n{font:800 13px Inter,sans-serif;background:var(--gold);color:#000;border-radius:999px;width:30px;height:30px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.card{background:var(--paper);border-radius:12px;padding:20px 22px;border:1px solid var(--line);box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .card p{margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
-.tile{background:var(--paper);border-radius:14px;padding:16px;box-shadow:0 8px 20px rgba(0,0,0,.25);border-top:5px solid var(--gold)}
-.tile b{display:block;font:700 18px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
-.tile span{color:#3c463f;font-size:15px}
-/* quarters */
-.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
-.q{background:#0e2a17;color:var(--chalk);border-radius:10px;padding:10px 8px;text-align:center}
-.q .l{font:700 22px Graduate,serif;color:var(--gold)}
-.q small{display:block;font-size:12px;color:#c5d3c7}
-/* scoreboard */
-.board{background:#0b0b0b;border-radius:14px;padding:14px;margin:12px 0;box-shadow:inset 0 0 0 3px #2b2b2b,0 10px 24px rgba(0,0,0,.35);overflow-x:auto}
+.tile{background:#000;color:#fff;border-radius:12px;padding:18px}
+.tile b{display:block;font:800 17px Archivo,sans-serif;font-stretch:115%;text-transform:uppercase;margin-bottom:6px;color:var(--gold2)}
+.tile span{color:#d8d8d8;font-size:15px}
+.qs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+.q{background:#000;color:#fff;border-radius:10px;padding:12px 8px;text-align:center}
+.q .l{font:900 24px Archivo,sans-serif;font-stretch:125%;color:var(--gold2)}
+.q small{display:block;font-size:12px;color:#aaa}
+.board{background:#000;border-radius:12px;padding:16px;margin:14px 0;border:2px solid var(--char);overflow-x:auto}
 .board table{width:100%;border-collapse:collapse}
-.board th{font:700 12px Oswald,sans-serif;letter-spacing:2px;color:#9a9a9a;padding:6px 4px;text-align:center}
+.board th{font:700 11px Inter,sans-serif;letter-spacing:2px;color:#888;padding:6px 4px;text-align:center;text-transform:uppercase}
 .board th:first-child{text-align:left}
-.board td{font:700 22px 'IBM Plex Mono',monospace;color:#ffcc33;text-align:center;padding:6px 4px;text-shadow:0 0 8px rgba(255,190,40,.55)}
-.board td.t{text-align:left;font:700 16px Oswald,sans-serif;letter-spacing:1px;color:#fff;text-shadow:none;white-space:nowrap}
-.board td.f{color:#ff5a4f;text-shadow:0 0 8px rgba(255,80,70,.6);font-size:26px}
-.board tr.w td.t b:after{content:" ◀";color:#ff5a4f}
-.board .cl{font:500 11px system-ui,sans-serif;color:#9a9a9a;display:block;letter-spacing:0}
+.board td{font:800 24px Archivo,sans-serif;font-stretch:115%;color:#fff;text-align:center;padding:6px 4px}
+.board td.t{text-align:left;font:900 17px Archivo,sans-serif;font-stretch:125%;letter-spacing:.3px;white-space:nowrap}
+.board td.f{color:var(--gold2);font-size:30px}
+.board tr.w td.t b:after{content:" ◂";color:var(--gold2)}
+.board .cl{font:500 11px Inter,sans-serif;color:#888;display:block;letter-spacing:0}
 .note{font-size:14px;color:var(--muted)}
-/* squads */
 .sq{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
-.sq div{border:2px dashed var(--line);border-radius:12px;padding:10px;text-align:center}
-.sq b{display:block;font:700 22px Oswald,sans-serif}
-.sq.ok div{border-color:#7fb08a;background:#f0f7f1}.sq.no div{border-color:#e0a3ad;background:#fbf0f2}
-/* calendar */
+.sq div{border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;background:#fafafa}
+.sq b{display:block;font:900 22px Archivo,sans-serif;font-stretch:120%}
+.sq.ok div{border-color:#000}.sq.ok b{color:#000}
+.sq.no div{border-style:dashed;color:#999}.sq.no b{color:#bbb;text-decoration:line-through}
 .cal{display:grid;gap:10px}
-.day{display:grid;grid-template-columns:92px 1fr;gap:14px;align-items:center;background:var(--paper);border-radius:14px;padding:12px 14px;box-shadow:0 8px 20px rgba(0,0,0,.22)}
-.date{background:#0e2a17;color:var(--chalk);border-radius:10px;text-align:center;padding:8px 4px}
-.date .mo{font:700 12px Oswald,sans-serif;letter-spacing:2px;color:var(--gold)}
-.date .d{font:400 30px/1 Graduate,serif}
-.date .w{font-size:11px;color:#c5d3c7}
-.day h3{margin:0;font:700 18px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.5px}
-.day p{margin:2px 0 0;font-size:14px;color:#3c463f}
-.day.big{box-shadow:0 0 0 3px var(--gold),0 8px 20px rgba(0,0,0,.25)}
-/* bracket */
-.br{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
-.col h4{margin:0 0 8px;font:700 13px Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;color:var(--gold);text-align:center}
-.col{display:flex;flex-direction:column}.col .list{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:1}
-.m{background:var(--paper);border-radius:10px;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.25);font-size:14px}
-.m div{padding:6px 10px;border-bottom:1px solid #eee3c7;display:flex;gap:8px;align-items:center}
+.day{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;background:#fff;border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.date{background:#000;color:#fff;border-radius:10px;text-align:center;padding:10px 4px}
+.date .mo{font:700 11px Inter,sans-serif;letter-spacing:2px;color:var(--gold2)}
+.date .d{font:900 28px/1.05 Archivo,sans-serif;font-stretch:115%}
+.date .w{font-size:11px;color:#aaa}
+.day h3{margin:0;font:800 17px Archivo,sans-serif;font-stretch:115%;text-transform:uppercase}
+.day h3 a{color:#000}
+.day p{margin:3px 0 0;font-size:14px;color:#444}
+.day.big{border:2px solid var(--gold);box-shadow:0 6px 18px rgba(201,146,14,.18)}
+.br{display:grid;grid-template-columns:repeat(4,minmax(160px,1fr));gap:14px;overflow-x:auto;padding:4px 2px 10px}
+.col{display:flex;flex-direction:column}
+.col h4{margin:0 0 10px;font:800 12px Inter,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#000;text-align:center;border-bottom:3px solid var(--gold);padding-bottom:6px}
+.col .list{display:flex;flex-direction:column;justify-content:space-around;gap:10px;flex:1}
+.m{background:#fff;border-radius:10px;overflow:hidden;border:1px solid #ddd;box-shadow:0 3px 10px rgba(0,0,0,.06);font-size:14px}
+.m div{padding:7px 10px;border-bottom:1px solid #eee;display:flex;gap:8px;align-items:center;font-weight:600}
 .m div:last-child{border-bottom:0}
-.sd{font:700 11px 'IBM Plex Mono',monospace;background:#0e2a17;color:#fff;border-radius:4px;padding:1px 5px;min-width:24px;text-align:center}
-.m .bye{color:var(--muted);font-style:italic}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.2)}
-.proj{background:#fff7dc;border:2px solid var(--gold);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px}
-.m .when{background:#f3ecd7;font:600 11px system-ui,sans-serif;color:#6b5a1a;justify-content:center}
-/* questions */
+.sd{font:800 11px Inter,sans-serif;background:#000;color:#fff;border-radius:4px;padding:2px 6px;min-width:24px;text-align:center}
+.m .bye{color:#888;font-style:italic;font-weight:500}
+.m .when{background:var(--char);color:#fff;font:700 11px Inter,sans-serif;letter-spacing:.5px;justify-content:center;text-transform:uppercase}
+.m.final{border:2px solid var(--gold)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.proj{background:#000;color:#ddd;border-left:4px solid var(--gold);border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:14px}
+.proj b{color:#fff}
 .qa{display:grid;gap:12px}
-.qa .card h3{margin:0 0 6px;font:700 18px Oswald,sans-serif;text-transform:uppercase}
+.qa .card h3{margin:0 0 8px;font:800 16px Archivo,sans-serif;font-stretch:115%;text-transform:uppercase}
 .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.opt{border:2px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font:600 14px system-ui,sans-serif;cursor:pointer}
-.opt.on{border-color:var(--turf);background:var(--turf);color:#fff}
+.opt{border:2px solid #ddd;background:#fff;border-radius:999px;padding:8px 14px;font:600 14px Inter,sans-serif;cursor:pointer}
+.opt.on{border-color:#000;background:#000;color:var(--gold2)}
 #mine{margin-top:12px;display:none}
-#mine textarea{width:100%;min-height:120px;border-radius:10px;border:2px solid var(--line);padding:10px;font:14px 'IBM Plex Mono',monospace}
-footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
-@media(max-width:600px){.board{padding:10px 8px}.board td{font-size:17px;padding:5px 2px}.board td.f{font-size:20px}.board td.t{font-size:14px}.board th{letter-spacing:1px;font-size:11px}.br{grid-template-columns:1fr;overflow:visible}.col .list{height:auto}.col{margin-bottom:6px}.qs{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:74px 1fr}.date .d{font-size:24px}}
+#mine textarea{width:100%;min-height:120px;border-radius:10px;border:2px solid #ddd;padding:10px;font:14px ui-monospace,monospace}
+.declare{margin-top:18px;background:#000;color:#fff;border-radius:14px;padding:26px 24px 20px;border:2px solid var(--gold);position:relative;overflow:hidden;box-shadow:0 18px 40px rgba(201,146,14,.22)}
+.declare:before{content:"✦";position:absolute;right:22px;top:14px;color:var(--gold2);font-size:30px;animation:tw 2.2s ease-in-out infinite alternate}
+.declare:after{content:"✦";position:absolute;right:62px;top:50px;color:var(--gold2);font-size:14px;animation:tw 1.6s ease-in-out infinite alternate-reverse}
+@keyframes tw{from{opacity:.35;transform:scale(.85)}to{opacity:1;transform:scale(1.1)}}
+.dk{font:700 12px Inter,sans-serif;letter-spacing:3px;text-transform:uppercase;color:var(--gold2)}
+.declare h2.dh{color:#fff;margin:6px 0 8px;font-size:clamp(28px,6vw,40px)}
+.declare p{margin:6px 0;color:#d8d8d8}
+.declare b{color:#fff}
+.dform{display:grid;gap:10px;margin:16px 0 6px;max-width:520px}
+.dform input{font:600 17px Inter,sans-serif;padding:13px 14px;border-radius:10px;border:2px solid #333;background:#111;color:#fff}
+.dform input:focus{outline:none;border-color:var(--gold)}
+.dform input::placeholder{color:#888}
+.dnote{font-size:13px;color:#999!important}
+#dtxt{width:100%;min-height:70px;border-radius:10px;border:2px solid var(--gold);background:#111;color:#fff;padding:10px;font:14px ui-monospace,monospace;margin-top:8px}
+footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
+@media(max-width:600px){header{padding:26px 20px 22px}.qs{grid-template-columns:repeat(2,1fr)}.day{grid-template-columns:76px 1fr;gap:12px}.date .d{font-size:22px}.board{padding:10px 8px}.board td{font-size:19px;padding:5px 2px}.board td.f{font-size:23px}.board td.t{font-size:14px}.board th{letter-spacing:1px}.br{grid-template-columns:1fr;overflow:visible}.col{margin-bottom:8px}h2{font-size:22px}}
 </style></head>
-<body><div class="wrap">
-<a class="home" href="../">← SmallBall ToolKits</a> · <a class="home" href="../tournaments/">🏆 Tournaments</a><br>
+<body>
+<div class="topbar"><div class="in"><div class="mark">SBTC<i></i><small>SMALLBALL TOURNAMENT CENTRAL</small></div><span class="sp"></span><a class="home" href="../">ToolKits</a><a class="home" href="../tournaments/">Tournaments</a><a class="home" href="#declare">Declare</a></div></div>
+<div class="wrap">
 <span class="preview">🚧 Preview · projected field · rules not final</span>
 
 <header>
  <div class="kick">SmallBall Tournament Central presents</div>
- <h1>SBTC Playoff</h1>
+ <h1>SBTC <span>Playoff</span></h1>
  <p class="lead">Four-club squads. Four quarters. Played on the <b>same days as the real College Football Playoff</b>, from the first round in December to the title game in January.</p>
  <div class="btns">
   <a class="btn gold" href="#declare">🙋 Declare your school</a>
@@ -162,7 +175,7 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
  <div class="day big"><div class="date"><div class="mo">DEC</div><div class="d">6–9</div><div class="w">Sun–Wed</div></div><div><h3>2 · Fans claim first</h3><p>If your school makes the field, it's yours first. Fans of the same school form squads together (2+ owners, 4 clubs). Two fan squads for one school? The first full squad gets it.</p></div></div>
  <div class="day"><div class="date"><div class="mo">DEC</div><div class="d">10–16</div><div class="w">Thu–Wed</div></div><div><h3>3 · Open claims</h3><p>Schools with no fan squad open to everyone. Fans whose school missed the playoff can join a squad here. Squads lock Dec 16, two days before kickoff.</p></div></div>
 </div>
-<p class="note" style="color:#dfe8de">Proposed dates. Tell us below if they work.</p>
+<p class="note">Proposed dates. Tell us below if they work.</p>
 
 <h2 id="calendar"><span class="n">3</span> Real game days</h2>
 <div class="card" style="margin-bottom:12px"><p>Every SBTC game is played <b>on the same day as its real playoff game</b>. Play your quarters any time that day. To keep it spoiler-free, quarter scores post at the real halftime and the final posts after the real final whistle. It's a watch party in two sports.</p></div>
@@ -196,7 +209,7 @@ footer{margin-top:40px;text-align:center;color:#d9e3d6;font-size:13px}
   <div class="m"><div class="bye">Fiesta winner</div><div class="bye">Rose winner</div><div class="when">🍊 Orange Bowl · Jan 14</div></div>
  </div></div>
  <div class="col"><h4>Title game</h4><div class="list">
-  <div class="m" style="box-shadow:0 0 0 3px var(--gold),0 6px 16px rgba(0,0,0,.25)"><div class="bye">Sugar winner</div><div class="bye">Orange winner</div><div class="when">Jan 25 · Las Vegas · 🏆 on SBSN</div></div>
+  <div class="m final"><div class="bye">Sugar winner</div><div class="bye">Orange winner</div><div class="when">Jan 25 · Las Vegas · 🏆 on SBSN</div></div>
  </div></div>
 </div>
 
