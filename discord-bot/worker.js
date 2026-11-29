@@ -87,6 +87,35 @@ export default {
           .concat([{ type: 2, style: 2, label: 'Another club', emoji: { name: '➕' }, custom_id: 'tsignup_new' }])) } });
       }
       if (id === 'tsignup_new') return json(signupModal());
+      // ⛰️ Hill panel + card buttons
+      if (id === 'hcharge' || id === 'hme') {
+        ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: id === 'hme' ? 'me' : 'charge_menu' })));
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
+      if (id.indexOf('hc:') === 0 || id.indexOf('hcx:') === 0) {   // picked a target (then maybe an item)
+        const part = id.split(':'), go = id.indexOf('hcx:') === 0;
+        ctx.waitUntil(forward(env, 'hill', Object.assign(base, go ? { action: 'charge', opponent: part[1], item: part[2] === '-' ? '' : part[2] } : { action: 'charge_pick', target: part[1] })));
+        return json({ type: 6 });
+      }
+      if (id === 'hbet' || id.indexOf('hbet:') === 0) {
+        const D = await board(), all = D.betOpts || [];
+        let opts = id === 'hbet:poth' ? all.filter((l) => /^🎯/.test(l)) : all;
+        if (!opts.length) return json({ type: 4, data: { flags: EPHEMERAL, content: id === 'hbet:poth' ? 'That prop has closed. Tap 🎰 Bet for what\'s open now.' : '🎰 No bets open right now. Check back when the next fight starts.' } });
+        opts = opts.slice(0, 25);
+        return json({ type: 4, data: { flags: EPHEMERAL, content: '🎰 **Pick your bet**' + (all.length > 25 ? ' (first 25; `/bet` searches them all)' : ''),
+          components: [{ type: 1, components: [{ type: 3, custom_id: 'hbs', placeholder: 'Choose a bet…', options: opts.map((l) => ({ label: cut(l), value: cut(l) })) }] }] } });
+      }
+      if (id === 'hbs') {   // chose a bet → the stake box (the pick rides in the box's id)
+        const pick = String((i.data.values || [])[0] || '');
+        return json({ type: 9, data: { custom_id: 'hbm:' + pick.slice(0, 90), title: '🎰 Your stake', components: [
+          box('stake', 'Brawl Bucks (0 or blank = free bet)', { max_length: 6, placeholder: 'e.g. 50' })] } });
+      }
+      if (id === 'hshop') return json({ type: 4, data: { flags: EPHEMERAL, content: '🛒 **Brawl Bucks shop**',
+        components: [{ type: 1, components: [{ type: 3, custom_id: 'hss', placeholder: 'Buy an item…', options: SHOP_CHOICES.map((c) => ({ label: c.name, value: c.value })) }] }] } });
+      if (id === 'hss') {
+        ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'item', item: String((i.data.values || [])[0] || '') })));
+        return json({ type: 6 });
+      }
       if (id === 'tjoin') return json(joinModal());
       if (id.indexOf('tsu:') === 0) {   // picked a club: the picker turns into the answer
         ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'signup', club_id: id.slice(4) })));
@@ -106,6 +135,10 @@ export default {
           if (/\d{2,9}\D+\d{2,9}/.test(v.club_id || '')) await call(env, 'tourney', Object.assign({}, base, { action: 'join', clubs: v.club_id, no_reply: true }));
           await forward(env, 'tourney', Object.assign(base, { action: 'signup', club_id: first, stars: v.stars || '' }));
         })());
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
+      if (String(i.data.custom_id).indexOf('hbm:') === 0) {
+        ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'bet', pick: i.data.custom_id.slice(4), stake: String(v.stake || '').replace(/\D/g, '') })));
         return json({ type: 5, data: { flags: EPHEMERAL } });
       }
       if (i.data.custom_id === 'tjoin_modal') {
@@ -175,7 +208,7 @@ const cut40 = (s) => String(s).slice(0, 80);
 const rows = (btns) => { const out = []; for (let k = 0; k < btns.length; k += 5) out.push({ type: 1, components: btns.slice(k, k + 5) }); return out; };
 const box = (id, label, opt) => ({ type: 1, components: [Object.assign({ type: 4, custom_id: id, label, style: 1, required: false }, opt || {})] });
 const signupModal = () => ({ type: 9, data: { custom_id: 'tsignup_modal', title: '🏆 Sign me up', components: [
-  box('club_id', 'Club ID (add your other clubs after it to save them)', { required: true, max_length: 120, placeholder: 'e.g. 8897   or   8897 3247 1064' }),
+  box('club_id', 'Club ID (more IDs after it get saved too)', { required: true, max_length: 120, placeholder: 'e.g. 8897   or   8897 3247 1064' }),
   box('stars', 'Its stars (optional)', { max_length: 3, placeholder: '0-10' })] } });
 const joinModal = () => ({ type: 9, data: { custom_id: 'tjoin_modal', title: '🎟️ Join SmallBall', components: [
   box('clubs', 'All your club IDs (spaces between)', { required: true, max_length: 120, placeholder: 'e.g. 8897 3247 1064' }),
