@@ -1,0 +1,71 @@
+# 🚀 Puts the Hold the Hill and tournament scripts live in Apps Script whenever they change on main
+# (or by hand: Actions → "Deploy Apps Script" → Run workflow). No pasting, no Deploy dialog.
+# One-time setup: see docs/DEPLOY-SETUP.md (secrets GAS_CLIENT_ID, GAS_CLIENT_SECRET, GAS_REFRESH_TOKEN,
+# optional HILL_REFRESH_TOKEN / TOURNEY_REFRESH_TOKEN if the scripts live on different Google accounts;
+# variables HILL_SCRIPT_ID, HILL_DEPLOYMENT_ID, TOURNEY_SCRIPT_ID, TOURNEY_DEPLOYMENT_ID).
+name: Deploy Apps Script
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'hold-the-hill/HoldTheHill.gs'
+      - 'tournament-script/SmallBallTournament.gs'
+      - 'tools/deploy-apps-script.mjs'
+  workflow_dispatch:
+    inputs:
+      which:
+        description: 'What to deploy'
+        type: choice
+        options: [both, hill, tourney]
+        default: both
+
+concurrency:
+  group: deploy-apps-script
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: What changed
+        id: changed
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            w="${{ inputs.which }}"
+            [ "$w" = both -o "$w" = hill ] && echo "hill=1" >> "$GITHUB_OUTPUT"
+            [ "$w" = both -o "$w" = tourney ] && echo "tourney=1" >> "$GITHUB_OUTPUT"
+          else
+            files=$(git diff --name-only HEAD~1 HEAD || true)
+            echo "$files" | grep -q 'hold-the-hill/HoldTheHill.gs\|tools/deploy-apps-script.mjs' && echo "hill=1" >> "$GITHUB_OUTPUT"
+            echo "$files" | grep -q 'tournament-script/SmallBallTournament.gs\|tools/deploy-apps-script.mjs' && echo "tourney=1" >> "$GITHUB_OUTPUT"
+          fi
+          true
+      - name: Check the code parses
+        run: |
+          cp hold-the-hill/HoldTheHill.gs /tmp/h.js && node --check /tmp/h.js
+          cp tournament-script/SmallBallTournament.gs /tmp/t.js && node --check /tmp/t.js
+      - name: ⛰️ Hold the Hill
+        if: steps.changed.outputs.hill == '1'
+        env:
+          SCRIPT_ID: ${{ vars.HILL_SCRIPT_ID }}
+          DEPLOYMENT_ID: ${{ vars.HILL_DEPLOYMENT_ID }}
+          CLIENT_ID: ${{ secrets.GAS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GAS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.HILL_REFRESH_TOKEN || secrets.GAS_REFRESH_TOKEN }}
+        run: node tools/deploy-apps-script.mjs hold-the-hill/HoldTheHill.gs "Hold the Hill"
+      - name: 🏆 Tournament Central
+        if: steps.changed.outputs.tourney == '1'
+        env:
+          SCRIPT_ID: ${{ vars.TOURNEY_SCRIPT_ID }}
+          DEPLOYMENT_ID: ${{ vars.TOURNEY_DEPLOYMENT_ID }}
+          CLIENT_ID: ${{ secrets.GAS_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.GAS_CLIENT_SECRET }}
+          REFRESH_TOKEN: ${{ secrets.TOURNEY_REFRESH_TOKEN || secrets.GAS_REFRESH_TOKEN }}
+        run: node tools/deploy-apps-script.mjs tournament-script/SmallBallTournament.gs "Tournament Central"
