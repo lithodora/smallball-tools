@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.54.1
+// @version      1.55.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,13 +124,18 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.54.1";   // filled in by the build
+  const KIT_VERSION = "1.55.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
+  // The game player (/training?watch=) is its own page without SmallBall's club picker, so the kit keeps the last
+  // list of your clubs it saw on the main site and uses that there.
+  const OWN_CACHE = "sbx-own-clubs";
+  function ownCached() { try { return (JSON.parse(localStorage.getItem(OWN_CACHE) || "[]") || []).map(Number).filter(Boolean); } catch (_) { return []; } }
   function clubList() {
     const sel = document.getElementById("who-team");
-    const own = sel ? Array.from(sel.options).map((o) => Number(o.value)) : [];
+    const own = sel ? Array.from(sel.options).map((o) => Number(o.value)).filter(Boolean) : ownCached();
+    if (sel && own.length) { try { const j = JSON.stringify(own); if (localStorage.getItem(OWN_CACHE) !== j) localStorage.setItem(OWN_CACHE, j); } catch (_) {} }
     const byId = own.slice().sort((a, b) => a - b);
     const chosen = PICKED.filter((id) => own.includes(id));
     if (chosen.length) return chosen;
@@ -160,7 +165,7 @@ const SBX_TABLET = true;
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 Radio button in the game player (Mack and Dewey call the game out loud)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league beside the game: final scores, standings and ladders, SBTC spots and your own clubs fill the empty page on both sides (wide windows)"], ["castwide", "📡 Around the league may cover the black bars beside the field for more room (never the stadium itself)"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
@@ -1128,7 +1133,7 @@ const SBX_TABLET = true;
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "castwide", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "charge", "live", "alerts"]],
@@ -1298,6 +1303,12 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.55.0", d: "Nov 29", items: [
+      "📡 Fixed: Around the league didn't show at 100% on most screens. Now it always shows: beside the player when there's room (bigger screens, or zoom out), otherwise in a strip right under it. It works with SmallCast in any spot.",
+      "⛰️ The Hold the Hill ladder has its own panel (◀ ▶ for the Farm), with your clubs highlighted.",
+      "🧢 Your clubs: every club gets a card showing its record, last 10 and streak, its ProLeague spot or star-league rank, its Hill or Farm spot, and how it's doing in any tournament (signed up, alive, match open, out, champion).",
+      "📡 The panels never cover SmallBall's own side column (Bases, Player). In parks with black bars beside the field, they can use the bars, never the park.",
+    ] },
     { v: "1.54.1", d: "Nov 29", items: [
       "📡 Around the league fits any zoom: the panels are laid out for 100% and scale to the room beside the player, getting narrower (not unreadable) on small screens.",
       "📡 The panels can cover the black bars beside the field for extra width. The kit reads each stadium's picture to find where its art ends, so it never covers the stadium. Turn this off in ⚙ → Games & box scores.",
@@ -2482,6 +2493,18 @@ const SBX_TABLET = true;
 .sbx-gut .ad-box .sbx-ad{animation:sbxLg .5s ease}.sbx-ad.ad-farm{background:linear-gradient(135deg,#166534,#052e16 70%),#052e16}.sbx-ad.ad-cfb{background:linear-gradient(135deg,#1d4ed8,#0b1a45 70%),#0b1a45}.sbx-ad.ad-kit{background:linear-gradient(135deg,#6d28d9,#1e0b45 70%),#1e0b45}
 .sbx-gut a.ad-quip{display:block;margin-top:7px;font-size:11px;line-height:1.35;color:#94a3b8;text-decoration:none;font-style:normal}.sbx-gut a.ad-quip i{font-style:italic}.sbx-gut a.ad-quip:hover{color:#fde68a}
 .sbx-gut .cl-card .card{margin:0!important;width:auto!important;cursor:default}.sbx-gut .cl-card .acts{display:none!important}.sbx-gut a.cl-open{display:block;text-align:right;margin-top:6px;font-size:11.5px;font-weight:800;color:#93c5fd;text-decoration:none}.sbx-gut a.cl-open:hover{color:#fde68a}
+.sbx-gut.sbx-strip{position:relative;z-index:1;margin:10px 0 0;width:auto;height:auto;transform:none;overflow:visible}.sbx-strip .cw-h em{margin-left:auto;font-style:normal;font-size:11px;opacity:.55;font-weight:600}
+.sbx-strip .st-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.sbx-strip .st-col{display:flex;flex-direction:column;gap:10px;height:360px;min-width:0}
+.sbx-strip .st-col > .box{min-height:0}.sbx-strip .st-col > .box.lg,.sbx-strip .st-col > .box.hl{flex:1 1 0;max-height:none;overflow:auto}.sbx-strip .st-col > .box.ad-box{flex:1 1 auto;overflow:auto}
+@media (max-width:1100px){.sbx-strip .st-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sbx-gut .box.hl{max-height:34%;overflow:auto;scrollbar-width:thin}.sbx-gut .box.lg{max-height:34%}
+.sbx-gut .lg-o{margin-left:6px;font-size:10.5px;color:#64748b}.sbx-gut tr.me td{background:rgba(250,204,21,.10)}.sbx-gut tr.me .lg-r{color:#facc15}
+.sbx-gut .clr{border:1px solid #1e293b;border-left:3px solid var(--tier,#334155);border-radius:10px;padding:7px 9px;margin-top:7px;background:#0f172a}
+.sbx-gut .cln{display:flex;align-items:baseline;gap:7px;font-weight:800;font-size:13px;min-width:0}.sbx-gut .cln a.lg-a{color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sbx-gut .cls{font-weight:900;font-size:12px;flex:none}.sbx-gut .clw{margin-left:auto;font-size:11px;color:#94a3b8;font-weight:700;white-space:nowrap;flex:none}
+.sbx-gut .cll{display:flex;align-items:center;gap:6px;margin-top:4px}.sbx-gut .l10{display:inline-flex;gap:2px}.sbx-gut .l10 i{font:900 9px/14px system-ui;width:14px;text-align:center;border-radius:3px;font-style:normal;color:#fff;background:#475569}.sbx-gut .l10 i.w{background:#16a34a}.sbx-gut .l10 i.l{background:#dc2626}
+.sbx-gut .clc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sbx-gut .ch{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#1e293b;color:#cbd5e1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.sbx-gut .ch.pro{background:#3b2a05;color:#fde68a}.sbx-gut .ch.hill{background:#3f0d16;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
 .sbx-gut .box.lg{animation:sbxLg .5s ease}@keyframes sbxLg{from{opacity:.3}to{opacity:1}}
 .sc-logo{display:inline-flex;align-items:center;gap:3px;font:900 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.06em;vertical-align:middle}
 .sc-logo svg{width:1.45em;height:1.45em;margin-right:2px;filter:drop-shadow(0 0 4px rgba(255,194,61,.45))}
@@ -2650,7 +2673,7 @@ const SBX_TABLET = true;
       (C.final && C.gid ? `<button type="button" data-cbox="${C.gid}">📰 Box score</button>` : "") +
       `<span class="cpl" title="Where SmallCast sits">${[["above", "⬆ Above"], ["below", "⬇ Below"], ["float", "🪟 Float"], ["board", "🏟 With the board"], ["jumbo", "📺 Jumbotron"]].map(([k, l]) => `<button type="button" data-cplace="${k}" class="${place === k ? "on" : ""}">${l}</button>`).join("")}</span>` +
       `<button type="button" data-cfold title="${fold ? "Show" : "Hide"} SmallCast">${fold ? "▾ Show" : "▴ Hide"}</button></div>`;
-    if (fold && place !== "board" && place !== "jumbo") { castWings(); el.innerHTML = head; return; }
+    if (fold && place !== "board" && place !== "jumbo") { castWings(place === "float" ? null : A); el.innerHTML = head; return; }
     // Line score: the halves we've seen, plus any played before you tuned in (read from the play-by-play).
     const runsIn = {}, hits = [0, 0], ks = [0, 0];
     for (const e of C.ev) {
@@ -2717,78 +2740,103 @@ const SBX_TABLET = true;
         `<div class="ob-k">Strikeouts pitched: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · fastest ${C.fast} mph` : ""}</div>`;
       return;
     }
-    castWings();   // the full cast is right here: no wings
+    castWings(place === "float" ? null : A);   // above or below: the league strip still shows (it's about other games)
     el.innerHTML = head + `<div class="body"><div class="grid"><div><div class="box">${ls}${situ}${staff}</div>${cin}</div><div class="box">${tabs}${pane}</div></div></div>`;
   }
   // 📡 SmallCast wings: when SmallCast lives in the picture (Jumbotron or With the board), the empty page beside the
   // player gets the rest of the cast: the line score, who's up and how the clubs came in on the left; play by play,
   // scoring plays and each lineup's day on the right. Only where there's room (a wide window); ⚙ → Games switches it off.
-  // 📰 Around the league, beside the game: both wings are about everything else going on (the game you're watching
-  // already has the board and SmallCast). They match the player's height. Left: final scores from around the league
-  // and a carousel of SBTC spots (Hold the Hill, the Farm, every open tournament, the Playoff, the Club Kit). Right:
-  // standings and your own clubs, each turning by itself or with ◀ ▶. Every club name opens its page in a new tab.
+  // 📰 Around the league, beside the game: everything else going on (the game you're watching already has the
+  // board and SmallCast). Four panels: final scores · standings + the Hold the Hill ladder · your clubs (league,
+  // Hill and tournament standing for each) · SBTC spots. With room beside the player (a wide screen, or zoomed
+  // out) they hang off both sides, as tall as the player and scaled to fit. Without it (100% on most laptops)
+  // they sit in a strip right under the player instead, so they always show. They never cover SmallBall's own
+  // side column (Bases, Player, highlights). Every club name opens its page in a new tab.
   const SBX_SITE = "https://slipnsliders.github.io/smallball-tools/", SBTC_DISCORD = "https://discord.gg/6GR4nPe9h", SUPPORT_URL = "https://paypal.me/slipnsliders";
-  const ROT = { lg: 0, ad: 0, cl: 0, hold: {} };   // where each carousel is; a ◀ ▶ tap holds that one still for 40 seconds
-  function castWings(A) {
-    const sw = document.querySelector(".stage-wrap"), r = sw && sw.getBoundingClientRect();
-    const vw = document.documentElement.clientWidth || innerWidth;
-    // The field itself is a 1160x730 picture; when the player is wider than that, the rest is black bars. The
-    // wings may cover those bars, so measure the picture, not the player box.
-    let pl = r ? r.left : 0, pr = r ? r.right : 0;
-    const cv = sw && (sw.querySelector("canvas#stage") || sw.querySelector("canvas"));
-    if (cv && r && on("castwide")) { const c = cv.getBoundingClientRect(), f = wingFit(cv);
-      if (c.width > 100 && c.height > 100 && f) { pl = Math.max(r.left, c.left + c.width * f.l); pr = Math.min(r.right, c.left + c.width * f.r); } }
-    const gapL = r ? pl - 20 : 0, gapR = r ? vw - pr - 20 : 0;
-    const want = A != null && on("castwings") && r && r.width > 300;
-    for (const [id, gap, html] of [["sbx-cw-l", gapL, () => `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div><div class="box grow" id="sbx-lg-sc">${lgScores()}</div><div class="box ad-box" id="sbx-ad">${adHtml()}</div>`],
-      ["sbx-cw-r", gapR, () => `<div class="cw-h">📊 <span>STANDINGS &amp; YOUR CLUBS</span></div><div class="box lg" id="sbx-lg">${lgHtml()}</div><div class="box grow" id="sbx-cl">${clHtml()}</div>`]]) {
-      let w = document.getElementById(id);
-      if (!want || gap < 180) { w?.remove(); continue; }
-      if (!w) {
-        w = document.createElement("div"); w.id = id; w.className = "sbx-gut";
-        w.addEventListener("click", (e) => {
-          const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
-          const ar = e.target.closest("[data-rot]"); if (!ar) return;
-          e.preventDefault(); const [k, dir] = ar.dataset.rot.split(":"); ROT[k] += dir === "n" ? 1 : -1; ROT.hold[k] = Date.now(); wingsRepaint(k);
-        });
-        document.body.appendChild(w);
-      }
-      // One layout, drawn for a 380px panel (what 100% zoom leaves on a 1080p-1440p screen), then scaled to fit
-      // whatever room the player leaves at this zoom: smaller when zoomed in, a little bigger when zoomed out.
-      // Below ~80% the text gets hard to read, so past that it keeps a readable size and lays out narrower instead.
-      let BASE = 380, sc = Math.min(1.2, gap / BASE); const isL = id === "sbx-cw-l";
-      if (sc < 0.8) { sc = Math.max(0.66, Math.min(0.8, gap / 300)); BASE = Math.round(gap / sc); }
-      const outW = BASE * sc, left = isL ? pl - 8 - outW : pr + 8;
-      const st = `left:${(left + scrollX).toFixed(1)}px;top:${(r.top + scrollY).toFixed(1)}px;width:${BASE}px;height:${(r.height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
-      if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
-      const h = html(); if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
-    }
+  const ROT = { lg: 0, ad: 0, hl: 0, hold: {} };   // where each carousel is; a ◀ ▶ tap holds that one still for 40 seconds
+  const WING_PANES = {
+    sc: () => `<div class="box grow" id="sbx-lg-sc">${lgScores()}</div>`,
+    lg: () => `<div class="box lg" id="sbx-lg">${lgHtml()}</div>`,
+    hl: () => `<div class="box hl" id="sbx-hl">${hillHtml()}</div>`,
+    cl: () => `<div class="box grow" id="sbx-cl">${clHtml()}</div>`,
+    ad: () => `<div class="box ad-box" id="sbx-ad">${adHtml()}</div>`,
+  };
+  function wingClick(e) {
+    const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
+    const ar = e.target.closest("[data-rot]"); if (!ar) return;
+    e.preventDefault(); const [k, dir] = ar.dataset.rot.split(":"); ROT[k] += dir === "n" ? 1 : -1; ROT.hold[k] = Date.now(); wingsRepaint(k);
   }
-  // Where the stadium picture really starts and ends inside the player canvas, as fractions of its width. Read from
-  // the canvas's own pixels (every stadium draws differently): columns that are near-black top to bottom are bars
-  // the wings may cover; anything with stadium art in it stays clear. Checked again every 5 s (a new stadium, a
-  // resize). If the pixels can't be read, it falls back to the 1160x730 field shape, centered, with a safety margin.
-  const WFIT = { el: null, at: 0, k: "", v: null, how: "" };
-  function wingFit(cv) {
+  function wingBox(id, cls, parent, before) {
+    let w = document.getElementById(id);
+    if (!w) { w = document.createElement("div"); w.id = id; w.addEventListener("click", wingClick); }
+    if (w.className !== cls) w.className = cls;
+    if (before ? w.parentNode !== parent || w.nextSibling !== before : w.parentNode !== parent) parent.insertBefore(w, before || null);
+    return w;
+  }
+  // Some parks' pictures are squarer than the player (Home field, Homerun stadium, Jurassic Park…), so SmallBall
+  // draws them with black bars left and right. The side panels may cover those bars, never the park: the kit reads
+  // the field's own pixels and only counts a bar when both sides are the same width and solid near-black top to
+  // bottom (letterboxing always is). Anything else, or a canvas it can't read, counts as all stadium.
+  const WFIT = { k: "", at: 0, v: 0 };
+  function wingBar(cv) {
     const k = cv.width + "x" + cv.height;
-    if (WFIT.el === cv && WFIT.k === k && Date.now() - WFIT.at < 5000) return WFIT.v;
-    WFIT.el = cv; WFIT.k = k; WFIT.at = Date.now();
-    let v = null, how = "shape";
+    if (WFIT.k === k && Date.now() - WFIT.at < 5000) return WFIT.v;
+    WFIT.k = k; WFIT.at = Date.now(); WFIT.v = 0;
     try {
-      const W = 240, H = Math.max(40, Math.round(W * cv.height / Math.max(1, cv.width))), t = document.createElement("canvas"); t.width = W; t.height = H;
+      const W = 290, H = Math.max(60, Math.round(W * cv.height / Math.max(1, cv.width))), t = document.createElement("canvas"); t.width = W; t.height = H;
       const g = t.getContext("2d", { willReadFrequently: true }); g.drawImage(cv, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data; let lit = 0;
-      const colDark = (x) => { let n = 0, dark = 0; for (let y = Math.round(H * 0.08); y < H * 0.92; y += 3) { const i = (y * W + x) * 4, a = d[i + 3];
-        const L = a ? (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) : 0; if (a && L > 4) lit++; n++; if (!a || L < 22) dark++; } return dark >= n * 0.97; };
-      let a = 0, b = W - 1; while (a < W / 2 && colDark(a)) a++; while (b > W / 2 && colDark(b)) b--;
-      if (lit > 50 && b - a > W * 0.3) { v = { l: Math.max(0, (a - 2) / W), r: Math.min(1, (b + 3) / W) }; how = "pixels"; }
+      const d = g.getImageData(0, 0, W, H).data;
+      const dark = (x) => { let n = 0, ok = 0; for (let y = 2; y < H - 2; y += 2) { const i = (y * W + x) * 4, L = d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; n++; if (d[i + 3] > 200 && L < 26) ok++; } return ok >= n * 0.985; };
+      let a = 0, b = 0; while (a < W * 0.3 && dark(a)) a++; while (b < W * 0.3 && dark(W - 1 - b)) b++;
+      const lit = !dark(Math.round(W / 2));   // a blank (unreadable) canvas reads as all dark: then no bars
+      if (lit && a >= W * 0.02 && Math.abs(a - b) <= Math.max(2, W * 0.012)) WFIT.v = Math.max(0, (Math.min(a, b) - 2) / W);
     } catch (_) {}
-    if (!v) { const ar = cv.width / Math.max(1, cv.height), pw = Math.min(1, (1160 / 730) / ar) + 0.02; v = { l: Math.max(0, (1 - pw) / 2), r: Math.min(1, (1 + pw) / 2) }; }
-    WFIT.v = v; WFIT.how = how; window.sbxWingFit = { how, left: +(v.l * 100).toFixed(1), right: +(v.r * 100).toFixed(1) };
-    return v;
+    return WFIT.v;
+  }
+  function castWings(A) {
+    const sw = document.querySelector(".stage-wrap"), r0 = sw && sw.getBoundingClientRect();
+    // the park picture's own edges: the player box less any letterbox bars
+    const cv = sw && sw.querySelector("canvas#stage"), bar = cv && r0 && r0.width > 300 ? wingBar(cv) * r0.width : 0;
+    let L = r0 ? r0.left + bar : 0, Rr = r0 ? r0.right - bar : 0;
+    // SmallCast's Jumbotron and the stadium board can reach into the bars: stop at them too
+    if (bar) for (const el of [document.getElementById("sbx-cast"), sw.querySelector(".sb")]) { const b = el && el.offsetWidth ? el.getBoundingClientRect() : null;
+      if (b && b.bottom > r0.top && b.top < r0.bottom) { L = Math.max(r0.left, Math.min(L, b.left)); Rr = Math.min(r0.right, Math.max(Rr, b.right)); } }
+    const r = r0 && { left: L, right: Rr, top: r0.top, height: r0.height, width: Rr - L, bar };
+    const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); };
+    if (A == null || !on("castwings") || !r || r.width < 300) return gone();
+    const vw = document.documentElement.clientWidth || innerWidth;
+    // SmallBall's side column sits right of the player; when it shows, the right wing starts past it
+    const side = document.querySelector(".main > .side"), sr = side && side.offsetWidth && getComputedStyle(side).display !== "none" ? side.getBoundingClientRect() : null;
+    const rightEdge = sr && sr.left >= r0.right - 4 ? Math.max(r0.right, sr.right) : r.right;
+    const gapL = r.left - 16, gapR = vw - rightEdge - 16, MIN = 200;
+    const fill = (w, keys) => { const h = keys.map((k) => WING_PANES[k]()).join(""); if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; } };
+    if (gapL >= MIN && gapR >= MIN) {
+      document.getElementById("sbx-cw-strip")?.remove();
+      // Laid out for a 360px panel, scaled to the room: never below ~75% (narrower instead), never above 120%.
+      for (const [id, gap, keys, head] of [["sbx-cw-l", gapL, ["sc", "ad"], `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span></div>`],
+        ["sbx-cw-r", gapR, ["lg", "hl", "cl"], `<div class="cw-h">📊 <span>STANDINGS · THE HILL · YOUR CLUBS</span></div>`]]) {
+        const w = wingBox(id, "sbx-gut", document.body);
+        let BASE = 360, sc = Math.min(1.2, gap / BASE);
+        if (sc < 0.8) { sc = Math.max(0.74, Math.min(0.8, gap / 270)); BASE = Math.floor(gap / sc); }
+        const left = id === "sbx-cw-l" ? r.left - 8 - BASE * sc : rightEdge + 8;
+        const st = `left:${(left + scrollX).toFixed(1)}px;top:${(r.top + scrollY).toFixed(1)}px;width:${BASE}px;height:${(r.height / sc).toFixed(1)}px;transform:scale(${sc.toFixed(4)});transform-origin:top left`;
+        if (w.dataset.st !== st) { w.dataset.st = st; w.style.cssText = st; }
+        const h = head + keys.map((k) => WING_PANES[k]()).join(""); if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
+      }
+      return;
+    }
+    // Not enough room beside the player: one strip right under it, four columns (two on a narrow window).
+    document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove();
+    const main = sw.closest(".main") || sw.parentNode, host = main.parentNode, cast = document.getElementById("sbx-cast");
+    const after = cast && main.nextElementSibling === cast ? cast : main;   // SmallCast set Below keeps its spot right under the player
+    const w = wingBox("sbx-cw-strip", "sbx-gut sbx-strip", host, after.nextSibling);
+    const cols = `<div class="st-col">${WING_PANES.sc()}</div><div class="st-col">${WING_PANES.lg()}${WING_PANES.hl()}</div><div class="st-col">${WING_PANES.cl()}</div><div class="st-col">${WING_PANES.ad()}</div>`;
+    const h = `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span><em>Zoom out (Ctrl −) to move these beside the game</em></div><div class="st-grid">${cols}</div>`;
+    if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
+    if (w.style.cssText) w.style.cssText = "";
   }
   function wingsRepaint(k) {
-    const map = { lg: ["sbx-lg", lgHtml], ad: ["sbx-ad", adHtml], cl: ["sbx-cl", clHtml], sc: ["sbx-lg-sc", lgScores] };
+    const map = { lg: ["sbx-lg", lgHtml], ad: ["sbx-ad", adHtml], cl: ["sbx-cl", clHtml], sc: ["sbx-lg-sc", lgScores], hl: ["sbx-hl", hillHtml] };
     for (const key of k ? [k] : Object.keys(map)) { const [id, fn] = map[key], el = document.getElementById(id); if (el) el.innerHTML = fn(); }
   }
   // zooming fires resize; the player can also change size on its own (sidebars, the cast moving), so watch it too
@@ -2797,12 +2845,12 @@ const SBX_TABLET = true;
   let wingsRO = null;
   setInterval(() => { const sw = document.querySelector(".stage-wrap"); if (!sw || !window.ResizeObserver || (wingsRO && wingsRO.el === sw)) return;
     wingsRO?.disconnect(); wingsRO = new ResizeObserver(() => wingsRefit()); wingsRO.el = sw; wingsRO.observe(sw); }, 2000);
-  setInterval(() => { if (document.getElementById("sbx-cw-l") || document.getElementById("sbx-cw-r")) wingsRefit(); }, 5000);   // a new stadium can move the bars
+  setInterval(() => { if (document.getElementById("sbx-cw-l") || document.getElementById("sbx-cw-r") || document.getElementById("sbx-cw-strip")) wingsRefit(); }, 5000);   // SmallBall's side column can come and go
   const teamA = (id, name) => id ? `<a class="lg-n lg-a" href="https://play.smallball.com/#/team/${id}" target="_blank" rel="noopener" title="Open ${esc(name)} (new tab)">${esc(String(name || "").replace(/\s*-XsT-\s*$/, ""))}</a>` : `<span class="lg-n">${esc(name)}</span>`;
   const arrows = (k, label, n, i) => `<span class="lg-ar"><button type="button" data-rot="${k}:p" title="Back">◀</button>${n > 1 ? `<span class="lg-dots">${Array.from({ length: n }, (_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</span>` : ""}<button type="button" data-rot="${k}:n" title="Next">▶</button></span>`;
   const mod = (a, n) => ((a % n) + n) % n;
   const LG = { at: 0, busy: false, season: null, games: [], tour: [], stars: {}, sAt: {} };
-  const LG_SLIDES = ["pro1", "pro2", "pro3", "big", "hill", "farm", "star10", "star9", "star8", "star7", "star6", "star5"];
+  const LG_SLIDES = ["pro1", "pro2", "pro3", "big", "star10", "star9", "star8", "star7", "star6", "star5"];
   function lgLoad() {
     if (LG.busy || Date.now() - LG.at < 300000) return;
     LG.busy = true;
@@ -2832,14 +2880,18 @@ const SBX_TABLET = true;
     if (/^pro\d$/.test(k)) { const lv = +k.slice(3), names = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh"];
       return hd("🏆 ProLeague · " + names[lv]) + (S && S.pro && S.pro[lv] ? tbl(S.pro[lv], (r) => `<td class="lg-s">${r.wins}–${r.losses}</td><td class="lg-s lg-d">${r.runs_for - r.runs_against > 0 ? "+" : ""}${r.runs_for - r.runs_against}</td>`) : wait); }
     if (k === "big") return hd("📈 BigLeague top 10") + (S && S.big ? tbl(S.big, (r) => `<td class="lg-s">${r.wins}–${r.losses}</td><td class="lg-s lg-d">${r.star10 ? r.star10 + "★" : ""}</td>`) : wait);
-    if (k === "hill" || k === "farm") {
-      const V = k === "hill" ? LIVE.H : LIVE.H && LIVE.H.farm; if (!V || !V.ladder) return hd(k === "hill" ? "⛰️ Hold the Hill" : "🌱 Farm Hill") + wait;
-      const busy = (nm) => (V.charges || []).some((c) => (c.ch === nm || c.df === nm) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
-      const rows = (V.ace ? [V.ace] : []).concat(V.ladder).slice(0, 10).map((p) => ({ rank0: Number(p.rank) === 0 ? "♠" : p.rank, team_id: p.clubId, name: p.name + (p.club ? " · " + p.club : ""), p }));
-      return hd(k === "hill" ? "⛰️ Hold the Hill ladder" : "🌱 Farm Hill ladder") + tbl(rows, (r) => `<td class="lg-sc">${busy(r.p.name) ? "⚔️" : ""}</td><td class="lg-s lg-d">${r.p.w}–${r.p.l}</td>`);
-    }
     const st = +k.slice(4), L = lgStars(st);
     return hd(`⭐ ${st}★ league · top 10`) + (L ? (L.length ? tbl(L.slice(0, 10), (r) => `<td class="lg-s" style="color:${tierColor(Math.ceil((r.stars || 0) / 10))}">${((r.stars || 0) / 10).toFixed(1)}★</td><td class="lg-s lg-d">${r.wins}–${r.losses}</td>`) : '<div class="muted">No clubs here yet.</div>') : wait);
+  }
+  // ⛰️ The Hold the Hill ladder, always on hand (◀ ▶ flips to the 🌱 Farm Hill). ⚔️ = in a challenge right now.
+  function hillHtml() {
+    lgLoad();
+    const H = LIVE.H, views = [["hill", "⛰️ Hold the Hill", H], ["farm", "🌱 Farm Hill", H && H.farm]].filter((v) => v[2] && v[2].ladder);
+    if (!views.length) return '<h4>⛰️ Hold the Hill</h4><div class="muted">Loading the ladder…</div>';
+    const n = views.length, i = mod(ROT.hl, n), [, title, V] = views[i], mine = ownIds();
+    const busy = (nm) => (V.charges || []).some((c) => (c.ch === nm || c.df === nm) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
+    const rows = (V.ace ? [V.ace] : []).concat(V.ladder);
+    return `<h4 class="lg-h"><span>${title} ladder</span>${n > 1 ? arrows("hl", "", n, i) : ""}</h4><table class="lg-t">` + rows.map((p) => `<tr class="${mine.has(String(p.clubId)) ? "me" : ""}"><td class="lg-r">${Number(p.rank) === 0 ? "♠" : p.rank}</td><td>${teamA(p.clubId, p.club || p.name)}<span class="lg-o">${esc(p.name)}</span></td><td class="lg-sc">${busy(p.name) ? "⚔️" : ""}</td><td class="lg-s lg-d">${p.w}–${p.l}</td></tr>`).join("") + `</table><a class="cl-open" href="${SBX_SITE}hill/${i ? "#farm" : ""}" target="_blank" rel="noopener">Full leaderboard ↗</a>`;
   }
   // 📣 SBTC spots, one at a time: Hold the Hill, the Farm, every tournament that's open or live, the Playoff, the kit.
   function adList() {
@@ -2864,21 +2916,79 @@ const SBX_TABLET = true;
       `<span class="ad-b"><i>${A.b}</i>${A.b2 ? `<i data-href="${A.b2[1]}">${A.b2[0]}</i>` : ""}</span></a>` +
       `<a class="ad-quip" href="${SUPPORT_URL}" target="_blank" rel="noopener">${QUIPS[mod(ROT.ad, QUIPS.length)]}</a>`;
   }
-  // 🧢 Your clubs, one at a time: the club card from your dashboard (stars, TP, record, last 10, streak, today).
-  const CLW = { html: {}, busy: {} };
+  // 🧢 Your clubs, every one, each with how it's doing: stars and record, last 10, its league standing (ProLeague
+  // ladder spot, or its rank in its star league), its Hill or Farm spot, and any tournament it's in.
+  const CLW = { prof: {}, games: {}, at: {}, busy: {}, br: {}, brAt: 0, brBusy: false };
+  function clLoad(id) {
+    if (CLW.busy[id] || Date.now() - (CLW.at[id] || 0) < 300000) return;
+    CLW.busy[id] = 1;
+    Promise.all([profileOf(Number(id), 300000).catch(() => null), seasonGames(Number(id)).catch(() => null)])
+      .then(([p, g]) => { if (p) CLW.prof[id] = p; if (g) CLW.games[id] = g; CLW.at[id] = Date.now(); })
+      .finally(() => { delete CLW.busy[id]; setTimeout(() => wingsRepaint("cl"), 0); });
+  }
+  function brLoad() {
+    if (CLW.brBusy || Date.now() - CLW.brAt < 300000 || !LG.tour.length) return;
+    CLW.brBusy = true;
+    const list = LG.tour.filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
+    Promise.all(list.map((t) => { const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || ""); return m ? liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json").then((D) => { if (D) CLW.br[t.slug] = { t, D }; }).catch(() => {}) : null; }))
+      .finally(() => { CLW.brAt = Date.now(); CLW.brBusy = false; setTimeout(() => wingsRepaint("cl"), 0); });
+  }
+  function clTours(id) {
+    const out = [], me = (x) => x && (String(x.id) === id || (x.clubs || []).some((c) => String(c.id) === id));
+    for (const { t, D } of Object.values(CLW.br)) {
+      const nm = esc(D.name || t.name);
+      if (!D.matches || !D.matches.length) { if ((D.entrants || []).some(me)) out.push(`<span class="ch t">📝 ${nm}: signed up</span>`); continue; }
+      const mine = D.matches.filter((m) => me(m.a) || me(m.z)); if (!mine.length) continue;
+      const entry = (me(mine[0].a) ? mine[0].a : mine[0].z).id;
+      if (D.done) { const c = D.champ; out.push(c && (String(c.id) === String(entry) || me(c)) ? `<span class="ch win">👑 ${nm}: champion</span>` : `<span class="ch">🏁 ${nm}: done</span>`); continue; }
+      const w = mine.filter((m) => m.w && String(m.w) === String(entry)).length, l = mine.filter((m) => m.w && String(m.w) !== String(entry)).length;
+      const out1 = l >= (D.fmt === "double" ? 2 : 1) && D.fmt !== "scramble" && D.fmt !== "stroke", open = mine.find((m) => m.open && !m.w);
+      const opp = open ? (me(open.a) ? open.z : open.a) : null;
+      out.push(`<span class="ch ${out1 ? "" : "t"}">🏆 ${nm}: ${out1 ? "out" : open ? "🔴 match open" + (opp ? " vs " + esc(String(opp.n || "").replace(/\s*-XsT-\s*$/, "")) : "") : "alive"}${w + l ? ` · ${w}–${l}` : ""}</span>`);
+    }
+    return out;
+  }
+  function clRow(id) {
+    clLoad(id);
+    const p = CLW.prof[id], g = CLW.games[id];
+    if (!p) return `<div class="clr"><div class="cln">${teamA(id, "Club " + id)}</div><div class="muted">Loading…</div></div>`;
+    const tid = Number(id), name = String(p.name || id).replace(/\s*-XsT-\s*$/, ""), tier = p.stars != null ? Math.max(1, Math.ceil(p.stars / 10)) : 0;
+    const rec = (p.record || []).find((r) => r.league_id === 0) || {}, chips = [];
+    // league standing
+    let pro = null; const S = LG.season;
+    if (S && S.pro) for (const lv of Object.keys(S.pro)) { const j = (S.pro[lv] || []).findIndex((r) => r.team_id === tid); if (j >= 0) { pro = { lv, j, r: S.pro[lv][j] }; break; } }
+    if (pro) chips.push(`<span class="ch pro">🏆 PL${pro.lv} #${pro.j + 1} · ${pro.r.wins}–${pro.r.losses}</span>`);
+    else if (p.league_id > 0) chips.push(`<span class="ch pro">🏆 ${esc(p.league_name || "ProLeague")}</span>`);
+    if (tier) { const L = lgStars(tier), j = L ? L.findIndex((r) => r.team_id === tid) : -1;
+      chips.push(`<span class="ch">⭐ ${tier}★ league ${L ? (j >= 0 ? "#" + (j + 1) : "outside the top " + L.length) : "…"}</span>`); }
+    const bigj = S && S.big ? S.big.findIndex((r) => r.team_id === tid) : -1; if (bigj >= 0) chips.push(`<span class="ch pro">📈 BigLeague top 10: #${bigj + 1}</span>`);
+    // the Hill and the Farm
+    for (const [V, ic] of [[LIVE.H, "⛰️ Hill"], [LIVE.H && LIVE.H.farm, "🌱 Farm"]]) {
+      if (!V || !V.ladder) continue;
+      const q = (V.ace ? [V.ace] : []).concat(V.ladder).find((x) => String(x.clubId) === id); if (!q) continue;
+      const fight = (V.charges || []).some((c) => (c.ch === q.name || c.df === q.name) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
+      chips.push(`<span class="ch hill">${ic} ${Number(q.rank) === 0 ? "♠ Ace" : "#" + q.rank} · ${q.w}–${q.l}${fight ? " · ⚔️" : ""}</span>`);
+    }
+    chips.push(...clTours(id));
+    // last 10
+    const res = (x) => { const h = x.home_team_id === tid, a = h ? x.home_runs : x.away_runs, b = h ? x.away_runs : x.home_runs; return a > b ? "w" : a < b ? "l" : "t"; };
+    const last = (g || []).slice().sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at))).slice(0, 10);
+    let streak = ""; if (last.length) { const r0 = res(last[0]); let n = 0; for (const x of last) { if (res(x) !== r0) break; n++; } streak = (r0 === "w" ? "🔥 W" : r0 === "l" ? "🧊 L" : "T") + n; }
+    const l10 = last.map((x) => `<i class="${res(x)}">${res(x).toUpperCase()}</i>`).join(""), lw = last.filter((x) => res(x) === "w").length;
+    return `<div class="clr" style="--tier:${tierColor(tier)}"><div class="cln">${teamA(id, name)}<span class="cls" style="color:${tierColor(tier)}">${p.stars != null ? (p.stars / 10).toFixed(1) + "★" : ""}</span><span class="clw">${rec.wins || 0}–${rec.losses || 0}</span></div>` +
+      (last.length ? `<div class="cll"><span class="l10">${l10}</span><span class="clw">${lw}–${last.length - lw} last ${last.length}${streak ? " · " + streak : ""}</span></div>` : "") +
+      `<div class="clc">${chips.join("")}</div></div>`;
+  }
   function clHtml() {
+    lgLoad(); brLoad();
     const ids = clubList(); if (!ids.length) return '<h4>🧢 Your clubs</h4><div class="muted">Pick your clubs in ⚙ to see them here.</div>';
-    const n = ids.length, i = mod(ROT.cl, n), id = ids[i];
-    const c = CLW.html[id] || (dashState.cards && dashState.cards[id]);
-    if (!c && !CLW.busy[id]) { CLW.busy[id] = 1; clubCard(id).then((h) => { CLW.html[id] = h; }).catch(() => {}).finally(() => { delete CLW.busy[id]; setTimeout(() => wingsRepaint("cl"), 0); }); }
-    return `<h4 class="lg-h"><span>🧢 Your clubs</span>${arrows("cl", "", n, i)}</h4><div class="sbx-tabbody cl-card">${c ? c : '<div class="muted">Loading your club…</div>'}</div>` +
-      `<a class="cl-open" href="https://play.smallball.com/#/team/${id}" target="_blank" rel="noopener">Open the club page ↗</a>`;
+    return `<h4>🧢 Your clubs</h4>` + ids.map((id) => clRow(String(id))).join("");
   }
   // turn the carousels (each waits 40 s after you tap its ◀ ▶)
   setInterval(() => { const t = Date.now(), held = (k) => t - (ROT.hold[k] || 0) < 40000;
     if (!held("lg")) { ROT.lg++; wingsRepaint("lg"); } }, 12000);
   setInterval(() => { if (Date.now() - (ROT.hold.ad || 0) >= 40000) { ROT.ad++; wingsRepaint("ad"); } }, 10000);
-  setInterval(() => { if (Date.now() - (ROT.hold.cl || 0) >= 40000) { ROT.cl++; wingsRepaint("cl"); } wingsRepaint("sc"); }, 15000);
+  setInterval(() => { wingsRepaint("cl"); wingsRepaint("sc"); wingsRepaint("hl"); }, 15000);
   setInterval(() => { try { castTick(); } catch (_) {} }, 1000);
 
   // 🎯 The player bug: click a man in the trainer and a small floating card shows his skills, this session's gains
@@ -5579,7 +5689,7 @@ const SBX_TABLET = true;
   // 5. Logos: a big one by the club name on its page, plus Add / Change / Remove buttons.
   function ownIds() {
     const sel = document.getElementById("who-team");
-    return new Set(sel ? Array.from(sel.options).map((o) => o.value) : []);
+    return new Set(sel ? Array.from(sel.options).map((o) => o.value) : ownCached().map(String));
   }
   function decorate() {
     // Your club page: a big logo by the club's name, plus Set / Remove buttons.
