@@ -87,9 +87,20 @@ export default {
           .concat([{ type: 2, style: 2, label: 'Another club', emoji: { name: '➕' }, custom_id: 'tsignup_new' }])) } });
       }
       if (id === 'tsignup_new') return json(signupModal());
+      // 🪪 My SBTC Account (the Hill panel's 💰 Me opens it too)
+      if (id === 'acct' || id === 'tmyclubs' || id === 'hme') { ctx.waitUntil(accountCard(env, base)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
+      if (id === 'acct_add') return json({ type: 9, data: { custom_id: 'acct_add_modal', title: '➕ Add clubs', components: [
+        box('clubs', 'Club IDs to add (spaces between)', { required: true, max_length: 120, placeholder: 'e.g. 1064 5555' })] } });
+      if (id === 'acct_rm') {
+        const clubs = await myClubs(env, base.user.id);
+        if (!clubs.length) return json({ type: 4, data: { flags: EPHEMERAL, content: 'No saved clubs to remove.' } });
+        return json({ type: 4, data: { flags: EPHEMERAL, content: '➖ **Remove which club?**', components: rows(clubs.slice(0, 20).map((c) => ({ type: 2, style: 4, label: cut40(c.name + ' · ' + c.id), custom_id: 'acct_rm:' + c.id }))) } });
+      }
+      if (id.indexOf('acct_rm:') === 0) { ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'myclubs', remove: id.slice(8) }))); return json({ type: 6 }); }
+      if (id === 'acct_hill') return json(joinModal(true));
       // ⛰️ Hill panel + card buttons
-      if (id === 'hcharge' || id === 'hme') {
-        ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: id === 'hme' ? 'me' : 'charge_menu' })));
+      if (id === 'hcharge') {
+        ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'charge_menu' })));
         return json({ type: 5, data: { flags: EPHEMERAL } });
       }
       if (id.indexOf('hc:') === 0 || id.indexOf('hcx:') === 0) {   // picked a target (then maybe an item)
@@ -139,6 +150,10 @@ export default {
       }
       if (String(i.data.custom_id).indexOf('hbm:') === 0) {
         ctx.waitUntil(forward(env, 'hill', Object.assign(base, { action: 'bet', pick: i.data.custom_id.slice(4), stake: String(v.stake || '').replace(/\D/g, '') })));
+        return json({ type: 5, data: { flags: EPHEMERAL } });
+      }
+      if (i.data.custom_id === 'acct_add_modal') {
+        ctx.waitUntil(forward(env, 'tourney', Object.assign(base, { action: 'join', clubs: v.clubs || '' })));
         return json({ type: 5, data: { flags: EPHEMERAL } });
       }
       if (i.data.custom_id === 'tjoin_modal') {
@@ -191,14 +206,28 @@ async function patch(payload, content) {
 }
 // 🎟️ /join and the Join box: save the clubs (tournament script), then the Hill if asked, as one reply.
 async function joinFlow(env, base, o) {
-  const a = await call(env, 'tourney', Object.assign({}, base, { action: 'join', clubs: o.clubs, no_reply: true }));
-  let text = (a && a.content) || '❌ Couldn\'t save your clubs. Try again in a minute.';
+  const hasClubs = /\d{2,9}/.test(String(o.clubs || ''));
+  const a = hasClubs ? await call(env, 'tourney', Object.assign({}, base, { action: 'join', clubs: o.clubs, no_reply: true })) : null;
+  let text = hasClubs ? ((a && a.content) || '❌ Couldn\'t save your clubs. Try again in a minute.') : '';
   const hill = String(o.hill_club || '').replace(/\D/g, '');
   if (hill) {
     const h = await call(env, 'hill', Object.assign({}, base, { action: 'join', hill_club: hill, stars: o.stars === undefined ? '' : String(o.stars), no_reply: true }));
-    text += '\n\n⛰️ ' + ((h && h.content) || '❌ The Hill didn\'t answer. Try `/join` again with hill_club.');
-  } else text += '\n-# Want in on ⛰️ Hold the Hill? `/join clubs:… hill_club:<club ID> stars:<0-10>`';
+    text += (text ? '\n\n' : '') + '⛰️ ' + ((h && h.content) || '❌ The Hill didn\'t answer. Try `/join` again with hill_club.');
+  } else if (!text) text = 'Give your club IDs, or a club for the Hill.';
+  else text += '\n-# Want in on ⛰️ Hold the Hill? `/join clubs:… hill_club:<club ID> stars:<0-10>`';
   await patch(base, text);
+}
+// 🪪 My SBTC Account: clubs + entries (tournament script) and the Hill (Hill script), one private card.
+async function accountCard(env, base) {
+  const [t, h] = await Promise.all([
+    call(env, 'tourney', Object.assign({}, base, { action: 'account', no_reply: true })),
+    call(env, 'hill', Object.assign({}, base, { action: 'account', no_reply: true }))]);
+  const name = base.user.global_name || base.user.username || 'you';
+  const text = '🪪 **' + name + '** · SmallBall Tournament Central\n\n' + ((t && t.content) || '🎟️ *Couldn\'t load your clubs right now.*') + '\n' + ((h && h.content) || '⛰️ *Couldn\'t load the Hill right now.*');
+  const btns = [{ type: 2, style: 3, label: 'Add club', emoji: { name: '➕' }, custom_id: 'acct_add' }, { type: 2, style: 2, label: 'Remove club', emoji: { name: '➖' }, custom_id: 'acct_rm' }];
+  if (h && h.onHill === false) btns.push({ type: 2, style: 1, label: 'Join the Hill', emoji: { name: '⛰️' }, custom_id: 'acct_hill' });
+  btns.push({ type: 2, style: 2, label: 'My entries', emoji: { name: '🏆' }, custom_id: 'tentry' });
+  await fetch(`${API}/webhooks/${base.app_id}/${base.token}/messages/@original`, { method: 'PATCH', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text.slice(0, 1990), components: rows(btns), allowed_mentions: { parse: [] } }) });
 }
 async function myClubs(env, uid) {
   if (!env.CLUBS || !uid) return [];
@@ -210,8 +239,8 @@ const box = (id, label, opt) => ({ type: 1, components: [Object.assign({ type: 4
 const signupModal = () => ({ type: 9, data: { custom_id: 'tsignup_modal', title: '🏆 Sign me up', components: [
   box('club_id', 'Club ID (more IDs after it get saved too)', { required: true, max_length: 120, placeholder: 'e.g. 8897   or   8897 3247 1064' }),
   box('stars', 'Its stars (optional)', { max_length: 3, placeholder: '0-10' })] } });
-const joinModal = () => ({ type: 9, data: { custom_id: 'tjoin_modal', title: '🎟️ Join SmallBall', components: [
-  box('clubs', 'All your club IDs (spaces between)', { required: true, max_length: 120, placeholder: 'e.g. 8897 3247 1064' }),
+const joinModal = (hillOnly) => ({ type: 9, data: { custom_id: 'tjoin_modal', title: hillOnly ? '⛰️ Join the Hill' : '🎟️ Join SBTC', components: [
+  box('clubs', hillOnly ? 'Your club IDs (add any new ones)' : 'All your club IDs (spaces between)', { required: !hillOnly, max_length: 120, placeholder: 'e.g. 8897 3247 1064' }),
   box('hill_club', 'Join Hold the Hill with club ID (optional)', { max_length: 12, placeholder: 'leave blank to skip the Hill' }),
   box('stars', 'That club\'s stars (6★ and under → 🌱 Farm)', { max_length: 3, placeholder: '0-10' })] } });
 
