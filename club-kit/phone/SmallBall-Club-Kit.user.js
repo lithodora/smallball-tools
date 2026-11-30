@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.69.2
+// @version      1.69.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.69.2";   // filled in by the build
+  const KIT_VERSION = "1.69.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1348,6 +1348,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.69.3", d: "Nov 30", items: ["🎟 Ticket drops in the Community chat show as a \"Ticket drop\" card (what it is, and who grabbed it). Tap it to open the full Community chat and grab it."] },
     { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
     { v: "1.69.1", d: "Nov 30", items: ["💬 SmallCast: the Chat tab in the game wing switches between ⚾ Game chat and 🌐 Community chat (it remembers your pick). And the 💬 Community chat window is easier to read: bigger white text with blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS)."] },
     { v: "1.69.0", d: "Nov 30", items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
@@ -2660,7 +2661,7 @@ html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 #sbx-cchat .cc-go{margin-left:auto;color:#bfdbfe;font-weight:800;font-size:12px;text-decoration:none}#sbx-cchat .cc-x{all:unset;cursor:pointer;color:#bfdbfe;padding:0 4px;font-size:15px}
 #sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
 #sbx-cchat .ccm{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}#sbx-cchat .ccm-h{display:flex;align-items:baseline;gap:6px}#sbx-cchat .ccm-h b{color:#93c5fd;font-weight:800}#sbx-cchat .ccm-h i{font-style:normal;font-size:10.5px;color:#64748b}
-#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat .ccd a{color:inherit;text-decoration:underline}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
+#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat a.ccd{display:block;text-decoration:none!important;cursor:pointer}#sbx-cchat a.ccd:hover{filter:brightness(1.25)}#sbx-cchat .ccd-s{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
 #sbx-cchat .cc-e{text-align:center;color:#64748b;padding:30px 0}#sbx-cchat .cc-err{flex:none;color:#fca5a5;font-size:12px;padding:0 12px}#sbx-cchat .cc-err:empty{display:none}
 #sbx-cchat .cc-f{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid #1e293b}
 #sbx-cchat .cc-h,#sbx-cchat .cc-n,#sbx-cchat .cc-l,#sbx-cchat .cc-l *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none}#sbx-cchat .cc-l{display:flex;font-size:14.5px;line-height:1.45;font-weight:400;color:#f1f5f9;gap:8px}#sbx-cchat .ccm{padding:8px 11px}#sbx-cchat .ccm-h b{font-size:13.5px;font-weight:800;color:#93c5fd}#sbx-cchat .ccm-h i{font-size:11px;font-style:normal;font-weight:500;color:#94a3b8}#sbx-cchat .ccm-b{font-size:14.5px;font-weight:400;color:#f1f5f9}#sbx-cchat .ccd{font-size:13.5px}
@@ -2680,7 +2681,7 @@ html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-
 .sbx-gut .chf button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:#22c55e;color:#052e16;font:900 13px/1 system-ui,sans-serif}
 .sbx-gut .ch-sw{display:inline-flex;flex:none;padding:2px;border-radius:999px;background:#0b1712;box-shadow:inset 0 0 0 1px #1f3a2c}.sbx-gut .ch-sw button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:5px 9px;border-radius:999px;color:#86efac;white-space:nowrap}.sbx-gut .ch-sw button.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sw button[data-chm=comm].on{background:#3b82f6;color:#fff}
 .sbx-gut .chf[data-comm] button{background:#3b82f6;color:#fff}.sbx-gut .chf[data-comm] .chf-in{border-color:#1e3a8a;background:#0b1220}.sbx-gut .ch-err{flex:none;color:#fca5a5;font-size:12px}.sbx-gut .ch-err:empty{display:none}
-.sbx-gut .ccd{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:12.5px}.sbx-gut .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}.sbx-gut .ccd a{color:inherit;text-decoration:underline}.sbx-gut .chl a{color:#fde68a;font-weight:700;text-decoration:none}
+.sbx-gut .ccd{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:12.5px}.sbx-gut .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}.sbx-gut a.ccd{display:block;text-decoration:none!important;cursor:pointer}.sbx-gut a.ccd:hover{filter:brightness(1.25)}.sbx-gut .ccd-s{display:block;font-weight:500;font-size:11.5px;opacity:.85}.sbx-gut .chl a{color:#fde68a;font-weight:700;text-decoration:none}
 .sbx-dash .wt-n button[data-unread]:not([data-unread=""])::after{content:attr(data-unread);margin-left:5px;font-size:10px;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff}
 html.sbx-wdash .stage-wrap #live-badge{position:absolute!important;left:calc(var(--sbx-picl,0px) + 12px)!important;right:auto!important;top:auto!important;bottom:14px!important;transform:none!important;z-index:25!important;margin:0!important}
 #sbx-wl-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 7px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#ffd24d,#f59e0b);color:#1b1300;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.25) inset;animation:wlGlow 2.6s ease-in-out infinite}
@@ -7196,6 +7197,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         <form class="cc-f"><input class="cc-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><span class="cc-c">280</span><button type="submit">Send</button></form>`;
       P.querySelector(".cc-x").onclick = () => ccToggle(false);
       P.querySelector(".cc-go").onclick = () => setTimeout(() => ccToggle(false), 50);
+      P.querySelector(".cc-l").addEventListener("click", (e) => { if (e.target.closest("a.ccd")) setTimeout(() => ccToggle(false), 50); });
       const inp = P.querySelector(".cc-in");
       for (const ev of ["keydown", "keyup", "keypress"]) inp.addEventListener(ev, (e) => e.stopPropagation());
       inp.addEventListener("input", () => { CC.draft = inp.value; P.querySelector(".cc-c").textContent = 280 - inp.value.length; });
@@ -7215,10 +7217,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 🎟 a drop (a Quick Train or a stadium someone gave away), shown the way the Community page shows it
   const CC_SKILL = { pitch: "Pitching", hit: "Hitting", contact: "Contact", power: "Power", speed: "Speed", field: "Fielding", eye: "Eye", arm: "Arm", stamina: "Stamina" };
   function ccDrop(n) {
-    const d = CC.refs.drops[n]; if (!d) return '<span class="ccd">🎁 A drop</span>';
+    const d = CC.refs.drops[n]; if (!d) return '<a class="ccd" href="/#/community"' + (onWatch() ? ' target="_blank" rel="noopener"' : "") + '><b>🎟 Ticket drop</b><span class="ccd-s">Open the Community chat ↗</span></a>';
     const sk = String(d.arg || "").replace(/_skill$/, ""), what = d.kind === "stadium" ? (d.park_name || "A stadium") : d.kind === "qt" ? "Quick Train: " + (CC_SKILL[sk] || sk.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())) : "A drop";
-    const tail = d.claimed_name ? " — grabbed by " + esc(d.claimed_name) : ' — <a href="#/community">grab it on the Community page</a>';
-    return '<span class="ccd' + (d.claimed_name ? "" : " open") + '">🎟 ' + esc(what) + tail + "</span>";
+    // the whole card opens the full Community chat (a new tab while you're watching a game)
+    const tail = d.claimed_name ? "Grabbed by " + esc(d.claimed_name) : "Up for grabs: grab it in the Community chat";
+    return '<a class="ccd' + (d.claimed_name ? "" : " open") + '" href="/#/community"' + (onWatch() ? ' target="_blank" rel="noopener"' : "") + ' title="Open the full Community chat"><b>🎟 Ticket drop</b> · ' + esc(what) + '<span class="ccd-s">' + tail + " ↗</span></a>";
   }
   function ccBody(t) {
     // links to SmallBall teams and games show as their names when SmallBall told us who they are
