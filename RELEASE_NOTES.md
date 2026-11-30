@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🖼 **5 more skins in the Gallery** (no update needed): SmallBrawl and Gateway Park by ISO (Monster Park), The Hardwood and Alkire Field (League field), and PVT Ocean. Real brand and team logos are swapped for Hold the Hill and SBTC signs.
 
 ## November 29, 2026 (late night) · Club Kit 1.61.0
 - 🖼 **Skin Gallery:** the 🏟 Skins window has a new Gallery tab with ready-made stadium skins (24 to start: classic clan parks plus Wonderland Park and Ice Park). Pick a park, click **Use this**, open a game there. New skins appear without updating the kit. (Club Kit 1.61.0)
