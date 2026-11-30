@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.59.4
+// @version      1.60.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.59.4";   // filled in by the build
+  const KIT_VERSION = "1.60.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1280,6 +1280,10 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.60.0", d: "Nov 30", items: [
+      "📻 <b>SmallBall Radio is a whole station now</b> (on your computer): Mack and Dewey stay on the air all over SmallBall. Play-by-play when you watch a game, with quick trips around the league at the breaks; your training progress on the trainer; and live scores, finals, standings, tournaments, the Hill and your own clubs everywhere else. Thanks, Lithodora!",
+      "⚙️ All the radio's settings moved to ⚙ Club Kit settings → 📻 SmallBall Radio, where you can also set up and test the Enhanced voices without opening a game. The radio panel itself is small now: drag it anywhere, fold it into a slim bar, and it stays put from page to page.",
+    ] },
     { v: "1.52.1", d: "Nov 29", items: [
       "📱 <b>Summary / Last 10 / Full season on the phone</b>: the season games views (and the squad's Skills / Stats / All) now work in the phone edition, with the buttons on their own thumb-sized row under each heading.",
     ] },
