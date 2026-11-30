@@ -362,7 +362,10 @@ async function syncCommands(env, report) {
   try {
     const url = `${API}/applications/${env.APP_ID}/guilds/${env.GUILD_ID}/commands`, H = { Authorization: 'Bot ' + env.BOT_TOKEN };
     const r = await fetch(url, { headers: H }); if (!r.ok) return report ? '❌ Discord said ' + r.status + ' reading the commands' : '';
-    const sig = (L) => L.map((c) => c.name + '|' + c.description + '|' + (c.options || []).length).sort().join('\n');
+    // Compare everything that matters (options, choices, limits), so changing just a choice (like /gang do:Go) syncs too.
+    const opt = (o) => [o.name, o.type, o.description, !!o.required, !!o.autocomplete, o.min_value == null ? '' : o.min_value, o.max_value == null ? '' : o.max_value, o.max_length == null ? '' : o.max_length,
+      (o.choices || []).map((c) => c.name + '=' + c.value).join(','), (o.options || []).map(opt).join(';')].join('~');
+    const sig = (L) => L.map((c) => c.name + '|' + c.description + '|' + (c.options || []).map(opt).join(';')).sort().join('\n');
     if (sig(await r.json()) === sig(COMMANDS)) return report ? '✅ Already in step: /' + COMMANDS.map((c) => c.name).join(' /') : '';
     const p = await fetch(url, { method: 'PUT', headers: Object.assign({ 'content-type': 'application/json' }, H), body: JSON.stringify(COMMANDS) });
     return report ? (p.ok ? '✅ Updated: /' + COMMANDS.map((c) => c.name).join(' /') : '❌ Discord said ' + p.status + ': ' + (await p.text()).slice(0, 300)) : '';
