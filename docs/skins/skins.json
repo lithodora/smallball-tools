@@ -447,6 +447,15 @@
    "h": 600
   },
   {
+   "id": "park12-redneck-yacht-club",
+   "park": 12,
+   "name": "Redneck Yacht Club",
+   "by": "slipnsliders",
+   "file": "park12-redneck-yacht-club.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park13-old-time",
    "park": 13,
    "name": "Old Time",

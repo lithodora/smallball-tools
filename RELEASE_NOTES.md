@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🚤 **New skin: Redneck Yacht Club (Ocean Park)** in the Skin Gallery: pontoon boats full of cowboy hats tied up past the wall, inner tubes and a dock on the lake, a wooden fence with No Wake Zone / Bait & Tackle / Dock Party signs, red clay, wooden bleachers, a sunset, a plane banner and Y'all Play Ball in center field.
 
 - 🗂️ Bracket data now says where each side of a match comes from, so the Club Kit can show your path (where a win or a loss sends you). (Tournament Central 2.88)
 
