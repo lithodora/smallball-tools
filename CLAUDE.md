@@ -20,6 +20,12 @@ The Club Kit extension must work in both Chrome and Firefox. Lithodora maintains
 - Keep the Firefox settings in `manifest.json`: the `browser_specific_settings.gecko` block, and `background` listing both `service_worker` (Chrome) and `scripts` (Firefox).
 - If something can only work in one browser, **tell Slip before you build it.**
 
+## SmallBall Radio belongs to Lithodora
+Lithodora is building the radio, so don't edit his files: `club-kit/extension/radio.js` and everything in `club-kit/extension/kokoro/`.
+- If Slip wants a radio change, open a GitHub issue for it (title starts with "Radio:", in plain words, with the data it could use) and leave the code to Lithodora.
+- If another change really has to touch those files (a bug fix that can't wait, a version bump), tell Slip first and keep it to the smallest possible edit.
+- The Multiview radio (`broadcast-kit/tk.js`) is where the Club Kit radio came from. If you change the radio part there, say so to Slip so he can tell Lithodora.
+
 ## Two kinds of docs: update the right one
 - **Technical** (how the code is laid out and works, how to contribute): `README.md`, `CONTRIBUTING.md`, `RELEASING.md`, each tool's `README.md`, `docs/*.md`.
 - **For players** (what each tool does and how to use it, no jargon): the website pages in `docs/`, `RELEASE_NOTES.md`, and the `README.txt` files that ship inside the zips.
