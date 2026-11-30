@@ -96,15 +96,6 @@
    }
   },
   {
-   "id": "park04-divot-downs",
-   "park": 4,
-   "name": "Divot Downs Country Club",
-   "by": "Slip",
-   "file": "park04-divot-downs.jpg",
-   "w": 700,
-   "h": 600
-  },
-  {
    "id": "park02-the-range",
    "park": 2,
    "name": "The Range (League field)",
@@ -114,11 +105,29 @@
    "h": 600
   },
   {
+   "id": "park04-divot-downs",
+   "park": 4,
+   "name": "Divot Downs Country Club",
+   "by": "Slip",
+   "file": "park04-divot-downs.jpg",
+   "w": 700,
+   "h": 600
+  },
+  {
    "id": "park05-the-range",
    "park": 5,
    "name": "The Range",
    "by": "Slip",
    "file": "park05-the-range.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park05-out-of-this-world",
+   "park": 5,
+   "name": "Out of This World Park",
+   "by": "slipnsliders",
+   "file": "park05-out-of-this-world.jpg",
    "w": 800,
    "h": 600
   },
