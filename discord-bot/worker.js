@@ -11,6 +11,7 @@
 //   TOURNEY_URL         tournament script Web app URL (…/exec)            SECRET
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
 // Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
+// 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the private mod channel's ID (plain text).
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
 // Panels: open https://<worker>/panels?key=<SHARED_SECRET>&hof=<channel ID>&vault=<channel ID> to post the 🏆 Hall of Fame
 // and 🏦 Prize Vault panels (either one alone is fine). They refresh themselves on the Worker's Cron Trigger
@@ -108,6 +109,7 @@ export default {
       const r = await fetch(`${API}/channels/${o.channel_id}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify(o.body || {}) });
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
+    if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -120,6 +122,7 @@ export default {
     // 🏆 / 🎟️ buttons
     if (i.type === 3) {
       const id = i.data.custom_id;
+      if (id.indexOf('logo_') === 0) return logoButton(i, env, id);   // 🖼 shared logo approvals
       if (id === 'tsignup') {   // your saved clubs as buttons; first time → the box
         const clubs = await myClubs(env, base.user.id);
         if (!clubs.length) return json(signupModal());
@@ -490,4 +493,103 @@ async function refreshPanels(env, ch) {
     out[k] = 'posted in ' + c;
   }
   return out;
+}
+
+// ── 🖼 Shared club logos ──────────────────────────────────────────────────────────────────────────────────────
+// Club Kit users can share their club's logo. It waits in LOGO_CHANNEL (a private mod channel) with ✅ / ✖️ buttons;
+// once a mod approves it, every Club Kit shows it next to that club's name. A 🗑️ Remove button stays on the post.
+// Needs: KV namespace binding LOGOS, and the variable LOGO_CHANNEL (the mod channel's ID). Without them /logos is off.
+//   GET  /logos/index.json   { "<club id>": <version> } for every approved logo
+//   GET  /logos/<club>.png   the approved logo (256×256 PNG), cached at Cloudflare's edge
+//   POST /logos/submit       { club, name, image: "data:image/png;base64,…" } from the Club Kit → the mod channel
+const LOGO_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
+const LOGO_MAX = 200 * 1024, LOGO_PER_HOUR = 6;
+const LOGO_MOD_BITS = 0x8n | 0x20n | 0x2000n;   // Administrator, Manage Server or Manage Messages may approve
+
+function isPng256(b) {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (b.length < 33 || sig.some((v, k) => b[k] !== v)) return false;
+  const u32 = (o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+  return u32(16) === 256 && u32(20) === 256;
+}
+
+async function logoRoute(req, env, ctx, url) {
+  const p = url.pathname;
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (!env.LOGOS) return out({ error: 'Shared logos are not set up yet.' }, 503);
+  if (req.method === 'GET' && p === '/logos/index.json') {
+    return new Response((await env.LOGOS.get('index')) || '{}', { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=300' } });
+  }
+  const m = /^\/logos\/(\d{1,12})\.png$/.exec(p);
+  if (req.method === 'GET' && m) {
+    const cache = typeof caches !== 'undefined' ? caches.default : null, hit = cache && (await cache.match(req));
+    if (hit) return hit;
+    const buf = await env.LOGOS.get('img:' + m[1], 'arrayBuffer');
+    if (!buf) return new Response('no logo', { status: 404, headers: { ...LOGO_CORS, 'cache-control': 'public, max-age=300' } });
+    const res = new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
+    if (cache) ctx.waitUntil(cache.put(req, res.clone()));
+    return res;
+  }
+  if (req.method === 'POST' && p === '/logos/submit') {
+    if (!env.LOGO_CHANNEL || !env.BOT_TOKEN) return out({ error: 'Shared logos are not set up yet.' }, 503);
+    const o = await req.json().catch(() => ({}));
+    const club = String(o.club || ''), name = String(o.name || '').replace(/[\r\n`*_~|<>@#[\]()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+    if (!/^\d{1,12}$/.test(club)) return out({ error: 'Which club is this for?' }, 400);
+    const b64 = String(o.image || '').replace(/^data:image\/png;base64,/, '');
+    if (b64.length > LOGO_MAX * 1.4) return out({ error: 'That image is too big.' }, 413);
+    let bytes; try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return out({ error: 'That image could not be read.' }, 400); }
+    if (bytes.length > LOGO_MAX) return out({ error: 'That image is too big.' }, 413);
+    if (!isPng256(bytes)) return out({ error: 'Set the logo with the Club Kit first, then share it.' }, 400);
+    const rk = 'rl:' + (req.headers.get('cf-connecting-ip') || 'unknown'), n = Number(await env.LOGOS.get(rk)) || 0;
+    if (n >= LOGO_PER_HOUR) return out({ error: 'That\'s a lot of logos for one hour. Try again later.' }, 429);
+    await env.LOGOS.put(rk, String(n + 1), { expirationTtl: 3600 });
+    const at = Date.now(), had = JSON.parse((await env.LOGOS.get('index')) || '{}')[club];
+    await env.LOGOS.put('pend:' + club, bytes.buffer, { metadata: { at, name }, expirationTtl: 30 * 86400 });
+    const fd = new FormData();
+    fd.append('payload_json', JSON.stringify({
+      embeds: [{ title: `🖼 Logo for ${name || 'club ' + club} (${club})`, url: 'https://play.smallball.com/#/team/' + club, color: 0xfbbf24,
+        description: (had ? 'Replaces the logo this club has now. ' : '') + 'Sent from the Club Kit. Open the club to check it fits, then approve or decline.',
+        image: { url: 'attachment://logo.png' } }],
+      components: [{ type: 1, components: [
+        { type: 2, style: 3, label: 'Approve', emoji: { name: '✅' }, custom_id: `logo_ok:${club}:${at}` },
+        { type: 2, style: 4, label: 'Decline', emoji: { name: '✖️' }, custom_id: `logo_no:${club}:${at}` }] }],
+      attachments: [{ id: 0, filename: 'logo.png' }], allowed_mentions: { parse: [] } }));
+    fd.append('files[0]', new Blob([bytes], { type: 'image/png' }), 'logo.png');
+    const r = await fetch(`${API}/channels/${env.LOGO_CHANNEL}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.BOT_TOKEN }, body: fd });
+    if (!r.ok) { await env.LOGOS.delete('pend:' + club); return out({ error: 'Couldn\'t reach the mods right now. Try again in a bit.' }, 502); }
+    return out({ ok: true, at });
+  }
+  return out({ error: 'Not found' }, 404);
+}
+
+// ✅ / ✖️ / 🗑️ on a logo post. Only mods; everyone else gets a private "mods only".
+async function logoButton(i, env, id) {
+  const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t } });
+  let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
+  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can approve or remove logos.');
+  if (!env.LOGOS) return say('The LOGOS storage isn\'t connected to the bot yet.');
+  const [act, club, at] = id.split(':');
+  const u = (i.member && i.member.user) || {}, who = u.global_name || u.username || 'a mod';
+  const e = ((i.message && i.message.embeds) || [])[0] || {};
+  const done = (line, color, buttons) => json({ type: 7, data: {
+    embeds: [{ title: e.title, url: e.url, description: e.description, image: e.image ? { url: e.image.url } : undefined, color, footer: { text: line } }],
+    components: buttons ? [{ type: 1, components: buttons }] : [] } });
+  const index = async () => JSON.parse((await env.LOGOS.get('index')) || '{}');
+  if (act === 'logo_ok' || act === 'logo_no') {
+    const pend = await env.LOGOS.getWithMetadata('pend:' + club, 'arrayBuffer');
+    if (!pend.value || String((pend.metadata || {}).at) !== at) return done('Already handled, or a newer logo was sent for this club.', 0x64748b);
+    await env.LOGOS.delete('pend:' + club);
+    if (act === 'logo_no') return done('✖️ Declined by ' + who, 0xef4444);
+    await env.LOGOS.put('img:' + club, pend.value);
+    const idx = await index(); idx[club] = Number(at); await env.LOGOS.put('index', JSON.stringify(idx));
+    return done('✅ Approved by ' + who + '. Club Kits pick it up within a few hours.', 0x22c55e,
+      [{ type: 2, style: 2, label: 'Remove', emoji: { name: '🗑️' }, custom_id: `logo_rm:${club}:${at}` }]);
+  }
+  if (act === 'logo_rm') {
+    const idx = await index();
+    if (String(idx[club]) === at) { delete idx[club]; await env.LOGOS.put('index', JSON.stringify(idx)); await env.LOGOS.delete('img:' + club); return done('🗑️ Removed by ' + who, 0x64748b); }
+    return done('This logo was already replaced or removed.', 0x64748b);
+  }
+  return say('Unknown logo button.');
 }

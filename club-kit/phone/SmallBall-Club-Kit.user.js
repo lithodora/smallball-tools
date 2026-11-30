@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.67.0
+// @version      1.68.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.67.0";   // filled in by the build
+  const KIT_VERSION = "1.68.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -158,7 +158,7 @@ const SBX_MOBILE = true;
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["logoshare", "Shared club logos: see logos other Club Kit users shared (a mod approves each)"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -170,7 +170,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -303,7 +303,73 @@ const SBX_MOBILE = true;
     if (hasChromeStorage) chrome.storage.local.set({ sbxLogos: next }); else lsSet({ sbxLogos: next });
     LOGOS = next; logoVer++; onLogosChanged();
   }
-  const logoImg = (id, cls) => on("logos") && LOGOS[id] ? `<img class="sbx-logo ${cls}" src="${LOGOS[id]}" alt="" aria-hidden="true">` : "";
+  const logoImg = (id, cls) => { const src = logoSrc(id); return src ? `<img class="sbx-logo ${cls}" src="${src}" alt="" aria-hidden="true">` : ""; };
+  // 🖼 Shared logos: club logos other Club Kit users shared. A mod approves each one first (the bot posts it to a
+  // private channel with ✅ / ✖️ buttons; see discord-bot/worker.js). The list of shared logos is read every 6 hours.
+  const LOGO_API = "https://smallball-bot.bamafan425.workers.dev/logos/";
+  const SHARED_KEY = "sbx-shared-logos", SENT_KEY = "sbx-logo-sent";
+  let SHARED = {}; try { SHARED = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}").logos || {}; } catch (_) {}
+  async function loadShared(force) {
+    if (!on("logoshare")) return;
+    let c = {}; try { c = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}"); } catch (_) {}
+    if (!force && c.at && Date.now() - c.at < 6 * 36e5) return;
+    try {
+      const r = await fetch(LOGO_API + "index.json", { cache: "no-store" });
+      if (!r.ok) return;
+      const j = await r.json();
+      SHARED = j && typeof j === "object" ? j : {};
+      localStorage.setItem(SHARED_KEY, JSON.stringify({ at: Date.now(), logos: SHARED }));
+      logoVer++; onLogosChanged();
+    } catch (_) {}
+  }
+  setTimeout(() => loadShared(), 2000);
+  // Your own logo (if you set one) always wins over a shared one.
+  const logoSrc = (id) => (on("logos") && LOGOS[id]) || (on("logoshare") && SHARED[id] ? LOGO_API + encodeURIComponent(id) + ".png?v=" + SHARED[id] : "");
+  const logoSig = (d) => d ? d.length + ":" + d.slice(-32) : "";
+  const sentGet = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || "{}"); } catch (_) { return {}; } };
+  // Where your own logo stands with the mods: "" (not sent), "wait" (sent, not approved yet) or "shared".
+  function shareState(id) {
+    const s = sentGet()[id];
+    if (!s || s.sig !== logoSig(LOGOS[id])) return "";
+    return Number(SHARED[id]) === Number(s.at) ? "shared" : "wait";
+  }
+  async function shareLogo(id, name) {
+    const r = await fetch(LOGO_API + "submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ club: String(id), name: String(name || "").slice(0, 60), image: LOGOS[id] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "Couldn't send it right now");
+    const s = sentGet(); s[id] = { sig: logoSig(LOGOS[id]), at: j.at };
+    try { localStorage.setItem(SENT_KEY, JSON.stringify(s)); } catch (_) {}
+  }
+  // Small logos next to club names in links all over the site (standings, schedules, games…).
+  function decorateLinks() {
+    if (!on("logos")) { const m = location.hash.match(/^#\/team\/(\d+)/), h1 = document.querySelector("main h1"); if (m && h1 && !ownIds().has(m[1])) otherHead(h1, m[1]); }
+    const root = document.querySelector("main") || document.body;
+    root.querySelectorAll(`a[href*="#/team/"]:not([data-sbxl="${logoVer}"])`).forEach((a) => {
+      a.dataset.sbxl = String(logoVer);
+      a.querySelectorAll("img.sbx-logo-inl").forEach((x) => x.remove());
+      if (a.closest('[id^="sbx"], h1') || a.querySelector("img, svg") || !a.textContent.trim()) return;
+      const m = /#\/team\/(\d+)/.exec(a.getAttribute("href") || ""), src = m && logoSrc(m[1]);
+      if (!src) return;
+      const img = document.createElement("img");
+      img.className = "sbx-logo sbx-logo-inl"; img.alt = ""; img.setAttribute("aria-hidden", "true"); img.loading = "lazy";
+      img.onerror = () => img.remove();
+      img.src = src;
+      a.prepend(img);
+    });
+  }
+  // Someone else's club page: their shared logo by the name.
+  function otherHead(h1, id) {
+    const head = h1.querySelector("img.sbx-logo-head");
+    if (head && head.dataset.club !== id) head.remove();
+    const src = h1.querySelector("img.sbx-logo-head") ? "" : logoSrc(id);
+    if (!src) return;
+    const img = document.createElement("img");
+    img.className = "sbx-logo sbx-logo-head"; img.alt = ""; img.dataset.club = id;
+    img.onerror = () => img.remove();
+    img.src = src;
+    h1.prepend(img);
+  }
+
   // If a logo sits on a plain white (or near-white) background, make that background transparent.
   // Only pixels connected to the outer edge are cleared, so white inside the artwork stays.
   function clearEdgeBackground(g, n, x0, y0, w, h) {
@@ -814,6 +880,7 @@ const SBX_MOBILE = true;
       img.sbx-logo-tab { width: 22px; height: 22px; margin: -3px 7px -3px -4px; }
       img.sbx-logo-card { width: 40px; height: 40px; margin-right: 10px; }
       img.sbx-logo-head { width: 64px; height: 64px; margin-right: 14px; vertical-align: middle; }
+      img.sbx-logo-inl { width: 1.25em; height: 1.25em; margin: 0 .3em 0 0; vertical-align: -.3em; }
       :is(#sbx-dash, .sbx-tabbody) h3 .nm { display: inline-flex; align-items: center; }
       #sbx-logo-ctl { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: middle; }
       #sbx-logo-ctl button { font: inherit; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
@@ -1130,7 +1197,7 @@ const SBX_MOBILE = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
@@ -1279,6 +1346,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.68.0", d: "Nov 30", items: ["🖼 Shared club logos: on your own club page, set a logo and tap 📤 Share with everyone. Once a mod approves it, every Club Kit user sees it next to your club's name (standings, schedules, club pages). Logos other people shared show up for you too. Turn it off in ⚙ Settings → Club pages."] },
     { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards on the website: slipnsliders.github.io/smallball-tools/fun/ (the fun modes themselves are computer editions only)."] },
     { v: "1.66.0", d: "Nov 30", items: ["🎮 A Fun modes on/off switch in the game player (computer editions only). Nothing new on this edition."] },
     { v: "1.65.0", d: "Nov 30", items: ["⛳ Long Range at World Park and 🎯 301 for Jurassic Darts (computer editions only). Nothing new on this edition."] },
@@ -6236,20 +6304,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const m = location.hash.match(/^#\/team\/(\d+)/);
     const id = m && m[1];
     const h1 = document.querySelector("main h1");
-    if (!id || !h1 || !ownIds().has(id)) { document.getElementById("sbx-logo-ctl")?.remove(); return; }
+    if (!id || !h1 || !ownIds().has(id)) { document.getElementById("sbx-logo-ctl")?.remove(); if (id && h1 && on("logoshare")) otherHead(h1, id); return; }
     const head = h1.querySelector("img.sbx-logo-head");
     if (head && head.dataset.club !== id) head.remove();
-    if (LOGOS[id] && !h1.querySelector("img.sbx-logo-head")) {
+    if (logoSrc(id) && !h1.querySelector("img.sbx-logo-head")) {
       h1.insertAdjacentHTML("afterbegin", logoImg(id, "sbx-logo-head"));
       h1.querySelector("img.sbx-logo-head").dataset.club = id;
     }
     let ctl = document.getElementById("sbx-logo-ctl");
-    if (ctl && ctl.dataset.club !== id + "|" + !!LOGOS[id]) { ctl.remove(); ctl = null; }
+    const ctlKey = id + "|" + !!LOGOS[id] + "|" + shareState(id) + "|" + on("logoshare");
+    if (ctl && ctl.dataset.club !== ctlKey) { ctl.remove(); ctl = null; }
     if (!ctl) {
       ctl = document.createElement("span");
       ctl.id = "sbx-logo-ctl";
-      ctl.dataset.club = id + "|" + !!LOGOS[id];
-      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}`;
+      ctl.dataset.club = ctlKey;
+      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" title="Other Club Kit users see it once a mod approves it">${{ shared: "✅ Shared", wait: "⏳ Waiting for a mod" }[shareState(id)] || "📤 Share with everyone"}</button>` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
@@ -6263,6 +6332,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl.querySelector('[data-act="set"]').onclick = () => file.click();
       const del = ctl.querySelector('[data-act="del"]');
       if (del) del.onclick = () => saveLogo(id, null);
+      const shr = ctl.querySelector('[data-act="share"]');
+      if (shr) shr.onclick = async () => {
+        if (shareState(id) === "shared") { shr.textContent = "✅ Everyone sees this logo"; return; }
+        shr.disabled = true; shr.textContent = "Sending…";
+        try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "⏳ Sent! A mod will look at it soon"; ctl.dataset.club = ""; }
+        catch (e) { shr.disabled = false; shr.textContent = "⚠️ " + e.message; }
+      };
     }
   }
 
@@ -7236,6 +7312,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
+      if (on("logoshare")) safe(decorateLinks);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
