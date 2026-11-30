@@ -1,0 +1,45 @@
+# 🏆 Fun modes leaderboard robot: about once an hour, replays and scores every new finished game at League
+# field, World Park and Jurassic Park (tools/fun-scorer.mjs) and commits docs/fun/games.json for the website.
+# Needs one repo secret, SB_COOKIE: a signed-in SmallBall login (see docs/FUN-MODES.md). Without it the
+# job does nothing and stays green.
+name: Fun modes leaderboard
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      from:
+        description: 'Start at this game number (blank = carry on from last time)'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: fun-scorer
+  cancel-in-progress: false
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install playwright-core (uses the runner's Chrome)
+        run: npm install --no-save --no-package-lock playwright-core@1
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Score new games
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -n "${{ github.event.inputs.from }}" ]; then node tools/fun-scorer.mjs --from "${{ github.event.inputs.from }}"; else node tools/fun-scorer.mjs; fi
+      - name: Commit the leaderboard
+        run: |
+          git diff --quiet -- docs/fun/games.json && { echo "No changes."; exit 0; }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add docs/fun/games.json
+          git commit -m "Fun modes leaderboard update"
+          for i in 1 2 3; do git pull --rebase -q origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

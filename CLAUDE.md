@@ -7,7 +7,7 @@ The owner, Slip (Benton), isn't a coder and doesn't use Git. Do the GitHub work 
 - **Your own pull requests:** merge them yourself as soon as GitHub shows no conflicts. Don't wait for Slip; tell him in one line what changed.
 - **Pull requests from anyone else:** explain them to Slip in plain words and wait for his yes. Once he says yes, you do the merge for him.
 - **After every merge**, load `club-kit/extension` from `main` in Chrome (unpacked) and check that it loads with no errors (`node tools/chrome-load-test.mjs club-kit/extension` does this; it needs Chrome and playwright-core); tell Slip right away if anything broke.
-- Exception: the automatic data commits (`HtH Leaderboard update`, `Bracket update: …`) that the Google scripts push to `docs/hill/` and `docs/t/`.
+- Exception: the automatic data commits (`HtH Leaderboard update`, `Bracket update: …`) that the Google scripts push to `docs/hill/` and `docs/t/`, and `Fun modes leaderboard update` that the Fun modes robot (GitHub Actions) pushes to `docs/fun/games.json`.
 - Edit source folders only. `downloads/` is built by `scripts/build-release.sh` at release time.
 - If a change conflicts with someone else's merged work, show Slip the conflict and recommend a fix before overwriting anything.
 - Bump the tool's version and add a line under **Unreleased** in `RELEASE_NOTES.md`.

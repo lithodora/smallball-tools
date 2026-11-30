@@ -85,6 +85,9 @@
     return { pts: 0, label: "Missed the targets", at, t: land.t, miss: true };
   }
 
+  // Shared with the 🏆 Fun modes leaderboard scorer (tools/fun-scorer-core.js), so both use the same rules.
+  try { window.sbxFunModes = { v: 1, MODES, TARGETS, DARTS, BONUS, score }; } catch (_) {}
+
   function start() {
     const sb = window.smallball, view = window.smallballView;
     if (!sb || !view || typeof view.project !== "function") return false;
@@ -105,6 +108,7 @@
     document.body.appendChild(hud);
     let wasOn = isOn();
     hud.addEventListener("click", (e) => {
+      if (e.target.closest("a")) return; // the 🏆 leaderboard link
       e.preventDefault(); e.stopPropagation();
       if (e.target.closest("[data-x]")) { try { localStorage.setItem("sbx-range-chip", "0"); } catch (_) {} paintHud(); return; }
       setOn(!isOn()); syncOn(); paintHud();
@@ -114,6 +118,7 @@
       const on = isOn();
       if (on !== wasOn) { wasOn = on; lastHit = sb.hit; cur = null; shown = null; flash = null; }
     }
+    const LB = `<a href="https://slipnsliders.github.io/smallball-tools/fun/" target="_blank" rel="noopener" title="Leaderboards for every game played here" style="margin-left:8px;text-decoration:none">🏆</a>`;
     const pill = (on) => `<span style="display:inline-block;padding:1px 7px;margin-right:6px;border-radius:999px;font-size:11px;letter-spacing:.06em;background:${on ? "#22c55e" : "#475569"};color:${on ? "#052e16" : "#e2e8f0"};text-shadow:none">${on ? "ON" : "OFF"}</span>`;
 
     // The game draws on the canvas whose own pixel space matches view.project (home plate sits at its middle).
@@ -135,7 +140,7 @@
         hud.style.display = chipHidden() ? "none" : "";
         hud.style.opacity = ".9"; hud.style.borderColor = "#64748b"; hud.style.background = "rgba(15,23,42,.85)";
         hud.title = `🎮 Fun mode for this park: ${m[1]}. Tap to turn it on. Tip: pick the "${m[2]}" skin in the Club Kit's 🏟 Skins → 🖼 Gallery to see the targets.`;
-        hud.innerHTML = `${pill(false)}🎮 ${m[0]} <span style="opacity:.75;font-weight:600">· ${m[1]} · tap to play</span> <span data-x title="Hide this" style="margin-left:6px;padding:0 4px;opacity:.6">×</span>`;
+        hud.innerHTML = `${pill(false)}🎮 ${m[0]} <span style="opacity:.75;font-weight:600">· ${m[1]} · tap to play</span> ${LB} <span data-x title="Hide this" style="margin-left:6px;padding:0 4px;opacity:.6">×</span>`;
         return;
       }
       hud.style.display = ""; hud.style.opacity = "1"; hud.style.borderColor = "#22c55e"; hud.style.background = "rgba(6,40,20,.82)";
@@ -144,12 +149,12 @@
       if (board) {
         const drow = (i) => `<span style="opacity:${(sb.top ? 0 : 1) === i ? 1 : .7}">${nm[i]} <b style="color:#facc15">${left[i]}</b>${legs[i] ? ` <small style="color:#86efac">${legs[i]} leg${legs[i] > 1 ? "s" : ""}</small>` : ""}</span>`;
         hud.innerHTML = `${pill(true)}<span style="letter-spacing:.08em;color:#86efac">🎯 301</span> ${drow(0)} · ${drow(1)}` +
-          (flash ? ` <span style="color:${flash.miss || flash.bust ? "#cbd5e1" : "#facc15"}">· ${flash.bust ? "BUST! " : flash.miss ? "" : "−"}${flash.bust ? "" : flash.pts + " "}${flash.label}</span>` : "");
+          (flash ? ` <span style="color:${flash.miss || flash.bust ? "#cbd5e1" : "#facc15"}">· ${flash.bust ? "BUST! " : flash.miss ? "" : "−"}${flash.bust ? "" : flash.pts + " "}${flash.label}</span>` : "") + LB;
         return;
       }
       const row = (i) => `<span style="opacity:${(sb.top ? 0 : 1) === i ? 1 : .7}">${nm[i]} <b style="color:#facc15">${totals[i]}</b> <small style="opacity:.7">(${swings[i]})</small></span>`;
       hud.innerHTML = `${pill(true)}<span style="letter-spacing:.08em;color:#86efac">${DARTS[parkId] ? "🎯 DARTS" : parkId === 5 ? "⛳ LONG RANGE" : "⛳ RANGE"}</span> ${row(0)} · ${row(1)}` +
-        (flash ? ` <span style="color:${flash.miss ? "#cbd5e1" : "#facc15"}">· ${flash.miss ? "" : "+"}${flash.pts} ${flash.label}</span>` : "");
+        (flash ? ` <span style="color:${flash.miss ? "#cbd5e1" : "#facc15"}">· ${flash.miss ? "" : "+"}${flash.pts} ${flash.label}</span>` : "") + LB;
     }
 
     function draw() {

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.66.0";   // filled in by the build
+  const KIT_VERSION = "1.67.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1247,6 +1247,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards: every game played at League field, World Park and Jurassic Park is scored on the website, with best games, club standings and bullseyes. The 🏆 on the fun-mode strip in the game player opens them."] },
     { v: "1.66.0", d: "Nov 30", items: ["🎮 Fun modes switch: at League field, World Park and Jurassic Park the game player now shows a strip at the bottom with that park's fun mode (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts 301). Tap it to turn the mode ON or OFF right there. The × hides the strip if you don't want it."] },
     { v: "1.65.0", d: "Nov 30", items: ["⛳ Long Range at World Park: targets from 10 to 50 out where World Park fly balls really land, 30 off the wall and 100 for a home run. Pick \"Long Range (World Park)\" in the 🖼 Gallery.", "🎯 Jurassic Darts plays 301 now: each team starts on 301 and counts down, land exactly on zero for GAME SHOT, go under and it's a BUST. Two raptor nests in the corners are worth 25, and a dart sticks where the ball lands."] },
     { v: "1.64.0", d: "Nov 30", items: ["🎯 Jurassic Darts: with ⛳ Range scoring on, Jurassic Park has a giant dartboard on the outfield grass. Wherever a ball lands on it scores like darts: the number of that slice, double on the outer ring, treble on the inner ring, 25 for the outer bull and 50 for the bullseye. Pick the \"Jurassic Darts\" skin from the 🖼 Gallery to see the board."] },
