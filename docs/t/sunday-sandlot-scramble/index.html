@@ -253,8 +253,9 @@ function projSec(){
   var cl=function(c){return '<div class="pc'+(c.id===ME?' mi':'')+'"><span>'+esc(c.n)+(c.o?' <i>'+esc(c.o)+'</i>':'')+'</span><b>'+(c.st!=null?c.st+'★':'?')+'</b></div>'};
   var team=function(tm,i){return '<div class="card pt'+(mineT(tm)?' k-me':'')+'"><div class="ph"><span>Team '+(i+1)+'</span><b>'+tm.st+'★ together</b></div>'+tm.clubs.map(cl).join('')+'</div>'};
   var h='<h2 id="proj">👀 Projected teams <small>not final</small></h2><div class="nf">🚧 <b>Preview only: not final.</b> If sign-ups closed right now, these are the teams you’d get. The real teams are drawn at '+(D.signupClose?'<b>'+t(D.signupClose)+'</b>':'sign-up close')+' with SmallBall’s stars at that moment, so a new sign-up or a star change can reshuffle everything.</div>';
-  h+='<div class="pg">'+P.teams.map(team).join('')+'</div>';
-  if(P.alt)h+='<p class="pa">🪑 <b>Alternate</b> (odd one out, the last to sign up): '+esc(P.alt.n)+(P.alt.o?' · '+esc(P.alt.o):'')+'. One more sign-up and they’re in.</p>';
+  h+='<div class="pg">'+P.teams.map(team).join('')+(P.alt?'<div class="card pt"><div class="ph"><span>Team '+(P.teams.length+1)+'</span><b>?</b></div>'+cl({id:P.alt.id,n:P.alt.n,o:P.alt.o,st:P.alt.st})+'<div class="pc"><span>🧩 <i>One more club, added at close</i></span><b>?</b></div></div>':'')+'</div>';
+  if(P.alt){
+    h+='<p class="pa">🧩 <b>Odd number right now.</b> We’ll add one more club at the end of sign-ups to even out the teams as best we can, so '+esc(P.alt.n)+(P.alt.o?' ('+esc(P.alt.o)+')':'')+' gets to play. (One more sign-up does the same thing.)</p>';}
   var T=P.teams;
   if(T.length>=2){
     var nm=function(i){return T[i]?'Team '+(i+1)+' <i>'+T[i].clubs.map(function(c){return esc(c.o||c.n)}).join(' &amp; ')+'</i>':'Bye'};
