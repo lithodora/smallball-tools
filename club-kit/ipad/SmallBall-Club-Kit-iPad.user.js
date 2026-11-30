@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.68.1
+// @version      1.68.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.68.1";   // filled in by the build
+  const KIT_VERSION = "1.68.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1349,6 +1349,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.68.2", d: "Nov 30", items: ["💬 Community chat fixes: the chat window looks right on every page (it showed up unstyled unless you had opened a game first), and giveaways show as cards (\"🎟 Quick Train: Pitching — grabbed by …\") instead of [[DROP]] codes."] },
     { v: "1.68.1", d: "Nov 30", items: ["🖼 Shared club logos: on your own club page, set a logo and tap 📤 Share with everyone. Every Club Kit user sees it next to your club's name (standings, schedules, club pages). Logos other people shared show up for you too. Turn it off in ⚙ Settings → Club pages."] },
     { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards on the website: slipnsliders.github.io/smallball-tools/fun/ (the fun modes themselves are computer editions only)."] },
     { v: "1.66.0", d: "Nov 30", items: ["🎮 A Fun modes on/off switch in the game player (computer editions only). Nothing new on this edition."] },
@@ -2651,13 +2652,13 @@ const SBX_TABLET = true;
 .sbx-gut .clc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sbx-gut .ch{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#1e293b;color:#cbd5e1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .sbx-gut .ch.pro{background:#3b2a05;color:#fde68a}.sbx-gut .ch.hill{background:#3f0d16;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
 html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
-#sbx-cchat{position:fixed;right:16px;z-index:2147483200;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:linear-gradient(180deg,#0e1a33,#0a1222);color:#e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+#sbx-cchat{position:fixed;text-transform:none;letter-spacing:normal;right:16px;z-index:2147483200;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:linear-gradient(180deg,#0e1a33,#0a1222);color:#e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
 #sbx-cchat .cc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);flex:none}#sbx-cchat .cc-h b{font-size:14px;color:#fff}
 #sbx-cchat .cc-n{font:800 10.5px/1 system-ui,sans-serif;color:#dbeafe;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
 #sbx-cchat .cc-go{margin-left:auto;color:#bfdbfe;font-weight:800;font-size:12px;text-decoration:none}#sbx-cchat .cc-x{all:unset;cursor:pointer;color:#bfdbfe;padding:0 4px;font-size:15px}
 #sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
 #sbx-cchat .ccm{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}#sbx-cchat .ccm-h{display:flex;align-items:baseline;gap:6px}#sbx-cchat .ccm-h b{color:#93c5fd;font-weight:800}#sbx-cchat .ccm-h i{font-style:normal;font-size:10.5px;color:#64748b}
-#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
+#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat .ccd a{color:inherit;text-decoration:underline}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
 #sbx-cchat .cc-e{text-align:center;color:#64748b;padding:30px 0}#sbx-cchat .cc-err{flex:none;color:#fca5a5;font-size:12px;padding:0 12px}#sbx-cchat .cc-err:empty{display:none}
 #sbx-cchat .cc-f{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid #1e293b}
 #sbx-cchat .cc-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1e3a8a;background:#0b1220;color:#fff;font:14px system-ui,sans-serif;outline:none}#sbx-cchat .cc-in:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
@@ -7124,7 +7125,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // unread count, and a small window above it with the conversation and a Send box. It reads and posts through the
   // same /chat that the Community page uses, as you; nothing is posted unless you press Send. Not shown on the
   // Community page itself (the chat is right there) or while you watch a game (that has its own game chat).
-  const CC = { msgs: new Map(), last: 0, open: false, busy: false, at: 0, first: true, refs: { teams: {}, games: {} }, draft: "", err: "" };
+  const CC = { msgs: new Map(), last: 0, open: false, busy: false, at: 0, first: true, refs: { teams: {}, games: {}, drops: {} }, draft: "", err: "" };
   const CC_SEEN = "sbx-cchat-seen", CC_ON = () => on("cchat") && !/^#\/community/.test(location.hash) && !onWatch();
   const ccSeen = () => { try { return +(localStorage.getItem(CC_SEEN) || 0); } catch (_) { return 0; } };
   const ccUnread = () => { const s0 = ccSeen(); let n = 0; for (const id of CC.msgs.keys()) if (id > s0) n++; return n; };
@@ -7139,7 +7140,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     CC.busy = true; CC.at = Date.now();
     try {
       const d = await getJSON("/chat?after=" + CC.last); if (!d) return;
-      if (d.refs) { Object.assign(CC.refs.teams, d.refs.teams || {}); Object.assign(CC.refs.games, d.refs.games || {}); }
+      if (d.refs) { Object.assign(CC.refs.teams, d.refs.teams || {}); Object.assign(CC.refs.games, d.refs.games || {}); Object.assign(CC.refs.drops, d.refs.drops || {}); }
       let fresh = 0;
       for (const m of d.messages || []) { if (!CC.msgs.has(m.message_id)) fresh++; CC.msgs.set(m.message_id, m); CC.last = Math.max(CC.last, m.message_id); }
       if (CC.first) { CC.first = false; if (!ccSeen()) try { localStorage.setItem(CC_SEEN, String(CC.last)); } catch (_) {} }   // first time ever: start counting from now
@@ -7155,6 +7156,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let P = document.getElementById("sbx-cchat");
     if (!CC.open) { P?.remove(); mountLive(); return; }
     if (!P) {
+      castStyle();   // the chat window's styles live with the game-page styles; load them on any page
       P = document.createElement("div"); P.id = "sbx-cchat"; document.body.appendChild(P);
       P.innerHTML = `<div class="cc-h"><b>💬 Community chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">✕</button></div>
         <div class="cc-l"></div><div class="cc-err"></div>
@@ -7177,9 +7179,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     ccMarkSeen(); ccPaint(); mountLive(); ccPoll(true);
     setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);
   }
+  // 🎟 a drop (a Quick Train or a stadium someone gave away), shown the way the Community page shows it
+  const CC_SKILL = { pitch: "Pitching", hit: "Hitting", contact: "Contact", power: "Power", speed: "Speed", field: "Fielding", eye: "Eye", arm: "Arm", stamina: "Stamina" };
+  function ccDrop(n) {
+    const d = CC.refs.drops[n]; if (!d) return '<span class="ccd">🎁 A drop</span>';
+    const sk = String(d.arg || "").replace(/_skill$/, ""), what = d.kind === "stadium" ? (d.park_name || "A stadium") : d.kind === "qt" ? "Quick Train: " + (CC_SKILL[sk] || sk.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())) : "A drop";
+    const tail = d.claimed_name ? " — grabbed by " + esc(d.claimed_name) : ' — <a href="#/community">grab it on the Community page</a>';
+    return '<span class="ccd' + (d.claimed_name ? "" : " open") + '">🎟 ' + esc(what) + tail + "</span>";
+  }
   function ccBody(t) {
     // links to SmallBall teams and games show as their names when SmallBall told us who they are
-    return esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => {
+    return esc(t).replace(/\[\[DROP:(\d+)\]\]/g, (_, n) => ccDrop(n)).replace(/https?:\/\/[^\s<]+/g, (u) => {
       const tm = /#\/team\/(\d+)/.exec(u), gm = /watch=(\d+)|#\/game\/(\d+)/.exec(u), T = tm && CC.refs.teams[tm[1]], G = gm && CC.refs.games[gm[1] || gm[2]];
       const label = T ? "🧢 " + esc(T.name || T.team_name || "team") : G ? "⚾ " + esc((G.away_name || "") + (G.home_name ? " at " + G.home_name : "") || "game") : u.length > 46 ? u.slice(0, 44) + "…" : u;
       return `<a href="${u}" target="_blank" rel="noopener">${label}</a>`; });
