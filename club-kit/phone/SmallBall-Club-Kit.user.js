@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.71.0
+// @version      1.71.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.71.0";   // filled in by the build
+  const KIT_VERSION = "1.71.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -3699,11 +3699,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const on2 = !s.has(k); if (on2) s.add(k); else s.delete(k);
     try { sessionStorage.setItem(AT_PINS, JSON.stringify([...s])); } catch (_) {}
     atToast(on2 ? "📌 " + (name || "He") + " is pinned: a magnet won't move him. Tap 📌 again to unpin." : "📍 " + (name || "He") + " is unpinned.");
-    document.querySelectorAll("#sbx-rail-l, #sbx-rail-r").forEach((x) => { x.dataset.sig = ""; });
+    document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; });
     const card = document.querySelector("[data-selpl]"); if (card) { const h = card.closest("[data-sig]"); if (h) h.dataset.sig = ""; }
     atRedraw();
   }
-  function atPinClear() { try { sessionStorage.removeItem(AT_PINS); } catch (_) {} atToast("📍 All pins cleared."); document.querySelectorAll("#sbx-rail-l, #sbx-rail-r").forEach((x) => { x.dataset.sig = ""; }); atRedraw(); }
+  function atPinClear() { try { sessionStorage.removeItem(AT_PINS); } catch (_) {} atToast("📍 All pins cleared."); document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; }); atRedraw(); }
   async function atSendTo(name, spot, pid) {
     if (AT.sending) return; AT.sending = true;
     try {
@@ -4113,6 +4113,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const k = a.dataset.tb;
         if (k === "fin") atWrapUp(team);
         else if (k === "restall") atRestAll();
+        else if (k === "pin" && AT.tbSel) { el.dataset.sig = ""; atPinToggle(AT.tbSel.player_id, AT.tbSel.name); }
+        else if (k === "pinx") { el.dataset.sig = ""; atPinClear(); }
         else if (k === "drop") { AT.tbDrop = !AT.tbDrop; el.dataset.sig = ""; atRedraw(); }
         else if (k === "ptag" && AT.tbSel) { ptagSet(team, AT.tbSel.player_id, +a.dataset.v); el.dataset.sig = ""; document.querySelectorAll("#sbx-dock,.sbx-rail,#sbx-selbug").forEach((x) => (x.dataset.sig = "")); atRedraw(); }
         else if (k === "hide") { try { localStorage.setItem(AT_TB, "0"); } catch (_) {} AT.tbDrop = false; tbRemove(); atRedraw(); }
@@ -4129,7 +4131,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tip = tbTip();
     let spent = 0, gains = 0;
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
-    const sig = [selP ? selP.player_id : "", c.at, atEv.length, srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(",")].join("|");
+    const sig = [selP ? selP.player_id : "", c.at, atEv.length, srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
     if (el.dataset.sig !== sig) {
       el.dataset.sig = sig;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
@@ -4171,7 +4173,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const A = '<div class="az"><div class="zh">📋 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
-        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (pinned men stay; Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        (selP ? '<button type="button" class="b' + (atPins().has(String(selP.player_id)) ? " on" : "") + '" data-tb="pin" title="A pinned man stays put when you drop a magnet (double-tap)">📌 ' + (atPins().has(String(selP.player_id)) ? "Pinned: " + esc(atShort(selP.name)) + " (tap to unpin)" : "Pin " + esc(atShort(selP.name)) + " (magnet-proof)") + "</button>" : '<div class="st" style="opacity:.75">📌 Pick a man to pin him (a magnet won\'t move him)</div>') +
+        (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster || roster, srt) + tbLists(team, roster, S);
       el.innerHTML = M + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
