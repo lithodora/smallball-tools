@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.61.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.82 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.83 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.59 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## November 29, 2026 (late night) · Club Kit 1.61.0
 - 🖼 **Skin Gallery:** the 🏟 Skins window has a new Gallery tab with ready-made stadium skins (24 to start: classic clan parks plus Wonderland Park and Ice Park). Pick a park, click **Use this**, open a game there. New skins appear without updating the kit. (Club Kit 1.61.0)
+- ⚾ **Weekly Slow Pitch:** owners can enter **2 clubs** too. (Tournament Central v2.83)
 - 🌱 **Slow Pitch Minor League:** waits for **4 clubs** (same day-by-day extension), and owners can enter **2 clubs**. (Tournament Central v2.82)
 - ⏳ **Slow Pitch waits for 8 clubs.** If the weekly Slow Pitch has fewer than 8 clubs when sign-ups close, the whole schedule moves back a day and sign-ups stay open, with a post saying so. Any tournament can use this with the `MIN_CLUBS` setting. (Tournament Central v2.81)
 
