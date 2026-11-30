@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.71.1
+// @version      1.71.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.71.1";   // filled in by the build
+  const KIT_VERSION = "1.71.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -305,14 +305,14 @@ const SBX_MOBILE = true;
   }
   const logoImg = (id, cls) => { const src = logoSrc(id); return src ? `<img class="sbx-logo ${cls}" src="${src}" alt="" aria-hidden="true">` : ""; };
   // 🖼 Shared logos: club logos other Club Kit users shared. They go live right away; the bot posts each one to a
-  // Discord channel where mods can 🗑️ Remove it (see discord-bot/worker.js). The list is read every 6 hours.
+  // Discord channel where mods can 🗑️ Remove it (see discord-bot/worker.js). The list is read every hour.
   const LOGO_API = "https://smallball-bot.bamafan425.workers.dev/logos/";
   const SHARED_KEY = "sbx-shared-logos", SENT_KEY = "sbx-logo-sent";
   let SHARED = {}; try { SHARED = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}").logos || {}; } catch (_) {}
   async function loadShared(force) {
     if (!on("logoshare")) return;
     let c = {}; try { c = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}"); } catch (_) {}
-    if (!force && c.at && Date.now() - c.at < 6 * 36e5) return;
+    if (!force && c.at && Date.now() - c.at < 36e5) return;   // the shared list is read every hour
     try {
       const r = await fetch(LOGO_API + "index.json", { cache: "no-store" });
       if (!r.ok) return;
@@ -6416,7 +6416,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (shr) shr.onclick = async () => {
         if (shareState(id) === "shared") { shr.textContent = "✅ Everyone sees this logo"; return; }
         shr.disabled = true; shr.textContent = "Sending…";
-        try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "✅ Shared! Others see it within a few hours"; ctl.dataset.club = ""; }
+        try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "✅ Shared! Others see it within the hour"; ctl.dataset.club = ""; }
         catch (e) { shr.disabled = false; shr.textContent = "⚠️ " + e.message; }
       };
     }
