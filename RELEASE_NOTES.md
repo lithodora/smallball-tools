@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⏩ **Post a found result now** works in the Scramble too (it airs every found game in the match at once). (Tournament Central v2.80)
 ## November 29, 2026 (late) · Club Kit 1.59.4
 - 🔊 **Easier radio volume:** a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and the game cast's toolbar gets the same row while the radio is on air. (Club Kit 1.59.4)
 - 👥 **Who's chatting:** the Club Kit's Chat tab shows how many different people posted in the last 10 minutes, and how many have posted this game. (Club Kit 1.59.3)
