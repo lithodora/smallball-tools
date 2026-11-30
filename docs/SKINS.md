@@ -38,4 +38,4 @@ Same rules as Gallery skins: original art only, no real team names, sponsor logo
 
 Players' own uploaded pictures never leave their browser and are left out of 🔗 share links; community parts are kept in the link (`parts=<id>~<kind>~<along>~<up>~<size>~<mowed>!…`).
 
-When you change `builder.js`, `parts.js` or `palettes.js`, bump the `?v=` on their `<script>` tags in `docs/skins/builder/index.html`. Browsers keep these files for a while, and an old engine with a new page quietly breaks things (picture layers didn't draw on 1.69 night because of this).
+When you change `builder.js`, `parks.js` or `palettes.js`, bump the `?v=` on their `<script>` tags in `docs/skins/builder/index.html`. Browsers keep these files for a while, and an old engine with a new page quietly breaks things (picture layers didn't draw on 1.69 night because of this).
