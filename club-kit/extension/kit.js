@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.70.1";   // filled in by the build
+  const KIT_VERSION = "1.70.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1243,7 +1243,7 @@
     const ao = alertOpt(), atm = atMode(), ats = atSide();
     const opts = match("alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
-      '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label></div></section>" : "";
+      '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard, in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
@@ -1278,6 +1278,7 @@
       if (hasChromeStorage) { try { chrome.storage.local.set({ sbxAlertPop: !!o.pop }); } catch (_) {} }
     }));
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
+    const sr = el.querySelector("[data-atr]"); if (sr) sr.onchange = () => { try { localStorage.setItem(AT_REST1, sr.checked ? "1" : "0"); } catch (_) {} };
     const sn = el.querySelector("[data-atn]"); if (sn) sn.onchange = () => { try { localStorage.setItem(AT_SIDE, JSON.stringify(Object.assign(atSide(), { n: sn.checked }))); } catch (_) {} };
     el.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => {
       const t = b.dataset.t;
@@ -2114,6 +2115,8 @@
   // full board above or below the trainer. The bug and the floating board drag by their title bar.
   const AT_PLACE = "sbx-at-place", AT_POS = "sbx-at-pos", AT_VIEW = "sbx-at-view", AT_WEAK = "sbx-at-weak";
   const atView = () => { try { return localStorage.getItem(AT_VIEW) === "skills" ? "skills" : "session"; } catch (_) { return "session"; } };
+  const AT_REST1 = "sbx-at-restfirst";   // 😴 start each practice with everyone resting ("0" = off; on unless turned off)
+  const atRestFirst = () => { try { return localStorage.getItem(AT_REST1) !== "0"; } catch (_) { return true; } };
   const AT_SORT = "sbx-at-sort";   // the board's order: "" = the club's own order, "tpd" = most TP left first, "tpa" = least first
   // "s<k>" / "S<k>" = by one SmallBall skill, highest / lowest first (k = P, C, T, R, BS, BP, BC); "pos" = by spot
   const atSort = () => { try { const v = localStorage.getItem(AT_SORT) || ""; return v === "tpd" || v === "tpa" || v === "pos" || /^[sS](P|C|T|R|BS|BP|BC)$/.test(v) ? v : ""; } catch (_) { return ""; } };
@@ -3730,6 +3733,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     fire("pointerdown", hit.x, hit.y + 6); fire("pointerup", hit.x, hit.y + 6); window.dispatchEvent(new PointerEvent("pointerup", { clientX: hit.x, clientY: hit.y + 6, bubbles: true }));
     if (from) { from.classList.add("tapped"); setTimeout(() => from.classList.remove("tapped"), 700); }
   }
+  // 😴 Start each practice with everyone resting: when Practice opens in the trainer, the same tap as "Send all to rest
+  // area", once per practice. It waits for the trainer to say it's ready, and never moves anyone after that.
+  (function atRestWatch() {
+    if (!isTrainer()) return;
+    let wasReady = false, busy = false;
+    setInterval(async () => {
+      if (busy || document.hidden) return; busy = true;
+      try {
+        const r = await atAsk({ sbxAt: "ready" }, 1500), ready = !!(r && r.ok);
+        if (ready && !wasReady && atRestFirst()) {
+          const out = await atAsk({ sbxAt: "restall" }, 4000);
+          if (out && out.ok && out.n) atToast("😴 Everyone starts in the rest area (" + out.n + " men). Turn this off in ⚙️ Settings → Options → Asst. Trainer.");
+        }
+        if (r) wasReady = ready;   // no answer (old helper): try again next time
+      } finally { busy = false; }
+    }, 1500);
+  })();
   function atToast(msg) {
     let t = document.getElementById("sbx-at-toast"); if (!t) { t = document.createElement("div"); t.id = "sbx-at-toast"; document.body.appendChild(t); }
     t.textContent = msg; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483600;background:#0f1b33;color:#f4ebd9;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:13px system-ui,sans-serif";
