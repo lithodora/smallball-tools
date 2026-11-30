@@ -19,26 +19,33 @@
   const COLORS = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#a78bfa", 50: "#f43f5e" };
 
   // Score one hit from its precomputed path. Returns {pts, label, at:{x,y,z}, t} or null.
+  // The game marks FAIR when it rules a ball fair, which can be while it is still in the air, so the landing
+  // spot is the first point of the flight that is on the ground (z ≈ 0), and FAIR / FOUL only decide the ruling.
   function score(hit, parkId) {
     const pts = hit && hit.path && hit.path.points;
     if (!Array.isArray(pts) || !pts.length) return null;
     const rings = TARGETS[parkId];
+    let ruling = null, foulAt = null, land = null, wallFly = null;
     for (const p of pts) {
       const a = p && p.action, at = p && p.at;
       if (!a || !at) continue;
       if (a === "FLY_HOMERUN") return { pts: HOMER, label: "Home run", at, t: p.t };
-      if (a === "WALL") return { pts: WALL, label: "Off the wall", at, t: p.t };
-      if (a === "FOUL" || a === "FLY_FOUL" || a === "BALL_OUTSIDE") return { pts: 0, label: "Foul", at, t: p.t, miss: true };
-      if (a === "FAIR") {
-        for (const [v, x, y, r] of rings) {
-          const d = Math.hypot(at.x - x, at.y - y);
-          if (d <= r / 3) return { pts: v * 2, label: `Bullseye ${v} ×2`, at, t: p.t, ring: v };
-          if (d <= r) return { pts: v, label: `${v} target`, at, t: p.t, ring: v };
-        }
-        return { pts: 0, label: "Missed the targets", at, t: p.t, miss: true };
-      }
+      if (!ruling && (a === "FOUL" || a === "FLY_FOUL" || a === "BALL_OUTSIDE")) { ruling = "foul"; foulAt = p; }
+      if (!ruling && a === "FAIR") ruling = "fair";
+      if (a === "WALL" && !land && !wallFly) wallFly = p;
+      if (!land && (at.z || 0) <= 0.5) land = p;
+      if (ruling && (land || wallFly)) break;
     }
-    return null;
+    if (ruling === "foul") { const f = land || foulAt; return { pts: 0, label: "Foul", at: f.at, t: f.t, miss: true }; }
+    if (wallFly) return { pts: WALL, label: "Off the wall", at: wallFly.at, t: wallFly.t };
+    if (!land) return null;
+    const at = land.at;
+    for (const [v, x, y, r] of rings) {
+      const d = Math.hypot(at.x - x, at.y - y);
+      if (d <= r / 3) return { pts: v * 2, label: `Bullseye ${v} ×2`, at, t: land.t, ring: v };
+      if (d <= r) return { pts: v, label: `${v} target`, at, t: land.t, ring: v };
+    }
+    return { pts: 0, label: "Missed the targets", at, t: land.t, miss: true };
   }
 
   function start() {

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.63.0";   // filled in by the build
+  const KIT_VERSION = "1.63.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1247,6 +1247,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.63.1", d: "Nov 30", items: ["⛳ The Range scores where the ball really touches down. The game can rule a ball fair while it is still in the air, and 1.63.0 sometimes scored that spot instead."] },
     { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range: Topgolf-style scoring in the game player at League field. Every ball in play scores points for where it first lands: 10 to 50 for the targets (the middle of each target counts double), 25 for a home run, 15 off the wall. A dot shows where it landed and a strip at the bottom keeps each team's total. Turn it on in 🏟 Skins and pick \"The Range (League field)\" skin from the Gallery to see the targets."] },
     { v: "1.62.1", d: "Nov 30", items: ["🖼 Gallery skins can link to their event: Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), and the link shows again after you pick it."] },
     { v: "1.62.0", d: "Nov 30", items: ["💬 SmallBall's Community chat on every page: a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages. Tap it for the chat roll and a Send box, without leaving the page you're on. Team links in messages show as the club's name. Turn it off in ⚙ → Hill & tournaments."] },
