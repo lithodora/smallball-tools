@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.61.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.61.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.61.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.68.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.68.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.68.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.83 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## November 30, 2026 · Club Kit 1.68.1
 - 🖼 **Shared club logos:** set your club's logo on its page and tap **📤 Share with everyone**. It goes live right away: every Club Kit user sees it next to your club's name: in standings, schedules, games and on your club page. You see everyone else's shared logos too. Your own logo always wins on your screen, and you can turn shared logos off in ⚙ Settings → 🏠 Club pages. Mods can take down any logo that doesn't belong. (Club Kit 1.68.1)
 - 🖼 **Gallery: 14 classic clan skins remastered** (XsT, TUS, PVT, SB Devils and more): the original parks with a modern field inside the lines, mowing style by park (stripes at League field, checkerboard at BrickYard, sunburst at Alice's Park, bold check at Ocean Park, night games at Centennial). Clan logos and mascots on the grass are kept. The originals stay too.
 - 🖼 **Gallery:** big-league fields (checkerboard mowing, clay infield, real chalk) for Out of This World Park, Wonderland Park and Divot Downs, plus a new **XsT Yard Remastered**: the classic XsT park with a modern field.
