@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📨 **Hill: `/gang do:Invite who:@someone`.** A gang member can invite another owner into the Ajax Assassins gang: they get a ping with a **🗡️ Join the gang** button (joining is still their choice; one invite per person every 2 hours). Needs the Discord bot pasted into Cloudflare. (Hold the Hill v3.60)
 ## November 30, 2026 (9 AM) · Club Kit 1.70.2
 
 - 😴 **Asst. Trainer:** every practice now starts with your whole team in the rest area, so you don't have to drag them there first. Don't want that? Turn it off in ⚙️ Settings → Options → Asst. Trainer. (Club Kit 1.70.2)
