@@ -103,13 +103,21 @@
   // the small live player on SmallBall's home page (training?embed=live) is someone else's game, never practice
   const embed = /[?&]embed=/.test(location.search);
   let kind = gid ? null : embed ? "embed" : "practice", asked = false;
+  // The game's own park (park_id from /games/<id>). The player opens on a stand-in park and switches to the
+  // game's park a moment later, so Fun modes wait for that switch before picking the park's targets.
+  let gamePark = null;
+  try { const gp = gid && sessionStorage.getItem("sbx-gpark-" + gid); if (gp) gamePark = Number(gp); } catch (_) {}
   function gameKind() {
     if (kind === null) { try { kind = sessionStorage.getItem("sbx-gkind2-" + gid); } catch (_) {} }
-    if (kind === null && !asked) {
+    if ((kind === null || (gid && gamePark === null)) && !asked) {
       asked = true;
       fetch("/games/" + encodeURIComponent(gid), { headers: { Accept: "application/json" } })
-        .then((r) => (r.ok ? r.json() : {})).then((j) => { kind = kindOf(j); try { if (kind !== "?") sessionStorage.setItem("sbx-gkind2-" + gid, kind); } catch (_) {} })
-        .catch(() => { kind = "?"; });
+        .then((r) => (r.ok ? r.json() : {})).then((j) => {
+          const k = kindOf(j); if (kind === null || kind === "?") kind = k;
+          if (j && j.park_id != null) { gamePark = Number(j.park_id); try { sessionStorage.setItem("sbx-gpark-" + gid, String(gamePark)); } catch (_) {} }
+          try { if (kind !== "?") sessionStorage.setItem("sbx-gkind2-" + gid, kind); } catch (_) {}
+        })
+        .catch(() => { if (kind === null) kind = "?"; });
     }
     return kind;
   }
@@ -121,10 +129,13 @@
     const sb = window.smallball, view = window.smallballView;
     if (!sb || !view || typeof view.project !== "function") return false;
     if (!sb.park || sb.park.id == null) return false;
-    const parkId = sb.park.id;
+    if (gid && gamePark === null && tries < 60) return false;            // still finding out the game's park
+    if (gid && gamePark !== null && Number(sb.park.id) !== gamePark) return false; // the player hasn't switched to it yet
+    let parkId = Number(sb.park.id);
     if (!TARGETS[parkId] && !DARTS[parkId]) return true; // only parks with targets; nothing to do elsewhere
 
-    const totals = [0, 0], swings = [0, 0], left = [301, 301], legs = [0, 0], board = DARTS[parkId];
+    const totals = [0, 0], swings = [0, 0], left = [301, 301], legs = [0, 0];
+    let board = DARTS[parkId];
     let lastHit = null, cur = null, shown = null, shownAt = 0, flash = null;
 
     const ov = document.createElement("canvas");
@@ -245,6 +256,10 @@
     }
 
     function tick() {
+      // if the player changes park after all (it shouldn't), follow it; parks without a mode just don't score
+      const now = sb.park && Number(sb.park.id);
+      if (now && now !== parkId) { parkId = now; board = DARTS[parkId]; cur = null; shown = null; flash = null; paintHud(); }
+      if (!TARGETS[parkId] && !DARTS[parkId]) { hud.style.display = "none"; draw(); return; }
       syncOn();
       if (!isOn()) { draw(); return; }
       const h = sb.hit;
