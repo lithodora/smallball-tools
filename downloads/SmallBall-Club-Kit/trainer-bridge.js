@@ -74,6 +74,10 @@
     try {
       if (d.sbxAt === "project") {
         const v = window.smallballView; if (v && v.project) out = d.pts.map((p) => { const r = v.project(p[0], p[1], p[2] || 0); return [r.x, r.y]; });
+      } else if (d.sbxAt === "ready") {
+        // Is Practice open in the trainer, with nobody being dragged? (only looks; moves no one)
+        const D = trainer();
+        out = { ok: !!(D && D.field && (D.field.men || []).length && !D.field.held && !D.drag) };
       } else if (d.sbxAt === "restall") {
         // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
         const D = trainer();
