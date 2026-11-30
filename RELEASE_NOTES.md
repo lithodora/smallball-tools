@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⏭️ **Tournaments: `/entry` tells you who you play next.** Besides your entries, it shows your open match, your Scramble games (with a Start-it link when you tee off), what you're waiting on, or how you finished. (Tournament Central v2.68)
+- 🐦 **Scramble match cards** keep their birdie, eagle and albatross badges (plus holes halved) under the match score. (Tournament Central v2.76)
 - 🏆 **Scramble match cards** show the match score once a match is final: holes won on each nine and in all, and the result (like 4 & 2), instead of runs to par. (Tournament Central v2.75)
 - ⛳ **Scramble scoring tweaks (from tonight's data):** stroke play counts at most 3 runs a hole (an albatross), and handicaps are 2 strokes per star (max 12, was 3 and 18). **From next week:** in match play the lower-star team gets a stroke (+1 run) on one hole for every 1.5★ it trails (max 9), and an all-square match after total runs goes to the team with fewer blank (0-run) holes. (Tournament Central v2.74)
 - 🏆 **Scramble leaderboard updates every nine:** as soon as a nine is revealed, its holes count on the stroke-play leaderboard (Thru shows 9). Teams with a first-round bye count their first real match. (Tournament Central v2.72)
