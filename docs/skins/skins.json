@@ -105,6 +105,15 @@
    "h": 600
   },
   {
+   "id": "park03-backyard-sandlot",
+   "park": 3,
+   "name": "Backyard Sandlot",
+   "by": "slipnsliders",
+   "file": "park03-backyard-sandlot.jpg",
+   "w": 671,
+   "h": 561
+  },
+  {
    "id": "park04-divot-downs",
    "park": 4,
    "name": "Divot Downs Country Club",
@@ -247,6 +256,15 @@
    "file": "park09-redneck-field.jpg",
    "w": 800,
    "h": 600
+  },
+  {
+   "id": "park10-drive-in",
+   "park": 10,
+   "name": "Drive-In Park",
+   "by": "slipnsliders",
+   "file": "park10-drive-in.jpg",
+   "w": 800,
+   "h": 450
   },
   {
    "id": "park11-jurassic-darts",
