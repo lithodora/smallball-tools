@@ -63,3 +63,22 @@ async function sbxCheck() {
 }
 // Make sure the check is scheduled whenever the worker wakes up (installs, updates and reloads).
 chrome.alarms.get(SBX_BG.alarm, (a) => { if (!a) chrome.alarms.create(SBX_BG.alarm, { periodInMinutes: SBX_BG.min }); });
+
+// 📻 SmallBall Radio · Enhanced voices: the voice host (Chrome, Edge and Brave). An offscreen document that keeps the
+// voice model loaded across SmallBall's page loads (see kokoro/host.js). Firefox has no offscreen documents, so it
+// answers "no" there and the radio's engine frame runs the model itself, as before.
+const SBX_HOST = "kokoro/host.html";
+let sbxHostP = null;
+async function sbxHostOpen() {
+  if (typeof chrome === "undefined" || !chrome.offscreen || !chrome.offscreen.createDocument) return false;
+  try {
+    const has = chrome.offscreen.hasDocument ? await chrome.offscreen.hasDocument() : (await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] })).length > 0;
+    if (!has) await chrome.offscreen.createDocument({ url: SBX_HOST, reasons: ["WORKERS"], justification: "Keeps SmallBall Radio's on-device voice model loaded between SmallBall pages." });
+    return true;
+  } catch (e) { return /single offscreen/i.test(String(e && e.message)); }   // (another request just made it)
+}
+chrome.runtime.onMessage.addListener((m, sender, reply) => {
+  if (!m || sender.id !== chrome.runtime.id) return;
+  if (m.t === "sbx-kokoro-host") { (sbxHostP || (sbxHostP = sbxHostOpen().finally(() => { sbxHostP = null; }))).then((ok) => reply({ ok })); return true; }
+  if (m.t === "sbx-kokoro-host-close" && chrome.offscreen && chrome.offscreen.closeDocument) chrome.offscreen.closeDocument().catch(() => {});
+});

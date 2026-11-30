@@ -39,26 +39,38 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   Plain "Training" means the kit wasn't reading the club right before and after, so it can't tell.
   It knows for sessions from now on; hover the label for why.
 
-📻 SMALLBALL RADIO (new in 1.25.0, updated in 1.25.1, computer editions)
-  Watching a game in SmallBall's own player (any Watch button, or a live game)? A 📻 Radio button sits at
-  the bottom left, above 🏟 Skins. Open it and press "Turn the radio on": Mack Ramsey (play-by-play, a
-  shameless homer for the home club) and Dewey Seeds (color) call the game out loud, with a guest who
-  drops by after the first half. In the breaks you get stories from the old days, SmallBall Trivia,
-  Around the BigLeague and the seventh-inning stretch on the booth organ.
-  No spoilers: the booth only talks about what the player has already shown on screen. Close the window
-  and it keeps talking; the button turns red with ON AIR while it's on. Switch games and it follows.
-  Score updates at every change of half-inning, and the booth fills the quiet between plays with the
-  situation, who's hot, the pitch count, banter and lore. "📋 How the show goes" in the settings has the rundown.
-  Starts on Play-by-play with every pitch called, score updates every half, Nonstop (no dead air) and
-  Mack down the middle (1.26.1). Change any of it; your choices stick.
-  ⚙ Booth settings: pick each voice, which guests can visit, The show or straight Play-by-play, how many
-  jokes, how many pitches get called, Score updates (every half, every inning, off), Situation
-  (inning, outs and score before every batter), Dead air (Some quiet, Steady, Nonstop), Mack (home-team
-  homer or down the middle), volume and the organ. "Test the booth" checks your speakers.
-  Speech is your browser's own, and nothing is sent anywhere. Skill numbers only come up for your own
-  clubs.
-  🧠 Voices: Standard (your browser's own speech, the default) or Enhanced (natural-sounding voices made on
-  your computer). See "ENHANCED RADIO VOICES: STEP BY STEP" below.
+📻 SMALLBALL RADIO (new in 1.25.0, a whole station since 1.60.0, computer editions)
+  Mack Ramsey (play-by-play, a shameless homer for the home club) and Dewey Seeds (color) are on the air
+  all over SmallBall, not just in the game player. Press the 📻 Radio button at the bottom left (above
+  🏟 Skins) and turn the radio on.
+  What's on depends on what you're doing (the Automatic program, the default):
+  - Watching a game: play-by-play first. Mack and Dewey call the game, a guest drops by after the first
+    half, and in the breaks you get stories, SmallBall Trivia, the seventh-inning stretch and, now and then,
+    a quick trip around the league ("back to the action" right after). Never during a big moment, and not
+    late in a close game.
+  - On the trainer: how your players are coming along (real skill gains as they happen), plus scores and news.
+  - Anywhere else: sports radio. Live scores and finals around the league, standings and the playoff race,
+    tournaments (sign-ups closing, champions), the Hill (new kings, title defenses), upcoming events and
+    your own clubs, with station IDs and a little conversation in between.
+  Only real numbers: every score, standing and result comes from SmallBall or the kit's own data, and the
+  radio skips anything it doesn't have. No spoilers: finals are only read once that game has aired, and in
+  a game the booth only talks about what the player has already shown on screen.
+  The radio panel: on/off, what's on, the words as they're spoken, volume and mute, ⚙ (all settings),
+  ▁ to fold it into a slim radio bar and ✕ to close it (the radio keeps playing). Drag it anywhere by its
+  top bar; it stays there from page to page and after a restart (double-click the bar to put it back in
+  the corner). Move to another page and the radio comes back on at your first click (browsers don't let
+  sound start by itself). One SmallBall tab plays at a time.
+  ⚙ Club Kit settings → 📻 SmallBall Radio has everything:
+  - Program: Automatic, Game Day (games only; off a game it stands by) or Around the League (news
+    everywhere, no play-by-play). How often they talk: Occasional, Regular or Active.
+  - What they talk about: game play-by-play, training, live scores, finals, tournaments, the Hill,
+    standings, your clubs, upcoming events, and the booth's own conversation. Untick any you don't want.
+  - Voices (Standard or Enhanced, with a ▶ preview for each character), guests, the game broadcast
+    options (The show or straight play-by-play, jokes, pitches called, score updates, situation, Mack's
+    lean), volume, mute and the organ, Test the booth, storage and a diagnostics box.
+  Speech is your browser's own (or the Enhanced voices, made on your computer). Nothing is sent anywhere,
+  and the radio only reads what's on the page: it never clicks or changes anything in SmallBall. Skill
+  numbers only come up for your own clubs. Turned off, it does nothing at all.
   It's the same booth as the Broadcast Kit's radio and shares its settings (the Standard voices for Mack and
   Dewey included); when the Broadcast window is open, the Broadcast Kit has the microphone. Turn the button off in ⚙ under Features.
 
@@ -75,31 +87,40 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   working exactly as before.
 
   First-time setup (once per browser)
-  1. Open a game in the game player and click the 📻 Radio button in the bottom-left corner.
-  2. Open ⚙ Booth settings.
+  1. Open ⚙ Club Kit settings and go to 📻 SmallBall Radio (or press ⚙ on the radio panel). You don't need
+     to open a game.
+  2. Under Voices, the radio checks your graphics first (that's all opening the settings does).
   3. Next to Voices, click Enhanced. Setup starts by itself.
   4. Wait while it works. The Enhanced voices box shows each step with a progress bar:
      - checking your computer can run the voices,
      - downloading the voices (about 330 MB, once),
      - checking that the voices sound right,
      - preparing the booth's regular commentary, so it's ready to play the moment it's needed.
-     This takes a few minutes, longer on slower computers. You can keep watching your game meanwhile, and
-     you can turn the radio on before it's finished.
+     Plan on 10 minutes or more the first time (longer on slower computers or connections). You can keep
+     playing meanwhile, and you can turn the radio on before it's finished.
   5. When the box says "Setup is done", you're ready. You never have to set it up again in this browser.
   Need to stop partway? Press Stop setup. Nothing is lost: Continue setup picks up where it left off.
 
   Listening to a game
   1. Click 📻 Turn the radio on.
-  2. The button shows a turning ⏳ and "Tuning in the station…" while the voices start. This can take up
-     to a minute, even after setup. The broadcast begins by itself as soon as they're ready.
+  2. The panel shows a turning ⏳ and "Tuning in the station…" while the voices start. Each start takes
+     about a minute, even after setup and even on a fast graphics card (we timed it on an RTX 4070 SUPER).
+     Lines that were recorded ahead of time play right away meanwhile, and the broadcast begins by itself
+     as soon as the voices are ready.
   3. In a hurry? Press Start with Standard voices to go on the air right away with the browser's voices.
      That's for this broadcast only: next time you turn the radio on, it uses Enhanced again.
   4. Click the button again to turn the radio off. The voices stop at once and step aside until next time,
      so they don't slow your computer down while you're not listening.
+  Keep station ready (off unless you turn it on): keeps the Enhanced voices loaded while this SmallBall page is open,
+  so turning the radio back on, or the next game on the same page, starts at once. It uses your graphics
+  memory the whole time.
+  Moving between pages: in Chrome, Edge and Brave a loaded engine carries over to the next SmallBall page (the
+  trainer, a game's player) for 3 minutes, or 15 with Keep station ready, so it doesn't start again. In Firefox
+  each new page starts the voices again (about a minute; lines recorded ahead of time play meanwhile).
 
   Testing the booth
-  Press Test the booth to hear all five characters, one line each, in the voices you've picked. The first
-  test after opening a game may take a moment while the voices start.
+  Press Test the booth to hear all five characters, one line each, in the voices you've picked, or ▶ next to
+  any one of them. With Enhanced voices the first test can take about a minute while the voices start.
 
   Picking voices
   - Under Enhanced voices, each character (Mack, Dewey, Synthia, Chet, Brock and Gary) has his own list of voices.

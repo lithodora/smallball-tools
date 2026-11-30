@@ -132,9 +132,53 @@ async function pin(keys) {
 }
 
 // ---- the model worker ----
+// In Chrome, Edge and Brave the worker lives in the voice host (host.js, an offscreen document), so a loaded model
+// survives SmallBall's page loads; this frame talks to it over a runtime port. Firefox (no offscreen documents), or if
+// the host can't be reached within 4 s, gets a worker right here, as before. The GPU check always runs here.
+let grace = 3 * 60000;
+function hostWorker() {
+  const q = []; let p = null, dead = false, local = null;
+  const w = {
+    onmessage: null, onerror: null,
+    postMessage(m) { if (local) local.postMessage(m); else if (p) p.postMessage(m); else q.push(m); },
+    terminate() { dead = true; clearTimeout(to); if (p) { try { p.postMessage({ t: "__release" }); p.disconnect(); } catch (_) {} p = null; } if (local) { try { local.terminate(); } catch (_) {} } },
+    grace(ms) { if (p) { try { p.postMessage({ t: "__grace", ms }); } catch (_) {} } },
+  };
+  const goLocal = () => {
+    if (dead || local || p) return;
+    local = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+    local.onmessage = (e) => w.onmessage && w.onmessage(e); local.onerror = (e) => w.onerror && w.onerror(e);
+    q.splice(0).forEach((m) => local.postMessage(m));
+  };
+  const to = setTimeout(goLocal, 4000);
+  try {
+    chrome.runtime.sendMessage({ t: "sbx-kokoro-host" }, (r) => {
+      void chrome.runtime.lastError; clearTimeout(to);
+      if (dead || local) return;
+      if (!r || !r.ok) return goLocal();
+      p = chrome.runtime.connect({ name: "sbx-kokoro-w" });
+      p.onMessage.addListener((m) => {
+        if (m && typeof m.pcm64 === "string") { const bin = atob(m.pcm64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); m.pcm = u.buffer; delete m.pcm64; }
+        if (w.onmessage) w.onmessage({ data: m });
+      });
+      p.onDisconnect.addListener(() => { void chrome.runtime.lastError; if (dead) return; p = null; dead = true; if (w.onerror) w.onerror({ message: "the voice host closed" }); });
+      p.postMessage({ t: "__grace", ms: grace });
+      q.splice(0).forEach((m) => p.postMessage(m));
+    });
+  } catch (_) { clearTimeout(to); goLocal(); }
+  return w;
+}
+let probeW = null;
+function probeWorker() {   // the graphics check: a small worker of its own, here (it never loads the model)
+  if (probeW) return probeW;
+  probeW = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+  probeW.onmessage = (e) => { send(e.data || {}); try { probeW.terminate(); } catch (_) {} probeW = null; };
+  probeW.onerror = (e) => { send({ t: "probe", ok: false, why: "the check couldn't run (" + ((e && e.message) || "unknown error") + ")" }); probeW = null; };
+  return probeW;
+}
 function startWorker() {
   if (worker) return worker;
-  worker = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
+  worker = typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.sendMessage ? hostWorker() : new Worker(new URL("worker.js", import.meta.url), { type: "module" });
   worker.onmessage = (e) => {
     const m = e.data || {};
     if (m.t === "audio") {
@@ -157,7 +201,9 @@ async function usage() {
 }
 
 async function handle(m) {
-  if (m.t === "probe") startWorker().postMessage({ t: "probe" });
+  if (m.t === "probe") (worker || probeWorker()).postMessage({ t: "probe" });
+  else if (m.t === "grace") { grace = Math.max(0, +m.ms || 0); if (worker && worker.grace) worker.grace(grace); }
+  else if (m.t === "bye") { if (worker) { try { worker.terminate(); } catch (_) {} worker = null; } waiting.clear(); }   // unloaded on purpose: free the graphics card now
   else if (m.t === "init") startWorker().postMessage({ t: "init", voices: m.voices });
   else if (m.t === "get") {   // a saved line, no model needed
     const hit = await getClip(m.key);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.59.5",
+  "version": "1.60.0",
   "description": "Quick club tabs, a readable club selector, your own club logos, a club dashboard, stadium records, PlayerOptimizer III by Jon2s and SmallBall Radio for play.smallball.com. Read-only: it never plays, trains or saves for you.",
   "browser_specific_settings": {
     "gecko": {
@@ -10,7 +10,7 @@
       "data_collection_permissions": { "required": ["none"] }
     }
   },
-  "permissions": ["storage", "notifications", "alarms"],
+  "permissions": ["storage", "notifications", "alarms", "offscreen"],
   "host_permissions": ["https://raw.githubusercontent.com/*"],
   "background": { "service_worker": "alerts-bg.js", "scripts": ["alerts-bg.js"] },
   "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
