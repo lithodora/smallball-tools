@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.60.0";   // filled in by the build
+  const KIT_VERSION = "1.61.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -323,6 +323,14 @@
       #sbx-skins .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
       #sbx-skins .pick, #sbx-skins .acts button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; cursor: pointer; white-space: nowrap; }
       #sbx-skins .skmsg { grid-column: 1 / -1; margin: 0; }
+      #sbx-skins .sktabs { display: flex; gap: 6px; margin: 2px 0 12px; }
+      #sbx-skins .sktabs button { font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+      #sbx-skins .sktabs button.on { background: #166534; border-color: #22c55e; color: #fff; }
+      #sbx-skins .galbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+      #sbx-skins .galbar button { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; background: #111827; color: #e5e7eb; cursor: pointer; }
+      #sbx-skins .galbar button.on { background: #1e3a8a; border-color: #60a5fa; }
+      #sbx-skins .gby { font-size: 12px; opacity: .7; grid-column: 1 / -1; margin-top: -2px; }
+      #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
       html:not(.sbx-m) #sbx-dash { display: none; }
       #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
         flex: 1 1 100%; width: 100%; box-sizing: border-box; margin: 8px 0 6px !important; }
@@ -871,7 +879,7 @@
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   function paintSkins(pop) {
-    const box = pop.querySelector(".skins"); if (!box) return;
+    const box = pop.querySelector(".mine .skins"); if (!box) return;
     const sk = skinsGet();
     const ids = Object.keys(PARKS).map(Number).filter((id) => id >= 2 && id <= 13);
     box.innerHTML = ids.map((id) => { const k = sk[id], [W, H] = SKIN_SIZE[id] || [800, 600];
@@ -908,6 +916,60 @@
     if (tog) tog.onchange = () => { try { localStorage.setItem(SKIN_OFF, tog.checked ? "0" : "1"); } catch (_) {} };
   }
 
+  // 🖼 Skin Gallery: ready-made skins on the ToolKits site (docs/skins/skins.json). One click saves one for its
+  // park, exactly like choosing the file yourself. The list is read fresh each time the Gallery opens.
+  const GALLERY = "https://slipnsliders.github.io/smallball-tools/skins/";
+  let galList = null, galPark = 0;
+  async function paintGallery(pop) {
+    const box = pop.querySelector(".gal"); if (!box) return;
+    if (!galList) {
+      box.innerHTML = `<p class="muted">Loading the gallery…</p>`;
+      try {
+        const r = await fetch(GALLERY + "skins.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        galList = ((await r.json()).skins || []).filter((k) => PARKS[k.park]);
+      } catch (_) { box.innerHTML = `<p class="muted">Couldn't reach the gallery right now. Try again in a minute.</p>`; return; }
+    }
+    const sk = skinsGet();
+    const parks = [...new Set(galList.map((k) => k.park))].sort((a, b) => a - b);
+    const list = galList.filter((k) => !galPark || k.park === galPark);
+    box.innerHTML = `<div class="galbar"><button type="button" data-gp="0" class="${galPark ? "" : "on"}">All parks (${galList.length})</button>${parks.map((p) =>
+      `<button type="button" data-gp="${p}" class="${galPark === p ? "on" : ""}">${esc(PARKS[p])}</button>`).join("")}</div>
+      <div class="skins">${list.map((k) => { const mine = sk[k.park], using = mine && mine.gal === k.id;
+        return `<div class="skrow"><div class="thumb"><img src="${GALLERY}thumbs/${encodeURIComponent(k.file)}" alt="" loading="lazy"></div>
+          <span class="nm">${esc(k.name)}</span><span class="sz">${esc(PARKS[k.park])}</span>
+          <span class="gby">by ${esc(k.by || "Classic")}</span>
+          <span class="acts">${using ? `<span class="inuse">✓ In use</span><button type="button" data-unskin="${k.park}">Remove</button>`
+            : `<button type="button" data-gal="${esc(k.id)}">${mine ? "Use this (replaces yours)" : "Use this"}</button>`}</span></div>`; }).join("")}
+      <p class="muted skmsg"></p></div>`;
+    const msg = (t) => { const m = box.querySelector(".skmsg"); if (m) m.textContent = t; };
+    box.querySelectorAll("[data-gp]").forEach((b) => (b.onclick = () => { galPark = Number(b.dataset.gp); paintGallery(pop); }));
+    box.querySelectorAll("button[data-unskin]").forEach((b) => (b.onclick = () => {
+      const all = skinsGet(); delete all[b.dataset.unskin];
+      try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (_) {}
+      paintSkins(pop); paintGallery(pop);
+    }));
+    box.querySelectorAll("button[data-gal]").forEach((b) => (b.onclick = async () => {
+      const k = galList.find((g) => g.id === b.dataset.gal); if (!k) return;
+      b.disabled = true; b.textContent = "Saving…";
+      try {
+        const blob = await (await fetch(GALLERY + encodeURIComponent(k.file), { cache: "no-store" })).blob();
+        const url = URL.createObjectURL(blob), img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        const [W, H] = SKIN_SIZE[k.park] || [800, 600];
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        c.getContext("2d").drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
+        const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
+        localStorage.setItem(SKIN_KEY, JSON.stringify(all));
+        paintSkins(pop); await paintGallery(pop);
+        msg(`${k.name} is now your ${PARKS[k.park]}. Open a game there to see it.`);
+      } catch (e) {
+        b.disabled = false; b.textContent = "Use this";
+        msg(e && e.name === "QuotaExceededError" ? "Couldn't save: the browser's storage for this site is full. Remove a skin and try again." : "Couldn't get that skin right now. Try again in a minute.");
+      }
+    }));
+  }
+
   // 🏟 Skins: stadium skins in their own window, opened from a launcher at the bottom left (stacked above
   // the Broadcast and Tournament Kit buttons when those are installed). Computer editions only.
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
@@ -919,9 +981,16 @@
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
-      <div class="skins"></div></div>`;
+      <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
+      <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".x")) ov.remove(); });
+    ov.querySelectorAll("[data-skt]").forEach((b) => (b.onclick = () => {
+      const gal = b.dataset.skt === "gal";
+      ov.querySelectorAll("[data-skt]").forEach((x) => x.classList.toggle("on", x === b));
+      ov.querySelector(".mine").hidden = gal; ov.querySelector(".gal").hidden = !gal;
+      if (gal) paintGallery(ov); else paintSkins(ov);
+    }));
     paintSkins(ov);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
@@ -1165,6 +1234,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery: open 🏟 Skins and pick the 🖼 Gallery tab for ready-made stadium skins, 24 to start, from classic XsT, KSI, TUS, PVT and SB Devils parks to the new Wonderland Park and Ice Park. Filter by park, then one click on Use this puts it on that park. New skins show up there without updating the kit."] },
     { v: "1.60.0", d: "Nov 30", items: [
       "📻 <b>SmallBall Radio is a whole station now</b> (on your computer): Mack and Dewey stay on the air all over SmallBall. Play-by-play when you watch a game, with quick trips around the league at the breaks; your training progress on the trainer; and live scores, finals, standings, tournaments, the Hill and your own clubs everywhere else. Thanks, Lithodora!",
       "⚙️ All the radio's settings moved to ⚙ Club Kit settings → 📻 SmallBall Radio, where you can also set up and test the Enhanced voices without opening a game. The radio panel itself is small now: drag it anywhere, fold it into a slim bar, and it stays put from page to page.",

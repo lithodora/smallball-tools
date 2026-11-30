@@ -330,9 +330,13 @@ STADIUM SKINS (computer editions)
   drawn at its exact size, with home, the bases, the mound, the foul poles, the outfield wall and the
   scoreboard area marked where the game puts them. The next game you open at that park, from Watch, a live game or the Tournament Kit,
   shows your skin. Remove it to go back to the site's own picture, or untick "Show my skins in the game
-  player" to switch them all off. The kit ships no skins: you bring your own.
-  How it works: the player draws each park from a picture built into its page; the kit's small skins.js
-  file hands it your image instead when it loads that park. It changes nothing else and sends nothing.
+  player" to switch them all off.
+  🖼 SKIN GALLERY (new in 1.61.0): the 🖼 Gallery tab in the same window has ready-made skins, from classic
+  clan parks (XsT, KSI, TUS, PVT, SB Devils) to new ones like Wonderland Park and Ice Park. Pick a park at
+  the top, then "Use this" to put a skin on that park. New gallery skins show up without updating the kit.
+  Browse them all at https://slipnsliders.github.io/smallball-tools/skins/
+  How it works: the player loads each park's picture when a game opens; the kit's small skins.js file
+  hands it your image instead for that park. It changes nothing else and sends nothing.
 
 ⛰️ HOLD THE HILL CARD (new in 1.32.0)
 If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),

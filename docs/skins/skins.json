@@ -1,0 +1,221 @@
+{
+ "updated": "2026-11-29",
+ "skins": [
+  {
+   "id": "park02-bluechip",
+   "park": 2,
+   "name": "Bluechip",
+   "by": "Classic",
+   "file": "park02-bluechip.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-sb-park",
+   "park": 2,
+   "name": "SB Park",
+   "by": "Classic",
+   "file": "park02-sb-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-devils-world",
+   "park": 2,
+   "name": "Devils World",
+   "by": "SB Devils",
+   "file": "park02-devils-world.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-xst-league-1",
+   "park": 2,
+   "name": "XsT League I",
+   "by": "XsT",
+   "file": "park02-xst-league-1.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-xst-league-2",
+   "park": 2,
+   "name": "XsT League II",
+   "by": "XsT",
+   "file": "park02-xst-league-2.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-montel",
+   "park": 2,
+   "name": "Montel",
+   "by": "Classic",
+   "file": "park02-montel.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-oafopia",
+   "park": 2,
+   "name": "Oafopia",
+   "by": "Classic",
+   "file": "park02-oafopia.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park06-ksi-dome",
+   "park": 6,
+   "name": "KSI Dome",
+   "by": "KSI",
+   "file": "park06-ksi-dome.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park06-ksi",
+   "park": 6,
+   "name": "KSI",
+   "by": "KSI",
+   "file": "park06-ksi.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park06-paradise-park",
+   "park": 6,
+   "name": "Paradise Park",
+   "by": "Classic",
+   "file": "park06-paradise-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park07-xst-yard",
+   "park": 7,
+   "name": "XsT Yard",
+   "by": "XsT",
+   "file": "park07-xst-yard.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park07-devils-yard",
+   "park": 7,
+   "name": "Devils Yard",
+   "by": "SB Devils",
+   "file": "park07-devils-yard.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park07-pvt-brickyard",
+   "park": 7,
+   "name": "PVT Brickyard",
+   "by": "PVT",
+   "file": "park07-pvt-brickyard.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park08-devil-alice",
+   "park": 8,
+   "name": "Devil Alice",
+   "by": "SB Devils",
+   "file": "park08-devil-alice.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park08-devils-alice",
+   "park": 8,
+   "name": "Devils Alice",
+   "by": "SB Devils",
+   "file": "park08-devils-alice.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park08-wonderland-park",
+   "park": 8,
+   "name": "Wonderland Park",
+   "by": "slipnsliders",
+   "file": "park08-wonderland-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park09-field-of-devils",
+   "park": 9,
+   "name": "Field of Devils",
+   "by": "SB Devils",
+   "file": "park09-field-of-devils.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park09-redneck-field",
+   "park": 9,
+   "name": "Redneck Field",
+   "by": "Classic",
+   "file": "park09-redneck-field.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park11-the-pit",
+   "park": 11,
+   "name": "The Pit",
+   "by": "SB Devils",
+   "file": "park11-the-pit.jpg",
+   "w": 714,
+   "h": 600
+  },
+  {
+   "id": "park12-xst-ocean-1",
+   "park": 12,
+   "name": "XsT Ocean I",
+   "by": "XsT · Jon2s Series",
+   "file": "park12-xst-ocean-1.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park12-xst-ocean-2",
+   "park": 12,
+   "name": "XsT Ocean II",
+   "by": "XsT · Jon2s Series",
+   "file": "park12-xst-ocean-2.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park12-ice-park",
+   "park": 12,
+   "name": "Ice Park",
+   "by": "Elemental",
+   "file": "park12-ice-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park13-starlight-park",
+   "park": 13,
+   "name": "Starlight Park",
+   "by": "Defender [TUS]",
+   "file": "park13-starlight-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park13-old-time",
+   "park": 13,
+   "name": "Old Time",
+   "by": "Classic",
+   "file": "park13-old-time.jpg",
+   "w": 800,
+   "h": 600
+  }
+ ]
+}
