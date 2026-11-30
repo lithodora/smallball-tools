@@ -1,5 +1,5 @@
 {
- "updated": 1796079658394,
+ "updated": 1796080843153,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -20,24 +20,6 @@
    "runner": null
   },
   {
-   "slug": "sbtc-slow-pitch-minor-league",
-   "name": "SBTC Slow Pitch Minor League",
-   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-slow-pitch-minor-league/",
-   "form": "https://docs.google.com/forms/d/e/1FAIpQLScUT0nfkb4MADfRVQdnoK7X2oKSb2B9AgPoKx3_C6Fjce_cQw/viewform",
-   "prizes": "SmallBall Tickets and pictures of dogs",
-   "fmt": "double",
-   "kinds": "BigLeague",
-   "stars": "0–6★ clubs",
-   "wave": 60,
-   "signupClose": 1796080800000,
-   "start": 1796081100000,
-   "clubs": 5,
-   "status": "signups",
-   "finished": 0,
-   "champ": null,
-   "runner": null
-  },
-  {
    "slug": "sbtc-weekly-slow-pitch-tournament",
    "name": "SBTC Weekly Slow Pitch Tournament",
    "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-weekly-slow-pitch-tournament/",
@@ -51,6 +33,24 @@
    "start": 1796081100000,
    "clubs": 5,
    "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
+  {
+   "slug": "sbtc-slow-pitch-minor-league",
+   "name": "SBTC Slow Pitch Minor League",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-slow-pitch-minor-league/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLScUT0nfkb4MADfRVQdnoK7X2oKSb2B9AgPoKx3_C6Fjce_cQw/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "double",
+   "kinds": "BigLeague",
+   "stars": "0–6★ clubs",
+   "wave": 60,
+   "signupClose": 1796080800000,
+   "start": 1796081100000,
+   "clubs": 5,
+   "status": "live",
    "finished": 0,
    "champ": null,
    "runner": null
