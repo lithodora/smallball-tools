@@ -1,6 +1,7 @@
 # SmallBall Radio · Enhanced voices (Kokoro)
 
-An opt-in, on-device neural voice engine for SmallBall Radio (`../radio.js`). In ⚙ Booth settings, **Voices** is
+An opt-in, on-device neural voice engine for SmallBall Radio (`../radio.js`). In ⚙ Club Kit settings → 📻 SmallBall
+Radio (since 1.60.0; it used to be the panel's ⚙ Booth settings), **Voices** is
 **Standard** (the browser's own `speechSynthesis`, the default and always the fallback) or **Enhanced** (Kokoro-82M,
 made on this computer). The interface only says "Standard" and "Enhanced"; Kokoro is named in the docs (here,
 `README.txt`) and the code, not in the panel.
@@ -39,6 +40,8 @@ Stored in `localStorage["tk-radio-v1"]` on play.smallball.com, which the Broadca
 | `ev.p`, `ev.c`, `ev.quiz`, `ev.qb`, `ev.obvious` | Enhanced (Kokoro) voice per character; `""` = Not set, use Standard |
 | `ksetup` | `{ done, at }` once the one-time setup has finished |
 | `kgpu` | the last graphics-card check: `{ ok, why, gpu, ua }`, re-run when the browser version changes |
+| `keep` | *Keep station ready* (default `false`): keep the engine loaded between broadcasts on this page |
+| `mode`, `cats`, `mute` | the network's program (`auto`/`game`/`league`), category switches, mute (see `../../README.md`) |
 
 **Carried over from 1.26 settings:** `engine: "browser"/"kokoro"` → `"standard"/"enhanced"`. A picker that held a
 Kokoro voice (`"kokoro:am_fenrir"`) becomes that character's Enhanced voice and his Standard voice goes back to
@@ -67,8 +70,8 @@ Enhanced voices run on WebGPU with the fp32 model (~326 MB). The processor (WASM
 threaded in an extension frame it ran 2–3× slower than speech (RTF 2.0–2.9 here, 2.7 on a tester's desktop).
 
 * **Before anything downloads**, the worker checks: `navigator.gpu` exists, a non-fallback adapter is returned,
-  a device can be created, and a 256-element compute shader returns the right answers. This runs when the panel
-  is first opened (and before setup), loads only the small engine frame and worker (not the model), and the result
+  a device can be created, and a 256-element compute shader returns the right answers. This runs when the settings
+  section is first drawn (and before setup), loads only the small engine frame and worker (not the model), and the result
   is kept per browser version.
 * If the check fails, **Enhanced is greyed out** with the reason and a *Check again* button. Integrated graphics
   pass when the browser exposes them through WebGPU; no dedicated GPU is assumed.
@@ -103,7 +106,8 @@ these need it: the radio on the air, getting ready to go on the air, the booth t
 * **Turn the radio on** (Enhanced): the radio button shows a turning ⏳ *Tuning in the station…* and is disabled
   (it's a status, not a control); the caption reads *Preparing Enhanced voices for your broadcast.* with one
   button, *Start with Standard voices*. The broadcast starts by itself when the engine is ready and the button goes
-  back to on/off. **This can take up to a minute even after setup**: the model (~326 MB) is read back from storage
+  back to on/off. **Each start takes about a minute even after setup** (measured on an RTX 4070 SUPER; the status
+  counts the seconds): the model (~326 MB) is read back from storage
   and the graphics card compiles its shaders and checks each voice every time the engine starts. Nothing is
   downloaded again.
 * **Start with Standard voices** runs this broadcast (or booth test) on the Standard voices and unloads the engine;
@@ -123,6 +127,23 @@ these need it: the radio on the air, getting ready to go on the air, the booth t
   *Voice changed: preparing its commentary in a moment…*, then *Preparing commentary for the new voice: n of N,
   about M minutes left*. Commentary already prepared for that voice (for example, switching back) is reused, and if
   nothing is missing the box says it was reused.
+
+* **Quick resume while the engine loads:** reading saved clips (`keys`, `get`) only needs the engine frame's
+  IndexedDB, not the model. So while the engine is loading, lines that were pre-recorded in the assigned voice play
+  from storage right away (the radio waits up to 5 s for the clip list). Unsaved lines below priority 2 are skipped,
+  and important ones (scores, big plays) are spoken in the Standard voice, so nothing is held up.
+* **Keep station ready** (`keep`, off by default): once the engine has started for a broadcast, it isn't unloaded
+  when the radio goes off, so turning it back on (or the next game in SmallBall's single-page site) is instant. It is
+  still unloaded if the tab stays hidden for 15 minutes, on a failure, or when Voices goes back to Standard.
+* **Opening settings never loads the model.** The settings section runs only the graphics check above (once per
+  browser version); setup, previews and the booth test load the engine only when pressed.
+* **Across pages (investigated, not possible here):** the trainer (`/training`) and the game player
+  (`/training?watch=…`) are full page loads, which destroy the content script's frame and its worker, so the model
+  has to be read back and compiled again on the next page. Keeping it alive elsewhere needs a document that outlives
+  the page: Chrome's `offscreen` API is Chrome-only (not allowed in this kit, which must also run in Firefox); a
+  background service worker or Firefox event page is suspended when idle and has no reliable WebGPU; and a pinned
+  helper tab would be intrusive. So the engine persists within the single-page site, quick resume covers the gap
+  after a full page load, and the radio comes back on at the first click on the new page.
 
 ## Saved clips and the cache lookup fix
 
@@ -251,7 +272,7 @@ acceptable (the alternatives are a different phonemizer or dropping Kokoro). See
 
 * No Enhanced voices without a WebGPU-capable graphics card (by design). Firefox has WebGPU on Windows from 141;
   elsewhere Firefox users get Standard voices.
-* The first full setup takes several minutes on a fast card and longer on modest integrated graphics; it can be
+* The first full setup can take 10 minutes or more (longer on modest integrated graphics); it can be
   stopped and continued, and the broadcast doesn't wait for it.
 * Changing a voice re-records that character's fixed lines (Mack's are about half the set).
 * Kokoro reads numbers and names through its own text normalizer, so unusual club or player names can come out

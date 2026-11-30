@@ -20,68 +20,107 @@
   let live = true;
   const tvCard = () => {}, tvCap = () => {}, tvSpoilClubs = () => new Set(), paintBooth = () => {};
 
-  // The window: a floating panel. It stays in the page while closed, so the booth keeps talking.
+  // The window: a small floating panel you can drag anywhere, independent of the page's layout (SmallCast included).
+  // It folds down to a one-line radio bar, remembers where it was (every page, every session) and stays on screen when
+  // the window is resized. Every setting lives in ⚙️ Club Kit settings → 📻 SmallBall Radio; the ⚙ here opens it.
+  // The panel stays in the page while it's hidden, so the booth keeps talking.
   const css = document.createElement("style");
   css.textContent = `
     #sbx-radio-launch { position: fixed; left: 16px; bottom: 16px; z-index: 2147482999; display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 0; background: linear-gradient(135deg,#1e293b,#475569); color: #fff; font: 800 14px/1 system-ui, sans-serif; cursor: pointer; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
     #sbx-radio-launch.on { background: linear-gradient(135deg,#991b1b,#ef4444); }
     #sbx-radio-launch.on::after { content: "ON AIR"; font-size: 10px; background: #fff; color: #b91c1c; border-radius: 999px; padding: 2px 6px; }
-    #sbx-radio { position: fixed; left: 16px; z-index: 2147483001; width: 380px; max-height: calc(100vh - 90px); overflow: auto; background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 14px; padding: 12px 14px 14px; font: 13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; box-shadow: 0 16px 44px rgba(0,0,0,.55); }
+    #sbx-radio { position: fixed; left: 16px; top: 16px; z-index: 2147483001; width: 340px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 14px; padding: 10px 12px 12px; font: 13px/1.45 system-ui, -apple-system, Segoe UI, sans-serif; box-shadow: 0 16px 44px rgba(0,0,0,.55); color-scheme: dark; box-sizing: border-box; }
     #sbx-radio:not(.open) { display: none; }
-    #sbx-radio { color-scheme: dark; }   /* native parts (the open list of a select, scrollbars) drawn for a dark panel */
-    #sbx-radio .hd { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; } #sbx-radio .hd b { font-size: 15px; } #sbx-radio .hd .x { margin-left: auto; background: none; border: 0; color: #94a3b8; font-size: 16px; cursor: pointer; }
+    #sbx-radio.drag { opacity: .92; user-select: none; }
+    #sbx-radio .hd { display: flex; align-items: center; gap: 6px; margin: -2px 0 8px; cursor: grab; touch-action: none; }
+    #sbx-radio.drag .hd, #sbx-radio.drag .mb { cursor: grabbing; }
+    #sbx-radio .hd b { font-size: 14.5px; white-space: nowrap; }
+    #sbx-radio .onair { display: none; font: 800 9.5px/1 system-ui, sans-serif; letter-spacing: .08em; background: #dc2626; color: #fff; border-radius: 999px; padding: 3px 6px; }
+    #sbx-radio.on .onair { display: inline-block; }
+    #sbx-radio .hsp { flex: 1; }
+    #sbx-radio .ib { flex: none; background: none; border: 0; color: #94a3b8; font: 700 14px/1 system-ui, sans-serif; padding: 4px 5px; border-radius: 7px; cursor: pointer; }
+    #sbx-radio .ib:hover, #sbx-radio .ib:focus-visible { color: #fff; background: #1e293b; }
     #sbx-radio .big { width: 100%; padding: 9px; border-radius: 10px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 14px system-ui, sans-serif; cursor: pointer; }
     #sbx-radio .big.on { background: #b91c1c; border-color: #ef4444; }
     #sbx-radio .big:disabled { cursor: default; opacity: 1; background: #172033; }
     #sbx-radio .spin { display: inline-block; animation: sbx-radio-spin 1.6s linear infinite; }
     @keyframes sbx-radio-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #sbx-radio .spin { animation-duration: 4s; } }
-    #sbx-radio .rcap { min-height: 2.9em; margin: 8px 0 10px; padding: 7px 9px; border-radius: 8px; background: #111a2e; font-size: 13px; } #sbx-radio .rcap b { color: #fca5a5; }
-    #sbx-radio .rrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 9px; }
-    #sbx-radio .lbl { width: 84px; font-size: 12px; opacity: .7; }
-    #sbx-radio select { flex: 1; min-width: 0; background: #0f172a; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 5px 6px; font: inherit; font-size: 12.5px; }
-    #sbx-radio select:focus-visible { outline: 2px solid #3b82f6; outline-offset: 1px; }
-    /* Every state of an option keeps light text on a dark fill, so the picked or highlighted voice stays readable */
-    #sbx-radio select option, #sbx-radio select optgroup { background-color: #0f172a; color: #e5e7eb; }
-    #sbx-radio select option:checked { background-color: #1d4ed8; color: #fff; }
-    #sbx-radio select option:hover, #sbx-radio select option:focus { background-color: #1e40af; color: #fff; }
-    #sbx-radio select option:disabled { color: #64748b; }
-    #sbx-radio input[type=range] { flex: 1; }
-    #sbx-radio .seg { display: inline-flex; border: 1px solid #334155; border-radius: 999px; overflow: hidden; }
-    #sbx-radio .seg button { background: transparent; color: #cbd5e1; border: 0; padding: 5px 10px; font-weight: 700; font-size: 12px; cursor: pointer; }
-    #sbx-radio .seg button.on { background: #1d4ed8; color: #fff; }
-    #sbx-radio .seg button:disabled { opacity: .45; cursor: not-allowed; }
-    #sbx-radio .mini { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 5px 10px; font-weight: 700; font-size: 12.5px; cursor: pointer; }
-    #sbx-radio .sw { display: inline-flex; align-items: center; gap: 4px; font-size: 12.5px; }
-    #sbx-radio .note { font-size: 12px; opacity: .6; margin: 6px 0 0; }
-    #sbx-radio .rhow ol { padding-left: 18px; margin: 4px 0 8px; opacity: .85; } #sbx-radio .rhow li { margin: 0 0 4px; }
-    #sbx-radio details summary { cursor: pointer; font-weight: 700; margin: 2px 0 8px; opacity: .85; }
-    #sbx-radio .kbox { margin: -2px 0 10px; padding: 8px 9px; border: 1px solid #334155; border-radius: 10px; background: #0f172a; }
-    #sbx-radio .kbox .kstat { margin: 0 0 8px; }
-    #sbx-radio .kbox > b { display: block; margin: 0 0 6px; font-size: 12.5px; }
-    #sbx-radio details.kbox > summary { margin: 0; font-size: 12.5px; }
-    #sbx-radio details.kbox[open] > summary { margin-bottom: 8px; }
-    #sbx-radio .kbox .rrow:last-child { margin-bottom: 0; }
-    #sbx-radio .kbar { height: 6px; margin-top: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; } #sbx-radio .kbar i { display: block; height: 100%; background: #22c55e; }`;
+    #sbx-radio .rstat { margin: 7px 0 0; font-size: 12px; color: #93c5fd; }
+    #sbx-radio .rcap { min-height: 2.9em; margin: 6px 0 8px; padding: 7px 9px; border-radius: 8px; background: #111a2e; font-size: 13px; } #sbx-radio .rcap b { color: #fca5a5; }
+    #sbx-radio .rrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+    #sbx-radio input[type=range] { flex: 1; min-width: 60px; }
+    #sbx-radio .vtx { width: 36px; text-align: right; font-size: 11.5px; opacity: .7; }
+    #sbx-radio .mini { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 4px 9px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    #sbx-radio .kbar { height: 6px; margin-top: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; } #sbx-radio .kbar i { display: block; height: 100%; background: #22c55e; }
+    #sbx-radio .mb { display: none; align-items: center; gap: 6px; cursor: grab; touch-action: none; }
+    #sbx-radio.min { width: 420px; padding: 6px 8px; border-radius: 999px; overflow: hidden; }
+    #sbx-radio.min .hd, #sbx-radio.min .full { display: none; }
+    #sbx-radio.min .mb { display: flex; }
+    #sbx-radio .mb .pw { width: 28px; height: 28px; border-radius: 999px; background: #1e293b; color: #fff; font-size: 13px; }
+    #sbx-radio.on .mb .pw { background: #b91c1c; }
+    #sbx-radio .mcap { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 12.5px; }
+    #sbx-radio .mcap b { color: #fca5a5; } #sbx-radio .mcap .rrow, #sbx-radio .mcap .kbar { display: none; }
+    #sbx-radio .mcap .mini { padding: 1px 6px; font-size: 11px; }
+    /* ⚙️ Club Kit settings → 📻 SmallBall Radio: the kit's own look (navy cards, gold accents), plus a few booth controls */
+    #sbx-set .rset .s-row > b.rl { min-width: 150px; }
+    #sbx-set .rset .seg { display: inline-flex; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; overflow: hidden; }
+    #sbx-set .rset .seg button { background: transparent; color: inherit; border: 0; padding: 6px 12px; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer; }
+    #sbx-set .rset .seg button.on { background: #facc15; color: #1b1300; }
+    #sbx-set .rset .seg button:disabled { opacity: .45; cursor: not-allowed; }
+    #sbx-set .rset .s-row select { max-width: 260px; color-scheme: dark; }
+    #sbx-set .rset select option, #sbx-set .rset select optgroup { background-color: #13254a; color: #f4ebd9; }
+    #sbx-set .rset .s-btn:disabled { opacity: .5; cursor: default; }
+    #sbx-set .rset .s-btn.go { background: #facc15; color: #1b1300; }
+    #sbx-set .rset .s-btn.on { background: #b91c1c; color: #fff; }
+    #sbx-set .rset .rsub { margin: 16px 0 6px; font: 800 14px/1.2 system-ui, sans-serif; opacity: .9; }
+    #sbx-set .rset .vg { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 0 10px; }
+    #sbx-set .rset .vg .s-row { margin-bottom: 6px; padding: 8px 11px; }
+    #sbx-set .rset .vg .s-row > span.rl { min-width: 110px; font-weight: 700; }
+    #sbx-set .rset .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 12px; width: 100%; }
+    #sbx-set .rset .kstat { width: 100%; margin: 0; }
+    #sbx-set .rset .kbar { height: 6px; margin-top: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; } #sbx-set .rset .kbar i { display: block; height: 100%; background: #22c55e; }
+    #sbx-set .rset .warn { background: #3b2a05; }
+    #sbx-set .rset details summary { cursor: pointer; font-weight: 700; margin: 4px 0; }
+    #sbx-set .rset ol { margin: 4px 0 0; padding-left: 20px; } #sbx-set .rset li { margin: 0 0 4px; }
+    #sbx-set .rset .rdiag:empty, #sbx-set .rset .kuse:empty { display: none; }`;
   document.documentElement.appendChild(css);
-  const ov = document.createElement("div"); ov.id = "sbx-radio"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "SmallBall Radio");
-  ov.innerHTML = `<div class="hd"><b>📻 SmallBall Radio</b><span class="note" data-k="game" style="margin:0"></span><button type="button" class="x" aria-label="Close">✕</button></div>
-    <button type="button" class="big" data-act="radio">📻 Turn the radio on</button>
-    <div class="rcap" aria-live="polite"></div>
-    <details><summary>⚙ Booth settings</summary><div class="rpanel"></div></details>`;
+  const ov = document.createElement("div"); ov.id = "sbx-radio"; ov.setAttribute("role", "region"); ov.setAttribute("aria-label", "SmallBall Radio");
+  ov.innerHTML = `<div class="hd" data-drag title="Drag to move. Double-click to put it back in the corner."><b>📻 SmallBall Radio</b><span class="onair">ON AIR</span><span class="hsp"></span>
+      <button type="button" class="ib" data-act="gear" title="Radio settings" aria-label="Radio settings">⚙</button><button type="button" class="ib" data-act="min" title="Fold down to a radio bar" aria-label="Minimize">▁</button><button type="button" class="ib" data-act="close" title="Hide the panel (the radio keeps playing)" aria-label="Hide the panel">✕</button></div>
+    <div class="full">
+      <button type="button" class="big" data-act="radio">📻 Turn the radio on</button>
+      <div class="rstat"></div>
+      <div class="rcap" aria-live="polite"></div>
+      <div class="rrow"><button type="button" class="ib" data-act="mute" aria-label="Mute">🔊</button><input type="range" min="0" max="1" step="0.05" data-r="vol" aria-label="Volume"><span class="vtx"></span></div>
+    </div>
+    <div class="mb" data-drag title="Drag to move">
+      <button type="button" class="ib pw" data-act="radio" aria-label="Radio on or off">⏻</button><span class="mcap"></span>
+      <button type="button" class="ib" data-act="mute" aria-label="Mute">🔊</button><button type="button" class="ib" data-act="gear" title="Radio settings" aria-label="Radio settings">⚙</button><button type="button" class="ib" data-act="max" title="Open the full panel" aria-label="Expand">▢</button>
+    </div>`;
   const isOpen = () => ov.isConnected;
   const launch = document.createElement("button"); launch.id = "sbx-radio-launch"; launch.type = "button"; launch.textContent = "📻 Radio";
-  launch.title = "SmallBall Radio: Mack and Dewey call the game you're watching, out loud. No spoilers.";
+  launch.title = "SmallBall Radio: Mack and Dewey on the air: the game you're watching, your training, scores and league news.";
+  // The panel's place and state, kept for every page and session: { x, y, open, min, on, beat }
+  const UIKEY = "sbx-radio-ui";
+  let UI = {}; try { UI = JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}; } catch (_) { UI = {}; }
+  const uiSave = () => { try { localStorage.setItem(UIKEY, JSON.stringify(UI)); } catch (_) {} };
+  const setCap = (html) => { for (const el of ov.querySelectorAll(".rcap, .mcap")) el.innerHTML = html; };
   function paintStage() {
-    launch.classList.toggle("on", !!R.on);
-    const b = ov.querySelector('[data-act="radio"]');
-    if (b) {   // while the Enhanced voices get ready, the button is a status, not a control
+    launch.classList.toggle("on", !!R.on); ov.classList.toggle("on", !!R.on);
+    ov.querySelectorAll('[data-act="radio"]').forEach((b) => {   // while the Enhanced voices get ready, the button is a status, not a control
       b.classList.toggle("on", !!R.on); b.disabled = prep === "radio";
+      if (b.classList.contains("pw")) { b.innerHTML = prep === "radio" ? `<span class="spin" aria-hidden="true">⏳</span>` : "⏻"; b.title = prep === "radio" ? "Tuning in the station…" : R.on ? "On the air: click to turn off" : "Turn the radio on"; return; }
       if (prep === "radio") { if (!b.querySelector(".spin")) b.innerHTML = `<span class="spin" aria-hidden="true">⏳</span> Tuning in the station…`; }
-      else b.textContent = R.on ? "📻 On the air · click to turn off" : "📻 Turn the radio on";
-    }
-    if (!prep && !R.on) { const cap = ov.querySelector(".rcap"); if (cap && cap.querySelector('[data-act="prepskip"]')) cap.textContent = ""; }
-    const id = S.air[0], g = ov.querySelector('[data-k="game"]'); if (g) g.innerHTML = id ? label(S.meta[id]) : "";
+      else b.textContent = R.on ? "📻 On the air · click to turn off" : resumeWait ? "📻 Back on the air at your next click" : "📻 Turn the radio on";
+    });
+    if (!prep && !R.on) { const cap = ov.querySelector(".rcap"); if (cap && cap.querySelector('[data-act="prepskip"]')) setCap(resumeWait ? "The radio was on: it comes back at your next click anywhere on the page (browsers need a click before a page can talk)." : ""); }
+    const st = ov.querySelector(".rstat"); if (st) st.textContent = progLabel();
+    const v = Math.round(R.vol * 100), mu = R.mute || !R.vol;
+    ov.querySelectorAll('[data-act="mute"]').forEach((b) => { b.textContent = mu ? "🔇" : "🔊"; b.title = mu ? "Unmute" : "Mute"; });
+    const vr = ov.querySelector('[data-r="vol"]'); if (vr && document.activeElement !== vr) vr.value = R.vol;
+    const vt = ov.querySelector(".vtx"); if (vt) vt.textContent = R.mute ? "muted" : v + "%";
+    const mc = ov.querySelector(".mcap"); if (mc && !R.on && !prep && (!mc.textContent || /^SmallBall Radio · off$|^Back on the air/.test(mc.textContent))) mc.textContent = resumeWait ? "Back on the air at your next click" : "SmallBall Radio · off";
   }
 
   // ---------- Broadcast booth: the play-by-play each tile's player writes, gathered as it's shown ----------
@@ -135,9 +174,16 @@
   // Voices: "standard" (the browser's own speech) or "enhanced" (Kokoro, below). Standard voices: pbp, color (both
   // shared with the Broadcast Kit, which reads the same settings) and gv, one per guest. Enhanced voices: ev, a Kokoro
   // voice per character, "" for none (that character uses his Standard voice).
-  const RDEF = { synthia: true, synthiaVoice: "", on: false, style: "pbp", quips: "some", updates: "half", air: "nonstop", sit: "some", lean: "fair", pbp: "", color: "", guestVoice: "", vol: 1, organ: true, game: 0, pitches: "all", guests: { quiz: true, qb: true, obvious: true }, engine: "standard", ksetup: null, kgpu: null };
+  const RDEF = { synthia: true, synthiaVoice: "", on: false, style: "pbp", quips: "some", updates: "half", air: "nonstop", sit: "some", lean: "fair", pbp: "", color: "", guestVoice: "", vol: 1, organ: true, game: 0, pitches: "all", guests: { quiz: true, qb: true, obvious: true }, engine: "standard", ksetup: null, kgpu: null,
+    // 1.60 (the network): what's on (auto = follow what you're doing, game = Game Day play-by-play only, league = Around
+    // the League everywhere), the programming categories, Keep station ready, and mute. How often they talk is "air".
+    mode: "auto", cats: {}, keep: false, mute: false };
+  const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
+  R.cats = Object.assign(Object.fromEntries(CATS.map(([k]) => [k, true])), R.cats && typeof R.cats === "object" ? R.cats : {});
+  if (!["auto", "game", "league"].includes(R.mode)) R.mode = "auto";
+  const VOL = () => (R.mute ? 0 : Math.max(0, Math.min(1, +R.vol || 0)));
   // The Enhanced cast: one Kokoro voice per character by default. (Kokoro has no pitch control; the voices differ instead.)
   const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable", s: "bf_isabella" };
   const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92, s: 0.88 };
@@ -477,7 +523,7 @@
     loadMine(id);
     const iv = setInterval(() => {
       if (!f.isConnected) { clearInterval(iv); return; }
-      if (!R.on || id !== radioGame()) { b.pitches = -1; b.score = null; b.batter = ""; return; }   // re-sync when it comes back on
+      if (!gameOn() || id !== radioGame()) { b.pitches = -1; b.score = null; b.batter = ""; return; }   // re-sync when it comes back on
       let d; try { d = f.contentDocument; } catch (_) { return; } if (!d) return;
       const tx = (sel) => ((d.querySelector(sel) || {}).textContent || "").trim();
       const now = Date.now(), g = gstate(id);
@@ -498,7 +544,7 @@
         const take = tx(".sb-take-txt") + " " + tx("#poster"), sp = /starting pitchers\s+(?:\d+\s+)?(.+?)\s+and\s+(?:\d+\s+)?(.+?)(?:\s*$|\s{2})/i.exec(tx(".sb-take-txt"));
         const park = PARK_NAMES.find((p) => take.includes(p));
         if (park || sp) {
-          b.opened = true; const t = teams(id, "top");
+          b.opened = true; b.park = park || ""; const t = teams(id, "top");
           say("p", `${park ? `We're coming to you from ${park}. ` : ""}${sp ? `On the mound, ${sp[1].replace(/\*+/g, "")} for the ${t.away}, and ${sp[2].replace(/\*+/g, "")} for the ${t.home}.` : ""}`, 2, { maxAge: 25000 });
           if (q0 && park && L_COL.park[park] && Math.random() < 0.85) say("c", pick(L_COL.park[park]), 1, { maxAge: 25000 });
           const mk = S.meta[id] || {};
@@ -600,7 +646,7 @@
       if (b.scoreAt && !b.scoreSaid && now - b.scoreAt > 1500) { b.scoreSaid = true; say("p", scoreLine(id, b), 2, { maxAge: 12000 }); }
       // the final out
       if (/final/i.test(inn) && !b.final) {
-        b.final = true; organ(2);
+        b.final = true; b.finalAt = Date.now(); organ(2);
         say("p", `And that's the ballgame! Final score: ${scoreLine(id, b, true)}`, 3, { maxAge: 30000, cut: true });
         if (quipOdds()) say("c", pickFresh("final", L_COL.final), 3, { maxAge: 30000 });
       }
@@ -775,7 +821,7 @@
       for (const [n, d] of tune) {
         for (const [mul, gain] of [[1, 0.11], [2, 0.04], [0.5, 0.05]]) {
           const o = AC.createOscillator(), gn = AC.createGain(); o.type = "sine"; o.frequency.value = N[n] * mul; const len = d * beat;
-          gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(gain * R.vol, t + 0.02); gn.gain.setValueAtTime(gain * R.vol, t + len - 0.05); gn.gain.linearRampToValueAtTime(0, t + len);
+          gn.gain.setValueAtTime(0, t); gn.gain.linearRampToValueAtTime(gain * VOL(), t + 0.02); gn.gain.setValueAtTime(gain * VOL(), t + len - 0.05); gn.gain.linearRampToValueAtTime(0, t + len);
           o.connect(gn).connect(AC.destination); o.start(t); o.stop(t + len + 0.02);
         }
         t += d * beat;
@@ -805,7 +851,7 @@
     if (Math.random() < 0.55) { const [w, s] = pick(G.roast); say(w, s, 1, { maxAge: 6000 }); }
   }
   function radioFeed(id, events) {
-    if (!R.on || (!TTS && !kEff()) || id !== radioGame()) return;
+    if (!gameOn() || (!TTS && !kEff()) || id !== radioGame()) return;
     const g = gstate(id), b = BS[id] || {};
     for (const e of events) {
       g.last = Date.now();
@@ -869,8 +915,11 @@
         // the guest walks in after the first half
         if (!g.guestIn && g.guest && q) { const G = GUESTS[g.guest]; g.guestIn = true; say(G.intro[0], G.intro[1], 2, { maxAge: 20000 }); say("g", G.hello, 2, { maxAge: 20000 }); if (Math.random() < 0.7) { const [w, s2] = pick(G.roast); say(w, s2, 1, { maxAge: 20000 }); } }
         // between halves is the show: stories, trivia, the BigLeague, the stretch
+        const segQ = RQ.some((x) => x.seg);
         if (SHOW() && q) segment(id, g, p, e);
         else if (q && (g.guestIn || p.inn > 1) && Math.random() < 0.5) say(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore), 1, { maxAge: 15000, ev: e });
+        // 🌎 around the league, at a break that the show isn't using (never in the middle of a half-inning)
+        if (!segQ && !RQ.some((x) => x.seg)) NET.breakDue = { id, p, at: Date.now(), n: (LOG[id] || []).length };
         g.half = ""; g.halfRuns = 0; g.on = 0; g.kRun = 0;
       } else if (p.k === "bigfirst") {
         if (Date.now() - (g.bigAt || 0) > 15000) { col("big", { team: t.bat }, 0.5); g.bigAt = Date.now(); }
@@ -898,15 +947,15 @@
     if (st) { say(who, st, pri, Object.assign({}, o, { cap: text })); return say(who, text.slice(st.length).trim(), pri, { maxAge: o.maxAge, cont: true, test: o.test }); }
     // a guest's line remembers which guest says it (each has his own voice)
     const g = who === "g" ? o.g || (GS[radioGame()] || {}).guest || Object.keys(GUESTS).find((x) => R.guests[x]) || "quiz" : "";
-    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test };
+    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk };
     if (o.front) { let i = 0; while (i < RQ.length && RQ[i].pri >= pri && !RQ[i].seg) i++; RQ.splice(i, 0, it); } else RQ.push(it);
     while (RQ.length > 12 || RQ.filter((x) => !x.seg).length > 5) { let i = RQ.findIndex((x) => x.pri === 0 && !x.seg); if (i < 0) i = RQ.findIndex((x) => x.pri === 1 && !x.seg); if (i < 0) i = RQ.findIndex((x) => !x.seg); if (i < 0) i = RQ.length - 1; RQ.splice(i, 1); }
-    if (o.cut) for (let i = RQ.length - 1; i >= 0; i--) if (RQ[i] !== it && RQ[i].pri < 2 && !RQ[i].seg) RQ.splice(i, 1);   // a big play clears the jokes waiting in line (no mid-sentence cancel: it can crash ChromeOS speech)
+    if (o.cut) for (let i = RQ.length - 1; i >= 0; i--) if (RQ[i] !== it && !(RQ[i].brk && RQ[i].brk.on) && ((RQ[i].pri < 2 && !RQ[i].seg) || RQ[i].news)) RQ.splice(i, 1);   // ...and any league news waiting: the game comes first   // a big play clears the jokes waiting in line (no mid-sentence cancel: it can crash ChromeOS speech)
     pump();
     kTick();   // Enhanced voices: fetch or start making the next line while this one plays
   }
   let VO = [];
-  function loadVoices() { VO = TTS ? speechSynthesis.getVoices() : []; if (isOpen()) paintRadio(); }
+  function loadVoices() { VO = TTS ? speechSynthesis.getVoices() : []; setTimeout(paintRadio, 0); }
   if (TTS) { loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
   function voiceFor(who, localOnly, gk) {   // the Standard voice for Mack ("p"), Dewey ("c") or a guest ("g", gk = which one)
     const en = VO.filter((v) => /^en/i.test(v.lang) && !BADV.has(v.name) && (!localOnly || v.localService)); const want = who === "c" ? R.color : who === "g" ? R.gv[gk] || "" : who === "s" ? R.synthiaVoice : R.pbp;
@@ -923,19 +972,28 @@
     if (Date.now() - cutAt < 120) { setTimeout(pump, 130); return; }
     const it = RQ.shift();
     if (Date.now() - it.at > it.maxAge) return pump();
+    if (it.brk) it.brk.on = true;   // a trip around the league, once it's begun, finishes (it's short) and comes back to the game
     if (it.on && !(kLive(it) && !it.kbad)) { try { it.on(); } catch (_) {} }   // Stream Mode cards go up the moment their line is spoken
     if (it.who === "pause") {           // a beat of silence (trivia thinking time)
-      speaking = it; const cap = isOpen() && ov.querySelector(".rcap"); if (cap) cap.innerHTML = it.text ? esc(it.text) : "🤔 …"; tvCap("", "");
+      speaking = it; setCap(it.text ? esc(it.text) : "🤔 …"); tvCap("", "");
       setTimeout(() => { if (speaking === it) { speaking = null; pump(); } }, it.ms || 5000); return;
     }
     if (kLive(it) && !it.kbad) return kSpeak(it);    // Enhanced voices (it fires it.on when the line actually starts)
-    if (speechDown || !TTS) { const nm0 = who2name(it.who, it.g); const cap = isOpen() && ov.querySelector(".rcap"); if (cap) cap.innerHTML = `🔇 <b>${esc(nm0)}:</b> ${esc(it.text)}`; tvCap(nm0, it.text); if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nm0}: ${it.text}`); speaking = it; setTimeout(() => { if (speaking === it) { speaking = null; pump(); } }, 900 + it.text.length * 45); return; }
+    // Warming up after a page change: lines already saved play in their Enhanced voice straight from storage (no model
+    // needed); small talk that isn't saved waits for the engine; the calls that matter go out on the Standard voice.
+    if (warm && K.st === "loading" && K.port && kVoice(it) && !it.kbad && !it.test) {
+      if (!K.keysAt && Date.now() - warm < 5000) { RQ.unshift(it); setTimeout(pump, 250); return; }
+      kJob(it);
+      if (K.mem.has(it.kkey) || K.disk.has(it.kkey)) return kSpeak(it);
+      if (it.pri < 2) return pump();
+    }
+    if (speechDown || !TTS) { const nm0 = who2name(it.who, it.g); setCap(`🔇 <b>${esc(nm0)}:</b> ${esc(it.text)}`); tvCap(nm0, it.text); if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nm0}: ${it.text}`); speaking = it; setTimeout(() => { if (speaking === it) { speaking = null; pump(); } }, 900 + it.text.length * 45); return; }
     const synth = speechSynthesis;
     const G = it.who === "g" ? GUESTS[it.g] : null;
     const u = new SpeechSynthesisUtterance(it.text), v = voiceFor(it.who, it.retry, it.g);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
     u.rate = it.who === "c" ? 1.0 : it.who === "s" ? 0.86 : it.who === "g" ? (G ? G.rate : 1) : RQ.length > 2 ? 1.2 : 1.1;   // Mack talks faster when he's behind; Synthia takes her time
-    u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = Math.max(0.05, R.vol);
+    u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = VOL();
     speaking = it; KEEP.push(u); if (KEEP.length > 30) KEEP.shift();
     let started = false;
     const done = () => { if (speaking !== it) return; speaking = null; clearTimeout(rT); setTimeout(pump, it.who === "p" ? 120 : 280); };
@@ -958,11 +1016,11 @@
     synth.speak(u);
     const nmw = who2name(it.who, it.g);
     if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nmw}: ${it.text}`);   // transcripts keep what was actually said
-    const cap = isOpen() && ov.querySelector(".rcap"); if (cap) cap.innerHTML = `<b>${esc(nmw)}:</b> ${esc(it.text)}`;
+    setCap(`<b>${esc(nmw)}:</b> ${esc(it.text)}`);
     tvCap(nmw, it.text);
   }
   function paintDiag() {
-    const el = isOpen() && ov.querySelector(".rdiag"); if (!el) return;
+    const H = SH(), el = H && H.querySelector(".rdiag"); if (!el) return;
     if (speechDown) { el.innerHTML = `<b>This computer's text-to-speech isn't working</b> (${esc(lastErr || "no sound")}), so the booth is showing captions only. Every voice failed, so it's not the kit. Fix: restart Chrome (on a Chromebook, restart the Chromebook), then check the voice speaks in your system's text-to-speech settings. Then press Test the booth.`; return; }
     el.textContent = lastErr ? `Speech trouble: ${lastErr}. ${BADV.size ? `Skipping ${[...BADV].join(", ")}; using voices on this computer.` : ""}` : heard ? `Speech OK (${heard} lines heard).` : "";
   }
@@ -984,7 +1042,7 @@
         for (const [mul, gain] of [[1, 0.12], [2, 0.05], [0.5, 0.06]]) {
           const o = AC.createOscillator(), gn = AC.createGain(); o.type = "sine"; o.frequency.value = f * mul;
           const s = t0 + i * step, len = i === notes.length - 1 ? 0.5 : step * 0.9;
-          gn.gain.setValueAtTime(0, s); gn.gain.linearRampToValueAtTime(gain * R.vol, s + 0.02); gn.gain.setValueAtTime(gain * R.vol, s + len - 0.04); gn.gain.linearRampToValueAtTime(0, s + len);
+          gn.gain.setValueAtTime(0, s); gn.gain.linearRampToValueAtTime(gain * VOL(), s + 0.02); gn.gain.setValueAtTime(gain * VOL(), s + len - 0.04); gn.gain.linearRampToValueAtTime(0, s + len);
           o.connect(gn).connect(AC.destination); o.start(s); o.stop(s + len + 0.02);
         }
       });
@@ -1019,6 +1077,7 @@
   const kEff = () => kAvail() && R.engine === "enhanced";                        // Enhanced is picked and can run here
   const kSetUp = () => !!(R.ksetup && R.ksetup.done);
   const kChar = (it) => (it.who === "p" || it.who === "c" || it.who === "s" ? it.who : it.who === "g" ? it.g || "quiz" : "");
+  let warm = 0;          // when the radio came back on by itself after a page change: saved Enhanced lines play while the engine loads
   let stdOnly = false;   // "Start with Standard voices": this broadcast (or test) skips Enhanced; the setting stays
   const kVoice = (it) => { const ch = kChar(it); return ch && kEff() && !stdOnly ? R.ev[ch] || "" : ""; };   // "" = this character uses Standard
   const kLive = (it) => K.st === "ready" && !(K.slow && TTS) && !!kVoice(it);
@@ -1091,6 +1150,7 @@
     TRIVIA.forEach(([q, a]) => { add("p", q); add("p", "The answer: " + a); if (R.guests.quiz) { add("quiz", q); add("quiz", "The correct question was... " + a); } });
     STORIES.forEach((st) => st.forEach(([w, t]) => add(w, t)));
     L_COL.lore.forEach((t) => { add("c", t); add("p", t); });   // lore comes from either of them
+    netFixed().forEach(([w, t]) => add(w, t));   // 🌎 the network's station breaks, transitions and reactions
     SYN.intro.forEach((t) => add("p", t)); [...SYN.hello, ...SYN.report, ...SYN.out, ...SYN.cameo].forEach((t) => add("s", t)); SYN.react.forEach(([w, t]) => add(w, t));   // 📼 Synthia Small
     return out;
   }
@@ -1130,7 +1190,7 @@
   function kStart() {
     if (!kEff()) return;
     if (K.st === "ready" || (K.st === "loading" && K.want)) return;
-    K.want = true; K.st = "loading"; K.phase = "start"; K.err = ""; K.act = Date.now();
+    K.want = true; K.st = "loading"; K.phase = "start"; K.err = ""; K.act = Date.now(); K.t0 = Date.now();
     if (K.port) kBoot(); else kFrame();
     kPaint(); paintStage();
   }
@@ -1146,20 +1206,25 @@
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
     try { K.port && K.port.close(); } catch (_) {}
     if (K.frame) K.frame.remove();
-    Object.assign(K, { frame: null, port: null, st: K.st === "failed" ? "failed" : "off", want: false, op: "", busy: null, phase: "", after: null, pre: null, mem: new Map(), memBytes: 0 });
+    Object.assign(K, { frame: null, port: null, st: K.st === "failed" ? "failed" : "off", want: false, op: "", busy: null, phase: "", after: null, pre: null, mem: new Map(), memBytes: 0, kept: false, keysAt: 0, t0: 0 });
+    warm = 0;
     K.getting.clear();
     kPaint(); paintStage();
   }
   function kFail(why, gpu) {
     if (gpu) { R.kgpu = { ok: false, why, ua: UA, at: Date.now() }; rsave(); }
-    K.st = "failed"; K.err = why; K.busy = null; K.want = false; K.pre = null; K.op = "";
+    K.st = "failed"; K.err = why; K.busy = null; K.want = false; K.pre = null; K.op = ""; warm = 0;
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }
     if (prep) prepDone();   // go on the air (or run the test) with the Standard voices
     paintRadio(); paintDiag();
   }
   // Is the engine needed right now? If not, the housekeeping below unloads it.
   const testActive = () => Date.now() - testing < 120000 && (RQ.some((x) => x.test) || !!(speaking && speaking.test));
-  const kNeed = () => kEff() && K.st !== "failed" && ((!stdOnly && (R.on || !!prep || testActive())) || !!(K.pre && K.pre.explicit));
+  // Keep station ready (off to start): once the radio has used the engine on this page, keep it loaded while the radio is
+  // off, so turning it back on is instant. It still goes after 15 minutes in a background tab, to give the GPU back.
+  let hidAt = 0; document.addEventListener("visibilitychange", () => { hidAt = document.hidden ? Date.now() : 0; });
+  const kKeep = () => !!R.keep && !!K.kept && !(hidAt && Date.now() - hidAt > 15 * 60000);
+  const kNeed = () => kEff() && K.st !== "failed" && ((!stdOnly && (R.on || !!prep || testActive() || kKeep())) || !!(K.pre && K.pre.explicit));
   function kHouse() {
     // never leave the radio stuck getting ready: if the engine stopped loading, or went quiet for two minutes, go on with Standard
     if (prep && K.st !== "loading") prepDone();
@@ -1230,9 +1295,10 @@
     }
     else if (m.t === "progress") { K.phase = m.phase; if (m.phase === "download") { K.loaded = m.loaded; K.total = m.total; } kPaint(); }
     else if (m.t === "note") { K.note = m.text; kPaint(); }
-    else if (m.t === "keys") { (m.keys || []).forEach((k) => K.disk.add(k)); kTick(); }
+    else if (m.t === "keys") { (m.keys || []).forEach((k) => K.disk.add(k)); K.keysAt = Date.now(); kTick(); }
     else if (m.t === "ready") {
-      K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.phase = ""; K.err = "";
+      K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.phase = ""; K.err = ""; warm = 0;
+      if (R.on || prep === "radio") K.kept = true;   // Keep station ready holds on to an engine the radio has used
       if (m.rtf > 0) K.rtf = m.rtf;   // the warm-up line is the first measure of speed
       kPreCheck(); kSend({ t: "usage" });
       if (prep) prepDone();
@@ -1318,7 +1384,7 @@
     const ac = kAC(); if (!ac) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); return pump(); }
     try {
       const buf = ac.createBuffer(1, clip.pcm.length, clip.sr); buf.getChannelData(0).set(clip.pcm);
-      const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf; gn.gain.value = Math.max(0.05, R.vol);
+      const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf; gn.gain.value = VOL(); K.gn = gn;
       src.connect(gn).connect(ac.destination);
       it.kSrc = src; K.src = src;
       src.onended = () => { if (K.src === src) K.src = null; lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; setTimeout(pump, it.who === "p" ? 120 : 280); };
@@ -1328,7 +1394,7 @@
     const nmw = who2name(it.who, it.g), said = it.cap || it.text;
     if (!it.cont) {   // the second half of a split line is already on the caption
       if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nmw}: ${said}`);
-      const cap = isOpen() && ov.querySelector(".rcap"); if (cap) cap.innerHTML = `<b>${esc(nmw)}:</b> ${esc(said)}`;
+      setCap(`<b>${esc(nmw)}:</b> ${esc(said)}`);
       tvCap(nmw, said);
     }
     kTick();
@@ -1337,11 +1403,13 @@
   // ---- Status ----
   const mb = (n) => (n >= 1e6 ? Math.round(n / 1e6) + " MB" : Math.max(1, Math.round(n / 1e3)) + " KB");
   const mins = (ms) => (ms < 90000 ? "about a minute" : `about ${Math.round(ms / 60000)} minutes`);
+  const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   function kPhase() {
+    const so = K.t0 ? ` (${mmss(Date.now() - K.t0)} so far)` : "";
     if (K.phase === "probe") return "Checking the graphics card…";
-    if (K.phase === "download" && K.total) { const p = Math.min(100, Math.round((K.loaded / K.total) * 100)); return `Loading the voices (downloaded the first time, from storage after that): ${p}%, ${mb(K.loaded)} of ${mb(K.total)}.<div class="kbar"><i style="width:${p}%"></i></div>`; }
-    if (K.phase === "warmup") return "Starting the voices and checking they sound right…";
-    return "Starting the Enhanced voices…";
+    if (K.phase === "download" && K.total) { const p = Math.min(100, Math.round((K.loaded / K.total) * 100)); return `${kSetUp() ? "Reading the voice model back from this browser's storage (nothing is downloaded again)" : "Downloading the voice model (first time only)"}: ${p}%, ${mb(K.loaded)} of ${mb(K.total)}.<div class="kbar"><i style="width:${p}%"></i></div>`; }
+    if (K.phase === "warmup") return `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
+    return `Starting the Enhanced voices${so}…`;
   }
   function kPreText() {
     const p = K.pre; if (!p || !p.jobs) return "Checking which lines are already prepared…";
@@ -1349,22 +1417,32 @@
     return `${p.kind === "setup" ? "Preparing the booth's commentary" : "Preparing commentary for the new voice"}: ${p.n} of ${p.total}${left ? `, ${mins(left)} left` : ""}.${p.explicit ? "" : " (Only while the booth is quiet.)"}<div class="kbar"><i style="width:${pc}%"></i></div>`;
   }
   function kStatus() {
-    if (K.st === "failed") return `⚠️ Enhanced voices couldn't start: ${esc(K.err)}. The booth is using the Standard voices. <button class="mini" data-act="kretry">Try again</button>`;
-    if (K.vPend) return "⏳ Voice changed: preparing its commentary in a moment…";
-    if (K.st === "loading") return `⏳ ${!K.pre ? "" : K.pre.kind === "setup" ? "Setting up Enhanced voices. " : "Preparing commentary for the new voice. "}${kPhase()}${K.pre && K.pre.explicit ? ` <button class="mini" data-act="kcancel">${K.pre.kind === "setup" ? "Stop setup" : "Stop"}</button>` : ""}`;
+    if (K.st === "failed") return `⚠️ Enhanced voices couldn't start: ${esc(K.err)}. The booth is using the Standard voices. <button class="s-btn" data-act="kretry">Try again</button>`;
+    if (K.vPend) return "⏳ Voice changed: preparing its commentary in a moment. Changing a voice means preparing that character's commentary again, which can take several minutes (Mack's is about half of it).";
+    if (K.st === "loading") return `⏳ ${!K.pre ? warm ? "Warming up: saved lines play in the Enhanced voices now; the rest are on the Standard voices until the engine is ready. " : "" : K.pre.kind === "setup" ? "Setting up Enhanced voices. " : "Preparing commentary for the new voice. "}${kPhase()}${K.pre && K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">${K.pre.kind === "setup" ? "Stop setup" : "Stop"}</button>` : ""}`;
     if (K.st === "ready") {
-      if (K.slow && TTS) return `🐢 ${esc(K.note)} <button class="mini" data-act="kretry">Try Enhanced again</button>`;
-      const pre = K.pre && K.pre.jobs && (K.pre.explicit || R.on) ? `<br>⏺ ${kPreText()}${K.pre.explicit ? ` <button class="mini" data-act="kcancel">Stop</button>` : ""}` : K.pre ? `<br>⏺ ${kPreText()}` : "";
-      return `✅ Enhanced voices are running on the graphics card${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${pre}`;
+      if (K.slow && TTS) return `🐢 ${esc(K.note)} <button class="s-btn" data-act="kretry">Try Enhanced again</button>`;
+      const pre = K.pre && K.pre.jobs && (K.pre.explicit || R.on) ? `<br>⏺ ${kPreText()}${K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">Stop</button>` : ""}` : K.pre ? `<br>⏺ ${kPreText()}` : "";
+      const kept = !R.on && !prep && !testActive() && !(K.pre && K.pre.explicit) && kKeep() ? " Kept ready on this page (Keep station ready), so turning the radio on is instant." : "";
+      return `✅ Enhanced voices are running on the graphics card${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
     }
-    if (!kSetUp()) return `One-time setup: checks the graphics card, downloads the voices (about 330 MB), checks they sound right and prepares the booth's regular commentary, then unloads until it's needed. <button class="mini" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
-    return "✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when neither needs it.";
+    if (!kSetUp()) return `One-time setup: checks the graphics card, downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> (it depends on the graphics card); you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
+    return `✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when nothing needs it${R.keep ? " (or stays ready on the page once it's loaded: Keep station ready)" : ""}. Each start takes about a minute while the graphics card gets the voices going, even on a fast card; nothing is downloaded again.`;
   }
   function kPaint() {
-    if (!isOpen()) return;
-    const el = ov.querySelector(".kstat"); if (el) el.innerHTML = kStatus() + (K.note && !(K.slow && K.st === "ready") ? ` <span class="note">${esc(K.note)}</span>` : "");
-    const u = ov.querySelector(".kuse"); if (u) u.textContent = K.usage ? `Stored in this browser: ${mb(K.usage.total || 0)}${K.usage.clips ? ` (saved lines: ${mb(K.usage.clips)})` : ""}.` : "";
-    if (prep) { const cap = ov.querySelector(".rcap"); if (cap && !cap.querySelector('[data-act="prepskip"]')) cap.innerHTML = `${prep === "test" ? "Preparing Enhanced voices for the booth test." : "Preparing Enhanced voices for your broadcast."}<div class="rrow" style="margin:6px 0 0"><button class="mini" data-act="prepskip">${prep === "test" ? "Test with Standard voices" : "Start with Standard voices"}</button></div>`; }
+    const H = SH();
+    if (H) {
+      const el = H.querySelector(".kstat"); if (el) el.innerHTML = kStatus() + (K.note && !(K.slow && K.st === "ready") ? ` <span class="muted">${esc(K.note)}</span>` : "");
+      const u = H.querySelector(".kuse"); if (u) u.textContent = K.usage ? `Stored in this browser: ${mb(K.usage.total || 0)}${K.usage.clips ? ` (saved lines: ${mb(K.usage.clips)})` : ""}.` : "";
+      const d = H.querySelector(".kdiag"); if (d) d.textContent = kDiag();
+    }
+    if (prep) { const cap = ov.querySelector(".rcap"); if (cap && !cap.querySelector('[data-act="prepskip"]')) setCap(`${prep === "test" ? "Preparing Enhanced voices for the booth test." : "Tuning in: preparing Enhanced voices for your broadcast. This takes about a minute (much longer the very first time)."}<div class="rrow" style="margin:6px 0 0"><button type="button" class="mini" data-act="prepskip">${prep === "test" ? "Test with Standard voices" : "Start with Standard voices"}</button></div>`); }
+    else if (warm && R.on && K.st === "loading") { const st = ov.querySelector(".rstat"); if (st) st.textContent = progLabel() + " · Enhanced voices warming up"; }
+  }
+  function kDiag() {
+    const g = kGpu();
+    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}`, g ? `graphics check: ${g.ok ? "passed" : "failed"}${g.gpu ? ` (${g.gpu})` : ""}` : "graphics check: not run yet",
+      `speed: ${K.rtf ? K.rtf.toFixed(2) + "× real time" : "not measured"}`, `lines made ${K.made}, from saved clips ${K.hits}, skipped as late ${K.late}`, `saved clips known: ${K.disk.size}`].join(" · ");
   }
   function kClear() {
     const go = () => kSend({ t: "clear" });
@@ -1380,7 +1458,7 @@
   function prepDone() { const p = prep; prep = ""; if (p === "radio") radioGo(); else if (p === "test") testGo(); paintStage(); }
 
   function radioIntro() {
-    if (!R.on) return;
+    if (!gameOn()) return;
     const id = radioGame(); if (!id) return;
     const g = gstate(id), pool = Object.keys(GUESTS).filter((k) => R.guests[k]);
     g.guest = pool.length ? pick(pool) : null; g.guestIn = false;
@@ -1390,8 +1468,8 @@
   }
   // Fill the dead air now and then.
   setInterval(() => {
-    if (!R.on || !isOpen() || !live || speaking || RQ.length || R.quips === "off") return;
-    const id = radioGame(); if (!id) return; const g = gstate(id);
+    if (!gameOn() || !live || speaking || RQ.length || R.quips === "off" || NET.breakDue) return;   // (not while a league break is waiting for its moment)
+    const id = radioGame(); if (!id || (BS[id] && BS[id].final)) return; const g = gstate(id);
     const A = AIR[R.air] || AIR.steady, quietFor = Date.now() - Math.max(g.last, lastSpoke);
     if (quietFor > A.gap && Date.now() - (g.idle || 0) > A.every) { g.idle = Date.now(); filler(id, g); }
   }, 1000);
@@ -1405,101 +1483,128 @@
     if (roll < 0.38 && b.pitches > 30) return say("p", `Pitch count's up to ${b.pitches}${b.pitches > 90 ? ", and there's no bullpen coming" : ""}.`, 0, { maxAge: 5000 });
     if (roll < 0.43 && b.fast >= 80) return say("c", `Fastest pitch so far today: ${b.fast} on the gun.`, 0, { maxAge: 5000 });
     if (g.guestIn && roll < 0.55) return guestChime(g, "any", true);
-    if (roll < 0.66 && !RQ.length) { const bit = pickFresh("banter", L_COL.banter); bit.forEach(([w, t], i) => say(w, t, 0, { maxAge: 8000 + i * 6000 })); return; }
+    if (roll < 0.66 && !RQ.length && catOn("talk")) { const bit = pickFresh("banter", L_COL.banter); bit.forEach(([w, t], i) => say(w, t, 0, { maxAge: 8000 + i * 6000 })); return; }
     if (roll < 0.82) return say(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore), 0, { maxAge: 5000 });
     say("c", pickFresh("idle", L_COL.idle), 0, { maxAge: 4000 });
   }
 
-  function paintRadio() {
-    if (!isOpen()) return;
-    paintStage();
-    const box = ov.querySelector(".rpanel"); if (!box || box.hidden) return;
+  // ---------- ⚙️ Settings: Club Kit settings → 📻 SmallBall Radio ----------
+  // The kit draws the section's frame (and redraws it whenever its page repaints, then says so with "sbx-radio-settings");
+  // the radio fills it. Same settings (tk-radio-v1), same engine: nothing is duplicated, and nothing here loads the
+  // Enhanced voice model (only the small graphics-card check runs, once per browser version, if it hasn't yet).
+  const SH = () => { const h = document.querySelector("#sbx-set [data-sbx-radio]"); return h && h.isConnected ? h : null; };
+  function paintRadio() { if (isOpen()) paintStage(); paintSet(); }
+  const MODE_NOTE = {
+    auto: "Follows what you're doing: play-by-play when you watch a game (with league news at the breaks), training talk on the trainer, and sports radio everywhere else.",
+    game: "Traditional play-by-play only. Off a game's page the booth stands by quietly until you open one.",
+    league: "SmallBall sports radio everywhere: scores, standings, tournaments, the Hill and your clubs. No play-by-play, even on a game's page.",
+  };
+  function paintSet() {
+    const H = SH(); if (!H) return;
+    H.classList.add("rset");
     const en = VO.filter((v) => /^en/i.test(v.lang));
-    const seg = (key, vals) => `<span class="seg" data-seg="${key}">${vals.map(([v, l]) => `<button data-v="${v}" class="${R[key] === v ? "on" : ""}">${l}</button>`).join("")}</span>`;
-    // Standard voices (the browser's) and Enhanced voices (Kokoro) are set separately, five characters each.
+    const seg = (key, vals, cur) => `<span class="seg" data-seg="${key}">${vals.map(([v, l, dis]) => `<button type="button" data-v="${v}" class="${(cur !== undefined ? cur : R[key]) === v ? "on" : ""}"${dis ? " disabled" : ""}>${l}</button>`).join("")}</span>`;
+    const row = (label, inner, cls) => `<div class="s-row${cls ? " " + cls : ""}"><b class="rl">${label}</b>${inner}</div>`;
     const sv = (ch) => (ch === "p" ? R.pbp : ch === "c" ? R.color : ch === "s" ? R.synthiaVoice : R.gv[ch] || "");
     const sOpts = (cur, who, gk) => { const a = (voiceFor(who, false, gk) || {}).name || ""; return `<option value="">Automatic${a ? ` (${esc(a)})` : ""}</option>` + en.map((v) => `<option${v.name === cur ? " selected" : ""}>${esc(v.name)}</option>`).join(""); };
     const eOpts = (cur) => `<option value=""${cur ? "" : " selected"}>Not set — use Standard</option>` + KALL.map(([id, n]) => `<option value="${id}"${cur === id ? " selected" : ""}>${esc(n)}</option>`).join("");
-    const first = (n) => esc(n.split(" ")[0]);
-    const sRows = TTS ? KCHAR.map(([ch, n]) => `<div class="rrow"><span class="lbl">${first(n)}</span><select data-sv="${ch}" aria-label="${esc(n)}: Standard voice">${sOpts(sv(ch), ch === "p" || ch === "c" || ch === "s" ? ch : "g", ch)}</select></div>`).join("") : `<p class="note">This browser has no speech voices.</p>`;
-    const eRows = KCHAR.map(([ch, n]) => `<div class="rrow"><span class="lbl">${first(n)}</span><select data-ev="${ch}" aria-label="${esc(n)}: Enhanced voice">${eOpts(R.ev[ch])}</select></div>`).join("");
+    const pv = (ch, n) => `<button type="button" class="s-btn" data-act="pv" data-ch="${ch}" title="Hear ${esc(n)}">▶</button>`;
+    const sRows = TTS ? `<div class="vg">${KCHAR.map(([ch, n]) => `<div class="s-row"><span class="rl">${esc(n)}</span><select data-sv="${ch}" aria-label="${esc(n)}: Standard voice">${sOpts(sv(ch), ch === "p" || ch === "c" || ch === "s" ? ch : "g", ch)}</select>${pv(ch, n)}</div>`).join("")}</div>` : `<div class="s-row">This browser has no speech voices.</div>`;
+    const eRows = `<div class="vg">${KCHAR.map(([ch, n]) => `<div class="s-row"><span class="rl">${esc(n)}</span><select data-ev="${ch}" aria-label="${esc(n)}: Enhanced voice">${eOpts(R.ev[ch])}</select>${pv(ch, n)}</div>`).join("")}</div>`;
     const gpu = kGpu(), checking = K_OK && !gpu, on = kEff();
     const why = !K_OK ? "this browser is missing something they need (WebAssembly or Web Audio in an extension)" : gpu && !gpu.ok ? gpu.why : "";
-    box.innerHTML = `
-      <div class="rrow"><b>📻 SmallBall Radio</b><span class="note">Mack calls it, Dewey colors it, a guest drops by.</span></div>
-      ${TTS ? "" : `<p class="note">This browser has no speech voices${on ? ", so the radio needs the Enhanced voices below to talk here" : ", so the radio can't talk here"}.</p>`}
-      <div class="rrow"><span class="lbl">Voices</span><span class="seg" data-seg="engine"><button data-v="standard" class="${on ? "" : "on"}">Standard</button><button data-v="enhanced" class="${on ? "on" : ""}"${kAvail() && !checking ? "" : " disabled"}>Enhanced${checking ? " (checking…)" : ""}</button></span></div>
-      ${why ? `<p class="note">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU; most computers' built-in graphics qualify, in a recent Chrome or Edge (Firefox on Windows from version 141). ${K_OK ? `<button class="mini" data-act="kcheck">Check again</button>` : ""}</p>` : checking ? `<p class="note">Checking whether this computer's graphics card can run the Enhanced voices (nothing is downloaded)…</p>` : ""}
-      ${on ? `<div class="kbox"><b>Enhanced voices · made on this computer</b>
-        <p class="note kstat" style="opacity:.9"></p>
+    const radioBtn = `<button type="button" class="s-btn ${R.on ? "on" : "go"}" data-act="radio"${prep === "radio" ? " disabled" : ""}>${prep === "radio" ? "⏳ Tuning in the station…" : R.on ? "📻 Turn the radio off" : "📻 Turn the radio on"}</button>`;
+    H.innerHTML = `
+      ${row("📻 On the air", `${radioBtn}<span class="muted">${esc(progLabel())}</span>`)}
+      ${row("🪟 Radio panel", `<button type="button" class="s-btn" data-act="show">Show the panel</button><button type="button" class="s-btn" data-act="resetpos">Reset its position</button><span class="muted">Drag it anywhere by its title bar; ▁ folds it into a radio bar. It stays where you put it on every page.</span>`)}
+      <div class="rsub">🎚️ Programming</div>
+      ${row("What's on", seg("mode", [["auto", "Automatic"], ["game", "Game Day"], ["league", "Around the League"]]) + `<span class="muted">${esc(MODE_NOTE[R.mode])}</span>`)}
+      ${row("How often they talk", seg("air", [["quiet", "Occasional"], ["steady", "Regular"], ["nonstop", "Active"]]) + `<span class="muted">From the odd update with quiet in between, to a busy broadcast. In a game it sets how they fill the quiet between plays.</span>`)}
+      ${row("On the program", `<div class="cats">${CATS.map(([k, l]) => `<label><input type="checkbox" data-cat="${k}"${R.cats[k] !== false ? " checked" : ""}> ${esc(l)}</label>`).join("")}</div><span class="muted">Only real SmallBall data is reported: if something isn't available, that kind of report is simply left out. Finals wait until a game's report has aired, so nothing is spoiled.</span>`)}
+      <div class="rsub">🎙️ Voices</div>
+      ${TTS ? "" : `<div class="s-row warn">This browser has no speech voices${on ? ", so the radio needs the Enhanced voices below to talk here" : ", so the radio can't talk here"}.</div>`}
+      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on your graphics card (one-time setup).</span>`)}
+      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU; most computers' built-in graphics qualify, in a recent Chrome or Edge (Firefox on Windows from version 141). ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer's graphics card can run the Enhanced voices (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
+      ${on ? `<div class="s-row"><p class="kstat"></p></div>
+        ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. It can't survive a page load (the trainer and the game player are their own pages), and it's let go after 15 minutes in a background tab.</span>`)}
+        <div class="s-row"><span class="muted">Each character's Enhanced voice. "Not set" uses that character's Standard voice. Changing a voice means preparing that character's commentary again: a few minutes for most, longer for Mack (about half of it); commentary already prepared for a voice is reused. ▶ plays a sample. Nothing about the game is sent anywhere.</span></div>
         ${eRows}
-        <p class="note">"Not set" uses that character's Standard voice. Setup, or changing a voice, can take a few minutes while the booth's commentary is prepared in the new voice; commentary already prepared is reused. Turning the radio on can take up to a minute while the voices start. Nothing about the game is sent anywhere.${gpu && gpu.ok && gpu.gpu ? ` Graphics card: ${esc(gpu.gpu)}.` : ""}</p>
-        <div class="rrow"><button class="mini" data-act="kclear">Clear Enhanced downloads</button><span class="note kuse"></span></div>
-      </div>
-      <details class="kbox"><summary>Standard voices · the backup, and for anyone not set above</summary>${sRows}</details>` : `<div class="kbox"><b>Standard voices · your browser's own</b>${sRows}
-        ${R.ksetup && K_OK ? `<div class="rrow"><span class="note">Enhanced voices are set up in this browser.</span><button class="mini" data-act="kclear">Clear Enhanced downloads</button></div>` : ""}</div>`}
-      <div class="rrow"><span class="lbl">Guests</span>${Object.entries(GUESTS).map(([k, G]) => `<label class="sw"><input type="checkbox" data-g="${k}"${R.guests[k] ? " checked" : ""}> ${esc(G.name.split(" ")[0])}</label>`).join("")}<label class="sw" title="Synthia Small, the original voice of SmallBall Radio: a season report once a game, and the odd remark"><input type="checkbox" data-r="synthia"${R.synthia !== false ? " checked" : ""}> 📼 Synthia</label></div>
-      <div class="rrow"><span class="lbl">Booth style</span>${seg("style", [["show", "The show"], ["pbp", "Play-by-play"]])}</div>
-      <div class="rrow"><span class="lbl">Quips</span>${seg("quips", [["off", "Off"], ["some", "Some"], ["lots", "Lots"]])}</div>
-      <div class="rrow"><span class="lbl">Pitch calls</span>${seg("pitches", [["some", "Now and then"], ["all", "Every pitch"], ["off", "Off"]])}</div>
-      <div class="rrow"><span class="lbl">Score updates</span>${seg("updates", [["half", "Every half"], ["inning", "Every inning"], ["off", "Off"]])}</div>
-      <div class="rrow"><span class="lbl">Situation</span>${seg("sit", [["some", "Now and then"], ["every", "Every batter"], ["off", "Off"]])}</div>
-      <div class="rrow"><span class="lbl">Dead air</span>${seg("air", [["quiet", "Some quiet"], ["steady", "Steady"], ["nonstop", "Nonstop"]])}</div>
-      <div class="rrow"><span class="lbl">Mack</span>${seg("lean", [["homer", "Home-team homer"], ["fair", "Down the middle"]])}</div>
-      <div class="rrow"><span class="lbl">Volume</span><input type="range" min="0" max="1" step="0.05" value="${R.vol}" data-r="vol"><label class="sw"><input type="checkbox" data-r="organ"${R.organ ? " checked" : ""}> Organ</label></div>
-      <p class="note rdiag"></p>
-      <div class="rrow"><button class="mini" data-act="rtest">Test the booth</button><span class="note">On air: ${radioGame() ? label(S.meta[radioGame()]) : "no game yet"}.</span></div>
-      <p class="note">If you see the words but hear nothing: press Test the booth, and if a voice is flagged, pick a different one above (voices without "Google" in the name live on your computer and are the most reliable).</p>
-      <details class="rhow"><summary>📋 How the show goes</summary><ol class="note">
-        <li><b>Pregame:</b> Mack and Dewey welcome you, name the park and both starting pitchers. Exhibitions, ProLeague games and good matches get a word.</li>
-        <li><b>Every batter:</b> who's up and where he plays, his stars, and his hits today. With Situation on, Mack gives the inning, outs and score first (every batter, or now and then).</li>
-        <li><b>Pitches:</b> balls and strikes now and then (every full count), or every pitch, plus the gun on the fast ones and the slow ones.</li>
-        <li><b>Plays:</b> every hit, walk, strikeout and run, the moment the player shows it, with Dewey's color. The organ plays for homers and big hits.</li>
-        <li><b>Score updates:</b> at every change of half-inning (or after each full inning), straight off the scoreboard, plus every time a run scores.</li>
-        <li><b>The breaks:</b> a story after the 2nd, 4th and 8th, SmallBall Trivia after the 3rd and 6th, Around the BigLeague mid-5th, the seventh-inning stretch.</li>
-        <li><b>The guest:</b> Chet the quiz-show host, Brock the retired quarterback or Gary the analyst walks in after the first half. One per game.</li>
-        <li><b>No dead air:</b> when it goes quiet, the booth fills it: the situation, who's hot, the pitch count, the fastest pitch, booth banter, SmallBall lore. Dead air sets how often (Steady talks every few seconds; Nonstop never stops).</li>
-        <li><b>Final:</b> the final score and a sign-off.</li>
-        <li><b>Play-by-play style</b> calls more of the game and talks less. <b>Mack</b> is a shameless home-team homer, or play it down the middle.</li>
-      </ol></details>
-      <p class="note">The players' crowd noise is the Crowd button inside the player.</p>`;
+        <details><summary>Standard voices · the backup, and for anyone not set above</summary>${sRows}</details>` : `${sRows}${R.ksetup && K_OK ? `<div class="s-row"><span class="muted">Enhanced voices are set up in this browser.</span><button type="button" class="s-btn" data-act="kclear">Clear Enhanced downloads</button></div>` : ""}`}
+      ${row("Guests", Object.entries(GUESTS).map(([k, G]) => `<label><input type="checkbox" data-g="${k}"${R.guests[k] ? " checked" : ""}> ${esc(G.name)}</label>`).join("") + `<label title="Synthia Small, the original voice of SmallBall Radio: a season report once a game, and the odd remark"><input type="checkbox" data-r="synthia"${R.synthia !== false ? " checked" : ""}> 📼 Synthia Small</label>`)}
+      <div class="rsub">⚾ Game broadcast</div>
+      ${row("Booth style", seg("style", [["show", "The show"], ["pbp", "Play-by-play"]]))}
+      ${row("Quips", seg("quips", [["off", "Off"], ["some", "Some"], ["lots", "Lots"]]))}
+      ${row("Pitch calls", seg("pitches", [["some", "Now and then"], ["all", "Every pitch"], ["off", "Off"]]))}
+      ${row("Score updates", seg("updates", [["half", "Every half"], ["inning", "Every inning"], ["off", "Off"]]))}
+      ${row("Situation", seg("sit", [["some", "Now and then"], ["every", "Every batter"], ["off", "Off"]]))}
+      ${row("Mack", seg("lean", [["homer", "Home-team homer"], ["fair", "Down the middle"]]))}
+      <div class="rsub">🔊 Sound</div>
+      ${row("Volume", `<input type="range" min="0" max="1" step="0.05" value="${R.vol}" data-r="vol" style="width:180px"><label><input type="checkbox" data-r="mute"${R.mute ? " checked" : ""}> Mute</label><label><input type="checkbox" data-r="organ"${R.organ ? " checked" : ""}> Organ stings</label>`)}
+      ${on ? row("Audio", `<span class="muted">Enhanced lines are made at 24 kHz on the graphics card, checked for garbled sound before they play, and saved as Opus (about a twelfth the size of plain audio) where the browser supports it. A line that comes out garbled is spoken with the Standard voice instead.</span>`) : ""}
+      <div class="rsub">🧪 Booth test</div>
+      ${row("Test the booth", `<button type="button" class="s-btn" data-act="rtest">Test the booth</button><span class="muted">One line from each of the five, in their voices${on ? " (the Enhanced engine starts first if it isn't running: about a minute)" : ""}. If you see the words but hear nothing, pick a different voice above (voices without "Google" in the name live on your computer and are the most reliable).</span>`)}
+      <div class="rsub">💾 Storage</div>
+      ${row("Saved voices", `<span class="muted kuse"></span>${R.ksetup && K_OK ? `<button type="button" class="s-btn" data-act="kclear">Clear Enhanced downloads</button>` : ""}<span class="muted">The Enhanced model (~330 MB) and the prepared commentary are kept in this browser and reused every time; clearing deletes both and switches back to Standard. The radio's own memory (where the panel sits, what it has already reported today) is a few kilobytes.</span>`)}
+      <div class="rsub">🩺 Diagnostics</div>
+      <div class="s-row"><span class="muted rdiag"></span><span class="muted kdiag"></span></div>
+      <details class="rhow"><summary>📋 How the broadcast goes</summary><ol class="muted">
+        <li><b>Watching a game:</b> Mack and Dewey call it: the park and both starters, every batter, pitches, plays, the score, a guest after the first half, stories, trivia and the seventh-inning stretch at the breaks, the final. On Automatic, some breaks get a quick trip around the league, then "back to the action". A big play always comes first.</li>
+        <li><b>Training:</b> the booth keeps an eye on the practice field (from the Asst. Trainer's live gains): a player's good session, a skill reaching a round number, a training report now and then, plus scores and news.</li>
+        <li><b>Anywhere else:</b> sports radio: your clubs' results and standings, finals that matter to you, live games, tournaments (sign-ups closing, start times, winners), the Hill, standings and the season clock, with station breaks and the booth's own conversation in between.</li>
+        <li><b>Turning it on</b> takes a click (browsers need one before a page can talk). After that it stays on as you move around SmallBall: on a new page it comes back at your first click there. Only one tab plays at a time.</li>
+        <li><b>Nothing is made up:</b> every score, standing and result comes from SmallBall or the kit's own public files, the same ones SmallCast shows. No AI service, account or key is used.</li>
+      </ol></details>`;
     paintDiag(); kPaint();
-    if (K_OK && !kGpu() && !K.op && !K.want && ov.classList.contains("open")) kProbe();   // is Enhanced possible here? (a tiny check when the panel opens; nothing downloaded)
+    if (H.dataset.wired !== "1") { H.dataset.wired = "1"; H.addEventListener("click", onClick); H.addEventListener("input", onInput); }
+    if (K_OK && !kGpu() && !K.op && !K.want) kProbe();   // is Enhanced possible here? (a tiny check; nothing downloaded, the model isn't loaded)
   }
-  function radioToggle() {
-    if (prep === "radio") { prep = ""; paintRadio(); paintStage(); return; }   // stop getting ready: the radio stays off
-    if (R.on) { R.on = false; stdOnly = false; hush(); kHouse(); paintRadio(); paintStage(); return; }   // off: silence now, and the engine unloads
+
+  // ---------- On and off ----------
+  let resumeWait = false, resumedAt = 0;
+  function radioToggle(auto) {
+    resumeWait = false;
+    if (prep === "radio") { prep = ""; paintRadio(); return; }   // stop getting ready: the radio stays off
+    if (R.on) { radioOff(); UI.on = false; uiSave(); return; }      // off: silence now, and the engine unloads
     stdOnly = false;
     if (!TTS && !kEff()) return;
     if (kEff() && K.st !== "ready") {   // Enhanced: get the engine ready first, then go on the air by itself
-      prep = "radio"; kAC(); if (K.st === "failed") K.st = "off"; kStart();
-      const box = ov.querySelector(".rpanel"); if (box) box.hidden = false;
-      paintRadio(); paintStage(); return;
+      kAC(); if (K.st === "failed") K.st = "off";
+      // coming back on by itself after a page change: on the air at once, saved Enhanced lines first (see pump)
+      if (auto && kSetUp()) { warm = Date.now(); kStart(); radioGo(); return; }
+      prep = "radio"; kStart(); claimTab();
+      paintRadio(); kPaint(); return;
     }
     radioGo();
   }
-  function radioGo() {
-    R.on = true; loadVoices(); if (live) radioIntro();
-    const box = ov.querySelector(".rpanel"); if (box) box.hidden = false;
-    paintRadio(); paintStage(); kTick();
+  function radioOff(note) {
+    R.on = false; stdOnly = false; prep = ""; hush(); kHouse(); NET.started = 0;
+    if (note) setCap(note); else setCap("");
+    paintRadio();
   }
-  let testing = 0;
+  function radioGo() {
+    R.on = true; UI.on = true; UI.beat = Date.now(); uiSave(); claimTab(); loadVoices(); kAC();
+    NET.started = 0; NET.prog = prog();
+    if (gameOn() && live) radioIntro();
+    paintRadio(); kTick();
+  }
+  let testing = 0, testOnly = "";
   const talking = () => !document.getElementById("tk-ov") && (R.on || testActive());
-  // Test the booth: one line from each of the five, in their voices. With Enhanced voices the engine starts first
-  // (if it isn't running) and unloads after the test unless the radio's on.
-  function radioTest() {
+  // Test the booth: one line from each of the five (or one character, for ▶), in their voices. With Enhanced voices the
+  // engine starts first (if it isn't running) and unloads after the test unless the radio's on.
+  function radioTest(only) {
     hush(); speechDown = false; fails = 0; BADV.clear(); lastErr = "";
+    testOnly = only || "";
     if (!R.on) stdOnly = false;
     if (kEff()) { K.slow = false; K.gens = []; kAC(); }
-    if (kEff() && !stdOnly && K.st !== "ready") { if (!prep) prep = "test"; if (K.st === "failed") K.st = "off"; kStart(); paintRadio(); paintStage(); return; }
+    if (kEff() && !stdOnly && K.st !== "ready" && (!only || R.ev[only])) { if (!prep) prep = "test"; if (K.st === "failed") K.st = "off"; kStart(); paintRadio(); kPaint(); return; }
     testGo();
   }
   function testGo() {
     testing = Date.now();
-    TEST_LINES.forEach(([ch, t], i) => { const g = ch === "p" || ch === "c" ? "" : ch; say(g ? "g" : ch, t, 3, { maxAge: 60000, test: true, g }); if (!i) organ(2); });
+    const only = testOnly; testOnly = "";
+    const lines = only ? [[only, only === "s" ? SYN.hello[0] : (TEST_LINES.find(([c]) => c === only) || [])[1]]] : TEST_LINES;
+    lines.forEach(([ch, t], i) => { if (!t) return; const g = ch === "p" || ch === "c" || ch === "s" ? "" : ch; say(g ? "g" : ch, t, 3, { maxAge: 60000, test: true, g }); if (!i && !only) organ(2); });
   }
-
-
 
   // ---------- Wiring: find the game in the player, and follow it ----------
   let cur = null;   // { key, id, f }
@@ -1522,27 +1627,479 @@
     const me = { key, id }; me.f = { get contentDocument() { return document; }, get isConnected() { return cur === me; } };
     cur = me; S.air = [id];
     attachLog(me.f, id);
-    if (R.on) { hush(); radioIntro(); }
+    if (gameOn()) { hush(); radioIntro(); NET.prog = "game"; }
     paintStage();
   }
   function drop() { hush(); delete LOG[cur.id]; delete GS[cur.id]; delete BS[cur.id]; cur = null; S.air = []; paintStage(); }
-  setInterval(follow, 1500); follow();
 
-  // The launcher shows only where there's a game player, stacked above the kits' other buttons.
+  // ---------- 🌎 The SmallBall Radio Network: what's on, wherever you are in SmallBall ----------
+  // Where you are: "game" (a game in the player), "training" (the trainer) or "browse" (the rest of SmallBall).
+  // What's on: "game" (play-by-play), "net" (league programming) or "" (Game Day, standing by off a game's page).
+  const gamePage = () => location.pathname === "/training" && /[?&](watch|game)=\d+/.test(location.search);
+  const trainerPage = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
+  const CTX = () => (cur || gamePage() || document.getElementById("playlog") ? "game" : trainerPage() ? "training" : "browse");
+  const catOn = (k) => !R.cats || R.cats[k] !== false;
+  const gameOver = () => { const b = cur && BS[cur.id]; return !!(b && b.final && Date.now() - (b.finalAt || 0) > 45000); };
+  function prog() {
+    const c = CTX();
+    if (R.mode === "game") return c === "game" && catOn("game") ? "game" : "";
+    if (R.mode === "league") return "net";
+    return c === "game" && catOn("game") && !gameOver() ? "game" : "net";
+  }
+  const gameOn = () => R.on && prog() === "game";
+  function progLabel() {
+    if (prep === "radio") return "Tuning in the station…";
+    if (!R.on) return resumeWait ? "Back on the air at your next click" : "Off the air";
+    const p = prog(), c = CTX(), m = S.meta[S.air[0]];
+    if (p === "game") return "🎙️ Game Day" + (m ? ` · ${spk(m.away)} at ${spk(m.home)}` : "");
+    if (p === "") return "🎙️ Game Day · standing by for a ballgame";
+    if (c === "training" && R.mode === "auto") return "🏋️ The training show · and around the league";
+    return c === "game" && gameOver() ? "🌎 Postgame: around the league" : "🌎 Around the League";
+  }
+
+  // Lines the network says. Fixed ones (no names or numbers) are pre-recorded with the Enhanced voices, like the rest.
+  const DAYPART = () => { const h = new Date().getHours(); return h < 12 ? "this morning" : h < 17 ? "this afternoon" : h < 21 ? "this evening" : "tonight"; };
+  const DAYPARTS = ["this morning", "this afternoon", "this evening", "tonight"];
+  const STATION = ["You're listening to SmallBall Radio, your home for baseball around the league.", "This is SmallBall Radio. Mack Ramsey and Dewey Seeds, keeping you company.", "You're tuned to SmallBall Radio. No sponsors, no static, just ball.", "SmallBall Radio: scores, stories and the occasional hot dog.", "SmallBall Radio, all baseball, all the time. Well, most of the time."];
+  const STATION_C = ["And I'm Dewey Seeds. Stay with us.", "Don't touch that dial, folks.", "We'll be here all day. Literally. They locked the door."];
+  const OPEN_BROWSE = ["Hello again, everybody, and welcome to SmallBall Radio. Mack Ramsey here with Dewey Seeds, with scores and news from all around the league.", "Good to have you with us on SmallBall Radio. Mack Ramsey and Dewey Seeds, bringing you the scores, the standings and everything in between."];
+  const OPEN_TRAIN = ["Welcome to SmallBall Radio. We're out at the practice field today, keeping an eye on the workouts, with scores from around the league.", "SmallBall Radio, coming to you from the practice field. Let's see who's putting in the work."];
+  const OPEN_C = ["Good to be here, Mack. I brought snacks for the scoreboard.", "Let's get to it, Mack. I've got a whole notebook of scores. Mostly doodles, but some scores.", "Mack, I'm ready. I've had three coffees and a hot dog. Breakfast of champions."];
+  const TRANS_OUT = ["Let's take a quick look at what's happening elsewhere around SmallBall.", "While they change sides, let's check in around the league.", "Time for a quick trip around the league.", "Let's check the out-of-town scoreboard."];
+  const TRANS_BACK = ["And now, back to the action here at {park}.", "Back to the ballgame here at {park}."];
+  const TRANS_BACK0 = ["And now, back to the action.", "Back to our ballgame.", "And that's the news. Back to the ballpark."];
+  const TRANS_NEXT = ["Elsewhere around the league...", "Meanwhile, around SmallBall...", "In other news...", "Here's another one for you."];
+  const POSTGAME = ["That's it from the ballpark. Let's head around the league.", "That one's in the books. Let's see what's happening elsewhere around SmallBall."];
+  const SCORE_OPEN = ["Let's run through the scoreboard.", "Here's a look at some finals from around the league.", "Scoreboard time, folks."];
+  const FINAL_OPEN = ["We have a final coming in from {where}...", "A final just came across the wire from {where}...", "Got a final for you from {where}..."];
+  const HANDOFF_HILL = ["Dewey, we've got some interesting results coming in from the Hill {dp}.", "Dewey, what's the word from the Hill {dp}?"];
+  const HANDOFF_TOUR = ["Dewey, you've got some tournament news for us.", "Dewey, what's happening in the tournaments?"];
+  const REACT = {
+    blowout: ["That one got out of hand early, Mack.", "That's not a ballgame, that's a demolition.", "Somebody check on the losing dugout. Bring cookies."],
+    shutout: ["A shutout! Somebody give that pitcher a nap.", "Zero runs. You don't see a bagel like that every day, Mack."],
+    close: ["One run. That's baseball at its finest, Mack.", "Down to the wire. I've got no fingernails left."],
+    slug: ["Lot of runs in that one. The scoreboard operator needs a raise.", "Somebody check the fences for leaks."],
+    mineW: ["That's how we like it, Mack!", "Put that one on the fridge!", "Good guys win! I love it when that happens."],
+    mineL: ["You can't win 'em all. You can try, though.", "We'll get 'em next time, Mack.", "Shake it off. There's always another game in SmallBall."],
+    hill: ["The Hill's a tough place to live, Mack. Ask anybody who's been knocked off it.", "King of the Hill. I'd settle for king of the snack bar.", "Everybody wants a piece of the top of the Hill."],
+    tour: ["Tournament baseball, Mack. Everybody's a little more nervous.", "Bring your best club, folks. And a sandwich."],
+    train: ["Hard work pays off, Mack. That's what they tell me. I've never checked.", "That's the kind of session a trainer dreams about.", "Every point counts. Ask anybody stuck one point short of a star.", "Somebody's been doing their homework on the practice field."],
+    stand: ["Standings don't lie, Mack. They exaggerate a little, but they don't lie.", "It's a long season. Unless it's almost over. Then it's a short season."],
+  };
+  const NET_BANTER = [
+    [["c", "Mack, how many games are going on around the league right now?"], ["p", "More than I can count, Dewey."], ["c", "So, four?"]],
+    [["p", "Dewey, you ever think about training your own club again?"], ["c", "Every day, Mack. Then I lie down until it passes."]],
+    [["c", "I love a good scoreboard, Mack. All those numbers."], ["p", "Most of them are runs, Dewey."], ["c", "That's what I love about them."]],
+    [["p", "Quiet stretch around the league, folks."], ["c", "Quiet's good, Mack. Quiet means everybody's training."], ["p", "Or napping."], ["c", "Or training while napping. The SmallBall way."]],
+    [["c", "What's the best part of a SmallBall day, Mack?"], ["p", "The first pitch."], ["c", "Wrong. Lunch."]],
+    [["p", "If you're just tuning in, this is SmallBall Radio."], ["c", "And if you've been here a while, thank you. Seriously. Go stretch your legs."]],
+    [["c", "Mack, do you think the players can hear us?"], ["p", "No, Dewey."], ["c", "Good. I said some things about the left fielder."]],
+  ];
+  // The fixed network lines, for pre-recording (kLines).
+  function netFixed() {
+    const out = [];
+    STATION.forEach((t) => out.push(["p", t])); STATION_C.forEach((t) => out.push(["c", t]));
+    [...OPEN_BROWSE, ...OPEN_TRAIN, ...TRANS_OUT, ...TRANS_BACK0, ...TRANS_NEXT, ...POSTGAME, ...SCORE_OPEN, ...HANDOFF_TOUR].forEach((t) => out.push(["p", t]));
+    TRANS_BACK.forEach((t) => PARK_NAMES.forEach((park) => out.push(["p", fill(t, { park })])));
+    HANDOFF_HILL.forEach((t) => DAYPARTS.forEach((dp) => out.push(["p", fill(t, { dp })])));
+    ["the BigLeague", "the Pro Leagues", "First League", "Second League", "Third League"].forEach((where) => FINAL_OPEN.forEach((t) => out.push(["p", fill(t, { where })])));
+    OPEN_C.forEach((t) => out.push(["c", t]));
+    Object.values(REACT).forEach((a) => a.forEach((t) => out.push(["c", t])));
+    NET_BANTER.forEach((bit) => bit.forEach(([w, t]) => out.push([w, t])));
+    return out;
+  }
+
+  // What's been reported, kept for a day across pages and tabs, so nothing is announced twice.
+  const SAIDK = "sbx-radio-said";
+  let SAID = {};
+  const saidLoad = () => { try { SAID = JSON.parse(localStorage.getItem(SAIDK) || "{}") || {}; } catch (_) { SAID = {}; } };
+  const wasSaid = (k, ttl) => { const t = SAID[k]; return !!t && Date.now() - t < (ttl || 864e5); };
+  function markSaid(keys) {
+    saidLoad(); const now = Date.now();
+    for (const k of [].concat(keys)) SAID[k] = now;
+    for (const k of Object.keys(SAID)) if (now - SAID[k] > 864e5) delete SAID[k];
+    try { localStorage.setItem(SAIDK, JSON.stringify(SAID)); } catch (_) {}
+  }
+  // Each club's place in its Pro League over time (for "...move into third place"), kept a few days.
+  const STANDK = "sbx-radio-stand";
+  let STAND = {}; try { STAND = JSON.parse(localStorage.getItem(STANDK) || "{}") || {}; } catch (_) { STAND = {}; }
+
+  const DETK = "sbx-radio-det";
+  const NET = { snap: null, at: 0, loadAt: 0, started: 0, prog: "", lastStory: 0, lastTalk: 0, lastId: 0, lastCat: "", breakAt: 0, det: (() => { try { return JSON.parse(sessionStorage.getItem(DETK) || "{}") || {}; } catch (_) { return {}; } })(), detAt: 0, tr: {}, trAt: 0, trSum: 0 };
+  // The kit (kit.js) answers with what SmallCast already loaded: no requests of the radio's own for any of it.
+  function netSnap(load) {
+    let got = "";
+    const h = (e) => { got = typeof e.detail === "string" ? e.detail : ""; };
+    document.addEventListener("sbx-news", h);
+    try { document.dispatchEvent(new CustomEvent("sbx-news-req", { detail: load ? "load" : "" })); } catch (_) {}
+    document.removeEventListener("sbx-news", h);
+    let d = null; try { d = got ? JSON.parse(got) : null; } catch (_) { d = null; }
+    if (d) { d.got = Date.now(); NET.snap = d; NET.at = Date.now(); standTrack(d); }
+    return NET.snap;
+  }
+  function netRefresh() {
+    const now = Date.now(), load = now - NET.loadAt > 60000;
+    if (load) NET.loadAt = now;
+    netSnap(load);
+    if (catOn("live") && now - NET.detAt > 90000) netDetailNext();
+  }
+  const LVN = ["", "First League", "Second League", "Third League", "Fourth League", "Fifth League", "Sixth League", "Seventh League"];
+  const sNow = (d) => (d && d.now ? d.now + (Date.now() - d.got) : Date.now());   // the server's clock
+  const isOwn = (d, id) => !!d && (d.own || []).includes(String(id));
+  function proOf(d, team) {
+    const P = d && d.season && d.season.pro; if (!P) return null;
+    for (const lv of Object.keys(P)) { const L = P[lv] || []; const i = L.findIndex((r) => String(r.team_id) === String(team)); if (i >= 0) return { lv: +lv, rank: i + 1, row: L[i], n: L.length }; }
+    return null;
+  }
+  function standTrack(d) {
+    const P = d.season && d.season.pro; if (!P) return;
+    const now = Date.now(); let ch = false;
+    for (const lv of Object.keys(P)) (P[lv] || []).forEach((r, i) => {
+      const id = String(r.team_id), h = STAND[id] || (STAND[id] = []), last = h[h.length - 1];
+      if (!last || last[0] !== +lv || last[1] !== i + 1 || now - last[2] > 36e5) { h.push([+lv, i + 1, now]); if (h.length > 6) h.shift(); ch = true; }
+    });
+    if (ch) {
+      for (const id of Object.keys(STAND)) if (now - STAND[id][STAND[id].length - 1][2] > 4 * 864e5) delete STAND[id];
+      try { localStorage.setItem(STANDK, JSON.stringify(STAND)); } catch (_) {}
+    }
+  }
+  const nm2 = (s) => spk(String(s || "").replace(/\s*-XsT-\s*$/, ""));
+  const num = (n) => (n <= 10 ? say1(n) : String(n));
+  const runs = (n) => (n === 1 ? "one-run" : n <= 10 ? say1(n) + "-run" : n + "-run");
+  const aired = (d, x) => { const u = d.aired && d.aired[x.game_id]; return u ? u <= sNow(d) : Date.parse(x.finished_at) + 30 * 60000 <= sNow(d); };
+  const where0 = (d, x) => (x.tour ? "the " + x.tour.replace(/^the\s+/i, "") : x.kind === "pro" ? (LVN[(proOf(d, x.home_team_id) || {}).lv] || "the Pro Leagues") : x.kind === "big" ? "the BigLeague" : "an exhibition");
+
+  // ---- Live games: the site's own live bar (your clubs' games, with the score as it airs) and, for a couple of games
+  // that matter to you, the same estimate SmallBall's bar makes from the game's line score and how far it has aired.
+  function liveBar() {
+    return [...document.querySelectorAll("#livebar .lb-row")].map((r) => {
+      const id = +(((r.getAttribute("href") || "").match(/watch=(\d+)/) || [])[1] || r.dataset.game || 0);
+      const bs = r.querySelectorAll(".lb-game b"), sc = /(\d+)\D+(\d+)/.exec((r.querySelector(".lb-sc") || {}).textContent || "");
+      const inn = ((r.querySelector(".lb-inn") || {}).textContent || "").split("·"), over = r.classList.contains("over") || /final/i.test(inn[0] || "");
+      return { id, away: (bs[0] || {}).textContent || "", home: (bs[1] || {}).textContent || "", am: !!(bs[0] && bs[0].classList.contains("mine")), hm: !!(bs[1] && bs[1].classList.contains("mine")), a: sc ? +sc[1] : null, h: sc ? +sc[2] : null, inn: (inn[0] || "").trim(), kind: (inn[1] || "").trim(), over };
+    }).filter((x) => x.id && x.away && x.home && x.a != null);
+  }
+  async function netDetailNext() {
+    const d = NET.snap; if (!d || !d.games) return;
+    const now = sNow(d), bar = new Set(liveBar().map((x) => x.id)), watching = cur ? cur.id : 0, why = d.why || {};
+    for (const k of Object.keys(NET.det)) if (NET.det[k].until && NET.det[k].until < now - 60000) delete NET.det[k];
+    if (Object.keys(NET.det).length >= 3) return;
+    const pick = d.games.filter((x) => x.finished_at && now - Date.parse(x.finished_at) < 20 * 60000 && x.kind !== "exhibition" && !bar.has(x.game_id) && x.game_id !== watching && !NET.det[x.game_id])
+      .map((x) => ({ x, s: Math.max((why[x.away_team_id] || {}).s || 0, (why[x.home_team_id] || {}).s || 0, x.tour ? 90 : 0, x.kind === "pro" ? 35 : 0) }))
+      .filter((r) => r.s >= 30).sort((p, q) => q.s - p.s)[0];
+    if (!pick) return;
+    NET.detAt = Date.now();
+    try {
+      const g = await getJSON(`/games/${pick.x.game_id}`), r = g.result || {};
+      NET.det[pick.x.game_id] = { id: pick.x.game_id, fin: Date.parse(g.finished_at), pre: Number(g.pregame_ms ?? r.pregame_ms ?? 60000), live: Number(r.live_ms) || 0, inns: Math.max(9, r.innings || 9), line: r.line || null,
+        until: Date.parse(g.live_until || "") || 0, park: g.park_id, lv: g.league_id, kind: g.kind, away: g.away_name, home: g.home_name, aid: g.away_team_id, hid: g.home_team_id, tour: pick.x.tour || "", s: pick.s };
+      try { sessionStorage.setItem(DETK, JSON.stringify(NET.det)); } catch (_) {}
+    } catch (_) {}
+  }
+  const sum = (a, n) => (a || []).slice(0, n).reduce((x, y) => x + (Number(y) || 0), 0);
+  function whereNow(g, now) {   // SmallBall's live bar, same arithmetic: the showing runs at an even pace
+    if (!g.line || !g.live) return null;
+    const into = now - g.fin - g.pre, total = Math.max(1, g.live - g.pre);
+    if (into < 0) return { start: true, a: 0, h: 0 };
+    if (into >= total) return null;
+    const hh = Math.min(g.inns * 2 - 1, Math.floor((into / total) * g.inns * 2)), inn = Math.floor(hh / 2) + 1, top = hh % 2 === 0;
+    return { inn, top, a: sum(g.line.away, inn - 1) + (top ? 0 : Number(g.line.away[inn - 1]) || 0), h: sum(g.line.home, inn - 1) };
+  }
+  function liveState(A, H, a, h, inn, start) {
+    if (start) return `the ${A} and the ${H} are just getting under way`;
+    const at = inn ? ` in the ${ord(inn)}` : "";
+    if (a === h) return a ? `it's tied at ${num(a)} between the ${A} and the ${H}${at}` : `it's scoreless between the ${A} and the ${H}${at}`;
+    const lead = a > h ? A : H, m = Math.abs(a - h);
+    return pickFresh("lvst", [`the ${lead} are holding onto a ${runs(m)} lead${at}`, `the ${lead} are up ${num(Math.max(a, h))} to ${num(Math.min(a, h))}${at}`, `it's the ${lead} in front, ${num(Math.max(a, h))} to ${num(Math.min(a, h))}${at}`]);
+  }
+
+  // ---- The stories: everything the network could report right now, each with a key (never twice), a category and a score
+  function netStories() {
+    const d = NET.snap, out = []; if (!d) return out;
+    saidLoad();
+    const now = sNow(d), why = d.why || {}, names = d.names || {}, ctx = CTX(), dp = DAYPART();
+    const add = (key, cat, score, lines, ttl, key2) => { if (!catOn(cat) || wasSaid(key, ttl)) return; out.push({ key, cat, score, lines, key2 }); };
+    const clubName = (id, fb) => nm2(names[id] || fb || "");
+    const watching = cur ? cur.id : 0;
+    // 🧢 + 📰 finals: your clubs' first (from the live bar the moment SmallBall shows them final), then games that matter to you
+    const barRows = liveBar();
+    for (const r of barRows) {
+      if (r.id === watching) continue;
+      const A = nm2(r.away), H = nm2(r.home), mine = r.am || r.hm;
+      if (r.over) {
+        if (!mine) continue;
+        const us = r.am ? A : H, them = r.am ? H : A, ua = r.am ? r.a : r.h, ta = r.am ? r.h : r.a;
+        const res = ua > ta ? `a ${num(ua)} to ${num(ta)} win over the ${them}` : ua < ta ? `a ${num(ta)} to ${num(ua)} loss to the ${them}` : `a ${num(ua)} to ${num(ta)} tie with the ${them}`;
+        const kw = /pro/i.test(r.kind) ? "league" : /big/i.test(r.kind) ? "BigLeague" : "exhibition";
+        add("fin:" + r.id, "club", 100, [["p", pickFresh("finmine", [`Your ${us} have just completed their latest ${kw} game: ${res}.`, `A final for one of yours: the ${us}, ${res}.`, `Word from your clubhouse: the ${us} are done, ${res}.`])], ["c", pickFresh(ua >= ta ? "rmw" : "rml", ua >= ta ? REACT.mineW : REACT.mineL), 0.6]]);
+        continue;
+      }
+      const lw = /pro/i.test(r.kind) ? "the Pro Leagues" : /big/i.test(r.kind) ? "the BigLeague" : "an exhibition", inn = +((/(\d+)/.exec(r.inn) || [])[1] || 0);
+      const key = "lv:" + r.id + ":" + (inn || 0);
+      if (wasSaid("lvg:" + r.id, 5 * 60000)) continue;
+      let line;
+      if (mine) {
+        const us = r.am ? A : H, them = r.am ? H : A, ua = r.am ? r.a : r.h, ta = r.am ? r.h : r.a, at = inn ? ` in the ${ord(inn)}` : "";
+        line = /start/i.test(r.inn) ? `Your ${us} are just getting under way against the ${them}.` : ua > ta ? `Your ${us} are on the air right now, holding onto a ${runs(ua - ta)} lead over the ${them}${at}.` : ua < ta ? `Your ${us} are on the air right now, down ${num(ta)} to ${num(ua)} against the ${them}${at}.` : `Your ${us} are on the air right now, tied at ${num(ua)} with the ${them}${at}.`;
+      } else line = `Meanwhile, over in ${lw}, ${liveState(A, H, r.a, r.h, inn, /start/i.test(r.inn))}.`;
+      add(key, mine ? "club" : "live", mine ? 85 : 50, [["p", line]], 0, "lvg:" + r.id);
+    }
+    for (const g of Object.values(NET.det)) {
+      if (g.id === watching || wasSaid("lvg:" + g.id, 6 * 60000)) continue;
+      const w = whereNow(g, now); if (!w) continue;
+      const A = nm2(g.away), H = nm2(g.home), lw = g.tour ? "the " + g.tour.replace(/^the\s+/i, "") : g.kind === "pro" ? LVN[g.lv] || "the Pro Leagues" : "the BigLeague";
+      const key = "lv:" + g.id + ":" + (w.start ? 0 : w.inn);
+      if (wasSaid(key)) continue;
+      const it = { key, cat: "live", score: Math.min(80, g.s), lines: [["p", `${pickFresh("lvop", ["Meanwhile, over in", "Over in", "Elsewhere, in"])} ${lw}, ${liveState(A, H, w.a, w.h, w.inn, w.start)}.`]], key2: "lvg:" + g.id };
+      if (catOn("live")) out.push(it);
+    }
+    for (const x of d.games || []) {
+      if (!x.finished_at || x.game_id === watching) continue;
+      const fin = Date.parse(x.finished_at); if (now - fin > 3 * 36e5 || !aired(d, x)) continue;
+      const ma = isOwn(d, x.away_team_id), mh = isOwn(d, x.home_team_id), mine = ma || mh;
+      if (x.kind === "exhibition" && !mine) continue;
+      let s = Math.max((why[x.away_team_id] || {}).s || 0, (why[x.home_team_id] || {}).s || 0);
+      if (x.tour) s = Math.max(s, 90); if (mine) s = 100; if (!s) s = x.kind === "pro" ? 25 : x.good_match ? 8 : 0;
+      if (!s) continue;
+      const A = nm2(x.away_name), H = nm2(x.home_name), a = +x.away_runs || 0, h = +x.home_runs || 0;
+      if (!isFinite(a) || !isFinite(h)) continue;
+      const homeW = h > a, W = homeW ? H : A, L = homeW ? A : H, w = Math.max(a, h), l = Math.min(a, h), m = w - l, wid = homeW ? x.home_team_id : x.away_team_id;
+      const lines = [];
+      if (mine && !(ma && mh)) {
+        const us = ma ? A : H, them = ma ? H : A, ua = ma ? a : h, ta = ma ? h : a;
+        const res = ua > ta ? `a ${num(ua)} to ${num(ta)} win over the ${them}` : ua < ta ? `a ${num(ta)} to ${num(ua)} loss to the ${them}` : `a ${num(ua)} all tie with the ${them}`;
+        const kw = x.tour ? "tournament" : x.kind === "pro" ? "league" : x.kind === "big" ? "BigLeague" : "exhibition";
+        lines.push(["p", pickFresh("finmine", [`Your ${us} have just completed their latest ${kw} game: ${res}.`, `A final for one of yours: the ${us}, ${res}.`, `Word from your clubhouse: the ${us} are done, ${res}.`])]);
+        lines.push(["c", pickFresh(ua >= ta ? "rmw" : "rml", ua >= ta ? REACT.mineW : REACT.mineL), 0.6]);
+      } else {
+        const wh = where0(d, x), verb = a === h ? "" : l === 0 ? "blanked" : m >= 8 ? pickFresh("vb", ["rolled past", "routed", "ran away from"]) : m === 1 ? pickFresh("v1", ["edged", "held off", "slipped past"]) : pickFresh("vn", ["beat", "took down", "topped"]);
+        const body = a === h ? `The ${A} and the ${H} finished tied at ${num(a)}.` : `The ${W} ${verb} the ${L}, ${num(w)} to ${num(l)}.`;
+        lines.push(["p", (Math.random() < 0.6 ? fill(pickFresh("fop", FINAL_OPEN), { where: wh }) + " " : `Final from ${wh}${x.tlbl ? `, ${x.tlbl}` : ""}: `) + body]);
+        const react = l === 0 && w ? "shutout" : m >= 10 ? "blowout" : m === 1 ? "close" : w + l >= 25 ? "slug" : x.tour ? "tour" : "";
+        if (react) lines.push(["c", pickFresh("r" + react, REACT[react]), 0.5]);
+      }
+      // "With that victory, the City Watch move into third place": only when the standings say so, and this is their latest game
+      const P = a !== h && x.kind === "pro" ? proOf(d, wid) : null, hist = P && STAND[String(wid)];
+      if (P && hist && catOn("standings")) {
+        const before = hist.filter((e) => e[2] < fin).pop(), latest = !(d.games || []).some((y) => y.game_id !== x.game_id && Date.parse(y.finished_at) > fin && (y.home_team_id === wid || y.away_team_id === wid));
+        if (before && before[0] === P.lv && P.rank < before[1] && latest) lines.push(["p", `With that victory, the ${W} move into ${ord(P.rank)} place in ${LVN[P.lv]}.`]);
+      }
+      add("fin:" + x.game_id, mine ? "club" : "finals", s, lines);
+    }
+    // 🏆 tournaments: sign-ups closing, start times, under way, winners
+    for (const t of d.tour || []) {
+      const T = String(t.name || "").trim(); if (!T || !t.slug) continue;
+      const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+      const tn = (ms) => { const dd = new Date(ms), td = new Date(); return dd.toDateString() === td.toDateString() ? (dd.getHours() >= 17 ? "tonight's " : "today's ") : ""; };
+      if (t.status === "signups" && t.signupClose > now && t.signupClose - now < 3 * 36e5) {
+        const m = (t.signupClose - now) / 60000, b = m <= 20 ? "15" : m <= 40 ? "30" : m <= 75 ? "60" : "3h", mm = Math.max(5, Math.round(m / 5) * 5);
+        add(`tr:close:${t.slug}:${b}`, "tourney", m <= 40 ? 80 : 60, [["p", m <= 75 ? `Registration for ${tn(t.start || t.signupClose)}${T} closes in ${mm} minutes.${t.clubs ? ` ${capF(num(+t.clubs))} club${+t.clubs === 1 ? " is" : "s are"} in so far.` : ""}` : `Sign-ups are open for ${tn(t.start || t.signupClose)}${T}, until ${clock(t.signupClose)}.`]]);
+      }
+      if (t.start > now && t.start - now < 6 * 36e5 && t.status !== "live") add(`tr:start:${t.slug}:${t.start}`, "events", 45, [["p", `${capF(tn(t.start))}${T} gets under way at ${clock(t.start)}.`]], 2 * 36e5);
+      if (t.status === "live") add(`tr:live:${t.slug}:${Math.floor(now / (2 * 36e5))}`, "tourney", 50, [["p", pickFresh("hot", HANDOFF_TOUR)], ["c", `${T} is under way right now${t.clubs ? `, with ${num(+t.clubs)} clubs in the field` : ""}.`], ["c", pickFresh("rtour", REACT.tour), 0.4]]);
+      const champ = t.champ && (typeof t.champ === "string" ? t.champ : t.champ.n || t.champ.name), runner = t.runner && (typeof t.runner === "string" ? t.runner : t.runner.n || t.runner.name);
+      if (t.status === "done" && champ && t.finished && now - t.finished < 864e5) add(`tr:done:${t.slug}`, "tourney", 75, [["p", `We have a champion: ${nm2(champ)} won ${T}${runner ? `, beating ${nm2(runner)} in the final` : ""}.`]]);
+    }
+    // ⛰️ the Hill: the champion's run, new kings, recent title fights and ladder moves, your clubs on the ladder
+    const Hl = d.hill;
+    if (Hl) {
+      const byOwner = {}; for (const p of [Hl.ace].concat(Hl.ladder || []).filter(Boolean)) byOwner[p.name] = p;
+      const cl = (owner) => { const p = byOwner[owner]; return p ? `the ${nm2(p.club)}` : String(owner || "").trim(); };
+      const hand = () => (Math.random() < 0.5 ? [["p", fill(pickFresh("hoh", HANDOFF_HILL), { dp })]] : []);
+      const ace = Hl.ace, since = ace && Date.parse(ace.since || "");
+      if (ace && ace.club && since && now - since < 3 * 36e5 && (ace.rdef || 0) <= 1) add(`hl:new:${ace.clubId}:${ace.since}`, "hill", 70, [...hand(), ["c", `There's a new king of the Hill: ${ace.name}'s ${nm2(ace.club)} have taken the top spot.`], ["c", pickFresh("rhill", REACT.hill), 0.4]]);
+      else if (ace && ace.club && (ace.rdef || ace.defenses || 0) >= 3) { const n = ace.rdef || ace.defenses, hh = hand(); add(`hl:ace:${ace.clubId}:${n}`, "hill", 40, [...hh, [hh.length ? "c" : "p", `The ${nm2(ace.club)} continue their impressive run atop the Hill: ${num(n)} straight title defenses.`], ["c", pickFresh("rhill", REACT.hill), 0.35]], 6 * 36e5); }
+      for (const mt of (Hl.matches || []).slice(0, 6)) {
+        const at = Date.parse(mt.date || ""); if (!at || now - at > 3 * 36e5 || !mt.game) continue;
+        const sc = mt.wr != null && mt.lr != null ? `, ${num(+mt.wr)} to ${num(+mt.lr)}` : "", tk = /takes #(\d+)/.exec(mt.outcome || "");
+        const t = /title/i.test(mt.type || "") ? `On the Hill, ${cl(mt.w)} turned back ${cl(mt.l)} in a title defense${sc}.` : tk ? `On the Hill ladder, ${cl(mt.w)} beat ${cl(mt.l)}${sc}, and take over the number ${num(+tk[1])} spot.` : `${capF(cl(mt.w))} beat ${cl(mt.l)} on the Hill${sc}.`;
+        add("hl:m:" + mt.game, "hill", /title/i.test(mt.type || "") ? 45 : 35, [["p", t]]);
+      }
+      for (const p of Hl.ladder || []) if (isOwn(d, p.clubId)) add(`hl:mine:${p.clubId}:${p.rank}:${new Date().toDateString()}`, "club", 55, [["p", `Your ${nm2(p.club)} hold number ${num(+p.rank)} on the Hill ladder, at ${num(+p.w)} and ${num(+p.l)}.`]]);
+      const he = Date.parse(Hl.seasonEnd || ""); if (he > now && he - now < 3 * 864e5) { const dd = Math.ceil((he - now) / 864e5); add(`ev:hill:${dd}`, "events", 25, [["p", `The Hill's season wraps up in ${dd === 1 ? "just a day" : num(dd) + " days"}.`]]); }
+    }
+    // 📊 standings and the season clock
+    const S0 = d.season, P = S0 && S0.pro, day = new Date().toDateString();
+    if (P) {
+      for (const lv of Object.keys(P)) {
+        const L = P[lv] || []; if (L.length < 2) continue;
+        const t1 = L[0], t2 = L[1], gap = (t1.wins - t1.losses - (t2.wins - t2.losses)) / 2, mineIn = L.some((r) => isOwn(d, r.team_id));
+        add(`st:top:${lv}:${t1.team_id}:${day}`, "standings", (mineIn ? 45 : 22) - +lv, [["p", `Up in ${LVN[lv]}, the ${nm2(t1.name)} sit on top at ${num(t1.wins)} and ${num(t1.losses)}${gap <= 1 ? `, with the ${nm2(t2.name)} right on their heels` : ""}.`], ["c", pickFresh("rst", REACT.stand), 0.25]]);
+        L.forEach((r, i) => { if (isOwn(d, r.team_id) && i > 0) add(`st:mine:${r.team_id}:${lv}:${i + 1}:${day}`, "club", 60, [["p", `Your ${nm2(r.name)} sit ${ord(i + 1)} in ${LVN[lv]}, at ${num(r.wins)} and ${num(r.losses)}.`]]); else if (isOwn(d, r.team_id)) add(`st:mine:${r.team_id}:${lv}:1:${day}`, "club", 70, [["p", `Your ${nm2(r.name)} are on top of ${LVN[lv]} at ${num(r.wins)} and ${num(r.losses)}. Keep it up.`]]); });
+      }
+    }
+    if (S0 && S0.big && S0.big[0]) { const b = S0.big[0]; add(`st:big:${b.team_id}:${day}`, "standings", 15, [["p", `Over in the BigLeague, the ${nm2(b.name)} lead the way with ${b.wins} wins.`]]); }
+    if (S0 && S0.season && S0.season.closes_at) {
+      const left = Date.parse(S0.season.closes_at) - now, dd = Math.ceil(left / 864e5), sn = S0.season.name || "the season";
+      if (left > 0 && dd <= 3) {
+        const tight = P ? Object.keys(P).filter((lv) => { const L = P[lv] || []; return L.length >= 3 && L[0].wins - L[2].wins <= 3; }).length : 0;
+        add(`ev:end:${sn}:${dd}`, "events", 50, [["p", `We're approaching the end of ${sn}: ${dd === 1 ? "just one day" : num(dd) + " days"} to go${tight >= 2 ? `, and in ${num(tight)} of the Pro Leagues the top three are within three wins of each other` : ""}.`]]);
+      } else if (left > 0) add(`ev:days:${sn}:${dd}`, "events", 12, [["p", `${capF(num(dd))} days left in ${sn}.`]]);
+    }
+    // 🏋️ training: the Asst. Trainer's live gains on the trainer, summed up per man (never every single point)
+    if (d.train && d.train.length) {
+      for (const e of d.train) {
+        if (e.at <= NET.trAt) continue; NET.trAt = Math.max(NET.trAt, e.at);
+        const P0 = NET.tr[e.pid] || (NET.tr[e.pid] = { name: e.name, team: e.team, g: {}, ms: null, n: 0 });
+        P0.g[e.k] = (P0.g[e.k] || 0) + Math.max(0, e.to - e.from); P0.n += Math.max(0, e.to - e.from); P0.last = e.at;
+        if (Math.floor(e.to / 10) > Math.floor(e.from / 10)) P0.ms = { k: e.k, to: e.to };
+        NET.trSum += Math.max(0, e.to - e.from);
+      }
+      const SKW = { Pitching: ["on the mound", "pitching"], Catching: ["with the glove", "catching"], Throwing: ["with the arm", "throwing"], Running: ["on the basepaths", "running"], "Bat Skill": ["at the plate", "bat skill"], "Bat Power": ["at the plate", "batting power"], "Bat Contact": ["at the plate", "contact"] };
+      const tw = ctx === "training" ? 30 : -30;
+      for (const [pid, P0] of Object.entries(NET.tr)) {
+        const n = String(P0.name || "").replace(/\*+|\(P\)/g, "").trim().split(/\s+/).pop(); if (!n || !P0.n) continue;
+        if (P0.ms) { const [, sk] = SKW[P0.ms.k] || ["", P0.ms.k.toLowerCase()]; add(`trm:${pid}:${P0.ms.k}:${P0.ms.to}`, "training", 75 + tw, [["p", `Mark it down, folks: ${n} just reached ${P0.ms.to} in ${sk}.`], ["c", pickFresh("rtr", REACT.train), 0.5]]); continue; }
+        const [k, v] = Object.entries(P0.g).sort((a, b) => b[1] - a[1])[0], [wh, sk] = SKW[k] || ["", String(k).toLowerCase()];
+        const part = dp === "tonight" ? "night" : dp.replace("this ", "");
+        const t = v === 1 ? pickFresh("tr1", [`${n} is having a productive ${part} ${wh}, picking up another point in ${sk}.`, `Another point in ${sk} for ${n}. Good work ${wh}.`])
+          : pickFresh("trn", [`${n} is putting in the work ${wh}: up ${num(v)} in ${sk} this session.`, `${n} has picked up ${num(v)} points in ${sk} this session. That's a productive ${part}.`]);
+        add(`trn:${pid}:${Math.floor(P0.n / 2)}`, "training", 55 + tw, [["p", t], ["c", pickFresh("rtr", REACT.train), 0.3]]);
+      }
+      if (NET.trSum >= 5 && ctx === "training") {
+        const best = Object.values(NET.tr).sort((a, b) => b.n - a.n)[0], bn = best && String(best.name || "").replace(/\*+|\(P\)/g, "").trim().split(/\s+/).pop();
+        const club = best && clubName(best.team, "");
+        add(`trs:${Math.floor(Date.now() / (12 * 60000))}`, "training", 50, [["p", `Training report from the practice field: ${num(NET.trSum)} skill points so far this session${club ? ` for the ${club}` : ""}${bn ? `, led by ${bn} with ${num(best.n)}` : ""}.`]]);
+      }
+    }
+    return out;
+  }
+  // The best story right now: what matters most to you, fresh, and not the same kind of thing twice running.
+  function netPick(noTrain) {
+    const all = netStories().filter((s) => !(noTrain && (s.cat === "training"))).filter((s) => s.lines.length);
+    NET.backlog = all.filter((s) => s.score >= 30).length;
+    if (!all.length) return null;
+    const ctx = CTX();
+    all.forEach((s) => { s.w = s.score + (s.cat === NET.lastCat ? -15 : 0) + (ctx === "training" && s.cat === "training" ? 15 : 0) + Math.random() * 12; });
+    all.sort((a, b) => b.w - a.w);
+    const top = all[0];
+    // a scoreboard roundup when several finals are waiting
+    const fins = all.filter((s) => s.cat === "finals" && /^fin:/.test(s.key));
+    if (top.cat === "finals" && fins.length >= 3 && Math.random() < 0.5) {
+      const pick3 = fins.slice(0, 3), lines = [["p", pickFresh("sbo", SCORE_OPEN)]];
+      for (const s of pick3) lines.push(["p", s.lines[0][1].replace(/^(We have a final coming in from|A final just came across the wire from|Got a final for you from) [^.]*\.\.\. /, "").replace(/^Final from [^:]*: /, "")]);
+      return { key: pick3.map((s) => s.key), cat: "finals", lines };
+    }
+    return top;
+  }
+  const nsay = (who, text, o) => say(who, text, 1, Object.assign({ maxAge: 70000, news: true }, o || {}));
+  function netAir(st, o) {
+    const keys = [].concat(st.key, st.key2 || []);
+    markSaid(keys);
+    if (!o && NET.lastStory && Date.now() - NET.lastStory < 4 * 60000 && NET.lastCat && NET.lastCat !== st.cat && Math.random() < 0.35) nsay("p", pickFresh("tnx", TRANS_NEXT));
+    for (const [w, t, odds] of st.lines) { if (odds != null && (!quipOdds() || Math.random() > odds)) continue; nsay(w, t, o); }
+    NET.lastStory = Date.now(); NET.lastCat = st.cat;
+  }
+  function stationId() {
+    NET.lastId = Date.now();
+    nsay("p", pickFresh("sid", STATION));
+    if (Math.random() < 0.4) nsay("c", pickFresh("sidc", STATION_C));
+  }
+  function netOpen() {
+    NET.started = Date.now(); NET.lastId = Date.now();
+    const ctx = CTX();
+    if (NET.prog === "game") nsay("p", pickFresh("pg", POSTGAME));
+    else { nsay("p", pickFresh(ctx === "training" ? "otr" : "obr", ctx === "training" && R.mode === "auto" ? OPEN_TRAIN : OPEN_BROWSE)); if (R.quips !== "off" && catOn("talk")) nsay("c", pickFresh("oc", OPEN_C)); }
+    NET.prog = "net";
+    NET.lastStory = Date.now() - 60000;
+  }
+  function netTalk() {
+    NET.lastTalk = Date.now();
+    const roll = Math.random();
+    if (roll < 0.4) { const bit = Math.random() < 0.6 ? pickFresh("nban", NET_BANTER) : pickFresh("banter", L_COL.banter); bit.forEach(([w, t]) => nsay(w, t)); return; }
+    if (roll < 0.75) return nsay(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore));
+    nsay("c", pickFresh("idle", L_COL.idle.filter((t) => !/pitcher|wave|third row|organist|binoculars|popcorn|keep score|grounds crew/i.test(t))));
+  }
+  // How often they talk, off the game: how long a silence they keep, how often a story, how often conversation.
+  const CAD = { quiet: { gap: 25000, story: 270000, talk: 240000, id: 15 * 60000, brk: 12 * 60000 }, steady: { gap: 9000, story: 100000, talk: 75000, id: 12 * 60000, brk: 7 * 60000 }, nonstop: { gap: 3500, story: 50000, talk: 32000, id: 9 * 60000, brk: 4 * 60000 } };
+  const newsCats = () => ["live", "finals", "tourney", "hill", "standings", "club", "events"].some(catOn);
+  setInterval(() => {
+    if (!R.on || prep || !talking()) return;
+    const p = prog();
+    if (p !== "net") { if (p === "game" && Date.now() - NET.at > 120000 && R.mode === "auto" && newsCats()) netRefresh(); return; }
+    const now = Date.now(), C = CAD[R.air] || CAD.steady;
+    if (now - NET.at > 20000) netRefresh();
+    if (speaking || RQ.length) return;
+    if (warm && K.st === "loading" && !NET.started) return;   // the first words wait a moment for the saved Enhanced clips
+    if (!NET.started) return netOpen();
+    if (now - lastSpoke < C.gap) return;
+    if (now - NET.lastStory > C.story * (NET.backlog > 3 ? 0.6 : 1)) { const st = netPick(); if (st) return netAir(st); }
+    if (now - NET.lastId > C.id) return stationId();
+    if (catOn("talk") && R.quips !== "off" && now - NET.lastTalk > C.talk && now - NET.lastStory > C.gap * 2) return netTalk();
+  }, 1000);
+  // 🌎 A quick trip around the league at a half-inning break (Automatic only): out, one story (two on Active), and back.
+  // (It waits for the booth to finish the half-inning's wrap-up, and is dropped if the next play comes first.)
+  setInterval(() => {
+    const B = NET.breakDue; if (!B) return;
+    if (!gameOn() || (LOG[B.id] || []).length !== B.n || Date.now() - B.at > 25000 || B.id !== radioGame() || (BS[B.id] || {}).final) { NET.breakDue = null; return; }
+    if (speaking || RQ.length) return;
+    NET.breakDue = null; netBreak(B.id, B.p);
+  }, 500);
+  function netBreak(id, p) {
+    if (R.mode !== "auto" || !newsCats() || !gameOn()) return;
+    const C = CAD[R.air] || CAD.steady, now = Date.now(), b = BS[id] || {};
+    if (now - NET.breakAt < C.brk || p.inn >= 9) return;
+    if (p.inn >= 7 && b.score && Math.abs(b.score[0] - b.score[1]) <= 2) return;   // a close game late: stay with it
+    if (now - NET.at > 30000) netRefresh();
+    const st = netPick(true); if (!st || st.cat === "talk") return;
+    NET.breakAt = now;
+    const o = { seg: true, maxAge: 50000, brk: {} };
+    nsay("p", pickFresh("tout", TRANS_OUT), o);
+    netAir(st, o);
+    if (R.air === "nonstop" && Math.random() < 0.5) { const s2 = netPick(true); if (s2 && s2.key !== st.key) netAir(s2, o); }
+    const park = (BS[id] || {}).park;
+    nsay("p", park ? fill(pickFresh("tbk", TRANS_BACK), { park }) : pickFresh("tbk0", TRANS_BACK0), o);
+  }
+
+  // ---------- The panel on the page ----------
+  setInterval(follow, 1500); follow();
+  function defaultPos(h) {
+    const tops = ["sbx-radio-launch", "sbx-skin-launch", "tk-launch", "tt-launch", "sbx-set-launch"].map((x) => document.getElementById(x)).filter((e) => e && e.offsetParent !== null).map((e) => e.getBoundingClientRect().top).filter((t) => t > 0);
+    const top = tops.length ? Math.min(...tops) : window.innerHeight - 16;
+    return { x: 16, y: Math.round(top - 10 - h) };
+  }
+  function clampPos() {
+    if (!ov.classList.contains("open")) return;
+    const r = ov.getBoundingClientRect(), w = r.width, h = Math.min(r.height, window.innerHeight - 8);
+    let x = UI.x, y = UI.y;
+    if (x == null || y == null) ({ x, y } = defaultPos(h));
+    x = Math.max(4, Math.min(window.innerWidth - w - 4, x)); y = Math.max(4, Math.min(window.innerHeight - h - 4, y));
+    ov.style.left = Math.round(x) + "px"; ov.style.top = Math.round(y) + "px";
+  }
+  function setOpen(open) { ov.classList.toggle("open", !!open); UI.open = !!open; uiSave(); if (open) { paintStage(); clampPos(); } }
+  function setMin(min) { ov.classList.toggle("min", !!min); UI.min = !!min; uiSave(); paintStage(); clampPos(); }
+  function resetPos() { UI.x = null; UI.y = null; uiSave(); clampPos(); }
+  // The launcher stacks above the kits' other buttons (SmallCast's wings call it from their own toolbar).
   const place = () => {
-    const show = !!document.getElementById("playlog");
-    if (!show) { launch.remove(); ov.classList.remove("open"); return; }
+    if (!document.body) return;
     if (!launch.isConnected) document.body.appendChild(launch);
-    if (!ov.parentNode) document.body.appendChild(ov);
+    if (!ov.parentNode) { document.body.appendChild(ov); ov.classList.toggle("min", !!UI.min); if (UI.open) setOpen(true); }
     const tops = ["sbx-skin-launch", "tk-launch", "tt-launch", "sbx-set-launch"].map((x) => document.getElementById(x)).filter(Boolean).map((e) => e.getBoundingClientRect().top).filter((t) => t > 0);
     const bottom = tops.length ? Math.round(window.innerHeight - Math.min(...tops) + 10) : 16;
-    launch.style.bottom = bottom + "px"; ov.style.bottom = bottom + 50 + "px";
+    launch.style.bottom = bottom + "px";
+    clampPos();
   };
   place(); setInterval(place, 2000);
+  window.addEventListener("resize", clampPos);
+  // Drag by the title bar (or anywhere on the folded radio bar that isn't a button).
+  let drag = null;
+  ov.addEventListener("pointerdown", (e) => {
+    const h = e.target.closest("[data-drag]"); if (!h || e.button !== 0 || e.target.closest("button, input, select, a")) return;
+    const r = ov.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, id: e.pointerId, moved: false, h };
+    try { h.setPointerCapture(e.pointerId); } catch (_) {}
+    e.preventDefault();
+  });
+  ov.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag.moved = true; ov.classList.add("drag");
+    UI.x = e.clientX - drag.dx; UI.y = e.clientY - drag.dy; clampPos();
+  });
+  const endDrag = () => { if (!drag) return; if (drag.moved) { const r = ov.getBoundingClientRect(); UI.x = Math.round(r.left); UI.y = Math.round(r.top); uiSave(); } drag = null; ov.classList.remove("drag"); };
+  ov.addEventListener("pointerup", endDrag); ov.addEventListener("pointercancel", endDrag);
+  ov.addEventListener("dblclick", (e) => { if (e.target.closest(".hd") && !e.target.closest("button")) resetPos(); });
 
-  launch.addEventListener("click", () => { ov.classList.toggle("open"); if (ov.classList.contains("open")) { place(); paintRadio(); paintStage(); } });
-  ov.addEventListener("click", (e) => {
-    if (e.target.closest(".x")) { ov.classList.remove("open"); return; }
+  launch.addEventListener("click", () => { const open = !ov.classList.contains("open"); if (open) place(); setOpen(open); if (open && UI.min) setMin(false); });
+  function onClick(e) {
     const b = e.target.closest("button"); if (!b) return;
     const seg = b.closest(".seg");
     if (seg && seg.dataset.seg === "engine") {
@@ -1552,25 +2109,79 @@
       } else if (!kEff() && was) { K.pre = null; if (prep) prepDone(); if (K.st === "failed") K.st = "off"; kStop(); }   // Standard: unload now
       paintRadio(); return;
     }
-    if (seg && ["quips", "pitches", "style", "updates", "sit", "air", "lean"].includes(seg.dataset.seg)) { R[seg.dataset.seg] = b.dataset.v; rsave(); paintRadio(); return; }
+    if (seg && ["quips", "pitches", "style", "updates", "sit", "air", "lean", "mode"].includes(seg.dataset.seg)) { R[seg.dataset.seg] = b.dataset.v; rsave(); if (seg.dataset.seg === "mode") progChanged(); paintRadio(); return; }
     const act = b.dataset.act;
+    if (act === "close") return setOpen(false);
+    if (act === "min") return setMin(true);
+    if (act === "max") return setMin(false);
+    if (act === "show") { place(); setOpen(true); setMin(false); return; }
+    if (act === "resetpos") { resetPos(); place(); setOpen(true); return; }
+    if (act === "gear") { try { document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "radio" })); } catch (_) {} return; }
+    if (act === "mute") { R.mute = !R.mute; if (!R.mute && !R.vol) R.vol = 0.8; rsave(); volNow(); paintRadio(); return; }
     if (act === "kset") { kAC(); if (K.st === "failed") K.st = "off"; kPreStart("setup"); return; }
     if (act === "kcancel") { if (K.pre) K.pre.explicit = false; if (!R.on && !prep && !testActive()) kStop(); else kPaint(); return; }
     if (act === "kretry") { K.slow = false; K.gens = []; K.note = ""; if (K.st === "failed") { K.st = "off"; K.err = ""; if (!kSetUp()) { kAC(); kPreStart("setup"); } else if (R.on) { kAC(); kStart(); } } paintRadio(); return; }
     if (act === "kcheck") { R.kgpu = null; rsave(); if (K.st === "failed") { K.st = "off"; K.err = ""; } kProbe(); paintRadio(); return; }
     if (act === "kclear") { kClear(); return; }
     if (act === "prepskip") { stdOnly = true; prepDone(); kHouse(); return; }   // this broadcast (or test) on Standard voices; the setting stays Enhanced
-    if (act === "radio") radioToggle();
+    if (act === "radio") { if (Date.now() - resumedAt < 1200) return; radioToggle(); }   // (the click that brought it back isn't also an "off")
     else if (act === "rtest") radioTest();
-  });
-  ov.addEventListener("input", (e) => {
+    else if (act === "pv") radioTest(b.dataset.ch);
+  }
+  function onInput(e) {
     const d = e.target.dataset || {};
     if (d.g) { R.guests[d.g] = e.target.checked; rsave(); kVoicesChanged(); return; }
+    if (d.cat) { R.cats[d.cat] = e.target.checked; rsave(); if (d.cat === "game") progChanged(); paintStage(); return; }
     if (d.sv) { const v = e.target.value; if (d.sv === "p") R.pbp = v; else if (d.sv === "c") R.color = v; else if (d.sv === "s") R.synthiaVoice = v; else R.gv[d.sv] = v; rsave(); paintRadio(); return; }
     if (d.ev) { R.ev[d.ev] = e.target.value; rsave(); kVoicesChanged(); paintRadio(); return; }
     const k = d.r; if (!k) return;
-    R[k] = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" ? Number(e.target.value) : e.target.value; rsave();
+    R[k] = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" ? Number(e.target.value) : e.target.value;
+    if (k === "vol") R.mute = false;
+    rsave();
+    if (k === "vol" || k === "mute") { volNow(); for (const r of document.querySelectorAll('#sbx-radio [data-r="vol"], #sbx-set [data-sbx-radio] [data-r="vol"]')) if (r !== e.target) r.value = R.vol; const m = SH() && SH().querySelector('[data-r="mute"]'); if (m) m.checked = !!R.mute; paintStage(); }
+    if (k === "keep") { if (!R.keep) kHouse(); kPaint(); }
+  }
+  function volNow() { if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} } }   // the line playing now follows the slider (Standard voices pick it up from the next line)
+  // A new mode (or Game commentary switched on or off) while on the air: the booth changes over cleanly.
+  function progChanged() {
+    if (!R.on) return;
+    const p = prog(); if (p === NET.prog) return;
+    hush();
+    if (p === "game") { NET.prog = "game"; radioIntro(); }
+    else { NET.started = 0; if (p === "") { NET.prog = ""; setCap("🎙️ Game Day: standing by for a ballgame."); } }
+    paintStage();
+  }
+  // From game to postgame on the same page (Automatic): when the game ends, the studio picks up.
+  setInterval(() => { if (R.on && NET.prog === "game" && prog() === "net" && !speaking && !RQ.length) NET.started = 0; }, 2000);
+  ov.addEventListener("click", onClick);
+  ov.addEventListener("input", onInput);
+  document.addEventListener("sbx-radio-settings", () => paintSet());
+  ov.addEventListener("keydown", (e) => { if (e.key === "Escape") setOpen(false); });
+
+  // ---------- Staying on the air as you move around SmallBall ----------
+  // The radio remembers it was on (and when, a heartbeat every 10 s). A new page brings it back at your first click or key
+  // press there, because browsers won't let a page talk before that. Within 30 minutes; later it starts off. One tab plays
+  // at a time: a tab going on the air tells the others to stop.
+  const TABK = "sbx-radio-tab", TABID = Math.random().toString(36).slice(2);
+  function claimTab() { try { localStorage.setItem(TABK, JSON.stringify({ id: TABID, at: Date.now() })); } catch (_) {} }
+  window.addEventListener("storage", (e) => {
+    if (e.key !== TABK || !e.newValue) return;
+    let v = null; try { v = JSON.parse(e.newValue); } catch (_) {}
+    if (v && v.id !== TABID && (R.on || prep === "radio")) radioOff("📻 The radio moved to your other SmallBall tab.");
+    if (v && v.id !== TABID && resumeWait) { resumeWait = false; paintStage(); }
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") ov.classList.remove("open"); });
+  setInterval(() => { if (R.on && !document.hidden) { UI.beat = Date.now(); uiSave(); } }, 10000);
+  window.addEventListener("pagehide", () => { if (R.on) { UI.beat = Date.now(); uiSave(); } });
+  function resumeCheck() {
+    if (!UI.on) return;
+    if (Date.now() - (UI.beat || 0) > 30 * 60000) { UI.on = false; uiSave(); return; }
+    const go = () => { if (!resumeWait) return; resumeWait = false; resumedAt = Date.now(); if (!R.on && !prep) radioToggle(true); else paintStage(); };
+    resumeWait = true; paintStage();
+    const ua = navigator.userActivation;
+    if (ua && ua.hasBeenActive && document.visibilityState === "visible") return go();
+    const once = () => { removeEventListener("pointerdown", once, true); removeEventListener("keydown", once, true); if (document.visibilityState === "visible") setTimeout(go, 0); };
+    addEventListener("pointerdown", once, true); addEventListener("keydown", once, true);
+  }
   paintStage();
+  setTimeout(resumeCheck, 600);
 })();
