@@ -105,6 +105,15 @@
    "h": 600
   },
   {
+   "id": "park02-the-range",
+   "park": 2,
+   "name": "The Range (League field)",
+   "by": "Slip",
+   "file": "park02-the-range.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park05-the-range",
    "park": 5,
    "name": "The Range",

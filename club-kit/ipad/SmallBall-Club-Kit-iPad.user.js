@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.62.1
+// @version      1.63.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.62.1";   // filled in by the build
+  const KIT_VERSION = "1.63.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1280,6 +1280,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range (computer editions only): Topgolf-style points for where League field balls land, in the game player. Nothing new on this edition."] },
     { v: "1.62.1", d: "Nov 30", items: ["🖼 On your computer, Gallery skins can link to their event (Holiday Ladder Park links to the Holiday Ladder). Nothing changes here on your phone or iPad."] },
     { v: "1.62.0", d: "Nov 30", items: ["💬 SmallBall's Community chat on every page: a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages. Tap it for the chat roll and a Send box, without leaving the page you're on. Team links in messages show as the club's name. Turn it off in ⚙ → Hill & tournaments."] },
     { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery (on your computer): the 🏟 Skins window has a Gallery of ready-made stadium skins, from classic clan parks to Wonderland Park and Ice Park. Nothing changes here on your phone or iPad."] },

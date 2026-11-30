@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.62.1";   // filled in by the build
+  const KIT_VERSION = "1.63.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -880,6 +880,8 @@
   // browser's storage for play.smallball.com, where the player page (skins.js) picks it up.
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const RANGE_KEY = "sbx-range"; // ⛳ The Range (range.js): Topgolf-style landing points in the game player
+  const rangeOn = () => { try { return localStorage.getItem(RANGE_KEY) === "1"; } catch (_) { return false; } };
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   function paintSkins(pop) {
     const box = pop.querySelector(".mine .skins"); if (!box) return;
@@ -915,6 +917,8 @@
       try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (_) {}
       paintSkins(pop);
     }));
+    const rtog = pop.querySelector("input[data-range-on]");
+    if (rtog) rtog.onchange = () => { try { localStorage.setItem(RANGE_KEY, rtog.checked ? "1" : "0"); } catch (_) {} };
     const tog = pop.querySelector("input[data-skins-on]");
     if (tog) tog.onchange = () => { try { localStorage.setItem(SKIN_OFF, tog.checked ? "0" : "1"); } catch (_) {} };
   }
@@ -989,6 +993,7 @@
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
+      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: League field balls in play score points for where they land (pair it with the Gallery's "The Range" League field skin)</label>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
@@ -1242,6 +1247,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range: Topgolf-style scoring in the game player at League field. Every ball in play scores points for where it first lands: 10 to 50 for the targets (the middle of each target counts double), 25 for a home run, 15 off the wall. A dot shows where it landed and a strip at the bottom keeps each team's total. Turn it on in 🏟 Skins and pick \"The Range (League field)\" skin from the Gallery to see the targets."] },
     { v: "1.62.1", d: "Nov 30", items: ["🖼 Gallery skins can link to their event: Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), and the link shows again after you pick it."] },
     { v: "1.62.0", d: "Nov 30", items: ["💬 SmallBall's Community chat on every page: a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages. Tap it for the chat roll and a Send box, without leaving the page you're on. Team links in messages show as the club's name. Turn it off in ⚙ → Hill & tournaments."] },
     { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery: open 🏟 Skins and pick the 🖼 Gallery tab for ready-made stadium skins, 24 to start, from classic XsT, KSI, TUS, PVT and SB Devils parks to the new Wonderland Park and Ice Park. Filter by park, then one click on Use this puts it on that park. New skins show up there without updating the kit."] },

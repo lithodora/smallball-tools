@@ -337,6 +337,12 @@ STADIUM SKINS (computer editions)
   Browse them all at https://slipnsliders.github.io/smallball-tools/skins/
   How it works: the player loads each park's picture when a game opens; the kit's small skins.js file
   hands it your image instead for that park. It changes nothing else and sends nothing.
+  ⛳ THE RANGE (new in 1.63.0): Topgolf scoring at League field. Tick "⛳ Range scoring" in the same window and
+  every ball put in play at League field scores points for where it first lands: 10 to 50 for the targets (the
+  bullseye in the middle of each counts double), 25 for a home run, 15 off the wall, 0 for a foul or a miss. A
+  dot marks the landing spot with "+30" (or whatever it scored), and a strip at the bottom keeps each team's total
+  for the game. Use the Gallery's "The Range (League field)" skin to see the targets. It reads the ball's flight
+  from the game player and touches nothing.
 
 ⛰️ HOLD THE HILL CARD (new in 1.32.0)
 If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),
