@@ -43,6 +43,23 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
 .note{color:var(--muted);font-size:14px}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0}
 .how div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-size:14px}
+.jump{display:none}
+/* phones: a small preview pinned at the top, the controls scroll under it, chips jump between sections */
+@media (max-width:900px){
+  .stage{top:0;z-index:20;padding:8px;border-radius:0 0 14px 14px;margin:0 -4px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .stage .view{max-width:min(100%,calc(26vh * 4 / 3));margin:0 auto}
+  .acts{gap:6px;margin-top:8px;justify-content:center;flex-wrap:nowrap}
+  .acts .btn{min-height:40px;padding:0 11px;font-size:13.5px;white-space:nowrap}
+  .acts label.checks{display:none}
+  #info{display:none}
+  .stage .jump{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:8px -8px 0;padding:0 8px 2px;scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .stage .jump a{flex:none;font:700 13px Barlow,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;background:#0f172a}
+  .stage .jump a.on{background:var(--gold);border-color:var(--gold);color:#1a1400}
+  .panel h2{scroll-margin-top:var(--stageH,300px)}
+  .row{grid-template-columns:96px 1fr}
+  .ghero p{font-size:16px}
+}
 .how b{display:block;font:800 19px "Barlow Condensed",sans-serif;color:var(--gold)}
 </style></head>
 <body><div class="seam"></div>
@@ -59,24 +76,20 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
     <div class="acts">
       <button class="btn go" id="dl" type="button">⬇ Download skin</button>
       <button class="btn" id="shuffle" type="button">🎲 Shuffle</button>
-      <button class="btn" id="share" type="button">🔗 Copy link to this design</button>
+      <button class="btn" id="share" type="button">🔗 Share link</button>
       <label class="checks"><input type="checkbox" id="showov"> Show the stencil lines</label>
     </div>
     <p class="note" id="info"></p>
-    <div class="how">
-      <div><b>1 · Download</b>Saves the picture at the park's exact size.</div>
-      <div><b>2 · 🏟 Skins</b>In SmallBall with the <a href="../../club-kit/">Club Kit</a>, open 🏟 Skins and click <b style="display:inline;font:inherit;color:inherit">Choose image</b> on the park.</div>
-      <div><b>3 · Share it</b>Proud of it? Post it in the 🏟 Skin Submissions thread on the SmallBall Discord for the Gallery.</div>
-    </div>
+    <div class="jump" id="jump" role="navigation" aria-label="Jump to a section"></div>
   </div>
   <div class="panel" id="ctl">
-    <h2>Start from</h2>
+    <h2 id="sec-start-from">Start from</h2>
     <div class="row"><label for="park">Park</label><select id="park"></select></div>
     <div class="row"><label for="preset">Look</label><select id="preset"></select></div>
-    <h2>Colors</h2>
+    <h2 id="sec-colors">Colors</h2>
     <div class="row"><label for="palette">Palette</label><select id="palette"></select></div>
     <div class="row"><label>Custom</label><div class="cols"><input type="color" id="c1" title="Main color"><input type="color" id="c2" title="Second color"><input type="color" id="c3" title="Accent"><input type="color" id="c4" title="Dark"></div></div>
-    <h2>Outfield</h2>
+    <h2 id="sec-outfield">Outfield</h2>
     <div class="row"><label for="wall">Wall</label><select id="wall"></select></div>
     <div class="row"><label for="s1">Wall signs</label><input type="text" id="s1" maxlength="24" placeholder="Sign 1"></div>
     <div class="row"><label for="s2"></label><input type="text" id="s2" maxlength="24" placeholder="Sign 2"></div>
@@ -88,20 +101,20 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
     <div class="row"><label for="board">Scoreboard</label><select id="board"></select></div>
     <div class="row"><label for="towers">Light towers</label><select id="towers"></select></div>
     <div class="checks"><label><input type="checkbox" data-x="distances"> Distance numbers on the wall</label></div>
-    <h2>Beyond the wall</h2>
+    <h2 id="sec-beyond-the-wall">Beyond the wall</h2>
     <div class="row"><label for="sky">Sky</label><select id="sky"></select></div>
     <div class="row"><label for="backdrop">Scenery</label><select id="backdrop"></select></div>
     <div class="checks"><label><input type="checkbox" data-x="blimp"> Blimp</label><label><input type="checkbox" data-x="balloons"> Hot air balloons</label><label><input type="checkbox" data-x="birds"> Birds</label><label><input type="checkbox" data-x="rainbow"> Rainbow</label></div>
     <div class="row"><label for="weather">Weather</label><select id="weather"></select></div>
     <div class="row"><label for="plane">Plane banner</label><input type="text" id="plane" maxlength="28" placeholder="Words on a banner behind a plane"></div>
     <div class="row"><label for="blimp">Blimp says</label><input type="text" id="blimp" maxlength="16" placeholder="SmallBall"></div>
-    <h2>Crowd</h2>
+    <h2 id="sec-crowd">Crowd</h2>
     <div class="row"><label for="stands">Stands</label><select id="stands"></select></div>
     <div class="row"><label for="hats">Hats</label><select id="hats"></select></div>
     <div class="row"><label for="seats">Seats</label><select id="seats"></select></div>
     <div class="checks"><label><input type="checkbox" data-x="wave"> Doing the wave</label><label><input type="checkbox" data-x="crowdsigns"> Fans with signs</label></div>
     <div class="row"><label for="crowd">How full</label><input type="range" id="crowd" min="0.2" max="1" step="0.02" value="0.82"></div>
-    <h2>Field</h2>
+    <h2 id="sec-field">Field</h2>
     <div class="row"><label for="grassPick">Grass</label><div class="pair"><select id="grassPick"></select><input type="color" id="grass" value="#4a9a3e" title="Grass color"></div></div>
     <div class="row"><label for="mow">Mowing</label><select id="mow"></select></div>
     <div class="row"><label for="diamond">Diamond</label><select id="diamond"></select></div>
@@ -111,19 +124,24 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
     <div class="checks"><label><input type="checkbox" data-x="ondeck"> On-deck circles</label><label><input type="checkbox" data-x="bullpens"> Bullpens</label><label><input type="checkbox" data-x="shadow"> Afternoon shadow</label></div>
     <div class="row"><label for="logo">Field logo</label><input type="text" id="logo" maxlength="18" placeholder="Words on the grass"></div>
     <div class="row"><label for="logoAt">Logo spot</label><div class="pair" style="grid-template-columns:1fr 1fr"><select id="logoAt"></select><select id="logoStyle"></select></div></div>
-    <h2>Your own pictures</h2>
+    <h2 id="sec-your-own-pictures">Your own pictures</h2>
     <label class="drop" for="upload">➕ Add a picture (PNG with a see-through background works best)<input type="file" id="upload" accept="image/*" hidden></label>
     <p class="note">Your pictures stay on your device. Put them on the wall, flat on the grass, behind the wall as scenery, or up in the sky.</p>
     <div id="layers"></div>
-    <h2>Community parts</h2>
+    <h2 id="sec-community-parts">Community parts</h2>
     <p class="note">Made by SmallBall players. Tap one to add it, then move it around.</p>
     <div class="parts" id="parts"></div>
     <p class="note">Made something good? Post it in the 🏟 Skin Submissions thread on the SmallBall Discord: the picture, what it's called, where it goes (wall sign, field logo, scenery or sky) and your name. PNG with a see-through background, at least 400 px wide. Original art only: no real team or sponsor logos.</p>
-    <h2>Extras</h2>
+    <h2 id="sec-extras">Extras</h2>
     <div class="checks"><label><input type="checkbox" id="lights"> Night lights</label><label><input type="checkbox" data-x="lights"> String lights</label><label><input type="checkbox" data-x="snow"> Falling snow</label><label><input type="checkbox" data-x="fireworks"> Fireworks</label><label><input type="checkbox" data-x="flags"> Pennant flags</label><label><input type="checkbox" data-x="confetti"> Confetti</label></div>
     <p class="note" style="margin-top:14px">Keep it original: no real team names, sponsor logos or famous characters if you'd like it in the Gallery.</p>
   </div>
 </div>
+<div class="how">
+      <div><b>1 · Download</b>Saves the picture at the park's exact size.</div>
+      <div><b>2 · 🏟 Skins</b>In SmallBall with the <a href="../../club-kit/">Club Kit</a>, open 🏟 Skins and click <b style="display:inline;font:inherit;color:inherit">Choose image</b> on the park.</div>
+      <div><b>3 · Share it</b>Proud of it? Post it in the 🏟 Skin Submissions thread on the SmallBall Discord for the Gallery.</div>
+    </div>
 </div>
 <footer><div class="wrap">Fan-made and unofficial. Colors from the Gallery's clan parks; every skin is drawn fresh. · <a href="../">🖼 Skin Gallery</a></div></footer>
 <!-- bump ?v= whenever builder.js / parks.js / palettes.js change, so browsers do not keep an old copy -->
@@ -205,7 +223,7 @@ $("layers").addEventListener("click",e=>{const b=e.target.closest("[data-rm]"); 
 $("upload").addEventListener("change",async e=>{e.stopPropagation(); const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f);
   try{await addLayer({src:url,name:f.name.replace(/\.[^.]+$/,""),kind:"sign",mine:true});}catch(_){alert("That picture didn't open. Try a PNG or JPG.");} e.target.value="";});
 fetch("parts/parts.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{PARTS=list;
-  $("parts").innerHTML=list.map(p=>`<button type="button" class="part" data-part="${p.id}" title="${p.name} · by ${p.by}"><img src="parts/${p.file}" alt="" loading="lazy">${p.name}<small>by ${p.by}</small></button>`).join("");
+  $("parts").innerHTML=list.map(p=>`<button type="button" class="part" data-part="${p.id}" title="${p.name} · by ${p.by}"><img src="parts/${p.file}" alt="">${p.name}<small>by ${p.by}</small></button>`).join("");
   if(pendingParts) pendingParts.forEach(addPart);}).catch(()=>{$("parts").innerHTML='<p class="note">Community parts didn\'t load. Try again in a bit.</p>';});
 function addPart(o){const p=PARTS.find(x=>x.id===o.id); if(!p) return; const x={src:"parts/"+p.file,name:p.name,part:p.id,kind:o.kind||p.kind}; ["along","up","size"].forEach(k=>{if(o[k]!=null&&!isNaN(o[k])) x[k]=o[k];}); if(o.mowed) x.mowed=true; addLayer(x);}
 $("parts").addEventListener("click",e=>{const b=e.target.closest("[data-part]"); if(b) addPart({id:b.dataset.part});});
@@ -243,6 +261,14 @@ const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"
 function fileName(r){const name=$("s1").value||$("preset").value; return `park${String(r.park).padStart(2,"0")}-${slug(name)}.jpg`;}
 $("ctl").addEventListener("input",e=>{ if(e.target.id==="preset"){applyPreset(e.target.value)} if(e.target.id==="palette"&&e.target.value!=="custom") setPalBoxes(e.target.value); if(/^c\d$/.test(e.target.id)) $("palette").value="custom"; if(e.target.id==="grassPick"&&e.target.value!=="custom") $("grass").value=e.target.value; if(e.target.id==="grass") $("grassPick").value="custom"; later();});
 // 🔗 share: every control goes in the link, so the same design opens for whoever gets it
+// jump chips (phones): one per section; the current one lights up as you scroll
+(()=>{const hs=[...document.querySelectorAll("#ctl h2[id]")], nav=$("jump"), short={"Start from":"Start","Beyond the wall":"Sky & scenery","Your own pictures":"Your pictures","Community parts":"Parts"};
+  nav.innerHTML=hs.map(h=>`<a href="#${h.id}" data-for="${h.id}">${short[h.textContent]||h.textContent}</a>`).join("");
+  nav.addEventListener("click",e=>{const a=e.target.closest("a"); if(!a) return; e.preventDefault(); document.getElementById(a.dataset.for).scrollIntoView({behavior:"smooth",block:"start"});});
+  const stage=document.querySelector(".stage"), setH=()=>document.documentElement.style.setProperty("--stageH",(stage.offsetHeight+10)+"px"); setH(); addEventListener("resize",setH);
+  let tick=0; addEventListener("scroll",()=>{if(tick) return; tick=requestAnimationFrame(()=>{tick=0; const y=stage.getBoundingClientRect().bottom+90; let cur=hs[0]; hs.forEach(h=>{if(h.getBoundingClientRect().top<=y) cur=h;});
+    nav.querySelectorAll("a").forEach(a=>{const on=a.dataset.for===cur.id; if(on!==a.classList.contains("on")){a.classList.toggle("on",on); if(on) a.scrollIntoView({inline:"center",block:"nearest"});}});});},{passive:true});
+})();
 const CTL=()=>[...document.querySelectorAll("#ctl select,#ctl input")].filter(el=>(el.id||el.dataset.x)&&el.type!=="file");
 function stateToHash(){const q=new URLSearchParams(); q.set("park",$("park").value); q.set("seed",seed);
   const ps=LAYERS.filter(L=>L.part).map(L=>[L.part,L.kind,L.along,L.up,L.size,L.mowed?1:0].join("~")); if(ps.length) q.set("parts",ps.join("!")); CTL().forEach(el=>{const k=el.id||"x-"+el.dataset.x; q.set(k,el.type==="checkbox"?(el.checked?"1":"0"):el.value)}); return "#"+q.toString();}
@@ -250,7 +276,7 @@ function hashToState(h){const q=new URLSearchParams(h.replace(/^#/,"")); if(!q.h
   if(q.get("parts")) pendingParts=q.get("parts").split("!").map(t=>{const [id,kind,a,u,sz,m]=t.split("~"); return {id,kind,along:+a,up:+u,size:+sz,mowed:m==="1"};});
   return true;}
 $("share").onclick=async()=>{if(LAYERS.some(L=>L.mine)) $("info").textContent="Heads up: your own pictures aren't in the link (they stay on your device). Community parts are.";
-  const url=location.href.split("#")[0]+stateToHash(); history.replaceState(null,"",url); try{await navigator.clipboard.writeText(url); $("share").textContent="✓ Link copied";}catch(_){ $("share").textContent="✓ Link is in the address bar";} setTimeout(()=>$("share").textContent="🔗 Copy link to this design",2500);};
+  const url=location.href.split("#")[0]+stateToHash(); history.replaceState(null,"",url); try{await navigator.clipboard.writeText(url); $("share").textContent="✓ Link copied";}catch(_){ $("share").textContent="✓ Link is in the address bar";} setTimeout(()=>$("share").textContent="🔗 Share link",2500);};
 $("shuffle").onclick=()=>{seed=(Math.random()*1e9)|0;draw()};
 $("showov").onchange=()=>{$("ov").hidden=!$("showov").checked};
 $("dl").onclick=()=>{const r=recipe(); const a=document.createElement("a"); a.download=fileName(r); a.href=$("cv").toDataURL("image/jpeg",0.92); a.click();};
