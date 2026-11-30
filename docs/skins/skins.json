@@ -2,69 +2,6 @@
  "updated": "2026-11-30",
  "skins": [
   {
-   "id": "park02-bluechip",
-   "park": 2,
-   "name": "Bluechip",
-   "by": "Classic",
-   "file": "park02-bluechip.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park02-sb-park",
-   "park": 2,
-   "name": "SB Park",
-   "by": "Classic",
-   "file": "park02-sb-park.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park02-devils-world",
-   "park": 2,
-   "name": "Devils World",
-   "by": "SB Devils",
-   "file": "park02-devils-world.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park02-xst-league-1",
-   "park": 2,
-   "name": "XsT League I",
-   "by": "XsT",
-   "file": "park02-xst-league-1.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park02-xst-league-2",
-   "park": 2,
-   "name": "XsT League II",
-   "by": "XsT",
-   "file": "park02-xst-league-2.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park02-montel",
-   "park": 2,
-   "name": "Montel",
-   "by": "Classic",
-   "file": "park02-montel.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park02-oafopia",
-   "park": 2,
-   "name": "Oafopia",
-   "by": "Classic",
-   "file": "park02-oafopia.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
    "id": "park02-alkire-field",
    "park": 2,
    "name": "Alkire Field",
@@ -74,11 +11,38 @@
    "h": 600
   },
   {
+   "id": "park02-bluechip",
+   "park": 2,
+   "name": "Bluechip",
+   "by": "Classic",
+   "file": "park02-bluechip.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-bluechip-remastered",
+   "park": 2,
+   "name": "Bluechip Remastered",
+   "by": "Classic · remastered by slipnsliders",
+   "file": "park02-bluechip-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park02-charge-the-court",
    "park": 2,
    "name": "Charge the Court",
    "by": "Classic · slipnsliders",
    "file": "park02-charge-the-court.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-devils-world",
+   "park": 2,
+   "name": "Devils World",
+   "by": "SB Devils",
+   "file": "park02-devils-world.jpg",
    "w": 800,
    "h": 600
   },
@@ -96,11 +60,101 @@
    }
   },
   {
+   "id": "park02-montel",
+   "park": 2,
+   "name": "Montel",
+   "by": "Classic",
+   "file": "park02-montel.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-montel-remastered",
+   "park": 2,
+   "name": "Montel Remastered",
+   "by": "Classic · remastered by slipnsliders",
+   "file": "park02-montel-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-oafopia",
+   "park": 2,
+   "name": "Oafopia",
+   "by": "Classic",
+   "file": "park02-oafopia.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-oafopia-remastered",
+   "park": 2,
+   "name": "Oafopia Remastered",
+   "by": "Classic · remastered by slipnsliders",
+   "file": "park02-oafopia-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-sb-park",
+   "park": 2,
+   "name": "SB Park",
+   "by": "Classic",
+   "file": "park02-sb-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-sb-park-remastered",
+   "park": 2,
+   "name": "SB Park Remastered",
+   "by": "Classic · remastered by slipnsliders",
+   "file": "park02-sb-park-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park02-the-range",
    "park": 2,
    "name": "The Range (League field)",
    "by": "Slip",
    "file": "park02-the-range.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-xst-league-1",
+   "park": 2,
+   "name": "XsT League I",
+   "by": "XsT",
+   "file": "park02-xst-league-1.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-xst-league-1-remastered",
+   "park": 2,
+   "name": "XsT League I Remastered",
+   "by": "XsT · remastered by slipnsliders",
+   "file": "park02-xst-league-1-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-xst-league-2",
+   "park": 2,
+   "name": "XsT League II",
+   "by": "XsT",
+   "file": "park02-xst-league-2.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-xst-league-2-remastered",
+   "park": 2,
+   "name": "XsT League II Remastered",
+   "by": "XsT · remastered by slipnsliders",
+   "file": "park02-xst-league-2-remastered.jpg",
    "w": 800,
    "h": 600
   },
@@ -123,15 +177,6 @@
    "h": 600
   },
   {
-   "id": "park05-the-range",
-   "park": 5,
-   "name": "Long Range (World Park)",
-   "by": "Slip",
-   "file": "park05-the-range.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
    "id": "park05-out-of-this-world",
    "park": 5,
    "name": "Out of This World Park",
@@ -141,11 +186,20 @@
    "h": 600
   },
   {
-   "id": "park06-ksi-dome",
+   "id": "park05-the-range",
+   "park": 5,
+   "name": "Long Range (World Park)",
+   "by": "Slip",
+   "file": "park05-the-range.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park06-gateway-park",
    "park": 6,
-   "name": "KSI Dome",
-   "by": "KSI",
-   "file": "park06-ksi-dome.jpg",
+   "name": "Gateway Park",
+   "by": "ISO",
+   "file": "park06-gateway-park.jpg",
    "w": 800,
    "h": 600
   },
@@ -155,6 +209,15 @@
    "name": "KSI",
    "by": "KSI",
    "file": "park06-ksi.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park06-ksi-dome",
+   "park": 6,
+   "name": "KSI Dome",
+   "by": "KSI",
+   "file": "park06-ksi-dome.jpg",
    "w": 800,
    "h": 600
   },
@@ -177,24 +240,6 @@
    "h": 600
   },
   {
-   "id": "park06-gateway-park",
-   "park": 6,
-   "name": "Gateway Park",
-   "by": "ISO",
-   "file": "park06-gateway-park.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park07-xst-yard",
-   "park": 7,
-   "name": "XsT Yard",
-   "by": "XsT",
-   "file": "park07-xst-yard.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
    "id": "park07-devils-yard",
    "park": 7,
    "name": "Devils Yard",
@@ -204,11 +249,29 @@
    "h": 600
   },
   {
+   "id": "park07-devils-yard-remastered",
+   "park": 7,
+   "name": "Devils Yard Remastered",
+   "by": "SB Devils · remastered by slipnsliders",
+   "file": "park07-devils-yard-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park07-pvt-brickyard",
    "park": 7,
    "name": "PVT Brickyard",
    "by": "PVT",
    "file": "park07-pvt-brickyard.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park07-xst-yard",
+   "park": 7,
+   "name": "XsT Yard",
+   "by": "XsT",
+   "file": "park07-xst-yard.jpg",
    "w": 800,
    "h": 600
   },
@@ -231,11 +294,29 @@
    "h": 600
   },
   {
+   "id": "park08-devil-alice-remastered",
+   "park": 8,
+   "name": "Devil Alice Remastered",
+   "by": "SB Devils · remastered by slipnsliders",
+   "file": "park08-devil-alice-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park08-devils-alice",
    "park": 8,
    "name": "Devils Alice",
    "by": "SB Devils",
    "file": "park08-devils-alice.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park08-devils-alice-remastered",
+   "park": 8,
+   "name": "Devils Alice Remastered",
+   "by": "SB Devils · remastered by slipnsliders",
+   "file": "park08-devils-alice-remastered.jpg",
    "w": 800,
    "h": 600
   },
@@ -294,24 +375,6 @@
    "h": 600
   },
   {
-   "id": "park12-xst-ocean-1",
-   "park": 12,
-   "name": "XsT Ocean I",
-   "by": "XsT · Jon2s Series",
-   "file": "park12-xst-ocean-1.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
-   "id": "park12-xst-ocean-2",
-   "park": 12,
-   "name": "XsT Ocean II",
-   "by": "XsT · Jon2s Series",
-   "file": "park12-xst-ocean-2.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
    "id": "park12-ice-park",
    "park": 12,
    "name": "Ice Park",
@@ -330,11 +393,47 @@
    "h": 600
   },
   {
-   "id": "park13-starlight-park",
-   "park": 13,
-   "name": "Starlight Park",
-   "by": "Defender [TUS]",
-   "file": "park13-starlight-park.jpg",
+   "id": "park12-pvt-ocean-remastered",
+   "park": 12,
+   "name": "PVT Ocean Remastered",
+   "by": "PVT · remastered by slipnsliders",
+   "file": "park12-pvt-ocean-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park12-xst-ocean-1",
+   "park": 12,
+   "name": "XsT Ocean I",
+   "by": "XsT · Jon2s Series",
+   "file": "park12-xst-ocean-1.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park12-xst-ocean-1-remastered",
+   "park": 12,
+   "name": "XsT Ocean I Remastered",
+   "by": "XsT · Jon2s Series · remastered by slipnsliders",
+   "file": "park12-xst-ocean-1-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park12-xst-ocean-2",
+   "park": 12,
+   "name": "XsT Ocean II",
+   "by": "XsT · Jon2s Series",
+   "file": "park12-xst-ocean-2.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park12-xst-ocean-2-remastered",
+   "park": 12,
+   "name": "XsT Ocean II Remastered",
+   "by": "XsT · Jon2s Series · remastered by slipnsliders",
+   "file": "park12-xst-ocean-2-remastered.jpg",
    "w": 800,
    "h": 600
   },
@@ -344,6 +443,33 @@
    "name": "Old Time",
    "by": "Classic",
    "file": "park13-old-time.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park13-old-time-remastered",
+   "park": 13,
+   "name": "Old Time Remastered",
+   "by": "Classic · remastered by slipnsliders",
+   "file": "park13-old-time-remastered.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park13-starlight-park",
+   "park": 13,
+   "name": "Starlight Park",
+   "by": "Defender [TUS]",
+   "file": "park13-starlight-park.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park13-starlight-park-remastered",
+   "park": 13,
+   "name": "Starlight Park Remastered",
+   "by": "Defender [TUS] · remastered by slipnsliders",
+   "file": "park13-starlight-park-remastered.jpg",
    "w": 800,
    "h": 600
   }
