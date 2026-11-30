@@ -357,6 +357,11 @@
       const [fw, ff, up] = fontOf(R), tt = up ? t.toUpperCase() : t;
       fitText(x, tt, sw - 6, sh - 6, ff, fw); x.fillStyle = css(fg); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(tt, cx, sy + sh / 2 + 1);
     });
+    // your own pictures on the wall
+    layersOf(R, "sign").forEach((L) => {
+      const h = Hd * (0.35 + 0.55 * L.size), w = h * L.img.width / L.img.height, cx = Math.max(w / 2, Math.min(Wd - w / 2, L.along * Wd));
+      x.drawImage(L.img, cx - w / 2, (Hd - h) / 2 + Hd * 0.04, w, h);
+    });
     // a light at the foot
     x.fillStyle = "rgba(0,0,0,0.25)"; x.fillRect(0, Hd - 3, Wd, 3);
     return c;
@@ -436,6 +441,37 @@
     ctx.save(); poly(ctx, G.fair); ctx.clip(); ctx.strokeStyle = "rgba(0,0,0,0.14)"; ctx.lineWidth = 8; ctx.filter = "blur(3px)";
     ctx.beginPath(); P.wall.forEach((w, i) => (i ? ctx.lineTo(w[0], w[1] + 2) : ctx.moveTo(w[0], w[1] + 2))); ctx.stroke(); ctx.filter = "none"; ctx.restore();
     ctx.restore();
+  }
+
+  // ---------- your own pictures (layers) ----------
+  // recipe.layers: [{ kind: "sign" | "field" | "scenery" | "sky", img (loaded image or canvas), along 0-1, up 0-1, size 0-1 }]
+  const layersOf = (R, kind) => (R.layers || []).filter((L) => L && L.kind === kind && L.img && L.img.width && L.img.height)
+    .map((L) => Object.assign({ along: 0.5, up: 0.5, size: 0.5 }, L));
+  function drawScenery(ctx, G, R) {
+    layersOf(R, "scenery").forEach((L) => {
+      const w = G.W * (0.25 + 0.95 * L.size), h = w * L.img.height / L.img.width, cx = L.along * G.W;
+      const by = G.horizon(cx) + 6 - L.up * 120;
+      ctx.drawImage(L.img, cx - w / 2, by - h, w, h);
+    });
+  }
+  function drawSkyLayers(ctx, G, R) {
+    layersOf(R, "sky").forEach((L) => {
+      const h = 24 + 180 * L.size, w = h * L.img.width / L.img.height, cx = L.along * G.W, cy = 8 + h / 2 + (1 - L.up) * G.H * 0.3;
+      ctx.drawImage(L.img, cx - w / 2, cy - h / 2, w, h);
+    });
+  }
+  function drawFieldLayers(ctx, G, R) {
+    const { P, U, V } = G, k = 1 / (90 * Math.SQRT2);
+    layersOf(R, "field").forEach((L) => {
+      const far = (G.cf[0] + G.cf[1]) / 2 * 0.9, d = 0.62 + (far - 0.62) * L.up;   // from behind the mound out to near the wall
+      const wFt = 16 + 150 * L.size, hFt = wFt * L.img.height / L.img.width, off = (L.along - 0.5) * 160;
+      ctx.save(); poly(ctx, G.foul); ctx.clip();
+      ctx.setTransform(U[0] * SS, U[1] * SS, V[0] * SS, V[1] * SS, P.home[0] * SS, P.home[1] * SS);
+      ctx.transform(k, -k, -k, -k, d, d);
+      ctx.globalAlpha = L.mowed ? 0.35 : 1;
+      ctx.drawImage(L.img, off - wFt / 2, -hFt / 2, wFt, hFt);
+      ctx.restore();
+    });
   }
 
   // words painted (or mowed) into the grass, lying flat on the field
@@ -545,9 +581,12 @@
     drawSky(ctx, G, R, rnd);
     drawSkyExtras(ctx, G, R, rnd);
     drawBackdrop(ctx, G, R, rnd);
+    drawScenery(ctx, G, R);
+    drawSkyLayers(ctx, G, R);
     drawStands(ctx, G, R, rnd);
     drawField(ctx, G, R, rnd);
     drawFieldLogo(ctx, G, R);
+    drawFieldLayers(ctx, G, R);
     drawWall(ctx, G, R, rnd);
     drawPoles(ctx, G, R);
     drawExtras(ctx, G, R, rnd);
@@ -558,5 +597,5 @@
     return out;
   }
 
-  root.SkinBuilder = { render, version: "0.2" };
+  root.SkinBuilder = { render, version: "0.3" };
 })(typeof window !== "undefined" ? window : self);

@@ -1,0 +1,9 @@
+[
+ {"id": "hold-the-hill", "name": "Hold the Hill badge", "by": "SmallBall ToolKits", "file": "hold-the-hill.png", "kind": "field"},
+ {"id": "crossed-bats", "name": "Crossed bats badge", "by": "SmallBall ToolKits", "file": "crossed-bats.png", "kind": "field"},
+ {"id": "hit-it-here", "name": "Hit It Here sign", "by": "SmallBall ToolKits", "file": "hit-it-here.png", "kind": "sign"},
+ {"id": "concessions", "name": "Hot dogs & peanuts sign", "by": "SmallBall ToolKits", "file": "concessions.png", "kind": "sign"},
+ {"id": "sbtc-pennant", "name": "SBTC pennant", "by": "SmallBall ToolKits", "file": "sbtc-pennant.png", "kind": "sign"},
+ {"id": "smiling-moon", "name": "Smiling moon", "by": "SmallBall ToolKits", "file": "smiling-moon.png", "kind": "sky"},
+ {"id": "mountain-peaks", "name": "Jagged mountain peaks", "by": "SmallBall ToolKits", "file": "mountain-peaks.png", "kind": "scenery"}
+]
