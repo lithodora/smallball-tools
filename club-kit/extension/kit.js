@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.68.2";   // filled in by the build
+  const KIT_VERSION = "1.69.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1041,7 +1041,7 @@
         const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
         localStorage.setItem(SKIN_KEY, JSON.stringify(all));
         paintSkins(pop); await paintGallery(pop);
-        msg(`${k.name} is now your ${PARKS[k.park]}. Open a game there to see it.`);
+        msg(`${k.name} is now your ${PARKS[k.park]}. ${/^park(02-the-range|05-the-range|11-jurassic-darts)$/.test(k.id) ? "It's a Fun mode skin, so it shows up in exhibition games there (league games keep the usual park)." : "Open a game there to see it."}`);
         const l = galLink(k), m = box.querySelector(".skmsg");
         if (l && m) { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label + " ↗"; m.append(" ", a); }
       } catch (e) {
@@ -1062,7 +1062,7 @@
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
-      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: balls in play score points for where they land, at League field ("The Range" skin in the Gallery), World Park ("Long Range") and Jurassic Park (🎯 "Jurassic Darts", played as 301)</label>
+      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: balls in play score points for where they land, at League field ("The Range" skin in the Gallery), World Park ("Long Range") and Jurassic Park (🎯 "Jurassic Darts", played as 301). Exhibition games only: the fun skins show up only there too</label>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
@@ -1316,6 +1316,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.69.0", d: "Nov 30", items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
     { v: "1.68.2", d: "Nov 30", items: ["💬 Community chat fixes: the chat window looks right on every page (it showed up unstyled unless you had opened a game first), and giveaways show as cards (\"🎟 Quick Train: Pitching — grabbed by …\") instead of [[DROP]] codes."] },
     { v: "1.68.1", d: "Nov 30", items: ["🖼 Shared club logos: on your own club page, set a logo and tap 📤 Share with everyone. Every Club Kit user sees it next to your club's name (standings, schedules, club pages). Logos other people shared show up for you too. Turn it off in ⚙ Settings → Club pages."] },
     { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards: every game played at League field, World Park and Jurassic Park is scored on the website, with best games, club standings and bullseyes. The 🏆 on the fun-mode strip in the game player opens them."] },

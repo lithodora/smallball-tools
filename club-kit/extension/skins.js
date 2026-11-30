@@ -3,6 +3,10 @@
 // (/parks/8/art.jpg); before that they were built into the page as JPEGs. When it loads a park's picture and
 // you've saved a skin for that park in the Club Kit (🏟 Skins), this hands the player your image instead.
 // Nothing is sent anywhere: skins live in this browser only.
+// Fun-mode skins (The Range, Long Range, Jurassic Darts) only show in exhibition games (and practice), like the
+// ⛳ Fun modes themselves; in BigLeague / ProLeague games the park looks as usual. To tell which kind of game it
+// is, this asks the site for the game (/games/<id>, the same thing the player loads) and holds the park picture
+// until the answer comes back (at most 4 seconds; no answer = the usual park).
 (() => {
   let skins = {};
   try {
@@ -13,6 +17,24 @@
   const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
   if (!desc || !desc.set) return;
   let txt = null;
+  const FUN = /^park(02-the-range|05-the-range|11-jurassic-darts)$/;
+  const isFun = (s) => !!(s && (s.fun || FUN.test(s.gal || "")));
+  let gid = null; try { gid = new URLSearchParams(location.search).get("watch"); } catch (_) {}
+  let kind = gid ? null : "practice", waiters = [];   // null = still asking
+  const funOk = () => kind === "exhibition" || kind === "practice";
+  const done = (k) => {
+    if (kind !== null) return; kind = k;
+    if (k !== "?") try { sessionStorage.setItem("sbx-gkind-" + gid, k); } catch (_) {}
+    const w = waiters; waiters = []; w.forEach((f) => { try { f(); } catch (_) {} });
+  };
+  if (kind === null) {
+    try { kind = sessionStorage.getItem("sbx-gkind-" + gid); } catch (_) {}
+    if (kind === null && Object.values(skins).some(isFun)) {
+      fetch("/games/" + encodeURIComponent(gid), { headers: { Accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : {})).then((j) => done(String((j && j.kind) || "?"))).catch(() => done("?"));
+      setTimeout(() => done("?"), 4000);
+    }
+  }
   // Which park a built-in picture belongs to: find it in the page's own script and read the park number
   // written just before it ({2:"data:image/jpeg…", 3:"…", …}).
   function parkOf(v) {
@@ -37,7 +59,12 @@
         const m = /\/parks\/(\d{1,2})\/art\.(?:jpe?g|png|webp)(?:[?#].*)?$/i.exec(v) || /(?:^|\/)park(\d{1,2})(?:-hi)?\.jpe?g(?:[?#].*)?$/i.exec(v);
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
-        if (id && skins[id] && skins[id].src) v = skins[id].src;
+        const s = id && skins[id];
+        if (s && s.src) {
+          if (!isFun(s)) v = s.src;
+          else if (kind === null) { const el = this, orig = v; waiters.push(() => desc.set.call(el, funOk() ? s.src : orig)); return; }
+          else if (funOk()) v = s.src;
+        }
       }
       desc.set.call(this, v);
     }

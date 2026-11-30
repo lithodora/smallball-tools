@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fun Modes Leaderboards · SmallBall ToolKits</title>
-<meta name="description" content="⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts: leaderboards for every SmallBall game played at League field, World Park and Jurassic Park.">
-<meta property="og:title" content="SmallBall Fun Modes Leaderboards"><meta property="og:description" content="Topgolf at League field and World Park, darts 301 at Jurassic Park. Every game scored.">
+<meta name="description" content="⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts: leaderboards for every SmallBall exhibition game played at League field, World Park and Jurassic Park.">
+<meta property="og:title" content="SmallBall Fun Modes Leaderboards"><meta property="og:description" content="Topgolf at League field and World Park, darts 301 at Jurassic Park. Every exhibition game scored.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/site.css">
 <style>
 .ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
@@ -39,7 +39,7 @@ td.rk{color:var(--muted);width:2em}
 <div class="wrap">
 <section class="ghero">
 <h1>🏆 Fun Modes</h1>
-<p>Every SmallBall game played at League field, World Park and Jurassic Park gets scored for where its balls land: Topgolf targets at the first two, darts 301 at Jurassic. Your club is already on here if it played there. Nothing to sign up for.</p>
+<p>Every SmallBall exhibition game played at League field, World Park and Jurassic Park gets scored for where its balls land: Topgolf targets at the first two, darts 301 at Jurassic. Your club is already on here if it played there. Nothing to sign up for.</p>
 <p class="sub" id="updated">Loading…</p>
 </section>
 <div class="bar" id="modes" role="group" aria-label="Game mode"></div>
@@ -100,7 +100,7 @@ function draw(){
   document.getElementById("boards").innerHTML=html;
 }
 fetch("games.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
-  games=(j.games||[]).filter(g=>g.sides);
+  games=(j.games||[]).filter(g=>g.sides&&(!g.kind||g.kind==="exhibition"));
   seasons=[...new Set(games.map(g=>g.season))].filter(Boolean).sort((a,b)=>b-a);
   season=seasons.length?seasons[0]:null;
   document.getElementById("updated").textContent=j.updated?`${games.length} games scored · updated ${new Date(j.updated).toLocaleString()}`:"The scoring robot hasn't run yet. The first boards show up after it does.";

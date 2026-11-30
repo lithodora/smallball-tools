@@ -8,6 +8,8 @@
 // 🎮 Fun modes switch: at a park with a mode, a strip at the bottom of the game picture says which mode it is
 // and turns it ON / OFF with one tap (also in the Club Kit: 🏟 Skins → "⛳ Range scoring"). Saved in this
 // browser as sbx-range = "1". The × on the OFF strip hides it (sbx-range-chip = "0") until it's turned on again.
+// Exhibition games only (and practice): in BigLeague / ProLeague games nothing shows. The kind of game comes from
+// /games/<id> (the watch=<id> in the address); skins.js asks first and leaves the answer in sessionStorage.
 (() => {
   const isOn = () => { try { return localStorage.getItem("sbx-range") === "1"; } catch (_) { return false; } };
   const setOn = (v) => { try { localStorage.setItem("sbx-range", v ? "1" : "0"); if (v) localStorage.removeItem("sbx-range-chip"); } catch (_) {} };
@@ -88,7 +90,23 @@
   // Shared with the 🏆 Fun modes leaderboard scorer (tools/fun-scorer-core.js), so both use the same rules.
   try { window.sbxFunModes = { v: 1, MODES, TARGETS, DARTS, BONUS, score }; } catch (_) {}
 
+  let gid = null; try { gid = new URLSearchParams(location.search).get("watch"); } catch (_) {}
+  let kind = gid ? null : "practice", asked = false;
+  function gameKind() {
+    if (kind === null) { try { kind = sessionStorage.getItem("sbx-gkind-" + gid); } catch (_) {} }
+    if (kind === null && !asked) {
+      asked = true;
+      fetch("/games/" + encodeURIComponent(gid), { headers: { Accept: "application/json" } })
+        .then((r) => (r.ok ? r.json() : {})).then((j) => { kind = String((j && j.kind) || "?"); try { if (kind !== "?") sessionStorage.setItem("sbx-gkind-" + gid, kind); } catch (_) {} })
+        .catch(() => { kind = "?"; });
+    }
+    return kind;
+  }
+
   function start() {
+    const k = gameKind();
+    if (k === null) return false;                        // still asking which kind of game this is
+    if (k !== "exhibition" && k !== "practice") return true; // BigLeague / ProLeague: Fun modes stay out of the way
     const sb = window.smallball, view = window.smallballView;
     if (!sb || !view || typeof view.project !== "function") return false;
     if (!sb.park || sb.park.id == null) return false;

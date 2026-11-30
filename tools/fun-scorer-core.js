@@ -97,6 +97,7 @@
         misses = 0; lastSeen = Math.max(lastSeen, gid);
         if (j.status !== "final") { if (recent(j)) hold(gid); continue; } // still being played: come back later
         if (!window.sbxFunModes.MODES[j.park_id]) continue;
+        if (j.kind !== "exhibition") continue; // Fun modes are for exhibition games only
         const r = await scoreGame(gid, j);
         if (r && r.error) hold(gid);
         if (r) { results.push(r); log(gid + ": " + (r.error || r.skip || r.sides.map((s) => s.name + " " + (s.left != null ? s.left + "/" + s.legs + "L" : s.pts)).join(" vs "))); }
