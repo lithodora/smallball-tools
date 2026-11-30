@@ -11,6 +11,7 @@
 
 ## Checklist
 - [ ] I changed source files only (no zips, nothing in `downloads/`)
+- [ ] Works in both Chrome and Firefox (tested in both, no Chrome-only features, Firefox settings kept in manifest.json)
 - [ ] Still read-only on SmallBall (never plays, trains or saves for a player)
 - [ ] Version bumped, and a line added under **Unreleased** in `RELEASE_NOTES.md`
 - [ ] Docs updated: technical (`README.md`) and/or player-facing (`docs/` page, `README.txt`)
