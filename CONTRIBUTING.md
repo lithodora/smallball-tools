@@ -8,7 +8,12 @@ Thanks for helping! A few rules keep the code and the public downloads in step.
 3. **Read-only on SmallBall.** No tool may play, train, change lineups, buy or save anything on a player's behalf.
 4. **Information, not decisions.** Tools show players facts (stats, highlights, hot and cold players). They don't tell players how to manage their team.
 5. **Bump the version** of the tool you changed (`manifest.json` `"version"`, userscript `@version`) and say what changed in `RELEASE_NOTES.md` under **Unreleased**.
-6. **Update the right docs.**
+6. **Chrome and Firefox, both.** The Club Kit must work in both browsers (Lithodora looks after the Firefox side).
+   - Test your change in both: Chrome (`chrome://extensions` → Load unpacked) and Firefox (`about:debugging` → Load Temporary Add-on → `manifest.json`).
+   - Use only extension features both browsers support. Don't use Chrome-only APIs (`offscreen`, `sidePanel`, `tabGroups`, `debugger`, …).
+   - Keep the Firefox settings in `manifest.json`: the `browser_specific_settings.gecko` block, and `background` with both `service_worker` and `scripts`.
+   - If a feature can only work in one browser, say so in an issue **before** building it, so Slip can decide.
+7. **Update the right docs.**
    - How the code works or is laid out changed → `README.md`, the tool's `README.md`, or a note in `docs/*.md`.
    - What a player sees or does changed → the website page in `docs/` for that tool (plain language, no jargon) and the `README.txt` that ships inside the zip.
 
