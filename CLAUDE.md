@@ -25,7 +25,7 @@ The Club Kit extension must work in both Chrome and Firefox. Lithodora maintains
 - **For players** (what each tool does and how to use it, no jargon): the website pages in `docs/`, `RELEASE_NOTES.md`, and the `README.txt` files that ship inside the zips.
 
 ## "Make a release"
-Follow `RELEASING.md`: release branch → bump/check versions → `bash scripts/build-release.sh` → release notes → website → pull request, merge (it is your own PR) → check it loads in Chrome → tag `vYYYY.MM.DD` (the Release workflow publishes the GitHub Release) → give Slip a Discord announcement.
+Follow `RELEASING.md`: release branch → bump/check versions → `bash scripts/build-release.sh` → release notes → website → set `RELEASE_TAG` to `vYYYY.MM.DD` → pull request, merge (it is your own PR) → check it loads in Chrome → the Release workflow tags the merge and publishes the GitHub Release (this session type can't push tags or create releases itself, so don't try) → give Slip a Discord announcement.
 
 ## Privacy
 Slip's own lineup optimizer, rookie evaluation and PL-qual opponent picks are private (smallball-private repo). Never add them here.

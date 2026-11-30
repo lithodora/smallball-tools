@@ -8,9 +8,9 @@ A release is when players get new downloads. Between releases, `main` has the ne
 3. **Build the downloads:** `bash scripts/build-release.sh`. It rebuilds everything in `downloads/` from the source folders (zips, phone and iPad scripts, `version.json`, the two `.gs` copies). Run `bash scripts/build-release.sh --check` first to preview what will change.
 4. **Release notes:** in `RELEASE_NOTES.md`, turn the **Unreleased** section into this release (date and versions), in plain language for players, and update the version table.
 5. **Website:** update the tool pages in `docs/` for anything players will notice (new features, new install steps, new screenshots). Plain language, no jargon.
-6. **Pull request** the release branch into `main`, review it, merge it. The website and download links update within a minute or two (GitHub Pages).
-7. **Tag it:** create the tag `vYYYY.MM.DD` on the merged commit (e.g. `v2026.12.01`) and push it. The **Release** workflow then publishes a GitHub Release with every file in `downloads/` and the notes from `RELEASE_NOTES.md`.
-8. **Announce** in the Discord with a link to the website.
+6. **Set the tag:** put the release's name in the one-line file `RELEASE_TAG`, e.g. `v2026.12.01`.
+7. **Pull request** the release branch into `main` and merge it. The website and download links update within a minute or two (GitHub Pages), and because `RELEASE_TAG` changed, the **Release** workflow tags that merge and publishes a GitHub Release with every file in `downloads/` and the notes from `RELEASE_NOTES.md`. (Pushing a `v*` tag by hand also works.)
+8. **Check** that the release appeared under Releases on GitHub, then **announce** in the Discord with a link to the website.
 
 ## Good to know
 - The phone and iPad scripts update themselves from `downloads/` on `main`, so they reach players as soon as step 6 is merged.
