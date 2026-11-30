@@ -2,17 +2,20 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave) | 1.58.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.58.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.58.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.59.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.59.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.59.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.65 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.54 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.67 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.57 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🦊 **Club Kit on Firefox (computer).** Thanks, Lithodora!
-  Website to-do at release: add these steps to the Club Kit page: download and unzip the kit to a folder you'll keep → open `about:debugging#/runtime/this-firefox` → **Load Temporary Add-on…** → pick `manifest.json` in the folder → refresh play.smallball.com. Firefox removes it when you close the browser, so repeat after each restart (it isn't signed yet).
-- 🎙️ **Enhanced radio voices.** Natural-sounding voices for Mack, Dewey, Synthia Small and the guests, made right on your computer (free, nothing sent anywhere). Radio → ⚙ → Voices → Enhanced. Thanks, Lithodora!
+- Nothing yet.
+
+## November 29, 2026 · Club Kit 1.59.0
+- 🦊 **The Club Kit runs in Firefox on your computer.** Download and unzip the kit, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json` in the folder. Firefox removes it when you close the browser (it isn't signed yet), so repeat after each restart. Thanks, Lithodora!
+- 🎙️ **Enhanced radio voices.** Natural-sounding voices for Mack, Dewey, Synthia Small and the guests, made right on your computer: free, no account, nothing sent anywhere. 📻 Radio → ⚙ → Voices → **Enhanced** (a one-time download of about 330 MB). Thanks, Lithodora!
+- Also in this download: everything from 1.58.0–1.58.3 (Rivals and Tourneys panels, scores that matter, the layout editor's wing height and position, the LIVE badge inside the park).

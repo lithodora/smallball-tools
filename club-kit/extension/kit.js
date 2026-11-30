@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.58.3";   // filled in by the build
+  const KIT_VERSION = "1.59.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1185,6 +1185,10 @@
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.59.0", d: "Nov 29", items: [
+      "🦊 The Club Kit now runs in Firefox on your computer, too (thanks, Lithodora!). Steps are on the website.",
+      "🎙️ Enhanced radio voices: natural-sounding voices for Mack, Dewey, Synthia Small and the guests, made right on your computer. Free, and nothing is sent anywhere. 📻 Radio → ⚙ → Voices → Enhanced (thanks, Lithodora!).",
+    ] },
     { v: "1.58.3", d: "Nov 29", items: [
       "🔴 In the Full layout, SmallBall's LIVE badge moves to the bottom-left corner of the park, just inside the left wing, instead of sitting on top of the wing's header.",
     ] },
