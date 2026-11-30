@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🗂️ **Bracket pages get the Club Kit look** (Slow Pitch, Minor League and every bracket tournament): a sticky Now bar (▶ Play now, ⏱ Your match, 🔴 airing, open, done), **⭐ Mine / 🔴 Live / 🗂️ Full bracket** tabs, your path (Win → / Lose →), round pills, finished rounds folded to a slim tab, a pulsing AIRING tag, a ✨ JUST IN glow on new results, ▶ Start pills and star chips. (Tournament Central v2.91)
 - 🖼 Shared club logos show up faster: the kit checks for new ones every hour instead of every 6 hours. (Club Kit 1.71.2)
 
 - 🏛️ **Scramble #1 goes into the Hall of champions** (final bracket kept at its link) and **Sunday Sandlot Scramble #2** opens for sign-ups: Sunday Dec 6, first match 6:00 PM. Scramble pages now list 🏛️ Past Scrambles with each champion. (Tournament Central v2.90)
