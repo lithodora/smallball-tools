@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⏭️ **Tournaments: `/entry` tells you who you play next.** Besides your entries, it shows your open match, your Scramble games (with a Start-it link when you tee off), what you're waiting on, or how you finished. (Tournament Central v2.68)
+- 🏌️ **Scramble: scores by the nine.** As soon as both front-nine (or back-nine) games of a match have aired, the two finals and who took that nine post in the channel. The full match result still posts once all four are in. (Tournament Central v2.70)
 - 🏌️ **Scramble tee-offs fixed:** every club starts exactly one of its two games (one team starts both front-nine games, the other both back-nine). Before, one club started two and its partner none. (Tournament Central v2.69)
 
 ## November 29, 2026 · Club Kit 1.59.0
