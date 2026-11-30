@@ -1,6 +1,24 @@
 {
- "updated": 1796076357407,
+ "updated": 1796078968147,
  "list": [
+  {
+   "slug": "sunday-sandlot-scramble-2",
+   "name": "Sunday Sandlot Scramble #2",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/sunday-sandlot-scramble-2/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLSf7TL8z1Ww23BQ7s1eNVLh1rAYbuFgdiBLGsxZe4Jsa6JqKSQ/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "scramble",
+   "kinds": "BigLeague",
+   "stars": "Any club",
+   "wave": 60,
+   "signupClose": 1796604900000,
+   "start": 1796605200000,
+   "clubs": 0,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
   {
    "slug": "sbtc-weekly-slow-pitch-tournament",
    "name": "SBTC Weekly Slow Pitch Tournament",
