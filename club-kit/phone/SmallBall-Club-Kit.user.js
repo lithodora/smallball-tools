@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.59.0
+// @version      1.59.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.59.0";   // filled in by the build
+  const KIT_VERSION = "1.59.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1302,6 +1302,10 @@ const SBX_MOBILE = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.59.1", d: "Nov 29", items: [
+      "💬 SmallBall's new live chat, built into the game cast: the right wing gets a Chat tab first, with the whole conversation (nothing fades), names in their club colors, a red unread count when you're on another tab, and a Send box that posts through SmallBall's chat. The wing doesn't turn away while you're chatting.",
+      "💬 In the Full layout, SmallBall's chat bubbles and 💬 show/hide button sit inside the park's right edge, beside the Send box, so the wing never covers them.",
+    ] },
     { v: "1.59.0", d: "Nov 29", items: [
       "💻 The computer edition now runs in Firefox and has Enhanced radio voices. Nothing changes here on your phone or iPad.",
     ] },
@@ -2556,6 +2560,14 @@ const SBX_MOBILE = true;
 html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
 #sbx-cast.jumbo .jt-wing > *{zoom:var(--jbz,1)}
+.sbx-dash #sbx-ch{border-top:3px solid #22c55e;display:flex;flex-direction:column;background:radial-gradient(120% 40% at 0% 100%,rgba(34,197,94,.12),transparent 60%),linear-gradient(180deg,#071a12,#0a1016)!important;overflow:hidden!important}
+.sbx-dash #sbx-ch h4{color:#86efac;flex:none}.sbx-gut .ch-sub{font-size:10px;letter-spacing:0;text-transform:none;color:#64748b;font-weight:600;margin-left:6px}
+.sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
+.sbx-gut .chl{font-size:13px;line-height:1.35;color:#e5e7eb;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.05);overflow-wrap:anywhere}.sbx-gut .chl b{font-weight:800;margin-right:4px}.sbx-gut .chl i{font-style:normal;font-size:10px;color:#64748b;margin-left:6px}
+.sbx-gut .ch-e{text-align:center;padding:20px 6px}.sbx-gut .ch-msg{flex:none;font-size:12px;color:#94a3b8;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:6px}
+.sbx-gut .chf{flex:none;display:flex;gap:6px;margin-top:6px}.sbx-gut .chf-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1f3a2c;background:#0b1712;color:#fff;font:14px system-ui,sans-serif;outline:none}.sbx-gut .chf-in:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.sbx-gut .chf button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:#22c55e;color:#052e16;font:900 13px/1 system-ui,sans-serif}
+.sbx-dash .wt-n button[data-unread]:not([data-unread=""])::after{content:attr(data-unread);margin-left:5px;font-size:10px;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff}
 html.sbx-wdash .stage-wrap #live-badge{position:absolute!important;left:calc(var(--sbx-picl,0px) + 12px)!important;right:auto!important;top:auto!important;bottom:14px!important;transform:none!important;z-index:25!important;margin:0!important}
 #sbx-wl-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 7px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#ffd24d,#f59e0b);color:#1b1300;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.25) inset;animation:wlGlow 2.6s ease-in-out infinite}
 #sbx-wl-btn span{writing-mode:vertical-rl;transform:rotate(180deg)}#sbx-wl-btn i{font-style:normal;font-size:15px}#sbx-wl-btn:hover,#sbx-wl-btn.on{padding-left:11px;filter:brightness(1.08)}
@@ -2585,7 +2597,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .wcast .jt-l{align-items:center;text-align:center}.sbx-dash .wcast .jt-show{font-size:30px}.sbx-dash .wcast .jt-bat b{font-size:16px}
 .sbx-dash .wpbp .jt-wing{justify-content:flex-start}.sbx-dash .wpbp-l{max-height:150px;overflow:auto;scrollbar-width:thin;margin-top:4px}.sbx-dash .wpbp .jt-ev{font-size:12px;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.06)}.sbx-dash .wpbp .jt-ev span{color:#ffc23d;font-weight:800;margin-right:4px}
 .sbx-dash .wpbp .jt-top{display:flex;align-items:center;gap:6px}.sbx-dash .wpbp .cpl button{all:unset;cursor:pointer;font-size:11px;padding:1px 4px;border-radius:5px;opacity:.6}.sbx-dash .wpbp .cpl button.on,.sbx-dash .wpbp .cpl button:hover{opacity:1;background:#1e293b}
-.sbx-dash .wtabs{display:flex;align-items:center;gap:6px;flex:none}.sbx-dash .wt-n{display:flex;gap:4px;flex:1;min-width:0}
+.sbx-dash .wtabs{display:flex;align-items:center;gap:6px;flex:none}.sbx-dash .wt-n{display:flex;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.sbx-dash .wt-n::-webkit-scrollbar{display:none}
 .sbx-dash .wt-n button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:#111a2e;color:#94a3b8;white-space:nowrap;box-shadow:inset 0 0 0 1px #1e293b}.sbx-dash .wt-n button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
 .sbx-gut.sbx-dash{background:radial-gradient(120% 60% at 0% 0%,rgba(59,130,246,.10),transparent 60%),radial-gradient(120% 60% at 100% 100%,rgba(245,158,11,.08),transparent 60%),repeating-linear-gradient(135deg,rgba(255,255,255,.018) 0 2px,transparent 2px 9px),linear-gradient(#0b1220f2,#070b14f5)!important}
 .sbx-dash .cw-h{padding-bottom:6px;border-bottom:1px solid rgba(255,255,255,.07)}
@@ -2898,6 +2910,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     ad: () => `<div class="box ad-box" id="sbx-ad">${adHtml()}</div>`,
     tr: () => `<div class="box grow" id="sbx-tr">${trHtml()}</div>`,
     rv: () => `<div class="box grow" id="sbx-rv">${rvHtml()}</div>`,
+    ch: () => `<div class="box grow" id="sbx-ch">${chShell()}</div>`,
   };
   function wingClick(e) {
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
@@ -2928,15 +2941,80 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (extra) { if (wp.scrollHeight > wp.clientHeight + 4 && extra.clientHeight < 120) { extra.remove(); wp.classList.remove("fitc"); } return; }
     const used = [...wp.children].reduce((n, c) => n + c.offsetHeight, 0) + 24;
     if (used > wp.clientHeight - 150) return;
-    const P = WPAN[k], cur = P[mod(ROT["w" + k] || 0, P.length)][0];
+    const P = wpanOf(k), cur = P[mod(ROT["w" + k] || 0, P.length)][0];
+    if (cur === "ch") return;
     const ci = P.findIndex((x) => x[0] === cur), others = P.length > 1 ? [P[(ci + 1) % P.length][0]] : []; if (!others.length) return;
     wp.classList.add("fitc");
     wp.insertAdjacentHTML("afterend", others.map((x) => WING_PANES[x]().replace('class="box', 'class="box wfill')).join(""));
   }
-  const WP_COL = { sc: "#3b82f6", lg: "#f59e0b", cl: "#14b8a6", hl: "#e11d48", tr: "#8b5cf6", rv: "#f97316" };
+  const WP_COL = { sc: "#3b82f6", lg: "#f59e0b", cl: "#14b8a6", hl: "#e11d48", tr: "#8b5cf6", rv: "#f97316", ch: "#22c55e" };
+  // 💬 SmallBall's live chat (#lchat: bubbles that fade on the field, and a Send form). When it's on the page the
+  // right wing gets a Chat tab first: the whole conversation (nothing fades), names in their club colors, unread
+  // count on the tab, and a Send box that hands your words to SmallBall's own form.
+  const CHAT = { lines: [], seen: new WeakSet(), unread: 0, obs: null, roll: null, draft: "" };
+  const chatOn = () => !!document.getElementById("lchat");
+  const wpanOf = (side) => side === "r" && chatOn() ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  // SmallBall pins its chat to a box wider than the player, so the right wing would cover it. In the Full layout the
+  // kit measures where that box really is and keeps the chat inside the park's right edge, with the 💬 button
+  // beside the Send box. Leaving Full hands both back to SmallBall's own spots.
+  function chatFit(parkR) {
+    const lc = document.getElementById("lchat"), bt = document.getElementById("lchat-btn");
+    const put = (el, k, v) => { if (el.style.getPropertyValue(k) !== v) el.style.setProperty(k, v, "important"); };
+    if (parkR == null) { for (const el of [lc, bt]) if (el && el.dataset.sbxFit) { for (const k of ["right", "top", "bottom", "left"]) el.style.removeProperty(k); delete el.dataset.sbxFit; } return; }
+    if (lc && lc.offsetParent) {
+      const P = lc.offsetParent.getBoundingClientRect(), rightOff = Math.max(8, Math.round(P.right - parkR + 12));
+      lc.dataset.sbxFit = "1"; put(lc, "right", rightOff + "px");
+      if (bt && bt.offsetParent) {
+        const B = bt.offsetParent.getBoundingClientRect(), f = lc.querySelector(".lc-form"), fr = f && f.offsetHeight ? f.getBoundingClientRect() : lc.getBoundingClientRect(), L = lc.getBoundingClientRect();
+        bt.dataset.sbxFit = "1"; put(bt, "top", "auto"); put(bt, "left", "auto");
+        put(bt, "right", Math.round(B.right - L.left + 6) + "px"); put(bt, "bottom", Math.max(4, Math.round(B.bottom - fr.bottom)) + "px");
+      }
+    }
+  }
+  function chWatch() {
+    const roll = document.querySelector("#lchat .lc-roll"); if (!roll || CHAT.roll === roll) return;
+    CHAT.obs?.disconnect(); CHAT.roll = roll;
+    const take = (n) => { if (!n || n.nodeType !== 1 || CHAT.seen.has(n) || !n.classList.contains("lc-line")) return; CHAT.seen.add(n);
+      const b = n.querySelector("b"), who = b ? b.textContent.trim() : "", col = b ? b.style.color || getComputedStyle(b).color : "";
+      const txt = n.textContent.replace(who, "").trim(); if (!txt && !who) return;
+      CHAT.lines.push({ who, col, txt, at: Date.now() }); if (CHAT.lines.length > 150) CHAT.lines.shift();
+      const P = wpanOf("r"), cur = P[mod(ROT.wr || 0, P.length)][0]; if (cur !== "ch" || !document.getElementById("sbx-ch")) { CHAT.unread++; clearTimeout(CHAT.t); CHAT.t = setTimeout(() => wingsRepaint("wl"), 300); }
+      chPaint(); };
+    roll.querySelectorAll(".lc-line").forEach(take);
+    CHAT.obs = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(take))); CHAT.obs.observe(roll, { childList: true });
+  }
+  function chShell() {
+    chWatch(); CHAT.unread = 0; setTimeout(chPaint, 0);
+    const form = document.querySelector("#lchat .lc-form"), msg = document.querySelector("#lchat .lc-msg");
+    const canSend = form && !form.hidden && getComputedStyle(form).display !== "none";
+    return `<h4>💬 Live chat <span class="ch-sub">everyone watching this game</span></h4><div class="ch-l" id="sbx-ch-l"></div>` +
+      (canSend || !msg || !msg.textContent.trim() ? `<form class="chf"><input class="chf-in" maxlength="280" placeholder="Say something to everyone watching" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`
+        : `<div class="ch-msg">${esc(msg.textContent.trim())}</div>`);
+  }
+  function chPaint() {
+    const L = document.getElementById("sbx-ch-l");
+    document.querySelectorAll('.sbx-dash [data-wtab^="r:"]').forEach((b) => { if (/💬/.test(b.textContent)) b.dataset.unread = CHAT.unread ? String(Math.min(99, CHAT.unread)) : ""; });
+    if (!L) return;
+    const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
+    L.innerHTML = CHAT.lines.length ? CHAT.lines.map((m) => `<div class="chl"><b style="color:${esc(m.col || "#fde68a")}">${esc(m.who)}</b> ${esc(m.txt)}<i>${new Date(m.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</i></div>`).join("")
+      : '<div class="muted ch-e">No one has said anything yet. Be the first!</div>';
+    const inp = document.querySelector("#sbx-ch .chf-in"); if (inp && CHAT.draft && !inp.value) inp.value = CHAT.draft;
+    if (stick) L.scrollTop = L.scrollHeight;
+  }
+  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) CHAT.draft = e.target.value; }, true);
+  document.addEventListener("keydown", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) e.stopPropagation(); }, true);
+  document.addEventListener("keyup", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) e.stopPropagation(); }, true);
+  document.addEventListener("submit", (e) => {
+    const f = e.target.closest && e.target.closest("#sbx-ch .chf"); if (!f) return;
+    e.preventDefault(); const inp = f.querySelector(".chf-in"), text = (inp.value || "").trim(); if (!text) return;
+    const sf = document.querySelector("#lchat .lc-form"), si = sf && sf.querySelector(".lc-in"); if (!sf || !si) return;
+    si.value = text; si.dispatchEvent(new Event("input", { bubbles: true }));
+    if (sf.requestSubmit) sf.requestSubmit(); else sf.querySelector("button")?.click();
+    inp.value = ""; CHAT.draft = "";
+  }, true);
   function wingPanel(side) {
-    const P = WPAN[side], n = P.length, i = mod(ROT["w" + side] || 0, n), [k, label] = P[i];
-    return `<div class="wtabs"><span class="wt-n">${P.map(([, lb], j) => `<button type="button" data-wtab="${side}:${j}" class="${j === i ? "on" : ""}" style="--tc:${WP_COL[P[j][0]]}">${lb}</button>`).join("")}</span>${arrows("w" + side, "", n, i).replace(/<span class="lg-dots">[\s\S]*?<\/span>/, "")}</div>` + WING_PANES[k]().replace('class="box', 'class="box wp');
+    const P = wpanOf(side), n = P.length, i = mod(ROT["w" + side] || 0, n), [k, label] = P[i];
+    return `<div class="wtabs"><span class="wt-n">${P.map(([, lb], j) => `<button type="button" data-wtab="${side}:${j}" class="${j === i ? "on" : ""}" style="--tc:${WP_COL[P[j][0]]}"${P[j][0] === "ch" && j !== i && CHAT.unread ? ` data-unread="${Math.min(99, CHAT.unread)}"` : ""}>${lb}</button>`).join("")}</span>${arrows("w" + side, "", n, i).replace(/<span class="lg-dots">[\s\S]*?<\/span>/, "")}</div>` + WING_PANES[k]().replace('class="box', 'class="box wp');
   }
   function wingTools() {
     const has = (id) => !!document.getElementById(id), q = document.getElementById("tk-qthis"), radio = document.getElementById("sbx-radio-launch");
@@ -3032,8 +3110,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }, true);
   function castWings(A) {
     const sw = document.querySelector(".stage-wrap"), r0 = sw && sw.getBoundingClientRect();
-    wlPencil(sw);
-    const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); document.documentElement.classList.remove("sbx-wdash"); return "none"; };
+    wlPencil(sw); chWatch();
+    const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); document.documentElement.classList.remove("sbx-wdash"); chatFit(null); return "none"; };
     if (A == null || !on("castwings") || !r0 || r0.width < 300) return gone();
     const vw = document.documentElement.clientWidth || innerWidth, pe = picEdges(r0);
     // SmallBall's side column, when it shows to the right of the player, stays clear
@@ -3044,7 +3122,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // the player's own controls in the blur (speed, size, live badge…) stay uncovered: the wing stops above or below them
     const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] };
     for (const el of sw.querySelectorAll("button, a, input, select, [id], [class*='ctrl'], [class*='speed']")) {
-      if (el.id === "rv-share" || el.id === "live-badge" || el.closest("#live-badge, #sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
+      if (el.id === "rv-share" || el.id === "live-badge" || el.closest("#live-badge, #lchat, #lchat-btn, #sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
       const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.width > r0.width * 0.5 || getComputedStyle(el).visibility === "hidden") continue;
       for (const k of ["l", "r"]) {
         if (b.right <= zone[k][0] || b.left >= zone[k][1]) continue;
@@ -3059,6 +3137,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       document.documentElement.classList.add("sbx-wdash");
       // SmallBall's LIVE badge moves to the park's bottom-left corner, just inside where the left wing ends
       const pl = Math.max(0, Math.round(pe.L - r0.left)) + "px"; if (sw.style.getPropertyValue("--sbx-picl") !== pl) sw.style.setProperty("--sbx-picl", pl);
+      chatFit(pe.R);
       const LY = wlGet(), edit = WLE.on;
       // both wings the same height: your wing top (a share of the player's height) and wing height
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
@@ -3085,7 +3164,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return "side";
     }
     // Not enough room even over the blur: one strip right under the player.
-    document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); document.documentElement.classList.remove("sbx-wdash");
+    document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); document.documentElement.classList.remove("sbx-wdash"); chatFit(null);
     const main = sw.closest(".main") || sw.parentNode, host = main.parentNode, cst = document.getElementById("sbx-cast");
     const after = cst && main.nextElementSibling === cst ? cst : main;
     const w = wingBox("sbx-cw-strip", "sbx-gut sbx-strip", host, after.nextSibling);
@@ -3374,7 +3453,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!held("lg")) { ROT.lg++; wingsRepaint("lg"); } }, 12000);
   setInterval(() => { if (Date.now() - (ROT.hold.ad || 0) >= 40000) { ROT.ad++; wingsRepaint("ad"); } }, 10000);
   setInterval(() => { for (const k of ["cl", "sc", "hl", "tr", "rv"]) wingsRepaint(k); }, 15000);
-  setInterval(() => { if (!document.getElementById("sbx-cw-l")) return; let ch = false; for (const k of ["wl", "wr"]) if (Date.now() - (ROT.hold[k] || 0) >= 60000) { ROT[k] = (ROT[k] || 0) + 1; ch = true; } if (ch) wingsRepaint("wl"); }, 20000);   // each wing turns to its next panel every 20 s (a tap holds it a minute)
+  setInterval(() => { if (!document.getElementById("sbx-cw-l")) return; let ch = false; for (const k of ["wl", "wr"]) if (Date.now() - (ROT.hold[k] || 0) >= 60000 && !(k === "wr" && wpanOf("r")[mod(ROT.wr || 0, wpanOf("r").length)][0] === "ch")) { ROT[k] = (ROT[k] || 0) + 1; ch = true; } if (ch) wingsRepaint("wl"); }, 20000);   // each wing turns to its next panel every 20 s (a tap holds it a minute)
   setInterval(() => { try { castTick(); } catch (_) {} }, 1000);
 
   // 🎯 The player bug: click a man in the trainer and a small floating card shows his skills, this session's gains
