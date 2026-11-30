@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 👥 **Who's chatting:** the Club Kit's Chat tab shows how many different people posted in the last 10 minutes, and how many have posted this game. (Club Kit 1.59.3)
 - ⛳ **Scale D preview page** (`/t/scale-d.html`): this week's Scramble re-scored with a golf-style scale (0 runs = bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross), with a leaderboard and every match hole by hole. Official results don't change.
 
 ## November 29, 2026 (evening) · Club Kit 1.59.2 · Tournament Central v2.79
