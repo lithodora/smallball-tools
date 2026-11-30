@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **Skin Builder, more to build with** (website, live now): new walls (stone, bamboo, chain-link, LED ribbon), scenery (pine forest, lake and dock, farm and cornfield, volcano), skies (dawn, cloudy, northern lights), a blimp with your words, hot air balloons, birds, a rainbow, pennant flags and confetti, words painted or mowed into the grass, old-time base paths or an all-dirt infield, new mowing patterns, any grass color, colored foul lines, a batter's eye, wall-top and scoreboard colors, sign lettering, new hats, how full the crowd is, five new looks, and 🔗 Copy link to share a design.
 - 💬 **SmallCast chat switch:** the Chat tab in the game wing now switches between **⚾ Game** chat and **🌐 Community** chat, and remembers your pick. Send from either one. And the **💬 Community chat window is easier to read**: bigger white text and blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS). (Club Kit 1.69.1)
 - ⚾ **SmallBall scoring view:** every game now shows inning by inning (a line score with R), not just the final. (Tournament Central v2.85)
 - 🎮 **Fun modes are exhibition-only:** The Range, Long Range and Jurassic Darts (the scoring strip, the leaderboards and their Gallery skins) only show up in exhibition games. League games look and play as usual. (Club Kit 1.69.0)
