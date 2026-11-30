@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 💬 **SmallCast chat switch:** the Chat tab in the game wing now switches between **⚾ Game** chat and **🌐 Community** chat, and remembers your pick. Send from either one. And the **💬 Community chat window is easier to read**: bigger white text and blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS). (Club Kit 1.69.1)
+- ⚾ **SmallBall scoring view:** every game now shows inning by inning (a line score with R), not just the final. (Tournament Central v2.85)
 - 🎮 **Fun modes are exhibition-only:** The Range, Long Range and Jurassic Darts (the scoring strip, the leaderboards and their Gallery skins) only show up in exhibition games. League games look and play as usual. (Club Kit 1.69.0)
 - 💬 **Community chat fixes:** the chat window looks right on every page (it showed up unstyled unless you had opened a game first), text is no longer ALL CAPS, and giveaways show as cards ("🎟 Quick Train: Pitching — grabbed by …") instead of `[[DROP:41]]` codes. (Club Kit 1.68.2)
 - ⚾ **Scramble page: Golf / SmallBall scoring switch.** Above the draw, flip to **⚾ SmallBall scoring** to see each match as plain baseball: every game's final, each team's total runs and game wins (the golf result that counts is still noted). Your choice is remembered. (Tournament Central v2.84)
