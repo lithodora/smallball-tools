@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.70.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.70.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.70.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.70.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.70.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.70.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.85 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## November 30, 2026 (8 AM) · Club Kit 1.70.1
 - 📱 **Phone chips fit again:** on phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count, so the 💬 Chat chip isn't squeezed off the row. (Club Kit 1.70.1)
 
 ## November 30, 2026 (morning) · Club Kit 1.70.0 · Tournament Central v2.85

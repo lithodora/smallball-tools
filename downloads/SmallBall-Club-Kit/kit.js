@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.70.0";   // filled in by the build
+  const KIT_VERSION = "1.70.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1316,6 +1316,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.70.1", d: "Nov 30", items: ["📱 On phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count now, and the chips sit a little closer, so the 💬 Chat chip fits on the row again."] },
     { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
     { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
     { v: "1.69.7", d: "Nov 30", items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
@@ -7272,20 +7273,20 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a>" + hideB + "</div>" +
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
-    const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 10px" : "9px 11px");
+    const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 8px" : "9px 11px");
     const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;' + (red ? "box-shadow:0 0 0 2px #fde047;" : "") + 'color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
-    const chip = (g, ico, name, bg, fg, bd) => {
+    const chip = (g, ico, name, bg, fg, bd, lbl) => {  // lbl: a shorter label to show (📱 the 🏆 chip is icon-only)
       const n = by[g].length, o = go[g] && n;
       if (!n) return "";
-      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + name + " " + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
+      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + (lbl == null ? name + " " : lbl) + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
     };
     // sign-ups open: a little green ✍️ tag on the 🏆 chip (it stays three chips)
     const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;left:-6px;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️ sign-ups</span>' : "";
     // 🏆 with no tournament cards of yours: the chip just opens the Tournaments page
-    const tourChip = by.tour.length ? chip("tour", "🏆", mob ? "Tourneys" : "Tournaments", "#7c2d12", "#fde68a", "#f59e0b")
-      : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆 ' + (mob ? "Tourneys" : "Tournaments") + suTag + "</a>";
+    const tourChip = by.tour.length ? chip("tour", "🏆", "Tournaments", "#7c2d12", "#fde68a", "#f59e0b", mob ? "" : undefined)
+      : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
     const cardsBox = cards ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + ccChip(pill, badge, mob) + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + ccChip(pill, badge, mob) + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
@@ -7294,7 +7295,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // 📱 Phones: thumb-sized buttons and readable text on every card (the desktop sizes are too small to tap)
     if (mob) {
       el.querySelectorAll("[data-open],[data-min],a[href]").forEach((b) => { if (b.closest("#sbx-live > div:last-child") && !b.matches("[data-grp]")) return;
-        if (b.tagName === "DIV") return; b.style.minHeight = "36px"; b.style.display = "inline-flex"; b.style.alignItems = "center"; b.style.fontSize = "14px"; b.style.padding = "6px 12px"; b.style.maxWidth = "none"; });
+        if (b.tagName === "DIV") return; b.style.minHeight = "36px"; b.style.display = "inline-flex"; b.style.alignItems = "center"; b.style.fontSize = "14px"; b.style.padding = b.matches("[data-grp]") ? "6px 8px" : "6px 12px"; b.style.maxWidth = "none"; });
       el.querySelectorAll("#sbx-live b, #sbx-live span, #sbx-live div").forEach((t) => { const fs = parseFloat(t.style.fontSize); if (fs && fs < 13.5) t.style.fontSize = "13.5px"; });
       el.querySelectorAll("[data-min]").forEach((b) => { if (b.tagName === "DIV") { b.style.padding = "10px 12px"; b.style.minHeight = "44px"; } });
     }
