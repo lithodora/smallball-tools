@@ -14,9 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 📻 **SmallBall Radio is a whole station (Club Kit 1.60.0, on your computer).** Mack and Dewey stay on the air all over SmallBall: play-by-play when you watch a game (with a quick trip around the league at the breaks, never during a big moment), your training progress on the trainer, and live scores, finals once they've aired, standings, tournaments, the Hill and your own clubs everywhere else. Pick **Automatic**, **Game Day** (games only) or **Around the League**, choose which kinds of news you want and how often they talk. Every radio setting now lives in ⚙ Club Kit settings → 📻 SmallBall Radio, where you can set up and test Enhanced voices without opening a game. The panel is small, drags anywhere, folds into a slim bar and stays put from page to page. Enhanced voices: the first setup can take 10 minutes or more, and each start takes about a minute (Standard voices fill in meanwhile); the new **Keep station ready** setting holds them ready between games. In Chrome, Edge and Brave the Enhanced voices also stay loaded when you move between SmallBall pages (3 minutes, or 15 with Keep station ready), so going from a game to the trainer doesn't start them again. Thanks, Lithodora!
-
 - 🏟 **Stadium skins work again:** SmallBall now loads each park's picture as its own file, so the kit stopped finding them and your skins never showed. Fixed for every park. (Club Kit 1.59.5)
 - ⏩ **Post a found result now** works in the Scramble too (it airs every found game in the match at once). (Tournament Central v2.80)
+
 ## November 29, 2026 (late) · Club Kit 1.59.4
 - 🔊 **Easier radio volume:** a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and the game cast's toolbar gets the same row while the radio is on air. (Club Kit 1.59.4)
 - 👥 **Who's chatting:** the Club Kit's Chat tab shows how many different people posted in the last 10 minutes, and how many have posted this game. (Club Kit 1.59.3)
