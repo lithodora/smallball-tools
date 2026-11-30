@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🔊 **Easier radio volume:** a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and the game cast's toolbar gets the same row while the radio is on air. (Club Kit 1.59.4)
 - 👥 **Who's chatting:** the Club Kit's Chat tab shows how many different people posted in the last 10 minutes, and how many have posted this game. (Club Kit 1.59.3)
 - ⛳ **Scale D preview page** (`/t/scale-d.html`): this week's Scramble re-scored with a golf-style scale (0 runs = bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross), with a leaderboard and every match hole by hole. Official results don't change.
 
