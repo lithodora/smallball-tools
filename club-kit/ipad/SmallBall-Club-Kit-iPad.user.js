@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.69.4
+// @version      1.69.5
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.69.4";   // filled in by the build
+  const KIT_VERSION = "1.69.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1349,6 +1349,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.69.5", d: "Nov 30", items: ["🥊 The Hill, 🌱 Farm and 🏆 Tournaments chips start minimized now, with a red badge showing how many of your clubs are listed (a yellow ring means something changed). Tap a chip to open its cards."] },
     { v: "1.69.4", d: "Nov 30", items: ["🎟 Fix: Ticket drop cards now really show in the chat (SmallBall writes the drop codes in lowercase)."] },
     { v: "1.69.3", d: "Nov 30", items: ["🎟 Ticket drops in the Community chat show as a \"Ticket drop\" card (what it is, and who grabbed it). Tap it to open the full Community chat and grab it."] },
     { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
@@ -7128,16 +7129,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // tournament you're in. ▾ on the button folds the cards away; the button then shows how many are waiting.
   const TOURNEY_HOME = "https://slipnsliders.github.io/smallball-tools/tournaments/";
   // Three chips at the bottom right, one per kind of card: 🥊 Hill, 🌱 Farm and 🏆 Tournaments. Each one shows or
-  // hides its own cards (this tab remembers). A chip whose cards are hidden shows how many there are, and a red dot
-  // when something on them changed since you last looked. On a phone they all start hidden, and each card opens
-  // on its own (▸ Open), so nothing covers the page you came to see.
+  // hides its own cards (this tab remembers). They start minimized everywhere: a chip whose cards are hidden shows
+  // how many there are on a red badge (with a yellow ring when something on them changed since you last looked).
+  // On a phone each card also opens on its own (▸ Open), so nothing covers the page you came to see.
   const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
   const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
   const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
   // The Games page keeps its own setting and starts with every group tucked away (just the chips), so the cards
   // never sit on top of the opponent list; open a group there and it stays open on the Games page.
   const grpKey = () => (/^#\/games\b/.test(location.hash) ? LIVE_GRP_KEY + "-games" : LIVE_GRP_KEY);
-  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) { const v = grpKey() === LIVE_GRP_KEY && !liveMob(); g = { hill: v, farm: v, tour: v }; } return g; };
+  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) g = { hill: false, farm: false, tour: false }; return g; };
   function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(grpKey(), JSON.stringify(g)); } catch (_) {} }
   const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
@@ -7160,7 +7161,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function ccChip(pill, badge, mob) {
     if (!CC_ON()) return "";
     const n = CC.first ? 0 : ccUnread(), o = CC.open;
-    return '<button type="button" data-cchat title="' + (o ? "Close the Community chat" : "SmallBall's Community chat") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : n ? badge(n > 99 ? "99+" : n, true) : "") + "</button>";
+    return '<button type="button" data-cchat title="' + (o ? "Close the Community chat" : "SmallBall's Community chat") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : n ? badge(n > 99 ? "99+" : n, false) : "") + "</button>";
   }
   async function ccPoll(force) {
     if (CC.busy || !(CC_ON() || ccWing()) || document.hidden) return;
@@ -7298,7 +7299,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
     const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 10px" : "9px 11px");
-    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:' + (red ? "#dc2626" : "rgba(0,0,0,.35)") + ';color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
+    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;' + (red ? "box-shadow:0 0 0 2px #fde047;" : "") + 'color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
     const chip = (g, ico, name, bg, fg, bd) => {
       const n = by[g].length, o = go[g] && n;
       if (!n) return "";
