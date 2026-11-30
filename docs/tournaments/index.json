@@ -1,5 +1,5 @@
 {
- "updated": 1796000387832,
+ "updated": 1796010355158,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament",
@@ -50,10 +50,18 @@
    "signupClose": 1796000400000,
    "start": 1796000700000,
    "clubs": 10,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796010350707,
+   "champ": {
+    "n": "Team N*S & The Red Devil",
+    "o": "",
+    "id": 1000000004
+   },
+   "runner": {
+    "n": "Team rgbartley & Mr.Crowley",
+    "o": "",
+    "id": 1000000003
+   }
   }
  ]
 }
