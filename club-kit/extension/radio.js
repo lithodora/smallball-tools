@@ -46,6 +46,13 @@
     #sbx-radio .spin { display: inline-block; animation: sbx-radio-spin 1.6s linear infinite; }
     @keyframes sbx-radio-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #sbx-radio .spin { animation-duration: 4s; } }
+    #sbx-radio .rvol { display: flex; align-items: center; gap: 6px; margin: 9px 0 0; padding: 7px 9px; border-radius: 10px; background: #111a2e; }
+    #sbx-radio .rvol input { flex: 1; min-width: 0; accent-color: #ef4444; }
+    #sbx-radio .rvol .vb { flex: none; width: 32px; height: 30px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 16px/1 system-ui, sans-serif; cursor: pointer; }
+    #sbx-radio .rvol .vb:hover { background: #334155; } #sbx-radio .rvol .vm { font-size: 15px; }
+    #sbx-radio .rvol .vp { flex: none; width: 42px; text-align: right; font-size: 13px; }
+    #sbx-radio-voltip { position: fixed; z-index: 2147483002; padding: 6px 12px; border-radius: 999px; background: #0b1220; color: #fff; font: 800 14px/1 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; pointer-events: none; }
+    #sbx-radio-voltip.on { opacity: 1; transform: none; }
     #sbx-radio .rstat { margin: 7px 0 0; font-size: 12px; color: #93c5fd; }
     #sbx-radio .rcap { min-height: 2.9em; margin: 6px 0 8px; padding: 7px 9px; border-radius: 8px; background: #111a2e; font-size: 13px; } #sbx-radio .rcap b { color: #fca5a5; }
     #sbx-radio .rrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
@@ -92,7 +99,7 @@
       <button type="button" class="big" data-act="radio">📻 Turn the radio on</button>
       <div class="rstat"></div>
       <div class="rcap" aria-live="polite"></div>
-      <div class="rrow"><button type="button" class="ib" data-act="mute" aria-label="Mute">🔊</button><input type="range" min="0" max="1" step="0.05" data-r="vol" aria-label="Volume"><span class="vtx"></span></div>
+      <div class="rvol" data-k="vol"></div>
     </div>
     <div class="mb" data-drag title="Drag to move">
       <button type="button" class="ib pw" data-act="radio" aria-label="Radio on or off">⏻</button><span class="mcap"></span>
@@ -101,13 +108,44 @@
   const isOpen = () => ov.isConnected;
   const launch = document.createElement("button"); launch.id = "sbx-radio-launch"; launch.type = "button"; launch.textContent = "📻 Radio";
   launch.title = "SmallBall Radio: Mack and Dewey on the air: the game you're watching, your training, scores and league news.";
+  // 🔊 Volume, made easy: a big row right under the on/off button (🔇 mute, − and +, a slider and the %), the mouse
+  // wheel over the 📻 Radio button, and a "sbx-radio-vol" event so the Club Kit's game cast can offer the same row.
+  // A new level takes effect from the announcers' next line. 0 is a true mute (otherwise the floor is 5%).
+  const volPct = () => Math.round((R.vol || 0) * 100), volIcon = () => (R.vol <= 0 ? "🔇" : R.vol < 0.4 ? "🔈" : R.vol < 0.75 ? "🔉" : "🔊");
+  function paintVol() {
+    const box = ov.querySelector('[data-k="vol"]');
+    if (box) {
+      if (!box.firstChild) box.innerHTML = `<button type="button" class="vb vm" data-vol="mute"></button><button type="button" class="vb" data-vol="-" aria-label="Quieter">−</button><input type="range" min="0" max="100" step="5" data-vol="set" aria-label="Announcer volume"><button type="button" class="vb" data-vol="+" aria-label="Louder">+</button><b class="vp"></b>`;
+      box.querySelector(".vm").textContent = volIcon(); box.querySelector(".vm").title = R.vol <= 0 ? "Unmute" : "Mute";
+      const sl = box.querySelector("input"); if (document.activeElement !== sl) sl.value = volPct(); box.querySelector(".vp").textContent = volPct() + "%";
+    }
+    ov.querySelectorAll('[data-act="mute"]').forEach((b) => { b.textContent = volIcon(); b.title = R.vol <= 0 ? "Unmute" : "Mute"; });
+    // the same level in ⚙ Club Kit settings → 📻 SmallBall Radio, and on the line playing right now
+    const sv = document.querySelector('#sbx-set [data-sbx-radio] [data-r="vol"]'); if (sv && document.activeElement !== sv) sv.value = R.vol;
+    const sm = document.querySelector('#sbx-set [data-sbx-radio] [data-r="mute"]'); if (sm) sm.checked = R.vol <= 0;
+    try { volNow(); } catch (_) {}
+    launch.title = `SmallBall Radio · volume ${volPct()}% (scroll here to change it)`;
+    try { document.documentElement.dataset.sbxRadioVol = String(volPct()); document.documentElement.dataset.sbxRadioOn = R.on ? "1" : ""; } catch (_) {}
+    document.dispatchEvent(new CustomEvent("sbx-radio-state", { detail: { vol: volPct(), on: !!R.on } }));
+  }
+  function setVol(v, tip) {
+    const nv = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
+    if (nv > 0) R.volBack = nv; R.vol = nv; rsave(); paintVol();
+    if (tip && !(ov.classList.contains("open") && !ov.classList.contains("min"))) { let t = document.getElementById("sbx-radio-voltip");   // (the open panel shows the level itself) if (!t) { t = document.createElement("div"); t.id = "sbx-radio-voltip"; document.body.appendChild(t); }
+      const b = launch.getBoundingClientRect(); t.style.left = Math.round(b.left) + "px"; t.style.bottom = Math.round(window.innerHeight - b.top + 8) + "px";
+      t.textContent = `${volIcon()} ${volPct()}%`; t.classList.add("on"); clearTimeout(setVol.t); setVol.t = setTimeout(() => t.classList.remove("on"), 1100); }
+  }
+  const volMute = () => setVol(R.vol > 0 ? 0 : (R.volBack || 0.8), true);
+  launch.addEventListener("wheel", (e) => { e.preventDefault(); setVol((R.vol || 0) + (e.deltaY < 0 ? 0.05 : -0.05), true); }, { passive: false });
+  document.addEventListener("sbx-radio-vol", (e) => { const d = e.detail; if (d === "mute") volMute(); else if (d === "+" || d === "-") setVol((R.vol || 0) + (d === "+" ? 0.1 : -0.1)); else if (typeof d === "number") setVol(d / 100); });
+  document.addEventListener("sbx-radio-ask", paintVol);
   // The panel's place and state, kept for every page and session: { x, y, open, min, on, beat }
   const UIKEY = "sbx-radio-ui";
   let UI = {}; try { UI = JSON.parse(localStorage.getItem(UIKEY) || "{}") || {}; } catch (_) { UI = {}; }
   const uiSave = () => { try { localStorage.setItem(UIKEY, JSON.stringify(UI)); } catch (_) {} };
   const setCap = (html) => { for (const el of ov.querySelectorAll(".rcap, .mcap")) el.innerHTML = html; };
   function paintStage() {
-    launch.classList.toggle("on", !!R.on); ov.classList.toggle("on", !!R.on);
+    launch.classList.toggle("on", !!R.on); ov.classList.toggle("on", !!R.on); paintVol();
     ov.querySelectorAll('[data-act="radio"]').forEach((b) => {   // while the Enhanced voices get ready, the button is a status, not a control
       b.classList.toggle("on", !!R.on); b.disabled = prep === "radio";
       if (b.classList.contains("pw")) { b.innerHTML = prep === "radio" ? `<span class="spin" aria-hidden="true">⏳</span>` : "⏻"; b.title = prep === "radio" ? "Tuning in the station…" : R.on ? "On the air: click to turn off" : "Turn the radio on"; return; }
@@ -116,10 +154,6 @@
     });
     if (!prep && !R.on) { const cap = ov.querySelector(".rcap"); if (cap && cap.querySelector('[data-act="prepskip"]')) setCap(resumeWait ? "The radio was on: it comes back at your next click anywhere on the page (browsers need a click before a page can talk)." : ""); }
     const st = ov.querySelector(".rstat"); if (st) st.textContent = progLabel();
-    const v = Math.round(R.vol * 100), mu = R.mute || !R.vol;
-    ov.querySelectorAll('[data-act="mute"]').forEach((b) => { b.textContent = mu ? "🔇" : "🔊"; b.title = mu ? "Unmute" : "Mute"; });
-    const vr = ov.querySelector('[data-r="vol"]'); if (vr && document.activeElement !== vr) vr.value = R.vol;
-    const vt = ov.querySelector(".vtx"); if (vt) vt.textContent = R.mute ? "muted" : v + "%";
     const mc = ov.querySelector(".mcap"); if (mc && !R.on && !prep && (!mc.textContent || /^SmallBall Radio · off$|^Back on the air/.test(mc.textContent))) mc.textContent = resumeWait ? "Back on the air at your next click" : "SmallBall Radio · off";
   }
 
@@ -176,14 +210,15 @@
   // voice per character, "" for none (that character uses his Standard voice).
   const RDEF = { synthia: true, synthiaVoice: "", on: false, style: "pbp", quips: "some", updates: "half", air: "nonstop", sit: "some", lean: "fair", pbp: "", color: "", guestVoice: "", vol: 1, organ: true, game: 0, pitches: "all", guests: { quiz: true, qb: true, obvious: true }, engine: "standard", ksetup: null, kgpu: null,
     // 1.60 (the network): what's on (auto = follow what you're doing, game = Game Day play-by-play only, league = Around
-    // the League everywhere), the programming categories, Keep station ready, and mute. How often they talk is "air".
-    mode: "auto", cats: {}, keep: false, mute: false };
+    // the League everywhere), the programming categories, and Keep station ready. How often they talk is "air".
+    mode: "auto", cats: {}, keep: false };
   const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
   R.cats = Object.assign(Object.fromEntries(CATS.map(([k]) => [k, true])), R.cats && typeof R.cats === "object" ? R.cats : {});
   if (!["auto", "game", "league"].includes(R.mode)) R.mode = "auto";
-  const VOL = () => (R.mute ? 0 : Math.max(0, Math.min(1, +R.vol || 0)));
+  if (R.mute) { if (R.vol > 0) R.volBack = R.vol; R.vol = 0; } delete R.mute;   // (a 1.60 test build kept mute separately; mute is volume 0, as in 1.59.4)
+  const VOL = () => (!(+R.vol > 0) ? 0 : Math.max(0.05, Math.min(1, +R.vol)));   // 0 is a true mute; otherwise the floor is 5%
   // The Enhanced cast: one Kokoro voice per character by default. (Kokoro has no pitch control; the voices differ instead.)
   const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable", s: "bf_isabella" };
   const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92, s: 0.88 };
@@ -1539,7 +1574,7 @@
       ${row("Situation", seg("sit", [["some", "Now and then"], ["every", "Every batter"], ["off", "Off"]]))}
       ${row("Mack", seg("lean", [["homer", "Home-team homer"], ["fair", "Down the middle"]]))}
       <div class="rsub">🔊 Sound</div>
-      ${row("Volume", `<input type="range" min="0" max="1" step="0.05" value="${R.vol}" data-r="vol" style="width:180px"><label><input type="checkbox" data-r="mute"${R.mute ? " checked" : ""}> Mute</label><label><input type="checkbox" data-r="organ"${R.organ ? " checked" : ""}> Organ stings</label>`)}
+      ${row("Volume", `<input type="range" min="0" max="1" step="0.05" value="${R.vol}" data-r="vol" style="width:180px"><label><input type="checkbox" data-r="mute"${R.vol <= 0 ? " checked" : ""}> Mute</label><label><input type="checkbox" data-r="organ"${R.organ ? " checked" : ""}> Organ stings</label>`)}
       ${on ? row("Audio", `<span class="muted">Enhanced lines are made at 24 kHz on the graphics card, checked for garbled sound before they play, and saved as Opus (about a twelfth the size of plain audio) where the browser supports it. A line that comes out garbled is spoken with the Standard voice instead.</span>`) : ""}
       <div class="rsub">🧪 Booth test</div>
       ${row("Test the booth", `<button type="button" class="s-btn" data-act="rtest">Test the booth</button><span class="muted">One line from each of the five, in their voices${on ? " (the Enhanced engine starts first if it isn't running: about a minute)" : ""}. If you see the words but hear nothing, pick a different voice above (voices without "Google" in the name live on your computer and are the most reliable).</span>`)}
@@ -2054,7 +2089,7 @@
   // ---------- The panel on the page ----------
   setInterval(follow, 1500); follow();
   function defaultPos(h) {
-    const tops = ["sbx-radio-launch", "sbx-skin-launch", "tk-launch", "tt-launch", "sbx-set-launch"].map((x) => document.getElementById(x)).filter((e) => e && e.offsetParent !== null).map((e) => e.getBoundingClientRect().top).filter((t) => t > 0);
+    const tops = ["sbx-radio-launch", "sbx-skin-launch", "tk-launch", "tt-launch", "sbx-set-launch"].map((x) => document.getElementById(x)).filter((e) => e && e.getClientRects().length).map((e) => e.getBoundingClientRect().top).filter((t) => t > 0);   // (fixed buttons have no offsetParent)
     const top = tops.length ? Math.min(...tops) : window.innerHeight - 16;
     return { x: 16, y: Math.round(top - 10 - h) };
   }
@@ -2098,6 +2133,8 @@
   ov.addEventListener("pointerup", endDrag); ov.addEventListener("pointercancel", endDrag);
   ov.addEventListener("dblclick", (e) => { if (e.target.closest(".hd") && !e.target.closest("button")) resetPos(); });
 
+  ov.addEventListener("click", (e) => { const v = e.target.closest && e.target.closest("[data-vol]"); if (!v || v.tagName === "INPUT") return; e.preventDefault(); e.stopPropagation(); const k = v.dataset.vol; if (k === "mute") volMute(); else setVol((R.vol || 0) + (k === "+" ? 0.1 : -0.1)); }, true);
+  ov.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.vol === "set") setVol(Number(e.target.value) / 100); });
   launch.addEventListener("click", () => { const open = !ov.classList.contains("open"); if (open) place(); setOpen(open); if (open && UI.min) setMin(false); });
   function onClick(e) {
     const b = e.target.closest("button"); if (!b) return;
@@ -2117,7 +2154,7 @@
     if (act === "show") { place(); setOpen(true); setMin(false); return; }
     if (act === "resetpos") { resetPos(); place(); setOpen(true); return; }
     if (act === "gear") { try { document.dispatchEvent(new CustomEvent("sbx-open-settings", { detail: "radio" })); } catch (_) {} return; }
-    if (act === "mute") { R.mute = !R.mute; if (!R.mute && !R.vol) R.vol = 0.8; rsave(); volNow(); paintRadio(); return; }
+    if (act === "mute") { volMute(); return; }
     if (act === "kset") { kAC(); if (K.st === "failed") K.st = "off"; kPreStart("setup"); return; }
     if (act === "kcancel") { if (K.pre) K.pre.explicit = false; if (!R.on && !prep && !testActive()) kStop(); else kPaint(); return; }
     if (act === "kretry") { K.slow = false; K.gens = []; K.note = ""; if (K.st === "failed") { K.st = "off"; K.err = ""; if (!kSetUp()) { kAC(); kPreStart("setup"); } else if (R.on) { kAC(); kStart(); } } paintRadio(); return; }
@@ -2135,10 +2172,10 @@
     if (d.sv) { const v = e.target.value; if (d.sv === "p") R.pbp = v; else if (d.sv === "c") R.color = v; else if (d.sv === "s") R.synthiaVoice = v; else R.gv[d.sv] = v; rsave(); paintRadio(); return; }
     if (d.ev) { R.ev[d.ev] = e.target.value; rsave(); kVoicesChanged(); paintRadio(); return; }
     const k = d.r; if (!k) return;
+    if (k === "mute") { volMute(); return; }
+    if (k === "vol") { setVol(Number(e.target.value)); return; }
     R[k] = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" ? Number(e.target.value) : e.target.value;
-    if (k === "vol") R.mute = false;
     rsave();
-    if (k === "vol" || k === "mute") { volNow(); for (const r of document.querySelectorAll('#sbx-radio [data-r="vol"], #sbx-set [data-sbx-radio] [data-r="vol"]')) if (r !== e.target) r.value = R.vol; const m = SH() && SH().querySelector('[data-r="mute"]'); if (m) m.checked = !!R.mute; paintStage(); }
     if (k === "keep") { if (!R.keep) kHouse(); kPaint(); }
   }
   function volNow() { if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} } }   // the line playing now follows the slider (Standard voices pick it up from the next line)

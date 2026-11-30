@@ -1192,6 +1192,9 @@
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.59.4", d: "Nov 29", items: [
+      "🔊 Easier radio volume: a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and while the radio is on air, the game cast's toolbar has the same row. Mute is a true mute now.",
+    ] },
     { v: "1.59.3", d: "Nov 29", items: [
       "💬 The Chat tab shows who's talking: 👥 how many different people posted in the last 10 minutes, and how many have posted this game.",
     ] },
@@ -2534,6 +2537,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .box.ad-box{flex:none}.sbx-dash .ad-box .sbx-ad{padding:9px 11px}.sbx-dash .ad-box .ad-t{font-size:15px}
 .sbx-dash .wtools{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;flex:none}
 .sbx-dash .wtools button{all:unset;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:9px;background:#111a2e;color:#e5e7eb;font:800 11.5px/1 system-ui,sans-serif;box-shadow:inset 0 0 0 1px #1e293b;white-space:nowrap}
+.sbx-dash .wvol{display:flex;align-items:center;gap:5px;flex:none;padding:6px 8px;border-radius:10px;background:linear-gradient(90deg,rgba(185,28,28,.35),rgba(17,26,46,.9));box-shadow:inset 0 0 0 1px rgba(239,68,68,.35)}
+.sbx-dash .wvol .wv-l{font-size:14px}.sbx-dash .wvol input{flex:1;min-width:0;accent-color:#ef4444}.sbx-dash .wvol .wv-p{flex:none;width:38px;text-align:right;font:800 12px/1 system-ui,sans-serif;color:#fecaca}
+.sbx-dash .wvol button{all:unset;cursor:pointer;flex:none;width:26px;height:24px;border-radius:7px;display:grid;place-items:center;background:#1e293b;color:#fff;font:900 14px/1 system-ui,sans-serif}.sbx-dash .wvol button:hover{background:#334155}
 .sbx-dash .wtools.ico{grid-template-columns:repeat(7,1fr)}.sbx-dash .wtools.ico button span{display:none}.sbx-dash .wtools.ico button{padding:7px 0}
 .sbx-dash .wtools button:hover{background:#1e293b}.sbx-dash .wtools button i{font-style:normal}.sbx-dash .wtools button.on{background:linear-gradient(135deg,#991b1b,#ef4444)}.sbx-dash .wtools button.gold{background:#facc15;color:#1b1300;box-shadow:none}
 .sbx-gut .tcards{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -2813,7 +2819,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     rv: () => `<div class="box grow" id="sbx-rv">${rvHtml()}</div>`,
     ch: () => `<div class="box grow" id="sbx-ch">${chShell()}</div>`,
   };
+  // 📻 The radio's volume, right in the wing while it's on air (the radio owns the level; this row just drives it).
+  function wvolSync() {
+    const box = document.getElementById("sbx-wvol"); if (!box) return;
+    const v = +(document.documentElement.dataset.sbxRadioVol || 100), sl = box.querySelector("input");
+    if (document.activeElement !== sl) sl.value = v; box.querySelector(".wv-p").textContent = v + "%";
+    box.querySelector(".wv-m").textContent = v <= 0 ? "🔇" : v < 40 ? "🔈" : v < 75 ? "🔉" : "🔊";
+  }
+  document.addEventListener("sbx-radio-state", (e) => { const on = !!(e.detail && e.detail.on); if (!!document.getElementById("sbx-wvol") !== on && document.getElementById("sbx-cw-l")) { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } } wvolSync(); });
+  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#sbx-wvol") && e.target.dataset.wvol === "set") document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: +e.target.value })); }, true);
   function wingClick(e) {
+    const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     if (e.target.closest("[data-chfld]")) { e.preventDefault(); try { localStorage.setItem("sbx-chat-field", chField() ? "0" : "1"); } catch (_) {} document.documentElement.classList.toggle("sbx-chfield", chField()); wingsRepaint("wl"); return; }
@@ -2945,7 +2961,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const has = (id) => !!document.getElementById(id), q = document.getElementById("tk-qthis"), radio = document.getElementById("sbx-radio-launch");
     const b = [["sbx-radio-launch", "📻", "Radio", radio && radio.classList.contains("on") ? "on" : ""], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"],
       ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-wl-btn", "✏️", "Layout"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
-    return `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}</div>`;
+    const radioOn = document.documentElement.dataset.sbxRadioOn === "1";
+    return (radioOn ? `<div class="wvol" id="sbx-wvol"><span class="wv-l">📻</span><button type="button" data-wvol="mute" class="wv-m" title="Mute or unmute the announcers"></button><button type="button" data-wvol="-" title="Quieter">−</button><input type="range" min="0" max="100" step="5" data-wvol="set" aria-label="Announcer volume"><button type="button" data-wvol="+" title="Louder">+</button><b class="wv-p"></b></div>` : "") +
+      `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}</div>`;
   }
   // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
   // enough to fill the width instead, so it has no blur at the sides)
@@ -3084,7 +3102,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const room = height / sc;
         const h = head + wingPanel(k) + (k === "l" ? (room >= 640 ? WING_PANES.ad() : "") + wingTools().replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`) : "") + (edit ? `<div class="wdrag ${k}" title="Drag to change the width"><i>⇔</i></div><div class="wdrag b" title="Drag to change the height"><i>⇕</i></div>` : "");
         if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
-        wingFill(w, k);
+        wingFill(w, k); if (k === "l") wvolSync();
       }
       return "side";
     }

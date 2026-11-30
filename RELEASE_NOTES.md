@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.59.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.59.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.59.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.59.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.59.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.59.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.79 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 📻 **SmallBall Radio is a whole station (Club Kit 1.60.0, on your computer).** Mack and Dewey stay on the air all over SmallBall: play-by-play when you watch a game (with a quick trip around the league at the breaks, never during a big moment), your training progress on the trainer, and live scores, finals once they've aired, standings, tournaments, the Hill and your own clubs everywhere else. Pick **Automatic**, **Game Day** (games only) or **Around the League**, choose which kinds of news you want and how often they talk. Every radio setting now lives in ⚙ Club Kit settings → 📻 SmallBall Radio, where you can set up and test Enhanced voices without opening a game. The panel is small, drags anywhere, folds into a slim bar and stays put from page to page. Enhanced voices: the first setup can take 10 minutes or more, and each start takes about a minute (Standard voices fill in meanwhile); the new **Keep station ready** setting holds them ready between games. Thanks, Lithodora!
+
+## November 29, 2026 (late) · Club Kit 1.59.4
+- 🔊 **Easier radio volume:** a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and the game cast's toolbar gets the same row while the radio is on air. (Club Kit 1.59.4)
 - 👥 **Who's chatting:** the Club Kit's Chat tab shows how many different people posted in the last 10 minutes, and how many have posted this game. (Club Kit 1.59.3)
 - ⛳ **Scale D preview page** (`/t/scale-d.html`): this week's Scramble re-scored with a golf-style scale (0 runs = bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross), with a leaderboard and every match hole by hole. Official results don't change.
 
