@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - ⏭️ **Tournaments: `/entry` tells you who you play next.** Besides your entries, it shows your open match, your Scramble games (with a Start-it link when you tee off), what you're waiting on, or how you finished. (Tournament Central v2.68)
+- 🔒 **Scramble: no more waiting on a decided match.** A team that's further up than the holes still to come advances right away (the full score posts when the last game airs), and the organizer menu has **⏭️ Advance now, score later** to send a team through while a long game finishes. If the full score ever disagrees, it's flagged for the organizer. (Tournament Central v2.79)
 - ⚾ **Scramble, starting next week:** exhibition games count too (BigLeague still works), and results air 10 minutes after a game ends instead of 25. (Tournament Central v2.78)
 - 🐦 **Scramble match cards** keep their birdie, eagle and albatross badges (plus holes halved) under the match score. (Tournament Central v2.76)
 - 🏆 **Scramble match cards** show the match score once a match is final: holes won on each nine and in all, and the result (like 4 & 2), instead of runs to par. (Tournament Central v2.75)
