@@ -11,7 +11,7 @@
 //   TOURNEY_URL         tournament script Web app URL (…/exec)            SECRET
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
 // Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
-// 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the private mod channel's ID (plain text).
+// 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the channel where new logos are posted (plain text).
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
 // Panels: open https://<worker>/panels?key=<SHARED_SECRET>&hof=<channel ID>&vault=<channel ID> to post the 🏆 Hall of Fame
 // and 🏦 Prize Vault panels (either one alone is fine). They refresh themselves on the Worker's Cron Trigger
@@ -496,12 +496,14 @@ async function refreshPanels(env, ch) {
 }
 
 // ── 🖼 Shared club logos ──────────────────────────────────────────────────────────────────────────────────────
-// Club Kit users can share their club's logo. It waits in LOGO_CHANNEL (a private mod channel) with ✅ / ✖️ buttons;
-// once a mod approves it, every Club Kit shows it next to that club's name. A 🗑️ Remove button stays on the post.
-// Needs: KV namespace binding LOGOS, and the variable LOGO_CHANNEL (the mod channel's ID). Without them /logos is off.
+// Club Kit users can share their club's logo. It goes live right away (every Club Kit shows it next to that club's
+// name) and the bot posts it to LOGO_CHANNEL with a 🗑️ Remove button for mods. Remove puts back the club's previous
+// logo, if it had one, so overwriting a rival's logo is undone in one tap.
+// Needs: KV namespace binding LOGOS. LOGO_CHANNEL (a channel ID) is where the posts go; without it logos still work.
+// Backup removal: https://<worker>/logos/remove?key=<SHARED_SECRET>&club=<club ID>
 //   GET  /logos/index.json   { "<club id>": <version> } for every approved logo
 //   GET  /logos/<club>.png   the approved logo (256×256 PNG), cached at Cloudflare's edge
-//   POST /logos/submit       { club, name, image: "data:image/png;base64,…" } from the Club Kit → the mod channel
+//   POST /logos/submit       { club, name, image: "data:image/png;base64,…" } from the Club Kit → live + a post
 const LOGO_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
 const LOGO_MAX = 200 * 1024, LOGO_PER_HOUR = 6;
 const LOGO_MOD_BITS = 0x8n | 0x20n | 0x2000n;   // Administrator, Manage Server or Manage Messages may approve
@@ -532,7 +534,6 @@ async function logoRoute(req, env, ctx, url) {
     return res;
   }
   if (req.method === 'POST' && p === '/logos/submit') {
-    if (!env.LOGO_CHANNEL || !env.BOT_TOKEN) return out({ error: 'Shared logos are not set up yet.' }, 503);
     const o = await req.json().catch(() => ({}));
     const club = String(o.club || ''), name = String(o.name || '').replace(/[\r\n`*_~|<>@#[\]()]/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
     if (!/^\d{1,12}$/.test(club)) return out({ error: 'Which club is this for?' }, 400);
@@ -544,52 +545,60 @@ async function logoRoute(req, env, ctx, url) {
     const rk = 'rl:' + (req.headers.get('cf-connecting-ip') || 'unknown'), n = Number(await env.LOGOS.get(rk)) || 0;
     if (n >= LOGO_PER_HOUR) return out({ error: 'That\'s a lot of logos for one hour. Try again later.' }, 429);
     await env.LOGOS.put(rk, String(n + 1), { expirationTtl: 3600 });
-    const at = Date.now(), had = JSON.parse((await env.LOGOS.get('index')) || '{}')[club];
-    await env.LOGOS.put('pend:' + club, bytes.buffer, { metadata: { at, name }, expirationTtl: 30 * 86400 });
-    const fd = new FormData();
-    fd.append('payload_json', JSON.stringify({
-      embeds: [{ title: `🖼 Logo for ${name || 'club ' + club} (${club})`, url: 'https://play.smallball.com/#/team/' + club, color: 0xfbbf24,
-        description: (had ? 'Replaces the logo this club has now. ' : '') + 'Sent from the Club Kit. Open the club to check it fits, then approve or decline.',
-        image: { url: 'attachment://logo.png' } }],
-      components: [{ type: 1, components: [
-        { type: 2, style: 3, label: 'Approve', emoji: { name: '✅' }, custom_id: `logo_ok:${club}:${at}` },
-        { type: 2, style: 4, label: 'Decline', emoji: { name: '✖️' }, custom_id: `logo_no:${club}:${at}` }] }],
-      attachments: [{ id: 0, filename: 'logo.png' }], allowed_mentions: { parse: [] } }));
-    fd.append('files[0]', new Blob([bytes], { type: 'image/png' }), 'logo.png');
-    const r = await fetch(`${API}/channels/${env.LOGO_CHANNEL}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.BOT_TOKEN }, body: fd });
-    if (!r.ok) { await env.LOGOS.delete('pend:' + club); return out({ error: 'Couldn\'t reach the mods right now. Try again in a bit.' }, 502); }
-    return out({ ok: true, at });
+    const at = Date.now(), idx = JSON.parse((await env.LOGOS.get('index')) || '{}'), had = idx[club];
+    if (had) {   // keep the logo it replaces, so 🗑️ Remove can put it back
+      const old = await env.LOGOS.get('img:' + club, 'arrayBuffer');
+      if (old) await env.LOGOS.put('prev:' + club + ':' + at, old, { metadata: { v: had }, expirationTtl: 180 * 86400 });
+    }
+    await env.LOGOS.put('img:' + club, bytes.buffer);
+    idx[club] = at; await env.LOGOS.put('index', JSON.stringify(idx));
+    if (env.LOGO_CHANNEL && env.BOT_TOKEN) {
+      const fd = new FormData();
+      fd.append('payload_json', JSON.stringify({
+        embeds: [{ title: `🖼 New logo: ${name || 'club ' + club} (${club})`, url: 'https://play.smallball.com/#/team/' + club, color: 0x22c55e,
+          description: (had ? 'Replaced the logo this club had. ' : '') + 'Shared from the Club Kit and live now. If it doesn\'t belong, tap Remove' + (had ? ' to put the old one back.' : '.'),
+          image: { url: 'attachment://logo.png' } }],
+        components: [{ type: 1, components: [{ type: 2, style: 4, label: 'Remove', emoji: { name: '🗑️' }, custom_id: `logo_rm:${club}:${at}` }] }],
+        attachments: [{ id: 0, filename: 'logo.png' }], allowed_mentions: { parse: [] } }));
+      fd.append('files[0]', new Blob([bytes], { type: 'image/png' }), 'logo.png');
+      ctx.waitUntil(fetch(`${API}/channels/${env.LOGO_CHANNEL}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.BOT_TOKEN }, body: fd }).catch(() => {}));
+    }
+    return out({ ok: true, at, live: true });
+  }
+  if (req.method === 'GET' && p === '/logos/remove') {
+    if (!env.SHARED_SECRET || url.searchParams.get('key') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
+    const club = String(url.searchParams.get('club') || ''), idx = JSON.parse((await env.LOGOS.get('index')) || '{}');
+    if (!idx[club]) return out({ ok: true, note: 'no logo for that club' });
+    return out({ ok: true, result: await removeLogo(env, club, String(idx[club])) });
   }
   return out({ error: 'Not found' }, 404);
 }
 
-// ✅ / ✖️ / 🗑️ on a logo post. Only mods; everyone else gets a private "mods only".
+// Takes a club's logo down. If it replaced an older one, that older one comes back.
+async function removeLogo(env, club, at) {
+  const idx = JSON.parse((await env.LOGOS.get('index')) || '{}');
+  if (String(idx[club]) !== String(at)) return 'gone';
+  const prev = await env.LOGOS.getWithMetadata('prev:' + club + ':' + at, 'arrayBuffer');
+  if (prev.value) {
+    await env.LOGOS.put('img:' + club, prev.value);
+    idx[club] = Number((prev.metadata || {}).v) || Date.now();
+    await env.LOGOS.delete('prev:' + club + ':' + at);
+  } else { delete idx[club]; await env.LOGOS.delete('img:' + club); }
+  await env.LOGOS.put('index', JSON.stringify(idx));
+  return prev.value ? 'restored' : 'removed';
+}
+
+// 🗑️ on a logo post. Only mods (Manage Messages or Admin); everyone else gets a private "mods only".
 async function logoButton(i, env, id) {
   const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t } });
   let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
-  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can approve or remove logos.');
+  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can remove logos.');
   if (!env.LOGOS) return say('The LOGOS storage isn\'t connected to the bot yet.');
   const [act, club, at] = id.split(':');
+  if (act !== 'logo_rm') return say('This button is from an older version. Nothing changed.');
   const u = (i.member && i.member.user) || {}, who = u.global_name || u.username || 'a mod';
   const e = ((i.message && i.message.embeds) || [])[0] || {};
-  const done = (line, color, buttons) => json({ type: 7, data: {
-    embeds: [{ title: e.title, url: e.url, description: e.description, image: e.image ? { url: e.image.url } : undefined, color, footer: { text: line } }],
-    components: buttons ? [{ type: 1, components: buttons }] : [] } });
-  const index = async () => JSON.parse((await env.LOGOS.get('index')) || '{}');
-  if (act === 'logo_ok' || act === 'logo_no') {
-    const pend = await env.LOGOS.getWithMetadata('pend:' + club, 'arrayBuffer');
-    if (!pend.value || String((pend.metadata || {}).at) !== at) return done('Already handled, or a newer logo was sent for this club.', 0x64748b);
-    await env.LOGOS.delete('pend:' + club);
-    if (act === 'logo_no') return done('✖️ Declined by ' + who, 0xef4444);
-    await env.LOGOS.put('img:' + club, pend.value);
-    const idx = await index(); idx[club] = Number(at); await env.LOGOS.put('index', JSON.stringify(idx));
-    return done('✅ Approved by ' + who + '. Club Kits pick it up within a few hours.', 0x22c55e,
-      [{ type: 2, style: 2, label: 'Remove', emoji: { name: '🗑️' }, custom_id: `logo_rm:${club}:${at}` }]);
-  }
-  if (act === 'logo_rm') {
-    const idx = await index();
-    if (String(idx[club]) === at) { delete idx[club]; await env.LOGOS.put('index', JSON.stringify(idx)); await env.LOGOS.delete('img:' + club); return done('🗑️ Removed by ' + who, 0x64748b); }
-    return done('This logo was already replaced or removed.', 0x64748b);
-  }
-  return say('Unknown logo button.');
+  const r = await removeLogo(env, club, at);
+  const line = r === 'restored' ? '🗑️ Removed by ' + who + '. The club\'s previous logo is back.' : r === 'removed' ? '🗑️ Removed by ' + who : 'Already replaced or removed.';
+  return json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, image: e.image ? { url: e.image.url } : undefined, color: 0x64748b, footer: { text: line } }], components: [] } });
 }
