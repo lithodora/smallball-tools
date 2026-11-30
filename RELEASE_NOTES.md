@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🗡️ **Hill: starting the gang follows the open mound.** When the title shot opens to #2, #2 can start an Ajax Assassins gang too (and on down the open mound). The 24/48-hour backstop stays. (Hold the Hill v3.58)
 - 🏟 **Stadium skins work again:** SmallBall now loads each park's picture as its own file, so the kit stopped finding them and your skins never showed. Fixed for every park. (Club Kit 1.59.5)
 - ⏩ **Post a found result now** works in the Scramble too (it airs every found game in the match at once). (Tournament Central v2.80)
 ## November 29, 2026 (late) · Club Kit 1.59.4
