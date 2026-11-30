@@ -36,6 +36,10 @@ h2 small{font:600 12px system-ui,sans-serif;background:rgba(0,0,0,.25);color:var
 .note{color:var(--muted);font-size:13px;padding:10px 16px 14px}
 /* bracket */
 .rounds{display:flex;gap:18px;overflow-x:auto;padding:4px 2px 12px;align-items:stretch}
+.nv{display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;background:#efe7d2;font:800 17px 'IBM Plex Mono',monospace}.nv.up{background:var(--turf,#1f5a36);color:#fff}
+.gs{display:inline-block;padding:0 6px;border-radius:5px;background:var(--deep);color:var(--cream);font:700 12px 'IBM Plex Mono',monospace}
+.nines{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line)}.nn{font:600 13px system-ui,sans-serif;color:var(--muted)}.nn.on{font:800 14.5px system-ui,sans-serif;color:var(--deep)}
+@media(max-width:640px){.rounds{flex-direction:column;overflow:visible;gap:22px}.rounds .col{min-width:0!important;width:100%}.rounds .col .list{justify-content:flex-start}.sc td{font-size:14px}.sc .hd{flex-wrap:wrap;gap:4px}}
 .col{min-width:300px;flex:1;display:flex;flex-direction:column}
 .col h3{font:600 italic 18px 'Playfair Display',Georgia,serif;color:var(--cream);margin:0 0 10px;text-align:center}
 .col .list{display:flex;flex-direction:column;justify-content:space-around;flex:1;gap:16px}
@@ -317,13 +321,16 @@ function card(m){
   var live=m.open&&!m.w, n=m.nas, aw=m.w&&m.a&&m.w===m.a.id, zw=m.w&&m.z&&m.w===m.z.id;
   var st=m.w?(m.how==='no-show'?'Walkover':'Final'+(m.how?' · '+m.how:'')):live?(m.found?m.found+' of 4 games found':'On the tee'+(m.dl?' · by '+t(m.dl):'')):'Waiting';
   var tap=canMU(m);if(m.mp)return mpCard(m,tap);var h='<div class="sc'+(tHas(m,myTeam())?' me':'')+(live?' live':'')+(tap?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+(tap?'<span class="mu">🔎 Matchup</span>':'')+'</span><span class="st">'+esc(st)+'</span></div><table><tr><th>Team</th><th>F9</th><th>B9</th><th>Tot</th><th>Pts</th></tr>';
-  function row(x,i,won){var p=n?[n.f[i],n.k[i],n.t[i],hf(n.p[i])]:['','','',''];
+  var R=m.nr||null,nv=function(k,i){var r=R&&R[k];if(!r)return '';var me=i?r.b:r.a,ot=i?r.a:r.b;return '<b class="nv'+(me>ot?' up':'')+'">'+me+'</b>'};
+  function row(x,i,won){var p=n?[n.f[i],n.k[i],n.t[i],hf(n.p[i])]:R?[nv('Front',i),nv('Back',i),(function(){var t=0,o=0;['Front','Back'].forEach(function(k){var r=R[k];if(r&&r.by==='holes'){t+=i?r.b:r.a;o+=i?r.a:r.b}});return (R.Front||R.Back)&&(R.Front||R.Back).by==='holes'?'<b class="nv'+(t>o?' up':'')+'">'+t+'</b>':''})(),'']:['','','',''];
     return '<tr'+(won?' class="w"':'')+'>'+teamCell(x,true)+'<td>'+p[0]+'</td><td>'+p[1]+'</td><td>'+p[2]+'</td><td class="pt">'+(won?'⛳ ':'')+p[3]+'</td></tr>'}
   h+=row(m.a,0,aw)+row(m.z,1,zw)+'</table>';
   if(live&&m.games&&m.games.length){h+='<div class="games">'+m.games.map(function(g){
     var cls=g.aired?'g d':g.g?'g f':'g', ic=g.aired?'✓':g.g?'📡':'○';
-    var lab=(g.nine==='Front'?'Front':'Back')+': '+esc(g.an)+' v '+esc(g.bn);
+    var lab=(g.nine==='Front'?'Front':'Back')+': '+esc(g.an)+(g.ra!=null?' <b class="gs">'+g.ra+'–'+g.rb+'</b> ':' v ')+esc(g.bn);
     return '<span class="'+cls+'">'+ic+' '+(g.g?'<a href="https://play.smallball.com/training?watch='+esc(g.g)+'" target="_blank">'+lab+'</a>':lab+' · '+esc(g.teen)+' tees off')+'</span>'}).join('')+'</div>'}
+  if(!m.w&&R)h+='<div class="nines">'+['Front','Back'].map(function(k){var r=R[k];if(!r)return '<span class="nn">'+k+' nine: still playing</span>';var an=m.a&&m.a.n,zn=m.z&&m.z.n;
+    return '<span class="nn on">⛳ '+k+' nine: '+(r.a===r.b?'All square':esc(r.a>r.b?an:zn)+' '+Math.max(r.a,r.b)+'–'+Math.min(r.a,r.b))+(r.by==='holes'?' in holes':' best ball')+'</span>'}).join('')+'</div>';
   if(m.w&&n&&m.how!=='no-show')h+='<div class="foot">Front <b>'+n.f.join('–')+'</b> · Back <b>'+n.k.join('–')+'</b> · Overall <b>'+n.t.join('–')+'</b></div>';
   return h+'</div>'}
 var TS=0;
