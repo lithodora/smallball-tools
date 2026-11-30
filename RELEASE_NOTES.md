@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- ⛳ **Scale D preview page** (`/t/scale-d.html`): this week's Scramble re-scored with a golf-style scale (0 runs = bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross), with a leaderboard and every match hole by hole. Official results don't change.
 
 ## November 29, 2026 (evening) · Club Kit 1.59.2 · Tournament Central v2.79
 - 💬 **Live chat in the game cast.** SmallBall's new chat gets its own tab in the right wing: the whole conversation (nothing fades, and earlier messages are there when you open a game), names in their club colors, an unread count, and a Send box that posts through SmallBall's own chat. In the Full layout the chat lives in the wing; turn on 🎈 **On field** at the top of the Chat tab to also see SmallBall's bubbles on the field. (Club Kit 1.59.2, computer, phone and iPad)

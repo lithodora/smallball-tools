@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scramble · Scale D preview</title>
+<style>
+:root{--deep:#0c3322;--turf:#1f5a36;--paper:#fffdf6;--cream:#f7f2e4;--line:#e4d8b6;--ink:#1d2a22;--muted:#5e6b62;--flag:#c8102e;--gold:#c9a227;--sky:#2a6fdb}
+*{box-sizing:border-box}
+body{margin:0;background:repeating-linear-gradient(90deg,#1d5634 0 60px,#1a4f30 60px 120px);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);min-height:100vh}
+.wrap{max-width:900px;margin:0 auto;padding:14px 12px 40px}
+a{color:var(--sky)}
+.back{color:var(--cream);text-decoration:none;font-weight:700;font-size:14px}
+header{background:var(--deep);color:var(--cream);border-radius:14px;padding:18px 18px 16px;margin:10px 0 14px;border:1px solid #2c6b48}
+header .k{font:800 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#f3d77a}
+header h1{margin:4px 0 6px;font:800 30px/1.1 Georgia,serif}
+header p{margin:0;color:#d9e6dc;font-size:14px}
+.card{background:var(--paper);border:1px solid #ece2c8;border-radius:14px;padding:14px;margin:0 0 14px;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.card h2{margin:0 0 8px;font:800 22px/1.15 Georgia,serif;color:var(--deep)}
+.note{background:#fff4d6;border:1px dashed var(--gold);border-radius:10px;padding:9px 11px;font-size:13.5px;margin-bottom:12px}
+.scale{display:flex;flex-wrap:wrap;gap:6px}
+.scale>span{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--cream);border:1px solid var(--line);font-weight:700;font-size:13px}
+table{width:100%;border-collapse:collapse}
+th{font:800 11px system-ui;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:7px 6px;border-bottom:2px solid var(--line);background:var(--cream)}
+td{padding:8px 6px;border-bottom:1px solid #efe7d2;vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.big{font:800 18px Georgia,serif}
+.under{color:var(--flag)}.over{color:#3b5a9a}
+.who b{display:block}.who small{color:var(--muted)}
+tr.lead td{background:rgba(201,162,39,.14)}
+.m{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:0 0 12px;background:#fff}
+.m .hd{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--deep);color:var(--cream);padding:8px 10px;font:700 13px system-ui}
+.m .hd .r{color:#f3d77a}
+.m .tm{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-bottom:1px solid #efe7d2;gap:8px}
+.m .tm.w{background:#eef6ef}
+.m .tm b{font-size:15px}.m .tm small{display:block;color:var(--muted);font-size:12.5px}
+.m .tp{font:800 20px Georgia,serif;white-space:nowrap}
+.cmp{display:flex;flex-wrap:wrap;gap:6px;padding:8px 10px;font-size:13px;color:var(--muted)}
+.cmp b{color:var(--ink)}
+.holes{overflow-x:auto;padding:0 10px 10px}
+.holes table{min-width:620px}
+.holes td,.holes th{text-align:center;padding:4px 2px;font-size:12.5px}
+.holes th:first-child,.holes td:first-child{text-align:left;padding-left:2px;min-width:54px}
+.s{display:inline-grid;place-items:center;width:24px;height:24px;font:800 12px system-ui}
+.s.b1{border:2px solid var(--flag);border-radius:50%;color:var(--flag)}
+.s.b2{border:2px solid var(--flag);border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 4px var(--flag);color:var(--flag)}
+.s.b3{background:var(--flag);color:#fff;border-radius:50%}
+.s.bo{border:2px solid #3b5a9a;color:#3b5a9a}
+.s.par{color:var(--muted)}
+.won{background:#e3f1e6}
+.wait{color:var(--muted);font-style:italic}
+.upd{color:#cfe0d4;text-align:center;font-size:12.5px;margin-top:8px}
+@media(max-width:600px){header h1{font-size:25px}td,th{padding:7px 4px}.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" id="back" href="./">← Back to the bracket</a>
+<header>
+  <div class="k">What if · sample scoring</div>
+  <h1>⛳ This week under Scale D</h1>
+  <p>Tonight's real innings, re-scored the way golf reads: a blank inning is a bogey, a couple of runs is par. <b>Official results don't change</b>: this is a preview of a scoring idea.</p>
+</header>
+<div class="card">
+  <h2>The scale</h2>
+  <div class="note">Each hole is your team's better inning of its two clubs, same as now. Only what that inning is <i>worth</i> changes.</div>
+  <div class="scale">
+    <span><span class="s bo">+1</span>0 runs · bogey</span>
+    <span><span class="s par">E</span>1–2 runs · par</span>
+    <span><span class="s b1">−1</span>3–5 runs · birdie</span>
+    <span><span class="s b2">−2</span>6–9 runs · eagle</span>
+    <span><span class="s b3">−3</span>10+ runs · albatross</span>
+  </div>
+</div>
+<div class="card" id="lb"><h2>🏆 Leaderboard (Scale D)</h2><p class="wait">Loading…</p></div>
+<div class="card" id="ms"><h2>⛳ Matches (Scale D)</h2><p class="wait">Loading…</p></div>
+<div class="upd" id="upd"></div>
+</div>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search), slug=q.get('t')||'sunday-sandlot-scramble';
+  document.getElementById('back').href=slug+'/';
+  var SRC=['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/t/'+slug+'/bracket.json',slug+'/bracket.json'];
+  var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+  var D=function(r){return r===0?1:r<=2?0:r<=5?-1:r<=9?-2:-3};               // strokes to par for one hole
+  var tp=function(n){return n===0?'E':n>0?'+'+n:'−'+(-n)};
+  var cls=function(n){return n>0?'over':n<0?'under':''};
+  var sym=function(n){return '<span class="s '+(n===1?'bo':n===0?'par':n===-1?'b1':n===-2?'b2':'b3')+'">'+(n===0?'E':n>0?'+'+n:n)+'</span>'};
+  var tname=function(t){return t?(t.clubs||[]).map(function(c){return c.o||c.n}).join(' & '):'TBD'};
+  var tclubs=function(t){return t?(t.clubs||[]).map(function(c){return c.n}).join(' + '):''};
+  function play(A,B){   // match play under Scale D: lower score wins the hole
+    var diff=0,res='',w=0,l=0,h=0;
+    for(var i=0;i<18;i++){var x=A[i],y=B[i];if(x<y){w++;diff++}else if(y<x){l++;diff--}else h++;
+      if(!res&&Math.abs(diff)>17-i)res=Math.abs(diff)+(17-i?' & '+(17-i):' UP');}
+    if(!res)res=diff?Math.abs(diff)+' UP':'AS';
+    return{w:w,l:l,h:h,diff:diff,res:res}}
+  function draw(d){
+    var ms=(d.matches||[]).filter(function(m){return m.mp&&m.mp.a&&m.mp.b&&m.a&&m.z});
+    var hcp={};((d.scoring&&d.scoring.teams)||[]).forEach(function(t){hcp[t.id]=t.hcp||0});
+    // Leaderboard: each team's first real match is its stroke-play round (byes play theirs later).
+    var first={};(d.matches||[]).filter(function(m){return !m.bye&&!m.v&&m.b!=='L'}).sort(function(x,y){return x.r-y.r}).forEach(function(m){
+      [m.a,m.z].forEach(function(t){if(t&&t.id&&!first[t.id])first[t.id]=m})});
+    var rows=[];
+    Object.keys(first).forEach(function(id){var m=first[id];if(!m.mp)return;var side=m.a&&String(m.a.id)===id?'a':'b',t=side==='a'?m.a:m.z;
+      var g=m.mp[side].reduce(function(s,r){return s+D(r)},0),birds=m.mp[side].filter(function(r){return D(r)<0}).length,bog=m.mp[side].filter(function(r){return r===0}).length;
+      rows.push({t:t,g:g,net:g-(hcp[id]||0),hcp:hcp[id]||0,birds:birds,bog:bog})});
+    rows.sort(function(x,y){return x.net-y.net||x.g-y.g});
+    var medal=['🥇','🥈','🥉'];
+    document.getElementById('lb').innerHTML='<h2>🏆 Leaderboard (Scale D)</h2>'+(rows.length?'<table><tr><th>Pos</th><th>Team</th><th class="n">Gross</th><th class="n hide-s">Hcp</th><th class="n">Net</th><th class="n hide-s">Birdies+</th><th class="n hide-s">Bogeys</th></tr>'+
+      rows.map(function(r,i){return '<tr'+(i===0?' class="lead"':'')+'><td>'+(i<3?medal[i]+' ':'')+(i+1)+'</td><td class="who"><b>Team '+esc(tname(r.t))+'</b><small>'+esc(tclubs(r.t))+'</small></td><td class="n big '+cls(r.g)+'">'+tp(r.g)+'</td><td class="n hide-s">'+r.hcp+'</td><td class="n big '+cls(r.net)+'">'+tp(r.net)+'</td><td class="n hide-s">'+r.birds+'</td><td class="n hide-s">'+r.bog+'</td></tr>'}).join('')+
+      '</table><p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">18 holes each (every team\'s first match). Net uses tonight\'s handicap strokes. Fills in as matches finish.</p>':'<p class="wait">No finished matches yet.</p>');
+    // Matches
+    document.getElementById('ms').innerHTML='<h2>⛳ Matches (Scale D)</h2>'+(ms.length?ms.map(function(m){
+      var A=m.mp.a.map(D),B=m.mp.b.map(D),P=play(A,B),aw=P.diff>0,zw=P.diff<0,ga=A.reduce(function(s,v){return s+v},0),gb=B.reduce(function(s,v){return s+v},0);
+      var real=(m.sc&&m.sc[0])||'',realW=m.w&&m.a&&m.w===m.a.id?'a':'z',sameW=(aw&&realW==='a')||(zw&&realW==='z');
+      var hdr='<tr><th>Hole</th>'+[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18].map(function(i){return '<th>'+i+'</th>'}).join('')+'</tr>';
+      var row=function(t,X,Y){return '<tr><td>'+esc(tname(t))+'</td>'+X.map(function(v,i){return '<td class="'+(v<Y[i]?'won':'')+'">'+sym(v)+'</td>'}).join('')+'</tr>'};
+      return '<div class="m"><div class="hd"><span>'+esc(m.l)+'</span><span class="r">Scale D: '+(P.diff?esc(P.res):'All square')+'</span></div>'+
+        '<div class="tm'+(aw?' w':'')+'"><span><b>Team '+esc(tname(m.a))+(aw?' ⛳':'')+'</b><small>'+esc(tclubs(m.a))+'</small></span><span class="tp '+cls(ga)+'">'+tp(ga)+'</span></div>'+
+        '<div class="tm'+(zw?' w':'')+'"><span><b>Team '+esc(tname(m.z))+(zw?' ⛳':'')+'</b><small>'+esc(tclubs(m.z))+'</small></span><span class="tp '+cls(gb)+'">'+tp(gb)+'</span></div>'+
+        '<div class="cmp"><span>Holes <b>'+P.w+'–'+P.l+'</b> ('+P.h+' halved)</span><span>· Real result: <b>'+esc(real||'—')+'</b> '+(P.diff?(sameW?'✅ same winner':'⚠️ different winner'):'(all square under D)')+'</span></div>'+
+        '<div class="holes"><table>'+hdr+row(m.a,A,B)+row(m.z,B,A)+'</table></div></div>'}).join(''):'<p class="wait">No finished matches yet.</p>');
+    document.getElementById('upd').textContent='Updated '+new Date(d.updated||Date.now()).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+' · refreshes by itself';
+  }
+  function load(){var i=0;(function next(){if(i>=SRC.length)return;var u=SRC[i++];
+    fetch(u+(u.indexOf('http')===0?'?t='+Date.now():''),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(draw).catch(next)})()}
+  load();setInterval(load,60000);
+})();
+</script>
+</body>
+</html>
