@@ -1,33 +1,41 @@
-# ⚾ SmallBall ToolKits
-
-🌐 **Website: https://slipnsliders.github.io/smallball-tools/**
+# ⚾ SmallBall ToolKits (source code)
 
 Free, community-made tools for [SmallBall Baseball](https://play.smallball.com), by **Slip** (slipnsliders · Discord: tetonbush).
 
-Everything here is **read-only on SmallBall**: no tool ever plays, trains, changes lineups or saves anything for you. Your data stays in your own browser.
+> **Just want to use the tools?** Go to the website: **https://slipnsliders.github.io/smallball-tools/**
+> It has the downloads, install steps (Chrome, Edge, Brave, Firefox, phone, iPad) and how each tool works.
+> This page is for people reading or changing the code.
 
-| Tool | What it is | Get it |
+Everything here is **read-only on SmallBall**: no tool ever plays, trains, changes lineups or saves anything for a player. Player data stays in their own browser.
+
+## How the repo is laid out
+
+| Folder | What it is | How it runs |
 |---|---|---|
-| 🧢 **[Club Kit](club-kit/)** | Browser extension: club dashboard and quick tabs, stadium records, season views, training checks, box scores, stadium skins, 📻 SmallBall Radio, 🔁 Rotate Bench, 🧪 PlayerOptimizer III by Jon2s and more. Phone edition included. | [Download](https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip) · [Website](https://slipnsliders.github.io/smallball-tools/club-kit/) |
-| 📺 **[Multiview](broadcast-kit/)** | Watch up to four games at once with a synced start, no spoilers, a play-by-play booth, the radio and Stream Mode (SBSN) for OBS. | [Download](https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Multiview.zip) |
-| 🏆 **[Tournament Kit](tournament-kit/)** | Run brackets for SmallBall tournaments. | [Download](https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Tournament-Kit.zip) |
-| 🏆 **[Tournament script](tournament-script/)** | Runs a tournament by itself from a Google Sheet: sign-up form, waves, results found on SmallBall, spoiler-free Discord posts and a live bracket page. | [Get the script](https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBallTournament.gs) |
-| ⛰️ **[Hold the Hill](hold-the-hill/)** | King-of-the-Hill BigLeague ladder: Google Sheet + Form + Apps Script, Discord webhooks, a live Hill Board and a play-money sportsbook. | [Join on Discord](https://discord.gg/DH6KxXHgR) |
+| `club-kit/extension/` | 🧢 **Club Kit** browser extension (Manifest V3, Chrome/Edge/Brave/Firefox). `kit.js` is the dashboard and tabs, `radio.js` SmallBall Radio, `rotate.js` Rotate Bench, `builder.js` builder tools, `skins.js` + `trainer-bridge.js` stadium skins, `alerts-bg.js` background 🔔 Hill alerts, `po3-*.js` PlayerOptimizer III by Jon2s, `kokoro/` the radio's optional Enhanced voices. `README.txt` is the user guide that ships inside the zip. | Content scripts on play.smallball.com |
+| `club-kit/phone/` | 📱 Club Kit phone edition (one userscript) | Userscripts / Tampermonkey; updates itself from `downloads/` |
+| `club-kit/ipad/` | 📱 Club Kit iPad edition (one userscript) | Same as phone |
+| `broadcast-kit/` | 📺 **Multiview** extension (old name kept in the folder so updates unzip over the old folder). `tk.js` holds the radio booth that `club-kit/extension/radio.js` is built from. | Extension page |
+| `tournament-kit/` | 🏆 Tournament Kit extension (manual brackets) | Extension |
+| `tournament-script/` | 🏆 **Tournament Central**: Google Apps Script that runs tournaments from a Sheet, posts to Discord and publishes bracket pages. `PAGE_KIT_CSS_` / `PAGE_KIT_JS_` are the shared page pieces (see `docs/PAGE-KIT.md`). | Apps Script web app |
+| `hold-the-hill/` | ⛰️ **Hold the Hill** ladder script + art | Apps Script web app |
+| `discord-bot/` | 🤖 SBTC Discord bot (`worker.js`) | Cloudflare Worker |
+| `docs/` | 🌐 **The public website** (GitHub Pages serves this folder as-is). Bracket pages under `docs/t/`, the Hill board under `docs/hill/`, lore under `docs/lore/`. | Static site |
+| `downloads/` | 📦 **Built files for users.** Made by `scripts/build-release.sh` at release time. Don't edit by hand. | Linked from the website |
+| `scripts/` | `build-release.sh` builds `downloads/`; `lore_pages.py` builds lore pages | Run locally |
+| `tools/` + `.github/workflows/` | `deploy-apps-script.yml` pushes the two `.gs` scripts live to Apps Script whenever they change on `main` (setup: `docs/DEPLOY-SETUP.md`). `release.yml` publishes a GitHub Release when a `v*` tag is pushed. | GitHub Actions |
 
-## Installing a browser extension (Chrome, Edge, Brave)
-1. Download the kit's zip (links above, or the [downloads](downloads/) folder) and unzip it somewhere you'll keep it.
-2. Open `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and pick the unzipped folder, then refresh play.smallball.com.
+### Things that update `main` automatically
+Some commits land on `main` without a pull request, and that's expected: the Hill and tournament scripts push data updates (`HtH Leaderboard update`, `Bracket update: …`) to `docs/hill/` and `docs/t/`. Code changes always go through a pull request.
 
-## Installing the Browser Extension (Firefox)
-1. Download the kit's `.zip` file (from the links above or the [`downloads/`](downloads/) folder) and extract it to a permanent folder on your computer.
-2. Open a new tab, go to `about:debugging#/runtime/this-firefox`, and click **Load Temporary Add-on...** near the top right.
-3. Navigate to your extracted folder and select the `manifest.json` file.
-4. Refresh `play.smallball.com` for the extension to take effect.
-> **Note:** Because this extension is still in active development and unsigned, Firefox will remove it when you close the browser. You will need to repeat steps 2–4 each time you restart Firefox.
+### Versions
+Each tool's version lives in its own source: `"version"` in a `manifest.json`, `@version` in a userscript, the header of a `.gs` file. Bump it in the same pull request as the change.
 
+## Contributing
+See **[CONTRIBUTING.md](CONTRIBUTING.md)**. In short: fork, make a branch, change the files in the source folders above (never the zips in `downloads/`), and open a pull request.
 
-To update: unzip the new version over the old folder and click ↻ reload on the kit in `chrome://extensions`.
+## Releasing
+See **[RELEASING.md](RELEASING.md)**.
 
 ## Questions, bugs, ideas
 Open an [issue](https://github.com/slipnsliders/smallball-tools/issues) or ask in the Discord.
