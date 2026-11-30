@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.69.7";   // filled in by the build
+  const KIT_VERSION = "1.69.8";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -29,7 +29,7 @@
   // The game player's big view per park; a skin is stretched to this size, so painting at it keeps proportions true.
   const SKIN_SIZE = { 3: [671, 561], 4: [700, 600], 10: [800, 450], 11: [714, 600] };
   const PARKS = {
-    2: "League field", 3: "Home field", 4: "Homerun stadium", 5: "World Park", 6: "Monster Park",
+    2: "League field", 3: "Training field", 4: "Homerun stadium", 5: "World Park", 6: "Monster Park",
     7: "BrickYard", 8: "Alice's Park", 9: "Field of Dreams", 10: "Letterbox Park", 11: "Jurassic Park",
     12: "Ocean Park", 13: "Centennial Field"
   };
@@ -1316,6 +1316,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
     { v: "1.69.7", d: "Nov 30", items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
     { v: "1.69.6", d: "Nov 30", items: ["⛳ Fun modes stay out of the little live game on the SmallBall home page (the ON THE AIR box): no scoring strip and no fun skins there."] },
     { v: "1.69.6", d: "Nov 30", items: ["🥊 The Hill, 🌱 Farm and 🏆 Tournaments chips start minimized now, with a red badge showing how many of your clubs are listed (a yellow ring means something changed). Tap a chip to open its cards."] },
