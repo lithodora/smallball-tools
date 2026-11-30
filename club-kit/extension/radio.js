@@ -131,7 +131,8 @@
   function setVol(v, tip) {
     const nv = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
     if (nv > 0) R.volBack = nv; R.vol = nv; rsave(); paintVol();
-    if (tip && !(ov.classList.contains("open") && !ov.classList.contains("min"))) { let t = document.getElementById("sbx-radio-voltip");   // (the open panel shows the level itself) if (!t) { t = document.createElement("div"); t.id = "sbx-radio-voltip"; document.body.appendChild(t); }
+    // a little "🔊 75%" bubble over the 📻 Radio button (not while the open panel shows the level itself)
+    if (tip && !(ov.classList.contains("open") && !ov.classList.contains("min"))) { let t = document.getElementById("sbx-radio-voltip"); if (!t) { t = document.createElement("div"); t.id = "sbx-radio-voltip"; document.body.appendChild(t); }
       const b = launch.getBoundingClientRect(); t.style.left = Math.round(b.left) + "px"; t.style.bottom = Math.round(window.innerHeight - b.top + 8) + "px";
       t.textContent = `${volIcon()} ${volPct()}%`; t.classList.add("on"); clearTimeout(setVol.t); setVol.t = setTimeout(() => t.classList.remove("on"), 1100); }
   }
