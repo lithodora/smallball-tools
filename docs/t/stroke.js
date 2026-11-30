@@ -10,9 +10,10 @@
   var par = function (n) { return n === 0 ? 'E' : n > 0 ? '+' + n : '−' + Math.abs(n); };
   var css = document.createElement('style');
   css.textContent =
-    '#stroke{max-width:1100px;margin:26px auto 40px;padding:0 16px;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink,#1d2a22)}' +
+    '#stroke{max-width:1100px;margin:18px auto 22px;padding:16px 16px 14px;background:var(--paper,#fffdf6);border:1px solid #ece2c8;border-top:5px solid var(--gold,#c9a227);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.28);box-sizing:border-box;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink,#1d2a22)}' +
     '#stroke .sh{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px}' +
-    '#stroke h2{margin:0;font:800 26px/1.1 Georgia,serif;color:var(--deep,#0c3322)}#stroke .sub{color:var(--muted,#5e6b62);font-size:13.5px;margin-top:4px;max-width:640px}' +
+    '#stroke .lbt{margin:0;font:800 28px/1.1 Georgia,serif;color:var(--deep,#0c3322);text-shadow:none}#stroke .lbk{font:800 12px system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--flag,#c8102e);margin-bottom:4px}#stroke .lede{display:none}#stroke .sub{color:var(--muted,#5e6b62);font-size:13.5px;margin-top:4px;max-width:640px}' +
+    '#stroke td{font:600 15px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left;color:var(--ink,#1d2a22)}#stroke td.n,#stroke th.n{text-align:right}#stroke td.n{font-family:"IBM Plex Mono",ui-monospace,monospace}#stroke .who b{font-weight:800}#stroke .who small{font-weight:500;font-size:12.5px}' +
     '#stroke .seg{display:inline-flex;border:1px solid var(--line,#d9d0b8);border-radius:999px;overflow:hidden;background:var(--paper,#fffdf6)}' +
     '#stroke .seg button{border:0;background:none;padding:7px 14px;font:700 13.5px system-ui,sans-serif;cursor:pointer;color:var(--ink,#1d2a22);min-height:36px}' +
     '#stroke .seg button.on{background:var(--turf,#1f5a36);color:#fff}#stroke .ctl{display:flex;gap:8px;flex-wrap:wrap}' +
@@ -23,15 +24,23 @@
     '#stroke .neg{color:var(--flag,#c8102e)}#stroke .pos{width:3em;font-weight:800}#stroke .who b{display:block}#stroke .who small{color:var(--muted,#5e6b62)}' +
     '#stroke tr.lead td{background:rgba(201,162,39,.12)}#stroke .medal{margin-right:4px}#stroke .thru{color:var(--muted,#5e6b62);font-size:12.5px}' +
     '#stroke .wait{background:var(--paper,#fffdf6);border:1px dashed var(--line,#d9d0b8);border-radius:12px;padding:16px;color:var(--muted,#5e6b62)}' +
-    '@media(max-width:600px){#stroke .hide-s{display:none}#stroke td,#stroke th{padding:8px 6px}}';
+    '@media(max-width:600px){#stroke{margin:12px 8px 18px;padding:12px 10px}#stroke .hide-s{display:none}#stroke td,#stroke th{padding:8px 5px}#stroke .lbt{font-size:24px}#stroke .sub.lede{display:none}}';
   document.head.appendChild(css);
   var box = document.createElement('section'); box.id = 'stroke';
-  function place() { var app = document.getElementById('app'); if (app && box.parentNode !== app.parentNode) app.parentNode.insertBefore(box, app.nextSibling); else if (!app && !box.parentNode) document.body.appendChild(box); }
+  // 🏆 Sits right under the status box at the top of the page (the page redraws itself, so this re-places it), with a nav link.
+  function place() {
+    var now = document.getElementById('now'), app = document.getElementById('app');
+    if (now) { if (now.nextSibling !== box) now.parentNode.insertBefore(box, now.nextSibling); }
+    else if (app && box.parentNode !== app.parentNode) app.parentNode.insertBefore(box, app.nextSibling);
+    else if (!app && !box.parentNode) document.body.appendChild(box);
+    var bar = document.querySelector('.k-bar');
+    if (bar && !bar.querySelector('a[href="#stroke"]')) { var a = document.createElement('a'); a.href = '#stroke'; a.textContent = '🏆 Leaderboard'; var first = bar.querySelector('a'); bar.insertBefore(a, first ? first.nextSibling : null); }
+  }
   var data = null;
   function draw() {
     place();
     var S = data && data.stroke;
-    var head = '<div class="sh"><div><h2>🏅 Stroke play · Round 1</h2><div class="sub">Everyone\'s first 18, scored like golf: each hole is minus the runs on it (🐦 1 run = −1, 🦅 2 = −2). <b>Net</b> = gross minus handicap strokes, ' + (S && S.rate ? Math.round(S.rate * 10) : 3) + ' strokes for every star (10-star scale) behind the best in the field (stars locked at sign-up, max ' + ((S && S.max) || 18) + '). Teams count their better inning per hole; players count their own club\'s 18.</div></div>' +
+    var head = '<div class="sh"><div><div class="lbk">Live · stroke play · Round 1</div><div class="lbt">🏆 Leaderboard</div><div class="sub lede">Everyone\'s first 18, scored like golf: each hole is minus the runs on it (🐦 1 run = −1, 🦅 2 = −2). <b>Net</b> = gross minus handicap strokes, ' + (S && S.rate ? Math.round(S.rate * 10) : 3) + ' strokes for every star (10-star scale) behind the best in the field (stars locked at sign-up, max ' + ((S && S.max) || 18) + '). Teams count their better inning per hole; players count their own club\'s 18.</div></div>' +
       '<div class="ctl"><span class="seg">' + ['teams', 'players'].map(function (k) { return '<button type="button" data-who="' + k + '" class="' + (view.who === k ? 'on' : '') + '">' + (k === 'teams' ? 'Teams' : 'Players') + '</button>'; }).join('') + '</span>' +
       '<span class="seg">' + ['net', 'gross'].map(function (k) { return '<button type="button" data-by="' + k + '" class="' + (view.by === k ? 'on' : '') + '">' + (k === 'net' ? 'Net' : 'Gross') + '</button>'; }).join('') + '</span></div></div>';
     if (!S || !(S.teams || []).length) {
