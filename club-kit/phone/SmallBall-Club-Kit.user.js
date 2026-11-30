@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.69.8
+// @version      1.70.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.69.8";   // filled in by the build
+  const KIT_VERSION = "1.70.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1348,6 +1348,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
     { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
     { v: "1.69.7", d: "Nov 30", items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
     { v: "1.69.6", d: "Nov 30", items: ["⛳ Fun modes stay out of the little live game on the SmallBall home page (the ON THE AIR box): no scoring strip and no fun skins there."] },
@@ -7337,9 +7338,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let latest = ""; try { const v = await liveGet("downloads/version.json"); latest = v && v.version; } catch (_) {}
     if (!latest || verNum(latest) <= verNum(KIT_VERSION)) return;
     try { if (localStorage.getItem(UPD_KEY) === latest) return; } catch (_) {}
+    // Computer kits that update themselves (updater.js) only speak up when updating didn't work, or is turned off.
+    const selfUpd = !TABLET && !MOBILE && (() => { try { return (chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) { return false; } })();
+    let au = {};
+    if (selfUpd) {
+      au = await new Promise((r) => { try { chrome.storage.local.get(["sbxAutoUpd", "sbxUpdProblem"], (v) => r(v || {})); } catch (_) { r({}); } });
+      if (!au.sbxUpdProblem && au.sbxAutoUpd !== false) return;
+    }
     const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/";
     const href = TABLET ? RAW + "SmallBall-Club-Kit-iPad.user.js" : MOBILE ? RAW + "SmallBall-Club-Kit.user.js" : "https://slipnsliders.github.io/smallball-tools/club-kit/";
-    const how = TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
+    const how = selfUpd ? (au.sbxUpdProblem ? String(au.sbxUpdProblem) : "Click the Club Kit's toolbar button (the puzzle piece → SmallBall Club Kit) and press Update now.") : TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
     const el = document.createElement("div"); el.id = "sbx-upd";
     el.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483001;max-width:min(560px,94vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#0b1220);color:#fff;border:1px solid #60a5fa;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)";
     el.innerHTML = '<span style="flex:1 1 220px">⬆️ <b>Club Kit ' + esc(latest) + '</b> is out (you have ' + esc(KIT_VERSION) + '). <span style="opacity:.8;font-weight:500">' + how + "</span></span>" +
