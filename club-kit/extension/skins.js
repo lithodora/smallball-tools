@@ -1,7 +1,8 @@
 // SmallBall Club Kit: stadium skins. Runs in SmallBall's game player pages before the player starts.
-// The player draws each park from a picture built into the page (a JPEG per park number). When it loads a
-// park's picture and you've saved a skin for that park in the Club Kit (⚙ → Stadium skins), this hands the
-// player your image instead. Nothing is sent anywhere: skins live in this browser only.
+// The player draws each park from one picture per park number. Since late Nov 2026 it loads them as files
+// (/parks/8/art.jpg); before that they were built into the page as JPEGs. When it loads a park's picture and
+// you've saved a skin for that park in the Club Kit (🏟 Skins), this hands the player your image instead.
+// Nothing is sent anywhere: skins live in this browser only.
 (() => {
   let skins = {};
   try {
@@ -30,8 +31,12 @@
     configurable: true, enumerable: desc.enumerable,
     get() { return desc.get.call(this); },
     set(v) {
-      if (typeof v === "string" && v.length > 20000 && v.startsWith("data:image/")) {
-        const id = parkOf(v);
+      if (typeof v === "string") {
+        let id = null;
+        // Park pictures as files: /parks/<n>/art.jpg (current site), or the older park<n>.jpg names.
+        const m = /\/parks\/(\d{1,2})\/art\.(?:jpe?g|png|webp)(?:[?#].*)?$/i.exec(v) || /(?:^|\/)park(\d{1,2})(?:-hi)?\.jpe?g(?:[?#].*)?$/i.exec(v);
+        if (m) id = m[1];
+        else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
         if (id && skins[id] && skins[id].src) v = skins[id].src;
       }
       desc.set.call(this, v);
