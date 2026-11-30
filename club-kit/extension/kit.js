@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.71.2";   // filled in by the build
+  const KIT_VERSION = "1.71.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -6974,7 +6974,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         }
         continue;
       }
-      if (!m.open) continue;
+      if (!m.open) {
+        // ⏳ Drawn but not open yet (the first wave, or waiting on the clock): keep your card up, it's the moment that matters
+        const side = scr ? ((m.a.clubs || []).some((c) => has(c.id)) ? "A" : (m.z.clubs || []).some((c) => has(c.id)) ? "B" : "") : has(m.a.id) ? "A" : has(m.z.id) ? "B" : "";
+        if (!side) continue;
+        const me = side === "A" ? m.a : m.z, opp = side === "A" ? m.z : m.a, soon = D.start && D.start > Date.now();
+        out.push({ k: t.slug + ":" + m.id, scr, title: icon + " " + D.name + " · " + m.l, sub: "<b>" + esc(String(me.n).replace(/^Team /, "")) + "</b> vs " + esc(String(opp.n).replace(/^Team /, "")) + (!scr && opp.id ? " <code>" + esc(opp.id) + "</code>" : ""),
+          lines: [{ t: "⏳ Your match is set. It opens " + (soon ? "at <b>" + esc(liveWhen(D.start)) + "</b>" : "with the next wave" + (D.wave ? " (every " + D.wave + " minutes)" : "")) + ". Be ready!" }], url: url + (scr ? "#m=" + m.id : "") });
+        continue;
+      }
       const dl = m.dl ? " · play by <b>" + esc(liveWhen(m.dl)) + "</b>" : "";
       if (scr) {
         const A = m.a, B = m.z, side = (A.clubs || []).some((c) => has(c.id)) ? "A" : (B.clubs || []).some((c) => has(c.id)) ? "B" : "";

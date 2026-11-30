@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏆 Fixed: your tournament card no longer disappears between the bracket being drawn and your match opening. It shows ⏳ Your match is set, and when it opens. (Club Kit 1.71.3)
+
 - 🗂️ **Bracket pages get the Club Kit look** (Slow Pitch, Minor League and every bracket tournament): a sticky Now bar (▶ Play now, ⏱ Your match, 🔴 airing, open, done), **⭐ Mine / 🔴 Live / 🗂️ Full bracket** tabs, your path (Win → / Lose →), round pills, finished rounds folded to a slim tab, a pulsing AIRING tag, a ✨ JUST IN glow on new results, ▶ Start pills and star chips. (Tournament Central v2.91)
 - 🖼 Shared club logos show up faster: the kit checks for new ones every hour instead of every 6 hours. (Club Kit 1.71.2)
 
