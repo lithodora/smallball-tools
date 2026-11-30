@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.59.1
+// @version      1.59.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.59.1";   // filled in by the build
+  const KIT_VERSION = "1.59.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1302,6 +1302,10 @@ const SBX_MOBILE = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.59.2", d: "Nov 29", items: [
+      "💬 Fixed: chat messages showed up twice in the Chat tab. The tab now reads the same message list SmallBall's player does, so each message shows once, earlier messages from before you opened the game are there too, and ones SmallBall hides disappear.",
+      "💬 In the Full layout the chat lives in the wing only: SmallBall's bubbles and Send box come off the field. Want them back? Turn on 🎈 On field at the top of the Chat tab.",
+    ] },
     { v: "1.59.1", d: "Nov 29", items: [
       "💬 SmallBall's new live chat, built into the game cast: the right wing gets a Chat tab first, with the whole conversation (nothing fades), names in their club colors, a red unread count when you're on another tab, and a Send box that posts through SmallBall's chat. The wing doesn't turn away while you're chatting.",
       "💬 In the Full layout, SmallBall's chat bubbles and 💬 show/hide button sit inside the park's right edge, beside the Send box, so the wing never covers them.",
@@ -2561,7 +2565,9 @@ html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
 #sbx-cast.jumbo .jt-wing > *{zoom:var(--jbz,1)}
 .sbx-dash #sbx-ch{border-top:3px solid #22c55e;display:flex;flex-direction:column;background:radial-gradient(120% 40% at 0% 100%,rgba(34,197,94,.12),transparent 60%),linear-gradient(180deg,#071a12,#0a1016)!important;overflow:hidden!important}
-.sbx-dash #sbx-ch h4{color:#86efac;flex:none}.sbx-gut .ch-sub{font-size:10px;letter-spacing:0;text-transform:none;color:#64748b;font-weight:600;margin-left:6px}
+.sbx-dash #sbx-ch h4{color:#86efac;flex:none;display:flex;align-items:center;gap:4px}
+html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-btn{visibility:hidden!important;pointer-events:none!important}
+.sbx-gut .ch-fld{all:unset;cursor:pointer;margin-left:auto;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;background:#13291e;color:#86efac;box-shadow:inset 0 0 0 1px #1f3a2c;white-space:nowrap}.sbx-gut .ch-fld.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sub{font-size:10px;letter-spacing:0;text-transform:none;color:#64748b;font-weight:600;margin-left:6px}
 .sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
 .sbx-gut .chl{font-size:13px;line-height:1.35;color:#e5e7eb;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.05);overflow-wrap:anywhere}.sbx-gut .chl b{font-weight:800;margin-right:4px}.sbx-gut .chl i{font-style:normal;font-size:10px;color:#64748b;margin-left:6px}
 .sbx-gut .ch-e{text-align:center;padding:20px 6px}.sbx-gut .ch-msg{flex:none;font-size:12px;color:#94a3b8;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:6px}
@@ -2915,6 +2921,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingClick(e) {
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    if (e.target.closest("[data-chfld]")) { e.preventDefault(); try { localStorage.setItem("sbx-chat-field", chField() ? "0" : "1"); } catch (_) {} document.documentElement.classList.toggle("sbx-chfield", chField()); wingsRepaint("wl"); return; }
     const wt = e.target.closest("[data-wtab]"); if (wt) { e.preventDefault(); const [sd, j] = wt.dataset.wtab.split(":"); ROT["w" + sd] = +j; ROT.hold["w" + sd] = Date.now(); wingsRepaint("w" + sd); return; }
     const pl = e.target.closest("[data-cplace]"); if (pl) { castSetPlace(pl.dataset.cplace); if (CAST) { CAST.sig = ""; castPaint(); } return; }
     const ar = e.target.closest("[data-rot]"); if (!ar) return;
@@ -2951,7 +2958,25 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 💬 SmallBall's live chat (#lchat: bubbles that fade on the field, and a Send form). When it's on the page the
   // right wing gets a Chat tab first: the whole conversation (nothing fades), names in their club colors, unread
   // count on the tab, and a Send box that hands your words to SmallBall's own form.
-  const CHAT = { lines: [], seen: new WeakSet(), unread: 0, obs: null, roll: null, draft: "" };
+  // The messages come from the same list SmallBall's player reads (/games/<game>/chat): each has an id, so nothing
+  // doubles up when SmallBall redraws its bubbles, earlier messages show too, and ones SmallBall hides disappear.
+  // Name colors are borrowed from SmallBall's own bubbles.
+  const CHAT = { msgs: new Map(), after: 0, gid: 0, busy: false, at: 0, first: true, colors: {}, unread: 0, obs: null, roll: null, draft: "" };
+  async function chPoll(force) {
+    const gid = CAST && CAST.gid; if (!gid || !chatOn() || CHAT.busy || (!force && Date.now() - CHAT.at < 4000)) return;
+    if (CHAT.gid !== gid) { CHAT.gid = gid; CHAT.msgs.clear(); CHAT.after = 0; CHAT.first = true; CHAT.unread = 0; }
+    CHAT.busy = true; CHAT.at = Date.now();
+    try {
+      const d = await getJSON(`/games/${gid}/chat?after=${CHAT.after}`); if (!d || CHAT.gid !== gid) return;
+      let fresh = 0;
+      for (const id of d.hidden || []) CHAT.msgs.delete(id);
+      for (const m of d.lines || []) { CHAT.after = Math.max(CHAT.after, m.n || 0); if (!CHAT.msgs.has(m.id)) { CHAT.msgs.set(m.id, m); fresh++; } }
+      if (fresh && !CHAT.first) { const P = wpanOf("r"), cur = P[mod(ROT.wr || 0, P.length)][0];
+        if (cur !== "ch" || !document.getElementById("sbx-ch")) { CHAT.unread += fresh; clearTimeout(CHAT.t); CHAT.t = setTimeout(() => wingsRepaint("wl"), 300); } }
+      CHAT.first = false; if (fresh || (d.hidden || []).length) chPaint();
+    } catch (_) {} finally { CHAT.busy = false; }
+  }
+  setInterval(() => { if (onWatch()) chPoll(); }, 5000);
   const chatOn = () => !!document.getElementById("lchat");
   const wpanOf = (side) => side === "r" && chatOn() ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
   // SmallBall pins its chat to a box wider than the player, so the right wing would cover it. In the Full layout the
@@ -2972,22 +2997,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
   }
   function chWatch() {
-    const roll = document.querySelector("#lchat .lc-roll"); if (!roll || CHAT.roll === roll) return;
-    CHAT.obs?.disconnect(); CHAT.roll = roll;
-    const take = (n) => { if (!n || n.nodeType !== 1 || CHAT.seen.has(n) || !n.classList.contains("lc-line")) return; CHAT.seen.add(n);
-      const b = n.querySelector("b"), who = b ? b.textContent.trim() : "", col = b ? b.style.color || getComputedStyle(b).color : "";
-      const txt = n.textContent.replace(who, "").trim(); if (!txt && !who) return;
-      CHAT.lines.push({ who, col, txt, at: Date.now() }); if (CHAT.lines.length > 150) CHAT.lines.shift();
-      const P = wpanOf("r"), cur = P[mod(ROT.wr || 0, P.length)][0]; if (cur !== "ch" || !document.getElementById("sbx-ch")) { CHAT.unread++; clearTimeout(CHAT.t); CHAT.t = setTimeout(() => wingsRepaint("wl"), 300); }
-      chPaint(); };
-    roll.querySelectorAll(".lc-line").forEach(take);
-    CHAT.obs = new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(take))); CHAT.obs.observe(roll, { childList: true });
+    const roll = document.querySelector("#lchat .lc-roll"); if (!roll) return;
+    if (CHAT.roll !== roll) {
+      CHAT.obs?.disconnect(); CHAT.roll = roll;
+      CHAT.obs = new MutationObserver(() => { chColors(roll); chPoll(true); }); CHAT.obs.observe(roll, { childList: true });
+    }
+    chColors(roll); chPoll();
   }
+  // In the Full layout the wing has the whole conversation, so SmallBall's bubbles, Send box and 💬 button come off
+  // the field unless you turn 🎈 On field on (sending from the wing still goes through SmallBall's own form).
+  const chField = () => { try { return localStorage.getItem("sbx-chat-field") === "1"; } catch (_) { return false; } };
+  function chColors(roll) { roll.querySelectorAll(".lc-line b").forEach((b) => { const n = b.textContent.trim(), c = b.style.color; if (n && c) CHAT.colors[n] = c; }); }
   function chShell() {
     chWatch(); CHAT.unread = 0; setTimeout(chPaint, 0);
     const form = document.querySelector("#lchat .lc-form"), msg = document.querySelector("#lchat .lc-msg");
     const canSend = form && !form.hidden && getComputedStyle(form).display !== "none";
-    return `<h4>💬 Live chat <span class="ch-sub">everyone watching this game</span></h4><div class="ch-l" id="sbx-ch-l"></div>` +
+    const fld = chField();
+    return `<h4>💬 Live chat <span class="ch-sub">everyone watching</span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
       (canSend || !msg || !msg.textContent.trim() ? `<form class="chf"><input class="chf-in" maxlength="280" placeholder="Say something to everyone watching" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`
         : `<div class="ch-msg">${esc(msg.textContent.trim())}</div>`);
   }
@@ -2995,8 +3021,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const L = document.getElementById("sbx-ch-l");
     document.querySelectorAll('.sbx-dash [data-wtab^="r:"]').forEach((b) => { if (/💬/.test(b.textContent)) b.dataset.unread = CHAT.unread ? String(Math.min(99, CHAT.unread)) : ""; });
     if (!L) return;
-    const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
-    L.innerHTML = CHAT.lines.length ? CHAT.lines.map((m) => `<div class="chl"><b style="color:${esc(m.col || "#fde68a")}">${esc(m.who)}</b> ${esc(m.txt)}<i>${new Date(m.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</i></div>`).join("")
+    const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40, list = [...CHAT.msgs.values()].sort((a, b) => (a.n || 0) - (b.n || 0)).slice(-200);
+    L.innerHTML = list.length ? list.map((m) => `<div class="chl"><b style="color:${esc(CHAT.colors[m.name] || "#fde68a")}" title="${esc(m.name)}">${esc(m.name)}</b> ${esc(m.text)}<i>${m.at ? new Date(m.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}</i></div>`).join("")
       : '<div class="muted ch-e">No one has said anything yet. Be the first!</div>';
     const inp = document.querySelector("#sbx-ch .chf-in"); if (inp && CHAT.draft && !inp.value) inp.value = CHAT.draft;
     if (stick) L.scrollTop = L.scrollHeight;
@@ -3010,7 +3036,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sf = document.querySelector("#lchat .lc-form"), si = sf && sf.querySelector(".lc-in"); if (!sf || !si) return;
     si.value = text; si.dispatchEvent(new Event("input", { bubbles: true }));
     if (sf.requestSubmit) sf.requestSubmit(); else sf.querySelector("button")?.click();
-    inp.value = ""; CHAT.draft = "";
+    inp.value = ""; CHAT.draft = ""; setTimeout(() => chPoll(true), 700);
   }, true);
   function wingPanel(side) {
     const P = wpanOf(side), n = P.length, i = mod(ROT["w" + side] || 0, n), [k, label] = P[i];
@@ -3137,7 +3163,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       document.documentElement.classList.add("sbx-wdash");
       // SmallBall's LIVE badge moves to the park's bottom-left corner, just inside where the left wing ends
       const pl = Math.max(0, Math.round(pe.L - r0.left)) + "px"; if (sw.style.getPropertyValue("--sbx-picl") !== pl) sw.style.setProperty("--sbx-picl", pl);
-      chatFit(pe.R);
+      chatFit(pe.R); document.documentElement.classList.toggle("sbx-chfield", chField());
       const LY = wlGet(), edit = WLE.on;
       // both wings the same height: your wing top (a share of the player's height) and wing height
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;

@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 💬 **Chat tab fixes:** each message shows once (no more doubles), earlier messages are there when you open a game, and in the Full layout the chat lives in the wing only (turn 🎈 On field on to bring the bubbles back). (Club Kit 1.59.2)
 - 💬 **Live chat in the game cast.** SmallBall's new chat gets its own tab in the right wing: the whole conversation (nothing fades), names in club colors, an unread count, and a Send box that posts through SmallBall's chat. In the Full layout the chat bubbles and the 💬 button stay inside the park, clear of the wings. (Club Kit 1.59.1, phone and iPad too)
 - ⏭️ **Tournaments: `/entry` tells you who you play next.** Besides your entries, it shows your open match, your Scramble games (with a Start-it link when you tee off), what you're waiting on, or how you finished. (Tournament Central v2.68)
 - 🔒 **Scramble: no more waiting on a decided match.** A team that's further up than the holes still to come advances right away (the full score posts when the last game airs), and the organizer menu has **⏭️ Advance now, score later** to send a team through while a long game finishes. If the full score ever disagrees, it's flagged for the organizer. (Tournament Central v2.79)
