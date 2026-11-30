@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🖼 **Skin Gallery:** the 🏟 Skins window gets a 🖼 Gallery tab full of ready-made park skins, including classic clan parks. Pick one, press **Use this**, done. (Club Kit 1.61.0)
+- ⚾ **Weekly Slow Pitch:** owners can enter **2 clubs** too. (Tournament Central v2.83)
 - 🌱 **Slow Pitch Minor League:** waits for **4 clubs** (same day-by-day extension), and owners can enter **2 clubs**. (Tournament Central v2.82)
 - ⏳ **Slow Pitch waits for 8 clubs.** If the weekly Slow Pitch has fewer than 8 clubs when sign-ups close, the whole schedule moves back a day and sign-ups stay open, with a post saying so. Any tournament can use this with the `MIN_CLUBS` setting. (Tournament Central v2.81)
 
