@@ -142,6 +142,7 @@ table.ex{min-width:330px}
 .c18 .b2{box-shadow:0 0 0 1.5px var(--flag),0 0 0 3px #fff,0 0 0 4.5px var(--flag)}
 .c18 .b3{background:var(--flag);color:#fff}
 .c18 .par{color:#a7ae9f}
+.c18 .bog{color:#c0392b;font-weight:700}
 .c18 tr.ms td{font:700 9px system-ui,sans-serif;color:var(--muted);background:#fbf8ee;padding:3px 1px}
 .c18 tr.ms td.ua{color:#1f5a36}.c18 tr.ms td.ub{color:#8a5a00}
 .c18 td.cl{background:#fff3c4}
@@ -283,7 +284,7 @@ function scoringSec(){
   var tn={};(D.seeds||[]).forEach(function(x){tn[x.id]=x});
   var nas=S.mode==='nassau'||!S.box;
   var h='<h2 id="scoring">🏅 How it’s scored <small>'+(D.done?'final':D.matches?'tonight':'this week')+'</small></h2><div class="scg">';
-  h+='<div class="card scc"><h3>🏆 Match play · the bracket</h3><p><b>Win holes, not ballgames.</b> Every inning is a hole. Your team keeps its better inning of your two clubs; more runs than the other team’s better inning wins the hole.</p><ul class="tlist"><li>Most holes wins the match: <i>3 &amp; 2</i>, <i>1 UP</i>.</li><li><b>Strokes (new next week):</b> the lower-star team gets a stroke (+1 run) on one hole for every 1.5★ it trails, up to 9, spread over both nines. Tonight: no strokes.</li><li>All square after 18: more total runs, then <b>fewer blank (0-run) holes</b> (new next week; tonight the biggest single game), then the higher seed.</li></ul>'+
+  h+='<div class="card scc"><h3>🏆 Match play · the bracket</h3><p><b>Win holes, not ballgames.</b> Every inning is a hole. Your team keeps its better inning of your two clubs; more runs than the other team’s better inning wins the hole.</p><ul class="tlist"><li>Most holes wins the match: <i>3 &amp; 2</i>, <i>1 UP</i>.</li><li><b>🟥 Bogey rule (new next week):</b> when one team has 3★ or more on the other (both clubs added), the higher-star team’s blank (0-run) innings are <b>bogeys</b>. The other team’s blank beats a bogey, so the bigger team has to score to win or halve a hole. Any runs still beat a blank. Closer matches play straight up.</li><li>All square after 18: more total runs, then <b>fewer blank (0-run) holes</b> (new next week; tonight the biggest single game), then the higher seed.</li></ul>'+
     (nas?'<p class="scn">⚠️ '+(S.mode==='nassau'?'This week is scored as a <b>Nassau</b>':'Box scores aren’t connected right now, so matches fall back to a <b>Nassau</b>')+': front 9, back 9 and overall runs, a point each; 2 points wins.</p>':'')+'</div>';
   h+='<div class="card scc"><h3>🏅 Stroke play · Round 1</h3><p>Your first 18 also counts as a <b>stroke-play round</b>, golf style: every run is −1 to par, so lower is better.</p><ul class="tlist"><li><b>Low team (net):</b> your team’s better inning on each hole.</li><li><b>Low player (gross):</b> your own club’s 18 innings, front game + back game.</li><li><b>Low player (net):</b> the same, after handicap strokes.</li><li><b>Max 3 a hole:</b> a hole counts at most 3 runs (an albatross), so one blowout can’t run away with it.</li><li>Ties: the better back nine wins.</li></ul></div>';
   var cl=(S.clubs||[]).slice().sort(function(a,b){return b.st-a.st||a.hcp-b.hcp});
@@ -420,10 +421,10 @@ function muData(m){
 function sc18(m){
   var M=m.mp,A=m.a,B=m.z,i,h='<div class="res18">'+esc(m.w===A.id?A.n:B.n)+' win '+esc(M.res==='AS'?'(all square, on '+(m.how==='to par'?'total score':m.how)+')':M.res)+'</div><div class="wrap18"><table class="c18"><tr><th>Hole</th>';
   for(i=1;i<=18;i++){h+='<th>'+i+'</th>';if(i===9)h+='<th>Out</th>'}h+='<th>In</th><th>Tot</th></tr>';
-  function cell(v,cl){var k=v==null?'':v>=3?'b3':v===2?'b2':v===1?'b1':'par';return '<td'+(cl?' class="cl"':'')+'><span class="r '+k+'">'+(v==null?'·':v===0?'–':v)+'</span></td>'}
-  function row(T,x,c){var r='<tr><td class="nm">'+esc(T.n.replace(/^Team /,''))+'</td>';for(i=0;i<18;i++){r+=cell(x[i],M.clinch===i+1);if(i===8)r+='<td class="sum">'+tp(c.out)+'</td>'}return r+'<td class="sum">'+tp(c.inn)+'</td><td class="sum">'+tp(c.par)+'</td></tr>'}
+  function cell(v,cl,bg){var k=v==null?'':v>=3?'b3':v===2?'b2':v===1?'b1':bg?'bog':'par';return '<td'+(cl?' class="cl"':'')+'><span class="r '+k+'">'+(v==null?'·':v===0?(bg?'□':'–'):v)+'</span></td>'}
+  function row(T,x,c,bg){var r='<tr><td class="nm">'+esc(T.n.replace(/^Team /,''))+'</td>';for(i=0;i<18;i++){r+=cell(x[i],M.clinch===i+1,bg);if(i===8)r+='<td class="sum">'+tp(c.out)+'</td>'}return r+'<td class="sum">'+tp(c.inn)+'</td><td class="sum">'+tp(c.par)+'</td></tr>'}
   var ms='<tr class="ms"><td class="nm">Match</td>';for(i=0;i<18;i++){var d=M.run[i];ms+='<td class="'+(d>0?'ua':d<0?'ub':'')+'">'+(d?Math.abs(d)+(d>0?'▲':'▼'):'AS')+'</td>';if(i===8)ms+='<td></td>'}ms+='<td></td><td></td></tr>';
-  return h+row(A,M.a,M.ca)+ms+row(B,M.b,M.cb)+'</table></div><div class="legend">Runs on each hole (your team’s better inning): ◯ birdie (1) · ◎ eagle (2) · ● albatross (3+) · – par · ▲ '+esc(A.n.replace(/^Team /,''))+' up · ▼ '+esc(B.n.replace(/^Team /,''))+' up'+(M.clinch?' · yellow = match decided':'')+'</div>'}
+  return h+row(A,M.a,M.ca,M.bogey==='a')+ms+row(B,M.b,M.cb,M.bogey==='b')+'</table></div><div class="legend">Runs on each hole (your team’s better inning): ◯ birdie (1) · ◎ eagle (2) · ● albatross (3+) · – par'+(M.bogey?' · □ bogey (the higher-star team’s blank)':'')+' · ▲ '+esc(A.n.replace(/^Team /,''))+' up · ▼ '+esc(B.n.replace(/^Team /,''))+' up'+(M.clinch?' · yellow = match decided':'')+'</div>'}
 function openM(id){
   var m=findM(id);if(!canMU(m))return;
   if(location.hash!=='#m='+id)history.replaceState(null,'','#m='+id);
