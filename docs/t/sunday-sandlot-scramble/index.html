@@ -39,6 +39,8 @@ h2 small{font:600 12px system-ui,sans-serif;background:rgba(0,0,0,.25);color:var
 .nv{display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;background:#efe7d2;font:800 17px 'IBM Plex Mono',monospace}.nv.up{background:var(--turf,#1f5a36);color:#fff}
 .gs{display:inline-block;padding:0 6px;border-radius:5px;background:var(--deep);color:var(--cream);font:700 12px 'IBM Plex Mono',monospace}
 .sc .foot .bd{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;background:#f3ecd8;border:1px solid #e4d8b6;font:700 11.5px system-ui,sans-serif;color:var(--deep)}
+.sbt{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;background:rgba(0,0,0,.25)}.sbt button{border:0;border-radius:999px;padding:7px 14px;font:800 13px system-ui,sans-serif;background:transparent;color:var(--cream);cursor:pointer}.sbt button.on{background:var(--cream);color:var(--deep)}
+.sc.sbm .gl{padding:6px 10px 10px;display:flex;flex-direction:column;gap:5px}.sc.sbm .gg{display:grid;grid-template-columns:44px 1fr auto 1fr;gap:6px;align-items:center;font:600 13px system-ui,sans-serif}.sc.sbm .gg .gn{color:var(--muted);font-size:11.5px;font-weight:800;text-transform:uppercase}.sc.sbm .gg span:last-child{text-align:right}.sc.sbm .gw{font-weight:800;color:var(--deep)}
 .nines{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line)}.nn{font:600 13px system-ui,sans-serif;color:var(--muted)}.nn.on{font:800 14.5px system-ui,sans-serif;color:var(--deep)}
 @media(max-width:640px){.rounds{flex-direction:column;overflow:visible;gap:22px}.rounds .col{min-width:0!important;width:100%}.rounds .col .list{justify-content:flex-start}.sc td{font-size:14px}.sc .hd{flex-wrap:wrap;gap:4px}}
 .col{min-width:300px;flex:1;display:flex;flex-direction:column}
@@ -320,7 +322,21 @@ function mpCard(m,tap){
   function row(x,i,w){var f=won[0][i],b=won[1][i],fo=won[0][1-i],bo=won[1][1-i];
     return '<tr'+(w?' class="w"':'')+'>'+teamCell(x,true)+'<td><b class="nv'+(f>fo?' up':'')+'">'+f+'</b></td><td><b class="nv'+(b>bo?' up':'')+'">'+b+'</b></td><td><b class="nv'+(f+b>fo+bo?' up':'')+'">'+(f+b)+'</b></td><td class="pt">'+(w?'⛳':'')+'</td></tr>'}
   return h+row(m.a,0,aw)+row(m.z,1,!aw)+'</table><div class="foot">'+(function(){var b=M.ca.bird+M.cb.bird,e=M.ca.eagle+M.cb.eagle,a=M.ca.alb+M.cb.alb,o=[];if(b)o.push('<span class="bd">🐦 '+b+' birdie'+(b>1?'s':'')+'</span>');if(e)o.push('<span class="bd">🦅 '+e+' eagle'+(e>1?'s':'')+'</span>');if(a)o.push('<span class="bd">💥 '+a+' albatross'+(a>1?'es':'')+'</span>');return o.join(' ')})()+'<span class="bd">🤝 '+(hv[0]+hv[1])+' halved</span></div></div>'}
+var SBM=(function(){try{return localStorage.getItem('sbx-sbm')==='1'}catch(e){return false}})();
+// ⚾ SmallBall scoring view: the same match as plain baseball, each game's final and each team's total runs.
+function sbCard(m){
+  var G=m.gr,ta=0,tb=0,wa=0,wb=0;G.forEach(function(g){ta+=g.ra;tb+=g.rb;if(g.ra>g.rb)wa++;else if(g.rb>g.ra)wb++});
+  var aw=m.w&&m.a&&m.w===m.a.id,zw=m.w&&m.z&&m.w===m.z.id,fin=m.w&&!m.prov;
+  var h='<div class="sc sbm'+(tHas(m,myTeam())?' me':'')+(canMU(m)?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+'</span><span class="st">⚾ '+(fin?'Final':G.length+' of 4 games shown')+'</span></div>';
+  h+='<table><tr><th>Team</th><th>Runs</th><th>Wins</th></tr>'+[[m.a,ta,wa,ta>tb,aw],[m.z,tb,wb,tb>ta,zw]].map(function(x){
+    return '<tr'+(x[4]?' class="w"':'')+'>'+teamCell(x[0],true)+'<td><b class="nv'+(x[3]?' up':'')+'">'+x[1]+'</b></td><td><b class="nv">'+x[2]+'</b></td></tr>'}).join('')+'</table>';
+  h+='<div class="gl">'+G.map(function(g){return '<div class="gg"><span class="gn">'+(g.nine==='Front'?'Front':'Back')+'</span><span'+(g.ra>g.rb?' class="gw"':'')+'>'+esc(g.an)+'</span><b class="gs">'+g.ra+'–'+g.rb+'</b><span'+(g.rb>g.ra?' class="gw"':'')+'>'+esc(g.bn)+'</span></div>'}).join('')+'</div>';
+  if(fin&&m.sc&&m.sc[0])h+='<div class="foot">⛳ Golf result: <b>'+esc(m.sc[0])+'</b> (the result that counts)</div>';
+  return h+'</div>'}
+function sbmBar(){return '<div class="sbt" role="group" aria-label="Scoring view"><button data-sbm="0" class="'+(SBM?'':'on')+'">⛳ Golf scoring</button><button data-sbm="1" class="'+(SBM?'on':'')+'">⚾ SmallBall scoring</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.sbt button'):null;if(!b)return;SBM=b.getAttribute('data-sbm')==='1';try{localStorage.setItem('sbx-sbm',SBM?'1':'0')}catch(x){}render()});
 function card(m){
+  if(SBM&&m.gr&&m.gr.length)return sbCard(m);
   var live=m.open&&!m.w, n=m.nas, aw=m.w&&m.a&&m.w===m.a.id, zw=m.w&&m.z&&m.w===m.z.id;
   var st=m.w?(m.prov?'Advanced'+(m.how==='clinched'?' · clinched':'')+' · full score soon':m.how==='no-show'?'Walkover':'Final'+(m.how?' · '+m.how:'')):live?(m.found?m.found+' of 4 games found':'On the tee'+(m.dl?' · by '+t(m.dl):'')):'Waiting';
   var tap=canMU(m);if(m.mp)return mpCard(m,tap);var h='<div class="sc'+(tHas(m,myTeam())?' me':'')+(live?' live':'')+(tap?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+(tap?'<span class="mu">🔎 Matchup</span>':'')+'</span><span class="st">'+esc(st)+'</span></div><table><tr><th>Team</th><th>F9</th><th>B9</th><th>Tot</th><th>Pts</th></tr>';
@@ -489,7 +505,7 @@ function render(){
     h+=rules();
   } else {
     var R={},order=[];(D.matches||[]).forEach(function(m){if(m.v)return;if(!R[m.r]){R[m.r]=[];order.push(m.r)}R[m.r].push(m)});
-    h+='<h2 id="draw">⛳ The draw</h2><div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
+    h+='<h2 id="draw">⛳ The draw</h2>'+sbmBar()+'<div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
       var nm=L[0].l.split(' · ')[0];return '<div class="col"><h3>'+esc(nm)+'</h3><div class="list">'+L.map(card).join('')+'</div></div>'}).join('')+'</div>';
     h+=scoringSec();
     h+='<h2 id="teams">🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
