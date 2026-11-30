@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🤖 **Discord bot:** the command sync now notices any change to a command (like a new choice), not just new commands or options. Needs a paste into Cloudflare.
 - 🗡️ **Hill leaderboard:** the Ajax Assassins banner and the 🏛️ Rafters list now show on the main board (they were stuck in the Farm's part). (Hold the Hill v3.59)
 - 🗡️ **Hill: starting the gang follows the open mound.** When the title shot opens to #2, #2 can start an Ajax Assassins gang too (and on down the open mound). The 24/48-hour backstop stays. (Hold the Hill v3.58)
 - 🏟 **Stadium skins work again:** SmallBall now loads each park's picture as its own file, so the kit stopped finding them and your skins never showed. Fixed for every park. (Club Kit 1.59.5)
