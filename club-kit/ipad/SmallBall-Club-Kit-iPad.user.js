@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.59.2
+// @version      1.59.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.59.2";   // filled in by the build
+  const KIT_VERSION = "1.59.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1303,6 +1303,9 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.59.3", d: "Nov 29", items: [
+      "💬 The Chat tab shows who's talking: 👥 how many different people posted in the last 10 minutes, and how many have posted this game.",
+    ] },
     { v: "1.59.2", d: "Nov 29", items: [
       "💬 Fixed: chat messages showed up twice in the Chat tab. The tab now reads the same message list SmallBall's player does, so each message shows once, earlier messages from before you opened the game are there too, and ones SmallBall hides disappear.",
       "💬 In the Full layout the chat lives in the wing only: SmallBall's bubbles and Send box come off the field. Want them back? Turn on 🎈 On field at the top of the Chat tab.",
@@ -2566,8 +2569,9 @@ html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
 #sbx-cast.jumbo .jt-wing > *{zoom:var(--jbz,1)}
 .sbx-dash #sbx-ch{border-top:3px solid #22c55e;display:flex;flex-direction:column;background:radial-gradient(120% 40% at 0% 100%,rgba(34,197,94,.12),transparent 60%),linear-gradient(180deg,#071a12,#0a1016)!important;overflow:hidden!important}
-.sbx-dash #sbx-ch h4{color:#86efac;flex:none;display:flex;align-items:center;gap:4px}
+.sbx-dash #sbx-ch h4{color:#86efac;flex:none;display:flex;align-items:center;gap:4px;white-space:nowrap;min-width:0}.sbx-gut .ch-t{flex:none}.sbx-gut .ch-n{overflow:hidden;text-overflow:ellipsis;min-width:0}
 html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-btn{visibility:hidden!important;pointer-events:none!important}
+.sbx-gut .ch-n{font:800 10.5px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#bbf7d0;background:rgba(34,197,94,.16);padding:3px 8px;border-radius:999px;margin-left:6px;white-space:nowrap}
 .sbx-gut .ch-fld{all:unset;cursor:pointer;margin-left:auto;font:800 10px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:4px 8px;border-radius:999px;background:#13291e;color:#86efac;box-shadow:inset 0 0 0 1px #1f3a2c;white-space:nowrap}.sbx-gut .ch-fld.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sub{font-size:10px;letter-spacing:0;text-transform:none;color:#64748b;font-weight:600;margin-left:6px}
 .sbx-gut .ch-l{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:4px;padding:2px 2px 6px}
 .sbx-gut .chl{font-size:13px;line-height:1.35;color:#e5e7eb;padding:5px 9px;border-radius:10px;background:rgba(255,255,255,.05);overflow-wrap:anywhere}.sbx-gut .chl b{font-weight:800;margin-right:4px}.sbx-gut .chl i{font-style:normal;font-size:10px;color:#64748b;margin-left:6px}
@@ -3014,7 +3018,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const form = document.querySelector("#lchat .lc-form"), msg = document.querySelector("#lchat .lc-msg");
     const canSend = form && !form.hidden && getComputedStyle(form).display !== "none";
     const fld = chField();
-    return `<h4>💬 Live chat <span class="ch-sub">everyone watching</span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
+    return `<h4><span class="ch-t">💬 Chat</span><span class="ch-n" id="sbx-ch-n"></span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
       (canSend || !msg || !msg.textContent.trim() ? `<form class="chf"><input class="chf-in" maxlength="280" placeholder="Say something to everyone watching" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`
         : `<div class="ch-msg">${esc(msg.textContent.trim())}</div>`);
   }
@@ -3023,6 +3027,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     document.querySelectorAll('.sbx-dash [data-wtab^="r:"]').forEach((b) => { if (/💬/.test(b.textContent)) b.dataset.unread = CHAT.unread ? String(Math.min(99, CHAT.unread)) : ""; });
     if (!L) return;
     const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40, list = [...CHAT.msgs.values()].sort((a, b) => (a.n || 0) - (b.n || 0)).slice(-200);
+    // 👥 who's talking: different people who posted in the last 10 minutes, and everyone who has posted this game
+    const who = (m) => m.account_id || m.name, all = new Set([...CHAT.msgs.values()].map(who)), cut = Date.now() - 10 * 60000;
+    const now = new Set([...CHAT.msgs.values()].filter((m) => m.at && Date.parse(m.at) >= cut).map(who)), N = document.getElementById("sbx-ch-n");
+    if (N) { N.textContent = all.size ? `👥 ${now.size} chatting${all.size > now.size ? ` · ${all.size} this game` : ""}` : ""; N.title = "Different people who posted in the last 10 minutes, and everyone who has posted in this game's chat"; }
     L.innerHTML = list.length ? list.map((m) => `<div class="chl"><b style="color:${esc(CHAT.colors[m.name] || "#fde68a")}" title="${esc(m.name)}">${esc(m.name)}</b> ${esc(m.text)}<i>${m.at ? new Date(m.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}</i></div>`).join("")
       : '<div class="muted ch-e">No one has said anything yet. Be the first!</div>';
     const inp = document.querySelector("#sbx-ch .chf-in"); if (inp && CHAT.draft && !inp.value) inp.value = CHAT.draft;
