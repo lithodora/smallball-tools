@@ -39,6 +39,7 @@ h2 small{font:600 12px system-ui,sans-serif;background:rgba(0,0,0,.25);color:var
 .nv{display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;background:#efe7d2;font:800 17px 'IBM Plex Mono',monospace}.nv.up{background:var(--turf,#1f5a36);color:#fff}
 .gs{display:inline-block;padding:0 6px;border-radius:5px;background:var(--deep);color:var(--cream);font:700 12px 'IBM Plex Mono',monospace}
 .sc .foot .bd{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;background:#f3ecd8;border:1px solid #e4d8b6;font:700 11.5px system-ui,sans-serif;color:var(--deep)}
+.pastl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.pastc{display:block;text-decoration:none;background:var(--paper,#fffdf6);border:1px solid #ece2c8;border-top:4px solid #c9a227;border-radius:12px;padding:12px 14px;color:var(--deep)}.pastc b{display:block;font:800 17px Georgia,serif}.pastc span{display:block;margin-top:3px;font:700 13.5px system-ui,sans-serif;color:var(--muted)}.pastc i{display:block;margin-top:6px;font:700 12.5px system-ui,sans-serif;font-style:normal;color:#2a6fdb}
 .sbt{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;background:rgba(0,0,0,.25)}.sbt button{border:0;border-radius:999px;padding:7px 14px;font:800 13px system-ui,sans-serif;background:transparent;color:var(--cream);cursor:pointer}.sbt button.on{background:var(--cream);color:var(--deep)}
 .sc.sbm .gl{padding:6px 10px 10px;display:flex;flex-direction:column;gap:10px}.sc.sbm .gb{border-top:1px solid var(--line);padding-top:8px}.sc.sbm .gb:first-child{border-top:0;padding-top:2px}
 .sc.sbm .ls{overflow-x:auto;margin-top:6px}.sc.sbm .ls table{width:100%;border-collapse:collapse;font:600 12.5px 'IBM Plex Mono',ui-monospace,monospace}.sc.sbm .ls th{background:var(--deep);color:var(--cream);font-weight:700;padding:3px 0;text-align:center;min-width:20px}.sc.sbm .ls td{text-align:center;padding:4px 0;border-bottom:1px solid #efe7d2;color:var(--muted)}.sc.sbm .ls td.rn{color:var(--ink);font-weight:800}.sc.sbm .ls td.nm{text-align:left;font:700 12px system-ui,sans-serif;color:var(--ink);padding-left:4px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc.sbm .ls .r{font-weight:800;color:var(--ink);background:#f3ecd8}.sc.sbm .ls tr.w td.nm{color:var(--deep)}.sc.sbm .gg{display:grid;grid-template-columns:44px 1fr auto 1fr;gap:6px;align-items:center;font:600 13px system-ui,sans-serif}.sc.sbm .gg .gn{color:var(--muted);font-size:11.5px;font-weight:800;text-transform:uppercase}.sc.sbm .gg span:last-child{text-align:right}.sc.sbm .gw{font-weight:800;color:var(--deep)}
@@ -340,6 +341,15 @@ function sbCard(m){
   h+='<div class="gl">'+G.map(function(g){return '<div class="gb"><div class="gg"><span class="gn">'+(g.nine==='Front'?'Front':'Back')+'</span><span'+(g.ra>g.rb?' class="gw"':'')+'>'+esc(g.an)+'</span><b class="gs">'+g.ra+'–'+g.rb+'</b><span'+(g.rb>g.ra?' class="gw"':'')+'>'+esc(g.bn)+'</span></div>'+ln(g)+'</div>'}).join('')+'</div>';
   if(fin&&m.sc&&m.sc[0])h+='<div class="foot">⛳ Golf result: <b>'+esc(m.sc[0])+'</b> (the result that counts)</div>';
   return h+'</div>'}
+// 🏛️ Past Scrambles: every finished one from the Tournaments list, newest first, with its champion and a link.
+var PAST=null;function pastFill(){var el=document.getElementById('past');if(!el)return;
+  if(PAST){el.innerHTML=PAST;return}
+  fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/tournaments/index.json?t='+Date.now()).then(function(r){return r.json()}).then(function(J){
+    var me=location.pathname.split('/').filter(String).pop(),L=(J.list||[]).filter(function(t){return t.status==='done'&&t.fmt==='scramble'&&t.slug!==me}).sort(function(a,b){return(b.finished||b.start||0)-(a.finished||a.start||0)});
+    PAST=L.length?'<h2>🏛️ Past Scrambles</h2><div class="pastl">'+L.map(function(t){var d=new Date(t.finished||t.start||0);
+      return '<a class="pastc" href="'+esc(t.url)+'"><b>'+esc(t.name)+'</b><span>'+d.toLocaleDateString([],{month:'short',day:'numeric'})+(t.champ?' · 👑 '+esc(t.champ.n):'')+'</span><i>See the final bracket →</i></a>'}).join('')+'</div>':'';
+    el.innerHTML=PAST}).catch(function(){})}
+setTimeout(pastFill,800);setInterval(function(){if(document.getElementById('past')&&!document.getElementById('past').innerHTML&&PAST)pastFill()},2000);
 function sbmBar(){return '<div class="sbt" role="group" aria-label="Scoring view"><button data-sbm="0" class="'+(SBM?'':'on')+'">⛳ Golf scoring</button><button data-sbm="1" class="'+(SBM?'on':'')+'">⚾ SmallBall scoring</button></div>'}
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.sbt button'):null;if(!b)return;SBM=b.getAttribute('data-sbm')==='1';try{localStorage.setItem('sbx-sbm',SBM?'1':'0')}catch(x){}render()});
 function card(m){
@@ -515,6 +525,7 @@ function render(){
     h+='<h2 id="draw">⛳ The draw</h2>'+sbmBar()+'<div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
       var nm=L[0].l.split(' · ')[0];return '<div class="col"><h3>'+esc(nm)+'</h3><div class="list">'+L.map(card).join('')+'</div></div>'}).join('')+'</div>';
     h+=scoringSec();
+    h+='<div id="past"></div>';
     h+='<h2 id="teams">🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
     h+=rules();
   }
