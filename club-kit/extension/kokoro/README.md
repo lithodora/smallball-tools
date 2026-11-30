@@ -137,13 +137,29 @@ these need it: the radio on the air, getting ready to go on the air, the booth t
   still unloaded if the tab stays hidden for 15 minutes, on a failure, or when Voices goes back to Standard.
 * **Opening settings never loads the model.** The settings section runs only the graphics check above (once per
   browser version); setup, previews and the booth test load the engine only when pressed.
-* **Across pages (investigated, not possible here):** the trainer (`/training`) and the game player
-  (`/training?watch=…`) are full page loads, which destroy the content script's frame and its worker, so the model
-  has to be read back and compiled again on the next page. Keeping it alive elsewhere needs a document that outlives
-  the page: Chrome's `offscreen` API is Chrome-only (not allowed in this kit, which must also run in Firefox); a
-  background service worker or Firefox event page is suspended when idle and has no reliable WebGPU; and a pinned
-  helper tab would be intrusive. So the engine persists within the single-page site, quick resume covers the gap
-  after a full page load, and the radio comes back on at the first click on the new page.
+* **Across pages: the voice host (Chrome, Edge, Brave).** The trainer (`/training`) and the game player
+  (`/training?watch=…`) are full page loads, which destroy the engine frame. So in Chromium browsers the model worker
+  doesn't run in the frame: it runs in `host.html`/`host.js`, an offscreen document (`chrome.offscreen`, reason
+  `WORKERS`) that the background (`alerts-bg.js`) opens on request. The frame (`engine.js`, `hostWorker()`) talks to
+  it over a runtime port named `sbx-kokoro-w`. Audio crosses as base64 because runtime ports carry JSON; a 7 s line is
+  about 0.9 MB and takes a few milliseconds. The clip store, the cache and the GPU check stay in the frame, and storage
+  is shared because both are top-level extension storage (checked: a frame on play.smallball.com sees what an
+  extension tab wrote).
+  * **Unloaded on purpose** (radio off, Start with Standard voices, a failure): the radio sends `bye`, the frame
+    sends `__release`, and the host stops the worker and asks the background to close the document. The graphics card
+    is freed at once, as before.
+  * **A page load** (no `bye`, the port just disconnects): the host keeps the worker for a grace period, 3 minutes or
+    15 with Keep station ready (the radio sends `grace`). On the next page the radio's `init` finds the model loaded,
+    and the worker answers `ready` at once. After the grace period, the worker stops and the document closes.
+  * One page at a time: a new connection replaces the old one.
+  * **Firefox** has no offscreen documents. The background answers `{ ok: false }`, and the frame starts its own
+    worker as before. If the host doesn't answer within 4 s, the frame does the same.
+  * The permission is Chrome-only. Firefox ignores `offscreen` in the manifest (it shows a warning when the add-on
+    is loaded).
+  * `offscreen` is the kit's one Chrome-only feature, approved by Lithodora as an optional speed-up.
+  * **Tested** in headless Chrome without a GPU (the engine frame routes `init` through the host, `bye` closes it, a
+    page load keeps it for the grace period and then closes it). Not yet tested: the model staying warm on a real
+    GPU.
 
 ## Saved clips and the cache lookup fix
 
@@ -277,5 +293,7 @@ acceptable (the alternatives are a different phonemizer or dropping Kokoro). See
 * Changing a voice re-records that character's fixed lines (Mack's are about half the set).
 * Kokoro reads numbers and names through its own text normalizer, so unusual club or player names can come out
   differently than in browser speech.
+* Keeping the model loaded between pages needs Chrome, Edge or Brave (the voice host). In Firefox every full page load
+  starts the engine again (about a minute), with quick resume from saved clips meanwhile.
 * Club Kit only: not in the Broadcast Kit's copy of the booth (`broadcast-kit/tk.js`), and not in the phone/iPad
   userscripts (no extension origin there).

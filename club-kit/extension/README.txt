@@ -113,8 +113,10 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
      so they don't slow your computer down while you're not listening.
   Keep station ready (off unless you turn it on): keeps the Enhanced voices loaded while this SmallBall page is open,
   so turning the radio back on, or the next game on the same page, starts at once. It uses your graphics
-  memory the whole time. Loading a new page (the trainer, a game's player) still restarts the voices,
-  because the browser clears everything a page had when it loads the next one.
+  memory the whole time.
+  Moving between pages: in Chrome, Edge and Brave a loaded engine carries over to the next SmallBall page (the
+  trainer, a game's player) for 3 minutes, or 15 with Keep station ready, so it doesn't start again. In Firefox
+  each new page starts the voices again (about a minute; lines recorded ahead of time play meanwhile).
 
   Testing the booth
   Press Test the booth to hear all five characters, one line each, in the voices you've picked, or ▶ next to

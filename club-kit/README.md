@@ -42,7 +42,9 @@ The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engin
   a 1 s scheduler airs stories, station IDs and banter on the `CAD` cadence. Big plays clear any queued news.
 - **Read-only:** the radio never clicks, types or changes anything on SmallBall's pages. Turned off, its timers
   return at once and it makes no requests.
-- **Enhanced voices** across pages: see `extension/kokoro/README.md` (Engine lifecycle) for why the engine can't
-  outlive a full page load and what the kit does instead.
+- **Enhanced voices across pages:** in Chrome, Edge and Brave, the model runs in an offscreen document
+  (`extension/kokoro/host.js`, opened by `alerts-bg.js`; the kit's only Chrome-only feature, approved as an optional
+  speed-up). It stays loaded for 3 minutes after a page load (15 with Keep station ready). Firefox runs the model in
+  each page's engine frame as before. Details: `extension/kokoro/README.md` (Engine lifecycle).
 
 `extension/po3-interceptor.js` and `extension/po3-content.js` are **PlayerOptimizer III by Jon2s**, included with his blessing (his notes: `extension/PlayerOptimizer-III-README.txt`). 🙌

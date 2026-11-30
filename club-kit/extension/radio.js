@@ -1239,8 +1239,8 @@
     clearTimeout(K.helloT);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; }
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
-    try { K.port && K.port.close(); } catch (_) {}
-    if (K.frame) K.frame.remove();
+    kSend({ t: "bye" });   // unloaded on purpose: the voice host lets the engine go too (a page load doesn't say bye)
+    { const pt = K.port, fr = K.frame; if (pt) pt.onmessage = null; setTimeout(() => { try { pt && pt.close(); } catch (_) {} if (fr) fr.remove(); }, 300); }   // (a moment for the bye to arrive)
     Object.assign(K, { frame: null, port: null, st: K.st === "failed" ? "failed" : "off", want: false, op: "", busy: null, phase: "", after: null, pre: null, mem: new Map(), memBytes: 0, kept: false, keysAt: 0, t0: 0 });
     warm = 0;
     K.getting.clear();
@@ -1259,6 +1259,10 @@
   // off, so turning it back on is instant. It still goes after 15 minutes in a background tab, to give the GPU back.
   let hidAt = 0; document.addEventListener("visibilitychange", () => { hidAt = document.hidden ? Date.now() : 0; });
   const kKeep = () => !!R.keep && !!K.kept && !(hidAt && Date.now() - hidAt > 15 * 60000);
+  // Chrome, Edge and Brave keep a loaded engine in the kit's voice host (an offscreen document) between page loads:
+  // 3 minutes, or 15 with Keep station ready. Firefox has no offscreen documents, so there each page starts its own.
+  const HOSTED = !/Firefox\//.test(navigator.userAgent);
+  const kGrace = () => (R.keep ? 15 : 3) * 60000;
   const kNeed = () => kEff() && K.st !== "failed" && ((!stdOnly && (R.on || !!prep || testActive() || kKeep())) || !!(K.pre && K.pre.explicit));
   function kHouse() {
     // never leave the radio stuck getting ready: if the engine stopped loading, or went quiet for two minutes, go on with Standard
@@ -1318,6 +1322,7 @@
     K.act = Date.now();   // the engine is alive
     if (m.t === "hello") {
       clearTimeout(K.helloT);
+      kSend({ t: "grace", ms: kGrace() });
       kSend({ t: "keys" }); kSend({ t: "usage" });   // every clip this browser has saved, so saved lines are never remade or skipped
       if (K.want) kBoot(); else if (K.op === "probe") kSend({ t: "probe" });
       if (K.after) { const a = K.after; K.after = null; a(); }
@@ -1462,7 +1467,7 @@
       return `✅ Enhanced voices are running on the graphics card${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
     }
     if (!kSetUp()) return `One-time setup: checks the graphics card, downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> (it depends on the graphics card); you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
-    return `✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when nothing needs it${R.keep ? " (or stays ready on the page once it's loaded: Keep station ready)" : ""}. Each start takes about a minute while the graphics card gets the voices going, even on a fast card; nothing is downloaded again.`;
+    return `✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when nothing needs it${R.keep ? " (or stays ready on the page once it's loaded: Keep station ready)" : ""}. Each start takes about a minute while the graphics card gets the voices going, even on a fast card; nothing is downloaded again.${HOSTED ? ` In this browser a loaded engine also carries over to the next SmallBall page for ${R.keep ? "15" : "3"} minutes, so moving between games and the trainer doesn't start it again.` : ""}`;
   }
   function kPaint() {
     const H = SH();
@@ -1561,7 +1566,7 @@
       ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on your graphics card (one-time setup).</span>`)}
       ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU; most computers' built-in graphics qualify, in a recent Chrome or Edge (Firefox on Windows from version 141). ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer's graphics card can run the Enhanced voices (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
       ${on ? `<div class="s-row"><p class="kstat"></p></div>
-        ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. It can't survive a page load (the trainer and the game player are their own pages), and it's let go after 15 minutes in a background tab.</span>`)}
+        ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. ${HOSTED ? "It also carries over to the next SmallBall page for 15 minutes instead of 3 (the trainer and the game player are their own pages)" : "In Firefox it can't survive a page load (the trainer and the game player are their own pages)"}, and it's let go after 15 minutes in a background tab.</span>`)}
         <div class="s-row"><span class="muted">Each character's Enhanced voice. "Not set" uses that character's Standard voice. Changing a voice means preparing that character's commentary again: a few minutes for most, longer for Mack (about half of it); commentary already prepared for a voice is reused. ▶ plays a sample. Nothing about the game is sent anywhere.</span></div>
         ${eRows}
         <details><summary>Standard voices · the backup, and for anyone not set above</summary>${sRows}</details>` : `${sRows}${R.ksetup && K_OK ? `<div class="s-row"><span class="muted">Enhanced voices are set up in this browser.</span><button type="button" class="s-btn" data-act="kclear">Clear Enhanced downloads</button></div>` : ""}`}
@@ -2176,7 +2181,7 @@
     if (k === "vol") { setVol(Number(e.target.value)); return; }
     R[k] = e.target.type === "checkbox" ? e.target.checked : e.target.type === "range" ? Number(e.target.value) : e.target.value;
     rsave();
-    if (k === "keep") { if (!R.keep) kHouse(); kPaint(); }
+    if (k === "keep") { kSend({ t: "grace", ms: kGrace() }); if (!R.keep) kHouse(); kPaint(); }
   }
   function volNow() { if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} } }   // the line playing now follows the slider (Standard voices pick it up from the next line)
   // A new mode (or Game commentary switched on or off) while on the air: the booth changes over cleanly.
