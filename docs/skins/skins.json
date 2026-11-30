@@ -92,6 +92,24 @@
    "h": 600
   },
   {
+   "id": "park04-divot-downs",
+   "park": 4,
+   "name": "Divot Downs Country Club",
+   "by": "Slip",
+   "file": "park04-divot-downs.jpg",
+   "w": 700,
+   "h": 600
+  },
+  {
+   "id": "park05-the-range",
+   "park": 5,
+   "name": "The Range",
+   "by": "Slip",
+   "file": "park05-the-range.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
    "id": "park06-ksi-dome",
    "park": 6,
    "name": "KSI Dome",

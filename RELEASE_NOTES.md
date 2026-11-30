@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🖼 **Gallery:** ⛳ **Divot Downs Country Club** (Homerun stadium): a country-club course with a hedge wall, clubhouse and pool, a water hazard, the groundskeeper's shed and a whole mowing crew (plus a robot mower). 🎯 **The Range** (World Park): a night driving range with glowing 10 to 50 point targets in the outfield and 100 for over the wall.
 - 🖼 **Gallery:** 🏀 **Charge the Court** (League field) replaces The Hardwood: a polished arena floor with a Charge the Court medallion. 🎄 **Holiday Ladder Park** (League field) is ready for the Holiday Ladder (Dec 24 – Jan 1): string lights, garland, candy-cane foul poles, snow in the stands and a snowflake mowed into center field.
 - 🖼 **5 more skins in the Gallery** (no update needed): SmallBrawl and Gateway Park by ISO (Monster Park), The Hardwood and Alkire Field (League field), and PVT Ocean. Real brand and team logos are swapped for Hold the Hill and SBTC signs.
 
