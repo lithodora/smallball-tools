@@ -168,6 +168,15 @@
    "h": 561
   },
   {
+   "id": "park03-training-ground",
+   "park": 3,
+   "name": "Training Ground",
+   "by": "slipnsliders",
+   "file": "park03-training-ground.jpg",
+   "w": 671,
+   "h": 561
+  },
+  {
    "id": "park04-divot-downs",
    "park": 4,
    "name": "Divot Downs Country Club",
