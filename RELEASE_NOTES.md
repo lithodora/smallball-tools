@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🏋️ **Home field is now Training field** in the Club Kit, the Skin Gallery and the Skin Builder, since it's the park you practice in. (Club Kit 1.69.8)
-- 🏋️ **New skin: Training Ground (Home field)** in the Skin Gallery. Home field is the park you practice in, so this one is built for practice: distance arcs at 100, 200 and 300 ft, left / center / right hitting zones, an L-screen and ball bucket at the mound, cones, and batting cages.
+- 🏋️ **New skin: Training Ground (Home field)** in the Skin Gallery. Home field is the park you practice in, so this one is built for practice: distance arcs at 100, 200 and 300 ft, left / center / right hitting zones, an L-screen and ball bucket at the mound, cones, batting cages, and all seven player skills (Pitching, Catching, Throwing, Running, Bat Skill, Bat Power, Bat Contact) on the outfield fence.
 - ⛳ **Fun modes fix:** at World Park (Long Range) and Jurassic Park the scoring used League field's targets, so balls landing in a ring showed 0. Fixed. (Club Kit 1.69.7)
 - ⛳ **Fun modes stay out of the home page's live game:** the little ON THE AIR player on the SmallBall home page no longer shows the Range strip or fun skins. (Club Kit 1.69.6)
 - ⚾ **Skin Builder, infield section** (website, live now): pick the infield shape (classic, keyhole path to the mound, turf with sliding pits, all dirt, old-time base paths), any dirt color, how far the dirt reaches, its own grass shade and mowing pattern, mound size or a team-color ring, the home plate circle (round, square cut, team ring), base color, a grass edge, raked dirt, and coach's boxes.
