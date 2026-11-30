@@ -1,4 +1,4 @@
-{"updated":"2026-11-30T21:13:43.114Z","next":9981,"games":[{"id":8641,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T10:06:14.399Z","runs":[0,5],"sides":[{"id":472459,"name":"No Way","pts":410,"inPlay":33,"scored":12,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
+{"updated":"2026-11-30T22:29:49.135Z","next":10003,"games":[{"id":8641,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T10:06:14.399Z","runs":[0,5],"sides":[{"id":472459,"name":"No Way","pts":410,"inPlay":33,"scored":12,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":707111,"name":"Toronto Raptors","pts":255,"inPlay":62,"scored":8,"bulls":1,"hr":1,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]},
 {"id":8661,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T11:07:04.710Z","runs":[0,8],"sides":[{"id":500103,"name":"International Space Station","pts":300,"inPlay":37,"scored":9,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":705700,"name":"Logic","pts":180,"inPlay":56,"scored":6,"bulls":1,"hr":2,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
@@ -153,4 +153,8 @@
 {"id":9956,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T20:11:29.071Z","runs":[4,2],"sides":[{"id":1246,"name":"BuckNuts","pts":430,"inPlay":77,"scored":11,"bulls":3,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}},
 {"id":1244,"name":"Chicago Blues","pts":270,"inPlay":67,"scored":6,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
 {"id":9958,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T20:14:15.535Z","runs":[12,4],"sides":[{"id":1246,"name":"BuckNuts","pts":550,"inPlay":71,"scored":15,"bulls":1,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
-{"id":1049,"name":"Cookies","pts":330,"inPlay":54,"scored":8,"bulls":3,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]}]}
+{"id":1049,"name":"Cookies","pts":330,"inPlay":54,"scored":8,"bulls":3,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]},
+{"id":9989,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T21:40:45.122Z","runs":[0,10],"sides":[{"id":1246,"name":"BuckNuts","pts":220,"inPlay":32,"scored":6,"bulls":1,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}},
+{"id":1041,"name":"Cen-Cal Gophers","pts":330,"inPlay":58,"scored":8,"bulls":1,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
+{"id":9990,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T21:40:57.977Z","runs":[4,3],"sides":[{"id":1246,"name":"BuckNuts","pts":180,"inPlay":47,"scored":4,"bulls":3,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}},
+{"id":1037,"name":"Oystercatchers","pts":160,"inPlay":42,"scored":4,"bulls":2,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]}]}
