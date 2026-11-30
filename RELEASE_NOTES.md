@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.70.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.70.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.70.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.70.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.70.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.70.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.85 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## November 30, 2026 (9 AM) · Club Kit 1.70.2
 
 - 😴 **Asst. Trainer:** every practice now starts with your whole team in the rest area, so you don't have to drag them there first. Don't want that? Turn it off in ⚙️ Settings → Options → Asst. Trainer. (Club Kit 1.70.2)
 
