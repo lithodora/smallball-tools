@@ -5,9 +5,16 @@
 // x = left(-)/right(+) of home, y = distance out from home, z = height. This reads that path, finds where
 // the ball first lands, and checks it against the targets below (the same ones painted on the
 // "The Range" League field skin in the Skin Gallery). Read-only: it never touches the game.
-// Turn it on in the Club Kit: 🏟 Skins → "⛳ Range scoring". Saved in this browser as sbx-range = "1".
+// 🎮 Fun modes switch: at a park with a mode, a strip at the bottom of the game picture says which mode it is
+// and turns it ON / OFF with one tap (also in the Club Kit: 🏟 Skins → "⛳ Range scoring"). Saved in this
+// browser as sbx-range = "1". The × on the OFF strip hides it (sbx-range-chip = "0") until it's turned on again.
 (() => {
-  try { if (localStorage.getItem("sbx-range") !== "1") return; } catch (_) { return; }
+  const isOn = () => { try { return localStorage.getItem("sbx-range") === "1"; } catch (_) { return false; } };
+  const setOn = (v) => { try { localStorage.setItem("sbx-range", v ? "1" : "0"); if (v) localStorage.removeItem("sbx-range-chip"); } catch (_) {} };
+  const chipHidden = () => { try { return localStorage.getItem("sbx-range-chip") === "0"; } catch (_) { return false; } };
+  const MODES = { 2: ["⛳ The Range", "Topgolf targets at League field", "The Range (League field)"],
+                  5: ["⛳ Long Range", "Topgolf targets at World Park", "Long Range (World Park)"],
+                  11: ["🎯 Jurassic Darts", "darts 301 at Jurassic Park", "Jurassic Darts"] };
 
   // Targets per park: [points, x feet, y feet, radius feet]. The inner third of each ring is a bullseye (×2).
   const TARGETS = {
@@ -94,8 +101,20 @@
     document.body.appendChild(ov);
     const hud = document.createElement("div");
     hud.id = "sbx-range-hud";
-    hud.style.cssText = "position:fixed;pointer-events:none;z-index:2147483001;font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:rgba(6,40,20,.82);border:2px solid #22c55e;border-radius:12px;padding:4px 10px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4);text-shadow:0 1px 2px #000";
+    hud.style.cssText = "position:fixed;pointer-events:auto;cursor:pointer;user-select:none;z-index:2147483001;font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:rgba(6,40,20,.82);border:2px solid #22c55e;border-radius:12px;padding:4px 10px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.4);text-shadow:0 1px 2px #000";
     document.body.appendChild(hud);
+    let wasOn = isOn();
+    hud.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (e.target.closest("[data-x]")) { try { localStorage.setItem("sbx-range-chip", "0"); } catch (_) {} paintHud(); return; }
+      setOn(!isOn()); syncOn(); paintHud();
+    });
+    // Turning it on starts with the next ball; turning it off clears the marks. Totals carry on for the game.
+    function syncOn() {
+      const on = isOn();
+      if (on !== wasOn) { wasOn = on; lastHit = sb.hit; cur = null; shown = null; flash = null; }
+    }
+    const pill = (on) => `<span style="display:inline-block;padding:1px 7px;margin-right:6px;border-radius:999px;font-size:11px;letter-spacing:.06em;background:${on ? "#22c55e" : "#475569"};color:${on ? "#052e16" : "#e2e8f0"};text-shadow:none">${on ? "ON" : "OFF"}</span>`;
 
     // The game draws on the canvas whose own pixel space matches view.project (home plate sits at its middle).
     function gameCanvas() {
@@ -111,15 +130,25 @@
     }
 
     function paintHud() {
+      const m = MODES[parkId] || ["⛳ Fun mode", "", ""];
+      if (!isOn()) {
+        hud.style.display = chipHidden() ? "none" : "";
+        hud.style.opacity = ".9"; hud.style.borderColor = "#64748b"; hud.style.background = "rgba(15,23,42,.85)";
+        hud.title = `🎮 Fun mode for this park: ${m[1]}. Tap to turn it on. Tip: pick the "${m[2]}" skin in the Club Kit's 🏟 Skins → 🖼 Gallery to see the targets.`;
+        hud.innerHTML = `${pill(false)}🎮 ${m[0]} <span style="opacity:.75;font-weight:600">· ${m[1]} · tap to play</span> <span data-x title="Hide this" style="margin-left:6px;padding:0 4px;opacity:.6">×</span>`;
+        return;
+      }
+      hud.style.display = ""; hud.style.opacity = "1"; hud.style.borderColor = "#22c55e"; hud.style.background = "rgba(6,40,20,.82)";
+      hud.title = `Tap to turn ${m[0]} off. Pick the "${m[2]}" skin in 🏟 Skins → 🖼 Gallery to see the targets.`;
       const nm = ["Away", "Home"];
       if (board) {
         const drow = (i) => `<span style="opacity:${(sb.top ? 0 : 1) === i ? 1 : .7}">${nm[i]} <b style="color:#facc15">${left[i]}</b>${legs[i] ? ` <small style="color:#86efac">${legs[i]} leg${legs[i] > 1 ? "s" : ""}</small>` : ""}</span>`;
-        hud.innerHTML = `<span style="letter-spacing:.08em;color:#86efac">🎯 301</span> ${drow(0)} · ${drow(1)}` +
+        hud.innerHTML = `${pill(true)}<span style="letter-spacing:.08em;color:#86efac">🎯 301</span> ${drow(0)} · ${drow(1)}` +
           (flash ? ` <span style="color:${flash.miss || flash.bust ? "#cbd5e1" : "#facc15"}">· ${flash.bust ? "BUST! " : flash.miss ? "" : "−"}${flash.bust ? "" : flash.pts + " "}${flash.label}</span>` : "");
         return;
       }
       const row = (i) => `<span style="opacity:${(sb.top ? 0 : 1) === i ? 1 : .7}">${nm[i]} <b style="color:#facc15">${totals[i]}</b> <small style="opacity:.7">(${swings[i]})</small></span>`;
-      hud.innerHTML = `<span style="letter-spacing:.08em;color:#86efac">${DARTS[parkId] ? "🎯 DARTS" : parkId === 5 ? "⛳ LONG RANGE" : "⛳ RANGE"}</span> ${row(0)} · ${row(1)}` +
+      hud.innerHTML = `${pill(true)}<span style="letter-spacing:.08em;color:#86efac">${DARTS[parkId] ? "🎯 DARTS" : parkId === 5 ? "⛳ LONG RANGE" : "⛳ RANGE"}</span> ${row(0)} · ${row(1)}` +
         (flash ? ` <span style="color:${flash.miss ? "#cbd5e1" : "#facc15"}">· ${flash.miss ? "" : "+"}${flash.pts} ${flash.label}</span>` : "");
     }
 
@@ -182,6 +211,8 @@
     }
 
     function tick() {
+      syncOn();
+      if (!isOn()) { draw(); return; }
       const h = sb.hit;
       if (h && h !== lastHit && h.path && h.path.points) {
         if (cur) reveal(cur); // a new hit before the last one landed (sped up / skipped): count the last one now
@@ -200,7 +231,9 @@
     }
 
     paintHud();
-    setInterval(tick, 60);
+    window.addEventListener("storage", (e) => { if (e.key === "sbx-range" || e.key === "sbx-range-chip") { syncOn(); paintHud(); } });
+    let lastState = isOn() + "" + chipHidden();
+    setInterval(() => { const st = isOn() + "" + chipHidden(); if (st !== lastState) { lastState = st; syncOn(); paintHud(); } tick(); }, 60);
     return true;
   }
 

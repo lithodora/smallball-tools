@@ -348,6 +348,9 @@ STADIUM SKINS (computer editions)
   inner ring, 25 for the outer bull, 50 for the bullseye. Pick the Gallery's "Jurassic Darts" skin to see it.
   Since 1.65.0 it plays 301: each team starts on 301 and counts down, exactly zero is GAME SHOT (a leg won, back
   to 301), and going under is a BUST (no score). Two raptor nests in the outfield corners are worth 25.
+  🎮 FUN MODES SWITCH (new in 1.66.0): you don't have to open 🏟 Skins. At League field, World Park and
+  Jurassic Park the game player shows a strip at the bottom with the park's fun mode and an ON / OFF pill.
+  Tap the strip to switch. The × on the OFF strip hides it (tick "⛳ Range scoring" in 🏟 Skins to bring it back).
   ⛳ LONG RANGE (new in 1.65.0): World Park gets its own targets, out where its fly balls land, plus 30 off the
   wall and 100 for a home run. Pick the Gallery's "Long Range (World Park)" skin to see them.
 
