@@ -3,7 +3,7 @@
 // (/parks/8/art.jpg); before that they were built into the page as JPEGs. When it loads a park's picture and
 // you've saved a skin for that park in the Club Kit (🏟 Skins), this hands the player your image instead.
 // Nothing is sent anywhere: skins live in this browser only.
-// Fun-mode skins (The Range, Long Range, Jurassic Darts) only show in exhibition games (and practice), like the
+// Fun-mode skins (The Range, Long Range, Jurassic Darts) only show in your own exhibition games (and practice), like the
 // ⛳ Fun modes themselves; in BigLeague / ProLeague games the park looks as usual. To tell which kind of game it
 // is, this asks the site for the game (/games/<id>, the same thing the player loads) and holds the park picture
 // until the answer comes back (at most 4 seconds; no answer = the usual park).
@@ -20,18 +20,26 @@
   const FUN = /^park(02-the-range|05-the-range|11-jurassic-darts)$/;
   const isFun = (s) => !!(s && (s.fun || FUN.test(s.gal || "")));
   let gid = null; try { gid = new URLSearchParams(location.search).get("watch"); } catch (_) {}
+  // Fun modes are for your own exhibition games: someone else's exhibition you're watching counts as "exhibition-other".
+  // Your clubs come from the Club Kit's list of them (sbx-own-clubs); if it doesn't know them yet, nothing shows.
+  const kindOf = (j) => {
+    const k = String((j && j.kind) || "?");
+    if (k !== "exhibition") return k;
+    let own = []; try { own = (JSON.parse(localStorage.getItem("sbx-own-clubs") || "[]") || []).map(Number); } catch (_) {}
+    return own.includes(Number(j.away_team_id)) || own.includes(Number(j.home_team_id)) ? "exhibition" : "exhibition-other";
+  };
   let kind = gid ? null : "practice", waiters = [];   // null = still asking
   const funOk = () => kind === "exhibition" || kind === "practice";
   const done = (k) => {
     if (kind !== null) return; kind = k;
-    if (k !== "?") try { sessionStorage.setItem("sbx-gkind-" + gid, k); } catch (_) {}
+    if (k !== "?") try { sessionStorage.setItem("sbx-gkind2-" + gid, k); } catch (_) {}
     const w = waiters; waiters = []; w.forEach((f) => { try { f(); } catch (_) {} });
   };
   if (kind === null) {
-    try { kind = sessionStorage.getItem("sbx-gkind-" + gid); } catch (_) {}
+    try { kind = sessionStorage.getItem("sbx-gkind2-" + gid); } catch (_) {}
     if (kind === null && Object.values(skins).some(isFun)) {
       fetch("/games/" + encodeURIComponent(gid), { headers: { Accept: "application/json" } })
-        .then((r) => (r.ok ? r.json() : {})).then((j) => done(String((j && j.kind) || "?"))).catch(() => done("?"));
+        .then((r) => (r.ok ? r.json() : {})).then((j) => done(kindOf(j))).catch(() => done("?"));
       setTimeout(() => done("?"), 4000);
     }
   }

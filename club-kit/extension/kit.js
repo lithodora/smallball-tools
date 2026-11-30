@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.69.1";   // filled in by the build
+  const KIT_VERSION = "1.69.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1041,7 +1041,7 @@
         const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
         localStorage.setItem(SKIN_KEY, JSON.stringify(all));
         paintSkins(pop); await paintGallery(pop);
-        msg(`${k.name} is now your ${PARKS[k.park]}. ${/^park(02-the-range|05-the-range|11-jurassic-darts)$/.test(k.id) ? "It's a Fun mode skin, so it shows up in exhibition games there (league games keep the usual park)." : "Open a game there to see it."}`);
+        msg(`${k.name} is now your ${PARKS[k.park]}. ${/^park(02-the-range|05-the-range|11-jurassic-darts)$/.test(k.id) ? "It's a Fun mode skin, so it shows up in your own exhibition games there (league games, and other people's games you watch, keep the usual park)." : "Open a game there to see it."}`);
         const l = galLink(k), m = box.querySelector(".skmsg");
         if (l && m) { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label + " ↗"; m.append(" ", a); }
       } catch (e) {
@@ -1316,6 +1316,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
     { v: "1.69.1", d: "Nov 30", items: ["💬 SmallCast: the Chat tab in the game wing switches between ⚾ Game chat and 🌐 Community chat (it remembers your pick). And the 💬 Community chat window is easier to read: bigger white text with blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS)."] },
     { v: "1.69.0", d: "Nov 30", items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
     { v: "1.68.2", d: "Nov 30", items: ["💬 Community chat fixes: the chat window looks right on every page (it showed up unstyled unless you had opened a game first), and giveaways show as cards (\"🎟 Quick Train: Pitching — grabbed by …\") instead of [[DROP]] codes."] },
