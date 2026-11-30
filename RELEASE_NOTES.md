@@ -2,18 +2,20 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.60.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.60.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.60.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.61.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.61.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.61.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.80 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.83 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.59 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🖼 **Skin Gallery:** the 🏟 Skins window gets a 🖼 Gallery tab full of ready-made park skins, including classic clan parks. Pick one, press **Use this**, done. (Club Kit 1.61.0)
+
+## November 29, 2026 (late night) · Club Kit 1.61.0
+- 🖼 **Skin Gallery:** the 🏟 Skins window has a new Gallery tab with ready-made stadium skins (24 to start: classic clan parks plus Wonderland Park and Ice Park). Pick a park, click **Use this**, open a game there. New skins appear without updating the kit. (Club Kit 1.61.0)
 - ⚾ **Weekly Slow Pitch:** owners can enter **2 clubs** too. (Tournament Central v2.83)
 - 🌱 **Slow Pitch Minor League:** waits for **4 clubs** (same day-by-day extension), and owners can enter **2 clubs**. (Tournament Central v2.82)
 - ⏳ **Slow Pitch waits for 8 clubs.** If the weekly Slow Pitch has fewer than 8 clubs when sign-ups close, the whole schedule moves back a day and sign-ups stay open, with a post saying so. Any tournament can use this with the `MIN_CLUBS` setting. (Tournament Central v2.81)
@@ -21,7 +23,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## November 29, 2026 (night) · Club Kit 1.60.0
 - 📻 **SmallBall Radio is a whole station (Club Kit 1.60.0, on your computer).** Mack and Dewey stay on the air all over SmallBall: play-by-play when you watch a game (with a quick trip around the league at the breaks, never during a big moment), your training progress on the trainer, and live scores, finals once they've aired, standings, tournaments, the Hill and your own clubs everywhere else. Pick **Automatic**, **Game Day** (games only) or **Around the League**, choose which kinds of news you want and how often they talk. Every radio setting now lives in ⚙ Club Kit settings → 📻 SmallBall Radio, where you can set up and test Enhanced voices without opening a game. The panel is small, drags anywhere, folds into a slim bar and stays put from page to page. Enhanced voices: the first setup can take 10 minutes or more, and each start takes about a minute (Standard voices fill in meanwhile); the new **Keep station ready** setting holds them ready between games. In Chrome, Edge and Brave the Enhanced voices also stay loaded when you move between SmallBall pages (3 minutes, or 15 with Keep station ready), so going from a game to the trainer doesn't start them again. Thanks, Lithodora!
 - 🤖 **Discord bot:** the command sync now notices any change to a command (like a new choice), not just new commands or options. Needs a paste into Cloudflare.
-- 🖼 **Skin Gallery:** the 🏟 Skins window has a new Gallery tab with ready-made stadium skins (24 to start: classic clan parks plus Wonderland Park and Ice Park). Pick a park, click **Use this**, open a game there. New skins appear without updating the kit. (Club Kit 1.61.0)
 - 🗡️ **Hill leaderboard:** the Ajax Assassins banner and the 🏛️ Rafters list now show on the main board (they were stuck in the Farm's part). (Hold the Hill v3.59)
 - 🗡️ **Hill: starting the gang follows the open mound.** When the title shot opens to #2, #2 can start an Ajax Assassins gang too (and on down the open mound). The 24/48-hour backstop stays. (Hold the Hill v3.58)
 - 🏟 **Stadium skins work again:** SmallBall now loads each park's picture as its own file, so the kit stopped finding them and your skins never showed. Fixed for every park. (Club Kit 1.59.5)
