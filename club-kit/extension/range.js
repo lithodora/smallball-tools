@@ -1,5 +1,6 @@
 // SmallBall Club Kit: ⛳ The Range. Runs in SmallBall's game player pages (watch and practice).
-// Topgolf-style scoring for League field: every ball in play scores points for where it first comes down.
+// Topgolf-style scoring for League field, and 🎯 Jurassic Darts at Jurassic Park: every ball in play scores
+// points for where it first comes down.
 // The game works out the whole flight of the ball the moment it is hit (smallball.hit.path), in feet:
 // x = left(-)/right(+) of home, y = distance out from home, z = height. This reads that path, finds where
 // the ball first lands, and checks it against the targets below (the same ones painted on the
@@ -15,6 +16,20 @@
     2: [[10, 0, 90, 18], [20, -70, 170, 18], [20, 70, 170, 18], [30, -111, 218, 20], [30, 111, 218, 20],
         [40, -52, 243, 18], [40, 52, 243, 18], [50, 0, 272, 16]],
   };
+  // Jurassic Park: 🎯 Jurassic Darts, a giant dartboard painted on the outfield grass (the "Jurassic Darts" skin).
+  // Centre and radius in feet; ring sizes are fractions of the radius, roomier than a real board so they get hit.
+  const DARTS = { 11: { cx: 0, cy: 215, r: 60, bull: .10, outer: .20, t0: .45, t1: .58, d0: .85 } };
+  const ORDER = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5]; // clockwise from centre field
+  function dart(at, b) {
+    const dx = at.x - b.cx, dy = at.y - b.cy, f = Math.hypot(dx, dy) / b.r;
+    if (f > 1) return null;
+    if (f <= b.bull) return { pts: 50, label: "BULLSEYE", ring: 50 };
+    if (f <= b.outer) return { pts: 25, label: "Outer bull", ring: 40 };
+    const ang = (Math.atan2(dx, dy) * 180 / Math.PI + 360 + 9) % 360, n = ORDER[Math.floor(ang / 18)];
+    if (f >= b.d0) return { pts: n * 2, label: `Double ${n}`, ring: 30 };
+    if (f >= b.t0 && f <= b.t1) return { pts: n * 3, label: `Treble ${n}`, ring: 50 };
+    return { pts: n, label: `${n}`, ring: 20 };
+  }
   const HOMER = 25, WALL = 15;
   const COLORS = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#a78bfa", 50: "#f43f5e" };
 
@@ -24,7 +39,7 @@
   function score(hit, parkId) {
     const pts = hit && hit.path && hit.path.points;
     if (!Array.isArray(pts) || !pts.length) return null;
-    const rings = TARGETS[parkId];
+    const rings = TARGETS[parkId] || [], board = DARTS[parkId];
     let ruling = null, foulAt = null, land = null, wallFly = null;
     for (const p of pts) {
       const a = p && p.action, at = p && p.at;
@@ -40,6 +55,10 @@
     if (wallFly) return { pts: WALL, label: "Off the wall", at: wallFly.at, t: wallFly.t };
     if (!land) return null;
     const at = land.at;
+    if (board) {
+      const d = dart(at, board);
+      return d ? Object.assign(d, { at, t: land.t }) : { pts: 0, label: "Off the board", at, t: land.t, miss: true };
+    }
     for (const [v, x, y, r] of rings) {
       const d = Math.hypot(at.x - x, at.y - y);
       if (d <= r / 3) return { pts: v * 2, label: `Bullseye ${v} ×2`, at, t: land.t, ring: v };
@@ -53,7 +72,7 @@
     if (!sb || !view || typeof view.project !== "function") return false;
     if (!sb.park || sb.park.id == null) return false;
     const parkId = sb.park.id;
-    if (!TARGETS[parkId]) return true; // only parks with targets; nothing to do elsewhere
+    if (!TARGETS[parkId] && !DARTS[parkId]) return true; // only parks with targets; nothing to do elsewhere
 
     const totals = [0, 0], swings = [0, 0];
     let lastHit = null, cur = null, shown = null, shownAt = 0, flash = null;
@@ -83,7 +102,7 @@
     function paintHud() {
       const nm = ["Away", "Home"];
       const row = (i) => `<span style="opacity:${(sb.top ? 0 : 1) === i ? 1 : .7}">${nm[i]} <b style="color:#facc15">${totals[i]}</b> <small style="opacity:.7">(${swings[i]})</small></span>`;
-      hud.innerHTML = `<span style="letter-spacing:.08em;color:#86efac">⛳ RANGE</span> ${row(0)} · ${row(1)}` +
+      hud.innerHTML = `<span style="letter-spacing:.08em;color:#86efac">${DARTS[parkId] ? "🎯 DARTS" : "⛳ RANGE"}</span> ${row(0)} · ${row(1)}` +
         (flash ? ` <span style="color:${flash.miss ? "#cbd5e1" : "#facc15"}">· ${flash.miss ? "" : "+"}${flash.pts} ${flash.label}</span>` : "");
     }
 

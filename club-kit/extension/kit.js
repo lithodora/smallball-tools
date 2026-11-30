@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.63.1";   // filled in by the build
+  const KIT_VERSION = "1.64.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -993,7 +993,7 @@
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
-      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: League field balls in play score points for where they land (pair it with the Gallery's "The Range" League field skin)</label>
+      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: balls in play score points for where they land, at League field (the Gallery's "The Range" skin) and Jurassic Park (🎯 the Gallery's "Jurassic Darts" skin)</label>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
@@ -1247,6 +1247,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.64.0", d: "Nov 30", items: ["🎯 Jurassic Darts: with ⛳ Range scoring on, Jurassic Park has a giant dartboard on the outfield grass. Wherever a ball lands on it scores like darts: the number of that slice, double on the outer ring, treble on the inner ring, 25 for the outer bull and 50 for the bullseye. Pick the \"Jurassic Darts\" skin from the 🖼 Gallery to see the board."] },
     { v: "1.63.1", d: "Nov 30", items: ["⛳ The Range scores where the ball really touches down. The game can rule a ball fair while it is still in the air, and 1.63.0 sometimes scored that spot instead."] },
     { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range: Topgolf-style scoring in the game player at League field. Every ball in play scores points for where it first lands: 10 to 50 for the targets (the middle of each target counts double), 25 for a home run, 15 off the wall. A dot shows where it landed and a strip at the bottom keeps each team's total. Turn it on in 🏟 Skins and pick \"The Range (League field)\" skin from the Gallery to see the targets."] },
     { v: "1.62.1", d: "Nov 30", items: ["🖼 Gallery skins can link to their event: Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), and the link shows again after you pick it."] },

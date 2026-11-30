@@ -240,6 +240,15 @@
    "h": 600
   },
   {
+   "id": "park11-jurassic-darts",
+   "park": 11,
+   "name": "Jurassic Darts",
+   "by": "Slip",
+   "file": "park11-jurassic-darts.jpg",
+   "w": 714,
+   "h": 600
+  },
+  {
    "id": "park11-the-pit",
    "park": 11,
    "name": "The Pit",

@@ -343,6 +343,9 @@ STADIUM SKINS (computer editions)
   dot marks the landing spot with "+30" (or whatever it scored), and a strip at the bottom keeps each team's total
   for the game. Use the Gallery's "The Range (League field)" skin to see the targets. It reads the ball's flight
   from the game player and touches nothing.
+  🎯 JURASSIC DARTS (new in 1.64.0): the same checkbox turns Jurassic Park into a giant dartboard on the outfield
+  grass. A ball that lands on it scores like darts: the slice's number, double on the outer ring, treble on the
+  inner ring, 25 for the outer bull, 50 for the bullseye. Pick the Gallery's "Jurassic Darts" skin to see it.
 
 ⛰️ HOLD THE HILL CARD (new in 1.32.0)
 If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),
