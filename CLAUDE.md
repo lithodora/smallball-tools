@@ -13,6 +13,19 @@ The owner, Slip (Benton), isn't a coder and doesn't use Git. Do the GitHub work 
 - Bump the tool's version and add a line under **Unreleased** in `RELEASE_NOTES.md`.
 - Merging changes to `hold-the-hill/HoldTheHill.gs` or `tournament-script/SmallBallTournament.gs` deploys them live right away; say so in the pull request.
 
+## More than one Claude session at a time
+Slip often has two or three sessions working at once, so the repo can change under you.
+- **Pull `main` right before you start any change, and again right before you push.** Make the change on top of what's there now.
+- **Patch, don't replace.** Never copy a whole file from your own build or an older copy over the one in the repo (`kit.js`, the phone/iPad scripts, `manifest.json`). Apply only your change to the current file, and check the diff is just your piece (lots of deleted lines means you are about to undo someone's work: stop and tell Slip).
+- If Slip names a lane for a session ("you own the watch page and chat"), stay in it and leave other areas to the other sessions.
+
+## The private kit (smallball-private)
+- Slip's private kit updates itself from `dist/SmallBall-Private-Club-Kit/` (its `updater.js` reads `files.json` there). A broken file there, or a merge-conflict marker, stops his updates, so check that folder loads in Chrome before every push.
+- Same rule as here: pull first, patch on top of what's there, never copy an older build over it.
+
+## Announcements
+When Slip asks for an announcement or a post: Discord markdown in a code block, plain words for players, the website link to the tool, no @ tags (he adds those himself), and Discord timestamps (`<t:…:t>`, `<t:…:R>`) for any deadline.
+
 ## Chrome AND Firefox (both, always)
 The Club Kit extension must work in both Chrome and Firefox. Lithodora maintains the Firefox side.
 - Whenever you add or change a feature, make sure it works in both browsers.
