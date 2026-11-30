@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🖼 Shared club logos show up faster: the kit checks for new ones every hour instead of every 6 hours. (Club Kit 1.71.2)
+
 - 🏛️ **Scramble #1 goes into the Hall of champions** (final bracket kept at its link) and **Sunday Sandlot Scramble #2** opens for sign-ups: Sunday Dec 6, first match 6:00 PM. Scramble pages now list 🏛️ Past Scrambles with each champion. (Tournament Central v2.90)
 - ✍️ The Hill and tournament data now include what the Club Kit needs to open sign-up and register forms already filled in with your club, and every scramble club's stars. (Hold the Hill 3.62, Tournament Central 2.89)
 - 🚤 **New skin: Redneck Yacht Club (Ocean Park)** in the Skin Gallery: pontoon boats full of cowboy hats tied up past the wall, inner tubes and a dock on the lake, a wooden fence with No Wake Zone / Bait & Tackle / Dock Party signs, red clay, wooden bleachers, a sunset, a plane banner and Y'all Play Ball in center field.
