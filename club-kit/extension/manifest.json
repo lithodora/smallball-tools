@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.58.0",
+  "version": "1.58.3",
   "description": "Quick club tabs, a readable club selector, your own club logos, a club dashboard, stadium records, PlayerOptimizer III by Jon2s and SmallBall Radio for play.smallball.com. Read-only: it never plays, trains or saves for you.",
   "permissions": ["storage", "notifications", "alarms"],
   "host_permissions": ["https://raw.githubusercontent.com/*"],
