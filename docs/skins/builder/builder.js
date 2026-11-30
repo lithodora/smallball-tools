@@ -408,18 +408,21 @@
     }
   }
 
+  const DIRTS = { clay: [184, 124, 84], sand: [226, 206, 160], dust: [186, 178, 166], brick: [168, 86, 60], red: [196, 92, 58], dark: [122, 84, 60], gray: [150, 146, 140], blue: [70, 110, 170] };
+  const dirtOf = (R) => (R.dirtColor && /^#[0-9a-f]{6}$/i.test(R.dirtColor) ? hex(R.dirtColor) : DIRTS[R.infield] || DIRTS.clay);
   function drawField(ctx, G, R, rnd) {
     const { P, U, V, uv } = G, pal = R.pal;
     const snow = R.surface === "snow";
     const grass = snow ? [232, 238, 248] : hex(R.grass || "#4a9a3e");
-    const dirt = { clay: [184, 124, 84], sand: [226, 206, 160], dust: [186, 178, 166], brick: [168, 86, 60] }[R.infield] || [184, 124, 84];
+    const dirt = dirtOf(R);
+    const ig = R.igrass, igrass = snow ? grass : ig === "darker" ? shade(grass, 0.86) : ig === "lighter" ? shade(grass, 1.14) : (ig && /^#[0-9a-f]{6}$/i.test(ig)) ? hex(ig) : grass;
     // the whole playing area (fair + foul ground)
     ctx.save(); poly(ctx, G.foul); ctx.clip();
     ctx.fillStyle = css(grass); ctx.fillRect(0, 0, G.W, G.H);
-    const mow = (light) => {
+    const mow = (light, m = R.mow) => {
       ctx.save(); ctx.setTransform(U[0] * SS, U[1] * SS, V[0] * SS, V[1] * SS, P.home[0] * SS, P.home[1] * SS);
       ctx.fillStyle = light ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.055)";
-      const m = R.mow;
+      if (m === "none") { ctx.restore(); return; }
       if (m === "stripes") { for (let k = -30; k < 30; k++) if ((k & 1) === (light ? 0 : 1)) { const w = 0.16; ctx.beginPath(); ctx.moveTo(-6 + k * w, -6 - k * w * 0); ctx.lineTo(-6 + (k + 1) * w, -6); ctx.lineTo(6 + (k + 1) * w, 6); ctx.lineTo(6 + k * w, 6); ctx.closePath(); ctx.fill(); } }
       else if (m === "diagonal") { ctx.rotate(Math.PI / 4); const q = 0.3; for (let i = -30; i < 30; i++) for (let j = -30; j < 30; j++) if (((i + j) & 1) === (light ? 0 : 1)) ctx.fillRect(i * q, j * q, q, q); }
       else if (m === "rings") { const q = 0.22; for (let k = 0; k < 40; k++) if ((k & 1) === (light ? 0 : 1)) { ctx.beginPath(); ctx.arc(0, 0, (k + 1) * q, 0, 7); ctx.arc(0, 0, k * q, 0, 7, true); ctx.fill(); } }
@@ -434,28 +437,57 @@
     ctx.strokeStyle = css(snow ? [214, 224, 240] : shade(dirt, 0.9)); ctx.lineWidth = 14; ctx.lineJoin = "round";
     ctx.beginPath(); P.wall.forEach((w, i) => (i ? ctx.lineTo(w[0], w[1]) : ctx.moveTo(w[0], w[1]))); ctx.stroke();
     ctx.restore();
-    // infield dirt: a 95-ft arc around the rubber, running just past the foul lines; then the infield grass
+    // ---------- the infield ----------
+    // shapes: classic (dirt arc + grass square), keyhole (plus a dirt path from home to the mound), pits (turf style: grass everywhere,
+    // dirt only around the bases, plate and mound), dirt (no infield grass), paths (old-time: dirt only on the base paths)
     ctx.save(); ctx.setTransform(U[0] * SS, U[1] * SS, V[0] * SS, V[1] * SS, P.home[0] * SS, P.home[1] * SS);
-    const c = 0.4753, r = 95 / 90;
-    const dia = R.diamond || "classic", ins = 0.085;
-    if (dia !== "paths") { ctx.save(); ctx.beginPath(); ctx.rect(-0.05, -0.05, 9, 9); ctx.clip();
-      ctx.fillStyle = css(dirt); ctx.beginPath(); ctx.arc(c, c, r, 0, 7); ctx.fill(); ctx.restore(); }
-    ctx.fillStyle = css(dirt);
-    const cut = (u, v, rr) => { ctx.beginPath(); ctx.arc(u, v, rr, 0, 7); ctx.fill(); };
-    if (dia === "paths") {   // old-time diamond: grass everywhere, dirt only on the base paths
-      ctx.strokeStyle = css(dirt); ctx.lineWidth = 7 / 90; ctx.lineCap = "round";
+    const c = 0.4753, r = Math.max(80, Math.min(115, +R.arc || 95)) / 90, f = 1 / 90;
+    const dia = R.diamond || "classic", ins = 0.085, arcShape = dia === "classic" || dia === "keyhole" || dia === "dirt";
+    const cut = (u, v, rr, col) => { ctx.fillStyle = css(col || dirt); ctx.beginPath(); ctx.arc(u, v, rr, 0, 7); ctx.fill(); };
+    if (arcShape) {
+      ctx.save(); ctx.beginPath(); ctx.rect(-0.05, -0.05, 9, 9); ctx.clip();
+      cut(c, c, r);
+      if ((R.extras || []).includes("raked")) {   // drag marks: faint rings around the mound
+        ctx.strokeStyle = "rgba(255,255,255,0.05)"; ctx.lineWidth = 0.8 * f;
+        for (let k = 18; k < r * 90; k += 3.2) { ctx.beginPath(); ctx.arc(c, c, k * f, 0, 7); ctx.stroke(); }
+      }
+      ctx.restore();
+    }
+    if (dia === "paths") {
+      ctx.strokeStyle = css(dirt); ctx.lineWidth = 7 * f; ctx.lineCap = "round";
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1, 0); ctx.lineTo(1, 1); ctx.lineTo(0, 1); ctx.closePath(); ctx.stroke();
-      cut(1, 0, 15 / 90); cut(0, 1, 15 / 90); cut(1, 1, 15 / 90); cut(0, 0, 20 / 90);
-    } else cut(1, 0, 13 / 90), cut(0, 1, 13 / 90), cut(1, 1, 13 / 90), cut(0, 0, 17 / 90);
-    if (dia === "classic") {
+    }
+    const baseR = (dia === "paths" || dia === "pits" ? 15 : 13) * f;
+    [[1, 0], [0, 1], [1, 1]].forEach(([u, v]) => cut(u, v, baseR));
+    if (dia === "classic" || dia === "keyhole") {
       ctx.save(); ctx.beginPath(); ctx.rect(ins, ins, 1 - 2 * ins, 1 - 2 * ins); ctx.clip();
-      ctx.fillStyle = css(grass); ctx.fillRect(0, 0, 1, 1); ctx.restore();
+      ctx.fillStyle = css(igrass); ctx.fillRect(0, 0, 1, 1); ctx.restore();
     }
     ctx.restore();
-    if (dia === "classic") { ctx.save(); ctx.beginPath(); { const a = uv(ins, ins), b = uv(1 - ins, ins), cc = uv(1 - ins, 1 - ins), d = uv(ins, 1 - ins); poly(ctx, [a, b, cc, d]); } ctx.clip(); mow(true); mow(false); ctx.restore(); }
-    // mound
+    if (dia === "classic" || dia === "keyhole") {
+      const im = R.imow && R.imow !== "same" ? R.imow : R.mow;
+      ctx.save(); { const a = uv(ins, ins), b = uv(1 - ins, ins), cc = uv(1 - ins, 1 - ins), d = uv(ins, 1 - ins); poly(ctx, [a, b, cc, d]); } ctx.clip(); mow(true, im); mow(false, im); ctx.restore();
+    }
     ctx.save(); ctx.setTransform(U[0] * SS, U[1] * SS, V[0] * SS, V[1] * SS, P.home[0] * SS, P.home[1] * SS);
-    ctx.fillStyle = css(shade(dirt, 1.06)); ctx.beginPath(); ctx.arc(c, c, 9 / 90, 0, 7); ctx.fill(); ctx.restore();
+    if (dia === "keyhole") {   // dirt path from home plate out to the mound
+      ctx.strokeStyle = css(dirt); ctx.lineWidth = 7 * f; ctx.lineCap = "butt"; ctx.beginPath(); ctx.moveTo(0.1, 0.1); ctx.lineTo(c, c); ctx.stroke();
+    }
+    if ((R.extras || []).includes("lip") && (dia === "classic" || dia === "keyhole")) {   // a lighter edge where the dirt meets the infield grass
+      ctx.strokeStyle = css(shade(dirt, 1.18)); ctx.lineWidth = 1.1 * f;
+      ctx.save(); ctx.beginPath(); ctx.rect(-0.05, -0.05, 9, 9); ctx.clip(); ctx.beginPath(); ctx.arc(c, c, r, 0, 7); ctx.stroke(); ctx.restore();
+      ctx.strokeRect(ins, ins, 1 - 2 * ins, 1 - 2 * ins);
+    }
+    // home plate area
+    const hp = R.plate || "round", hr = (dia === "paths" ? 20 : 17) * f;
+    if (hp === "square") { ctx.fillStyle = css(dirt); ctx.fillRect(-14 * f, -14 * f, 28 * f, 28 * f); }
+    else if (hp === "team") { cut(0, 0, hr, vivid(pal.primary, 1.1)); cut(0, 0, hr - 3.5 * f); }
+    else if (hp === "logo") { cut(0, 0, hr + 2 * f); ctx.strokeStyle = css(vivid(pal.accent, 1.5)); ctx.lineWidth = 1.6 * f; ctx.beginPath(); ctx.arc(0, 0, hr - 2 * f, 0, 7); ctx.stroke(); }
+    else cut(0, 0, hr);
+    // mound
+    const md = R.mound || "classic", mr = (md === "big" ? 11.5 : md === "small" ? 6 : 9) * f;
+    cut(c, c, mr, shade(dirt, 1.06));
+    if (md === "ring") { ctx.strokeStyle = css(vivid(pal.primary, 1.2)); ctx.lineWidth = 2 * f; ctx.beginPath(); ctx.arc(c, c, mr + 1 * f, 0, 7); ctx.stroke(); }
+    ctx.restore();
     const m = uv(c, c); ctx.fillStyle = "#fff"; ctx.fillRect(m[0] - 4, m[1] - 0.8, 8, 1.6);
     // chalk
     const lineC = R.lines === "team" ? css(vivid(pal.primary, 1.4)) : R.lines === "glow" ? css(vivid(pal.accent, 1.9)) : "rgba(252,252,248,0.95)";
@@ -463,11 +495,17 @@
     if (R.lines === "glow") { ctx.shadowColor = lineC; ctx.shadowBlur = 6; }
     [[P.home, P.lf], [P.home, P.rf]].forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
     ctx.shadowBlur = 0; ctx.strokeStyle = "rgba(252,252,248,0.95)";
-    ctx.lineWidth = 1; const f = 1 / 90;
+    ctx.lineWidth = 1;
     [1, -1].forEach((sd) => { const a0 = 1.5 * f, a1 = a0 + 4 * f; const pts = [[a0, -a0], [a1, -a1]].map(([p, q]) => [p * sd, q * sd]); const box = [[pts[0][0] + 3 * f, pts[0][1] + 3 * f], [pts[1][0] + 3 * f, pts[1][1] + 3 * f], [pts[1][0] - 3 * f, pts[1][1] - 3 * f], [pts[0][0] - 3 * f, pts[0][1] - 3 * f]].map((p) => uv(p[0], p[1])); poly(ctx, box); ctx.stroke(); });
+    if ((R.extras || []).includes("chalk")) {   // coach's boxes and the runner's lane to first
+      const box = (u0, u1, v0, v1) => { poly(ctx, [uv(u0, v0), uv(u1, v0), uv(u1, v1), uv(u0, v1)]); ctx.stroke(); };
+      box(0.74, 0.96, -0.29, -0.18); box(-0.29, -0.18, 0.74, 0.96);
+      ctx.beginPath(); { const a = uv(0.5, -3 / 90), b = uv(1, -3 / 90), a2 = uv(0.5, 0); ctx.moveTo(a2[0], a2[1]); ctx.lineTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); } ctx.stroke();
+    }
     // bases and plate
-    ctx.fillStyle = "#fff";
+    ctx.fillStyle = { team: css(vivid(pal.primary, 1.2)), gold: "#f2c94c", accent: css(vivid(pal.accent, 1.5)) }[R.bases] || "#fff";
     [P.b1, P.b2, P.b3].forEach((b) => { poly(ctx, [[b[0], b[1] - 3], [b[0] + 4.5, b[1]], [b[0], b[1] + 3], [b[0] - 4.5, b[1]]]); ctx.fill(); });
+    ctx.fillStyle = "#fff";
     poly(ctx, [[P.home[0] - 4.5, P.home[1] - 2.5], [P.home[0] + 4.5, P.home[1] - 2.5], [P.home[0] + 4.5, P.home[1] + 0.5], [P.home[0], P.home[1] + 3.5], [P.home[0] - 4.5, P.home[1] + 0.5]]); ctx.fill();
     // wall shadow on the track
     ctx.save(); poly(ctx, G.fair); ctx.clip(); ctx.strokeStyle = "rgba(0,0,0,0.14)"; ctx.lineWidth = 8; ctx.filter = "blur(3px)";
@@ -510,7 +548,7 @@
   function drawFieldBits(ctx, G, R) {
     const { P, U, V, uv, W, H } = G, pal = R.pal, ex = R.extras || [];
     const inFoul = (p) => { ctx.save(); poly(ctx, G.foul); const ok = ctx.isPointInPath(p[0] * SS, p[1] * SS); ctx.restore(); return ok && p[0] > 4 && p[0] < W - 4 && p[1] > 4 && p[1] < H - 4; };
-    const dirt = { clay: [184, 124, 84], sand: [226, 206, 160], dust: [186, 178, 166], brick: [168, 86, 60] }[R.infield] || [184, 124, 84];
+    const dirt = dirtOf(R);
     if (ex.includes("bullpens")) {
       [P.lf, P.rf].forEach((pole) => {
         const dx = pole[0] - P.home[0], dy = pole[1] - P.home[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
@@ -706,5 +744,5 @@
     return out;
   }
 
-  root.SkinBuilder = { render, version: "0.4" };
+  root.SkinBuilder = { render, version: "0.5" };
 })(typeof window !== "undefined" ? window : self);
