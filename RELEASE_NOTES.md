@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 😴 **Asst. Trainer:** every practice now starts with your whole team in the rest area, so you don't have to drag them there first. Don't want that? Turn it off in ⚙️ Settings → Options → Asst. Trainer. (Club Kit 1.70.2)
+
 ## November 30, 2026 (8 AM) · Club Kit 1.70.1
 - 📱 **Phone chips fit again:** on phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count, so the 💬 Chat chip isn't squeezed off the row. (Club Kit 1.70.1)
 
