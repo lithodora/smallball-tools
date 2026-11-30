@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🟥 **Sunday Scramble bogey rule** (starts with the next Scramble): in match play, when one team has 3★ or more on the other, the bigger team's scoreless innings count as a bogey, so the smaller team's scoreless inning wins that hole. It replaces the planned handicap strokes. (Tournament Central 2.86)
+
 - 📨 **Hill: `/gang do:Invite who:@someone`.** A gang member can invite another owner into the Ajax Assassins gang: they get a ping with a **🗡️ Join the gang** button (joining is still their choice; one invite per person every 2 hours). Needs the Discord bot pasted into Cloudflare. (Hold the Hill v3.60)
 ## November 30, 2026 (9 AM) · Club Kit 1.70.2
 
