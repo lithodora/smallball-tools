@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 📱 **Phone chips fit again:** on phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count, so the 💬 Chat chip isn't squeezed off the row. (Club Kit 1.70.1)
 
 ## November 30, 2026 (morning) · Club Kit 1.70.0 · Tournament Central v2.85
 - ⬆️ **The computer kit updates itself:** install 1.70.0 once more (unzipped in your **Downloads** folder, so it's Downloads/SmallBall-Club-Kit), and from then on it checks every few hours and installs new releases by itself. Its toolbar button (the puzzle piece → SmallBall Club Kit) shows your version and has **Update now**, or turn self-updates off there. Only released versions are installed. Phones and iPads already updated themselves. (Club Kit 1.70.0)
