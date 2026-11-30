@@ -13,7 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- Nothing yet.
+- ⏭️ **Tournaments: `/entry` tells you who you play next.** Besides your entries, it shows your open match, your Scramble games (with a Start-it link when you tee off), what you're waiting on, or how you finished. (Tournament Central v2.68)
 
 ## November 29, 2026 · Club Kit 1.59.0
 - 🦊 **The Club Kit runs in Firefox on your computer.** Download and unzip the kit, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick `manifest.json` in the folder. Firefox removes it when you close the browser (it isn't signed yet), so repeat after each restart. Thanks, Lithodora!
