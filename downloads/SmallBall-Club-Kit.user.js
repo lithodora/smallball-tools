@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.68.1
+// @version      1.70.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.68.1";   // filled in by the build
+  const KIT_VERSION = "1.70.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -146,7 +146,7 @@ const SBX_MOBILE = true;
   // The game player's big view per park; a skin is stretched to this size, so painting at it keeps proportions true.
   const SKIN_SIZE = { 3: [671, 561], 4: [700, 600], 10: [800, 450], 11: [714, 600] };
   const PARKS = {
-    2: "League field", 3: "Home field", 4: "Homerun stadium", 5: "World Park", 6: "Monster Park",
+    2: "League field", 3: "Training field", 4: "Homerun stadium", 5: "World Park", 6: "Monster Park",
     7: "BrickYard", 8: "Alice's Park", 9: "Field of Dreams", 10: "Letterbox Park", 11: "Jurassic Park",
     12: "Ocean Park", 13: "Centennial Field"
   };
@@ -1348,6 +1348,17 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
+    { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
+    { v: "1.69.7", d: "Nov 30", items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
+    { v: "1.69.6", d: "Nov 30", items: ["⛳ Fun modes stay out of the little live game on the SmallBall home page (the ON THE AIR box): no scoring strip and no fun skins there."] },
+    { v: "1.69.6", d: "Nov 30", items: ["🥊 The Hill, 🌱 Farm and 🏆 Tournaments chips start minimized now, with a red badge showing how many of your clubs are listed (a yellow ring means something changed). Tap a chip to open its cards."] },
+    { v: "1.69.4", d: "Nov 30", items: ["🎟 Fix: Ticket drop cards now really show in the chat (SmallBall writes the drop codes in lowercase)."] },
+    { v: "1.69.3", d: "Nov 30", items: ["🎟 Ticket drops in the Community chat show as a \"Ticket drop\" card (what it is, and who grabbed it). Tap it to open the full Community chat and grab it."] },
+    { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
+    { v: "1.69.1", d: "Nov 30", items: ["💬 SmallCast: the Chat tab in the game wing switches between ⚾ Game chat and 🌐 Community chat (it remembers your pick). And the 💬 Community chat window is easier to read: bigger white text with blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS)."] },
+    { v: "1.69.0", d: "Nov 30", items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
+    { v: "1.68.2", d: "Nov 30", items: ["💬 Community chat fixes: the chat window looks right on every page (it showed up unstyled unless you had opened a game first), and giveaways show as cards (\"🎟 Quick Train: Pitching — grabbed by …\") instead of [[DROP]] codes."] },
     { v: "1.68.1", d: "Nov 30", items: ["🖼 Shared club logos: on your own club page, set a logo and tap 📤 Share with everyone. Every Club Kit user sees it next to your club's name (standings, schedules, club pages). Logos other people shared show up for you too. Turn it off in ⚙ Settings → Club pages."] },
     { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards on the website: slipnsliders.github.io/smallball-tools/fun/ (the fun modes themselves are computer editions only)."] },
     { v: "1.66.0", d: "Nov 30", items: ["🎮 A Fun modes on/off switch in the game player (computer editions only). Nothing new on this edition."] },
@@ -2650,15 +2661,16 @@ const SBX_MOBILE = true;
 .sbx-gut .clc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sbx-gut .ch{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#1e293b;color:#cbd5e1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .sbx-gut .ch.pro{background:#3b2a05;color:#fde68a}.sbx-gut .ch.hill{background:#3f0d16;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
 html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
-#sbx-cchat{position:fixed;right:16px;z-index:2147483200;width:min(380px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:linear-gradient(180deg,#0e1a33,#0a1222);color:#e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+#sbx-cchat{position:fixed;text-transform:none;letter-spacing:normal;right:16px;z-index:2147483200;width:min(420px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:linear-gradient(180deg,#0e1a33,#0a1222);color:#e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
 #sbx-cchat .cc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);flex:none}#sbx-cchat .cc-h b{font-size:14px;color:#fff}
 #sbx-cchat .cc-n{font:800 10.5px/1 system-ui,sans-serif;color:#dbeafe;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
 #sbx-cchat .cc-go{margin-left:auto;color:#bfdbfe;font-weight:800;font-size:12px;text-decoration:none}#sbx-cchat .cc-x{all:unset;cursor:pointer;color:#bfdbfe;padding:0 4px;font-size:15px}
 #sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
 #sbx-cchat .ccm{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}#sbx-cchat .ccm-h{display:flex;align-items:baseline;gap:6px}#sbx-cchat .ccm-h b{color:#93c5fd;font-weight:800}#sbx-cchat .ccm-h i{font-style:normal;font-size:10.5px;color:#64748b}
-#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
+#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat a.ccd{display:block;text-decoration:none!important;cursor:pointer}#sbx-cchat a.ccd:hover{filter:brightness(1.25)}#sbx-cchat .ccd-s{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
 #sbx-cchat .cc-e{text-align:center;color:#64748b;padding:30px 0}#sbx-cchat .cc-err{flex:none;color:#fca5a5;font-size:12px;padding:0 12px}#sbx-cchat .cc-err:empty{display:none}
 #sbx-cchat .cc-f{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid #1e293b}
+#sbx-cchat .cc-h,#sbx-cchat .cc-n,#sbx-cchat .cc-l,#sbx-cchat .cc-l *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none}#sbx-cchat .cc-l{display:flex;font-size:14.5px;line-height:1.45;font-weight:400;color:#f1f5f9;gap:8px}#sbx-cchat .ccm{padding:8px 11px}#sbx-cchat .ccm-h b{font-size:13.5px;font-weight:800;color:#93c5fd}#sbx-cchat .ccm-h i{font-size:11px;font-style:normal;font-weight:500;color:#94a3b8}#sbx-cchat .ccm-b{font-size:14.5px;font-weight:400;color:#f1f5f9}#sbx-cchat .ccd{font-size:13.5px}
 #sbx-cchat .cc-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1e3a8a;background:#0b1220;color:#fff;font:14px system-ui,sans-serif;outline:none}#sbx-cchat .cc-in:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
 #sbx-cchat .cc-c{font-size:10.5px;color:#64748b;width:22px;text-align:right}#sbx-cchat .cc-f button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;background:#3b82f6;color:#fff;font:900 13px/1 system-ui,sans-serif}#sbx-cchat .cc-f button:disabled{opacity:.5}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
@@ -2673,6 +2685,9 @@ html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-
 .sbx-gut .ch-e{text-align:center;padding:20px 6px}.sbx-gut .ch-msg{flex:none;font-size:12px;color:#94a3b8;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:6px}
 .sbx-gut .chf{flex:none;display:flex;gap:6px;margin-top:6px}.sbx-gut .chf-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1f3a2c;background:#0b1712;color:#fff;font:14px system-ui,sans-serif;outline:none}.sbx-gut .chf-in:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
 .sbx-gut .chf button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:#22c55e;color:#052e16;font:900 13px/1 system-ui,sans-serif}
+.sbx-gut .ch-sw{display:inline-flex;flex:none;padding:2px;border-radius:999px;background:#0b1712;box-shadow:inset 0 0 0 1px #1f3a2c}.sbx-gut .ch-sw button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:5px 9px;border-radius:999px;color:#86efac;white-space:nowrap}.sbx-gut .ch-sw button.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sw button[data-chm=comm].on{background:#3b82f6;color:#fff}
+.sbx-gut .chf[data-comm] button{background:#3b82f6;color:#fff}.sbx-gut .chf[data-comm] .chf-in{border-color:#1e3a8a;background:#0b1220}.sbx-gut .ch-err{flex:none;color:#fca5a5;font-size:12px}.sbx-gut .ch-err:empty{display:none}
+.sbx-gut .ccd{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:12.5px}.sbx-gut .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}.sbx-gut a.ccd{display:block;text-decoration:none!important;cursor:pointer}.sbx-gut a.ccd:hover{filter:brightness(1.25)}.sbx-gut .ccd-s{display:block;font-weight:500;font-size:11.5px;opacity:.85}.sbx-gut .chl a{color:#fde68a;font-weight:700;text-decoration:none}
 .sbx-dash .wt-n button[data-unread]:not([data-unread=""])::after{content:attr(data-unread);margin-left:5px;font-size:10px;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff}
 html.sbx-wdash .stage-wrap #live-badge{position:absolute!important;left:calc(var(--sbx-picl,0px) + 12px)!important;right:auto!important;top:auto!important;bottom:14px!important;transform:none!important;z-index:25!important;margin:0!important}
 #sbx-wl-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 7px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#ffd24d,#f59e0b);color:#1b1300;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.25) inset;animation:wlGlow 2.6s ease-in-out infinite}
@@ -3034,6 +3049,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    const chm = e.target.closest("[data-chm]");
+    if (chm) { e.preventDefault(); try { localStorage.setItem("sbx-wch-mode", chm.dataset.chm); } catch (_) {} const box = document.getElementById("sbx-ch"); if (box) { box.innerHTML = chShell(); chPaint(); } return; }
     if (e.target.closest("[data-chfld]")) { e.preventDefault(); try { localStorage.setItem("sbx-chat-field", chField() ? "0" : "1"); } catch (_) {} document.documentElement.classList.toggle("sbx-chfield", chField()); wingsRepaint("wl"); return; }
     const wt = e.target.closest("[data-wtab]"); if (wt) { e.preventDefault(); const [sd, j] = wt.dataset.wtab.split(":"); ROT["w" + sd] = +j; ROT.hold["w" + sd] = Date.now(); wingsRepaint("w" + sd); return; }
     const pl = e.target.closest("[data-cplace]"); if (pl) { castSetPlace(pl.dataset.cplace); if (CAST) { CAST.sig = ""; castPaint(); } return; }
@@ -3091,7 +3108,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   setInterval(() => { if (onWatch()) chPoll(); }, 5000);
   const chatOn = () => !!document.getElementById("lchat");
-  const wpanOf = (side) => side === "r" && chatOn() ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  const wpanOf = (side) => side === "r" && (chatOn() || on("cchat")) ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  // ⚾ Game chat or 🌐 Community chat in the wing's Chat tab (remembered). No game chat on the page = Community.
+  const chMode = () => { if (!chatOn()) return "comm"; if (!on("cchat")) return "game"; try { return localStorage.getItem("sbx-wch-mode") === "comm" ? "comm" : "game"; } catch (_) { return "game"; } };
+  const ccWing = () => onWatch() && on("cchat") && chMode() === "comm";
   // SmallBall pins its chat to a box wider than the player, so the right wing would cover it. In the Full layout the
   // kit measures where that box really is and keeps the chat inside the park's right edge, with the 💬 button
   // beside the Send box. Leaving Full hands both back to SmallBall's own spots.
@@ -3126,7 +3146,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const form = document.querySelector("#lchat .lc-form"), msg = document.querySelector("#lchat .lc-msg");
     const canSend = form && !form.hidden && getComputedStyle(form).display !== "none";
     const fld = chField();
-    return `<h4><span class="ch-t">💬 Chat</span><span class="ch-n" id="sbx-ch-n"></span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
+    const md = chMode(), sw = chatOn() && on("cchat") ? `<span class="ch-sw"><button type="button" data-chm="game" class="${md === "game" ? "on" : ""}" title="This game's chat">⚾ Game</button><button type="button" data-chm="comm" class="${md === "comm" ? "on" : ""}" title="SmallBall's Community chat (the Community page)">🌐 Community</button></span>` : `<span class="ch-t">${md === "comm" ? "🌐 Community" : "💬 Chat"}</span>`;
+    if (md === "comm") { setTimeout(() => ccPoll(true), 0); return `<h4>${sw}<span class="ch-n" id="sbx-ch-n"></span></h4><div class="ch-l" id="sbx-ch-l"></div><div class="ch-err" id="sbx-ch-err"></div><form class="chf" data-comm><input class="chf-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`; }
+    return `<h4>${sw}<span class="ch-n" id="sbx-ch-n"></span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
       (canSend || !msg || !msg.textContent.trim() ? `<form class="chf"><input class="chf-in" maxlength="280" placeholder="Say something to everyone watching" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`
         : `<div class="ch-msg">${esc(msg.textContent.trim())}</div>`);
   }
@@ -3134,6 +3156,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const L = document.getElementById("sbx-ch-l");
     document.querySelectorAll('.sbx-dash [data-wtab^="r:"]').forEach((b) => { if (/💬/.test(b.textContent)) b.dataset.unread = CHAT.unread ? String(Math.min(99, CHAT.unread)) : ""; });
     if (!L) return;
+    if (chMode() === "comm") {
+      const st = L.scrollHeight - L.scrollTop - L.clientHeight < 40, cl = [...CC.msgs.values()].sort((a, b) => a.message_id - b.message_id).slice(-200);
+      const day = Date.now() - 864e5, ppl = new Set(cl.filter((m) => Date.parse(m.created_at) > day).map((m) => m.account_id)), N = document.getElementById("sbx-ch-n");
+      if (N) { N.textContent = ppl.size ? `👥 ${ppl.size} today` : ""; N.title = "Different people who posted in the Community chat in the last 24 hours"; }
+      L.innerHTML = cl.length ? cl.map((m) => `<div class="chl"><b style="color:#93c5fd">${esc(m.nick || "")}</b> ${ccBody(m.body || "")}<i>${esc(new Date(m.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</i></div>`).join("")
+        : `<div class="muted ch-e">${CC.first ? "Loading the Community chat…" : "No messages yet."}</div>`;
+      const E = document.getElementById("sbx-ch-err"); if (E) E.textContent = CC.err || "";
+      const ci = document.querySelector("#sbx-ch .chf-in"); if (ci && CC.draft && !ci.value) ci.value = CC.draft;
+      if (st || L.dataset.cc !== "1") { L.scrollTop = L.scrollHeight; L.dataset.cc = "1"; }
+      return;
+    }
     const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40, list = [...CHAT.msgs.values()].sort((a, b) => (a.n || 0) - (b.n || 0)).slice(-200);
     // 👥 who's talking: different people who posted in the last 10 minutes, and everyone who has posted this game
     const who = (m) => m.account_id || m.name, all = new Set([...CHAT.msgs.values()].map(who)), cut = Date.now() - 10 * 60000;
@@ -3144,12 +3177,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const inp = document.querySelector("#sbx-ch .chf-in"); if (inp && CHAT.draft && !inp.value) inp.value = CHAT.draft;
     if (stick) L.scrollTop = L.scrollHeight;
   }
-  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) CHAT.draft = e.target.value; }, true);
+  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) { if (chMode() === "comm") CC.draft = e.target.value; else CHAT.draft = e.target.value; } }, true);
   document.addEventListener("keydown", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) e.stopPropagation(); }, true);
   document.addEventListener("keyup", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) e.stopPropagation(); }, true);
   document.addEventListener("submit", (e) => {
     const f = e.target.closest && e.target.closest("#sbx-ch .chf"); if (!f) return;
     e.preventDefault(); const inp = f.querySelector(".chf-in"), text = (inp.value || "").trim(); if (!text) return;
+    if (f.hasAttribute("data-comm")) { ccSend(text).then((ok) => { if (ok) { inp.value = ""; CC.draft = ""; } chPaint(); }); return; }
     const sf = document.querySelector("#lchat .lc-form"), si = sf && sf.querySelector(".lc-in"); if (!sf || !si) return;
     si.value = text; si.dispatchEvent(new Event("input", { bubbles: true }));
     if (sf.requestSubmit) sf.requestSubmit(); else sf.querySelector("button")?.click();
@@ -7098,16 +7132,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // tournament you're in. ▾ on the button folds the cards away; the button then shows how many are waiting.
   const TOURNEY_HOME = "https://slipnsliders.github.io/smallball-tools/tournaments/";
   // Three chips at the bottom right, one per kind of card: 🥊 Hill, 🌱 Farm and 🏆 Tournaments. Each one shows or
-  // hides its own cards (this tab remembers). A chip whose cards are hidden shows how many there are, and a red dot
-  // when something on them changed since you last looked. On a phone they all start hidden, and each card opens
-  // on its own (▸ Open), so nothing covers the page you came to see.
+  // hides its own cards (this tab remembers). They start minimized everywhere: a chip whose cards are hidden shows
+  // how many there are on a red badge (with a yellow ring when something on them changed since you last looked).
+  // On a phone each card also opens on its own (▸ Open), so nothing covers the page you came to see.
   const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
   const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
   const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
   // The Games page keeps its own setting and starts with every group tucked away (just the chips), so the cards
   // never sit on top of the opponent list; open a group there and it stays open on the Games page.
   const grpKey = () => (/^#\/games\b/.test(location.hash) ? LIVE_GRP_KEY + "-games" : LIVE_GRP_KEY);
-  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) { const v = grpKey() === LIVE_GRP_KEY && !liveMob(); g = { hill: v, farm: v, tour: v }; } return g; };
+  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) g = { hill: false, farm: false, tour: false }; return g; };
   function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(grpKey(), JSON.stringify(g)); } catch (_) {} }
   const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
@@ -7123,43 +7157,53 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // unread count, and a small window above it with the conversation and a Send box. It reads and posts through the
   // same /chat that the Community page uses, as you; nothing is posted unless you press Send. Not shown on the
   // Community page itself (the chat is right there) or while you watch a game (that has its own game chat).
-  const CC = { msgs: new Map(), last: 0, open: false, busy: false, at: 0, first: true, refs: { teams: {}, games: {} }, draft: "", err: "" };
+  const CC = { msgs: new Map(), last: 0, open: false, busy: false, at: 0, first: true, refs: { teams: {}, games: {}, drops: {} }, draft: "", err: "" };
   const CC_SEEN = "sbx-cchat-seen", CC_ON = () => on("cchat") && !/^#\/community/.test(location.hash) && !onWatch();
   const ccSeen = () => { try { return +(localStorage.getItem(CC_SEEN) || 0); } catch (_) { return 0; } };
   const ccUnread = () => { const s0 = ccSeen(); let n = 0; for (const id of CC.msgs.keys()) if (id > s0) n++; return n; };
   function ccChip(pill, badge, mob) {
     if (!CC_ON()) return "";
     const n = CC.first ? 0 : ccUnread(), o = CC.open;
-    return '<button type="button" data-cchat title="' + (o ? "Close the Community chat" : "SmallBall's Community chat") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : n ? badge(n > 99 ? "99+" : n, true) : "") + "</button>";
+    return '<button type="button" data-cchat title="' + (o ? "Close the Community chat" : "SmallBall's Community chat") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : n ? badge(n > 99 ? "99+" : n, false) : "") + "</button>";
   }
   async function ccPoll(force) {
-    if (CC.busy || !CC_ON() || document.hidden) return;
-    if (!force && Date.now() - CC.at < (CC.open ? 5000 : 45000)) return;
+    if (CC.busy || !(CC_ON() || ccWing()) || document.hidden) return;
+    if (!force && Date.now() - CC.at < (CC.open || ccWing() ? 5000 : 45000)) return;
     CC.busy = true; CC.at = Date.now();
     try {
       const d = await getJSON("/chat?after=" + CC.last); if (!d) return;
-      if (d.refs) { Object.assign(CC.refs.teams, d.refs.teams || {}); Object.assign(CC.refs.games, d.refs.games || {}); }
+      if (d.refs) { Object.assign(CC.refs.teams, d.refs.teams || {}); Object.assign(CC.refs.games, d.refs.games || {}); Object.assign(CC.refs.drops, d.refs.drops || {}); }
       let fresh = 0;
       for (const m of d.messages || []) { if (!CC.msgs.has(m.message_id)) fresh++; CC.msgs.set(m.message_id, m); CC.last = Math.max(CC.last, m.message_id); }
       if (CC.first) { CC.first = false; if (!ccSeen()) try { localStorage.setItem(CC_SEEN, String(CC.last)); } catch (_) {} }   // first time ever: start counting from now
       while (CC.msgs.size > 200) CC.msgs.delete(CC.msgs.keys().next().value);
       if (CC.open) ccMarkSeen();
-      if (fresh || CC.first === false) { ccPaint(); mountLive(); }
+      if (fresh || CC.first === false) { ccPaint(); mountLive(); if (ccWing()) chPaint(); }
     } catch (_) {} finally { CC.busy = false; }
   }
   setInterval(() => ccPoll(), 5000); setTimeout(() => ccPoll(true), 2500);
   const ccMarkSeen = () => { try { if (CC.last > ccSeen()) localStorage.setItem(CC_SEEN, String(CC.last)); } catch (_) {} };
+  async function ccSend(text) {
+    CC.err = "";
+    try {
+      const r = await fetch("/chat", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+      if (!r.ok) { let m = "SmallBall didn't take that message (" + r.status + ")."; try { const j = await r.json(); if (j && (j.error || j.message)) m = j.error || j.message; } catch (_) {} throw new Error(m); }
+      await ccPoll(true); return true;
+    } catch (err) { CC.err = String(err.message || err); return false; }
+  }
   function ccToggle(open) {
     CC.open = open == null ? !CC.open : open;
     let P = document.getElementById("sbx-cchat");
     if (!CC.open) { P?.remove(); mountLive(); return; }
     if (!P) {
+      castStyle();   // the chat window's styles live with the game-page styles; load them on any page
       P = document.createElement("div"); P.id = "sbx-cchat"; document.body.appendChild(P);
       P.innerHTML = `<div class="cc-h"><b>💬 Community chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">✕</button></div>
         <div class="cc-l"></div><div class="cc-err"></div>
         <form class="cc-f"><input class="cc-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><span class="cc-c">280</span><button type="submit">Send</button></form>`;
       P.querySelector(".cc-x").onclick = () => ccToggle(false);
       P.querySelector(".cc-go").onclick = () => setTimeout(() => ccToggle(false), 50);
+      P.querySelector(".cc-l").addEventListener("click", (e) => { if (e.target.closest("a.ccd")) setTimeout(() => ccToggle(false), 50); });
       const inp = P.querySelector(".cc-in");
       for (const ev of ["keydown", "keyup", "keypress"]) inp.addEventListener(ev, (e) => e.stopPropagation());
       inp.addEventListener("input", () => { CC.draft = inp.value; P.querySelector(".cc-c").textContent = 280 - inp.value.length; });
@@ -7176,9 +7220,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     ccMarkSeen(); ccPaint(); mountLive(); ccPoll(true);
     setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);
   }
+  // 🎟 a drop (a Quick Train or a stadium someone gave away), shown the way the Community page shows it
+  const CC_SKILL = { pitch: "Pitching", hit: "Hitting", contact: "Contact", power: "Power", speed: "Speed", field: "Fielding", eye: "Eye", arm: "Arm", stamina: "Stamina" };
+  function ccDrop(n) {
+    const d = CC.refs.drops[n]; if (!d) return '<a class="ccd" href="/#/community"' + (onWatch() ? ' target="_blank" rel="noopener"' : "") + '><b>🎟 Ticket drop</b><span class="ccd-s">Open the Community chat ↗</span></a>';
+    const sk = String(d.arg || "").replace(/_skill$/, ""), what = d.kind === "stadium" ? (d.park_name || "A stadium") : d.kind === "qt" ? "Quick Train: " + (CC_SKILL[sk] || sk.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())) : "A drop";
+    // the whole card opens the full Community chat (a new tab while you're watching a game)
+    const tail = d.claimed_name ? "Grabbed by " + esc(d.claimed_name) : "Up for grabs: grab it in the Community chat";
+    return '<a class="ccd' + (d.claimed_name ? "" : " open") + '" href="/#/community"' + (onWatch() ? ' target="_blank" rel="noopener"' : "") + ' title="Open the full Community chat"><b>🎟 Ticket drop</b> · ' + esc(what) + '<span class="ccd-s">' + tail + " ↗</span></a>";
+  }
   function ccBody(t) {
     // links to SmallBall teams and games show as their names when SmallBall told us who they are
-    return esc(t).replace(/https?:\/\/[^\s<]+/g, (u) => {
+    return esc(t).replace(/\[\[drop:(\d+)\]\]/gi, (_, n) => ccDrop(n)).replace(/https?:\/\/[^\s<]+/g, (u) => {
       const tm = /#\/team\/(\d+)/.exec(u), gm = /watch=(\d+)|#\/game\/(\d+)/.exec(u), T = tm && CC.refs.teams[tm[1]], G = gm && CC.refs.games[gm[1] || gm[2]];
       const label = T ? "🧢 " + esc(T.name || T.team_name || "team") : G ? "⚾ " + esc((G.away_name || "") + (G.home_name ? " at " + G.home_name : "") || "game") : u.length > 46 ? u.slice(0, 44) + "…" : u;
       return `<a href="${u}" target="_blank" rel="noopener">${label}</a>`; });
@@ -7249,7 +7302,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
     const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 10px" : "9px 11px");
-    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:' + (red ? "#dc2626" : "rgba(0,0,0,.35)") + ';color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
+    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;' + (red ? "box-shadow:0 0 0 2px #fde047;" : "") + 'color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
     const chip = (g, ico, name, bg, fg, bd) => {
       const n = by[g].length, o = go[g] && n;
       if (!n) return "";
@@ -7285,9 +7338,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let latest = ""; try { const v = await liveGet("downloads/version.json"); latest = v && v.version; } catch (_) {}
     if (!latest || verNum(latest) <= verNum(KIT_VERSION)) return;
     try { if (localStorage.getItem(UPD_KEY) === latest) return; } catch (_) {}
+    // Computer kits that update themselves (updater.js) only speak up when updating didn't work, or is turned off.
+    const selfUpd = !TABLET && !MOBILE && (() => { try { return (chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) { return false; } })();
+    let au = {};
+    if (selfUpd) {
+      au = await new Promise((r) => { try { chrome.storage.local.get(["sbxAutoUpd", "sbxUpdProblem"], (v) => r(v || {})); } catch (_) { r({}); } });
+      if (!au.sbxUpdProblem && au.sbxAutoUpd !== false) return;
+    }
     const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/";
     const href = TABLET ? RAW + "SmallBall-Club-Kit-iPad.user.js" : MOBILE ? RAW + "SmallBall-Club-Kit.user.js" : "https://slipnsliders.github.io/smallball-tools/club-kit/";
-    const how = TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
+    const how = selfUpd ? (au.sbxUpdProblem ? String(au.sbxUpdProblem) : "Click the Club Kit's toolbar button (the puzzle piece → SmallBall Club Kit) and press Update now.") : TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
     const el = document.createElement("div"); el.id = "sbx-upd";
     el.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483001;max-width:min(560px,94vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#0b1220);color:#fff;border:1px solid #60a5fa;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)";
     el.innerHTML = '<span style="flex:1 1 220px">⬆️ <b>Club Kit ' + esc(latest) + '</b> is out (you have ' + esc(KIT_VERSION) + '). <span style="opacity:.8;font-weight:500">' + how + "</span></span>" +

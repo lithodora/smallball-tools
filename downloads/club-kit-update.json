@@ -1,0 +1,160 @@
+{
+"version": "1.70.0",
+"files": [
+{
+"p": "PlayerOptimizer-III-README.txt",
+"h": "cce6b10c9266e203da50cc8093b7a8af33a220f466bd463c1f191edf9a4d43ca",
+"s": 714
+},
+{
+"p": "README.txt",
+"h": "4cdb6701f612e238d1c0d5b77aa9b37168078298c378dde12fc5a12853d3cf6c",
+"s": 33312
+},
+{
+"p": "alert-icon.png",
+"h": "e8c643c538428b7044ea9f7e2511faecdf292974409193cfb98722e2268e26a5",
+"s": 1528
+},
+{
+"p": "alerts-bg.js",
+"h": "0ba31a06b5e1c6c96fb05dc26ca715e45493448043fa4564294cbdff19336039",
+"s": 6392
+},
+{
+"p": "builder.js",
+"h": "40cdadc8dbfda712567acd280c2fdbf4b0e710c89ccaebd3ee61bcb55dd4ab7b",
+"s": 44730
+},
+{
+"p": "freeze.js",
+"h": "f8f8c8d13df660debe3e4bfe1a46660e63bbfeb4af7888442b5ceba486c2c4fa",
+"s": 7225
+},
+{
+"p": "kit.js",
+"h": "7e947d65a5ff77f18270a9027b9ae2582b27fed338a30b2ccfd5a46a29012ea3",
+"s": 736294
+},
+{
+"p": "kokoro/README.md",
+"h": "75595e31bb86b30bbd837d7f2271b1176592da2f858a6b92bd8a8253564cb9c4",
+"s": 22726
+},
+{
+"p": "kokoro/engine.html",
+"h": "d5e31635eed429bda3c5366ba83601891da67023ccf24d1723604eba256ccb72",
+"s": 173
+},
+{
+"p": "kokoro/engine.js",
+"h": "a46b1a6e3be3e8c6fe0e536c0242660792736c4b486dc968370b65eae0d92539",
+"s": 15788
+},
+{
+"p": "kokoro/host.html",
+"h": "83d790fa81d95b372c36ae3b6023e445bd5d39dec3da937ba2caad58f729c966",
+"s": 154
+},
+{
+"p": "kokoro/host.js",
+"h": "87571ebc926a30bee92eb65ba0fdec1913f36f86d728f00f709a9a9a764f3fb6",
+"s": 3063
+},
+{
+"p": "kokoro/vendor/LICENSE-kokoro-js.txt",
+"h": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+"s": 11357
+},
+{
+"p": "kokoro/vendor/LICENSE-onnxruntime-web.txt",
+"h": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+"s": 1073
+},
+{
+"p": "kokoro/vendor/NOTICE.txt",
+"h": "2782f0de2d677f706a0fb9d02d1ebba3fc2c6d4538ce843b6b01cea451239e8a",
+"s": 933
+},
+{
+"p": "kokoro/vendor/SOURCES.txt",
+"h": "7951126950dfa05aeccaaff1d70d12fd10c7d16170a64dae1a865a3eaed6558e",
+"s": 696
+},
+{
+"p": "kokoro/vendor/kokoro.bundle.js",
+"h": "e42e79b03d4171eb43bf243be239811fdfd3bf8d63c705fb7d0f8a73efb97a0f",
+"s": 1884069
+},
+{
+"p": "kokoro/vendor/ort-wasm-simd-threaded.asyncify.mjs",
+"h": "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611",
+"s": 53057
+},
+{
+"p": "kokoro/vendor/ort-wasm-simd-threaded.asyncify.wasm",
+"h": "49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082",
+"s": 26861777
+},
+{
+"p": "kokoro/worker.js",
+"h": "ee305b472b767b1fb82b45cd611adc284fd6733488c05f9f7542af29ace3185d",
+"s": 10627
+},
+{
+"p": "manifest.json",
+"h": "7733f951f94f23a47ddc9b55a9fef177278d7a1f65bed475aa4faac6347d4731",
+"s": 1964
+},
+{
+"p": "po3-content.js",
+"h": "0489da0d2151595e2f22ac3b3114db45dd9052226995449af077f1b89eb4c5ae",
+"s": 16991
+},
+{
+"p": "po3-interceptor.js",
+"h": "331b65fcb7cc712cef7fb4f6be2bf3667f7819e534c892464b46bec8790bac58",
+"s": 1270
+},
+{
+"p": "popup.html",
+"h": "925697125a9ac14d3b3758c46ee59b96517fd6851d77375b6d7fe515946c3cc1",
+"s": 1200
+},
+{
+"p": "popup.js",
+"h": "a197326b9dcd6e2871bed01faa6a95ec3e1bfce0516ed6d99cb061416ccbf1d4",
+"s": 961
+},
+{
+"p": "radio.js",
+"h": "5cd636621441a022002cd20f5c6d5814fbc2f56987e181b65072190fc0235ea5",
+"s": 212700
+},
+{
+"p": "range.js",
+"h": "3774cc51e0bd0c869e88c3a8c103e20dc8d0b6539fe3591402218bad95198865",
+"s": 19723
+},
+{
+"p": "rotate.js",
+"h": "bf9523c958418c98f024aed746002125b380d48b823dc67a4346db88b42447d6",
+"s": 6799
+},
+{
+"p": "skins.js",
+"h": "931d95191c770470bdd6d5ed7c895d6b38a3e8eeb003649aa37b04b60fae3bf1",
+"s": 4827
+},
+{
+"p": "trainer-bridge.js",
+"h": "01f353707465a9eb24c1a96840c6cc9b61c84b07df88939d5c0bff872a4f5b53",
+"s": 7505
+},
+{
+"p": "updater.js",
+"h": "13d45c3b61e563d33d0312b1b8b94dfa08561400797a1398041f0a3513750219",
+"s": 7585
+}
+]
+}

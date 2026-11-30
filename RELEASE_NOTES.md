@@ -2,17 +2,19 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.68.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.68.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.68.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.70.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.70.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.70.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.83 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.85 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.59 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## November 30, 2026 (morning) · Club Kit 1.70.0 · Tournament Central v2.85
 - ⬆️ **The computer kit updates itself:** install 1.70.0 once more (unzipped in your **Downloads** folder, so it's Downloads/SmallBall-Club-Kit), and from then on it checks every few hours and installs new releases by itself. Its toolbar button (the puzzle piece → SmallBall Club Kit) shows your version and has **Update now**, or turn self-updates off there. Only released versions are installed. Phones and iPads already updated themselves. (Club Kit 1.70.0)
 - 🏋️ **Home field is now Training field** in the Club Kit, the Skin Gallery and the Skin Builder, since it's the park you practice in. (Club Kit 1.69.8)
 - 🏋️ **New skin: Training Ground (Home field)** in the Skin Gallery. Home field is the park you practice in, so this one is built for practice: distance arcs at 100, 200 and 300 ft, left / center / right hitting zones, an L-screen and ball bucket at the mound, cones, batting cages, and all seven player skills (Pitching, Catching, Throwing, Running, Bat Skill, Bat Power, Bat Contact) on the outfield fence.
