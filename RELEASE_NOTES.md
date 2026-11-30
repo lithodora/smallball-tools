@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **Skin Builder** (website, live now): build a stadium skin for any park in a minute. Pick a look, wall, sky, scenery, crowd, field and colors (including clan palettes from the Gallery), put your own text on the wall, check it against the stencil lines and download it at the park's exact size for 🏟 Skins.
 
 ## November 30, 2026 · Club Kit 1.68.1
 - 🖼 **Shared club logos:** set your club's logo on its page and tap **📤 Share with everyone**. It goes live right away: every Club Kit user sees it next to your club's name: in standings, schedules, games and on your club page. You see everyone else's shared logos too. Your own logo always wins on your screen, and you can turn shared logos off in ⚙ Settings → 🏠 Club pages. Mods can take down any logo that doesn't belong. (Club Kit 1.68.1)
