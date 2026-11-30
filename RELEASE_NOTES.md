@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⏰ **Slow Pitch: the 24 hours are front and center.** The sign-up post, the bracket-set post and every round-open post lead with a big "⏰ You have 24 HOURS to play" and the close time with a countdown, and 4 hours before a round closes the channel tags every club that hasn't played yet (with its Start link). The bracket-set post also explains Slow Pitch properly now (it used the Quick Draw wording). (Tournament Central v2.92)
 - 🏆 Fixed: your tournament card no longer disappears between the bracket being drawn and your match opening. It shows ⏳ Your match is set, and when it opens. (Club Kit 1.71.3)
 
 - 🗂️ **Bracket pages get the Club Kit look** (Slow Pitch, Minor League and every bracket tournament): a sticky Now bar (▶ Play now, ⏱ Your match, 🔴 airing, open, done), **⭐ Mine / 🔴 Live / 🗂️ Full bracket** tabs, your path (Win → / Lose →), round pills, finished rounds folded to a slim tab, a pulsing AIRING tag, a ✨ JUST IN glow on new results, ▶ Start pills and star chips. (Tournament Central v2.91)
