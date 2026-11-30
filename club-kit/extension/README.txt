@@ -288,10 +288,18 @@ What it doesn't do
 - It never plays games, trains, changes lineups or saves anything. It only reads your own clubs' pages.
 
 Install (Chrome, Edge or Brave)
-1. Unzip this folder somewhere you'll keep it (keep manifest.json inside).
+1. Unzip this in your Downloads folder, so you get Downloads/SmallBall-Club-Kit (keep manifest.json inside).
+   Leave it there: the kit updates itself into that folder.
 2. Open chrome://extensions and turn on Developer mode (top right).
 3. Load unpacked -> pick this folder.
 4. Refresh play.smallball.com.
+
+Updates (1.70.0 and newer)
+  The kit updates itself. Every few hours it checks for a new release, saves the changed files into
+  Downloads/SmallBall-Club-Kit and restarts itself. Click its toolbar button (the puzzle piece ->
+  SmallBall Club Kit) to see your version, press Update now, or turn self-updates off.
+  If you keep the kit in a different folder, it tells you: move it to Downloads/SmallBall-Club-Kit
+  (remove the old copy in chrome://extensions, then Load unpacked the Downloads one).
 
 PHONE EDITION (SmallBall-Club-Kit-vX.user.js)
   Built for a quick look on your phone, not the full toolbox. It shows a card for each of your clubs
