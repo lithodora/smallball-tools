@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🖼 **Gallery:** 🏀 **Charge the Court** (League field) replaces The Hardwood: a polished arena floor with a Charge the Court medallion. 🎄 **Holiday Ladder Park** (League field) is ready for the Holiday Ladder (Dec 24 – Jan 1): string lights, garland, candy-cane foul poles, snow in the stands and a snowflake mowed into center field.
 - 🖼 **5 more skins in the Gallery** (no update needed): SmallBrawl and Gateway Park by ISO (Monster Park), The Hardwood and Alkire Field (League field), and PVT Ocean. Real brand and team logos are swapped for Hold the Hill and SBTC signs.
 
 ## November 29, 2026 (late night) · Club Kit 1.61.0

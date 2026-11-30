@@ -65,20 +65,29 @@
    "h": 600
   },
   {
-   "id": "park02-the-hardwood",
-   "park": 2,
-   "name": "The Hardwood",
-   "by": "Classic",
-   "file": "park02-the-hardwood.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
    "id": "park02-alkire-field",
    "park": 2,
    "name": "Alkire Field",
    "by": "Classic",
    "file": "park02-alkire-field.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-charge-the-court",
+   "park": 2,
+   "name": "Charge the Court",
+   "by": "Classic · slipnsliders",
+   "file": "park02-charge-the-court.jpg",
+   "w": 800,
+   "h": 600
+  },
+  {
+   "id": "park02-holiday-ladder-park",
+   "park": 2,
+   "name": "Holiday Ladder Park",
+   "by": "slipnsliders",
+   "file": "park02-holiday-ladder-park.jpg",
    "w": 800,
    "h": 600
   },
