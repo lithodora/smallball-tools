@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🗂️ Bracket data now says where each side of a match comes from, so the Club Kit can show your path (where a win or a loss sends you). (Tournament Central 2.88)
+
 - ⏳ **Slow Pitch closes the moment it fills.** Sign-ups close and the bracket is drawn as soon as the 8th club joins (4th for the Minor League), with a post in the channel; no waiting for the daily check. Each sign-up post shows how many clubs are in so far. (Tournament Central v2.87)
 - 📌 **Asst. Trainer pins:** pin a player and a magnet (the double-tap pull) won't move him; he hops right back to his spot. Pin from his card, the right-hand rail or the Trainer Board; pinned players show 📌 on their name tag, and 😴 Send all to rest leaves them where they are. (Club Kit 1.71.0, Trainer Board button 1.71.1)
 
