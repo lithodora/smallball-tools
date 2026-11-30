@@ -129,6 +129,19 @@
       for (let i = 0; i < 9; i++) { const x = bx + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 14, y = by + Math.ceil(i / 2) * 7 + rnd() * 3, s = 4 + rnd() * 2;
         ctx.beginPath(); ctx.moveTo(x - s, y - s * 0.6); ctx.quadraticCurveTo(x - s * 0.4, y - s * 0.9, x, y); ctx.quadraticCurveTo(x + s * 0.4, y - s * 0.9, x + s, y - s * 0.6); ctx.stroke(); }
     }
+    const pt = (R.plane || "").trim();
+    if (pt) {   // a little plane towing a banner
+      const s2 = sides.length > 1 ? sides[1] : big, room = s2[1] - s2[0], txt = pt.toUpperCase();
+      ctx.font = `13px ${FONT_BOLD}`; const bw = Math.min(room - 40, ctx.measureText(txt).width + 14), bh = 13, y = 96;
+      const px = s2[0] + Math.max(6, (room - bw - 34) / 2) + bw + 22;   // plane leads, banner trails behind (to its left)
+      ctx.strokeStyle = "rgba(60,60,70,0.8)"; ctx.lineWidth = 0.7; ctx.beginPath(); ctx.moveTo(px - 8, y); ctx.lineTo(px - 20, y); ctx.stroke();
+      ctx.fillStyle = "#f8f6ee"; ctx.beginPath(); ctx.moveTo(px - 20 - bw, y - bh / 2); ctx.lineTo(px - 20, y - bh / 2); ctx.lineTo(px - 20, y + bh / 2); ctx.lineTo(px - 20 - bw, y + bh / 2); ctx.lineTo(px - 24 - bw, y); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = "rgba(0,0,0,0.25)"; ctx.stroke();
+      fitText(ctx, txt, bw - 8, bh - 3, FONT_BOLD); ctx.fillStyle = css(shade(pal.secondary, 0.9)); ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, px - 20 - bw / 2, y + 0.5);
+      ctx.fillStyle = "#e6e9ee"; ctx.beginPath(); ctx.ellipse(px, y, 9, 2.6, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = css(pal.primary); ctx.fillRect(px - 3, y - 6, 4, 12); ctx.fillRect(px - 10, y - 4, 2.5, 4);
+      ctx.fillStyle = "#555"; ctx.fillRect(px + 8.5, y - 3, 0.8, 6);
+    }
     if (ex.includes("blimp")) {
       const x = (big[0] + big[1]) / 2, y = 52, a = Math.max(24, Math.min(54, (big[1] - big[0]) / 2 - 12)), b = a * 0.28;
       const bg = ctx.createLinearGradient(0, y - b, 0, y + b); bg.addColorStop(0, "#e9edf2"); bg.addColorStop(1, "#9aa3ad");
@@ -245,7 +258,10 @@
     // stands: everything under the horizon, outside the playing field (the field gets drawn over it later)
     ctx.save();
     ctx.beginPath(); ctx.moveTo(0, H); for (let x = 0; x <= W; x += 4) ctx.lineTo(x, G.horizon(x) + 1); ctx.lineTo(W, H); ctx.closePath(); ctx.clip();
-    const seat = R.stands === "lawn" ? "#5f9a46" : css(shade(pal.dark, 1.6));
+    const seatBase = { green: [47, 93, 58], red: [122, 36, 48], blue: [36, 64, 122], wood: [128, 94, 60], team: pal.primary }[R.seats], own = !!seatBase;
+    const sb0 = seatBase || pal.dark, sk = (a, b) => shade(sb0, own ? b : a);
+    const seat = R.stands === "lawn" ? "#5f9a46" : css(sk(1.6, 0.7));
+    const ex = R.extras || [], wave = ex.includes("wave"), signs = ex.includes("crowdsigns");
     ctx.fillStyle = seat; ctx.fillRect(0, 0, W, H);
     if (R.stands === "lawn") { ctx.restore(); return; }
     const shirt = [pal.primary, pal.secondary, pal.accent, pal.light, "#d84a4a", "#3a6fd8", "#f2c94c", "#ffffff", "#2b2b2b"];
@@ -261,13 +277,17 @@
         const off = 8 + k * gap;
         const ax = P.home[0] + nx * off - ux * 200, ay = P.home[1] + ny * off - uy * 200;
         const bx = ax + ux * (L + 600), by = ay + uy * (L + 600);
-        ctx.strokeStyle = css(shade(pal.dark, k % 2 ? 1.9 : 2.3)); ctx.lineWidth = 4;
+        ctx.strokeStyle = css(k % 2 ? sk(1.9, 0.85) : sk(2.3, 1.05)); ctx.lineWidth = 4;
         ctx.beginPath(); ctx.moveTo(ax + nx * 3, ay + ny * 3); ctx.lineTo(bx + nx * 3, by + ny * 3); ctx.stroke();
         const n = Math.floor((L + 600) / 7);
         for (let i = 0; i < n; i++) {
           if (rnd() < R.crowd) {
-            const t = (i + rnd() * 0.6) * 7, x = ax + ux * t, y = ay + uy * t;
-            if (x < -5 || x > W + 5 || y < -5 || y > H + 5) continue;
+            const t = (i + rnd() * 0.6) * 7, x0 = ax + ux * t, y0 = ay + uy * t;
+            if (x0 < -5 || x0 > W + 5 || y0 < -5 || y0 > H + 5) continue;
+            const f = t / (L + 600), up = wave && Math.abs(f - (side === "L" ? 0.42 : 0.58) - k * 0.004) < 0.06;
+            const x = x0, y = up ? y0 - 1.5 : y0;
+            if (up) { ctx.strokeStyle = skin[(rnd() * skin.length) | 0]; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(x - 1.8, y - 0.5); ctx.lineTo(x - 2.8, y - 5.5); ctx.moveTo(x + 1.8, y - 0.5); ctx.lineTo(x + 2.8, y - 5.5); ctx.stroke(); }
+            if (signs && !up && rnd() < 0.025) { ctx.fillStyle = "#f8f8f2"; ctx.fillRect(x - 4.5, y - 11, 9, 6); ctx.fillStyle = css(rnd() < 0.5 ? pal.primary : pal.secondary); ctx.fillRect(x - 3.2, y - 9.4, 6.4, 1.1); ctx.fillRect(x - 3.2, y - 7.4, 4.2, 1.1); }
             ctx.fillStyle = css(shirt[(rnd() * shirt.length) | 0]); ctx.fillRect(x - 2.2, y - 1, 4.4, 4);
             ctx.fillStyle = skin[(rnd() * skin.length) | 0]; ctx.beginPath(); ctx.arc(x, y - 2.6, 1.9, 0, 7); ctx.fill();
             if (hat === "santa" && rnd() < 0.7) { ctx.fillStyle = "#d22a2a"; ctx.beginPath(); ctx.moveTo(x - 2, y - 3.6); ctx.lineTo(x + 2, y - 3.6); ctx.lineTo(x + 2.6, y - 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(x - 2.2, y - 4, 4.4, 1.2); }
@@ -344,6 +364,7 @@
     }
     const visIdx = vis.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
     const span = Wd / wall.length;
+    const taken = [];
     signs.forEach((t, i) => {
       if (!visIdx.length) return;
       const pick = visIdx[Math.floor(visIdx.length * (i + 0.5) / signs.length)];
@@ -353,10 +374,21 @@
       const sw = Math.min(room * 0.8, 190), cx = Math.max(sw / 2 + 2, Math.min(Wd - sw / 2 - 2, pick * span)), sh = Hd * 0.62, sy = Hd * 0.2;
       const bg = i % 2 ? [245, 242, 232] : shade(pal.dark, 0.9), fg = i % 2 ? shade(pal.dark, 0.8) : vivid(pal.accent, 1.6);
       x.fillStyle = css(vivid(bg, 1.15)); x.fillRect(cx - sw / 2, sy, sw, sh);
-      x.strokeStyle = css(pal.dark); x.lineWidth = 1; x.strokeRect(cx - sw / 2 + 0.5, sy + 0.5, sw - 1, sh - 1);
+      x.strokeStyle = css(pal.dark); x.lineWidth = 1; x.strokeRect(cx - sw / 2 + 0.5, sy + 0.5, sw - 1, sh - 1); taken.push([cx - sw / 2, cx + sw / 2]);
       const [fw, ff, up] = fontOf(R), tt = up ? t.toUpperCase() : t;
       fitText(x, tt, sw - 6, sh - 6, ff, fw); x.fillStyle = css(fg); x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(tt, cx, sy + sh / 2 + 1);
     });
+    if ((R.extras || []).includes("distances")) {   // distance numbers on the wall
+      const marks = [[0.035, "330"], [0.27, "375"], [0.5, "400"], [0.73, "375"], [0.965, "330"]];
+      marks.forEach(([fr, t]) => {
+        const i = Math.round(fr * (wall.length - 1)), w = wall[i];
+        if (w[0] > sb[0] - 4 && w[0] < sb[2] + 4 && w[2] < sb[3] + 6) return;   // behind the scoreboard
+        const cx = fr * Wd; if (taken.some(([a, b]) => cx > a - 14 && cx < b + 14)) return;
+        fitText(x, t, 40, Hd * 0.42, FONT_BOLD);
+        x.textAlign = "center"; x.textBaseline = "middle"; x.lineWidth = 2; x.strokeStyle = "rgba(0,0,0,0.45)"; x.strokeText(t, cx, Hd * 0.72);
+        x.fillStyle = st === "glass" || st === "fence" || st === "bamboo" ? "#1a1a22" : "#f6f4ea"; x.fillText(t, cx, Hd * 0.72);
+      });
+    }
     // your own pictures on the wall
     layersOf(R, "sign").forEach((L) => {
       const h = Hd * (0.35 + 0.55 * L.size), w = h * L.img.width / L.img.height, cx = Math.max(w / 2, Math.min(Wd - w / 2, L.along * Wd));
@@ -474,6 +506,43 @@
     });
   }
 
+  // bullpens and on-deck circles in foul ground, and a late-afternoon shadow
+  function drawFieldBits(ctx, G, R) {
+    const { P, U, V, uv, W, H } = G, pal = R.pal, ex = R.extras || [];
+    const inFoul = (p) => { ctx.save(); poly(ctx, G.foul); const ok = ctx.isPointInPath(p[0] * SS, p[1] * SS); ctx.restore(); return ok && p[0] > 4 && p[0] < W - 4 && p[1] > 4 && p[1] < H - 4; };
+    const dirt = { clay: [184, 124, 84], sand: [226, 206, 160], dust: [186, 178, 166], brick: [168, 86, 60] }[R.infield] || [184, 124, 84];
+    if (ex.includes("bullpens")) {
+      [P.lf, P.rf].forEach((pole) => {
+        const dx = pole[0] - P.home[0], dy = pole[1] - P.home[1], L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+        let nx = uy, ny = -ux; if ((pole === P.lf && nx > 0) || (pole === P.rf && nx < 0)) { nx = -nx; ny = -ny; }
+        for (const t of [0.7, 0.62, 0.78, 0.55]) for (const off of [22, 16, 28]) {
+          const c = [P.home[0] + dx * t + nx * off, P.home[1] + dy * t + ny * off];
+          if (!inFoul([c[0] + ux * 18, c[1] + uy * 18]) || !inFoul([c[0] - ux * 18, c[1] - uy * 18])) continue;
+          ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(Math.atan2(uy, ux));
+          ctx.fillStyle = css(shade(dirt, 0.95)); ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-18, -5.5, 36, 11, 4) : ctx.rect(-18, -5.5, 36, 11); ctx.fill();
+          [-7, 7].forEach((m) => { ctx.fillStyle = css(shade(dirt, 1.08)); ctx.beginPath(); ctx.ellipse(m, 0, 3.6, 3, 0, 0, 7); ctx.fill(); ctx.fillStyle = "#fff"; ctx.fillRect(m - 1.4, -0.4, 2.8, 0.8); });
+          ctx.fillStyle = "#fff"; ctx.fillRect(15, -2, 1.6, 1.6); ctx.fillRect(15, 0.6, 1.6, 1.6);
+          ctx.restore(); return;
+        }
+      });
+    }
+    if (ex.includes("ondeck")) {
+      [[-0.24, 0.13], [0.13, -0.24]].forEach(([u, v]) => {
+        const c = uv(u, v); if (!inFoul(c)) return;
+        ctx.save(); ctx.setTransform(U[0] * SS, U[1] * SS, V[0] * SS, V[1] * SS, P.home[0] * SS, P.home[1] * SS);
+        ctx.fillStyle = css(vivid(pal.primary, 1.2)); ctx.beginPath(); ctx.arc(u, v, 5 / 90, 0, 7); ctx.fill();
+        ctx.strokeStyle = "rgba(250,250,245,0.95)"; ctx.lineWidth = 0.7 / 90; ctx.stroke();
+        ctx.fillStyle = css(vivid(pal.accent, 1.5)); ctx.beginPath(); ctx.arc(u, v, 1.6 / 90, 0, 7); ctx.fill();
+        ctx.restore();
+      });
+    }
+    if (ex.includes("shadow")) {   // the stands' shadow creeping across the left side late in the day
+      ctx.save(); poly(ctx, G.foul); ctx.clip();
+      ctx.fillStyle = "rgba(10,20,40,0.24)"; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(W * 0.62, 0); ctx.lineTo(W * 0.3, H * 0.55); ctx.lineTo(W * 0.12, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+  }
+
   // words painted (or mowed) into the grass, lying flat on the field
   function drawFieldLogo(ctx, G, R) {
     const t = (R.logo || "").trim(); if (!t) return;
@@ -548,6 +617,48 @@
     }
   }
 
+  // light towers above the wall: classic banks, modern panels or LED rings; they glow when the lights are on
+  function drawTowers(ctx, G, R) {
+    const style = R.towers === "auto" ? (R.lights ? "classic" : "none") : R.towers;
+    if (!style || style === "none") return;
+    const { P } = G, sb = P.sb, wall = P.wall, n = wall.length;
+    const spots = [0.06, 0.3, 0.7, 0.94].map((f) => wall[Math.round(f * (n - 1))]).filter((w) => !(w[0] > sb[0] - 30 && w[0] < sb[2] + 30));
+    const on = R.lights || dark(R);
+    spots.forEach((w) => {
+      const x = w[0], baseY = w[2] - 2, top = Math.max(sb[3] + 8 > baseY - 40 ? 14 : 14, baseY - 120);
+      ctx.save();
+      if (style === "classic") {
+        ctx.strokeStyle = "#5c6068"; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(x - 4, baseY); ctx.lineTo(x - 1.5, top + 14); ctx.moveTo(x + 4, baseY); ctx.lineTo(x + 1.5, top + 14); ctx.stroke();
+        for (let y = baseY; y > top + 16; y -= 7) { const k = (baseY - y) / (baseY - top), hw = 4 - 2.5 * k; ctx.beginPath(); ctx.moveTo(x - hw, y); ctx.lineTo(x + hw * 0.9, y - 7); ctx.stroke(); }
+        ctx.fillStyle = "#3d4048"; ctx.fillRect(x - 15, top, 30, 15);
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) { ctx.fillStyle = on ? "#fffbe0" : "#d8dde4"; if (on) { ctx.shadowColor = "#fff2a0"; ctx.shadowBlur = 6; } ctx.beginPath(); ctx.arc(x - 12.5 + c * 5, top + 3 + r * 4.6, 1.8, 0, 7); ctx.fill(); }
+      } else if (style === "modern") {
+        ctx.fillStyle = "#8b929c"; ctx.fillRect(x - 1.6, top + 10, 3.2, baseY - top - 10);
+        ctx.translate(x, top + 8); ctx.rotate(-0.12); ctx.fillStyle = "#2c2f36"; ctx.fillRect(-16, -8, 32, 13);
+        ctx.fillStyle = on ? "#f4fbff" : "#cfd8e2"; if (on) { ctx.shadowColor = "#d8f0ff"; ctx.shadowBlur = 10; } ctx.fillRect(-14, -6, 28, 9);
+      } else if (style === "led") {
+        ctx.fillStyle = "#6b7280"; ctx.fillRect(x - 1.2, top + 12, 2.4, baseY - top - 12);
+        ctx.strokeStyle = on ? css(vivid(R.pal.accent, 1.8)) : "#aab2bc"; ctx.lineWidth = 3; if (on) { ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 10; }
+        ctx.beginPath(); ctx.arc(x, top + 4, 9, 0, 7); ctx.stroke(); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(x, top + 4, 4.5, 0, 7); ctx.stroke();
+      }
+      ctx.restore();
+    });
+  }
+
+  // 9 weather over the whole picture (the game draws its own scoreboard on top)
+  function drawWeather(ctx, G, R, rnd) {
+    const { W, H } = G;
+    if (R.weather === "fog") {
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "rgba(235,238,242,0.15)"); g.addColorStop(0.3, "rgba(235,238,242,0.42)"); g.addColorStop(0.55, "rgba(235,238,242,0.18)"); g.addColorStop(1, "rgba(235,238,242,0.05)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    } else if (R.weather === "rain") {
+      ctx.fillStyle = "rgba(40,55,80,0.12)"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(210,225,245,0.45)"; ctx.lineWidth = 0.8;
+      for (let i = 0; i < 900; i++) { const x = rnd() * W, y = rnd() * H, l = 6 + rnd() * 8; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - l * 0.25, y + l); ctx.stroke(); }
+    }
+  }
+
   function drawNight(ctx, G, R) {
     if (!R.lights) return;
     const { W, H, P } = G;
@@ -557,12 +668,6 @@
     const g = ctx.createRadialGradient(P.b2[0], P.b2[1] - 60, 20, P.b2[0], P.b2[1] - 60, W * 0.55);
     g.addColorStop(0, "rgba(80,80,72,0.7)"); g.addColorStop(1, "rgba(30,30,30,0)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
-    // light towers by the poles
-    [P.lf, P.rf].forEach((p, i) => {
-      const x = p[0] + (i ? -40 : 40), y = Math.min(G.top(x) - 40, p[1] - 140);
-      ctx.fillStyle = "#555"; ctx.fillRect(x - 1, y, 2, 60);
-      ctx.fillStyle = "#fff8d8"; ctx.shadowColor = "#fff4b0"; ctx.shadowBlur = 16; ctx.fillRect(x - 12, y - 6, 24, 8); ctx.shadowBlur = 0;
-    });
   }
 
   // ---------- recipe → skin ----------
@@ -574,6 +679,7 @@
     const pal = { primary: base.primary || "#1e4fb8", secondary: base.secondary || "#c8102e", accent: base.accent || "#f2c94c", dark: base.dark || "#1a1a22", light: base.light || "#f4f1ea" };
     ["primary", "secondary", "accent"].forEach((k) => (pal[k] = vivid(pal[k], 1.25)));
     const R = Object.assign({ sky: "day", backdrop: "mountains", wall: "padded", stands: "crowd", crowd: 0.82, hats: "none", mow: "checker", infield: "clay", surface: "grass", poles: "classic", lights: false, signs: [], extras: [],
+      towers: "auto", seats: "team", weather: "clear", plane: "",
       grass: "#4a9a3e", cap: "auto", eye: "none", board: "team", signFont: "block", diamond: "classic", lines: "white", logo: "", logoAt: "cf", logoStyle: "paint" }, recipe, { pal });
     const rnd = rng(recipe.seed || 7);
     const big = canvas(P.w * SS, P.h * SS), ctx = big.getContext("2d");
@@ -587,15 +693,18 @@
     drawField(ctx, G, R, rnd);
     drawFieldLogo(ctx, G, R);
     drawFieldLayers(ctx, G, R);
+    drawFieldBits(ctx, G, R);
     drawWall(ctx, G, R, rnd);
+    drawTowers(ctx, G, R);
     drawPoles(ctx, G, R);
     drawExtras(ctx, G, R, rnd);
     drawNight(ctx, G, R);
+    drawWeather(ctx, G, R, rnd);
     drawScoreboard(ctx, G, R);
     const out = canvas(P.w, P.h), o = out.getContext("2d");
     o.imageSmoothingQuality = "high"; o.drawImage(big, 0, 0, P.w, P.h);
     return out;
   }
 
-  root.SkinBuilder = { render, version: "0.3" };
+  root.SkinBuilder = { render, version: "0.4" };
 })(typeof window !== "undefined" ? window : self);

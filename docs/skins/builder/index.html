@@ -86,14 +86,20 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
     <div class="row"><label for="eye">Batter's eye</label><select id="eye"></select></div>
     <div class="row"><label for="poles">Foul poles</label><select id="poles"></select></div>
     <div class="row"><label for="board">Scoreboard</label><select id="board"></select></div>
+    <div class="row"><label for="towers">Light towers</label><select id="towers"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="distances"> Distance numbers on the wall</label></div>
     <h2>Beyond the wall</h2>
     <div class="row"><label for="sky">Sky</label><select id="sky"></select></div>
     <div class="row"><label for="backdrop">Scenery</label><select id="backdrop"></select></div>
     <div class="checks"><label><input type="checkbox" data-x="blimp"> Blimp</label><label><input type="checkbox" data-x="balloons"> Hot air balloons</label><label><input type="checkbox" data-x="birds"> Birds</label><label><input type="checkbox" data-x="rainbow"> Rainbow</label></div>
+    <div class="row"><label for="weather">Weather</label><select id="weather"></select></div>
+    <div class="row"><label for="plane">Plane banner</label><input type="text" id="plane" maxlength="28" placeholder="Words on a banner behind a plane"></div>
     <div class="row"><label for="blimp">Blimp says</label><input type="text" id="blimp" maxlength="16" placeholder="SmallBall"></div>
     <h2>Crowd</h2>
     <div class="row"><label for="stands">Stands</label><select id="stands"></select></div>
     <div class="row"><label for="hats">Hats</label><select id="hats"></select></div>
+    <div class="row"><label for="seats">Seats</label><select id="seats"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="wave"> Doing the wave</label><label><input type="checkbox" data-x="crowdsigns"> Fans with signs</label></div>
     <div class="row"><label for="crowd">How full</label><input type="range" id="crowd" min="0.2" max="1" step="0.02" value="0.82"></div>
     <h2>Field</h2>
     <div class="row"><label for="grassPick">Grass</label><div class="pair"><select id="grassPick"></select><input type="color" id="grass" value="#4a9a3e" title="Grass color"></div></div>
@@ -102,6 +108,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
     <div class="row"><label for="infield">Infield dirt</label><select id="infield"></select></div>
     <div class="row"><label for="lines">Foul lines</label><select id="lines"></select></div>
     <div class="row"><label for="surface">Surface</label><select id="surface"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="ondeck"> On-deck circles</label><label><input type="checkbox" data-x="bullpens"> Bullpens</label><label><input type="checkbox" data-x="shadow"> Afternoon shadow</label></div>
     <div class="row"><label for="logo">Field logo</label><input type="text" id="logo" maxlength="18" placeholder="Words on the grass"></div>
     <div class="row"><label for="logoAt">Logo spot</label><div class="pair" style="grid-template-columns:1fr 1fr"><select id="logoAt"></select><select id="logoStyle"></select></div></div>
     <h2>Your own pictures</h2>
@@ -120,7 +127,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
 </div>
 <footer><div class="wrap">Fan-made and unofficial. Colors from the Gallery's clan parks; every skin is drawn fresh. · <a href="../">🖼 Skin Gallery</a></div></footer>
 <!-- bump ?v= whenever builder.js / parks.js / palettes.js change, so browsers do not keep an old copy -->
-<script src="parks.js?v=3"></script><script src="palettes.js?v=3"></script><script src="builder.js?v=3"></script>
+<script src="parks.js?v=4"></script><script src="palettes.js?v=4"></script><script src="builder.js?v=4"></script>
 <script>
 (function(){
 "use strict";
@@ -140,25 +147,28 @@ const OPT={
   eye:[["none","None"],["green","Dark green"],["team","Team color"],["black","Black"],["ivy","Ivy"]],
   board:[["team","Team color"],["wood","Wood"],["silver","Silver"],["black","Black"],["neon","Neon"]],
   logoAt:[["cf","Center field"],["infield","Infield grass"]],
+  towers:[["auto","Only with night lights"],["none","None"],["classic","Classic"],["modern","Modern"],["led","LED rings"]],
+  seats:[["team","Match the colors"],["team2","Team color"],["green","Green"],["red","Red"],["blue","Blue"],["wood","Wooden bleachers"]],
+  weather:[["clear","Clear"],["fog","Fog"],["rain","Rain"]],
   logoStyle:[["paint","Painted"],["mowed","Mowed in"],["chalk","Chalk"]],
   grassPick:[["#4a9a3e","Classic"],["#2f7d32","Lush"],["#6cbf4a","Spring"],["#2e8a5e","Blue-green"],["#9aa55a","Dry summer"],["custom","Custom (the color box)"]],
   infield:[["clay","Clay"],["brick","Red brick dust"],["sand","Sand"],["dust","Moon dust"]],
   surface:[["grass","Grass"],["snow","Snow"]],
 };
 const PRESETS={
-  "Big League day":{palette:"KSI",sky:"day",backdrop:"city",wall:"padded",poles:"classic",stands:"crowd",hats:"caps",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:[],signs:["SmallBall","Home Run Here",""]},
-  "Old brick and ivy":{palette:"TUS",sky:"day",backdrop:"trees",wall:"ivy",poles:"classic",stands:"crowd",hats:"none",mow:"checker",infield:"brick",surface:"grass",lights:false,extras:[],signs:["","",""]},
-  "Friday Night Lights":{palette:"TUS",sky:"night",backdrop:"city",wall:"padded",poles:"team",stands:"crowd",hats:"caps",mow:"checker",infield:"clay",surface:"grass",lights:true,extras:[],signs:["Friday Night Lights","SBTC",""]},
-  "Seaside at sunset":{palette:"PVT",sky:"sunset",backdrop:"ocean",wall:"fence",poles:"classic",stands:"crowd",hats:"none",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:[],signs:["Ahoy","Brawl Bucks",""]},
-  "Mountain town":{palette:"Divot Downs",sky:"day",backdrop:"mountains",wall:"fence",poles:"classic",stands:"lawn",hats:"none",mow:"checker",infield:"clay",surface:"grass",lights:false,extras:[],signs:["Teton Valley","",""]},
+  "Big League day":{towers:"modern",palette:"KSI",sky:"day",backdrop:"city",wall:"padded",poles:"classic",stands:"crowd",hats:"caps",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:["distances","ondeck","bullpens"],signs:["SmallBall","Home Run Here",""]},
+  "Old brick and ivy":{seats:"green",palette:"TUS",sky:"day",backdrop:"trees",wall:"ivy",poles:"classic",stands:"crowd",hats:"none",mow:"checker",infield:"brick",surface:"grass",lights:false,extras:["distances","shadow"],signs:["","",""]},
+  "Friday Night Lights":{towers:"classic",palette:"TUS",sky:"night",backdrop:"city",wall:"padded",poles:"team",stands:"crowd",hats:"caps",mow:"checker",infield:"clay",surface:"grass",lights:true,extras:["ondeck","crowdsigns"],signs:["Friday Night Lights","SBTC",""]},
+  "Seaside at sunset":{plane:"Ahoy, ballpark!",palette:"PVT",sky:"sunset",backdrop:"ocean",wall:"fence",poles:"classic",stands:"crowd",hats:"none",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:[],signs:["Ahoy","Brawl Bucks",""]},
+  "Mountain town":{weather:"fog",seats:"wood",palette:"Divot Downs",sky:"day",backdrop:"mountains",wall:"fence",poles:"classic",stands:"lawn",hats:"none",mow:"checker",infield:"clay",surface:"grass",lights:false,extras:[],signs:["Teton Valley","",""]},
   "Winter wonderland":{palette:"Holiday",sky:"night",backdrop:"trees",wall:"hedge",poles:"candy",stands:"crowd",hats:"santa",mow:"none",infield:"clay",surface:"snow",lights:false,extras:["lights","snow"],signs:["Holiday Ladder","",""]},
   "Outer space":{palette:"Out of This World",sky:"space",backdrop:"desert",wall:"panels",poles:"neon",stands:"crowd",hats:"none",mow:"sunburst",infield:"dust",surface:"grass",lights:false,extras:[],signs:["Low Gravity Zone","SBTC",""]},
   "Neon nights":{palette:"Drive-In",sky:"night",backdrop:"city",wall:"neon",poles:"neon",stands:"crowd",hats:"none",mow:"wide",infield:"clay",surface:"grass",lights:true,extras:["fireworks"],signs:["Honk for Home Runs","SBTC",""]},
-  "Farm league":{palette:"Divot Downs",sky:"day",backdrop:"farm",wall:"fence",poles:"classic",stands:"lawn",hats:"cowboy",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:["birds"],signs:["Corn Belt","Fresh Eggs",""],diamond:"paths",signFont:"retro",board:"wood",grass:"#6cbf4a"},
-  "Northern lights":{palette:"TUS",sky:"aurora",backdrop:"pines",wall:"stone",poles:"classic",stands:"crowd",hats:"beanies",mow:"rings",infield:"clay",surface:"grass",lights:true,extras:[],signs:["North Star","",""],eye:"green",board:"black",grass:"#2e8a5e"},
+  "Farm league":{palette:"Divot Downs",sky:"day",backdrop:"farm",wall:"fence",poles:"classic",stands:"lawn",hats:"cowboy",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:["birds","shadow"],signs:["Corn Belt","Fresh Eggs",""],diamond:"paths",signFont:"retro",board:"wood",grass:"#6cbf4a"},
+  "Northern lights":{towers:"led",palette:"TUS",sky:"aurora",backdrop:"pines",wall:"stone",poles:"classic",stands:"crowd",hats:"beanies",mow:"rings",infield:"clay",surface:"grass",lights:true,extras:[],signs:["North Star","",""],eye:"green",board:"black",grass:"#2e8a5e"},
   "Lakeside dawn":{palette:"PVT",sky:"dawn",backdrop:"lake",wall:"chainlink",poles:"classic",stands:"crowd",hats:"caps",mow:"diagonal",infield:"clay",surface:"grass",lights:false,extras:["balloons"],signs:["Gone Fishin'","Lake Effect",""],signFont:"script",board:"silver"},
   "Volcano island":{palette:"Drive-In",sky:"sunset",backdrop:"volcano",wall:"bamboo",poles:"team",stands:"crowd",hats:"party",mow:"crosshatch",infield:"sand",surface:"grass",lights:false,extras:["flags"],signs:["Lava Zone","Aloha",""],logo:"Island Ball",logoStyle:"paint",board:"wood"},
-  "Championship day":{palette:"KSI",sky:"day",backdrop:"city",wall:"led",poles:"team",stands:"crowd",hats:"caps",mow:"diagonal",infield:"clay",surface:"grass",lights:false,extras:["blimp","confetti","flags"],signs:["Champions","SBTC",""],logo:"SmallBall",eye:"black",cap:"accent",lines:"team"},
+  "Championship day":{plane:"Congrats, champs!",towers:"modern",palette:"KSI",sky:"day",backdrop:"city",wall:"led",poles:"team",stands:"crowd",hats:"caps",mow:"diagonal",infield:"clay",surface:"grass",lights:false,extras:["blimp","confetti","flags","wave","crowdsigns","distances"],signs:["Champions","SBTC",""],logo:"SmallBall",eye:"black",cap:"accent",lines:"team"},
   "Clan colors: XsT":{palette:"XsT",sky:"day",backdrop:"city",wall:"padded",poles:"team",stands:"crowd",hats:"caps",mow:"checker",infield:"clay",surface:"grass",lights:false,extras:[],signs:["XsT","The Clan of Choice",""]},
 };
 const fill=(id,list)=>{$(id).innerHTML=list.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")};
@@ -200,11 +210,11 @@ fetch("parts/parts.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{PARTS
 function addPart(o){const p=PARTS.find(x=>x.id===o.id); if(!p) return; const x={src:"parts/"+p.file,name:p.name,part:p.id,kind:o.kind||p.kind}; ["along","up","size"].forEach(k=>{if(o[k]!=null&&!isNaN(o[k])) x[k]=o[k];}); if(o.mowed) x.mowed=true; addLayer(x);}
 $("parts").addEventListener("click",e=>{const b=e.target.closest("[data-part]"); if(b) addPart({id:b.dataset.part});});
 let pendingParts=null;
-const DEF={grass:"#4a9a3e",cap:"auto",eye:"none",board:"team",signFont:"block",diamond:"classic",lines:"white",logo:"",logoAt:"cf",logoStyle:"paint",crowd:0.82,blimp:""};
+const DEF={grass:"#4a9a3e",cap:"auto",eye:"none",board:"team",signFont:"block",diamond:"classic",lines:"white",logo:"",logoAt:"cf",logoStyle:"paint",crowd:0.82,blimp:"",towers:"auto",seats:"team",weather:"clear",plane:""};
 function setGrass(v){$("grass").value=v; $("grassPick").value=OPT.grassPick.some(o=>o[0]===v)?v:"custom";}
 function applyPreset(name){
   const p=Object.assign({},DEF,PRESETS[name]||{}); if(!PRESETS[name]) return;
-  ["palette","sky","backdrop","wall","poles","stands","hats","mow","infield","surface","cap","eye","board","signFont","diamond","lines","logo","logoAt","logoStyle","crowd","blimp"].forEach(k=>$(k).value=p[k]);
+  ["palette","sky","backdrop","wall","poles","stands","hats","mow","infield","surface","cap","eye","board","signFont","diamond","lines","logo","logoAt","logoStyle","crowd","blimp","towers","seats","weather","plane"].forEach(k=>$(k).value=p[k]);
   setGrass(p.grass);
   $("lights").checked=!!p.lights;
   document.querySelectorAll("[data-x]").forEach(b=>b.checked=p.extras.includes(b.dataset.x));
@@ -218,6 +228,7 @@ function recipe(){
     sky:$("sky").value,backdrop:$("backdrop").value,wall:$("wall").value,poles:$("poles").value,stands:$("stands").value,hats:$("hats").value,
     mow:$("mow").value,infield:$("infield").value,surface:$("surface").value,lights:$("lights").checked,
     grass:$("grass").value,cap:$("cap").value,eye:$("eye").value,board:$("board").value,signFont:$("signFont").value,diamond:$("diamond").value,lines:$("lines").value,
+    towers:$("towers").value,seats:$("seats").value==="team2"?"team":$("seats").value==="team"?"":$("seats").value,weather:$("weather").value,plane:$("plane").value.trim(),
     layers:LAYERS,logo:$("logo").value.trim(),logoAt:$("logoAt").value,logoStyle:$("logoStyle").value,crowd:+$("crowd").value,blimp:$("blimp").value.trim(),
     extras:[...document.querySelectorAll("[data-x]:checked")].map(b=>b.dataset.x),signs:[$("s1").value,$("s2").value,$("s3").value].map(s=>s.trim()).filter(Boolean),seed};
 }

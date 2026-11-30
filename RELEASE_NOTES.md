@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🛠 **Skin Builder, 10 more pieces** (website, live now): light towers (classic, modern, LED rings), seat colors (including wooden bleachers), the crowd doing the wave, fans holding signs, distance numbers on the wall, bullpens, on-deck circles, an afternoon shadow, rain or fog, and a plane towing a banner with your words. The ready-made looks use them too.
 - 🥊 **Hill, Farm and Tournaments chips start minimized:** just the chips, each with a red badge showing how many of your clubs are listed (a yellow ring means something changed since you last looked). Tap a chip to open its cards. (Club Kit 1.69.5)
 - 🖼 **Skin Builder, your own pictures and community parts** (website, live now): ➕ Add a picture puts your own image on the wall, flat on the grass, behind the wall or in the sky, with sliders to move and size it (it never leaves your device). **Community parts** are pieces made by players (badges, signs, pennants, scenery) you can drop into any park; post yours in the 🏟 Skin Submissions thread to get it added. Shared design links keep the community parts you used.
 - 🎟 **Ticket drops in the chat:** when someone drops a ticket in the Community chat, the 💬 chat window (and the SmallCast Community chat) shows a **Ticket drop** card with what it is and who grabbed it. Tap it to open the full Community chat and grab it. (Club Kit 1.69.3; 1.69.4 catches SmallBall's lowercase drop codes)
