@@ -346,6 +346,10 @@ STADIUM SKINS (computer editions)
   🎯 JURASSIC DARTS (new in 1.64.0): the same checkbox turns Jurassic Park into a giant dartboard on the outfield
   grass. A ball that lands on it scores like darts: the slice's number, double on the outer ring, treble on the
   inner ring, 25 for the outer bull, 50 for the bullseye. Pick the Gallery's "Jurassic Darts" skin to see it.
+  Since 1.65.0 it plays 301: each team starts on 301 and counts down, exactly zero is GAME SHOT (a leg won, back
+  to 301), and going under is a BUST (no score). Two raptor nests in the outfield corners are worth 25.
+  ⛳ LONG RANGE (new in 1.65.0): World Park gets its own targets, out where its fly balls land, plus 30 off the
+  wall and 100 for a home run. Pick the Gallery's "Long Range (World Park)" skin to see them.
 
 ⛰️ HOLD THE HILL CARD (new in 1.32.0)
 If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),

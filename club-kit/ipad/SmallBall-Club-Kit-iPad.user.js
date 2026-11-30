@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.64.0
+// @version      1.65.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.64.0";   // filled in by the build
+  const KIT_VERSION = "1.65.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1280,6 +1280,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.65.0", d: "Nov 30", items: ["⛳ Long Range at World Park and 🎯 301 for Jurassic Darts (computer editions only). Nothing new on this edition."] },
     { v: "1.64.0", d: "Nov 30", items: ["🎯 Jurassic Darts (computer editions only): dartboard scoring at Jurassic Park in the game player. Nothing new on this edition."] },
     { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range (computer editions only): Topgolf-style points for where League field balls land, in the game player. Nothing new on this edition."] },
     { v: "1.62.1", d: "Nov 30", items: ["🖼 On your computer, Gallery skins can link to their event (Holiday Ladder Park links to the Holiday Ladder). Nothing changes here on your phone or iPad."] },
