@@ -376,7 +376,7 @@ function tourHtml(){var s=TOUR[TS],i,h='<div class="tsteps">';
  (TS<TOUR.length-1?'<button class="btn flag" onclick="tour('+(TS+1)+')">Next →</button>':'<button class="btn" onclick="tour(0)">↺ Start over</button>')+'</div>'}
 function tour(i){TS=Math.max(0,Math.min(TOUR.length-1,i));var b=document.getElementById('tourbox');if(b)b.innerHTML=tourHtml()}
 function rules(){return '<details id="rules" class="rules" open><summary>⛳ How the Two Man Scramble works ▾</summary><div class="card rulebox tour" id="tourbox">'+tourHtml()+'</div></details>'}
-var PAIRS=[{k:'F1',nine:'Front',a:0,b:0,tee:'A'},{k:'F2',nine:'Front',a:1,b:1,tee:'B'},{k:'K1',nine:'Back',a:0,b:1,tee:'B'},{k:'K2',nine:'Back',a:1,b:0,tee:'A'}];
+var PAIRS=[{k:'F1',nine:'Front',a:0,b:0,tee:'A'},{k:'F2',nine:'Front',a:1,b:1,tee:'A'},{k:'K1',nine:'Back',a:0,b:1,tee:'B'},{k:'K2',nine:'Back',a:1,b:0,tee:'B'}];
 function findM(id){return (D.matches||[]).filter(function(m){return m.id===id})[0]}
 function canMU(m){return m&&m.a&&m.z&&m.a.clubs&&m.z.clubs&&!m.bye}
 function muData(m){
