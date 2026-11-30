@@ -2,19 +2,20 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.59.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.59.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.59.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.59.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.59.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.59.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.67 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.79 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.57 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 💬 **Chat tab fixes:** each message shows once (no more doubles), earlier messages are there when you open a game, and in the Full layout the chat lives in the wing only (turn 🎈 On field on to bring the bubbles back). (Club Kit 1.59.2)
-- 💬 **Live chat in the game cast.** SmallBall's new chat gets its own tab in the right wing: the whole conversation (nothing fades), names in club colors, an unread count, and a Send box that posts through SmallBall's chat. In the Full layout the chat bubbles and the 💬 button stay inside the park, clear of the wings. (Club Kit 1.59.1, phone and iPad too)
+
+## November 29, 2026 (evening) · Club Kit 1.59.2 · Tournament Central v2.79
+- 💬 **Live chat in the game cast.** SmallBall's new chat gets its own tab in the right wing: the whole conversation (nothing fades, and earlier messages are there when you open a game), names in their club colors, an unread count, and a Send box that posts through SmallBall's own chat. In the Full layout the chat lives in the wing; turn on 🎈 **On field** at the top of the Chat tab to also see SmallBall's bubbles on the field. (Club Kit 1.59.2, computer, phone and iPad)
 - ⏭️ **Tournaments: `/entry` tells you who you play next.** Besides your entries, it shows your open match, your Scramble games (with a Start-it link when you tee off), what you're waiting on, or how you finished. (Tournament Central v2.68)
 - 🔒 **Scramble: no more waiting on a decided match.** A team that's further up than the holes still to come advances right away (the full score posts when the last game airs), and the organizer menu has **⏭️ Advance now, score later** to send a team through while a long game finishes. If the full score ever disagrees, it's flagged for the organizer. (Tournament Central v2.79)
 - ⚾ **Scramble, starting next week:** exhibition games count too (BigLeague still works), and results air 10 minutes after a game ends instead of 25. (Tournament Central v2.78)
