@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.69.3
+// @version      1.69.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.69.3";   // filled in by the build
+  const KIT_VERSION = "1.69.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1348,6 +1348,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.69.4", d: "Nov 30", items: ["🎟 Fix: Ticket drop cards now really show in the chat (SmallBall writes the drop codes in lowercase)."] },
     { v: "1.69.3", d: "Nov 30", items: ["🎟 Ticket drops in the Community chat show as a \"Ticket drop\" card (what it is, and who grabbed it). Tap it to open the full Community chat and grab it."] },
     { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
     { v: "1.69.1", d: "Nov 30", items: ["💬 SmallCast: the Chat tab in the game wing switches between ⚾ Game chat and 🌐 Community chat (it remembers your pick). And the 💬 Community chat window is easier to read: bigger white text with blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS)."] },
@@ -7225,7 +7226,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   function ccBody(t) {
     // links to SmallBall teams and games show as their names when SmallBall told us who they are
-    return esc(t).replace(/\[\[DROP:(\d+)\]\]/g, (_, n) => ccDrop(n)).replace(/https?:\/\/[^\s<]+/g, (u) => {
+    return esc(t).replace(/\[\[drop:(\d+)\]\]/gi, (_, n) => ccDrop(n)).replace(/https?:\/\/[^\s<]+/g, (u) => {
       const tm = /#\/team\/(\d+)/.exec(u), gm = /watch=(\d+)|#\/game\/(\d+)/.exec(u), T = tm && CC.refs.teams[tm[1]], G = gm && CC.refs.games[gm[1] || gm[2]];
       const label = T ? "🧢 " + esc(T.name || T.team_name || "team") : G ? "⚾ " + esc((G.away_name || "") + (G.home_name ? " at " + G.home_name : "") || "game") : u.length > 46 ? u.slice(0, 44) + "…" : u;
       return `<a href="${u}" target="_blank" rel="noopener">${label}</a>`; });
