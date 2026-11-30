@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- ⛳ **Fun modes stay out of the home page's live game:** the little ON THE AIR player on the SmallBall home page no longer shows the Range strip or fun skins. (Club Kit 1.69.6)
 - ⚾ **Skin Builder, infield section** (website, live now): pick the infield shape (classic, keyhole path to the mound, turf with sliding pits, all dirt, old-time base paths), any dirt color, how far the dirt reaches, its own grass shade and mowing pattern, mound size or a team-color ring, the home plate circle (round, square cut, team ring), base color, a grass edge, raked dirt, and coach's boxes.
 - 📱 **Skin Builder on phones** (website, live now): a smaller preview stays pinned at the top while you scroll the controls, with Download / Shuffle / Share link in one row and chips to jump between sections (Colors, Outfield, Sky & scenery, Crowd, Field, Your pictures, Parts, Extras).
 - 🛠 **Skin Builder, 10 more pieces** (website, live now): light towers (classic, modern, LED rings), seat colors (including wooden bleachers), the crowd doing the wave, fans holding signs, distance numbers on the wall, bullpens, on-deck circles, an afternoon shadow, rain or fog, and a plane towing a banner with your words. The ready-made looks use them too.

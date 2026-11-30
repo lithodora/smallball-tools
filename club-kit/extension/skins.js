@@ -28,7 +28,9 @@
     let own = []; try { own = (JSON.parse(localStorage.getItem("sbx-own-clubs") || "[]") || []).map(Number); } catch (_) {}
     return own.includes(Number(j.away_team_id)) || own.includes(Number(j.home_team_id)) ? "exhibition" : "exhibition-other";
   };
-  let kind = gid ? null : "practice", waiters = [];   // null = still asking
+  // the small live player on SmallBall's home page (training?embed=live) is someone else's game, never practice
+  const embed = /[?&]embed=/.test(location.search);
+  let kind = gid ? null : embed ? "embed" : "practice", waiters = [];   // null = still asking
   const funOk = () => kind === "exhibition" || kind === "practice";
   const done = (k) => {
     if (kind !== null) return; kind = k;
