@@ -1,4 +1,4 @@
-{"updated":"2026-11-30T17:28:03.804Z","next":9894,"games":[{"id":8641,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T10:06:14.399Z","runs":[0,5],"sides":[{"id":472459,"name":"No Way","pts":410,"inPlay":33,"scored":12,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
+{"updated":"2026-11-30T19:32:56.001Z","next":9945,"games":[{"id":8641,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T10:06:14.399Z","runs":[0,5],"sides":[{"id":472459,"name":"No Way","pts":410,"inPlay":33,"scored":12,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":707111,"name":"Toronto Raptors","pts":255,"inPlay":62,"scored":8,"bulls":1,"hr":1,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]},
 {"id":8661,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T11:07:04.710Z","runs":[0,8],"sides":[{"id":500103,"name":"International Space Station","pts":300,"inPlay":37,"scored":9,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":705700,"name":"Logic","pts":180,"inPlay":56,"scored":6,"bulls":1,"hr":2,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
@@ -145,4 +145,8 @@
 {"id":9797,"park":5,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T13:40:34.292Z","runs":[0,5],"sides":[{"id":707947,"name":"ZigZags","pts":30,"inPlay":11,"scored":2,"bulls":0,"hr":0,"best":{"pts":20,"label":"20 target"}},
 {"id":425425,"name":"Gild the Lily -XsT-","pts":210,"inPlay":20,"scored":7,"bulls":3,"hr":0,"best":{"pts":40,"label":"Bullseye 20 ×2"}}]},
 {"id":9877,"park":11,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T16:49:34.926Z","runs":[1,8],"sides":[{"id":440170,"name":"Critters","pts":103,"inPlay":45,"scored":8,"bulls":0,"hr":0,"best":{"pts":26,"label":"Double 13"},"legs":0,"left":198,"busts":0},
-{"id":707947,"name":"ZigZags","pts":288,"inPlay":66,"scored":13,"bulls":0,"hr":0,"best":{"pts":38,"label":"Double 19"},"legs":0,"left":13,"busts":0}]}]}
+{"id":707947,"name":"ZigZags","pts":288,"inPlay":66,"scored":13,"bulls":0,"hr":0,"best":{"pts":38,"label":"Double 19"},"legs":0,"left":13,"busts":0}]},
+{"id":9913,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T18:20:06.743Z","runs":[0,9],"sides":[{"id":700020,"name":"1975 Thunder Bay Twins","pts":240,"inPlay":50,"scored":6,"bulls":1,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
+{"id":645080,"name":"ST Guys","pts":410,"inPlay":72,"scored":11,"bulls":3,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
+{"id":9934,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-30T19:17:00.513Z","runs":[13,9],"sides":[{"id":1244,"name":"Chicago Blues","pts":190,"inPlay":30,"scored":6,"bulls":0,"hr":0,"best":{"pts":40,"label":"40 target"}},
+{"id":1184,"name":"Flying Feet","pts":170,"inPlay":35,"scored":5,"bulls":2,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]}]}
