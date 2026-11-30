@@ -89,7 +89,11 @@
    "by": "slipnsliders",
    "file": "park02-holiday-ladder-park.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "link": {
+    "label": "🎄 The Holiday Ladder: Top of the Tree · Dec 24 – Jan 1",
+    "url": "https://slipnsliders.github.io/smallball-tools/hill/#soon"
+   }
   },
   {
    "id": "park04-divot-downs",

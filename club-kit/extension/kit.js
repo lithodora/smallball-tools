@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.62.0";   // filled in by the build
+  const KIT_VERSION = "1.62.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -330,6 +330,9 @@
       #sbx-skins .galbar button { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; background: #111827; color: #e5e7eb; cursor: pointer; }
       #sbx-skins .galbar button.on { background: #1e3a8a; border-color: #60a5fa; }
       #sbx-skins .gby { font-size: 12px; opacity: .7; grid-column: 1 / -1; margin-top: -2px; }
+      #sbx-skins .glink { grid-column: 1 / -1; display: block; font-size: 12.5px; font-weight: 800; color: #fde68a; text-decoration: none; background: #7f1d1d; border: 1px solid #b91c1c; border-radius: 8px; padding: 5px 9px; }
+      #sbx-skins .glink:hover { background: #991b1b; }
+      #sbx-skins .skmsg a { color: #fde68a; font-weight: 800; }
       #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
       html:not(.sbx-m) #sbx-dash { display: none; }
       #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
@@ -920,6 +923,9 @@
   // park, exactly like choosing the file yourself. The list is read fresh each time the Gallery opens.
   const GALLERY = "https://slipnsliders.github.io/smallball-tools/skins/";
   let galList = null, galPark = 0;
+  // A gallery skin can point somewhere (e.g. the event it was made for): { "link": { "label": "…", "url": "https://…" } }.
+  const galLink = (k) => (k && k.link && /^https:\/\//.test(String(k.link.url || "")) ? { label: String(k.link.label || "More"), url: String(k.link.url) } : null);
+  const galLinkHtml = (k) => { const l = galLink(k); return l ? `<a class="glink" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : ""; };
   async function paintGallery(pop) {
     const box = pop.querySelector(".gal"); if (!box) return;
     if (!galList) {
@@ -938,7 +944,7 @@
       <div class="skins">${list.map((k) => { const mine = sk[k.park], using = mine && mine.gal === k.id;
         return `<div class="skrow"><div class="thumb"><img src="${GALLERY}thumbs/${encodeURIComponent(k.file)}" alt="" loading="lazy"></div>
           <span class="nm">${esc(k.name)}</span><span class="sz">${esc(PARKS[k.park])}</span>
-          <span class="gby">by ${esc(k.by || "Classic")}</span>
+          <span class="gby">by ${esc(k.by || "Classic")}</span>${galLinkHtml(k)}
           <span class="acts">${using ? `<span class="inuse">✓ In use</span><button type="button" data-unskin="${k.park}">Remove</button>`
             : `<button type="button" data-gal="${esc(k.id)}">${mine ? "Use this (replaces yours)" : "Use this"}</button>`}</span></div>`; }).join("")}
       <p class="muted skmsg"></p></div>`;
@@ -963,6 +969,8 @@
         localStorage.setItem(SKIN_KEY, JSON.stringify(all));
         paintSkins(pop); await paintGallery(pop);
         msg(`${k.name} is now your ${PARKS[k.park]}. Open a game there to see it.`);
+        const l = galLink(k), m = box.querySelector(".skmsg");
+        if (l && m) { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label + " ↗"; m.append(" ", a); }
       } catch (e) {
         b.disabled = false; b.textContent = "Use this";
         msg(e && e.name === "QuotaExceededError" ? "Couldn't save: the browser's storage for this site is full. Remove a skin and try again." : "Couldn't get that skin right now. Try again in a minute.");
@@ -1234,6 +1242,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.62.1", d: "Nov 30", items: ["🖼 Gallery skins can link to their event: Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), and the link shows again after you pick it."] },
     { v: "1.62.0", d: "Nov 30", items: ["💬 SmallBall's Community chat on every page: a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages. Tap it for the chat roll and a Send box, without leaving the page you're on. Team links in messages show as the club's name. Turn it off in ⚙ → Hill & tournaments."] },
     { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery: open 🏟 Skins and pick the 🖼 Gallery tab for ready-made stadium skins, 24 to start, from classic XsT, KSI, TUS, PVT and SB Devils parks to the new Wonderland Park and Ice Park. Filter by park, then one click on Use this puts it on that park. New skins show up there without updating the kit."] },
     { v: "1.60.0", d: "Nov 30", items: [

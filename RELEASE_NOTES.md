@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🖼 **Gallery skins can link to their event:** Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), shown again right after you pick it. (Club Kit 1.62.1)
 - 💬 **Community chat on every page:** a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages, opens SmallBall's chat roll and a Send box without leaving the page you're on. (Club Kit 1.62.0)
 - 🖼 **Gallery:** ⛳ **Divot Downs Country Club** (Homerun stadium): a country-club course with a hedge wall, clubhouse and pool, a water hazard, the groundskeeper's shed and a whole mowing crew (plus a robot mower). 🎯 **The Range** (World Park): a night driving range with glowing 10 to 50 point targets in the outfield and 100 for over the wall.
 - 🖼 **Gallery:** 🏀 **Charge the Court** (League field) replaces The Hardwood: a polished arena floor with a Charge the Court medallion. 🎄 **Holiday Ladder Park** (League field) is ready for the Holiday Ladder (Dec 24 – Jan 1): a snowed-in field with snow angels, a snowman and shoveled base paths, Santa's sleigh overhead, string lights and garland, candy-cane foul poles, big lit trees, Santa hats in the crowd and New Year's fireworks.
