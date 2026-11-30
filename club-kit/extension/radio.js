@@ -36,6 +36,13 @@
     #sbx-radio .spin { display: inline-block; animation: sbx-radio-spin 1.6s linear infinite; }
     @keyframes sbx-radio-spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { #sbx-radio .spin { animation-duration: 4s; } }
+    #sbx-radio .rvol { display: flex; align-items: center; gap: 6px; margin: 9px 0 0; padding: 7px 9px; border-radius: 10px; background: #111a2e; }
+    #sbx-radio .rvol input { flex: 1; min-width: 0; accent-color: #ef4444; }
+    #sbx-radio .rvol .vb { flex: none; width: 32px; height: 30px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 16px/1 system-ui, sans-serif; cursor: pointer; }
+    #sbx-radio .rvol .vb:hover { background: #334155; } #sbx-radio .rvol .vm { font-size: 15px; }
+    #sbx-radio .rvol .vp { flex: none; width: 42px; text-align: right; font-size: 13px; }
+    #sbx-radio-voltip { position: fixed; z-index: 2147483002; padding: 6px 12px; border-radius: 999px; background: #0b1220; color: #fff; font: 800 14px/1 system-ui, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.45); opacity: 0; transform: translateY(6px); transition: opacity .15s, transform .15s; pointer-events: none; }
+    #sbx-radio-voltip.on { opacity: 1; transform: none; }
     #sbx-radio .rcap { min-height: 2.9em; margin: 8px 0 10px; padding: 7px 9px; border-radius: 8px; background: #111a2e; font-size: 13px; } #sbx-radio .rcap b { color: #fca5a5; }
     #sbx-radio .rrow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 0 0 9px; }
     #sbx-radio .lbl { width: 84px; font-size: 12px; opacity: .7; }
@@ -67,13 +74,41 @@
   const ov = document.createElement("div"); ov.id = "sbx-radio"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "SmallBall Radio");
   ov.innerHTML = `<div class="hd"><b>📻 SmallBall Radio</b><span class="note" data-k="game" style="margin:0"></span><button type="button" class="x" aria-label="Close">✕</button></div>
     <button type="button" class="big" data-act="radio">📻 Turn the radio on</button>
+    <div class="rvol" data-k="vol"></div>
     <div class="rcap" aria-live="polite"></div>
     <details><summary>⚙ Booth settings</summary><div class="rpanel"></div></details>`;
   const isOpen = () => ov.isConnected;
   const launch = document.createElement("button"); launch.id = "sbx-radio-launch"; launch.type = "button"; launch.textContent = "📻 Radio";
+  // 🔊 Volume, made easy: a big row right under the on/off button (🔇 mute, − and +, a slider and the %), the mouse
+  // wheel over the 📻 Radio button, and a "sbx-radio-vol" event so the Club Kit's game cast can offer the same row.
+  // A new level takes effect from the announcers' next line. 0 is a true mute (otherwise the floor is 5%).
+  const volPct = () => Math.round((R.vol || 0) * 100), volIcon = () => (R.vol <= 0 ? "🔇" : R.vol < 0.4 ? "🔈" : R.vol < 0.75 ? "🔉" : "🔊");
+  function paintVol() {
+    const box = ov.querySelector('[data-k="vol"]');
+    if (box) {
+      if (!box.firstChild) box.innerHTML = `<button type="button" class="vb vm" data-vol="mute"></button><button type="button" class="vb" data-vol="-" aria-label="Quieter">−</button><input type="range" min="0" max="100" step="5" data-vol="set" aria-label="Announcer volume"><button type="button" class="vb" data-vol="+" aria-label="Louder">+</button><b class="vp"></b>`;
+      box.querySelector(".vm").textContent = volIcon(); box.querySelector(".vm").title = R.vol <= 0 ? "Unmute" : "Mute";
+      const sl = box.querySelector("input"); if (document.activeElement !== sl) sl.value = volPct(); box.querySelector(".vp").textContent = volPct() + "%";
+    }
+    const old = ov.querySelector('[data-r="vol"]'); if (old && document.activeElement !== old) old.value = R.vol;
+    launch.title = `SmallBall Radio · volume ${volPct()}% (scroll here to change it)`;
+    try { document.documentElement.dataset.sbxRadioVol = String(volPct()); document.documentElement.dataset.sbxRadioOn = R.on ? "1" : ""; } catch (_) {}
+    document.dispatchEvent(new CustomEvent("sbx-radio-state", { detail: { vol: volPct(), on: !!R.on } }));
+  }
+  function setVol(v, tip) {
+    const nv = Math.round(Math.max(0, Math.min(1, v)) * 100) / 100;
+    if (nv > 0) R.volBack = nv; R.vol = nv; rsave(); paintVol();
+    if (tip) { let t = document.getElementById("sbx-radio-voltip"); if (!t) { t = document.createElement("div"); t.id = "sbx-radio-voltip"; document.body.appendChild(t); }
+      const b = launch.getBoundingClientRect(); t.style.left = Math.round(b.left) + "px"; t.style.bottom = Math.round(window.innerHeight - b.top + 8) + "px";
+      t.textContent = `${volIcon()} ${volPct()}%`; t.classList.add("on"); clearTimeout(setVol.t); setVol.t = setTimeout(() => t.classList.remove("on"), 1100); }
+  }
+  const volMute = () => setVol(R.vol > 0 ? 0 : (R.volBack || 0.8), true);
+  launch.addEventListener("wheel", (e) => { e.preventDefault(); setVol((R.vol || 0) + (e.deltaY < 0 ? 0.05 : -0.05), true); }, { passive: false });
+  document.addEventListener("sbx-radio-vol", (e) => { const d = e.detail; if (d === "mute") volMute(); else if (d === "+" || d === "-") setVol((R.vol || 0) + (d === "+" ? 0.1 : -0.1)); else if (typeof d === "number") setVol(d / 100); });
+  document.addEventListener("sbx-radio-ask", paintVol);
   launch.title = "SmallBall Radio: Mack and Dewey call the game you're watching, out loud. No spoilers.";
   function paintStage() {
-    launch.classList.toggle("on", !!R.on);
+    launch.classList.toggle("on", !!R.on); paintVol();
     const b = ov.querySelector('[data-act="radio"]');
     if (b) {   // while the Enhanced voices get ready, the button is a status, not a control
       b.classList.toggle("on", !!R.on); b.disabled = prep === "radio";
@@ -935,7 +970,7 @@
     const u = new SpeechSynthesisUtterance(it.text), v = voiceFor(it.who, it.retry, it.g);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
     u.rate = it.who === "c" ? 1.0 : it.who === "s" ? 0.86 : it.who === "g" ? (G ? G.rate : 1) : RQ.length > 2 ? 1.2 : 1.1;   // Mack talks faster when he's behind; Synthia takes her time
-    u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = Math.max(0.05, R.vol);
+    u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = R.vol <= 0 ? 0 : Math.max(0.05, R.vol);
     speaking = it; KEEP.push(u); if (KEEP.length > 30) KEEP.shift();
     let started = false;
     const done = () => { if (speaking !== it) return; speaking = null; clearTimeout(rT); setTimeout(pump, it.who === "p" ? 120 : 280); };
@@ -1318,7 +1353,7 @@
     const ac = kAC(); if (!ac) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); return pump(); }
     try {
       const buf = ac.createBuffer(1, clip.pcm.length, clip.sr); buf.getChannelData(0).set(clip.pcm);
-      const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf; gn.gain.value = Math.max(0.05, R.vol);
+      const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf; gn.gain.value = R.vol <= 0 ? 0 : Math.max(0.05, R.vol);
       src.connect(gn).connect(ac.destination);
       it.kSrc = src; K.src = src;
       src.onended = () => { if (K.src === src) K.src = null; lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; setTimeout(pump, it.who === "p" ? 120 : 280); };
@@ -1540,6 +1575,8 @@
   };
   place(); setInterval(place, 2000);
 
+  ov.addEventListener("click", (e) => { const v = e.target.closest && e.target.closest("[data-vol]"); if (!v || v.tagName === "INPUT") return; e.preventDefault(); e.stopPropagation(); const k = v.dataset.vol; if (k === "mute") volMute(); else setVol((R.vol || 0) + (k === "+" ? 0.1 : -0.1)); }, true);
+  ov.addEventListener("input", (e) => { if (e.target.dataset && e.target.dataset.vol === "set") setVol(Number(e.target.value) / 100); else if (e.target.dataset && e.target.dataset.r === "vol") { if (R.vol > 0) R.volBack = R.vol; paintVol(); } });
   launch.addEventListener("click", () => { ov.classList.toggle("open"); if (ov.classList.contains("open")) { place(); paintRadio(); paintStage(); } });
   ov.addEventListener("click", (e) => {
     if (e.target.closest(".x")) { ov.classList.remove("open"); return; }
