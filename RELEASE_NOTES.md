@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Bottom chips fit (1.75.1):** on a phone the 💬 🥊 🌱 🏆 chips are just their icons and red counts, so the 🏆 isn't cut off. Their cards start closed every time a page loads.
+- 📱 **Last 10 on a phone (1.75.1):** the team page's Games summary is a set of stat tiles (games, record, good matches, runs a game, streak…) with a big green/red W–L strip, and the strip in the team header got the same colors.
 ## December 1, 2026 · Club Kit 1.75.0
 
 - 🖼️ **Logos front and center (1.75.0):** a club's logo is its face now. Wherever SmallBall shows the round team-color badge (the ID on a club page, "Playing as" on the Games page, opponent lists), a club with a logo shows its logo instead. The logo by the club's name is bigger too.
