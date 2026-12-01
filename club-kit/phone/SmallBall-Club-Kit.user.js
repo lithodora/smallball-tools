@@ -915,6 +915,10 @@ const SBX_MOBILE = true;
       html.sbx-appbar #sbx-live .sbx-tab .tl { font-size: 12.5px; }
       html.sbx-appbar #sbx-live .sbx-tab .tb, html.sbx-appbar #sbx-live .sbx-tab .su { position: static; top: auto; left: auto; right: auto; }
       html.sbx-appbar #sbx-live .sbx-tab.on { background: rgba(250,204,21,.16) !important; border-color: #facc15 !important; color: #fde68a !important; }
+      /* 📱 just the icons (and their red counts), so every chip fits */
+      html.sbx-appbar #sbx-live .sbx-tab .tl { display: none !important; }
+      html.sbx-appbar #sbx-live > div:last-child > * { padding: 6px 10px !important; min-height: 40px !important; min-width: 44px !important; justify-content: center !important; }
+      html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 20px !important; }
       html.sbx-tbar-on #sbx-mdock { top: calc(var(--sbx-hdr-h, 52px) + var(--sbx-tbar-h, 56px) + 6px) !important; bottom: auto !important; }
       html.sbx-tbar-on #sbx-mdock .pan { max-height: calc(100vh - var(--sbx-hdr-h, 52px) - var(--sbx-tbar-h, 56px) - 24px) !important; }
       html.sbx-tbar-on #sbx-mdock .pill { display: none !important; }
@@ -1082,7 +1086,11 @@ const SBX_MOBILE = true;
       #sbx-thinfo .tp { margin: 0 0 6px; font-size: 12px; }
       #sbx-thinfo .hi-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; }
       #sbx-thinfo .hi-r .row { display: flex; justify-content: space-between; gap: 6px; margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 12px; }
-      #sbx-thinfo .chips { margin-top: 6px; }
+      #sbx-thinfo .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 8px; }
+      #sbx-thinfo .chips::before { content: "Last 10"; font: 800 10.5px system-ui, sans-serif; letter-spacing: .5px; text-transform: uppercase; opacity: .6; margin-right: 5px; }
+      #sbx-thinfo .chips i { font-style: normal; font: 800 11px/1 system-ui, sans-serif; width: 22px; height: 22px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; background: rgba(127,127,127,.2); }
+      #sbx-thinfo .chips i.w { background: rgba(22,163,74,.25); color: #4ade80; box-shadow: inset 0 0 0 1px rgba(74,222,128,.35); }
+      #sbx-thinfo .chips i.l { background: rgba(220,38,38,.2); color: #f87171; box-shadow: inset 0 0 0 1px rgba(248,113,113,.3); }
       #sbx-tstat { margin: 4px 0 12px; }
       #sbx-tstat .card { width: auto !important; max-width: none !important; margin: 0 !important; cursor: default; }
       #sbx-tstat .pfold, #sbx-tstat .sbx-cmin { display: none !important; }
@@ -8986,6 +8994,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   // how many there are on a red badge (with a yellow ring when something on them changed since you last looked).
   // On a phone each card also opens on its own (▸ Open), so nothing covers the page you came to see.
   const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
+  if (MOBILE) { try { sessionStorage.removeItem(LIVE_GRP_KEY); sessionStorage.removeItem(LIVE_GRP_KEY + "-games"); } catch (_) {} }
   const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
   const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
   // The Games page keeps its own setting and starts with every group tucked away (just the chips), so the cards
