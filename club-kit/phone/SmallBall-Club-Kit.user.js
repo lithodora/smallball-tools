@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.77.5
+// @version      1.77.6
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.77.5";   // filled in by the build
+  const KIT_VERSION = "1.77.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1071,6 +1071,10 @@ const SBX_MOBILE = true;
       #sbx-tclubs b { flex: 1; font-size: 16px; font-weight: 800; }
       #sbx-tclubs i { font-style: normal; font-size: 13px; color: #94a3b8; }
       #sbx-tclubs .e { padding: 12px; color: #94a3b8; font-size: 14px; }
+      /* 👆 tap to show: the bubble for the kit's tooltips on phones and iPads */
+      #sbx-tip { position: fixed; z-index: 2147483500; display: none; max-width: min(300px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 12px; background: #0b1220; color: #f1f5f9; border: 1px solid #475569; box-shadow: 0 10px 26px rgba(0,0,0,.5); font: 600 13.5px/1.4 system-ui, -apple-system, sans-serif; white-space: pre-line; pointer-events: auto; }
+      #sbx-tip.on { display: block; }
+      html:is(.sbx-m, .sbx-t) :is(.sbx-hot, .sbx-bd, .sbx-pc, .sbx-gst, .sbx-gsr)[title] { cursor: pointer; }
       /* 📱 iPad: team page tabs fill the row, finger-sized */
       html.sbx-t #sbx-tsec { gap: 8px; padding: 8px 6px !important; }
       html.sbx-t #sbx-tsec button { flex: 1 0 auto; min-height: 44px; padding: 11px 16px; font-size: 15px; }
@@ -2113,6 +2117,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.77.6", d: "Dec 1", items: [], mob: ["👆 Tap to explain: on a phone or iPad, tap one of the kit's little tags (🔥/🧊 hot and cold, the ⚾ pitcher chips, ★ star badges, tier and the club info in your team header) and a small bubble tells you what it means. Tap again, or anywhere else, to close it."] },
     { v: "1.77.5", d: "Dec 1", items: ["🌙 The trainer page matches the rest of the kit: your SmallBall Dark mode (or site colors) carries over, the header is tidy (no logo squeezed into the menu, the club pill on one line), and 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings sit in the trainer's toolbar instead of covering your lineup. Switch: ⚙ → 🏋️ Training.", "🎨 Easier to read in light looks (SmallBall's Light mode, Paper, Sepia): the 🖼️ Logo menu, the countdowns, star ranks, warnings and win/loss marks get darker shades there, and the trainer's side rails always use light text.", "💬 The Community chat window opens upward from its chip again (on the trainer it opened off the bottom of the screen).", "🏷️ Short names keep a player's number: 11 Van Tiffin shows as 11 V. Tiffin (not 1. Van Tiffin) on pins and buttons."], ipad: ["🌙 The trainer page matches the rest of the kit: your SmallBall Dark mode (or site colors) carries over, the header is tidy (no logo squeezed into the menu, the club pill on one line), and 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings sit in the trainer's toolbar instead of covering your lineup. Switch: ⚙ → 🏋️ Training.", "🎨 Easier to read in light looks (SmallBall's Light mode, Paper, Sepia): the 🖼️ Logo menu, the countdowns, star ranks, warnings and win/loss marks get darker shades there, and the trainer's side rails always use light text.", "💬 The Community chat window opens upward from its chip again (on the trainer it opened off the bottom of the screen).", "🏷️ Short names keep a player's number: 11 Van Tiffin shows as 11 V. Tiffin (not 1. Van Tiffin) on pins and buttons."], mob: ["🎨 Easier to read in light looks (SmallBall's Light mode, Paper, Sepia): countdowns, star ranks, warnings and win/loss marks get darker shades there.", "🏷️ Short names keep a player's number: 11 Van Tiffin shows as 11 V. Tiffin (not 1. Van Tiffin)."] },
     { v: "1.77.4", d: "Dec 1", items: [], mob: ["📱 More of the kit on your phone: ⚾ pitcher chips on your men (squad and lineup), ★ star badges in game lists (one small 4★ instead of a row of stars), 🤝 most played opponents in the games summary, a ⚾ Pitching view in the squad, and 📝 Team notes on the Squad tab. Each one has its own switch in ⚙ settings."], ipad: ["📝 iPad: Team notes now stay on the Squad tab instead of showing on every team page tab."] },
     { v: "1.77.3", d: "Dec 1", items: [], mob: [], ipad: ["📱 iPad: the Season page shows one section at a time (Overview · BigLeague · ProLeague · Lists · Star Leagues · Ladder) with big tabs, 📍 Your clubs to jump to your rows, and roomy tables. The bottom chips are just icons in portrait and keep their words in landscape, and they switch as you turn the iPad."] },
@@ -9684,6 +9689,40 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     document.addEventListener("pointerdown", (e) => { const p = document.getElementById("sbx-tclubs"); if (p && !p.contains(e.target) && !e.target.closest("#sbx-tbar .club")) tclubs(false); }, true);
     addEventListener("hashchange", () => { if (document.getElementById("sbx-tclubs")) tclubs(false); });
     addEventListener("resize", () => { if (document.getElementById("sbx-tclubs")) tclubs(false); }, { passive: true });
+  }
+  // 👆 Phone & iPad: tap to show. A finger can't hover, so the little explanations the kit keeps in tooltips
+  // (hot/cold, pitcher chips, star badges, tier, …) open in a small bubble when you tap them.
+  // The kit's own tags show their bubble instead of opening the row they sit in; anything else that does
+  // something when tapped (buttons, links, rows) just does it, as before.
+  const TIP_TAGS = ".sbx-hot, .sbx-bd, .sbx-pc, .sbx-gst, .sbx-gsr, #sbx-thinfo [title], #sbx-dash .tier[title], .sbx-tabbody .tier[title]";
+  function tipShow(el, text) {
+    let t = document.getElementById("sbx-tip");
+    if (!t) { t = document.createElement("div"); t.id = "sbx-tip"; t.setAttribute("role", "tooltip"); document.body.appendChild(t); }
+    t.textContent = text; t.style.left = "0px"; t.style.top = "0px"; t.classList.add("on");
+    const r = el.getBoundingClientRect(), w = t.offsetWidth, h = t.offsetHeight, vw = document.documentElement.clientWidth;
+    const below = r.top - h - 10 < 8;
+    t.style.left = Math.round(Math.min(vw - w - 8, Math.max(8, r.left + r.width / 2 - w / 2))) + "px";
+    t.style.top = Math.round(below ? r.bottom + 8 : r.top - h - 8) + "px";
+    clearTimeout(tipShow.tm); tipShow.tm = setTimeout(tipHide, 5000); tipShow.el = el;
+  }
+  function tipHide() { const t = document.getElementById("sbx-tip"); if (t) t.classList.remove("on"); tipShow.el = null; }
+  if (MOBILE || TABLET) {
+    document.addEventListener("click", (e) => {
+      const tgt = e.target; if (!(tgt instanceof Element) || tgt.closest("#sbx-tip")) return;
+      const tag = tgt.closest(TIP_TAGS), tag1 = tag && (tag.getAttribute("title") ? tag : tag.querySelector("[title]"));
+      if (tag1 && tag1.getAttribute("title") && !tag1.closest("button, a, [role=button]")) {   // the kit's own tags: the bubble, and nothing else
+        e.preventDefault(); e.stopPropagation();
+        if (tipShow.el === tag1) tipHide(); else tipShow(tag1, tag1.getAttribute("title"));
+        return;
+      }
+      const el = tgt.closest("[title]");
+      if (!el || el.closest("button, a, label, input, select, textarea, summary, [role=button], [onclick], [data-ssj], [data-tb], [data-tsec], [data-ssec], #sbx-tbar, #sbx-live > div:last-child")) { tipHide(); return; }
+      const kitBox = el.closest('[id^="sbx-"], [class*="sbx-"]');
+      if (!kitBox || kitBox === document.documentElement || kitBox === document.body || getComputedStyle(el).cursor === "pointer" || el.getBoundingClientRect().width > 360) { tipHide(); return; }
+      const txt = (el.getAttribute("title") || "").trim(); if (!txt) { tipHide(); return; }
+      if (tipShow.el === el) tipHide(); else tipShow(el, txt);
+    }, true);
+    addEventListener("scroll", () => { if (tipShow.el) tipHide(); }, { passive: true });
   }
   function mountMenu() {
     const H = document.documentElement, wrap = document.querySelector("header.top .wrap"), nav = document.getElementById("nav");
