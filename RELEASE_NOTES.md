@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎨 **Site colors (1.72.0, computer and phone):** ⚙️ Settings → 🎨 Colors recolors all of SmallBall: Midnight, Pitch black, Ballpark, Crimson, Sunset, Ocean, Paper, or pick your own background, panels, text and links.
+- ⛰️🏆 **Hold the Hill, Tournaments and My SBTC pages inside SmallBall (1.72.0):** new menu links open the whole Hill, live brackets and your SBTC control panel right in SmallBall, on computer and phone. Your Hill and tournament cards also sit on top of the Games page.
+- 📱 **Phone redesign (1.72.0):** a slim header (the menu is one strip you swipe), the squad as player cards (🃏 Cards / 📋 Table switch), recent games as one tidy line each, and the Season page's big numbers in a 2×2 strip.
+
 ## December 1, 2026 (late) · Club Kit 1.71.6
 
 - 📱 **Phone app bar (1.71.6):** the buttons at the bottom are now one tab bar across the screen, like an app: 🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 Tourneys · 💬 Chat, with red counts. Cards open right above it. The separate Clubs button and ⬆ button are gone, and the 🔔 scrolls away with the page instead of floating.
