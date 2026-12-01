@@ -13,7 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- Nothing yet.
+- 🚫 **Don't Chase Balls** in the trainer: a new button beside A-Bat and Field Balls. Turn it on and nobody runs after a batted ball (not even the pitcher); the ball goes straight back to the mound, so your men keep the fitness chasing would spend on Running and Glove reps. Field Balls, fungoes and catch play aren't touched. Hide it from ⚙ → 🏋️ Training. (Club Kit 1.77.0)
 
 ## December 1, 2026 (9) · Club Kit 1.76.2
 - 📱 **Updating on iPhone and iPad is easier.** The ⬆️ banner's Update button now opens a simple 3-step page instead of a page of code: https://slipnsliders.github.io/smallball-tools/update/ (Club Kit 1.76.2)
