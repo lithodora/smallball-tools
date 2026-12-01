@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.78.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.78.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.78.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.79.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.79.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.79.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (18) · Club Kit 1.79.0
+- 🌙 **Train in Background** (computer): a new button in the trainer beside Don't Chase Balls. Browsers freeze SmallBall's trainer when its tab is hidden or the window is minimized. Turn this on and the drill you set up keeps going at the normal pace, quietly, until TP runs out. It never starts drills, moves men or finishes training. Tip for Chrome: Settings → Performance → add play.smallball.com to "Always keep these sites active" so Memory Saver doesn't unload the tab. (Club Kit 1.79.0)
 
 ## December 1, 2026 (17) · Club Kit 1.78.0
 - 😴 **Tired men stay resting** in the trainer. When SmallBall ends its "OUT OF TP" rest, men still under 5 TP now stay in the rest area instead of walking back out to stand at their posts. Only the men with TP go back out. 📌 Pinned men who are resting always stay put. (Switch: ⚙ → 🏋️ Training.)
