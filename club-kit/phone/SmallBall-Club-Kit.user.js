@@ -185,6 +185,26 @@ const SBX_MOBILE = true;
   const goodToggle = () => `<label class="sbx-good" title="Count only good matches (same star rating) in the dashboard, summaries, stadium records, Pitching and Compare"><input type="checkbox" ${goodOnly() ? "checked" : ""}> Good matches only</label>`;
   const keepGame = (g) => !goodOnly() || g.good_match === true;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // 🎨 Site colors: recolor all of SmallBall (background, panels, text, links) by setting its own color variables.
+  // Presets or your own four colors; saved on this device, on every page, computer and phone alike.
+  const PAL_KEY = "sbx-palette";
+  const PALETTES = { smallball: null, midnight: { bg: "#070b16", panel: "#0f1629", ink: "#e7ebf5", accent: "#7aa2ff" }, black: { bg: "#000000", panel: "#0e0e10", ink: "#f2f2f2", accent: "#7aa2ff" },
+    ballpark: { bg: "#0a1d12", panel: "#12301f", ink: "#eaf6ee", accent: "#facc15" }, crimson: { bg: "#17090c", panel: "#2a1015", ink: "#f8eeee", accent: "#f43f5e" },
+    sunset: { bg: "#1b0f20", panel: "#2b1731", ink: "#fbeef5", accent: "#fb923c" }, ocean: { bg: "#04161f", panel: "#0b2733", ink: "#e6f6fb", accent: "#22d3ee" },
+    paper: { bg: "#efeae0", panel: "#fffdf8", ink: "#1f2937", accent: "#2563eb" } };
+  const PAL_NAMES = { smallball: "SmallBall", midnight: "Midnight", black: "Pitch black", ballpark: "Ballpark", crimson: "Crimson", sunset: "Sunset", ocean: "Ocean", paper: "Paper", custom: "Your own" };
+  const palGet = () => { try { return JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
+  function palApply() {
+    const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset], r = document.documentElement.style;
+    const keys = ["--bg", "--panel", "--panel-2", "--line", "--ink", "--ink-2", "--ink-3", "--blue", "--blue-dark"];
+    if (!c) { keys.forEach((k) => r.removeProperty(k)); document.documentElement.removeAttribute("data-sbx-pal"); return; }
+    const mix = (a, b, pc) => "color-mix(in srgb, " + a + " " + pc + "%, " + b + ")";
+    const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", 82) };
+    keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
+  }
+  palApply();
+  window.addEventListener("storage", (e) => { if (e.key === PAL_KEY) palApply(); });
   async function getJSON(url, raw) {
     const r = await fetch(url, { credentials: "include" });
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -687,6 +707,65 @@ const SBX_MOBILE = true;
       html.sbx-appbar #sbx-live .sbx-tab.on { color: #fde68a !important; background: rgba(250,204,21,.1) !important; }
       html.sbx-appbar #sbx-mdock .pill, html.sbx-appbar #sbx-top { display: none !important; }
       html.sbx-m #sbx-inbox { position: absolute !important; }
+      /* 📱 Phone redesign: a slim header (logo, club picker, then the menu as one strip you swipe) */
+      html.sbx-m header.top { padding: 6px 0 0 !important; }
+      html.sbx-m header.top .wrap { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; padding: 0 54px 0 10px !important; }
+      html.sbx-m header.top .logo { flex: none !important; margin: 0 !important; }
+      html.sbx-m header.top .logo img { height: 28px !important; width: auto !important; }
+      html.sbx-m header.top .since, html.sbx-m header.top .ver, html.sbx-m #who .who-me { display: none !important; }
+      html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-m #who .clubchip { min-width: 0 !important; flex: 0 1 auto !important; }
+      html.sbx-m #who .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
+      html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 4px !important; }
+      html.sbx-m #nav { order: 2; flex: 1 0 100% !important; margin: 2px -44px 0 0 !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px !important; padding: 0 0 6px !important; }
+      html.sbx-m #nav::-webkit-scrollbar { display: none; }
+      html.sbx-m #nav a { flex: none !important; padding: 7px 11px !important; font-size: 12px !important; }
+      /* 📱 Season: the four big numbers fold into a 2×2 strip */
+      html.sbx-m .ss-top { display: flex !important; align-items: flex-end !important; justify-content: space-between !important; gap: 8px !important; flex-wrap: wrap !important; }
+      html.sbx-m .ss-top h1 { font-size: 32px !important; margin: 0 !important; }
+      html.sbx-m .ss-clock b { font-size: 20px !important; }
+      html.sbx-m .ss-tiles { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+      html.sbx-m .ss-tiles > div { padding: 8px 10px !important; min-height: 0 !important; }
+      html.sbx-m .ss-tiles > div b { font-size: 20px !important; line-height: 1.1 !important; }
+      html.sbx-m .ss-tiles > div span { font-size: 10.5px !important; }
+      /* 📱 Recent games: one line per game */
+      html.sbx-m table.sbx-gtab thead { display: none !important; }
+      html.sbx-m table.sbx-gtab, html.sbx-m table.sbx-gtab tbody { display: block !important; width: 100% !important; }
+      html.sbx-m table.sbx-gtab tr { display: grid !important; grid-template-columns: auto 1fr auto; gap: 3px 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+      html.sbx-m table.sbx-gtab td { display: block !important; padding: 0 !important; border: 0 !important; min-width: 0; }
+      html.sbx-m table.sbx-gtab td:nth-child(2) { grid-column: 1; grid-row: 1; white-space: nowrap; font-weight: 700; }
+      html.sbx-m table.sbx-gtab td:nth-child(3) { grid-column: 2; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(3) .stars { display: none; }
+      html.sbx-m table.sbx-gtab td:nth-child(4) { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: 11.5px; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) { grid-column: 1 / 3; grid-row: 2; display: flex !important; gap: 4px; flex-wrap: wrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) { grid-column: 3; grid-row: 2; justify-self: end; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(n+6) { grid-column: 1 / -1; }
+      /* 📱 Squad: player cards */
+      #sbx-pc-bar { display: flex; gap: 6px; margin: 6px 0 8px; }
+      #sbx-pc-bar button { flex: 1; border: 1px solid var(--line, #334155); background: var(--panel, #0f172a); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 10px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-pc-bar button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
+      #sbx-pcards { display: flex; flex-direction: column; gap: 8px; }
+      #sbx-pcards .pc-card { display: flex; gap: 10px; align-items: flex-start; background: var(--panel, #0f172a); border: 1px solid var(--line, #263248); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+      #sbx-pcards .pc-spr { width: 40px; height: 40px; object-fit: contain; flex: none; image-rendering: pixelated; }
+      #sbx-pcards .pc-main { flex: 1; min-width: 0; }
+      #sbx-pcards .pc-nm { font-size: 15px; display: block; }
+      #sbx-pcards .pc-nm .tag { font-size: 10.5px; }
+      #sbx-pcards .pc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--ink-3, #94a3b8); margin-top: 2px; }
+      #sbx-pcards .pc-pos { font-weight: 800; color: var(--ink, #e5e7eb); background: var(--panel-2, #1e293b); border-radius: 6px; padding: 1px 7px; }
+      #sbx-pcards .pc-ov .stars { font-size: 11px; letter-spacing: -1px; }
+      #sbx-pcards .pc-sk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 7px; }
+      #sbx-pcards .pc-sk span { display: flex; flex-direction: column; align-items: center; border-radius: 8px; padding: 3px 0; background: color-mix(in srgb, var(--c) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+      #sbx-pcards .pc-sk i { font: 700 9.5px/1.1 system-ui, sans-serif; font-style: normal; opacity: .8; }
+      #sbx-pcards .pc-sk b { font: 900 14px/1.15 system-ui, sans-serif; }
+      #sbx-pcards .pc-st { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+      #sbx-pcards .pc-st i { font-style: normal; color: var(--ink-3, #94a3b8); font-size: 10.5px; }
+      /* 🎨 Settings: color swatches */
+      #sbx-set .s-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
+      #sbx-set .s-sw { display: flex; flex-direction: column; gap: 5px; align-items: stretch; border: 2px solid transparent; background: rgba(255,255,255,.04); border-radius: 12px; padding: 6px; cursor: pointer; color: inherit; font: 700 12px system-ui, sans-serif; }
+      #sbx-set .s-sw i { display: block; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); }
+      #sbx-set .s-sw.on { border-color: #facc15; }
+      #sbx-set .s-palc label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+      #sbx-set .s-palc input[type=color] { width: 38px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
       /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
       [id^="sbx-"] .card h3 > .nm { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; }   /* the page can scroll clear of the chips and the Clubs button */
       #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
@@ -1281,6 +1360,15 @@ const SBX_MOBILE = true;
   // No browser dialogs (they can freeze helpers): an unsaved change just asks once, inside the page.
   function confirmLeave() { const b = document.querySelector("#sbx-set .s-save"); if (b && !b.dataset.warned) { b.dataset.warned = "1"; b.querySelector("span").textContent = "You have unsaved switches. Close again to drop them."; return false; } return true; }
   function featOn(k) { return ST.pend && k in ST.pend ? ST.pend[k] : on(k); }
+  function colorsSec() {
+    const pal = palGet(), cur = pal.preset || "smallball", pc = Object.assign({}, PALETTES.midnight, pal.c || {});
+    if (ST.q && !/colou?r|palette|theme|background|dark|light/i.test(ST.q)) return "";
+    const sw = (k) => { const c = k === "custom" ? pc : PALETTES[k]; const bg = c ? "linear-gradient(135deg," + c.bg + " 0 45%," + c.panel + " 45% 75%," + c.accent + " 75%)" : "linear-gradient(135deg,#0c1222 0 45%,#141c31 45% 75%,#7aa2ff 75%)";
+      return '<button type="button" data-pal="' + k + '" class="s-sw' + (cur === k ? " on" : "") + '" title="' + esc(PAL_NAMES[k]) + '"><i style="background:' + bg + '"></i><span>' + esc(PAL_NAMES[k]) + "</span></button>"; };
+    return '<section id="ss-colors"><h3>🎨 Site colors</h3><p>Recolor all of SmallBall: background, panels, text and links. Saves as you pick, on this device (computer and phone each keep their own).</p>' +
+      '<div class="s-pal">' + Object.keys(PALETTES).concat("custom").map(sw).join("") + "</div>" +
+      (cur === "custom" ? '<div class="s-row s-palc">' + [["bg", "Background"], ["panel", "Panels"], ["ink", "Text"], ["accent", "Links & buttons"]].map(([k, l]) => '<label><input type="color" data-palc="' + k + '" value="' + esc(pc[k]) + '"> ' + l + "</label>").join("") + "</div>" : "") + "</section>";
+  }
   function paintSettings() {
     const el = document.getElementById("sbx-set"); if (!el) return;
     const q = ST.q.trim().toLowerCase(), match = (t) => !q || t.toLowerCase().includes(q);
@@ -1299,11 +1387,11 @@ const SBX_MOBILE = true;
       '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard, in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
-    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), [["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + groups + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     if (ST.sec) { const t = el.querySelector("#ss-" + ST.sec); if (t) t.scrollIntoView(); ST.sec = ""; }
@@ -1329,6 +1417,8 @@ const SBX_MOBILE = true;
       try { localStorage.setItem(ALERT_OPT, JSON.stringify(o)); } catch (_) {}
       if (hasChromeStorage) { try { chrome.storage.local.set({ sbxAlertPop: !!o.pop }); } catch (_) {} }
     }));
+    el.querySelectorAll("[data-pal]").forEach((b) => (b.onclick = () => { const p = palGet(); p.preset = b.dataset.pal; if (p.preset === "custom" && !p.c) p.c = Object.assign({}, PALETTES.midnight); palSet(p); paintSettings(); }));
+    el.querySelectorAll("[data-palc]").forEach((i) => (i.oninput = () => { const p = palGet(); p.c = Object.assign({}, PALETTES.midnight, p.c || {}); p.c[i.dataset.palc] = i.value; p.preset = "custom"; palSet(p); }));
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
     const sr = el.querySelector("[data-atr]"); if (sr) sr.onchange = () => { try { localStorage.setItem(AT_REST1, sr.checked ? "1" : "0"); } catch (_) {} };
     const sn = el.querySelector("[data-atn]"); if (sn) sn.onchange = () => { try { localStorage.setItem(AT_SIDE, JSON.stringify(Object.assign(atSide(), { n: sn.checked }))); } catch (_) {} };
@@ -6223,6 +6313,52 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     goodStats(t, team);
     if (on("hotcold")) hotTags(t, team);
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
+    try { playerCards(t); } catch (e) { console.warn("[Club Kit] player cards", e); }
+  }
+  // 📱 Phone: the squad as player cards (sprite, name, position, stars, the seven skills as colored chips, the key
+  // stats), instead of a table you scroll sideways. 🃏 Cards / 📋 Table switch above it, remembered on this device.
+  const PC_KEY = "sbx-pcards";
+  function playerCards(t) {
+    const host = t.closest(".scroll") || t, want = MOBILE && (() => { try { return localStorage.getItem(PC_KEY) !== "0"; } catch (_) { return true; } })();
+    let bar = document.getElementById("sbx-pc-bar"), box = document.getElementById("sbx-pcards");
+    if (!MOBILE) { bar?.remove(); box?.remove(); host.style.display = ""; return; }
+    if (!bar || bar.nextElementSibling !== host) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-pc-bar"; host.insertAdjacentElement("beforebegin", bar); }
+    const bh = '<button type="button" data-pcm="1" class="' + (want ? "on" : "") + '">🃏 Cards</button><button type="button" data-pcm="0" class="' + (want ? "" : "on") + '">📋 Table</button>';
+    if (bar.dataset.h !== bh) { bar.dataset.h = bh; bar.innerHTML = bh; bar.querySelectorAll("[data-pcm]").forEach((b) => (b.onclick = () => { try { localStorage.setItem(PC_KEY, b.dataset.pcm); } catch (_) {} box && (box.dataset.sig = ""); playerCards(t); })); }
+    if (!want) { box?.remove(); host.style.display = ""; return; }
+    const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
+    const ix = (h) => heads.indexOf(h), rows = Array.from(t.querySelectorAll("tbody tr.man"));
+    if (!rows.length) return;
+    const sig = heads.join("|") + "#" + rows.map((r) => r.textContent).join("|");
+    if (!box || box.previousElementSibling !== host) { box?.remove(); box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
+    host.style.display = "none";
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+    const cell = (r, h) => { const i = ix(h); return i >= 0 ? r.children[i] : null; }, txt = (r, h) => { const c = cell(r, h); return c ? c.textContent.trim() : ""; };
+    const SK = [["P", "Pitch"], ["C", "Catch"], ["T", "Throw"], ["R", "Run"], ["BS", "Bat skill"], ["BP", "Power"], ["BC", "Contact"]];
+    const ST = ["AVG", "OBP", "HR", "RBI", "E"].filter((h) => ix(h) >= 0);
+    box.innerHTML = rows.map((r, i) => {
+      const nc = cell(r, "Name"), img = r.querySelector("img.spr"), stars = cell(r, "Overall");
+      const sk = SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
+        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + h + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
+      const st = ST.map((h) => '<span><i>' + h + "</i> " + esc(txt(r, h)) + "</span>").join("");
+      const mood = txt(r, "Mood");
+      return '<div class="pc-card" data-pcr="' + i + '">' + (img ? '<img class="pc-spr" src="' + esc(img.getAttribute("src") || "") + '" alt="">' : "") +
+        '<div class="pc-main"><div class="pc-top"><b class="pc-nm">' + (nc ? nc.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, "") : "") + '</b></div><div class="pc-sub"><span class="pc-pos">' + esc(txt(r, "Pos") || "bench") + "</span>" +
+        (txt(r, "Bats") && txt(r, "Bats") !== "—" ? "<span>bats " + esc(txt(r, "Bats")) + "</span>" : "") + (stars ? '<span class="pc-ov">' + stars.innerHTML + "</span>" : "") + (mood ? "<span>" + esc(mood) + "</span>" : "") + "</div>" +
+        '<div class="pc-sk">' + sk + "</div>" + (st ? '<div class="pc-st">' + st + "</div>" : "") + "</div></div>";
+    }).join("");
+    box.querySelectorAll("[data-pcr]").forEach((c) => (c.onclick = (e) => { if (e.target.closest("a,button")) return; const r = rows[+c.dataset.pcr]; const b = r && (r.querySelector("td b") || r); b && b.click(); }));
+  }
+  // 📱 Phone: the recent games table becomes one tidy line per game (result, opponent, when; tags and buttons under it)
+  function phoneTables() {
+    if (!MOBILE) return;
+    document.querySelectorAll("main table:not(.sbx-gtab-chk)").forEach((t) => {
+      t.classList.add("sbx-gtab-chk");
+      const h = Array.from(t.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+      if (h[0] === "Game" && h[1] === "Result" && h[2] === "Opponent") t.classList.add("sbx-gtab");
+    });
+    const nav = document.querySelector("#nav"), on1 = nav && nav.querySelector("a.on");
+    if (on1 && nav.dataset.on !== on1.textContent) { nav.dataset.on = on1.textContent; nav.scrollLeft = Math.max(0, on1.offsetLeft - nav.clientWidth / 2 + on1.offsetWidth / 2); }
   }
   // 📱 Phone & iPad: SmallBall's own squad table, tuned to scroll: the Name column stays put while the
   // numbers slide under them, the rows are tighter, and the stats join the color-coded star scale: each number is
@@ -7494,6 +7630,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (on("games")) safe(mountGamesFold);
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
+      safe(phoneTables);
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
