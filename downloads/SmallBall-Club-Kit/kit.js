@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.85.2";   // filled in by the build
+  const KIT_VERSION = "1.85.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -41,7 +41,7 @@
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 Newest club: a small pill beside the ⏳ season countdown (computer and iPad) and a New clubs today strip in the Team Explorer"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -2137,6 +2137,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.85.3", d: "Dec 1", items: ["🆕 New clubs now show only in the 🔭 Team Explorer (the New clubs today strip). The pill beside the season countdown is gone."], mob: [] },
     { v: "1.85.2", d: "Dec 1", items: ["🔧 Trainer buttons stay put: Speed, Keep Player at Pitcher and 🎮 Fun mode no longer get shuffled back and forth behind the scenes, so a click never lands on a button that is moving."] },
     { v: "1.85.1", d: "Dec 1", items: ["⏩ Trainer Speed: resting men now get their rest at real time while Speed is on (the faster clock was paying rest, and so TP, faster too). The drill still runs fast; only TP you spend is sped up."], mob: [] },
     { v: "1.85.0", d: "Dec 1", items: ["📈 <b>Team trends in the Training log.</b> A new card at the top of 📜 Training log shows how your club has moved in each skill over the last 7, 14 or 30 days (or All): the club average now, the change since the start, a little trend line, the skill points your men gained in training, the TP spent and the gain per 100 TP. Batting shows once as a whole (the average of the three bat skills) and then broken into Bat Skill, Bat Power and Bat Contact. Pick the range with the buttons; it's remembered on this device. It builds from the kit's own history of your club, so the longer you've had the kit, the further back it goes."] },
@@ -6269,6 +6270,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function mountNewPill() {
     let p = document.getElementById("sbx-npill");
     const H = document.querySelector("header.top .wrap");
+    p?.remove(); return;   // Slip (Dec 1): newest clubs show only in the Team Explorer now, not in the header
     if (!on("newclub") || MOBILE || !H) { p?.remove(); return; }
     newcLoad();
     const c = newcGet(), top = c && c.list && c.list[0]; if (!top) { p?.remove(); return; }
