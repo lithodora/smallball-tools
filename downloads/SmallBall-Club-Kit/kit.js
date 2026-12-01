@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.71.3";   // filled in by the build
+  const KIT_VERSION = "1.71.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -566,7 +566,23 @@
       html.sbx-m main h2 .sbx-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin: 8px 0 2px; }
       html.sbx-m main h2 .sbx-seg button { flex: 1 1 auto; min-height: 36px; padding: 8px 10px; font-size: 13.5px; }
       html.sbx-m main h2 .sbx-good { margin-top: 6px; }
-      html.sbx-m body { padding-bottom: calc(var(--sbx-live-h, 60px) + 64px); }   /* the page can scroll clear of the chips and the Clubs button */
+      html.sbx-m body { padding-bottom: calc(var(--sbx-live-h, 60px) + 64px); }
+      /* 📱 Phone app bar: one full-width bar at the bottom (🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 · 💬), cards open above it */
+      html.sbx-appbar body { padding-bottom: calc(var(--sbx-live-h, 60px) + 8px); }
+      html.sbx-appbar #sbx-live { left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; gap: 6px !important; }
+      html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 8px; }
+      html.sbx-appbar #sbx-live > div:last-child { justify-content: space-around !important; gap: 0 !important; margin: 0 !important; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)) !important; background: rgba(9,14,26,.97); border-top: 1px solid #1e293b; box-shadow: 0 -6px 18px rgba(0,0,0,.35); pointer-events: auto; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      html.sbx-appbar #sbx-live > div:last-child > * { flex: 1 1 0 !important; min-width: 0 !important; max-width: 96px !important; flex-direction: column !important; justify-content: center !important; gap: 1px !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 12px !important; padding: 4px 2px !important; min-height: 48px !important; color: #94a3b8 !important; }
+      html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 21px; line-height: 1; }
+      html.sbx-appbar #sbx-live .sbx-tab .tl { font: 800 10.5px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: .2px; }
+      html.sbx-appbar #sbx-live .sbx-tab .tb { position: absolute; top: 1px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #dc2626; color: #fff; font: 800 10.5px/18px system-ui, sans-serif; text-align: center; }
+      html.sbx-appbar #sbx-live .sbx-tab .tb.new { box-shadow: 0 0 0 2px #fde047; }
+      html.sbx-appbar #sbx-live .sbx-tab .su { position: absolute; top: 0; right: calc(50% + 8px); font-size: 11px; }
+      html.sbx-appbar #sbx-live .sbx-tab.on { color: #fde68a !important; background: rgba(250,204,21,.1) !important; }
+      html.sbx-appbar #sbx-mdock .pill, html.sbx-appbar #sbx-top { display: none !important; }
+      html.sbx-m #sbx-inbox { position: absolute !important; }
+      /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
+      [id^="sbx-"] .card h3 > .nm { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; }   /* the page can scroll clear of the chips and the Clubs button */
       #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
       #sbx-mdock .pill { display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; border: 2px solid #60a5fa; background: #0b1220; color: #e5e7eb; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
       #sbx-mdock .pan { display: none; width: min(420px, calc(100vw - 20px)); max-height: min(72vh, calc(100vh - 110px)); background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden; flex-direction: column; }
@@ -2093,6 +2109,9 @@
       ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
+      "html.sbx-focus header.sitenav,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>#inv,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
+      "#sbx-dock .dk-focus{margin-left:auto;flex:none;border:1px solid #38bdf8;background:#0c2a40;color:#e0f2fe;border-radius:999px;padding:7px 12px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer}html.sbx-focus #sbx-dock .dk-focus{border-color:#f87171;background:#3b0d12;color:#fecaca}",
+      "#sbx-selbug.inl{position:static!important;width:auto!important;max-width:1500px;margin:12px auto 0;grid-column:1/-1;box-shadow:none;border:1px solid #1e3a5f;padding:12px 14px}#sbx-selbug.inl .bg-h{cursor:default}#sbx-selbug.inl .pinb{display:none}#sbx-selbug.inl .sr{grid-template-columns:110px 1fr 30px 30px;padding:4px 0}#sbx-selbug.inl .tg{padding-left:110px}#sbx-selbug.inl .send{gap:6px}#sbx-selbug.inl .send button{padding:8px 11px;font-size:13px}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
       "#sbx-selbug .bg-h .pinb{margin-left:auto;background:none;border:0;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}#sbx-selbug .bg-h .pinb:hover{opacity:1}",
       "#sbx-dock select[data-atsortsel]{background:#13213f;color:#f4ebd9;border:1px solid #2d4373;border-radius:999px;padding:3px 8px;font:700 11.5px system-ui,sans-serif;cursor:pointer}",
@@ -2148,8 +2167,9 @@
     return "";
   }
   const atShort = (n) => { const w = String(n || "").trim().split(/\s+/); return w.length > 1 ? w[0][0] + ". " + w.slice(1).join(" ") : w[0] || ""; };
-  const atPlace = () => { try { const v = localStorage.getItem(AT_PLACE); return ["float", "below", "above"].includes(v) ? v : "below"; } catch (_) { return "below"; } };
-  const atPlaceBtns = (pl, words) => '<span class="dk-pl" title="Where the Asst. Trainer sits">' + [["below", "⬇", "Below", "Under the trainer"], ["above", "⬆", "Above", "Above the trainer"], ["float", "🪟", "Float", "The whole board, floating beside the trainer"]]
+  // 📱 Phone: the Asst. Trainer is always a panel in the page (below, or above if you picked it); nothing floats.
+  const atPlace = () => { try { const v = localStorage.getItem(AT_PLACE); return MOBILE ? (v === "above" ? "above" : "below") : ["float", "below", "above"].includes(v) ? v : "below"; } catch (_) { return "below"; } };
+  const atPlaceBtns = (pl, words) => '<span class="dk-pl" title="Where the Asst. Trainer sits">' + [["below", "⬇", "Below", "Under the trainer"], ["above", "⬆", "Above", "Above the trainer"], ["float", "🪟", "Float", "The whole board, floating beside the trainer"]].filter((x) => !(MOBILE && x[0] === "float"))
     .map(([k, l, w, t]) => '<button type="button" data-atpl="' + k + '" class="' + (pl === k ? "on" : "") + '" title="' + t + '">' + l + (words ? " " + w : "") + "</button>").join("") + "</span>";
   function atDrag(el, posKey) {
     if (el.dataset.drag) return; el.dataset.drag = "1"; posKey = posKey || AT_POS;
@@ -2302,11 +2322,25 @@
     const html = "✅ Finish training" + txt;
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
   }
+  // 🎯 Phone focus mode on the trainer: just the field and the Asst. Trainer panel, like a training app. Menus, chips,
+  // the inventory and the rest step aside (the ✅ Finish training button stays). Remembered in this browser.
+  const AT_FOCUS = "sbx-at-focus";
+  const atFocusOn = () => { try { return localStorage.getItem(AT_FOCUS) === "1"; } catch (_) { return false; } };
+  function mountFocus() {
+    const ok = MOBILE && isTrainer(), f = ok && atFocusOn();
+    document.documentElement.classList.toggle("sbx-focus", f);
+    const h = ok && document.querySelector("#sbx-dock .dk-h"); if (!h) return;
+    let b = h.querySelector(".dk-focus");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "dk-focus"; h.appendChild(b);
+      b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(AT_FOCUS, atFocusOn() ? "0" : "1"); } catch (_) {} mountFocus(); if (atFocusOn()) window.scrollTo({ top: 0 }); }; }
+    const t = f ? "✕ Exit focus" : "🎯 Focus";
+    if (b.textContent !== t) { b.textContent = t; b.title = f ? "Bring back the menus, cards and inventory" : "Just the trainer and this panel, like a training app"; }
+  }
   function mountAsst() {
     atStyle();
     const onTrainer = isTrainer(), team = tplanTeam();
     document.getElementById("sbx-tplan-btn")?.remove();   // the old floating button
-    if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); return; }
+    if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); mountFocus(); return; }
     document.getElementById("sbx-dock")?.remove(); document.getElementById("sbx-finish")?.remove(); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-atnotes")?.remove(); document.getElementById("sbx-selbug")?.remove(); tbRemove(); document.getElementById("sbx-tb-tab")?.remove(); AT.sess = null;
     // 📋 Training plan in your club page's header, beside the site's Training button
     const hb = document.querySelector("main .th-btns");
@@ -3774,7 +3808,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📌 The player card can float (drag it anywhere) or sit pinned beside the trainer's stadium scoreboard, like SmallCast.
   const AT_SELPL = "sbx-at-selpl";
   // With the side rails on, the card starts pinned to the board (floating, it would sit on the right rail).
-  const atSelPl = () => { try { const v = localStorage.getItem(AT_SELPL); return v === "board" || v === "float" ? v : on("trails") ? "board" : "float"; } catch (_) { return "float"; } };
+  const atSelPl = () => { if (MOBILE) return "inline"; try { const v = localStorage.getItem(AT_SELPL); return v === "board" || v === "float" ? v : on("trails") ? "board" : "float"; } catch (_) { return "float"; } };
   function atPinSel(el) {
     const board = document.querySelector(".stage-wrap .sb"), sw = board && board.closest(".stage-wrap");
     if (!board || !sw) return false;
@@ -3801,8 +3835,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         let P = null; try { P = JSON.parse(localStorage.getItem(AT_SELPOS) || "null"); } catch (_) {}
         if (P && P.x < innerWidth - 120 && P.y < innerHeight - 50) { el.style.left = P.x + "px"; el.style.top = P.y + "px"; el.style.right = "auto"; }
         document.body.appendChild(el);
-      } else { el.dataset.pl = "pin"; el.classList.add("pin"); }
+      } else if (spl === "inline") { el.dataset.pl = "inline"; el.classList.add("inl"); }
+      else { el.dataset.pl = "pin"; el.classList.add("pin"); }
     }
+    // 📱 Phone: the man you tapped shows as a card in the page, right above the Asst. Trainer panel
+    if (spl === "inline") { const dk = document.getElementById("sbx-dock"), mn = document.querySelector(".wrap .main"); if (dk && dk.parentNode) { if (el.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", el); } else if (mn && el.previousElementSibling !== mn) mn.insertAdjacentElement("afterend", el); }
     if (spl === "board" && !atPinSel(el)) { if (el.parentNode !== document.body) { el.style.cssText = ""; el.dataset.bst = ""; document.body.appendChild(el); } }
     const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, Pl = plan[selP.player_id] || {}, f = Pl.focus || [], bud = Pl.budget || {};
     const mine = atSkillsFor(selP), low = Math.min.apply(null, mine.map((x) => x.v)), tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
@@ -4181,6 +4218,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (tbOn) { }
     else if (floating) { if (el.parentNode !== document.body) document.body.appendChild(el); }
     else if (pl === "above") { if (el.nextElementSibling !== main) main.insertAdjacentElement("beforebegin", el); }
+    else if (MOBILE && main.querySelector(":scope > .stage-col")) {   // 📱 phone: right under the field, with the ticket inventory below the panel
+      const sc = main.querySelector(":scope > .stage-col"), sel = document.getElementById("sbx-selbug"), after = sel && sel.parentNode === main && sel.previousElementSibling === sc ? sel : sc;
+      if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el); el.style.gridColumn = "1 / -1"; el.style.width = "auto"; el.style.margin = "12px 0";
+    }
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     const c = PROF[team];
     if (!c) { if (!AT.loading) { AT.loading = true; profileOf(team, 4000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } if (!el.innerHTML) el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span>Reading your club…</span></div>'; return; }
@@ -7352,7 +7393,25 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.querySelectorAll("#sbx-live b, #sbx-live span, #sbx-live div").forEach((t) => { const fs = parseFloat(t.style.fontSize); if (fs && fs < 13.5) t.style.fontSize = "13.5px"; });
       el.querySelectorAll("[data-min]").forEach((b) => { if (b.tagName === "DIV") { b.style.padding = "10px 12px"; b.style.minHeight = "44px"; } });
     }
+    if (MOBILE) appBar(el);
     paintCdn(); liveLift();
+  }
+  // 📱 Phone: the chip row becomes an app-style tab bar across the bottom, with 🧢 Clubs as its first tab
+  function appBar(el) {
+    const row = el.lastElementChild; if (!row) return;
+    const dk = document.getElementById("sbx-mdock");
+    if (dk) row.insertAdjacentHTML("afterbegin", '<button type="button" data-clubs title="Your clubs">🧢</button>');
+    const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
+    [...row.children].forEach((b) => {
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
+      const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
+      b.classList.add("sbx-tab"); b.classList.toggle("on", !!on);
+      b.innerHTML = '<span class="ti">' + ico + '</span><span class="tl">' + lbl + "</span>" + (bd ? '<span class="tb' + (/fde047|253, 224, 71/.test(bd.getAttribute("style")) ? " new" : "") + '">' + esc(bd.textContent) + "</span>" : "") + (su ? '<span class="su" title="Sign-ups open">✍️</span>' : "");
+    });
+    const cb = row.querySelector("[data-clubs]");
+    if (cb) cb.onclick = (e) => { e.stopPropagation(); const o = !dk.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} dk.classList.toggle("open", o); cb.classList.toggle("on", o); };
+    document.documentElement.classList.add("sbx-appbar");
   }
   setTimeout(() => liveRefresh(true), 3000);
   // ⬆️ A newer kit is out: a small banner with the right one-tap update for this edition (once per version; ✕ hides it).

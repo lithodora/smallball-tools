@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.71.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.71.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.71.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.71.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.71.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.71.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (late) · Club Kit 1.71.6
 
 - 📱 **Phone app bar (1.71.6):** the buttons at the bottom are now one tab bar across the screen, like an app: 🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 Tourneys · 💬 Chat, with red counts. Cards open right above it. The separate Clubs button and ⬆ button are gone, and the 🔔 scrolls away with the page instead of floating.
 - 🧢 Fixed: club names on the club cards showed white on white when SmallBall is in its light look.
