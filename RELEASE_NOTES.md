@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Phones (1.73.2):** the Hill, Farm, Tourneys and Chat chips are back at the bottom, right above the team bar (cards open above them). A bigger, brighter **☰ MENU** button.
+- 🏋️ **The trainer on phones gets its own clean header:** a "SmallBall Trainer" banner with your club and ☰ MENU, instead of SmallBall's full menu and the live games bar. While the Send to bar is up, ✅ Finish training steps aside (it's also in the Asst. Trainer panel).
+
 ## December 1, 2026 (overnight) · Club Kit 1.73.1
 
 - 📱 **Asst. Trainer on phones, a better flow (1.73.1):** the skill board is one card per man (all seven skills with labels, today's gains in green, his weakest in amber). Tap a man and a **Send to** bar pops up at the bottom: 😴 Rest, 🏏 Bat, or any position in one tap, no dragging on the small field. ✅ Finish training sits right above the team bar.
