@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.90.2";   // filled in by the build
+  const KIT_VERSION = "1.90.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2173,6 +2173,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.90.3", d: "Dec 1", items: ["🏆 Hitting Derby: while Fun mode is on, the Derby Leaders take the place of the 🎟️ Inventory column in the trainer. Tap 🎟️ to peek at your tickets, and 🏆 Derby leaders brings them back. Turn Fun mode off and your tickets are back."] },
     { v: "1.90.2", d: "Dec 1", items: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close.", "⚾ The Trainer Board's Send board shows ⚾ on the mound, 🏏 On deck and 😴 Rest area."], mob: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close."] },
     { v: "1.90.1", d: "Dec 1", items: ["💪 Hitting Derby: hard hits are worth +10 (was +2) and get called out: \"💪 HARD HIT\" on the scoreboard and \"HARD +N\" over the field. Derby Leaders and its Share post count each man's hard hits."] },
     { v: "1.90.0", d: "Dec 1", items: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."], mob: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card and the Send bar for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."] },
