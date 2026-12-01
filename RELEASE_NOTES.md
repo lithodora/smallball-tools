@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (4) · Club Kit 1.75.3
 
 - 🎨 **New: the Logo Maker (1.75.3):** [slipnsliders.github.io/smallball-tools/logos/maker/](https://slipnsliders.github.io/smallball-tools/logos/maker/). 12 shapes (circle, shield, home plate, ball cap, baseball, badge…), 14 team palettes or your own colors, 11 patterns, 17 emblems (crossed bats, mountains, a turtle stack…), 11 fonts, words around the ring, shine and shadow, 🎲 Surprise me and 8 ready-made looks. On your club page, tap **🎨 Logo maker** next to the logo buttons: it opens with your club's name and colors, and **✅ Use for my club** puts the logo straight on your club. Then tap the glowing **📤 Share with everyone**. (The ready-made badges are now **⚡ Quick logo**.)
 ## December 1, 2026 (3) · Club Kit 1.75.2
