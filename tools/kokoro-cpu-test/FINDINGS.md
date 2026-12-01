@@ -49,6 +49,14 @@ The page stayed smooth throughout (worst timer lag 40 ms). The lines still late 
 * Not yet measured on the PC: the extension *iframe* inside play.smallball.com (the kit's Firefox path and Chrome's fallback),
   8 threads inside the extension, q8 on the PC, and the WebGPU comparison.
 
+### Decision (Lithodora, 2026-12-01)
+
+| Browser | GPU inference | CPU inference |
+|---|---|---|
+| Chrome / Edge / Chromium | Supported where compatible | Candidate for support: fp32, explicit 4 threads |
+| Firefox | Supported where compatible | Disabled |
+| Standard browser voices | Available | Available |
+
 ## Short answer
 
 1. **Yes, the old processor test was starved of threads: it ran on exactly 1.** The kit never sets a thread count, and
