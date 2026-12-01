@@ -35,7 +35,7 @@
   // On unless the kit's ⚙ switch (localStorage "sbx-tnames" = "0") turns it off.
   const TAGS = { box: null, els: new Map(), last: 0 };
   const tagsOn = () => { try { return localStorage.getItem("sbx-tnames") !== "0"; } catch (_) { return true; } };
-  const short = (n) => { const p = String(n || "").replace(/\s*\(P\)|\*\*/g, "").trim().split(/\s+/); return p.length > 1 ? p[0][0] + ". " + p.slice(1).join(" ") : p[0] || ""; };
+  const short = (n) => { const p = String(n || "").replace(/\s*\(P\)|\*\*/g, "").trim().split(/\s+/), pre = p.length > 2 && /^#?\d+$/.test(p[0]) ? p.shift() + " " : ""; return pre + (p.length > 1 ? p[0][0] + ". " + p.slice(1).join(" ") : p[0] || ""); };   // "11 Van Tiffin" -> "11 V. Tiffin"
   function tagFrame(ts) {
     requestAnimationFrame(tagFrame);
     if (ts - TAGS.last < 33) return; TAGS.last = ts;   // ~30 fps is plenty for name tags
