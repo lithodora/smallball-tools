@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.97 |
@@ -16,6 +16,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - Nothing yet.
 
 
+
+## December 1, 2026 (46) · Club Kit 1.92.4
+- 🎯 **ProLeague qualifying shows all your clubs:** the 📍 My clubs filter lists every club of yours with the reason it isn't going up yet (needs 5★, needs more wins, outside the top 500, no good matches yet, or already in a ProLeague). (Club Kit 1.92.4)
 
 ## December 1, 2026 (45) · Club Kit 1.92.3
 - 🏏 **Batting board:** smaller, shows only the man in the batter's box (selected or not) and hides when nobody is batting; − / + buttons size it and it remembers. (Club Kit 1.92.3)
