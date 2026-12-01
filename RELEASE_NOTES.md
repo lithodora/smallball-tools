@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 5) · Club Kit 1.74.3
 
 - 📱 **Fixed: the Send to buttons on the trainer do nothing (1.74.3):** SmallBall's scoreboard style was making them ignore taps. They work now, laid out in two short rows (Rest · Bat · P · C · 1B · 2B, then SS · 3B · LF · CF · RF).
 - 🏋️ **Trainer header (1.74.3):** SmallBall's own logo with TRAINER in SmallBall's lettering.
