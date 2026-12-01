@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.73.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.73.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.73.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 3) · Club Kit 1.74.0
 
 - 📱 **Phone layout, top to bottom (1.74.0):** the ☰ MENU header (or the SmallBall Trainer banner), then the team bar (your club · Play · Train · Plan · Lineup · Log), then on team pages the Squad · Games · Lineup… tabs. All three stay at the top as you scroll. Your Hill, Farm, tournament and chat chips sit at the bottom.
 
