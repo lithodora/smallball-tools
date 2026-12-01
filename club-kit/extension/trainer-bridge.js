@@ -725,4 +725,107 @@
   requestAnimationFrame(funFrame);
   setInterval(() => { try { const D = trainer(); if (D) funHook(D.field); funButton(); } catch (_) {} }, 500);
   window.addEventListener("pagehide", () => { try { if (FUN.recs) cageSave(true); } catch (_) {} });
+  // 🚦 Rep governor: SmallBall's server meters training (config drill_reps_per_sec 6, drill_burst_seconds 30), so the
+  // kit never pushes reps faster than that. It counts the reps the trainer queues (link.queue, rest excluded) and the
+  // kit's extra steps (⏩ Speed, 🌙 Train in Background catch-up) only run while the last second and the last 30 s are
+  // under the limit. SmallBall's own 1× pace is never held back.
+  const GOV = { log: [], link: null };
+  function govHook(D) {
+    const L = D && D.link; if (!L || GOV.link === L || typeof L.queue !== "function") return;
+    const q = L.queue; GOV.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
+  }
+  function govReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = GOV.log.length - 1; i >= 0 && GOV.log[i][0] >= t; i--) n += GOV.log[i][1]; return n; }
+  function spGovOk(perSec, per30) { return govReps(1000) < perSec && govReps(30000) < per30; }
+  // 🤝 One shared limit for all trainer tabs: SmallBall's limit may count the whole account, not each club, so tabs tell
+  // each other their reps (BroadcastChannel "sbx-reps", a worker timer so hidden tabs keep reporting) and ⏩ Speed only
+  // adds steps while all the tabs together are under it. Normal 1× training in any tab is never held back. When Speed is
+  // held back because several clubs are training at once, a gentle nudge pops up (at most once every 10 minutes a tab).
+  const SHR = { id: Math.random().toString(36).slice(2), peers: new Map(), ch: null, w: null, nudged: 0 };
+  function shrPost() { try { const D = trainer(); SHR.ch && SHR.ch.postMessage({ id: SHR.id, club: D ? D.teamId : null, r1: govReps(1000), r30: govReps(30000) }); } catch (_) {} }
+  try {
+    SHR.ch = new BroadcastChannel("sbx-reps");
+    SHR.ch.onmessage = (e) => { const d = e.data || {}; if (!d.id || d.id === SHR.id) return; if (d.bye) SHR.peers.delete(d.id); else SHR.peers.set(d.id, { r1: Number(d.r1) || 0, r30: Number(d.r30) || 0, club: d.club, at: Date.now() }); };
+    try { SHR.w = new Worker(URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},250)"], { type: "text/javascript" }))); SHR.w.onmessage = shrPost; } catch (_) { setInterval(shrPost, 250); }
+    addEventListener("pagehide", () => { try { SHR.ch.postMessage({ id: SHR.id, bye: true }); } catch (_) {} });
+  } catch (_) {}
+  function shrLive() { const t = Date.now() - 2500; for (const [k, p] of SHR.peers) if (p.at < t) SHR.peers.delete(k); return [...SHR.peers.values()]; }
+  function spShareOk(perSec, per30) {
+    if (!spGovOk(perSec, per30)) return false;
+    const ps = shrLive(); if (!ps.length) return true;
+    const r1 = govReps(1000) + ps.reduce((a, p) => a + p.r1, 0), r30 = govReps(30000) + ps.reduce((a, p) => a + p.r30, 0);
+    if (r1 < perSec && r30 < per30) return true;
+    SP.shared = Date.now(); spNudge(ps); return false;
+  }
+  function spNudge(ps) {
+    const D = trainer(), clubs = new Set(ps.filter((p) => p.r30 > 0 && p.club != null).map((p) => String(p.club)));
+    if (D) clubs.add(String(D.teamId));
+    if (clubs.size < 2 || Date.now() - SHR.nudged < 600000 || document.getElementById("sbx-toofast") || !document.body) return;
+    SHR.nudged = Date.now();
+    const box = document.createElement("div"); box.id = "sbx-toofast"; box.setAttribute("role", "status");
+    box.style.cssText = "position:fixed;left:50%;bottom:72px;transform:translateX(-50%);z-index:2147483000;width:min(440px,calc(100vw - 24px));box-sizing:border-box;background:#1e293b;color:#f1f5f9;border:1px solid #f59e0b;border-radius:10px;padding:10px 34px 10px 12px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+    box.innerHTML = "<b>🐢 Easy does it.</b> " + clubs.size + " clubs are training at once. Maybe you had too much too fast. SmallBall only takes so many training reps a second, so ⏩ Speed is sharing that between all your trainer tabs and each one runs slower. Close a tab or drop a speed and one club gets to run at full speed." +
+      '<button type="button" aria-label="Close" style="position:absolute;top:4px;right:6px;background:none;border:0;color:inherit;font-size:16px;line-height:1;cursor:pointer;padding:4px">✕</button>';
+    box.querySelector("button").addEventListener("click", () => box.remove());
+    document.body.appendChild(box); setTimeout(() => box.remove(), 15000);
+  }
+  // ⏩ Trainer Speed (⚙ "speed" hides the button): like the old Deluxe Trainer's speed menu.
+  // Tap to cycle Rational 1× · Silent film comedy 1.5× · Businessman 2× · Star Trek 3× · Insane 5×. Faster only means
+  // the pie gets used sooner: the extra steps are SmallBall's own 16 ms steps, so the same TP buys the same reps and
+  // gains. The governor holds the real pace under ~5 reps a second (under SmallBall's 6): a pitcher-catcher-batter drill
+  // can really run fast, a full field tops out around 1.5–1.7×. Visible tab only (hidden tabs are 🌙 at 1×), silent
+  // extra steps, and it drops back to Rational when the team goes to rest (OUT OF TP), when anyone is picked up or sent
+  // (the drill changes), or when the page reloads. It never starts drills, moves men or finishes training.
+  const SP_LV = [[1, "Rational"], [1.5, "Silent film comedy"], [2, "Businessman"], [3, "Star Trek"], [5, "Insane"]];
+  const SP = { lv: 0, acc: 0, last: 0, extra: 0, base: 0, eff: 1, held: 0, why: "", hooked: null };
+  const spShown = () => { try { return localStorage.getItem("sbx-speed-btn") !== "0"; } catch (_) { return true; } };
+  const spKey = "sbx-speed-lv";   // this tab only, so Chrome reloading a background tab (Memory Saver) keeps the speed
+  function spSave() { try { const D = trainer(); sessionStorage.setItem(spKey, JSON.stringify({ club: D && D.teamId, lv: SP.lv })); } catch (_) {} }
+  function spSet(lv, why) { if (SP.lv === lv) return; SP.lv = lv; spSave(); SP.acc = 0; SP.extra = 0; SP.base = 0; SP.eff = 1; SP.held = 0; SP.why = why || ""; spButton(); }
+  function spHook(f) {
+    // a pick-up (your hands or Send to) = a new drill. Wrap the field's own hold (other kit code may wrap it too, in any order).
+    if (!f || typeof f.hold !== "function" || f.hold.__sbxSp) return;
+    const hold = f.hold, w = function (...a) { if (SP.lv && !(Date.now() < BR.skip)) spSet(0, "the drill changed"); return hold.apply(this, a); };   // the kit putting a 📌 pinned man back is not a new drill
+    w.__sbxSp = true; f.hold = w;
+  }
+  function spFrame(ts) {
+    requestAnimationFrame(spFrame);
+    const w = Math.min(64, ts - (SP.last || ts)); SP.last = ts;
+    const D = trainer();
+    if (D && !SP.restored) { SP.restored = true; try { const r = JSON.parse(sessionStorage.getItem(spKey) || "null"); if (r && r.lv > 0 && r.lv < SP_LV.length && String(r.club) === String(D.teamId)) { SP.lv = r.lv; spButton(); } } catch (_) {} }
+    if (!D || !SP.lv || !spShown() || document.visibilityState !== "visible" || (typeof OT !== "undefined" && OT.paused)) { SP.acc = 0; return; }
+    if (D.field && D.field.resting) { spSet(0, "the team went to rest (OUT OF TP)"); return; }
+    SP.acc = Math.min(SP.acc + w * (SP_LV[SP.lv][0] - 1), 400); SP.base += w;
+    const f = D.field, hooks = (f && f.hooks) || {}, snd = hooks.sound;
+    hooks.sound = () => {};
+    try {
+      while (SP.acc >= 16) {
+        if (!spShareOk(5, 150)) { SP.acc = 0; SP.held = Date.now(); break; }
+        D.step(16); SP.acc -= 16; SP.extra += 16;
+      }
+    } catch (_) {} finally { hooks.sound = snd; }
+    if (SP.base >= 3000) { SP.eff = 1 + SP.extra / SP.base; SP.extra = 0; SP.base = 0; spButton(); }
+  }
+  requestAnimationFrame(spFrame);
+  function spButton() {
+    const have = document.getElementById("sbx-speed");
+    if (!spShown()) { if (have) have.remove(); if (SP.lv) SP.lv = 0; return; }
+    const after = document.getElementById("sbx-bgtrain") || document.getElementById("sbx-keepp") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    if (!after || !after.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-speed"; b.type = "button";
+      b.addEventListener("click", () => spSet((SP.lv + 1) % SP_LV.length, ""));
+    }
+    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    const [x, name] = SP_LV[SP.lv], heldNow = SP.lv && Date.now() - SP.held < 4000;
+    const txt = "⏩ " + name + (SP.lv ? " · " + (heldNow ? SP.eff.toFixed(1) + "×" : x + "×") : "");
+    if (b.textContent !== txt) b.textContent = txt;
+    const v = String(!!SP.lv); if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    const t = "⏩ Trainer Speed: " + name + " (" + x + "×). Tap for the next speed: Rational · Silent film comedy · Businessman · Star Trek · Insane." +
+      " Faster only uses your TP sooner; it doesn't buy more." + (heldNow ? " Holding at about " + SP.eff.toFixed(1) + "× to stay under SmallBall's training limit (about 5 reps a second, shared by all your trainer tabs)." + (Date.now() - (SP.shared || 0) < 4000 ? " Other clubs are training in other tabs right now, so this one gets less." : "") + "" : "") +
+      (!SP.lv && SP.why ? " Back to Rational: " + SP.why + "." : "") + " Drops back to Rational when the team rests or when you pick someone up or send him.";
+    if (b.title !== t) b.title = t;
+  }
+  setInterval(() => { try { const D = trainer(); if (D) { govHook(D); spHook(D.field); } spButton(); } catch (_) {} }, 500);
 })();
