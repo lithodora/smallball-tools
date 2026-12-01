@@ -23,6 +23,15 @@ jobs:
         run: |
           if [ "$GITHUB_REF_TYPE" = "tag" ]; then TAG="$GITHUB_REF_NAME"; else TAG="$(tr -d ' \r\n' < RELEASE_TAG)"; fi
           case "$TAG" in v*) ;; *) echo "RELEASE_TAG must start with v (got '$TAG')"; exit 1;; esac
+          # A run that failed halfway (e.g. GitHub's hourly request limit) leaves a draft behind: clear drafts first.
+          for d in $(gh release list --limit 50 --json tagName,isDraft --jq '.[] | select(.isDraft) | .tagName'); do
+            echo "Removing leftover draft $d"; gh release delete "$d" --yes || true
+          done
           if gh release view "$TAG" >/dev/null 2>&1; then echo "Release $TAG already exists, nothing to do."; exit 0; fi
-          # files only: downloads/SmallBall-Club-Kit/ is the unzipped kit the computer kits update from (its zip is uploaded)
-          find downloads -maxdepth 1 -type f -print0 | xargs -0 gh release create "$TAG" --target "$GITHUB_SHA" --title "SmallBall Tools · $TAG" --notes-file RELEASE_NOTES.md --latest
+          # Only the current files: the latest of each download plus this Club Kit version's numbered copies.
+          # (Older numbered copies stay in downloads/ on main for old links; re-uploading all ~150 of them on every
+          # release used up GitHub's hourly request limit and also broke the website deploys.)
+          V=$(python3 -c "import json;print(json.load(open('club-kit/extension/manifest.json'))['version'])")
+          FILES=$( { find downloads -maxdepth 1 -type f ! -name '*-v[0-9]*'; find downloads -maxdepth 1 -type f -name "*-v$V.*"; } | sort -u )
+          echo "Uploading $(echo "$FILES" | wc -l) files for Club Kit $V"
+          echo "$FILES" | tr '\n' '\0' | xargs -0 gh release create "$TAG" --target "$GITHUB_SHA" --title "SmallBall Tools · $TAG" --notes-file RELEASE_NOTES.md --latest
