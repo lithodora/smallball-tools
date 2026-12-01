@@ -2968,6 +2968,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash #sbx-hl{border-top:3px solid #e11d48;background:repeating-linear-gradient(-45deg,rgba(225,29,72,.06) 0 6px,transparent 6px 14px),linear-gradient(180deg,#24090f,#0d0b12)!important}
 .sbx-dash #sbx-cl{border-top:3px solid #14b8a6;background:radial-gradient(rgba(94,234,212,.07) 1px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,#062120,#0a1118)!important}
 .sbx-dash #sbx-lg-sc h4,.sbx-dash #sbx-lg-sc h4 *{color:#93c5fd}.sbx-dash #sbx-lg h4,.sbx-dash #sbx-lg h4 span{color:#fcd34d}.sbx-dash #sbx-hl h4,.sbx-dash #sbx-hl h4 span{color:#fda4af}.sbx-dash #sbx-cl h4{color:#5eead4}
+.sbx-gut .sc-cards{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.sbx-gut .sc-c{background:rgba(255,255,255,.04);border:1px solid #1e2a44;border-radius:10px;padding:6px 9px 7px}
+.sbx-gut .sc-c.tg{border-color:rgba(250,204,21,.45)}
+.sbx-gut .sc-h{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:10.5px;color:#64748b;min-width:0}
+.sbx-gut .sc-h i{margin-left:auto;font-style:normal;white-space:nowrap}
+.sbx-gut .sc-k{font:900 9.5px system-ui,sans-serif;letter-spacing:.5px;color:#93c5fd;background:rgba(59,130,246,.15);padding:1px 6px;border-radius:5px}
+.sbx-gut .sc-tag{font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sbx-gut .sc-tn{font-weight:800;color:#fde68a!important;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sbx-gut .sc-r{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.5;color:#94a3b8}
+.sbx-gut .sc-r .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbx-gut .sc-r .n a{color:inherit!important;text-decoration:none}
+.sbx-gut .sc-r b{flex:none;font:800 13px ui-monospace,monospace;min-width:18px;text-align:right}
+.sbx-gut .sc-r.w{color:#f8fafc;font-weight:800}.sbx-gut .sc-r.w b{color:#facc15}
 .sbx-gut table.sc-t tr.why td{padding:0 4px 5px!important;border-bottom:1px solid #16213a;font-size:10px;color:#64748b}.sbx-gut tr.why span{font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:999px}.sbx-gut tr.why i{font-style:normal;margin-left:4px}
 .sbx-gut table.sc-t tr:not(.why):not(.tgb) td{border-bottom:0;padding-top:5px}
 .sbx-dash #sbx-tr{border-top:3px solid #8b5cf6;background:radial-gradient(120% 50% at 100% 0%,rgba(139,92,246,.14),transparent 60%),repeating-linear-gradient(45deg,rgba(196,181,253,.035) 0 1px,transparent 1px 10px),linear-gradient(180deg,#160f2e,#0b0c18)!important}
@@ -3708,10 +3720,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return { x, T, s, tag }; }).filter((r) => r.s > 0);
     rated.sort((p, q) => q.s - p.s || String(q.x.finished_at).localeCompare(String(p.x.finished_at)));
     const show = rated.slice(0, 10).sort((p, q) => String(q.x.finished_at).localeCompare(String(p.x.finished_at)));
-    return tourOnAir() + `<h4>📰 Scores that matter to you</h4>` + (show.length ? `<table class="lg-t sc-t">${show.map(({ x, T, tag }) => { const aw = x.away_runs > x.home_runs;
-      const row = `<tr class="${T ? "tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><td class="lg-k">${T ? T.icon : x.kind === "pro" ? "PRO" : "BIG"}</td><td class="${aw ? "w" : ""}">${teamA(x.away_team_id, x.away_name)}</td><td class="lg-sc">${x.away_runs}</td><td class="lg-sc">${x.home_runs}</td><td class="${aw ? "" : "w"}">${teamA(x.home_team_id, x.home_name)}</td></tr>`;
-      return T ? row + `<tr class="tgb" style="${tStyle(T)}"><td colspan="5"><a href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(T.name)}${T.lbl ? " · " + esc(T.lbl) : ""}</a></td></tr>`
-        : row + `<tr class="why"><td></td><td colspan="4"><span>${tag}</span> <i>${esc(new Date(x.finished_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</i></td></tr>`; }).join("")}</table><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
+    return tourOnAir() + `<h4>📰 Scores that matter to you</h4>` + (show.length ? `<div class="sc-cards">${show.map(({ x, T, tag }) => { const aw = x.away_runs > x.home_runs, when = esc(new Date(x.finished_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+      const head = T ? `<a class="sc-tn" href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(String(T.name).replace(/^SBTC\s+/i, ""))}${T.lbl ? " · " + esc(T.lbl) : ""}</a>` : `<span class="sc-k">${x.kind === "pro" ? "PRO" : "BIG"}</span>${tag ? `<span class="sc-tag">${tag}</span>` : ""}`;
+      return `<div class="sc-c${T ? " tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><div class="sc-h">${head}<i>${when}</i></div>` +
+        `<div class="sc-r${aw ? " w" : ""}"><span class="n">${teamA(x.away_team_id, x.away_name)}</span><b>${x.away_runs}</b></div>` +
+        `<div class="sc-r${aw ? "" : " w"}"><span class="n">${teamA(x.home_team_id, x.home_name)}</span><b>${x.home_runs}</b></div></div>`; }).join("")}</div><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
       : `<div class="muted">${LG.at ? "No finals from your corner of SmallBall in the last stretch." : "Loading scores…"}</div>`);
   }
   function lgHtml() {
@@ -8731,8 +8744,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;' + (MOBILE ? "right:-4px" : "left:-6px") + ';padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️' + (MOBILE ? "" : " sign-ups") + '</span>' : "";
     // 🏆 with no tournament cards of yours: the chip just opens the Tournaments page
     const tourChip = by.tour.length ? chip("tour", "🏆", "Tournaments", "#7c2d12", "#fde68a", "#f59e0b", mob ? "" : undefined)
-      : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
-    const cardsBox = cards ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : "";
+      : '<a data-home href="' + (on("tourpage") ? "#/tourneys" : TOURNEY_HOME) + '"' + (on("tourpage") ? "" : ' target="_blank" rel="noopener"') + ' title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
+    // 🏆 the tournament cards open with a way to Tournament Central's home page (every open and played tournament)
+    const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 Tournament Central · all tournaments ▸</a>' : "";
+    const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
     el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + ccChip(pill, badge, mob) + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });

@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏆 **Tournament Central from the 🏆 chip (1.74.1):** open your tournament cards and a **🏆 Tournament Central · all tournaments** button sits on top, straight to the home page. With no tournament cards, the 🏆 chip opens Tournament Central right inside SmallBall.
+- 📰 **Watching a game, the Scores list is tidy (1.74.1):** each final is a little scoreboard card: both clubs on their own line with the full name, the winner bold with a gold score, and the league or tournament and time on top.
+
 ## December 1, 2026 (overnight 3) · Club Kit 1.74.0
 
 - 📱 **Phone layout, top to bottom (1.74.0):** the ☰ MENU header (or the SmallBall Trainer banner), then the team bar (your club · Play · Train · Plan · Lineup · Log), then on team pages the Squad · Games · Lineup… tabs. All three stay at the top as you scroll. Your Hill, Farm, tournament and chat chips sit at the bottom.
