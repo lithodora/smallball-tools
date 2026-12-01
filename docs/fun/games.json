@@ -1,4 +1,4 @@
-{"updated":"2026-12-01T14:35:51.438Z","next":10405,"games":[{"id":8641,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T10:06:14.399Z","runs":[0,5],"sides":[{"id":472459,"name":"No Way","pts":410,"inPlay":33,"scored":12,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
+{"updated":"2026-12-01T17:12:29.675Z","next":10464,"games":[{"id":8641,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T10:06:14.399Z","runs":[0,5],"sides":[{"id":472459,"name":"No Way","pts":410,"inPlay":33,"scored":12,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":707111,"name":"Toronto Raptors","pts":255,"inPlay":62,"scored":8,"bulls":1,"hr":1,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]},
 {"id":8661,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-11-28T11:07:04.710Z","runs":[0,8],"sides":[{"id":500103,"name":"International Space Station","pts":300,"inPlay":37,"scored":9,"bulls":2,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":705700,"name":"Logic","pts":180,"inPlay":56,"scored":6,"bulls":1,"hr":2,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
@@ -271,4 +271,6 @@
 {"id":10351,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-12-01T08:24:48.653Z","runs":[19,3],"sides":[{"id":23456,"name":"Middlecreek Mudhens","pts":340,"inPlay":69,"scored":9,"bulls":1,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}},
 {"id":1256,"name":"REDZ","pts":340,"inPlay":52,"scored":9,"bulls":1,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}}]},
 {"id":10363,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-12-01T10:05:05.374Z","runs":[16,44],"sides":[{"id":19391,"name":"Middlecreek Muddogs","pts":320,"inPlay":75,"scored":8,"bulls":2,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}},
-{"id":1404,"name":"Lewis Flyers","pts":930,"inPlay":114,"scored":21,"bulls":7,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]}]}
+{"id":1404,"name":"Lewis Flyers","pts":930,"inPlay":114,"scored":21,"bulls":7,"hr":0,"best":{"pts":80,"label":"Bullseye 40 ×2"}}]},
+{"id":10407,"park":2,"season":null,"kind":"exhibition","league":null,"at":"2026-12-01T14:38:52.181Z","runs":[11,1],"sides":[{"id":1248,"name":"Cats n Hats","pts":350,"inPlay":52,"scored":9,"bulls":2,"hr":0,"best":{"pts":60,"label":"Bullseye 30 ×2"}},
+{"id":1299,"name":"L A Dodgers","pts":160,"inPlay":39,"scored":6,"bulls":0,"hr":0,"best":{"pts":40,"label":"40 target"}}]}]}
