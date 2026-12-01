@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎁 **Hold the Hill 3.64:** a one-time commish gift: rgbartley gets a free 🧽 Margin Eraser for cashing the one-run-game prop.
+
 - 📱 **Trainer on a phone: one short player panel (1.74.2):** tap a man and a small panel shows right under the field: his name, position and TP, his skills in one row (today's gains in green, his weakest in amber), and the Send to buttons. It stays at the top as you scroll, so it's never hidden behind Finish Training.
 - 📱 **Team page Games on a phone (1.74.2):** each game is one tidy line (result, opponent, time) with its tags and small Watch / Box score buttons under it. No more giant rows.
 - 🔋 **Team page Passive tab on a phone (1.74.2):** the ⚙️ Settings tab is now 🔋 Passive: whether Passive Training is on, the starters' average TP, a warning when they're out of TP, and SmallBall's own switch right below it.
