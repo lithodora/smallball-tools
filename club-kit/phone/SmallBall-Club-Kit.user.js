@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.88.0
+// @version      1.88.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.88.0";   // filled in by the build
+  const KIT_VERSION = "1.88.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1176,9 +1176,9 @@ const SBX_MOBILE = true;
       html.sbx-m .teamhead h1 img.starbadge.head { height: 34px !important; width: auto !important; }
       html.sbx-m .teamhead h1 img.flag.big { height: 18px !important; }
       html.sbx-m #sbx-logo-ctl button { font-size: 11px !important; padding: 2px 8px !important; }
-      html.sbx-m .teamhead .facts { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; scrollbar-width: none; padding-bottom: 2px; margin-top: 6px !important; }
-      html.sbx-m .teamhead .facts::-webkit-scrollbar { display: none; }
-      html.sbx-m .teamhead .facts .fact { flex: none !important; white-space: nowrap !important; }
+      /* the header chips (ID, stars, rank, league, owner…) wrap onto as many rows as they need: no sliding to see them all */
+      html.sbx-m .teamhead .facts { display: flex !important; flex-wrap: wrap !important; overflow: visible !important; gap: 6px !important; padding-bottom: 2px; margin-top: 6px !important; }
+      html.sbx-m .teamhead .facts .fact { flex: 0 1 auto !important; white-space: normal !important; overflow-wrap: anywhere; max-width: 100% !important; box-sizing: border-box; font-size: 12.5px !important; padding: 4px 9px !important; min-height: 0 !important; line-height: 1.3; }
       html.sbx-m .teamhead .th-side { margin-top: 10px !important; }
       html.sbx-m .teamhead .record { display: flex !important; gap: 10px !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
       html.sbx-m .teamhead .record > div b, html.sbx-m .teamhead .record > div strong { font-size: 24px !important; }
@@ -2290,6 +2290,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.88.1", d: "Dec 1", items: [], mob: [], phone: ["🧢 Phones: the chips under a club's name (ID, stars, star rank, league, owner…) now wrap onto as many rows as they need, so you see them all without sliding sideways."] },
     { v: "1.88.0", d: "Dec 1", items: ["🏆 <b>League center on the Season page.</b> Every ProLeague, the BigLeague and every Star League behind one row of buttons, with the whole table (not just the top ten) and each club's ProLeague status: ▲ going up, ▼ dropping, = staying, or heading into the ProLeague. <b>🎯 Qualifying</b> lists every club across SmallBall that would go into the ProLeague if the season ended now, plus the ones close (a few wins short of a winning record, or a winning record but still 4★). Filter by ▲ / ▼ / = / ≈ close / 📍 my clubs, or type any club or owner in 🔎 Find. A yellow ring marks the leagues your clubs are in. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.87.3", d: "Dec 1", items: ["🏆 Hitting Derby: the scoreboard and the Derby Leaders board find the open part of the field, so the Trainer Board and the Asst. Trainer column no longer cover them (scoreboard top left, leaders bottom right)."] },
     { v: "1.87.2", d: "Dec 1", items: ["🏆 The Derby Leaders board moves to the bottom right of the field, under the rest area, so the Asst. Trainer no longer covers it."] },
