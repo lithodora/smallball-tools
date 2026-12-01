@@ -13,7 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🔭 **Club logos in the Team Explorer:** each club's logo (your own, or one another Club Kit user shared) shows in the explorer's list and in the club drawer, in place of the round team-color badge. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in the Team Explorer. (Club Kit 1.93.0)
+- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.93.0)
 
 
 
