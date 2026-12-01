@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -20,6 +20,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - Nothing yet.
 
 
+
+
+## December 1, 2026 (40) · Club Kit 1.90.2
+- 🥚 **Hitting Derby:** the Derby Leaders are a little secret now: tap the Derby scoreboard and they drop open under it.
+- ⚾ **Send board:** ⚾ on the mound, 🏏 On deck and 😴 Rest area on the computer's Trainer Board. (Club Kit 1.90.2)
 
 ## December 1, 2026 (39) · Club Kit 1.90.1
 - 💪 **Hitting Derby, hard hits:** worth +10 (was +2) and called out on the scoreboard and over the field; Derby Leaders and its Share post count each man's hard hits. (Club Kit 1.90.1)

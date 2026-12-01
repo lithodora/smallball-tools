@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.90.1
+// @version      1.90.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.90.1";   // filled in by the build
+  const KIT_VERSION = "1.90.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2291,6 +2291,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.90.2", d: "Dec 1", items: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close.", "⚾ The Trainer Board's Send board shows ⚾ on the mound, 🏏 On deck and 😴 Rest area."], mob: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close."] },
     { v: "1.90.1", d: "Dec 1", items: ["💪 Hitting Derby: hard hits are worth +10 (was +2) and get called out: \"💪 HARD HIT\" on the scoreboard and \"HARD +N\" over the field. Derby Leaders and its Share post count each man's hard hits."] },
     { v: "1.90.0", d: "Dec 1", items: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."], mob: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card and the Send bar for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."] },
     { v: "1.89.0", d: "Dec 1", items: ["🌙 Train in Background also makes up the time when the browser froze the trainer tab anyway: the minutes you were away are played back when you return (up to an hour, under SmallBall's training limit)."], mob: ["🌙 <b>Train in Background</b> and ⏩ <b>Trainer Speed</b> now work on phones and iPads. Your phone puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says \"Catching up\"). Same TP, same gains.", "📌 Pin a man from the Send bar: tap him, then 📌 Pin (a magnet won't move him). 📍 Clear unpins everyone."], ipad: ["🌙 <b>Train in Background</b> and ⏩ <b>Trainer Speed</b> now work on the iPad. Safari puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says \"Catching up\"). Same TP, same gains."] },
@@ -5235,7 +5236,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const at = {}; roster.forEach((p) => { if (p.position) at[p.position] = p; });
       const nm = selP ? atShort(tidyNm(selP.name)) : "him";
       const spot = (k) => { const [x, y] = TB_FIELD[k], deck = k === "BOX", rest = k === "REST", who = at[k], w = deck || rest ? 150 : 104;
-        const lab = deck ? "On deck" : rest ? "Rest area" : k === "P" ? "P" : k, sub = deck ? "bats next" : rest ? "sit him out" : who ? atShort(tidyNm(who.name)) : "open";
+        const lab = deck ? "🏏 On deck" : rest ? "😴 Rest area" : k === "P" ? "⚾ P" : k, sub = deck ? "bats next" : rest ? "sit him out" : who ? atShort(tidyNm(who.name)) : "open";
         const tt = selP ? (selP.position === k ? nm + " is here" : "Send " + nm + " to " + lab + (who && !deck && !rest ? " (swaps with " + atShort(tidyNm(who.name)) + ")" : "")) : "Pick a man first";
         return '<g class="sp' + (deck ? " deck" : rest ? " rest" : "") + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '"><title>' + esc(tt) + '</title><rect x="' + (x - w / 2) + '" y="' + (y - 27) + '" width="' + w + '" height="54" rx="10"/>' +
           '<text class="k" x="' + x + '" y="' + y + '">' + esc(lab) + "</text></g>"; };
@@ -11986,12 +11987,12 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       h = FUN.hud = document.createElement("div"); h.id = "sbx-cage";
       h.style.cssText = "position:fixed;left:8px;top:8px;z-index:9990;max-width:calc(100% - 16px);font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:linear-gradient(180deg,#0b2545,#06182e);border:3px solid #f97316;border-radius:14px;padding:5px 12px 6px;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(250,204,21,.35);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden";
       h.title = "⚾ Hitting Derby: tap for the leaders and a brag card";
-      h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.open = !FUN.open; funPanel(D); });
+      h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.lbShow = !FUN.lbShow; FUN.lbAt = 0; if (!FUN.lbShow && FUN.open) { FUN.open = false; funPanel(D); } });   // 🥚 the Derby Leaders only open from here
       if (getComputedStyle(host).position === "static") host.style.position = "relative";
       document.body.appendChild(h);   // fixed, so it can steer clear of the Trainer Board and the side boards
     }
     const f = D.field;
-    const head = `<div style="font:900 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fdba74;text-align:center;margin-bottom:4px">⚾ HITTING DERBY ⚾</div>`;
+    const head = `<div style="font:900 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fdba74;text-align:center;margin-bottom:4px">⚾ HITTING DERBY ⚾ <span style="opacity:.45;letter-spacing:0">${FUN.lbShow ? "▴" : "▾"}</span></div>`;
     const put = (html) => { if (h.innerHTML !== html) h.innerHTML = html; };
     if (f.abat) { put(head + `<div style="color:#fde68a;text-align:center">A-Bat is on: the Derby scores the wood bat. Turn A-Bat off to play.</div>`); return; }
     const bat = (f.men || []).find((m) => m.spot === "BOX" && !m.gone);
@@ -12021,8 +12022,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (fr) {
       const L = fr.left + 8 + "px", T = fr.top + 8 + "px", MW = Math.max(160, fr.right - fr.left - 16) + "px";   // top left of the open field, so the HITTING DERBY banner stays in view
       if (h.style.left !== L) h.style.left = L; if (h.style.top !== T) h.style.top = T; if (h.style.maxWidth !== MW) h.style.maxWidth = MW;
-      if (FUN.lb) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px"; if (FUN.lb.style.right !== R) FUN.lb.style.right = R; if (FUN.lb.style.bottom !== B) FUN.lb.style.bottom = B; }
-      if (FUN.panel) { const PT = h.getBoundingClientRect().bottom + 6 + "px"; if (FUN.panel.style.left !== L) FUN.panel.style.left = L; if (FUN.panel.style.top !== PT) FUN.panel.style.top = PT; }
+      const HB = h.getBoundingClientRect().bottom;
+      if (FUN.lb) { const LT = HB + 6 + "px"; if (FUN.lb.style.left !== L) FUN.lb.style.left = L; if (FUN.lb.style.top !== LT) FUN.lb.style.top = LT; }
+      if (FUN.panel) { const PT = (FUN.lb && FUN.lb.isConnected ? FUN.lb.getBoundingClientRect().bottom : HB) + 6 + "px"; if (FUN.panel.style.left !== L) FUN.panel.style.left = L; if (FUN.panel.style.top !== PT) FUN.panel.style.top = PT; }
     }
   }
   // The open part of the field: the stage minus the kit's Trainer Board (#sbx-tb, across the top) and side boards
@@ -12043,7 +12045,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (f.right - f.left < 120 || f.bottom - f.top < 80) return { left: S.left, top: S.top, right: S.right, bottom: S.bottom };
     return f;
   }
-  // 🏆 Derby Leaders: this practice's leaderboard, always on the field (bottom right, under the rest area),
+  // 🏆 Derby Leaders (🥚 an easter egg: it only opens from a tap on the Derby scoreboard, and drops open under it),
   // with 📋 Share (copies it for Discord) and ↺ New derby. Only this practice: nothing is kept long term here.
   function derbyRows() {
     return [...FUN.sess.values()].filter((x) => x.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || b.rpts - a.rpts || b.pts - a.pts);
@@ -12056,6 +12058,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     return [`⚾ **Hitting Derby** · ${club} · ${day}`, ...(lines.length ? lines : ["(nobody has swung yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
   }
   function derbyBoard(D, host) {
+    if (!FUN.lbShow) { if (FUN.lb) { FUN.lb.remove(); FUN.lb = null; } return; }
     let el = FUN.lb;
     if (!el || !el.isConnected) {
       el = FUN.lb = document.createElement("div"); el.id = "sbx-derby-lb";
@@ -12065,7 +12068,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         const a = e.target.closest("[data-d]"); if (!a) return;
         const c = a.getAttribute("data-d");
         if (c === "new") { FUN.sess = new Map(); FUN.marks = []; FUN.last = null; FUN.lbAt = 0; return; }
-        if (c === "min") { FUN.lbMin = !FUN.lbMin; FUN.lbAt = 0; return; }
+        if (c === "min") { FUN.lbShow = false; FUN.lbAt = 0; if (FUN.open) { FUN.open = false; funPanel(D); } derbyBoard(D, host); return; }
+        if (c === "rec") { FUN.open = !FUN.open; funPanel(D); return; }
         if (c === "share") {
           const t = derbyCard(D), done = () => { a.textContent = "✅ Copied"; FUN.lbHold = Date.now() + 1800; };
           const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (_) {} ta.remove(); };
@@ -12076,16 +12080,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     }
     if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
     const fr = derbyFree(), narrow = fr ? fr.right - fr.left < 760 : host.clientWidth < 760;
-    el.style.cssText = "position:fixed;z-index:9990;right:" + (el.style.right || "8px") + ";bottom:" + (el.style.bottom || "8px") + ";" + (narrow ? "width:min(270px,62vw);font-size:10.5px" : "width:270px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
+    el.style.cssText = "position:fixed;z-index:9990;left:" + (el.style.left || "8px") + ";top:" + (el.style.top || "8px") + ";" + (narrow ? "width:min(270px,62vw);font-size:10.5px" : "width:270px;font-size:11.5px") +   // drops open under the Derby scoreboard
       ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
     const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
     const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
-    let html = `<div style="display:flex;align-items:center;gap:6px"><b style="color:#fdba74;letter-spacing:.1em;font-size:10.5px">🏆 DERBY LEADERS</b><span style="opacity:.6;font-size:9.5px">this practice</span><span data-d="min" title="${FUN.lbMin ? "Show" : "Fold"} the leaders" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">${FUN.lbMin ? "▸" : "▾"}</span></div>`;
-    if (!FUN.lbMin) {
+    let html = `<div style="display:flex;align-items:center;gap:6px"><b style="color:#fdba74;letter-spacing:.1em;font-size:10.5px">🏆 DERBY LEADERS</b><span style="opacity:.6;font-size:9.5px">this practice</span><span data-d="min" title="Close the leaders (tap the scoreboard to open them again)" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span></div>`;
+    {
       if (!rows.length) html += `<div style="opacity:.75;margin:4px 0 2px">Nobody has swung yet. Best round of ${CAGE.round} swings wins.</div>`;
       else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HARD</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
         rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hard || ""}</td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
-      html += `<div style="display:flex;gap:6px;margin-top:5px"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New derby</button></div>`;
+      html += `<div style="display:flex;gap:6px;margin-top:5px"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New derby</button><button type="button" data-d="rec" style="${btn}" title="Club records kept on this device, and the club brag card">📜 Records</button></div>`;
     }
     if (el.innerHTML !== html) el.innerHTML = html;
   }
