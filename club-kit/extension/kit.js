@@ -823,8 +823,6 @@
       #sbx-tsec::-webkit-scrollbar { display: none; }
       #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
       #sbx-tsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
-      html[data-sbx-tsec="stat"] main > [data-sbxsec]:not([data-sbxsec="stat"]) { display: none !important; }
-      html:not([data-sbx-tsec="stat"]) main > #sbx-tstat { display: none !important; }
       html[data-sbx-tsec="squad"] main > [data-sbxsec]:not([data-sbxsec="squad"]) { display: none !important; }
       html[data-sbx-tsec="games"] main > [data-sbxsec]:not([data-sbxsec="games"]) { display: none !important; }
       html[data-sbx-tsec="lineup"] main > [data-sbxsec]:not([data-sbxsec="lineup"]) { display: none !important; }

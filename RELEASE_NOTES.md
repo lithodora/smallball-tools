@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📊 **Club info in the team header (1.74.9):** on a phone, the big card at the top of your club's page now carries the quick-card goodies: stars to the next tier, Junior outlook, Passive, TP and when starters and bench are full, train times, good matches, runs a game, today, streak and form. (Replaces the Status tab from 1.74.8.)
 ## December 1, 2026 (overnight 10) · Club Kit 1.74.8
 
 - 📊 **Status tab on your team pages (1.74.8):** on a phone, each of your clubs' pages opens on a 📊 Status tab with everything from its quick card: stars and tier, TP and when the bench and team are full, train times, good matches, records and streaks.
