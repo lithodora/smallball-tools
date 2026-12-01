@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.79.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.79.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.79.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.79.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.79.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.79.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (20) · Club Kit 1.79.2
+- 🏋️ **Fix: the Training link in SmallBall's top menu** now opens the trainer for the club whose page you're on. It could open a different club when that club's trainer was already open in another tab. (Club Kit 1.79.2)
 
 ## December 1, 2026 (19) · Club Kit 1.79.1
 - 🧹 **A tidy-up pass on every page** (from a full look at every SmallBall page, computer and phone, in Dark and Light): the kit's My SBTC, Hill and Tournaments menu links stay on one line, and on windows under about 1180px wide the floating 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings buttons shrink to their icons (point at one for its full name) so they cover less of the page. (Club Kit 1.79.1)

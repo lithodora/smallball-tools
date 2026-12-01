@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.79.1";   // filled in by the build
+  const KIT_VERSION = "1.79.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2019,6 +2019,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.79.2", d: "Dec 1", items: ["🏋️ Fix: the Training link in SmallBall's top menu now opens the trainer for the club whose page you're on. It could open a different club when that club's trainer was already open in another tab."] },
     { v: "1.79.1", d: "Dec 1", items: ["🧹 A tidy-up pass on every page: the kit's My SBTC, Hill and Tournaments menu links stay on one line on narrower windows, and on windows under about 1180px wide the floating 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings buttons shrink to their icons (point at one for its full name) so they cover less of the page.", "🌙 The game player page gets your SmallBall look too: Dark mode carries over and its header no longer runs off the right edge on narrower windows.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Skills · Stats · Pitching switch and Good matches only on SmallBall's blue section headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number too: 11 V. Tiffin (was 1. Van Tiffin)."], ipad: ["🌙 The game player page gets your SmallBall look too: Dark mode carries over and its header no longer runs off the right edge on narrower windows.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Skills · Stats · Pitching switch and Good matches only on SmallBall's blue section headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number too: 11 V. Tiffin (was 1. Van Tiffin)."], mob: ["📱 Phones: the trainer's buttons (A-Bat, Field Balls, Don't Chase Balls…) sit on tidy rows instead of breaking words in half, and the trainer follows your Dark mode.", "📱 Phones: on the Squad heading, Skills · Stats · All · Pitching is one neat row with Good matches only under it.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Squad switches on SmallBall's blue headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number: 11 V. Tiffin (was 1. Van Tiffin)."] },
     { v: "1.79.0", d: "Dec 1", mob: [], items: ["🌙 <b>Train in Background</b>: a new button in the trainer, beside Don't Chase Balls. Turn it on and the drill you set up keeps going while the tab is hidden or the window is minimized (browsers normally freeze it), at the normal pace and quietly, until TP runs out. It never starts drills, moves men or finishes training. In Chrome, add play.smallball.com to Settings → Performance → \"Always keep these sites active\" so Memory Saver doesn't unload the tab."] },
     { v: "1.78.0", d: "Dec 1", items: ["😴 <b>Tired men stay resting</b> in the trainer: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area instead of walking back out to stand at their posts. 📌 Pinned men who are resting always stay put now.", "🪑 <b>Replaced Man Rests</b>: a new button beside Don't Chase Balls. Turn it on and when you put a man on a spot (your drag or Send to), the man he replaces goes to the rest area instead of running to the spot your man left, so sending your catcher to the mound no longer turns your pitcher into the catcher. Both are in ⚙ → 🏋️ Training."] },
@@ -9770,6 +9771,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => document.documentElement.classList.toggle("sbx-gc", (MOBILE || TABLET) && on("sqcards")));
       // 🏷️ the trainer's name tags read this switch (the helper inside the trainer page draws them)
       safe(() => { const v = on("tnames") ? "1" : "0"; if (localStorage.getItem("sbx-tnames") !== v) localStorage.setItem("sbx-tnames", v); });
+      // 🏋️ SmallBall's top-menu Training link opens "the club you opened last" (localStorage sb.team), which every tab
+      // shares, so with another club's trainer open elsewhere it could open the wrong club. On your own team page it
+      // now always opens that club's trainer.
+      safe(() => { const m = /^#\/team\/(\d+)/.exec(location.hash), a = document.getElementById("nav-training"); if (m && a && ownIds().has(m[1])) { const h = "/training?team=" + m[1]; if (a.getAttribute("href") !== h) a.setAttribute("href", h); } });
       // 🚫 Don't Chase Balls: this ⚙ switch shows or hides the trainer button (the button itself turns the drill rule on and off)
       safe(() => { const v = on("nochase") ? "1" : "0"; if (localStorage.getItem("sbx-nochase-btn") !== v) localStorage.setItem("sbx-nochase-btn", v); });
       safe(() => { const v = on("bumprest") ? "1" : "0"; if (localStorage.getItem("sbx-bumprest-btn") !== v) localStorage.setItem("sbx-bumprest-btn", v); });
