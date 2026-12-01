@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.72.1
+// @version      1.73.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.72.1";   // filled in by the build
+  const KIT_VERSION = "1.73.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -170,7 +170,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -776,6 +776,70 @@ const SBX_MOBILE = true;
       #sbx-set .s-sw.on { border-color: #facc15; }
       #sbx-set .s-palc label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
       #sbx-set .s-palc input[type=color] { width: 38px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
+      /* 📱 App layout v2: team bar at the bottom, status chips under the header, ☰ menu, team page in sections */
+      html.sbx-tbar-on body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-appbar #sbx-live { position: static !important; width: auto !important; margin: 6px 8px 2px !important; flex-direction: column-reverse !important; gap: 6px !important; z-index: auto !important; }
+      html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 !important; }
+      html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-start !important; gap: 6px !important; padding: 0 0 2px !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      html.sbx-appbar #sbx-live > div:last-child::-webkit-scrollbar { display: none; }
+      html.sbx-appbar #sbx-live > div:last-child > * { flex: none !important; max-width: none !important; flex-direction: row !important; gap: 5px !important; min-height: 34px !important; padding: 5px 12px !important; border-radius: 999px !important; background: var(--panel-2, #1e293b) !important; border: 1px solid var(--line, #334155) !important; color: var(--ink, #e5e7eb) !important; }
+      html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 15px; }
+      html.sbx-appbar #sbx-live .sbx-tab .tl { font-size: 12.5px; }
+      html.sbx-appbar #sbx-live .sbx-tab .tb, html.sbx-appbar #sbx-live .sbx-tab .su { position: static; top: auto; left: auto; right: auto; }
+      html.sbx-appbar #sbx-live .sbx-tab.on { background: rgba(250,204,21,.16) !important; border-color: #facc15 !important; color: #fde68a !important; }
+      html.sbx-tbar-on #sbx-mdock { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tbar-on #sbx-mdock .pill { display: none !important; }
+      #sbx-tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482992; display: flex; align-items: stretch; gap: 2px; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); background: rgba(9,14,26,.97); border-top: 1px solid #1e293b; box-shadow: 0 -6px 18px rgba(0,0,0,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      #sbx-tbar > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border: 0; background: none; color: #cbd5e1; text-decoration: none; border-radius: 12px; cursor: pointer; padding: 3px 1px; font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-tbar .ti { font-size: 20px; line-height: 1; }
+      #sbx-tbar .tl { font: 800 10.5px/1.15 system-ui, -apple-system, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-tbar .club { flex: 1.45 1 0; background: rgba(255,255,255,.06); border: 1px solid #334155; color: #f8fafc; }
+      #sbx-tbar .club .ti img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; display: block; }
+      #sbx-tbar .on { color: #fde68a; background: rgba(250,204,21,.12); }
+      html.sbx-focus #sbx-tbar { display: none !important; }
+      html.sbx-tbar-on .teamhead .th-btns { display: none !important; }
+      html.sbx-tbar-on #who .clubchip { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; min-width: 0 !important; }   /* the team bar shows (and switches) your club */
+      html.sbx-tbar-on #sbx-menubtn { margin-left: auto; }
+      html.sbx-m main > h2 { min-height: 0 !important; padding: 10px 12px !important; font-size: 19px !important; margin: 8px 0 !important; }
+      html.sbx-m .teamhead .record > div { min-width: 0; }
+      html.sbx-m .teamhead .record > div > :first-child { font-size: 22px !important; white-space: nowrap !important; }
+      /* ☰ the SmallBall menu as one button and a sheet of big tiles */
+      html.sbx-m.sbx-menu-on #nav, html.sbx-m.sbx-menu-on #who .who-out { display: none !important; }
+      #sbx-menubtn { order: 3; flex: none; border: 1px solid var(--line, #334155); background: var(--panel-2, #1e293b); color: var(--ink, #e5e7eb); border-radius: 12px; padding: 7px 11px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-menu { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+      #sbx-menu .mp { position: absolute; left: 8px; right: 8px; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.6); font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-menu .mh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .5px; }
+      #sbx-menu .mh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; padding: 8px 12px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-menu .mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      #sbx-menu .mg button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px; border-radius: 14px; border: 1px solid #263248; background: #111a2e; color: inherit; font: 800 12.5px/1.15 system-ui, sans-serif; cursor: pointer; }
+      #sbx-menu .mg button i { font-style: normal; font-size: 24px; line-height: 1; }
+      #sbx-menu .mg button.on { border-color: #facc15; background: rgba(250,204,21,.1); color: #fde68a; }
+      #sbx-menu .ms { display: flex; gap: 8px; margin-top: 10px; }
+      #sbx-menu .ms button { flex: 1; border: 1px solid #334155; background: none; color: #cbd5e1; border-radius: 12px; padding: 10px; font: 700 12.5px/1 system-ui, sans-serif; cursor: pointer; }
+      /* 🧢 team page on phones: a tidy header and one section at a time */
+      html.sbx-m .teamhead { display: block !important; }
+      html.sbx-m .teamhead h1 { font-size: 26px !important; display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px !important; }
+      html.sbx-m .teamhead h1 img.sbx-logo-head { height: 40px !important; width: auto !important; }
+      html.sbx-m .teamhead h1 img.starbadge.head { height: 34px !important; width: auto !important; }
+      html.sbx-m .teamhead h1 img.flag.big { height: 18px !important; }
+      html.sbx-m #sbx-logo-ctl button { font-size: 11px !important; padding: 2px 8px !important; }
+      html.sbx-m .teamhead .facts { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; scrollbar-width: none; padding-bottom: 2px; margin-top: 6px !important; }
+      html.sbx-m .teamhead .facts::-webkit-scrollbar { display: none; }
+      html.sbx-m .teamhead .facts .fact { flex: none !important; white-space: nowrap !important; }
+      html.sbx-m .teamhead .th-side { margin-top: 10px !important; }
+      html.sbx-m .teamhead .record { display: flex !important; gap: 10px !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
+      html.sbx-m .teamhead .record > div b, html.sbx-m .teamhead .record > div strong { font-size: 24px !important; }
+      #sbx-tsec { position: sticky; top: 0; z-index: 40; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 2px; margin: 4px 0 6px; background: var(--bg, #0c1222); }
+      #sbx-tsec::-webkit-scrollbar { display: none; }
+      #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
+      #sbx-tsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
+      html[data-sbx-tsec="squad"] main > [data-sbxsec]:not([data-sbxsec="squad"]) { display: none !important; }
+      html[data-sbx-tsec="games"] main > [data-sbxsec]:not([data-sbxsec="games"]) { display: none !important; }
+      html[data-sbx-tsec="lineup"] main > [data-sbxsec]:not([data-sbxsec="lineup"]) { display: none !important; }
+      html[data-sbx-tsec="parks"] main > [data-sbxsec]:not([data-sbxsec="parks"]) { display: none !important; }
+      html[data-sbx-tsec="inv"] main > [data-sbxsec]:not([data-sbxsec="inv"]) { display: none !important; }
+      html[data-sbx-tsec="ach"] main > [data-sbxsec]:not([data-sbxsec="ach"]) { display: none !important; }
+      html[data-sbx-tsec="set"] main > [data-sbxsec]:not([data-sbxsec="set"]) { display: none !important; }
       /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
       [id^="sbx-"] .card h3 > .nm { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; }   /* the page can scroll clear of the chips and the Clubs button */
       #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
@@ -6331,7 +6395,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // stats), instead of a table you scroll sideways. 🃏 Cards / 📋 Table switch above it, remembered on this device.
   const PC_KEY = "sbx-pcards";
   function playerCards(t) {
-    const host = t.closest(".scroll") || t, want = MOBILE && (() => { try { return localStorage.getItem(PC_KEY) !== "0"; } catch (_) { return true; } })();
+    const host = t.closest(".scroll") || t, want = MOBILE && (() => { try { return localStorage.getItem(PC_KEY) !== "0" && localStorage.getItem("sbx-squad-view") !== "recap"; } catch (_) { return true; } })();
     let bar = document.getElementById("sbx-pc-bar"), box = document.getElementById("sbx-pcards");
     const H = document.documentElement;
     if (!MOBILE) { bar?.remove(); box?.remove(); H.classList.remove("sbx-pc-on"); return; }
@@ -8509,7 +8573,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     P.querySelector(".cc-err").textContent = CC.err || "";
     if (stick || !P.dataset.painted) { L.scrollTop = L.scrollHeight; P.dataset.painted = "1"; }
     const live = document.getElementById("sbx-live"), row = live && live.lastElementChild;
-    P.style.bottom = (row ? Math.round(window.innerHeight - row.getBoundingClientRect().top + 8) : 70) + "px";
+    if (row && document.documentElement.classList.contains("sbx-appbar")) { const t = Math.max(8, Math.round(row.getBoundingClientRect().bottom + 8)); P.style.top = t + "px"; P.style.bottom = "auto"; P.style.height = "min(520px, calc(100vh - " + (t + 84) + "px))"; }
+    else { P.style.top = ""; P.style.bottom = (row ? Math.round(window.innerHeight - row.getBoundingClientRect().top + 8) : 70) + "px"; }
   }
   function mountLive() {
     if (!on("live")) return;
@@ -8592,12 +8657,107 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (MOBILE) appBar(el);
     paintCdn(); liveLift();
   }
+  // 📱 App layout v2 (phones): a team bar at the bottom (your club, then ▶ Play · 🏋️ Train · 📋 Plan · 🧢 Lineup · 📜 Log),
+  // the SmallBall menu behind one ☰ button, and the team page shown one section at a time.
+  const TSEC_KEY = "sbx-tsec";
+  const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "⚙️ Settings"]];
+  const tsecGet = () => { try { return localStorage.getItem(TSEC_KEY) || "squad"; } catch (_) { return "squad"; } };
+  function tsecSet(k) { try { localStorage.setItem(TSEC_KEY, k); } catch (_) {} if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
+  function teamSections() {
+    const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
+    if (!MOBILE || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.getElementById("sbx-tsec")?.remove(); return; }
+    const keyOf = (t) => /squad/i.test(t) ? "squad" : /games/i.test(t) ? "games" : /lineup/i.test(t) ? "lineup" : /stadium/i.test(t) ? "parks" : /inventory/i.test(t) ? "inv" : /achievement/i.test(t) ? "ach" : /setting/i.test(t) ? "set" : "";
+    let cur = "", have = new Set();
+    [...main.children].forEach((c) => {
+      if (c.id === "sbx-tsec" || c === head || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
+      if (c.tagName === "H2") cur = keyOf(c.textContent) || cur;
+      if (cur) { if (c.dataset.sbxsec !== cur) c.dataset.sbxsec = cur; have.add(cur); }
+    });
+    let bar = document.getElementById("sbx-tsec");
+    if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const top = bar.getBoundingClientRect().top + window.scrollY - 4; if (window.scrollY > top) window.scrollTo({ top }); }); }
+    let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
+    const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
+    if (document.documentElement.getAttribute("data-sbx-tsec") !== k) document.documentElement.setAttribute("data-sbx-tsec", k);
+  }
+  function tbarTeam() {
+    if (isTrainer()) { const q = Number(new URLSearchParams(location.search).get("team") || 0); if (q) return q; }
+    const m = /^#\/team\/(\d+)/.exec(location.hash); if (m && ownIds().has(m[1])) return Number(m[1]);
+    const sel = document.getElementById("who-team"); if (sel && Number(sel.value)) return Number(sel.value);
+    try { return Number(localStorage.getItem("sb.team") || 0) || 0; } catch (_) { return 0; }
+  }
+  function tbarGoTeam(team, then) {
+    const want = "#/team/" + team, sel = document.getElementById("who-team");
+    if (isTrainer()) { location.href = "/" + want; return; }
+    if (sel && sel.value !== String(team)) { sel.value = String(team); sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    if (location.hash !== want) location.hash = want;
+    let n = 0; const wait = () => { if (document.querySelector("main .teamhead") && location.hash === want) { setTimeout(then, 250); return; } if (++n < 40) setTimeout(wait, 150); }; wait();
+  }
+  function mountTbar() {
+    let bar = document.getElementById("sbx-tbar");
+    const team = MOBILE && on("tabs") ? tbarTeam() : 0;
+    if (!team) { bar?.remove(); document.documentElement.classList.remove("sbx-tbar-on"); return; }
+    const sel = document.getElementById("who-team"), opt = sel && [...sel.options].find((o) => Number(o.value) === team);
+    const name = ((opt && opt.textContent) || (PROF[team] && PROF[team].data && PROF[team].data.name) || "Club " + team).replace(/\s*-XsT-\s*$/, "").trim();
+    const lg = (typeof logoSrc === "function" && logoSrc(team)) || "";
+    const dk = document.getElementById("sbx-mdock"), dOpen = !!(dk && dk.classList.contains("open"));
+    const onTrn = isTrainer(), onPlay = /^#\/games/.test(location.hash), sec = document.documentElement.getAttribute("data-sbx-tsec");
+    const key = [team, name, lg, dOpen, onTrn, onPlay, sec].join("|");
+    if (!bar) { bar = document.createElement("nav"); bar.id = "sbx-tbar"; document.body.appendChild(bar);
+      bar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tb]"); if (!b) return; const t = tbarTeam(); if (!t) return;
+        const k = b.dataset.tb;
+        if (k === "club") { e.preventDefault(); const d = document.getElementById("sbx-mdock"); if (d) { const o = !d.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} d.classList.toggle("open", o); } else tbarGoTeam(t, () => {}); bar.dataset.k = ""; mountTbar(); }
+        else if (k === "play") { e.preventDefault(); goPlay(t); }
+        else if (k === "lineup") { e.preventDefault(); tsecSet("lineup"); tbarGoTeam(t, () => { tsecSet("lineup"); const x = document.getElementById("sbx-tsec") || document.getElementById("t-lineup"); if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - 4, behavior: "smooth" }); }); }
+        else if (k === "log") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const g = document.createElement("button"); g.dataset.atlog = String(t); g.style.display = "none"; document.body.appendChild(g); g.click(); g.remove(); }); }
+      });
+    }
+    document.documentElement.classList.add("sbx-tbar-on");
+    if (bar.dataset.k === key) return; bar.dataset.k = key;
+    const it = (k, ico, l, cls, extra) => '<button type="button" data-tb="' + k + '" class="' + (cls || "") + '"' + (extra || "") + '><span class="ti">' + ico + '</span><span class="tl">' + l + "</span></button>";
+    bar.innerHTML = it("club", lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢", esc(name) + " " + (dOpen ? "▾" : "▴"), "club" + (dOpen ? " on" : ""), ' title="Your clubs: switch club, club cards"') +
+      it("play", "▶️", "Play", onPlay ? "on" : "") +
+      '<a data-tb="train" class="' + (onTrn ? "on" : "") + '" href="/training?team=' + team + '" title="Open the trainer for this club"><span class="ti">🏋️</span><span class="tl">Train</span></a>' +
+      '<button type="button" data-tb="plan" data-atplan="' + team + '" title="Plan this club\'s training"><span class="ti">📋</span><span class="tl">Plan</span></button>' +
+      it("lineup", "🧩", "Lineup", sec === "lineup" ? "on" : "") + it("log", "📜", "Log", "");
+  }
+  function mountMenu() {
+    const H = document.documentElement, wrap = document.querySelector("header.top .wrap"), nav = document.getElementById("nav");
+    let b = document.getElementById("sbx-menubtn");
+    if (!MOBILE || !wrap || !nav) { b?.remove(); H.classList.remove("sbx-menu-on"); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-menubtn"; b.textContent = "☰ Menu"; b.title = "SmallBall menu"; b.onclick = openMenu; }
+    if (b.parentNode !== wrap) wrap.appendChild(b);
+    H.classList.add("sbx-menu-on");
+  }
+  function openMenu() {
+    document.getElementById("sbx-menu")?.remove();
+    const nav = document.getElementById("nav"); if (!nav) return;
+    const ICON = { team: "🧢", training: "🏋️", games: "⚾", season: "📅", community: "👥", shop: "🛒", "my sbtc": "🎟️", hill: "⛰️", tournaments: "🏆", explorer: "🧭" };
+    const links = [...nav.querySelectorAll("a")].filter((a) => a.textContent.trim());
+    const m = document.createElement("div"); m.id = "sbx-menu";
+    m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="mg">' +
+      links.map((a, i) => { const t = a.textContent.trim(); return '<button type="button" data-ml="' + i + '" class="' + (a.classList.contains("on") ? "on" : "") + '"><i>' + (ICON[t.toLowerCase()] || "•") + "</i>" + esc(t) + "</button>"; }).join("") +
+      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
+      '</div><div class="ms">' + (document.querySelector("#who a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector("#who button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
+    document.body.appendChild(m);
+    const close = () => m.remove();
+    m.addEventListener("click", (e) => {
+      if (e.target === m || e.target.closest("[data-mx]")) return close();
+      const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
+      if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
+      if (e.target.closest("[data-mchat]")) { close(); ccToggle(); return; }
+      if (e.target.closest("[data-macct]")) { close(); document.querySelector("#who a.who-out")?.click(); return; }
+      if (e.target.closest("[data-mout]")) { close(); (document.querySelector("#who button.who-out") || document.getElementById("who-out"))?.click(); }
+    });
+  }
   // 📱 Phone: the chip row becomes an app-style tab bar across the bottom, with 🧢 Clubs as its first tab
   function appBar(el) {
     const row = el.lastElementChild; if (!row) return;
     const dk = document.getElementById("sbx-mdock");
-    if (dk) row.insertAdjacentHTML("afterbegin", '<button type="button" data-clubs title="Your clubs">🧢</button>');
-    row.insertAdjacentHTML("beforeend", '<button type="button" data-sbxset title="Club Kit settings">⚙️</button>');   // ⚙️ Settings always one tap away on a phone
+    // the chips sit in the page right under SmallBall's header; cards open under them
+    const hdr = document.querySelector("header.top"); if (hdr && el.previousElementSibling !== hdr) hdr.insertAdjacentElement("afterend", el);
     const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
       const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
@@ -8664,6 +8824,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
+      if (MOBILE) { safe(mountMenu); safe(teamSections); safe(mountTbar); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
