@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.75.4
+// @version      1.75.5
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.75.4";   // filled in by the build
+  const KIT_VERSION = "1.75.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -464,6 +464,18 @@ const SBX_MOBILE = true;
     saveLogo(id, png);
     try { const c = document.getElementById("sbx-logo-ctl"); if (c) c.dataset.club = ""; } catch (_) {}
   });
+  // 📱 SmallBall's pop-ups (a player's career and highlights, …) sit above the kit's bars on a phone, and a big
+  // ✕ Close pill at the bottom always gets you out, even if the pop-up's own × scrolled away.
+  function dlgClose() {
+    const g = document.getElementById("dlg"), open = !!(g && g.classList.contains("on") && getComputedStyle(g).display !== "none");
+    document.documentElement.classList.toggle("sbx-dlg-open", open);
+    let x = document.getElementById("sbx-dlgx");
+    if (!open) { x?.remove(); return; }
+    if (!x) { x = document.createElement("button"); x.type = "button"; x.id = "sbx-dlgx"; x.textContent = "✕ Close"; document.body.appendChild(x);
+      x.onclick = () => { const gg = document.getElementById("dlg"); const b = gg && gg.querySelector(".tm-x, [data-close], button[aria-label*='lose' i]");
+        if (b) b.click(); else { document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); if (gg) gg.classList.remove("on"); }
+        setTimeout(dlgClose, 50); }; }
+  }
   function otherHead(h1, id) {
     const head = h1.querySelector("img.sbx-logo-head");
     if (head && head.dataset.club !== id) head.remove();
@@ -860,6 +872,11 @@ const SBX_MOBILE = true;
       #sbx-ssyou button em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; font-weight: 900; color: #facc15; white-space: nowrap; }
       #sbx-ssyou .yn { font-size: 13px; opacity: .8; margin: 0 2px 6px; }
       #sbx-ssyou .yt { font-size: 11px; opacity: .55; margin: 2px 2px 0; }
+      /* 📱 SmallBall pop-ups above the kit's bars, with a ✕ Close pill */
+      html.sbx-m.sbx-dlg-open #dlg.on { z-index: 2147483300 !important; }
+      html.sbx-m.sbx-dlg-open #dlg.on > .box { max-height: calc(100dvh - 24px); overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; padding-bottom: 70px !important; }
+      html.sbx-m.sbx-dlg-open #dlg .tm-x { position: sticky !important; top: 0; float: right; z-index: 3; font-size: 26px !important; width: 40px; height: 40px; }
+      #sbx-dlgx { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 2147483310; border: 0; border-radius: 999px; padding: 12px 22px; background: #0b1220; color: #fff; font: 800 15px system-ui, -apple-system, sans-serif; box-shadow: 0 8px 22px rgba(0,0,0,.55), 0 0 0 2px #facc15; cursor: pointer; }
       /* 📱 Lineup: the position pickers show the whole name */
       html.sbx-m main .posgrid { gap: 6px 6px !important; }
       html.sbx-m main .posgrid > label { gap: 4px !important; min-width: 0; font-size: 11px !important; }
@@ -9528,7 +9545,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); }
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
