@@ -1,0 +1,7 @@
+hf-cache
+ort-plain/
+vendor/
+__pycache__/
+ext-thread-test/bench-worker.js
+ext-thread-test/kokoro-test.bundle.js
+ext-thread-test/vendor/

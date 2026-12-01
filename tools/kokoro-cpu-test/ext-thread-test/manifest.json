@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Kokoro thread test (test only)",
+  "version": "1.0",
+  "description": "Test only: does Kokoro get WebAssembly threads inside an extension page, the way the Club Kit runs it? Needs serve.py running for the model files.",
+  "browser_specific_settings": { "gecko": { "id": "kokoro-thread-test@smallball-test", "strict_min_version": "128.0" } },
+  "host_permissions": ["http://127.0.0.1:8787/*"],
+  "background": { "service_worker": "bg.js", "scripts": ["bg.js"] },
+  "action": { "default_title": "Kokoro thread test" },
+  "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
+  "web_accessible_resources": [{ "resources": ["engine.html"], "matches": ["http://127.0.0.1/*"] }]
+}

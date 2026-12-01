@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kokoro CPU Test</title>
+<style>
+  :root { --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --mute: #5c6577; --line: #d9dde5; --ok: #17803d; --bad: #b42318; --warn: #a15c00; --acc: #2457c5; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #12151b; --card: #1b2029; --ink: #e7eaf0; --mute: #9aa3b5; --line: #2c3340; --ok: #4cc27a; --bad: #ff7b72; --warn: #e3a64a; --acc: #79a6ff; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; } h2 { font-size: 15px; margin: 0 0 10px; }
+  .sub { color: var(--mute); margin: 0 0 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(330px, 100%), 1fr)); gap: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+  label { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px 8px 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+  .row > b { min-width: 110px; font-weight: 600; }
+  select { max-width: 100%; }
+  select, input[type=number], input[type=text], textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  textarea { width: 100%; min-height: 64px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button.pri { background: var(--acc); color: #fff; border-color: var(--acc); }
+  button:disabled { opacity: .5; cursor: default; }
+  .chips button { margin: 0 6px 6px 0; }
+  dl.kv { display: grid; grid-template-columns: minmax(0, max-content) minmax(0, 1fr); gap: 3px 14px; margin: 0; }
+  dl.kv dt { color: var(--mute); } dl.kv dd { margin: 0; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
+  .ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--mute); font-weight: 600; font-size: 12px; }
+  .scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+  .mute { color: var(--mute); } .small { font-size: 12px; }
+  #log { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; max-height: 160px; overflow: auto; color: var(--mute); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .bar i { display: block; height: 100%; width: 0; background: var(--acc); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kokoro CPU test</h1>
+  <p class="sub">SmallBall Radio's Enhanced voice model (Kokoro-82M) on the processor, with WebAssembly threads. Everything runs on this computer; model files come from this folder's local server.</p>
+
+  <div class="grid">
+    <section>
+      <h2>Engine</h2>
+      <div class="row"><b>Run on</b><select id="device"><option value="wasm">Processor (WebAssembly)</option><option value="webgpu">Graphics card (WebGPU), for comparison</option></select></div>
+      <div class="row"><b>Precision</b><select id="dtype">
+        <option value="q8">q8 · 92 MB · what the kit used on the processor</option>
+        <option value="fp32">fp32 · 326 MB · what the kit uses on the graphics card</option>
+        <option value="fp16">fp16 · 163 MB</option>
+        <option value="q4">q4 · 305 MB</option>
+        <option value="q4f16">q4f16 · 155 MB</option>
+      </select></div>
+      <div class="row"><b>Threads</b><select id="threads"><option value="0">Automatic</option><option>1</option><option>2</option><option>4</option><option>8</option></select>
+        <span class="mute small" id="coresNote"></span></div>
+      <div class="row"><b>Runtime build</b><select id="ort"><option value="kit">Club Kit's own (asyncify)</option><option value="plain">Plain CPU build</option></select></div>
+      <div class="row"><button class="pri" id="load">Load engine</button><button id="unload">Unload</button><span id="engState" class="mute"></span></div>
+      <div class="bar"><i id="prog"></i></div>
+    </section>
+
+    <section>
+      <h2>Status</h2>
+      <dl class="kv" id="status"></dl>
+      <div class="row" style="margin-top:8px"><button id="mem">Measure memory</button><span id="memOut" class="mute small"></span></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Say something</h2>
+    <div class="row"><b>Voice</b><select id="voice"></select><b style="min-width:0">Speed</b><input id="speed" type="number" min="0.5" max="2" step="0.05" value="1" style="width:70px">
+      <span class="mute small">Cast:</span><span class="chips" id="cast"></span></div>
+    <div class="row chips" id="presets"></div>
+    <textarea id="text">Strike three!</textarea>
+    <div class="row" style="margin-top:6px"><button class="pri" id="say">Make it</button><label><input type="checkbox" id="autoplay" checked> play when made</label></div>
+  </section>
+
+  <section>
+    <h2>Umpire auditions</h2>
+    <p class="mute small">Makes every umpire call in each picked voice at each speed, for listening side by side. Download them all as WAV files in one ZIP.</p>
+    <div class="row chips" id="umpVoices"></div>
+    <div class="row"><b>Speeds</b><input id="umpSpeeds" type="text" value="0.9, 1.0, 1.15" style="width:160px"><button class="pri" id="umpGo">Make umpire calls</button><button id="umpZip" disabled>Download all (ZIP)</button><span id="umpState" class="mute"></span></div>
+  </section>
+
+  <section>
+    <h2>Radio benchmark</h2>
+    <p class="mute small">Makes each representative Radio line, uncached, at each thread count (each one a fresh engine), and compares the time against the line's shelf life in the radio. The page's own responsiveness is watched while it runs (a stand-in for the game).</p>
+    <div class="row"><b>Thread counts</b><span id="benchThreads"></span></div>
+    <div class="row"><b>Repeats</b><input id="reps" type="number" min="1" max="20" value="3" style="width:60px"><span class="mute small">per line, after one warm-up</span></div>
+    <div class="row"><button class="pri" id="bench">Run benchmark</button><button id="benchStop" disabled>Stop</button><button id="benchJson" disabled>Download results (JSON)</button><button id="benchCsv" disabled>CSV</button><span id="benchState" class="mute"></span></div>
+    <div class="scroll"><table id="benchSum"></table></div>
+    <details style="margin-top:8px"><summary>By category</summary><div class="scroll"><table id="benchCat"></table></div></details>
+  </section>
+
+  <section>
+    <h2>Made lines</h2>
+    <div class="row"><button id="allZip" disabled>Download all (ZIP)</button><button id="clear">Clear list</button></div>
+    <div class="scroll"><table id="clips"><thead><tr><th>#</th><th>Text</th><th>Voice · speed</th><th>Engine</th><th>Made in</th><th>Model</th><th>Audio</th><th>RTF</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section><h2>Log</h2><div id="log"></div></section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

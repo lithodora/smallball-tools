@@ -1,0 +1,2833 @@
+{
+ "at": "2026-12-01T02:21:32.736Z",
+ "ua": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.36 Safari/537.36",
+ "cores": 4,
+ "isolated": true,
+ "device": "wasm",
+ "dtype": "q8",
+ "ort": "kit",
+ "reps": 2,
+ "configs": [
+  {
+   "cfg": {
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 1,
+    "ort": "kit"
+   },
+   "label": "CPU · q8 · 1 thr",
+   "info": {
+    "t": "ready",
+    "requested": 1,
+    "effective": 1,
+    "pthreads": 0,
+    "workerNames": [],
+    "dtype": "q8",
+    "device": "wasm",
+    "ort": "kit",
+    "ortVersion": "1.31.0-dev.20260914-8d85527a0",
+    "loadMs": 2330,
+    "warmMs": 4277,
+    "initMs": 6708,
+    "caps": {
+     "isolated": true,
+     "sab": true,
+     "threadsWasm": true,
+     "simd": true,
+     "relaxed": true,
+     "cores": 4,
+     "webgpu": true
+    }
+   },
+   "runs": [
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3490,
+     "modelMs": 3484,
+     "dur": 1.475,
+     "rtf": 2.366,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5396,
+     "modelMs": 5373,
+     "dur": 2.2,
+     "rtf": 2.453,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 4960,
+     "modelMs": 4940,
+     "dur": 2.15,
+     "rtf": 2.307,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 10827,
+     "modelMs": 10770,
+     "dur": 4.425,
+     "rtf": 2.447,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5572,
+     "modelMs": 5545,
+     "dur": 2.2,
+     "rtf": 2.533,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4342,
+     "modelMs": 4334,
+     "dur": 1.8,
+     "rtf": 2.412,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4649,
+     "modelMs": 4640,
+     "dur": 1.85,
+     "rtf": 2.513,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 7682,
+     "modelMs": 7660,
+     "dur": 2.975,
+     "rtf": 2.582,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 17824,
+     "modelMs": 17803,
+     "dur": 7.225,
+     "rtf": 2.467,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5356,
+     "modelMs": 5352,
+     "dur": 2.225,
+     "rtf": 2.407,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 5130,
+     "modelMs": 5125,
+     "dur": 2.125,
+     "rtf": 2.414,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 11982,
+     "modelMs": 11969,
+     "dur": 4.675,
+     "rtf": 2.563,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 8899,
+     "modelMs": 8893,
+     "dur": 3.55,
+     "rtf": 2.507,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 8750,
+     "modelMs": 8742,
+     "dur": 3.775,
+     "rtf": 2.318,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 9165,
+     "modelMs": 9156,
+     "dur": 3.95,
+     "rtf": 2.32,
+     "inTime": false
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8834,
+     "modelMs": 8825,
+     "dur": 3.775,
+     "rtf": 2.34,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 7592,
+     "modelMs": 7586,
+     "dur": 3.1,
+     "rtf": 2.449,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 12672,
+     "modelMs": 12620,
+     "dur": 5.2,
+     "rtf": 2.437,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 12938,
+     "modelMs": 12929,
+     "dur": 5.375,
+     "rtf": 2.407,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 20654,
+     "modelMs": 20637,
+     "dur": 8.05,
+     "rtf": 2.566,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 25580,
+     "modelMs": 25563,
+     "dur": 9.925,
+     "rtf": 2.577,
+     "inTime": true
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3498,
+     "modelMs": 3495,
+     "dur": 1.475,
+     "rtf": 2.372,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5230,
+     "modelMs": 5226,
+     "dur": 2.2,
+     "rtf": 2.377,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 5309,
+     "modelMs": 5306,
+     "dur": 2.15,
+     "rtf": 2.469,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 10750,
+     "modelMs": 10740,
+     "dur": 4.425,
+     "rtf": 2.429,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5469,
+     "modelMs": 5465,
+     "dur": 2.2,
+     "rtf": 2.486,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4354,
+     "modelMs": 4349,
+     "dur": 1.8,
+     "rtf": 2.419,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4302,
+     "modelMs": 4298,
+     "dur": 1.85,
+     "rtf": 2.325,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 7463,
+     "modelMs": 7456,
+     "dur": 2.975,
+     "rtf": 2.509,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 18005,
+     "modelMs": 17991,
+     "dur": 7.225,
+     "rtf": 2.492,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5545,
+     "modelMs": 5541,
+     "dur": 2.225,
+     "rtf": 2.492,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 4819,
+     "modelMs": 4815,
+     "dur": 2.125,
+     "rtf": 2.268,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 11106,
+     "modelMs": 11093,
+     "dur": 4.675,
+     "rtf": 2.376,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 8737,
+     "modelMs": 8731,
+     "dur": 3.55,
+     "rtf": 2.461,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 9020,
+     "modelMs": 9014,
+     "dur": 3.775,
+     "rtf": 2.389,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 9624,
+     "modelMs": 9615,
+     "dur": 3.95,
+     "rtf": 2.436,
+     "inTime": false
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8705,
+     "modelMs": 8698,
+     "dur": 3.775,
+     "rtf": 2.306,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 7662,
+     "modelMs": 7657,
+     "dur": 3.1,
+     "rtf": 2.472,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 13346,
+     "modelMs": 13338,
+     "dur": 5.2,
+     "rtf": 2.567,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 13093,
+     "modelMs": 13083,
+     "dur": 5.375,
+     "rtf": 2.436,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 19696,
+     "modelMs": 19683,
+     "dur": 8.05,
+     "rtf": 2.447,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 24672,
+     "modelMs": 24655,
+     "dur": 9.925,
+     "rtf": 2.486,
+     "inTime": true
+    }
+   ],
+   "watch": {
+    "frameP95": 16.670000000012806,
+    "slowFrames": 0,
+    "lagMax": 6.254999999888241,
+    "lagP95": 0.09499999997206032
+   },
+   "sum": {
+    "n": 42,
+    "med": 8705,
+    "p95": 20654,
+    "rtfMed": 2.437,
+    "rtfP95": 2.567,
+    "inTime": 0.23809523809523808,
+    "liveInTime": 0.3333333333333333,
+    "cats": {
+     "Pitch call": {
+      "n": 8,
+      "med": 5230,
+      "p95": 10827,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 2.377
+     },
+     "Count": {
+      "n": 6,
+      "med": 4354,
+      "p95": 5572,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 2.419
+     },
+     "Player intro": {
+      "n": 6,
+      "med": 7463,
+      "p95": 18005,
+      "maxAge": 4000,
+      "inTime": 0,
+      "rtfMed": 2.492
+     },
+     "Play-by-play": {
+      "n": 8,
+      "med": 8750,
+      "p95": 11982,
+      "maxAge": 6000,
+      "inTime": 0.5,
+      "rtfMed": 2.389
+     },
+     "Home run": {
+      "n": 6,
+      "med": 8705,
+      "p95": 9624,
+      "maxAge": 5000,
+      "inTime": 0.3333333333333333,
+      "rtfMed": 2.34
+     },
+     "Color": {
+      "n": 8,
+      "med": 13346,
+      "p95": 25580,
+      "maxAge": 5000,
+      "inTime": 0.5,
+      "rtfMed": 2.447
+     }
+    }
+   }
+  },
+  {
+   "cfg": {
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 2,
+    "ort": "kit"
+   },
+   "label": "CPU · q8 · 2 thr",
+   "info": {
+    "t": "ready",
+    "requested": 2,
+    "effective": 2,
+    "pthreads": 1,
+    "workerNames": [
+     "em-pthread"
+    ],
+    "dtype": "q8",
+    "device": "wasm",
+    "ort": "kit",
+    "ortVersion": "1.31.0-dev.20260914-8d85527a0",
+    "loadMs": 2487,
+    "warmMs": 3787,
+    "initMs": 6360,
+    "caps": {
+     "isolated": true,
+     "sab": true,
+     "threadsWasm": true,
+     "simd": true,
+     "relaxed": true,
+     "cores": 4,
+     "webgpu": true
+    }
+   },
+   "runs": [
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2865,
+     "modelMs": 2858,
+     "dur": 1.475,
+     "rtf": 1.942,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3891,
+     "modelMs": 3867,
+     "dur": 2.2,
+     "rtf": 1.769,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 4031,
+     "modelMs": 4010,
+     "dur": 2.15,
+     "rtf": 1.875,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 7919,
+     "modelMs": 7863,
+     "dur": 4.425,
+     "rtf": 1.79,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3944,
+     "modelMs": 3914,
+     "dur": 2.2,
+     "rtf": 1.793,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3508,
+     "modelMs": 3487,
+     "dur": 1.8,
+     "rtf": 1.949,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3548,
+     "modelMs": 3538,
+     "dur": 1.85,
+     "rtf": 1.918,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5423,
+     "modelMs": 5410,
+     "dur": 2.975,
+     "rtf": 1.823,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 14359,
+     "modelMs": 14329,
+     "dur": 7.225,
+     "rtf": 1.987,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 4184,
+     "modelMs": 4179,
+     "dur": 2.225,
+     "rtf": 1.88,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 3695,
+     "modelMs": 3689,
+     "dur": 2.125,
+     "rtf": 1.739,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8589,
+     "modelMs": 8571,
+     "dur": 4.675,
+     "rtf": 1.837,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 6588,
+     "modelMs": 6580,
+     "dur": 3.55,
+     "rtf": 1.856,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 7145,
+     "modelMs": 7137,
+     "dur": 3.775,
+     "rtf": 1.893,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 7547,
+     "modelMs": 7536,
+     "dur": 3.95,
+     "rtf": 1.911,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 6892,
+     "modelMs": 6882,
+     "dur": 3.775,
+     "rtf": 1.826,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 5723,
+     "modelMs": 5715,
+     "dur": 3.1,
+     "rtf": 1.846,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 9161,
+     "modelMs": 9103,
+     "dur": 5.2,
+     "rtf": 1.762,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 9881,
+     "modelMs": 9856,
+     "dur": 5.375,
+     "rtf": 1.838,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 15065,
+     "modelMs": 15039,
+     "dur": 8.05,
+     "rtf": 1.871,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 18533,
+     "modelMs": 18516,
+     "dur": 9.925,
+     "rtf": 1.867,
+     "inTime": true
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2921,
+     "modelMs": 2919,
+     "dur": 1.475,
+     "rtf": 1.98,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4025,
+     "modelMs": 4021,
+     "dur": 2.2,
+     "rtf": 1.83,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 4183,
+     "modelMs": 4179,
+     "dur": 2.15,
+     "rtf": 1.946,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 7881,
+     "modelMs": 7873,
+     "dur": 4.425,
+     "rtf": 1.781,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4044,
+     "modelMs": 4040,
+     "dur": 2.2,
+     "rtf": 1.838,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3230,
+     "modelMs": 3226,
+     "dur": 1.8,
+     "rtf": 1.794,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3454,
+     "modelMs": 3449,
+     "dur": 1.85,
+     "rtf": 1.867,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5690,
+     "modelMs": 5684,
+     "dur": 2.975,
+     "rtf": 1.913,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 13582,
+     "modelMs": 13568,
+     "dur": 7.225,
+     "rtf": 1.88,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 4094,
+     "modelMs": 4091,
+     "dur": 2.225,
+     "rtf": 1.84,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 3740,
+     "modelMs": 3736,
+     "dur": 2.125,
+     "rtf": 1.76,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8630,
+     "modelMs": 8621,
+     "dur": 4.675,
+     "rtf": 1.846,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 6952,
+     "modelMs": 6946,
+     "dur": 3.55,
+     "rtf": 1.958,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 7613,
+     "modelMs": 7607,
+     "dur": 3.775,
+     "rtf": 2.017,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 7266,
+     "modelMs": 7257,
+     "dur": 3.95,
+     "rtf": 1.839,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 6892,
+     "modelMs": 6884,
+     "dur": 3.775,
+     "rtf": 1.826,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 5831,
+     "modelMs": 5827,
+     "dur": 3.1,
+     "rtf": 1.881,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 10679,
+     "modelMs": 10670,
+     "dur": 5.2,
+     "rtf": 2.054,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 9884,
+     "modelMs": 9877,
+     "dur": 5.375,
+     "rtf": 1.839,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 16068,
+     "modelMs": 16056,
+     "dur": 8.05,
+     "rtf": 1.996,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 18927,
+     "modelMs": 18912,
+     "dur": 9.925,
+     "rtf": 1.907,
+     "inTime": true
+    }
+   ],
+   "watch": {
+    "frameP95": 16.67000000004191,
+    "slowFrames": 0,
+    "lagMax": 7.784999999916181,
+    "lagP95": 0.09499999997206032
+   },
+   "sum": {
+    "n": 42,
+    "med": 6588,
+    "p95": 16068,
+    "rtfMed": 1.856,
+    "rtfP95": 1.996,
+    "inTime": 0.3333333333333333,
+    "liveInTime": 0.5,
+    "cats": {
+     "Pitch call": {
+      "n": 8,
+      "med": 4025,
+      "p95": 7919,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 1.83
+     },
+     "Count": {
+      "n": 6,
+      "med": 3508,
+      "p95": 4044,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 1.838
+     },
+     "Player intro": {
+      "n": 6,
+      "med": 5423,
+      "p95": 14359,
+      "maxAge": 4000,
+      "inTime": 0,
+      "rtfMed": 1.88
+     },
+     "Play-by-play": {
+      "n": 8,
+      "med": 6952,
+      "p95": 8630,
+      "maxAge": 6000,
+      "inTime": 0.75,
+      "rtfMed": 1.846
+     },
+     "Home run": {
+      "n": 6,
+      "med": 6892,
+      "p95": 7547,
+      "maxAge": 5000,
+      "inTime": 0.6666666666666666,
+      "rtfMed": 1.839
+     },
+     "Color": {
+      "n": 8,
+      "med": 10679,
+      "p95": 18927,
+      "maxAge": 5000,
+      "inTime": 0.5,
+      "rtfMed": 1.867
+     }
+    }
+   }
+  },
+  {
+   "cfg": {
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 4,
+    "ort": "kit"
+   },
+   "label": "CPU · q8 · 4 thr",
+   "info": {
+    "t": "ready",
+    "requested": 4,
+    "effective": 4,
+    "pthreads": 3,
+    "workerNames": [
+     "em-pthread",
+     "em-pthread",
+     "em-pthread"
+    ],
+    "dtype": "q8",
+    "device": "wasm",
+    "ort": "kit",
+    "ortVersion": "1.31.0-dev.20260914-8d85527a0",
+    "loadMs": 1506,
+    "warmMs": 3029,
+    "initMs": 4598,
+    "caps": {
+     "isolated": true,
+     "sab": true,
+     "threadsWasm": true,
+     "simd": true,
+     "relaxed": true,
+     "cores": 4,
+     "webgpu": true
+    }
+   },
+   "runs": [
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2709,
+     "modelMs": 2703,
+     "dur": 1.475,
+     "rtf": 1.837,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3872,
+     "modelMs": 3839,
+     "dur": 2.2,
+     "rtf": 1.76,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 3661,
+     "modelMs": 3629,
+     "dur": 2.15,
+     "rtf": 1.703,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 7446,
+     "modelMs": 7390,
+     "dur": 4.425,
+     "rtf": 1.683,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3621,
+     "modelMs": 3611,
+     "dur": 2.2,
+     "rtf": 1.646,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3124,
+     "modelMs": 3118,
+     "dur": 1.8,
+     "rtf": 1.736,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3216,
+     "modelMs": 3205,
+     "dur": 1.85,
+     "rtf": 1.738,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 4566,
+     "modelMs": 4557,
+     "dur": 2.975,
+     "rtf": 1.535,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 11377,
+     "modelMs": 11345,
+     "dur": 7.225,
+     "rtf": 1.575,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 3510,
+     "modelMs": 3505,
+     "dur": 2.225,
+     "rtf": 1.578,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 3512,
+     "modelMs": 3500,
+     "dur": 2.125,
+     "rtf": 1.653,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 7650,
+     "modelMs": 7630,
+     "dur": 4.675,
+     "rtf": 1.636,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 6232,
+     "modelMs": 6216,
+     "dur": 3.55,
+     "rtf": 1.755,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 6233,
+     "modelMs": 6226,
+     "dur": 3.775,
+     "rtf": 1.651,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 6652,
+     "modelMs": 6633,
+     "dur": 3.95,
+     "rtf": 1.684,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 6504,
+     "modelMs": 6491,
+     "dur": 3.775,
+     "rtf": 1.723,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 5411,
+     "modelMs": 5403,
+     "dur": 3.1,
+     "rtf": 1.745,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 8877,
+     "modelMs": 8802,
+     "dur": 5.2,
+     "rtf": 1.707,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 8920,
+     "modelMs": 8911,
+     "dur": 5.375,
+     "rtf": 1.66,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 13733,
+     "modelMs": 13718,
+     "dur": 8.05,
+     "rtf": 1.706,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 17421,
+     "modelMs": 17398,
+     "dur": 9.925,
+     "rtf": 1.755,
+     "inTime": true
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2658,
+     "modelMs": 2654,
+     "dur": 1.475,
+     "rtf": 1.802,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3973,
+     "modelMs": 3968,
+     "dur": 2.2,
+     "rtf": 1.806,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 3355,
+     "modelMs": 3351,
+     "dur": 2.15,
+     "rtf": 1.56,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 6828,
+     "modelMs": 6820,
+     "dur": 4.425,
+     "rtf": 1.543,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3411,
+     "modelMs": 3407,
+     "dur": 2.2,
+     "rtf": 1.55,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2757,
+     "modelMs": 2754,
+     "dur": 1.8,
+     "rtf": 1.532,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3139,
+     "modelMs": 3129,
+     "dur": 1.85,
+     "rtf": 1.697,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 4936,
+     "modelMs": 4929,
+     "dur": 2.975,
+     "rtf": 1.659,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 11192,
+     "modelMs": 11177,
+     "dur": 7.225,
+     "rtf": 1.549,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 3517,
+     "modelMs": 3513,
+     "dur": 2.225,
+     "rtf": 1.581,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 3431,
+     "modelMs": 3426,
+     "dur": 2.125,
+     "rtf": 1.615,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 7051,
+     "modelMs": 7042,
+     "dur": 4.675,
+     "rtf": 1.508,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 5463,
+     "modelMs": 5456,
+     "dur": 3.55,
+     "rtf": 1.539,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 5904,
+     "modelMs": 5898,
+     "dur": 3.775,
+     "rtf": 1.564,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 6226,
+     "modelMs": 6211,
+     "dur": 3.95,
+     "rtf": 1.576,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 5903,
+     "modelMs": 5894,
+     "dur": 3.775,
+     "rtf": 1.564,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 5138,
+     "modelMs": 5133,
+     "dur": 3.1,
+     "rtf": 1.657,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 7864,
+     "modelMs": 7854,
+     "dur": 5.2,
+     "rtf": 1.512,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 8199,
+     "modelMs": 8192,
+     "dur": 5.375,
+     "rtf": 1.525,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 13386,
+     "modelMs": 13371,
+     "dur": 8.05,
+     "rtf": 1.663,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 15532,
+     "modelMs": 15508,
+     "dur": 9.925,
+     "rtf": 1.565,
+     "inTime": true
+    }
+   ],
+   "watch": {
+    "frameP95": 16.67000000004191,
+    "slowFrames": 0,
+    "lagMax": 28.53499999991618,
+    "lagP95": 2.330000000074506
+   },
+   "sum": {
+    "n": 42,
+    "med": 5463,
+    "p95": 13733,
+    "rtfMed": 1.651,
+    "rtfP95": 1.802,
+    "inTime": 0.40476190476190477,
+    "liveInTime": 0.5833333333333334,
+    "cats": {
+     "Pitch call": {
+      "n": 8,
+      "med": 3661,
+      "p95": 7446,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 1.703
+     },
+     "Count": {
+      "n": 6,
+      "med": 3139,
+      "p95": 3621,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 1.646
+     },
+     "Player intro": {
+      "n": 6,
+      "med": 4566,
+      "p95": 11377,
+      "maxAge": 4000,
+      "inTime": 0.3333333333333333,
+      "rtfMed": 1.575
+     },
+     "Play-by-play": {
+      "n": 8,
+      "med": 5904,
+      "p95": 7650,
+      "maxAge": 6000,
+      "inTime": 0.875,
+      "rtfMed": 1.615
+     },
+     "Home run": {
+      "n": 6,
+      "med": 5903,
+      "p95": 6652,
+      "maxAge": 5000,
+      "inTime": 0.6666666666666666,
+      "rtfMed": 1.657
+     },
+     "Color": {
+      "n": 8,
+      "med": 8920,
+      "p95": 17421,
+      "maxAge": 5000,
+      "inTime": 0.5,
+      "rtfMed": 1.66
+     }
+    }
+   }
+  },
+  {
+   "cfg": {
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 8,
+    "ort": "kit"
+   },
+   "label": "CPU · q8 · 8 thr",
+   "info": {
+    "t": "ready",
+    "requested": 8,
+    "effective": 8,
+    "pthreads": 7,
+    "workerNames": [
+     "em-pthread",
+     "em-pthread",
+     "em-pthread",
+     "em-pthread",
+     "em-pthread",
+     "em-pthread",
+     "em-pthread"
+    ],
+    "dtype": "q8",
+    "device": "wasm",
+    "ort": "kit",
+    "ortVersion": "1.31.0-dev.20260914-8d85527a0",
+    "loadMs": 1579,
+    "warmMs": 5321,
+    "initMs": 6967,
+    "caps": {
+     "isolated": true,
+     "sab": true,
+     "threadsWasm": true,
+     "simd": true,
+     "relaxed": true,
+     "cores": 4,
+     "webgpu": true
+    }
+   },
+   "runs": [
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5186,
+     "modelMs": 5168,
+     "dur": 1.475,
+     "rtf": 3.516,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5908,
+     "modelMs": 5844,
+     "dur": 2.2,
+     "rtf": 2.685,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 5600,
+     "modelMs": 5561,
+     "dur": 2.15,
+     "rtf": 2.605,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 10631,
+     "modelMs": 10553,
+     "dur": 4.425,
+     "rtf": 2.402,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 6212,
+     "modelMs": 6201,
+     "dur": 2.2,
+     "rtf": 2.824,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4252,
+     "modelMs": 4242,
+     "dur": 1.8,
+     "rtf": 2.362,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4500,
+     "modelMs": 4485,
+     "dur": 1.85,
+     "rtf": 2.432,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 6720,
+     "modelMs": 6703,
+     "dur": 2.975,
+     "rtf": 2.259,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 15157,
+     "modelMs": 15115,
+     "dur": 7.225,
+     "rtf": 2.098,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5174,
+     "modelMs": 5169,
+     "dur": 2.225,
+     "rtf": 2.325,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 5068,
+     "modelMs": 5052,
+     "dur": 2.125,
+     "rtf": 2.385,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 11039,
+     "modelMs": 11002,
+     "dur": 4.675,
+     "rtf": 2.361,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 8100,
+     "modelMs": 8084,
+     "dur": 3.55,
+     "rtf": 2.282,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 8215,
+     "modelMs": 8206,
+     "dur": 3.775,
+     "rtf": 2.176,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8763,
+     "modelMs": 8746,
+     "dur": 3.95,
+     "rtf": 2.218,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8611,
+     "modelMs": 8589,
+     "dur": 3.775,
+     "rtf": 2.281,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 7345,
+     "modelMs": 7336,
+     "dur": 3.1,
+     "rtf": 2.369,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 11738,
+     "modelMs": 11656,
+     "dur": 5.2,
+     "rtf": 2.257,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 11775,
+     "modelMs": 11753,
+     "dur": 5.375,
+     "rtf": 2.191,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 17751,
+     "modelMs": 17722,
+     "dur": 8.05,
+     "rtf": 2.205,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 21423,
+     "modelMs": 21401,
+     "dur": 9.925,
+     "rtf": 2.158,
+     "inTime": true
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3801,
+     "modelMs": 3798,
+     "dur": 1.475,
+     "rtf": 2.577,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5429,
+     "modelMs": 5423,
+     "dur": 2.2,
+     "rtf": 2.468,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 5539,
+     "modelMs": 5536,
+     "dur": 2.15,
+     "rtf": 2.576,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 9754,
+     "modelMs": 9744,
+     "dur": 4.425,
+     "rtf": 2.204,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 5116,
+     "modelMs": 5112,
+     "dur": 2.2,
+     "rtf": 2.325,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4518,
+     "modelMs": 4511,
+     "dur": 1.8,
+     "rtf": 2.51,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4821,
+     "modelMs": 4817,
+     "dur": 1.85,
+     "rtf": 2.606,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 7140,
+     "modelMs": 7130,
+     "dur": 2.975,
+     "rtf": 2.4,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 14821,
+     "modelMs": 14787,
+     "dur": 7.225,
+     "rtf": 2.051,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5169,
+     "modelMs": 5166,
+     "dur": 2.225,
+     "rtf": 2.323,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 5098,
+     "modelMs": 5092,
+     "dur": 2.125,
+     "rtf": 2.399,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 10258,
+     "modelMs": 10235,
+     "dur": 4.675,
+     "rtf": 2.194,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 7730,
+     "modelMs": 7723,
+     "dur": 3.55,
+     "rtf": 2.177,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 7836,
+     "modelMs": 7830,
+     "dur": 3.775,
+     "rtf": 2.076,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8543,
+     "modelMs": 8520,
+     "dur": 3.95,
+     "rtf": 2.163,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8087,
+     "modelMs": 8068,
+     "dur": 3.775,
+     "rtf": 2.142,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 7448,
+     "modelMs": 7443,
+     "dur": 3.1,
+     "rtf": 2.403,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 10929,
+     "modelMs": 10915,
+     "dur": 5.2,
+     "rtf": 2.102,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 10867,
+     "modelMs": 10853,
+     "dur": 5.375,
+     "rtf": 2.022,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 16250,
+     "modelMs": 16229,
+     "dur": 8.05,
+     "rtf": 2.019,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 19609,
+     "modelMs": 19591,
+     "dur": 9.925,
+     "rtf": 1.976,
+     "inTime": true
+    }
+   ],
+   "watch": {
+    "frameP95": 16.670000000158325,
+    "slowFrames": 0.00009060843564535858,
+    "lagMax": 57.22500000009313,
+    "lagP95": 3.290000000037253
+   },
+   "sum": {
+    "n": 42,
+    "med": 7730,
+    "p95": 17751,
+    "rtfMed": 2.282,
+    "rtfP95": 2.685,
+    "inTime": 0.2857142857142857,
+    "liveInTime": 0.4166666666666667,
+    "cats": {
+     "Pitch call": {
+      "n": 8,
+      "med": 5539,
+      "p95": 10631,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 2.576
+     },
+     "Count": {
+      "n": 6,
+      "med": 4518,
+      "p95": 6212,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 2.432
+     },
+     "Player intro": {
+      "n": 6,
+      "med": 6720,
+      "p95": 15157,
+      "maxAge": 4000,
+      "inTime": 0,
+      "rtfMed": 2.259
+     },
+     "Play-by-play": {
+      "n": 8,
+      "med": 7836,
+      "p95": 11039,
+      "maxAge": 6000,
+      "inTime": 0.5,
+      "rtfMed": 2.194
+     },
+     "Home run": {
+      "n": 6,
+      "med": 8087,
+      "p95": 8763,
+      "maxAge": 5000,
+      "inTime": 0.6666666666666666,
+      "rtfMed": 2.218
+     },
+     "Color": {
+      "n": 8,
+      "med": 11775,
+      "p95": 21423,
+      "maxAge": 5000,
+      "inTime": 0.5,
+      "rtfMed": 2.102
+     }
+    }
+   }
+  },
+  {
+   "cfg": {
+    "device": "wasm",
+    "dtype": "q8",
+    "threads": 0,
+    "ort": "kit"
+   },
+   "label": "CPU · q8 · 2 thr",
+   "info": {
+    "t": "ready",
+    "requested": "auto",
+    "effective": 2,
+    "pthreads": 1,
+    "workerNames": [
+     "em-pthread"
+    ],
+    "dtype": "q8",
+    "device": "wasm",
+    "ort": "kit",
+    "ortVersion": "1.31.0-dev.20260914-8d85527a0",
+    "loadMs": 1519,
+    "warmMs": 2916,
+    "initMs": 4506,
+    "caps": {
+     "isolated": true,
+     "sab": true,
+     "threadsWasm": true,
+     "simd": true,
+     "relaxed": true,
+     "cores": 4,
+     "webgpu": true
+    }
+   },
+   "runs": [
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2784,
+     "modelMs": 2776,
+     "dur": 1.475,
+     "rtf": 1.887,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4184,
+     "modelMs": 4161,
+     "dur": 2.2,
+     "rtf": 1.902,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 3898,
+     "modelMs": 3866,
+     "dur": 2.15,
+     "rtf": 1.813,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 8110,
+     "modelMs": 8059,
+     "dur": 4.425,
+     "rtf": 1.833,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3989,
+     "modelMs": 3981,
+     "dur": 2.2,
+     "rtf": 1.813,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3634,
+     "modelMs": 3629,
+     "dur": 1.8,
+     "rtf": 2.019,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3427,
+     "modelMs": 3422,
+     "dur": 1.85,
+     "rtf": 1.852,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5591,
+     "modelMs": 5581,
+     "dur": 2.975,
+     "rtf": 1.879,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 13357,
+     "modelMs": 13335,
+     "dur": 7.225,
+     "rtf": 1.849,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 4048,
+     "modelMs": 4044,
+     "dur": 2.225,
+     "rtf": 1.819,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 3915,
+     "modelMs": 3910,
+     "dur": 2.125,
+     "rtf": 1.842,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8219,
+     "modelMs": 8209,
+     "dur": 4.675,
+     "rtf": 1.758,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 6520,
+     "modelMs": 6511,
+     "dur": 3.55,
+     "rtf": 1.837,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 6904,
+     "modelMs": 6897,
+     "dur": 3.775,
+     "rtf": 1.829,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 7249,
+     "modelMs": 7240,
+     "dur": 3.95,
+     "rtf": 1.835,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 6850,
+     "modelMs": 6841,
+     "dur": 3.775,
+     "rtf": 1.815,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 5606,
+     "modelMs": 5599,
+     "dur": 3.1,
+     "rtf": 1.808,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 9544,
+     "modelMs": 9506,
+     "dur": 5.2,
+     "rtf": 1.835,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 9632,
+     "modelMs": 9621,
+     "dur": 5.375,
+     "rtf": 1.792,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 14475,
+     "modelMs": 14461,
+     "dur": 8.05,
+     "rtf": 1.798,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 17858,
+     "modelMs": 17844,
+     "dur": 9.925,
+     "rtf": 1.799,
+     "inTime": true
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ball one.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 2962,
+     "modelMs": 2958,
+     "dur": 1.475,
+     "rtf": 2.008,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Strike two, on the corner.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3942,
+     "modelMs": 3938,
+     "dur": 2.2,
+     "rtf": 1.792,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "Ninety-two on the gun.",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 3661,
+     "modelMs": 3658,
+     "dur": 2.15,
+     "rtf": 1.703,
+     "inTime": false
+    },
+    {
+     "cat": "Pitch call",
+     "text": "97 on the gun. That's the fastest pitch of the day!",
+     "live": true,
+     "maxAge": 1800,
+     "ms": 8143,
+     "modelMs": 8137,
+     "dur": 4.425,
+     "rtf": 1.84,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Ball three. Full count!",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 4135,
+     "modelMs": 4131,
+     "dur": 2.2,
+     "rtf": 1.88,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Strike. One and two.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3199,
+     "modelMs": 3195,
+     "dur": 1.8,
+     "rtf": 1.777,
+     "inTime": false
+    },
+    {
+     "cat": "Count",
+     "text": "Misses. Two and oh.",
+     "live": false,
+     "maxAge": 1800,
+     "ms": 3703,
+     "modelMs": 3699,
+     "dur": 1.85,
+     "rtf": 2.002,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Jake Morrison, in center.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 5658,
+     "modelMs": 5652,
+     "dur": 2.975,
+     "rtf": 1.902,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Now batting, Luis Ortega, a four and a half star hitter, playing third. He's already got two hits today.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 14234,
+     "modelMs": 14220,
+     "dur": 7.225,
+     "rtf": 1.97,
+     "inTime": false
+    },
+    {
+     "cat": "Player intro",
+     "text": "Here's Tommy Kowalski.",
+     "live": true,
+     "maxAge": 4000,
+     "ms": 3946,
+     "modelMs": 3943,
+     "dur": 2.225,
+     "rtf": 1.773,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Base hit, Ortega.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 4103,
+     "modelMs": 4099,
+     "dur": 2.125,
+     "rtf": 1.931,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Into the gap! Morrison into second with a double. A run scores.",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8866,
+     "modelMs": 8856,
+     "dur": 4.675,
+     "rtf": 1.896,
+     "inTime": true
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Grounder to the shortstop, throw on time. Out.",
+     "live": false,
+     "maxAge": 6000,
+     "ms": 7430,
+     "modelMs": 7424,
+     "dur": 3.55,
+     "rtf": 2.093,
+     "inTime": false
+    },
+    {
+     "cat": "Play-by-play",
+     "text": "Riverside Rockets four, Harbor City Gulls two.",
+     "live": true,
+     "maxAge": 12000,
+     "ms": 8094,
+     "modelMs": 8087,
+     "dur": 3.775,
+     "rtf": 2.144,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Way back... and outta here! Kowalski! That's three runs!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 8516,
+     "modelMs": 8507,
+     "dur": 3.95,
+     "rtf": 2.156,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "Get up, baseball... it's gone! Home run, Morrison!",
+     "live": true,
+     "maxAge": 9000,
+     "ms": 7314,
+     "modelMs": 7306,
+     "dur": 3.775,
+     "rtf": 1.937,
+     "inTime": true
+    },
+    {
+     "cat": "Home run",
+     "text": "He didn't just hit it. He evicted it.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 5979,
+     "modelMs": 5973,
+     "dur": 3.1,
+     "rtf": 1.929,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "Caught looking. That's the baseball version of watching the bus pull away.",
+     "live": false,
+     "maxAge": 5000,
+     "ms": 9904,
+     "modelMs": 9896,
+     "dur": 5.2,
+     "rtf": 1.905,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "That's three hits for Ortega today. Somebody check that bat for a permit.",
+     "live": true,
+     "maxAge": 5000,
+     "ms": 10112,
+     "modelMs": 10104,
+     "dur": 5.375,
+     "rtf": 1.881,
+     "inTime": false
+    },
+    {
+     "cat": "Color",
+     "text": "We're coming to you from Lakeside Park. On the mound, Danny Reyes for the Rockets, and Sam Whitfield for the Gulls.",
+     "live": true,
+     "maxAge": 25000,
+     "ms": 14821,
+     "modelMs": 14809,
+     "dur": 8.05,
+     "rtf": 1.841,
+     "inTime": true
+    },
+    {
+     "cat": "Color",
+     "text": "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy.",
+     "live": false,
+     "maxAge": 90000,
+     "ms": 19093,
+     "modelMs": 19077,
+     "dur": 9.925,
+     "rtf": 1.924,
+     "inTime": true
+    }
+   ],
+   "watch": {
+    "frameP95": 16.670000000158325,
+    "slowFrames": 0.00005430650591940915,
+    "lagMax": 737.3900000001304,
+    "lagP95": 0.09000000031664968
+   },
+   "sum": {
+    "n": 42,
+    "med": 6520,
+    "p95": 14821,
+    "rtfMed": 1.842,
+    "rtfP95": 2.093,
+    "inTime": 0.35714285714285715,
+    "liveInTime": 0.5416666666666666,
+    "cats": {
+     "Pitch call": {
+      "n": 8,
+      "med": 3898,
+      "p95": 8143,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 1.833
+     },
+     "Count": {
+      "n": 6,
+      "med": 3634,
+      "p95": 4135,
+      "maxAge": 1800,
+      "inTime": 0,
+      "rtfMed": 1.852
+     },
+     "Player intro": {
+      "n": 6,
+      "med": 5591,
+      "p95": 14234,
+      "maxAge": 4000,
+      "inTime": 0.16666666666666666,
+      "rtfMed": 1.849
+     },
+     "Play-by-play": {
+      "n": 8,
+      "med": 6904,
+      "p95": 8866,
+      "maxAge": 6000,
+      "inTime": 0.75,
+      "rtfMed": 1.842
+     },
+     "Home run": {
+      "n": 6,
+      "med": 6850,
+      "p95": 8516,
+      "maxAge": 5000,
+      "inTime": 0.6666666666666666,
+      "rtfMed": 1.835
+     },
+     "Color": {
+      "n": 8,
+      "med": 10112,
+      "p95": 19093,
+      "maxAge": 5000,
+      "inTime": 0.5,
+      "rtfMed": 1.835
+     }
+    }
+   }
+  }
+ ]
+}

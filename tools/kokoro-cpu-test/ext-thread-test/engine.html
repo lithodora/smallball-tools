@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Kokoro Thread Test</title>
+<style>:root{--bg:#fff;--ink:#1d2330;--mute:#5c6577}@media (prefers-color-scheme:dark){:root{--bg:#12151b;--ink:#e7eaf0;--mute:#9aa3b5}}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif;margin:16px;max-width:820px}pre{white-space:pre-wrap;font:12px/1.4 ui-monospace,Consolas,monospace}.m{color:var(--mute)}</style></head>
+<body><h1 style="font-size:18px">Kokoro thread test (inside the extension)</h1>
+<p class="m">The Club Kit runs Kokoro in a worker started from an extension page. This page does the same, with the same worker as the CPU test page, for 1 thread, Automatic (what the kit does: nothing set) and 4 threads. Keep <code>serve.py</code> running: the model files come from it.</p>
+<p><label>Precision <select id="dtype"><option>q8</option><option>fp32</option></select></label> <button id="go">Run</button></p>
+<pre id="out"></pre>
+<script src="engine.js"></script></body></html>
