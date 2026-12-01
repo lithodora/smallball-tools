@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.87.0";   // filled in by the build
+  const KIT_VERSION = "1.87.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2137,6 +2137,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.87.1", d: "Dec 1", items: ["🎯 Hitting Derby: three deep rings behind the outfielders for big points: deep left 60, deep center 80, deep right 60 (bullseye still doubles)."] },
     { v: "1.87.0", d: "Dec 1", items: ["⚾ Hitting Derby: the further a fair ball goes, the more it counts (+1 for every 10 ft past 100 ft; the last ball shows its distance).", "🏆 <b>Derby Leaders</b> board right on the field: this practice's men by best round, with the round they're on, home runs and longest ball. 📋 Share copies it for Discord; ↺ New derby starts over. Fold it with ▾."] },
     { v: "1.86.0", d: "Dec 1", items: ["🧰 The trainer's Club Kit buttons have their own tidy row under SmallBall's, in three groups: Drill (🚫 Don't Chase Balls · 🪑 Replaced Man Rests · ⚾ Keep Player at Pitcher), Clock (⏩ Speed · 🌙 Train in Background) and Fun (🎮 Fun mode). They no longer shuffle around.", "⚾ Fun mode is now the <b>Hitting Derby</b>: a big scoreboard over the field (at bat, round score, swing dots, average, club best) and a HITTING DERBY banner on the center-field wall."] },
     { v: "1.85.3", d: "Dec 1", items: ["🆕 New clubs now show only in the 🔭 Team Explorer (the New clubs today strip). The pill beside the season countdown is gone."], mob: [] },

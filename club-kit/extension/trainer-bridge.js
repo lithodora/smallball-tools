@@ -532,14 +532,16 @@
   const funShown = () => { try { return localStorage.getItem("sbx-fun-btn") !== "0"; } catch (_) { return true; } };
   const funOn = () => { try { return funShown() && localStorage.getItem(FUN.key) === "1"; } catch (_) { return false; } };
   const CAGE_PTS = { "1B": 10, "3B": 10, "2B": 20, "SS": 20, "LF": 30, "RF": 30, "CF": 40 };
-  const CAGE_COL = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#f43f5e" };
-  const CAGE_R = { 10: 15, 20: 15, 30: 18, 40: 18 };
+  const CAGE_COL = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#f43f5e", 60: "#a855f7", 80: "#10b981" };
+  const CAGE_R = { 10: 15, 20: 15, 30: 18, 40: 18, 60: 14, 80: 14 };
+  const CAGE_DEEP = { LF: 60, CF: 80, RF: 60 }, CAGE_DEEP_FT = 40;   // deep rings 40 ft behind each outfielder: hard to reach (SmallBall aims hits within ~45 ft of a fielder), big points
   const CAGE = { contact: 1, hard: 2, hr: 25, round: 10, ftFrom: 100, ftPer: 10 };   // distance: +1 for every 10 ft past 100 ft (fair balls)
   function cageTargets(f) {
     const out = [];
     for (const s of Object.keys(CAGE_PTS)) {
       let p = null; try { p = f.spotXY({ spot: s, benchAt: -1 }); } catch (_) { p = null; }
       if (p && isFinite(p.x) && isFinite(p.y)) out.push({ spot: s, pts: CAGE_PTS[s], x: p.x, y: p.y, r: CAGE_R[CAGE_PTS[s]] });
+      if (p && CAGE_DEEP[s] && isFinite(p.x)) { const d = Math.hypot(p.x, p.y) || 1, k = (d + CAGE_DEEP_FT) / d; out.push({ spot: "Deep " + s, pts: CAGE_DEEP[s], x: p.x * k, y: p.y * k, r: CAGE_R[CAGE_DEEP[s]] }); }
     }
     return out;
   }
@@ -644,7 +646,7 @@
     const v = String(funOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
-      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +2, home run +25, +1 for every 10 ft a fair ball goes past 100 ft, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
+      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +2, home run +25, +1 for every 10 ft a fair ball goes past 100 ft, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, deep LF/RF 60, deep CF 80, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
         : "🎮 Fun mode is off. Click to turn on the Batting Cage: your men's batting practice swings score points (per 10 swings), with rings on the field, high scores for every man and a brag card for Discord. It only watches: it never changes the drill.";
     }
   }
@@ -772,7 +774,7 @@
       rows.map((r) => `<tr><td style="${td}">${cageEsc(short(r.n))}</td><td style="${td};color:#facc15;font-weight:800">${r.best ?? "–"}</td><td style="${td}">${cageAvg(r)}</td><td style="${td}">${r.sw}${sessCol && r.rsw && r.rsw < CAGE.round ? ` <small style="opacity:.6">(${r.rsw}/10)</small>` : ""}</td><td style="${td}">${r.con ? Math.round(r.hard * 100 / r.con) : 0}%</td><td style="${td}">${r.hr}</td></tr>`).join("") + "</table>"
       : `<p style="margin:4px 0;opacity:.75">Nobody yet.</p>`;
     const btn = "font:800 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:2px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer;margin-right:6px";
-    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · +1 per 10 ft past 100 ft · rings 10–40, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
+    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · +1 per 10 ft past 100 ft · rings 10–40, deep rings 60–80, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
       `<div style="margin:6px 0 2px;font-weight:800;color:#fff">This practice</div>${tbl(sess, true)}` +
       `<div style="margin:10px 0 2px;font-weight:800;color:#fff">🏆 Club records <small style="opacity:.6;font-weight:600">(this browser)</small></div>${tbl(recs, false)}` +
       `<div style="margin-top:10px"><button type="button" data-c="copy" style="${btn}">📋 Copy brag card</button><button type="button" data-c="new" style="${btn}" title="Start this practice's table over (club records stay)">↺ New practice</button></div>`;
