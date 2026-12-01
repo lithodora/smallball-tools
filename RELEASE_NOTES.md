@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Fixed: the Send to buttons on the trainer do nothing (1.74.3):** SmallBall's scoreboard style was making them ignore taps. They work now, laid out in two short rows (Rest · Bat · P · C · 1B · 2B, then SS · 3B · LF · CF · RF).
+- 🏋️ **Trainer header (1.74.3):** SmallBall's own logo with TRAINER in SmallBall's lettering.
+- 📱 **Games page on a phone (1.74.3):** SmallBall's game choices keep their look but fit: Play across the top, Good match / ProLeague / Exhibition as tiles, and a tighter Pick an opponent list.
+- 📱 **Season page on a phone (1.74.3):** one section at a time with tabs (📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder). Overview finds every one of your clubs on the page (list, rank) and a tap jumps right to its row, highlighted in gold. Tighter tables.
 ## December 1, 2026 (overnight 4) · Club Kit 1.74.2 · Hill 3.64
 
 - 🎁 **Hold the Hill 3.64:** a one-time commish gift: rgbartley gets a free 🧽 Margin Eraser for cashing the one-run-game prop.
