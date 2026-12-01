@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Asst. Trainer on a phone, simplified (1.74.6):** just your men in two columns, each with his spot, a TP bar like the computer's, and today's gains. Tap a man to pick him; one 😴 All to rest button. The mode switches, skill board and gains feed stay on the computer.
 ## December 1, 2026 (overnight 7) · Club Kit 1.74.5
 
 - 🎯 **ProLeague status on the Season page (1.74.5):** one line per club of yours: ▲ going up if the season ended now (winning record at 5★+), how many wins short it is, needs 5★, or already in a ProLeague (which one). Tap a club to open it.

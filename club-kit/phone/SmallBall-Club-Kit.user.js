@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.74.5
+// @version      1.74.6
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -937,6 +937,26 @@ const SBX_MOBILE = true;
       html[data-sbx-tsec="ach"] main > [data-sbxsec]:not([data-sbxsec="ach"]) { display: none !important; }
       html[data-sbx-tsec="set"] main > [data-sbxsec]:not([data-sbxsec="set"]) { display: none !important; }
       /* 📱 Asst. Trainer on phones: the skill board as one card per man, and a Send-to bar for the man you tapped */
+      /* 📱 Asst. Trainer on a phone: a plain two-column list of the men */
+      html.sbx-m #sbx-dock.mob { padding: 10px !important; }
+      html.sbx-m #sbx-dock.mob .dk-h { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; margin: 0 0 8px; }
+      html.sbx-m #sbx-dock.mob .dk-h .t { flex: 1; font-size: 14px; white-space: nowrap; }
+      html.sbx-m #sbx-dock.mob .dk-h .ms { font-size: 12px; opacity: .8; white-space: nowrap; }
+      html.sbx-m #sbx-dock.mob .ma { display: flex; gap: 6px; margin: 0 0 8px; }
+      html.sbx-m #sbx-dock.mob .ma > button { flex: 1; min-height: 36px; font-size: 13px !important; padding: 6px 8px !important; margin: 0 !important; }
+      html.sbx-m #sbx-dock.mob .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+      html.sbx-m #sbx-dock.mob .mt { border: 1px solid #263248; border-radius: 10px; padding: 6px 8px; background: rgba(255,255,255,.03); cursor: pointer; min-width: 0; }
+      html.sbx-m #sbx-dock.mob .mt.sel { border-color: #facc15; background: rgba(250,204,21,.1); }
+      html.sbx-m #sbx-dock.mob .mt.fl { border-color: #4ade80; }
+      html.sbx-m #sbx-dock.mob .mn { display: flex; align-items: baseline; gap: 6px; }
+      html.sbx-m #sbx-dock.mob .mn b { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html.sbx-m #sbx-dock.mob .mn i { font-style: normal; font-size: 10.5px; font-weight: 800; opacity: .7; }
+      html.sbx-m #sbx-dock.mob .mb { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+      html.sbx-m #sbx-dock.mob .mb .at-bar { flex: 1; margin: 0 !important; }
+      html.sbx-m #sbx-dock.mob .mb span { font: 800 11.5px/1 system-ui, sans-serif; min-width: 22px; text-align: right; }
+      html.sbx-m #sbx-dock.mob .mg { display: flex; gap: 6px; margin-top: 3px; font-size: 11px; font-weight: 800; }
+      html.sbx-m #sbx-dock.mob .mg em { font-style: normal; color: #4ade80; }
+      html.sbx-m #sbx-dock.mob .mg s { text-decoration: none; color: #f87171; }
       html.sbx-m #sbx-dock .dk-sk { overflow: visible !important; }
       html.sbx-m #sbx-dock .dk-sk table, html.sbx-m #sbx-dock .dk-sk tbody { display: block !important; width: 100% !important; min-width: 0 !important; }
       html.sbx-m #sbx-dock .dk-sk tr:first-child { display: none !important; }
@@ -4702,6 +4722,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const doneBtn = on("builder") ? '<button type="button" data-atdone class="dk-finish" title="Done training: see what this session did, then sort out your lineup">✅ Finish training</button>' : "";
     const rallBtn = isTrainer() ? '<button type="button" data-atrall class="dk-rall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 All to rest</button>' : "";
     const modes = doneBtn + rallBtn + sortBtn + '<span class="dk-mode"><button type="button" data-mode="plan" class="' + (cmp ? "on" : "") + '" title="Gold = gains in his plan, grey = gains outside it, with his TP targets">🎯 Compare to plan</button><button type="button" data-mode="gains" class="' + (cmp ? "" : "on") + '" title="Just TP and gains, no plan">📈 Just track gains</button></span>';
+    if (MOBILE) {
+      // 📱 Phone: just the men, two columns: name, spot, TP bar and today's gains. Tap one to pick him (the short panel
+      // above the field shows his skills and Send to). Only two buttons: All to rest and Finish.
+      el.classList.add("mob");
+      const tl = order.map((p) => {
+        const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) }, tp = Math.round(+p.tp || 0), sp = Math.max(0, Math.round(b.tp - (+p.tp || 0)));
+        const g = SKL.reduce((x, [, k], i) => x + Math.max(0, Math.round(+p[k] || 0) - b.s[i]), 0), fl = AT.flash[p.player_id] && Date.now() - AT.flash[p.player_id] < 4000;
+        return '<div class="mt' + (selP && selP.player_id === p.player_id ? " sel" : "") + (fl ? " fl" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '"><div class="mn"><b>' + esc(atShort(p.name)) + "</b><i>" + esc(p.position || "–") + "</i></div>" +
+          '<div class="mb">' + tpBar(tp) + "<span>" + tp + "</span></div>" + (g || sp ? '<div class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + " TP</s>" : "") + "</div>" : "") + "</div>";
+      }).join("");
+      el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span class="ms">' + (spent ? "−" + spent + " TP · " : "") + "+" + gains + " skill</span></div>" +
+        '<div class="ma">' + rallBtn + doneBtn + "</div>" + '<div class="mgrid">' + tl + "</div>";
+      el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
+      el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll()));
+      return;
+    }
     if (pl === "bug") {
       // The bug: the session in a glance, and the latest gain as it lands.
       const left = roster.reduce((x, p) => x + Math.round(+p.tp || 0), 0);
