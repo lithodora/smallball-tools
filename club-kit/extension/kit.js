@@ -8399,7 +8399,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!onGames || !top || !on("live") || !(LIVE.items || []).length) { if (el) el.remove(); return; }
     const items = LIVE.items, key = JSON.stringify(items.map((x) => [x.k, x.title, x.mini && x.mini.top, (x.lines || []).map((l) => l.t + (l.go || ""))]));
     if (!el) { el = document.createElement("section"); el.id = "sbx-gcards"; }
-    if (el.nextElementSibling !== top) top.insertAdjacentElement("beforebegin", el);
+    // under SmallBall's own game choices (Play, Good match, ProLeague, Exhibition); above the games if the page looks different
+    const acts = document.querySelector("main .gp-main > .gp-acts");
+    if (acts) { if (el.previousElementSibling !== acts) acts.insertAdjacentElement("afterend", el); } else if (el.nextElementSibling !== top) top.insertAdjacentElement("beforebegin", el);
     if (el.dataset.key === key) return; el.dataset.key = key;
     const card = (x) => {
       const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.farm ? "linear-gradient(180deg,#1f5a2a,#0c2b14)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
@@ -8797,7 +8799,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   }
   function openMenu() {
     document.getElementById("sbx-menu")?.remove();
-    const nav = document.getElementById("nav"); if (!nav) return;
+    const nav = document.getElementById("nav") || document.querySelector("header nav"); if (!nav) return;
     const ICON = { team: "🧢", training: "🏋️", games: "⚾", season: "📅", community: "👥", shop: "🛒", "my sbtc": "🎟️", hill: "⛰️", tournaments: "🏆", explorer: "🧭" };
     const links = [...nav.querySelectorAll("a")].filter((a) => a.textContent.trim());
     const m = document.createElement("div"); m.id = "sbx-menu";
