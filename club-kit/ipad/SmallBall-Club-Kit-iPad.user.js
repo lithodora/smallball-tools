@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.71.6
+// @version      1.72.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.71.6";   // filled in by the build
+  const KIT_VERSION = "1.72.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -161,7 +161,7 @@ const SBX_TABLET = true;
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
-    ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
+    ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 Radio button in the game player (Mack and Dewey call the game out loud)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
@@ -171,7 +171,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1310,7 +1310,7 @@ const SBX_TABLET = true;
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
-    ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "charge", "live", "cchat", "alerts"]],
+    ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
@@ -7329,6 +7329,1020 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
     return out;
   }
+  // ⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge first, the Ace, the
+  // ladder, challenges, results, Brawl Bucks, the book). One column on phones, two on wide screens. Read-only: the
+  // 🥊 Charge buttons open the Master Form with the charge filled in, like the Hill cards.
+  const HP = { tab: "hill", t: 0, H: null };
+  try { HP.tab = sessionStorage.getItem("sbx-hpage-tab") || "hill"; } catch (_) {}
+  function hpCss() {
+    if (document.getElementById("sbx-hpage-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-hpage-css";
+    st.textContent = `
+#sbx-hpage{position:fixed;inset:0;z-index:2147483200;background:#0b1220;color:#e5e7eb;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+#sbx-hpage *{box-sizing:border-box}
+#sbx-hpage a{color:inherit}
+#sbx-hpage .hp-top{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#14532d,#0f3d22);border-bottom:2px solid #facc15;padding:10px 14px 0}
+#sbx-hpage .hp-in{max-width:1120px;margin:0 auto}
+#sbx-hpage .hp-tt{display:flex;align-items:center;gap:10px}
+#sbx-hpage .hp-tt h1{margin:0;font:900 21px/1.15 system-ui,sans-serif;flex:1;color:#fff}
+#sbx-hpage .hp-tt h1 small{display:block;font:600 12px/1.4 system-ui,sans-serif;opacity:.85;margin-top:2px}
+#sbx-hpage .hp-x{flex:none;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font:700 17px/1 system-ui;cursor:pointer}
+#sbx-hpage .hp-tabs{display:flex;gap:4px;margin-top:10px}
+#sbx-hpage .hp-tabs button{flex:1;max-width:180px;border:0;cursor:pointer;padding:9px 6px;border-radius:10px 10px 0 0;font:800 13.5px system-ui,sans-serif;white-space:nowrap;background:rgba(0,0,0,.25);color:#cbd5e1}
+#sbx-hpage .hp-tabs button.on{background:#0b1220;color:#facc15}
+#sbx-hpage .hp-body{max-width:1120px;margin:0 auto;padding:12px 12px 48px}
+#sbx-hpage .hp-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}#sbx-hpage .hp-cols>div{min-width:0}
+@media (min-width:900px){#sbx-hpage .hp-cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#sbx-hpage .hp-body{padding:16px 20px 56px}}
+#sbx-hpage .hp-card{background:#111a2e;border:1px solid #23304d;border-radius:14px;padding:12px 13px;margin-bottom:12px}
+#sbx-hpage .hp-lbl{font:800 11px system-ui,sans-serif;letter-spacing:.8px;color:#94a3b8;text-transform:uppercase;margin:14px 2px 6px;display:flex;justify-content:space-between;gap:8px}#sbx-hpage .hp-lbl span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+#sbx-hpage .hp-me{border:2px solid #facc15;background:linear-gradient(160deg,#1e293b,#111a2e)}
+#sbx-hpage .hp-me .r{display:flex;align-items:center;gap:12px}
+#sbx-hpage .hp-me .big{font:900 34px/1 system-ui,sans-serif;color:#facc15;min-width:44px}
+#sbx-hpage .hp-me .nm{font-weight:800}
+#sbx-hpage .hp-sub{font-size:12.5px;color:#94a3b8}
+#sbx-hpage .hp-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+#sbx-hpage .hp-pill{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);font:700 12px system-ui,sans-serif}
+#sbx-hpage .hp-tgt{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #23304d}
+#sbx-hpage .hp-tgt .w{flex:1;min-width:0}#sbx-hpage .hp-tgt .w b{display:block}
+#sbx-hpage .hp-btn{display:inline-block;border:0;border-radius:10px;padding:9px 12px;font:800 13.5px system-ui,sans-serif;background:#facc15;color:#1b1300 !important;white-space:nowrap;text-decoration:none;cursor:pointer}
+#sbx-hpage .hp-btn.o{background:transparent;border:1px solid #475569;color:#e5e7eb !important}
+#sbx-hpage .hp-btn.lk{background:#3f3f46;color:#e4e4e7 !important;border:1px dashed #a1a1aa;cursor:not-allowed}
+#sbx-hpage .hp-note{font-size:12px;color:#94a3b8;margin-top:6px}
+#sbx-hpage .hp-msg{padding:6px 0;font-size:13.5px}
+#sbx-hpage .hp-ace{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 15% 20%,#3b2f0b,#111a2e 70%);border-color:#a16207}
+#sbx-hpage .hp-ace .s{font:900 40px/1 serif;color:#facc15}
+#sbx-hpage .hp-ace .st{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;font-size:12.5px;color:#cbd5e1}#sbx-hpage .hp-ace .st i{font-style:normal;color:#facc15;font-weight:800}
+#sbx-hpage .hp-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid #1c2741}
+#sbx-hpage .hp-row:first-child{border-top:0}
+#sbx-hpage .hp-rk{width:30px;flex:none;text-align:center;font:900 16px system-ui,sans-serif;color:#94a3b8}
+#sbx-hpage .hp-row.mine{background:rgba(250,204,21,.09);border-radius:10px;outline:1px solid rgba(250,204,21,.45)}
+#sbx-hpage .hp-row.mine .hp-rk{color:#facc15}
+#sbx-hpage .hp-row .w{flex:1;min-width:0}#sbx-hpage .hp-row .w b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hp-row .w>span{font-size:12px;color:#94a3b8}
+#sbx-hpage .hp-rec{font:700 12.5px system-ui,sans-serif;color:#cbd5e1;text-align:right;white-space:nowrap}
+#sbx-hpage .hp-tag{display:inline-block;font:800 10.5px/1.5 system-ui,sans-serif;padding:0 6px;border-radius:6px;background:#1e3a8a;color:#bfdbfe;margin-left:4px;vertical-align:1px}
+#sbx-hpage .hp-tag.y{background:#facc15;color:#1b1300}#sbx-hpage .hp-tag.r{background:#7f1d1d;color:#fecaca}#sbx-hpage .hp-tag.t{background:#7c2d12;color:#fed7aa}
+#sbx-hpage .hp-sc{font:900 14px system-ui,sans-serif;min-width:54px;text-align:center;padding:4px 6px;border-radius:8px;background:#0b1220;flex:none}
+#sbx-hpage .hp-kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #1c2741;font-size:13.5px}
+#sbx-hpage .hp-kv:first-child{border-top:0}#sbx-hpage .hp-kv i{font-style:normal;font-weight:800;color:#facc15;white-space:nowrap}
+#sbx-hpage .hp-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#sbx-hpage .hp-foot .hp-btn{flex:1;text-align:center}
+#sbx-hpage code{font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:1px 5px}
+@media (max-width:760px){#sbx-hpage .hp-btn{padding:10px 13px;font-size:14px}#sbx-hpage .hp-tabs button{font-size:13px}}`;
+    document.head.appendChild(st);
+  }
+  const hpWhen = (iso) => { const t = Date.parse(iso || ""); if (!t) return ""; const d = new Date(t), today = new Date().toDateString() === d.toDateString();
+    return today ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); };
+  const hpOdds = (o) => (o == null || o === "" ? "" : (Number(o) > 0 ? "+" : "−") + Math.abs(Number(o)));
+  function hpSpot(V, me, mine) {
+    const r = Number(me.rank), all = (V.ace ? [V.ace] : []).concat(V.ladder), reach = V.isFarm ? 999 : Number(V.reach) || 3;
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const w = (V.wallet || []).find((x) => x.name === me.name), fut = !V.isFarm && HP.H && HP.H.futures && (HP.H.futures.rows || []).find((x) => x.name === me.name);
+    const B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0, canAce = r === 1 || (openTo && r <= openTo);
+    let h = '<div class="hp-card hp-me"><div class="r"><div class="big">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</div><div style="min-width:0"><div class="nm">' + clubA(me.name, me.clubId) + " · " + esc(me.club) + '</div><div class="hp-sub">' + me.w + "–" + me.l +
+      (r === 0 ? " · " + (me.defenses || 0) + " defenses" + (me.next ? " · next defense +" + me.next : "") : "") + "</div></div></div>";
+    const pills = [];
+    if (w) { pills.push("💰 " + Number(w.bank).toLocaleString() + " BB"); if (w.streak) pills.push("🔥 " + w.streak + "-day streak"); if (w.items && w.items.length) pills.push("🎒 " + w.items.join(" ")); }
+    if (fut) pills.push("🔮 " + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")");
+    if (pills.length) h += '<div class="hp-pills">' + pills.map((p) => '<span class="hp-pill">' + esc(p) + "</span>").join("") + "</div>";
+    const ch = fightOf(me.name);
+    if (ch) {
+      const oN = ch.ch === me.name ? ch.df : ch.ch, opp = all.find((p) => p.name === oN);
+      if (/reported|airing/i.test(ch.status || "")) h += '<div class="hp-msg">📡 Your game vs <b>' + esc(oN) + "</b> is in. The result posts once it has aired.</div>";
+      else if (ch.ch === me.name) h += '<div class="hp-tgt"><div class="w"><b>🥊 You charged ' + esc(oN) + '</b><span class="hp-sub">Start a BigLeague game as the visitor · ⏱' + cdn(ch.deadline) + "</span></div>" + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") + "</div>";
+      else h += '<div class="hp-msg">🛡️ <b>' + esc(oN) + "</b> charged you. They start the game · ⏱" + cdn(ch.deadline) + "</div>";
+    } else if (r === 0) {
+      h += '<div class="hp-msg">' + (V.isFarm ? "🌱 You hold the Farm mound." : "♠ You hold the mound.") + " Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + ".</div>";
+      if (B && B.open) h += '<div class="hp-msg">🔔 <b>The Bell is ringing</b>: anyone on the climb can charge you (win by ' + (B.margin || 3) + "+) ·" + cdn(B.until) + "</div>";
+    } else if (me.rest && Date.parse(me.rest) > Date.now()) {
+      h += '<div class="hp-msg">🩹 <b>Recovering</b> from your last charge at the Ace. You can charge again' + cdn(me.rest) + "</div>";
+    } else {
+      const tg = [];
+      if (V.ace && B && B.open && !canAce) tg.push({ p: V.ace, ace: 1, t: "🔔 Bell is ringing: win by " + (B.margin || 3) + "+ for the title" + cdn(B.until), btn: "🔔 Charge" });
+      if (V.ace && canAce && V.ace.name !== me.name) tg.push({ p: V.ace, ace: 1, t: (V.isFarm ? "The Farm Ace" : "The Ace") + " · title shot · " + V.ace.w + "–" + V.ace.l });
+      V.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach && p.name !== me.name).sort((a, b) => a.rank - b.rank).forEach((p) => {
+        const n = hillNeed(r - Number(p.rank), V.isFarm); tg.push({ p, t: p.w + "–" + p.l + " · " + (n > 1 ? "win by " + n + "+" : "just win") }); });
+      h += '<div class="hp-lbl" style="margin-top:12px"><span>You can charge</span><span>' + (V.isFarm ? "anyone above you" : "reach " + reach) + "</span></div>";
+      if (!tg.length) h += '<div class="hp-msg">Nobody in reach right now. Win a defense or wait for the ladder to move.</div>';
+      tg.forEach((x) => { const busy = fightOf(x.p.name);
+        h += '<div class="hp-tgt"><div class="w"><b>' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + clubA(x.p.name, x.p.clubId) + " · " + esc(x.p.club) + '</b><span class="hp-sub">' + x.t + (busy ? " · 🔒 in a challenge with " + esc(busy.ch === x.p.name ? busy.df : busy.ch) : "") + "</span></div>" +
+          (busy ? '<span class="hp-btn lk" title="Busy in a challenge right now">🔒 Busy</span>' : '<a class="hp-btn" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener">' + (x.btn || "🥊 Charge") + "</a>") + "</div>"; });
+      const j = V.ladder.find((p) => r - Number(p.rank) === reach + 1);
+      if (j && !V.isFarm) h += '<div class="hp-note">🪜 #' + j.rank + " " + esc(j.name) + " is one past your reach: a Ladder Jump gets you there.</div>";
+      if (tg.length) h += '<div class="hp-note">🥊 Charge opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</div>';
+    }
+    return h + "</div>";
+  }
+  function hpLadder(V, mine) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
+    const rows = (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p.name);
+      return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</div><div class="w"><b>' + clubA(p.name, p.clubId) +
+        (r === 0 ? '<span class="hp-tag y">ACE</span>' : "") + (my ? '<span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r !== 0 ? '<span class="hp-tag">▲</span>' : "") + (p.stars ? '<span class="hp-tag">' + esc(p.stars) + "★</span>" : "") +
+        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(f.ch === p.name ? f.df : f.ch) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
+    return '<div class="hp-lbl"><span>' + (V.isFarm ? "The Farm Climb" : "The Climb") + "</span><span>" + (chs.length ? "⚔️ " + chs.length + " challenge" + (chs.length > 1 ? "s" : "") + " on" : "no challenges on") + '</span></div><div class="hp-card">' + rows + '<div class="hp-note">Tap a name to open that club in SmallBall.</div></div>';
+  }
+  function hpResults(V) {
+    const ms = (V.matches || []).slice(0, 10);
+    const chs = (V.charges || []).filter((c) => c.ch && c.df);
+    let h = "";
+    if (chs.length) h += '<div class="hp-lbl"><span>⚔️ Challenges on now</span><span>' + chs.length + '</span></div><div class="hp-card">' + chs.map((c) => '<div class="hp-row"><div class="w"><b>' + (c.chr != null ? "#" + esc(c.chr) + " " : "") + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : c.dfr != null ? "#" + esc(c.dfr) + " " : "") + esc(c.df) + "</b><span>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, result posts when it airs" : "play by " + esc(hpWhen(c.deadline)) + cdn(c.deadline)) + "</span></div></div>").join("") + "</div>";
+    h += '<div class="hp-lbl"><span>' + (V.isFarm ? "Farm results" : "Recent results") + '</span><span>newest first</span></div><div class="hp-card">' +
+      (ms.length ? ms.map((m) => '<div class="hp-row"><div class="hp-sc">' + esc(m.wr) + "–" + esc(m.lr) + '</div><div class="w"><b>' + '<span class="hp-tag ' + (/title/i.test(m.type) ? "t" : "") + '" style="margin:0 6px 0 0">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;color:#cbd5e1">beat</span> ' + esc(m.l) + "</b><span>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
+        (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '" style="color:#facc15;text-decoration:none">📺 Watch</a>' : "") + "</span></div></div>").join("") : '<div class="hp-msg">No games yet.</div>') + "</div>";
+    if (V.isFarm && (V.calledUp || []).length) h += '<div class="hp-lbl"><span>📣 Called up</span></div><div class="hp-card">' + V.calledUp.map((c) => '<div class="hp-msg">' + esc(typeof c === "string" ? c : (c.name || "") + (c.club ? " · " + c.club : "") + (c.date ? " · " + hpWhen(c.date) : "")) + "</div>").join("") + "</div>";
+    return h;
+  }
+  function hpBucks(H, mine) {
+    const myNames = new Set((H.ladder || []).concat(H.ace ? [H.ace] : []).concat((H.farm && H.farm.ladder) || []).filter((p) => mine.has(String(p.clubId))).map((p) => p.name));
+    const W = (H.wallet || []).slice().sort((a, b) => b.bank - a.bank);
+    let h = '<div class="hp-lbl"><span>💰 Brawl Bucks</span><span>' + W.length + ' wallets</span></div><div class="hp-card">' + W.map((w, i) => '<div class="hp-row' + (myNames.has(w.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(w.name) + (myNames.has(w.name) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(w.club || "") + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · 🎒 " + esc(w.items.join(" ")) : "") + '</span></div><div class="hp-rec">' + Number(w.bank).toLocaleString() + " BB</div></div>").join("") + "</div>";
+    const I = (H.items && H.items.items) || [];
+    if (I.length) h += '<div class="hp-lbl"><span>🛒 The shop</span><span>buy on the Master Form</span></div><div class="hp-card">' + I.map((x) => '<div class="hp-row"><div class="hp-rk">' + esc(x.icon || "") + '</div><div class="w"><b style="white-space:normal">' + esc(x.name) + ' <span class="hp-tag">' + esc(x.kind || "") + '</span></b><span>' + esc(x.what || "") + '</span></div><div class="hp-rec">' + esc(x.price) + " BB</div></div>").join("") + "</div>";
+    const C = H.cup || [];
+    if (C.length) h += '<div class="hp-lbl"><span>🏆 The Bench Clearer Cup</span><span>season ' + esc(H.season || "") + '</span></div><div class="hp-card">' + C.slice(0, 10).map((c, i) => '<div class="hp-row' + (myNames.has(c.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(c.name) + "</b><span>" + esc(c.club || "") + '</span></div><div class="hp-rec">' + esc(c.pts) + " pts</div></div>").join("") + "</div>";
+    return h;
+  }
+  function hpBook(H) {
+    const bl = H.betLink, betUrl = bl && bl.url ? bl.url + "?usp=pp_url&" + bl.action + "=" + encodeURIComponent(bl.actionVal || "") : (H.formLink || HILL_BOARD);
+    let h = "";
+    if (H.poth && H.poth.label) h += '<div class="hp-card hp-me" style="padding:10px 13px"><b>' + esc(H.poth.label) + '</b><div class="hp-sub">until ' + esc(hpWhen(H.poth.until)) + cdn(H.poth.until) + "</div></div>";
+    const P = (H.day && H.day.props) || [];
+    if (P.length) h += '<div class="hp-lbl"><span>🎰 Today\'s props</span><span>' + (H.day.ends ? "close" + cdn(H.day.ends) : "") + '</span></div><div class="hp-card">' + P.map((p) => '<div class="hp-kv"><span>' + esc(p.q) + "</span><i>YES " + hpOdds(p.yes) + " · NO " + hpOdds(p.no) + "</i></div>").join("") + "</div>";
+    const F = (H.futures && H.futures.rows) || [];
+    if (F.length) h += '<div class="hp-lbl"><span>🔮 Who ends the season as Ace</span><span>futures</span></div><div class="hp-card">' + F.map((f) => '<div class="hp-kv"><span><b>' + esc(f.name) + '</b> <span class="hp-sub">' + esc(f.club) + " · " + esc(f.pct) + "%" + (f.move ? (f.move > 0 ? " ▲" : " ▼") + Math.abs(f.move) : "") + "</span></span><i>" + hpOdds(f.odds) + "</i></div>").join("") + "</div>";
+    const O = (H.betOpts || []).filter((x) => /🔮/.test(x)).slice(0, 12);
+    if (O.length) h += '<div class="hp-lbl"><span>⚔️ Lines on charges</span><span>' + (H.betOpts || []).length + ' bets open</span></div><div class="hp-card">' + O.map((x) => { const m = /^(.*)\(([+−-]\d+)\)\s*$/.exec(x.replace(/^🔮\s*/, "")); return '<div class="hp-kv"><span>' + esc(m ? m[1] : x) + "</span><i>" + esc(m ? m[2] : "") + "</i></div>"; }).join("") + "</div>";
+    const Wg = H.wagers || {}, live = (Wg.open || []).concat(Wg.live || []);
+    if (live.length) h += '<div class="hp-lbl"><span>🎟️ Bets riding</span><span>' + live.length + '</span></div><div class="hp-card">' + live.slice(0, 15).map((b) => '<div class="hp-msg">' + esc(typeof b === "string" ? b : [b.name, b.pick || b.bet, b.amt != null ? b.amt + " BB" : ""].filter(Boolean).join(" · ")) + "</div>").join("") + "</div>";
+    return h + '<div class="hp-foot"><a class="hp-btn" href="' + esc(betUrl) + '" target="_blank" rel="noopener">🎰 Place a bet</a></div><div class="hp-note">Play money only: Brawl Bucks, max ' + esc(Wg.max || "42% of your Brawl Bucks") + ".</div>";
+  }
+  // 🎨 The Hill page's look: Hill-card red (Farm green), your clubs as chips in the title panel, a strip of status
+  // chips, then the Charge board (everyone each of your clubs can charge), the Climb and the results side by side.
+  const HH_CSS = `
+#sbx-hpage .hh-hero{--hc:#ef4444;--hd:#7a1f2b;--hk:#2b0d12;background:linear-gradient(160deg,var(--hd),var(--hk));border:1px solid rgba(255,255,255,.08);border-left:5px solid var(--hc);border-radius:16px;padding:14px 16px 0;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sbx-hpage .hh-hero.farm{--hc:#22c55e;--hd:#1f5a2a;--hk:#0c2b14}
+#sbx-hpage .hh-ht{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+#sbx-hpage .hh-ttl{flex:0 1 auto;min-width:0}#sbx-hpage .hh-ttl h1{white-space:nowrap}
+#sbx-hpage .hh-ttl h1{margin:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.5px;text-transform:uppercase;color:#fff}
+#sbx-hpage .hh-sub{font-size:12.5px;opacity:.85;margin-top:6px}
+#sbx-hpage .hh-mine{display:flex;gap:6px;flex-wrap:wrap;align-items:center;align-content:center;flex:1 1 280px;min-width:0;padding-top:4px}
+#sbx-hpage .hh-club{display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font:700 12.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#sbx-hpage .hh-club b{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:999px;background:var(--hc);color:#fff;font:900 12px system-ui}
+#sbx-hpage .hh-club.ace b{background:#facc15;color:#1b1300}#sbx-hpage .hh-club.fm b{background:#22c55e}
+#sbx-hpage .hh-club i{font-style:normal;opacity:.7;font-weight:600}
+#sbx-hpage .hh-club.on{outline:2px solid #facc15}
+#sbx-hpage .hh-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto;padding:0 0 8px 10px}
+#sbx-hpage .hh-big{display:inline-flex;flex-direction:column;align-items:flex-start;background:#facc15;color:#1b1300 !important;text-decoration:none;border-radius:12px;padding:8px 14px;font:900 14px/1.15 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#sbx-hpage .hh-big small{font:700 10.5px system-ui;opacity:.75;margin-top:2px}
+#sbx-hpage .hh-sm{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:7px 12px;font:800 12.5px system-ui,sans-serif;background:rgba(255,255,255,.14);color:#fff !important;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+#sbx-hpage .hh-tabs{display:flex;gap:4px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+#sbx-hpage .hh-tabs>button{flex:none;border:0;cursor:pointer;padding:9px 16px;border-radius:12px 12px 0 0;font:800 13px system-ui,sans-serif;background:rgba(0,0,0,.25);color:rgba(255,255,255,.75)}
+#sbx-hpage .hh-tabs>button.on{background:var(--bg,#0b1220);color:#facc15}
+#sbx-hpage .hh-strip{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+#sbx-hpage .hh-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);font:700 12.5px system-ui,sans-serif;color:var(--ink,#e5e7eb);white-space:nowrap}
+#sbx-hpage .hh-chip.r{border-color:#ef4444;background:linear-gradient(180deg,#7a1f2b,#2b0d12);color:#fecaca}
+#sbx-hpage .hh-chip.y{border-color:#facc15;background:rgba(250,204,21,.12);color:#fde68a}
+#sbx-hpage .hh-chip.g{border-color:#22c55e;background:rgba(34,197,94,.12);color:#bbf7d0}
+#sbx-hpage .hh-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
+@media (min-width:860px){#sbx-hpage .hh-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#sbx-hpage .hh-grid>.c3{grid-column:1 / -1}}
+@media (min-width:1180px){#sbx-hpage .hh-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}#sbx-hpage .hh-grid>.c3{grid-column:auto}}
+#sbx-hpage .hh-box{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+#sbx-hpage .hh-box.red{border-left:4px solid #ef4444}#sbx-hpage .hh-box.grn{border-left:4px solid #22c55e}
+#sbx-hpage .hh-h{display:flex;align-items:center;gap:8px;font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:14px 2px 6px}
+#sbx-hpage .hh-h span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700}
+#sbx-hpage .hh-who{display:flex;align-items:center;gap:8px;padding:4px 0 6px;font-size:13px}
+#sbx-hpage .hh-who b.rk{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font:900 13px system-ui}
+#sbx-hpage .hh-who.fm b.rk{background:#22c55e}#sbx-hpage .hh-who.ace b.rk{background:#facc15;color:#1b1300}
+#sbx-hpage .hh-who .nm{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hh-who .rc{color:var(--ink-3,#94a3b8);font-size:12px;white-space:nowrap}
+#sbx-hpage .hh-sep{border-top:1px solid var(--line,#23304d);margin:8px 0 6px}
+#sbx-hpage .hh-tg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+#sbx-hpage .hh-t{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;max-width:100%;padding:7px 11px;border-radius:12px;background:#facc15;color:#1b1300 !important;text-decoration:none;font:800 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#sbx-hpage .hh-t small{font:700 11px system-ui;opacity:.8}
+#sbx-hpage .hh-t.ace{background:linear-gradient(135deg,#facc15,#f59e0b)}
+#sbx-hpage .hh-t.bell{background:linear-gradient(135deg,#fde047,#f97316)}
+#sbx-hpage .hh-t.jump{background:transparent;color:#fde68a !important;border:1px dashed #facc15;box-shadow:none}
+#sbx-hpage .hh-t.busy{background:#3f3f46;color:#e4e4e7 !important;border:1px dashed #a1a1aa;box-shadow:none;cursor:not-allowed}
+#sbx-hpage .hh-msg{font-size:13px;padding:4px 0}
+#sbx-hpage .hh-msg .hp-btn{margin-left:6px;padding:5px 11px;font-size:12.5px}
+#sbx-hpage .hh-lr{display:flex;align-items:center;gap:9px;padding:6px 4px;border-top:1px solid var(--line,#1c2741);font-size:13px}
+#sbx-hpage .hh-lr:first-child{border-top:0}
+#sbx-hpage .hh-lr .rk{width:24px;text-align:center;font:900 14px system-ui;color:var(--ink-3,#94a3b8)}
+#sbx-hpage .hh-lr .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hh-lr .w small{color:var(--ink-3,#94a3b8);font-size:11.5px;margin-left:5px}
+#sbx-hpage .hh-lr .rc{font:700 12px system-ui;color:var(--ink-2,#cbd5e1);white-space:nowrap}
+#sbx-hpage .hh-lr.mine{background:rgba(250,204,21,.1);border-radius:8px;outline:1px solid rgba(250,204,21,.45)}
+#sbx-hpage .hh-lr.mine .rk{color:#facc15}
+#sbx-hpage .hh-lr.acer{background:linear-gradient(90deg,rgba(250,204,21,.16),transparent);border-radius:8px}
+#sbx-hpage .hh-lr .ch{font-size:11px;font-weight:800;color:#fca5a5}
+#sbx-hpage .hh-res{display:flex;gap:9px;align-items:center;padding:6px 0;border-top:1px solid var(--line,#1c2741);font-size:12.5px}
+#sbx-hpage .hh-res:first-child{border-top:0}
+#sbx-hpage .hh-res .sc{font:900 13px system-ui;min-width:46px;text-align:center;padding:3px 5px;border-radius:7px;background:var(--bg,#0b1220)}
+#sbx-hpage .hh-res .w{flex:1;min-width:0}#sbx-hpage .hh-res .w div{color:var(--ink-3,#94a3b8);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hh-res .ty{font:800 9.5px system-ui;padding:1px 6px;border-radius:999px;background:#1e3a8a;color:#bfdbfe;margin-right:5px;vertical-align:1px}
+#sbx-hpage .hh-res .ty.t{background:#7f1d1d;color:#fecaca}
+#sbx-hpage .hh-res a{color:#facc15;text-decoration:none}
+#sbx-hpage.in .hh-hero{margin-top:2px}
+@media (max-width:760px){#sbx-hpage .hh-ttl h1{font-size:32px}#sbx-hpage .hh-hero{padding:12px 12px 0}#sbx-hpage .hh-mine{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#sbx-hpage .hh-act{margin-left:0;width:100%;order:-1;padding:0 0 10px}#sbx-hpage .hh-big{flex:1 1 auto;flex-direction:row;align-items:center;gap:8px}#sbx-hpage .hh-big small{display:none}#sbx-hpage .hh-tabs>button{padding:9px 11px}}`;
+  // Everyone one of your clubs can charge right now (plus the one a 🪜 Ladder Jump reaches), or what it's doing instead.
+  function hhTargets(V, me) {
+    const r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n), all = (V.ace ? [V.ace] : []).concat(V.ladder);
+    const ch = fightOf(me.name);
+    if (ch) { const oN = ch.ch === me.name ? ch.df : ch.ch, opp = all.find((p) => p.name === oN);
+      if (/reported|airing/i.test(ch.status || "")) return { msg: "📡 Your game vs <b>" + esc(oN) + "</b> is in. The result posts once it airs." };
+      if (ch.ch === me.name) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
+      return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
+    if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
+    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at the Ace. Back" + cdn(me.rest) };
+    const list = [], canAce = r === 1 || (openTo && r <= openTo);
+    if (V.ace && V.ace.name !== me.name) {
+      if (canAce) list.push({ p: V.ace, ace: 1, cls: "ace", t: "title shot · " + V.ace.w + "–" + V.ace.l });
+      else if (B && B.open) list.push({ p: V.ace, ace: 1, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
+    }
+    V.ladder.filter((p) => p.name !== me.name && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
+      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V.isFarm); list.push({ p, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
+    if (!V.isFarm) { const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" }); }
+    list.forEach((x) => { const f = fightOf(x.p.name); if (f) { x.busy = 1; x.t = "🔒 busy vs " + (f.ch === x.p.name ? f.df : f.ch); } });
+    return { list, msg: list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move." };
+  }
+  function hhBoard(V, mine, noNote) {
+    const meRows = (V.ace ? [V.ace] : []).concat(V.ladder).filter((p) => mine.has(String(p.clubId)));
+    if (!meRows.length) return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '"><div class="hh-msg">None of your clubs are on ' + (V.isFarm ? "the 🌱 Farm Hill" : "Hold the Hill") + " yet. Join in Discord: <code>/join</code> with your club IDs.</div></div>";
+    return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '">' + meRows.map((me, i) => { const T = hhTargets(V, me), r = Number(me.rank);
+      return (i ? '<div class="hh-sep"></div>' : "") + '<div class="hh-who' + (V.isFarm ? " fm" : "") + (r === 0 ? " ace" : "") + '" id="hh-c-' + esc(me.clubId) + '"><b class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</b><span class="nm">' + clubA(me.club, me.clubId) + '</span><span class="rc">' + me.w + "–" + me.l + "</span></div>" +
+        (T.list && T.list.length ? '<div class="hh-tg">' + T.list.map((x) => x.busy ? '<span class="hh-t busy" title="In a challenge right now">' + (x.ace ? "♠ " : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + esc(x.t) + "</small></span>"
+          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener" title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
+        (T.msg ? '<div class="hh-msg">' + T.msg + "</div>" : ""); }).join("") +
+      (noNote ? "" : '<div class="hp-note">🥊 opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list with cooldowns and items.</div>') + "</div>";
+  }
+  function hhClimb(V, mine) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
+    return '<div class="hh-box">' + (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p.name);
+      return '<div class="hh-lr' + (my ? " mine" : "") + (r === 0 ? " acer" : "") + '"><span class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</span><span class="w"><b>' + clubA(p.name, p.clubId) + "</b>" + (my ? ' <span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r ? ' <span class="hp-tag">▲</span>' : "") + "<small>" + esc(p.club) + "</small>" +
+        (f ? ' <span class="ch">⚔️ ' + esc(f.ch === p.name ? f.df : f.ch) + "</span>" : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
+  }
+  function hhResults(V) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), ms = (V.matches || []).slice(0, 8);
+    let h = "";
+    if (chs.length) h += '<div class="hh-h">⚔️ Challenges on <span>' + chs.length + '</span></div><div class="hh-box red">' + chs.map((c) => '<div class="hh-res"><div class="w"><b>' + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : "") + esc(c.df) + "</b><div>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, posts when it airs" : "play by " + esc(hpWhen(c.deadline))) + "</div></div>" + (/reported|airing/i.test(c.status || "") ? "" : cdn(c.deadline)) + "</div>").join("") + "</div>";
+    h += '<div class="hh-h">📰 Results <span>newest first</span></div><div class="hh-box">' + (ms.length ? ms.map((m) => '<div class="hh-res"><span class="sc">' + esc(m.wr) + "–" + esc(m.lr) + '</span><div class="w"><b><span class="ty' + (/title/i.test(m.type) ? " t" : "") + '">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;opacity:.75">beat</span> ' + esc(m.l) + "</b><div>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
+      (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '">📺 Watch</a>' : "") + "</div></div></div>").join("") : '<div class="hh-msg">No games yet.</div>') + "</div>";
+    return h;
+  }
+  function hpRender() {
+    const el = document.getElementById("sbx-hpage"), H = HP.H; if (!el || el.dataset.kind !== "hill") return;
+    if (!document.getElementById("sbx-hh-css")) { const st = document.createElement("style"); st.id = "sbx-hh-css"; st.textContent = HH_CSS; document.head.appendChild(st); }
+    ["sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [TL_CSS, MS_CSS][i]; document.head.appendChild(st); } });
+    const y = el.scrollTop, mine = ownIds(), tab = HP.tab, F = H ? farmView(H) : null, V = tab === "farm" ? F : H, inl = el.classList.contains("in");
+    const end = H && H.seasonEnd ? Date.parse(H.seasonEnd) : 0;
+    const sub = H ? "Season " + esc(H.season || "") + (H.seasonClosed ? " · final" : end ? " · ends " + esc(new Date(end).toLocaleDateString([], { month: "short", day: "numeric" })) + (end - Date.now() > 2 * 864e5 ? " · " + Math.floor((end - Date.now()) / 864e5) + " days left" : cdn(H.seasonEnd)) : "") + " · updated " + esc(hpWhen(H.updated)) : "Loading the Hill…";
+    // 🧢 your clubs, Hill and Farm, as chips in the title panel
+    const clubs = [];
+    if (H) { (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => clubs.push({ p, v: "hill" }));
+      if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => clubs.push({ p, v: "farm" })); }
+    const clubChips = clubs.map(({ p, v }) => { const r = Number(p.rank);
+      return '<a class="hh-club' + (v === "farm" ? " fm" : "") + (r === 0 ? " ace" : "") + ((tab === v) ? " on" : "") + '" data-hhgo="' + v + '" data-hhid="' + esc(p.clubId) + '" title="' + esc(p.club) + (v === "farm" ? " (Farm)" : "") + '"><b>' + (r === 0 ? (v === "farm" ? "🌱" : "♠") : "#" + r) + "</b>" + esc(p.club.replace(/\s*-?XsT-?\s*$/i, "")) + "<i>" + p.w + "–" + p.l + "</i></a>"; }).join("");
+    const myNames = new Set(clubs.map((c) => c.p.name)), W = H ? (H.wallet || []).find((w) => myNames.has(w.name)) : null;
+    const tabs = [["hill", "⛰️ Hill"], ["farm", "🌱 Farm"], ["bucks", "💰 Bucks"], ["book", "🎰 Book"]];
+    const form = (H && H.formLink) || HILL_BOARD;
+    sbCss(); const hero = '<div class="hh-hero' + (tab === "farm" ? " farm" : "") + '"><div class="hh-ht">' + (tab === "farm" ? sbEm() : '<a class="sb-em" href="#/hill" title="Hold the Hill"><img src="' + HTH_ICON + '" alt="Hold the Hill"></a>') + '<div class="hh-ttl">' + sbTag() + '<h1>' + (tab === "farm" ? "🌱 The Farm Hill" : "Hold the Hill") + '</h1><div class="hh-sub">' + sub + "</div></div>" +
+      (clubChips ? '<div class="hh-mine">' + clubChips + "</div>" : "") +
+      "</div>" + '<div class="hh-tabs">' + tabs.map(([k, l]) => '<button type="button" data-hpt="' + k + '"' + (k === tab ? ' class="on"' : "") + ">" + l + "</button>").join("") + '<div class="hh-act"><a class="hh-big" href="' + HILL_BOARD + (tab === "farm" ? "#farm" : "") + '" target="_blank" rel="noopener" data-hpweb>📊 Full Leaderboard ↗<small>sportsbook · shop · awards · stats</small></a><a class="hh-sm" href="' + esc(form) + '" target="_blank" rel="noopener">📝 Master Form</a><button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div></div></div>";
+    // status chips: the Ace, the Bell, challenges, your Bucks and odds
+    let strip = "";
+    if (H && V && (tab === "hill" || tab === "farm")) { const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name));
+      strip = '<div class="hh-strip">' + (A ? '<span class="hh-chip y">' + (V.isFarm ? "🌱" : "♠") + " Ace <b>" + esc(A.name) + "</b> " + A.w + "–" + A.l + (A.defenses ? " · " + A.defenses + " def" : "") + (A.next ? " · next +" + A.next : "") + "</span>" : '<span class="hh-chip y">♠ The mound is empty</span>') +
+        (B.open ? '<span class="hh-chip r">🔔 Bell ringing' + cdn(B.until) + "</span>" : B.soon && B.next ? '<span class="hh-chip r">🔔 Bell at ' + esc(hpWhen(B.next)) + "</span>" : B.shield ? '<span class="hh-chip">🔔 Shield till ' + esc(hpWhen(B.shield)) + "</span>" : "") +
+        '<span class="hh-chip' + (chs ? " r" : "") + '">⚔️ ' + (chs ? chs + " challenge" + (chs > 1 ? "s" : "") + " on" : "No challenges on") + "</span>" +
+        (W ? '<span class="hh-chip g">💰 ' + Number(W.bank).toLocaleString() + " BB" + (W.streak ? " · 🔥" + W.streak : "") + "</span>" : "") + (fut ? '<span class="hh-chip">🔮 ' + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")</span>" : "") +
+        (H.poth && H.poth.label && !V.isFarm ? '<span class="hh-chip">🎯 ' + esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")) + "</span>" : "") + "</div>"; }
+    let body = "";
+    if (!H) body = '<div class="hp-card hp-msg">Loading the Hill…</div>';
+    else if (tab === "bucks") body = '<div class="hp-cols"><div>' + hpBucks(H, mine).split('<div class="hp-lbl"><span>🛒').join('</div><div><div class="hp-lbl"><span>🛒') + "</div></div>";
+    else if (tab === "book") body = '<div class="hp-cols"><div>' + hpBook(H) + "</div><div></div></div>";
+    else if (!V) body = '<div class="hp-card hp-msg">The Farm Hill isn\'t running right now.</div>';
+    else body = '<div class="hh-grid"><div class="c1"><div class="hh-h" id="hh-charge">🥊 Who you can charge <span>' + (V.isFarm ? "anyone above you" : "reach " + (V.reach || 3)) + "</span></div>" + hhBoard(V, mine, !V.isFarm && F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => mine.has(String(p.clubId)))) +
+      (!V.isFarm && F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => mine.has(String(p.clubId))) ? '<div class="hh-h">🌱 On the Farm <span>any win counts</span></div>' + hhBoard(F, mine) : "") + '</div><div class="c2"><div class="hh-h">🪜 ' + (V.isFarm ? "The Farm Climb" : "The Climb") + " <span>" + (V.ladder || []).length + ' clubs</span></div>' + hhClimb(V, mine) + '</div><div class="c3">' + hhResults(V) + "</div></div>";
+    el.innerHTML = hero + '<div class="hp-body" style="padding-top:0">' + strip + body + (H ? sbPanel(null, null) : "") + sbFoot() + "</div>";
+    el.querySelector("[data-hpx]").onclick = hpClose;
+    el.querySelectorAll("[data-hpt]").forEach((b) => { b.onclick = () => { if (inl) { location.hash = "#/hill" + (b.dataset.hpt === "hill" ? "" : "/" + b.dataset.hpt); return; } HP.tab = b.dataset.hpt; try { sessionStorage.setItem("sbx-hpage-tab", HP.tab); } catch (_) {} hpRender(); el.scrollTop = 0; }; });
+    el.querySelectorAll("[data-hhgo]").forEach((b) => { b.onclick = () => { const v = b.dataset.hhgo, id = b.dataset.hhid;
+      const jump = () => { const t = document.getElementById("hh-c-" + id); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      if (v === HP.tab) { jump(); return; }
+      if (inl) { location.hash = "#/hill" + (v === "hill" ? "" : "/" + v); setTimeout(jump, 150); } else { HP.tab = v; hpRender(); setTimeout(jump, 50); } }; });
+    if (!inl) el.querySelectorAll('a[href^="#/team/"]').forEach((a) => a.addEventListener("click", () => hpClose()));
+    el.scrollTop = y; paintCdn();
+    if (HP.jump) { const j = el.querySelector("#hh-charge"); if (j) { HP.jump = 0; setTimeout(() => { j.scrollIntoView({ behavior: "smooth", block: "start" }); const b = j.parentNode; b.style.transition = "box-shadow .4s"; b.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => (b.style.boxShadow = ""), 1600); }, 60); } }
+  }
+  async function hpLoad() {
+    try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
+    if (LIVE.H) { HP.H = LIVE.H; hpRender(); }
+  }
+  function hpKey(e) { if (e.key === "Escape") hpClose(); }
+  function hpClose() {
+    const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) { location.hash = SBXR.from && !/^#\/(hill|tourneys)/.test(SBXR.from) ? SBXR.from : "#/"; return; }
+    if (el) el.remove();
+    clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); document.removeEventListener("keydown", hpKey);
+    document.documentElement.style.overflow = HP.ov || "";
+  }
+  function openHillPage(tab) {
+    if (sbxMain() && on("hillpage")) { const h = "#/hill" + (tab && tab !== "hill" ? "/" + tab : ""); if (location.hash !== h) location.hash = h; else sbxRoute(); return; }
+    if (tab) HP.tab = tab;
+    hpCss(); let el = document.getElementById("sbx-hpage");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Hold the Hill"); document.body.appendChild(el);
+      HP.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; document.addEventListener("keydown", hpKey); }
+    el.dataset.kind = "hill"; el.setAttribute("aria-label", "Hold the Hill"); clearTimeout(TP.t);
+    HP.H = LIVE.H || null; hpRender(); hpLoad();
+    clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && document.getElementById("sbx-hpage")) hpLoad(); }, 120000);
+  }
+  // Any Hill leaderboard link in the kit opens the full page instead (Ctrl/⌘-click still opens the website).
+  document.addEventListener("click", (e) => {
+    if (!(on("hillpage") || on("tourpage")) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.hasAttribute("data-hpweb") || a.closest("#sbx-hpage")) return;
+    const h = a.getAttribute("href") || ""; if (!a.closest("[id^='sbx']")) return;
+    if (h.indexOf(HILL_BOARD) === 0 && on("hillpage")) { e.preventDefault(); e.stopPropagation(); openHillPage(/#farm/.test(h) ? "farm" : "hill"); return; }
+    const tm = /^https:\/\/slipnsliders\.github\.io\/smallball-tools\/(?:t\/([^/#?]+)|tournaments\/?(?:[#?]|$))/.exec(h);
+    if (tm && on("tourpage")) { e.preventDefault(); e.stopPropagation(); openTourPage(tm[1] || ""); }
+  }, true);
+
+  // 🏆 Tournaments full page: every live bracket inside SmallBall (the weekly Slow Pitch, the Minor League, the Sunday
+  // Scramble). Your matches first (with the same ▶ Start buttons as the cards), then who's in or the whole bracket.
+  // Same look as the ⛰️ Hill page; it checks for news every 45 seconds while a match is open or airing.
+  const SBX_INLINE_CSS = `
+#sbx-hpage.in{position:relative;inset:auto;z-index:auto;background:transparent;overflow:visible;color:var(--ink,#e5e7eb);font-family:var(--f-body,system-ui,sans-serif);margin:6px 0 30px}
+#sbx-hpage.in .hp-top{position:relative;top:auto;background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);padding:16px 18px 0;box-shadow:var(--shadow-1,none)}
+#sbx-hpage.in .hp-in{max-width:none}
+#sbx-hpage.in .hp-tt h1{font:800 44px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);color:var(--ink,#fff);letter-spacing:.3px}
+#sbx-hpage.in .hp-tt h1 small{font:500 13px/1.5 var(--f-body,system-ui);color:var(--ink-2,#b3bcd3);margin-top:6px}
+#sbx-hpage.in .hp-x{width:auto;height:auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#2b3654);background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3);font:700 12.5px var(--f-body,system-ui)}
+#sbx-hpage.in .hp-tabs{margin-top:14px;gap:6px;overflow-x:auto;padding-bottom:12px}
+#sbx-hpage.in .hp-tabs button{flex:none;max-width:none;border-radius:999px;padding:8px 15px;background:var(--panel-2,#1b2540);border:1px solid var(--line,#2b3654);color:var(--ink-2,#b3bcd3);font:700 13px var(--f-body,system-ui)}
+#sbx-hpage.in .hp-tabs button.on{background:var(--blue-dark,#5b86f0);border-color:var(--blue,#7aa2ff);color:#fff}
+#sbx-hpage.in .hp-body{max-width:none;padding:6px 0 20px}
+#sbx-hpage.in .hp-card,#sbx-hpage.in .tp-m{background:var(--panel,#141c31);border-color:var(--line,#2b3654)}
+#sbx-hpage.in .hp-me{border-color:var(--gold,#f0a500);background:linear-gradient(160deg,var(--panel-2,#1b2540),var(--panel,#141c31))}
+#sbx-hpage.in .hp-lbl,#sbx-hpage.in .tp-rh{font-family:var(--f-body,system-ui);color:var(--ink-3,#8791ab)}
+#sbx-hpage.in .hp-lbl{font-size:12px;margin-top:18px}
+#sbx-hpage.in .hp-row,#sbx-hpage.in .hp-tgt,#sbx-hpage.in .hp-kv,#sbx-hpage.in .tp-s,#sbx-hpage.in .tp-item{border-color:var(--line,#2b3654)}
+#sbx-hpage.in .hp-sub,#sbx-hpage.in .hp-note,#sbx-hpage.in .hp-row .w>span,#sbx-hpage.in .tp-f,#sbx-hpage.in .tp-s .n small{color:var(--ink-3,#8791ab)}
+#sbx-hpage.in .hp-rec,#sbx-hpage.in .tp-st,#sbx-hpage.in .hp-ace .st{color:var(--ink-2,#b3bcd3)}
+#sbx-hpage.in .hp-me .big,#sbx-hpage.in .hp-ace .s,#sbx-hpage.in .hp-row.mine .hp-rk,#sbx-hpage.in .hp-kv i,#sbx-hpage.in .hp-ace .st i{color:var(--gold,#f0a500)}
+#sbx-hpage.in .hp-me .big{font-family:var(--f-display,Impact,sans-serif);font-size:42px}
+#sbx-hpage.in .hp-row.mine{background:var(--tint-warn,#2e2614);outline-color:var(--gold,#f0a500)}
+#sbx-hpage.in .tp-m.mine{border-color:var(--gold,#f0a500)}#sbx-hpage.in .tp-s.me{background:var(--tint-warn,#2e2614)}
+#sbx-hpage.in .tp-m.live{border-color:var(--red,#ff4a5b)}
+#sbx-hpage.in .hp-btn{background:var(--gold,#f0a500);color:#1b1300 !important}
+#sbx-hpage.in .hp-btn.o{background:transparent;border-color:var(--line,#2b3654);color:var(--ink,#e7ebf5) !important}
+#sbx-hpage.in .hp-tag.y{background:var(--gold,#f0a500)}
+#sbx-hpage.in .hp-ace,#sbx-hpage.in .tp-champ{background:linear-gradient(135deg,var(--tint-warn,#2e2614),var(--panel,#141c31) 70%);border-color:var(--gold,#f0a500)}
+#sbx-hpage.in .tp-f{background:var(--panel-2,#1b2540)}
+#sbx-hpage.in .tp-s.win .n,#sbx-hpage.in .hp-tgt .w b,#sbx-hpage.in .hp-row .w b{color:var(--ink,#fff)}
+#sbx-hpage.in .tp-sc,#sbx-hpage.in .hp-sc{background:var(--bg,#0c1222)}
+@media (max-width:760px){#sbx-hpage.in .hp-tt h1{font-size:34px}#sbx-hpage.in .hp-top{padding:12px 12px 0}}
+`;
+  const TP = { slug: "", t: 0, idx: null, D: {} };
+  try { TP.slug = sessionStorage.getItem("sbx-tpage-slug") || ""; } catch (_) {}
+  const TP_CSS = `
+#sbx-hpage .tp-st{font-size:12.5px;color:#cbd5e1}
+#sbx-hpage .tp-champ{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 15% 20%,#3b2f0b,#111a2e 70%);border-color:#a16207}
+#sbx-hpage .tp-champ .s{font:900 38px/1 serif}
+#sbx-hpage .tp-rounds{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+#sbx-hpage .tp-round{flex:0 0 250px;min-width:0}
+#sbx-hpage .tp-rh{font:800 11px system-ui,sans-serif;letter-spacing:.6px;color:#94a3b8;text-transform:uppercase;margin:2px 2px 6px}
+#sbx-hpage .tp-m{background:#111a2e;border:1px solid #23304d;border-radius:12px;margin-bottom:8px;overflow:hidden}
+#sbx-hpage .tp-m.mine{border-color:#facc15;box-shadow:0 0 0 1px rgba(250,204,21,.4)}
+#sbx-hpage .tp-m.live{border-color:#ef4444}
+#sbx-hpage .tp-s{display:flex;align-items:center;gap:8px;padding:6px 9px;border-top:1px solid #1c2741;font-size:13px}
+#sbx-hpage .tp-s:first-of-type{border-top:0}
+#sbx-hpage .tp-s .sd{width:20px;flex:none;text-align:center;font:800 11px system-ui;color:#64748b}
+#sbx-hpage .tp-s .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .tp-s .n small{color:#94a3b8;font-size:11.5px}
+#sbx-hpage .tp-s.win .n{font-weight:800;color:#fff}#sbx-hpage .tp-s.lose{opacity:.55}
+#sbx-hpage .tp-s.me{background:rgba(250,204,21,.08)}
+#sbx-hpage .tp-s .r{font:900 13px system-ui;min-width:18px;text-align:right}
+#sbx-hpage .tp-f{display:flex;justify-content:space-between;gap:6px;padding:4px 9px 6px;font-size:11.5px;color:#94a3b8;background:rgba(0,0,0,.18)}
+#sbx-hpage .tp-f b{color:#e5e7eb;font-weight:700}
+#sbx-hpage .tp-card18{overflow-x:auto;margin-top:2px}
+#sbx-hpage .tp-card18 table{border-collapse:collapse;font:700 11px system-ui}
+#sbx-hpage .tp-card18 td{width:17px;height:18px;text-align:center;padding:0}
+#sbx-hpage .tp-card18 .nm{width:auto;text-align:left;padding-right:6px;color:#94a3b8;white-space:nowrap}
+#sbx-hpage .tp-b1{color:#93c5fd}#sbx-hpage .tp-b2{color:#4ade80}#sbx-hpage .tp-b3{color:#facc15}#sbx-hpage .tp-par{color:#64748b}#sbx-hpage .tp-bog{color:#f87171}
+#sbx-hpage .tp-item{border-top:1px solid #23304d;padding:9px 0}#sbx-hpage .tp-item:first-of-type{border-top:0;padding-top:2px}
+#sbx-hpage .tp-ln{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}#sbx-hpage .tp-ln>span{flex:1;min-width:0}
+@media (max-width:760px){#sbx-hpage .tp-rounds{flex-direction:column;overflow:visible}#sbx-hpage .tp-round{flex:none;width:100%}}`;
+  const tpIso = (ms) => (ms ? new Date(Number(ms)).toISOString() : "");
+  const tpArr = (v) => (Array.isArray(v) ? v : []);
+  const tpHas = (mine, x) => !!x && (mine.has(String(x.id)) || tpArr(x.clubs).some((c) => mine.has(String(c && c.id != null ? c.id : c))));
+  const tpName = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id)).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(x.n, x.id) + (x.o ? " <small>" + esc(x.o) + "</small>" : "") : esc(x.n || "");
+  function tpMatch(m, mine, scr) {
+    const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w;
+    const side = (x, bye, k) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";   // scores are stored winner first
+      return '<div class="tp-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + '</span><span class="n">' + (bye ? "<small>bye</small>" : tpName(x)) + (won ? " ✓" : "") + '</span><span class="r">' + esc(sc == null ? "" : sc) + "</span></div>"; };
+    const st = m.v ? "void" : m.bye ? "bye" : w ? (m.mp && m.mp.res ? "<b>" + esc(m.mp.res) + "</b>" : m.how ? esc(m.how) : "✅ final") + (m.prov ? " · provisional" : "")
+      : m.live || m.g ? "📡 game found, airing" : m.open ? "⏱ play by " + esc(liveWhen(m.dl)) + cdn(tpIso(m.dl)) : m.a && m.z ? "waiting" : "waiting for a winner";
+    let h = '<div class="tp-m' + (my ? " mine" : "") + (!w && (m.live || m.g) ? " live" : "") + '">' + side(m.a, m.byeA, "a") + side(m.z, m.byeZ, "z") +
+      '<div class="tp-f"><span>' + esc(String(m.l || "").replace(/^(Winners|Losers) round of \d+ · |^.*?· /, "")) + "</span><span>" + st + "</span></div>";
+    if (scr && m.mp && m.mp.a) {
+      const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
+      const row = (x, arr, bg) => "<tr><td class=\"nm\">" + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
+      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a") + row(m.z, m.mp.b, m.mp.bogey === "b") + "</table></div>";
+    }
+    return h + "</div>";
+  }
+  function tpBracket(ms, mine, scr) {
+    const groups = [["W", scr ? "Matches" : "Winners bracket"], ["L", "Losers bracket"], ["F", "Finals"], ["C", "Consolation"]];
+    const known = new Set(groups.map((g) => g[0])), other = ms.filter((m) => !known.has(m.b));
+    return groups.concat(other.length ? [["?", "More"]] : []).map(([b, name]) => {
+      const list = (b === "?" ? other : ms.filter((m) => m.b === b)).filter((m) => !m.bye && !m.v); if (!list.length) return "";
+      const rounds = [...new Set(list.map((m) => m.r))].sort((x, y) => x - y);
+      return '<div class="hp-lbl"><span>' + name + "</span><span>" + list.filter((m) => m.w).length + "/" + list.length + ' done</span></div><div class="tp-rounds">' + rounds.map((r) => {
+        const rm = list.filter((m) => m.r === r), lbl = String((rm[0] && rm[0].l) || "").split(" · ")[0];
+        return '<div class="tp-round"' + (scr ? ' style="flex-basis:330px"' : "") + '><div class="tp-rh">' + esc(lbl || "Round " + r) + "</div>" + rm.map((m) => tpMatch(m, mine, scr)).join("") + "</div>"; }).join("") + "</div>";
+    }).join("");
+  }
+  function tpYours(D, t, mine) {
+    let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
+    if (!it.length) return "";
+    return '<div class="hp-lbl"><span>Your matches</span><span>' + it.length + '</span></div><div class="hp-card hp-me">' + it.map((x) => '<div class="tp-item"><b>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</b>" + (x.sub ? '<div class="tp-st">' + x.sub + "</div>" : "") +
+      (x.lines || []).map((l) => '<div class="tp-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("") + "</div>").join("") + "</div>";
+  }
+  function tpSignups(D, t, mine) {
+    const E = D.entrants || [], P = D.preview || {}, mineE = E.filter((e) => mine.has(String(e.id)));
+    let h = '<div class="hp-lbl"><span>Who\'s in</span><span>' + E.length + (P.size ? " of " + P.size + " spots" : "") + '</span></div><div class="hp-card">' +
+      (E.length ? E.map((e, i) => '<div class="hp-row' + (mine.has(String(e.id)) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + clubA(e.n, e.id) + (mine.has(String(e.id)) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(e.o || "") + (e.p ? " · with " + esc(e.p) : "") + '</span></div><div class="hp-rec">' + stChip(e.st || ((MY.clubs || []).find((c) => c.id === String(e.id)) || {}).st) + "</div></div>").join("") : '<div class="hp-msg">Nobody yet. Be the first!</div>') + "</div>";
+    if (D.form || t.form) h += '<div class="hp-foot"><a class="hp-btn" href="' + esc(D.form || t.form) + '" target="_blank" rel="noopener">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</a></div>";
+    if ((D.leagues || []).length > 1) h += '<div class="hp-note">' + D.leagues.map((l) => "<b>" + esc(l.n) + "</b>: " + esc(l.stars) + " (" + l.clubs + " in)").join(" · ") + "</div>";
+    if (P.matches && P.matches.length) h += tpBracket(P.matches.filter((m) => m.b === "W" && m.r === 1), mine, false).replace("Winners bracket", "If it started now: round 1");
+    return h;
+  }
+  function tpStroke(S, mine) {
+    const T = ((S && (S.teams || S.rows)) || []).slice().sort((x, y) => (Number(x.net) || 0) - (Number(y.net) || 0)); if (!T.length) return "";
+    return '<div class="hp-lbl"><span>⛳ Stroke play</span><span>net, best first</span></div><div class="hp-card">' + T.map((r, i) => { const my = tpHas(mine, r);
+      return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r.pos || i + 1) + '</div><div class="w"><b>' + esc(String(r.n || r.name || "").replace(/^Team /, "")) + "</b><span>gross " + esc(r.gross != null ? r.gross : "") + (r.hcp ? " · " + r.hcp + " strokes" : "") + '</span></div><div class="hp-rec">' + esc(r.net != null ? r.net : "") + "</div></div>"; }).join("") + "</div>";
+  }
+  // 🎨 Tournament page look (same family as the Hill page): the tournament's own color, your clubs and the buttons in
+  // the title panel, a Now bar, then ⭐ Mine / 🔴 Live / 🗂️ Full bracket.
+  const TL_CSS = `
+#sbx-hpage .tl-hero{--c1:#2563eb;--c2:#60a5fa;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 55%,#0b1220),#0b1220 85%);border:1px solid rgba(255,255,255,.08);border-left:5px solid var(--c2);border-radius:16px;padding:14px 16px 0;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sbx-hpage .tl-ht{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+#sbx-hpage .tl-ttl{flex:0 1 auto;min-width:0}
+#sbx-hpage .tl-ttl h1{margin:0;font:800 34px/1.02 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.4px;text-transform:uppercase;color:#fff}
+#sbx-hpage .tl-sub{font-size:12.5px;opacity:.85;margin-top:6px}
+#sbx-hpage .tl-mine{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 260px;min-width:0;padding-top:4px}
+#sbx-hpage .tl-club{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);color:#fff;font:700 12.5px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#sbx-hpage .tl-club i{font-style:normal;opacity:.75;font-weight:600}
+#sbx-hpage .tl-club.out{opacity:.55}
+#sbx-hpage .tl-tabs{display:flex;gap:4px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+#sbx-hpage .tl-tabs>button{flex:none;border:0;cursor:pointer;padding:9px 14px;border-radius:12px 12px 0 0;font:800 13px system-ui,sans-serif;background:rgba(0,0,0,.25);color:rgba(255,255,255,.75)}
+#sbx-hpage .tl-tabs>button.on{background:var(--bg,#0b1220);color:#facc15}
+#sbx-hpage .tl-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto;padding:0 0 8px 10px}
+#sbx-hpage .tl-now{position:sticky;top:0;z-index:4;display:flex;gap:6px;flex-wrap:wrap;padding:9px 2px;margin:4px 0 2px;background:var(--bg,#0b1220)}
+#sbx-hpage .tl-now button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font:800 12.5px system-ui,sans-serif;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);color:var(--ink,#e5e7eb);cursor:pointer;white-space:nowrap}
+#sbx-hpage .tl-now button.me{background:#facc15;color:#1b1300;border-color:#facc15}
+#sbx-hpage .tl-now button.live{border-color:#ef4444;color:#fecaca}
+#sbx-hpage .tl-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:tlp 1.4s infinite}
+@keyframes tlp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+#sbx-hpage .tl-onnow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}#sbx-hpage .tl-onnow .tl-round{flex:0 0 270px;scroll-snap-align:start}#sbx-hpage .tl-onnow .tl-round.scr{flex-basis:330px}
+#sbx-hpage .tl-views{display:flex;gap:6px;margin:6px 0 10px}
+#sbx-hpage .tl-views button{flex:1;max-width:220px;padding:9px 0;border-radius:10px;font:800 13px system-ui,sans-serif;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);color:var(--ink-2,#cbd5e1);cursor:pointer}
+#sbx-hpage .tl-views button.on{background:color-mix(in srgb,var(--c1,#2563eb) 70%,#0b1220);border-color:var(--c2,#60a5fa);color:#fff}
+#sbx-hpage .tl-me{background:linear-gradient(160deg,var(--panel-2,#1e293b),var(--panel,#111a2e));border:2px solid #facc15;border-radius:14px;padding:12px 13px;margin-bottom:10px}
+#sbx-hpage .tl-me .hd{display:flex;align-items:center;gap:8px;font-weight:800}
+#sbx-hpage .tl-me .hd span:first-child{flex:1;min-width:0}
+#sbx-hpage .tl-vs{display:flex;align-items:center;gap:10px;margin:10px 0}
+#sbx-hpage .tl-vs .w{flex:1;min-width:0}#sbx-hpage .tl-vs .w b{display:block;font-size:14px;line-height:1.2}#sbx-hpage .tl-vs .w span{font-size:12px;color:var(--ink-3,#94a3b8)}
+#sbx-hpage .tl-vs .x{font:900 12px system-ui;color:var(--ink-3,#64748b)}
+#sbx-hpage .tl-lg{flex:none;width:34px;height:34px;border-radius:6px;overflow:hidden;background-size:contain;background-repeat:no-repeat;background-position:center}
+#sbx-hpage .tl-lg.s{width:24px;height:24px;font-size:9.5px}
+#sbx-hpage .tl-ln{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}#sbx-hpage .tl-ln>span{flex:1;min-width:0}
+#sbx-hpage .tl-path{margin-top:10px;border-top:1px solid var(--line,#23304d);padding-top:9px;font-size:12.5px;display:grid;gap:5px}
+#sbx-hpage .tl-path div{display:flex;gap:8px}#sbx-hpage .tl-path i{font-style:normal;font-weight:800;min-width:46px}#sbx-hpage .tl-path .g{color:#4ade80}#sbx-hpage .tl-path .r{color:#f87171}
+#sbx-hpage .tl-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+#sbx-hpage .tl-pills button{padding:6px 11px;border-radius:999px;font:800 12px system-ui,sans-serif;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);color:var(--ink-3,#94a3b8);cursor:pointer}
+#sbx-hpage .tl-pills button.on{background:#facc15;color:#1b1300;border-color:#facc15}#sbx-hpage .tl-pills button small{opacity:.75;font-weight:700}
+#sbx-hpage .tl-fold{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:transparent;border:1px dashed var(--line,#334155);margin-bottom:8px;font:700 13px system-ui,sans-serif;color:var(--ink-3,#94a3b8);cursor:pointer}
+#sbx-hpage .tl-fold b{color:var(--ink,#e5e7eb);flex:1}
+#sbx-hpage .tl-rounds{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;align-items:flex-start}
+#sbx-hpage .tl-round{flex:0 0 260px;min-width:0}#sbx-hpage .tl-round.scr{flex-basis:330px}
+#sbx-hpage .tl-rh{display:flex;justify-content:space-between;font:800 11px system-ui,sans-serif;letter-spacing:.6px;color:var(--ink-3,#94a3b8);text-transform:uppercase;margin:2px 2px 6px}
+#sbx-hpage .tl-m{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:12px;margin-bottom:9px;overflow:hidden}
+#sbx-hpage .tl-m.mine{border-color:#facc15}#sbx-hpage .tl-m.live{border-color:#ef4444}
+#sbx-hpage .tl-m.just{border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18),0 0 18px rgba(74,222,128,.25)}
+#sbx-hpage .tl-s{display:flex;align-items:center;gap:8px;padding:6px 9px;border-top:1px solid var(--line,#1c2741);font-size:13px}
+#sbx-hpage .tl-s:first-child{border-top:0}
+#sbx-hpage .tl-s .sd{width:16px;flex:none;text-align:center;font:800 10.5px system-ui;color:var(--ink-3,#64748b)}
+#sbx-hpage .tl-s .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .tl-s .n small{color:var(--ink-3,#94a3b8);font-size:11px;margin-left:4px}
+#sbx-hpage .tl-s .sc{font:900 17px system-ui;font-variant-numeric:tabular-nums;min-width:20px;text-align:right}
+#sbx-hpage .tl-s.win .n{font-weight:800;color:var(--ink,#fff)}#sbx-hpage .tl-s.lose{opacity:.5}#sbx-hpage .tl-s.lose .sc{font-size:14px}
+#sbx-hpage .tl-s.me{background:rgba(250,204,21,.08)}
+#sbx-hpage .tl-f{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px 6px;font-size:11.5px;color:var(--ink-3,#94a3b8);background:rgba(0,0,0,.2)}
+#sbx-hpage .tl-tag{display:inline-flex;align-items:center;gap:5px;font:800 10.5px system-ui;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--ink,#e5e7eb)}
+#sbx-hpage .tl-tag.l{background:#7f1d1d;color:#fecaca}#sbx-hpage .tl-tag.j{background:#14532d;color:#bbf7d0}#sbx-hpage .tl-tag.f{background:transparent;color:var(--ink-2,#cbd5e1);font-size:11.5px}
+#sbx-hpage .tl-play{display:flex;flex-wrap:wrap;gap:6px;padding:6px 9px 8px;background:rgba(250,204,21,.07);border-top:1px solid rgba(250,204,21,.25)}
+#sbx-hpage .tl-pl{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#facc15;color:#1b1300 !important;text-decoration:none;font:800 12.5px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#sbx-hpage .tl-pl.wait{background:transparent;color:var(--ink-2,#cbd5e1) !important;border:1px dashed var(--line,#475569);box-shadow:none}
+#sbx-hpage .tl-now a.go{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font:900 12.5px system-ui,sans-serif;background:#22c55e;color:#04210f !important;text-decoration:none;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+#sbx-hpage .tl-empty{padding:14px;border:1px dashed var(--line,#334155);border-radius:12px;color:var(--ink-3,#94a3b8);font-size:13px}
+@media (max-width:760px){#sbx-hpage .tl-ttl h1{font-size:28px}#sbx-hpage .tl-hero{padding:12px 12px 0}#sbx-hpage .tl-mine{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}#sbx-hpage .tl-act{margin-left:0;width:100%;order:-1;padding:0 0 10px}#sbx-hpage .tl-act .hh-big{flex:1 1 auto;flex-direction:row;align-items:center;gap:8px}#sbx-hpage .tl-act .hh-big small{display:none}#sbx-hpage .tl-rounds{flex-direction:column;overflow:visible}#sbx-hpage .tl-round,#sbx-hpage .tl-round.scr{flex:none;width:100%}#sbx-hpage .tl-tabs>button{padding:9px 10px}}`;
+  const TL = { view: {}, open: {}, seen: {}, first: {} };
+  const tlHue = (s) => { let h = 0; for (const c of String(s || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return "hsl(" + (h % 360) + " 55% 38%)"; };
+  const tlInit = (n) => String(n || "?").replace(/^Team\s+/i, "").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+  // A club's own shared logo as a small square; no logo, no badge (just the name)
+  function tlLogo(x, small) {
+    if (!x || x.open) return "";
+    const c = tpArr(x.clubs).length ? x.clubs[0] : x, src = c.id > 0 && c.id < 1e9 ? logoSrc(String(c.id)) : "";
+    return src ? '<span class="tl-lg' + (small ? " s" : "") + '" style="background-image:url(' + esc(src) + ')"></span>' : "";
+  }
+  const tlNm = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id) + (c.st ? stChip(c.st) : "")).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(x.n, x.id) + (x.st ? stChip(x.st) : "") + (x.o ? "<small>" + esc(x.o) + "</small>" : "") : esc(x.n || "");
+  const tlShort = (l) => String(l || "").replace(/^Winners round of (\d+)/, "W$1").replace(/^Losers round (\d+)/, "L$1").replace(/^Winners semifinal/, "W semi").replace(/^Winners final/, "W final").replace(/^Losers final/, "L final").replace(/^Grand final, reset/, "Reset").replace(/ · Match /, " · M");
+  // "just in": a result you hadn't seen on this page before (glows for 10 minutes)
+  function tlJust(slug, m) {
+    const k = slug + ":" + m.id, now = Date.now();
+    if (!m.w) return false;
+    if (!(k in TL.seen)) TL.seen[k] = TL.first[slug] ? now : 0;
+    return TL.seen[k] && now - TL.seen[k] < 600000;
+  }
+  // ▶ Your open matches' Start links (the same rules as your tournament cards), keyed by match id
+  function tlPlays(D, t, mine) {
+    const out = {}; let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
+    it.forEach((x) => { const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1]; if (!mid) return;
+      const m = (D.matches || []).find((y) => y.id === mid); if (!m || m.w) return;
+      const meA = tpHas(mine, m.a), opN = String(((meA ? m.z : m.a) || {}).n || "").replace(/^Team /, "");
+      out[mid] = (x.lines || []).map((l) => { const txt = String(l.t || "").replace(/<[^>]+>/g, ""), nine = (/^(Front|Back)\b/.exec(txt) || [])[1] || "";
+        const vs = (/ vs ([^·]+?)\s+\d+\s*·/.exec(txt) || / vs ([^·]+)/.exec(txt) || [])[1] || (nine ? "" : opN);
+        return { go: l.go || "", wait: !l.go, label: l.go ? "▶ " + (nine ? nine + ": " : "") + "Start" + (vs ? " vs " + vs.trim() : "") : /found|airing|played/i.test(txt) ? (nine ? nine + ": " : "") + (/played/i.test(txt) ? "✓ played" : "📡 game found") : (nine ? nine + ": " : "") + (/they tee off|starts the game/i.test(txt) ? "🛡️ they start" : txt.slice(0, 40)), title: txt }; }); });
+    return out;
+  }
+  function tlPills(m) {
+    const P = (TL.plays || {})[m.id]; if (!P || !P.length) return "";
+    return '<div class="tl-play">' + P.map((x) => x.go ? '<a class="tl-pl" href="' + esc(x.go) + '" title="' + esc(x.title) + ' (opens the game in SmallBall)">' + esc(x.label) + "</a>" : '<span class="tl-pl wait" title="' + esc(x.title) + '">' + esc(x.label) + "</span>").join("") + "</div>";
+  }
+  function tlMatch(slug, m, mine, scr) {
+    const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w, just = tlJust(slug, m), live = !w && (m.live || m.g);
+    const side = (x, bye) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";
+      return '<div class="tl-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + "</span>" + tlLogo(bye ? null : x, 1) + '<span class="n">' + (bye ? "<small>bye</small>" : tlNm(x)) + (won ? " ✓" : "") + '</span><span class="sc">' + esc(sc == null ? "" : sc) + "</span></div>"; };
+    const st = m.v ? '<span class="tl-tag f">void</span>' : w ? (just ? '<span class="tl-tag j">✨ JUST IN</span>' : '<span class="tl-tag f">' + (m.mp && m.mp.res ? esc(m.mp.res) : m.how ? esc(m.how) : "✅ final") + "</span>")
+      : live ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : m.open ? cdn(tpIso(m.dl)) : '<span class="tl-tag f">' + (m.a && m.z ? "waiting" : "TBD") + "</span>";
+    let h = '<div class="tl-m' + (my ? " mine" : "") + (live ? " live" : "") + (just ? " just" : "") + '" id="tl-m-' + esc(m.id) + '">' + side(m.a, m.byeA) + side(m.z, m.byeZ) + '<div class="tl-f"><span>' + esc(tlShort(m.l)) + "</span>" + st + "</div>" + (my ? tlPills(m) : "");
+    if (scr && m.mp && m.mp.a) {
+      const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
+      const row = (x, arr, bg) => '<tr><td class="nm">' + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
+      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a") + row(m.z, m.mp.b, m.mp.bogey === "b") + "</table></div>";
+    }
+    return h + "</div>";
+  }
+  // Where a match's winner and loser go next (from the bracket's links), in plain words
+  function tlNext(D, m, take) {
+    const key = m.id + ":" + take, nx = (D.matches || []).find((x) => x.fa === key || x.fz === key); if (!nx || nx.v) return "";
+    const otherKey = nx.fa === key ? nx.fz : nx.fa, other = nx.fa === key ? nx.z : nx.a;
+    let opp = "";
+    if (other && !other.open) opp = "<b>" + esc(String(other.n || "").replace(/^Team /, "")) + "</b>";
+    else if (otherKey) { const [sid, tk] = otherKey.split(":"), src = (D.matches || []).find((x) => x.id === sid);
+      if (src && src.a && src.z) opp = "<b>" + esc(String(src.a.n || "").replace(/^Team /, "")) + "</b> or <b>" + esc(String(src.z.n || "").replace(/^Team /, "")) + "</b>" + (tk === "L" ? " (the loser)" : "") + (src.live || src.g ? " (airing now)" : "");
+      else if (src) opp = (tk === "L" ? "the loser of " : "the winner of ") + esc(tlShort(src.l)); }
+    return esc(tlShort(nx.l)) + (opp ? " vs " + opp : "");
+  }
+  function tlMine(D, t, mine) {
+    let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
+    const byId = {}; (D.matches || []).forEach((m) => { byId[m.id] = m; });
+    const cards = it.map((x) => {
+      const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1], m = mid && byId[mid];
+      let h = '<div class="tl-me"><div class="hd"><span>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</span>" + (m && m.open && !m.live && !m.g ? cdn(tpIso(m.dl)) : m && (m.live || m.g) ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : "") + "</div>";
+      if (m && m.a && m.z) { const meA = tpHas(mine, m.a), me = meA ? m.a : m.z, op = meA ? m.z : m.a;
+        h += '<div class="tl-vs">' + tlLogo(me) + '<div class="w"><b>' + esc(String(me.n || "").replace(/^Team /, "")) + "</b><span>you" + (me.s ? " · seed " + me.s : "") + '</span></div><span class="x">VS</span><div class="w" style="text-align:right"><b>' + esc(String(op.n || "").replace(/^Team /, "")) + "</b><span>" + esc(op.o || "") + (op.s ? " · seed " + op.s : "") + "</span></div>" + tlLogo(op) + "</div>"; }
+      else if (x.sub) h += '<div class="tp-st" style="margin:4px 0">' + x.sub + "</div>";
+      h += (x.lines || []).map((l) => '<div class="tl-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '" title="Opens the game in SmallBall">' + (l.btn || "▶ Start game") + "</a>" : "") + "</div>").join("");
+      if (m && D.fmt !== "scramble") { const wn = tlNext(D, m, "W"), ls = tlNext(D, m, "L");
+        if (wn || ls) h += '<div class="tl-path">' + (wn ? '<div><i class="g">Win →</i><span>' + wn + "</span></div>" : "") + (ls ? '<div><i class="r">Lose →</i><span>' + ls + "</span></div>" : '<div><i class="r">Lose →</i><span>you\'re out</span></div>') + "</div>"; }
+      return h + "</div>"; }).join("");
+    // your run so far: your finished matches
+    const done = (D.matches || []).filter((m) => m.w && !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+    return { cards, done, n: it.length };
+  }
+  function tlBracket(slug, D, ms, mine, scr) {
+    const groups = [["W", scr ? "Matches" : "Winners bracket"], ["L", "Losers bracket"], ["F", "Finals"], ["C", "Consolation"]];
+    const known = new Set(groups.map((g) => g[0])), other = ms.filter((m) => !known.has(m.b));
+    return groups.concat(other.length ? [["?", "More"]] : []).map(([b, name]) => {
+      const list = (b === "?" ? other : ms.filter((m) => m.b === b)).filter((m) => !m.bye && !m.v); if (!list.length) return "";
+      const rounds = [...new Set(list.map((m) => m.r))].sort((x, y) => x - y), cur = rounds.find((r) => list.some((m) => m.r === r && !m.w));
+      const pills = rounds.length > 1 ? '<div class="tl-pills">' + rounds.map((r) => { const rm = list.filter((m) => m.r === r); return '<button type="button" data-tlr="' + b + r + '"' + (r === cur ? ' class="on"' : "") + ">" + esc(tlShort(String(rm[0].l || "").split(" · ")[0]) || "R" + r) + " <small>" + rm.filter((m) => m.w).length + "/" + rm.length + "</small></button>"; }).join("") + "</div>" : "";
+      return '<div class="hh-h">' + name + "<span>" + list.filter((m) => m.w).length + "/" + list.length + " done</span></div>" + pills + '<div class="tl-rounds">' + rounds.map((r) => {
+        const rm = list.filter((m) => m.r === r), lbl = String((rm[0] && rm[0].l) || "").split(" · ")[0] || "Round " + r, k = slug + ":" + b + r, finished = rm.every((m) => m.w);
+        const folded = finished && r !== cur && r !== rounds[rounds.length - 1] && !TL.open[k] && rounds.length > 1;   // the last round never folds
+        if (folded) return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><button type="button" class="tl-fold" data-tlo="' + esc(k) + '"><span>▸</span><b>' + esc(lbl) + "</b>" + rm.length + "/" + rm.length + " done</button></div>";
+        return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><div class="tl-rh"><span>' + esc(lbl) + "</span>" + (finished && rounds.length > 1 ? '<span style="cursor:pointer" data-tlo="' + esc(k) + '">▾ fold</span>' : "") + "</div>" + rm.map((m) => tlMatch(slug, m, mine, scr)).join("") + "</div>"; }).join("") + "</div>";
+    }).join("");
+  }
+  function tpRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "tour") return;
+    if (!document.getElementById("sbx-hh-css")) { const st = document.createElement("style"); st.id = "sbx-hh-css"; st.textContent = HH_CSS; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-tl-css")) { const st = document.createElement("style"); st.id = "sbx-tl-css"; st.textContent = TL_CSS; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-ms-css")) { const st = document.createElement("style"); st.id = "sbx-ms-css"; st.textContent = MS_CSS; document.head.appendChild(st); }
+    const y = el.scrollTop, mine = ownIds(), inl = el.classList.contains("in"), list = ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
+    if (!list.find((t) => t.slug === TP.slug) && list.length) TP.slug = list[0].slug;
+    const t = list.find((x) => x.slug === TP.slug), D = t && TP.D[t.slug], scr = !!(D && D.fmt === "scramble");
+    const short = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
+    const col = t ? tourColor(t.slug, scr || t.fmt === "scramble") : ["#2563eb", "#60a5fa"];
+    let sub = "Loading…", body = "", clubs = "", now = "";
+    if (TP.idx && !list.length) { sub = "No tournaments running"; body = '<div class="tl-empty">No tournaments are running right now. Watch the SBTC Discord for the next one.</div>'; }
+    else if (t && !D) body = '<div class="tl-empty">Loading the bracket…</div>';
+    else if (t && D) {
+      if (!(t.slug in TL.first)) TL.first[t.slug] = 0;
+      sub = (t.status === "signups" ? "✍️ Sign-ups open" + (t.signupClose ? " · close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "") : t.status === "done" || D.done ? "🏁 Final" : "🔴 Live" + (D.wave ? " · " + D.wave + "-minute waves" : "")) +
+        " · " + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + (t.stars ? " · " + esc(t.stars) : "") + " · updated " + esc(hpWhen(new Date(D.updated || 0).toISOString()));
+      // your clubs in this one
+      const mineE = (D.entrants || []).filter((e) => mine.has(String(e.id)));
+      const ms = D.matches || [], alive = (id) => !ms.some((m) => m.w && !m.bye && ((m.b !== "W" || D.fmt !== "double") ? (m.a && m.z && (tpHas(new Set([String(id)]), m.a) || tpHas(new Set([String(id)]), m.z)) && !tpHas(new Set([String(id)]), (m.a.id === m.w ? m.a : m.z))) : false));
+      if (!MY.clubs && !MY.busy) myClubs().then(() => tpRender());
+      const [lo, hi] = tStarRange(t), open = t.status === "signups" && !(t.signupClose && t.signupClose < Date.now());
+      const inIds = new Set(mineE.map((e) => String(e.id))), byId = {}; (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
+      const yrows = mineE.map((e) => { const s = tStatus(t, D, String(e.id)) || { k: "in", t: "✍️ signed up" };
+        return '<div class="tl-yr">' + tlLogo({ id: e.id, n: e.n }, 1) + '<span class="n">' + esc(String(e.n).replace(/\s*-?XsT-?\s*$/i, "")) + stChip(e.st || (byId[String(e.id)] || {}).st) + '</span><span class="s ' + s.k + '">' + esc(s.t) + "</span></div>"; });
+      if (false) (MY.clubs || []).filter((c) => !inIds.has(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) => yrows.push('<div class="tl-yr">' + tlLogo({ id: Number(c.id), n: c.name }, 1) + '<span class="n" style="opacity:.75">' + esc(c.name.replace(/\s*-?XsT-?\s*$/i, "")) + stChip(c.st) + '</span><a class="sg" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener">✍️ Sign up</a></div>'));
+      clubs = yrows.length ? '<div class="tl-yours"><div class="yh"><span>' + "✍️ Your teams in this one" + "</span><span>" + mineE.length + " in" + (t.stars ? " · " + esc(t.stars) : "") + "</span></div>" + yrows.join("") + "</div>" : "";
+      if (!D.matches) {
+        body = '<div class="hp-cols"><div>' + tpSignups(D, t, mine) + '</div><div><div class="hh-h">When</div><div class="hh-box"><div class="hp-kv"><span>Sign-ups close</span><i>' + esc(liveWhen(t.signupClose)) + '</i></div><div class="hp-kv"><span>First matches</span><i>' + esc(liveWhen(t.start)) + '</i></div><div class="hp-kv"><span>Format</span><i>' + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + "</i></div>" + (t.prizes ? '<div class="hp-kv"><span>Prizes</span><i>' + esc(t.prizes) + "</i></div>" : "") + "</div></div></div>";
+      } else {
+        TL.plays = tlPlays(D, t, mine);
+        const firstGo = Object.values(TL.plays).flat().find((x) => x.go);
+        const Y = tlMine(D, t, mine), dec = ms.filter((m) => !m.bye && !m.v), live = dec.filter((m) => !m.w && (m.live || m.g)), open = dec.filter((m) => !m.w && m.open && !m.live && !m.g);
+        const myOpen = ms.find((m) => !m.w && m.open && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+        // One page, no modes: ① your match (if you have one), ② what's on now, ③ the bracket. The Now bar jumps.
+        const myAny = ms.some((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+        now = '<div class="tl-now">' + (firstGo ? '<a class="go" href="' + esc(firstGo.go) + '" title="' + esc(firstGo.title) + '">' + esc(firstGo.label.replace(/^▶ /, "▶ Play now: ")) + "</a>" : "") +
+          (Y.n ? '<button type="button" class="me" data-tlj="tl-sec-me">⭐ Your match' + (myOpen ? (myOpen.live || myOpen.g ? " · airing" : cdn(tpIso(myOpen.dl))) : "") + "</button>" : "") +
+          '<button type="button" class="live" data-tlj="tl-sec-now"><i class="tl-dot"' + (live.length ? "" : ' style="animation:none;background:#64748b"') + "></i>" + live.length + " airing · " + open.length + " open</button>" +
+          '<button type="button" data-tlj="tl-sec-br">🗂️ Bracket · ' + dec.filter((m) => m.w).length + "/" + dec.length + " done</button>" +
+          (myAny ? '<button type="button" data-tlfind="1" title="Jump to your team in the bracket">📍 Find my team</button>' : "") +
+          (D.done && D.champ ? '<button type="button" data-tlj="tl-sec-top">👑 ' + esc(String(D.champ.n || "").replace(/^Team /, "")) + "</button>" : "") + "</div>";
+        let main = '<div id="tl-sec-top"></div>';
+        if (D.done && D.champ) main += '<div class="hp-card tp-champ"><div class="s">👑</div>' + tlLogo(D.champ) + '<div><b style="font-size:16px">' + tlNm(D.champ) + '</b><div class="tp-st">Champion' + (D.runner ? " · runner-up " + tlNm(D.runner) : "") + (t.prizes ? " · " + esc(t.prizes) : "") + "</div></div></div>";
+        // ① your match: only when you have one coming or open
+        if (Y.cards) main += '<div class="hh-h" id="tl-sec-me">⭐ Your match <span>' + Y.n + "</span></div>" + Y.cards;
+        // ② on now: airing first, then open, in one sideways row (yours first)
+        const lv = live.concat(open).sort((a, b) => ((tpHas(mine, b.a) || tpHas(mine, b.z)) ? 1 : 0) - ((tpHas(mine, a.a) || tpHas(mine, a.z)) ? 1 : 0));
+        if (!D.done) main += '<div class="hh-h" id="tl-sec-now">🔴 On now <span>' + live.length + " airing · " + open.length + ' open</span></div>' +
+          (lv.length ? '<div class="tl-onnow">' + lv.map((m) => '<div class="tl-round' + (scr ? " scr" : "") + '">' + tlMatch(t.slug, m, mine, scr) + "</div>").join("") + "</div>" : '<div class="tl-empty">Nothing airing or open right now. The next wave opens soon.</div>');
+        // ③ the bracket, with your matches in gold and finished rounds folded
+        main += '<div id="tl-sec-br"></div>' + tlBracket(t.slug, D, ms, mine, scr) + (scr ? tpStroke(D.stroke, mine) : "");
+        body = main;
+        TL.first[t.slug] = 1;
+      }
+    }
+    const tabs = list.map((x) => '<button type="button" data-tps="' + esc(x.slug) + '"' + (x.slug === TP.slug ? ' class="on"' : "") + ">" + (x.status === "signups" ? "✍️ " : x.status === "done" ? "🏁 " : "🔴 ") + esc(short(x.name)) + "</button>").join("");
+    const act = '<div class="tl-act"><a class="hh-big" href="' + esc(t ? t.url : TOURNEY_HOME) + '" target="_blank" rel="noopener" data-hpweb>🗂️ Bracket website ↗<small>every match · chat · Hall of Champions</small></a>' +
+      (t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
+      '<button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div>";
+    sbCss(); el.innerHTML = '<div class="tl-hero" style="--c1:' + col[0] + ";--c2:" + col[1] + '"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>' + esc(t ? short(t.name) : "Tournaments") + '</h1><div class="tl-sub">' + sub + "</div></div>" + (clubs || "") + "</div>" +
+      '<div class="tl-tabs">' + tabs + act + "</div></div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
+    el.querySelector("[data-hpx]").onclick = hpClose;
+    el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = () => { if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; try { sessionStorage.setItem("sbx-tpage-slug", TP.slug); } catch (_) {} tpRender(); tpLoad(); el.scrollTop = 0; }; });
+    el.querySelectorAll("[data-tlv]").forEach((b) => { b.onclick = () => { if (!t) return; TL.view[t.slug] = b.dataset.tlv; tpRender(); }; });
+    el.querySelectorAll("[data-tlo]").forEach((b) => { b.onclick = () => { const k = b.dataset.tlo; TL.open[k] = !TL.open[k]; tpRender(); }; });
+    el.querySelectorAll("[data-tlr]").forEach((b) => { b.onclick = () => { const r = document.getElementById("tl-r-" + b.dataset.tlr); if (!r) return; const f = r.querySelector("[data-tlo]"); if (f && f.classList.contains("tl-fold")) { TL.open[f.dataset.tlo] = true; tpRender(); } const r2 = document.getElementById("tl-r-" + b.dataset.tlr); if (r2) r2.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" }); }; });
+    el.querySelectorAll("[data-tlj]").forEach((b) => { b.onclick = () => { const s2 = document.getElementById(b.dataset.tlj); if (s2) s2.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+    el.querySelectorAll("[data-tlfind]").forEach((b) => { b.onclick = () => {
+      // open any folded round holding one of your matches, then jump to your newest match and flash it
+      const myMs = (D && D.matches || []).filter((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+      let reopen = false; myMs.forEach((m) => { const k = t.slug + ":" + m.b + m.r; if (!TL.open[k]) { TL.open[k] = true; reopen = true; } }); if (reopen) tpRender();
+      const last = myMs.slice().sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0) || b.r - a.r)[0], card = last && document.querySelector('#tl-sec-br ~ * #tl-m-' + last.id + ', .tl-rounds #tl-m-' + last.id);
+      const all = document.querySelectorAll("#sbx-hpage .tl-rounds #tl-m-" + (last ? last.id : "x")), tgt = all.length ? all[all.length - 1] : card;
+      if (tgt) { tgt.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" }); tgt.animate([{ boxShadow: "0 0 0 0 rgba(250,204,21,.9)" }, { boxShadow: "0 0 0 10px rgba(250,204,21,0)" }], { duration: 900, iterations: 3 }); } }; });
+    if (!inl) el.querySelectorAll('a[href^="#/team/"],a[href*="sbx_as="]').forEach((a) => a.addEventListener("click", () => hpClose()));
+    el.scrollTop = y; paintCdn();
+  }
+  async function tpLoad() {
+    try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
+    const list = (TP.idx && TP.idx.list) || [], t = list.find((x) => x.slug === TP.slug) || list.find((x) => x.status !== "done") || list[0];
+    if (t) { if (!TP.slug) TP.slug = t.slug; const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || "");
+      if (m) { try { const D = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (D) TP.D[t.slug] = D; } catch (_) {} } }
+    tpRender();
+    const D = TP.D[TP.slug], hot = D && (D.matches || []).some((x) => !x.w && !x.v && (x.open || x.live || x.g));
+    clearTimeout(TP.t); TP.t = setTimeout(() => { if (document.getElementById("sbx-hpage") && document.getElementById("sbx-hpage").dataset.kind === "tour") { if (document.hidden) TP.t = setTimeout(tpLoad, 15000); else tpLoad(); } }, hot ? 45000 : 120000);
+  }
+  function openTourPage(slug) {
+    if (sbxMain() && on("tourpage")) { const h = "#/tourneys" + (slug ? "/" + encodeURIComponent(slug) : ""); if (location.hash !== h) location.hash = h; else sbxRoute(); return; }
+    if (slug) TP.slug = slug;
+    hpCss(); if (!document.getElementById("sbx-tpage-css")) { const st = document.createElement("style"); st.id = "sbx-tpage-css"; st.textContent = TP_CSS; document.head.appendChild(st); }
+    let el = document.getElementById("sbx-hpage");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.setAttribute("role", "dialog"); document.body.appendChild(el);
+      HP.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; document.addEventListener("keydown", hpKey); }
+    clearInterval(HP.t); HP.t = 0; el.dataset.kind = "tour"; el.setAttribute("aria-label", "Tournaments");
+    tpRender(); tpLoad();
+  }
+
+  // 🧭 The Hill and Tournaments pages live INSIDE SmallBall: their own addresses (#/hill, #/hill/farm, #/hill/bucks,
+  // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
+  // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
+  const SBXR = { kind: "", from: "#/", mo: null };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
+  function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
+  function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
+  function sbxNav() {
+    const nav = document.querySelector("header #nav") || document.querySelector("#nav"); if (!nav) return;
+    const r = sbxRouteOf(), want = [["sbtc", "My SBTC", "#/sbtc", on("hillpage") || on("tourpage")], ["hill", "Hill", "#/hill", on("hillpage")], ["tourneys", "Tournaments", "#/tourneys", on("tourpage")]];
+    const ref = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/shop/.test(a.getAttribute("href") || "")) || [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/community/.test(a.getAttribute("href") || "")) || nav.querySelector("a:not([data-sbx-nav])");
+    let after = ref;
+    want.forEach(([k, label, href, ok]) => {
+      let a = nav.querySelector('a[data-sbx-nav="' + k + '"]');
+      if (!ok) { if (a) a.remove(); return; }
+      if (!a) { a = document.createElement("a"); a.setAttribute("data-sbx-nav", k); a.href = href; a.textContent = label; a.title = k === "hill" ? "Hold the Hill (Club Kit)" : k === "sbtc" ? "My SBTC: your clubs, Hill, tournaments and Brawl Bucks (Club Kit)" : "Tournaments (Club Kit)"; }
+      a.className = ref ? String(ref.className || "").replace(/\bon\b/g, "").trim() : "";
+      const act = r && ((k === "hill" && r.kind === "hill") || (k === "tourneys" && r.kind === "tour") || (k === "sbtc" && r.kind === "sbtc"));
+      a.classList.toggle("on", !!act); if (act) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      a.style.opacity = act ? "" : ".6";   // extra links: quiet like Explorer
+      if (after && after.nextSibling !== a) after.after(a); else if (!after && a.parentNode !== nav) nav.appendChild(a);
+      after = a;
+    });
+    // SmallBall's own Community link stays where SmallBall puts it, before Shop, at full strength
+    const com = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/community/.test(a.getAttribute("href") || ""));
+    if (com) { com.style.opacity = ""; if (ref && /#\/shop/.test(ref.getAttribute("href") || "") && com.nextElementSibling !== ref && ref.compareDocumentPosition(com) & Node.DOCUMENT_POSITION_FOLLOWING) ref.before(com); }
+    const ex = nav.querySelector("#sbx-explorer"); if (ex && ex.nextSibling) nav.appendChild(ex);
+  }
+  function sbxRoute() {
+    sbxNav();
+    const r = sbxRouteOf(), main = sbxMain();
+    const okKind = r && (r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    if (!r || !okKind || !main) {
+      if (!r && location.hash) SBXR.from = location.hash;
+      if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); sbxUnhide(main); }
+      return;
+    }
+    hpCss(); if (!document.getElementById("sbx-tpage-css")) { const st = document.createElement("style"); st.id = "sbx-tpage-css"; st.textContent = TP_CSS; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-inline-css")) { const st = document.createElement("style"); st.id = "sbx-inline-css"; st.textContent = SBX_INLINE_CSS; document.head.appendChild(st); }
+    let el = document.getElementById("sbx-hpage");
+    if (el && !el.classList.contains("in")) { el.remove(); el = null; document.removeEventListener("keydown", hpKey); document.documentElement.style.overflow = HP.ov || ""; }
+    const fresh = !el || SBXR.kind !== r.kind;
+    if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
+    if (el.parentNode !== main) main.appendChild(el);
+    sbxHide(main);
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
+    if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
+      SBXR.mo.observe(main, { childList: true }); }
+    const kindChanged = SBXR.kind !== r.kind; SBXR.kind = r.kind;
+    if (r.kind === "hill") {
+      clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
+      HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
+    } else if (r.kind === "sbtc") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); msRender(); if (kindChanged) msLoad();
+    } else {
+      clearInterval(HP.t); HP.t = 0; if (r.arg) TP.slug = r.arg;
+      tpRender(); if (kindChanged || !TP.idx || r.arg) tpLoad();
+    }
+    if (fresh) { const y = (document.querySelector("header") || {}).offsetHeight || 0; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + window.scrollY - 12) }); }
+  }
+  window.addEventListener("hashchange", () => { setTimeout(sbxRoute, 0); setTimeout(sbxNav, 80); setTimeout(sbxNav, 500); });   // SmallBall re-marks its nav after the address changes
+  setTimeout(sbxRoute, 600); setInterval(() => { if (document.querySelector("#nav") && !document.querySelector("#nav [data-sbx-nav]") && (on("hillpage") || on("tourpage"))) sbxNav(); }, 3000);
+
+  // 🧢 Your clubs as SmallBall knows them (name and stars), cached for 10 minutes; the owner name from the header.
+  const MY = { clubs: null, at: 0, busy: false };
+  const myOwner = () => { const a = document.querySelector("#who .who-me, a.who-me"); return a ? a.textContent.trim() : ""; };
+  const stOf = (p) => (p && p.stars != null ? Math.round(Number(p.stars)) / 10 : null);
+  async function myClubs(force) {
+    if (MY.clubs && !force && Date.now() - MY.at < 600000) return MY.clubs;
+    if (MY.busy) return MY.clubs || []; MY.busy = true;
+    try { const ids = [...ownIds()].filter(Boolean), out = [];
+      for (const id of ids) { let p = null; try { p = await profileOf(id, 600000); } catch (_) {} out.push({ id: String(id), name: (p && p.name) || "Club " + id, st: stOf(p) }); }
+      MY.clubs = out; MY.at = Date.now(); return out;
+    } finally { MY.busy = false; }
+  }
+  const stChip = (st) => (st == null || st === "" ? "" : '<span class="ms-st" style="--tc:' + tierColor(Math.ceil(Number(st)) || 0) + '">' + esc(Number(st).toFixed(1).replace(/\.0$/, "")) + "★</span>");
+  // A tournament's star rule ("0–6★ clubs", "Any club") as [min, max]
+  const tStarRange = (t) => { const m = /(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*★/.exec(String((t && t.stars) || "")); if (m) return [Number(m[1]), Number(m[2])]; const u = /(?:up to|under|≤)\s*(\d+)/i.exec(String((t && t.stars) || "")); return u ? [0, Number(u[1])] : [0, 99]; };
+  // ✍️ The tournament sign-up form, filled in with a club when the bracket says how (pf), else plain
+  function signUrl(t, D, c) {
+    const pf = D && D.pf, base = (pf && pf.url) || (D && D.form) || (t && t.form) || "";
+    if (!pf || !pf.url || !c) return base;
+    const q = []; const add = (k, v) => { if (pf[k] && v != null && v !== "") q.push(pf[k] + "=" + encodeURIComponent(v)); };
+    add("owner", myOwner()); add("club", c.name); add("clubId", c.id); add("stars", c.st != null ? Math.round(c.st) : "");
+    return pf.url + "?usp=pp_url" + (q.length ? "&" + q.join("&") : "");
+  }
+  // 📝 The Hill's Master Form, set to an action, optionally with a club filled in for Register
+  function hillForm(H, act, c) {
+    const P = H && H.prefill; if (!P || !P.url || !P.action || !P[act]) return (H && H.formLink) || HILL_BOARD;
+    const q = [P.action + "=" + encodeURIComponent(P[act])];
+    if (act === "register" && c) { const add = (k, v) => { if (P["reg_" + k] && v != null && v !== "") q.push(P["reg_" + k] + "=" + encodeURIComponent(v)); };
+      add("owner", myOwner()); add("clubName", c.name); add("clubId", c.id); add("stars", c.st != null ? Math.round(c.st) : ""); }
+    return P.url + "?usp=pp_url&" + q.join("&");
+  }
+  // Where one of your clubs stands in one tournament
+  function tStatus(t, D, id) {
+    if (!D) return null;
+    const has = (x) => !!x && (String(x.id) === id || tpArr(x.clubs).some((c) => String(c.id) === id));
+    const inE = (D.entrants || []).some((e) => String(e.id) === id);
+    if (!D.matches) return inE ? { k: "in", t: "✍️ signed up" } : null;
+    const ms = D.matches.filter((m) => has(m.a) || has(m.z)); if (!ms.length && !inE) return null;
+    if (D.done && D.champ && has(D.champ)) return { k: "champ", t: "👑 champion" };
+    const live = ms.find((m) => !m.w && (m.live || m.g)), open = ms.find((m) => !m.w && m.open), wait = ms.find((m) => !m.w && !m.v && (!m.a || !m.z || !m.open));
+    if (live) return { k: "live", t: "📡 airing · " + tlShort(live.l), m: live };
+    if (open) return { k: "open", t: "⏱ match open · " + tlShort(open.l), m: open };
+    if (wait && !D.done) return { k: "wait", t: "⏳ next: " + tlShort(wait.l), m: wait };
+    const lost = ms.filter((m) => m.w && !m.bye && !has(m.a.id === m.w ? m.a : m.z)).length;
+    const lives = D.fmt === "double" ? 2 : 1;   // double elimination: out after the second loss
+    return D.done ? { k: "done", t: "🏁 finished" } : lost >= lives ? { k: "out", t: "out" } : { k: "wait", t: lost ? "⏳ alive in the losers bracket" : "⏳ next match soon" };
+  }
+  const MS_CSS = `
+#sbx-hpage .ms-st{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font:800 11px system-ui,sans-serif;background:color-mix(in srgb,var(--tc) 30%,transparent);border:1px solid var(--tc);color:#fff;margin-left:5px;white-space:nowrap}
+#sbx-hpage .tl-yours{flex:1 1 300px;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}
+#sbx-hpage .tl-yours .yh{font:800 10.5px system-ui;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-bottom:6px;display:flex;justify-content:space-between}
+#sbx-hpage .tl-yr{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12.5px;color:#fff}
+#sbx-hpage .tl-yr .n{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .tl-yr .s{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+#sbx-hpage .tl-yr .s.live{background:#7f1d1d;color:#fecaca}#sbx-hpage .tl-yr .s.open{background:#facc15;color:#1b1300}#sbx-hpage .tl-yr .s.champ{background:#facc15;color:#1b1300}#sbx-hpage .tl-yr .s.out{opacity:.6}
+#sbx-hpage .tl-yr a.sg{font:800 11.5px system-ui;padding:3px 9px;border-radius:999px;background:#22c55e;color:#04210f !important;text-decoration:none;white-space:nowrap}
+#sbx-hpage .ms-hero{background:linear-gradient(160deg,#2b3a67,#0b1220 85%);border:1px solid rgba(255,255,255,.08);border-left:5px solid #b5382f;border-radius:16px;padding:14px 16px;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sbx-hpage .ms-hero h1{margin:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.5px;text-transform:uppercase;color:#fff}
+#sbx-hpage .ms-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+#sbx-hpage .ms-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#sbx-hpage .ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#sbx-hpage .ms-card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 60px),var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#sbx-hpage .ms-card.hill{border-left:4px solid #ef4444}#sbx-hpage .ms-card.farm{border-left:4px solid #22c55e}
+#sbx-hpage .ms-ch{display:flex;align-items:center;gap:10px}
+#sbx-hpage .ms-ch .tl-lg,#sbx-hpage .ms-mono{width:42px;height:42px;flex:none}
+#sbx-hpage .ms-mono{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font:800 15px var(--f-display,system-ui);letter-spacing:.5px;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 70%,#0b1220),#0b1220);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent)}
+#sbx-hpage .ms-nm{flex:1;min-width:0;display:block;border:0;background:none;padding:0}
+#sbx-hpage .ms-nm>a{display:block;font:800 16px/1.15 var(--f-body,system-ui);color:var(--ink,#fff) !important;overflow-wrap:anywhere}
+#sbx-hpage .ms-sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--ink-3,#94a3b8)}#sbx-hpage .ms-sub .ms-st{margin-left:0}
+#sbx-hpage .ms-bd{flex:none;align-self:flex-start;font:800 12px system-ui;padding:4px 9px;border-radius:999px;white-space:nowrap}
+#sbx-hpage .ms-bd.hill{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}#sbx-hpage .ms-bd.farm{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}
+#sbx-hpage .ms-rows{display:flex;flex-direction:column;flex:1}
+#sbx-hpage .ms-row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line,#1c2741)}
+#sbx-hpage .ms-row .k{width:20px;text-align:center;flex:none}#sbx-hpage .ms-row .v{flex:1;min-width:0}#sbx-hpage .ms-row .v a{color:inherit !important;font-weight:700;text-decoration:none}#sbx-hpage .ms-row .v a:hover{text-decoration:underline}
+#sbx-hpage .ms-row>small{flex:none;color:var(--ink-3,#94a3b8);font-size:11.5px;text-align:right;max-width:55%}
+#sbx-hpage .ms-row.t-done>small,#sbx-hpage .ms-row.t-out>small{opacity:.7}#sbx-hpage .ms-row.q{color:var(--ink-3,#94a3b8);font-size:12px}
+#sbx-hpage .ms-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+#sbx-hpage .ms-ups{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:4px 0 12px}#sbx-hpage .ms-upl{font:800 11px system-ui;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);padding:7px 2px 0}
+#sbx-hpage .ms-upd{border:1px solid rgba(250,204,21,.45);border-radius:14px;background:rgba(250,204,21,.07)}#sbx-hpage .ms-upd[open]{flex-basis:100%;background:var(--panel,#111a2e)}
+#sbx-hpage .ms-upd summary{list-style:none;cursor:pointer;padding:5px 11px;font-size:12.5px;white-space:nowrap}#sbx-hpage .ms-upd summary::-webkit-details-marker{display:none}#sbx-hpage .ms-upd summary small{color:var(--ink-3,#94a3b8)}
+#sbx-hpage .ms-upd .ms-upc{padding:2px 10px 10px}
+#sbx-hpage .ms-up{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-left:4px solid #facc15;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+#sbx-hpage .ms-uph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:14px}#sbx-hpage .ms-uph small{color:var(--ink-3,#94a3b8);font-size:12px}
+#sbx-hpage .ms-upc{display:flex;flex-wrap:wrap;gap:6px}
+#sbx-hpage .ms-uc{display:inline-flex;align-items:center;gap:2px;padding:5px 10px;border-radius:999px;font:700 12px system-ui;color:var(--ink,#e5e7eb) !important;text-decoration:none;border:1px solid var(--line,#475569);background:rgba(255,255,255,.03)}#sbx-hpage .ms-uc:hover{border-color:#facc15;background:rgba(250,204,21,.1)}
+#sbx-hpage .ms-a{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font:800 12px system-ui,sans-serif;background:#facc15;color:#1b1300 !important;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+#sbx-hpage .ms-a.g{background:#22c55e;color:#04210f !important}#sbx-hpage .ms-a.o{background:transparent;border:1px solid var(--line,#475569);color:var(--ink,#e5e7eb) !important}#sbx-hpage .ms-a.r{background:linear-gradient(180deg,#7a1f2b,#2b0d12);border:1px solid #ef4444;color:#fecaca !important}
+#sbx-hpage .ms-alert{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(250,204,21,.16),transparent);border:1px solid rgba(250,204,21,.5);margin-bottom:8px;font-size:13.5px}
+#sbx-hpage .ms-alert>span{flex:1;min-width:0}
+#sbx-hpage .ms-tro{display:flex;flex-wrap:wrap;gap:8px}
+#sbx-hpage .ms-tr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,.18),var(--panel,#111a2e));border:1px solid rgba(250,204,21,.45);font-size:12.5px}
+#sbx-hpage .ms-tr b{display:block}#sbx-hpage .ms-tr .i{font-size:22px}
+@media (max-width:760px){#sbx-hpage .ms-hero h1{font-size:32px}}`;
+  async function msRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "sbtc") return;
+    ["sbx-hh-css", "sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [HH_CSS, TL_CSS, MS_CSS][i]; document.head.appendChild(st); } });
+    const inl = el.classList.contains("in"), H = LIVE.H || HP.H, F = H ? farmView(H) : null, list = ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
+    const clubs = MY.clubs || [], mine = ownIds();
+    const hillRows = H ? (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))) : [];
+    const farmRows = F ? (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))) : [];
+    const myName = (hillRows[0] || farmRows[0] || {}).name || "";
+    const W = H && myName ? (H.wallet || []).find((w) => w.name === myName) : null;
+    const awards = H ? (H.awards || []).filter((a) => a.who && a.who === myName) : [];
+    const champs = ((TP.idx && TP.idx.list) || []).filter((t) => t.champ && (mine.has(String(t.champ.id)) || tpArr(t.champ.clubs).some((c) => mine.has(String(c.id)))));
+    const unclaimed = H ? (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))) : [];
+    const wag = H && H.wagers ? (H.wagers.open || []).concat(H.wagers.live || []).filter((w) => JSON.stringify(w).includes(myName)) : [];
+    const farmMax = (F && F.max) || 6, onHill = hillRows.length > 0;
+    const chip = (cls, t) => '<span class="hh-chip ' + cls + '">' + t + "</span>";
+    sbCss(); let h = '<div class="ms-hero"><div class="ms-top"><img src="' + SBTC_ICON + '" alt="SBTC" style="width:84px;height:84px;border-radius:50%;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5)"><div style="flex:1;min-width:0"><div class="sb-tag" style="margin:4px 0 6px"><b>SBTC</b> · SmallBall Tournament Central</div><h1>My SBTC</h1><div class="hh-sub">' + esc(myOwner() || myName || "Your account") + (myName && myName !== myOwner() ? " · on the Hill as <b>" + esc(myName) + "</b>" : "") + " · " + clubs.length + " clubs" + (H ? " · Hill season " + esc(H.season || "") : "") + "</div>" +
+      '<div class="ms-chips">' + (W ? chip("g", "💰 " + Number(W.bank).toLocaleString() + " Brawl Bucks") + (W.streak ? chip("", "🔥 " + W.streak + "-day streak") : "") + chip("", "🎒 " + (W.items && W.items.length ? esc(W.items.join(" ")) : "no items")) : chip("", "💰 No wallet yet: join the Hill")) +
+      chip(wag.length ? "y" : "", "🤝 " + wag.length + " wager" + (wag.length === 1 ? "" : "s")) + chip(awards.length + champs.length ? "y" : "", "🏅 " + (awards.length + champs.length) + " trophies") + "</div></div>" +
+      '<div class="hh-act" style="padding:0"><a class="hh-big" href="' + esc(hillForm(H, "charge")) + '" target="_blank" rel="noopener">📝 Master Form<small>charge · shop · bet · report</small></a><a class="hh-sm" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener" style="background:rgba(255,255,255,.14)">💬 SBTC Discord</a><button type="button" class="hh-sm" data-hpx style="background:rgba(255,255,255,.14)">' + (inl ? "← Back" : "✕ Close") + "</button></div></div>" +
+      '<div class="ms-chips" style="margin-top:12px">' + '<a class="ms-a r" href="#/hill">⛰️ Hill page</a><a class="ms-a" href="#/tourneys" style="background:linear-gradient(135deg,#b45309,#f59e0b)">🏆 Tournaments</a>' +
+      (H && H.prefill && H.prefill.shop ? '<a class="ms-a o" href="' + esc(hillForm(H, "shop")) + '" target="_blank" rel="noopener">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="' + esc(H.betLink.url + "?usp=pp_url&" + H.betLink.action + "=" + encodeURIComponent(H.betLink.actionVal || "")) + '" target="_blank" rel="noopener">🎰 Bet</a>' : "") +
+      (H ? '<a class="ms-a o" href="#/hill/charge" title="Every club you can charge right now, on the Hill page">🔎 Who can I charge?</a>' : "") + (H && H.prefill && H.prefill.wager ? '<a class="ms-a o" href="' + esc(hillForm(H, "wager")) + '" target="_blank" rel="noopener">🤝 Wager</a>' : "") +
+      (H && H.prefill && H.prefill.discordIdAct ? '<a class="ms-a o" href="' + esc(hillForm(H, "discordIdAct")) + '" target="_blank" rel="noopener">🔔 Discord ID</a>' : "") + "</div></div>";
+    // ⚠️ What needs you now
+    const alerts = [];
+    list.forEach((t) => { const D = TP.D[t.slug]; if (!D || !D.matches) return; let it = []; try { it = liveItems(D, t, mine); } catch (_) {} it.forEach((x) => (x.lines || []).forEach((l) => { if (l.go) alerts.push('<div class="ms-alert"><span>🏆 <b>' + esc(t.name) + "</b>: " + l.t + '</span><a class="ms-a g" href="' + esc(l.go) + '">▶ Play</a></div>'); })); });
+    [H, F].forEach((V) => { if (!V) return; (V.charges || []).filter((c) => c.ch && c.df && (c.ch === myName || c.df === myName)).forEach((c) => alerts.push('<div class="ms-alert"><span>' + (V.isFarm ? "🌱" : "⛰️") + " " + (c.ch === myName ? "You charged <b>" + esc(c.df) + "</b>" : "<b>" + esc(c.ch) + "</b> charged you") + cdn(c.deadline) + '</span><a class="ms-a r" href="#/hill' + (V.isFarm ? "/farm" : "") + '">Open</a></div>')); });
+    unclaimed.forEach((u) => alerts.push('<div class="ms-alert"><span>💸 <b>' + u.bb + " Brawl Bucks</b> of tournament winnings are waiting for <b>" + esc(u.name) + "</b>. Join the Hill to collect them.</span></div>"));
+    if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
+    // 🧢 one card per club
+    h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
+    if (!clubs.length) h += '<div class="tl-empty">Reading your clubs from SmallBall…</div>';
+    // ✍️ Open sign-ups: one row per tournament, a chip per club that can still join (instead of the same chips on every card)
+    const ups = [];
+    list.forEach((t) => { const D = TP.D[t.slug]; if (t.status !== "signups" || (t.signupClose && t.signupClose < Date.now())) return;
+      const [lo, hi] = tStarRange(t);
+      const ok = clubs.filter((c) => !tStatus(t, D, c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001)));
+      if (!ok.length) return;
+      ups.push('<details class="ms-upd"><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + ok.length + (ok.length === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
+        ok.map((c) => '<a class="ms-uc" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener" title="Sign up ' + esc(c.name) + (D && D.pf ? " (form opens filled in)" : "") + '">' + esc(c.name) + stChip(c.st) + "</a>").join("") + "</div></details>"); });
+    if (ups.length) h += '<div class="ms-ups"><span class="ms-upl">Sign-ups open</span>' + ups.join("") + "</div>";
+    const rankOf = (c) => hillRows.some((p) => String(p.clubId) === c.id) ? 0 : farmRows.some((p) => String(p.clubId) === c.id) ? 1 : list.some((t) => tStatus(t, TP.D[t.slug], c.id)) ? 2 : 3;
+    h += '<div class="ms-grid">' + clubs.slice().sort((a, b) => rankOf(a) - rankOf(b)).map((c) => {
+      const hr = hillRows.find((p) => String(p.clubId) === c.id), fr = farmRows.find((p) => String(p.clubId) === c.id);
+      const rows = [], acts = []; let badge = "";
+      if (hr) { const r = Number(hr.rank); badge = '<span class="ms-bd hill">' + (r === 0 ? "♠ Ace" : "⛰️ #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">⛰️</span><span class="v"><b>' + (r === 0 ? "The Ace of the Hill" : "#" + r + " on the Hill") + "</b></span><small>" + hr.w + "–" + hr.l + (r === 0 ? " · " + (hr.defenses || 0) + " def" : "") + "</small></div>"); acts.push('<a class="ms-a r" href="#/hill/charge">🥊 Who can I charge?</a>'); }
+      if (fr) { const r = Number(fr.rank); if (!badge) badge = '<span class="ms-bd farm">' + (r === 0 ? "🌱 Ace" : "🌱 #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">🌱</span><span class="v"><b>' + (r === 0 ? "Farm Ace" : "#" + r + " on the Farm") + "</b></span><small>" + fr.w + "–" + fr.l + "</small></div>"); acts.push('<a class="ms-a g" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
+      if (!hr && !fr) {
+        const farmOk = c.st != null && c.st <= farmMax + 0.0001;
+        if (farmOk) acts.push('<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. ' + farmMax + '★ and under can join the Farm.">➕ Add to the Farm</a>');
+        else if (!onHill) acts.push('<a class="ms-a r" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. One Hill club per owner.">➕ Join the Hill</a>');
+      }
+      list.forEach((t) => { const D = TP.D[t.slug], s = tStatus(t, D, c.id); if (!s) return;
+        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + "</small></div>"); });
+      if (!rows.length) rows.push('<div class="ms-row q"><span class="k">💤</span><span class="v">' + (hr || fr ? "" : onHill && !(c.st != null && c.st <= farmMax + 0.0001) ? "Off the ladders · your Hill club is " + esc(hillRows[0].club) : "Not on a ladder or in a tournament yet") + "</span></div>");
+      const nm = String(c.name || "Club"), ini = nm.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+      const lg = tlLogo({ id: Number(c.id), n: nm }) || '<span class="ms-mono" style="--tc:' + tierColor(Math.ceil(Number(c.st)) || 0) + '">' + esc(ini) + "</span>";
+      return '<div class="ms-card' + (hr ? " hill" : fr ? " farm" : "") + '"><div class="ms-ch">' + lg + '<div class="ms-nm">' + clubA(nm, c.id) + '<div class="ms-sub">' + (stChip(c.st) || '<span class="ms-st" style="--tc:#475569">…★</span>') + "<span>#" + esc(c.id) + "</span></div></div>" + badge + "</div>" +
+        '<div class="ms-rows">' + rows.join("") + "</div>" + (acts.length ? '<div class="ms-acts">' + acts.join("") + "</div>" : "") + "</div>"; }).join("") + "</div>";
+    // 🏅 Trophy case
+    const tro = awards.map((a) => '<div class="ms-tr"><span class="i">' + esc(a.icon) + '</span><span><b>' + esc(a.name) + "</b>" + esc(a.value || a.what || "") + "</span></div>").concat(champs.map((t) => '<div class="ms-tr"><span class="i">👑</span><span><b>' + esc(t.name) + "</b>Champion</span></div>"));
+    h += '<div class="hh-h">🏅 Trophy case <span>' + tro.length + "</span></div>" + (tro.length ? '<div class="ms-tro">' + tro.join("") + "</div>" : '<div class="tl-empty">No trophies yet. Season awards and tournament titles land here.</div>');
+    el.innerHTML = h + sbFoot();
+    el.querySelector("[data-hpx]").onclick = hpClose;
+    paintCdn();
+  }
+  async function msLoad() {
+    try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
+    try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
+    msRender();
+    for (const t of ((TP.idx && TP.idx.list) || []).filter((x) => x.status !== "done" || (x.finished && Date.now() - x.finished < 3 * 864e5))) {
+      const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || ""); if (!m) continue;
+      try { const D = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (D) TP.D[t.slug] = D; } catch (_) {}
+    }
+    await myClubs(); msRender();
+  }
+
+  // 🃏 On the Games page, your Hill, Farm and tournament quick cards also sit above the games (the same cards as the
+  // bottom-right chips: a line or two and the one button that matters).
+  function mountGamesCards() {
+    const onGames = /^#\/games\b/.test(location.hash), top = document.querySelector("main .gp-top");
+    let el = document.getElementById("sbx-gcards");
+    if (!onGames || !top || !on("live") || !(LIVE.items || []).length) { if (el) el.remove(); return; }
+    const items = LIVE.items, key = JSON.stringify(items.map((x) => [x.k, x.title, x.mini && x.mini.top, (x.lines || []).map((l) => l.t + (l.go || ""))]));
+    if (!el) { el = document.createElement("section"); el.id = "sbx-gcards"; }
+    if (el.nextElementSibling !== top) top.insertAdjacentElement("beforebegin", el);
+    if (el.dataset.key === key) return; el.dataset.key = key;
+    const card = (x) => {
+      const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.farm ? "linear-gradient(180deg,#1f5a2a,#0c2b14)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
+      const edge = x.bell ? "#facc15" : x.farm ? "#22c55e" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
+      const gos = (x.mini && x.mini.go) ? [{ go: x.mini.go, btn: x.mini.btn, ext: x.mini.ext }] : (x.lines || []).filter((l) => l.go).slice(0, 3);
+      const line = x.mini ? '<div class="gc-l">' + x.mini.top + "</div>" + (x.mini.s ? '<div class="gc-l">' + x.mini.s + "</div>" : "") : (x.sub ? '<div class="gc-l">' + x.sub + "</div>" : "") + (x.lines || []).slice(0, 2).map((l) => '<div class="gc-l">' + l.t + "</div>").join("");
+      return '<div class="gc" style="background:' + bg + ";border-left-color:" + edge + '"><b class="gc-t">' + esc(x.title) + "</b>" + line +
+        '<div class="gc-b">' + gos.map((go) => '<a href="' + esc(go.go) + '"' + (go.ext ? ' target="_blank" rel="noopener"' : "") + ' class="gc-go" title="' + (go.ext ? "Opens the Master Form, filled in" : "Starts the game on SmallBall") + '">' + (go.btn || (gos.length > 1 && /^(Front|Back|\w+ nine)/i.test(go.t || "") ? "▶ " + String(go.t).split(":")[0] : "▶ Start game")) + "</a>").join("") + '<a href="' + esc(x.hill || x.farm ? "#/hill" + (x.farm ? "/farm" : "") : "#/tourneys" + (((/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1]) ? "/" + (/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1] : "")) + '" class="gc-more">' + (x.hill || x.farm ? "⛰️ Hill page" : "🗂️ Bracket") + "</a></div></div>";
+    };
+    el.innerHTML = '<style>#sbx-gcards{margin:4px 0 14px}#sbx-gcards .gh{display:flex;align-items:center;gap:8px;font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:0 2px 8px}#sbx-gcards .gh a{margin-left:auto;text-transform:none;letter-spacing:0;color:#facc15;text-decoration:none}' +
+      '#sbx-gcards .gw{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}#sbx-gcards .gc{color:#f4efe2;border-radius:14px;padding:10px 12px;border-left:5px solid;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:4px;min-width:0}' +
+      '#sbx-gcards .gc-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-gcards .gc-l{font-size:12.5px;opacity:.92;line-height:1.35}#sbx-gcards .gc-l code{font:700 11.5px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:0 4px}' +
+      '#sbx-gcards .gc-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}#sbx-gcards .gc-go{background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 12px}#sbx-gcards .gc-more{background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:800;font-size:12px;border-radius:999px;padding:5px 11px}</style>' +
+      '<div class="gh">⚡ Your Hill &amp; tournament cards <a href="#/sbtc">🧢 My SBTC ›</a></div><div class="gw">' + items.map(card).join("") + "</div>";
+    paintCdn();
+  }
+
+  // 🏷️ SBTC branding: SmallBall Tournament Central's round badge, a title-panel tag and a Discord strip for the full pages
+  const SBTC_ICON = SBX_SITE + "assets/sbtc/sbtc-icon-128.png", HTH_ICON = SBX_SITE + "assets/hill/hth-icon-128.png";
+  const SB_CSS = `
+#sbx-hpage .sb-tag{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.85);text-decoration:none}
+#sbx-hpage .sb-em{flex:none;display:block;margin:-2px 0 0}#sbx-hpage .sb-em img{width:84px;height:84px;border-radius:50%;display:block;box-shadow:0 4px 14px rgba(0,0,0,.5)}@media (max-width:760px){#sbx-hpage .sb-em img{width:56px;height:56px}}
+#sbx-hpage .sb-tag b{color:#f4d58d;font-weight:900}
+#sbx-hpage .sb-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 6px;padding:14px 18px;border-radius:14px;background:#efe3c8;border:3px double #2b3a67;color:#2b3a67;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#sbx-hpage .sb-foot img{width:64px;height:64px;border-radius:50%;flex:none}
+#sbx-hpage .sb-foot .t{flex:1;min-width:220px}
+#sbx-hpage .sb-foot .t b{display:block;font:900 17px/1.1 Georgia,"Times New Roman",serif;letter-spacing:1.2px;text-transform:uppercase;color:#b5382f}
+#sbx-hpage .sb-foot .t i{display:block;font:italic 600 13px Georgia,serif;margin-top:4px}
+#sbx-hpage .sb-foot .t span{display:block;font-size:12px;margin-top:4px;opacity:.85}
+#sbx-hpage .sb-foot a.j{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#2b3a67;color:#f4d58d !important;text-decoration:none;font:900 13.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#sbx-hpage .sb-foot a.j:hover{background:#b5382f;color:#fff !important}
+@media (max-width:760px){#sbx-hpage .sb-foot{padding:12px}#sbx-hpage .sb-foot img{width:48px;height:48px}#sbx-hpage .sb-foot a.j{width:100%;justify-content:center}}`;
+  const sbCss = () => { if (!document.getElementById("sbx-sb-css")) { const st = document.createElement("style"); st.id = "sbx-sb-css"; st.textContent = SB_CSS; document.head.appendChild(st); } };
+  const sbTag = () => '<a class="sb-tag" href="#/sbtc" title="My SBTC"><b>SBTC</b> · SmallBall Tournament Central</a>';
+  const sbEm = () => '<a class="sb-em" href="#/sbtc" title="SmallBall Tournament Central · My SBTC"><img src="' + SBTC_ICON + '" alt="SBTC"></a>';
+  const sbFoot = () => '<div class="sb-foot"><img src="' + SBTC_ICON + '" alt="SBTC"><div class="t"><b>SmallBall Tournament Central</b><i>Tournaments · Hold the Hill · The Farm · Est. 2026</i><span>Sign-ups, the Hill bot, the sportsbook, results and chat all live in the SBTC Discord.</span></div><a class="j" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener">💬 Join the SBTC Discord</a></div>';
+
+  // 🧢 My SBTC panel (bottom of the Hill and Tournament pages): every club of yours registered in the system (on the
+  // Hill, the Farm or in a tournament), with stars and where it stands; sign-up chips for the tournament you're on.
+  function sbPanel(t, D) {
+    const H = LIVE.H || HP.H, F = H ? farmView(H) : null, mine = ownIds(), byId = {};
+    (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
+    const reg = new Map(), add = (id, name, st, what) => { id = String(id); const r = reg.get(id) || { id, name: name || (byId[id] || {}).name || "Club " + id, st: (byId[id] || {}).st != null ? byId[id].st : st != null && st !== "" ? Number(st) : null, what: [] }; r.what.push(what); reg.set(id, r); };
+    if (H) (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, null, Number(p.rank) === 0 ? "♠ Hill Ace" : "⛰️ #" + p.rank));
+    if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, p.stars, Number(p.rank) === 0 ? "🌱 Farm Ace" : "🌱 #" + p.rank));
+    ((TP.idx && TP.idx.list) || []).forEach((x) => { const DD = TP.D[x.slug]; if (!DD) return; (DD.entrants || []).filter((e) => mine.has(String(e.id))).forEach((e) => { const s = tStatus(x, DD, String(e.id)); add(e.id, e.n, e.st, "🏆 " + String(x.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "") + (s && s.k !== "in" ? " · " + s.t : "")); }); });
+    const redraw = () => { const el = document.getElementById("sbx-hpage"); if (el && el.dataset.kind === "tour") tpRender(); else if (el && el.dataset.kind === "hill") hpRender(); };
+    if (!MY.clubs && !MY.busy) myClubs().then(redraw);
+    if (!H && !HP.pLoad) { HP.pLoad = 1; liveGet("docs/hill/board.json").then((B) => { if (B) { LIVE.H = B; LIVE.Hat = Date.now(); redraw(); } }).catch(() => {}); }
+    // on the Hill page, read the tournaments once so their entries show here too
+    if (!TP.allAt || Date.now() - TP.allAt > 300000) { TP.allAt = Date.now(); (async () => {
+      try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
+      for (const x of ((TP.idx && TP.idx.list) || []).filter((y) => y.status !== "done" || (y.finished && Date.now() - y.finished < 3 * 864e5))) {
+        if (TP.D[x.slug]) continue; const m = /github\.io\/[^/]+\/(.*)$/.exec(x.url || ""); if (!m) continue;
+        try { const DD = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (DD) TP.D[x.slug] = DD; } catch (_) {} }
+      redraw(); })(); }
+    // this tournament's sign-ups: your clubs not in it yet that fit its stars
+    let sign = "";
+    if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const [lo, hi] = tStarRange(t), inIds = new Set((D.entrants || []).map((e) => String(e.id)));
+      sign = (MY.clubs || []).filter((c) => !inIds.has(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => '<a class="ms-a g" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener">✍️ Sign up ' + esc(c.name.replace(/\s*-?XsT-?\s*$/i, "")) + stChip(c.st) + "</a>").join(""); }
+    const rows = [...reg.values()].map((r) => '<div class="tl-yr" style="color:inherit">' + tlLogo({ id: Number(r.id), n: r.name }, 1) + '<span class="n">' + clubA(r.name, r.id) + stChip(r.st) + "</span>" + r.what.map((w) => '<span class="s">' + esc(w) + "</span>").join("") + "</div>").join("");
+    return '<div class="hh-h">🧢 My SBTC <span>' + reg.size + ' teams in the system · <a href="#/sbtc" style="color:#facc15;text-decoration:none">open My SBTC ›</a></span></div><div class="hh-box" style="border-left:4px solid #b5382f">' +
+      (rows || '<div class="hh-msg">None of your clubs are in SBTC yet. <a href="#/sbtc" style="color:#facc15">Add one on My SBTC ›</a></div>') +
+      (sign ? '<div class="hh-sep"></div><div class="hh-msg" style="padding:0 0 6px">Not in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + " yet:</div>" + '<div class="ms-acts">' + sign + "</div>" : "") + "</div>";
+  }
   async function liveRefresh(force) {
     if (LIVE.busy || (document.hidden && !force && !on("alerts")) || !on("live")) return;
     const mine = ownIds();
@@ -7348,7 +8362,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))).forEach((u) => items.unshift({ k: "unclaimed:" + u.name, hill: true, bell: true, title: "💸 " + u.bb + " Brawl Bucks waiting for you", sub: "Tournament winnings for <b>" + esc(u.name) + "</b>, held until you join Hold the Hill.", url: HILL_BOARD,
             lines: [{ t: "Join the Hill and they land in your wallet: in Discord type <code>/join</code> with your club IDs and pick your Hill club. Spend them on items and the sportsbook." }] }));
         } catch (_) {} }
-      LIVE.items = items; LIVE.at = Date.now(); mountLive();
+      LIVE.items = items; LIVE.at = Date.now(); mountLive(); try { mountGamesCards(); } catch (_) {}
       try { alertsRun(); } catch (_) {}
     } finally { LIVE.busy = false; }
   }
@@ -7647,6 +8661,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       safe(paintCdn);
       if (on("totop")) safe(mountTopBtn);
       if (on("live")) safe(mountLive);
+      safe(mountGamesCards);
       if (on("explorer")) safe(mountExplorer);
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);
