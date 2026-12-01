@@ -17,12 +17,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
 
-
-
 ## December 1, 2026 (37) · Club Kit 1.89.0
 - 🌙 **Train in Background on phones and iPads:** your phone puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says Catching up). On computers it also makes up time when the browser froze the tab.
 - ⏩ **Trainer Speed on phones and iPads.**
 - 📌 **Pins on phones:** tap a man, then 📌 Pin in the Send bar (a magnet won't move him); 📍 Clear unpins everyone. (Club Kit 1.89.0)
+
 ## December 1, 2026 · Club Kit 1.88.1
 - 🧢 **Phones: header chips stack.** The chips under a club's name (ID, stars, star rank, league, owner…) now wrap onto as many rows as they need, so you see them all without sliding sideways. A very long one (like an owner name) wraps inside its own chip. (Club Kit 1.88.1)
 ## December 1, 2026 (36) · Club Kit 1.88.0
