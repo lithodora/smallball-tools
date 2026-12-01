@@ -8598,14 +8598,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const row = el.lastElementChild; if (!row) return;
     const dk = document.getElementById("sbx-mdock");
     if (dk) row.insertAdjacentHTML("afterbegin", '<button type="button" data-clubs title="Your clubs">🧢</button>');
+    row.insertAdjacentHTML("beforeend", '<button type="button" data-sbxset title="Club Kit settings">⚙️</button>');   // ⚙️ Settings always one tap away on a phone
     const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("on", !!on);
       b.innerHTML = '<span class="ti">' + ico + '</span><span class="tl">' + lbl + "</span>" + (bd ? '<span class="tb' + (/fde047|253, 224, 71/.test(bd.getAttribute("style")) ? " new" : "") + '">' + esc(bd.textContent) + "</span>" : "") + (su ? '<span class="su" title="Sign-ups open">✍️</span>' : "");
     });
+    const sb = row.querySelector("[data-sbxset]"); if (sb) sb.onclick = (e) => { e.stopPropagation(); openSettings(); };
     const cb = row.querySelector("[data-clubs]");
     if (cb) cb.onclick = (e) => { e.stopPropagation(); const o = !dk.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} dk.classList.toggle("open", o); cb.classList.toggle("on", o); };
     document.documentElement.classList.add("sbx-appbar");
