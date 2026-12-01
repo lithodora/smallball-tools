@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.81.1
+// @version      1.81.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.81.1";   // filled in by the build
+  const KIT_VERSION = "1.81.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2205,6 +2205,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.81.2", d: "Dec 1", items: ["👆👆 Every Send bar in the trainer now says <b>Double-tap a spot to send him running</b> (he gets there faster). On phones a quick double tap now counts as two taps."] },
     { v: "1.81.1", d: "Dec 1", items: ["✂️ Logos with a white box around them get see-through corners: a round patch or badge saved on a white square (even a speckled JPEG) now sits cleanly on the page, with no white corners or pale halo. Only the white touching the outside edge goes; white inside the artwork stays. Works on new uploads, on logos you saved before (once, automatically; a logo you'd shared stays shared) and on logos other players shared. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.81.0", d: "Dec 1", items: ["⚾ <b>Keep Player at Pitcher</b>: a new button in the trainer. Turn it on and whoever is on the mound stays there and keeps throwing batting practice, even with no TP, when the team goes to rest (OUT OF TP). Drag or send him off yourself any time. Hide the button from ⚙ → 🏋️ Training."] },
     { v: "1.80.0", d: "Dec 1", items: ["⏸ <b>One trainer per club</b>: if the same club's trainer is open in two tabs, only one trains. The newer tab pauses and shows a <b>Train here instead</b> button; when the training tab closes, the paused one takes over. Different clubs in different tabs train as before. Turn it off in ⚙ → 🏋️ Training.", "📌 <b>Pin everyone to start</b> (new option, off to start, ⚙ → 🏋️ Training): when a club's trainer opens, every man starts pinned, so a magnet won't move him and resting men stay resting. Unpin anyone with 📌 as usual."] },
@@ -4738,7 +4739,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       for (const ty of ["pointerdown", "touchstart", "mousedown"]) b.addEventListener(ty, (e) => e.stopPropagation());
       const tap = (e) => {
         if (e.type === "pointerup" && e.button > 0) return;
-        if (Date.now() - (b._tapAt || 0) < 500) { e.preventDefault(); return; } b._tapAt = Date.now();
+        if (e.type === "click" ? Date.now() - (b._tapAt || 0) < 700 : Date.now() - (b._tapAt || 0) < 90) { e.preventDefault(); return; } b._tapAt = Date.now();
         const s = e.target.closest("[data-sbs]");
         if (s) { atSendTo(b._p.name, s.dataset.sbs, b._p.player_id); s.classList.add("ok"); setTimeout(() => s.classList.remove("ok"), 700); return; }
         if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; atSendBar(null); return; }
@@ -4755,7 +4756,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (b.dataset.k === key) return; b.dataset.k = key;
     const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
     b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span><button type="button" data-sbx-x title="Close">✕</button></div>' + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
-      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>";
+      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>';
   }
   function mountSelBug(team, c, roster, S, plan, selP) {
     let el = document.getElementById("sbx-selbug");
@@ -4790,7 +4791,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = '<div class="bg-h"><b>🎯 ' + esc(selP.name) + badges(team, selP, roster) + '</b><i>' + esc(selP.position || "bench") + '</i><button type="button" class="pinb" data-selpl="' + (spl === "board" ? "float" : "board") + '" title="' + (spl === "board" ? "Float this card (drag it anywhere)" : "Pin this card beside the scoreboard") + '">' + (spl === "board" ? "🪟" : "📌") + '</button><button type="button" class="x" title="Hide until you click another man">✕</button></div>' +
       '<div class="nums"><span><b>' + tp + "</b> TP left</span><span>" + (sp ? '<b class="r">−' + sp + "</b> spent" : "no TP spent yet") + "</span><span>" + (gsum ? '<b class="g">+' + gsum + "</b> gained" : "no gains yet") + "</span></div>" + '<div class="tpl">' + tpBar(tp) + "</div>" + rows +
-      '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + '<button type="button" data-atpin title="' + (atPins().has(String(selP.player_id)) ? "Unpin him" : "Pin him: a magnet won't move him") + '"' + (atPins().has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + ">📌 " + (atPins().has(String(selP.player_id)) ? "Pinned" : "Pin") + "</button></div>" +
+      '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + '<span style="font-size:11px;opacity:.75;margin-left:6px">👆👆 Double-tap a spot to send him running</span><button type="button" data-atpin title="' + (atPins().has(String(selP.player_id)) ? "Unpin him" : "Pin him: a magnet won't move him") + '"' + (atPins().has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + ">📌 " + (atPins().has(String(selP.player_id)) ? "Pinned" : "Pin") + "</button></div>" +
       '<div class="ft">Session since ' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (low >= 0 ? " · amber = his weakest skill" : "") + "</div>";
     el.querySelector(".x").onclick = () => { AT.selHidden = selP.player_id; el.remove(); };
     el.querySelector("[data-selpl]").onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(AT_SELPL, e.currentTarget.dataset.selpl); } catch (_) {} el.remove(); atRedraw(); };
@@ -4862,7 +4863,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const at = {}; roster.forEach((p) => { if (p.position) at[p.position] = p; });
       const spot = (k, label) => '<button type="button" class="rp' + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '" title="Send ' + (selP ? esc(selP.name) : "the man you picked") + " to " + label + '"><b>' + label + "</b><span>" + (at[k] ? esc(atShort(at[k].name)) : k === "BOX" ? "bats next" : k === "REST" ? "sit him out" : "open") + "</span></button>";
       R.innerHTML = hidden ? "" : '<div class="rt">📍 Send ' + (selP ? '<b>' + esc(atShort(selP.name)) + "</b>" : "to") + "</div>" + (selP ? "" : '<div class="rn">Tap a man on the left (or on the field) first.</div>') +
-        spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") +
+        spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") + '<div class="rn" style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' +
         '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area (pinned men stay)"><b>😴 All</b><span>everyone rests</span></button>' +
         (selP ? '<button type="button" class="rp" data-rpin="1" title="A pinned man stays put when you drop a magnet"' + (pins.has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + "><b>📌 " + (pins.has(String(selP.player_id)) ? "Pinned" : "Pin") + "</b><span>" + (pins.has(String(selP.player_id)) ? "tap to unpin" : "magnet-proof") + "</span></button>" : "") +
         (pins.size ? '<button type="button" class="rp" data-rpinx="1" title="Unpin everyone"><b>📍 Clear</b><span>' + pins.size + " pinned</span></button>" : "");
@@ -5117,7 +5118,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<path d="M380 330 L28 70 M380 330 L732 70" stroke="#f1efe8" stroke-width="3" opacity=".9"/>' +
         '<rect x="373" y="181" width="14" height="14" fill="#f1efe8" transform="rotate(45 380 188)"/><rect x="303" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 310 244)"/><rect x="443" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 450 244)"/>' +
         '<path d="M372 312 L388 312 L388 320 L380 326 L372 320 Z" fill="#f1efe8"/>' +
-        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg></div>";
+        ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
       const A = '<div class="az"><div class="zh">📋 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +

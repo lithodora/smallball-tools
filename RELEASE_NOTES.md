@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.81.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.81.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.81.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.81.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.81.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.81.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (24) · Club Kit 1.81.2
+- 👆👆 **Double-tap to run:** every Send bar in the trainer now says **Double-tap a spot to send him running** (he gets there faster). On phones a quick double tap now counts as two taps. (Club Kit 1.81.2)
 
 ## December 1, 2026 (23) · Club Kit 1.81.1
 - ✂️ **Logos lose their white box.** A round patch or badge saved on a white square (even a speckled JPEG) now gets see-through corners and sits cleanly on the page, with no pale halo. Only the white touching the outside edge goes; white inside the artwork stays. It works on new uploads, cleans the logos you saved before (once, automatically; a logo you'd shared stays shared) and tidies logos other players shared as they show up. Switch: ⚙ → 🏠 Club pages. (Club Kit 1.81.1)
