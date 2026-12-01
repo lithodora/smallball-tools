@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.89.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.89.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.89.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -18,6 +18,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
+
+
+## December 1, 2026 (38) · Club Kit 1.90.0
+- 🏏 **Batting stats in the trainer:** every man who bats gets a live line on his card for this practice: average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last). The Asst. Trainer adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch in ⚙ → 🏋️ Training. (Club Kit 1.90.0)
 
 ## December 1, 2026 (37) · Club Kit 1.89.0
 - 🌙 **Train in Background on phones and iPads:** your phone puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says Catching up). On computers it also makes up time when the browser froze the tab.

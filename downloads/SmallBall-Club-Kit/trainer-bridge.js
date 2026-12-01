@@ -604,6 +604,47 @@
     r.n = m.name;
     return { s, r };
   }
+  // 🏏 Batting this practice (always on, read-only; ⚙ "batstats" turns it off): every swing and batted ball of the man
+  // at bat with the wood bat. Kept in this tab's sessionStorage "sbx-bat" for the Asst. Trainer (cards, Send bar, the
+  // 🏏 Batting list): swings, fair balls (the live average = fair balls per swing), hard hits, home runs, distances.
+  const BAT = { club: "", men: {}, v: 0, saveAt: 0, dirty: false, flash: null, el: null };
+  const batOn = () => { try { return localStorage.getItem("sbx-batstats") !== "0"; } catch (_) { return true; } };
+  try { const o = JSON.parse(sessionStorage.getItem("sbx-bat") || "null"); if (o && o.men) { BAT.club = String(o.club || ""); BAT.men = o.men; BAT.v = +o.v || 0; } } catch (_) {}
+  function batMan(D, m) {
+    const club = String(D.teamId || ""); if (BAT.club !== club) { BAT.club = club; BAT.men = {}; }
+    const k = String(m.pid), x = BAT.men[k] || (BAT.men[k] = { n: m.name, sw: 0, fair: 0, con: 0, hard: 0, hr: 0, ftSum: 0, ftN: 0, long: 0, last: 0, at: 0 });
+    x.n = m.name; return x;
+  }
+  function batSave(force) {
+    if (!force && Date.now() - BAT.saveAt < 700) { BAT.dirty = true; return; }
+    BAT.v++; BAT.saveAt = Date.now(); BAT.dirty = false;
+    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, men: BAT.men })); } catch (_) {}
+  }
+  setInterval(() => { try { if (BAT.dirty) batSave(true); } catch (_) {} }, 800);
+  function batSwing(D, m) { if (!batOn()) return; batMan(D, m).sw++; batSave(); }
+  function batHit(D, b, hard, m, hr) {
+    if (!batOn()) return;
+    const x = batMan(D, m), to = b && b.flight && b.flight.to;
+    x.con++; if (hard) x.hard++; if (hr) x.hr++;
+    let ft = 0, foul = false;
+    if (to && isFinite(to.x) && isFinite(to.y)) { foul = !hr && to.y < Math.abs(to.x) - 2; ft = Math.round(Math.hypot(to.x, to.y)); }
+    if (!foul) { x.fair++; if (ft) { x.ftSum += ft; x.ftN++; x.last = ft; x.at = Date.now(); if (ft > x.long) x.long = ft; } }
+    BAT.flash = { n: m.name, ft, hr, foul, hard: !!hard, at: Date.now() };
+    batSave();
+  }
+  // a small flash at the bottom left of the open field after each hit (the 🎮 Hitting Derby has its own)
+  function batFlash() {
+    const F = BAT.flash, show = F && batOn() && !funOn() && trainer() && Date.now() - F.at < 3500;
+    let el = BAT.el;
+    if (!show) { if (el) { el.remove(); BAT.el = null; } return; }
+    if (!el || !el.isConnected) { el = BAT.el = document.createElement("div"); el.id = "sbx-batflash"; el.style.cssText = "position:fixed;z-index:9990;pointer-events:none;font:800 13px/1.2 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:rgba(6,24,46,.88);border:2px solid #38bdf8;border-radius:10px;padding:5px 10px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-shadow:0 1px 2px #000;white-space:nowrap"; document.body.appendChild(el); }
+    const t = "🏏 " + short(F.n) + " · " + (F.foul ? "foul" : F.ft ? F.ft + " ft" : "in play") + (F.hr ? " · 💥 HOME RUN" : F.hard ? " · hard hit" : "");
+    if (el.textContent !== t) el.textContent = t;
+    const fr = typeof derbyFree === "function" ? derbyFree() : null;
+    if (fr) { const L = fr.left + 8 + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px"; if (el.style.left !== L) el.style.left = L; if (el.style.bottom !== B) el.style.bottom = B; }
+    el.style.opacity = String(Math.min(1, (3500 - (Date.now() - F.at)) / 600));
+  }
+  (function batLoop() { requestAnimationFrame(batLoop); try { batFlash(); } catch (_) {} })();
   function cageSwing(D, m) {
     const { s, r } = cageMan(D, m);
     if (s.rsw >= CAGE.round) { if (!s.rdone) cageRound(s, r); s.rsw = 0; s.rpts = 0; s.rdone = false; }   // the 11th swing starts a new round
@@ -639,14 +680,14 @@
     P.hitBall = function (b, hard, man, ...more) {
       const of = b && b.overFence;   // balls are reused, so a home run is a NEW overFence set by this hit
       const r = hit.call(this, b, hard, man, ...more);
-      try { const D = trainer(); if (D && D.field === this && funOn() && !this.abat && b && b.kind === "bp" && man && man.pid != null) cageHit(D, this, b, hard, man, !!(b.overFence && b.overFence !== of)); } catch (_) {}
+      try { const D = trainer(); if (D && D.field === this && !this.abat && b && b.kind === "bp" && man && man.pid != null) { const hr = !!(b.overFence && b.overFence !== of); batHit(D, b, hard, man, hr); if (funOn()) cageHit(D, this, b, hard, man, hr); } } catch (_) {}
       return r;
     };
     if (typeof P.batRep === "function") {
       const rep = P.batRep;
       P.batRep = function (man, ...more) {
         const r = rep.call(this, man, ...more);
-        try { const D = trainer(); if (D && D.field === this && funOn() && !this.abat && man && man.pid != null && man.spot === "BOX") cageSwing(D, man); } catch (_) {}
+        try { const D = trainer(); if (D && D.field === this && !this.abat && man && man.pid != null && man.spot === "BOX") { batSwing(D, man); if (funOn()) cageSwing(D, man); } } catch (_) {}
         return r;
       };
     }
