@@ -13,7 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- Nothing yet.
+- 🧢 **Toolbar icons** for the Club Kit (a baseball), 📺 Multiview (four screens) and 🏆 Tournament Kit (a trophy), instead of a plain letter. Pin them from the 🧩 puzzle-piece menu. (Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2)
 
 
 

@@ -1,7 +1,8 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.92.4",
+  "version": "1.92.5",
+  "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "description": "Quick club tabs, a readable club selector, your own club logos, a club dashboard, stadium records, PlayerOptimizer III by Jon2s and SmallBall Radio for play.smallball.com. Read-only: it never plays, trains or saves for you.",
   "browser_specific_settings": {
     "gecko": {
@@ -13,7 +14,7 @@
   "permissions": ["storage", "notifications", "alarms", "offscreen", "downloads", "downloads.ui"],
   "host_permissions": ["https://raw.githubusercontent.com/*"],
   "background": { "service_worker": "alerts-bg.js", "scripts": ["alerts-bg.js", "updater.js"] },
-  "action": { "default_title": "SmallBall Club Kit: updates", "default_popup": "popup.html" },
+  "action": { "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" }, "default_title": "SmallBall Club Kit: updates", "default_popup": "popup.html" },
   "content_security_policy": { "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
   "web_accessible_resources": [{ "resources": ["kokoro/engine.html"], "matches": ["https://play.smallball.com/*"] }],
   "content_scripts": [
