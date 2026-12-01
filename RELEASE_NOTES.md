@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.9 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.9 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.9 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 11) · Club Kit 1.74.9
 
 - 📊 **Club info in the team header (1.74.9):** on a phone, the big card at the top of your club's page now carries the quick-card goodies: stars to the next tier, Junior outlook, Passive, TP and when starters and bench are full, train times, good matches, runs a game, today, streak and form. (Replaces the Status tab from 1.74.8.)
 ## December 1, 2026 (overnight 10) · Club Kit 1.74.8
