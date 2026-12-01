@@ -867,13 +867,16 @@ const SBX_MOBILE = true;
       html.sbx-m #sbx-dock .dk-sk td:nth-child(7)::before { content: "Bat"; }
       html.sbx-m #sbx-dock .dk-sk td:nth-child(8)::before { content: "Power"; }
       html.sbx-m #sbx-dock .dk-sk td:nth-child(9)::before { content: "Contact"; }
-      html.sbx-m #sbx-dock .dk-sk td i { display: block; font: 800 10.5px/1.1 system-ui, sans-serif; color: #4ade80; font-style: normal; }
+      html.sbx-m #sbx-dock .dk-sk td.nm > * { display: inline-flex !important; width: auto !important; max-width: none !important; vertical-align: middle; margin-left: 3px; }
+      html.sbx-m #sbx-dock .dk-sk td:not(.nm) i { display: block; font: 800 10.5px/1.1 system-ui, sans-serif; color: #4ade80; font-style: normal; }
       html.sbx-m #sbx-dock .dk-sk td.lo { background: rgba(245,158,11,.22); color: #fbbf24; }
       html.sbx-m #sbx-dock .dk-sk td.na { opacity: .4; }
       html.sbx-m #sbx-dock .dk-h { flex-wrap: wrap; gap: 6px 10px; }
       html.sbx-m #sbx-selbug.inl .send { display: none !important; }
+      html.sbx-tbar-on #sbx-finish { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
       #sbx-sendbar { position: fixed; left: 6px; right: 6px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 2147482993; background: #0b1220; color: #f1f5f9; border: 1px solid #38bdf8; border-radius: 14px; padding: 8px 8px 9px; box-shadow: 0 10px 28px rgba(0,0,0,.55); font-family: system-ui, -apple-system, sans-serif; }
-      html.sbx-focus #sbx-sendbar { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+      html.sbx-tbar-on:has(#sbx-finish) #sbx-sendbar { bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
+      html.sbx-focus #sbx-sendbar { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-send-on body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
       #sbx-sendbar .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
       #sbx-sendbar .sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
