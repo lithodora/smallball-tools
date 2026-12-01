@@ -71,12 +71,16 @@
   // 🎨 Site colors: recolor all of SmallBall (background, panels, text, links) by setting its own color variables.
   // Presets or your own four colors; saved on this device, on every page, computer and phone alike.
   const PAL_KEY = "sbx-palette";
-  const PALETTES = { smallball: null, midnight: { bg: "#070b16", panel: "#0f1629", ink: "#e7ebf5", accent: "#7aa2ff" }, black: { bg: "#000000", panel: "#0e0e10", ink: "#f2f2f2", accent: "#7aa2ff" },
-    ballpark: { bg: "#0a1d12", panel: "#12301f", ink: "#eaf6ee", accent: "#facc15" }, crimson: { bg: "#17090c", panel: "#2a1015", ink: "#f8eeee", accent: "#f43f5e" },
-    sunset: { bg: "#1b0f20", panel: "#2b1731", ink: "#fbeef5", accent: "#fb923c" }, ocean: { bg: "#04161f", panel: "#0b2733", ink: "#e6f6fb", accent: "#22d3ee" },
-    paper: { bg: "#efeae0", panel: "#fffdf8", ink: "#1f2937", accent: "#2563eb" } };
-  const PAL_NAMES = { smallball: "SmallBall", midnight: "Midnight", black: "Pitch black", ballpark: "Ballpark", crimson: "Crimson", sunset: "Sunset", ocean: "Ocean", paper: "Paper", custom: "Your own" };
-  const palGet = () => { try { return JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  // Easy on the eyes: soft, low-glare backgrounds (no pure white text on pure black except Pitch black), calm accents,
+  // and every pair checked for contrast (text ≥ 10:1, links ≥ 5:1 on panels).
+  const PALETTES = { smallball: null, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
+    nord: { bg: "#2e3440", panel: "#3b4252", ink: "#e5e9f0", accent: "#88c0d0" }, ballpark: { bg: "#0f1a14", panel: "#172820", ink: "#e2ece4", accent: "#e3c15a" },
+    solar: { bg: "#002b36", panel: "#073642", ink: "#e4ddc8", accent: "#5cb8e6" }, campfire: { bg: "#282828", panel: "#353230", ink: "#ebdbb2", accent: "#fabd2f" },
+    black: { bg: "#000000", panel: "#121214", ink: "#e8e8e8", accent: "#8ab4f8" }, sepia: { bg: "#f1e7d0", panel: "#fbf5e6", ink: "#3a3024", accent: "#8a4f0f" },
+    paper: { bg: "#eceff3", panel: "#ffffff", ink: "#1e293b", accent: "#1d5fd6" } };
+  const PAL_NAMES = { smallball: "SmallBall", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
+  const PAL_OLD = { crimson: "dim", sunset: "campfire", ocean: "solar" };   // retired looks move to the nearest new one
+  const palGet = () => { try { const p = JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; if (PAL_OLD[p.preset]) p.preset = PAL_OLD[p.preset]; return p; } catch (_) { return {}; } };
   const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
   function palApply() {
     const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset], r = document.documentElement.style;
@@ -89,7 +93,7 @@
     if (!H.dataset.sbxTheme) H.dataset.sbxTheme = H.getAttribute("data-theme") || "-";
     H.setAttribute("data-theme", lum < 0.45 ? "dark" : "light");
     const mix = (a, b, pc) => "color-mix(in srgb, " + a + " " + pc + "%, " + b + ")";
-    const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", 82) };
+    const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
     keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
   }
   palApply();
@@ -639,11 +643,11 @@
       html.sbx-m table.sbx-gtab td:nth-child(3) { order: 2; flex: 1 1 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
       html.sbx-m table.sbx-gtab td:nth-child(3) .stars { display: none; }
       html.sbx-m table.sbx-gtab td:nth-child(4) { order: 3; flex: none; white-space: nowrap; font-size: 11px; opacity: .8; }
-      html.sbx-m table.sbx-gtab td:nth-child(1) { order: 4; flex: 1 1 auto; display: flex !important; gap: 4px; flex-wrap: wrap; align-items: center; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) { order: 4; flex: 0 1 auto; display: flex !important; gap: 4px; flex-wrap: nowrap; overflow: hidden; align-items: center; }
       html.sbx-m table.sbx-gtab td:nth-child(1) .tag { font-size: 10px !important; padding: 1px 7px !important; }
-      html.sbx-m table.sbx-gtab td:nth-child(5) { order: 5; flex: none; display: flex !important; align-items: center; gap: 5px; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) { order: 5; flex: none; margin-left: auto; display: flex !important; align-items: center; gap: 4px; white-space: nowrap; }
       html.sbx-m table.sbx-gtab td:nth-child(5) .sbx-gid { display: none !important; }
-      html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 4px 9px !important; font-size: 10.5px !important; border-width: 1px !important; min-height: 0 !important; letter-spacing: .3px; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 3px 7px !important; font-size: 10px !important; border-width: 1px !important; min-height: 0 !important; letter-spacing: .3px; }
       html.sbx-m table.sbx-gtab td:nth-child(n+6) { order: 6; flex: 1 1 100%; }
       /* 📱 Squad: player cards */
       html.sbx-pc-on main .scroll:has(> table.squad), html.sbx-pc-on main table.squad { display: none !important; }
@@ -4075,11 +4079,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let b = document.getElementById("sbx-sendbar");
     if (!p) { b?.remove(); document.documentElement.classList.remove("sbx-send-on"); return; }
     if (!b) { b = document.createElement("div"); b.id = "sbx-sendbar";
-      b.addEventListener("click", (e) => {
+      // Taps are handled on pointerup too: the trainer swallows touches (no click ever comes on some phones),
+      // and the game never sees a touch that starts on the panel, so it can't drop the man you picked.
+      for (const ty of ["pointerdown", "touchstart", "mousedown"]) b.addEventListener(ty, (e) => e.stopPropagation());
+      const tap = (e) => {
+        if (e.type === "pointerup" && e.button > 0) return;
+        if (Date.now() - (b._tapAt || 0) < 500) { e.preventDefault(); return; } b._tapAt = Date.now();
         const s = e.target.closest("[data-sbs]");
         if (s) { atSendTo(b._p.name, s.dataset.sbs, b._p.player_id); s.classList.add("ok"); setTimeout(() => s.classList.remove("ok"), 700); return; }
-        if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; atSendBar(null); }
-      }); }
+        if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; atSendBar(null); return; }
+        b._tapAt = 0;
+      };
+      b.addEventListener("pointerup", tap); b.addEventListener("click", tap); }
     // right under the field, above the Asst. Trainer panel
     const dk = document.getElementById("sbx-dock"), main = document.querySelector(".wrap .main"), sc = main && main.querySelector(":scope > .stage-col");
     if (dk && dk.parentNode) { if (b.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", b); } else if (sc) { if (b.previousElementSibling !== sc) sc.insertAdjacentElement("afterend", b); } else if (!b.isConnected) document.body.appendChild(b);
@@ -6520,6 +6531,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const h = Array.from(t.querySelectorAll("thead th")).map((th) => th.textContent.trim());
       if (h[0] === "Game" && h[1] === "Result" && h[2] === "Opponent") t.classList.add("sbx-gtab");
     });
+    // short button words so a game's tags and buttons share one line
+    document.querySelectorAll("main table.sbx-gtab td:nth-child(5) .btn:not([data-sbxs])").forEach((b) => { b.dataset.sbxs = "1"; const w = b.textContent.trim(); if (/box score/i.test(w)) b.textContent = "📰 Box"; else if (/^report$/i.test(w)) b.textContent = "📄 Report"; });
     const nav = document.querySelector("#nav"), on1 = nav && nav.querySelector("a.on");
     if (on1 && nav.dataset.on !== on1.textContent) { nav.dataset.on = on1.textContent; nav.scrollLeft = Math.max(0, on1.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - nav.clientWidth / 2 + on1.offsetWidth / 2); }
   }
