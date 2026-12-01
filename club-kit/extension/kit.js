@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.91.0";   // filled in by the build
+  const KIT_VERSION = "1.92.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2168,6 +2168,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.92.0", d: "Dec 1", items: ["🏏 <b>Batting board</b> at the bottom right of the trainer's field (clear of the Trainer Board and the Asst. Trainer column): hard numbers for the man you picked, or the last man to bat. This practice (average, hard hits, HR, longest, average distance), his last 10 games (AVG / OBP / SLG, HR, K) and his career (AVG / OBP / SLG, HR, RBI). Fold it with ▾; switch: ⚙ → 🏋️ Training → Batting stats."], mob: [] },
     { v: "1.91.0", d: "Dec 1", items: ["🎮 <b>The Batting Cage is now the Club Kit's fun mode.</b> The old game-player Fun modes (⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts in exhibition games) and their website leaderboards are retired. Their skins stay in the 🖼 Gallery as ordinary skins and now show in every game. The Fun modes page on the website is now a how-to for the Batting Cage."] },
     { v: "1.90.3", d: "Dec 1", items: ["🏆 Hitting Derby: while Fun mode is on, the Derby Leaders take the place of the 🎟️ Inventory column in the trainer. Tap 🎟️ to peek at your tickets, and 🏆 Derby leaders brings them back. Turn Fun mode off and your tickets are back."] },
     { v: "1.90.2", d: "Dec 1", items: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close.", "⚾ The Trainer Board's Send board shows ⚾ on the mound, 🏏 On deck and 😴 Rest area."], mob: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close."] },
@@ -4764,6 +4765,64 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span>' + pinBtns + '<button type="button" data-sbx-x title="Close">✕</button></div>' + atBatLine(p.player_id) + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
       ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>';
   }
+  // 🏏 Batting board (computer and iPad; ⚙ "batstats"): hard numbers, not skills. Bottom right of the open part of the
+  // trainer's field (clear of the Trainer Board and side boards), for the man you picked or else the last man to bat:
+  // this practice (from the trainer helper's sbx-bat), his last 10 games (the hot/cold box-score sums) and his career.
+  const BB = { el: null, fold: false, team: 0, pid: "" };
+  function atFree() {
+    const st = document.getElementById("stage"); if (!st) return null;
+    const S = st.getBoundingClientRect(); if (S.width < 50 || S.height < 50) return null;
+    const f = { left: S.left, top: S.top, right: S.right, bottom: S.bottom };
+    for (const o of document.querySelectorAll("#sbx-tb, .sbx-tbs, .sbx-rail")) {
+      const cs = getComputedStyle(o); if (cs.display === "none" || cs.visibility === "hidden") continue;
+      const r = o.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+      const w = Math.min(r.right, S.right) - Math.max(r.left, S.left), h = Math.min(r.bottom, S.bottom) - Math.max(r.top, S.top);
+      if (w <= 0 || h <= 0) continue;
+      if (w >= S.width * 0.45 && r.top <= S.top + 30) f.top = Math.max(f.top, r.bottom);
+      else if (w >= S.width * 0.45 && r.bottom >= S.bottom - 30) f.bottom = Math.min(f.bottom, r.top);
+      else if (h >= S.height * 0.35) { if (r.left + r.width / 2 > S.left + S.width / 2) f.right = Math.min(f.right, r.left); else f.left = Math.max(f.left, r.right); }
+    }
+    return f.right - f.left < 120 || f.bottom - f.top < 80 ? { left: S.left, top: S.top, right: S.right, bottom: S.bottom } : f;
+  }
+  function bbPlace() {
+    const el = BB.el; if (!el || !el.isConnected) return;
+    const fr = atFree(); if (!fr) return;
+    const R = Math.max(4, innerWidth - fr.right + 8) + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px";
+    if (el.style.right !== R) el.style.right = R; if (el.style.bottom !== B) el.style.bottom = B;
+  }
+  setInterval(() => { try { bbPlace(); } catch (_) {} }, 400);
+  function mountBatBoard(team, roster, selP) {
+    const o = atBat(), show = on("batstats") && !MOBILE && /^\/training/.test(location.pathname);
+    const pid = selP ? String(selP.player_id) : o && o.last ? String(o.last) : "";
+    const p = pid ? roster.find((r) => String(r.player_id) === pid) : null;
+    if (!show || !p) { if (BB.el) { BB.el.remove(); BB.el = null; } return; }
+    let el = BB.el;
+    if (!el || !el.isConnected) {
+      el = BB.el = document.createElement("div"); el.id = "sbx-batboard";
+      el.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9989;width:300px;box-sizing:border-box;font:700 11.5px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#e0f2fe;background:rgba(3,26,40,.94);border:2px solid #38bdf8;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
+      for (const ev of ["pointerdown", "mousedown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
+      el.addEventListener("click", (e) => { const a = e.target.closest("[data-bb]"); if (!a) return; e.preventDefault(); e.stopPropagation(); if (a.dataset.bb === "fold") { BB.fold = !BB.fold; el.dataset.sig = ""; atRedraw(); } });
+      document.body.appendChild(el);
+    }
+    loadHot(team).catch(() => {});   // last 10 games from box scores (cached 10 minutes; the 🔥/🧊 tags use it too)
+    const x = o && o.men ? o.men[pid] : null, H = HOT[team] || {}, l10 = H.last10 ? H.last10[pid] : null, c = p.career || {};
+    const f3 = (v) => v == null || !isFinite(v) ? "–" : v.toFixed(3).replace(/^0/, "");
+    const tile = (v, lab, col) => '<div style="flex:1;min-width:0;text-align:center;padding:3px 2px;border-radius:7px;background:rgba(56,189,248,.10)"><div style="font:900 15px/1.1 ui-monospace,Menlo,Consolas,monospace;color:' + (col || "#fff") + '">' + v + '</div><div style="font:800 8.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;opacity:.7;text-transform:uppercase">' + lab + "</div></div>";
+    const row = (title, sub, tiles) => '<div style="margin-top:6px"><div style="font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.12em;color:#7dd3fc">' + title + (sub ? ' <span style="opacity:.6;letter-spacing:0;font-weight:600">' + sub + "</span>" : "") + '</div><div style="display:flex;gap:4px;margin-top:3px">' + tiles + "</div></div>";
+    let body = "";
+    if (x && x.sw) {
+      const avgFt = x.ftN ? Math.round(x.ftSum / x.ftN) : 0;
+      body += row("THIS PRACTICE", x.fair + " of " + x.sw + " swings", tile(batAvg(x), "avg", "#facc15") + tile(x.hard || 0, "hard") + tile(x.hr || 0, "hr") + tile(x.long ? x.long + "′" : "–", "longest") + tile(avgFt ? avgFt + "′" : "–", "avg dist"));
+    } else body += row("THIS PRACTICE", "", '<div style="opacity:.7;font-weight:600;padding:2px 0">No swings yet. Put him in the box.</div>');
+    if (l10 && l10.ab) { const ab = l10.ab, bb = l10.bb || 0; body += row("LAST 10 GAMES", l10.h + "-for-" + ab + (l10.g ? " · " + l10.g + " G" : ""), tile(f3(l10.h / ab), "avg", "#facc15") + tile(f3((l10.h + bb) / (ab + bb)), "obp") + tile(f3((l10.h + l10.b2 + 2 * l10.b3 + 3 * l10.hr) / ab), "slg") + tile(l10.hr || 0, "hr") + tile(l10.k || 0, "k")); }
+    else body += row("LAST 10 GAMES", "", '<div style="opacity:.7;font-weight:600;padding:2px 0">' + (H.at ? "No at-bats in his last 10 games." : "Loading box scores…") + "</div>");
+    const cab = c.at_bats || 0;
+    if (cab) { const h = c.hits || 0, bb = c.walks || 0; body += row("CAREER", cab + " AB", tile(f3(h / cab), "avg", "#facc15") + tile(f3((h + bb) / (cab + bb)), "obp") + tile(f3((h + (c.doubles || 0) + 2 * (c.triples || 0) + 3 * (c.home_runs || 0)) / cab), "slg") + tile(c.home_runs || 0, "hr") + tile(c.runs_batted_in != null ? c.runs_batted_in : c.rbi != null ? c.rbi : "–", "rbi")); }
+    const sig = pid + "|" + BB.fold + "|" + (o ? o.v : "") + "|" + (H.at || 0) + "|" + cab;
+    if (el.dataset.sig === sig) { bbPlace(); return; } el.dataset.sig = sig;
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:6px"><b style="color:#7dd3fc;letter-spacing:.1em;font-size:10.5px">🏏 BATTING</b><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">' + esc(atShort(tidyNm(p.name))) + ' <span style="opacity:.6;font-size:10px">' + esc(p.position || "bench") + (selP ? "" : " · last at bat") + '</span></span><span data-bb="fold" title="' + (BB.fold ? "Show" : "Fold") + ' the numbers" style="cursor:pointer;opacity:.75;padding:0 2px">' + (BB.fold ? "▸" : "▾") + "</span></div>" + (BB.fold ? "" : body);
+    bbPlace();
+  }
   function mountSelBug(team, c, roster, S, plan, selP) {
     let el = document.getElementById("sbx-selbug");
     if (MOBILE) { el?.remove(); if (!selP || AT.selHidden === selP.player_id) { atSendBar(null); return; }
@@ -5199,6 +5258,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else { tbRemove(); if (on("tboard")) mountTBTab(); else document.getElementById("sbx-tb-tab")?.remove(); if (on("trails")) mountRails(team, roster, selP, S); else document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); }
     const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
     if (!tbOn) mountSelBug(team, c, roster, S, plan, selP);
+    try { mountBatBoard(team, roster, selP); } catch (_) {}
     if (el.dataset.sig === dsig) return;
     el.dataset.sig = dsig;
     let spent = 0, gains = 0, onPlan = 0, offPlan = 0, planned = 0;
