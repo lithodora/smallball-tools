@@ -756,6 +756,40 @@ const SBX_TABLET = true;
       html.sbx-m table.sbx-gtab td:nth-child(5) .sbx-gid { display: none !important; }
       html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 3px 7px !important; font-size: 10px !important; border-width: 1px !important; min-height: 0 !important; letter-spacing: .3px; }
       html.sbx-m table.sbx-gtab td:nth-child(n+6) { order: 6; flex: 1 1 100%; }
+      /* 📱 Games page: SmallBall's own game choices, same look, sized for a phone */
+      html.sbx-m .gp-top { gap: 8px !important; margin-bottom: 8px !important; }
+      html.sbx-m .gp-top .lede { display: none !important; }
+      html.sbx-m .gp-top h1.page { font-size: 24px !important; margin: 0 !important; }
+      html.sbx-m .gp-me { padding: 8px 12px !important; gap: 10px !important; min-height: 0 !important; }
+      html.sbx-m .gp-me .kit.big { width: 34px !important; height: 34px !important; flex: none; }
+      html.sbx-m .gp-me b { font-size: 16px !important; }
+      html.sbx-m .gp-rec { padding: 4px 10px !important; }
+      html.sbx-m .gp-rec b { font-size: 20px !important; line-height: 1.1 !important; }
+      html.sbx-m .gp-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+      html.sbx-m .gp-act { position: relative; min-height: 0 !important; height: auto !important; padding: 10px 11px !important; display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; gap: 2px !important; text-align: left !important; overflow: hidden; }
+      html.sbx-m .gp-act.quick { grid-column: 1 / -1; }
+      html.sbx-m .gp-act .gp-art { position: absolute !important; right: 8px; top: 8px; margin: 0 !important; transform: scale(.62); transform-origin: top right; opacity: .9; pointer-events: none; }
+      html.sbx-m .gp-act > b { font-size: 17px !important; line-height: 1.15 !important; margin: 0 !important; padding-right: 30px; }
+      html.sbx-m .gp-act .gp-opp { font-size: 11.5px !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 !important; }
+      html.sbx-m .gp-act:not(.quick) .gp-opp .stars { display: none; }
+      html.sbx-m .gp-act > small { font-size: 10.5px !important; line-height: 1.25 !important; opacity: .8; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 !important; }
+      html.sbx-m .gp-act .gp-go { position: absolute !important; right: 10px; bottom: 10px; top: auto !important; margin: 0 !important; font-size: 12px !important; padding: 5px 11px !important; }
+      html.sbx-m .gp-act.quick > small { padding-right: 96px; }
+      html.sbx-m .gp-find { padding: 10px !important; }
+      html.sbx-m .gp-find-h { flex-wrap: wrap; gap: 6px !important; }
+      html.sbx-m .gp-find input.text { height: 38px !important; min-height: 0 !important; margin: 6px 0 !important; }
+      html.sbx-m .opp-grid { gap: 6px !important; }
+      html.sbx-m .oppc { padding: 7px 9px !important; gap: 9px !important; align-items: center !important; min-height: 0 !important; }
+      html.sbx-m .oppc > .kit { width: 26px !important; height: 26px !important; flex: none; }
+      html.sbx-m .oppc-t { flex: 1 1 auto; min-width: 0; gap: 0 !important; }
+      html.sbx-m .oppc-t > a { display: block; max-width: 100%; overflow: hidden; }
+      html.sbx-m .oppc-t b { display: block; font-size: 13.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      html.sbx-m .oppc-t .code { display: none !important; }
+      html.sbx-m .oppc-t .stars { font-size: 10px !important; letter-spacing: -.5px; }
+      html.sbx-m .oppc-t small { font-size: 10px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+      html.sbx-m .oppc-a { flex: none; flex-direction: column !important; gap: 4px !important; }
+      html.sbx-m .oppc-a .btn { padding: 4px 9px !important; font-size: 10.5px !important; min-height: 0 !important; justify-content: center; gap: 4px; }
+      html.sbx-m .oppc-a .btn small { font-size: 8.5px !important; }
       /* 📱 Squad: player cards */
       html.sbx-pc-on main .scroll:has(> table.squad), html.sbx-pc-on main table.squad { display: none !important; }
       #sbx-pc-bar { display: flex; gap: 6px; margin: 6px 0 8px; }
