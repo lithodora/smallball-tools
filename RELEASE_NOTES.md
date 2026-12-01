@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Trainer on a phone: one short player panel (1.74.2):** tap a man and a small panel shows right under the field: his name, position and TP, his skills in one row (today's gains in green, his weakest in amber), and the Send to buttons. It stays at the top as you scroll, so it's never hidden behind Finish Training.
+- 📱 **Team page Games on a phone (1.74.2):** each game is one tidy line (result, opponent, time) with its tags and small Watch / Box score buttons under it. No more giant rows.
+- 🔋 **Team page Passive tab on a phone (1.74.2):** the ⚙️ Settings tab is now 🔋 Passive: whether Passive Training is on, the starters' average TP, a warning when they're out of TP, and SmallBall's own switch right below it.
+- 📱 **Squad cards follow Skills / Stats / All (1.74.2):** on a phone, Skills shows the skill chips, Stats shows every stat (colored by where it ranks in the squad), All shows both.
 - 🏆 **Tournament Central from the 🏆 chip (1.74.1):** open your tournament cards and a **🏆 Tournament Central · all tournaments** button sits on top, straight to the home page. With no tournament cards, the 🏆 chip opens Tournament Central right inside SmallBall.
 - 📰 **Watching a game, the Scores list is tidy (1.74.1):** each final is a little scoreboard card: both clubs on their own line with the full name, the winner bold with a gold score, and the league or tournament and time on top.
 
