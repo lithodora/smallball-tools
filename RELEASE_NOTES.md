@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.84.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.84.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.84.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.85.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.85.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.85.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 · Club Kit 1.85.0
+- 📈 **Team trends in the Training log:** a new card at the top of 📜 Training log shows how your club has moved in each skill over the last 7, 14 or 30 days (or All): club average now, the change, a trend line, skill points gained in training, TP spent and gain per 100 TP. Batting shows as a whole and then broken into Bat Skill, Bat Power and Bat Contact. Range is remembered on this device. Computer, phone and iPad. (Club Kit 1.85.0)
 
 ## December 1, 2026 · Club Kit 1.84.1
 - 🔍 **Trainer size on phones:** a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your phone, the same way a pinch zooms, so taps on the field still land where your finger is. Drag the slider (50–150%) or tap **⤢ Fit my screen**. Remembered on the phone; 100% puts it back. (Computers and iPads have ⤢ Fit.) (Club Kit 1.84.1)

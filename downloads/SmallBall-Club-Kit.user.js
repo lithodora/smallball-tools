@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.84.1
+// @version      1.85.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.84.1";   // filled in by the build
+  const KIT_VERSION = "1.85.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2254,6 +2254,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.85.0", d: "Dec 1", items: ["📈 <b>Team trends in the Training log.</b> A new card at the top of 📜 Training log shows how your club has moved in each skill over the last 7, 14 or 30 days (or All): the club average now, the change since the start, a little trend line, the skill points your men gained in training, the TP spent and the gain per 100 TP. Batting shows once as a whole (the average of the three bat skills) and then broken into Bat Skill, Bat Power and Bat Contact. Pick the range with the buttons; it's remembered on this device. It builds from the kit's own history of your club, so the longer you've had the kit, the further back it goes."] },
     { v: "1.84.1", d: "Dec 1", items: [], mob: [], phone: ["🔍 Trainer size: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your phone, the same way a pinch zooms, so taps on the field still land where your finger is. Drag the slider (50–150%) or tap ⤢ Fit my screen. Remembered on this phone; 100% puts it back."] },
     { v: "1.84.0", d: "Dec 1", items: ["⏩ <b>Trainer Speed</b> is back, like the old Deluxe Trainer: a ⏩ button in the trainer steps through Rational · Silent film comedy · Businessman · Star Trek · Insane. Faster only uses your TP sooner; it doesn't buy more. It stays under SmallBall's own training limit (about 5 reps a second, shared by all your trainer tabs), so a pitcher-and-catcher drill can really fly while a full field tops out around 1.6×. It drops back to Rational when the team rests or you pick someone up or send him. Train too many clubs at once and a 🐢 nudge suggests easing off. Switch: ⚙ → 🏋️ Training."], mob: [] },
     { v: "1.83.0", d: "Dec 1", items: ["⤢ Fit to my screen: on a shorter window the trainer's field (with the Trainer Board and side rails) and the game picture (with the SmallCast wings) ran off the bottom of the screen. A ⤢ Fit button now shows up there (in the trainer toolbar, in the SmallCast tools, or bottom right); one click shrinks the field to fit your window's height and the kit's boxes follow it. Click ⤡ Full size to go back. Remembered on this device. Switch: ⚙ → 🏋️ Training."], mob: [] },
@@ -6921,12 +6922,72 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       #sbx-recap.lg2 .men div{display:grid;grid-template-columns:minmax(8em,14em) 4.5em 1fr;gap:10px;align-items:center;padding:3px 0;font-size:13px}
       #sbx-recap.lg2 .men div+div{border-top:1px dashed rgba(127,127,127,.15)}
       #sbx-recap.lg2 .empty{opacity:.7;padding:10px 0}
+      #sbx-recap.lg2 .trd{border:1px solid rgba(127,127,127,.22);border-radius:12px;padding:10px 12px;margin:0 0 16px;background:rgba(127,127,127,.05)}
+      #sbx-recap.lg2 .trd .th{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 8px}
+      #sbx-recap.lg2 .trd .th b{font-size:16px}
+      #sbx-recap.lg2 .trd .rg{display:inline-flex;border:1px solid rgba(127,127,127,.35);border-radius:999px;overflow:hidden;margin-left:auto}
+      #sbx-recap.lg2 .trd .rg button{all:unset;cursor:pointer;font:700 12px/1 system-ui,sans-serif;padding:6px 10px;color:inherit}
+      #sbx-recap.lg2 .trd .rg button+button{border-left:1px solid rgba(127,127,127,.35)}
+      #sbx-recap.lg2 .trd .rg button.on{background:#2563eb;color:#fff}
+      #sbx-recap.lg2 .trd .rg button:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+      #sbx-recap.lg2 .trd table{width:100%;border-collapse:collapse;font-size:13px}
+      #sbx-recap.lg2 .trd th{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;opacity:.65;text-align:right;padding:2px 6px 6px}
+      #sbx-recap.lg2 .trd th:first-child,#sbx-recap.lg2 .trd td:first-child{text-align:left}
+      #sbx-recap.lg2 .trd td{padding:4px 6px;text-align:right;font-variant-numeric:tabular-nums;border-top:1px solid rgba(127,127,127,.13);white-space:nowrap}
+      #sbx-recap.lg2 .trd td.sp{text-align:center;width:130px}
+      #sbx-recap.lg2 .trd td.sp svg{display:block;margin:0 auto}
+      #sbx-recap.lg2 .trd tr.bat td{font-weight:800}
+      #sbx-recap.lg2 .trd tr.sub td:first-child{padding-left:22px;font-size:12.5px;opacity:.9}
+      #sbx-recap.lg2 .trd .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
+      #sbx-recap.lg2 .trd .up{color:#16a34a;font-weight:800}#sbx-recap.lg2 .trd .dn{color:#dc2626;font-weight:800}
+      #sbx-recap.lg2 .trd .ft{font-size:11.5px;opacity:.65;margin-top:6px}
+      @media(max-width:640px){#sbx-recap.lg2 .trd .hm{display:none}#sbx-recap.lg2 .trd td.sp{width:80px}#sbx-recap.lg2 .trd .rg{margin-left:0}}
       #sbx-recap.lg2 .pasw{margin-top:18px}
       #sbx-recap.lg2 details.more{margin-top:16px;border-top:1px solid rgba(127,127,127,.2);padding-top:8px}
       #sbx-recap.lg2 details.more>summary{cursor:pointer;font-weight:800;padding:6px 0}
       @media(max-width:640px){#sbx-recap.lg2 details.ss>summary{grid-template-columns:5em 1fr 4.5em;}#sbx-recap.lg2 details.ss>summary .k,#sbx-recap.lg2 details.ss>summary .chips{grid-column:1/-1}}
     `;
     document.head.appendChild(st);
+  }
+  // ── 📈 Team trends: how each skill has moved over the last 7 / 14 / 30 days (or everything the kit has).
+  // Club average comes from the kit's own history of your club (one point every few hours); points gained
+  // and TP spent come from the training tracker. Batting is shown as a whole (the average of the three bat
+  // skills) and then broken into Bat Skill, Bat Power and Bat Contact.
+  const TREND_KEY = "sbx-trend-days", TREND_R = [[7, "7 days"], [14, "14 days"], [30, "30 days"], [0, "All"]];
+  const trendDays = () => { try { const v = localStorage.getItem(TREND_KEY); if (v != null && TREND_R.some((r) => String(r[0]) === v)) return +v; } catch (_) {} return 14; };
+  function trendCard(team) {
+    const L = tpLogAll()[team] || {}, H = (L.hist || []).filter((h) => h && h.v && h.v.length >= 7).sort((a, b) => a.at - b.at);
+    const days = trendDays(), now = Date.now(), start = days ? now - days * 864e5 : 0;
+    const rg = '<span class="rg" role="group" aria-label="Trend range">' + TREND_R.map(([d, t]) => '<button type="button" data-trd="' + d + '"' + (d === days ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + t + "</button>").join("") + "</span>";
+    const head = '<div class="th"><b>📈 Team trends</b><span class="k">Club average for each skill and what training added</span>' + rg + "</div>";
+    if (H.length < 2) return '<div class="trd">' + head + '<div class="empty">Not enough history yet. The kit notes your club\'s skills every few hours when you visit; check back in a day or two.</div></div>';
+    // Starting point: the last reading at or before the start of the range (or the oldest one we have).
+    let bi = 0; if (start) for (let i = 0; i < H.length; i++) { if (H[i].at <= start) bi = i; else break; }
+    const pts = H.slice(bi), first = pts[0], last = pts[pts.length - 1], short = !!start && first.at > start + 864e5 / 2;
+    const bat = (v) => (v[4] + v[5] + v[6]) / 3;
+    // Points gained and TP spent per skill, from the tracker's daily totals.
+    const T = (ttrkAll()[team] || {}).days || {}, dk = start ? new Date(start).toLocaleDateString("en-CA") : "", G = [0, 0, 0, 0, 0, 0, 0], A = [0, 0, 0, 0, 0, 0, 0];
+    let tracked = false;
+    for (const day of Object.keys(T)) { if (dk && day < dk) continue; for (const id of Object.keys(T[day] || {})) { const M = T[day][id] || {}; tracked = true; for (let i = 0; i < 7; i++) { G[i] += +(M.g || [])[i] || 0; A[i] += +(M.a || [])[i] || 0; } } }
+    // Sparkline: up to 40 points across the range.
+    const step = Math.max(1, Math.ceil(pts.length / 40)), sp = pts.filter((_, i) => i % step === 0 || i === pts.length - 1);
+    const spark = (f, c) => {
+      const ys = sp.map((h) => f(h.v)), lo = Math.min(...ys), hi = Math.max(...ys), span = Math.max(1, hi - lo), t0 = sp[0].at, t1 = Math.max(t0 + 1, sp[sp.length - 1].at);
+      const xy = sp.map((h, i) => (4 + (h.at - t0) / (t1 - t0) * 112).toFixed(1) + "," + (hi === lo ? 14 : 24 - (ys[i] - lo) / span * 20).toFixed(1)).join(" ");
+      return '<svg width="120" height="28" viewBox="0 0 120 28" aria-hidden="true"><polyline points="' + xy + '" fill="none" stroke="' + c + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+    };
+    const f1 = (x) => (Math.round(x * 10) / 10).toFixed(1);
+    const row = (cls, k, name, f, g, a) => {
+      const c = LOG_SKC[k] || "#64748b", d = f(last.v) - f(first.v), ch = Math.abs(d) < 0.05 ? '<span class="k">±0</span>' : '<span class="' + (d > 0 ? "up" : "dn") + '">' + (d > 0 ? "+" : "−") + f1(Math.abs(d)) + "</span>";
+      return '<tr class="' + cls + '"><td><span class="dot" style="--c:' + c + '"></span>' + esc(name) + "</td><td>" + f1(f(last.v)) + "</td><td>" + ch + '</td><td class="sp">' + spark(f, c) + "</td><td>" + (tracked ? (g ? "+" + g : "0") : "–") + '</td><td class="hm">' + (tracked ? Math.round(a).toLocaleString() : "–") + '</td><td class="hm">' + (a >= 1 ? f1(g / a * 100) : "–") + "</td></tr>";
+    };
+    const sum3 = (X) => X[4] + X[5] + X[6];
+    const body = [0, 1, 2, 3].map((i) => row("", SKL[i][0], SKL[i][2], (v) => v[i], G[i], A[i])).join("") +
+      row("bat", "BS", "Batting (all 3)", bat, sum3(G), sum3(A)) +
+      [4, 5, 6].map((i) => row("sub", SKL[i][0], SKL[i][2], (v) => v[i], G[i], A[i])).join("");
+    const since = new Date(first.at).toLocaleDateString([], { month: "short", day: "numeric" });
+    return '<div class="trd">' + head + '<table><thead><tr><th>Skill</th><th>Club avg</th><th>Change</th><th style="text-align:center">Trend</th><th>Gained</th><th class="hm">TP spent</th><th class="hm">Per 100 TP</th></tr></thead><tbody>' + body + "</tbody></table>" +
+      '<div class="ft">Change is the club average now vs ' + esc(since) + (short ? " (the oldest reading the kit has for this range)" : "") + ". Gained = skill points your men picked up in training" + (tracked ? "" : " (shows once the kit has seen a training session)") + ". Roster moves can shift the average too.</div></div>";
   }
   function logPanel(host) {
     const m = location.hash.match(/^#\/team\/(\d+)/); if (!m) return;
@@ -6961,9 +7022,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const pas = PRIVATE_PASSIVE ? PRIVATE_PASSIVE.html(team) : "";
     const more = (pas ? '<div class="pasw">' + pas + "</div>" : "") + '<details class="more"' + (box.dataset.openMore ? " open" : "") + '><summary>🎲 Skill board</summary>' + skillBoard(team) + "</details>";
     const html = '<div class="lh"><h3>📜 Training log</h3><span class="k">Every session the kit has seen for this club (it reads your TP and skills each time you visit). Press one for who gained what.</span></div>' +
-      '<div class="sum"><div><b>' + W.length + '</b><span>sessions this week</span></div><div><b>' + wtp.toLocaleString() + '</b><span>TP spent</span></div><div><b class="g">+' + wg + '</b><span>skill gained</span></div><div><b>' + (wtp ? Math.round(wg / wtp * 100) : "–") + '</b><span>skill per 100 TP</span></div>' + (topSk ? '<div><b>' + esc(names[topSk[1]]) + '</b><span>most gained (+' + topSk[0] + ")</span></div>" : "") + "</div>" +
+      '<div class="sum"><div><b>' + W.length + '</b><span>sessions this week</span></div><div><b>' + wtp.toLocaleString() + '</b><span>TP spent</span></div><div><b class="g">+' + wg + '</b><span>skill gained</span></div><div><b>' + (wtp ? Math.round(wg / wtp * 100) : "–") + '</b><span>skill per 100 TP</span></div>' + (topSk ? '<div><b>' + esc(names[topSk[1]]) + '</b><span>most gained (+' + topSk[0] + ")</span></div>" : "") + "</div>" + trendCard(team) +
       (rows.length ? list : '<div class="empty">No sessions logged yet. Train, then come back to this club page: the kit spots each session from your TP and skills between visits.</div>') + more;
     if (box.dataset.h !== html) { const op = [...box.querySelectorAll("details.ss")].map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0); box.innerHTML = html; box.dataset.h = html; const ds = box.querySelectorAll("details.ss"); op.forEach((i) => ds[i] && (ds[i].open = true)); const mo = box.querySelector("details.more"); if (mo) mo.ontoggle = () => { box.dataset.openMore = mo.open ? "1" : ""; }; }
+    if (!box.dataset.trb) { box.dataset.trb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-trd]"); if (!b || !box.contains(b)) return; try { localStorage.setItem(TREND_KEY, b.dataset.trd); } catch (_) {} const c = box.querySelector(".trd"); if (c) c.outerHTML = trendCard(team); const n = box.querySelector('[data-trd="' + b.dataset.trd + '"]'); if (n) n.focus(); }); }
   }
   function recapPanel(host) {
     const m = location.hash.match(/^#\/team\/(\d+)/);
