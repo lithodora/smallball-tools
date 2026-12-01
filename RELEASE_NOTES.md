@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.87.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.87.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.87.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.88.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.88.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.88.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (36) · Club Kit 1.88.0
+- 🏆 **League center on the Season page:** every ProLeague, the BigLeague and every Star League behind one row of buttons, with the whole table and each club's ProLeague status (▲ going up, ▼ dropping, = staying, or heading in). **🎯 Qualifying** lists every club across SmallBall that would go into the ProLeague if the season ended now, plus the ones close (a few wins short, or a winning record at 4★). Filters (▲ / ▼ / = / ≈ close / my clubs) and a 🔎 finder for any club or owner. Computer, phone and iPad. (Club Kit 1.88.0)
 
 ## December 1, 2026 (35) · Club Kit 1.87.3
 - 🏆 **Hitting Derby, never hidden:** the scoreboard and the Derby Leaders board find the open part of the field, so the Trainer Board and the Asst. Trainer column no longer cover them. (Club Kit 1.87.3)
