@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Phone app layout (1.73.0):** a team bar at the bottom with your club (tap to switch clubs) and ▶ Play · 🏋️ Train · 📋 Plan · 🧩 Lineup · 📜 Log. The SmallBall menu is one **☰ Menu** button that opens big tiles (plus Kit settings, Chat, Account, Log out). Your Hill, Farm, tournament and chat chips sit right under the header.
+- 🧢 **Team pages on phones, one section at a time:** a tidy header, then tabs for Squad · Games · Lineup · Stadiums · Inventory · Achievements · Settings (the tabs stick to the top as you scroll). The 📜 Training log now works on phones too.
+
 ## December 1, 2026 (late night) · Club Kit 1.72.1
 
 - 📱 **Phones: live game scores start hidden (1.72.1).** The live games bar folds away behind "● N live games · show", so no scores pop up unless you tap it.
