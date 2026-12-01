@@ -607,10 +607,11 @@
       html.sbx-m header.top .logo { flex: none !important; margin: 0 !important; }
       html.sbx-m header.top .logo img { height: 28px !important; width: auto !important; }
       html.sbx-m header.top .since, html.sbx-m header.top .ver, html.sbx-m #who .who-me { display: none !important; }
-      html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
       html.sbx-m #who .clubchip { min-width: 0 !important; flex: 0 1 auto !important; }
       html.sbx-m #who .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
-      html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 4px !important; }
+      html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 3px !important; white-space: nowrap !important; flex: none !important; }
+      html.sbx-m main h1 { font-size: 30px !important; line-height: 1.05 !important; }
       html.sbx-m #nav { order: 2; flex: 1 0 100% !important; margin: 2px -44px 0 0 !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px !important; padding: 0 0 6px !important; }
       html.sbx-m #nav::-webkit-scrollbar { display: none; }
       html.sbx-m #nav a { flex: none !important; padding: 7px 11px !important; font-size: 12px !important; }
@@ -631,8 +632,9 @@
       html.sbx-m table.sbx-gtab td:nth-child(3) { grid-column: 2; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       html.sbx-m table.sbx-gtab td:nth-child(3) .stars { display: none; }
       html.sbx-m table.sbx-gtab td:nth-child(4) { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: 11.5px; }
-      html.sbx-m table.sbx-gtab td:nth-child(1) { grid-column: 1 / 3; grid-row: 2; display: flex !important; gap: 4px; flex-wrap: wrap; }
-      html.sbx-m table.sbx-gtab td:nth-child(5) { grid-column: 3; grid-row: 2; justify-self: end; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) { grid-column: 1 / -1; grid-row: 2; display: flex !important; gap: 4px; flex-wrap: wrap; align-items: center; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) { grid-column: 1 / -1; grid-row: 3; display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; white-space: normal; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 6px 10px !important; font-size: 11px !important; }
       html.sbx-m table.sbx-gtab td:nth-child(n+6) { grid-column: 1 / -1; }
       /* 📱 Squad: player cards */
       #sbx-pc-bar { display: flex; gap: 6px; margin: 6px 0 8px; }
@@ -6329,7 +6331,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (h[0] === "Game" && h[1] === "Result" && h[2] === "Opponent") t.classList.add("sbx-gtab");
     });
     const nav = document.querySelector("#nav"), on1 = nav && nav.querySelector("a.on");
-    if (on1 && nav.dataset.on !== on1.textContent) { nav.dataset.on = on1.textContent; nav.scrollLeft = Math.max(0, on1.offsetLeft - nav.clientWidth / 2 + on1.offsetWidth / 2); }
+    if (on1 && nav.dataset.on !== on1.textContent) { nav.dataset.on = on1.textContent; nav.scrollLeft = Math.max(0, on1.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - nav.clientWidth / 2 + on1.offsetWidth / 2); }
   }
   // 📱 Phone & iPad: SmallBall's own squad table, tuned to scroll: the Name column stays put while the
   // numbers slide under them, the rows are tighter, and the stats join the color-coded star scale: each number is
