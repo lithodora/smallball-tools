@@ -702,6 +702,8 @@
       /* the slim header stays at the top while you scroll (the 🔔 stays with it); team page tabs tuck in under it */
       html.sbx-m.sbx-menu-on header.top { position: sticky !important; top: 0 !important; z-index: 2147482000 !important; background: var(--bg, #0c1222) !important; padding-bottom: 6px !important; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
       html.sbx-m.sbx-menu-on #sbx-inbox { position: fixed !important; }
+      html.sbx-m.sbx-menu-on header.top .wrap { min-height: 0 !important; padding-top: 2px !important; }
+      html.sbx-m.sbx-menu-on #who { flex: 0 0 0 !important; }
       html.sbx-m.sbx-menu-on #sbx-tsec { top: var(--sbx-hdr-h, 52px); }
       #sbx-menubtn { order: 3; flex: none; border: 1px solid var(--line, #334155); background: var(--panel-2, #1e293b); color: var(--ink, #e5e7eb); border-radius: 12px; padding: 7px 11px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
       #sbx-menu { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
