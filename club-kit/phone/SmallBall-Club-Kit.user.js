@@ -7960,6 +7960,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage .tl-tabs>button{border-radius:999px!important;padding:10px 15px!important;font:900 13.5px system-ui,sans-serif!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:2px solid rgba(255,255,255,.28)!important;white-space:nowrap}
 #sbx-hpage .tl-tabs>button.on{background:#facc15!important;color:#1b1300!important;border-color:#facc15!important;box-shadow:0 4px 14px rgba(250,204,21,.35)}
 #sbx-hpage .tl-tabs>button.home{background:rgba(0,0,0,.35)!important}
+#sbx-hpage .tl-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 4px}#sbx-hpage .tl-acts>*{margin:0!important}
 #sbx-hpage .tl-tabl{flex:none;font:900 11px system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-right:2px}
 #sbx-hpage .tl-hero{--c1:#2563eb;--c2:#60a5fa;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 55%,#0b1220),#0b1220 85%);border:1px solid rgba(255,255,255,.08);border-left:5px solid var(--c2);border-radius:16px;padding:14px 16px 0;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
 #sbx-hpage .tl-ht{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
@@ -8191,7 +8192,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       (t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
       '<button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div>";
     sbCss(); el.innerHTML = '<div class="tl-hero" style="--c1:' + col[0] + ";--c2:" + col[1] + '"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>' + esc(t ? short(t.name) : "Tournaments") + '</h1><div class="tl-sub">' + sub + "</div></div>" + (clubs || "") + "</div>" +
-      '<div class="tl-tabs">' + tabs + act + "</div></div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
+      '<div class="tl-tabs">' + tabs + "</div>" + (act ? '<div class="tl-acts">' + act + "</div>" : "") + "</div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
     el.querySelector("[data-hpx]").onclick = hpClose;
     el.querySelectorAll("[data-tphome]").forEach((b) => { b.onclick = () => { TP.home = true; TP.slug = ""; if (inl) { location.hash = "#/tourneys"; return; } tpRender(); el.scrollTop = 0; }; });
     el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = () => { TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; try { sessionStorage.setItem("sbx-tpage-slug", TP.slug); } catch (_) {} tpRender(); tpLoad(); el.scrollTop = 0; }; });
