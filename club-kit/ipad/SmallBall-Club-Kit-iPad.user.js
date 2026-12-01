@@ -171,7 +171,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -807,7 +807,7 @@ const SBX_TABLET = true;
       /* ☰ the SmallBall menu as one button and a sheet of big tiles */
       html.sbx-m.sbx-menu-on #nav, html.sbx-m.sbx-menu-on #who .who-out { display: none !important; }
       #sbx-menubtn { order: 3; flex: none; border: 1px solid var(--line, #334155); background: var(--panel-2, #1e293b); color: var(--ink, #e5e7eb); border-radius: 12px; padding: 7px 11px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
-      #sbx-menu { position: fixed; inset: 0; z-index: 2147483300; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+      #sbx-menu { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
       #sbx-menu .mp { position: absolute; left: 8px; right: 8px; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.6); font-family: system-ui, -apple-system, sans-serif; }
       #sbx-menu .mh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .5px; }
       #sbx-menu .mh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; padding: 8px 12px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
