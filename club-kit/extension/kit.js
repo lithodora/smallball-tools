@@ -671,9 +671,8 @@
       #sbx-set .s-palc label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
       #sbx-set .s-palc input[type=color] { width: 38px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
       /* 📱 App layout v2: team bar at the bottom, status chips under the header, ☰ menu, team page in sections */
-      html.sbx-tbar-on body { padding-bottom: calc(76px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tbar-on body { padding-bottom: calc(14px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-appbar #sbx-live { position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; flex-direction: column !important; gap: 6px !important; }
-      html.sbx-tbar-on.sbx-appbar #sbx-live { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-on-trainer.sbx-appbar #sbx-live { display: none !important; }
       html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 !important; }
       html.sbx-appbar #sbx-live > div:last-child > :first-child { margin-left: auto !important; }   /* right-aligned when they fit, scrollable from the first chip when they don't */
@@ -684,12 +683,14 @@
       html.sbx-appbar #sbx-live .sbx-tab .tl { font-size: 12.5px; }
       html.sbx-appbar #sbx-live .sbx-tab .tb, html.sbx-appbar #sbx-live .sbx-tab .su { position: static; top: auto; left: auto; right: auto; }
       html.sbx-appbar #sbx-live .sbx-tab.on { background: rgba(250,204,21,.16) !important; border-color: #facc15 !important; color: #fde68a !important; }
-      html.sbx-tbar-on #sbx-mdock { bottom: calc(76px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
-      html.sbx-on-trainer #sbx-mdock { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tbar-on #sbx-mdock { top: calc(var(--sbx-hdr-h, 52px) + var(--sbx-tbar-h, 56px) + 6px) !important; bottom: auto !important; }
+      html.sbx-tbar-on #sbx-mdock .pan { max-height: calc(100vh - var(--sbx-hdr-h, 52px) - var(--sbx-tbar-h, 56px) - 24px) !important; }
       html.sbx-tbar-on #sbx-mdock .pill { display: none !important; }
-      #sbx-tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482992; display: flex; align-items: stretch; gap: 2px; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); background: rgba(9,14,26,.97); border-top: 1px solid #1e293b; box-shadow: 0 -6px 18px rgba(0,0,0,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-      #sbx-tbar > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border: 0; background: none; color: #cbd5e1; text-decoration: none; border-radius: 12px; cursor: pointer; padding: 3px 1px; font-family: system-ui, -apple-system, sans-serif; }
-      #sbx-tbar .ti { font-size: 20px; line-height: 1; }
+      /* the team bar sits right under the header (or the trainer banner) and stays there as you scroll */
+      #sbx-tbar { position: sticky; top: var(--sbx-hdr-h, 0px); z-index: 2147481990; display: flex; align-items: stretch; gap: 2px; margin: 0; padding: 4px 4px; background: rgba(9,14,26,.97); border-bottom: 1px solid #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      #sbx-trnhead + #sbx-tbar { margin: -8px -10px 8px; }
+      #sbx-tbar > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; border: 0; background: none; color: #cbd5e1; text-decoration: none; border-radius: 12px; cursor: pointer; padding: 3px 1px; font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-tbar .ti { font-size: 18px; line-height: 1; }
       #sbx-tbar .tl { font: 800 10.5px/1.15 system-ui, -apple-system, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-tbar .club { flex: 1.45 1 0; background: rgba(255,255,255,.06); border: 1px solid #334155; color: #f8fafc; }
       #sbx-tbar .club .ti img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; display: block; }
@@ -734,12 +735,7 @@
       html.sbx-m .teamhead .record { display: flex !important; gap: 10px !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
       html.sbx-m .teamhead .record > div b, html.sbx-m .teamhead .record > div strong { font-size: 24px !important; }
       /* team page section tabs stack at the bottom too: team bar, then the tabs, then the chips */
-      html.sbx-tsec-on #sbx-tsec { position: fixed !important; left: 0; right: 0; top: auto !important; bottom: 0; margin: 0 !important; padding: 6px 8px !important; background: rgba(9,14,26,.97) !important; border-top: 1px solid #1e293b; z-index: 2147482991 !important; box-shadow: 0 -4px 12px rgba(0,0,0,.3); }
-      html.sbx-tsec-on.sbx-tbar-on #sbx-tsec { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
-      html.sbx-tsec-on.sbx-appbar #sbx-live { bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important; }
-      html.sbx-tsec-on.sbx-tbar-on.sbx-appbar #sbx-live { bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important; }
-      html.sbx-tsec-on.sbx-tbar-on body { padding-bottom: calc(128px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
-      html.sbx-tsec-on.sbx-tbar-on #sbx-mdock { bottom: calc(128px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tsec-on #sbx-tsec { position: sticky !important; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px)) !important; bottom: auto; margin: 0 -2px 6px !important; padding: 6px 4px !important; background: var(--bg, #0c1222) !important; z-index: 2147481980 !important; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
       #sbx-tsec { position: sticky; top: 0; z-index: 40; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 2px; margin: 4px 0 6px; background: var(--bg, #0c1222); }
       #sbx-tsec::-webkit-scrollbar { display: none; }
       #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
@@ -778,9 +774,8 @@
       html.sbx-m #sbx-dock .dk-sk td.na { opacity: .4; }
       html.sbx-m #sbx-dock .dk-h { flex-wrap: wrap; gap: 6px 10px; }
       html.sbx-m #sbx-selbug.inl .send { display: none !important; }
-      html.sbx-tbar-on #sbx-finish { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
       #sbx-sendbar { position: fixed; left: 6px; right: 6px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 2147482993; background: #0b1220; color: #f1f5f9; border: 1px solid #38bdf8; border-radius: 14px; padding: 8px 8px 9px; box-shadow: 0 10px 28px rgba(0,0,0,.55); font-family: system-ui, -apple-system, sans-serif; }
-      html.sbx-tbar-on:has(#sbx-finish) #sbx-sendbar { bottom: calc(128px + env(safe-area-inset-bottom, 0px)); }
+      html.sbx-send-on #sbx-sendbar { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
       html.sbx-focus #sbx-sendbar { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-send-on body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
       #sbx-sendbar .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
@@ -8773,7 +8768,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     });
     let bar = document.getElementById("sbx-tsec");
     if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
-      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
     let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
     const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
@@ -8802,7 +8797,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const dk = document.getElementById("sbx-mdock"), dOpen = !!(dk && dk.classList.contains("open"));
     const onTrn = isTrainer(), onPlay = /^#\/games/.test(location.hash), sec = document.documentElement.getAttribute("data-sbx-tsec");
     const key = [team, name, lg, dOpen, onTrn, onPlay, sec].join("|");
-    if (!bar) { bar = document.createElement("nav"); bar.id = "sbx-tbar"; document.body.appendChild(bar);
+    if (!bar) { bar = document.createElement("nav"); bar.id = "sbx-tbar";
       bar.addEventListener("click", (e) => {
         const b = e.target.closest("[data-tb]"); if (!b) return; const t = tbarTeam(); if (!t) return;
         const k = b.dataset.tb;
@@ -8812,7 +8807,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         else if (k === "log") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const g = document.createElement("button"); g.dataset.atlog = String(t); g.style.display = "none"; document.body.appendChild(g); g.click(); g.remove(); }); }
       });
     }
+    const anchor = document.getElementById("sbx-trnhead") || document.querySelector("body > header.top");
+    if (anchor) { if (anchor.nextElementSibling !== bar) anchor.insertAdjacentElement("afterend", bar); } else if (bar.parentNode !== document.body || document.body.firstElementChild !== bar) document.body.insertBefore(bar, document.body.firstElementChild);
     document.documentElement.classList.add("sbx-tbar-on"); document.documentElement.classList.toggle("sbx-on-trainer", isTrainer());
+    const th = bar.offsetHeight + "px"; if (document.documentElement.style.getPropertyValue("--sbx-tbar-h") !== th) document.documentElement.style.setProperty("--sbx-tbar-h", th);
     if (bar.dataset.k === key) return; bar.dataset.k = key;
     const it = (k, ico, l, cls, extra) => '<button type="button" data-tb="' + k + '" class="' + (cls || "") + '"' + (extra || "") + '><span class="ti">' + ico + '</span><span class="tl">' + l + "</span></button>";
     bar.innerHTML = it("club", lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢", esc(name) + " " + (dOpen ? "▾" : "▴"), "club" + (dOpen ? " on" : ""), ' title="Your clubs: switch club, club cards"') +
@@ -8842,6 +8840,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const html = '<span class="ic">🏋️</span><div class="tx"><b>SmallBall Trainer</b><span>' + esc(name || "Practice") + '</span></div><button type="button" data-thm title="SmallBall menu">☰ MENU</button>';
     if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; }
     H.classList.add("sbx-trnhead-on");
+    const bh = b.offsetHeight + "px"; if (H.style.getPropertyValue("--sbx-hdr-h") !== bh) H.style.setProperty("--sbx-hdr-h", bh);
   }
   // 📱 The kit is the phone experience: SmallBall's once-a-day "Best on desktop · Mobile Commander coming soon" note stays away
   function hideMobileNote() {

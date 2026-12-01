@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Phone layout, top to bottom (1.74.0):** the ☰ MENU header (or the SmallBall Trainer banner), then the team bar (your club · Play · Train · Plan · Lineup · Log), then on team pages the Squad · Games · Lineup… tabs. All three stay at the top as you scroll. Your Hill, Farm, tournament and chat chips sit at the bottom.
+
 - 🏆 **Tournament Central home page (1.73.4):** the Tournaments link opens a home page: what's open now (sign-ups and live brackets, as big cards) and every tournament already played, with its champion. Inside a tournament, the tabs to switch are big pills with a 🏠 All button back to the home page.
 - 🧢 Fixed: My SBTC (and the kit's club lists) no longer picks up SmallBall's "Make a new team" choice as a club.
 
