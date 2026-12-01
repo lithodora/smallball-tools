@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.73.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.73.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.73.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.73.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.73.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.73.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 2) · Club Kit 1.73.3
 
 - 📱 **Team page tabs at the bottom too (1.73.3):** on a phone the bottom stacks up: the team bar, then the Squad · Games · Lineup… tabs, then your Hill and tournament chips.
 - 📱 **Phones (1.73.3):** SmallBall's "Best on desktop · Mobile Commander coming soon" note no longer pops up (the Club Kit is the phone experience). On the Games page your Hill and tournament cards sit under SmallBall's own game choices. ☰ MENU works on the trainer too.
