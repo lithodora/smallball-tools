@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kokoro Voice Lab</title>
+<style>
+  :root { --bg: #f6f7f9; --card: #fff; --ink: #1d2330; --mute: #5c6577; --line: #d9dde5; --ok: #17803d; --bad: #b42318; --warn: #a15c00; --acc: #2457c5; --a: #8a5cf6; --b: #e2621b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #12151b; --card: #1b2029; --ink: #e7eaf0; --mute: #9aa3b5; --line: #2c3340; --ok: #4cc27a; --bad: #ff7b72; --warn: #e3a64a; --acc: #79a6ff; --a: #b49bff; --b: #ff9a5c; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 20px; margin: 4px 0 2px; } h2 { font-size: 15px; margin: 0 0 10px; } h3 { font-size: 13px; margin: 10px 0 6px; color: var(--mute); }
+  .sub { color: var(--mute); margin: 0 0 14px; } a { color: var(--acc); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; margin-bottom: 14px; min-width: 0; }
+  label { display: inline-flex; align-items: center; gap: 6px; margin: 0 12px 6px 0; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: 8px; }
+  .row > b { min-width: 104px; font-weight: 600; }
+  select { max-width: 100%; }
+  select, input[type=number], input[type=text], textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 6px; }
+  input[type=range] { width: 150px; max-width: 45vw; }
+  textarea { width: 100%; min-height: 48px; }
+  #phon { width: 100%; font-family: ui-monospace, Consolas, monospace; font-size: 15px; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
+  button.pri { background: var(--acc); color: #fff; border-color: var(--acc); }
+  button:disabled { opacity: .5; cursor: default; }
+  .chips button { margin: 0 6px 6px 0; padding: 3px 8px; }
+  .ok { color: var(--ok); font-weight: 600; } .bad { color: var(--bad); font-weight: 600; } .warn { color: var(--warn); font-weight: 600; }
+  .mute { color: var(--mute); } .small { font-size: 12px; }
+  .val { font-variant-numeric: tabular-nums; min-width: 52px; display: inline-block; }
+  .slider { display: inline-flex; align-items: center; gap: 6px; margin: 0 14px 6px 0; }
+  .slider span:first-child { min-width: 86px; color: var(--mute); }
+  #toks { display: flex; flex-wrap: wrap; gap: 3px; margin: 6px 0; user-select: none; }
+  #toks .t { position: relative; min-width: 26px; padding: 2px 4px 14px; border: 1px solid var(--line); border-radius: 5px; text-align: center; font: 15px ui-monospace, Consolas, monospace; cursor: pointer; background: var(--bg); }
+  #toks .t.sel { outline: 2px solid var(--acc); }
+  #toks .t.sp { min-width: 12px; opacity: .6; }
+  #toks .t i { position: absolute; left: 2px; right: 2px; bottom: 2px; height: 4px; border-radius: 2px; }
+  #toks .t i.d { bottom: 8px; background: var(--ok); } #toks .t i.p { bottom: 5px; background: var(--b); } #toks .t i.e { bottom: 2px; background: var(--acc); }
+  #toks .t i { transform-origin: left; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--mute); font-weight: 600; font-size: 12px; }
+  .scroll { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+  #rules input[type=number] { width: 64px; } #rules select { max-width: 220px; }
+  .ab { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 10px; }
+  .take { border: 1px solid var(--line); border-radius: 8px; padding: 8px; }
+  .take h3 { margin: 0 0 4px; } .take.A h3 { color: var(--a); } .take.B h3 { color: var(--b); }
+  audio { width: 100%; height: 36px; }
+  canvas { width: 100%; height: 170px; display: block; margin-top: 8px; --mute: var(--mute); }
+  #log { font: 12px/1.4 ui-monospace, Consolas, monospace; white-space: pre-wrap; max-height: 140px; overflow: auto; color: var(--mute); }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 6px; } .bar i { display: block; height: 100%; width: 0; background: var(--acc); }
+  .note { background: var(--bg); border-left: 3px solid var(--acc); padding: 6px 10px; border-radius: 4px; margin: 6px 0; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Kokoro voice lab</h1>
+  <p class="sub">Experiments with the Enhanced voice (Kokoro-82M, fp32, on the processor): blend voices, edit the phonemes, and steer timing, pitch and energy. Raw voice only, no effects. Nothing here is used by the Club Kit. <a href="index.html">CPU test and benchmark</a></p>
+
+  <div class="grid">
+    <section>
+      <h2>Engine</h2>
+      <div class="row"><b>Threads</b><select id="threads"><option>4</option><option value="0">Automatic</option><option>1</option><option>2</option><option>8</option></select>
+        <button class="pri" id="load">Load</button><span id="engState" class="mute"></span></div>
+      <div class="bar"><i id="prog"></i></div>
+      <div id="prosodyNote" class="small" style="margin-top:8px"></div>
+    </section>
+
+    <section>
+      <h2>Profiles</h2>
+      <div class="row"><select id="prof" style="flex:1"></select></div>
+      <div class="row"><button id="profLoad" title="Line, phonemes, voice and delivery">Load</button><button id="profApply" title="Voice and delivery only, on the current line">Apply to this line</button><button id="profSave">Save as…</button><button id="profDel">Delete</button></div>
+      <div class="row"><button id="profExport">Export saved (JSON)</button><label class="small"><input type="file" id="profImport" accept=".json,application/json" style="max-width:190px"></label></div>
+      <div id="profNote" class="mute small"></div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Line</h2>
+    <div class="row chips" id="lines"></div>
+    <div class="row chips" id="spellings"><span class="mute small">Spellings:</span></div>
+    <textarea id="text">You're out!</textarea>
+    <div class="row" style="margin-top:6px"><button id="getPh">Get phonemes</button><span class="mute small">eSpeak phonemes for the base voice's accent. Edit them freely: ˈ main stress, ˌ second stress, ː long sound. Punctuation shapes the delivery too.</span></div>
+    <input type="text" id="phon" spellcheck="false">
+    <div id="phonNote" class="mute small"></div>
+  </section>
+
+  <div class="grid">
+    <section>
+      <h2>Voice</h2>
+      <div class="row"><b>Base voice</b><select id="base"></select></div>
+      <div class="row"><b>Second voice</b><select id="second"></select></div>
+      <div class="row"><b>Blend</b>
+        <label><input type="radio" name="mode" value="full"> whole voice</label>
+        <label><input type="radio" name="mode" value="prosody" checked> delivery half only</label>
+        <label><input type="radio" name="mode" value="timbre"> sound half only</label></div>
+      <div class="row"><span class="slider"><span>Strength</span><input type="range" id="strength" min="-0.5" max="1.5" step="0.05" value="0"><span class="val" id="strengthV"></span></span></div>
+      <div class="row"><span class="slider"><span>Speed</span><input type="range" id="speed" min="0.5" max="2" step="0.01" value="1"><span class="val" id="speedV"></span></span></div>
+      <div class="row"><b>Style row</b><label><input type="checkbox" id="rowAuto" checked> by length (as the kit does)</label><input type="number" id="row" min="0" max="509" value="120" style="width:70px"><span class="mute small" id="rowNote"></span></div>
+      <p class="mute small">A voice is 510 rows of 256 numbers, one row per line length. Numbers 0–127 shape the sound of the voice (timbre); 128–255 drive its timing, pitch and energy (delivery). Strength 0 = base only, 1 = second only, past 1 exaggerates the difference.</p>
+    </section>
+
+    <section>
+      <h2>Delivery <span id="delivState" class="mute small"></span></h2>
+      <div id="deliv">
+        <div class="row"><span class="slider"><span>Pitch</span><input type="range" id="pitchAll" min="-8" max="8" step="0.5" value="0"><span class="val" id="pitchAllV"></span></span>
+          <span class="slider"><span>Pitch range</span><input type="range" id="range" min="0" max="2.5" step="0.05" value="1"><span class="val" id="rangeV"></span></span></div>
+        <div class="row"><span class="slider"><span>Energy</span><input type="range" id="energyAll" min="-2" max="4" step="0.05" value="0"><span class="val" id="energyAllV"></span></span>
+          <span class="slider"><span>Length</span><input type="range" id="durAll" min="0.5" max="2" step="0.05" value="1"><span class="val" id="durAllV"></span></span></div>
+        <h3>Recipe (rules applied to whatever line is loaded)</h3>
+        <div class="scroll"><table id="rules"><thead><tr><th>Where</th><th>Length ×</th><th>Pitch (st)</th><th>…to (st)</th><th>Energy +</th><th></th></tr></thead><tbody></tbody></table></div>
+        <div class="row" style="margin-top:6px"><button id="addRule">Add rule</button></div>
+        <h3>Each sound (click, shift-click for a range)</h3>
+        <div id="toks"></div>
+        <div class="row small mute"><span style="color:var(--ok)">■</span> length <span style="color:var(--b)">■</span> pitch <span style="color:var(--acc)">■</span> energy (recipe + hand edits)</div>
+        <div class="row"><span class="slider"><span>Length ×</span><input type="range" id="tDur" min="0.3" max="4" step="0.05" value="1"><span class="val" id="tDurV"></span></span>
+          <span class="slider"><span>Pitch (st)</span><input type="range" id="tPitch" min="-8" max="8" step="0.5" value="0"><span class="val" id="tPitchV"></span></span>
+          <span class="slider"><span>Energy +</span><input type="range" id="tEnergy" min="-2" max="4" step="0.05" value="0"><span class="val" id="tEnergyV"></span></span></div>
+        <div class="row"><button id="tClear">Clear hand edits</button><span class="mute small" id="selNote"></span></div>
+      </div>
+    </section>
+  </div>
+
+  <section>
+    <h2>Listen</h2>
+    <div class="row"><b>Compare with</b><select id="cmpVoice"></select><span class="slider"><span>at speed</span><input type="number" id="cmpSpeed" min="0.5" max="2" step="0.05" value="1" style="width:70px"></span><span class="mute small">the stock voice: its own phonemes, row by length, nothing else.</span></div>
+    <div class="row"><button class="pri" id="makeAB">Make original + modified</button><button id="makeB">Make modified only</button><label><input type="checkbox" id="autoplay" checked> play</label><span class="mute small">Ctrl+Enter = make both</span><span id="makeState" class="mute"></span></div>
+    <div class="ab">
+      <div class="take A"><h3>A · original</h3><audio id="audA" controls></audio><div class="small" id="statA"></div><div class="row" style="margin:6px 0 0"><button id="wavA" disabled>WAV</button><button id="keepA" disabled>Keep</button></div></div>
+      <div class="take B"><h3>B · modified</h3><audio id="audB" controls></audio><div class="small" id="statB"></div><div class="row" style="margin:6px 0 0"><button id="wavB" disabled>WAV</button><button id="keepB" disabled>Keep</button><button id="zipAB" disabled>A + B + settings (ZIP)</button></div></div>
+    </div>
+    <canvas id="plot"></canvas>
+    <div class="mute small">Lines: pitch (from the model itself when the prosody copy is loaded, otherwise estimated). Shading: loudness. <span style="color:var(--a)">A</span> · <span style="color:var(--b)">B</span></div>
+  </section>
+
+  <section>
+    <h2>Kept takes</h2>
+    <div class="row"><button id="takesZip" disabled>Download all (WAVs + settings, ZIP)</button><button id="takesClear">Clear</button></div>
+    <div class="scroll"><table id="takes"><thead><tr><th>#</th><th>Line</th><th>Settings</th><th>Measured</th><th>Audio</th><th></th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section><h2>Log</h2><div id="log"></div></section>
+</main>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

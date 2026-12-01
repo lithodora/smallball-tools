@@ -38,6 +38,25 @@ the model in a worker. Opening `index.html` as a file won't work (no headers, so
   It also watches the page's own frame rate and timer lag while the model runs, as a stand-in for the game. Results
   download as JSON or CSV.
 
+## Voice lab (`lab.html`)
+
+Experiments with the voice itself, for the umpire and for Radio moods. Findings: [`VOICE-LAB.md`](VOICE-LAB.md).
+Open <http://127.0.0.1:8787/lab.html>. It runs fp32 on the processor (4 threads by default).
+
+* **Line:** umpire calls and respellings, any text, and the eSpeak phonemes, which you can edit.
+* **Voice:** base and second voice, blend the whole voice, only the delivery half (style numbers 128–255: timing,
+  pitch, energy) or only the sound half (0–127: timbre), strength (past 1 exaggerates), speed, and the style row
+  (by line length as the kit does, or a fixed row).
+* **Delivery** (needs `model_prosody.onnx`, see below): pitch shift, pitch range, energy, length; a recipe of rules
+  (e.g. "last stressed vowel: length ×2, pitch +4 → −3 st") that works on any line; and hand edits per sound.
+* **Listen:** A (the stock voice) against B (modified), with the model's own pitch curve and loudness plotted; WAV,
+  ZIP of A + B + settings, and a list of kept takes (ZIP of WAVs + `takes.json`).
+* **Profiles:** built-in umpire and Mack starting points, save your own (kept in this browser), export/import JSON.
+
+The delivery controls need an experimental copy of the fp32 model with extra inputs. Once: `pip install onnx`, then
+`python make-prosody-model.py` (after the fp32 model has been downloaded, e.g. by the fp32 benchmark). With every
+control at neutral the copy makes the same audio as the stock model.
+
 ## Files
 
 | File | What it is |
@@ -49,6 +68,10 @@ the model in a worker. Opening `index.html` as a file won't work (no headers, so
 | `wav.js` | WAV and ZIP writing |
 | `kokoro-test.bundle.js` | the kit's `kokoro/vendor/kokoro.bundle.js` rebuilt from the same pinned `kokoro/build` with one extra export (transformers.js's `env`, to set threads and the model address). Rebuild: copy `entry-test.js` into `club-kit/extension/kokoro/build`, `npm ci`, then run the `build` script's esbuild command on `entry-test.js` with `--outfile` pointing here |
 | `ext-thread-test/`, `make-ext-test.py` | a test extension that runs the same worker inside an extension page (as the Club Kit does) at 1 thread, Automatic and 4; `make-ext-test.py` copies the shared files into it |
+| `lab.html`, `lab.js`, `lab-worker.js` | the voice lab page and its model worker |
+| `lab-presets.js` | delivery rules (which sounds a rule acts on) and the built-in profiles |
+| `analyze.js` | pitch / loudness measurements and the plot |
+| `make-prosody-model.py` | writes `model_prosody.onnx`: the fp32 model with duration, pitch, energy and pitch-range inputs |
 | `results/` | the benchmark JSON measured for FINDINGS.md |
 | `entry-test.js` | the esbuild entry for `kokoro-test.bundle.js` |
 | `vendor/` (not in git) | the kit's ONNX Runtime files; `serve.py` falls back to `../../club-kit/extension/kokoro/vendor` |
