@@ -267,6 +267,18 @@
   const BG_STEP = 16, BG_MAX = 60000;   // SmallBall's own step; at most a minute of catch-up per tick
   const bgShown = () => { try { return localStorage.getItem("sbx-bgtrain-btn") !== "0"; } catch (_) { return true; } };
   const bgOn = () => { try { return bgShown() && localStorage.getItem(BG.key) === "1"; } catch (_) { return false; } };
+  // 🚦 Rep limit: SmallBall's server meters training (config drill_reps_per_sec 6, drill_burst_seconds 30). The catch-up
+  // below counts the reps the trainer queues (link.queue, rest excluded) and stops for this tick once the last second or
+  // the last 30 s is near that limit; the rest of the time waits for the next tick. SmallBall's own pace is never held back.
+  const BGOV = { log: [], link: null };
+  function bgGovHook(D) {
+    const L = D && D.link; if (!L || BGOV.link === L || typeof L.queue !== "function") return;
+    const q = L.queue; BGOV.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { BGOV.log.push([performance.now(), Number(n) || 0]); if (BGOV.log.length > 2000) BGOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
+  }
+  function bgReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = BGOV.log.length - 1; i >= 0 && BGOV.log[i][0] >= t; i--) n += BGOV.log[i][1]; return n; }
+  const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
+  setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
   function bgTick() {
     const now = performance.now(), D = window.smallballPractice;
     if (document.visibilityState !== "hidden" || !bgOn() || (typeof OT !== "undefined" && OT.paused) || !D || !D.active || !D.link || !D.field || typeof D.step !== "function") {
@@ -275,11 +287,12 @@
     }
     BG.acc = Math.min(BG.acc + Math.max(0, now - (BG.last || now)), BG_MAX); BG.last = now;
     if (BG.acc < BG_STEP) return;
+    bgGovHook(D);
     const f = D.field, hooks = f.hooks || {}, snd = hooks.sound;
     hooks.sound = () => {};   // no burst of bat cracks and crowd noise while you're away
     try {
       let n = 0;
-      while (BG.acc >= BG_STEP && n < 4000) { D.step(BG_STEP); BG.acc -= BG_STEP; BG.ran += BG_STEP; n++; }
+      while (BG.acc >= BG_STEP && n < 4000) { if (!bgGovOk()) break; D.step(BG_STEP); BG.acc -= BG_STEP; BG.ran += BG_STEP; n++; }
     } catch (_) {} finally { hooks.sound = snd; }
   }
   function bgTimer(on) {
