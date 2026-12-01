@@ -413,7 +413,30 @@ const SBX_TABLET = true;
       // one logo per row: drop the small one in the club's link
       const row = k.parentElement && k.parentElement.parentElement; if (row && !head) row.querySelectorAll("img.sbx-logo-inl").forEach((x) => x.remove());
     });
+    // no logo: the club's team-color badge stands in, big, where the logo would be
+    const h1 = document.querySelector("main .teamhead h1"), pk = h1 && document.querySelector(".teamhead .tnum span.kit, .teamhead span.kit");
+    let kb = h1 && h1.querySelector(".sbx-kitbig");
+    if (h1 && pageId && !logoSrc(pageId) && pk && !on("nokits")) {
+      if (!kb || kb.dataset.club !== pageId) { kb?.remove(); kb = document.createElement("span"); kb.className = "sbx-kitbig"; kb.dataset.club = pageId; const cl = pk.cloneNode(true); cl.classList.remove("sbx-kithide"); cl.removeAttribute("data-sbxk"); kb.appendChild(cl); h1.prepend(kb);
+        const w = Math.max(pk.offsetWidth, pk.offsetHeight) || 20, box = parseFloat(getComputedStyle(kb).width) || 64; cl.style.transform = "scale(" + (box * 0.9 / w).toFixed(2) + ")"; cl.style.transformOrigin = "center"; }
+    } else kb?.remove();
     const H = document.documentElement; H.classList.toggle("sbx-noflags", on("noflags")); H.classList.toggle("sbx-nokits", on("nokits"));
+  }
+  // 🎨 Stock logos: a few ready-made badges in the club's own colors with its initials, for clubs without a picture.
+  function stockLogos(id, name) {
+    const k = document.querySelector(".teamhead span.kit"), cs = k ? [...k.querySelectorAll("i")].map((i) => getComputedStyle(i).backgroundColor).filter((c) => c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) : [];
+    const c1 = cs[0] || "#1e3a8a", c2 = cs[1] && cs[1] !== cs[0] ? cs[1] : "#facc15";
+    const ini = String(name || "").replace(/\s*-XsT-\s*$/i, "").replace(/[^A-Za-z0-9 ]+/g, " ").trim().split(/\s+/).filter((w) => !/^(the|of|and|a)$/i.test(w)).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "SB";
+    const F = (px) => "800 " + px + 'px "Big Shoulders Display", Anton, Impact, "Arial Narrow Bold", sans-serif';
+    const draw = (fn) => { const c = document.createElement("canvas"); c.width = c.height = LOGO_PX; const g = c.getContext("2d"); g.textAlign = "center"; g.textBaseline = "middle"; fn(g, LOGO_PX); return c.toDataURL("image/png"); };
+    const text = (g, n, col, px, y, stroke) => { g.font = F(px); if (stroke) { g.lineWidth = px * 0.08; g.strokeStyle = stroke; g.strokeText(ini, n / 2, y); } g.fillStyle = col; g.fillText(ini, n / 2, y); };
+    return [
+      ["Badge", draw((g, n) => { g.beginPath(); g.arc(n / 2, n / 2, n * 0.46, 0, 7); g.fillStyle = c1; g.fill(); g.lineWidth = n * 0.06; g.strokeStyle = c2; g.stroke(); text(g, n, c2, n * (ini.length > 1 ? 0.42 : 0.55), n * 0.53); })],
+      ["Shield", draw((g, n) => { g.beginPath(); g.moveTo(n * 0.5, n * 0.05); g.lineTo(n * 0.9, n * 0.18); g.quadraticCurveTo(n * 0.88, n * 0.72, n * 0.5, n * 0.96); g.quadraticCurveTo(n * 0.12, n * 0.72, n * 0.1, n * 0.18); g.closePath(); g.fillStyle = c1; g.fill(); g.lineWidth = n * 0.05; g.strokeStyle = c2; g.stroke(); text(g, n, c2, n * (ini.length > 1 ? 0.38 : 0.5), n * 0.48); })],
+      ["Diamond", draw((g, n) => { g.save(); g.translate(n / 2, n / 2); g.rotate(Math.PI / 4); g.fillStyle = c1; g.fillRect(-n * 0.3, -n * 0.3, n * 0.6, n * 0.6); g.lineWidth = n * 0.05; g.strokeStyle = c2; g.strokeRect(-n * 0.3, -n * 0.3, n * 0.6, n * 0.6); g.restore(); text(g, n, "#fff", n * (ini.length > 1 ? 0.3 : 0.4), n * 0.52, c1); })],
+      ["Ball", draw((g, n) => { g.beginPath(); g.arc(n / 2, n / 2, n * 0.45, 0, 7); g.fillStyle = "#f8f5ee"; g.fill(); g.lineWidth = n * 0.02; g.strokeStyle = "#cbd5e1"; g.stroke(); g.strokeStyle = "#dc2626"; g.lineWidth = n * 0.025; g.setLineDash([n * 0.03, n * 0.03]);
+        g.beginPath(); g.arc(n * -0.1, n / 2, n * 0.42, -0.75, 0.75); g.stroke(); g.beginPath(); g.arc(n * 1.1, n / 2, n * 0.42, Math.PI - 0.75, Math.PI + 0.75); g.stroke(); g.setLineDash([]); text(g, n, c1, n * (ini.length > 1 ? 0.34 : 0.46), n * 0.53); })],
+    ];
   }
   function otherHead(h1, id) {
     const head = h1.querySelector("img.sbx-logo-head");
@@ -1263,6 +1286,17 @@ const SBX_TABLET = true;
       #sbx-dash-head button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
       span.kit.sbx-kithide { display: none !important; }
+      #sbx-logo-ctl .sbx-lhint { flex-basis: 100%; font-size: 11.5px; opacity: .75; margin-top: 4px; }
+      #sbx-logo-ctl { flex-wrap: wrap; }
+      #sbx-stock { margin: 8px 0; padding: 10px; border-radius: 12px; background: var(--panel, #141c31); border: 1px solid var(--line, #334155); }
+      #sbx-stock .sh { font-size: 12.5px; font-weight: 700; margin-bottom: 8px; }
+      #sbx-stock .sg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+      #sbx-stock button { display: flex; flex-direction: column; align-items: center; gap: 4px; border: 1px solid var(--line, #334155); background: rgba(255,255,255,.04); color: inherit; border-radius: 10px; padding: 8px 4px; cursor: pointer; font: 700 11.5px system-ui, sans-serif; }
+      #sbx-stock img { width: 56px; height: 56px; }
+      html.sbx-m .teamhead h1 img.starbadge.head, html.sbx-m .teamhead h1 img.flag.big { display: none !important; }
+      .teamhead h1 .sbx-kitbig { display: inline-flex; align-items: center; justify-content: center; width: 64px; height: 64px; margin-right: 10px; vertical-align: middle; flex: none; }
+      html:not(.sbx-m) .teamhead h1 .sbx-kitbig { width: 76px; height: 76px; }
+      #sbx-inbox { display: none !important; }
       img.sbx-logo-kit { flex: none; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
       html.sbx-noflags img.flag, html.sbx-noflags .flag { display: none !important; }
       html.sbx-nokits span.kit { display: none !important; }
@@ -7097,7 +7131,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl = document.createElement("span");
       ctl.id = "sbx-logo-ctl";
       ctl.dataset.club = ctlKey;
-      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>` : ""}`;
+      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">🎨 Stock logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger) or pick a stock one.</span>'}${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
@@ -7109,6 +7143,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         try { saveLogo(id, await standardize(f)); } catch (e) { const b = ctl.querySelector('[data-act="set"]'); if (b) b.textContent = "Could not read that image"; }
       };
       ctl.querySelector('[data-act="set"]').onclick = () => file.click();
+      const stk = ctl.querySelector('[data-act="stock"]');
+      if (stk) stk.onclick = () => {
+        let p = document.getElementById("sbx-stock"); if (p) { p.remove(); return; }
+        p = document.createElement("div"); p.id = "sbx-stock";
+        const opts = stockLogos(id, h1.textContent.trim());
+        p.innerHTML = '<div class="sh">Pick one (you can change it any time)</div><div class="sg">' + opts.map(([nm, u], i) => '<button type="button" data-sk="' + i + '"><img src="' + u + '" alt=""><span>' + nm + "</span></button>").join("") + "</div>";
+        p.onclick = (e) => { const b = e.target.closest("[data-sk]"); if (!b) return; saveLogo(id, opts[+b.dataset.sk][1]); p.remove(); };
+        ctl.insertAdjacentElement("afterend", p);
+      };
       const del = ctl.querySelector('[data-act="del"]');
       if (del) del.onclick = () => saveLogo(id, null);
       const shr = ctl.querySelector('[data-act="share"]');
