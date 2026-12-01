@@ -1,5 +1,5 @@
 {
-"version": "1.90.3",
+"version": "1.91.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -43,8 +43,8 @@
 },
 {
 "p": "kit.js",
-"h": "7a8077e524cff22bd0381c1ae9d4306956e8cf246e04eb32638e95e6c6867da3",
-"s": 1122741
+"h": "835144fcde064cce0d89f9fa5409b851eb2d299b38d660bc4cd68e49a266b246",
+"s": 1122323
 },
 {
 "p": "kokoro/README.md",
@@ -113,8 +113,8 @@
 },
 {
 "p": "manifest.json",
-"h": "a791a3ddaec12279dc5117f846a826aee00520917ce8f5feb2da1e8fa548cfd3",
-"s": 2195
+"h": "9bdd0bf76bf2562ac4817b5c8dd1815c9753c0129b8d3e718c6d9d6f2c7f3b4d",
+"s": 2050
 },
 {
 "p": "po3-content.js",
@@ -142,19 +142,14 @@
 "s": 243855
 },
 {
-"p": "range.js",
-"h": "3774cc51e0bd0c869e88c3a8c103e20dc8d0b6539fe3591402218bad95198865",
-"s": 19723
-},
-{
 "p": "rotate.js",
 "h": "bf9523c958418c98f024aed746002125b380d48b823dc67a4346db88b42447d6",
 "s": 6799
 },
 {
 "p": "skins.js",
-"h": "931d95191c770470bdd6d5ed7c895d6b38a3e8eeb003649aa37b04b60fae3bf1",
-"s": 4827
+"h": "f18c4fd71b5bea6ec2f88c0b41659772d1651b9af71f655468a3881cd05eafb6",
+"s": 2605
 },
 {
 "p": "trainer-bridge.js",

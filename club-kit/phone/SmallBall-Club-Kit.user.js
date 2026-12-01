@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.90.3
+// @version      1.91.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.90.3";   // filled in by the build
+  const KIT_VERSION = "1.91.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1907,8 +1907,6 @@ const SBX_MOBILE = true;
   // browser's storage for play.smallball.com, where the player page (skins.js) picks it up.
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
-  const RANGE_KEY = "sbx-range"; // ⛳ The Range (range.js): Topgolf-style landing points in the game player
-  const rangeOn = () => { try { return localStorage.getItem(RANGE_KEY) === "1"; } catch (_) { return false; } };
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   function paintSkins(pop) {
     const box = pop.querySelector(".mine .skins"); if (!box) return;
@@ -1944,8 +1942,6 @@ const SBX_MOBILE = true;
       try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (_) {}
       paintSkins(pop);
     }));
-    const rtog = pop.querySelector("input[data-range-on]");
-    if (rtog) rtog.onchange = () => { try { localStorage.setItem(RANGE_KEY, rtog.checked ? "1" : "0"); if (rtog.checked) localStorage.removeItem("sbx-range-chip"); } catch (_) {} };
     const tog = pop.querySelector("input[data-skins-on]");
     if (tog) tog.onchange = () => { try { localStorage.setItem(SKIN_OFF, tog.checked ? "0" : "1"); } catch (_) {} };
   }
@@ -2020,7 +2016,6 @@ const SBX_MOBILE = true;
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
-      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: balls in play score points for where they land, at League field ("The Range" skin in the Gallery), World Park ("Long Range") and Jurassic Park (🎯 "Jurassic Darts", played as 301). Exhibition games only: the fun skins show up only there too</label>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
@@ -2290,6 +2285,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.91.0", d: "Dec 1", items: ["🎮 <b>The Batting Cage is now the Club Kit's fun mode.</b> The old game-player Fun modes (⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts in exhibition games) and their website leaderboards are retired. Their skins stay in the 🖼 Gallery as ordinary skins and now show in every game. The Fun modes page on the website is now a how-to for the Batting Cage."] },
     { v: "1.90.3", d: "Dec 1", items: ["🏆 Hitting Derby: while Fun mode is on, the Derby Leaders take the place of the 🎟️ Inventory column in the trainer. Tap 🎟️ to peek at your tickets, and 🏆 Derby leaders brings them back. Turn Fun mode off and your tickets are back."] },
     { v: "1.90.2", d: "Dec 1", items: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close.", "⚾ The Trainer Board's Send board shows ⚾ on the mound, 🏏 On deck and 😴 Rest area."], mob: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close."] },
     { v: "1.90.1", d: "Dec 1", items: ["💪 Hitting Derby: hard hits are worth +10 (was +2) and get called out: \"💪 HARD HIT\" on the scoreboard and \"HARD +N\" over the field. Derby Leaders and its Share post count each man's hard hits."] },

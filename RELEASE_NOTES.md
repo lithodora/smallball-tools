@@ -2,22 +2,23 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.91.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.91.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.91.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.97 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.65 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-
-- ⭐ **Tournament script 2.97:** star levels on brackets, pages and posts come straight from SmallBall, not what was typed on the sign-up form. They update while sign-ups are open and lock when the bracket draws.
-
-- 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
+
+## December 1, 2026 · Club Kit 1.91.0
+- 🎮 **The Batting Cage is now the fun mode.** The old game-player Fun modes (⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts in exhibition games) and their website leaderboards are retired. Their skins stay in the Skin Gallery as ordinary skins and now show in every game. The website's Fun modes page is now a Batting Cage how-to: <https://slipnsliders.github.io/smallball-tools/fun/> (Club Kit 1.91.0)
+- ⭐ **Tournament script 2.97:** star levels on brackets, pages and posts come straight from SmallBall, not what was typed on the sign-up form. They update while sign-ups are open and lock when the bracket draws.
+- 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 
 
 

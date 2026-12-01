@@ -3,10 +3,8 @@
 // (/parks/8/art.jpg); before that they were built into the page as JPEGs. When it loads a park's picture and
 // you've saved a skin for that park in the Club Kit (🏟 Skins), this hands the player your image instead.
 // Nothing is sent anywhere: skins live in this browser only.
-// Fun-mode skins (The Range, Long Range, Jurassic Darts) only show in your own exhibition games (and practice), like the
-// ⛳ Fun modes themselves; in BigLeague / ProLeague games the park looks as usual. To tell which kind of game it
-// is, this asks the site for the game (/games/<id>, the same thing the player loads) and holds the park picture
-// until the answer comes back (at most 4 seconds; no answer = the usual park).
+// The old Fun-mode skins (The Range, Long Range, Jurassic Darts) used to show only in exhibitions; since the game-player
+// Fun modes were retired (Dec 1, 2026) they're ordinary skins that show in every game, like any other.
 (() => {
   let skins = {};
   try {
@@ -17,34 +15,6 @@
   const desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src");
   if (!desc || !desc.set) return;
   let txt = null;
-  const FUN = /^park(02-the-range|05-the-range|11-jurassic-darts)$/;
-  const isFun = (s) => !!(s && (s.fun || FUN.test(s.gal || "")));
-  let gid = null; try { gid = new URLSearchParams(location.search).get("watch"); } catch (_) {}
-  // Fun modes are for your own exhibition games: someone else's exhibition you're watching counts as "exhibition-other".
-  // Your clubs come from the Club Kit's list of them (sbx-own-clubs); if it doesn't know them yet, nothing shows.
-  const kindOf = (j) => {
-    const k = String((j && j.kind) || "?");
-    if (k !== "exhibition") return k;
-    let own = []; try { own = (JSON.parse(localStorage.getItem("sbx-own-clubs") || "[]") || []).map(Number); } catch (_) {}
-    return own.includes(Number(j.away_team_id)) || own.includes(Number(j.home_team_id)) ? "exhibition" : "exhibition-other";
-  };
-  // the small live player on SmallBall's home page (training?embed=live) is someone else's game, never practice
-  const embed = /[?&]embed=/.test(location.search);
-  let kind = gid ? null : embed ? "embed" : "practice", waiters = [];   // null = still asking
-  const funOk = () => kind === "exhibition" || kind === "practice";
-  const done = (k) => {
-    if (kind !== null) return; kind = k;
-    if (k !== "?") try { sessionStorage.setItem("sbx-gkind2-" + gid, k); } catch (_) {}
-    const w = waiters; waiters = []; w.forEach((f) => { try { f(); } catch (_) {} });
-  };
-  if (kind === null) {
-    try { kind = sessionStorage.getItem("sbx-gkind2-" + gid); } catch (_) {}
-    if (kind === null && Object.values(skins).some(isFun)) {
-      fetch("/games/" + encodeURIComponent(gid), { headers: { Accept: "application/json" } })
-        .then((r) => (r.ok ? r.json() : {})).then((j) => done(kindOf(j))).catch(() => done("?"));
-      setTimeout(() => done("?"), 4000);
-    }
-  }
   // Which park a built-in picture belongs to: find it in the page's own script and read the park number
   // written just before it ({2:"data:image/jpeg…", 3:"…", …}).
   function parkOf(v) {
@@ -70,11 +40,7 @@
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
         const s = id && skins[id];
-        if (s && s.src) {
-          if (!isFun(s)) v = s.src;
-          else if (kind === null) { const el = this, orig = v; waiters.push(() => desc.set.call(el, funOk() ? s.src : orig)); return; }
-          else if (funOk()) v = s.src;
-        }
+        if (s && s.src) v = s.src;
       }
       desc.set.call(this, v);
     }

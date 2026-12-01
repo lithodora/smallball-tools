@@ -1,34 +1,30 @@
-# 🏆 Fun modes (The Range, Long Range, Jurassic Darts) and their leaderboards
+# 🎮 Fun modes: the Batting Cage
 
-## In the Club Kit
-`club-kit/extension/range.js` runs in the game player (MAIN world on `/training*`). At League field (park 2),
-World Park (5) and Jurassic Park (11), a strip at the bottom of the game picture switches the park's mode on or off
-(`localStorage` `sbx-range`). It reads each ball's flight from `smallball.hit.path` (computed when the ball is hit, in feet),
-scores where the ball first comes down, and draws the result. The rules (`TARGETS`, `DARTS`, `BONUS`, `score()`) are
-shared as `window.sbxFunModes`. The matching Gallery skins are painted from the same numbers.
+Since Dec 1, 2026 the Club Kit's one fun mode is the **Batting Cage** in SmallBall's club trainer. The older
+game-player Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts in exhibition games, `range.js`) and their
+hourly leaderboard robot (`fun-scorer`) were retired in Club Kit 1.91.0. Their skins stay in the Skin Gallery as
+ordinary skins (they show in every game now).
 
-## The leaderboard robot
-- `.github/workflows/fun-scorer.yml` runs about once an hour (and by hand: Actions → "Fun modes leaderboard" → Run workflow,
-  with an optional starting game number).
-- `tools/fun-scorer.mjs` opens play.smallball.com in headless Chrome, signed in, and loads `range.js` plus
-  `tools/fun-scorer-core.js`. It walks game numbers upward from `next` in `docs/fun/games.json`.
-- Every finished game at a fun-mode park is replayed in a hidden frame and fast-forwarded to the end with the player's own
-  inning jump (about a second a game). Games replay the same way every time (seeded), so every ball is the real one.
-  The replay's final score has to match the official result, or the game isn't counted and is tried again next run.
-- Results go to `docs/fun/games.json` (`{updated, next, games:[{id, park, season, kind, league, at, runs, sides:[away, home]}]}`).
-  Each side has `pts, inPlay, scored, bulls, hr, best`, and for darts `legs, left, busts` (301). It's committed as
-  `Fun modes leaderboard update` (an automatic data commit, like the Hill's).
-- `docs/fun/index.html` builds the boards in the browser from that file.
+## Where the code is
+- `club-kit/extension/trainer-bridge.js`, the block headed "🎮 Fun mode: Batting Cage". It runs in the trainer page
+  (MAIN world) on computer, phone and iPad (the phone/iPad userscripts are built from the same file).
+- `club-kit/extension/kit.js`: the ⚙ switch `fun` (🏋️ Training), which writes localStorage `sbx-fun-btn`
+  ("0" hides the button).
 
-## One-time setup: the SB_COOKIE secret
-SmallBall only shows game data to someone signed in, so the robot needs a login, the same kind the Hill uses for star ratings.
-1. On play.smallball.com (signed in), press Ctrl+Shift+I → Network → reload → right-click any request to play.smallball.com
-   → Copy → Copy as cURL.
-2. From it, copy just the cookie text (after `-b '` or `cookie: `, up to the closing quote).
-3. On GitHub: the repo → Settings → Secrets and variables → Actions → New repository secret → name `SB_COOKIE`, paste, save.
-4. Actions → "Fun modes leaderboard" → Run workflow.
-If the login expires, the run stays green and logs a warning. Paste a fresh one into the same secret.
+## How it works
+- The club trainer always plays at park 3 (Home field). SmallBall's field object (`smallballPractice.field`) is
+  wrapped, only to watch: `batRep(batter)` counts a swing, `hitBall(ball, hard, batter)` scores the ball. Only with
+  the wood bat (`!field.abat`; the A-Bat hits fungoes instead), only `kind "bp"` balls, only the man at BOX.
+- Points: contact +1, hard hit +2, home run +25 (a home run = `ball.overFence` changed during the hit, because balls
+  are reused). Where the ball comes down is `ball.flight.to` (feet): rings on the fielders' spots
+  (`field.spotXY`), 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, radius 15–18 ft, inner third ×2. Foul ground = no ring.
+- Rounds of 10 swings per man; best round = high score; averages per 10 swings.
+- Records: localStorage `sbx-cage` = `{clubs: {<club>: {<pid>: {n, sw, pts, hr, hard, con, best, bestAt}}}}`.
+- Drawing: a strip `#sbx-cage` over the field, a canvas `#sbx-cage-cv` with the rings and landing marks
+  (`smallballView.project`), and a panel `#sbx-cage-p` with the leaders, club records and a 📋 brag card.
+- Players' page: `docs/fun/` (how it works).
 
-## Running it by hand
-In a signed-in play.smallball.com tab's console, paste `range.js` and `tools/fun-scorer-core.js`, then
-`await sbxFunScorer.scoreGame(9355)` or `await sbxFunScorer.run(9300, {max: 200, log: console.log})`.
+## Not built yet
+- A public Cage leaders board (through the Discord bot, like shared logos).
+- A Training Ground skin with the rings painted in (park 3's art doesn't match its real map; use the map, see the
+  project notes).
