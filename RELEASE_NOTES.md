@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (3) · Club Kit 1.75.2
 
 - 📤 **Sharing your logo is obvious (1.75.2):** after you upload or pick a logo, the **📤 Share with everyone** button glows gold and a line says only you see it until you share. Once it's shared the button settles to ✅ Shared.
 - 📱 **Team pages open on 🧢 Squad (1.75.2):** every time you open a team page on a phone it starts on the Squad tab. A tab you pick stays put while you're on that page; 🧩 Lineup on the team bar still jumps straight to the lineup.
