@@ -913,7 +913,7 @@ const SBX_MOBILE = true;
       /* 🧢 team page on phones: a tidy header and one section at a time */
       html.sbx-m .teamhead { display: block !important; }
       html.sbx-m .teamhead h1 { font-size: 26px !important; display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px !important; }
-      html.sbx-m .teamhead h1 img.sbx-logo-head { height: 40px !important; width: auto !important; }
+      html.sbx-m .teamhead h1 img.sbx-logo-head { height: 56px !important; width: 56px !important; }
       html.sbx-m .teamhead h1 img.starbadge.head { height: 34px !important; width: auto !important; }
       html.sbx-m .teamhead h1 img.flag.big { height: 18px !important; }
       html.sbx-m #sbx-logo-ctl button { font-size: 11px !important; padding: 2px 8px !important; }
@@ -1235,6 +1235,10 @@ const SBX_MOBILE = true;
       img.sbx-logo-card { width: 40px; height: 40px; margin-right: 10px; }
       img.sbx-logo-head { width: 64px; height: 64px; margin-right: 14px; vertical-align: middle; }
       img.sbx-logo-inl { width: 1.25em; height: 1.25em; margin: 0 .3em 0 0; vertical-align: -.3em; }
+      html.sbx-m img.sbx-logo-inl { width: 1.6em; height: 1.6em; vertical-align: -.45em; }
+      html.sbx-m img.sbx-logo-tab { width: 28px; height: 28px; }
+      html.sbx-m img.sbx-logo-card { width: 48px; height: 48px; }
+      html.sbx-m #sbx-tbar .club .cid img { width: 24px !important; height: 24px !important; }
       :is(#sbx-dash, .sbx-tabbody) h3 .nm { display: inline-flex; align-items: center; }
       #sbx-spill { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: 10px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb) !important; text-decoration: none !important; font: 600 12.5px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; }
       #sbx-spill b { font: 800 14px/1 "Big Shoulders Display", Anton, Impact, sans-serif; letter-spacing: .4px; }
