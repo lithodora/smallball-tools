@@ -723,6 +723,7 @@ const SBX_TABLET = true;
       html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
       html.sbx-m #who .clubchip { min-width: 128px !important; flex: 0 1 auto !important; }
       html.sbx-m #who .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
+      html.sbx-m #who a.who-out { display: none !important; }
       html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 3px !important; white-space: nowrap !important; flex: none !important; }
       html.sbx-m main h1 { font-size: 30px !important; line-height: 1.05 !important; }
       html.sbx-m #nav { order: 2; flex: 1 0 100% !important; margin: 2px -44px 0 0 !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px !important; padding: 0 0 6px !important; }
@@ -7671,6 +7672,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Scramble). Your matches first (with the same ▶ Start buttons as the cards), then who's in or the whole bracket.
   // Same look as the ⛰️ Hill page; it checks for news every 45 seconds while a match is open or airing.
   const SBX_INLINE_CSS = `
+#sbx-hpage .nm{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b2540;--line:#2b3654;--ink:#e7ebf5;--ink-2:#b3bcd3;--ink-3:#8791ab;color:var(--ink)}
 #sbx-hpage.in{position:relative;inset:auto;z-index:auto;background:transparent;overflow:visible;color:var(--ink,#e5e7eb);font-family:var(--f-body,system-ui,sans-serif);margin:6px 0 30px}
 #sbx-hpage.in .hp-top{position:relative;top:auto;background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);padding:16px 18px 0;box-shadow:var(--shadow-1,none)}
 #sbx-hpage.in .hp-in{max-width:none}
