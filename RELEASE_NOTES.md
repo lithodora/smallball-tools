@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 6) · Club Kit 1.74.4
 
 - ⏳ **Season countdown everywhere (1.74.4):** a pill in SmallBall's header on every page shows how long until the season changes (amber in the last 3 days, red in the last day). Tap it for the Season page.
 - 🖼️ **Give your club a logo (1.74.4):** if your clubs don't have a shared logo yet, a friendly card offers a walk-through: it opens your club, points at **Add logo**, then at **📤 Share with everyone**, then moves on to the next club. "Maybe later" waits 3 days; "Don't ask again" stops it.
