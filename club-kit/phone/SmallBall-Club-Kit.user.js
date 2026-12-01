@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.82.1
+// @version      1.82.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.82.1";   // filled in by the build
+  const KIT_VERSION = "1.82.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -164,13 +164,13 @@ const SBX_MOBILE = true;
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "🌙 Train in Background button in the trainer (computer): when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "🌙 Train in Background button in the trainer (computer): when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2066,7 +2066,7 @@ const SBX_MOBILE = true;
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
-    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "trnlook", "alert"]],
+    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "fun", "trnlook", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
@@ -2231,6 +2231,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.82.2", d: "Dec 1", items: ["🎮 <b>Fun mode in the trainer: the Batting Cage.</b> A new <b>🎮 Fun mode</b> button beside the other trainer buttons. Turn it on and your men's batting practice swings score: +1 for contact, +2 more for a hard hit, +25 for a home run, and 10 to 40 more when the ball lands on a ring (the rings sit on the fielders' spots; the middle of a ring doubles it). Every man bats rounds of 10 swings: his best round is his high score, and his average is shown per 10 swings. Tap the strip over the field for this practice's leaders, your club's records and a 📋 brag card to paste in Discord. Wood bat only (turn A-Bat off). It only watches: it never changes the drill. Hide the button from ⚙ → 🏋️ Training."] },
     { v: "1.82.1", d: "Dec 1", items: ["🚦 🌙 Train in Background now keeps its catch-up under SmallBall's own training speed limit: when you come back to a hidden trainer tab it no longer sends up to a minute of training in one burst. Same TP, same gains."], mob: [] },
     { v: "1.82.0", d: "Dec 1", items: ["🆕 Newest club: a small pill beside the ⏳ season countdown shows the newest SmallBall club (with +N for how many more were founded today). Point at it for the owner and the count; click it for the club's page.", "🔭 The Team Explorer gets the kit's look: your Dark mode carries over, the filters stay at the top as you scroll, the table is a tidy card with easy-to-follow rows, and a 🆕 New clubs today strip lists every club founded today (newest first) with an All new clubs › button. Switches: ⚙ → 🏠 Club pages."], mob: ["🔭 The Team Explorer gets the kit's look: your Dark mode carries over, the filters stay at the top as you scroll, and a 🆕 New clubs today strip lists every club founded today, newest first."] },
     { v: "1.81.2", d: "Dec 1", items: ["👆👆 Every Send bar in the trainer now says <b>Double-tap a spot to send him running</b> (he gets there faster). On phones a quick double tap now counts as two taps."] },
@@ -10062,6 +10063,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => { const v = on("onetab") ? "1" : "0"; if (localStorage.getItem("sbx-onetab") !== v) localStorage.setItem("sbx-onetab", v); });
       safe(() => { const v = on("pinall") ? "1" : "0"; if (localStorage.getItem("sbx-pinall") !== v) localStorage.setItem("sbx-pinall", v); });
       safe(() => { const v = on("keepp") ? "1" : "0"; if (localStorage.getItem("sbx-keepp-btn") !== v) localStorage.setItem("sbx-keepp-btn", v); });
+      safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
       safe(trnLook);
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
@@ -11096,7 +11098,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function kpButton() {
     const have = document.getElementById("sbx-keepp");
     if (!kpShown()) { if (have) have.remove(); return; }
-    const after = document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    const after = document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");   // after Train in Background, so the two don't swap places every second
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
@@ -11235,4 +11237,250 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); sessionStorage.setItem(flag, "1");
     } catch (_) {}
   }, 1000);
+  // 🎮 Fun mode: Batting Cage (a switch beside the other trainer buttons, off to start). While your men take batting
+  // practice with the wood bat (A-Bat off), every swing scores: +1 for contact, +2 more for a hard hit, +25 for a home
+  // run, and target points when the ball lands on a ring. The rings sit on the fielders' spots, because that's where
+  // SmallBall aims batting-practice hits: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, and the inner third of a ring doubles.
+  // Scores are per 10 swings: each man's swings make rounds of 10, his best round is his high score, and his average
+  // is shown per 10 swings, so batting longer doesn't win by itself. Records stay in this browser (localStorage
+  // "sbx-cage"); the 🏆 strip over the field opens the leaders and a 📋 brag card to paste in Discord.
+  // Read-only: it only watches the swings SmallBall already makes. It never changes the drill, moves anyone or presses
+  // anything. Saved as localStorage "sbx-fun" ("1" = on); the ⚙ switch "fun" writes "sbx-fun-btn" to hide the button.
+  const FUN = { key: "sbx-fun", sess: new Map(), marks: [], hud: null, cv: null, panel: null, last: null, club: "", recs: null, saveAt: 0, open: false };
+  const funShown = () => { try { return localStorage.getItem("sbx-fun-btn") !== "0"; } catch (_) { return true; } };
+  const funOn = () => { try { return funShown() && localStorage.getItem(FUN.key) === "1"; } catch (_) { return false; } };
+  const CAGE_PTS = { "1B": 10, "3B": 10, "2B": 20, "SS": 20, "LF": 30, "RF": 30, "CF": 40 };
+  const CAGE_COL = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#f43f5e" };
+  const CAGE_R = { 10: 15, 20: 15, 30: 18, 40: 18 };
+  const CAGE = { contact: 1, hard: 2, hr: 25, round: 10 };
+  function cageTargets(f) {
+    const out = [];
+    for (const s of Object.keys(CAGE_PTS)) {
+      let p = null; try { p = f.spotXY({ spot: s, benchAt: -1 }); } catch (_) { p = null; }
+      if (p && isFinite(p.x) && isFinite(p.y)) out.push({ spot: s, pts: CAGE_PTS[s], x: p.x, y: p.y, r: CAGE_R[CAGE_PTS[s]] });
+    }
+    return out;
+  }
+  // One batted ball: what it's worth. b.flight.to is where SmallBall has already decided it comes down (feet).
+  function cageScore(f, b, hard, hr) {
+    const res = { pts: CAGE.contact + (hard ? CAGE.hard : 0), label: hard ? "Hard hit" : "Contact", hard: !!hard, hr: false, ring: 0, at: null };
+    if (hr) { res.hr = true; res.pts += CAGE.hr; res.label = "HOME RUN"; res.at = b.flight && b.flight.to ? { x: b.flight.to.x, y: b.flight.to.y } : null; return res; }
+    const to = b && b.flight && b.flight.to; if (!to || !isFinite(to.x)) return res;
+    res.at = { x: to.x, y: to.y };
+    if (to.y < Math.abs(to.x) - 2) { res.label = "Foul"; res.foul = true; return res; }
+    for (const t of cageTargets(f)) {
+      const d = Math.hypot(to.x - t.x, to.y - t.y);
+      if (d <= t.r / 3) { res.pts += t.pts * 2; res.ring = t.pts; res.label = "Bullseye " + t.spot + " ×2"; break; }
+      if (d <= t.r) { res.pts += t.pts; res.ring = t.pts; res.label = t.spot + " ring"; break; }
+    }
+    return res;
+  }
+  // Records: { clubs: { <club>: { <pid>: { n, sw, pts, hr, hard, con, best, bestAt, bestHr } } } }. best = best round of 10.
+  function cageRecs() {
+    if (!FUN.recs) { try { FUN.recs = JSON.parse(localStorage.getItem("sbx-cage") || "null") || {}; } catch (_) { FUN.recs = {}; } if (!FUN.recs.clubs) FUN.recs.clubs = {}; }
+    return FUN.recs;
+  }
+  function cageSave(now) {
+    if (!now && Date.now() - FUN.saveAt < 3000) return;
+    FUN.saveAt = Date.now(); try { localStorage.setItem("sbx-cage", JSON.stringify(cageRecs())); } catch (_) {}
+  }
+  function cageMan(D, m) {
+    const club = String(D.teamId || ""), pid = String(m.pid);
+    if (FUN.club !== club) { FUN.club = club; FUN.sess = new Map(); FUN.marks = []; FUN.last = null; }
+    let s = FUN.sess.get(pid);
+    if (!s) { s = { pid, n: m.name, sw: 0, pts: 0, hr: 0, hard: 0, con: 0, rsw: 0, rpts: 0, best: null, rounds: 0 }; FUN.sess.set(pid, s); }
+    s.n = m.name;
+    const C = cageRecs().clubs[club] || (cageRecs().clubs[club] = {});
+    const r = C[pid] || (C[pid] = { n: m.name, sw: 0, pts: 0, hr: 0, hard: 0, con: 0, best: null, bestAt: 0, bestHr: 0 });
+    r.n = m.name;
+    return { s, r };
+  }
+  function cageSwing(D, m) {
+    const { s, r } = cageMan(D, m);
+    if (s.rsw >= CAGE.round) { if (!s.rdone) cageRound(s, r); s.rsw = 0; s.rpts = 0; s.rdone = false; }   // the 11th swing starts a new round
+    s.sw++; s.rsw++; r.sw++;
+    FUN.last = { pid: s.pid, at: Date.now(), res: null };
+    if (s.rsw === CAGE.round) setTimeout(() => { if (s.rsw === CAGE.round && !s.rdone) cageRound(s, r); }, 1500);   // the 10th swing's ball lands first
+    cageSave();
+  }
+  function cageRound(s, r) {
+    if (s.rsw !== CAGE.round || s.rdone) return;
+    s.rdone = true; s.rounds++;
+    if (s.best == null || s.rpts > s.best) s.best = s.rpts;
+    if (r.best == null || s.rpts > r.best) { r.best = s.rpts; r.bestAt = Date.now(); FUN.flashRec = { n: s.n, pts: s.rpts, at: Date.now() }; }
+    cageSave(true);
+  }
+  function cageHit(D, f, b, hard, m, hr) {
+    const { s, r } = cageMan(D, m);
+    const res = cageScore(f, b, hard, hr);
+    s.pts += res.pts; s.rpts += res.pts; s.con++; r.pts += res.pts; r.con++;
+    if (res.hard) { s.hard++; r.hard++; }
+    if (res.hr) { s.hr++; r.hr++; }
+    res.pid = s.pid; res.t = Date.now();
+    FUN.last = { pid: s.pid, at: Date.now(), res };
+    if (res.at) { FUN.marks.push(res); if (FUN.marks.length > 12) FUN.marks.shift(); }
+    cageSave();
+  }
+  function funHook(f) {
+    const P = f && Object.getPrototypeOf(f);
+    if (!P || P.__sbxFun || typeof P.hitBall !== "function") return;
+    P.__sbxFun = true;
+    const hit = P.hitBall;
+    P.hitBall = function (b, hard, man, ...more) {
+      const of = b && b.overFence;   // balls are reused, so a home run is a NEW overFence set by this hit
+      const r = hit.call(this, b, hard, man, ...more);
+      try { const D = trainer(); if (D && D.field === this && funOn() && !this.abat && b && b.kind === "bp" && man && man.pid != null) cageHit(D, this, b, hard, man, !!(b.overFence && b.overFence !== of)); } catch (_) {}
+      return r;
+    };
+    if (typeof P.batRep === "function") {
+      const rep = P.batRep;
+      P.batRep = function (man, ...more) {
+        const r = rep.call(this, man, ...more);
+        try { const D = trainer(); if (D && D.field === this && funOn() && !this.abat && man && man.pid != null && man.spot === "BOX") cageSwing(D, man); } catch (_) {}
+        return r;
+      };
+    }
+  }
+  const cageAvg = (o) => (o && o.sw ? Math.round(o.pts * CAGE.round / o.sw) : 0);
+  const cageEsc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  function funButton() {
+    const have = document.getElementById("sbx-fun");
+    if (!funShown()) { if (have) have.remove(); return; }
+    const after = document.getElementById("sbx-keepp") || document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    if (!after || !after.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-fun"; b.type = "button"; b.textContent = "🎮 Fun mode";
+      b.addEventListener("click", () => { try { localStorage.setItem(FUN.key, funOn() ? "0" : "1"); } catch (_) {} funButton(); });
+    }
+    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    const v = String(funOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +2, home run +25, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
+        : "🎮 Fun mode is off. Click to turn on the Batting Cage: your men's batting practice swings score points (per 10 swings), with rings on the field, high scores for every man and a brag card for Discord. It only watches: it never changes the drill.";
+    }
+  }
+  // The strip over the field: the batter, his round and average, the last ball, and the club's best round.
+  function funHud(D) {
+    const host = document.querySelector(".stage-wrap") || (document.getElementById("stage") && document.getElementById("stage").parentElement);
+    if (!host) return;
+    let h = FUN.hud;
+    if (!h || !h.isConnected) {
+      h = FUN.hud = document.createElement("div"); h.id = "sbx-cage";
+      h.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:40;max-width:calc(100% - 16px);font:800 12.5px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:rgba(6,30,52,.88);border:2px solid #f97316;border-radius:12px;padding:4px 10px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
+      h.title = "🎮 Batting Cage: tap for the leaders and a brag card";
+      h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.open = !FUN.open; funPanel(D); });
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      host.appendChild(h);
+    }
+    const f = D.field;
+    if (f.abat) { h.innerHTML = `🎮 Batting Cage · <span style="color:#fde68a">A-Bat is on: Fun mode scores the wood bat. Turn A-Bat off to play.</span>`; return; }
+    const bat = (f.men || []).find((m) => m.spot === "BOX" && !m.gone);
+    const s = bat && FUN.sess.get(String(bat.pid));
+    const C = cageRecs().clubs[String(D.teamId || "")] || {};
+    let top = null; for (const k in C) if (C[k].best != null && (!top || C[k].best > top.best)) top = C[k];
+    const L = FUN.last && FUN.last.res && Date.now() - FUN.last.res.t < 6000 ? FUN.last.res : null;
+    const rec = FUN.flashRec && Date.now() - FUN.flashRec.at < 8000 ? FUN.flashRec : null;
+    const parts = [`<span style="color:#fdba74;letter-spacing:.06em">🎮 CAGE</span>`];
+    if (bat) parts.push(`${cageEsc(short(bat.name))} <b style="color:#facc15">${s ? s.rpts : 0}</b> <small style="opacity:.75">swing ${s ? s.rsw : 0}/10</small>` + (s && s.sw ? ` · avg <b>${cageAvg(s)}</b>/10` : ""));
+    else parts.push(`<span style="opacity:.8">put a man at bat</span>`);
+    if (rec) parts.push(`<span style="color:#86efac">🏆 New club best: ${cageEsc(short(rec.n))} ${rec.pts}!</span>`);
+    else if (L) parts.push(`<span style="color:${L.foul ? "#cbd5e1" : "#facc15"}">+${L.pts} ${cageEsc(L.label)}</span>`);
+    else if (top) parts.push(`<span style="opacity:.85">🏆 best ${cageEsc(short(top.n))} ${top.best}</span>`);
+    const html = parts.join(" · ");
+    if (h.innerHTML !== html) h.innerHTML = html;
+  }
+  function cageCard(D) {
+    const C = cageRecs().clubs[String(D.teamId || "")] || {};
+    const club = (document.querySelector(".sn-club") && document.querySelector(".sn-club").textContent.trim()) || ("Club #" + (D.teamId || ""));
+    const rows = Object.values(C).filter((r) => r.best != null).sort((a, b) => b.best - a.best).slice(0, 5);
+    const medal = ["🥇", "🥈", "🥉", "4.", "5."];
+    const lines = rows.map((r, i) => `${medal[i]} ${short(r.n)} · best round ${r.best} · avg ${cageAvg(r)}/10 · ${r.hr} HR`);
+    return [`🎮 **Batting Cage** · ${club}`, ...(lines.length ? lines : ["(no full rounds of 10 swings yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
+  }
+  function funPanel(D) {
+    let p = FUN.panel;
+    if (!FUN.open) { if (p) p.remove(); FUN.panel = null; return; }
+    if (!p || !p.isConnected) {
+      p = FUN.panel = document.createElement("div"); p.id = "sbx-cage-p";
+      p.style.cssText = "position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:41;width:min(560px,calc(100% - 16px));max-height:70%;overflow:auto;font:600 12.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#e2e8f0;background:rgba(8,20,38,.96);border:2px solid #f97316;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)";
+      p.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const a = e.target.closest("[data-c]"); if (!a) return;
+        const c = a.getAttribute("data-c");
+        if (c === "x") { FUN.open = false; funPanel(D); return; }
+        if (c === "copy") {
+          const t = cageCard(D), done = () => { a.textContent = "✅ Copied"; setTimeout(() => { a.textContent = "📋 Copy brag card"; }, 1800); };
+          try { navigator.clipboard.writeText(t).then(done, () => { fallback(); }); } catch (_) { fallback(); }
+          function fallback() { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (_) {} ta.remove(); }
+        }
+        if (c === "new") { FUN.sess = new Map(); FUN.marks = []; FUN.last = null; funPanel(D); }
+      });
+      const host = FUN.hud && FUN.hud.parentElement; if (!host) return;
+      host.appendChild(p);
+    }
+    const C = cageRecs().clubs[String(D.teamId || "")] || {};
+    const sess = [...FUN.sess.values()].filter((s) => s.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || cageAvg(b) - cageAvg(a));
+    const recs = Object.values(C).filter((r) => r.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || cageAvg(b) - cageAvg(a)).slice(0, 12);
+    const th = "text-align:left;padding:3px 6px;color:#fdba74;font-weight:800;border-bottom:1px solid #334155", td = "padding:3px 6px;border-bottom:1px solid #1e293b";
+    const tbl = (rows, sessCol) => rows.length ? `<table style="width:100%;border-collapse:collapse"><tr><th style="${th}">Man</th><th style="${th}">Best round</th><th style="${th}">Avg /10</th><th style="${th}">Swings</th><th style="${th}">Hard %</th><th style="${th}">HR</th></tr>` +
+      rows.map((r) => `<tr><td style="${td}">${cageEsc(short(r.n))}</td><td style="${td};color:#facc15;font-weight:800">${r.best ?? "–"}</td><td style="${td}">${cageAvg(r)}</td><td style="${td}">${r.sw}${sessCol && r.rsw && r.rsw < CAGE.round ? ` <small style="opacity:.6">(${r.rsw}/10)</small>` : ""}</td><td style="${td}">${r.con ? Math.round(r.hard * 100 / r.con) : 0}%</td><td style="${td}">${r.hr}</td></tr>`).join("") + "</table>"
+      : `<p style="margin:4px 0;opacity:.75">Nobody yet.</p>`;
+    const btn = "font:800 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:2px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer;margin-right:6px";
+    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">🎮 Batting Cage</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · rings 10–40, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
+      `<div style="margin:6px 0 2px;font-weight:800;color:#fff">This practice</div>${tbl(sess, true)}` +
+      `<div style="margin:10px 0 2px;font-weight:800;color:#fff">🏆 Club records <small style="opacity:.6;font-weight:600">(this browser)</small></div>${tbl(recs, false)}` +
+      `<div style="margin-top:10px"><button type="button" data-c="copy" style="${btn}">📋 Copy brag card</button><button type="button" data-c="new" style="${btn}" title="Start this practice's table over (club records stay)">↺ New practice</button></div>`;
+  }
+  // Rings and landing marks drawn over the field, from SmallBall's own map of the park (smallballView.project).
+  function funDraw(D) {
+    const V = window.smallballView, st = document.getElementById("stage"), ov = document.getElementById("overlay");
+    if (!V || !V.project || !st) return;
+    let c = FUN.cv;
+    if (!c || !c.isConnected) { c = FUN.cv = document.createElement("canvas"); c.id = "sbx-cage-cv"; c.style.cssText = "position:fixed;pointer-events:none;z-index:30;left:0;top:0"; document.body.appendChild(c); }
+    const r = st.getBoundingClientRect(), OW = (ov && ov.width) || 1160, OH = (ov && ov.height) || 730, dpr = Math.min(2, window.devicePixelRatio || 1);
+    Object.assign(c.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", display: "" });
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const g = c.getContext("2d"); g.clearRect(0, 0, W, H);
+    if (D.field.abat) return;
+    const k = W / OW, ky = H / OH, P = (x, y) => { const q = V.project(x, y, 0); return { x: q.x * k, y: q.y * ky }; };
+    const flat = (() => { const a = P(0, 0), b = P(0, 100); return Math.max(.2, Math.min(1, Math.abs(a.y - b.y) / Math.abs(P(100, 0).x - a.x || 1))); })();
+    g.save();
+    for (const t of cageTargets(D.field)) {
+      const p = P(t.x, t.y), rx = Math.abs(P(t.x + t.r, t.y).x - p.x), ry = rx * flat, col = CAGE_COL[t.pts];
+      g.globalAlpha = .5; g.fillStyle = col; g.beginPath(); g.ellipse(p.x, p.y, rx, ry, 0, 0, 7); g.fill();
+      g.globalAlpha = .9; g.fillStyle = "#fff"; g.beginPath(); g.ellipse(p.x, p.y, rx * .66, ry * .66, 0, 0, 7); g.fill();
+      g.fillStyle = col; g.beginPath(); g.ellipse(p.x, p.y, rx / 3, ry / 3, 0, 0, 7); g.fill();
+      g.globalAlpha = 1; g.font = `900 ${Math.round(13 * dpr)}px system-ui,sans-serif`; g.textAlign = "center"; g.lineWidth = 3 * dpr; g.strokeStyle = "rgba(0,0,0,.8)"; g.fillStyle = "#fff";
+      g.strokeText(String(t.pts), p.x, p.y - ry - 4 * dpr); g.fillText(String(t.pts), p.x, p.y - ry - 4 * dpr);
+    }
+    const now = Date.now();
+    FUN.marks = FUN.marks.filter((m) => now - m.t < 7000);
+    for (const m of FUN.marks) {
+      const age = (now - m.t) / 1000, p = P(m.hr ? Math.max(-400, Math.min(400, m.at.x)) : m.at.x, m.hr ? Math.min(m.at.y, 380) : m.at.y);
+      const col = m.hr ? "#22c55e" : m.foul ? "#e5e7eb" : m.ring ? CAGE_COL[m.ring] : "#facc15";
+      g.globalAlpha = Math.max(.3, 1 - age / 7); g.fillStyle = col; g.strokeStyle = "#000"; g.lineWidth = 2 * dpr;
+      g.beginPath(); g.arc(p.x, p.y, 6 * dpr, 0, 7); g.fill(); g.stroke();
+      if (age < 2.5) {
+        g.globalAlpha = age < 1.8 ? 1 : (2.5 - age) / .7; g.font = `900 ${Math.round(20 * dpr)}px system-ui,sans-serif`; g.textAlign = "center";
+        g.lineWidth = 4 * dpr; g.strokeStyle = "rgba(0,0,0,.85)"; g.fillStyle = col; const y = p.y - (14 + age * 12) * dpr, t = m.hr ? "HR! +" + m.pts : "+" + m.pts;
+        g.strokeText(t, p.x, y); g.fillText(t, p.x, y);
+      }
+    }
+    g.restore();
+  }
+  function funFrame() {
+    requestAnimationFrame(funFrame);
+    try {
+      const D = trainer(), on = D && funOn();
+      if (!on) { if (FUN.hud) { FUN.hud.remove(); FUN.hud = null; } if (FUN.panel) { FUN.panel.remove(); FUN.panel = null; FUN.open = false; } if (FUN.cv) FUN.cv.style.display = "none"; return; }
+      funHud(D); funDraw(D);
+      if (FUN.open && (!FUN.pAt || Date.now() - FUN.pAt > 1000)) { FUN.pAt = Date.now(); funPanel(D); }
+    } catch (_) {}
+  }
+  requestAnimationFrame(funFrame);
+  setInterval(() => { try { const D = trainer(); if (D) funHook(D.field); funButton(); } catch (_) {} }, 500);
+  window.addEventListener("pagehide", () => { try { if (FUN.recs) cageSave(true); } catch (_) {} });
 })();
