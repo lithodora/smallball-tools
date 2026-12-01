@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.9 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.9 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.9 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 · Club Kit 1.75.0
 
 - 🖼️ **Logos front and center (1.75.0):** a club's logo is its face now. Wherever SmallBall shows the round team-color badge (the ID on a club page, "Playing as" on the Games page, opponent lists), a club with a logo shows its logo instead. The logo by the club's name is bigger too.
 - 🧢 **Team page header, logo first (1.75.0):** on a phone, the big star badge and the flag by the club's name step aside so the logo leads. No logo yet? The club's team-color badge stands in, big. On your own clubs, a short note invites you to upload a logo (square, 256px or bigger), or tap **🎨 Stock logo** for four ready-made badges in your club's colors with its initials.
