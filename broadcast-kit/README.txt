@@ -153,8 +153,8 @@ USING IT
   computer's own text-to-speech is down, not the kit. Restart Chrome (on a Chromebook, restart the
   Chromebook), check a voice speaks in the system's text-to-speech settings, then press Test the booth.
   Voices are your browser's own text-to-speech: nothing is sent anywhere. Transcripts (Copy / Download
-  in the Booth) include the 🎙 lines the booth said about each play. The ballpark's own crowd noise is
-  the Crowd button inside each tile.
+  in the Booth) include the 🎙 lines the booth said about each play. Each tile's own game sound
+  is the Sound button inside that tile (SmallBall no longer shows a separate Crowd button).
 
 SPOILER SHIELD (on by default)
   Games in your queue or on air that you haven't watched get their scores blurred on SmallBall's own

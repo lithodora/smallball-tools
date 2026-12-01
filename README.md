@@ -12,7 +12,7 @@ Everything here is **read-only on SmallBall**: no tool ever plays, trains, chang
 
 | Folder | What it is | How it runs |
 |---|---|---|
-| `club-kit/extension/` | 🧢 **Club Kit** browser extension (Manifest V3, Chrome/Edge/Brave/Firefox). `kit.js` is the dashboard and tabs, `radio.js` SmallBall Radio, `rotate.js` Rotate Bench, `builder.js` builder tools, `skins.js` + `trainer-bridge.js` stadium skins, `alerts-bg.js` background 🔔 Hill alerts, `po3-*.js` PlayerOptimizer III by Jon2s, `kokoro/` the radio's optional Enhanced voices. `README.txt` is the user guide that ships inside the zip. | Content scripts on play.smallball.com |
+| `club-kit/extension/` | 🧢 **Club Kit** browser extension (Manifest V3, Chrome/Edge/Brave/Firefox). `kit.js` is the dashboard and tabs, `radio.js` SmallBall Radio, `game-audio.js` + `audio.js` SmallBall Audio (the game player's own sound), `rotate.js` Rotate Bench, `builder.js` builder tools, `skins.js` + `trainer-bridge.js` stadium skins, `alerts-bg.js` background 🔔 Hill alerts, `po3-*.js` PlayerOptimizer III by Jon2s, `kokoro/` the radio's optional Enhanced voices. `README.txt` is the user guide that ships inside the zip. | Content scripts on play.smallball.com |
 | `club-kit/phone/` | 📱 Club Kit phone edition (one userscript) | Userscripts / Tampermonkey; updates itself from `downloads/` |
 | `club-kit/ipad/` | 📱 Club Kit iPad edition (one userscript) | Same as phone |
 | `broadcast-kit/` | 📺 **Multiview** extension (old name kept in the folder so updates unzip over the old folder). `tk.js` holds the radio booth that `club-kit/extension/radio.js` is built from. | Extension page |

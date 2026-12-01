@@ -220,6 +220,15 @@
   if (!["auto", "game", "league"].includes(R.mode)) R.mode = "auto";
   if (R.mute) { if (R.vol > 0) R.volBack = R.vol; R.vol = 0; } delete R.mute;   // (a 1.60 test build kept mute separately; mute is volume 0, as in 1.59.4)
   const VOL = () => (!(+R.vol > 0) ? 0 : Math.max(0.05, Math.min(1, +R.vol)));   // 0 is a true mute; otherwise the floor is 5%
+  // 🔊 SmallBall Audio (game-audio.js) lowers the game while a line is actually playing, if it's on and set to.
+  // "on" carries how long the line should last, so the game comes back up even if an "off" never arrives.
+  let ducking = false;
+  function duck(on, ms) {
+    if (on && !(VOL() > 0)) on = false;                    // the radio is muted: nothing to make room for
+    if (!on && !ducking) return;
+    ducking = on;
+    try { document.dispatchEvent(new CustomEvent("sbx-audio-duck", { detail: JSON.stringify({ on, ms: Math.round(ms || 0) }) })); } catch (_) {}
+  }
   // The Enhanced cast: one Kokoro voice per character by default. (Kokoro has no pitch control; the voices differ instead.)
   const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable", s: "bf_isabella" };
   const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92, s: 0.88 };
@@ -1032,8 +1041,8 @@
     u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = VOL();
     speaking = it; KEEP.push(u); if (KEEP.length > 30) KEEP.shift();
     let started = false;
-    const done = () => { if (speaking !== it) return; speaking = null; clearTimeout(rT); setTimeout(pump, it.who === "p" ? 120 : 280); };
-    u.onstart = () => { started = true; heard++; lastSpoke = Date.now(); lastErr = ""; fails = 0; };
+    const done = () => { if (speaking !== it) return; duck(false); speaking = null; clearTimeout(rT); setTimeout(pump, it.who === "p" ? 120 : 280); };
+    u.onstart = () => { started = true; heard++; lastSpoke = Date.now(); lastErr = ""; fails = 0; if (speaking === it) duck(true, 3000 + it.text.length * 95); };
     u.onend = () => { lastSpoke = Date.now(); done(); };
     u.onerror = (e) => { const er = (e && e.error) || "error"; if (er !== "interrupted" && er !== "canceled") { lastErr = er; if (v) BADV.add(v.name); if (++fails >= 4) speechDown = true; else if (!it.retry) { it.retry = 1; RQ.unshift(it); } } done(); paintDiag(); };
     clearTimeout(rT); rT = setTimeout(done, 3000 + it.text.length * 95);   // Chrome sometimes never fires onend
@@ -1063,6 +1072,7 @@
   function hush() {
     if (speaking && speaking.kT) clearTimeout(speaking.kT);
     RQ.length = 0; speaking = null; clearTimeout(rT); cutAt = Date.now(); try { speechSynthesis.cancel(); } catch (_) {}
+    duck(false);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; }   // Enhanced voices: stop the line mid-word
   }
 
@@ -1238,7 +1248,7 @@
   function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe" }); else kFrame(); }
   function kStop() {   // unload the engine and free its memory (the downloads and saved clips stay)
     clearTimeout(K.helloT);
-    if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; }
+    if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; duck(false); }
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
     kSend({ t: "bye" });   // unloaded on purpose: the voice host lets the engine go too (a page load doesn't say bye)
     { const pt = K.port, fr = K.frame; if (pt) pt.onmessage = null; setTimeout(() => { try { pt && pt.close(); } catch (_) {} if (fr) fr.remove(); }, 300); }   // (a moment for the bye to arrive)
@@ -1428,9 +1438,9 @@
       const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf; gn.gain.value = VOL(); K.gn = gn;
       src.connect(gn).connect(ac.destination);
       it.kSrc = src; K.src = src;
-      src.onended = () => { if (K.src === src) K.src = null; lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; setTimeout(pump, it.who === "p" ? 120 : 280); };
+      src.onended = () => { if (K.src === src) { K.src = null; duck(false); } lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; setTimeout(pump, it.who === "p" ? 120 : 280); };
       if (it.on) { try { it.on(); } catch (_) {} }
-      src.start(); heard++; lastSpoke = Date.now();
+      src.start(); heard++; lastSpoke = Date.now(); duck(true, buf.duration * 1000);
     } catch (e) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); K.err = String(e.message || e); return pump(); }
     const nmw = who2name(it.who, it.g), said = it.cap || it.text;
     if (!it.cont) {   // the second half of a split line is already on the caption

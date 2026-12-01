@@ -1335,7 +1335,7 @@
         <li><b>Final:</b> the final score and a sign-off.</li>
         <li><b>Play-by-play style</b> calls more of the game and talks less. <b>Mack</b> is a shameless home-team homer, or play it down the middle.</li>
       </ol></details>
-      <p class="note">The players' crowd noise is the Crowd button inside the player.</p>`;
+      <p class="note">Each tile's own game sound (crowd, bat, umpire) is the Sound button inside that tile. SmallBall no longer shows a separate Crowd button.</p>`;
     paintDiag();
   }
   function radioToggle() {

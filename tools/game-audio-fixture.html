@@ -1,0 +1,88 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SmallBall player audio stand-in</title></head>
+<body>
+<!-- A stand-in for SmallBall's game player sound, for tools/game-audio-test.mjs. Its graph follows the real player's
+     audio engine as served on 1 Dec 2026 (one AudioContext built on the first click; white/pink/brown noise buffers;
+     compressor → master → speakers; crowd "near"/"far" buses behind crowd gates; reverb; organ; effects bus; 3 looping
+     "bedding" layers + 4 looping pink bands + a white cheer hiss; short sounds for voices, bat and the pitch whoosh;
+     rebuild = close + new context). ?variant=nobed builds the same graph with no looping coloured noise. -->
+<div id="playlog"><div class="ev"><span>T1</span>Ball</div></div>
+<script>
+(() => {
+  const V = new URLSearchParams(location.search).get("variant") || "";
+  const R = (a, b) => a + Math.random() * (b - a);
+  class Engine {
+    start() {
+      const E = window.AudioContext;
+      if (!this.ctx) this.build(E);
+      this.ctx.resume().catch(() => {});
+      if (!this.timer) this.timer = setInterval(() => this.tick(), 25);
+    }
+    buf(sec, fill) { const b = this.ctx.createBuffer(2, this.ctx.sampleRate * sec, this.ctx.sampleRate); for (let c = 0; c < 2; c++) fill(b.getChannelData(c)); return b; }
+    build(E) {
+      const t = this.ctx = new E();
+      this.bed = []; this.bedding = []; this.gates = [];
+      const norm = (L) => { let m = 0; for (const q of L) m = Math.max(m, Math.abs(q)); for (let i = 0; i < L.length; i++) L[i] /= m || 1; };
+      this.white = this.buf(4, (L) => { for (let i = 0; i < L.length; i++) L[i] = Math.random() * 2 - 1; });
+      this.pink = this.buf(4, (L) => { let N = 0, q = 0, z = 0, Vv = 0, Z = 0, ue = 0, Pe = 0; for (let O = 0; O < L.length; O++) { const U = Math.random() * 2 - 1; N = .99886 * N + U * .0555179; q = .99332 * q + U * .0750759; z = .969 * z + U * .153852; Vv = .8665 * Vv + U * .3104856; Z = .55 * Z + U * .5329522; ue = -.7616 * ue - U * .016898; L[O] = N + q + z + Vv + Z + ue + Pe + U * .5362; Pe = U * .115926; } norm(L); });
+      this.brown = this.buf(6, (L) => { let N = 0; for (let i = 0; i < L.length; i++) { N = (N + .02 * (Math.random() * 2 - 1)) / 1.02; L[i] = N; } norm(L); });
+      const s = t.createDynamicsCompressor(); s.threshold.value = -16; s.ratio.value = 4;
+      this.master = t.createGain(); this.master.gain.value = .8; s.connect(this.master); this.master.connect(t.destination);
+      this.analyser = t.createAnalyser(); this.master.connect(this.analyser);
+      const rev = t.createConvolver(); rev.buffer = this.buf(1, (L) => { for (let i = 0; i < L.length; i++) L[i] = (Math.random() * 2 - 1) * Math.exp(-6 * i / L.length); });
+      this.revIn = t.createGain(); this.wet = t.createGain(); this.wet.gain.value = .6; this.revIn.connect(rev); rev.connect(this.wet); this.wet.connect(s);
+      const gate = () => { const g = t.createGain(); g.gain.value = 1; this.gates.push(g); return g; };
+      this.near = t.createGain(); const l = gate(); this.near.connect(l); l.connect(s);
+      this.far = t.createGain(); const u = gate(), h = t.createBiquadFilter(); h.type = "lowpass"; h.frequency.value = 2800; const d = t.createGain(); d.gain.value = .55; this.far.connect(u).connect(h); h.connect(d).connect(s); h.connect(this.revIn);
+      this.organIn = t.createGain(); const m = gate(); const osc = t.createOscillator(); osc.frequency.value = 5.8; const og = t.createGain(); og.gain.value = .15; osc.connect(og).connect(this.organIn.gain); osc.start(); this.organIn.connect(m).connect(s);
+      this.sfx = t.createGain(); this.sfx.gain.value = .9; this.sfx.connect(s);
+      // test taps (the real player has none): crowd buses and effects bus, before the compressor
+      this.tapFar = t.createAnalyser(); this.tapFar.fftSize = 2048; this.far.connect(this.tapFar);
+      this.tapSfx = t.createAnalyser(); this.tapSfx.fftSize = 2048; this.sfx.connect(this.tapSfx);
+      const bedBuf = (b) => (V === "nobed" ? this.white : b);
+      [[this.brown, "lowpass", 420, .7], [this.pink, "bandpass", 850, .6], [this.pink, "bandpass", 1700, .9]].forEach(([L, N, q, z], i) => {
+        const Z = t.createBufferSource(); Z.buffer = bedBuf(L); Z.loop = V !== "nobed";
+        const ue = t.createBiquadFilter(); ue.type = N; ue.frequency.value = q; ue.Q.value = z;
+        const Pe = t.createGain(); Pe.gain.value = 0; Z.connect(ue).connect(Pe).connect(this.far); Z.start(0, Math.random() * 3);
+        this.bedding.push({ g: Pe, w: [1, .55, .25][i] });
+      });
+      [[330, 1.1], [700, 1.2], [1400, 1.3], [2600, 1.4]].forEach(([L, N], q) => {
+        const z = t.createBufferSource(); z.buffer = bedBuf(this.pink); z.loop = V !== "nobed";
+        const Vf = t.createBiquadFilter(); Vf.type = "bandpass"; Vf.frequency.value = L; Vf.Q.value = N;
+        const Z = t.createGain(); Z.gain.value = 0; const p = t.createStereoPanner(); p.pan.value = [-.4, .3, -.2, .4][q];
+        z.connect(Vf).connect(Z).connect(p).connect(this.far); z.start(0, Math.random() * 3);
+        this.bed.push({ g: Z, bp: Vf });
+      });
+      const I = t.createBufferSource(); I.buffer = this.white; I.loop = true;
+      const M = t.createBiquadFilter(); M.type = "bandpass"; M.frequency.value = 2300; M.Q.value = .8;
+      this.hiss = t.createGain(); this.hiss.gain.value = 0; I.connect(M).connect(this.hiss).connect(this.near); I.start();
+      this.built = true;
+    }
+    glide(p, v, tau) { const n = this.ctx.currentTime; p.cancelScheduledValues(n); p.setTargetAtTime(v, n, tau); }
+    tick() {
+      if (!this.ctx || (this.n = (this.n || 0) + 1) % 4) return;
+      this.bedding.forEach((T) => this.glide(T.g.gain, .5 * .7 * T.w * .6 * R(.85, 1.15), .9));
+      this.bed.forEach((T, A) => this.glide(T.g.gain, .5 * [.9, .75, .45, .22][A] * .2 * R(.75, 1.25), .18));
+      if (this.quiet) return;
+      if (this.n % 40 === 0) this.bat();
+      if (this.n % 8 === 0) this.voice();
+    }
+    shot(dest, len, gain, loop) {
+      const t = this.ctx, n = t.currentTime + .01, s = t.createBufferSource(); s.buffer = this.white; s.loop = !!loop;
+      const f = t.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1200;
+      const g = t.createGain(); g.gain.setValueAtTime(gain, n); g.gain.exponentialRampToValueAtTime(.001, n + len);
+      s.connect(f).connect(g).connect(dest); s.onended = () => { s.disconnect(); f.disconnect(); g.disconnect(); }; s.start(n); s.stop(n + len + .02);
+    }
+    bat() { this.shot(this.sfx, .12, .9); }
+    voice() { this.shot(this.far, .3, .4); }
+    whoosh() { this.shot(this.sfx, .4, .3, true); }
+    newGame() { this.whoosh(); }
+    rebuild() { try { this.ctx.close(); } catch (_) {} this.ctx = null; this.build(window.AudioContext); this.ctx.resume().catch(() => {}); }
+  }
+  const eng = new Engine();
+  window.__fx = eng;    // the real player keeps its engine private; the stand-in exposes it so the test can drive it
+  const go = () => eng.start();
+  window.addEventListener("pointerdown", go, { capture: true }); window.addEventListener("keydown", go, { capture: true });
+})();
+</script>
+</body></html>

@@ -74,6 +74,22 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   It's the same booth as the Broadcast Kit's radio and shares its settings (the Standard voices for Mack and
   Dewey included); when the Broadcast window is open, the Broadcast Kit has the microphone. Turn the button off in ⚙ under Features.
 
+🔊 SMALLBALL AUDIO (new in 1.61.0, computer editions)
+  The game player's own sound, your way. Open ⚙ Club Kit settings → 🔊 SmallBall Audio.
+  - Original (the default) leaves the game's sound exactly as SmallBall made it.
+  - Custom mix: then reload the game page once. You get:
+    🔊 Game volume: everything the game plays, separate from the Radio's volume.
+    🌬️ Crowd noise: the steady background whoosh under the crowd. Turn it down, or to 0 to switch it off.
+       The bat, the catcher's mitt, the pitch and swing, the umpire, the cheers, chants and claps, the organ
+       and the stadium's echo all stay.
+    📻 Lower the game while SmallBall Radio is talking (on by default): the game drops to about a third
+       while Mack and Dewey are speaking, Standard or Enhanced voices, and comes back up smoothly after.
+    ↺ Restore defaults puts the sliders back to 100% and the Radio option back on.
+  The player's Sound / Muted button still works as always. SmallBall hides the player's own Crowd button now,
+  so Crowd noise here is the way to quiet it. Nothing is sent anywhere; it only changes volumes in your browser.
+  If a SmallBall update changes how its crowd is made, the settings page says so and the kit leaves the game's
+  sound completely alone until the kit is updated.
+
 🎙️ ENHANCED RADIO VOICES: STEP BY STEP (computer editions)
   Enhanced voices give Mack, Dewey, Synthia Small and the three guests natural, human-sounding voices instead of your
   browser's built-in ones. They're free, need no account and nothing to install, and they're made right on

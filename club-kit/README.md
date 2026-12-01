@@ -14,6 +14,34 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 `extension/radio.js` is built from the Broadcast Kit's radio booth (`broadcast-kit/tk.js`), so both kits share one radio.
 The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engine frame, worker and vendored kokoro-js / ONNX Runtime Web); `extension/kokoro/README.md` has the design notes. They're Club Kit only for now.
 
+### SmallBall Audio: the game player's own sound (1.61.0)
+
+SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files);
+its crowd sits on a continuous "bed" of looping pink and brown noise bands, the whoosh players complain about.
+
+- `extension/game-audio.js` runs in the page (MAIN world, `document_start`, `/training*`, top frame only). With
+  `localStorage["sbx-audio"].mode !== "custom"` it returns at once and touches nothing. With Custom mix it replaces
+  `window.AudioContext` with a subclass (the player looks it up when its sound starts) and wraps
+  `AudioNode.prototype.connect/disconnect`:
+  - every connection to a context's `destination` goes through a per-context "game" gain (volume and ducking);
+  - a looping buffer source created while the context is being built (same task as the constructor), wired straight
+    into a `BiquadFilterNode`, whose buffer is coloured noise (lag-1 autocorrelation > 0.3: pink ≈ 0.84,
+    brown ≈ 0.98, white ≈ 0) is a crowd-bed layer and gets its own gain in front of its filter. The white-noise
+    cheer hiss is left alone. Fewer than 3 layers → the context isn't treated as the game's and stays at 100%.
+  - No minified names are used. `close()` drops a context, so the player's rebuild (close + new context) starts
+    fresh; nothing is added per game.
+  - Audio made by the kit itself (radio.js, the Enhanced voice frame) lives in the content-script world or an
+    extension frame, which have their own Web Audio classes, so it never passes through these hooks.
+- `extension/audio.js` (isolated world, every page) paints ⚙ settings → 🔊 SmallBall Audio: `kit.js` draws
+  `<div data-sbx-audio>` in an `ss-audio` section only when `audio.js` has set `data-sbx-audio-ui` on `<html>`,
+  then fires `sbx-audio-settings`. Changes go to the page with `sbx-audio-set` (JSON string detail); the page
+  reports back in `<html data-sbx-audio>` + `sbx-audio-status`; `sbx-audio-ask` asks for a meter snapshot (bed and
+  hiss gain values as the player sets them, crowd sounds started per second).
+- Ducking: `radio.js` sends `sbx-audio-duck` `{on, ms}` when a line actually starts (Standard `onstart`, Enhanced
+  `src.start()`) and `{on:false}` when it ends, errors, is cut off (`hush`) or the engine stops. The page lowers the
+  game bus to 35% (τ 0.15 s), restores it 350 ms after the last line (τ 0.6 s), and always restores after the
+  line's expected length + 1.5 s if no "off" arrives. A muted radio doesn't duck.
+
 ### SmallBall Radio as a network (1.60.0)
 
 `radio.js` runs on every play.smallball.com page, not only the game player. Its pieces:
