@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.90.0";   // filled in by the build
+  const KIT_VERSION = "1.90.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2173,6 +2173,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.90.1", d: "Dec 1", items: ["💪 Hitting Derby: hard hits are worth +10 (was +2) and get called out: \"💪 HARD HIT\" on the scoreboard and \"HARD +N\" over the field. Derby Leaders and its Share post count each man's hard hits."] },
     { v: "1.90.0", d: "Dec 1", items: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."], mob: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card and the Send bar for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."] },
     { v: "1.89.0", d: "Dec 1", items: ["🌙 Train in Background also makes up the time when the browser froze the trainer tab anyway: the minutes you were away are played back when you return (up to an hour, under SmallBall's training limit)."], mob: ["🌙 <b>Train in Background</b> and ⏩ <b>Trainer Speed</b> now work on phones and iPads. Your phone puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says \"Catching up\"). Same TP, same gains.", "📌 Pin a man from the Send bar: tap him, then 📌 Pin (a magnet won't move him). 📍 Clear unpins everyone."], ipad: ["🌙 <b>Train in Background</b> and ⏩ <b>Trainer Speed</b> now work on the iPad. Safari puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says \"Catching up\"). Same TP, same gains."] },
     { v: "1.88.1", d: "Dec 1", items: [], mob: [], phone: ["🧢 Phones: the chips under a club's name (ID, stars, star rank, league, owner…) now wrap onto as many rows as they need, so you see them all without sliding sideways."] },
