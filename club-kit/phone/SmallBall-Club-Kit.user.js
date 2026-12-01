@@ -839,6 +839,13 @@ const SBX_MOBILE = true;
       html.sbx-m .teamhead .th-side { margin-top: 10px !important; }
       html.sbx-m .teamhead .record { display: flex !important; gap: 10px !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
       html.sbx-m .teamhead .record > div b, html.sbx-m .teamhead .record > div strong { font-size: 24px !important; }
+      /* team page section tabs stack at the bottom too: team bar, then the tabs, then the chips */
+      html.sbx-tsec-on #sbx-tsec { position: fixed !important; left: 0; right: 0; top: auto !important; bottom: 0; margin: 0 !important; padding: 6px 8px !important; background: rgba(9,14,26,.97) !important; border-top: 1px solid #1e293b; z-index: 2147482991 !important; box-shadow: 0 -4px 12px rgba(0,0,0,.3); }
+      html.sbx-tsec-on.sbx-tbar-on #sbx-tsec { bottom: calc(68px + env(safe-area-inset-bottom, 0px)); }
+      html.sbx-tsec-on.sbx-appbar #sbx-live { bottom: calc(58px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tsec-on.sbx-tbar-on.sbx-appbar #sbx-live { bottom: calc(124px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tsec-on.sbx-tbar-on body { padding-bottom: calc(128px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tsec-on.sbx-tbar-on #sbx-mdock { bottom: calc(128px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
       #sbx-tsec { position: sticky; top: 0; z-index: 40; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 2px; margin: 4px 0 6px; background: var(--bg, #0c1222); }
       #sbx-tsec::-webkit-scrollbar { display: none; }
       #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
@@ -8746,7 +8753,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function tsecSet(k) { try { localStorage.setItem(TSEC_KEY, k); } catch (_) {} if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
   function teamSections() {
     const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
-    if (!MOBILE || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.getElementById("sbx-tsec")?.remove(); return; }
+    if (!MOBILE || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); return; }
+    document.documentElement.classList.add("sbx-tsec-on");
     const keyOf = (t) => /squad/i.test(t) ? "squad" : /games/i.test(t) ? "games" : /lineup/i.test(t) ? "lineup" : /stadium/i.test(t) ? "parks" : /inventory/i.test(t) ? "inv" : /achievement/i.test(t) ? "ach" : /setting/i.test(t) ? "set" : "";
     let cur = "", have = new Set();
     [...main.children].forEach((c) => {
@@ -8756,7 +8764,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     });
     let bar = document.getElementById("sbx-tsec");
     if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
-      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const top = bar.getBoundingClientRect().top + window.scrollY - 4; if (window.scrollY > top) window.scrollTo({ top }); }); }
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
     let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
     const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
