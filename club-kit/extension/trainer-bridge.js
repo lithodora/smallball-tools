@@ -691,7 +691,7 @@
     put(head + row + flash);
     if (!FUN.lbAt || Date.now() - FUN.lbAt > 400) { FUN.lbAt = Date.now(); derbyBoard(D, host); }
   }
-  // 🏆 Derby Leaders: this practice's leaderboard, always on the field (top right; bottom left on a narrow field),
+  // 🏆 Derby Leaders: this practice's leaderboard, always on the field (bottom right, under the rest area),
   // with 📋 Share (copies it for Discord) and ↺ New derby. Only this practice: nothing is kept long term here.
   function derbyRows() {
     return [...FUN.sess.values()].filter((x) => x.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || b.rpts - a.rpts || b.pts - a.pts);
@@ -724,7 +724,7 @@
     }
     if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
     const narrow = host.clientWidth < 760;
-    el.style.cssText = "position:absolute;z-index:40;" + (narrow ? "left:6px;bottom:6px;width:min(250px,60%);font-size:10.5px" : "right:8px;top:8px;width:250px;font-size:11.5px") +
+    el.style.cssText = "position:absolute;z-index:45;" + (narrow ? "right:6px;bottom:6px;width:min(250px,60%);font-size:10.5px" : "right:8px;bottom:8px;width:250px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
       ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
     const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
     const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";

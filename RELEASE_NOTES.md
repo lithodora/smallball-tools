@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.87.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.87.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.87.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.87.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.87.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.87.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (34) · Club Kit 1.87.2
+- 🏆 **Derby Leaders moved:** the board sits at the bottom right of the field, under the rest area, so the Asst. Trainer no longer covers it. (Club Kit 1.87.2)
 
 ## December 1, 2026 (33) · Club Kit 1.87.1
 - 🎯 **Hitting Derby, deep rings:** three new rings behind the outfielders for big points: deep left 60, deep center 80, deep right 60 (a bullseye doubles them). (Club Kit 1.87.1)
