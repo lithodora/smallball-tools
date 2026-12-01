@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.75.5
+// @version      1.75.6
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -1348,6 +1348,18 @@ const SBX_TABLET = true;
       #sbx-dash-head button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
       span.kit.sbx-kithide { display: none !important; }
+      /* 🧢 Team page header: the logo leads; the big star badge and flags step aside, the facts get smaller */
+      .teamhead h1 img.flag.big, .teamhead h1 img.starbadge.head { display: none !important; }
+      .teamhead .facts a.fact:has(img.flag), .teamhead .facts .fact:has(> img.flag) { display: none !important; }
+      html:not(.sbx-m) .teamhead h1 { display: flex !important; align-items: center; gap: 20px; line-height: 1.02; }
+      html:not(.sbx-m) .teamhead h1 img.sbx-logo-head { width: 128px !important; height: 128px !important; margin: 0 !important; flex: none; filter: drop-shadow(0 6px 14px rgba(0,0,0,.45)); }
+      html:not(.sbx-m) .teamhead h1 .sbx-kitbig { width: 104px !important; height: 104px !important; margin: 0 !important; }
+      html:not(.sbx-m) .teamhead .facts { gap: 6px !important; margin-top: 10px !important; }
+      html:not(.sbx-m) .teamhead .facts .fact { font-size: 12.5px !important; padding: 4px 10px !important; min-height: 0 !important; }
+      html:not(.sbx-m) .teamhead .facts .fact .stars { font-size: 11px !important; }
+      html:not(.sbx-m) #sbx-logo-ctl { margin: 6px 0 0 !important; opacity: .75; transition: opacity .15s; }
+      html:not(.sbx-m) #sbx-logo-ctl:hover, html:not(.sbx-m) #sbx-logo-ctl:focus-within { opacity: 1; }
+      html:not(.sbx-m) #sbx-logo-ctl > button { font-size: 11.5px !important; }
       #sbx-logo-ctl .sbx-lhint { flex-basis: 100%; font-size: 11.5px; opacity: .75; margin-top: 4px; }
       #sbx-logo-ctl { flex-wrap: wrap; }
       #sbx-logo-ctl .sbx-ltips { flex-basis: 100%; margin-top: 4px; font-size: 12px; }

@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧢 **Computer team page header, logo first (1.75.6):** the club's logo sits big beside its name (the team-color badge stands in when there's no logo). The big star badge and the flags step aside, the facts row is smaller, and the logo buttons sit quietly under it until you point at them.
 ## December 1, 2026 (6) · Club Kit 1.75.5
 
 - 📱 **Fixed: stuck on a player's highlights (1.75.5):** on a phone, SmallBall's pop-ups (a player's career and highlights, and the like) now sit above the kit's bars, so their × shows, and a big **✕ Close** button at the bottom always gets you out.
