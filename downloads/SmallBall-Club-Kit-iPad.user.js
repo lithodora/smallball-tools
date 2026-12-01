@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.87.1
+// @version      1.87.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.87.1";   // filled in by the build
+  const KIT_VERSION = "1.87.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2255,6 +2255,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.87.2", d: "Dec 1", items: ["🏆 The Derby Leaders board moves to the bottom right of the field, under the rest area, so the Asst. Trainer no longer covers it."] },
     { v: "1.87.1", d: "Dec 1", items: ["🎯 Hitting Derby: three deep rings behind the outfielders for big points: deep left 60, deep center 80, deep right 60 (bullseye still doubles)."] },
     { v: "1.87.0", d: "Dec 1", items: ["⚾ Hitting Derby: the further a fair ball goes, the more it counts (+1 for every 10 ft past 100 ft; the last ball shows its distance).", "🏆 <b>Derby Leaders</b> board right on the field: this practice's men by best round, with the round they're on, home runs and longest ball. 📋 Share copies it for Discord; ↺ New derby starts over. Fold it with ▾."] },
     { v: "1.86.0", d: "Dec 1", items: ["🧰 The trainer's Club Kit buttons have their own tidy row under SmallBall's, in three groups: Drill (🚫 Don't Chase Balls · 🪑 Replaced Man Rests · ⚾ Keep Player at Pitcher), Clock (⏩ Speed · 🌙 Train in Background) and Fun (🎮 Fun mode). They no longer shuffle around.", "⚾ Fun mode is now the <b>Hitting Derby</b>: a big scoreboard over the field (at bat, round score, swing dots, average, club best) and a HITTING DERBY banner on the center-field wall."] },
@@ -11768,7 +11769,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     put(head + row + flash);
     if (!FUN.lbAt || Date.now() - FUN.lbAt > 400) { FUN.lbAt = Date.now(); derbyBoard(D, host); }
   }
-  // 🏆 Derby Leaders: this practice's leaderboard, always on the field (top right; bottom left on a narrow field),
+  // 🏆 Derby Leaders: this practice's leaderboard, always on the field (bottom right, under the rest area),
   // with 📋 Share (copies it for Discord) and ↺ New derby. Only this practice: nothing is kept long term here.
   function derbyRows() {
     return [...FUN.sess.values()].filter((x) => x.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || b.rpts - a.rpts || b.pts - a.pts);
@@ -11801,7 +11802,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     }
     if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
     const narrow = host.clientWidth < 760;
-    el.style.cssText = "position:absolute;z-index:40;" + (narrow ? "left:6px;bottom:6px;width:min(250px,60%);font-size:10.5px" : "right:8px;top:8px;width:250px;font-size:11.5px") +
+    el.style.cssText = "position:absolute;z-index:45;" + (narrow ? "right:6px;bottom:6px;width:min(250px,60%);font-size:10.5px" : "right:8px;bottom:8px;width:250px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
       ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
     const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
     const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
