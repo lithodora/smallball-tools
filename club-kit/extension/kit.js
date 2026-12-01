@@ -732,6 +732,16 @@
       html.sbx-m main .posgrid > label { gap: 4px !important; min-width: 0; font-size: 11px !important; }
       html.sbx-m main .posgrid > label > :not(select) { flex: none; min-width: 18px; font-size: 10.5px !important; }
       html.sbx-m main select.sel { flex: 1 1 auto; min-width: 0 !important; width: 100% !important; font-size: 11.5px !important; letter-spacing: -.1px; padding: 6px 16px 6px 6px !important; background-position: right 4px center !important; text-overflow: ellipsis; }
+      /* 📱 Games "Summary / Last 10" on a phone: stat tiles and a bold W/L strip */
+      html.sbx-m .sbx-gsum { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px !important; padding: 10px !important; border-radius: 14px; background: var(--panel, #141c31); border: 1px solid var(--line, #263248); }
+      html.sbx-m .sbx-gsum > .it { display: flex !important; flex-direction: column-reverse; align-items: flex-start; gap: 2px; padding: 8px 9px !important; margin: 0 !important; border-radius: 10px; background: rgba(255,255,255,.05); min-width: 0; }
+      html.sbx-m .sbx-gsum > .it > b { font: 800 17px/1.05 "Big Shoulders Display", Anton, system-ui, sans-serif; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+      html.sbx-m .sbx-gsum > .it > .k { font: 700 9.5px/1.2 system-ui, sans-serif; text-transform: uppercase; letter-spacing: .5px; opacity: .65; }
+      html.sbx-m .sbx-gsum > .it.gonly { grid-column: 1 / -1; flex-direction: row; padding: 0 2px !important; background: none; font-size: 11px; opacity: .7; }
+      html.sbx-m .sbx-gsum > .chips { grid-column: 1 / -1; display: grid !important; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px !important; margin-top: 2px; }
+      html.sbx-m .sbx-gsum > .chips i { width: auto !important; height: 30px !important; border-radius: 8px !important; font-size: 13px !important; }
+      html.sbx-m .sbx-gsum > .chips i.w { background: rgba(22,163,74,.28) !important; color: #4ade80 !important; box-shadow: inset 0 0 0 1px rgba(74,222,128,.35); }
+      html.sbx-m .sbx-gsum > .chips i.l { background: rgba(220,38,38,.22) !important; color: #f87171 !important; box-shadow: inset 0 0 0 1px rgba(248,113,113,.3); }
       /* 📱 Games page: SmallBall's own game choices, same look, sized for a phone */
       html.sbx-m .gp-top { gap: 8px !important; margin-bottom: 8px !important; }
       html.sbx-m .gp-top .lede { display: none !important; }
