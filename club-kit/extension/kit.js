@@ -323,6 +323,17 @@
   // 🎨 The Logo Maker (on the SmallBall ToolKits site) opens in a new tab with your club's name and colors; its
   // "Use for my club" sends the finished picture back here, and the 📤 Share button takes it from there.
   const LOGO_MAKER = "https://slipnsliders.github.io/smallball-tools/logos/maker/", MAKER_ORIGIN = "https://slipnsliders.github.io";
+  // 📋 A ready-to-paste image prompt (ChatGPT etc.) with the club's name and colors, tuned for a logo that reads tiny.
+  function aiLogoPrompt(name) {
+    const nm = String(name || "my club").replace(/\s*-XsT-\s*$/i, "").trim();
+    const hex = (c) => { const m = String(c || "").match(/\d+/g); return m && m.length >= 3 ? "#" + m.slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("") : ""; };
+    const k = document.querySelector(".teamhead span.kit"), cs = k ? [...new Set([...k.querySelectorAll("i")].map((i) => hex(getComputedStyle(i).backgroundColor)).filter(Boolean))] : [];
+    return "Design a logo for a baseball club called \"" + nm + "\". " +
+      "Make it a bold, simple sports emblem: one strong central image that fits the name (a mascot or symbol), inside a circle or shield shape" + (cs.length ? ", using the team colors " + cs.join(" and ") + " plus white" : ", with 2 or 3 strong team colors") + ". " +
+      "Flat vector style, thick clean outlines, high contrast, no gradients or tiny details, so it still reads at 24 pixels wide. " +
+      "Keep text to the club's initials at most, or no text. Center it with a little padding on a plain white background. Square image, 1024×1024. " +
+      "It must be original: don't copy or imitate any real team's logo.";
+  }
   function openLogoMaker(id, name) {
     const hex = (c) => { const m = String(c || "").match(/\d+/g); return m && m.length >= 3 ? "#" + m.slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("") : ""; };
     const k = document.querySelector(".teamhead span.kit"), cs = k ? [...k.querySelectorAll("i")].map((i) => hex(getComputedStyle(i).backgroundColor)).filter(Boolean) : [];
@@ -1215,6 +1226,12 @@
       span.kit.sbx-kithide { display: none !important; }
       #sbx-logo-ctl .sbx-lhint { flex-basis: 100%; font-size: 11.5px; opacity: .75; margin-top: 4px; }
       #sbx-logo-ctl { flex-wrap: wrap; }
+      #sbx-logo-ctl .sbx-ltips { flex-basis: 100%; margin-top: 4px; font-size: 12px; }
+      #sbx-logo-ctl .sbx-ltips summary { cursor: pointer; font-weight: 700; opacity: .85; }
+      #sbx-logo-ctl .sbx-ltips ul { margin: 6px 0 8px 18px; padding: 0; line-height: 1.45; }
+      #sbx-logo-ctl .sbx-ltips button { margin: 0; }
+      #sbx-logo-ctl .sbx-aiprompt { display: block; width: 100%; min-height: 110px; margin-top: 6px; font: 12px/1.4 system-ui, sans-serif; border-radius: 8px; }
+      #sbx-logo-ctl .sbx-aiprompt[hidden] { display: none; }
       #sbx-logo-ctl .sbx-share-cta { background: linear-gradient(135deg, #facc15, #f59e0b) !important; color: #1c1917 !important; border: 0 !important; font-weight: 900 !important; padding: 7px 14px !important; border-radius: 999px !important; box-shadow: 0 0 0 0 rgba(250,204,21,.6); animation: sbxSharePulse 1.8s ease-out infinite; }
       @keyframes sbxSharePulse { 0% { box-shadow: 0 0 0 0 rgba(250,204,21,.55); } 70% { box-shadow: 0 0 0 10px rgba(250,204,21,0); } 100% { box-shadow: 0 0 0 0 rgba(250,204,21,0); } }
       #sbx-logo-ctl .sbx-share-hint { color: #fde68a; opacity: .95; }
@@ -7138,7 +7155,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl = document.createElement("span");
       ctl.id = "sbx-logo-ctl";
       ctl.dataset.club = ctlKey;
-      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger) or pick a stock one.</span>'}${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
+      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger), make one in 🎨 Logo maker, or tap ⚡ Quick logo.</span>'}<details class="sbx-ltips"><summary>💡 What makes a good logo</summary><ul><li><b>Square</b>, 256×256 or bigger (512 is great). PNG.</li><li><b>See-through or plain white background</b>; the kit clears white for you.</li><li><b>One bold shape</b> that fills the frame: a mascot, an emblem or 1 to 3 letters.</li><li><b>2 or 3 colors</b>, ideally your team colors, with strong contrast.</li><li><b>Few or no small words.</b> It shows as small as a letter next to club names, so test it squinting.</li><li>Your own art, or art you have the rights to: no pro team logos.</li></ul><button type="button" data-act="aiprompt">📋 Copy a ChatGPT prompt for this club</button><textarea class="sbx-aiprompt" readonly hidden></textarea></details>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
@@ -7151,6 +7168,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       };
       ctl.querySelector('[data-act="set"]').onclick = () => file.click();
       ctl.querySelector('[data-act="maker"]').onclick = () => openLogoMaker(id, h1.textContent.trim());
+      const aip = ctl.querySelector('[data-act="aiprompt"]');
+      if (aip) aip.onclick = async () => {
+        const txt = aiLogoPrompt(h1.textContent.trim()), ta = ctl.querySelector(".sbx-aiprompt");
+        try { await navigator.clipboard.writeText(txt); aip.textContent = "✅ Copied. Paste it into ChatGPT"; }
+        catch (_) { if (ta) { ta.hidden = false; ta.value = txt; ta.focus(); ta.select(); } aip.textContent = "Select the text below and copy it"; }
+      };
       const stk = ctl.querySelector('[data-act="stock"]');
       if (stk) stk.onclick = () => {
         let p = document.getElementById("sbx-stock"); if (p) { p.remove(); return; }
