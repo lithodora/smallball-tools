@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.6 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.6 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.6 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.7 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.7 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.7 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 9) · Club Kit 1.74.7
 
 - 🖼️ **Logo tips (1.74.7):** the logo pop-up and walk-through now say what works best: a square picture, 256×256 or bigger (512×512 is great), PNG with a see-through or white background, logo filling the frame. On iPhone, pick Photo Library.
 ## December 1, 2026 (overnight 8) · Club Kit 1.74.6
