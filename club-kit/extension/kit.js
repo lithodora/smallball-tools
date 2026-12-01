@@ -350,7 +350,7 @@
   // 📱 SmallBall's pop-ups (a player's career and highlights, …) sit above the kit's bars on a phone, and a big
   // ✕ Close pill at the bottom always gets you out, even if the pop-up's own × scrolled away.
   function dlgClose() {
-    const g = document.getElementById("dlg"), open = !!(g && g.classList.contains("on") && g.offsetParent !== null);
+    const g = document.getElementById("dlg"), open = !!(g && g.classList.contains("on") && getComputedStyle(g).display !== "none");
     document.documentElement.classList.toggle("sbx-dlg-open", open);
     let x = document.getElementById("sbx-dlgx");
     if (!open) { x?.remove(); return; }
