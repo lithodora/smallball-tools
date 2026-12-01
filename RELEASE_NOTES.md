@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Fixed: stuck on a player's highlights (1.75.5):** on a phone, SmallBall's pop-ups (a player's career and highlights, and the like) now sit above the kit's bars, so their × shows, and a big **✕ Close** button at the bottom always gets you out.
 ## December 1, 2026 (5) · Club Kit 1.75.4
 
 - 💡 **Logo tips and an AI prompt (1.75.4):** by the logo buttons on your club page, **💡 What makes a good logo** lists what works (square, 256px+, plain or see-through background, one bold shape, 2 or 3 colors, few words, nothing copied from a real team), and **📋 Copy a ChatGPT prompt for this club** copies a ready-made prompt with your club's name and colors.
