@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.84.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.84.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.84.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.84.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.84.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.84.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 · Club Kit 1.84.1
+- 🔍 **Trainer size on phones:** a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your phone, the same way a pinch zooms, so taps on the field still land where your finger is. Drag the slider (50–150%) or tap **⤢ Fit my screen**. Remembered on the phone; 100% puts it back. (Computers and iPads have ⤢ Fit.) (Club Kit 1.84.1)
 
 ## December 1, 2026 (29) · Club Kit 1.84.0
 - ⏩ **Trainer Speed is back**, like the old Deluxe Trainer: a button in the trainer steps through Rational · Silent film comedy · Businessman · Star Trek · Insane. Faster only uses your TP sooner; it doesn't buy more. It stays under SmallBall's own training limit (about 5 reps a second, shared by all your trainer tabs), so a pitcher-and-catcher drill can really fly while a full field tops out around 1.6×. Drops back to Rational when the team rests or you pick someone up or send him. Train too many clubs at once and a 🐢 nudge suggests easing off. Computer only. (Club Kit 1.84.0)
