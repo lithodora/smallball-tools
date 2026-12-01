@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.79.2
+// @version      1.80.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.79.2";   // filled in by the build
+  const KIT_VERSION = "1.80.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -165,14 +165,14 @@ const SBX_TABLET = true;
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["bgtrain", "🌙 Train in Background button in the trainer (computer): when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "🌙 Train in Background button in the trainer (computer): when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
+  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["skinbtn", "radio", "optimizer", "bgtrain"];   // bgtrain: Safari stops a page as soon as you switch away, so it can't work there
@@ -1972,7 +1972,7 @@ const SBX_TABLET = true;
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
-    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "trnlook", "alert"]],
+    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "trnlook", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
@@ -2137,6 +2137,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.80.0", d: "Dec 1", items: ["⏸ <b>One trainer per club</b>: if the same club's trainer is open in two tabs, only one trains. The newer tab pauses and shows a <b>Train here instead</b> button; when the training tab closes, the paused one takes over. Different clubs in different tabs train as before. Turn it off in ⚙ → 🏋️ Training.", "📌 <b>Pin everyone to start</b> (new option, off to start, ⚙ → 🏋️ Training): when a club's trainer opens, every man starts pinned, so a magnet won't move him and resting men stay resting. Unpin anyone with 📌 as usual."] },
     { v: "1.79.2", d: "Dec 1", items: ["🏋️ Fix: the Training link in SmallBall's top menu now opens the trainer for the club whose page you're on. It could open a different club when that club's trainer was already open in another tab."] },
     { v: "1.79.1", d: "Dec 1", items: ["🧹 A tidy-up pass on every page: the kit's My SBTC, Hill and Tournaments menu links stay on one line on narrower windows, and on windows under about 1180px wide the floating 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings buttons shrink to their icons (point at one for its full name) so they cover less of the page.", "🌙 The game player page gets your SmallBall look too: Dark mode carries over and its header no longer runs off the right edge on narrower windows.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Skills · Stats · Pitching switch and Good matches only on SmallBall's blue section headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number too: 11 V. Tiffin (was 1. Van Tiffin)."], ipad: ["🌙 The game player page gets your SmallBall look too: Dark mode carries over and its header no longer runs off the right edge on narrower windows.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Skills · Stats · Pitching switch and Good matches only on SmallBall's blue section headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number too: 11 V. Tiffin (was 1. Van Tiffin)."], mob: ["📱 Phones: the trainer's buttons (A-Bat, Field Balls, Don't Chase Balls…) sit on tidy rows instead of breaking words in half, and the trainer follows your Dark mode.", "📱 Phones: on the Squad heading, Skills · Stats · All · Pitching is one neat row with Good matches only under it.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Squad switches on SmallBall's blue headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number: 11 V. Tiffin (was 1. Van Tiffin)."] },
     { v: "1.79.0", d: "Dec 1", mob: [], items: ["🌙 <b>Train in Background</b>: a new button in the trainer, beside Don't Chase Balls. Turn it on and the drill you set up keeps going while the tab is hidden or the window is minimized (browsers normally freeze it), at the normal pace and quietly, until TP runs out. It never starts drills, moves men or finishes training. In Chrome, add play.smallball.com to Settings → Performance → \"Always keep these sites active\" so Memory Saver doesn't unload the tab."] },
@@ -9898,6 +9899,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => { const v = on("bumprest") ? "1" : "0"; if (localStorage.getItem("sbx-bumprest-btn") !== v) localStorage.setItem("sbx-bumprest-btn", v); });
       safe(() => { const v = on("keeprest") ? "1" : "0"; if (localStorage.getItem("sbx-keeprest") !== v) localStorage.setItem("sbx-keeprest", v); });
       safe(() => { const v = on("bgtrain") ? "1" : "0"; if (localStorage.getItem("sbx-bgtrain-btn") !== v) localStorage.setItem("sbx-bgtrain-btn", v); });
+      safe(() => { const v = on("onetab") ? "1" : "0"; if (localStorage.getItem("sbx-onetab") !== v) localStorage.setItem("sbx-onetab", v); });
+      safe(() => { const v = on("pinall") ? "1" : "0"; if (localStorage.getItem("sbx-pinall") !== v) localStorage.setItem("sbx-pinall", v); });
       safe(trnLook);
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
@@ -10972,7 +10975,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const bgOn = () => { try { return bgShown() && localStorage.getItem(BG.key) === "1"; } catch (_) { return false; } };
   function bgTick() {
     const now = performance.now(), D = window.smallballPractice;
-    if (document.visibilityState !== "hidden" || !bgOn() || !D || !D.active || !D.link || !D.field || typeof D.step !== "function") {
+    if (document.visibilityState !== "hidden" || !bgOn() || (typeof OT !== "undefined" && OT.paused) || !D || !D.active || !D.link || !D.field || typeof D.step !== "function") {
       if (BG.ran && document.visibilityState !== "hidden") { try { sessionStorage.setItem("sbx-bgtrain-last", JSON.stringify({ ms: Math.round(BG.ran), at: Date.now() })); } catch (_) {} BG.ran = 0; }
       BG.last = now; BG.acc = 0; return;
     }
@@ -11011,6 +11014,70 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   }
   setInterval(() => { try { bgButton(); bgTick(); } catch (_) {} }, 1000);
   document.addEventListener("visibilitychange", () => { try { bgTick(); bgButton(); } catch (_) {} });
+  // ⏸ One trainer per club (⚙ "onetab", on to start): if the same club's trainer is open in two tabs, only one of them
+  // trains, so a club can't train twice at once. The tab that was there first keeps going; the newer one pauses (the
+  // field freezes, nothing is sent) and offers "Train here instead", which hands training over and pauses the other.
+  // When the training tab closes, a paused tab takes over by itself. Different clubs in different tabs are untouched.
+  // Tabs check in every second over a BroadcastChannel, driven by a worker timer so hidden tabs keep checking in.
+  const OT = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), since: Date.now(), paused: false, peers: new Map(), ch: null, w: null, club: 0, wrapped: null };
+  const otOn = () => { try { return localStorage.getItem("sbx-onetab") !== "0"; } catch (_) { return true; } };
+  const otClub = (D) => { const n = Number(D && (D.teamId || 0)); if (n) return n; try { return Number(new URLSearchParams(location.search).get("team") || 0) || 0; } catch (_) { return 0; } };
+  function otWrap(D) {
+    if (!D || OT.wrapped === D || typeof D.step !== "function") return;
+    const step = D.step; OT.wrapped = D;
+    D.step = function (ms) { if (OT.paused) return; return step.call(this, ms); };   // SmallBall's frame loop and Train in Background both come through here
+  }
+  function otSend(t) { try { OT.ch && OT.ch.postMessage(Object.assign({ id: OT.id, club: OT.club, since: OT.since, owner: !OT.paused, at: Date.now() }, t || {})); } catch (_) {} }
+  function otOwnerElsewhere() {
+    const now = Date.now();
+    for (const [id, p] of OT.peers) {
+      if (now - p.at > 5000) { OT.peers.delete(id); continue; }
+      if (p.club === OT.club && p.owner && (p.since < OT.since || (p.since === OT.since && id < OT.id))) return p;
+    }
+    return null;
+  }
+  function otPaint() {
+    let b = document.getElementById("sbx-onetab");
+    if (!OT.paused) { if (b) b.remove(); return; }
+    const host = document.querySelector(".stage-wrap") || document.getElementById("stage") && document.getElementById("stage").parentElement;
+    if (!host) return;
+    if (!b) {
+      b = document.createElement("div"); b.id = "sbx-onetab";
+      b.style.cssText = "position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:40;max-width:min(92%,560px);background:rgba(15,26,58,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 14px;font:600 14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+      b.innerHTML = '<div>⏸ Paused: this club is training in another tab, so it doesn\'t train twice.</div><button type="button" style="margin:8px 0 4px;font:700 13px system-ui,-apple-system,Segoe UI,sans-serif;padding:6px 14px;border-radius:999px;border:0;background:#facc15;color:#1b1300;cursor:pointer">Train here instead</button><div style="font:400 11px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;opacity:.7">Turn this off in ⚙ Club Kit settings → 🏋️ Training.</div>';
+      b.querySelector("button").addEventListener("click", () => {
+        // become the oldest claim on this club, so every other tab steps aside and stays aside
+        let first = OT.since; for (const p of OT.peers.values()) if (p.club === OT.club && p.since < first) first = p.since;
+        OT.paused = false; OT.since = first - 1; otSend({ t: "take" }); otPaint();
+      });
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      host.appendChild(b);
+    }
+  }
+  function otTick() {
+    const D = trainer();
+    if (!D) { if (OT.paused) { OT.paused = false; otPaint(); } return; }
+    otWrap(D);
+    const club = otClub(D);
+    if (club !== OT.club) { OT.club = club; OT.since = Date.now(); }   // a club switch in this tab counts as opening it now
+    if (!otOn() || !club) { if (OT.paused) { OT.paused = false; otPaint(); } otSend({ t: "hb" }); return; }
+    const other = otOwnerElsewhere();
+    if (!OT.paused && other) OT.paused = true;          // someone had this club first: step aside
+    else if (OT.paused && !other) OT.paused = false;    // nobody is training it any more: take over
+    otSend({ t: "hb" }); otPaint();
+  }
+  try {
+    OT.ch = new BroadcastChannel("sbx-trainer");
+    OT.ch.onmessage = (e) => {
+      const m = e.data; if (!m || !m.id || m.id === OT.id) return;
+      if (m.t === "bye") { OT.peers.delete(m.id); return; }
+      OT.peers.set(m.id, { club: m.club, owner: !!m.owner, since: m.since, at: Date.now() });
+      if (m.t === "take" && m.club === OT.club && otOn()) { OT.paused = true; otPaint(); otSend({ t: "hb" }); }
+    };
+    addEventListener("pagehide", () => otSend({ t: "bye" }));
+    try { const u = URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},1000)"], { type: "text/javascript" })); OT.w = new Worker(u); OT.w.onmessage = () => { try { otTick(); } catch (_) {} }; } catch (_) { OT.w = null; }
+    setInterval(() => { try { otTick(); } catch (_) {} }, 1000);
+  } catch (_) {}
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
@@ -11054,4 +11121,19 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }
     window.postMessage({ sbxAtR: d.id, out }, "*");
   });
+  // 📌 Pin everyone to start (⚙ "pinall", off to start): the first time a club's trainer opens in this tab, every man on
+  // it is pinned (a magnet won't move him; a resting pinned man stays resting). Unpin anyone with 📌 as usual: the kit
+  // only does this once per club per tab, so your unpins stick. It only adds to the kit's own pin list.
+  setInterval(() => {
+    try {
+      if (localStorage.getItem("sbx-pinall") !== "1") return;
+      const D = trainer(); if (!D || !D.field) return;
+      const men = (D.field.men || []).filter((m) => m.pid != null && !m.gone); if (men.length < 9) return;
+      const club = Number(D.teamId || 0) || 0, flag = "sbx-pinall-done-" + club;
+      if (sessionStorage.getItem(flag)) return;
+      const s = new Set((JSON.parse(sessionStorage.getItem("sbx-at-pins") || "[]") || []).map(String));
+      for (const m of men) s.add(String(m.pid));
+      sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); sessionStorage.setItem(flag, "1");
+    } catch (_) {}
+  }, 1000);
 })();

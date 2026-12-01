@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.79.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.79.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.79.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.80.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.80.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.80.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (21) · Club Kit 1.80.0
+- ⏸ **One trainer per club**: if the same club's trainer is open in two tabs, only one trains. The newer tab pauses with a **Train here instead** button, and takes over by itself when the training tab closes. Different clubs in different tabs train as before. (On to start; turn it off in ⚙ → 🏋️ Training.)
+- 📌 **Pin everyone to start** (new option, off to start, ⚙ → 🏋️ Training): when a club's trainer opens, every man starts pinned, so a magnet won't move him and resting men stay resting. Unpin anyone with 📌. (Club Kit 1.80.0)
 
 ## December 1, 2026 (20) · Club Kit 1.79.2
 - 🏋️ **Fix: the Training link in SmallBall's top menu** now opens the trainer for the club whose page you're on. It could open a different club when that club's trainer was already open in another tab. (Club Kit 1.79.2)
