@@ -3,6 +3,7 @@
 // trainer you're using). The kit's buttons do exactly what your own drag-and-drop does, through the trainer's own
 // calls: pick a man up and set him down on a spot (SmallBall then swaps, rests or puts him on deck by its own rules),
 // or select him. It only acts when you press a kit button; it never plays, trains or saves anything by itself.
+// The one switch that changes the drill itself is 🚫 Don't Chase Balls (below), and only when you turn it on.
 (() => {
   const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const REST = { x: 160, y: 60 };   // inside SmallBall's rest area (foul ground past first base)
@@ -115,6 +116,71 @@
         if (!r || r.spot !== m.spot) PIN.rec.set(k, { spot: m.spot, x: m.x, y: m.y }); }
     }
   }, 100);
+  // 🚫 Don't Chase Balls: a switch beside SmallBall's A-Bat and Field Balls buttons. With it on, nobody runs after a
+  // batted ball: whoever SmallBall sends after it is called back to his spot, and the ball goes straight back to the
+  // pitcher, the same way SmallBall hands back a dead ball. The men skip the Running and Glove reps (and the fitness)
+  // that chasing costs. Only batting-practice balls: your Field Balls, fungoes, throws and catch play are left alone.
+  // You turn it on yourself; it's saved in localStorage "sbx-nochase" ("1" = on). The ⚙ switch "nochase" can hide it.
+  const NC = { key: "sbx-nochase" };
+  const ncShown = () => { try { return localStorage.getItem("sbx-nochase-btn") !== "0"; } catch (_) { return true; } };
+  const ncOn = () => { try { return ncShown() && localStorage.getItem(NC.key) === "1"; } catch (_) { return false; } };
+  function ncCallOff(f, b) {
+    const c = b.chaser; if (!c) return;
+    b.chaser = null;
+    if (c.doing && c.doing.kind === "move" && c.doing.then === "field") { try { f.goHome(c, false, "Don't Chase Balls is on"); } catch (_) {} }
+  }
+  function ncToMound(f, b) {
+    ncCallOff(f, b);
+    let p = null; try { p = f.at("P"); } catch (_) {}
+    const ok = p && p !== f.held && !p.sat && !p.gone && f.work(p) && p.doing && p.doing.kind !== "magnet" && f.balls.filter((x) => x.holder === p).length < 2;
+    if (ok) { b.loose = null; b.looseAt = undefined; b.holder = p; b.at = { x: p.x, y: p.y, z: 4 }; return true; }
+    try { return !!f.teleport(b); } catch (_) { return false; }   // no pitcher free: SmallBall's own dead-ball hand-off
+  }
+  function ncHook(f) {
+    const P = f && Object.getPrototypeOf(f);
+    if (!P || P.__sbxNoChase || typeof P.stepBall !== "function" || typeof P.hitBall !== "function") return;
+    P.__sbxNoChase = true;
+    const step = P.stepBall, hit = P.hitBall;
+    P.hitBall = function (b, ...more) {
+      const was = new Map((this.men || []).map((m) => [m, m.doing]));
+      const r = hit.call(this, b, ...more);
+      if (b && b.kind === "bp" && ncOn()) {
+        try {
+          ncCallOff(this, b);
+          // a homer sends an outfielder to the track without tying him to the ball, so call back anyone the hit sent running
+          for (const m of this.men || []) if (m.doing !== was.get(m) && m.doing && m.doing.kind === "move" && m.doing.then === "field") this.goHome(m, false, "Don't Chase Balls is on");
+        } catch (_) {}
+      }
+      return r;
+    };
+    P.stepBall = function (b, ...more) {
+      if (b && b.kind === "bp" && !b.lent && !b.coach && !b.extra && !b.holder && ncOn()) {
+        try {
+          if (b.flight && !b.flight.catcher && b.chaser) ncCallOff(this, b);
+          if (b.loose && !b.flight) { ncToMound(this, b); return; }   // nobody goes after it, either way
+        } catch (_) {}
+      }
+      return step.call(this, b, ...more);
+    };
+  }
+  function ncButton() {
+    const fb = document.getElementById("pr-fb"), have = document.getElementById("sbx-nochase");
+    if (!ncShown()) { if (have) have.remove(); return; }
+    if (!fb || !fb.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-nochase"; b.type = "button"; b.textContent = "Don't Chase Balls";
+      b.addEventListener("click", () => { try { localStorage.setItem(NC.key, ncOn() ? "0" : "1"); } catch (_) {} ncButton(); });
+      fb.insertAdjacentElement("afterend", b);
+    }
+    const v = String(ncOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Don't Chase Balls is ON: nobody runs after a batted ball; it goes straight back to the pitcher (no Running or Glove reps from chasing). Click to let them chase again."
+        : "Don't Chase Balls is off: the nearest man runs after each batted ball (Running and Glove reps). Click to keep everyone at his spot and send the ball back to the pitcher.";
+    }
+  }
+  setInterval(() => { try { const D = trainer(); if (D) ncHook(D.field); ncButton(); } catch (_) {} }, 500);
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
