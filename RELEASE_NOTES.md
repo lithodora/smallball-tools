@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.73.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.73.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.73.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.73.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.73.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.73.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight) · Club Kit 1.73.1
 
 - 📱 **Asst. Trainer on phones, a better flow (1.73.1):** the skill board is one card per man (all seven skills with labels, today's gains in green, his weakest in amber). Tap a man and a **Send to** bar pops up at the bottom: 😴 Rest, 🏏 Bat, or any position in one tap, no dragging on the small field. ✅ Finish training sits right above the team bar.
 - 📱 **The phone header stays at the top** as you scroll (☰ Menu and 🔔 always one tap away); team page tabs tuck in right under it.
