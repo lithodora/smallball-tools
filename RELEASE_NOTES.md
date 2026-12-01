@@ -2,20 +2,21 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.4 |
-| 📺 **SmallBall-Multiview.zip** | 0.12.1 |
-| 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.5 |
+| 📺 **SmallBall-Multiview.zip** | 0.12.2 |
+| 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.97 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.65 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- Nothing yet.
+
+## December 1, 2026 (47) · Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2
 - 🧢 **Toolbar icons** for the Club Kit (a baseball), 📺 Multiview (four screens) and 🏆 Tournament Kit (a trophy), instead of a plain letter. Pin them from the 🧩 puzzle-piece menu. (Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2)
-
-
 
 ## December 1, 2026 (46) · Club Kit 1.92.4
 - 🎯 **ProLeague qualifying shows all your clubs:** the 📍 My clubs filter lists every club of yours with the reason it isn't going up yet (needs 5★, needs more wins, outside the top 500, no good matches yet, or already in a ProLeague). (Club Kit 1.92.4)
