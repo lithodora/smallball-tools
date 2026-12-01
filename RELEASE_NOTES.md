@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 💰 **Hold the Hill 3.63:** a Bounty Hunter that topples an Ace's Revenge reign now counts the reign the Ace came back from too, so a take-back pays the real bounty. Jwizz gets the rest of his.
+
 ## December 1, 2026 (night) · Club Kit 1.72.0
 
 - 🎨 **Site colors (1.72.0, computer and phone):** ⚙️ Settings → 🎨 Colors recolors all of SmallBall: Midnight, Pitch black, Ballpark, Crimson, Sunset, Ocean, Paper, or pick your own background, panels, text and links.
