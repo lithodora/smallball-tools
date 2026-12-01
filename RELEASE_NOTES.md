@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎨 **New: the Logo Maker (1.75.3):** [slipnsliders.github.io/smallball-tools/logos/maker/](https://slipnsliders.github.io/smallball-tools/logos/maker/). 12 shapes (circle, shield, home plate, ball cap, baseball, badge…), 14 team palettes or your own colors, 11 patterns, 17 emblems (crossed bats, mountains, a turtle stack…), 11 fonts, words around the ring, shine and shadow, 🎲 Surprise me and 8 ready-made looks. On your club page, tap **🎨 Logo maker** next to the logo buttons: it opens with your club's name and colors, and **✅ Use for my club** puts the logo straight on your club. Then tap the glowing **📤 Share with everyone**. (The ready-made badges are now **⚡ Quick logo**.)
 ## December 1, 2026 (3) · Club Kit 1.75.2
 
 - 📤 **Sharing your logo is obvious (1.75.2):** after you upload or pick a logo, the **📤 Share with everyone** button glows gold and a line says only you see it until you share. Once it's shared the button settles to ✅ Shared.

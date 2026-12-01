@@ -320,6 +320,22 @@
         g.beginPath(); g.arc(n * -0.1, n / 2, n * 0.42, -0.75, 0.75); g.stroke(); g.beginPath(); g.arc(n * 1.1, n / 2, n * 0.42, Math.PI - 0.75, Math.PI + 0.75); g.stroke(); g.setLineDash([]); text(g, n, c1, n * (ini.length > 1 ? 0.34 : 0.46), n * 0.53); })],
     ];
   }
+  // 🎨 The Logo Maker (on the SmallBall ToolKits site) opens in a new tab with your club's name and colors; its
+  // "Use for my club" sends the finished picture back here, and the 📤 Share button takes it from there.
+  const LOGO_MAKER = "https://slipnsliders.github.io/smallball-tools/logos/maker/", MAKER_ORIGIN = "https://slipnsliders.github.io";
+  function openLogoMaker(id, name) {
+    const hex = (c) => { const m = String(c || "").match(/\d+/g); return m && m.length >= 3 ? "#" + m.slice(0, 3).map((n) => (+n).toString(16).padStart(2, "0")).join("") : ""; };
+    const k = document.querySelector(".teamhead span.kit"), cs = k ? [...k.querySelectorAll("i")].map((i) => hex(getComputedStyle(i).backgroundColor)).filter(Boolean) : [];
+    const u = LOGO_MAKER + "?club=" + encodeURIComponent(id) + "&name=" + encodeURIComponent(name || "") + (cs[0] ? "&c1=" + encodeURIComponent(cs[0]) : "") + (cs[1] ? "&c2=" + encodeURIComponent(cs[1]) : "");
+    window.open(u, "sbx-logomaker");
+  }
+  window.addEventListener("message", (e) => {
+    if (e.origin !== MAKER_ORIGIN || !e.data || e.data.type !== "sbx-logo") return;
+    const id = String(e.data.club || ""), png = e.data.png;
+    if (!/^\d+$/.test(id) || !ownIds().has(id) || typeof png !== "string" || !/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(png) || png.length > 600000) return;
+    saveLogo(id, png);
+    try { const c = document.getElementById("sbx-logo-ctl"); if (c) c.dataset.club = ""; } catch (_) {}
+  });
   function otherHead(h1, id) {
     const head = h1.querySelector("img.sbx-logo-head");
     if (head && head.dataset.club !== id) head.remove();
@@ -7122,7 +7138,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl = document.createElement("span");
       ctl.id = "sbx-logo-ctl";
       ctl.dataset.club = ctlKey;
-      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">🎨 Stock logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger) or pick a stock one.</span>'}${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
+      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger) or pick a stock one.</span>'}${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
@@ -7134,6 +7150,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         try { saveLogo(id, await standardize(f)); } catch (e) { const b = ctl.querySelector('[data-act="set"]'); if (b) b.textContent = "Could not read that image"; }
       };
       ctl.querySelector('[data-act="set"]').onclick = () => file.click();
+      ctl.querySelector('[data-act="maker"]').onclick = () => openLogoMaker(id, h1.textContent.trim());
       const stk = ctl.querySelector('[data-act="stock"]');
       if (stk) stk.onclick = () => {
         let p = document.getElementById("sbx-stock"); if (p) { p.remove(); return; }
