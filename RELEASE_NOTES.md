@@ -2,20 +2,23 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.82.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.82.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.82.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.82.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.82.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.82.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.64 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.65 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-
-- 🔔 **Hold the Hill 3.65:** when the Bell rings, #trash-talk gets a 📣 Bell callouts post tagging everyone on the climb who can charge the Ace right now (not resting, no charge already going).
 - Nothing yet.
+
+## December 1, 2026 (27) · Club Kit 1.82.2
+- 🎮 **Fun mode in the trainer: the Batting Cage.** A new **🎮 Fun mode** button beside the other trainer buttons. Turn it on and your men's batting practice swings score: +1 for contact, +2 more for a hard hit, +25 for a home run, and 10 to 40 more when the ball lands on a ring (rings sit on the fielders' spots; the middle of a ring doubles it). Every man bats rounds of 10 swings: his best round is his high score and his average shows per 10 swings. Tap the strip over the field for this practice's leaders, your club's records and a 📋 brag card for Discord. Wood bat only (turn A-Bat off). It only watches: it never changes the drill. Works on computer, phone and iPad. (Club Kit 1.82.2)
+- 🔧 Trainer buttons: Train in Background and Keep Player at Pitcher no longer swap places every second. (Club Kit 1.82.2)
+- 🔔 **Hold the Hill 3.65:** when the Bell rings, #trash-talk gets a 📣 Bell callouts post tagging everyone on the climb who can charge the Ace right now (not resting, no charge already going).
 
 ## December 1, 2026 (26) · Club Kit 1.82.1
 - 🚦 **Train in Background, safer catch-up:** when you come back to a hidden trainer tab, the catch-up now stays under SmallBall's own training speed limit instead of sending up to a minute of training at once. Same TP, same gains. Computer only. (Club Kit 1.82.1)
