@@ -778,17 +778,20 @@ const SBX_TABLET = true;
       #sbx-set .s-palc label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
       #sbx-set .s-palc input[type=color] { width: 38px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
       /* 📱 App layout v2: team bar at the bottom, status chips under the header, ☰ menu, team page in sections */
-      html.sbx-tbar-on body { padding-bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
-      html.sbx-appbar #sbx-live { position: static !important; width: auto !important; margin: 6px 8px 2px !important; flex-direction: column-reverse !important; gap: 6px !important; z-index: auto !important; }
+      html.sbx-tbar-on body { padding-bottom: calc(76px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-appbar #sbx-live { position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; flex-direction: column !important; gap: 6px !important; }
+      html.sbx-tbar-on.sbx-appbar #sbx-live { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-on-trainer.sbx-appbar #sbx-live { display: none !important; }
       html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 !important; }
-      html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-start !important; gap: 6px !important; padding: 0 0 2px !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-end !important; gap: 6px !important; padding: 0 0 2px !important; pointer-events: none !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
       html.sbx-appbar #sbx-live > div:last-child::-webkit-scrollbar { display: none; }
-      html.sbx-appbar #sbx-live > div:last-child > * { flex: none !important; max-width: none !important; flex-direction: row !important; gap: 5px !important; min-height: 34px !important; padding: 5px 12px !important; border-radius: 999px !important; background: var(--panel-2, #1e293b) !important; border: 1px solid var(--line, #334155) !important; color: var(--ink, #e5e7eb) !important; }
+      html.sbx-appbar #sbx-live > div:last-child > * { pointer-events: auto !important; flex: none !important; max-width: none !important; flex-direction: row !important; gap: 5px !important; min-height: 38px !important; padding: 6px 13px !important; border-radius: 999px !important; background: #0b1220 !important; border: 1px solid #334155 !important; color: #e5e7eb !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; }
       html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 15px; }
       html.sbx-appbar #sbx-live .sbx-tab .tl { font-size: 12.5px; }
       html.sbx-appbar #sbx-live .sbx-tab .tb, html.sbx-appbar #sbx-live .sbx-tab .su { position: static; top: auto; left: auto; right: auto; }
       html.sbx-appbar #sbx-live .sbx-tab.on { background: rgba(250,204,21,.16) !important; border-color: #facc15 !important; color: #fde68a !important; }
-      html.sbx-tbar-on #sbx-mdock { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-tbar-on #sbx-mdock { bottom: calc(76px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-on-trainer #sbx-mdock { bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-tbar-on #sbx-mdock .pill { display: none !important; }
       #sbx-tbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147482992; display: flex; align-items: stretch; gap: 2px; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)); background: rgba(9,14,26,.97); border-top: 1px solid #1e293b; box-shadow: 0 -6px 18px rgba(0,0,0,.35); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
       #sbx-tbar > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 50px; border: 0; background: none; color: #cbd5e1; text-decoration: none; border-radius: 12px; cursor: pointer; padding: 3px 1px; font-family: system-ui, -apple-system, sans-serif; }
@@ -812,7 +815,7 @@ const SBX_TABLET = true;
       html.sbx-m.sbx-menu-on header.top .wrap { min-height: 0 !important; padding-top: 2px !important; }
       html.sbx-m.sbx-menu-on #who { flex: 0 0 0 !important; }
       html.sbx-m.sbx-menu-on #sbx-tsec { top: var(--sbx-hdr-h, 52px); }
-      #sbx-menubtn { order: 3; flex: none; border: 1px solid var(--line, #334155); background: var(--panel-2, #1e293b); color: var(--ink, #e5e7eb); border-radius: 12px; padding: 7px 11px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-menubtn { order: 3; flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 18px; font: 900 16px/1 system-ui, -apple-system, sans-serif; letter-spacing: .3px; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45), inset 0 1px 0 rgba(255,255,255,.25); }
       #sbx-menu { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
       #sbx-menu .mp { position: absolute; left: 8px; right: 8px; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.6); font-family: system-ui, -apple-system, sans-serif; }
       #sbx-menu .mh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .5px; }
@@ -8640,7 +8643,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     P.querySelector(".cc-err").textContent = CC.err || "";
     if (stick || !P.dataset.painted) { L.scrollTop = L.scrollHeight; P.dataset.painted = "1"; }
     const live = document.getElementById("sbx-live"), row = live && live.lastElementChild;
-    if (row && document.documentElement.classList.contains("sbx-appbar")) { const t = Math.max(8, Math.round(row.getBoundingClientRect().bottom + 8)); P.style.top = t + "px"; P.style.bottom = "auto"; P.style.height = "min(520px, calc(100vh - " + (t + 84) + "px))"; }
+    if (false) { const t = Math.max(8, Math.round(row.getBoundingClientRect().bottom + 8)); P.style.top = t + "px"; P.style.bottom = "auto"; P.style.height = "min(520px, calc(100vh - " + (t + 84) + "px))"; }
     else { P.style.top = ""; P.style.bottom = (row ? Math.round(window.innerHeight - row.getBoundingClientRect().top + 8) : 70) + "px"; }
   }
   function mountLive() {
@@ -8781,7 +8784,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         else if (k === "log") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const g = document.createElement("button"); g.dataset.atlog = String(t); g.style.display = "none"; document.body.appendChild(g); g.click(); g.remove(); }); }
       });
     }
-    document.documentElement.classList.add("sbx-tbar-on");
+    document.documentElement.classList.add("sbx-tbar-on"); document.documentElement.classList.toggle("sbx-on-trainer", isTrainer());
     if (bar.dataset.k === key) return; bar.dataset.k = key;
     const it = (k, ico, l, cls, extra) => '<button type="button" data-tb="' + k + '" class="' + (cls || "") + '"' + (extra || "") + '><span class="ti">' + ico + '</span><span class="tl">' + l + "</span></button>";
     bar.innerHTML = it("club", lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢", esc(name) + " " + (dOpen ? "▾" : "▴"), "club" + (dOpen ? " on" : ""), ' title="Your clubs: switch club, club cards"') +
@@ -8794,7 +8797,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const H = document.documentElement, wrap = document.querySelector("header.top .wrap"), nav = document.getElementById("nav");
     let b = document.getElementById("sbx-menubtn");
     if (!MOBILE || !wrap || !nav) { b?.remove(); H.classList.remove("sbx-menu-on"); return; }
-    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-menubtn"; b.textContent = "☰ Menu"; b.title = "SmallBall menu"; b.onclick = openMenu; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-menubtn"; b.textContent = "☰  MENU"; b.title = "SmallBall menu"; b.onclick = openMenu; }
     if (b.parentNode !== wrap) wrap.appendChild(b);
     H.classList.add("sbx-menu-on");
     const hh = document.querySelector("header.top"), hv = hh ? hh.offsetHeight + "px" : ""; if (hv && H.style.getPropertyValue("--sbx-hdr-h") !== hv) H.style.setProperty("--sbx-hdr-h", hv);
@@ -8825,7 +8828,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const row = el.lastElementChild; if (!row) return;
     const dk = document.getElementById("sbx-mdock");
     // the chips sit in the page right under SmallBall's header; cards open under them
-    const hdr = document.querySelector("header.top"); if (hdr && el.previousElementSibling !== hdr) hdr.insertAdjacentElement("afterend", el);
+    if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
     const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
       const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
