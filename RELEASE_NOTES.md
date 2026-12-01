@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (5) · Club Kit 1.75.4
 
 - 💡 **Logo tips and an AI prompt (1.75.4):** by the logo buttons on your club page, **💡 What makes a good logo** lists what works (square, 256px+, plain or see-through background, one bold shape, 2 or 3 colors, few words, nothing copied from a real team), and **📋 Copy a ChatGPT prompt for this club** copies a ready-made prompt with your club's name and colors.
 ## December 1, 2026 (4) · Club Kit 1.75.3
