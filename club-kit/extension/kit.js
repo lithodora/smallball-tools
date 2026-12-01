@@ -692,6 +692,11 @@
       #sbx-tbar .on { color: #fde68a; background: rgba(250,204,21,.12); }
       html.sbx-focus #sbx-tbar { display: none !important; }
       html.sbx-tbar-on .teamhead .th-btns { display: none !important; }
+      html.sbx-tbar-on #who .clubchip { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; min-width: 0 !important; }   /* the team bar shows (and switches) your club */
+      html.sbx-tbar-on #sbx-menubtn { margin-left: auto; }
+      html.sbx-m main > h2 { min-height: 0 !important; padding: 10px 12px !important; font-size: 19px !important; margin: 8px 0 !important; }
+      html.sbx-m .teamhead .record > div { min-width: 0; }
+      html.sbx-m .teamhead .record > div > :first-child { font-size: 22px !important; white-space: nowrap !important; }
       /* ☰ the SmallBall menu as one button and a sheet of big tiles */
       html.sbx-m.sbx-menu-on #nav, html.sbx-m.sbx-menu-on #who .who-out { display: none !important; }
       #sbx-menubtn { order: 3; flex: none; border: 1px solid var(--line, #334155); background: var(--panel-2, #1e293b); color: var(--ink, #e5e7eb); border-radius: 12px; padding: 7px 11px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
