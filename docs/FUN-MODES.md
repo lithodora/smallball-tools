@@ -1,6 +1,6 @@
-# 🎮 Fun modes: the Batting Cage
+# 🎮 Fun modes: the Hitting Derby
 
-Since Dec 1, 2026 the Club Kit's one fun mode is the **Batting Cage** in SmallBall's club trainer. The older
+Since Dec 1, 2026 the Club Kit's one fun mode is the **Hitting Derby** (code names: Fun mode / Batting Cage, `sbx-cage`) in SmallBall's club trainer. The older
 game-player Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts in exhibition games, `range.js`) and their
 hourly leaderboard robot (`fun-scorer`) were retired in Club Kit 1.91.0. Their skins stay in the Skin Gallery as
 ordinary skins (they show in every game now).
