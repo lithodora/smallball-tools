@@ -977,7 +977,10 @@ const SBX_TABLET = true;
       #sbx-trnhead { position: sticky; top: 0; z-index: 2147482000; display: flex; align-items: center; gap: 10px; margin: 0 -10px 8px; padding: 10px 62px calc(10px) 12px; background: linear-gradient(135deg, #0f2a1a, #0b1220 60%); border-bottom: 2px solid #22c55e; box-shadow: 0 6px 16px rgba(0,0,0,.35); color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
       #sbx-trnhead .ic { font-size: 26px; line-height: 1; }
       #sbx-trnhead .tx { flex: 1; min-width: 0; }
-      #sbx-trnhead .tx b { display: block; font: 900 17px/1.1 system-ui, -apple-system, sans-serif; letter-spacing: .6px; text-transform: uppercase; }
+      #sbx-trnhead .lg { display: flex; align-items: center; gap: 7px; }
+      #sbx-trnhead .lg img { height: 30px; width: auto; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+      #sbx-trnhead .tx b { display: block; font: 800 25px/1 "Big Shoulders Display", Anton, Impact, "Arial Narrow Bold", sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: #facc15; text-shadow: 0 2px 0 rgba(0,0,0,.45); padding-top: 2px; }
+      #sbx-trnhead .tx span { font-family: "Big Shoulders Display", system-ui, sans-serif; font-weight: 600; letter-spacing: .4px; margin-top: 2px; }
       #sbx-trnhead .tx span { display: block; font-size: 12px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-trnhead button { flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 16px; font: 900 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45); }
       /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
@@ -9046,7 +9049,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (b.parentNode !== wrap || wrap.firstElementChild !== b) wrap.insertBefore(b, wrap.firstElementChild);
     const team = tbarTeam(), sel = document.getElementById("who-team"), opt = sel && [...sel.options].find((o) => Number(o.value) === team);
     const name = ((opt && opt.textContent) || (PROF[team] && PROF[team].data && PROF[team].data.name) || "").replace(/\s*-XsT-\s*$/, "").trim();
-    const html = '<span class="ic">🏋️</span><div class="tx"><b>SmallBall Trainer</b><span>' + esc(name || "Practice") + '</span></div><button type="button" data-thm title="SmallBall menu">☰ MENU</button>';
+    // SmallBall's own logo (the one in its header) with TRAINER set in SmallBall's display type
+    const lg = document.querySelector('img[alt="SmallBall"]:not(#sbx-trnhead img)'), lsrc = (lg && lg.getAttribute("src")) || "/img/sb_animlogo_today.webp";
+    const html = '<div class="tx"><div class="lg"><img src="' + esc(lsrc) + '" alt="SmallBall"><b>Trainer</b></div><span>' + esc(name || "Practice") + '</span></div><button type="button" data-thm title="SmallBall menu">☰ MENU</button>';
     if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; }
     H.classList.add("sbx-trnhead-on");
     const bh = b.offsetHeight + "px"; if (H.style.getPropertyValue("--sbx-hdr-h") !== bh) H.style.setProperty("--sbx-hdr-h", bh);
