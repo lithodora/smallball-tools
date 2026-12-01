@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.92.4
+// @version      1.92.5
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.4";   // filled in by the build
+  const KIT_VERSION = "1.92.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2288,6 +2288,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.92.5", d: "Dec 1", mob: [], items: ["🧢 The Club Kit has its own toolbar icon now (a baseball). Pin it from the 🧩 puzzle-piece menu to keep it handy: it opens the kit's update panel."] },
     { v: "1.92.4", d: "Dec 1", items: ["🎯 ProLeague qualifying → 📍 My clubs now lists <b>every</b> club of yours, with why it isn't going up yet: needs 5★, needs N more wins for a winning good-match record, outside the BigLeague's top 500, no good matches yet, or already in a ProLeague."] },
     { v: "1.92.3", d: "Dec 1", items: ["🏏 The Batting board is smaller, follows only the man in the batter's box (it hides when nobody is batting), and has − / + buttons to size it (remembered)."], mob: [] },
     { v: "1.92.2", d: "Dec 1", items: ["🦓 The League center's tables now have alternating row colors (and a highlight under your pointer), so long lists are easier to follow. Your own clubs stay gold."] },
