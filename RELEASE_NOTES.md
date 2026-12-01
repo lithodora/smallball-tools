@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.5 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.5 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.5 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (7) · Club Kit 1.75.6
 
 - 🧢 **Computer team page header, logo first (1.75.6):** the club's logo sits big beside its name (the team-color badge stands in when there's no logo). The big star badge and the flags step aside, the facts row is smaller, and the logo buttons sit quietly under it until you point at them.
 ## December 1, 2026 (6) · Club Kit 1.75.5
