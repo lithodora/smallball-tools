@@ -18,7 +18,7 @@ play.smallball.com page
      │  MessageChannel (private port)
      └─ <iframe hidden> kokoro/engine.html   extension origin; only while the engine is needed
          ├─ engine.js                         port handling, clip store (IndexedDB, Opus), "clear downloads"
-         └─ Worker: worker.js (module)        GPU check; kokoro-js + ONNX Runtime Web on WebGPU
+         └─ Worker: worker.js (module)        hardware check; kokoro-js + ONNX Runtime Web on WebGPU, or WASM ×4 threads
 ```
 
 * **Why an iframe at the extension's origin?** It works the same in Chrome, Edge, Brave and Firefox under
@@ -39,7 +39,7 @@ Stored in `localStorage["tk-radio-v1"]` on play.smallball.com, which the Broadca
 | `gv.quiz`, `gv.qb`, `gv.obvious` | Standard voice for Chet, Brock and Gary, each his own |
 | `ev.p`, `ev.c`, `ev.quiz`, `ev.qb`, `ev.obvious` | Enhanced (Kokoro) voice per character; `""` = Not set, use Standard |
 | `ksetup` | `{ done, at }` once the one-time setup has finished |
-| `kgpu` | the last graphics-card check: `{ ok, why, gpu, ua }`, re-run when the browser version changes |
+| `kgpu` | the last hardware check: `{ ok, why, gpu, device, cpu, skipGpu, ua }` (`device` = `webgpu` or `wasm`; `skipGpu` after a card garbled and the processor took over), re-run when the browser version changes or `device` is missing |
 | `keep` | *Keep station ready* (default `false`): keep the engine loaded between broadcasts on this page |
 | `mode`, `cats`, `mute` | the network's program (`auto`/`game`/`league`), category switches, mute (see `../../README.md`) |
 
@@ -54,30 +54,43 @@ Broadcast Kit.
 
 | Character | Kokoro voice | Speed |
 |---|---|---|
-| Mack Ramsey (play-by-play) | `am_michael` (US) | 1.10 |
-| Dewey Seeds (color) | `bm_george` (UK) | 0.95 |
+| Mack Ramsey (play-by-play) | `am_adam` (US) | 1.10 |
+| Dewey Seeds (color) | `am_fenrir` (US) | 0.95 |
+| Synthia Small | `af_sky` (US) | 0.88 |
 | Chet Lambert (guest) | `am_puck` (US) | 1.05 |
-| Brock Callahan (guest) | `am_fenrir` (US) | 1.00 |
-| Gary Plainfield (guest) | `bm_fable` (UK) | 0.92 |
+| Brock Callahan (guest) | `am_liam` (US) | 1.00 |
+| Gary Plainfield (guest) | `am_eric` (US) | 0.92 |
+
+New defaults in 1.76.0. A player who already saved their own picks keeps them (`R.ev` is merged over `KV`).
 
 `KV` / `KSP` in `radio.js`. Each picker in the Enhanced box lists *Not set — use Standard* and the 28 English Kokoro
 voices; the Standard box lists only browser voices. Kokoro has no pitch control, so the Standard engine's
 per-character `pitch` doesn't apply, and Mack's "talks faster when he's behind" is Standard only.
 
-## Graphics card required
+## Graphics card or processor
 
-Enhanced voices run on WebGPU with the fp32 model (~326 MB). The processor (WASM) path is gone from the UI: single
-threaded in an extension frame it ran 2–3× slower than speech (RTF 2.0–2.9 here, 2.7 on a tester's desktop).
+Enhanced voices use one model, Kokoro fp32 (~326 MB), on either device; clips are keyed `fp32|voice|speed|text`, so
+a clip made on the card plays on the processor and back. The q8 processor model is no longer used.
 
-* **Before anything downloads**, the worker checks: `navigator.gpu` exists, a non-fallback adapter is returned,
-  a device can be created, and a 256-element compute shader returns the right answers. This runs when the settings
-  section is first drawn (and before setup), loads only the small engine frame and worker (not the model), and the result
-  is kept per browser version.
-* If the check fails, **Enhanced is greyed out** with the reason and a *Check again* button. Integrated graphics
-  pass when the browser exposes them through WebGPU; no dedicated GPU is assumed.
+* **Graphics card first.** Before anything downloads, the worker checks: `navigator.gpu` exists, a non-fallback
+  adapter is returned, a device can be created, and a 256-element compute shader returns the right answers.
+* **Processor if there's no card it can use** (Chrome, Edge, Brave only): the worker needs a shared
+  `WebAssembly.Memory` (SharedArrayBuffer, which Chromium extension pages have without cross-origin isolation) and
+  `navigator.hardwareConcurrency >= 4`. Firefox extension pages have no SharedArrayBuffer, so ONNX Runtime would fall
+  back to 1 thread (RTF 2+, slower than speech): CPU is off in Firefox by design.
+* **Four threads, set explicitly.** Left alone, ONNX Runtime picks 1 thread in an extension page (it isn't
+  `crossOriginIsolated`). `worker.js` sets `env.backends.onnx.wasm.numThreads = 4` (the bundle exports transformers'
+  `env` as `tenv` for this) and, after the warm-up, counts the pthread workers ONNX Runtime actually started (it wraps
+  `self.Worker`); fewer than 3 helpers alive within 2 s fails the start like any other engine error. The ready
+  message reports `threads`, shown in the Audio diagnostics row.
+* The check runs when the settings section is first drawn (and before setup), loads only the small engine frame and
+  worker (not the model), and the result is kept per browser version. Selection is automatic: `radio.js` sends
+  `want` (`webgpu` unless `kgpu.skipGpu`), the worker answers `{ok, device, gpu, cpu}`.
+* If neither device qualifies, **Enhanced is greyed out** with the reason and a *Check again* button.
+  Integrated graphics pass when the browser exposes them through WebGPU; no dedicated GPU is assumed.
 * Setup's warm-up then makes a line in every assigned voice and rejects garbled output (bad numbers, or zero
   crossings on more than a quarter of active samples; speech is a few percent). A card that garbles is recorded as
-  not compatible. A download or start-up error isn't (it's worth retrying).
+  not compatible; if the processor qualifies, the radio switches to it at once (`skipGpu`). A download or start-up error isn't (it's worth retrying).
 * At run time a garbled line is spoken with the Standard voice; after three failures Enhanced stops for the session.
   If the median make-time of recent lines is longer than the lines themselves, the booth goes back to Standard and
   says so (*Try Enhanced again*).
@@ -86,7 +99,7 @@ threaded in an extension frame it ran 2–3× slower than speech (RTF 2.0–2.9 
 
 Picking **Enhanced** starts setup (also *Set up Enhanced voices* / *Continue setup* in the box):
 
-1. Check the graphics card (above).
+1. Check the graphics card, then the processor (above).
 2. Download the model, config, tokenizer and assigned voices, with a progress bar.
 3. Start the engine and validate every assigned voice.
 4. Pre-record the fixed commentary in the assigned voices (progress: *n of N, about M minutes left*).
@@ -190,8 +203,8 @@ With the default cast and all guests on that's **648 clips, 42,700 characters, a
 standings or player stats are made on demand. A stock call with an extra ("Ball one. 92 on the gun.") plays the
 recorded call at once and makes the rest while it plays.
 
-Setup time depends on the graphics card: it's ~48 minutes of speech × the card's RTF (about 5 minutes at RTF 0.1,
-15 at 0.3). Lines are recorded most-useful first (pitch calls, test lines, play-by-play, color…, lore last), so a
+Setup time depends on the hardware: it's ~48 minutes of speech × the RTF (about 5 minutes at RTF 0.1 on a card,
+15 at 0.3; about 35–45 minutes on a 4-thread processor at RTF 0.75–0.95). Lines are recorded most-useful first (pitch calls, test lines, play-by-play, color…, lore last), so a
 partial setup already covers the time-critical calls.
 
 ## Storage
@@ -219,6 +232,14 @@ partial setup already covers the time-critical calls.
   both databases, unloads the engine, resets setup and switches Voices to Standard.
 
 ## Testing (headless Chromium in a Linux VM, no GPU)
+
+* **Processor path (1.76.0, shipping code, 4-vCPU VM):** the hardware check chose the processor ("4-thread
+  processor"); the engine started "ready on wasm (fp32), 4 threads" with all 4 pool threads alive, ran at about
+  0.93–1.05× real time, and setup pre-recorded clips with no page errors. A page open during 60 s of
+  processor inference kept 60 fps (median frame 16.7 ms, 99th percentile 20.5 ms; timer lag at most 16 ms). Firefox reports "needs graphics" without
+  trying the processor.
+
+The notes below are from the 1.6x GPU-path testing.
 
 Run against a local mock of play.smallball.com (a scripted game: a pitch every 2.2 s, counts, contact, play-log
 lines) and of Hugging Face serving the real Kokoro v1.0 files.
@@ -286,9 +307,11 @@ acceptable (the alternatives are a different phonemizer or dropping Kokoro). See
 
 ## Known limitations
 
-* No Enhanced voices without a WebGPU-capable graphics card (by design). Firefox has WebGPU on Windows from 141;
-  elsewhere Firefox users get Standard voices.
-* The first full setup can take 10 minutes or more (longer on modest integrated graphics); it can be
+* Enhanced voices need a WebGPU-capable graphics card, or in Chrome/Edge/Brave a processor with 4+ threads. Firefox
+  has WebGPU on Windows from 141 and never uses the processor; elsewhere Firefox users get Standard voices.
+* On the processor, 4 threads keep up with speech only a little (RTF ~0.75–0.95), so long on-demand lines may be
+  skipped as late more often than on a card; the speed check still drops to Standard if it can't keep pace.
+* The first full setup can take 10 minutes or more on a card, about 40 minutes on the processor; it can be
   stopped and continued, and the broadcast doesn't wait for it.
 * Changing a voice re-records that character's fixed lines (Mack's are about half the set).
 * Kokoro reads numbers and names through its own text normalizer, so unusual club or player names can come out

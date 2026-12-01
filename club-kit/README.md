@@ -15,6 +15,107 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 `extension/radio.js` is built from the Broadcast Kit's radio booth (`broadcast-kit/tk.js`), so both kits share one radio.
 The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engine frame, worker and vendored kokoro-js / ONNX Runtime Web); `extension/kokoro/README.md` has the design notes. They're Club Kit only for now.
 
+### SmallBall Audio: the game player's own sound (1.76.0)
+
+SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files).
+Its crowd sits on a continuous "bed" of looping pink and brown noise bands, and its murmur, cheers and groans are
+white noise through narrow formant filters; together they make the windy whoosh players complain about.
+
+Settings (`localStorage["sbx-audio"]`): `mode` (`original` default | `custom`), `game` and `crowd` (0–100, gain =
+pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volume** and **Crowd ambience**.
+
+- `extension/game-audio.js` runs in the page (MAIN world, `document_start`, `/training*`, top frame only). With
+  `mode !== "custom"` it returns at once and touches nothing. With Custom mix it replaces `window.AudioContext`
+  with a subclass (the player looks it up when its sound starts) and wraps `AudioNode.prototype.connect/disconnect`:
+  - every connection to a context's `destination` goes through a per-context "game" gain (volume and ducking);
+  - **crowd bed** (shape, no names): a looping buffer source created while the context is being built (same task
+    as the constructor), wired straight into a `BiquadFilterNode`, whose buffer is coloured noise (lag-1
+    autocorrelation > 0.3: pink ≈ 0.84, brown ≈ 0.98, white ≈ 0) gets its own gain in front of its filter.
+    Fewer than 3 layers → the context isn't the game's and everything stays at 100% (fail-safe).
+  - **murmur and reactions**: every buffer source / oscillator made after build is sorted by the **player's own
+    sound-method names on the call stack** (`new Error().stack`, Chrome and Firefox formats). `voice` → murmur,
+    `chorus` → reaction cheers and groans; these two get one gain after the source at the Crowd ambience level.
+    First match wins (`ump|bat|glove|organ|…` → effects, `chant|sing|makeChoir|heyStomp|drumRally|kick|…` →
+    chants, `boo`, `whistle`, `clap|syncClap`), so a voice inside a chant or a boo is left alone. These are class
+    method names the site's minifier keeps today; if a build renames them, those sounds stay at 100% and the bed
+    is still controlled.
+  - The cheer hiss (white looping source found at build), chants, claps, whistles, boos, effects, umpire, organ
+    and the reverb are not changed by the player settings.
+  - **Start with the page**: the player only calls its engine's `start()` from one function it registers on
+    `window` for both `pointerdown` and `keydown` (capture). Until that function is seen (or 2 minutes pass) the
+    hook watches `window.addEventListener` through an own property, then deletes it. If the browser already
+    allows sound (`navigator.getAutoplayPolicy("audiocontext") === "allowed"` in Firefox, sticky user activation,
+    or a probe `AudioContext` that starts `running` in Chrome) and the tab is visible, it calls that function
+    once; otherwise nothing changes and the first click starts the sound, as before. Status `auto`:
+    `started` | `waiting-for-click`. Before this, on a page you only watch, the Radio's button was often the
+    first click, so the game seemed to wait for the Radio. Original mode adds nothing, so it keeps SmallBall's
+    first-click start.
+  - `close()` drops a context, so the player's rebuild (close + new context) starts fresh; nothing is added per game.
+  - Audio made by the kit itself (radio.js, the Enhanced voice frame) lives in the content-script world or an
+    extension frame, which have their own Web Audio classes, so it never passes through these hooks.
+- `extension/audio.js` (isolated world, every page) paints ⚙ settings → 🔊 SmallBall Audio: `kit.js` draws
+  `<div data-sbx-audio>` in an `ss-audio` section only when `audio.js` has set `data-sbx-audio-ui` on `<html>`,
+  then fires `sbx-audio-settings`. Changes go to the page with `sbx-audio-set` (JSON string detail); the page
+  reports back in `<html data-sbx-audio>` + `sbx-audio-status`; `sbx-audio-ask` asks for a meter snapshot.
+- Ducking: `radio.js` sends `sbx-audio-duck` `{on, ms}` when a line actually starts (Standard `onstart`, Enhanced
+  `src.start()`) and `{on:false}` when it ends, errors, is cut off (`hush`), the engine stops, or the Radio is
+  muted mid-line. The page lowers the game bus to 35% (τ 0.15 s), restores it 350 ms after the last line
+  (τ 0.6 s), and always restores after the line's expected length + 1.5 s if no "off" arrives. A muted radio
+  doesn't duck. The Radio never touches the player's mute or its sound start.
+- 🔬 **Crowd diagnostics (developers only).** `localStorage["sbx-audio-dev"] = "1"` on play.smallball.com shows a
+  panel under Custom mix with a level and Solo per kind (`diagOn` + `diag:{bed,hiss,voices,react,boos,claps,
+  whistles,chants,reverb,fx}`, default 100) and a crowd meter. Without that switch both the panel and any saved
+  `diag` levels are ignored. The crowd reverb level reroutes the near and far crowd buses' sends into the gain
+  that feeds the `ConvolverNode` (found by graph shape) through one gain. Can't be split: groans vs. reaction
+  cheers (one `chorus()` sound), claps and drums inside chants, the reverb of one kind alone.
+- Tests: `node tools/game-audio-test.mjs` (Chrome + the stand-in player `tools/game-audio-fixture.html`): 53
+  checks, including the four game sound on/muted × Radio on/off combinations.
+
+### SmallBall Radio: the booth as a broadcast (1.76.0)
+
+All in `radio.js`. What was there, what was wrong, and what changed:
+
+- **Why Mack had ~90% of the air.** Everything game-side is Mack's: every pitch (`pitches: "all"` is the
+  default), batter intros, play results, score lines, "due up", inning updates and the filler's numbers. Dewey
+  only had quips (`quipOdds()` 0.36 in the default Play-by-play style) and every quip was a joke, never
+  information. Guests got ~14% of plays after they walked in. Dewey's lines were pri 1 with a 5 s shelf life, so
+  in a busy queue they expired behind pitch calls, and a big play's `cut` cleared them.
+- **The scorebook** (`book()`, `track()`, `trackScore()`): per game, built only from the play log and the
+  scoreboard, including the backlog the log already showed when the radio attached (`bookBacklog`), and kept
+  even while the radio is off. Hits, walks and strikeouts by batter (the log names him); outs only by side (on a
+  fielded out the log names the fielder, so no "oh for three"); per pitching side strikeouts, walks, hits and
+  batters retired in a row; per half hits, walks, batters aboard in a row and hits in a row; lead, lead changes
+  and the deepest deficit. `full` is true only if the log went back to the top of the first: whole-game totals
+  (strikeout milestones, "out-hit them", "lead change number three") are quoted only then. Starting pitchers'
+  names come from the opening banner (SmallBall has no bullpen).
+- **Analysis notes** (`batterNote`, `pitchNote`, `rallyNote`, `leadNoteText`, `halfNote`, and the filler's
+  numbers): each note has Dewey's wording and, where it suits them, Chet's (as a quiz), Brock's (as a jock) and
+  Gary's (stating the obvious, but with the real number). A note is said once (`topics`), and it **replaces** the
+  quip or Mack's add-on it would have sat next to, so the booth doesn't talk more often.
+- **Who says it** (`pickAnalyst`): a weighted pick among the analysts on (Dewey always, the guest once he's in):
+  role fit × time since that voice last spoke × (1.1 − its share of the last two minutes)², and a voice that just
+  spoke twice running is unlikely to go a third time. Airtime is logged as lines actually play (`onAir`). Not a rota.
+- **Exchanges**: at the end of a half Mack sometimes hands over ("Dewey, what are you seeing?") and now and then
+  says thanks after (`HANDOFF`, `ACK`; fixed lines, so they're pre-recorded for Enhanced voices).
+- **Timing** (`gapFor` in `pump`): 160 ms when the same voice goes on, 350–650 ms when the mic changes hands,
+  and 1.6–2.2 s after a big call (homer, triple, two or more runs, double play) so the crowd carries the moment.
+  Live calls (`live`: pitch calls, the crack of the bat; or any Mack line of priority 2+) never wait for a beat
+  and go ahead of waiting analysis in the queue. Shelf lives, priorities and `cut` are unchanged.
+- **Stadium**: a big call sends `{to: 0.6}` with its duck, so the game drops to 60% instead of 35% and the roar
+  stays under Mack; the beat after it lets the game come back up before anyone analyses the play.
+- **No repeats**: a score Mack gave in the last 20 s isn't added again to the end-of-half line.
+- **Broadcast sound** (`<bc>` block, Enhanced voices only, on by default as `R.bcast`): each clip is levelled to
+  −21 dBFS speech (a K-weighting-style measure over 30 ms blocks, pauses ignored; ±12 dB at most), then one shared
+  chain: 85 Hz 4th-order high-pass, −2.5 dB at 300 Hz, +3 dB at 3 kHz, +1.5 dB shelf from 8 kHz, a 3:1
+  compressor from −24 dB, then a −3 dB limiter and the Radio volume. It runs as a clip plays, so saved clips and
+  their keys are untouched. ⚙ shows *Compare on the last line* (that clip as made, then processed). Standard
+  voices are the browser's speech and can't be processed. On existing Kokoro recordings the level spread between
+  lines went from 2.2 dB to 1.5 dB (and 4.3 to 1.0 dB on another set), peaks stay below −6 dBFS, and the
+  processed level is about 2 dB above the raw average, so the volume slider feels the same.
+- Tests: `node tools/radio-booth-test.mjs [extension] [--seed 7] [--innings 4] [--pace 4500] [--style pbp|show]`
+  plays a seeded stand-in game (`tools/radio-booth-fixture.html`) with the kit loaded, and reports who talked
+  and for how long, how fast Mack called each play, repeats and page errors.
+
 ### SmallBall Radio as a network (1.60.0)
 
 `radio.js` runs on every play.smallball.com page, not only the game player. Its pieces:
@@ -23,7 +124,7 @@ The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engin
   `ss-radio` section and fires `sbx-radio-settings` after each repaint; `radio.js` fills it (`paintSet`). Settings stay
   in `localStorage["tk-radio-v1"]` (shared with the Broadcast Kit); new keys: `mode` (`auto`/`game`/`league`),
   `cats` (category → `false` when switched off), `keep` (Keep station ready), `mute`. "How often they talk" is the
-  existing `air` setting. Opening the section never loads the Enhanced model (only the small GPU check).
+  existing `air` setting. Opening the section never loads the Enhanced model (only the small hardware check).
 - **The panel** (`#sbx-radio`) is draggable and independent of SmallCast. Its state is `localStorage["sbx-radio-ui"]`
   `{x, y, open, min, on, beat}`: position (clamped to the window on resize, reset by double-click or in settings),
   open/minimized, and whether the radio was on. After a full page load a radio that was on in the last 30 minutes

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.75.6";   // filled in by the build
+  const KIT_VERSION = "1.76.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1803,11 +1803,14 @@
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
     const radio = !MOBILE && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
-    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
+    const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
+    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
+    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + radio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + radio + audio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     const qi = el.querySelector(".s-q"); qi.oninput = () => { ST.q = qi.value; paintSettings(); }; if (focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
@@ -1845,6 +1848,7 @@
     }));
     const cl = el.querySelector("[data-clubs]"); if (cl) wireSetClubs(cl);
     if (el.querySelector("[data-sbx-radio]")) document.dispatchEvent(new CustomEvent("sbx-radio-settings"));   // radio.js fills its section
+    if (el.querySelector("[data-sbx-audio]")) document.dispatchEvent(new CustomEvent("sbx-audio-settings"));   // audio.js fills its section
     if (ST.sec) { const t = el.querySelector("#ss-" + ST.sec); if (t) t.scrollIntoView(); el.querySelectorAll("[data-go]").forEach((x) => x.classList.toggle("on", x.dataset.go === ST.sec)); ST.sec = ""; }
   }
   // ⭐ Your clubs: the same list as the ⚙ menu, saved straight away.
@@ -1874,6 +1878,12 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.76.0", d: "Dec 1", items: [
+      "🔊 <b>SmallBall Audio</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick <b>Custom mix</b> to set the game's own volume and the <b>Crowd ambience</b> (the steady crowd whoosh, the murmur and the cheers and groans, 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound now starts with the page instead of waiting for your first click. <b>Original</b>, the default, leaves the game's sound exactly as it is.",
+      "📻 Enhanced Radio voices can now run on your computer's processor (Chrome, Edge and Brave, with at least 4 threads) when your graphics can't be used. It picks for you: graphics first, then the processor. Setup takes about 40 minutes on the processor. New Enhanced voices to start with: Mack is Adam, Dewey is Fenrir, Synthia is Sky, Brock is Liam and Gary is Eric (voices you already picked are kept).",
+      "🎙️ A fuller booth on SmallBall Radio: Mack still calls the game, and Dewey and the guest now bring the numbers (the batter's day, the pitcher's line, rallies, lead changes, inning recaps), only from what the game has shown. Natural pauses between voices, and the crowd gets a moment after a big hit.",
+      "🎚️ Broadcast sound for the Enhanced voices: even loudness, radio EQ and compression as each line plays (your saved recordings don't change). ⚙ → SmallBall Radio → Sound has Compare on the last line.",
+    ] },
     { v: "1.70.1", d: "Nov 30", items: ["📱 On phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count now, and the chips sit a little closer, so the 💬 Chat chip fits on the row again."] },
     { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
     { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
