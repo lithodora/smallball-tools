@@ -288,11 +288,10 @@
       else for (let p = k.parentElement, n = 0; p && n < 4 && !id; p = p.parentElement, n++) { const ls = new Set([...p.querySelectorAll('a[href*="#/team/"]')].map((a) => (/#\/team\/(\d+)/.exec(a.getAttribute("href") || "") || [])[1]).filter(Boolean)); if (ls.size === 1) id = [...ls][0]; else if (ls.size > 1) break; }
       if (!id && k.closest(".gp-me")) id = String(tbarTeam() || "");
       const src = id && logoSrc(id); if (!src) return;
-      const big = !!head, sz = Math.max(big ? (MOBILE ? 64 : 84) : 26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.25));
+      const sz = Math.max(26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.25));
       const img = document.createElement("img"); img.className = "sbx-logo sbx-logo-kit"; img.alt = ""; img.src = src; img.onerror = () => { img.remove(); k.classList.remove("sbx-kithide"); };
       img.style.width = img.style.height = sz + "px";
       k.insertAdjacentElement("beforebegin", img); k.classList.add("sbx-kithide");
-      if (head) head.classList.add("sbx-haslogo");
       // one logo per row: drop the small one in the club's link
       const row = k.parentElement && k.parentElement.parentElement; if (row && !head) row.querySelectorAll("img.sbx-logo-inl").forEach((x) => x.remove());
     });
@@ -832,7 +831,7 @@
       /* 🧢 team page on phones: a tidy header and one section at a time */
       html.sbx-m .teamhead { display: block !important; }
       html.sbx-m .teamhead h1 { font-size: 26px !important; display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px !important; }
-      html.sbx-m .teamhead h1 img.sbx-logo-head { height: 56px !important; width: 56px !important; }
+      html.sbx-m .teamhead h1 img.sbx-logo-head { height: 76px !important; width: 76px !important; margin-right: 10px !important; filter: drop-shadow(0 3px 6px rgba(0,0,0,.4)); }
       html.sbx-m .teamhead h1 img.starbadge.head { height: 34px !important; width: auto !important; }
       html.sbx-m .teamhead h1 img.flag.big { height: 18px !important; }
       html.sbx-m #sbx-logo-ctl button { font-size: 11px !important; padding: 2px 8px !important; }
@@ -1158,12 +1157,11 @@
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
       span.kit.sbx-kithide { display: none !important; }
       img.sbx-logo-kit { flex: none; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
-      .teamhead.sbx-haslogo h1 img.sbx-logo-head { display: none !important; }
       html.sbx-noflags img.flag, html.sbx-noflags .flag { display: none !important; }
       html.sbx-nokits span.kit { display: none !important; }
       img.sbx-logo-tab { width: 22px; height: 22px; margin: -3px 7px -3px -4px; }
       img.sbx-logo-card { width: 40px; height: 40px; margin-right: 10px; }
-      img.sbx-logo-head { width: 64px; height: 64px; margin-right: 14px; vertical-align: middle; }
+      img.sbx-logo-head { width: 84px; height: 84px; margin-right: 16px; vertical-align: middle; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
       img.sbx-logo-inl { width: 1.25em; height: 1.25em; margin: 0 .3em 0 0; vertical-align: -.3em; }
       html.sbx-m img.sbx-logo-inl { width: 1.6em; height: 1.6em; vertical-align: -.45em; }
       html.sbx-m img.sbx-logo-tab { width: 28px; height: 28px; }
