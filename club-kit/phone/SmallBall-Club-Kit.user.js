@@ -786,6 +786,11 @@ const SBX_MOBILE = true;
       #sbx-ssyou button em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; font-weight: 900; color: #facc15; white-space: nowrap; }
       #sbx-ssyou .yn { font-size: 13px; opacity: .8; margin: 0 2px 6px; }
       #sbx-ssyou .yt { font-size: 11px; opacity: .55; margin: 2px 2px 0; }
+      /* 📱 Lineup: the position pickers show the whole name */
+      html.sbx-m main .posgrid { gap: 6px 6px !important; }
+      html.sbx-m main .posgrid > label { gap: 4px !important; min-width: 0; font-size: 11px !important; }
+      html.sbx-m main .posgrid > label > :not(select) { flex: none; min-width: 18px; font-size: 10.5px !important; }
+      html.sbx-m main select.sel { flex: 1 1 auto; min-width: 0 !important; width: 100% !important; font-size: 11.5px !important; letter-spacing: -.1px; padding: 6px 16px 6px 6px !important; background-position: right 4px center !important; text-overflow: ellipsis; }
       /* 📱 Games page: SmallBall's own game choices, same look, sized for a phone */
       html.sbx-m .gp-top { gap: 8px !important; margin-bottom: 8px !important; }
       html.sbx-m .gp-top .lede { display: none !important; }
