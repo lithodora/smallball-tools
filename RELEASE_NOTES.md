@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (13) · Club Kit 1.77.3
+- 📱 **iPad: the Season page, one section at a time.** Big tabs for Overview · BigLeague · ProLeague · Lists · Star Leagues · Ladder, with 📍 Your clubs (tap one to jump to its row) and 🎯 ProLeague status on the Overview, and roomy tables. The bottom chips (🥊 💬 🌱 🏆) are just icons in portrait and keep their words in landscape, and they switch as you turn the iPad. (Club Kit 1.77.3)
 
 ## December 1, 2026 (12) · Club Kit 1.77.2
 - 📱 **iPad: a team bar and team page tabs.** A bar stays at the top as you scroll: your club (tap **#ID ▾** for a list of your clubs), 📋 Plan, 🏋️ Train, 📜 Log, 🧩 Lineup and ▶️ Play. Team pages show one section at a time with big tabs (Squad, Games, Lineup, Stadiums, Inventory, Achievements, 🔋 Passive) and open on 🧢 Squad. SmallBall's pop-ups get a big ✕ Close button at the bottom. In Split View the bar shrinks to the phone's size. (Club Kit 1.77.2)

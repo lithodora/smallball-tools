@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.77.2
+// @version      1.77.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.77.2";   // filled in by the build
+  const KIT_VERSION = "1.77.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -185,7 +185,7 @@ const SBX_MOBILE = true;
   const tabSize = () => { const w = window.innerWidth || document.documentElement.clientWidth || 1024; return w < 700 ? "tn" : w < 1050 ? "tp" : "tl"; };
   if (TABLET) {
     const H0 = document.documentElement; let tsz = "";
-    const setTsz = () => { const z = tabSize(); if (z === tsz) return; if (tsz) H0.classList.remove("sbx-" + tsz); H0.classList.add("sbx-" + z); tsz = z; };
+    const setTsz = () => { const z = tabSize(); if (z === tsz) return; const was = tsz; if (tsz) H0.classList.remove("sbx-" + tsz); H0.classList.add("sbx-" + z); tsz = z; if (was) setTimeout(() => { try { if (on("live")) mountLive(); } catch (_) {} }, 0); };
     H0.classList.add("sbx-t"); setTsz();
     addEventListener("resize", setTsz, { passive: true }); addEventListener("orientationchange", () => setTimeout(setTsz, 150));
   }
@@ -883,6 +883,23 @@ const SBX_MOBILE = true;
       html.sbx-ssec-on main table .code { display: none !important; }
       html.sbx-ssec-on main .tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; height: auto !important; }
       html.sbx-ssec-on main .tabs > * { flex: none !important; }
+      /* 📱 iPad: the same one-section-at-a-time Season page, but roomier (big tabs, full-size tables) */
+      html.sbx-t #sbx-ssec { gap: 8px; padding: 8px 6px; }
+      html.sbx-t #sbx-ssec button { flex: 1 0 auto; min-height: 44px; padding: 11px 16px; font-size: 15px; }
+      html.sbx-t.sbx-tp #sbx-ssec button { padding: 10px 13px; font-size: 14.5px; }
+      html.sbx-t.sbx-ssec-on .ss-hero { padding: 16px 18px !important; }
+      html.sbx-t.sbx-ssec-on .ss-hero h1.page { font-size: 32px !important; }
+      html.sbx-t.sbx-ssec-on .ss-tiles { gap: 10px !important; }
+      html.sbx-t.sbx-ssec-on .ss-tiles > div { padding: 12px 14px !important; }
+      html.sbx-t.sbx-ssec-on .lg-head { padding: 14px !important; }
+      html.sbx-t.sbx-ssec-on .lg-head img { max-width: 88px !important; }
+      html.sbx-t.sbx-ssec-on main table { font-size: 15px !important; }
+      html.sbx-t.sbx-ssec-on main table td, html.sbx-t.sbx-ssec-on main table th { padding: 10px 8px !important; }
+      html.sbx-t.sbx-ssec-on main table .stars { font-size: 12px !important; letter-spacing: 0; }
+      html.sbx-t.sbx-tl.sbx-ssec-on main table .code { display: revert !important; }
+      html.sbx-t.sbx-ssec-on main .tabs > * { min-height: 40px; }
+      html.sbx-t.sbx-tn.sbx-ssec-on main table { font-size: 13px !important; }
+      html.sbx-t.sbx-tn.sbx-ssec-on main table td, html.sbx-t.sbx-tn.sbx-ssec-on main table th { padding: 6px 4px !important; }
       main .sbx-ss-mine { background: rgba(250, 204, 21, .12) !important; box-shadow: inset 3px 0 0 #facc15; }
       main .sbx-ss-flash { animation: sbxSsFlash 1.6s ease; }
       @keyframes sbxSsFlash { 0%, 40% { background: rgba(250, 204, 21, .45); } 100% { background: rgba(250, 204, 21, .12); } }
@@ -2061,6 +2078,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.77.3", d: "Dec 1", items: [], mob: [], ipad: ["📱 iPad: the Season page shows one section at a time (Overview · BigLeague · ProLeague · Lists · Star Leagues · Ladder) with big tabs, 📍 Your clubs to jump to your rows, and roomy tables. The bottom chips are just icons in portrait and keep their words in landscape, and they switch as you turn the iPad."] },
     { v: "1.77.2", d: "Dec 1", items: [], mob: [], ipad: ["📱 iPad: a team bar stays at the top as you scroll: your club (tap #ID ▾ for a list of your clubs), 📋 Plan, 🏋️ Train, 📜 Log, 🧩 Lineup and ▶️ Play. Team pages show one section at a time with big tabs (they open on 🧢 Squad), and SmallBall's pop-ups get a big ✕ Close button at the bottom."] },
     { v: "1.77.1", d: "Dec 1", items: ["🧩 Phones: the Lineup Builder now has its on/off switch in ⚙ settings, and the phone Asst. Trainer gets its ✅ Finish training button back."], mob: ["👆 iPad: bigger, finger-sized buttons on the club tabs, Play and Train, the bottom chips, the logo tools, settings checkboxes and the trainer's Send to buttons. Taps respond right away (no double-tap zoom wait), and the 🖼️ Logo tools no longer stay faded waiting for a hover.", "🧩 Phones: the Lineup Builder now has its on/off switch in ⚙ settings, and the phone Asst. Trainer gets its ✅ Finish training button back."] },
     { v: "1.77.0", d: "Dec 1", items: ["🚫 <b>Don't Chase Balls</b> in the trainer: a new button beside SmallBall's A-Bat and Field Balls. Turn it on and nobody runs after a batted ball (not even the pitcher); the ball goes straight back to the mound, so your men save the fitness that chasing spends on Running and Glove reps. Your Field Balls, fungoes and catch play aren't touched. Hide the button from ⚙ → 🏋️ Training."] },
@@ -7356,7 +7374,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!el) { el = document.createElement("div"); el.id = "sbx-plstat"; }
     const after = document.getElementById("sbx-ssyou") || hero;
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
-    if (MOBILE) el.dataset.sbxss = "you";
+    if (MOBILE || TABLET) el.dataset.sbxss = "you";
     const order = { yes: 0, close: 1, in: 2, no: 3 };
     rows.sort((a, b) => order[a.cls] - order[b.cls] || a.nm.localeCompare(b.nm));
     const html = '<div class="ph">🎯 ProLeague status <span>winning record + 5★ goes up at the season change</span></div>' +
@@ -9254,7 +9272,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   // On a phone each card also opens on its own (▸ Open), so nothing covers the page you came to see.
   const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
   if (MOBILE) { try { sessionStorage.removeItem(LIVE_GRP_KEY); sessionStorage.removeItem(LIVE_GRP_KEY + "-games"); } catch (_) {} }
-  const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
+  const liveMob = () => { try { if (TABLET) return tabSize() !== "tl"; return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
   const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
   // The Games page keeps its own setting and starts with every group tucked away (just the chips), so the cards
   // never sit on top of the opponent list; open a group there and it stays open on the Games page.
@@ -9425,7 +9443,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const chip = (g, ico, name, bg, fg, bd, lbl) => {  // lbl: a shorter label to show (📱 the 🏆 chip is icon-only)
       const n = by[g].length, o = go[g] && n;
       if (!n) return "";
-      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + (lbl == null ? name + " " : lbl) + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
+      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + (lbl == null ? (TABLET && mob ? "" : name + " ") : lbl) + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
     };
     // sign-ups open: a little green ✍️ tag on the 🏆 chip (it stays three chips)
     const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;' + (MOBILE ? "right:-4px" : "left:-6px") + ';padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️' + (MOBILE ? "" : " sign-ups") + '</span>' : "";
@@ -9461,7 +9479,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function ssecSet(k) { try { localStorage.setItem(SSEC_KEY, k); } catch (_) {} document.documentElement.setAttribute("data-sbx-ssec", k); seasonSections(); }
   function seasonSections() {
     const H = document.documentElement, main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
-    if (!MOBILE || !hero || !/^#\/season\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-ssec")) { H.removeAttribute("data-sbx-ssec"); H.classList.remove("sbx-ssec-on"); } document.getElementById("sbx-ssec")?.remove(); return; }
+    if (!(MOBILE || TABLET) || !hero || !/^#\/season\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-ssec")) { H.removeAttribute("data-sbx-ssec"); H.classList.remove("sbx-ssec-on"); } document.getElementById("sbx-ssec")?.remove(); return; }
     H.classList.add("sbx-ssec-on");
     const tag = (el, k) => { if (el && el.dataset.sbxss !== k) el.dataset.sbxss = k; };
     tag(hero, "you");
@@ -9762,7 +9780,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(mountSquad);
       safe(phoneTables);
       if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
-      if (TABLET) { safe(teamSections); safe(mountTbar); safe(dlgClose); }
+      if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
