@@ -16,47 +16,59 @@ The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engin
 
 ### SmallBall Audio: the game player's own sound (1.61.0)
 
-SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files);
-its crowd sits on a continuous "bed" of looping pink and brown noise bands, the whoosh players complain about.
+SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files).
+Its crowd sits on a continuous "bed" of looping pink and brown noise bands, and its murmur, cheers and groans are
+white noise through narrow formant filters; together they make the windy whoosh players complain about.
+
+Settings (`localStorage["sbx-audio"]`): `mode` (`original` default | `custom`), `game` and `crowd` (0–100, gain =
+pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volume** and **Crowd ambience**.
 
 - `extension/game-audio.js` runs in the page (MAIN world, `document_start`, `/training*`, top frame only). With
-  `localStorage["sbx-audio"].mode !== "custom"` it returns at once and touches nothing. With Custom mix it replaces
-  `window.AudioContext` with a subclass (the player looks it up when its sound starts) and wraps
-  `AudioNode.prototype.connect/disconnect`:
+  `mode !== "custom"` it returns at once and touches nothing. With Custom mix it replaces `window.AudioContext`
+  with a subclass (the player looks it up when its sound starts) and wraps `AudioNode.prototype.connect/disconnect`:
   - every connection to a context's `destination` goes through a per-context "game" gain (volume and ducking);
-  - a looping buffer source created while the context is being built (same task as the constructor), wired straight
-    into a `BiquadFilterNode`, whose buffer is coloured noise (lag-1 autocorrelation > 0.3: pink ≈ 0.84,
-    brown ≈ 0.98, white ≈ 0) is a crowd-bed layer and gets its own gain in front of its filter. The white-noise
-    cheer hiss is left alone. Fewer than 3 layers → the context isn't treated as the game's and stays at 100%.
-  - No minified names are used. `close()` drops a context, so the player's rebuild (close + new context) starts
-    fresh; nothing is added per game.
+  - **crowd bed** (shape, no names): a looping buffer source created while the context is being built (same task
+    as the constructor), wired straight into a `BiquadFilterNode`, whose buffer is coloured noise (lag-1
+    autocorrelation > 0.3: pink ≈ 0.84, brown ≈ 0.98, white ≈ 0) gets its own gain in front of its filter.
+    Fewer than 3 layers → the context isn't the game's and everything stays at 100% (fail-safe).
+  - **murmur and reactions**: every buffer source / oscillator made after build is sorted by the **player's own
+    sound-method names on the call stack** (`new Error().stack`, Chrome and Firefox formats). `voice` → murmur,
+    `chorus` → reaction cheers and groans; these two get one gain after the source at the Crowd ambience level.
+    First match wins (`ump|bat|glove|organ|…` → effects, `chant|sing|makeChoir|heyStomp|drumRally|kick|…` →
+    chants, `boo`, `whistle`, `clap|syncClap`), so a voice inside a chant or a boo is left alone. These are class
+    method names the site's minifier keeps today; if a build renames them, those sounds stay at 100% and the bed
+    is still controlled.
+  - The cheer hiss (white looping source found at build), chants, claps, whistles, boos, effects, umpire, organ
+    and the reverb are not changed by the player settings.
+  - **Start with the page**: the player only calls its engine's `start()` from one function it registers on
+    `window` for both `pointerdown` and `keydown` (capture). Until that function is seen (or 2 minutes pass) the
+    hook watches `window.addEventListener` through an own property, then deletes it. If the browser already
+    allows sound (`navigator.getAutoplayPolicy("audiocontext") === "allowed"` in Firefox, sticky user activation,
+    or a probe `AudioContext` that starts `running` in Chrome) and the tab is visible, it calls that function
+    once; otherwise nothing changes and the first click starts the sound, as before. Status `auto`:
+    `started` | `waiting-for-click`. Before this, on a page you only watch, the Radio's button was often the
+    first click, so the game seemed to wait for the Radio. Original mode adds nothing, so it keeps SmallBall's
+    first-click start.
+  - `close()` drops a context, so the player's rebuild (close + new context) starts fresh; nothing is added per game.
   - Audio made by the kit itself (radio.js, the Enhanced voice frame) lives in the content-script world or an
     extension frame, which have their own Web Audio classes, so it never passes through these hooks.
 - `extension/audio.js` (isolated world, every page) paints ⚙ settings → 🔊 SmallBall Audio: `kit.js` draws
   `<div data-sbx-audio>` in an `ss-audio` section only when `audio.js` has set `data-sbx-audio-ui` on `<html>`,
   then fires `sbx-audio-settings`. Changes go to the page with `sbx-audio-set` (JSON string detail); the page
-  reports back in `<html data-sbx-audio>` + `sbx-audio-status`; `sbx-audio-ask` asks for a meter snapshot (bed and
-  hiss gain values as the player sets them, crowd sounds started per second).
+  reports back in `<html data-sbx-audio>` + `sbx-audio-status`; `sbx-audio-ask` asks for a meter snapshot.
 - Ducking: `radio.js` sends `sbx-audio-duck` `{on, ms}` when a line actually starts (Standard `onstart`, Enhanced
-  `src.start()`) and `{on:false}` when it ends, errors, is cut off (`hush`) or the engine stops. The page lowers the
-  game bus to 35% (τ 0.15 s), restores it 350 ms after the last line (τ 0.6 s), and always restores after the
-  line's expected length + 1.5 s if no "off" arrives. A muted radio doesn't duck.
-- 🔬 **Crowd diagnostics (temporary, for listening tests).** `diagOn` + `diag:{bed,hiss,voices,react,boos,claps,
-  whistles,chants,reverb,fx}` (0–100, default 100) in the same settings. Only in Custom mix, only for sounds made
-  while it is on.
-  - bed: multiplies the Crowd noise level. hiss: the white looping source found at build time gets its own gain.
-  - reverb: after build, the hook follows each bed/hiss level gain (through an optional panner) to its crowd bus,
-    walks forward ≤ 3 nodes to the links into the gain that feeds the `ConvolverNode`, and reroutes those links
-    (normally 2: near and far) through one gain. Dry sound is untouched; organ and effects sends are not crowd.
-  - Every buffer source / oscillator made after build is sorted by the **player's own method names on the call
-    stack** (`new Error().stack`, Chrome and Firefox formats): `ump|bat|glove|organ|…` → fx; `chant|runBar|sing|
-    makeChoir|heyStomp|drumRally|rhythmClaps|ouendan|kick` → chants; `boo`; `chorus` → react; `whistle`;
-    `clap|syncClap` → claps; `voice` → voices. First match wins, so a voice inside `chorus` is a reaction and a
-    clap inside a chant is a chant. A tagged source gets one gain after it; LFOs (< 20 Hz) are skipped.
-    These are class method names the site's minifier keeps today; if a build renames them, sounds count as
-    "unrecognised" and stay at 100%. This is why it is a diagnostic and not a setting.
-  - Can't be split: groans and reaction cheers are the same `chorus()` sound; claps and drums inside chants;
-    the reverb of one kind alone (the send is per bus, after the sounds are mixed).
+  `src.start()`) and `{on:false}` when it ends, errors, is cut off (`hush`), the engine stops, or the Radio is
+  muted mid-line. The page lowers the game bus to 35% (τ 0.15 s), restores it 350 ms after the last line
+  (τ 0.6 s), and always restores after the line's expected length + 1.5 s if no "off" arrives. A muted radio
+  doesn't duck. The Radio never touches the player's mute or its sound start.
+- 🔬 **Crowd diagnostics (developers only).** `localStorage["sbx-audio-dev"] = "1"` on play.smallball.com shows a
+  panel under Custom mix with a level and Solo per kind (`diagOn` + `diag:{bed,hiss,voices,react,boos,claps,
+  whistles,chants,reverb,fx}`, default 100) and a crowd meter. Without that switch both the panel and any saved
+  `diag` levels are ignored. The crowd reverb level reroutes the near and far crowd buses' sends into the gain
+  that feeds the `ConvolverNode` (found by graph shape) through one gain. Can't be split: groans vs. reaction
+  cheers (one `chorus()` sound), claps and drums inside chants, the reverb of one kind alone.
+- Tests: `node tools/game-audio-test.mjs` (Chrome + the stand-in player `tools/game-audio-fixture.html`): 53
+  checks, including the four game sound on/muted × Radio on/off combinations.
 
 ### SmallBall Radio as a network (1.60.0)
 

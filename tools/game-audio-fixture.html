@@ -27,7 +27,7 @@
       this.pink = this.buf(4, (L) => { let N = 0, q = 0, z = 0, Vv = 0, Z = 0, ue = 0, Pe = 0; for (let O = 0; O < L.length; O++) { const U = Math.random() * 2 - 1; N = .99886 * N + U * .0555179; q = .99332 * q + U * .0750759; z = .969 * z + U * .153852; Vv = .8665 * Vv + U * .3104856; Z = .55 * Z + U * .5329522; ue = -.7616 * ue - U * .016898; L[O] = N + q + z + Vv + Z + ue + Pe + U * .5362; Pe = U * .115926; } norm(L); });
       this.brown = this.buf(6, (L) => { let N = 0; for (let i = 0; i < L.length; i++) { N = (N + .02 * (Math.random() * 2 - 1)) / 1.02; L[i] = N; } norm(L); });
       const s = t.createDynamicsCompressor(); s.threshold.value = -16; s.ratio.value = 4;
-      this.master = t.createGain(); this.master.gain.value = .8; s.connect(this.master); this.master.connect(t.destination);
+      this.master = t.createGain(); this.master.gain.value = this.allMuted ? 0 : .8; s.connect(this.master); this.master.connect(t.destination);
       this.analyser = t.createAnalyser(); this.master.connect(this.analyser);
       const rev = t.createConvolver(); rev.buffer = this.buf(1, (L) => { for (let i = 0; i < L.length; i++) L[i] = (Math.random() * 2 - 1) * Math.exp(-6 * i / L.length); });
       this.revIn = t.createGain(); this.wet = t.createGain(); this.wet.gain.value = .6; this.revIn.connect(rev); rev.connect(this.wet); this.wet.connect(s);
@@ -91,6 +91,8 @@
     rebuild() { try { this.ctx.close(); } catch (_) {} this.ctx = null; this.build(window.AudioContext); this.ctx.resume().catch(() => {}); }
   }
   const eng = new Engine();
+  // the player's own Sound / Muted button, saved like the real one ("smallball.sound" {all})
+  try { eng.allMuted = (JSON.parse(localStorage.getItem("smallball.sound") || "{}") || {}).all === false; } catch (_) {}
   window.__fx = eng;    // the real player keeps its engine private; the stand-in exposes it so the test can drive it
   const go = () => eng.start();
   window.addEventListener("pointerdown", go, { capture: true }); window.addEventListener("keydown", go, { capture: true });

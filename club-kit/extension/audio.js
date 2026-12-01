@@ -9,13 +9,15 @@
   document.documentElement.dataset.sbxAudioUi = "1";          // tells kit.js to draw the section
 
   const KEY = "sbx-audio";
-  const DEF = { mode: "original", game: 100, crowd: 100, duck: true, diagOn: false, diag: {} };
-  // 🔬 Temporary crowd diagnostics: one level per kind of crowd sound, to find the windy hiss by ear.
+  const DEF = { mode: "original", game: 100, crowd: 15, duck: true, diagOn: false, diag: {} };
+  // 🔬 Crowd diagnostics, for developers: one level per kind of crowd sound, to judge them by ear. Hidden from
+  // players; shown (and obeyed by game-audio.js) only with localStorage "sbx-audio-dev" = "1" on play.smallball.com.
+  const DEV = (() => { try { return localStorage.getItem("sbx-audio-dev") === "1"; } catch (_) { return false; } })();
   const KINDS = [
-    ["bed", "Continuous crowd bed", "the looping whoosh (on top of 🌬️ Crowd noise)"],
+    ["bed", "Continuous crowd bed", "the looping whoosh (on top of 🌬️ Crowd ambience)"],
     ["hiss", "Cheer hiss", "the white-noise hiss that rises with the cheering"],
-    ["voices", "Crowd murmur and swells", "the background voices, including the long held \"oooh\""],
-    ["react", "Reaction cheers and groans", "the bursts after a play (cheers and groans are one sound in the game)"],
+    ["voices", "Crowd murmur and swells", "the background voices, including the long held \"oooh\" (on top of 🌬️ Crowd ambience)"],
+    ["react", "Reaction cheers and groans", "the bursts after a play; cheers and groans are one sound in the game (on top of 🌬️ Crowd ambience)"],
     ["boos", "Boos", ""],
     ["claps", "Claps", "single claps and clap waves"],
     ["whistles", "Whistles", ""],
@@ -58,9 +60,9 @@
     if (!custom && startMode === "custom") return "Back to the game's own levels now. The kit lets go of the game's sound completely after a reload.";
     if (!custom) return "The game's sound is exactly as SmallBall made it.";
     if (!s || !s.hooked) return s && s.why === "no-web-audio" ? "This browser has no Web Audio, so there's nothing to mix." : "Waiting for the game player…";
-    if (!s.contexts) return "Ready. The mix starts when the game's sound does (your first click on the page).";
+    if (!s.contexts) return s.auto === "waiting-for-click" ? "Ready. Your browser wants one click or key press on the page before the game can make sound." : "Ready. The mix starts with the game's sound.";
     if (!s.game) return "Couldn't recognise SmallBall's crowd noise in this version of the player, so the kit is leaving the game's sound alone (everything at 100%) until the kit is updated.";
-    return `✅ Mixing the game's sound. Crowd noise found (${s.bed} layers).`;
+    return `✅ Mixing the game's sound. Crowd ambience found (${s.bed} background layers).`;
   }
   function paint() {
     const h = H(); if (!h) return;
@@ -69,11 +71,11 @@
     h.innerHTML =
       `<div class="s-row"><b class="rl">Game sound</b><span class="seg"><button type="button" data-m="original" class="${custom ? "" : "on"}">Original</button><button type="button" data-m="custom" class="${custom ? "on" : ""}">Custom mix</button></span><span class="muted">Original leaves the game's sound alone. Custom mix uses the settings below.</span></div>` +
       slider("game", "🔊 Game volume", "") +
-      slider("crowd", "🌬️ Crowd noise", "The steady background whoosh. 0 turns it off; the bat, mitt, umpire, organ, cheers and chants all stay.") +
+      slider("crowd", "🌬️ Crowd ambience", "The crowd's steady background, murmur, and cheers and groans. The bat, mitt, umpire, organ, chants, claps, whistles, boos and the stadium's echo stay as they are.") +
       `<div class="s-row${custom ? "" : " off"}"><b class="rl">📻 Radio</b><label><input type="checkbox" data-a="duck"${A.duck ? " checked" : ""}> Lower the game while SmallBall Radio is talking</label></div>` +
       `<div class="s-row"><button type="button" class="s-btn" data-act="reset">↺ Restore defaults</button><span class="stat" data-stat>${statusText()}</span></div>` +
-      (custom ? diagHtml() : "") +
-      (onPlayer && startMode === "custom" ? `<details><summary class="muted">Crowd meter (for testing)</summary><div class="s-row meter" data-meter>Start the game's sound to see it.</div></details>` : "");
+      (custom && DEV ? diagHtml() : "") +
+      (DEV && onPlayer && startMode === "custom" ? `<details><summary class="muted">Crowd meter (for testing)</summary><div class="s-row meter" data-meter>Start the game's sound to see it.</div></details>` : "");
     h.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { A.mode = b.dataset.m; save(); paint(); }));
     h.querySelectorAll("input[type=range][data-a]").forEach((r) => (r.oninput = () => { A[r.dataset.a] = +r.value; const p = h.querySelector(`[data-p="${r.dataset.a}"]`); if (p) p.textContent = r.value + "%"; save(); }));
     const d = h.querySelector('input[type=checkbox][data-a="duck"]'); if (d) d.onchange = () => { A.duck = d.checked; save(); };
@@ -94,7 +96,7 @@
       `<div class="s-row${on ? "" : " off"}"><b class="rl">${label}</b><input type="range" min="0" max="100" step="1" value="${dv(k)}" data-d="${k}" aria-label="${label}"><span class="pc" data-dp="${k}">${dv(k)}%</span>` +
       (k === "reverb" ? `<span class="solo-gap"></span>` : `<button type="button" class="s-btn" data-solo="${k}" title="Only this one at 100%, the others at 0">Solo</button>`) +
       `<span class="muted" data-dc="${k}">${note}</span></div>`).join("");
-    return `<details data-diag${diagOpen || on ? " open" : ""}><summary><b>🔬 Crowd diagnostics (temporary)</b></summary>` +
+    return `<details data-diag${diagOpen || on ? " open" : ""}><summary><b>🔬 Crowd diagnostics (developer)</b></summary>` +
       `<div class="s-row"><label><input type="checkbox" data-diag-on${on ? " checked" : ""}> Turn on per-sound levels</label><span class="muted">For listening tests. Sounds made before you turn this on stay at 100% until they end; changes to a level reach new sounds at once.</span></div>` +
       rows +
       `<div class="s-row${on ? "" : " off"}"><button type="button" class="s-btn" data-act="diag-all">↺ All diagnostics to 100%</button><span class="muted" data-dcount></span></div></details>`;

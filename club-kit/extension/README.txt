@@ -79,19 +79,19 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   - Original (the default) leaves the game's sound exactly as SmallBall made it.
   - Custom mix: then reload the game page once. You get:
     🔊 Game volume: everything the game plays, separate from the Radio's volume.
-    🌬️ Crowd noise: the steady background whoosh under the crowd. Turn it down, or to 0 to switch it off.
-       The bat, the catcher's mitt, the pitch and swing, the umpire, the cheers, chants and claps, the organ
-       and the stadium's echo all stay.
+    🌬️ Crowd ambience (15% to start): the crowd's steady background whoosh, its murmur, and its cheers and
+       groans after a play. Turn it up, down, or to 0. The bat, the catcher's mitt, the pitch and swing, the
+       umpire, the organ, chants, claps, whistles, boos and the stadium's echo all stay as they are.
     📻 Lower the game while SmallBall Radio is talking (on by default): the game drops to about a third
        while Mack and Dewey are speaking, Standard or Enhanced voices, and comes back up smoothly after.
-    ↺ Restore defaults puts the sliders back to 100% and the Radio option back on.
+    ↺ Restore defaults puts Game volume at 100%, Crowd ambience at 15% and the Radio option back on.
+  With Custom mix, the game's sound starts as soon as the game page opens (SmallBall's player otherwise waits
+  for your first click on the page). If your browser hasn't let the page play sound yet, one click anywhere
+  starts it. The Radio is never needed for the game's sound, and turning it on or off doesn't change it.
   The player's Sound / Muted button still works as always. SmallBall hides the player's own Crowd button now,
-  so Crowd noise here is the way to quiet it. Nothing is sent anywhere; it only changes volumes in your browser.
-  If a SmallBall update changes how its crowd is made, the settings page says so and the kit leaves the game's
-  sound completely alone until the kit is updated.
-  🔬 Crowd diagnostics (temporary, for testing by ear): in Custom mix, a level and a Solo button for each part of
-  the crowd: the whoosh, the cheer hiss, murmur, reaction cheers and groans, boos, claps, whistles, chants and
-  drums, the crowd's echo, and (to hear the crowd alone) the bat, umpire and organ. It will be removed later.
+  so Crowd ambience here is the way to quiet the crowd. Nothing is sent anywhere; it only changes volumes in
+  your browser. If a SmallBall update changes how its crowd is made, the settings page says so and the kit
+  leaves the game's sound completely alone until the kit is updated.
 
 🎙️ ENHANCED RADIO VOICES: STEP BY STEP (computer editions)
   Enhanced voices give Mack, Dewey, Synthia Small and the three guests natural, human-sounding voices instead of your

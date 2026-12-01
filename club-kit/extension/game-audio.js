@@ -1,8 +1,9 @@
 // SmallBall Club Kit: 🔊 SmallBall Audio, the game player's own sound (runs in the page, before the player starts).
 // SmallBall's player makes every sound live with the browser's Web Audio: no sound files. Its crowd sits on a
 // continuous "bed" of looping filtered noise (the whoosh players hear). With Custom mix on, this puts the whole game
-// on its own volume, lets you turn that bed down or off while every other sound stays (bat, mitt, pitch and swing,
-// umpire, crowd voices and cheers, organ, stadium echo), and lowers the game while SmallBall Radio is talking.
+// on its own volume, puts the crowd's ambience (that bed, the murmur, and the reaction cheers and groans) on a level
+// of its own while every other sound stays as it is (bat, mitt, pitch and swing, umpire, organ, chants, claps,
+// whistles, boos, stadium echo), starts the game's sound with the page, and lowers the game while SmallBall Radio talks.
 // It only changes volumes inside this browser tab. Nothing is sent anywhere and nothing in the game is clicked.
 //
 // How it finds things without relying on the player's minified names:
@@ -12,14 +13,20 @@
 //     each wired straight into a filter, whose noise is "coloured" (pink or brown, not white). The cheer hiss is
 //     white noise and is left alone. Each bed source gets a gain of its own in front of its filter.
 //   • If fewer than 3 such sources turn up, the context is not treated as the game's: everything stays at 100%.
+//   • The crowd's murmur and its reaction cheers and groans are recognised by the player's own sound-method names
+//     (voice, chorus) on the call stack when each sound is made. If a player update renames them, those sounds stay
+//     at 100% and the bed is still controlled.
 // Audio made by the Club Kit itself (the Radio, its organ, Enhanced voices) runs in the extension's own script world
 // or frame, which has its own copy of these browser classes, so none of it passes through here.
 (() => {
   if (window.top !== window) return;                        // not inside Multiview's tiles or other frames
   if (window.__sbxGameAudio) return; window.__sbxGameAudio = true;
   const KEY = "sbx-audio";
-  const DEF = { mode: "original", game: 100, crowd: 100, duck: true, diagOn: false, diag: {} };
-  // 🔬 Temporary crowd diagnostics: each kind of crowd sound on its own level, to judge them by ear.
+  const DEF = { mode: "original", game: 100, crowd: 15, duck: true, diagOn: false, diag: {} };
+  // 🌬️ Crowd ambience (the "crowd" setting) is the crowd bed plus the crowd's murmur and its reaction cheers and groans.
+  const AMBIENCE = { voices: 1, react: 1 };
+  // 🔬 Crowd diagnostics (developers only; the settings show them with localStorage "sbx-audio-dev" = "1"):
+  // each kind of crowd sound on its own level, to judge them by ear.
   const KINDS = ["bed", "hiss", "voices", "react", "boos", "claps", "whistles", "chants", "reverb", "fx"];
   const read = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {} return Object.assign({}, DEF, s); };
   let S = read();
@@ -43,10 +50,12 @@
   const COLOR = new WeakMap();    // buffer → is its noise coloured (pink/brown) rather than white?
   const pct = (x) => Math.max(0, Math.min(100, +x || 0));
   const gainOf = (p) => Math.pow(pct(p) / 100, 2);          // slider → gain, so the low end has room
-  const diagLvl = (k) => { const v = S.diag && S.diag[k]; return S.mode === "custom" && S.diagOn && v != null ? gainOf(v) : 1; };
+  const DEV = (() => { try { return localStorage.getItem("sbx-audio-dev") === "1"; } catch (_) { return false; } })();
+  const diagLvl = (k) => { const v = S.diag && S.diag[k]; return DEV && S.mode === "custom" && S.diagOn && v != null ? gainOf(v) : 1; };
+  const kindLvl = (k) => (S.mode === "custom" && AMBIENCE[k] ? gainOf(S.crowd) : 1) * diagLvl(k);
   // Which kind of crowd sound is being made, from the names of the player's own sound methods on the call
-  // stack (they are class method names, which the site's minifier keeps). Diagnostics only: a later player
-  // build could rename them, and then sounds are simply left untagged (at 100%). First match wins.
+  // stack (they are class method names, which the site's minifier keeps). A later player build could rename
+  // them; those sounds are then simply left untagged, at 100%, and the crowd bed is still controlled. First match wins.
   const ROLES = [
     ["fx", /^(ump|umpVoice|nb|bat|glove|whoosh|swish|foulTip|wall|dirt|step|organ|organNote|anthem|anthemNotes|mode)$/],   // bat, mitt, umpire, organ: not crowd (100% unless you turn them down to listen)
     ["chants", /^(chant|runBar|sing|makeChoir|heyStomp|drumRally|rhythmClaps|ouendan|kick)$/],
@@ -102,7 +111,7 @@
     const on = custom && st.game;
     for (const g of st.hissG) glide(st.ctx, g.gain, on ? diagLvl("hiss") : 1, 0.1);
     if (st.revG) glide(st.ctx, st.revG.gain, on ? diagLvl("reverb") : 1, 0.1);
-    for (const k of Object.keys(st.live)) { const v = on ? diagLvl(k) : 1; for (const g of st.live[k]) { try { g.gain.value = v; } catch (_) {} } }
+    for (const k of Object.keys(st.live)) { const v = on ? kindLvl(k) : 1; for (const g of st.live[k]) { try { g.gain.value = v; } catch (_) {} } }
   }
   function applyAll(tau) { for (const st of live) apply(st, tau); }
   function refresh() {
@@ -139,7 +148,7 @@
   function kindGain(st, node, k) {
     let g = KG.get(node);
     if (!g) {
-      g = st.ctx.createGain(); g.gain.value = diagLvl(k); conn.call(node, g); KG.set(node, g);
+      g = st.ctx.createGain(); g.gain.value = kindLvl(k); conn.call(node, g); KG.set(node, g);
       const L = st.live[k] || (st.live[k] = []); L.push(g); if (L.length > 300) L.splice(0, L.length - 300);
       st.counts[k] = (st.counts[k] || 0) + 1;
     }
@@ -175,12 +184,12 @@
     }
     createBufferSource(...a) {
       const s = super.createBufferSource(...a), st = ST.get(this);
-      if (st) { st.made++; if (st.building) st.born.add(s); else if (st.game && S.diagOn) tag(st, s); }
+      if (st) { st.made++; if (st.building) st.born.add(s); else if (st.game) tag(st, s); }
       return s;
     }
     createOscillator(...a) {
       const o = super.createOscillator(...a), st = ST.get(this);
-      if (st && !st.building && st.game && S.diagOn) tag(st, o);
+      if (st && !st.building && st.game) tag(st, o);
       return o;
     }
     close(...a) {
@@ -199,7 +208,7 @@
     const kd = KIND.get(this);
     if (kd && !(dest instanceof AudioParam)) {
       if (this instanceof OscillatorNode && this.frequency.value < 20) KIND.delete(this);   // a vibrato wobble, not a voice
-      else { conn.call(kindGain(st, this, kd), dest, ...rest); return dest; }
+      else if (AMBIENCE[kd] || (DEV && S.diagOn)) { conn.call(kindGain(st, this, kd), dest, ...rest); return dest; }
     }
     if (dest === st.ctx.destination) { conn.call(this, busOf(st), ...rest); if (!st.out.includes(this)) st.out.push(this); return dest; }
     // a bed (or hiss) filter wiring into its own level control: keep that gain so the meter can read it
@@ -230,6 +239,42 @@
     }
     return disc.apply(this, a);
   };
+  // ---- The game's sound starts with the page, not with the first click ----
+  // SmallBall's player starts its sound only on the first click or key press anywhere on the page: it registers
+  // one function on window for both "pointerdown" and "keydown". On a page you only watch, that first click was
+  // often the Radio's button, so the game seemed to wait for the Radio. When the browser already allows this page
+  // to play sound (you've clicked on SmallBall in this tab, or the browser's autoplay setting allows it), the kit
+  // calls that same function once, so the game is heard by itself. Otherwise nothing changes: the first click or
+  // key press starts it, as SmallBall made it. The kit's own listener-watch ends as soon as that function is found.
+  const wAdd = window.addEventListener, firstSeen = new Map();
+  let starter = null, autoDone = false;
+  const unwatch = () => { try { if (Object.prototype.hasOwnProperty.call(window, "addEventListener")) delete window.addEventListener; } catch (_) {} };
+  try {
+    Object.defineProperty(window, "addEventListener", { configurable: true, writable: true, enumerable: false, value: function (type, fn, opt) {
+      try {
+        if (!starter && (this === window || this == null) && typeof fn === "function" && (type === "pointerdown" || type === "keydown") && (opt === true || (opt && opt.capture))) {
+          const t = firstSeen.get(fn);
+          if (t && t !== type) { starter = fn; unwatch(); setTimeout(autoStart, 0); } else firstSeen.set(fn, type);
+        }
+      } catch (_) {}
+      return wAdd.apply(this, arguments);
+    } });
+    setTimeout(unwatch, 120000);                              // never found: stop watching
+  } catch (_) {}
+  function soundAllowed() {
+    try { if (navigator.getAutoplayPolicy) return navigator.getAutoplayPolicy("audiocontext") === "allowed"; } catch (_) {}   // Firefox
+    try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) return true; } catch (_) {}
+    try { const c = new AC(); const ok = c.state === "running"; c.close().catch(() => {}); return ok; } catch (_) { return false; }   // Chrome
+  }
+  function autoStart() {
+    if (autoDone || !starter || live.size) return;           // already started (a click got there first)
+    if (document.visibilityState !== "visible") { document.addEventListener("visibilitychange", autoStart, { once: true }); return; }
+    if (!soundAllowed()) { status.auto = "waiting-for-click"; refresh(); return; }
+    autoDone = true; status.auto = "started";
+    try { starter.call(window); } catch (_) { status.auto = "failed"; }
+    refresh();
+  }
+
   status.hooked = true; refresh();
   // For testing by ear and in the browser console: localStorage["sbx-audio-debug"] = "1" exposes the contexts.
   try { if (localStorage.getItem("sbx-audio-debug") === "1") window.__sbxAudioDebug = { live, settings: () => S, connect: conn }; } catch (_) {}

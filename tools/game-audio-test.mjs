@@ -26,11 +26,11 @@ const ok = (c, msg, extra) => { if (c) pass++; else fail++; console.log(`${c ? "
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const errors = [];
 
-async function open(settings, variant) {
+async function open(settings, variant, dev) {
   const p = await ctx.newPage();
   p.on("pageerror", (e) => errors.push(e.message));
   await p.goto("https://play.smallball.com/");
-  await p.evaluate(([s]) => { localStorage.clear(); if (s) localStorage.setItem("sbx-audio", JSON.stringify(s)); localStorage.setItem("sbx-audio-debug", "1"); }, [settings]);
+  await p.evaluate(([s, dev]) => { localStorage.clear(); if (s) localStorage.setItem("sbx-audio", JSON.stringify(s)); localStorage.setItem("sbx-audio-debug", "1"); if (dev) localStorage.setItem("sbx-audio-dev", "1"); }, [settings, dev]);
   await p.goto("https://play.smallball.com/training?watch=1" + (variant ? "&variant=" + variant : ""));
   await p.waitForTimeout(800);
   await p.mouse.click(5, 5);                           // the first click starts the player's sound
@@ -75,8 +75,10 @@ const busGain = (p) => p.evaluate(() => +[...window.__sbxAudioDebug.live].pop().
   ok(farOn.med > -60 && farOff.med < farOn.med - 40, "Crowd noise 0: the crowd bed goes silent", { farOn, farOff });
   await p.evaluate(() => { window.__fx.quiet = false; }); await p.waitForTimeout(400);
   const farVoices = await level(p, "tapFar", 2500), sfx = await level(p, "tapSfx", 2500);
-  ok(farVoices.max > -60, "Crowd noise 0: crowd voices still play", farVoices);
-  ok(sfx.max > -40, "Crowd noise 0: effects (bat) still play", { sfxOn, sfx });
+  ok(farVoices.max < -100, "Crowd ambience 0: the murmur and reaction cheers are silent too", farVoices);
+  ok(sfx.max > -40, "Crowd ambience 0: effects (bat) still play", { sfxOn, sfx });
+  const near = await p.evaluate(async () => { const f = window.__fx, a = f.tapNear, b = new Float32Array(2048); let m = 0; for (let i = 0; i < 10; i++) { f.whistle(); f.clap(); f.chant(); await new Promise((r) => setTimeout(r, 40)); a.getFloatTimeDomainData(b); for (const x of b) m = Math.max(m, Math.abs(x)); } return m; });
+  ok(near > 0.01, "Crowd ambience 0: whistles, claps and chants stay", near);
   const g = await p.evaluate(() => [...window.__sbxAudioDebug.live].pop().beds.map((b) => +b.gain.value.toFixed(3)));
   ok(g.every((x) => x === 0), "Crowd noise 0: every bed gain at 0", g);
   await set(p, { mode: "custom", game: 50, crowd: 100, duck: true }); await p.waitForTimeout(1500);
@@ -168,16 +170,16 @@ const busGain = (p) => p.evaluate(() => +[...window.__sbxAudioDebug.live].pop().
   await p.waitForTimeout(2200);
   const b = await p.evaluate(() => ({ saved: JSON.parse(localStorage.getItem("sbx-audio")).crowd, bed: [...window.__sbxAudioDebug.live].pop().beds.map((x) => +x.gain.value.toFixed(3)), stat: document.querySelector("[data-sbx-audio] [data-stat]").textContent }));
   ok(b.saved === 0 && b.bed.every((x) => x === 0), "Settings: the Crowd noise slider reaches the player across script worlds", b);
-  await p.evaluate(() => document.querySelector('[data-sbx-audio] [data-act="reset"]').click()); await p.waitForTimeout(1500);
+  await p.evaluate(() => document.querySelector('[data-sbx-audio] [data-act="reset"]').click()); await p.waitForTimeout(2500);
   const rs = await p.evaluate(() => ({ s: JSON.parse(localStorage.getItem("sbx-audio")), bed: [...window.__sbxAudioDebug.live].pop().beds.map((x) => +x.gain.value.toFixed(3)) }));
-  ok(rs.s.crowd === 100 && rs.s.game === 100 && rs.s.duck === true && rs.s.mode === "custom" && rs.bed.every((x) => x > 0.99), "Settings: Restore defaults", rs);
+  ok(rs.s.crowd === 15 && rs.s.game === 100 && rs.s.duck === true && rs.s.mode === "custom" && rs.bed.every((x) => Math.abs(x - 0.0225) < 0.002), "Settings: Restore defaults (Crowd ambience 15%)", rs);
   await p.close();
 }
 
 // 10. Temporary crowd diagnostics: each kind of crowd sound on its own level
 {
   const D = (diag, on = true) => ({ mode: "custom", game: 100, crowd: 100, duck: true, diagOn: on, diag });
-  const p = await open(D({}));
+  const p = await open(D({}), "", true);
   const st0 = await status(p);
   ok(st0.diag && st0.diag.reverbSends === 2, "Diagnostics: both crowd buses' reverb sends found (near and far)", st0.diag);
   await p.evaluate(() => { window.__fx.quiet = true; }); await p.waitForTimeout(100);
@@ -202,9 +204,9 @@ const busGain = (p) => p.evaluate(() => +[...window.__sbxAudioDebug.live].pop().
   await set(p, D({ bed: 0, hiss: 0, voices: 0, react: 50, reverb: 0, fx: 0 }, false)); await p.waitForTimeout(1500);
   const off = await p.evaluate(() => { const st = [...window.__sbxAudioDebug.live].pop(); return [...st.beds, ...st.hissG, st.revG, ...Object.values(st.live).flat()].every((x) => x.gain.value > 0.99); });
   ok(off, "Diagnostics off: every part back at 100%");
-  const before = (await status(p)).diag.counts.voices;
-  await p.evaluate(() => window.__fx.voice());
-  ok((await status(p)).diag.counts.voices === before, "Diagnostics off: new sounds aren't wrapped at all");
+  const before = (await status(p)).diag.counts.fx || 0;
+  await p.evaluate(() => window.__fx.bat());
+  ok(((await status(p)).diag.counts.fx || 0) === before, "Diagnostics off: effects aren't wrapped at all");
   await p.evaluate(() => { const f = window.__fx; f.rebuild(); }); await p.waitForTimeout(300);
   ok((await status(p)).diag.reverbSends === 2, "Diagnostics: reverb sends found again after a rebuild");
   // the settings panel: Solo
@@ -220,6 +222,59 @@ const busGain = (p) => p.evaluate(() => +[...window.__sbxAudioDebug.live].pop().
   const all = await p.evaluate(() => { const st = [...window.__sbxAudioDebug.live].pop(); return { d: JSON.parse(localStorage.getItem("sbx-audio")).diag, bed: +st.beds[0].gain.value.toFixed(3) }; });
   ok(Object.keys(all.d).length === 0 && all.bed > 0.99, "Settings: All diagnostics to 100%", all);
   await p.close();
+}
+
+// 11. Production settings: two sliders; the diagnostics only for developers
+{
+  const p = await open({ mode: "custom", game: 100, crowd: 100, duck: true, diagOn: true, diag: { bed: 100, hiss: 0, voices: 0 } });
+  await p.evaluate(() => { const d = document.createElement("div"); d.id = "sbx-set"; d.innerHTML = '<div data-sbx-audio></div>'; document.body.appendChild(d); document.dispatchEvent(new CustomEvent("sbx-audio-settings")); });
+  await p.waitForTimeout(400);
+  const ui = await p.evaluate(() => ({ sliders: [...document.querySelectorAll("#sbx-set [data-sbx-audio] input[type=range]")].map((r) => r.dataset.a || r.dataset.d), diag: !!document.querySelector("[data-sbx-audio] details[data-diag]"), meter: !!document.querySelector("[data-sbx-audio] [data-meter]"), label: document.querySelector('[data-sbx-audio] input[data-a="crowd"]').getAttribute("aria-label") }));
+  ok(ui.sliders.join() === "game,crowd" && !ui.diag && !ui.meter && /Crowd ambience/.test(ui.label), "Settings: only Game volume and Crowd ambience; no diagnostics without the developer switch", ui);
+  await p.evaluate(() => { window.__fx.chorus(); window.__fx.voice(); }); await p.waitForTimeout(100);
+  const g = await p.evaluate(() => { const st = [...window.__sbxAudioDebug.live].pop(); return { hiss: st.hissG.map((x) => x.gain.value), voices: (st.live.voices || []).map((x) => x.gain.value) }; });
+  ok(g.hiss.every((x) => x > 0.99) && g.voices.every((x) => x > 0.99), "Leftover diagnostic levels are ignored without the developer switch", g);
+  await p.close();
+}
+
+// 12. The game's sound starts by itself and doesn't depend on the Radio (all four combinations)
+{
+  const lvl = (p) => level(p, "bus", 1200);
+  const radio = async (p) => { const b = p.locator('[data-act="radio"]:visible').first(); if (!(await b.count())) { await p.click("#sbx-radio-launch"); await p.waitForTimeout(300); } await b.click(); await p.waitForTimeout(1500); };
+  const state = (p) => p.evaluate(() => ({ ctx: window.__fx.ctx ? window.__fx.ctx.state : "none", master: +window.__fx.master.gain.value.toFixed(2), auto: JSON.parse(document.documentElement.dataset.sbxAudio).auto, onAir: document.getElementById("sbx-radio-launch").classList.contains("on") }));
+  for (const sound of [true, false]) for (const withRadio of [false, true]) {
+    const p = await ctx.newPage(); p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto("https://play.smallball.com/");
+    await p.evaluate((sound) => { localStorage.clear(); localStorage.setItem("sbx-audio", JSON.stringify({ mode: "custom" })); localStorage.setItem("sbx-audio-debug", "1"); localStorage.setItem("smallball.sound", JSON.stringify({ all: sound })); }, sound);
+    await p.goto("https://play.smallball.com/training?watch=1"); await p.waitForTimeout(1200);   // no click on the page
+    const name = `Game sound ${sound ? "on" : "muted"}, Radio ${withRadio ? "on" : "off"}`;
+    const a = await state(p), la = await lvl(p);
+    ok(a.ctx === "running" && a.auto === "started" && a.master === (sound ? 0.8 : 0) && (sound ? la.max > -80 : la.max < -100), `${name}: the game's sound starts with the page, no click`, { a, la });
+    if (withRadio) {
+      await radio(p); const b = await state(p), lb = await lvl(p);
+      ok(b.onAir && b.ctx === "running" && b.master === a.master && (sound ? lb.max > -80 : lb.max < -100), `${name}: turning the Radio on leaves the game as it was`, { b, lb });
+      await radio(p); const c = await state(p), lc = await lvl(p);
+      ok(!c.onAir && c.ctx === "running" && c.master === a.master && (sound ? lc.max > -80 : lc.max < -100), `${name}: turning the Radio off leaves the game as it was`, { c, lc });
+    }
+    await p.close();
+  }
+  // When the browser doesn't allow sound yet, nothing is forced: the first click starts it, as SmallBall made it
+  const p = await ctx.newPage();
+  await p.addInitScript(() => { Object.defineProperty(Navigator.prototype, "getAutoplayPolicy", { configurable: true, value: () => "disallowed" }); });
+  await p.goto("https://play.smallball.com/");
+  await p.evaluate(() => { localStorage.clear(); localStorage.setItem("sbx-audio", JSON.stringify({ mode: "custom" })); });
+  await p.goto("https://play.smallball.com/training?watch=1"); await p.waitForTimeout(1200);
+  const w = await p.evaluate(() => ({ ctx: window.__fx.ctx ? window.__fx.ctx.state : "none", auto: JSON.parse(document.documentElement.dataset.sbxAudio).auto, own: Object.prototype.hasOwnProperty.call(window, "addEventListener") }));
+  await p.mouse.click(400, 300); await p.waitForTimeout(500);
+  const w2 = await p.evaluate(() => window.__fx.ctx ? window.__fx.ctx.state : "none");
+  ok(w.ctx === "none" && w.auto === "waiting-for-click" && !w.own && w2 === "running", "Sound not allowed yet: waits for the first click (the kit's listener watch is gone)", { w, w2 });
+  // Original: the kit adds nothing, not even the auto-start
+  const o = await ctx.newPage();
+  await o.goto("https://play.smallball.com/"); await o.evaluate(() => localStorage.clear());
+  await o.goto("https://play.smallball.com/training?watch=1"); await o.waitForTimeout(1200);
+  const os_ = await o.evaluate(() => ({ ctx: window.__fx.ctx ? "made" : "none", own: Object.prototype.hasOwnProperty.call(window, "addEventListener") }));
+  ok(os_.ctx === "none" && !os_.own, "Original: nothing added (the game starts its sound on the first click, as SmallBall made it)", os_);
+  await p.close(); await o.close();
 }
 
 ok(!errors.length, "No page errors", errors);
