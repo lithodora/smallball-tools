@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🖼️ **Logo tips (1.74.7):** the logo pop-up and walk-through now say what works best: a square picture, 256×256 or bigger (512×512 is great), PNG with a see-through or white background, logo filling the frame. On iPhone, pick Photo Library.
 ## December 1, 2026 (overnight 8) · Club Kit 1.74.6
 
 - 📱 **Asst. Trainer on a phone, simplified (1.74.6):** just your men in two columns, each with his spot, a TP bar like the computer's, and today's gains. Tap a man to pick him; one 😴 All to rest button. The mode switches, skill board and gains feed stay on the computer.

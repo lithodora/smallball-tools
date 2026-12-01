@@ -1151,6 +1151,7 @@
       #sbx-lnudge .ln-foot button { border: 0; background: none; color: #94a3b8; cursor: pointer; font: 600 13px system-ui, sans-serif; padding: 6px 2px; }
       #sbx-lwalk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2147483400; width: min(400px, calc(100vw - 20px)); background: #0b1220; color: #f1f5f9; border: 1px solid #facc15; border-radius: 14px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5); font: 13.5px/1.4 system-ui, -apple-system, sans-serif; }
       #sbx-lwalk .lw-n { font: 800 11px system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
+      #sbx-lwalk .lw-tip { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(250,204,21,.1); font-size: 12px; line-height: 1.35; }
       #sbx-lwalk .lw-a { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
       #sbx-lwalk .lw-a button { border: 1px solid #334155; background: #1e293b; color: inherit; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: 700 12.5px system-ui, sans-serif; }
       #sbx-lwalk .lw-a button[data-lwa="go"], #sbx-lwalk .lw-a button[data-lwa="next"] { background: #2563eb; border-color: #60a5fa; color: #fff; }
@@ -6928,7 +6929,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const el = document.createElement("div"); el.id = "sbx-lnudge";
     el.innerHTML = '<div class="ln-card"><button type="button" class="ln-x" data-ln="later" title="Close">✕</button>' +
       '<div class="ln-art">🖼️</div><b class="ln-h">Give your club a logo</b>' +
-      '<p>Club Kit users see each other\'s logos next to club names: on scores, standings, the Hill and tournaments. ' + (need.length === ownIds().size ? "None of your clubs have one yet." : need.length + " of your clubs don't have one yet.") + " It takes about a minute.</p>" +
+      '<p>Club Kit users see each other\'s logos next to club names: on scores, standings, the Hill and tournaments. ' + (need.length === ownIds().size ? "None of your clubs have one yet." : need.length + " of your clubs don't have one yet.") + " It takes about a minute. 📐 Best: a square picture, 256×256 or bigger, see-through or white background.</p>" +
       '<div class="ln-list">' + need.slice(0, 6).map((id) => '<button type="button" data-lnw="' + id + '"><span>' + esc(clubName(id)) + "</span><em>Walk me through ›</em></button>").join("") + "</div>" +
       '<div class="ln-foot"><button type="button" data-ln="later">Maybe later</button><button type="button" data-ln="never">Don\'t ask again</button></div></div>';
     el.addEventListener("click", (e) => {
@@ -6952,7 +6953,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const here = location.hash === "#/team/" + id, ctl = document.getElementById("sbx-logo-ctl"), shared = SHARED[id] || shareState(id) === "shared" || /Shared/.test((ctl && ctl.querySelector('[data-act="share"]') || {}).textContent || "");
     let step, body, btn = null;
     if (!here || !ctl) { step = 0; body = "Open <b>" + esc(clubName(id)) + "</b>'s page to start."; }
-    else if (!LOGOS[id]) { step = 1; btn = ctl.querySelector('[data-act="set"]'); body = "Tap <b>Add logo</b> (it's glowing) and pick a picture. Square pictures look best; the kit trims and sizes it for you."; }
+    else if (!LOGOS[id]) { step = 1; btn = ctl.querySelector('[data-act="set"]'); body = "Tap <b>Add logo</b> (it's glowing) and pick a picture (on iPhone: <b>Photo Library</b>). <div class=\"lw-tip\">📐 <b>Best:</b> a square picture, 256×256 or bigger (512×512 is great), PNG with a see-through or plain white background, the logo filling the frame. Wide pictures still work; the kit fits it in a square and clears a white background for you.</div>"; }
     else if (!shared) { step = 2; btn = ctl.querySelector('[data-act="share"]'); body = "Looks great! Now tap <b>📤 Share with everyone</b> so every Club Kit user sees it. (A mod can take down anything that isn't a logo.)"; }
     else { step = 3; body = "🎉 <b>Shared!</b> Everyone with the Club Kit sees it within the hour. Thanks for helping fill in the logo book."; }
     if (btn) { btn.classList.add("sbx-lw-glow"); if (!btn.dataset.lwSeen) { btn.dataset.lwSeen = "1"; btn.scrollIntoView({ block: "center", behavior: "smooth" }); } }
@@ -7021,7 +7022,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       h1.insertAdjacentElement("afterend", ctl);
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
-      file.setAttribute("aria-label", "Choose a logo image");
+      file.setAttribute("aria-label", "Choose a logo image"); ctl.title = "Best: a square picture, 256×256 or bigger, PNG with a see-through or white background";
       ctl.appendChild(file);
       file.onchange = async () => {
         const f = file.files && file.files[0];
