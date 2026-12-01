@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 📱 **Phone app bar (1.71.6):** the buttons at the bottom are now one tab bar across the screen, like an app: 🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 Tourneys · 💬 Chat, with red counts. Cards open right above it. The separate Clubs button and ⬆ button are gone, and the 🔔 scrolls away with the page instead of floating.
 - 🧢 Fixed: club names on the club cards showed white on white when SmallBall is in its light look.
+- ⬆️ Fixed: after updating to 1.71.4, the kit still said "1.71.4 is out (you have 1.71.3)". The kit now knows its own version again, and the release build sets it every time.
 
 - 📱 **Asst. Trainer on phones is all one panel (1.71.5):** right under the field, with your ticket inventory below it. Nothing floats over the trainer anymore: the man you tap shows as a card at the top of the panel, with bigger Send to buttons.
 - 🎯 **Focus mode for the trainer on phones (1.71.5):** tap **🎯 Focus** on the Asst. Trainer panel and everything else steps aside (menus, chips, inventory): just the field and the panel, like a training app. **✕ Exit focus** brings it all back.

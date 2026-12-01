@@ -35,6 +35,13 @@ MV=$(ver_manifest broadcast-kit/manifest.json)
 TK=$(ver_manifest tournament-kit/manifest.json)
 echo "Club Kit $CK · phone $PH · iPad $IP · Multiview $MV · Tournament Kit $TK"
 [[ "$CK" == "$PH" && "$CK" == "$IP" ]] || echo "  ⚠️  the Club Kit, phone and iPad versions don't match"
+# The kit's own KIT_VERSION (the update banner compares it with downloads/version.json) must match, or players
+# who just updated get told to update again. Set it from each edition's version (skipped in --check).
+if [[ "${1:-}" != "--check" ]]; then
+  sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$CK"'\2/' club-kit/extension/kit.js
+  sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$PH"'\2/' club-kit/phone/SmallBall-Club-Kit.user.js
+  sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$IP"'\2/' club-kit/ipad/SmallBall-Club-Kit-iPad.user.js
+fi
 
 # 🧢 Club Kit (kokoro/build is the developer's bundling setup, not needed to run the kit)
 zip_folder club-kit/extension SmallBall-Club-Kit "$OUT/SmallBall-Club-Kit-v$CK.zip" kokoro/build
