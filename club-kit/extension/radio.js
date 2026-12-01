@@ -1736,7 +1736,7 @@
       const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf;
       if (R.bcast !== false) { const bus = kBus(ac); gn.gain.value = clipGain(clip); bus.out.gain.value = VOL(); K.gn = bus.out; src.connect(gn).connect(bus.input); }
       else { gn.gain.value = VOL(); K.gn = gn; src.connect(gn).connect(ac.destination); }
-      K.lastClip = clip;
+      const first = !K.lastClip; K.lastClip = clip; if (first) setTimeout(paintSet, 0);   // the Compare button can show now
       it.kSrc = src; K.src = src;
       src.onended = () => { if (K.src === src) { K.src = null; duck(false); } lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; lineEnded(it); setTimeout(pump, 100); };
       if (it.on) { try { it.on(); } catch (_) {} }
