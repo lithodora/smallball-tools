@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.92.5
+// @version      1.92.6
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.5";   // filled in by the build
+  const KIT_VERSION = "1.92.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -10123,7 +10123,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       : '<div class="yn">None of your clubs are on the lists showing right now. Open a tab below (ProLeague, Lists, Star Leagues) to look further.</div>') + '<div class="yt">Tap a club to jump to its row.</div>';
     if (you.dataset.h !== yh) { you.dataset.h = yh; you.innerHTML = yh; }
   }
-  const TSEC_KEY = "sbx-tsec";
+  try { localStorage.removeItem("sbx-tsec"); } catch (_) {} // old team-tab memory, no longer read
   const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
   // Every time you open a team page it starts on 🧢 Squad; a tab you pick holds while you stay on that page.
   const TSEC = { page: "", k: "squad" };
