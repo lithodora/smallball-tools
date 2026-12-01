@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.82.0";   // filled in by the build
+  const KIT_VERSION = "1.82.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2114,6 +2114,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.82.1", d: "Dec 1", items: ["🚦 🌙 Train in Background now keeps its catch-up under SmallBall's own training speed limit: when you come back to a hidden trainer tab it no longer sends up to a minute of training in one burst. Same TP, same gains."], mob: [] },
     { v: "1.82.0", d: "Dec 1", items: ["🆕 Newest club: a small pill beside the ⏳ season countdown shows the newest SmallBall club (with +N for how many more were founded today). Point at it for the owner and the count; click it for the club's page.", "🔭 The Team Explorer gets the kit's look: your Dark mode carries over, the filters stay at the top as you scroll, the table is a tidy card with easy-to-follow rows, and a 🆕 New clubs today strip lists every club founded today (newest first) with an All new clubs › button. Switches: ⚙ → 🏠 Club pages."], mob: ["🔭 The Team Explorer gets the kit's look: your Dark mode carries over, the filters stay at the top as you scroll, and a 🆕 New clubs today strip lists every club founded today, newest first."] },
     { v: "1.81.2", d: "Dec 1", items: ["👆👆 Every Send bar in the trainer now says <b>Double-tap a spot to send him running</b> (he gets there faster). On phones a quick double tap now counts as two taps."] },
     { v: "1.81.1", d: "Dec 1", items: ["✂️ Logos with a white box around them get see-through corners: a round patch or badge saved on a white square (even a speckled JPEG) now sits cleanly on the page, with no white corners or pale halo. Only the white touching the outside edge goes; white inside the artwork stays. Works on new uploads, on logos you saved before (once, automatically; a logo you'd shared stays shared) and on logos other players shared. Switch: ⚙ → 🏠 Club pages."] },

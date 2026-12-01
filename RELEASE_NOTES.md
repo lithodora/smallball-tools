@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.82.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.82.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.82.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.82.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.82.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.82.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (26) · Club Kit 1.82.1
+- 🚦 **Train in Background, safer catch-up:** when you come back to a hidden trainer tab, the catch-up now stays under SmallBall's own training speed limit instead of sending up to a minute of training at once. Same TP, same gains. Computer only. (Club Kit 1.82.1)
 
 ## December 1, 2026 (25) · Club Kit 1.82.0
 - 🆕 **Newest club, always in view.** A small pill beside the ⏳ season countdown shows the newest SmallBall club, with +N for how many more were founded today. Point at it for the owner and the count; click it to open the club. (Computer and iPad; Club Kit 1.82.0)
