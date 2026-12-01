@@ -79,7 +79,7 @@ pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volu
   `ss-radio` section and fires `sbx-radio-settings` after each repaint; `radio.js` fills it (`paintSet`). Settings stay
   in `localStorage["tk-radio-v1"]` (shared with the Broadcast Kit); new keys: `mode` (`auto`/`game`/`league`),
   `cats` (category → `false` when switched off), `keep` (Keep station ready), `mute`. "How often they talk" is the
-  existing `air` setting. Opening the section never loads the Enhanced model (only the small GPU check).
+  existing `air` setting. Opening the section never loads the Enhanced model (only the small hardware check).
 - **The panel** (`#sbx-radio`) is draggable and independent of SmallCast. Its state is `localStorage["sbx-radio-ui"]`
   `{x, y, open, min, on, beat}`: position (clamped to the window on resize, reset by double-click or in settings),
   open/minimized, and whether the radio was on. After a full page load a radio that was on in the last 30 minutes

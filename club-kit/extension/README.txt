@@ -99,23 +99,26 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   your computer: nothing about your games is sent anywhere.
 
   Will it work on my computer?
-  Enhanced voices need a computer whose graphics your browser can use. Most recent computers qualify,
+  Enhanced voices use your computer's graphics when your browser can, which most recent computers can,
   including laptops without a separate graphics card, in an up-to-date Chrome, Edge or Brave (Firefox on
-  Windows, version 141 or newer). The radio checks for you before it downloads anything. If your computer
+  Windows, version 141 or newer). In Chrome, Edge or Brave they can also run on the processor instead, if it
+  has at least 4 threads (most computers from the last ten years do). It picks for you: graphics first, the
+  processor if the graphics can't be used. The radio checks before it downloads anything. If your computer
   can't run them, the Enhanced button is greyed out with a short reason, and the Standard voices keep
   working exactly as before.
 
   First-time setup (once per browser)
   1. Open ⚙ Club Kit settings and go to 📻 SmallBall Radio (or press ⚙ on the radio panel). You don't need
      to open a game.
-  2. Under Voices, the radio checks your graphics first (that's all opening the settings does).
+  2. Under Voices, the radio checks your graphics or processor first (that's all opening the settings does).
   3. Next to Voices, click Enhanced. Setup starts by itself.
   4. Wait while it works. The Enhanced voices box shows each step with a progress bar:
      - checking your computer can run the voices,
      - downloading the voices (about 330 MB, once),
      - checking that the voices sound right,
      - preparing the booth's regular commentary, so it's ready to play the moment it's needed.
-     Plan on 10 minutes or more the first time (longer on slower computers or connections). You can keep
+     Plan on 10 minutes or more the first time with graphics, about 40 minutes on the processor (longer
+     on slower computers or connections). You can keep
      playing meanwhile, and you can turn the radio on before it's finished.
   5. When the box says "Setup is done", you're ready. You never have to set it up again in this browser.
   Need to stop partway? Press Stop setup. Nothing is lost: Continue setup picks up where it left off.

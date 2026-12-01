@@ -1099,9 +1099,12 @@
   // A neural voice for each member of the booth, made on this computer by Kokoro-82M (Apache-2.0). The kit ships
   // the code (kokoro/); the model and voice files download once, from Hugging Face, during the one-time setup, and
   // stay in the browser. Nothing about the game ever leaves the computer.
-  // Enhanced voices need a graphics card the browser can compute on (WebGPU; built-in graphics count). That's
-  // checked before anything is downloaded, and Enhanced can't be picked without it. On the processor Kokoro is
-  // several times slower than speech, far too slow for a live game, so there's no processor option.
+  // Enhanced voices run on a graphics card the browser can compute on (WebGPU; built-in graphics count), or else, in
+  // Chrome, Edge and Brave, on the processor with four WebAssembly threads (the same fp32 model, so the downloads and
+  // saved clips are shared). The hardware is picked by itself and checked before anything is downloaded; Enhanced
+  // can't be picked without one or the other. Firefox extensions get a single processor thread, far too slow, so
+  // there it's the graphics card or nothing. Every line's speed is watched, and the radio goes back to the Standard
+  // voices on its own if this computer can't keep up.
   // The engine (kokoro/engine.html, a hidden frame at the extension's own origin, with the model in a worker) is
   // only loaded while it's needed: setup, the radio on the air, or the booth test. Setup pre-records the fixed
   // commentary (pitch calls, fielding calls, color, banter, lore, stories, trivia, the guests) in each character's
@@ -1118,7 +1121,10 @@
   const KCHAR = [["p", "Mack Ramsey"], ["c", "Dewey Seeds"], ["s", "Synthia Small"], ["quiz", "Chet Lambert"], ["qb", "Brock Callahan"], ["obvious", "Gary Plainfield"]];
   const K = { st: "off", want: false, op: "", frame: null, port: null, dev: "", dtype: "", phase: "", loaded: 0, total: 0, err: "", note: "", busy: null, seq: 0, mem: new Map(), memBytes: 0, gens: [], fails: 0, rtf: 1, slow: false, late: 0, made: 0, hits: 0, disk: new Set(), getting: new Set(), fixed: new Set(), pre: null, src: null, usage: null, helloT: 0, after: null, vT: 0 };
   const UA = navigator.userAgent;
-  const kGpu = () => (R.kgpu && R.kgpu.ua === UA ? R.kgpu : null);              // the last graphics-card check, in this browser version
+  const kGpu = () => (R.kgpu && R.kgpu.ua === UA && "device" in R.kgpu ? R.kgpu : null);   // (a check from before the processor option is run again)              // the last hardware check (graphics card, else processor), in this browser version
+  const kWant = () => (kGpu() && kGpu().skipGpu ? "wasm" : "");                 // this graphics card garbled the voices: straight to the processor
+  const kOnCpu = () => (K.dev || (kGpu() && kGpu().device)) === "wasm";
+  const kWhere = () => (kOnCpu() ? "the processor" : "the graphics card");
   const kAvail = () => K_OK && !(kGpu() && !kGpu().ok);                          // Enhanced can be picked (not known to be unable)
   const kEff = () => kAvail() && R.engine === "enhanced";                        // Enhanced is picked and can run here
   const kSetUp = () => !!(R.ksetup && R.ksetup.done);
@@ -1241,11 +1247,11 @@
     kPaint(); paintStage();
   }
   function kBoot() {
-    if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kSend({ t: "probe" }); }
-    else kSend({ t: "init", voices: kCastVoices() });
+    if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kSend({ t: "probe", want: kWant() }); }
+    else kSend({ t: "init", voices: kCastVoices(), want: kWant() });
     kPaint();
   }
-  function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe" }); else kFrame(); }
+  function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe", want: kWant() }); else kFrame(); }
   function kStop() {   // unload the engine and free its memory (the downloads and saved clips stay)
     clearTimeout(K.helloT);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; duck(false); }
@@ -1258,7 +1264,7 @@
     kPaint(); paintStage();
   }
   function kFail(why, gpu) {
-    if (gpu) { R.kgpu = { ok: false, why, ua: UA, at: Date.now() }; rsave(); }
+    if (gpu) { R.kgpu = { ok: false, why, device: "", ua: UA, at: Date.now() }; rsave(); }
     K.st = "failed"; K.err = why; K.busy = null; K.want = false; K.pre = null; K.op = ""; warm = 0;
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }
     if (prep) prepDone();   // go on the air (or run the test) with the Standard voices
@@ -1335,27 +1341,38 @@
       clearTimeout(K.helloT);
       kSend({ t: "grace", ms: kGrace() });
       kSend({ t: "keys" }); kSend({ t: "usage" });   // every clip this browser has saved, so saved lines are never remade or skipped
-      if (K.want) kBoot(); else if (K.op === "probe") kSend({ t: "probe" });
+      if (K.want) kBoot(); else if (K.op === "probe") kSend({ t: "probe", want: kWant() });
       if (K.after) { const a = K.after; K.after = null; a(); }
     }
     else if (m.t === "probe") {
-      R.kgpu = { ok: !!m.ok, why: m.why || "", gpu: m.gpu || "", ua: UA, at: Date.now() }; rsave();
+      const skip = !!(kGpu() && kGpu().skipGpu && m.device === "wasm");
+      R.kgpu = { ok: !!m.ok, why: m.why || m.gpuWhy || "", gpu: m.gpu || "", device: m.device || "", cpu: m.cpu || "", skipGpu: skip, ua: UA, at: Date.now() }; rsave();
       if (K.op === "probe") K.op = "";
-      if (K.want && K.st === "loading" && K.phase === "probe") { if (m.ok) { K.phase = "start"; kSend({ t: "init", voices: kCastVoices() }); } else return kFail(m.why, true); }
+      if (K.want && K.st === "loading" && K.phase === "probe") { if (m.ok) { K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: kWant() }); } else return kFail(m.why, true); }
       paintRadio();
     }
     else if (m.t === "progress") { K.phase = m.phase; if (m.phase === "download") { K.loaded = m.loaded; K.total = m.total; } kPaint(); }
     else if (m.t === "note") { K.note = m.text; kPaint(); }
     else if (m.t === "keys") { (m.keys || []).forEach((k) => K.disk.add(k)); K.keysAt = Date.now(); kTick(); }
     else if (m.t === "ready") {
-      K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.phase = ""; K.err = ""; warm = 0;
+      K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.threads = m.threads || 0; K.phase = ""; K.err = ""; warm = 0;
+      if (kGpu() && m.device && kGpu().device !== m.device) { R.kgpu.device = m.device; rsave(); }
       if (R.on || prep === "radio") K.kept = true;   // Keep station ready holds on to an engine the radio has used
       if (m.rtf > 0) K.rtf = m.rtf;   // the warm-up line is the first measure of speed
       kPreCheck(); kSend({ t: "usage" });
       if (prep) prepDone();
       kPaint(); paintDiag(); kTick();
     }
-    else if (m.t === "error") { if (K.st === "loading" || K.want) kFail(m.error || "the voices couldn't start", m.gpu); else { K.err = m.error || ""; kPaint(); } }
+    else if (m.t === "error") {
+      // a graphics card that garbles the voices: the processor can take over where it qualifies (a fresh engine, since
+      // ONNX Runtime's thread count is fixed once it starts)
+      if ((K.st === "loading" || K.want) && m.garbled && m.cpuOk) {
+        R.kgpu = { ok: true, why: m.error || "", gpu: "", device: "wasm", cpu: "", skipGpu: true, ua: UA, at: Date.now() }; rsave();
+        K.note = "The graphics card garbled the voices in testing, so they'll run on the processor instead.";
+        kSend({ t: "bye" }); K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: "wasm" }); kPaint(); return;
+      }
+      if (K.st === "loading" || K.want) kFail(m.error || "the voices couldn't start", m.gpu); else { K.err = m.error || ""; kPaint(); }
+    }
     else if (m.t === "has") { if (m.id === "pre") kPreHave(m.keys || []); else (m.keys || []).forEach((k) => K.disk.add(k)); }
     else if (m.t === "usage" || m.t === "cleared") {
       K.usage = m;
@@ -1457,9 +1474,9 @@
   const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   function kPhase() {
     const so = K.t0 ? ` (${mmss(Date.now() - K.t0)} so far)` : "";
-    if (K.phase === "probe") return "Checking the graphics card…";
+    if (K.phase === "probe") return "Checking this computer's graphics card (and, if needed, its processor)…";
     if (K.phase === "download" && K.total) { const p = Math.min(100, Math.round((K.loaded / K.total) * 100)); return `${kSetUp() ? "Reading the voice model back from this browser's storage (nothing is downloaded again)" : "Downloading the voice model (first time only)"}: ${p}%, ${mb(K.loaded)} of ${mb(K.total)}.<div class="kbar"><i style="width:${p}%"></i></div>`; }
-    if (K.phase === "warmup") return `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
+    if (K.phase === "warmup") return kOnCpu() ? `Starting the voices on the processor (four threads)${so}. This is the slow part: about a minute every time the browser starts the engine.` : `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
     return `Starting the Enhanced voices${so}…`;
   }
   function kPreText() {
@@ -1475,9 +1492,9 @@
       if (K.slow && TTS) return `🐢 ${esc(K.note)} <button class="s-btn" data-act="kretry">Try Enhanced again</button>`;
       const pre = K.pre && K.pre.jobs && (K.pre.explicit || R.on) ? `<br>⏺ ${kPreText()}${K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">Stop</button>` : ""}` : K.pre ? `<br>⏺ ${kPreText()}` : "";
       const kept = !R.on && !prep && !testActive() && !(K.pre && K.pre.explicit) && kKeep() ? " Kept ready on this page (Keep station ready), so turning the radio on is instant." : "";
-      return `✅ Enhanced voices are running on the graphics card${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
+      return `✅ Enhanced voices are running on ${kOnCpu() ? `the processor${K.threads ? ` (${K.threads} threads)` : ""}` : "the graphics card"}${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
     }
-    if (!kSetUp()) return `One-time setup: checks the graphics card, downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> (it depends on the graphics card); you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
+    if (!kSetUp()) return `One-time setup: checks this computer's graphics card (or, in Chrome and Edge, its processor), downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> with a graphics card, <b>about 40 minutes</b> on the processor; you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
     return `✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when nothing needs it${R.keep ? " (or stays ready on the page once it's loaded: Keep station ready)" : ""}. Each start takes about a minute while the graphics card gets the voices going, even on a fast card; nothing is downloaded again.${HOSTED ? ` In this browser a loaded engine also carries over to the next SmallBall page for ${R.keep ? "15" : "3"} minutes, so moving between games and the trainer doesn't start it again.` : ""}`;
   }
   function kPaint() {
@@ -1492,7 +1509,7 @@
   }
   function kDiag() {
     const g = kGpu();
-    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}`, g ? `graphics check: ${g.ok ? "passed" : "failed"}${g.gpu ? ` (${g.gpu})` : ""}` : "graphics check: not run yet",
+    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}${K.dev === "wasm" && K.threads ? `, ${K.threads} threads` : ""}`, g ? `hardware check: ${g.ok ? (g.device === "wasm" ? "processor" : "graphics card") : "failed"}${g.gpu ? ` (${g.gpu})` : g.cpu ? ` (${g.cpu})` : ""}${g.skipGpu ? ", graphics card skipped (garbled)" : ""}` : "hardware check: not run yet",
       `speed: ${K.rtf ? K.rtf.toFixed(2) + "× real time" : "not measured"}`, `lines made ${K.made}, from saved clips ${K.hits}, skipped as late ${K.late}`, `saved clips known: ${K.disk.size}`].join(" · ");
   }
   function kClear() {
@@ -1574,8 +1591,8 @@
       ${row("On the program", `<div class="cats">${CATS.map(([k, l]) => `<label><input type="checkbox" data-cat="${k}"${R.cats[k] !== false ? " checked" : ""}> ${esc(l)}</label>`).join("")}</div><span class="muted">Only real SmallBall data is reported: if something isn't available, that kind of report is simply left out. Finals wait until a game's report has aired, so nothing is spoiled.</span>`)}
       <div class="rsub">🎙️ Voices</div>
       ${TTS ? "" : `<div class="s-row warn">This browser has no speech voices${on ? ", so the radio needs the Enhanced voices below to talk here" : ", so the radio can't talk here"}.</div>`}
-      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on your graphics card (one-time setup).</span>`)}
-      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU; most computers' built-in graphics qualify, in a recent Chrome or Edge (Firefox on Windows from version 141). ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer's graphics card can run the Enhanced voices (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
+      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on this computer, on the graphics card or, in Chrome and Edge, the processor; it's picked for you (one-time setup).</span>`)}
+      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU (most computers' built-in graphics qualify, in a recent Chrome or Edge, and Firefox on Windows from version 141), or, in Chrome, Edge or Brave, a processor with at least 4 threads. ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer can run the Enhanced voices, on its graphics card or processor (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">${gpu.device === "wasm" ? `Hardware check: passed, on the processor${gpu.cpu ? ` (${esc(gpu.cpu)})` : ""}, since ${gpu.skipGpu ? "the graphics card garbled the voices" : "no usable graphics card was found"}.` : `Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.`}</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
       ${on ? `<div class="s-row"><p class="kstat"></p></div>
         ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. ${HOSTED ? "It also carries over to the next SmallBall page for 15 minutes instead of 3 (the trainer and the game player are their own pages)" : "In Firefox it can't survive a page load (the trainer and the game player are their own pages)"}, and it's let go after 15 minutes in a background tab.</span>`)}
         <div class="s-row"><span class="muted">Each character's Enhanced voice. "Not set" uses that character's Standard voice. Changing a voice means preparing that character's commentary again: a few minutes for most, longer for Mack (about half of it); commentary already prepared for a voice is reused. ▶ plays a sample. Nothing about the game is sent anywhere.</span></div>
@@ -1591,7 +1608,7 @@
       ${row("Mack", seg("lean", [["homer", "Home-team homer"], ["fair", "Down the middle"]]))}
       <div class="rsub">🔊 Sound</div>
       ${row("Volume", `<input type="range" min="0" max="1" step="0.05" value="${R.vol}" data-r="vol" style="width:180px"><label><input type="checkbox" data-r="mute"${R.vol <= 0 ? " checked" : ""}> Mute</label><label><input type="checkbox" data-r="organ"${R.organ ? " checked" : ""}> Organ stings</label>`)}
-      ${on ? row("Audio", `<span class="muted">Enhanced lines are made at 24 kHz on the graphics card, checked for garbled sound before they play, and saved as Opus (about a twelfth the size of plain audio) where the browser supports it. A line that comes out garbled is spoken with the Standard voice instead.</span>`) : ""}
+      ${on ? row("Audio", `<span class="muted">Enhanced lines are made at 24 kHz on ${kWhere()}, checked for garbled sound before they play, and saved as Opus (about a twelfth the size of plain audio) where the browser supports it. A line that comes out garbled is spoken with the Standard voice instead.</span>`) : ""}
       <div class="rsub">🧪 Booth test</div>
       ${row("Test the booth", `<button type="button" class="s-btn" data-act="rtest">Test the booth</button><span class="muted">One line from each of the five, in their voices${on ? " (the Enhanced engine starts first if it isn't running: about a minute)" : ""}. If you see the words but hear nothing, pick a different voice above (voices without "Google" in the name live on your computer and are the most reliable).</span>`)}
       <div class="rsub">💾 Storage</div>

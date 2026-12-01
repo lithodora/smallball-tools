@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume and the **Crowd ambience** (the steady crowd whoosh, the murmur and the cheers and groans; 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound starts with the page instead of waiting for your first click (so it never seems to wait for the Radio). **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.75.0)
+- 📻 **Enhanced Radio voices on the processor:** computers whose graphics the browser can't use can now run Enhanced voices on the processor instead, in Chrome, Edge and Brave, with at least 4 threads. The radio picks for you (graphics first) and uses the same voices and saved recordings either way. Setup takes about 40 minutes on the processor. Firefox still needs graphics. (Club Kit 1.75.0)
 - 📺 **Multiview:** the radio's note about the player's Crowd button is gone (SmallBall hides that button now). (Multiview 0.12.1)
 
 ## December 1, 2026 (overnight 6) · Club Kit 1.74.4
