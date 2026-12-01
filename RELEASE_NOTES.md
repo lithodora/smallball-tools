@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.71.6 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.71.6 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.71.6 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.72.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.72.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.72.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (night) · Club Kit 1.72.0
 
 - 🎨 **Site colors (1.72.0, computer and phone):** ⚙️ Settings → 🎨 Colors recolors all of SmallBall: Midnight, Pitch black, Ballpark, Crimson, Sunset, Ocean, Paper, or pick your own background, panels, text and links.
 - ⛰️🏆 **Hold the Hill, Tournaments and My SBTC pages inside SmallBall (1.72.0):** new menu links open the whole Hill, live brackets and your SBTC control panel right in SmallBall, on computer and phone. Your Hill and tournament cards also sit on top of the Games page.
