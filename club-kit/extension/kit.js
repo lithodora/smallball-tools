@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.5";   // filled in by the build
+  const KIT_VERSION = "1.93.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -42,7 +42,7 @@
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -54,7 +54,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -301,21 +301,35 @@
   // Someone else's club page: their shared logo by the name.
   // 🖼 A club's logo is its face: wherever SmallBall shows a club's round jersey-colors badge (team header, Games page,
   // opponent lists…) and that club has a logo, the logo takes its place, a bit bigger. The page header uses it big.
+  // 🖼 More places (switch "kitlogos"): badges with no #/team/ link beside them. The Season page's standings rows open
+  // the club on click (onclick="location.hash='#/team/…'"), and the Team Explorer (/explorer) has its list rows
+  // (tr[data-id]) and the club drawer (#drawer, outside main). The explorer redraws rows and the drawer on every
+  // filter, page and click, so each badge's mark carries the club it was done for and is redone when that changes.
+  const kitRowId = (k) => {
+    if (!on("kitlogos")) return "";
+    const oc = k.closest('[onclick*="#/team/"]'), m = oc && /#\/team\/(\d+)/.exec(oc.getAttribute("onclick") || "");
+    if (m) return m[1];
+    const tr = location.pathname === "/explorer" && k.closest("tr[data-id]");
+    return tr ? tr.dataset.id || "" : "";
+  };
   function kitSwap() {
     if (!on("logos") && !on("logoshare")) return;
     const pageId = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
-    document.querySelectorAll('main span.kit:not([data-sbxk="' + logoVer + '"])').forEach((k) => {
-      k.dataset.sbxk = String(logoVer);
+    const sel = "main span.kit" + (location.pathname === "/explorer" && on("kitlogos") ? ", #drawer span.kit" : "");
+    document.querySelectorAll(sel).forEach((k) => {
+      const rid = kitRowId(k), mark = logoVer + ":" + rid;
+      if (k.dataset.sbxk === mark) return;
+      k.dataset.sbxk = mark;
       if (k.closest('[id^="sbx"]')) return;
       const prev = k.previousElementSibling; if (prev && prev.classList.contains("sbx-logo-kit")) prev.remove();
       k.classList.remove("sbx-kithide");
-      let id = null; const head = k.closest(".teamhead");
+      let id = rid || null; const head = k.closest(".teamhead");
       if (head) id = pageId;
-      else for (let p = k.parentElement, n = 0; p && n < 4 && !id; p = p.parentElement, n++) { const ls = new Set([...p.querySelectorAll('a[href*="#/team/"]')].map((a) => (/#\/team\/(\d+)/.exec(a.getAttribute("href") || "") || [])[1]).filter(Boolean)); if (ls.size === 1) id = [...ls][0]; else if (ls.size > 1) break; }
+      else if (!id) for (let p = k.parentElement, n = 0; p && n < 4 && !id; p = p.parentElement, n++) { const ls = new Set([...p.querySelectorAll('a[href*="#/team/"]')].map((a) => (/#\/team\/(\d+)/.exec(a.getAttribute("href") || "") || [])[1]).filter(Boolean)); if (ls.size === 1) id = [...ls][0]; else if (ls.size > 1) break; }
       if (!id && k.closest(".gp-me")) id = String(tbarTeam() || "");
-      const src = id && logoSrc(id); if (!src) return;
+      const src = id && logoSrc(id); if (!src) return;   // no logo for this club: the team-color badge stays
       if (head) { k.classList.add("sbx-kithide"); return; }   // the header already shows the logo big
-      const sz = Math.max(26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.25));
+      const sz = Math.max(26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * (k.closest("#drawer") ? 1.5 : 1.25)));
       const img = document.createElement("img"); img.className = "sbx-logo sbx-logo-kit"; img.alt = ""; img.src = src; img.onerror = () => { img.remove(); k.classList.remove("sbx-kithide"); };
       img.style.width = img.style.height = sz + "px";
       k.insertAdjacentElement("beforebegin", img); k.classList.add("sbx-kithide");
@@ -2003,7 +2017,7 @@
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "noflags", "nokits", "dash", "season", "leagues", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2171,6 +2185,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.93.0", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
     { v: "1.92.5", d: "Dec 1", mob: [], items: ["🧢 The Club Kit has its own toolbar icon now (a baseball). Pin it from the 🧩 puzzle-piece menu to keep it handy: it opens the kit's update panel."] },
     { v: "1.92.4", d: "Dec 1", items: ["🎯 ProLeague qualifying → 📍 My clubs now lists <b>every</b> club of yours, with why it isn't going up yet: needs 5★, needs N more wins for a winning good-match record, outside the BigLeague's top 500, no good matches yet, or already in a ProLeague."] },
     { v: "1.92.3", d: "Dec 1", items: ["🏏 The Batting board is smaller, follows only the man in the batter's box (it hides when nobody is batting), and has − / + buttons to size it (remembered)."], mob: [] },

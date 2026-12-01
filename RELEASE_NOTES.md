@@ -13,9 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-
+- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.93.0)
 - 🚚 **Tournament script 2.98:** clubs that sign up for the wrong star tournament move by themselves to the one they fit, using their SmallBall stars (a 6.8★ club counts as 6★), with a note in Discord. The main Slow Pitch is now 7★ and up, and the Minor League is 6★ and under.
-- Nothing yet.
 
 ## December 1, 2026 (47) · Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2
 - 🧢 **Toolbar icons** for the Club Kit (a baseball), 📺 Multiview (four screens) and 🏆 Tournament Kit (a trophy), instead of a plain letter. Pin them from the 🧩 puzzle-piece menu. (Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2)
