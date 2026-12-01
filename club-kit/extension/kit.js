@@ -786,6 +786,15 @@
       #sbx-sendbar .sb button.here { border-color: #facc15; color: #fde68a; }
       #sbx-sendbar .sb button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
       #sbx-sendbar .sb button.ok { background: #16a34a; color: #fff; }
+      /* 🏋️ Phone trainer: SmallBall's header and the live bar step aside for one clean "SmallBall Trainer" banner with the ☰ MENU */
+      html.sbx-trnhead-on .wrap > header, html.sbx-trnhead-on header.sitenav, html.sbx-trnhead-on #sbx-lb-ctl, html.sbx-trnhead-on #livebar, html.sbx-trnhead-on #sbx-atnotes { display: none !important; }
+      #sbx-trnhead { position: sticky; top: 0; z-index: 2147482000; display: flex; align-items: center; gap: 10px; margin: 0 -10px 8px; padding: 10px 62px calc(10px) 12px; background: linear-gradient(135deg, #0f2a1a, #0b1220 60%); border-bottom: 2px solid #22c55e; box-shadow: 0 6px 16px rgba(0,0,0,.35); color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-trnhead .ic { font-size: 26px; line-height: 1; }
+      #sbx-trnhead .tx { flex: 1; min-width: 0; }
+      #sbx-trnhead .tx b { display: block; font: 900 17px/1.1 system-ui, -apple-system, sans-serif; letter-spacing: .6px; text-transform: uppercase; }
+      #sbx-trnhead .tx span { display: block; font-size: 12px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-trnhead button { flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 16px; font: 900 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45); }
+      html.sbx-send-on #sbx-finish { display: none !important; }   /* the Send-to bar takes the bottom; ✅ Finish training is also in the panel */
       /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
       [id^="sbx-"] .card h3 > .nm { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; }   /* the page can scroll clear of the chips and the Clubs button */
       #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
@@ -8773,6 +8782,19 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     H.classList.add("sbx-menu-on");
     const hh = document.querySelector("header.top"), hv = hh ? hh.offsetHeight + "px" : ""; if (hv && H.style.getPropertyValue("--sbx-hdr-h") !== hv) H.style.setProperty("--sbx-hdr-h", hv);
   }
+  // 🏋️ Phone trainer: a clean "SmallBall Trainer" banner (club name, ☰ MENU) instead of SmallBall's full header and the live bar
+  function mountTrnHead() {
+    const H = document.documentElement, ok = MOBILE && isTrainer(), wrap = document.querySelector("body > .wrap") || document.querySelector(".wrap");
+    let b = document.getElementById("sbx-trnhead");
+    if (!ok || !wrap) { b?.remove(); H.classList.remove("sbx-trnhead-on"); return; }
+    if (!b) { b = document.createElement("div"); b.id = "sbx-trnhead"; b.addEventListener("click", (e) => { if (e.target.closest("[data-thm]")) openMenu(); }); }
+    if (b.parentNode !== wrap || wrap.firstElementChild !== b) wrap.insertBefore(b, wrap.firstElementChild);
+    const team = tbarTeam(), sel = document.getElementById("who-team"), opt = sel && [...sel.options].find((o) => Number(o.value) === team);
+    const name = ((opt && opt.textContent) || (PROF[team] && PROF[team].data && PROF[team].data.name) || "").replace(/\s*-XsT-\s*$/, "").trim();
+    const html = '<span class="ic">🏋️</span><div class="tx"><b>SmallBall Trainer</b><span>' + esc(name || "Practice") + '</span></div><button type="button" data-thm title="SmallBall menu">☰ MENU</button>';
+    if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; }
+    H.classList.add("sbx-trnhead-on");
+  }
   function openMenu() {
     document.getElementById("sbx-menu")?.remove();
     const nav = document.getElementById("nav"); if (!nav) return;
@@ -8866,7 +8888,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(mountMenu); safe(teamSections); safe(mountTbar); }
+      if (MOBILE) { safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(mountTbar); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
