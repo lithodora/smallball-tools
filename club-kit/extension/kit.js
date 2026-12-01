@@ -859,12 +859,12 @@
       #sbx-sendbar .sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-sendbar .sh span { font-size: 12px; opacity: .75; white-space: nowrap; }
       #sbx-sendbar .sh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
-      #sbx-sendbar .sb { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
-      #sbx-sendbar .sb::-webkit-scrollbar { display: none; }
-      #sbx-sendbar .sb button { min-width: 0; min-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: clip; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 2px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
-      #sbx-sendbar .sb button.here { border-color: #facc15; color: #fde68a; }
-      #sbx-sendbar .sb button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
-      #sbx-sendbar .sb button.ok { background: #16a34a; color: #fff; }
+      #sbx-sendbar .sbr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+      #sbx-sendbar .sbr::-webkit-scrollbar { display: none; }
+      #sbx-sendbar .sbr button { min-width: 0; min-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: clip; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 2px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+      #sbx-sendbar .sbr button.here { border-color: #facc15; color: #fde68a; }
+      #sbx-sendbar .sbr button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+      #sbx-sendbar .sbr button.ok { background: #16a34a; color: #fff; }
       /* 🏋️ Phone trainer: SmallBall's header and the live bar step aside for one clean "SmallBall Trainer" banner with the ☰ MENU */
       html.sbx-trnhead-on .wrap > header, html.sbx-trnhead-on header.sitenav, html.sbx-trnhead-on #sbx-lb-ctl, html.sbx-trnhead-on #livebar, html.sbx-trnhead-on #sbx-atnotes { display: none !important; }
       #sbx-trnhead { position: sticky; top: 0; z-index: 2147482000; display: flex; align-items: center; gap: 10px; margin: 0 -10px 8px; padding: 10px 62px calc(10px) 12px; background: linear-gradient(135deg, #0f2a1a, #0b1220 60%); border-bottom: 2px solid #22c55e; box-shadow: 0 6px 16px rgba(0,0,0,.35); color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
@@ -4167,7 +4167,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const key = p.player_id + "|" + pos + "|" + Math.round(+p.tp || 0) + "|" + sk;
     if (b.dataset.k === key) return; b.dataset.k = key;
     const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
-    b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span><button type="button" data-sbx-x title="Close">✕</button></div>' + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sb">' +
+    b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span><button type="button" data-sbx-x title="Close">✕</button></div>' + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
       ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>";
   }
   function mountSelBug(team, c, roster, S, plan, selP) {
