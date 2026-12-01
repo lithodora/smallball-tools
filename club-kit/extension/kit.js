@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.85.1";   // filled in by the build
+  const KIT_VERSION = "1.85.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2137,6 +2137,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.85.2", d: "Dec 1", items: ["🔧 Trainer buttons stay put: Speed, Keep Player at Pitcher and 🎮 Fun mode no longer get shuffled back and forth behind the scenes, so a click never lands on a button that is moving."] },
     { v: "1.85.1", d: "Dec 1", items: ["⏩ Trainer Speed: resting men now get their rest at real time while Speed is on (the faster clock was paying rest, and so TP, faster too). The drill still runs fast; only TP you spend is sped up."], mob: [] },
     { v: "1.85.0", d: "Dec 1", items: ["📈 <b>Team trends in the Training log.</b> A new card at the top of 📜 Training log shows how your club has moved in each skill over the last 7, 14 or 30 days (or All): the club average now, the change since the start, a little trend line, the skill points your men gained in training, the TP spent and the gain per 100 TP. Batting shows once as a whole (the average of the three bat skills) and then broken into Bat Skill, Bat Power and Bat Contact. Pick the range with the buttons; it's remembered on this device. It builds from the kit's own history of your club, so the longer you've had the kit, the further back it goes."] },
     { v: "1.84.1", d: "Dec 1", items: [], mob: [], phone: ["🔍 Trainer size: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your phone, the same way a pinch zooms, so taps on the field still land where your finger is. Drag the slider (50–150%) or tap ⤢ Fit my screen. Remembered on this phone; 100% puts it back."] },

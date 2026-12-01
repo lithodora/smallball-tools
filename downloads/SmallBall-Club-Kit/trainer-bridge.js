@@ -340,7 +340,7 @@
   function kpButton() {
     const have = document.getElementById("sbx-keepp");
     if (!kpShown()) { if (have) have.remove(); return; }
-    const after = document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");   // after Train in Background, so the two don't swap places every second
+    const after = (document.getElementById("sbx-bgtrain") && document.getElementById("sbx-speed")) || document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");   // after ⏩ Speed / Train in Background, so they don't swap places every second
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
@@ -588,7 +588,9 @@
   function funButton() {
     const have = document.getElementById("sbx-fun");
     if (!funShown()) { if (have) have.remove(); return; }
-    const after = document.getElementById("sbx-keepp") || document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    // after whichever kit button is last in the row (⏩ Speed moves between Train in Background and Keep Player at Pitcher)
+    const row = ["sbx-nochase", "sbx-bumprest", "sbx-bgtrain", "sbx-speed", "sbx-keepp"].map((i) => document.getElementById(i)).filter(Boolean);
+    const after = row.sort((x, y) => (x.compareDocumentPosition(y) & 4 ? -1 : 1)).pop() || document.getElementById("pr-fb");
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
