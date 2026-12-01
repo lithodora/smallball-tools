@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.81.0
+// @version      1.81.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.81.0";   // filled in by the build
+  const KIT_VERSION = "1.81.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -159,7 +159,7 @@ const SBX_TABLET = true;
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -171,7 +171,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -339,12 +339,14 @@ const SBX_TABLET = true;
       LOGOS = r.sbxLogos || {};
       PICKED = Array.isArray(r.sbxClubs) ? r.sbxClubs.map(Number) : [];
       logoVer++; setTimeout(onLogosChanged, 0);
+      setTimeout(() => { try { trimSavedLogos(); } catch (_) {} }, 1500);
       return;
     }
     chrome.storage.local.get(["sbxLogos", "sbxClubs"], (r) => {
       LOGOS = (r && r.sbxLogos) || {};
       PICKED = (r && Array.isArray(r.sbxClubs)) ? r.sbxClubs.map(Number) : [];
       logoVer++; onLogosChanged();
+      setTimeout(() => { try { trimSavedLogos(); } catch (_) {} }, 1500);
     });
   }
   if (hasChromeStorage) {
@@ -377,7 +379,8 @@ const SBX_TABLET = true;
   }
   setTimeout(() => loadShared(), 2000);
   // Your own logo (if you set one) always wins over a shared one.
-  const logoSrc = (id) => (on("logos") && LOGOS[id]) || (on("logoshare") && SHARED[id] ? LOGO_API + encodeURIComponent(id) + ".png?v=" + SHARED[id] : "");
+  const TRIMMED = new Map(); let trimTimer = 0;   // ✂️ cleaned copies of shared logos (see sharedTrimmed)
+  const logoSrc = (id) => (on("logos") && LOGOS[id]) || (on("logoshare") && SHARED[id] ? sharedTrimmed(LOGO_API + encodeURIComponent(id) + ".png?v=" + SHARED[id]) : "");
   const logoSig = (d) => d ? d.length + ":" + d.slice(-32) : "";
   const sentGet = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || "{}"); } catch (_) { return {}; } };
   // Where your own logo stands: "" (not shared), "wait" (shared but no longer up, e.g. a mod removed it) or "shared".
@@ -512,44 +515,109 @@ const SBX_TABLET = true;
     h1.prepend(img);
   }
 
-  // If a logo sits on a plain white (or near-white) background, make that background transparent.
-  // Only pixels connected to the outer edge are cleared, so white inside the artwork stays.
+  // ✂️ If a logo sits on a white (or near-white) box, e.g. a round patch with white corners, make that box transparent.
+  // Only light pixels connected to the outer edge are cleared, so white inside the artwork stays. Off-white and
+  // JPEG-speckled backgrounds count too, and the cut edge is softened (with the white taken back out of the edge
+  // colors) so no pale halo is left. Returns true if anything changed.
   function clearEdgeBackground(g, n, x0, y0, w, h) {
     const im = g.getImageData(0, 0, n, n), d = im.data;
-    const isBg = (i) => d[i + 3] > 0 && d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235;
-    const seen = new Uint8Array(n * n), stack = [];
-    let edge = 0, edgeWhite = 0;
+    const mn = (i) => Math.min(d[i], d[i + 1], d[i + 2]), sat = (i) => Math.max(d[i], d[i + 1], d[i + 2]) - mn(i);
+    const isBg = (i) => d[i + 3] > 0 && mn(i) >= 208 && sat(i) <= 34;
     const x1 = Math.min(n - 1, x0 + w - 1), y1 = Math.min(n - 1, y0 + h - 1);
-    const border = [];
+    const seen = new Uint8Array(n * n), stack = [], border = [];
     for (let x = x0; x <= x1; x++) border.push([x, y0], [x, y1]);
-    for (let y = y0; y <= y1; y++) border.push([x0, y], [x1, y]);
+    for (let y = y0 + 1; y < y1; y++) border.push([x0, y], [x1, y]);
+    let edge = 0, edgeWhite = 0;
     for (const [x, y] of border) {
       const p = y * n + x, i = p * 4;
       if (d[i + 3] === 0) continue;
       edge++;
       if (isBg(i)) { edgeWhite++; stack.push(p); }
     }
-    if (!edge || edgeWhite / edge < 0.6) return; // the background isn't plain white: leave the image alone
+    // corners: a round or rounded-square patch has white corners even when its edges mostly touch the frame
+    const cornerWhite = [[x0, y0], [x1, y0], [x0, y1], [x1, y1]].filter(([cx, cy]) => { let k = 0; for (let dy = 0; dy < 3; dy++) for (let dx = 0; dx < 3; dx++) { const x = cx === x0 ? cx + dx : cx - dx, y = cy === y0 ? cy + dy : cy - dy; if (isBg((y * n + x) * 4)) k++; } return k >= 6; }).length;
+    if (!edge || (edgeWhite / edge < 0.35 && cornerWhite < 3)) return false;   // not a white box: leave the picture alone
+    let changed = false;
     while (stack.length) {
       const p = stack.pop();
       if (seen[p]) continue;
-      seen[p] = 1;
       const i = p * 4;
       if (!isBg(i)) continue;
-      d[i + 3] = 0;
+      seen[p] = 1; d[i + 3] = 0; changed = true;
       const x = p % n, y = (p - x) / n;
       if (x > 0) stack.push(p - 1); if (x < n - 1) stack.push(p + 1);
       if (y > 0) stack.push(p - n); if (y < n - 1) stack.push(p + n);
     }
-    // Soften the leftover light fringe along the cut edge.
-    for (let p = 0; p < n * n; p++) {
-      const i = p * 4;
-      if (d[i + 3] === 0 || seen[p]) continue;
-      const x = p % n, y = (p - x) / n;
-      const nb = [p - 1, p + 1, p - n, p + n].filter((q, j) => (j === 0 ? x > 0 : j === 1 ? x < n - 1 : j === 2 ? y > 0 : y < n - 1));
-      if (nb.some((q) => d[q * 4 + 3] === 0) && d[i] > 200 && d[i + 1] > 200 && d[i + 2] > 200) d[i + 3] = 90;
+    if (!changed) return false;
+    // soften two rings along the cut: light, greyish edge pixels become see-through in step with how white they are
+    for (let ring = 0; ring < 2; ring++) {
+      const mark = [];
+      for (let p = 0; p < n * n; p++) {
+        const i = p * 4;
+        if (d[i + 3] === 0 || seen[p]) continue;
+        const x = p % n, y = (p - x) / n;
+        if (!((x > 0 && seen[p - 1]) || (x < n - 1 && seen[p + 1]) || (y > 0 && seen[p - n]) || (y < n - 1 && seen[p + n]))) continue;
+        const m = mn(i);
+        if (m < 150 || sat(i) > 70) continue;
+        const a = Math.max(0, Math.min(1, (255 - m) / (255 - 150)));
+        if (a > 0.02) for (let c = 0; c < 3; c++) d[i + c] = Math.max(0, Math.min(255, Math.round((d[i + c] - 255 * (1 - a)) / a)));
+        d[i + 3] = Math.round(d[i + 3] * a);
+        mark.push(p);
+      }
+      mark.forEach((p) => (seen[p] = 1));
     }
     g.putImageData(im, 0, 0);
+    return true;
+  }
+  // Clean a stored or shared logo the same way (logos saved before this, or shared by other players).
+  function trimLogoSrc(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      if (!/^data:/.test(src)) img.crossOrigin = "anonymous";
+      img.onload = () => {
+        try {
+          const c = document.createElement("canvas"), W = img.naturalWidth || LOGO_PX, H = img.naturalHeight || LOGO_PX;
+          c.width = W; c.height = H;
+          const g = c.getContext("2d"); g.drawImage(img, 0, 0);
+          // the image's own box: skip the transparent padding around it
+          const d = g.getImageData(0, 0, W, H).data; let lx = W, ly = H, hx = -1, hy = -1;
+          for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 0) { if (x < lx) lx = x; if (x > hx) hx = x; if (y < ly) ly = y; if (y > hy) hy = y; }
+          if (hx < 0 || W !== H) return resolve(null);
+          resolve(clearEdgeBackground(g, W, lx, ly, hx - lx + 1, hy - ly + 1) ? c.toDataURL("image/png") : null);
+        } catch (_) { resolve(null); }
+      };
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+  // Once per device: clean the logos you saved before. A logo you'd already shared keeps counting as shared.
+  const TRIM_KEY = "sbx-logo-trim-v2";
+  async function trimSavedLogos() {
+    if (!on("logotrim")) return;
+    try { if (localStorage.getItem(TRIM_KEY)) return; } catch (_) { return; }
+    const ids = Object.keys(LOGOS || {}); if (!ids.length) return;
+    try { localStorage.setItem(TRIM_KEY, "1"); } catch (_) {}
+    const next = { ...LOGOS }, sent = sentGet(); let n = 0, sentChanged = false;
+    for (const id of ids) {
+      const old = LOGOS[id]; if (!old || !/^data:image\//.test(old)) continue;
+      const out = await trimLogoSrc(old); if (!out) continue;
+      next[id] = out; n++;
+      if (sent[id] && sent[id].sig === logoSig(old)) { sent[id].sig = logoSig(out); sentChanged = true; }
+    }
+    if (!n) return;
+    if (sentChanged) try { localStorage.setItem(SENT_KEY, JSON.stringify(sent)); } catch (_) {}
+    if (hasChromeStorage) chrome.storage.local.set({ sbxLogos: next }); else lsSet({ sbxLogos: next });
+    LOGOS = next; logoVer++; onLogosChanged();
+  }
+  // Shared logos (other players') are cleaned as they're shown, kept in memory for this page (TRIMMED sits by logoSrc).
+  function sharedTrimmed(url) {
+    const t = TRIMMED.get(url);
+    if (typeof t === "string") return t;
+    if (t === undefined && on("logotrim")) {
+      TRIMMED.set(url, null);
+      trimLogoSrc(url).then((out) => { if (!out) return; TRIMMED.set(url, out); clearTimeout(trimTimer); trimTimer = setTimeout(() => { logoVer++; onLogosChanged(); }, 400); });
+    }
+    return url;
   }
   // Fit any image inside a transparent square, centred, without stretching it.
   function standardize(file) {
@@ -1969,7 +2037,7 @@ const SBX_TABLET = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "trnlook", "alert"]],
@@ -2137,6 +2205,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.81.1", d: "Dec 1", items: ["✂️ Logos with a white box around them get see-through corners: a round patch or badge saved on a white square (even a speckled JPEG) now sits cleanly on the page, with no white corners or pale halo. Only the white touching the outside edge goes; white inside the artwork stays. Works on new uploads, on logos you saved before (once, automatically; a logo you'd shared stays shared) and on logos other players shared. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.81.0", d: "Dec 1", items: ["⚾ <b>Keep Player at Pitcher</b>: a new button in the trainer. Turn it on and whoever is on the mound stays there and keeps throwing batting practice, even with no TP, when the team goes to rest (OUT OF TP). Drag or send him off yourself any time. Hide the button from ⚙ → 🏋️ Training."] },
     { v: "1.80.0", d: "Dec 1", items: ["⏸ <b>One trainer per club</b>: if the same club's trainer is open in two tabs, only one trains. The newer tab pauses and shows a <b>Train here instead</b> button; when the training tab closes, the paused one takes over. Different clubs in different tabs train as before. Turn it off in ⚙ → 🏋️ Training.", "📌 <b>Pin everyone to start</b> (new option, off to start, ⚙ → 🏋️ Training): when a club's trainer opens, every man starts pinned, so a magnet won't move him and resting men stay resting. Unpin anyone with 📌 as usual."] },
     { v: "1.79.2", d: "Dec 1", items: ["🏋️ Fix: the Training link in SmallBall's top menu now opens the trainer for the club whose page you're on. It could open a different club when that club's trainer was already open in another tab."] },
