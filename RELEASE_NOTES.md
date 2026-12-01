@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (2) · Club Kit 1.75.1
 
 - 📱 **Bottom chips fit (1.75.1):** on a phone the 💬 🥊 🌱 🏆 chips are just their icons and red counts, so the 🏆 isn't cut off. Their cards start closed every time a page loads.
 - 📱 **Last 10 on a phone (1.75.1):** the team page's Games summary is a set of stat tiles (games, record, good matches, runs a game, streak…) with a big green/red W–L strip, and the strip in the team header got the same colors.
