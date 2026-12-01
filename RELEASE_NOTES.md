@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⏳ **Tournament script 3.01:** the weekly Slow Pitch tournaments now restart 48 hours after the champion is crowned (was 24), so there's a two-day sign-up window. The Minor League #2 that's open now got the extra day too.
+
 - 🆕 **Tournament script 3.00:** brand-new clubs that haven't played a game yet can sign up. They're checked on their SmallBall club page, and their stars send them to the right tournament (so new clubs land in the Minor League).
 
 - 🚚 **Tournament script 2.98:** clubs that sign up for the wrong star tournament move by themselves to the one they fit, using their SmallBall stars (a 6.8★ club counts as 6★), with a note in Discord. The main Slow Pitch is now 7★ and up, and the Minor League is 6★ and under.
