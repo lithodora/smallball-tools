@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.85.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.85.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.85.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.86.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.86.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.86.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (31) · Club Kit 1.86.0
+- 🧰 **Tidier trainer toolbar:** the Club Kit buttons have their own row under SmallBall's, in three groups: Drill (Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher), Clock (Speed, Train in Background) and Fun (Fun mode). They no longer shuffle around.
+- ⚾ **Fun mode is the Hitting Derby:** a big scoreboard over the field (at bat, round score, swing dots, average, club best) and a HITTING DERBY banner on the center-field wall. (Club Kit 1.86.0)
 
 ## December 1, 2026 · Club Kit 1.85.3
 - 🆕 **New clubs live in the Team Explorer only:** the newest-club pill beside the season countdown is gone; the 🔭 Team Explorer's New clubs today strip stays. (Club Kit 1.85.3)

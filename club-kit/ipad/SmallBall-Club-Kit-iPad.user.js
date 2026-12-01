@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.85.3
+// @version      1.86.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.85.3";   // filled in by the build
+  const KIT_VERSION = "1.86.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2255,6 +2255,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.86.0", d: "Dec 1", items: ["🧰 The trainer's Club Kit buttons have their own tidy row under SmallBall's, in three groups: Drill (🚫 Don't Chase Balls · 🪑 Replaced Man Rests · ⚾ Keep Player at Pitcher), Clock (⏩ Speed · 🌙 Train in Background) and Fun (🎮 Fun mode). They no longer shuffle around.", "⚾ Fun mode is now the <b>Hitting Derby</b>: a big scoreboard over the field (at bat, round score, swing dots, average, club best) and a HITTING DERBY banner on the center-field wall."] },
     { v: "1.85.3", d: "Dec 1", items: ["🆕 New clubs now show only in the 🔭 Team Explorer (the New clubs today strip). The pill beside the season countdown is gone."], mob: [] },
     { v: "1.85.2", d: "Dec 1", items: ["🔧 Trainer buttons stay put: Speed, Keep Player at Pitcher and 🎮 Fun mode no longer get shuffled back and forth behind the scenes, so a click never lands on a button that is moving."] },
     { v: "1.85.1", d: "Dec 1", items: ["⏩ Trainer Speed: resting men now get their rest at real time while Speed is on (the faster clock was paying rest, and so TP, faster too). The drill still runs fast; only TP you spend is sped up."], mob: [] },
@@ -11088,6 +11089,46 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     return men.find((m) => key(m.name) === want) || men.find((m) => want && key(m.name) && (key(m.name).startsWith(want) || want.startsWith(key(m.name)))) || null;
   }
   function trainer() { const D = window.smallballPractice; return D && D.active && D.field ? D : null; }
+  // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
+  // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
+  // · Fun (🎮 Fun mode). Every kit button is placed through kitPlace, so none of them push the others around.
+  const KIT_GRP = [["Drill", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]]];
+  function kitBar() {
+    const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement;
+    if (!row || !row.parentElement) return null;
+    if (!document.getElementById("sbx-trnkit-css") && document.head) {
+      const st = document.createElement("style"); st.id = "sbx-trnkit-css";
+      st.textContent = "#sbx-trnkit{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px}" +
+        "#sbx-trnkit[hidden],#sbx-trnkit .sbx-kgrp[hidden]{display:none!important}" +
+        "#sbx-trnkit .sbx-kgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:999px;background:rgba(120,135,170,.14)}" +
+        "#sbx-trnkit .sbx-kgrp>i{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-style:normal;margin-right:2px}" +
+        "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}";
+      document.head.appendChild(st);
+    }
+    let bar = document.getElementById("sbx-trnkit");
+    if (!bar) {
+      bar = document.createElement("div"); bar.id = "sbx-trnkit"; bar.className = "modes"; bar.hidden = true;
+      for (const [name] of KIT_GRP) { const g = document.createElement("span"); g.className = "sbx-kgrp"; g.dataset.grp = name; g.hidden = true; const i = document.createElement("i"); i.textContent = name; g.appendChild(i); bar.appendChild(g); }
+    }
+    if (row.nextElementSibling !== bar) row.insertAdjacentElement("afterend", bar);
+    return bar;
+  }
+  function kitTidy() {
+    const bar = document.getElementById("sbx-trnkit"); if (!bar) return;
+    let any = false;
+    for (const g of bar.querySelectorAll(".sbx-kgrp")) { const empty = !g.querySelector("button"); if (!empty) any = true; if (g.hidden !== empty) g.hidden = empty; }
+    if (bar.hidden === any) bar.hidden = !any;
+  }
+  function kitPlace(b) {
+    const bar = kitBar(); if (!bar || !b) return;
+    const gi = KIT_GRP.findIndex((x) => x[1].includes(b.id)); if (gi < 0) return;
+    const ids = KIT_GRP[gi][1], g = bar.querySelector('.sbx-kgrp[data-grp="' + KIT_GRP[gi][0] + '"]'); if (!g) return;
+    let ref = null;
+    for (const id of ids.slice(ids.indexOf(b.id) + 1)) { const e = document.getElementById(id); if (e && e.parentElement === g) { ref = e; break; } }
+    if (b.parentElement !== g || b.nextElementSibling !== ref) g.insertBefore(b, ref);
+    kitTidy();
+  }
+  setInterval(() => { try { kitTidy(); } catch (_) {} }, 500);
   function place(D, man, spot) {
     const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
     let xy;
@@ -11244,10 +11285,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!fb || !fb.parentElement) return;
     let b = have;
     if (!b) {
-      b = document.createElement("button"); b.id = "sbx-nochase"; b.type = "button"; b.textContent = "Don't Chase Balls";
+      b = document.createElement("button"); b.id = "sbx-nochase"; b.type = "button"; b.textContent = "🚫 Don't Chase Balls";
       b.addEventListener("click", () => { try { localStorage.setItem(NC.key, ncOn() ? "0" : "1"); } catch (_) {} ncButton(); });
-      fb.insertAdjacentElement("afterend", b);
     }
+    kitPlace(b);
     const v = String(ncOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
@@ -11312,10 +11353,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
-      b = document.createElement("button"); b.id = "sbx-bumprest"; b.type = "button"; b.textContent = "Replaced Man Rests";
+      b = document.createElement("button"); b.id = "sbx-bumprest"; b.type = "button"; b.textContent = "🪑 Replaced Man Rests";
       b.addEventListener("click", () => { try { localStorage.setItem(BR.key, brOn() ? "0" : "1"); } catch (_) {} brButton(); });
     }
-    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    kitPlace(b);
     const v = String(brOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
@@ -11381,10 +11422,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
-      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "Train in Background";
+      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "🌙 Train in Background";
       b.addEventListener("click", () => { try { localStorage.setItem(BG.key, bgOn() ? "0" : "1"); } catch (_) {} bgButton(); });
     }
-    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    kitPlace(b);
     const v = String(bgOn());
     let last = ""; try { const r = JSON.parse(sessionStorage.getItem("sbx-bgtrain-last") || "null"); if (r && r.ms >= 60000) last = " Last time away: " + Math.round(r.ms / 60000) + " min of training kept going."; } catch (_) {}
     const t = v === "true" ? "Train in Background is ON: when this tab is hidden or the window is minimized, the drill you set up keeps going at the normal pace until TP runs out (quietly). It never starts drills, moves men or finishes training. Tip: in Chrome, Settings → Performance → add play.smallball.com to \"Always keep these sites active\" so Memory Saver doesn't unload the tab." + last + " Click to turn it off."
@@ -11418,10 +11459,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
-      b = document.createElement("button"); b.id = "sbx-keepp"; b.type = "button"; b.textContent = "Keep Player at Pitcher";
+      b = document.createElement("button"); b.id = "sbx-keepp"; b.type = "button"; b.textContent = "⚾ Keep Player at Pitcher";
       b.addEventListener("click", () => { try { localStorage.setItem(KP.key, kpOn() ? "0" : "1"); } catch (_) {} kpButton(); });
     }
-    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    kitPlace(b);
     const v = String(kpOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
@@ -11671,7 +11712,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       b = document.createElement("button"); b.id = "sbx-fun"; b.type = "button"; b.textContent = "🎮 Fun mode";
       b.addEventListener("click", () => { try { localStorage.setItem(FUN.key, funOn() ? "0" : "1"); } catch (_) {} funButton(); });
     }
-    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    kitPlace(b);
     const v = String(funOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
@@ -11686,28 +11727,38 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     let h = FUN.hud;
     if (!h || !h.isConnected) {
       h = FUN.hud = document.createElement("div"); h.id = "sbx-cage";
-      h.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:40;max-width:calc(100% - 16px);font:800 12.5px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:rgba(6,30,52,.88);border:2px solid #f97316;border-radius:12px;padding:4px 10px;box-shadow:0 4px 14px rgba(0,0,0,.4);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis";
-      h.title = "🎮 Batting Cage: tap for the leaders and a brag card";
+      h.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:40;max-width:calc(100% - 16px);font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:linear-gradient(180deg,#0b2545,#06182e);border:3px solid #f97316;border-radius:14px;padding:5px 12px 6px;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(250,204,21,.35);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden";
+      h.title = "⚾ Hitting Derby: tap for the leaders and a brag card";
       h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.open = !FUN.open; funPanel(D); });
       if (getComputedStyle(host).position === "static") host.style.position = "relative";
       host.appendChild(h);
     }
     const f = D.field;
-    if (f.abat) { h.innerHTML = `🎮 Batting Cage · <span style="color:#fde68a">A-Bat is on: Fun mode scores the wood bat. Turn A-Bat off to play.</span>`; return; }
+    const head = `<div style="font:900 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fdba74;text-align:center;margin-bottom:4px">⚾ HITTING DERBY ⚾</div>`;
+    const put = (html) => { if (h.innerHTML !== html) h.innerHTML = html; };
+    if (f.abat) { put(head + `<div style="color:#fde68a;text-align:center">A-Bat is on: the Derby scores the wood bat. Turn A-Bat off to play.</div>`); return; }
     const bat = (f.men || []).find((m) => m.spot === "BOX" && !m.gone);
     const s = bat && FUN.sess.get(String(bat.pid));
     const C = cageRecs().clubs[String(D.teamId || "")] || {};
     let top = null; for (const k in C) if (C[k].best != null && (!top || C[k].best > top.best)) top = C[k];
     const L = FUN.last && FUN.last.res && Date.now() - FUN.last.res.t < 6000 ? FUN.last.res : null;
     const rec = FUN.flashRec && Date.now() - FUN.flashRec.at < 8000 ? FUN.flashRec : null;
-    const parts = [`<span style="color:#fdba74;letter-spacing:.06em">🎮 CAGE</span>`];
-    if (bat) parts.push(`${cageEsc(short(bat.name))} <b style="color:#facc15">${s ? s.rpts : 0}</b> <small style="opacity:.75">swing ${s ? s.rsw : 0}/10</small>` + (s && s.sw ? ` · avg <b>${cageAvg(s)}</b>/10` : ""));
-    else parts.push(`<span style="opacity:.8">put a man at bat</span>`);
-    if (rec) parts.push(`<span style="color:#86efac">🏆 New club best: ${cageEsc(short(rec.n))} ${rec.pts}!</span>`);
-    else if (L) parts.push(`<span style="color:${L.foul ? "#cbd5e1" : "#facc15"}">+${L.pts} ${cageEsc(L.label)}</span>`);
-    else if (top) parts.push(`<span style="opacity:.85">🏆 best ${cageEsc(short(top.n))} ${top.best}</span>`);
-    const html = parts.join(" · ");
-    if (h.innerHTML !== html) h.innerHTML = html;
+    const cell = (lab, val, size, col) => `<div style="text-align:center;padding:0 9px"><div style="font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.12em;opacity:.7">${lab}</div><div style="font:900 ${size}px/1.15 ui-monospace,Menlo,Consolas,monospace;color:${col}">${val}</div></div>`;
+    const sep = `<div style="width:1px;align-self:stretch;background:rgba(255,255,255,.18)"></div>`;
+    const sw = s ? s.rsw : 0;
+    const pips = Array.from({ length: CAGE.round }, (_, i) => `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;margin:0 1px;background:${i < sw ? "#facc15" : "rgba(255,255,255,.22)"}"></span>`).join("");
+    let row;
+    if (!bat) row = `<div style="text-align:center;opacity:.85;padding:2px 6px">Put a man at bat to start his round of ${CAGE.round} swings</div>`;
+    else row = `<div style="display:flex;align-items:center;justify-content:center">` +
+      cell("AT BAT", cageEsc(short(bat.name)), 15, "#fff") + sep +
+      cell("ROUND", s ? s.rpts : 0, 28, "#facc15") + sep +
+      `<div style="text-align:center;padding:0 9px"><div style="font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.12em;opacity:.7">SWING ${sw}/${CAGE.round}</div><div style="margin-top:5px">${pips}</div></div>` + sep +
+      cell("AVG /10", s && s.sw ? cageAvg(s) : "–", 17, "#fff") +
+      (top ? sep + cell("🏆 CLUB BEST", `${top.best} <small style="font:700 11px system-ui,sans-serif;opacity:.8">${cageEsc(short(top.n))}</small>`, 17, "#86efac") : "") + `</div>`;
+    let flash = "";
+    if (rec) flash = `<div style="text-align:center;margin-top:4px;font:900 15px/1.2 system-ui,sans-serif;color:#86efac">🏆 NEW CLUB BEST: ${cageEsc(short(rec.n))} ${rec.pts}!</div>`;
+    else if (L) flash = `<div style="text-align:center;margin-top:4px;font:900 15px/1.2 system-ui,sans-serif;color:${L.foul ? "#cbd5e1" : "#facc15"}">+${L.pts} ${cageEsc(L.label)}</div>`;
+    put(head + row + flash);
   }
   function cageCard(D) {
     const C = cageRecs().clubs[String(D.teamId || "")] || {};
@@ -11715,7 +11766,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const rows = Object.values(C).filter((r) => r.best != null).sort((a, b) => b.best - a.best).slice(0, 5);
     const medal = ["🥇", "🥈", "🥉", "4.", "5."];
     const lines = rows.map((r, i) => `${medal[i]} ${short(r.n)} · best round ${r.best} · avg ${cageAvg(r)}/10 · ${r.hr} HR`);
-    return [`🎮 **Batting Cage** · ${club}`, ...(lines.length ? lines : ["(no full rounds of 10 swings yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
+    return [`⚾ **Hitting Derby** · ${club}`, ...(lines.length ? lines : ["(no full rounds of 10 swings yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
   }
   function funPanel(D) {
     let p = FUN.panel;
@@ -11746,7 +11797,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       rows.map((r) => `<tr><td style="${td}">${cageEsc(short(r.n))}</td><td style="${td};color:#facc15;font-weight:800">${r.best ?? "–"}</td><td style="${td}">${cageAvg(r)}</td><td style="${td}">${r.sw}${sessCol && r.rsw && r.rsw < CAGE.round ? ` <small style="opacity:.6">(${r.rsw}/10)</small>` : ""}</td><td style="${td}">${r.con ? Math.round(r.hard * 100 / r.con) : 0}%</td><td style="${td}">${r.hr}</td></tr>`).join("") + "</table>"
       : `<p style="margin:4px 0;opacity:.75">Nobody yet.</p>`;
     const btn = "font:800 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:2px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer;margin-right:6px";
-    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">🎮 Batting Cage</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · rings 10–40, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
+    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · rings 10–40, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
       `<div style="margin:6px 0 2px;font-weight:800;color:#fff">This practice</div>${tbl(sess, true)}` +
       `<div style="margin:10px 0 2px;font-weight:800;color:#fff">🏆 Club records <small style="opacity:.6;font-weight:600">(this browser)</small></div>${tbl(recs, false)}` +
       `<div style="margin-top:10px"><button type="button" data-c="copy" style="${btn}">📋 Copy brag card</button><button type="button" data-c="new" style="${btn}" title="Start this practice's table over (club records stay)">↺ New practice</button></div>`;
@@ -11762,8 +11813,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
     if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
     const g = c.getContext("2d"); g.clearRect(0, 0, W, H);
-    if (D.field.abat) return;
     const k = W / OW, ky = H / OH, P = (x, y) => { const q = V.project(x, y, 0); return { x: q.x * k, y: q.y * ky }; };
+    derbyBanner(g, P, dpr);
+    if (D.field.abat) return;
     const flat = (() => { const a = P(0, 0), b = P(0, 100); return Math.max(.2, Math.min(1, Math.abs(a.y - b.y) / Math.abs(P(100, 0).x - a.x || 1))); })();
     g.save();
     for (const t of cageTargets(D.field)) {
@@ -11787,6 +11839,32 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         g.strokeText(t, p.x, y); g.fillText(t, p.x, y);
       }
     }
+    g.restore();
+  }
+  // ⚾ HITTING DERBY banner hung over the center-field wall (just past the 396 ft fence on SmallBall's own map)
+  function derbyBanner(g, P, dpr) {
+    const l = P(-64, 402), r = P(64, 402), w = r.x - l.x;
+    if (!(w > 40)) return;
+    const h = Math.max(16 * dpr, w * 0.16), cx = (l.x + r.x) / 2, cy = (l.y + r.y) / 2 - h * 0.5, n = h * 0.42;
+    g.save();
+    g.beginPath();   // a pennant: notched tails on both ends
+    g.moveTo(cx - w / 2, cy - h / 2); g.lineTo(cx + w / 2, cy - h / 2); g.lineTo(cx + w / 2 - n, cy); g.lineTo(cx + w / 2, cy + h / 2);
+    g.lineTo(cx - w / 2, cy + h / 2); g.lineTo(cx - w / 2 + n, cy); g.closePath();
+    g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 6 * dpr; g.shadowOffsetY = 2 * dpr;
+    const gr = g.createLinearGradient(0, cy - h / 2, 0, cy + h / 2); gr.addColorStop(0, "#123a6b"); gr.addColorStop(1, "#071a33");
+    g.fillStyle = gr; g.fill(); g.shadowColor = "transparent";
+    g.lineWidth = Math.max(2, 2.5 * dpr); g.strokeStyle = "#f97316"; g.stroke();
+    g.lineWidth = 1 * dpr; g.strokeStyle = "rgba(250,204,21,.55)";
+    g.beginPath(); g.moveTo(cx - w / 2 + n * 1.3, cy - h / 2 + 3.5 * dpr); g.lineTo(cx + w / 2 - n * 1.3, cy - h / 2 + 3.5 * dpr);
+    g.moveTo(cx - w / 2 + n * 1.3, cy + h / 2 - 3.5 * dpr); g.lineTo(cx + w / 2 - n * 1.3, cy + h / 2 - 3.5 * dpr); g.stroke();
+    let fs = h * 0.56; g.font = `900 ${fs}px system-ui,-apple-system,Segoe UI,sans-serif`;
+    const t = "HITTING DERBY", maxW = w - n * 2.6 - h * 1.2;
+    while (g.measureText(t).width > maxW && fs > 8) { fs -= 1; g.font = `900 ${fs}px system-ui,-apple-system,Segoe UI,sans-serif`; }
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.lineWidth = Math.max(2, fs * 0.16); g.strokeStyle = "#000"; g.strokeText(t, cx, cy + fs * 0.04);
+    g.fillStyle = "#facc15"; g.fillText(t, cx, cy + fs * 0.04);
+    const half = g.measureText(t).width / 2 + h * 0.45; g.font = `900 ${fs * 0.7}px system-ui,sans-serif`; g.fillStyle = "#fdba74";
+    g.fillText("★", cx - half, cy); g.fillText("★", cx + half, cy);
     g.restore();
   }
   function funFrame() {
@@ -11900,7 +11978,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       b = document.createElement("button"); b.id = "sbx-speed"; b.type = "button";
       b.addEventListener("click", () => spSet((SP.lv + 1) % SP_LV.length, ""));
     }
-    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    kitPlace(b);
     const [x, name] = SP_LV[SP.lv], heldNow = SP.lv && Date.now() - SP.held < 4000;
     const txt = "⏩ " + name + (SP.lv ? " · " + (heldNow ? SP.eff.toFixed(1) + "×" : x + "×") : "");
     if (b.textContent !== txt) b.textContent = txt;
