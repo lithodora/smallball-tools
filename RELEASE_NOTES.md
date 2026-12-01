@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.80.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.80.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.80.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.81.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.81.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.81.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (22) · Club Kit 1.81.0
+- ⚾ **Keep Player at Pitcher**: a new button in the trainer. Turn it on and whoever is on the mound stays there throwing batting practice, even with no TP, when the team goes to rest (OUT OF TP). Drag or send him off yourself any time. (Club Kit 1.81.0)
 
 ## December 1, 2026 (21) · Club Kit 1.80.0
 - ⏸ **One trainer per club**: if the same club's trainer is open in two tabs, only one trains. The newer tab pauses with a **Train here instead** button, and takes over by itself when the training tab closes. Different clubs in different tabs train as before. (On to start; turn it off in ⚙ → 🏋️ Training.)
