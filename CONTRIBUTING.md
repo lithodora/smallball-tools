@@ -24,5 +24,8 @@ Thanks for helping! A few rules keep the code and the public downloads in step.
 3. Optional check: `bash scripts/build-release.sh --check` shows which downloads your change would affect, without changing anything.
 4. Open a pull request. The template asks what it does and how you tested it.
 
+## Phone and iPad editions
+Don't edit `club-kit/phone/` or `club-kit/ipad/` by hand: they're built from `club-kit/extension/` with `python3 scripts/build-mobile.py`, so every change reaches the iPhone and iPad at the same time. Change kit.js (use `MOBILE` / `TABLET` for anything that should differ per device), run the builder, and commit the rebuilt files with your change.
+
 ## Heads-up on the Google scripts
 `hold-the-hill/HoldTheHill.gs` and `tournament-script/SmallBallTournament.gs` **go live the moment they're merged** into `main` (the Deploy Apps Script workflow). A change there affects running tournaments and the Hill right away, so describe it carefully and expect extra review.
