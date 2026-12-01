@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
 
 ## December 1, 2026 (36) · Club Kit 1.88.0
