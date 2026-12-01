@@ -6947,7 +6947,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const rk = r && r.rank ? " · #" + r.rank + " in the BigLeague" : "";
         if (!r || !(w + l)) { cls = "no"; txt = "No BigLeague good matches yet"; }
         else if (st < 5) { cls = "no"; txt = "Needs 5★ to go up (now " + st + "★) · " + w + "–" + l + rk; }
-        else if (w <= l) { const need = l - w + 1; cls = "close"; txt = "Needs a winning record: " + w + "–" + l + " · " + need + " more win" + (need > 1 ? "s" : "") + " than losses" + rk; }
+        else if (w <= l) { const need = l - w + 1; cls = "close"; txt = w + "–" + l + " · " + need + " win" + (need > 1 ? "s" : "") + " short of a winning record" + rk; }
         else { cls = "yes"; txt = "▲ Going up if the season ended now · " + w + "–" + l + " · " + st + "★" + rk; }
       }
       rows.push({ id, nm, cls, txt });

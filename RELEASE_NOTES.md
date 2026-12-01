@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎯 **ProLeague status on the Season page (1.74.5):** one line per club of yours: ▲ going up if the season ended now (winning record at 5★+), how many wins short it is, needs 5★, or already in a ProLeague (which one). Tap a club to open it.
+- 📱 **Lineup on a phone (1.74.5):** the position pickers use smaller type so the whole name shows.
 - 📱 **Team bar (1.74.5):** the club button now reads like a dropdown (your club's **#ID ▾** and SWITCH CLUB under it), and the buttons go in work order: #ID · Plan · Train · Log · Lineup · Play.
 ## December 1, 2026 (overnight 6) · Club Kit 1.74.4
 
