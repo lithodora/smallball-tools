@@ -2093,6 +2093,8 @@
       ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
+      "html.sbx-focus header.sitenav,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>#inv,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
+      "#sbx-dock .dk-focus{margin-left:auto;flex:none;border:1px solid #38bdf8;background:#0c2a40;color:#e0f2fe;border-radius:999px;padding:7px 12px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer}html.sbx-focus #sbx-dock .dk-focus{border-color:#f87171;background:#3b0d12;color:#fecaca}",
       "#sbx-selbug.inl{position:static!important;width:auto!important;max-width:1500px;margin:12px auto 0;grid-column:1/-1;box-shadow:none;border:1px solid #1e3a5f;padding:12px 14px}#sbx-selbug.inl .bg-h{cursor:default}#sbx-selbug.inl .pinb{display:none}#sbx-selbug.inl .sr{grid-template-columns:110px 1fr 30px 30px;padding:4px 0}#sbx-selbug.inl .tg{padding-left:110px}#sbx-selbug.inl .send{gap:6px}#sbx-selbug.inl .send button{padding:8px 11px;font-size:13px}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
       "#sbx-selbug .bg-h .pinb{margin-left:auto;background:none;border:0;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}#sbx-selbug .bg-h .pinb:hover{opacity:1}",
@@ -2304,11 +2306,25 @@
     const html = "✅ Finish training" + txt;
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
   }
+  // 🎯 Phone focus mode on the trainer: just the field and the Asst. Trainer panel, like a training app. Menus, chips,
+  // the inventory and the rest step aside (the ✅ Finish training button stays). Remembered in this browser.
+  const AT_FOCUS = "sbx-at-focus";
+  const atFocusOn = () => { try { return localStorage.getItem(AT_FOCUS) === "1"; } catch (_) { return false; } };
+  function mountFocus() {
+    const ok = MOBILE && isTrainer(), f = ok && atFocusOn();
+    document.documentElement.classList.toggle("sbx-focus", f);
+    const h = ok && document.querySelector("#sbx-dock .dk-h"); if (!h) return;
+    let b = h.querySelector(".dk-focus");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "dk-focus"; h.appendChild(b);
+      b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(AT_FOCUS, atFocusOn() ? "0" : "1"); } catch (_) {} mountFocus(); if (atFocusOn()) window.scrollTo({ top: 0 }); }; }
+    const t = f ? "✕ Exit focus" : "🎯 Focus";
+    if (b.textContent !== t) { b.textContent = t; b.title = f ? "Bring back the menus, cards and inventory" : "Just the trainer and this panel, like a training app"; }
+  }
   function mountAsst() {
     atStyle();
     const onTrainer = isTrainer(), team = tplanTeam();
     document.getElementById("sbx-tplan-btn")?.remove();   // the old floating button
-    if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); return; }
+    if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); mountFocus(); return; }
     document.getElementById("sbx-dock")?.remove(); document.getElementById("sbx-finish")?.remove(); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-atnotes")?.remove(); document.getElementById("sbx-selbug")?.remove(); tbRemove(); document.getElementById("sbx-tb-tab")?.remove(); AT.sess = null;
     // 📋 Training plan in your club page's header, beside the site's Training button
     const hb = document.querySelector("main .th-btns");
