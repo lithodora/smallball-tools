@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.77.3";   // filled in by the build
+  const KIT_VERSION = "1.77.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -53,7 +53,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder"];
+  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1961,6 +1961,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.77.4", d: "Dec 1", items: [], mob: ["📱 More of the kit on your phone: ⚾ pitcher chips on your men (squad and lineup), ★ star badges in game lists (one small 4★ instead of a row of stars), 🤝 most played opponents in the games summary, a ⚾ Pitching view in the squad, and 📝 Team notes on the Squad tab. Each one has its own switch in ⚙ settings."], ipad: ["📝 iPad: Team notes now stay on the Squad tab instead of showing on every team page tab."] },
     { v: "1.77.3", d: "Dec 1", items: [], mob: [], ipad: ["📱 iPad: the Season page shows one section at a time (Overview · BigLeague · ProLeague · Lists · Star Leagues · Ladder) with big tabs, 📍 Your clubs to jump to your rows, and roomy tables. The bottom chips are just icons in portrait and keep their words in landscape, and they switch as you turn the iPad."] },
     { v: "1.77.2", d: "Dec 1", items: [], mob: [], ipad: ["📱 iPad: a team bar stays at the top as you scroll: your club (tap #ID ▾ for a list of your clubs), 📋 Plan, 🏋️ Train, 📜 Log, 🧩 Lineup and ▶️ Play. Team pages show one section at a time with big tabs (they open on 🧢 Squad), and SmallBall's pop-ups get a big ✕ Close button at the bottom."] },
     { v: "1.77.1", d: "Dec 1", items: ["🧩 Phones: the Lineup Builder now has its on/off switch in ⚙ settings, and the phone Asst. Trainer gets its ✅ Finish training button back."], mob: ["👆 iPad: bigger, finger-sized buttons on the club tabs, Play and Train, the bottom chips, the logo tools, settings checkboxes and the trainer's Send to buttons. Taps respond right away (no double-tap zoom wait), and the 🖼️ Logo tools no longer stay faded waiting for a hover.", "🧩 Phones: the Lineup Builder now has its on/off switch in ⚙ settings, and the phone Asst. Trainer gets its ✅ Finish training button back."] },
@@ -9418,6 +9419,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     let cur = "", have = new Set();
     [...main.children].forEach((c) => {
       if (c.id === "sbx-tsec" || c.id === "sbx-tstat" || c === head || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
+      if (c.id === "sbx-notes") { if (c.dataset.sbxsec !== "squad") c.dataset.sbxsec = "squad"; have.add("squad"); return; }   // 📝 Team notes sit above the squad: Squad tab only
       if (c.tagName === "H2") cur = keyOf(c.textContent) || cur;
       if (cur) { if (c.dataset.sbxsec !== cur) c.dataset.sbxsec = cur; have.add(cur); }
     });

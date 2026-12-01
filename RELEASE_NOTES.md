@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (14) · Club Kit 1.77.4
+- 📱 **More of the kit on your phone:** ⚾ pitcher chips on your men (squad and lineup), ★ star badges in game lists (one small 4★ instead of a row of stars), 🤝 most played opponents in the games summary, a ⚾ Pitching view in the squad, and 📝 Team notes on the Squad tab. Each has its own switch in ⚙ settings. (Club Kit 1.77.4)
+- 📝 **iPad:** Team notes stay on the Squad tab instead of showing on every team page tab. (Club Kit 1.77.4)
 
 ## December 1, 2026 (13) · Club Kit 1.77.3
 - 📱 **iPad: the Season page, one section at a time.** Big tabs for Overview · BigLeague · ProLeague · Lists · Star Leagues · Ladder, with 📍 Your clubs (tap one to jump to its row) and 🎯 ProLeague status on the Overview, and roomy tables. The bottom chips (🥊 💬 🌱 🏆) are just icons in portrait and keep their words in landscape, and they switch as you turn the iPad. (Club Kit 1.77.3)
