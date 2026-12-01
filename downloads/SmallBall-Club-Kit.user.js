@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.77.6
+// @version      1.78.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.77.6";   // filled in by the build
+  const KIT_VERSION = "1.78.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -164,13 +164,13 @@ const SBX_MOBILE = true;
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer page in your SmallBall look: Dark mode carries over, a tidy header, and Radio · Skins · Multiview · Settings sit in the trainer's toolbar (computer and iPad)"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer page in your SmallBall look: Dark mode carries over, a tidy header, and Radio · Skins · Multiview · Settings sit in the trainer's toolbar (computer and iPad)"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1952,7 +1952,7 @@ const SBX_MOBILE = true;
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
-    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "trnlook", "alert"]],
+    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "trnlook", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
@@ -2117,6 +2117,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.78.0", d: "Dec 1", items: ["😴 <b>Tired men stay resting</b> in the trainer: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area instead of walking back out to stand at their posts. 📌 Pinned men who are resting always stay put now.", "🪑 <b>Replaced Man Rests</b>: a new button beside Don't Chase Balls. Turn it on and when you put a man on a spot (your drag or Send to), the man he replaces goes to the rest area instead of running to the spot your man left, so sending your catcher to the mound no longer turns your pitcher into the catcher. Both are in ⚙ → 🏋️ Training."] },
     { v: "1.77.6", d: "Dec 1", items: [], mob: ["👆 Tap to explain: on a phone or iPad, tap one of the kit's little tags (🔥/🧊 hot and cold, the ⚾ pitcher chips, ★ star badges, tier and the club info in your team header) and a small bubble tells you what it means. Tap again, or anywhere else, to close it."] },
     { v: "1.77.5", d: "Dec 1", items: ["🌙 The trainer page matches the rest of the kit: your SmallBall Dark mode (or site colors) carries over, the header is tidy (no logo squeezed into the menu, the club pill on one line), and 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings sit in the trainer's toolbar instead of covering your lineup. Switch: ⚙ → 🏋️ Training.", "🎨 Easier to read in light looks (SmallBall's Light mode, Paper, Sepia): the 🖼️ Logo menu, the countdowns, star ranks, warnings and win/loss marks get darker shades there, and the trainer's side rails always use light text.", "💬 The Community chat window opens upward from its chip again (on the trainer it opened off the bottom of the screen).", "🏷️ Short names keep a player's number: 11 Van Tiffin shows as 11 V. Tiffin (not 1. Van Tiffin) on pins and buttons."], ipad: ["🌙 The trainer page matches the rest of the kit: your SmallBall Dark mode (or site colors) carries over, the header is tidy (no logo squeezed into the menu, the club pill on one line), and 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings sit in the trainer's toolbar instead of covering your lineup. Switch: ⚙ → 🏋️ Training.", "🎨 Easier to read in light looks (SmallBall's Light mode, Paper, Sepia): the 🖼️ Logo menu, the countdowns, star ranks, warnings and win/loss marks get darker shades there, and the trainer's side rails always use light text.", "💬 The Community chat window opens upward from its chip again (on the trainer it opened off the bottom of the screen).", "🏷️ Short names keep a player's number: 11 Van Tiffin shows as 11 V. Tiffin (not 1. Van Tiffin) on pins and buttons."], mob: ["🎨 Easier to read in light looks (SmallBall's Light mode, Paper, Sepia): countdowns, star ranks, warnings and win/loss marks get darker shades there.", "🏷️ Short names keep a player's number: 11 Van Tiffin shows as 11 V. Tiffin (not 1. Van Tiffin)."] },
     { v: "1.77.4", d: "Dec 1", items: [], mob: ["📱 More of the kit on your phone: ⚾ pitcher chips on your men (squad and lineup), ★ star badges in game lists (one small 4★ instead of a row of stars), 🤝 most played opponents in the games summary, a ⚾ Pitching view in the squad, and 📝 Team notes on the Squad tab. Each one has its own switch in ⚙ settings."], ipad: ["📝 iPad: Team notes now stay on the Squad tab instead of showing on every team page tab."] },
@@ -9866,6 +9867,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => { const v = on("tnames") ? "1" : "0"; if (localStorage.getItem("sbx-tnames") !== v) localStorage.setItem("sbx-tnames", v); });
       // 🚫 Don't Chase Balls: this ⚙ switch shows or hides the trainer button (the button itself turns the drill rule on and off)
       safe(() => { const v = on("nochase") ? "1" : "0"; if (localStorage.getItem("sbx-nochase-btn") !== v) localStorage.setItem("sbx-nochase-btn", v); });
+      safe(() => { const v = on("bumprest") ? "1" : "0"; if (localStorage.getItem("sbx-bumprest-btn") !== v) localStorage.setItem("sbx-bumprest-btn", v); });
+      safe(() => { const v = on("keeprest") ? "1" : "0"; if (localStorage.getItem("sbx-keeprest") !== v) localStorage.setItem("sbx-keeprest", v); });
       safe(trnLook);
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
@@ -10585,7 +10588,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     try { D.benchSwap(before); } catch (_) {}
     // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
     // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
-    if (spot === "BOX" && man.spot === "DECK") { try { f.rotateBatter(); } catch (_) {} }
+    if (spot === "BOX" && man.spot === "DECK") { const at = new Map(f.men.map((a) => [a, a.spot])); try { f.rotateBatter(); } catch (_) {} try { brRest(f, at, man); } catch (_) {} }
     D.dirty = true;
     const swap = f.men.find((o) => o !== man && before.get(o.pid) === spot && o.spot !== spot);
     return { ok: true, spot: man.spot, sat: !!man.sat, swap: swap ? swap.name : "" };
@@ -10637,6 +10640,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const pinSet = () => { let r = ""; try { r = sessionStorage.getItem("sbx-at-pins") || ""; } catch (_) {} if (r !== PIN.raw) { PIN.raw = r; try { PIN.set = new Set((JSON.parse(r || "[]") || []).map(String)); } catch (_) { PIN.set = new Set(); } } return PIN.set; };
   const pinKit = () => { PIN.win.kit = true; PIN.act = Date.now(); };
   function pinBack(D, man, r) {
+    BR.skip = Date.now() + 100;
     const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
     let xy = null;
     if (r.spot && !/^(REST|BENCH)$/.test(r.spot)) { try { xy = f.spotXY({ spot: r.spot, benchAt: -1 }); } catch (_) { xy = null; } }
@@ -10741,6 +10745,79 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     }
   }
   setInterval(() => { try { const D = trainer(); if (D) ncHook(D.field); ncButton(); } catch (_) {} }, 500);
+  // 😴 Three fixes for men walking back out on their own (all SmallBall's own rules, traced Dec 1):
+  // 1) 📌 A pinned man who is resting stays resting: the kit marks him "sat out", the same as you dragging him to the
+  //    rest area, so nothing SmallBall does brings him back out. You send him out yourself.
+  // 2) Keep tired men resting (⚙ "keeprest", on to start): SmallBall ends its "OUT OF TP" team rest as soon as ANY man
+  //    is back to 5 TP, and then sends everybody it rested back to his post, even men still at 0 TP. Now the men still
+  //    under 5 TP stay in the rest area (sat out) and only the men with TP go back out.
+  // 3) 🪑 Replaced Man Rests (a switch beside Don't Chase Balls, off to start): when you put a man on a spot (your drag
+  //    or the kit's Send to), the man he replaces goes to the rest area instead of running to the spot your man left
+  //    (that SmallBall swap is why sending your catcher to the mound turned the pitcher into the catcher).
+  const BR = { key: "sbx-bumprest", skip: 0 };
+  const brShown = () => { try { return localStorage.getItem("sbx-bumprest-btn") !== "0"; } catch (_) { return true; } };
+  const brOn = () => { try { return brShown() && localStorage.getItem(BR.key) === "1"; } catch (_) { return false; } };
+  const krOn = () => { try { return localStorage.getItem("sbx-keeprest") !== "0"; } catch (_) { return true; } };
+  const isResting = (m) => !!(m && m.doing && (m.doing.kind === "rest" || (m.doing.kind === "move" && m.doing.then === "rest")));
+  function hasTP(m) {
+    const L = window.smallballPractice && window.smallballPractice.link;
+    try { if (L && typeof L.fitLeft === "function" && L.cards && L.cards.has(m.pid)) return L.fitLeft(m.pid) >= 5; } catch (_) {}
+    return true;   // can't tell: let SmallBall decide
+  }
+  function satOut(f, m) { m.sat = true; try { f.workUntil.delete(m); } catch (_) {} }
+  function brRest(f, spots, mover) {
+    if (!brOn() || Date.now() < BR.skip || !mover || mover.sat || mover.spot === "BENCH") return 0;
+    let n = 0;
+    for (const m of f.men || []) {
+      if (m === mover || m.gone || m.sat || m === f.held || m.spot === "BENCH" || m.spot === "DECK") continue;
+      const was = spots.get(m); if (was === undefined || was === m.spot) continue;
+      if (m.why !== "swapped out by a drop" && m.why !== "done hitting") continue;
+      try { f.sitOut(m); n++; } catch (_) {}
+    }
+    return n;
+  }
+  function restHook(f) {
+    const P = f && Object.getPrototypeOf(f);
+    if (!P || P.__sbxRest || typeof P.drop !== "function" || typeof P.setResting !== "function") return;
+    P.__sbxRest = true;
+    const drop = P.drop, setRest = P.setResting;
+    P.drop = function (man, ...more) {
+      const spots = new Map((this.men || []).map((m) => [m, m.spot]));
+      const r = drop.call(this, man, ...more);
+      try { brRest(this, spots, man); } catch (_) {}
+      return r;
+    };
+    P.setResting = function (on, ...more) {
+      if (!on && this.resting && krOn()) {
+        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
+      }
+      return setRest.call(this, on, ...more);
+    };
+  }
+  function brButton() {
+    const have = document.getElementById("sbx-bumprest");
+    if (!brShown()) { if (have) have.remove(); return; }
+    const after = document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    if (!after || !after.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-bumprest"; b.type = "button"; b.textContent = "Replaced Man Rests";
+      b.addEventListener("click", () => { try { localStorage.setItem(BR.key, brOn() ? "0" : "1"); } catch (_) {} brButton(); });
+    }
+    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    const v = String(brOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Replaced Man Rests is ON: when you put a man on a spot, the man he replaces goes to the rest area. Click to go back to SmallBall's swap."
+        : "Replaced Man Rests is off: SmallBall swaps, so the man you replace runs to the spot your man left (send your catcher to the mound and the pitcher becomes the catcher). Click to send the replaced man to the rest area instead.";
+    }
+  }
+  setInterval(() => {
+    try {
+      const D = trainer(); if (D) restHook(D.field); brButton();
+      if (D && D.field) { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
+    } catch (_) {}
+  }, 300);
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;

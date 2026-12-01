@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.6 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.6 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.6 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.78.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.78.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.78.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (17) · Club Kit 1.78.0
+- 😴 **Tired men stay resting** in the trainer. When SmallBall ends its "OUT OF TP" rest, men still under 5 TP now stay in the rest area instead of walking back out to stand at their posts. Only the men with TP go back out. 📌 Pinned men who are resting always stay put. (Switch: ⚙ → 🏋️ Training.)
+- 🪑 **Replaced Man Rests**: a new button beside Don't Chase Balls. Turn it on, and when you put a man on a spot (your drag or Send to), the man he replaces goes to the rest area instead of running to the spot your man left. Sending your catcher to the mound no longer turns your pitcher into the catcher. (Club Kit 1.78.0)
 
 ## December 1, 2026 (16) · Club Kit 1.77.6
 - 👆 **Tap to explain (phone and iPad):** tap one of the kit's little tags (🔥/🧊 hot and cold, the ⚾ pitcher chips, ★ star badges, tier, the club info in your team header) and a small bubble tells you what it means. Tap again, or anywhere else, to close it. Buttons, links and SmallBall's own rows work exactly as before. (Club Kit 1.77.6)

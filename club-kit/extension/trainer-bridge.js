@@ -25,7 +25,7 @@
     try { D.benchSwap(before); } catch (_) {}
     // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
     // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
-    if (spot === "BOX" && man.spot === "DECK") { try { f.rotateBatter(); } catch (_) {} }
+    if (spot === "BOX" && man.spot === "DECK") { const at = new Map(f.men.map((a) => [a, a.spot])); try { f.rotateBatter(); } catch (_) {} try { brRest(f, at, man); } catch (_) {} }
     D.dirty = true;
     const swap = f.men.find((o) => o !== man && before.get(o.pid) === spot && o.spot !== spot);
     return { ok: true, spot: man.spot, sat: !!man.sat, swap: swap ? swap.name : "" };
@@ -77,6 +77,7 @@
   const pinSet = () => { let r = ""; try { r = sessionStorage.getItem("sbx-at-pins") || ""; } catch (_) {} if (r !== PIN.raw) { PIN.raw = r; try { PIN.set = new Set((JSON.parse(r || "[]") || []).map(String)); } catch (_) { PIN.set = new Set(); } } return PIN.set; };
   const pinKit = () => { PIN.win.kit = true; PIN.act = Date.now(); };
   function pinBack(D, man, r) {
+    BR.skip = Date.now() + 100;
     const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
     let xy = null;
     if (r.spot && !/^(REST|BENCH)$/.test(r.spot)) { try { xy = f.spotXY({ spot: r.spot, benchAt: -1 }); } catch (_) { xy = null; } }
@@ -181,6 +182,79 @@
     }
   }
   setInterval(() => { try { const D = trainer(); if (D) ncHook(D.field); ncButton(); } catch (_) {} }, 500);
+  // 😴 Three fixes for men walking back out on their own (all SmallBall's own rules, traced Dec 1):
+  // 1) 📌 A pinned man who is resting stays resting: the kit marks him "sat out", the same as you dragging him to the
+  //    rest area, so nothing SmallBall does brings him back out. You send him out yourself.
+  // 2) Keep tired men resting (⚙ "keeprest", on to start): SmallBall ends its "OUT OF TP" team rest as soon as ANY man
+  //    is back to 5 TP, and then sends everybody it rested back to his post, even men still at 0 TP. Now the men still
+  //    under 5 TP stay in the rest area (sat out) and only the men with TP go back out.
+  // 3) 🪑 Replaced Man Rests (a switch beside Don't Chase Balls, off to start): when you put a man on a spot (your drag
+  //    or the kit's Send to), the man he replaces goes to the rest area instead of running to the spot your man left
+  //    (that SmallBall swap is why sending your catcher to the mound turned the pitcher into the catcher).
+  const BR = { key: "sbx-bumprest", skip: 0 };
+  const brShown = () => { try { return localStorage.getItem("sbx-bumprest-btn") !== "0"; } catch (_) { return true; } };
+  const brOn = () => { try { return brShown() && localStorage.getItem(BR.key) === "1"; } catch (_) { return false; } };
+  const krOn = () => { try { return localStorage.getItem("sbx-keeprest") !== "0"; } catch (_) { return true; } };
+  const isResting = (m) => !!(m && m.doing && (m.doing.kind === "rest" || (m.doing.kind === "move" && m.doing.then === "rest")));
+  function hasTP(m) {
+    const L = window.smallballPractice && window.smallballPractice.link;
+    try { if (L && typeof L.fitLeft === "function" && L.cards && L.cards.has(m.pid)) return L.fitLeft(m.pid) >= 5; } catch (_) {}
+    return true;   // can't tell: let SmallBall decide
+  }
+  function satOut(f, m) { m.sat = true; try { f.workUntil.delete(m); } catch (_) {} }
+  function brRest(f, spots, mover) {
+    if (!brOn() || Date.now() < BR.skip || !mover || mover.sat || mover.spot === "BENCH") return 0;
+    let n = 0;
+    for (const m of f.men || []) {
+      if (m === mover || m.gone || m.sat || m === f.held || m.spot === "BENCH" || m.spot === "DECK") continue;
+      const was = spots.get(m); if (was === undefined || was === m.spot) continue;
+      if (m.why !== "swapped out by a drop" && m.why !== "done hitting") continue;
+      try { f.sitOut(m); n++; } catch (_) {}
+    }
+    return n;
+  }
+  function restHook(f) {
+    const P = f && Object.getPrototypeOf(f);
+    if (!P || P.__sbxRest || typeof P.drop !== "function" || typeof P.setResting !== "function") return;
+    P.__sbxRest = true;
+    const drop = P.drop, setRest = P.setResting;
+    P.drop = function (man, ...more) {
+      const spots = new Map((this.men || []).map((m) => [m, m.spot]));
+      const r = drop.call(this, man, ...more);
+      try { brRest(this, spots, man); } catch (_) {}
+      return r;
+    };
+    P.setResting = function (on, ...more) {
+      if (!on && this.resting && krOn()) {
+        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
+      }
+      return setRest.call(this, on, ...more);
+    };
+  }
+  function brButton() {
+    const have = document.getElementById("sbx-bumprest");
+    if (!brShown()) { if (have) have.remove(); return; }
+    const after = document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    if (!after || !after.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-bumprest"; b.type = "button"; b.textContent = "Replaced Man Rests";
+      b.addEventListener("click", () => { try { localStorage.setItem(BR.key, brOn() ? "0" : "1"); } catch (_) {} brButton(); });
+    }
+    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    const v = String(brOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Replaced Man Rests is ON: when you put a man on a spot, the man he replaces goes to the rest area. Click to go back to SmallBall's swap."
+        : "Replaced Man Rests is off: SmallBall swaps, so the man you replace runs to the spot your man left (send your catcher to the mound and the pitcher becomes the catcher). Click to send the replaced man to the rest area instead.";
+    }
+  }
+  setInterval(() => {
+    try {
+      const D = trainer(); if (D) restHook(D.field); brButton();
+      if (D && D.field) { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
+    } catch (_) {}
+  }, 300);
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
