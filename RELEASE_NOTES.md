@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.82.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.82.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.82.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.83.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.83.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.83.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (28) · Club Kit 1.83.0
+- ⤢ **Fit to my screen** (computer and iPad): on a shorter window the trainer's field (with the Trainer Board and side rails) and the game picture (with the SmallCast wings) ran off the bottom of the screen. A **⤢ Fit** button now shows up there (in the trainer toolbar, in the SmallCast tools, or bottom right); one click shrinks the field to fit your window's height and the kit's boxes follow it. **⤡ Full size** goes back. Remembered on this device. Switch: ⚙ → 🏋️ Training. (Club Kit 1.83.0)
 
 ## December 1, 2026 (27) · Club Kit 1.82.2
 - 🎮 **Fun mode in the trainer: the Batting Cage.** A new **🎮 Fun mode** button beside the other trainer buttons. Turn it on and your men's batting practice swings score: +1 for contact, +2 more for a hard hit, +25 for a home run, and 10 to 40 more when the ball lands on a ring (rings sit on the fielders' spots; the middle of a ring doubles it). Every man bats rounds of 10 swings: his best round is his high score and his average shows per 10 swings. Tap the strip over the field for this practice's leaders, your club's records and a 📋 brag card for Discord. Wood bat only (turn A-Bat off). It only watches: it never changes the drill. Works on computer, phone and iPad. (Club Kit 1.82.2)
