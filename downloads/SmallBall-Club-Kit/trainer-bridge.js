@@ -618,9 +618,11 @@
   function batSave(force) {
     if (!force && Date.now() - BAT.saveAt < 700) { BAT.dirty = true; return; }
     BAT.v++; BAT.saveAt = Date.now(); BAT.dirty = false;
-    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, last: BAT.lastPid || "", men: BAT.men })); } catch (_) {}
+    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, last: BAT.lastPid || "", box: BAT.boxPid || "", men: BAT.men })); } catch (_) {}
   }
   setInterval(() => { try { if (BAT.dirty) batSave(true); } catch (_) {} }, 800);
+  // who is in the batter's box right now (the Asst. Trainer's 🏏 Batting board follows him)
+  setInterval(() => { try { const D = trainer(); const m = D && D.field && (D.field.men || []).find((x) => x.spot === "BOX" && !x.gone); const pid = m && batOn() ? String(m.pid) : ""; if (pid !== (BAT.boxPid || "")) { BAT.boxPid = pid; if (m && D) batMan(D, m); batSave(true); } } catch (_) {} }, 500);
   function batSwing(D, m) { if (!batOn()) return; batMan(D, m).sw++; BAT.lastPid = String(m.pid); batSave(); }
   function batHit(D, b, hard, m, hr) {
     if (!batOn()) return;
