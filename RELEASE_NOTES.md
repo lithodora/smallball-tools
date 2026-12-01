@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.6 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.6 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.6 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.7 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.7 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.7 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+
+## December 1, 2026 (49) · Club Kit 1.92.7
+- ⚙️ **Trainer Options menu:** Don't Chase Balls, Replaced Man Rests and Keep Player at Pitcher moved into one ⚙️ Options menu in the kit's toolbar row (it shows how many are on). (Club Kit 1.92.7)
 
 ## December 1, 2026 (48) · Club Kit 1.92.6 · SmallBallTournament.gs 3.01
 - 🧹 **Tidy-up:** the kit clears an old saved setting it no longer uses (the phone/iPad team-page tab memory). Nothing changes on screen. (Club Kit 1.92.6)

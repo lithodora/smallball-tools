@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.92.6
+// @version      1.92.7
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.6";   // filled in by the build
+  const KIT_VERSION = "1.92.7";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2288,6 +2288,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.92.7", d: "Dec 1", items: ["⚙️ The trainer's Don't Chase Balls, Replaced Man Rests and Keep Player at Pitcher moved into one ⚙️ Options menu in the kit's toolbar row (it shows how many are on), so the row stays tidy."] },
     { v: "1.92.5", d: "Dec 1", mob: [], items: ["🧢 The Club Kit has its own toolbar icon now (a baseball). Pin it from the 🧩 puzzle-piece menu to keep it handy: it opens the kit's update panel."] },
     { v: "1.92.4", d: "Dec 1", items: ["🎯 ProLeague qualifying → 📍 My clubs now lists <b>every</b> club of yours, with why it isn't going up yet: needs 5★, needs N more wins for a winning good-match record, outside the BigLeague's top 500, no good matches yet, or already in a ProLeague."] },
     { v: "1.92.3", d: "Dec 1", items: ["🏏 The Batting board is smaller, follows only the man in the batter's box (it hides when nobody is batting), and has − / + buttons to size it (remembered)."], mob: [] },
@@ -11260,8 +11261,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function trainer() { const D = window.smallballPractice; return D && D.active && D.field ? D : null; }
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
-  // · Fun (🎮 Fun mode). Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]]];
+  // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
+  // Every kit button is placed through kitPlace, so none of them push the others around.
+  const KIT_GRP = [["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]]];
   function kitBar() {
     const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement;
     if (!row || !row.parentElement) return null;
@@ -11271,13 +11273,26 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         "#sbx-trnkit[hidden],#sbx-trnkit .sbx-kgrp[hidden]{display:none!important}" +
         "#sbx-trnkit .sbx-kgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:999px;background:rgba(120,135,170,.14)}" +
         "#sbx-trnkit .sbx-kgrp>i{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-style:normal;margin-right:2px}" +
-        "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}";
+        "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}" +
+        "#sbx-trnkit .sbx-kopt{position:relative;display:inline-flex}#sbx-trnkit .sbx-kopt[hidden]{display:none!important}" +
+        "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:60;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
+        "#sbx-trnkit .sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}#sbx-trnkit .sbx-koptpanel>i{color:#cbd5e1;opacity:.8;padding:0 2px 2px}";
       document.head.appendChild(st);
     }
     let bar = document.getElementById("sbx-trnkit");
     if (!bar) {
       bar = document.createElement("div"); bar.id = "sbx-trnkit"; bar.className = "modes"; bar.hidden = true;
-      for (const [name] of KIT_GRP) { const g = document.createElement("span"); g.className = "sbx-kgrp"; g.dataset.grp = name; g.hidden = true; const i = document.createElement("i"); i.textContent = name; g.appendChild(i); bar.appendChild(g); }
+      for (const [name] of KIT_GRP) {
+        const g = document.createElement(name === "Options" ? "div" : "span"); g.className = "sbx-kgrp"; g.dataset.grp = name; g.hidden = name !== "Options";
+        const i = document.createElement("i"); i.textContent = name === "Options" ? "Trainer options" : name; g.appendChild(i);
+        if (name !== "Options") { bar.appendChild(g); continue; }
+        // ⚙️ Options: a button that opens a small menu holding the option buttons (each still red when on)
+        const w = document.createElement("span"); w.className = "sbx-kopt"; w.hidden = true;
+        const t = document.createElement("button"); t.type = "button"; t.className = "sbx-koptbtn"; t.setAttribute("aria-pressed", "false"); t.textContent = "⚙️ Options ▾";
+        t.addEventListener("click", (e) => { e.stopPropagation(); w.classList.toggle("open"); });
+        g.classList.add("sbx-koptpanel"); w.appendChild(t); w.appendChild(g); bar.appendChild(w);
+        document.addEventListener("click", (e) => { if (w.classList.contains("open") && !w.contains(e.target)) w.classList.remove("open"); }, true);
+      }
     }
     if (row.nextElementSibling !== bar) row.insertAdjacentElement("afterend", bar);
     return bar;
@@ -11285,7 +11300,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function kitTidy() {
     const bar = document.getElementById("sbx-trnkit"); if (!bar) return;
     let any = false;
-    for (const g of bar.querySelectorAll(".sbx-kgrp")) { const empty = !g.querySelector("button"); if (!empty) any = true; if (g.hidden !== empty) g.hidden = empty; }
+    for (const g of bar.querySelectorAll(".sbx-kgrp")) {
+      const empty = !g.querySelector("button"); if (!empty) any = true;
+      if (g.classList.contains("sbx-koptpanel")) {
+        const w = g.parentElement, t = w && w.querySelector(".sbx-koptbtn"), n = g.querySelectorAll('button[aria-pressed="true"]').length;
+        if (w && w.hidden !== empty) w.hidden = empty;
+        const lbl = "⚙️ Options" + (n ? " · " + n + " on" : "") + " ▾"; if (t && t.textContent !== lbl) t.textContent = lbl;
+        continue;
+      }
+      if (g.hidden !== empty) g.hidden = empty;
+    }
     if (bar.hidden === any) bar.hidden = !any;
   }
   function kitPlace(b) {
