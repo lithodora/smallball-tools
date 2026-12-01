@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.90.1";   // filled in by the build
+  const KIT_VERSION = "1.90.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2173,6 +2173,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.90.2", d: "Dec 1", items: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close.", "⚾ The Trainer Board's Send board shows ⚾ on the mound, 🏏 On deck and 😴 Rest area."], mob: ["🥚 Hitting Derby: the Derby Leaders are a little secret now. Tap the Derby scoreboard and they drop open under it (Share, New derby, 📜 Records); tap again or ✕ to close."] },
     { v: "1.90.1", d: "Dec 1", items: ["💪 Hitting Derby: hard hits are worth +10 (was +2) and get called out: \"💪 HARD HIT\" on the scoreboard and \"HARD +N\" over the field. Derby Leaders and its Share post count each man's hard hits."] },
     { v: "1.90.0", d: "Dec 1", items: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."], mob: ["🏏 <b>Batting stats in the trainer</b>: every man who bats gets a live line on his card and the Send bar for this practice: average (fair balls per swing), hard hits, home runs, and how far he hits (average, longest, last). The Asst. Trainer column adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch: ⚙ → 🏋️ Training."] },
     { v: "1.89.0", d: "Dec 1", items: ["🌙 Train in Background also makes up the time when the browser froze the trainer tab anyway: the minutes you were away are played back when you return (up to an hour, under SmallBall's training limit)."], mob: ["🌙 <b>Train in Background</b> and ⏩ <b>Trainer Speed</b> now work on phones and iPads. Your phone puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says \"Catching up\"). Same TP, same gains.", "📌 Pin a man from the Send bar: tap him, then 📌 Pin (a magnet won't move him). 📍 Clear unpins everyone."], ipad: ["🌙 <b>Train in Background</b> and ⏩ <b>Trainer Speed</b> now work on the iPad. Safari puts the page to sleep while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit; the button says \"Catching up\"). Same TP, same gains."] },
@@ -5117,7 +5118,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const at = {}; roster.forEach((p) => { if (p.position) at[p.position] = p; });
       const nm = selP ? atShort(tidyNm(selP.name)) : "him";
       const spot = (k) => { const [x, y] = TB_FIELD[k], deck = k === "BOX", rest = k === "REST", who = at[k], w = deck || rest ? 150 : 104;
-        const lab = deck ? "On deck" : rest ? "Rest area" : k === "P" ? "P" : k, sub = deck ? "bats next" : rest ? "sit him out" : who ? atShort(tidyNm(who.name)) : "open";
+        const lab = deck ? "🏏 On deck" : rest ? "😴 Rest area" : k === "P" ? "⚾ P" : k, sub = deck ? "bats next" : rest ? "sit him out" : who ? atShort(tidyNm(who.name)) : "open";
         const tt = selP ? (selP.position === k ? nm + " is here" : "Send " + nm + " to " + lab + (who && !deck && !rest ? " (swaps with " + atShort(tidyNm(who.name)) + ")" : "")) : "Pick a man first";
         return '<g class="sp' + (deck ? " deck" : rest ? " rest" : "") + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '"><title>' + esc(tt) + '</title><rect x="' + (x - w / 2) + '" y="' + (y - 27) + '" width="' + w + '" height="54" rx="10"/>' +
           '<text class="k" x="' + x + '" y="' + y + '">' + esc(lab) + "</text></g>"; };
