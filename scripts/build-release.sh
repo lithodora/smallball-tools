@@ -28,6 +28,9 @@ zip_folder() {
   echo "  built $(basename "$out")"
 }
 
+# 📱 the phone and iPad editions are built from the computer kit's source first, so they always match it
+python3 scripts/build-mobile.py
+
 CK=$(ver_manifest club-kit/extension/manifest.json)
 PH=$(ver_userjs club-kit/phone/SmallBall-Club-Kit.user.js)
 IP=$(ver_userjs club-kit/ipad/SmallBall-Club-Kit-iPad.user.js)

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.76.1
+// @version      1.76.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.76.1";   // filled in by the build
+  const KIT_VERSION = "1.76.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -164,7 +164,7 @@ const SBX_TABLET = true;
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
-    ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 Radio button in the game player (Mack and Dewey call the game out loud)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
+    ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
     ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
@@ -626,6 +626,17 @@ const SBX_TABLET = true;
       #sbx-skins .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
       #sbx-skins .pick, #sbx-skins .acts button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; cursor: pointer; white-space: nowrap; }
       #sbx-skins .skmsg { grid-column: 1 / -1; margin: 0; }
+      #sbx-skins .sktabs { display: flex; gap: 6px; margin: 2px 0 12px; }
+      #sbx-skins .sktabs button { font: inherit; font-weight: 800; padding: 6px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #cbd5e1; cursor: pointer; }
+      #sbx-skins .sktabs button.on { background: #166534; border-color: #22c55e; color: #fff; }
+      #sbx-skins .galbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
+      #sbx-skins .galbar button { font: inherit; font-size: 12.5px; padding: 4px 10px; border-radius: 999px; border: 1px solid #334155; background: #111827; color: #e5e7eb; cursor: pointer; }
+      #sbx-skins .galbar button.on { background: #1e3a8a; border-color: #60a5fa; }
+      #sbx-skins .gby { font-size: 12px; opacity: .7; grid-column: 1 / -1; margin-top: -2px; }
+      #sbx-skins .glink { grid-column: 1 / -1; display: block; font-size: 12.5px; font-weight: 800; color: #fde68a; text-decoration: none; background: #7f1d1d; border: 1px solid #b91c1c; border-radius: 8px; padding: 5px 9px; }
+      #sbx-skins .glink:hover { background: #991b1b; }
+      #sbx-skins .skmsg a { color: #fde68a; font-weight: 800; }
+      #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
       html:not(.sbx-m) #sbx-dash { display: none; }
       #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
         flex: 1 1 100%; width: 100%; box-sizing: border-box; margin: 8px 0 6px !important; }
@@ -1612,9 +1623,11 @@ const SBX_TABLET = true;
   // browser's storage for play.smallball.com, where the player page (skins.js) picks it up.
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const RANGE_KEY = "sbx-range"; // ⛳ The Range (range.js): Topgolf-style landing points in the game player
+  const rangeOn = () => { try { return localStorage.getItem(RANGE_KEY) === "1"; } catch (_) { return false; } };
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   function paintSkins(pop) {
-    const box = pop.querySelector(".skins"); if (!box) return;
+    const box = pop.querySelector(".mine .skins"); if (!box) return;
     const sk = skinsGet();
     const ids = Object.keys(PARKS).map(Number).filter((id) => id >= 2 && id <= 13);
     box.innerHTML = ids.map((id) => { const k = sk[id], [W, H] = SKIN_SIZE[id] || [800, 600];
@@ -1647,8 +1660,69 @@ const SBX_TABLET = true;
       try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (_) {}
       paintSkins(pop);
     }));
+    const rtog = pop.querySelector("input[data-range-on]");
+    if (rtog) rtog.onchange = () => { try { localStorage.setItem(RANGE_KEY, rtog.checked ? "1" : "0"); if (rtog.checked) localStorage.removeItem("sbx-range-chip"); } catch (_) {} };
     const tog = pop.querySelector("input[data-skins-on]");
     if (tog) tog.onchange = () => { try { localStorage.setItem(SKIN_OFF, tog.checked ? "0" : "1"); } catch (_) {} };
+  }
+
+  // 🖼 Skin Gallery: ready-made skins on the ToolKits site (docs/skins/skins.json). One click saves one for its
+  // park, exactly like choosing the file yourself. The list is read fresh each time the Gallery opens.
+  const GALLERY = "https://slipnsliders.github.io/smallball-tools/skins/";
+  let galList = null, galPark = 0;
+  // A gallery skin can point somewhere (e.g. the event it was made for): { "link": { "label": "…", "url": "https://…" } }.
+  const galLink = (k) => (k && k.link && /^https:\/\//.test(String(k.link.url || "")) ? { label: String(k.link.label || "More"), url: String(k.link.url) } : null);
+  const galLinkHtml = (k) => { const l = galLink(k); return l ? `<a class="glink" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : ""; };
+  async function paintGallery(pop) {
+    const box = pop.querySelector(".gal"); if (!box) return;
+    if (!galList) {
+      box.innerHTML = `<p class="muted">Loading the gallery…</p>`;
+      try {
+        const r = await fetch(GALLERY + "skins.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+        if (!r.ok) throw new Error(r.status);
+        galList = ((await r.json()).skins || []).filter((k) => PARKS[k.park]);
+      } catch (_) { box.innerHTML = `<p class="muted">Couldn't reach the gallery right now. Try again in a minute.</p>`; return; }
+    }
+    const sk = skinsGet();
+    const parks = [...new Set(galList.map((k) => k.park))].sort((a, b) => a - b);
+    const list = galList.filter((k) => !galPark || k.park === galPark);
+    box.innerHTML = `<div class="galbar"><button type="button" data-gp="0" class="${galPark ? "" : "on"}">All parks (${galList.length})</button>${parks.map((p) =>
+      `<button type="button" data-gp="${p}" class="${galPark === p ? "on" : ""}">${esc(PARKS[p])}</button>`).join("")}</div>
+      <div class="skins">${list.map((k) => { const mine = sk[k.park], using = mine && mine.gal === k.id;
+        return `<div class="skrow"><div class="thumb"><img src="${GALLERY}thumbs/${encodeURIComponent(k.file)}" alt="" loading="lazy"></div>
+          <span class="nm">${esc(k.name)}</span><span class="sz">${esc(PARKS[k.park])}</span>
+          <span class="gby">by ${esc(k.by || "Classic")}</span>${galLinkHtml(k)}
+          <span class="acts">${using ? `<span class="inuse">✓ In use</span><button type="button" data-unskin="${k.park}">Remove</button>`
+            : `<button type="button" data-gal="${esc(k.id)}">${mine ? "Use this (replaces yours)" : "Use this"}</button>`}</span></div>`; }).join("")}
+      <p class="muted skmsg"></p></div>`;
+    const msg = (t) => { const m = box.querySelector(".skmsg"); if (m) m.textContent = t; };
+    box.querySelectorAll("[data-gp]").forEach((b) => (b.onclick = () => { galPark = Number(b.dataset.gp); paintGallery(pop); }));
+    box.querySelectorAll("button[data-unskin]").forEach((b) => (b.onclick = () => {
+      const all = skinsGet(); delete all[b.dataset.unskin];
+      try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (_) {}
+      paintSkins(pop); paintGallery(pop);
+    }));
+    box.querySelectorAll("button[data-gal]").forEach((b) => (b.onclick = async () => {
+      const k = galList.find((g) => g.id === b.dataset.gal); if (!k) return;
+      b.disabled = true; b.textContent = "Saving…";
+      try {
+        const blob = await (await fetch(GALLERY + encodeURIComponent(k.file), { cache: "no-store" })).blob();
+        const url = URL.createObjectURL(blob), img = new Image();
+        await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+        const [W, H] = SKIN_SIZE[k.park] || [800, 600];
+        const c = document.createElement("canvas"); c.width = W; c.height = H;
+        c.getContext("2d").drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
+        const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
+        localStorage.setItem(SKIN_KEY, JSON.stringify(all));
+        paintSkins(pop); await paintGallery(pop);
+        msg(`${k.name} is now your ${PARKS[k.park]}. ${/^park(02-the-range|05-the-range|11-jurassic-darts)$/.test(k.id) ? "It's a Fun mode skin, so it shows up in your own exhibition games there (league games, and other people's games you watch, keep the usual park)." : "Open a game there to see it."}`);
+        const l = galLink(k), m = box.querySelector(".skmsg");
+        if (l && m) { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label + " ↗"; m.append(" ", a); }
+      } catch (e) {
+        b.disabled = false; b.textContent = "Use this";
+        msg(e && e.name === "QuotaExceededError" ? "Couldn't save: the browser's storage for this site is full. Remove a skin and try again." : "Couldn't get that skin right now. Try again in a minute.");
+      }
+    }));
   }
 
   // 🏟 Skins: stadium skins in their own window, opened from a launcher at the bottom left (stacked above
@@ -1662,9 +1736,17 @@ const SBX_TABLET = true;
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
-      <div class="skins"></div></div>`;
+      <label class="skon"><input type="checkbox" data-range-on ${rangeOn() ? "checked" : ""}> ⛳ Range scoring: balls in play score points for where they land, at League field ("The Range" skin in the Gallery), World Park ("Long Range") and Jurassic Park (🎯 "Jurassic Darts", played as 301). Exhibition games only: the fun skins show up only there too</label>
+      <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
+      <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
     ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".x")) ov.remove(); });
+    ov.querySelectorAll("[data-skt]").forEach((b) => (b.onclick = () => {
+      const gal = b.dataset.skt === "gal";
+      ov.querySelectorAll("[data-skt]").forEach((x) => x.classList.toggle("on", x === b));
+      ov.querySelector(".mine").hidden = gal; ov.querySelector(".gal").hidden = !gal;
+      if (gal) paintGallery(ov); else paintSkins(ov);
+    }));
     paintSkins(ov);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
@@ -1847,14 +1929,18 @@ const SBX_TABLET = true;
       '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard, in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
-    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
+    const radio = !MOBILE && !TABLET && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
+    // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
+    const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
+    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
+    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + radio + audio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
-    if (ST.sec) { const t = el.querySelector("#ss-" + ST.sec); if (t) t.scrollIntoView(); ST.sec = ""; }
     const qi = el.querySelector(".s-q"); qi.oninput = () => { ST.q = qi.value; paintSettings(); }; if (focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
     el.querySelector("[data-close]").onclick = closeSettings;
     el.querySelectorAll("[data-go]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const t = el.querySelector("#ss-" + a.dataset.go); if (t) t.scrollIntoView({ behavior: "smooth" }); el.querySelectorAll("[data-go]").forEach((x) => x.classList.toggle("on", x === a)); }));
@@ -1889,6 +1975,9 @@ const SBX_TABLET = true;
       ({ new: () => whatsNew(true), health: openHealth, backup: openBackup, skins: openSkins, tour: () => openTour(0) })[t]();
     }));
     const cl = el.querySelector("[data-clubs]"); if (cl) wireSetClubs(cl);
+    if (el.querySelector("[data-sbx-radio]")) document.dispatchEvent(new CustomEvent("sbx-radio-settings"));   // radio.js fills its section
+    if (el.querySelector("[data-sbx-audio]")) document.dispatchEvent(new CustomEvent("sbx-audio-settings"));   // audio.js fills its section
+    if (ST.sec) { const t = el.querySelector("#ss-" + ST.sec); if (t) t.scrollIntoView(); el.querySelectorAll("[data-go]").forEach((x) => x.classList.toggle("on", x.dataset.go === ST.sec)); ST.sec = ""; }
   }
   // ⭐ Your clubs: the same list as the ⚙ menu, saved straight away.
   function setClubOpts() { const sel = document.getElementById("who-team"); return sel ? Array.from(sel.options).map((o) => ({ id: Number(o.value), name: o.textContent.replace(/\s*-XsT-\s*$/, "").trim() })) : []; }
@@ -1917,27 +2006,35 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.76.2", d: "Dec 1", items: ["📱 Updating on a phone or iPad is easier: the ⬆️ banner's Update button opens a 3-step page (slipnsliders.github.io/smallball-tools/update/) instead of a page of code. The phone and iPad editions are now built from the same code as the computer kit, so they get every fix at the same time."], mob: ["⬆️ Updating is easier: the Update button on the ⬆️ banner now opens a 3-step page instead of a page of code.", "📱 The iPhone and iPad editions are now built together from the same code as the computer kit, so every fix reaches both at the same time. This one brings them fully up to date."] },
+    { v: "1.76.0", d: "Dec 1", mob: [], items: [
+      "🔊 <b>SmallBall Audio</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick <b>Custom mix</b> to set the game's own volume and the <b>Crowd ambience</b> (the steady crowd whoosh, the murmur and the cheers and groans, 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound now starts with the page instead of waiting for your first click. <b>Original</b>, the default, leaves the game's sound exactly as it is.",
+      "📻 Enhanced Radio voices can now run on your computer's processor (Chrome, Edge and Brave, with at least 4 threads) when your graphics can't be used. It picks for you: graphics first, then the processor. Setup takes about 40 minutes on the processor. New Enhanced voices to start with: Mack is Adam, Dewey is Fenrir, Synthia is Sky, Brock is Liam and Gary is Eric (voices you already picked are kept).",
+      "🎙️ A fuller booth on SmallBall Radio: Mack still calls the game, and Dewey and the guest now bring the numbers (the batter's day, the pitcher's line, rallies, lead changes, inning recaps), only from what the game has shown. Natural pauses between voices, and the crowd gets a moment after a big hit.",
+      "🎚️ Broadcast sound for the Enhanced voices: even loudness, radio EQ and compression as each line plays (your saved recordings don't change). ⚙ → SmallBall Radio → Sound has Compare on the last line.",
+    ] },
     { v: "1.70.1", d: "Nov 30", items: ["📱 On phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count now, and the chips sit a little closer, so the 💬 Chat chip fits on the row again."] },
-    { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
+    { v: "1.70.0", d: "Nov 30", mob: [], items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
     { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
-    { v: "1.69.7", d: "Nov 30", items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
-    { v: "1.69.6", d: "Nov 30", items: ["⛳ Fun modes stay out of the little live game on the SmallBall home page (the ON THE AIR box): no scoring strip and no fun skins there."] },
+    { v: "1.69.7", d: "Nov 30", mob: [], items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
+    { v: "1.69.6", d: "Nov 30", mob: [], items: ["⛳ Fun modes stay out of the little live game on the SmallBall home page (the ON THE AIR box): no scoring strip and no fun skins there."] },
     { v: "1.69.6", d: "Nov 30", items: ["🥊 The Hill, 🌱 Farm and 🏆 Tournaments chips start minimized now, with a red badge showing how many of your clubs are listed (a yellow ring means something changed). Tap a chip to open its cards."] },
     { v: "1.69.4", d: "Nov 30", items: ["🎟 Fix: Ticket drop cards now really show in the chat (SmallBall writes the drop codes in lowercase)."] },
     { v: "1.69.3", d: "Nov 30", items: ["🎟 Ticket drops in the Community chat show as a \"Ticket drop\" card (what it is, and who grabbed it). Tap it to open the full Community chat and grab it."] },
-    { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
+    { v: "1.69.2", d: "Nov 30", mob: [], items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
     { v: "1.69.1", d: "Nov 30", items: ["💬 SmallCast: the Chat tab in the game wing switches between ⚾ Game chat and 🌐 Community chat (it remembers your pick). And the 💬 Community chat window is easier to read: bigger white text with blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS)."] },
-    { v: "1.69.0", d: "Nov 30", items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
+    { v: "1.69.0", d: "Nov 30", mob: [], items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
     { v: "1.68.2", d: "Nov 30", items: ["💬 Community chat fixes: the chat window looks right on every page (it showed up unstyled unless you had opened a game first), and giveaways show as cards (\"🎟 Quick Train: Pitching — grabbed by …\") instead of [[DROP]] codes."] },
     { v: "1.68.1", d: "Nov 30", items: ["🖼 Shared club logos: on your own club page, set a logo and tap 📤 Share with everyone. Every Club Kit user sees it next to your club's name (standings, schedules, club pages). Logos other people shared show up for you too. Turn it off in ⚙ Settings → Club pages."] },
-    { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards on the website: slipnsliders.github.io/smallball-tools/fun/ (the fun modes themselves are computer editions only)."] },
-    { v: "1.66.0", d: "Nov 30", items: ["🎮 A Fun modes on/off switch in the game player (computer editions only). Nothing new on this edition."] },
-    { v: "1.65.0", d: "Nov 30", items: ["⛳ Long Range at World Park and 🎯 301 for Jurassic Darts (computer editions only). Nothing new on this edition."] },
-    { v: "1.64.0", d: "Nov 30", items: ["🎯 Jurassic Darts (computer editions only): dartboard scoring at Jurassic Park in the game player. Nothing new on this edition."] },
-    { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range (computer editions only): Topgolf-style points for where League field balls land, in the game player. Nothing new on this edition."] },
-    { v: "1.62.1", d: "Nov 30", items: ["🖼 On your computer, Gallery skins can link to their event (Holiday Ladder Park links to the Holiday Ladder). Nothing changes here on your phone or iPad."] },
+    { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards: every game played at League field, World Park and Jurassic Park is scored on the website, with best games, club standings and bullseyes. The 🏆 on the fun-mode strip in the game player opens them."] },
+    { v: "1.66.0", d: "Nov 30", items: ["🎮 Fun modes switch: at League field, World Park and Jurassic Park the game player now shows a strip at the bottom with that park's fun mode (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts 301). Tap it to turn the mode ON or OFF right there. The × hides the strip if you don't want it."] },
+    { v: "1.65.0", d: "Nov 30", items: ["⛳ Long Range at World Park: targets from 10 to 50 out where World Park fly balls really land, 30 off the wall and 100 for a home run. Pick \"Long Range (World Park)\" in the 🖼 Gallery.", "🎯 Jurassic Darts plays 301 now: each team starts on 301 and counts down, land exactly on zero for GAME SHOT, go under and it's a BUST. Two raptor nests in the corners are worth 25, and a dart sticks where the ball lands."] },
+    { v: "1.64.0", d: "Nov 30", items: ["🎯 Jurassic Darts: with ⛳ Range scoring on, Jurassic Park has a giant dartboard on the outfield grass. Wherever a ball lands on it scores like darts: the number of that slice, double on the outer ring, treble on the inner ring, 25 for the outer bull and 50 for the bullseye. Pick the \"Jurassic Darts\" skin from the 🖼 Gallery to see the board."] },
+    { v: "1.63.1", d: "Nov 30", items: ["⛳ The Range scores where the ball really touches down. The game can rule a ball fair while it is still in the air, and 1.63.0 sometimes scored that spot instead."] },
+    { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range: Topgolf-style scoring in the game player at League field. Every ball in play scores points for where it first lands: 10 to 50 for the targets (the middle of each target counts double), 25 for a home run, 15 off the wall. A dot shows where it landed and a strip at the bottom keeps each team's total. Turn it on in 🏟 Skins and pick \"The Range (League field)\" skin from the Gallery to see the targets."] },
+    { v: "1.62.1", d: "Nov 30", items: ["🖼 Gallery skins can link to their event: Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), and the link shows again after you pick it."] },
     { v: "1.62.0", d: "Nov 30", items: ["💬 SmallBall's Community chat on every page: a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages. Tap it for the chat roll and a Send box, without leaving the page you're on. Team links in messages show as the club's name. Turn it off in ⚙ → Hill & tournaments."] },
-    { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery (on your computer): the 🏟 Skins window has a Gallery of ready-made stadium skins, from classic clan parks to Wonderland Park and Ice Park. Nothing changes here on your phone or iPad."] },
+    { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery: open 🏟 Skins and pick the 🖼 Gallery tab for ready-made stadium skins, 24 to start, from classic XsT, KSI, TUS, PVT and SB Devils parks to the new Wonderland Park and Ice Park. Filter by park, then one click on Use this puts it on that park. New skins show up there without updating the kit."] },
     { v: "1.60.0", d: "Nov 30", items: [
       "📻 <b>SmallBall Radio is a whole station now</b> (on your computer): Mack and Dewey stay on the air all over SmallBall. Play-by-play when you watch a game, with quick trips around the league at the breaks; your training progress on the trainer; and live scores, finals, standings, tournaments, the Hill and your own clubs everywhere else. Thanks, Lithodora!",
       "⚙️ All the radio's settings moved to ⚙ Club Kit settings → 📻 SmallBall Radio, where you can also set up and test the Enhanced voices without opening a game. The radio panel itself is small now: drag it anywhere, fold it into a slim bar, and it stays put from page to page.",
@@ -1965,6 +2062,7 @@ const SBX_TABLET = true;
       "🃏 <b>Mini Hill & Farm cards</b>: each card starts small: your spot, Brawl Bucks and streak, who's in reach (🔒 on anyone busy, ⏱ on your own challenge) and one button (Charge the first free club, or ▶ Start your game). ▸ Full opens the whole card, ▾ Mini folds it back. Prefer the big cards? ⚙ → ⛰️ Hill & tournaments → Mini cards off.",
     ] },
     { v: "1.52.3", d: "Nov 29", items: ["🏆 On the Games page your Hill, Farm and tournament cards start tucked away (just the 🥊 🌱 🏆 chips), so they don't sit on the opponent list. Tap a chip to open them there; the Games page remembers its own setting."] },
+    { v: "1.59.5", d: "Nov 29", items: ["🏟 Stadium skins work again: SmallBall now loads each park's picture as its own file, so the kit stopped finding them. Your skins show up again at every park."] },
     { v: "1.59.4", d: "Nov 29", items: [
       "🔊 Easier radio volume: a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and while the radio is on air, the game cast's toolbar has the same row. Mute is a true mute now.",
     ] },
@@ -1980,7 +2078,8 @@ const SBX_TABLET = true;
       "💬 In the Full layout, SmallBall's chat bubbles and 💬 show/hide button sit inside the park's right edge, beside the Send box, so the wing never covers them.",
     ] },
     { v: "1.59.0", d: "Nov 29", items: [
-      "💻 The computer edition now runs in Firefox and has Enhanced radio voices. Nothing changes here on your phone or iPad.",
+      "🦊 The Club Kit now runs in Firefox on your computer, too (thanks, Lithodora!). Steps are on the website.",
+      "🎙️ Enhanced radio voices: natural-sounding voices for Mack, Dewey, Synthia Small and the guests, made right on your computer. Free, and nothing is sent anywhere. 📻 Radio → ⚙ → Voices → Enhanced (thanks, Lithodora!).",
     ] },
     { v: "1.58.3", d: "Nov 29", items: [
       "🔴 In the Full layout, SmallBall's LIVE badge moves to the bottom-left corner of the park, just inside the left wing, instead of sitting on top of the wing's header.",
@@ -2206,9 +2305,10 @@ const SBX_TABLET = true;
       if (!seen) { try { localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} return; }   // first install: no pop-up
       if (verNum(seen) >= verNum(KIT_VERSION)) return;
     }
-    const list = CHANGELOG.filter((c) => verNum(c.v) <= verNum(KIT_VERSION) && (force || verNum(c.v) > verNum(seen))).slice(0, force ? 5 : 6);
+    const forEd = (c) => ((MOBILE || TABLET) && c.mob ? Object.assign({}, c, { items: c.mob }) : c);   // mob: what phone/iPad players see ([] = computer only, hidden)
+    const list = CHANGELOG.filter((c) => verNum(c.v) <= verNum(KIT_VERSION) && (force || verNum(c.v) > verNum(seen))).map(forEd).filter((c) => c.items.length).slice(0, force ? 5 : 6);
     if (!list.length) { try { localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} if (!force) return; }
-    const ov = sbxModal("✨ What's new in the Club Kit", (list.length ? list : CHANGELOG.slice(0, 1)).map((c) => `<div class="ver">${esc(c.v)} · ${esc(c.d)}</div><ul>${c.items.map((x) => "<li>" + x + "</li>").join("")}</ul>`).join("") +
+    const ov = sbxModal("✨ What's new in the Club Kit", (list.length ? list : CHANGELOG.slice(0, 1).map(forEd)).map((c) => `<div class="ver">${esc(c.v)} · ${esc(c.d)}</div><ul>${c.items.map((x) => "<li>" + x + "</li>").join("")}</ul>`).join("") +
       `<div class="muted">You're on ${esc(KIT_VERSION)} (${esc(kitEdition())}). Reopen this any time: ⚙ settings → ✨ What's new.</div>` +
       `<div class="acts"><button class="b" type="button" data-tour>🎓 Tour</button><a class="b" href="https://slipnsliders.github.io/smallball-tools/club-kit/" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 6px">Every update →</a><button class="b go" type="button" data-ok>Got it</button></div>`);
     const done = () => { try { localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} ov.remove(); };
@@ -2309,7 +2409,7 @@ const SBX_TABLET = true;
       try {
         const v = await liveGet("downloads/version.json"), latest = v && v.version;
         if (!latest) add(null, "Kit version", "You're on " + esc(KIT_VERSION) + ". Couldn't reach GitHub to compare.");
-        else if (verNum(latest) > verNum(KIT_VERSION)) add(null, "Kit version", "You're on " + esc(KIT_VERSION) + "; <b>" + esc(latest) + "</b> is out. " + (TABLET || MOBILE ? "Your userscript app updates it on its own; you can also check for updates in the app." : DEFAULT_CLUBS.length ? "Your private kit updates itself (or press Update now in its pop-up)." : "Download it from the Club Kit page."));
+        else if (verNum(latest) > verNum(KIT_VERSION)) add(null, "Kit version", "You're on " + esc(KIT_VERSION) + "; <b>" + esc(latest) + "</b> is out. " + (TABLET || MOBILE ? '<a href="https://slipnsliders.github.io/smallball-tools/update/?ed=' + (TABLET ? "ipad" : "phone") + '" target="_blank" rel="noopener">How to update (3 quick steps)</a>.' : DEFAULT_CLUBS.length ? "Your private kit updates itself (or press Update now in its pop-up)." : "Download it from the Club Kit page."));
         else add(true, "Kit version", "Up to date: " + esc(KIT_VERSION) + " (" + esc(kitEdition()) + ").");
       } catch (e) { add(null, "Kit version", esc(e.message || e)); }
       // 2. storage
@@ -9536,8 +9636,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (!au.sbxUpdProblem && au.sbxAutoUpd !== false) return;
     }
     const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/";
-    const href = TABLET ? RAW + "SmallBall-Club-Kit-iPad.user.js" : MOBILE ? RAW + "SmallBall-Club-Kit.user.js" : "https://slipnsliders.github.io/smallball-tools/club-kit/";
-    const how = selfUpd ? (au.sbxUpdProblem ? String(au.sbxUpdProblem) : "Click the Club Kit's toolbar button (the puzzle piece → SmallBall Club Kit) and press Update now.") : TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
+    const UPD_PAGE = "https://slipnsliders.github.io/smallball-tools/update/?ed=";   // step-by-step page: tapping the raw file alone just shows a page of code
+    const href = TABLET ? UPD_PAGE + "ipad" : MOBILE ? UPD_PAGE + "phone" : "https://slipnsliders.github.io/smallball-tools/club-kit/";
+    const how = selfUpd ? (au.sbxUpdProblem ? String(au.sbxUpdProblem) : "Click the Club Kit's toolbar button (the puzzle piece → SmallBall Club Kit) and press Update now.") : TABLET || MOBILE ? "Tap Update for the 3 quick steps." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
     const el = document.createElement("div"); el.id = "sbx-upd";
     el.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483001;max-width:min(560px,94vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#0b1220);color:#fff;border:1px solid #60a5fa;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)";
     el.innerHTML = '<span style="flex:1 1 220px">⬆️ <b>Club Kit ' + esc(latest) + '</b> is out (you have ' + esc(KIT_VERSION) + '). <span style="opacity:.8;font-weight:500">' + how + "</span></span>" +
@@ -9629,6 +9730,38 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const later = (n) => { if (dashState.busy && n < 40) return setTimeout(() => later(n + 1), 250); delete PROF[team]; redraw(); };
     setTimeout(() => later(0), 1200);
   });
+
+  // 📻 SmallBall Radio (radio.js) talks to the kit through two page events, with plain text (JSON) in them, so it works
+  // the same in Chrome and Firefox. The radio reads what the kit already loads for SmallCast (the season tables, the
+  // recent games list, tournaments, the Hill, your clubs and the Asst. Trainer's gains); it never has its own copy.
+  //   sbx-open-settings (detail: a section id)  → open ⚙️ Club Kit settings at that section
+  //   sbx-news-req (detail: "load" or "")       → answer with sbx-news (detail: JSON); "load" also refreshes the data
+  //                                               through SmallCast's own loaders (at most every 5 minutes, as there)
+  if (!MOBILE) {
+    document.addEventListener("sbx-open-settings", (e) => { try { openSettings(String(e.detail || "")); } catch (_) {} });
+    document.addEventListener("sbx-news-req", (e) => {
+      let out = null;
+      try {
+        const load = e.detail === "load";
+        if (load) { lgLoad(); brLoad(); }
+        const H = LIVE.H, sel = document.getElementById("who-team"), names = {};
+        if (sel) for (const o of sel.options) names[o.value] = o.textContent.replace(/\s*-XsT-\s*$/, "").trim();
+        for (const [id, p] of Object.entries(CLW.prof)) if (p && p.name && !names[id]) names[id] = String(p.name).replace(/\s*-XsT-\s*$/, "").trim();
+        const aired = {}; for (const [k, v] of Object.entries(CD_UNTIL)) if (v) aired[k] = v;
+        const now = srvNow();
+        out = {
+          v: 1, at: LG.at, now, trainer: isTrainer(), mine: clubList().map(String), own: [...ownIds()], names, aired, parks: PARKS,
+          season: LG.season || null,
+          games: (LG.games || []).slice(0, 200).map((x) => { const T = LG.tour.length ? tourOf(x) : null; return T ? Object.assign({}, x, { tour: T.name, tlbl: T.lbl || "" }) : x; }),
+          tour: LG.tour || [],
+          hill: H && H.ladder ? { ace: H.ace || null, ladder: (H.ladder || []).slice(0, 12), matches: (H.matches || []).slice(0, 12), seasonEnd: H.seasonEnd || "", farm: H.farm && H.farm.ladder ? { ace: H.farm.ace || null, ladder: H.farm.ladder.slice(0, 6) } : null } : null,
+          why: load ? scoreWhy() : null,
+          train: atEv.filter((x) => now - x.at < 45 * 60000).slice(-120),
+        };
+      } catch (_) {}
+      document.dispatchEvent(new CustomEvent("sbx-news", { detail: out ? JSON.stringify(out) : "" }));
+    });
+  }
 })();
 // SmallBall Club Kit: ROTATE BENCH for Passive Training clubs.
 // Games train the men who play and spend their TP, so this swaps the bench men with the most TP in for the

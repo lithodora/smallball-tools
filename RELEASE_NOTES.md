@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 📱 **Updating on iPhone and iPad is easier.** The ⬆️ banner's Update button now opens a simple 3-step page instead of a page of code: https://slipnsliders.github.io/smallball-tools/update/ (Club Kit 1.76.2)
+- 📱 **iPhone and iPad editions are built together** from the same code as the computer kit, so every fix reaches both at once. This brings them fully up to date.
 
 ## December 1, 2026 (8) · Club Kit 1.76.1 · Multiview 0.12.1
 - 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume and the **Crowd ambience** (the steady crowd whoosh, the murmur and the cheers and groans; 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound starts with the page instead of waiting for your first click (so it never seems to wait for the Radio). **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.76.0)
