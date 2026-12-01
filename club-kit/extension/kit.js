@@ -8797,6 +8797,13 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; }
     H.classList.add("sbx-trnhead-on");
   }
+  // 📱 The kit is the phone experience: SmallBall's once-a-day "Best on desktop · Mobile Commander coming soon" note stays away
+  function hideMobileNote() {
+    try { const t = new Date().toDateString(); if (localStorage.getItem("sb.mobileNote") !== t) localStorage.setItem("sb.mobileNote", t); } catch (_) {}
+    if (hideMobileNote.n > 40) return; hideMobileNote.n = (hideMobileNote.n || 0) + 1;   // the note only shows as the page opens
+    for (const e of document.querySelectorAll("body div, body aside")) { const tx = e.textContent || ""; if (tx.length < 300 && /Mobile Commander/i.test(tx) && !e.closest("[id^='sbx-']")) { let box = e; while (box.parentElement && box.parentElement !== document.body && (box.parentElement.textContent || "").length < 300) box = box.parentElement; box.remove(); break; } }
+  }
+  if (MOBILE) hideMobileNote();
   function openMenu() {
     document.getElementById("sbx-menu")?.remove();
     const nav = document.getElementById("nav") || document.querySelector("header nav"); if (!nav) return;
@@ -8890,7 +8897,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(mountTbar); }
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(mountTbar); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);

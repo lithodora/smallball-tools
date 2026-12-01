@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Phones (1.73.3):** SmallBall's "Best on desktop · Mobile Commander coming soon" note no longer pops up (the Club Kit is the phone experience). On the Games page your Hill and tournament cards sit under SmallBall's own game choices. ☰ MENU works on the trainer too.
 - 📱 **Phones (1.73.2):** the Hill, Farm, Tourneys and Chat chips are back at the bottom, right above the team bar (cards open above them). A bigger, brighter **☰ MENU** button.
 - 🏋️ **The trainer on phones gets its own clean header:** a "SmallBall Trainer" banner with your club and ☰ MENU, instead of SmallBall's full menu and the live games bar. While the Send to bar is up, ✅ Finish training steps aside (it's also in the Asst. Trainer panel).
 
