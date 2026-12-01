@@ -2332,14 +2332,14 @@
     const Se = ctx === "training" && catOn("training") && d.sess;
     if (Se && Se.spent >= 10) {
       const club = nm2(Se.name || clubName(Se.team, "")), per = Se.gains ? Se.spent / Se.gains : 0;
-      add(`tps:${Se.team}:${Math.floor(Se.spent / 50)}`, "training", 60, [["p", pickFresh("tps", [
+      add(`tps:${Se.team}:${Se.at}:${Math.floor(Se.spent / 50)}`, "training", 60, [["p", pickFresh("tps", [
         `Training report on the ${club}: ${num(Se.spent)} TP spent this session, for ${num(Se.gains)} skill point${Se.gains === 1 ? "" : "s"}. ${num(Se.left)} TP left in the tank.`,
         `Let's check the ledger at the practice field. The ${club} have put ${num(Se.spent)} TP to work and picked up ${num(Se.gains)} skill point${Se.gains === 1 ? "" : "s"}, with ${num(Se.left)} TP still to spend.`])],
         ["c", per && per < 2.5 ? pickFresh("tpg", REACT.tpgood) : pickFresh("tpb", REACT.tpslow), 0.5]]);
     }
     if (Se && Se.dry && Se.dry.length >= 2) {
       const ns = Se.dry.map((n) => String(n).replace(/\*+|\(P\)/g, "").trim().split(/\s+/).pop()).filter(Boolean).slice(0, 3);
-      if (ns.length >= 2) add(`tpd:${Se.team}:${ns.join(",")}`, "training", 58, [["p", `Running on empty out there: ${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]} are about out of TP.`], ["c", pickFresh("tpdc", REACT.tpdry), 0.5]]);
+      if (ns.length >= 2) add(`tpd:${Se.team}:${Se.at}:${ns.join(",")}`, "training", 58, [["p", `Running on empty out there: ${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]} are about out of TP.`], ["c", pickFresh("tpdc", REACT.tpdry), 0.5]]);
     }
     return out;
   }
@@ -2414,7 +2414,7 @@
   const ft = (n) => num(Math.round(n)) + " feet";
   setInterval(() => {
     const live = R.on && !prep && talking() && CTX() === "training" && prog() === "net" && catOn("training") && NET.started;
-    if (!live) { CAGE.men = null; return; }
+    if (!live) { CAGE.men = null; CAGE.v = -1; return; }   // a fresh starting point when coverage comes back
     let o = null; try { o = JSON.parse(sessionStorage.getItem("sbx-bat") || "null"); } catch (_) {}
     if (!o || !o.men || +o.v === CAGE.v) return;
     const prev = CAGE.club === String(o.club) ? CAGE.men : null;
