@@ -1,0 +1,161 @@
+// SmallBall Club Kit: a small helper that runs inside the trainer page itself, for the Asst. Trainer's buttons.
+// SmallBall publishes window.smallballView (turns field spots into screen points) and window.smallballPractice (the
+// trainer you're using). The kit's buttons do exactly what your own drag-and-drop does, through the trainer's own
+// calls: pick a man up and set him down on a spot (SmallBall then swaps, rests or puts him on deck by its own rules),
+// or select him. It only acts when you press a kit button; it never plays, trains or saves anything by itself.
+(() => {
+  const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+  const REST = { x: 160, y: 60 };   // inside SmallBall's rest area (foul ground past first base)
+  function findMan(f, d) {
+    const men = (f.men || []).filter((m) => !m.gone);
+    if (d.pid != null) { const m = men.find((m) => String(m.pid) === String(d.pid)); if (m) return m; }
+    const want = key(d.name);
+    return men.find((m) => key(m.name) === want) || men.find((m) => want && key(m.name) && (key(m.name).startsWith(want) || want.startsWith(key(m.name)))) || null;
+  }
+  function trainer() { const D = window.smallballPractice; return D && D.active && D.field ? D : null; }
+  function place(D, man, spot) {
+    const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
+    let xy;
+    if (spot === "REST") xy = REST;
+    else if (spot === "BOX" || spot === "DECK") xy = f.spotXY({ spot: "DECK", benchAt: -1 });
+    else xy = f.spotXY({ spot, benchAt: -1 });
+    if (!xy || !isFinite(xy.x)) return { ok: false, msg: "SmallBall has no " + spot + " spot here." };
+    pinKit(); f.hold(man); f.drop(man, xy.x, xy.y);
+    try { D.benchSwap(before); } catch (_) {}
+    // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
+    // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
+    if (spot === "BOX" && man.spot === "DECK") { try { f.rotateBatter(); } catch (_) {} }
+    D.dirty = true;
+    const swap = f.men.find((o) => o !== man && before.get(o.pid) === spot && o.spot !== spot);
+    return { ok: true, spot: man.spot, sat: !!man.sat, swap: swap ? swap.name : "" };
+  }
+  // 🏷️ Name tags: every man's name floats over his head the whole session, instead of only when the mouse is on him.
+  // Read-only: it reads where the trainer has each man and draws plain labels on top; it never moves anyone.
+  // On unless the kit's ⚙ switch (localStorage "sbx-tnames" = "0") turns it off.
+  const TAGS = { box: null, els: new Map(), last: 0 };
+  const tagsOn = () => { try { return localStorage.getItem("sbx-tnames") !== "0"; } catch (_) { return true; } };
+  const short = (n) => { const p = String(n || "").replace(/\s*\(P\)|\*\*/g, "").trim().split(/\s+/); return p.length > 1 ? p[0][0] + ". " + p.slice(1).join(" ") : p[0] || ""; };
+  function tagFrame(ts) {
+    requestAnimationFrame(tagFrame);
+    if (ts - TAGS.last < 33) return; TAGS.last = ts;   // ~30 fps is plenty for name tags
+    const D = trainer(), V = window.smallballView, st = document.getElementById("stage"), ov = document.getElementById("overlay");
+    const show = D && V && V.project && st && tagsOn();
+    if (!show) { if (TAGS.box) TAGS.box.style.display = "none"; return; }
+    if (!TAGS.box || !TAGS.box.isConnected) {
+      TAGS.box = document.createElement("div"); TAGS.box.id = "sbx-ntags";
+      TAGS.box.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50";
+      document.body.appendChild(TAGS.box);
+      const css = document.createElement("style");
+      css.textContent = "#sbx-ntags i{position:fixed;transform:translate(-50%,-100%);font:700 11px/1 system-ui,-apple-system,Segoe UI,sans-serif;font-style:normal;color:#fff;background:rgba(15,26,58,.72);padding:3px 6px;border-radius:4px;white-space:nowrap;text-shadow:0 1px 1px rgba(0,0,0,.6)}#sbx-ntags i.sat{opacity:.55}#sbx-ntags i.bn{font-size:10px;padding:2px 5px;background:rgba(15,26,58,.6)}#sbx-ntags i.fo{background:#facc15;color:#1b1300;text-shadow:none}";
+      document.head.appendChild(css);
+    }
+    TAGS.box.style.display = "";
+    const r = st.getBoundingClientRect(), OW = (ov && ov.width) || 1160, OH = (ov && ov.height) || 730, seen = new Set();
+    for (const m of D.field.men || []) {
+      if (m.gone || !isFinite(m.x)) continue;
+      let q; try { q = V.project(m.x, m.y, 6.5); } catch (_) { continue; }
+      if (!q || !isFinite(q.x)) continue;
+      const x = r.left + q.x / OW * r.width, y = r.top + q.y / OH * r.height - 6;
+      if (x < r.left - 20 || x > r.right + 20 || y < r.top - 20 || y > r.bottom + 20) continue;
+      let el = TAGS.els.get(m.pid);
+      if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
+      if (!el.isConnected) TAGS.box.appendChild(el);
+      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + short(m.name); if (el.textContent !== txt) el.textContent = txt;
+      el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (D.field.focus === m ? " fo" : "");
+      el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
+    }
+    for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
+  }
+  requestAnimationFrame(tagFrame);
+  // 📌 Pins: a pinned man stays put when you drop a magnet (SmallBall's double-tap pulls everyone to one point).
+  // A magnet moves most of the field at once with nobody being dragged; when the kit sees that, it sets each pinned man
+  // back where he was, with the same pick-up-and-set-down as your own hands. Anything else that moves a pinned man
+  // (you dragging him or someone onto him, the kit's buttons, SmallBall rotating batters) is left alone.
+  // The pins are the kit's list in sessionStorage "sbx-at-pins" (player ids); they last for this tab.
+  const PIN = { raw: null, set: new Set(), rec: new Map(), hist: [], win: { held: false, kit: false }, act: 0, pend: 0, tries: [] };
+  const pinSet = () => { let r = ""; try { r = sessionStorage.getItem("sbx-at-pins") || ""; } catch (_) {} if (r !== PIN.raw) { PIN.raw = r; try { PIN.set = new Set((JSON.parse(r || "[]") || []).map(String)); } catch (_) { PIN.set = new Set(); } } return PIN.set; };
+  const pinKit = () => { PIN.win.kit = true; PIN.act = Date.now(); };
+  function pinBack(D, man, r) {
+    const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
+    let xy = null;
+    if (r.spot && !/^(REST|BENCH)$/.test(r.spot)) { try { xy = f.spotXY({ spot: r.spot, benchAt: -1 }); } catch (_) { xy = null; } }
+    if (!xy || !isFinite(xy.x)) xy = { x: r.x, y: r.y };
+    try { f.hold(man); f.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} D.dirty = true; } catch (_) {}
+  }
+  setInterval(() => {
+    const D = trainer(); if (!D || !D.field) { PIN.rec.clear(); PIN.hist = []; return; }
+    const f = D.field, now = Date.now(), pins = pinSet(), men = (f.men || []).filter((m) => !m.gone && isFinite(m.x));
+    if (f.held || D.drag) { PIN.act = now; if (f.held) PIN.win.held = true; }
+    for (const k of [...PIN.rec.keys()]) if (!pins.has(k)) PIN.rec.delete(k);
+    const snap = new Map(men.map((m) => [String(m.pid), { spot: m.spot, x: m.x, y: m.y }]));
+    PIN.hist.push({ t: now, snap }); while (PIN.hist.length > 6) PIN.hist.shift();
+    if (!pins.size) return;
+    // Mass move with nobody held: most men changed spot or moved since ~0.4 s ago = a magnet
+    const old = PIN.hist[0];
+    if (!PIN.pend && old && now - old.t >= 300 && !PIN.win.held && !PIN.win.kit && men.length >= 4) {
+      let moved = 0; for (const [k, a] of snap) { const b = old.snap.get(k); if (b && (a.spot !== b.spot || Math.hypot(a.x - b.x, a.y - b.y) > 20)) moved++; }
+      if (moved >= Math.max(3, Math.ceil(men.length * 0.5))) { PIN.pend = now; PIN.moved = [...snap.keys()].filter((k) => { const a = snap.get(k), b = old.snap.get(k); return b && (a.spot !== b.spot || Math.hypot(a.x - b.x, a.y - b.y) > 20); }); }
+    }
+    if (PIN.pend) {
+      if (now - PIN.pend < 650) return;   // let the pull finish
+      PIN.pend = 0; PIN.tries = PIN.tries.filter((t) => now - t < 10000);
+      // A magnet leaves everyone it pulled bunched up where you tapped (fielders chasing a ball don't bunch up)
+      const pts = (PIN.moved || []).filter((k) => !pins.has(k)).map((k) => snap.get(k)).filter(Boolean);
+      const cx = pts.reduce((a, q) => a + q.x, 0) / (pts.length || 1), cy = pts.reduce((a, q) => a + q.y, 0) / (pts.length || 1);
+      const bunched = pts.length >= 2 && pts.filter((q) => Math.hypot(q.x - cx, q.y - cy) <= 45).length >= pts.length * 0.6;
+      if (bunched && PIN.tries.length < 3) { PIN.tries.push(now); pinKit();
+        for (const m of men) { const r = PIN.rec.get(String(m.pid)); if (r && (m.spot !== r.spot || Math.hypot(m.x - r.x, m.y - r.y) > 20)) pinBack(D, m, r); } }
+      return;
+    }
+    // Calm: where each pinned man stands now is where he belongs (after your drags, the kit's moves, batter rotation)
+    if (now - PIN.act > 500) {
+      if (PIN.win.held || PIN.win.kit) PIN.hist = [{ t: now, snap }];   // start fresh after your moves and the kit's
+      PIN.win = { held: false, kit: false };
+      for (const m of men) { const k = String(m.pid); if (!pins.has(k)) continue; const r = PIN.rec.get(k);
+        if (!r || r.spot !== m.spot) PIN.rec.set(k, { spot: m.spot, x: m.x, y: m.y }); }
+    }
+  }, 100);
+  window.addEventListener("message", (e) => {
+    const d = e.data;
+    if (!d || !d.sbxAt || e.source !== window) return;
+    let out = null;
+    try {
+      if (d.sbxAt === "project") {
+        const v = window.smallballView; if (v && v.project) out = d.pts.map((p) => { const r = v.project(p[0], p[1], p[2] || 0); return [r.x, r.y]; });
+      } else if (d.sbxAt === "ready") {
+        // Is Practice open in the trainer, with nobody being dragged? (only looks; moves no one)
+        const D = trainer();
+        out = { ok: !!(D && D.field && (D.field.men || []).length && !D.field.held && !D.drag) };
+      } else if (d.sbxAt === "restall") {
+        // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
+        const D = trainer();
+        if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
+        else {
+          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && !pins.has(String(m.pid))); pinKit();
+          let n = 0, i = 0;
+          for (const man of men) {
+            const before = new Map(D.field.men.map((a) => [a.pid, a.spot]));
+            const xy = { x: REST.x + ((i % 4) - 1.5) * 8, y: REST.y + (Math.floor(i / 4) - 1) * 8 }; i++;
+            try { D.field.hold(man); D.field.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} } catch (_) {}
+            if (man.sat) n++;
+          }
+          D.dirty = true;
+          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && pins.has(String(m.pid))).length;
+          out = { ok: n > 0 || !men.length, n, left, pinned, msg: men.length ? "" : pinned ? "Everyone's resting except your 📌 pinned men." : "Everyone's already resting." };
+        }
+      } else if (d.sbxAt === "send" || d.sbxAt === "focus") {
+        const D = trainer();
+        if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else {
+          const man = findMan(D.field, d);
+          if (!man) out = { ok: false, msg: "Couldn't find " + (d.name || "him") + " in the trainer." };
+          else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
+          else if (d.sbxAt === "focus") { D.field.setFocus(man); D.dirty = true; out = { ok: true }; }
+          else out = place(D, man, d.spot);
+        }
+      }
+    } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }
+    window.postMessage({ sbxAtR: d.id, out }, "*");
+  });
+})();

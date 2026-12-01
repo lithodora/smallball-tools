@@ -13,7 +13,8 @@ Thanks for helping! A few rules keep the code and the public downloads in step.
    - Use only extension features both browsers support. Don't use Chrome-only APIs (`offscreen`, `sidePanel`, `tabGroups`, `debugger`, …).
    - Keep the Firefox settings in `manifest.json`: the `browser_specific_settings.gecko` block, and `background` with both `service_worker` and `scripts`.
    - If a feature can only work in one browser, say so in an issue **before** building it, so Slip can decide.
-7. **Update the right docs.**
+7. **SmallBall Radio is Lithodora's.** `club-kit/extension/radio.js` and `club-kit/extension/kokoro/` are his. Want something in the radio? Open an issue titled "Radio: …" instead of changing those files. Lithodora: sync your branch with `main` before you start, and send small pull requests often so they merge cleanly.
+8. **Update the right docs.**
    - How the code works or is laid out changed → `README.md`, the tool's `README.md`, or a note in `docs/*.md`.
    - What a player sees or does changed → the website page in `docs/` for that tool (plain language, no jargon) and the `README.txt` that ships inside the zip.
 

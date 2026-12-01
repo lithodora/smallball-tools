@@ -2,27 +2,174 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.59.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.59.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.59.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.79 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.57 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.64 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume and the **Crowd ambience** (the steady crowd whoosh, the murmur and the cheers and groans; 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound starts with the page instead of waiting for your first click (so it never seems to wait for the Radio). **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.61.0)
+- 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume and the **Crowd ambience** (the steady crowd whoosh, the murmur and the cheers and groans; 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound starts with the page instead of waiting for your first click (so it never seems to wait for the Radio). **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.75.0)
 - 📺 **Multiview:** the radio's note about the player's Crowd button is gone (SmallBall hides that button now). (Multiview 0.12.1)
+
+## December 1, 2026 (overnight 6) · Club Kit 1.74.4
+
+- ⏳ **Season countdown everywhere (1.74.4):** a pill in SmallBall's header on every page shows how long until the season changes (amber in the last 3 days, red in the last day). Tap it for the Season page.
+- 🖼️ **Give your club a logo (1.74.4):** if your clubs don't have a shared logo yet, a friendly card offers a walk-through: it opens your club, points at **Add logo**, then at **📤 Share with everyone**, then moves on to the next club. "Maybe later" waits 3 days; "Don't ask again" stops it.
+## December 1, 2026 (overnight 5) · Club Kit 1.74.3
+
+- 📱 **Fixed: the Send to buttons on the trainer do nothing (1.74.3):** SmallBall's scoreboard style was making them ignore taps. They work now, laid out in two short rows (Rest · Bat · P · C · 1B · 2B, then SS · 3B · LF · CF · RF).
+- 🏋️ **Trainer header (1.74.3):** SmallBall's own logo with TRAINER in SmallBall's lettering.
+- 📱 **Games page on a phone (1.74.3):** SmallBall's game choices keep their look but fit: Play across the top, Good match / ProLeague / Exhibition as tiles, and a tighter Pick an opponent list.
+- 📱 **Season page on a phone (1.74.3):** one section at a time with tabs (📍 Overview · 🏟 BigLeague · 🏆 ProLeague · 📊 Lists · ⭐ Star Leagues · 🪜 Ladder). Overview finds every one of your clubs on the page (list, rank) and a tap jumps right to its row, highlighted in gold. Tighter tables.
+## December 1, 2026 (overnight 4) · Club Kit 1.74.2 · Hill 3.64
+
+- 🎁 **Hold the Hill 3.64:** a one-time commish gift: rgbartley gets a free 🧽 Margin Eraser for cashing the one-run-game prop.
+
+- 📱 **Trainer on a phone: one short player panel (1.74.2):** tap a man and a small panel shows right under the field: his name, position and TP, his skills in one row (today's gains in green, his weakest in amber), and the Send to buttons. It stays at the top as you scroll, so it's never hidden behind Finish Training.
+- 📱 **Team page Games on a phone (1.74.2):** each game is one tidy line (result, opponent, time) with its tags and small Watch / Box score buttons under it. No more giant rows.
+- 🔋 **Team page Passive tab on a phone (1.74.2):** the ⚙️ Settings tab is now 🔋 Passive: whether Passive Training is on, the starters' average TP, a warning when they're out of TP, and SmallBall's own switch right below it.
+- 🎨 **New site colors, easier on the eyes (1.74.2):** Slate, Dim, Nord, Ballpark, Solar, Campfire, Pitch black, Sepia and Paper. Soft backgrounds, calm accents, every one checked for easy reading. (Crimson, Sunset and Ocean moved to the nearest new look.)
+- 📱 **Send to buttons answer every tap (1.74.2):** on some phones the trainer swallowed the tap; now the buttons react the moment your finger lifts.
+- 📱 **Squad cards follow Skills / Stats / All (1.74.2):** on a phone, Skills shows the skill chips, Stats shows every stat (colored by where it ranks in the squad), All shows both.
+- 🏆 **Tournament Central from the 🏆 chip (1.74.1):** open your tournament cards and a **🏆 Tournament Central · all tournaments** button sits on top, straight to the home page. With no tournament cards, the 🏆 chip opens Tournament Central right inside SmallBall.
+- 📰 **Watching a game, the Scores list is tidy (1.74.1):** each final is a little scoreboard card: both clubs on their own line with the full name, the winner bold with a gold score, and the league or tournament and time on top.
+
+## December 1, 2026 (overnight 3) · Club Kit 1.74.0
+
+- 📱 **Phone layout, top to bottom (1.74.0):** the ☰ MENU header (or the SmallBall Trainer banner), then the team bar (your club · Play · Train · Plan · Lineup · Log), then on team pages the Squad · Games · Lineup… tabs. All three stay at the top as you scroll. Your Hill, Farm, tournament and chat chips sit at the bottom.
+
+- 🏆 **Tournament Central home page (1.73.4):** the Tournaments link opens a home page: what's open now (sign-ups and live brackets, as big cards) and every tournament already played, with its champion. Inside a tournament, the tabs to switch are big pills with a 🏠 All button back to the home page.
+- 🧢 Fixed: My SBTC (and the kit's club lists) no longer picks up SmallBall's "Make a new team" choice as a club.
+
+## December 1, 2026 (overnight 2) · Club Kit 1.73.3
+
+- 📱 **Team page tabs at the bottom too (1.73.3):** on a phone the bottom stacks up: the team bar, then the Squad · Games · Lineup… tabs, then your Hill and tournament chips.
+- 📱 **Phones (1.73.3):** SmallBall's "Best on desktop · Mobile Commander coming soon" note no longer pops up (the Club Kit is the phone experience). On the Games page your Hill and tournament cards sit under SmallBall's own game choices. ☰ MENU works on the trainer too.
+- 📱 **Phones (1.73.2):** the Hill, Farm, Tourneys and Chat chips are back at the bottom, right above the team bar (cards open above them). A bigger, brighter **☰ MENU** button.
+- 🏋️ **The trainer on phones gets its own clean header:** a "SmallBall Trainer" banner with your club and ☰ MENU, instead of SmallBall's full menu and the live games bar. While the Send to bar is up, ✅ Finish training steps aside (it's also in the Asst. Trainer panel).
+
+## December 1, 2026 (overnight) · Club Kit 1.73.1
+
+- 📱 **Asst. Trainer on phones, a better flow (1.73.1):** the skill board is one card per man (all seven skills with labels, today's gains in green, his weakest in amber). Tap a man and a **Send to** bar pops up at the bottom: 😴 Rest, 🏏 Bat, or any position in one tap, no dragging on the small field. ✅ Finish training sits right above the team bar.
+- 📱 **The phone header stays at the top** as you scroll (☰ Menu and 🔔 always one tap away); team page tabs tuck in right under it.
+
+## December 1, 2026 (very late) · Club Kit 1.73.0
+
+- 📱 **Phone app layout (1.73.0):** a team bar at the bottom with your club (tap to switch clubs) and ▶ Play · 🏋️ Train · 📋 Plan · 🧩 Lineup · 📜 Log. The SmallBall menu is one **☰ Menu** button that opens big tiles (plus Kit settings, Chat, Account, Log out). Your Hill, Farm, tournament and chat chips sit right under the header.
+- 🧢 **Team pages on phones, one section at a time:** a tidy header, then tabs for Squad · Games · Lineup · Stadiums · Inventory · Achievements · Settings (the tabs stick to the top as you scroll). The 📜 Training log now works on phones too.
+
+## December 1, 2026 (late night) · Club Kit 1.72.1
+
+- 📱 **Phones: live game scores start hidden (1.72.1).** The live games bar folds away behind "● N live games · show", so no scores pop up unless you tap it.
+- 📱 Fixed: the squad on team pages no longer flips between player cards and the table while SmallBall updates it.
+- 📱 **⚙️ Settings tab** in the phone app bar, so the Club Kit settings (and 🎨 Colors) are one tap away.
+
+- 💰 **Hold the Hill 3.63:** a Bounty Hunter that topples an Ace's Revenge reign now counts the reign the Ace came back from too, so a take-back pays the real bounty. Jwizz gets the rest of his.
+
+## December 1, 2026 (night) · Club Kit 1.72.0
+
+- 🎨 **Site colors (1.72.0, computer and phone):** ⚙️ Settings → 🎨 Colors recolors all of SmallBall: Midnight, Pitch black, Ballpark, Crimson, Sunset, Ocean, Paper, or pick your own background, panels, text and links.
+- ⛰️🏆 **Hold the Hill, Tournaments and My SBTC pages inside SmallBall (1.72.0):** new menu links open the whole Hill, live brackets and your SBTC control panel right in SmallBall, on computer and phone. Your Hill and tournament cards also sit on top of the Games page.
+- 📱 **Phone redesign (1.72.0):** a slim header (the menu is one strip you swipe), the squad as player cards (🃏 Cards / 📋 Table switch), recent games as one tidy line each, and the Season page's big numbers in a 2×2 strip.
+
+## December 1, 2026 (late) · Club Kit 1.71.6
+
+- 📱 **Phone app bar (1.71.6):** the buttons at the bottom are now one tab bar across the screen, like an app: 🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 Tourneys · 💬 Chat, with red counts. Cards open right above it. The separate Clubs button and ⬆ button are gone, and the 🔔 scrolls away with the page instead of floating.
+- 🧢 Fixed: club names on the club cards showed white on white when SmallBall is in its light look.
+- ⬆️ Fixed: after updating to 1.71.4, the kit still said "1.71.4 is out (you have 1.71.3)". The kit now knows its own version again, and the release build sets it every time.
+
+- 📱 **Asst. Trainer on phones is all one panel (1.71.5):** right under the field, with your ticket inventory below it. Nothing floats over the trainer anymore: the man you tap shows as a card at the top of the panel, with bigger Send to buttons.
+- 🎯 **Focus mode for the trainer on phones (1.71.5):** tap **🎯 Focus** on the Asst. Trainer panel and everything else steps aside (menus, chips, inventory): just the field and the panel, like a training app. **✕ Exit focus** brings it all back.
+
+## December 1, 2026 · Club Kit 1.71.4 · Tournament Central v2.95 · Hold the Hill 3.62
+
+- 📱 **Phone cleanup (1.71.4):** the 🧢 Clubs button moves up out of the way when a Hill or tournament card is open, the ✍️ sign-ups tag no longer hangs off the right edge, pages scroll clear of the buttons at the bottom, and the trainer no longer shows an empty Clubs panel.
+
+- ⚡ **New versions take effect right away:** every tournament runs its check as soon as an update goes live, instead of waiting for its next scheduled check. (Tournament Central v2.95)
+- 🐢 **Slow Pitch matches open the moment they're ready.** No more waiting for the next day: as soon as both clubs in a match are known, it opens with its own 24 hours, and the channel gets a post with both Start links. (Tournament Central v2.94)
+- 🐢 **Slow Pitch finds games faster** (every 5 minutes, was 15), and `/entry` shows both games of your Slow Pitch match: yours (with your Start link) and theirs. (Tournament Central v2.93)
+- ⏰ **Slow Pitch: the 24 hours are front and center.** The sign-up post, the bracket-set post and every round-open post lead with a big "⏰ You have 24 HOURS to play" and the close time with a countdown, and 4 hours before a round closes the channel tags every club that hasn't played yet (with its Start link). The bracket-set post also explains Slow Pitch properly now (it used the Quick Draw wording). (Tournament Central v2.92)
+- 🏆 Fixed: your tournament card no longer disappears between the bracket being drawn and your match opening. It shows ⏳ Your match is set, and when it opens. (Club Kit 1.71.3)
+
+- 🗂️ **Bracket pages get the Club Kit look** (Slow Pitch, Minor League and every bracket tournament): a sticky Now bar (▶ Play now, ⏱ Your match, 🔴 airing, open, done), **⭐ Mine / 🔴 Live / 🗂️ Full bracket** tabs, your path (Win → / Lose →), round pills, finished rounds folded to a slim tab, a pulsing AIRING tag, a ✨ JUST IN glow on new results, ▶ Start pills and star chips. (Tournament Central v2.91)
+- 🖼 Shared club logos show up faster: the kit checks for new ones every hour instead of every 6 hours. (Club Kit 1.71.2)
+
+- 🏛️ **Scramble #1 goes into the Hall of champions** (final bracket kept at its link) and **Sunday Sandlot Scramble #2** opens for sign-ups: Sunday Dec 6, first match 6:00 PM. Scramble pages now list 🏛️ Past Scrambles with each champion. (Tournament Central v2.90)
+- ✍️ The Hill and tournament data now include what the Club Kit needs to open sign-up and register forms already filled in with your club, and every scramble club's stars. (Hold the Hill 3.62, Tournament Central 2.89)
+- 🚤 **New skin: Redneck Yacht Club (Ocean Park)** in the Skin Gallery: pontoon boats full of cowboy hats tied up past the wall, inner tubes and a dock on the lake, a wooden fence with No Wake Zone / Bait & Tackle / Dock Party signs, red clay, wooden bleachers, a sunset, a plane banner, Y'all Play Ball in center field, crushed cans everywhere, and a duck blind with decoys and shotguns.
+
+- 🗂️ Bracket data now says where each side of a match comes from, so the Club Kit can show your path (where a win or a loss sends you). (Tournament Central 2.88)
+
+- ⏳ **Slow Pitch closes the moment it fills.** Sign-ups close and the bracket is drawn as soon as the 8th club joins (4th for the Minor League), with a post in the channel; no waiting for the daily check. Each sign-up post shows how many clubs are in so far. (Tournament Central v2.87)
+- 📌 **Asst. Trainer pins:** pin a player and a magnet (the double-tap pull) won't move him; he hops right back to his spot. Pin from his card, the right-hand rail or the Trainer Board; pinned players show 📌 on their name tag, and 😴 Send all to rest leaves them where they are. (Club Kit 1.71.0, Trainer Board button 1.71.1)
+
+- 🗡️ **Hill: a forming gang gets first crack.** Once someone starts an Ajax Assassins gang, title shots on the Ace wait until the gang fills or calls it off, for up to 12 hours (`AAR_HOLD_HOURS`). (Hold the Hill v3.61)
+- 🟥 **Sunday Scramble bogey rule** (starts with the next Scramble): in match play, when one team has 3★ or more on the other, the bigger team's scoreless innings count as a bogey, so the smaller team's scoreless inning wins that hole. It replaces the planned handicap strokes. (Tournament Central 2.86)
+
+- 📨 **Hill: `/gang do:Invite who:@someone`.** A gang member can invite another owner into the Ajax Assassins gang: they get a ping with a **🗡️ Join the gang** button (joining is still their choice; one invite per person every 2 hours). Needs the Discord bot pasted into Cloudflare. (Hold the Hill v3.60)
+## November 30, 2026 (9 AM) · Club Kit 1.70.2
+
+- 😴 **Asst. Trainer:** every practice now starts with your whole team in the rest area, so you don't have to drag them there first. Don't want that? Turn it off in ⚙️ Settings → Options → Asst. Trainer. (Club Kit 1.70.2)
+
+## November 30, 2026 (8 AM) · Club Kit 1.70.1
+- 📱 **Phone chips fit again:** on phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count, so the 💬 Chat chip isn't squeezed off the row. (Club Kit 1.70.1)
+
+## November 30, 2026 (morning) · Club Kit 1.70.0 · Tournament Central v2.85
+- ⬆️ **The computer kit updates itself:** install 1.70.0 once more (unzipped in your **Downloads** folder, so it's Downloads/SmallBall-Club-Kit), and from then on it checks every few hours and installs new releases by itself. Its toolbar button (the puzzle piece → SmallBall Club Kit) shows your version and has **Update now**, or turn self-updates off there. Only released versions are installed. Phones and iPads already updated themselves. (Club Kit 1.70.0)
+- 🏋️ **Home field is now Training field** in the Club Kit, the Skin Gallery and the Skin Builder, since it's the park you practice in. (Club Kit 1.69.8)
+- 🏋️ **New skin: Training Ground (Home field)** in the Skin Gallery. Home field is the park you practice in, so this one is built for practice: distance arcs at 100, 200 and 300 ft, left / center / right hitting zones, an L-screen and ball bucket at the mound, cones, batting cages, and all seven player skills (Pitching, Catching, Throwing, Running, Bat Skill, Bat Power, Bat Contact) on the outfield fence.
+- ⛳ **Fun modes fix:** at World Park (Long Range) and Jurassic Park the scoring used League field's targets, so balls landing in a ring showed 0. Fixed. (Club Kit 1.69.7)
+- ⛳ **Fun modes stay out of the home page's live game:** the little ON THE AIR player on the SmallBall home page no longer shows the Range strip or fun skins. (Club Kit 1.69.6)
+- ⚾ **Skin Builder, infield section** (website, live now): pick the infield shape (classic, keyhole path to the mound, turf with sliding pits, all dirt, old-time base paths), any dirt color, how far the dirt reaches, its own grass shade and mowing pattern, mound size or a team-color ring, the home plate circle (round, square cut, team ring), base color, a grass edge, raked dirt, and coach's boxes.
+- 📱 **Skin Builder on phones** (website, live now): a smaller preview stays pinned at the top while you scroll the controls, with Download / Shuffle / Share link in one row and chips to jump between sections (Colors, Outfield, Sky & scenery, Crowd, Field, Your pictures, Parts, Extras).
+- 🛠 **Skin Builder, 10 more pieces** (website, live now): light towers (classic, modern, LED rings), seat colors (including wooden bleachers), the crowd doing the wave, fans holding signs, distance numbers on the wall, bullpens, on-deck circles, an afternoon shadow, rain or fog, and a plane towing a banner with your words. The ready-made looks use them too.
+- 🥊 **Hill, Farm and Tournaments chips start minimized:** just the chips, each with a red badge showing how many of your clubs are listed (a yellow ring means something changed since you last looked). Tap a chip to open its cards. (Club Kit 1.69.5)
+- 🖼 **Skin Builder, your own pictures and community parts** (website, live now): ➕ Add a picture puts your own image on the wall, flat on the grass, behind the wall or in the sky, with sliders to move and size it (it never leaves your device). **Community parts** are pieces made by players (badges, signs, pennants, scenery) you can drop into any park; post yours in the 🏟 Skin Submissions thread to get it added. Shared design links keep the community parts you used.
+- 🎟 **Ticket drops in the chat:** when someone drops a ticket in the Community chat, the 💬 chat window (and the SmallCast Community chat) shows a **Ticket drop** card with what it is and who grabbed it. Tap it to open the full Community chat and grab it. (Club Kit 1.69.3; 1.69.4 catches SmallBall's lowercase drop codes)
+- 🎮 **Fun modes in your own games only:** ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their skins) now show only in exhibition games one of your clubs is playing. Watching someone else's game, the park and scoring look as usual. Computer editions. (Club Kit 1.69.2)
+- 🛠 **Skin Builder, more to build with** (website, live now): new walls (stone, bamboo, chain-link, LED ribbon), scenery (pine forest, lake and dock, farm and cornfield, volcano), skies (dawn, cloudy, northern lights), a blimp with your words, hot air balloons, birds, a rainbow, pennant flags and confetti, words painted or mowed into the grass, old-time base paths or an all-dirt infield, new mowing patterns, any grass color, colored foul lines, a batter's eye, wall-top and scoreboard colors, sign lettering, new hats, how full the crowd is, five new looks, and 🔗 Copy link to share a design.
+- 💬 **SmallCast chat switch:** the Chat tab in the game wing now switches between **⚾ Game** chat and **🌐 Community** chat, and remembers your pick. Send from either one. And the **💬 Community chat window is easier to read**: bigger white text and blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS). (Club Kit 1.69.1)
+- ⚾ **SmallBall scoring view:** every game now shows inning by inning (a line score with R), not just the final. (Tournament Central v2.85)
+- 🎮 **Fun modes are exhibition-only:** The Range, Long Range and Jurassic Darts (the scoring strip, the leaderboards and their Gallery skins) only show up in exhibition games. League games look and play as usual. (Club Kit 1.69.0)
+- 💬 **Community chat fixes:** the chat window looks right on every page (it showed up unstyled unless you had opened a game first), text is no longer ALL CAPS, and giveaways show as cards ("🎟 Quick Train: Pitching — grabbed by …") instead of `[[DROP:41]]` codes. (Club Kit 1.68.2)
+- ⚾ **Scramble page: Golf / SmallBall scoring switch.** Above the draw, flip to **⚾ SmallBall scoring** to see each match as plain baseball: every game's final, each team's total runs and game wins (the golf result that counts is still noted). Your choice is remembered. (Tournament Central v2.84)
+- 🛠 **Skin Builder** (website, live now): build a stadium skin for any park in a minute. Pick a look, wall, sky, scenery, crowd, field and colors (including clan palettes from the Gallery), put your own text on the wall, check it against the stencil lines and download it at the park's exact size for 🏟 Skins.
+
+## November 30, 2026 · Club Kit 1.68.1
+- 🖼 **Shared club logos:** set your club's logo on its page and tap **📤 Share with everyone**. It goes live right away: every Club Kit user sees it next to your club's name: in standings, schedules, games and on your club page. You see everyone else's shared logos too. Your own logo always wins on your screen, and you can turn shared logos off in ⚙ Settings → 🏠 Club pages. Mods can take down any logo that doesn't belong. (Club Kit 1.68.1)
+- 🖼 **Gallery: 14 classic clan skins remastered** (XsT, TUS, PVT, SB Devils and more): the original parks with a modern field inside the lines, mowing style by park (stripes at League field, checkerboard at BrickYard, sunburst at Alice's Park, bold check at Ocean Park, night games at Centennial). Clan logos and mascots on the grass are kept. The originals stay too.
+- 🖼 **Gallery:** big-league fields (checkerboard mowing, clay infield, real chalk) for Out of This World Park, Wonderland Park and Divot Downs, plus a new **XsT Yard Remastered**: the classic XsT park with a modern field.
+- 🖼 **Gallery: every park has a skin now.** 🏡 **Backyard Sandlot** (Home field): a fence, a treehouse, lawn chairs, a grill, a kiddie pool and a pizza box for second base. 🎬 **Drive-In Park** (Letterbox Park): a 1950s drive-in at night with the scoreboard as the movie screen, neon signs, a snack bar and cars with glowing tail lights.
+- 🖼 **Gallery:** 🚀 **Out of This World Park** (World Park): a ballpark on the Moon, with Earth rising over right field, a rocket on the pad, astronauts in the stands and a home-run ball floating away. Plus a polished **Divot Downs**.
+- ⛳ **The Range:** Topgolf-style scoring at League field. Turn on **⛳ Range scoring** in 🏟 Skins, and every ball in play scores points for where it first lands: 10 to 50 for the painted targets (the bullseye in the middle of each counts double), 25 for a home run, 15 off the wall, 0 for fouls and misses. A dot marks the landing spot and a strip at the bottom keeps each team's total. Pair it with the new **The Range (League field)** skin in the Gallery so you can see the targets. Computer editions only. (Club Kit 1.63.0; 1.63.1 scores where the ball really touches down)
+- 🎯 **Jurassic Darts:** with ⛳ Range scoring on, Jurassic Park gets a giant dartboard on the outfield grass. A ball that lands on it scores like darts: the slice's number, double on the outer ring, treble on the inner ring, 25 for the outer bull, 50 for the bullseye. Pick the **Jurassic Darts** skin in the Gallery to see the board. Computer editions only. (Club Kit 1.64.0)
+- ⛳ **Long Range at World Park:** the same Range scoring with targets out where World Park fly balls really land (10 to 50, bullseye ×2), 30 off the wall and 100 for a home run. Pick **Long Range (World Park)** in the Gallery. And 🎯 **Jurassic Darts plays 301**: each team starts on 301 and counts down; land exactly on zero for GAME SHOT, go under and it's a BUST. Two raptor nests in the corners are worth 25, and a dart sticks in the grass where the ball lands. (Club Kit 1.65.0)
+- 🎮 **Fun modes switch:** at League field, World Park and Jurassic Park the game player shows a strip at the bottom naming that park's fun mode. Tap it to turn the mode **ON** or **OFF** right there, no menus. The × hides the strip. (Club Kit 1.66.0)
+- 🏆 **Fun modes leaderboards:** https://slipnsliders.github.io/smallball-tools/fun/ scores every game played at League field, World Park and Jurassic Park, whether anyone watched it or not: best single games, club standings, bullseyes and home runs, and for Jurassic Darts who got closest to GAME SHOT. Your club is on it automatically. The 🏆 on the fun-mode strip opens it. (Club Kit 1.67.0)
+- 🖼 **Gallery skins can link to their event:** Holiday Ladder Park's card has a 🎄 button to the Holiday Ladder (Top of the Tree, Dec 24 – Jan 1), shown again right after you pick it. (Club Kit 1.62.1)
+- 💬 **Community chat on every page:** a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages, opens SmallBall's chat roll and a Send box without leaving the page you're on. (Club Kit 1.62.0)
+- 🖼 **Gallery:** ⛳ **Divot Downs Country Club** (Homerun stadium): a country-club course with a hedge wall, clubhouse and pool, a water hazard, the groundskeeper's shed and a whole mowing crew (plus a robot mower). 🎯 **The Range** (World Park): a night driving range with glowing 10 to 50 point targets in the outfield and 100 for over the wall.
+- 🖼 **Gallery:** 🏀 **Charge the Court** (League field) replaces The Hardwood: a polished arena floor with a Charge the Court medallion. 🎄 **Holiday Ladder Park** (League field) is ready for the Holiday Ladder (Dec 24 – Jan 1): a snowed-in field with snow angels, a snowman and shoveled base paths, Santa's sleigh overhead, string lights and garland, candy-cane foul poles, big lit trees, Santa hats in the crowd and New Year's fireworks.
+- 🖼 **5 more skins in the Gallery** (no update needed): SmallBrawl and Gateway Park by ISO (Monster Park), The Hardwood and Alkire Field (League field), and PVT Ocean. Real brand and team logos are swapped for Hold the Hill and SBTC signs.
+
+## November 29, 2026 (late night) · Club Kit 1.61.0
+- 🖼 **Skin Gallery:** the 🏟 Skins window has a new Gallery tab with ready-made stadium skins (24 to start: classic clan parks plus Wonderland Park and Ice Park). Pick a park, click **Use this**, open a game there. New skins appear without updating the kit. (Club Kit 1.61.0)
+- ⚾ **Weekly Slow Pitch:** owners can enter **2 clubs** too. (Tournament Central v2.83)
+- 🌱 **Slow Pitch Minor League:** waits for **4 clubs** (same day-by-day extension), and owners can enter **2 clubs**. (Tournament Central v2.82)
+- ⏳ **Slow Pitch waits for 8 clubs.** If the weekly Slow Pitch has fewer than 8 clubs when sign-ups close, the whole schedule moves back a day and sign-ups stay open, with a post saying so. Any tournament can use this with the `MIN_CLUBS` setting. (Tournament Central v2.81)
+
+## November 29, 2026 (night) · Club Kit 1.60.0
+- 📻 **SmallBall Radio is a whole station (Club Kit 1.60.0, on your computer).** Mack and Dewey stay on the air all over SmallBall: play-by-play when you watch a game (with a quick trip around the league at the breaks, never during a big moment), your training progress on the trainer, and live scores, finals once they've aired, standings, tournaments, the Hill and your own clubs everywhere else. Pick **Automatic**, **Game Day** (games only) or **Around the League**, choose which kinds of news you want and how often they talk. Every radio setting now lives in ⚙ Club Kit settings → 📻 SmallBall Radio, where you can set up and test Enhanced voices without opening a game. The panel is small, drags anywhere, folds into a slim bar and stays put from page to page. Enhanced voices: the first setup can take 10 minutes or more, and each start takes about a minute (Standard voices fill in meanwhile); the new **Keep station ready** setting holds them ready between games. In Chrome, Edge and Brave the Enhanced voices also stay loaded when you move between SmallBall pages (3 minutes, or 15 with Keep station ready), so going from a game to the trainer doesn't start them again. Thanks, Lithodora!
+- 🤖 **Discord bot:** the command sync now notices any change to a command (like a new choice), not just new commands or options. Needs a paste into Cloudflare.
 - 🗡️ **Hill leaderboard:** the Ajax Assassins banner and the 🏛️ Rafters list now show on the main board (they were stuck in the Farm's part). (Hold the Hill v3.59)
 - 🗡️ **Hill: starting the gang follows the open mound.** When the title shot opens to #2, #2 can start an Ajax Assassins gang too (and on down the open mound). The 24/48-hour backstop stays. (Hold the Hill v3.58)
 - 🏟 **Stadium skins work again:** SmallBall now loads each park's picture as its own file, so the kit stopped finding them and your skins never showed. Fixed for every park. (Club Kit 1.59.5)
 - ⏩ **Post a found result now** works in the Scramble too (it airs every found game in the match at once). (Tournament Central v2.80)
-
-## November 29, 2026 (late) · Club Kit 1.59.4
-- 📻 **SmallBall Radio is a whole station (Club Kit 1.60.0, on your computer).** Mack and Dewey stay on the air all over SmallBall: play-by-play when you watch a game (with a quick trip around the league at the breaks, never during a big moment), your training progress on the trainer, and live scores, finals once they've aired, standings, tournaments, the Hill and your own clubs everywhere else. Pick **Automatic**, **Game Day** (games only) or **Around the League**, choose which kinds of news you want and how often they talk. Every radio setting now lives in ⚙ Club Kit settings → 📻 SmallBall Radio, where you can set up and test Enhanced voices without opening a game. The panel is small, drags anywhere, folds into a slim bar and stays put from page to page. Enhanced voices: the first setup can take 10 minutes or more, and each start takes about a minute (Standard voices fill in meanwhile); the new **Keep station ready** setting holds them ready between games. In Chrome, Edge and Brave the Enhanced voices also stay loaded when you move between SmallBall pages (3 minutes, or 15 with Keep station ready), so going from a game to the trainer doesn't start them again. Thanks, Lithodora!
-
 
 ## November 29, 2026 (late) · Club Kit 1.59.4
 - 🔊 **Easier radio volume:** a big volume row right under the radio's on/off button (🔇 mute, − and +, a slider and the %), scroll the mouse wheel over the 📻 Radio button to turn it up or down, and the game cast's toolbar gets the same row while the radio is on air. (Club Kit 1.59.4)

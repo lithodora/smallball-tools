@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fun Modes Leaderboards · SmallBall ToolKits</title>
+<meta name="description" content="⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts: leaderboards for every SmallBall exhibition game played at League field, World Park and Jurassic Park.">
+<meta property="og:title" content="SmallBall Fun Modes Leaderboards"><meta property="og:description" content="Topgolf at League field and World Park, darts 301 at Jurassic Park. Every exhibition game scored.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/site.css">
+<style>
+.ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
+.ghero h1{font:800 clamp(38px,6vw,64px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.ghero p{font-size:18px;color:var(--muted);max-width:66ch;margin:0 0 8px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 6px}
+.chip{font:700 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mode{display:grid;grid-template-columns:minmax(0,180px) 1fr;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;margin:14px 0 6px}
+.mode img{width:100%;border-radius:10px;display:block}
+.mode h2{font:800 30px/1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+.mode p{margin:0;color:var(--muted);font-size:15px}
+@media (max-width:560px){.mode{grid-template-columns:1fr}}
+.boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin:16px 0 30px}
+.board{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px 14px;overflow-x:auto}
+.board h3{font:800 22px/1 "Barlow Condensed",sans-serif;margin:2px 0 8px;color:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:13px;padding:4px 6px;border-bottom:1px solid var(--edge)}
+td{padding:6px;border-bottom:1px solid rgba(255,255,255,.06);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.n{text-align:right}
+td.rk{color:var(--muted);width:2em}
+.sub{color:var(--muted);font-size:13px}
+.big{font-weight:800;color:var(--gold)}
+.note{color:var(--muted);font-size:15px;max-width:72ch}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:20px 0}
+.how div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;font-size:15px}
+.how b{display:block;font:800 20px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:2px}
+</style></head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../">← Home</a><a class="brand" href="../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../club-kit/">Club Kit</a><a href="../skins/">Skin Gallery</a><a href="../lore/">SmallBall Lore</a></div></nav></div>
+<div class="wrap">
+<section class="ghero">
+<h1>🏆 Fun Modes</h1>
+<p>Every SmallBall exhibition game played at League field, World Park and Jurassic Park gets scored for where its balls land: Topgolf targets at the first two, darts 301 at Jurassic. Your club is already on here if it played there. Nothing to sign up for.</p>
+<p class="sub" id="updated">Loading…</p>
+</section>
+<div class="bar" id="modes" role="group" aria-label="Game mode"></div>
+<div class="bar" id="seasons" role="group" aria-label="Season" style="margin-top:0"></div>
+<div id="mode"></div>
+<div class="boards" id="boards"><p class="note">Loading…</p></div>
+<div class="how">
+<div><b>How it's scored</b>Each ball a club puts in play scores for where it first comes down. A club's score is what its own batters hit, home or away.</div>
+<div><b>Watch it live</b>With the <a href="../club-kit/">Club Kit</a> on your computer, a strip at the bottom of the game player turns the mode on. Pick the matching skin in 🏟 Skins → 🖼 Gallery to see the targets.</div>
+<div><b>Fair and square</b>SmallBall replays every game the same way, so a robot replays each finished game, scores it, and checks the final score matches the real one before it counts.</div>
+</div>
+</div>
+<footer><div class="wrap">Fan-made and unofficial. Updated by a robot about once an hour. · <a href="../">⚾ SmallBall ToolKits</a></div></footer>
+<script>
+const MODES={
+  2:{name:"⛳ The Range",park:"League field",img:"../skins/thumbs/park02-the-range.jpg",
+     rules:"Targets 10 to 50 (the middle third of each counts double), 25 for a home run, 15 off the wall on the fly. Fouls and misses score 0."},
+  5:{name:"⛳ Long Range",park:"World Park",img:"../skins/thumbs/park05-the-range.jpg",
+     rules:"Deep targets 10 to 50 (the middle third doubles), 30 off the wall and 100 for a home run, the rarest shot at the biggest park."},
+  11:{name:"🎯 Jurassic Darts",park:"Jurassic Park",img:"../skins/thumbs/park11-jurassic-darts.jpg",dart:true,
+     rules:"A dartboard on the grass. Slice number, double ring ×2, treble ring ×3, outer bull 25, bullseye 50, raptor nests 25. Each club plays 301: count down, exactly zero is GAME SHOT, going under is a BUST."}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const watch=id=>`https://play.smallball.com/training?watch=${id}`;
+const day=t=>t?new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"}):"";
+let games=[],mode=2,season=null,seasons=[];
+function rows(list,cols){return `<table><thead><tr><th></th>${cols.map(c=>`<th class="${c.n?"n":""}">${c.h}</th>`).join("")}</tr></thead><tbody>${list.length?list.map((r,i)=>`<tr><td class="rk">${i+1}</td>${cols.map(c=>`<td class="${c.n?"n":""}">${c.f(r)}</td>`).join("")}</tr>`).join(""):`<tr><td></td><td colspan="${cols.length}" class="sub">No games yet.</td></tr>`}</tbody></table>`;}
+function draw(){
+  const M=MODES[mode];
+  document.getElementById("modes").innerHTML=Object.entries(MODES).map(([p,m])=>`<button class="chip" data-m="${p}" aria-pressed="${+p===mode}">${m.name}</button>`).join("");
+  document.querySelectorAll("#modes .chip").forEach(b=>b.onclick=()=>{mode=+b.dataset.m;draw()});
+  document.getElementById("seasons").innerHTML=seasons.length>1?[`<button class="chip" data-s="" aria-pressed="${season==null}">All seasons</button>`,...seasons.map(s=>`<button class="chip" data-s="${s}" aria-pressed="${season===s}">Season ${s}</button>`)].join(""):"";
+  document.querySelectorAll("#seasons .chip").forEach(b=>b.onclick=()=>{season=b.dataset.s?+b.dataset.s:null;draw()});
+  const G=games.filter(g=>g.park===mode&&(season==null||g.season===season));
+  document.getElementById("mode").innerHTML=`<div class="mode"><img src="${M.img}" alt="${esc(M.name)} skin"><div><h2>${M.name} <span class="sub">· ${M.park}</span></h2><p>${M.rules}</p><p class="sub" style="margin-top:6px">${G.length} game${G.length===1?"":"s"} scored.</p></div></div>`;
+  const S=[];for(const g of G)for(const [i,s] of g.sides.entries())S.push({...s,g,opp:g.sides[1-i]});
+  const clubs={};for(const s of S){const c=clubs[s.id]||(clubs[s.id]={id:s.id,name:s.name,games:0,pts:0,best:0,bulls:0,hr:0,legs:0,low:301,scored:0,inPlay:0});c.name=s.name;c.games++;c.pts+=s.pts;c.best=Math.max(c.best,s.pts);c.bulls+=s.bulls;c.hr+=s.hr;c.scored+=s.scored;c.inPlay+=s.inPlay;if(M.dart){c.legs+=s.legs||0;c.low=Math.min(c.low,s.left)}}
+  const C=Object.values(clubs);
+  const club=s=>`${esc(s.name)}`;
+  const game=s=>`<a href="${watch(s.g.id)}" target="_blank" rel="noopener">${day(s.g.at)}</a> <span class="sub">vs ${esc(s.opp.name)}</span>`;
+  let html="";
+  if(M.dart){
+    const best=[...S].sort((a,b)=>(b.legs||0)-(a.legs||0)||a.left-b.left).slice(0,15);
+    html+=`<div class="board"><h3>Closest to GAME SHOT</h3>${rows(best,[{h:"Club",f:club},{h:"Left",n:1,f:s=>`<span class="big">${s.legs?s.legs+" leg"+(s.legs>1?"s":"")+" · ":""}${s.left}</span>`},{h:"Game",f:game}])}</div>`;
+    const tbl=[...C].sort((a,b)=>b.legs-a.legs||(b.pts/b.games)-(a.pts/a.games)).slice(0,25);
+    html+=`<div class="board"><h3>Club standings</h3>${rows(tbl,[{h:"Club",f:club},{h:"Games",n:1,f:c=>c.games},{h:"Legs",n:1,f:c=>c.legs},{h:"Avg darts",n:1,f:c=>`<span class="big">${Math.round(c.pts/c.games)}</span>`},{h:"Best game",n:1,f:c=>c.best},{h:"Lowest left",n:1,f:c=>c.low}])}</div>`;
+  }else{
+    const best=[...S].sort((a,b)=>b.pts-a.pts).slice(0,15);
+    html+=`<div class="board"><h3>Best single game</h3>${rows(best,[{h:"Club",f:club},{h:"Points",n:1,f:s=>`<span class="big">${s.pts}</span>`},{h:"Hits on target",n:1,f:s=>`${s.scored}/${s.inPlay}`},{h:"Game",f:game}])}</div>`;
+    const tbl=[...C].sort((a,b)=>(b.pts/b.games)-(a.pts/a.games)||b.games-a.games).slice(0,25);
+    html+=`<div class="board"><h3>Club standings</h3>${rows(tbl,[{h:"Club",f:club},{h:"Games",n:1,f:c=>c.games},{h:"Avg",n:1,f:c=>`<span class="big">${Math.round(c.pts/c.games)}</span>`},{h:"Total",n:1,f:c=>c.pts},{h:"Best",n:1,f:c=>c.best}])}</div>`;
+  }
+  const bulls=[...C].filter(c=>c.bulls||c.hr).sort((a,b)=>(b.bulls+b.hr)-(a.bulls+a.hr)).slice(0,15);
+  html+=`<div class="board"><h3>${M.dart?"Bullseyes":"Bullseyes & home runs"}</h3>${rows(bulls,[{h:"Club",f:club},{h:M.dart?"Bulls":"Bullseyes",n:1,f:c=>c.bulls},...(M.dart?[]:[{h:"Home runs",n:1,f:c=>c.hr}])])}</div>`;
+  const latest=[...G].sort((a,b)=>b.id-a.id).slice(0,15);
+  const sc=s=>M.dart?`${s.left}${s.legs?` (${s.legs}L)`:""}`:s.pts;
+  html+=`<div class="board"><h3>Latest games</h3>${rows(latest,[{h:"Away",f:g=>`${esc(g.sides[0].name)} <span class="big">${sc(g.sides[0])}</span>`},{h:"Home",f:g=>`${esc(g.sides[1].name)} <span class="big">${sc(g.sides[1])}</span>`},{h:"",f:g=>`<a href="${watch(g.id)}" target="_blank" rel="noopener">${day(g.at)}</a>`}])}</div>`;
+  document.getElementById("boards").innerHTML=html;
+}
+fetch("games.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{
+  games=(j.games||[]).filter(g=>g.sides&&(!g.kind||g.kind==="exhibition"));
+  seasons=[...new Set(games.map(g=>g.season))].filter(Boolean).sort((a,b)=>b-a);
+  season=seasons.length?seasons[0]:null;
+  document.getElementById("updated").textContent=j.updated?`${games.length} games scored · updated ${new Date(j.updated).toLocaleString()}`:"The scoring robot hasn't run yet. The first boards show up after it does.";
+  draw();
+}).catch(()=>{document.getElementById("boards").innerHTML='<p class="note">Couldn\'t load the leaderboards. Try again in a minute.</p>'});
+</script>
+</body></html>

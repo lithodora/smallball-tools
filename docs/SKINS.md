@@ -1,0 +1,41 @@
+# Skin Gallery: how it works and how to add a skin
+
+The Club Kit's 🏟 Skins window has a 🖼 Gallery tab. It reads `docs/skins/skins.json` from the GitHub Pages site
+(`https://slipnsliders.github.io/smallball-tools/skins/`) each time it opens, so a skin added here shows up for
+every player within a few minutes, with no kit release. The public page `docs/skins/index.html` shows the same list.
+
+## Files
+
+- `docs/skins/parkNN-skin-name.jpg`: the skin, at its park's exact size (800×600 for most; Training field 671×561,
+  Homerun stadium 700×600, Letterbox Park 800×450, Jurassic Park 714×600). JPEG, about 230 KB or less.
+- `docs/skins/thumbs/parkNN-skin-name.jpg`: the same picture shrunk to fit 240×180.
+- `docs/skins/skins.json`: one entry per skin:
+  `{ "id": "park12-ice-park", "park": 12, "name": "Ice Park", "by": "Elemental", "file": "park12-ice-park.jpg", "w": 800, "h": 600 }`
+
+`NN` is the park number with two digits. The game knows parks only by number:
+02 League field · 03 Training field (the game calls it Home field) · 04 Homerun stadium · 05 World Park · 06 Monster Park · 07 BrickYard ·
+08 Alice's Park · 09 Field of Dreams · 10 Letterbox Park · 11 Jurassic Park · 12 Ocean Park · 13 Centennial Field.
+
+## Before a skin goes in
+
+1. **It lines up:** lay that park's overlay from the Skin Maker Stencil Pack on top. Home, the bases, the foul
+   lines and poles, the wall and the scoreboard box should all match.
+2. **Original art:** no real teams, sponsor logos or famous characters. Paint small logos out or leave the skin out.
+3. **Credit:** `by` is the maker, or the clan for classic skins whose maker isn't known.
+4. Use a new branch and a pull request, like any other change.
+
+## Skin Builder community parts
+
+The Skin Builder (`docs/skins/builder/`) has a **Community parts** menu fed by `docs/skins/builder/parts/parts.json`.
+Players send parts in the 🏟 Skin Submissions Discord thread; once Slip says yes, add them like this:
+
+1. Save the picture as `docs/skins/builder/parts/<id>.png` (PNG, see-through background, 400–1200 px on the long side, under ~150 KB; trim empty edges).
+2. Add a line to `parts.json`: `{"id": "<id>", "name": "<what it's called>", "by": "<player>", "file": "<id>.png", "kind": "sign" | "field" | "scenery" | "sky"}`.
+   `kind` is only where it starts; players can move any part anywhere.
+3. Check it in the builder (tap it, try each "Where"), then branch → pull request → merge. It's live on the website in a minute; no Club Kit update.
+
+Same rules as Gallery skins: original art only, no real team names, sponsor logos or famous characters. Ids are used in share links, so never rename one.
+
+Players' own uploaded pictures never leave their browser and are left out of 🔗 share links; community parts are kept in the link (`parts=<id>~<kind>~<along>~<up>~<size>~<mowed>!…`).
+
+When you change `builder.js`, `parks.js` or `palettes.js`, bump the `?v=` on their `<script>` tags in `docs/skins/builder/index.html`. Browsers keep these files for a while, and an old engine with a new page quietly breaks things (picture layers didn't draw on 1.69 night because of this).

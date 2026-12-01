@@ -1,5 +1,5 @@
 /**
- * ⛰️ HOLD THE HILL — SmallBall ladder (v3.57: 📣 one-time ping that the Gauntlet window is open now; v3.56: 🗡️ nudges to gang up: ⏰ reminders every 12 h while the window sits open and a post each time the Ace defends again, 🔁 #2 can start the gang after 24 h (#3 after 48 h), 🧲 recruiting pings tag the next clubs up, 🔥 pot hype at each firepower step, 🎰 a sportsbook line (Will the Ace survive the Gauntlet?) from full-and-funded until the first Gauntlet result; v3.55: 🗡️ Assassins buy-in: the gang puts 250+ BB in the pot (any split, /gang bb:), more pot = more firepower (Ace's runs count 80% → 50%), the gang's combined runs vs the Ace's, #1 pulls the trigger (/gang do:Go); Iron Ace takes the pot + bounty, a winning gang gets its buy-in back; v3.54: 🏛️ the Rafters: the club that finishes a season as the Ace retires for RETIRE_SEASONS (5) seasons, #1 inherits the mound, the owner can /join with another club; the Rafters list is on the leaderboard (and feeds the Champions Ladder, planned); v3.53: only the #1 contender can start the gang (others join after; if #1 calls it off, the gang breaks up); v3.52: the Ajax Assassins Rule command is /gang; v3.51: 🗡️ The Ajax Assassins Rule (in honor of N*S): after 10 straight defenses a gang of 2 can team up on the Ace (/gang), 3 at 15, 4 at 20…; the Ace must beat every one in the Gauntlet or the gang plays off for the Hill (old Ace to #1 with a free charge back), Iron Ace keeps the bounty; banner + rules on the leaderboard; v3.50: 🥊 every card where the ladder moves (results, newcomers, the mound or the Bell opening, a new season) gets a Charge now button that opens who you can charge, plus a /reach tip; v3.49: 💸 unclaimed Brawl Bucks: tournament winnings for owners not on the Hill are held on an Unclaimed tab until they join, then paid in with a post; the board lists what's waiting; v3.48: 💰 tournament payday: finished SBTC tournaments pay Brawl Bucks into Hill wallets (playing, match wins, places, Scramble stroke-play winners), once each, with a Discord post; v3.47: 🌱 the Farm feed can be just a channel ID or link (the bot posts there), no webhook needed; v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
+ * ⛰️ HOLD THE HILL — SmallBall ladder (v3.64: 🎁 one-time commish gift: a free Margin Eraser for rgbartley; v3.63: 💰 Bounty Hunter on a revenge reign counts the reign it came back from (a take-back), one-time top-up for the bounty already paid; v3.62: 📝 board.json's prefill also names the Register fields and the shop / Discord ID / who-can-I-charge actions, for the Club Kit's My SBTC page; v3.61: 🗡️ once a gang starts forming, title shots wait up to AAR_HOLD_HOURS (12) for it to fill; v3.60: 📨 /gang do:Invite who:@someone, a gang member invites an owner (with a Join button; they still choose); v3.59: the leaderboard's 🗡️ Assassins banner and 🏛️ Rafters list come from the main Hill (they were stuck in the Farm's part); v3.58: 🗡️ starting the gang follows the open mound: when the title shot opens to #2, #2 can start the gang too (24/48-hour backstop stays); v3.57: 📣 one-time ping that the Gauntlet window is open now; v3.56: 🗡️ nudges to gang up: ⏰ reminders every 12 h while the window sits open and a post each time the Ace defends again, 🔁 #2 can start the gang after 24 h (#3 after 48 h), 🧲 recruiting pings tag the next clubs up, 🔥 pot hype at each firepower step, 🎰 a sportsbook line (Will the Ace survive the Gauntlet?) from full-and-funded until the first Gauntlet result; v3.55: 🗡️ Assassins buy-in: the gang puts 250+ BB in the pot (any split, /gang bb:), more pot = more firepower (Ace's runs count 80% → 50%), the gang's combined runs vs the Ace's, #1 pulls the trigger (/gang do:Go); Iron Ace takes the pot + bounty, a winning gang gets its buy-in back; v3.54: 🏛️ the Rafters: the club that finishes a season as the Ace retires for RETIRE_SEASONS (5) seasons, #1 inherits the mound, the owner can /join with another club; the Rafters list is on the leaderboard (and feeds the Champions Ladder, planned); v3.53: only the #1 contender can start the gang (others join after; if #1 calls it off, the gang breaks up); v3.52: the Ajax Assassins Rule command is /gang; v3.51: 🗡️ The Ajax Assassins Rule (in honor of N*S): after 10 straight defenses a gang of 2 can team up on the Ace (/gang), 3 at 15, 4 at 20…; the Ace must beat every one in the Gauntlet or the gang plays off for the Hill (old Ace to #1 with a free charge back), Iron Ace keeps the bounty; banner + rules on the leaderboard; v3.50: 🥊 every card where the ladder moves (results, newcomers, the mound or the Bell opening, a new season) gets a Charge now button that opens who you can charge, plus a /reach tip; v3.49: 💸 unclaimed Brawl Bucks: tournament winnings for owners not on the Hill are held on an Unclaimed tab until they join, then paid in with a post; the board lists what's waiting; v3.48: 💰 tournament payday: finished SBTC tournaments pay Brawl Bucks into Hill wallets (playing, match wins, places, Scramble stroke-play winners), once each, with a Discord post; v3.47: 🌱 the Farm feed can be just a channel ID or link (the bot posts there), no webhook needed; v3.46: 🎟️ the daily free bet works on any sportsbook bet (matchup lines, futures, 🔮 matchup odds, not just 🎯🌙🎲); v3.45: 🌱 Farm Hill posts can have their own Discord feed (Config FARM_WEBHOOK_URL); v3.44: the bot sends every private reply itself (Discord throttles replies from Google), so buttons stop hanging on "thinking"; v3.43: Discord's 1015 block on Google goes through the bot relay right away; v3.42: the Hill part of the 🪪 My SBTC Account card; v3.41: 🃏 feed posts are cards (colored stripe + title), charges / new Aces / Prop of the Hour carry 🎰 bet and 🥊 charge buttons, and a ⛰️ Hill panel: tap to charge, bet, shop, me; v3.40: 🎟️ /join puts a Discord-only player on the Hill (or the 🌱 Farm by stars); v3.39: 🤖 Discord bot commands (/charge /item /bet /reach /me) through a Cloudflare Worker, same rules as the form; v3.38: board charges carry both ranks (to highlight who's charging whom on the climb); v3.37: items have no daily limit (ITEM_COOLDOWN_HOURS 0 = none); v3.36: 🎯 Prop of the Hour in the Hill feed (25% boost), 🎟️ daily free bet (stake 0), ⏰ last-call posts, 🔗 one-tap bet links; v3.35: 🎰 sportsbook rework: matchups are moneyline only, 🌙 daily Ace-at-midnight bets, 🎲 daily fun props, ⚾ player props (homers, pitcher Ks) from box scores; v3.34: 🐕 an empty Farm doghouse fills itself with Farm #1; v3.33: 🐕 the Farm Ace is now the Farm Dog (posts, form, board), Farm-only owners show in the Brawl Bucks wallet list; v3.32: recovery after losing at the Ace defaults to 42 minutes (0.7 h); v3.31: Hill games pay Brawl Bucks with no daily limit (PAID_GAMES_PER_DAY 0 = no limit); v3.30: the ⏳ title-shot clock data now reaches the main board; v3.29: ⏳ the open mound counts down to the next title-shot spot (4h 20m a spot by default); v3.28: every Discord post ends with a ━━━ break line; three title-charge items: 💥 Brass Knuckles as a Knockout Punch, 🔁 Mulligan, 💰 Bounty Hunter; v3.27: clean Discord posts (Game found: the two clubs, watch link, when it's over): one @member · Club · ID line per club (club and ID link to the team page), results and charges lead with those lines, standings list the climb the same way, every post carries the leaderboard link; v3.26: 🏁 Fresh start stamps Opening Day, leaves clubs that moved ladders where they went and puts BOTTOM_CLUBS (the commish's own) last; the board shows each player's biggest bet right now; and the board page throws a 24-hour Opening Day party; v3.25: fixes from lithodora's review: a charge names the exact club first (owners with several Farm clubs), moved-down clubs can register back on the Hill after a call-up, Farm-only owners can shop, bet, vote and wager from the shared wallet, and Farm games count toward the daily streak; v3.24: 🏁 Fresh start: one menu item wipes both ladders' results and every Brawl Bucks wallet, re-ranks both by sign-up order, and crowns the tournament champion's owner as the Ace if they're on the Hill; v3.23: Discord times say "(your time)", Mountain times say MT; the Farm Hill is an open ladder, no reach limit, cooldowns, recovery, Bell or margins; v3.22: the Farm Hill is for clubs at 6★ and under (10-star scale), owners can put several young clubs on it, smaller clubs register onto it by themselves, ⬇️ move-down tool; v3.21: 🌱 the Farm Hill, a second ladder on the same engine (shared Brawl Bucks wallet, same Master Form, its own Ace, mound and Bell, call-ups when a club outgrows it); v3.20: 🩹 a failed charge at the Ace drops you to #5 and you recover 2 hours (3 if the Ace wore Brass Knuckles) before you can charge anyone; v3.19: pre-fill link worked out hourly outside the lock; dashboard waits longer for a busy check; v3.18: pre-filled charge links for the Club Kit (⚔️ Charge this club); v3.17: 🎛️ Commish dashboard (Sheet menu: settings in plain words, live status, Ring/Skip/Pause the Bell); v3.16: 🔔 The Bell (a few random one-hour windows a week when anyone can charge the Ace: win by 3+ for the title, less = #1 contender; Ace bounty + 48 h shield); v3.15: faster open mound (#2 can charge the Ace after 8 hours, then one more spot a day, never widening overnight); v3.14: "Master Form" and "Live Hold the Hill Leaderboard" everywhere; v3.13: 🏟️ The Bleacher Vote (players' season award); v3.12: no betting on yourself (wagers are for that), tuned Brawl Bucks pay and item prices, 3 paid Hill games a day, 🛒 shop channel, The Sharp = betting winnings, 🔥 The Grinder award, 250 BB bet ceiling; v3.11: bets capped at 4.2% of your Brawl Bucks, head-to-head wagers 4.2% (10% with the commish's OK); v3.10: 🪜 Ladder Jump+, 🔥 Hill streaks (daily Brawl Bucks for playing, growing every day in a row, milestones), 🌧️ Rain Delay item, +15 charge bonus; v3.9: 🛒 Brawl Bucks items (🥊 Brass Knuckles, 🧽 Margin Eraser, 🪜 Ladder Jump), Brawl Bucks for every Hill game, title charges can need a margin; v3.8: 🥊 Start-the-game links in Discord that open SmallBall on your opponent with your club checked, clickable club IDs on the board; v3.7: a cleaner form with 🥊 Charge the Hill up top, 🤝 head-to-head wagers (straight up, odds or run line, up to 250 BB a side), The Hustler award, commish fines that split a cheater's Brawl Bucks across the league; v3.6: the HtH Leaderboard lives on GitHub Pages (fast, and old board links forward there), tidy Discord links; v3.5: HtH Leaderboard and form links on the big posts, Discord posts that get blocked are retried instead of lost, v3.4: Who can I charge?, v3.3: the Ace on top of the Climb, v3.2.1: sturdier Discord posting, Check SmallBall now, 1-minute checks, Discord ID update, louder rejections, callout test, club IDs everywhere, 📣 callouts fix, rejections posted in Discord, overlapping charges, launch reset, watch links, betting-close wording, everything sportsbook in #sportsbook, preseason matchup lines, #sportsbook channel, 🔮 matchup lines, bet option fix, #hill-log, form link on the board, 🤖 auto-reporting, stars from the form, star-gap odds, scaled upset bonus, ♠️ Ace futures, demo board, 🎰 Hill Sportsbook + My bets, season start date, 1-hour charges, daily Brawl points, open mound, The Bench Clearer Cup)
  * Google Sheets + Google Form + Discord webhook engine
  * Version 1.1
  *
@@ -158,6 +158,7 @@ const DEFAULTS = {
   AAR_START: [10, '🗡️ Straight defenses before a gang of 2 can form (a gang of 3 after AAR_STEP more, and so on)'],
   AAR_STEP: [5, '🗡️ Every this many more defenses, the gang grows by one club'],
   AAR_HOURS: [24, '🗡️ Hours to play each Gauntlet game and each playoff round'],
+  AAR_HOLD_HOURS: [12, '🗡️ Once a gang starts forming, title shots wait this many hours for it to fill (0 = no hold)'],
   AAR_POT_MIN: [250, '🗡️ Brawl Bucks the gang must put in the pot before it can go (any split). At the minimum the Ace\'s runs count 80%'],
   AAR_POT_STEP: [100, '🗡️ Every this many BB more in the pot knocks another 10% off the Ace\'s runs (down to 50%)'],
   AAR_FORFEIT_RUNS: [5, '🗡️ A Gauntlet game nobody plays: 0 runs for the gang member, this many for the Ace'],
@@ -876,6 +877,45 @@ function openFor_(ct, email) {
   });
 }
 
+// 💰 A revenge reign is a take-back: it counts the points of the reign it came back from (and so on down the chain).
+function reignChainPts_(rt, reign) {
+  let pts = num_(reign.ReignPts), r = reign, i = rt.rows.indexOf(reign);
+  while (r && r.Revenge === 'Yes' && i > 0) {
+    let j = i - 1; while (j >= 0 && lc_(rt.rows[j].Email) !== lc_(r.Email)) j--;
+    if (j < 0) break;
+    r = rt.rows[j]; i = j; pts += num_(r.ReignPts);
+  }
+  return pts;
+}
+
+// 🎁 One-time (v3.64): the commish gives rgbartley a free 🧽 Margin Eraser for cashing the one-run-game prop.
+function eraserGiftOnce_() {
+  const pr = PropertiesService.getScriptProperties();
+  if (isFarm_() || pr.getProperty('ERASER_GIFT_V364')) return;
+  const C = cfg_(), p = players_().rows.find(function (x) { return lc_(x.Discord) === 'rgbartley'; });
+  pr.setProperty('ERASER_GIFT_V364', now_().toISOString());
+  if (!p) { log_('system', 'Eraser gift', 'rgbartley not found'); return; }
+  appendObj_(SHEETS.ITEMS, { Date: now_(), Season: C.SEASON, Email: acct_(p.Email), Player: p.Discord, Item: 'eraser', Action: 'Bought', Price: 0, ChallengeID: '', Notes: '🎁 Commish gift: cashed the 🤏 one-run Hill game prop' });
+  post_('🎁 **Special payment from the commish:** ' + tag_(p) + ' called it: 🎲 a 🤏 **one-run Hill game** happened, and the YES bet cashed. For the good bet, a free **🧽 Margin Eraser** goes in the bag (win your next charge by any amount).');
+}
+
+// 💰 One-time (v3.63): pay the rest of a Bounty Hunter that topped a revenge reign before the chain counted.
+function bountyFixOnce_() {
+  const pr = PropertiesService.getScriptProperties();
+  if (isFarm_() || pr.getProperty('BOUNTY_FIX_V363')) return;
+  const C = cfg_(), rt = readTable_(SHEETS.REIGNS), lt = readTable_(SHEETS.LEDGER), pt = players_();
+  const paid = lt.rows.filter(function (x) { return /^💰 Bounty Hunter \(/.test(String(x.Reason || '')); }).pop();
+  pr.setProperty('BOUNTY_FIX_V363', now_().toISOString());
+  if (!paid) return;
+  const p = pt.rows.find(function (x) { return lc_(acct_(x.Email)) === lc_(paid.Email); }); if (!p) return;
+  const reign = rt.rows.slice().reverse().find(function (r) { return r.End && lc_(r.EndedBy) === lc_(p.Discord); });
+  if (!reign || reign.Revenge !== 'Yes') return;
+  const full = Math.max(25, Math.round(reignChainPts_(rt, reign) * 0.25)), owed = full - num_(paid.Amount);
+  if (owed <= 0) return;
+  ledger_(C, p, owed, '💰 Bounty Hunter top-up: the revenge reign counts the reign it came back from');
+  post_('💰 **Bounty Hunter fix:** ' + tag_(p) + ' toppled a revenge reign, and a take-back now counts the reign it came back from (' + esc_(reign.Discord) + ': ' + reignChainPts_(rt, reign) + ' pts). The bounty is **' + full + ' BB**, so **+' + owed + ' BB** more goes in the pocket.');
+}
+
 function currentReign_(rt) {
   return rt.rows.slice().reverse().find(function (r) { return !r.End; });
 }
@@ -1517,7 +1557,10 @@ function doChallenge_(sub, C) {
     }
     if (ct.rows.some(function (c) { return c.Type !== 'Ladder' && OPEN.indexOf(c.Status) >= 0; })) fail_('Someone is already charging the mound. Wait for that fight to settle.');
     if (revengeOpen) fail_("The Ace's Revenge is pending. Title challenges reopen once it is settled.");
-    { const S = !isFarm_() ? aarGet_('AAR') : null; if (S && S.phase !== 'forming') fail_('🗡️ The Ajax Assassins Rule is underway: the Ace is taken until the gang is done.'); }
+    { const S = !isFarm_() ? aarGet_('AAR') : null; if (S && S.phase !== 'forming') fail_('🗡️ The Ajax Assassins Rule is underway: the Ace is taken until the gang is done.');
+      // 🗡️ A gang that has started gets first crack: title shots wait until it fills, calls it off, or the hold runs out.
+      if (S && S.phase === 'forming' && S.members.length) { const A0 = aarCfg_(C), until = new Date(S.startedAt || S.opened).getTime() + A0.hold * 3600e3;
+        if (A0.hold > 0 && now_().getTime() < until) fail_('🗡️ A gang is forming on the Ace (' + aarNames_(players_(), S.members) + '), so title shots wait until it fills or calls it off, at the latest ' + ts_(new Date(until)) + '. Want in on the gang instead? `/gang`'); } }
     type = 'Title'; opp = ace;
   } else {
     // The exact club label first (an owner can have several Farm clubs), then the Discord name, then the old "rank · name" labels.
@@ -1752,7 +1795,7 @@ function finalize_(ct, c, cr, dr, source) {
       startReign_(ch, false, C);
       if (ko) extra.push('💥 **KNOCKOUT!** ' + esc_(ch.Discord) + "'s Knockout Punch lands by " + margin + ': ' + esc_(df.Discord) + ' drops to the bottom of the ladder, with no Ace\'s Revenge.');
       else if (/💥/.test(String(c.Notes || '')) && !forfeit) extra.push('💥 The Knockout Punch needed a 4+ run win. ' + esc_(df.Discord) + ' stays on their feet.');
-      if (/💰/.test(String(c.Notes || ''))) { const bb = Math.max(25, Math.round(num_(reign.ReignPts) * 0.25)); ledger_(C, ch, bb, '💰 Bounty Hunter (' + c.ID + ')'); extra.push('💰 **Bounty collected:** ' + esc_(ch.Discord) + ' pockets **' + bb + ' BB** from the old reign.'); }
+      if (/💰/.test(String(c.Notes || ''))) { const bb = Math.max(25, Math.round(reignChainPts_(rt, reign) * 0.25)); ledger_(C, ch, bb, '💰 Bounty Hunter (' + c.ID + ')'); extra.push('💰 **Bounty collected:** ' + esc_(ch.Discord) + ' pockets **' + bb + ' BB** from the old reign.'); }
       outcome = forfeit ? 'Takes the hill by forfeit' : 'Takes the hill';
       headline = '👑 **NEW ACE!** ' + nm_(ch) + ' takes the hill from ' + nm_(df) + ' ' + scoreTxt + '. ' +
         esc_(df.Discord) + "'s reign ends at " + num_(reign.Defenses) + ' defense(s), ' + oldPts + ' pts.';
@@ -1966,7 +2009,7 @@ function flushPosts() {
 // State lives in script properties: AAR (the event running now) and AAR_DONE (the last level used this reign).
 function aarOn_(C) { return !isFarm_() && lc_(C.AAR_ON == null ? 'yes' : C.AAR_ON) !== 'no'; }
 function aarCfg_(C) { const n = function (k, d) { return C[k] === '' || C[k] == null || isNaN(Number(C[k])) ? d : Number(C[k]); };
-  return { start: n('AAR_START', 10), step: n('AAR_STEP', 5), hours: n('AAR_HOURS', 24), per: n('AAR_BOUNTY_PER', 25), potMin: n('AAR_POT_MIN', 250), potStep: n('AAR_POT_STEP', 100), forfeit: n('AAR_FORFEIT_RUNS', 5) }; }
+  return { start: n('AAR_START', 10), step: n('AAR_STEP', 5), hours: n('AAR_HOURS', 24), per: n('AAR_BOUNTY_PER', 25), potMin: n('AAR_POT_MIN', 250), potStep: n('AAR_POT_STEP', 100), forfeit: n('AAR_FORFEIT_RUNS', 5), hold: n('AAR_HOLD_HOURS', 12) }; }
 function aarPot_(S) { return Object.keys(S.pot || {}).reduce(function (a, k) { return a + (Number(S.pot[k]) || 0); }, 0); }
 function aarFactor_(pot, A) { return Math.max(0.5, Math.round((0.8 - 0.1 * Math.floor(Math.max(0, pot - A.potMin) / A.potStep)) * 100) / 100); }
 function aarPct_(f) { return Math.round(f * 100) + '%'; }
@@ -2005,7 +2048,7 @@ function aarCheck_() {
     post_('🗡️ **THE AJAX ASSASSINS RULE IS IN EFFECT**\n♠️ ' + who_(ace) + ' has held the Hill for **' + defs + ' straight defenses**. That\'s enough.\n' +
       '**' + S.need + ' clubs can team up to take the Ace down.** Each of you plays the Ace once, and the gang\'s **combined runs** go up against the Ace\'s runs. ' +
       'The gang buys in (**' + A.potMin + ' BB** in the pot, split however you like): at the minimum the Ace\'s runs count **80%**, and every ' + A.potStep + ' BB more knocks off another 10% (down to 50%). Outscore him and he falls; then the gang plays off for the Hill. Lose and the Ace keeps the pot.\n' +
-      (function () { const n1 = ladder_(pt)[0]; return '👉 ' + (n1 ? tag_(n1) + ', as the **#1 contender** you start the gang: type `/gang`. Then ' : 'The #1 contender starts the gang with `/gang`, then ') + (S.need - 1) + ' more can join (different owners). Sit on it 24 hours and #2 can start it instead (#3 after 48).'; })() +
+      (function () { const n1 = ladder_(pt)[0]; return '👉 ' + (n1 ? tag_(n1) + ', as the **#1 contender** you start the gang: type `/gang`. Then ' : 'The #1 contender starts the gang with `/gang`, then ') + (S.need - 1) + ' more can join (different owners). When the title shot opens to #2, #2 can start it too (and so on down the open mound).'; })() +
       ' 💰 Bounty on the Ace: **' + aarBounty_(defs, A) + ' BB** and climbing.\n' + AAR_TAG_);
     return;
   }
@@ -2020,7 +2063,7 @@ function aarCheck_() {
     post_('📣 🗡️ **THE GAUNTLET WINDOW IS OPEN RIGHT NOW** · ' + AAR_NAME_ + '\n♠️ ' + who_(ace) + ' is at **' + defs + ' straight defenses**. 💰 Bounty **' + aarBounty_(defs, A) + ' BB** and climbing.\n' +
       (S.members.length
         ? '🗡️ Gang so far: ' + aarNames_(pt, S.members) + ' (' + S.members.length + ' of ' + S.need + '). ' + aarPotLine_(S, A) + '.' + (S.members.length < S.need ? aarRecruitTxt_(pt, S) : ' 👉 ' + (function () { const s0 = findBy_(pt, S.members[0]); return s0 ? tag_(s0) : 'The starter'; })() + ', `/gang do:Go` when ready.')
-        : '👉 ' + st0.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': start a **gang of ' + S.need + '** with `/gang` (add BB with `/gang bb:100`). If #1 sits on it 24 hours, #2 can start it.') +
+        : '👉 ' + st0.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': start a **gang of ' + S.need + '** with `/gang` (add BB with `/gang bb:100`). When the title shot opens to #2, so does starting the gang.') +
       '\n**How it works:** each gang member plays the Ace once; the gang\'s **combined runs** vs the Ace\'s runs. Buy in **' + A.potMin + ' BB** (any split) and his runs count **80%**; every ' + A.potStep + ' BB more knocks off 10% (down to 50%). Topple him → buy-ins back and the gang plays off for the Hill. He holds → 🛡️ Iron Ace takes the bounty and the pot.\n' +
       '🎰 Once the gang is full and funded, the book opens: **Will the Ace survive the Gauntlet?**\n' + AAR_TAG_);
   }
@@ -2035,7 +2078,7 @@ function aarCheck_() {
     if (!S.members.length && mx > (Number(S.torch) || 1)) {   // 🔁 #1 sat on it: pass the torch
       S.torch = mx; S.lastNudge = now_().toISOString(); aarSet_('AAR', S);
       const st = ladder_(pt).filter(function (p) { return Number(p.Rank) <= mx; });
-      post_('🔁 **Ajax Assassins Rule:** no gang after ' + ((mx - 1) * 24) + ' hours, so the torch passes. ' + st.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': any of you can start the gang now with `/gang`. 💰 Bounty **' + aarBounty_(defs, A) + ' BB**.');
+      post_('🔁 **Ajax Assassins Rule:** the title shot is open to #' + mx + ' now, and so is starting the gang. ' + st.map(function (p) { return tag_(p) + ' (#' + p.Rank + ')'; }).join(', ') + ': any of you can start the gang now with `/gang`. 💰 Bounty **' + aarBounty_(defs, A) + ' BB**.');
     } else if (S.phase === 'forming' && t - new Date(S.lastNudge || S.opened).getTime() >= 12 * 3600e3) {   // ⏰ every 12 hours while it sits
       S.lastNudge = now_().toISOString(); aarSet_('AAR', S);
       if (!S.members.length) { const st = ladder_(pt).filter(function (p) { return Number(p.Rank) <= mx; });
@@ -2047,8 +2090,10 @@ function aarCheck_() {
   if (S.phase === 'ready') aarStart_();
 }
 function aarBounty_(defs, A) { return Math.max(0, defs - A.start + 1) * A.per; }
-// 🔁 Who may start the gang: #1 at first, #2 too after 24 hours with no gang, #3 after 48.
-function aarStarterMax_(S) { return Math.min(3, 1 + Math.floor(Math.max(0, now_().getTime() - new Date(S.opened).getTime()) / 864e5)); }
+// 🔁 Who may start the gang: whoever can take a title shot right now (the open mound: #1, then #2 when the mound opens
+// to #2, and so on). As a backstop, #2 after 24 hours with no gang and #3 after 48.
+function aarStarterMax_(S) { let m = 1; try { m = Number(moundOpenTo_(cfg_())) || 1; } catch (e) { }
+  return Math.max(m, Math.min(3, 1 + Math.floor(Math.max(0, now_().getTime() - new Date(S.opened).getTime()) / 864e5))); }
 function aarPotLine_(S, A) { const p = aarPot_(S); return '💰 Pot **' + p + ' BB**' + (p >= A.potMin ? ' → the Ace\'s runs count **' + aarPct_(aarFactor_(p, A)) + '**' : ' (needs ' + (A.potMin - p) + ' more to reach ' + A.potMin + ')'); }
 // 🔥 A line when the pot crosses a firepower step (funded at 80%, then 70, 60, 50).
 function aarHype_(before, after, A) {
@@ -2118,7 +2163,7 @@ function aarBetSettle_(key, res) {   // res: 'ace' | 'gang' | 'void'
 }
 
 // /gang: join (default, optional bb: buy-in), bb: alone adds to the pot, go (#1 pulls the trigger), leave, show.
-function aarCommand_(email, what, bb) {
+function aarCommand_(email, what, bb, who) {
   const C = cfg_(), A = aarCfg_(C), S = aarGet_('AAR'), pt = players_();
   what = lc_(what || (bb ? 'chip' : 'join'));
   const ace = ace_(pt), amt = Math.floor(Number(String(bb || '').replace(/[^\d]/g, ''))) || 0;
@@ -2144,6 +2189,24 @@ function aarCommand_(email, what, bb) {
   const me = activeMe_(pt, email);
   const inIt = S.members.some(function (e) { return lc_(e) === lc_(me.Email); });
   const isStarter = S.members.length && lc_(S.members[0]) === lc_(me.Email);
+  // 📨 /gang do:Invite who:@someone: a gang member invites an owner. It's an invite, not a draft: they still join themselves.
+  if (what === 'invite') {
+    if (!inIt) fail_('Only gang members can send invites. Join first with `/gang`.');
+    if (S.members.length >= S.need) fail_('The gang is already full (' + names + ').');
+    const tu = norm_(who).replace(/\D/g, ''); if (!tu) fail_('Who should get the invite? `/gang do:Invite who:@them`');
+    const ct = challenges_(), seen = {}; S.members.forEach(function (e) { const p = findBy_(pt, e); if (p) seen[aarOwner_(p)] = 1; }); if (ace) seen[aarOwner_(ace)] = 1;
+    const theirs = pt.rows.filter(function (p) { return norm_(p.DiscordID).replace(/\D/g, '') === tu && hasRank_(p) && Number(p.Rank) >= 1 && lc_(p.Status || 'active') !== 'retired'; });
+    if (!theirs.length) fail_('They don\'t have a club on the Hill ladder, so they can\'t join the gang.');
+    const ok = theirs.filter(function (p) { return !seen[aarOwner_(p)] && !openFor_(ct, p.Email); });
+    if (!ok.length) fail_(theirs.some(function (p) { return seen[aarOwner_(p)]; }) ? 'They own the Ace or a club already in the gang, so they can\'t join it.' : 'Their club has an open challenge right now; they can join once it\'s settled.');
+    const k = 'AAR_INV_' + tu, P = PropertiesService.getScriptProperties(), last = Number(P.getProperty(k)) || 0;
+    if (Date.now() - last < 2 * 3600e3) fail_('They got an invite in the last 2 hours. Give them a bit.');
+    P.setProperty(k, String(Date.now()));
+    post_('📨 <@' + tu + '>, **' + esc_(me.Discord) + '** invites you into the gang: ' + AAR_NAME_ + ' vs ♠️ ' + esc_(ace ? ace.Discord : 'the Ace') + ' (' + ok.map(function (p) { return esc_(p.Club) + ' #' + p.Rank; }).join(' or ') + ').\n' +
+      (S.need - S.members.length) + ' spot' + (S.need - S.members.length === 1 ? '' : 's') + ' open · ' + aarPotLine_(S, A) + (aarPot_(S) >= A.potMin ? ' (already paid: joining is free)' : '') + ' · 💰 bounty **' + aarBounty_(S.defs, A) + ' BB**.\nIn? Tap **🗡️ Join the gang** or type `/gang`.');
+    log_(email, 'Gang invite', tu);
+    return '📨 Invite sent. It\'s their call: they join with `/gang` or the button.';
+  }
   const settle = function () {   // full and funded → armed (#1 pulls the trigger); otherwise back to forming
     const full = S.members.length >= S.need, funded = aarPot_(S) >= A.potMin;
     if (full && funded && S.phase === 'forming') {
@@ -2199,14 +2262,14 @@ function aarCommand_(email, what, bb) {
   if (ace && lc_(ace.Email) === lc_(me.Email)) fail_('You\'re the Ace. They\'re coming for YOU.');
   if (!hasRank_(me) || Number(me.Rank) < 1) fail_('Only clubs on the ladder can join the gang.');
   const mx = aarStarterMax_(S);
-  if (!S.members.length && Number(me.Rank) > mx) { const n1 = ladder_(pt)[0]; fail_(mx > 1 ? 'Right now only #1–#' + mx + ' can start the gang. Once one of them does, you can join with `/gang`.' : 'Only the **#1 contender** can start the gang' + (n1 ? ': right now that\'s ' + esc_(n1.Discord) : '') + '. If they sit on it 24 hours, #2 can start it. Once it\'s started, you can join with `/gang`.'); }
+  if (!S.members.length && Number(me.Rank) > mx) { const n1 = ladder_(pt)[0]; fail_(mx > 1 ? 'Right now only #1–#' + mx + ' can start the gang. Once one of them does, you can join with `/gang`.' : 'Only the **#1 contender** can start the gang' + (n1 ? ': right now that\'s ' + esc_(n1.Discord) : '') + '. When the title shot opens to #2, #2 can start it too. Once it\'s started, you can join with `/gang`.'); }
   const mo = aarOwner_(me);
   if (ace && aarOwner_(ace) === mo) fail_('That\'s your own Ace. You can\'t gang up on yourself.');
   if (S.members.some(function (e) { const p = findBy_(pt, e); return p && aarOwner_(p) === mo; })) fail_('One club per owner in the gang.');
   const mine = openFor_(challenges_(), me.Email);
   if (mine) fail_('Settle your open challenge (' + mine.ID + ') first, then join the gang.');
   if (amt) { const have = bankOf_(bankrolls_(C), me.Email); if (amt > have) fail_('You only have ' + have + ' Brawl Bucks free.'); }
-  S.members.push(me.Email);
+  S.members.push(me.Email); if (S.members.length === 1) S.startedAt = now_().toISOString();   // the title-shot hold runs from here
   const paid = chip(amt);
   log_(email, 'Ajax Assassins Rule', 'joined (' + S.members.length + '/' + S.need + ')');
   post_('🗡️ **Ajax Assassins Rule:** ' + who_(me) + (S.members.length === 1 ? ' (#' + me.Rank + ') starts the gang' : ' joins the gang') + (paid ? ' and puts in **' + paid + ' BB**' : '') + ' (' + S.members.length + ' of ' + S.need + '). ' +
@@ -2428,7 +2491,7 @@ const ITEMS = {
   jump: { icon: '🪜', name: 'Ladder Jump', kind: 'offense', what: 'Charge one spot further than the normal reach' },
   jumpplus: { icon: '🪜', name: 'Ladder Jump+', kind: 'offense', what: 'Charge one spot further than the normal reach, and any win will do' },
   mulligan: { icon: '🔁', name: 'Mulligan', kind: 'title charge', what: 'Charge the Ace with it and a loss doesn\'t count against you: no slide down the ladder, no recovery, and no wait to charge the Ace again once the mound lets you' },
-  bounty: { icon: '💰', name: 'Bounty Hunter', kind: 'title charge', what: 'Charge the Ace with it and take the hill: you collect 25% of the old Ace\'s reign points as Brawl Bucks (25 BB at least)' },
+  bounty: { icon: '💰', name: 'Bounty Hunter', kind: 'title charge', what: 'Charge the Ace with it and take the hill: you collect 25% of the old Ace\'s reign points as Brawl Bucks (25 BB at least; an Ace\'s Revenge reign counts the reign it came back from too)' },
   rain: { icon: '🌧️', name: 'Rain Delay', kind: 'streak', what: 'Saves your 🔥 Hill streak once, on a day you don\'t play' },
 };
 const itemLabel_ = (k) => ITEMS[k].icon + ' ' + ITEMS[k].name;
@@ -3038,6 +3101,8 @@ function tick_() {
     post_("⌛ The Ace's Revenge window for " + esc_(ex ? ex.Discord : 'the former Ace') + ' has closed. Title challenges are open again.');
   }
 
+  try { eraserGiftOnce_(); } catch (e) { log_('system', 'Eraser gift error', String(e && e.message || e)); }
+  try { bountyFixOnce_(); } catch (e) { log_('system', 'Bounty fix error', String(e && e.message || e)); }
   // 🗡️ The Ajax Assassins Rule
   try { aarCheck_(); } catch (e) { log_('system', 'ERROR (Ajax Assassins Rule)', String(e && e.stack || e)); }
   // 🔔 The Bell
@@ -3353,7 +3418,7 @@ function buildForm_(ss) {
 // The Master Form's pre-filled charge link: the "entry.N" names of the action and opponent questions, worked out
 // once per form (cached) so the Club Kit and the leaderboard can open the form with a charge already filled in.
 function prefillCached_(C) {   // the snapshot only ever reads the cache (never opens the form while holding the lock)
-  try { const c = JSON.parse(PropertiesService.getScriptProperties().getProperty('PREFILL_INFO') || 'null'); if (c && c.v === 2 && c.formId === norm_(C.FORM_ID)) return c.info; } catch (e) { }
+  try { const c = JSON.parse(PropertiesService.getScriptProperties().getProperty('PREFILL_INFO') || 'null'); if (c && c.v === 3 && c.formId === norm_(C.FORM_ID)) return c.info; } catch (e) { }
   return null;
 }
 function prefillInfo_(C) {
@@ -3373,7 +3438,16 @@ function prefillInfo_(C) {
     url.replace(/entry\.(\d+)=([^&]*)/g, function (m, id, v) { ent[decodeURIComponent(v.replace(/\+/g, ' '))] = 'entry.' + id; return m; });
     const info = { url: url.split('?')[0], action: ent[ACTIONS.CHALLENGE] || '', charge: ACTIONS.CHALLENGE, opp: ent[ACE_CHOICE] || '', ace: ACE_CHOICE, club: ent['424242'] || '', farmAce: FARM_ACE_CHOICE };
     if (!info.action || !info.opp) return null;
-    props.setProperty('PREFILL_INFO', JSON.stringify({ v: 2, formId: norm_(C.FORM_ID), info: info }));
+    // 📝 Register fields too, so the Club Kit's My SBTC page can open "Register my club" filled in
+    try {
+      const marks = { owner: Q.OWNER, clubName: Q.CLUB, clubId: Q.CLUB_ID, stars: Q.STARS, discord: Q.DISCORD };
+      let r2 = form.createResponse().withItemResponse(act.asMultipleChoiceItem().createResponse(ACTIONS.REGISTER));
+      Object.keys(marks).forEach(function (k) { const it = items.find(function (i) { return i.getTitle() === marks[k]; }); if (!it) return; try { r2 = r2.withItemResponse(it.asTextItem().createResponse('__' + k + '__')); } catch (e) { } });
+      const u2 = r2.toPrefilledUrl();
+      u2.replace(/entry\.(\d+)=__([a-zA-Z]+)__/g, function (m, id, k) { info['reg_' + k] = 'entry.' + id; return m; });
+      info.register = ACTIONS.REGISTER; info.shop = ACTIONS.SHOP; info.discordIdAct = ACTIONS.DISCORD_ID; info.reachAct = ACTIONS.REACH; info.wager = ACTIONS.WAGER;
+    } catch (e) { }
+    props.setProperty('PREFILL_INFO', JSON.stringify({ v: 3, formId: norm_(C.FORM_ID), info: info }));
     return info;
   } catch (e) { return null; }
 }
@@ -5246,6 +5320,10 @@ function snapshotMain_() {
       } catch (e) { log_('system', 'Awards error', String(e)); }
     }
     try { snap.farm = farmReady_() ? withLad_('farm', farmSnap_) : null; } catch (e) { log_('system', 'Farm board error', String(e)); }
+    // 🗡️ The Ajax Assassins Rule and 🏛️ the Rafters belong to the main Hill (they had slipped into the Farm's part).
+    try { snap.aar = (function () { if (isFarm_()) return null; const S = aarGet_('AAR'); if (!S) return null; const ptx = players_(), nm = function (e) { const p = findBy_(ptx, e); return p ? norm_(p.Discord) : '?'; };
+      const A0 = aarCfg_(C), pot = aarPot_(S); return { phase: S.phase, need: S.need, defs: S.defs, members: S.members.map(nm), bounty: aarBounty_(S.defs, A0), alive: (S.alive || []).map(nm), pot: pot, potMin: A0.potMin, factor: S.factor || (pot >= A0.potMin ? aarFactor_(pot, A0) : 0.8) }; })(); } catch (e) { snap.aar = null; log_('system', 'Board AAR error', String(e)); }
+    try { snap.rafters = isFarm_() ? null : rafters_().map(function (r) { return { season: r.season, back: r.back, name: r.discord, club: r.club, clubId: r.clubId }; }); } catch (e) { snap.rafters = null; }
     sh.getRange('A1').setValue(JSON.stringify(snap));
     ghPush_(snap);
   } catch (e) { log_('system', 'Board snapshot error', String(e)); }
@@ -5265,12 +5343,9 @@ function farmSnap_() {
     ladder: ladder_(pt).map(pub),
     charges: challenges_().rows.filter(function (c) { return OPEN.indexOf(c.Status) >= 0; }).map(function (c) { const cP = findBy_(pt, c.Challenger), dP = findBy_(pt, c.Defender); return { type: c.Type, ch: norm_(c.ChallengerName), df: norm_(c.DefenderName), chr: cP && hasRank_(cP) ? Number(cP.Rank) : null, dfr: dP && hasRank_(dP) ? Number(dP.Rank) : null, created: iso(c.Created), deadline: iso(c.Deadline), status: c.Status === 'Started' ? 'Game reported' : c.Status === 'Review' ? 'With the commish' : 'Waiting on the game' }; }),
     matches: readTable_(SHEETS.MATCHES).rows.slice(-10).reverse().map(function (m) { return { date: iso(m.Date), type: m.Type, w: norm_(m.Winner), l: norm_(m.Loser), wr: m.WinnerRuns, lr: m.LoserRuns, outcome: norm_(m.Outcome), game: norm_(m.GameID) }; }),
-    rafters: isFarm_() ? null : rafters_().map(function (r) { return { season: r.season, back: r.back, name: r.discord, club: r.club, clubId: r.clubId }; }),
     calledUp: pt.rows.filter(function (p) { return p.Status === 'Called up'; }).map(function (p) { return { name: norm_(p.Discord), club: norm_(p.Club), clubId: norm_(p.ClubID) }; }),
     moundOpenTo: moundOpenTo_(C), moundNextAt: (function () { try { const a = moundNextAt_(C); return a ? a.toISOString() : ''; } catch (e) { return ''; } })(), moundMax: Number(C.MOUND_OPEN_MAX) || 1,
     moundFirst: fmtHrs_(hrsOf_(C.MOUND_FIRST_HOURS, 4 + 1 / 3)), moundStep: fmtHrs_(hrsOf_(C.MOUND_STEP_HOURS, 4 + 1 / 3)),
-    aar: (function () { if (isFarm_()) return null; const S = aarGet_('AAR'); if (!S) return null; const ptx = players_(), nm = function (e) { const p = findBy_(ptx, e); return p ? norm_(p.Discord) : '?'; };
-      const A0 = aarCfg_(C), pot = aarPot_(S); return { phase: S.phase, need: S.need, defs: S.defs, members: S.members.map(nm), bounty: aarBounty_(S.defs, A0), alive: (S.alive || []).map(nm), pot: pot, potMin: A0.potMin, factor: S.factor || (pot >= A0.potMin ? aarFactor_(pot, A0) : 0.8) }; })(),
     bell: B.on ? { open: B.open && !B.used, answered: B.open && B.used, until: iso(B.until), soon: B.soon, next: B.soon ? iso(B.next) : '', margin: Number(C.BELL_MARGIN) || 3, shield: iso(B.shield) } : null,
   };
 }
@@ -6055,7 +6130,7 @@ function cardButtons_(chunk) {
   const t = String(chunk);
   if (/CHARGES THE MOUND|New charge/.test(t)) return [{ type: 2, style: 3, label: 'Bet on it', emoji: { name: '🎰' }, custom_id: 'hbet' }, { type: 2, style: 2, label: 'Charge', emoji: { name: '🥊' }, custom_id: 'hcharge' }];
   if (/Prop of the Hour/.test(t)) return [{ type: 2, style: 3, label: 'Bet this prop', emoji: { name: '🎯' }, custom_id: 'hbet:poth' }, { type: 2, style: 2, label: 'All bets', emoji: { name: '🎰' }, custom_id: 'hbet' }];
-  if (/AJAX ASSASSINS RULE IS IN EFFECT|starts the gang|joins the gang|gang grows|backs out|called it off/.test(t)) return [{ type: 2, style: 4, label: 'Join the gang', emoji: { name: '🗡️' }, custom_id: 'hassn' }];
+  if (/AJAX ASSASSINS RULE IS IN EFFECT|starts the gang|joins the gang|invites you into the gang|gang grows|backs out|called it off/.test(t)) return [{ type: 2, style: 4, label: 'Join the gang', emoji: { name: '🗡️' }, custom_id: 'hassn' }];
   if (/NEW ACE|NEW FARM DOG/.test(t)) return [{ type: 2, style: 4, label: 'Charge the new Ace', emoji: { name: '🥊' }, custom_id: 'hcharge' }];
   if (CHARGE_MOMENT_.test(t)) return [{ type: 2, style: 1, label: 'Charge now', emoji: { name: '🥊' }, custom_id: 'hcharge' }];
   return null;
@@ -6106,7 +6181,7 @@ function hillBotRun_(p) {
   if (p.action === 'bet') return hillBotBet_(email, p);
   if (p.action === 'reach') return hillBotForm_(email, ACTIONS.REACH, {});
   if (p.action === 'me') return hillBotMe_(email);
-  if (p.action === 'gang' || p.action === 'assassins') return aarCommand_(email, p.do, p.bb);
+  if (p.action === 'gang' || p.action === 'assassins') return aarCommand_(email, p.do, p.bb, p.who);
   fail_('Unknown command.');
 }
 // 🤖 Menu: the shared secret (same one as the tournament script, for the Cloudflare Worker).

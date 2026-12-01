@@ -34,3 +34,10 @@ Players are identified by their Discord user ID:
 6. **Slash commands:** open `https://<worker>/register?key=<shared secret>` once.
 7. **Sign-up button:** run 🏆 Tournament → 🏆 Post the Sign me up button (bot) for each tournament.
 8. **🏆 Hall of Fame and 🏦 Prize Vault panels:** open `https://<worker>/panels?key=<shared secret>&hof=<channel ID>&vault=<channel ID>` once. Then add a Cron Trigger to the Worker (Settings → Triggers → Cron Triggers: `*/15 * * * *`) so both panels keep themselves up to date. They edit the same message each time.
+
+
+9. **🖼 Shared club logos** (Club Kit 1.68.0+). Already set up on the live Worker: KV namespace `smallball-logos` bound as `LOGOS`.
+   1. In Discord, pick a channel mods can see (for example `#logo-approvals`) and let the bot post in it. Copy the channel ID.
+   2. Worker → Settings → Variables and Secrets → add `LOGO_CHANNEL` (plain text) = that channel ID.
+
+   Club Kit users tap **📤 Share with everyone** on their club page. The logo goes live right away, and the bot posts it to the channel with a 🗑️ **Remove** button (Manage Messages or Admin only). Remove takes it down, and if it replaced an older logo, that one comes back, so a rival overwriting someone's logo is undone in one tap. Without a channel, logos still work; the backup is `https://<worker>/logos/remove?key=<SHARED_SECRET>&club=<club ID>`. A player can send 6 logos an hour at most. Free Cloudflare limits cover thousands of clubs: images are served from Cloudflare's cache.

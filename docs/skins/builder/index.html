@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Builder · SmallBall ToolKits</title>
+<meta name="description" content="Build your own SmallBall stadium skin for any park: pick a wall, sky, crowd, field and colors, then download it for the Club Kit.">
+<meta property="og:title" content="SmallBall Skin Builder"><meta property="og:description" content="Build a stadium skin for any SmallBall park in a minute.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Lobster&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css">
+<style>
+.ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
+.ghero h1{font:800 clamp(38px,6vw,64px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.ghero p{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 8px}
+.bld{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start;margin:18px 0 40px}
+@media (max-width:900px){.bld{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;position:sticky;top:12px}
+.stage .view{position:relative;background:#0b1220;border-radius:8px;overflow:hidden}
+.stage canvas,.stage img.ov{display:block;width:100%;height:auto}
+.stage img.ov{position:absolute;inset:0;pointer-events:none;opacity:.9}
+.stage img.ov[hidden]{display:none}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{font:700 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+.panel h2{font:800 22px "Barlow Condensed",sans-serif;margin:14px 0 6px;color:var(--gold)}
+.panel h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:center;margin:6px 0}
+.row label{font-weight:600;font-size:14px}
+select,input[type=text]{font:500 15px Barlow,sans-serif;min-height:38px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid var(--edge);background:#0f172a;color:var(--ink);padding:0 8px}
+.cols{display:flex;gap:6px}
+.cols input{width:44px;height:34px;border:1px solid var(--edge);border-radius:6px;padding:0;background:none}
+.pair{display:grid;grid-template-columns:1fr 44px;gap:6px}.pair input[type=color]{width:44px;height:38px;border:1px solid var(--edge);border-radius:6px;padding:0;background:none}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px;margin:6px 0}
+.part{background:repeating-conic-gradient(#1e293b 0 25%,#0f172a 0 50%) 0 0/14px 14px;border:1px solid var(--edge);border-radius:10px;padding:6px;cursor:pointer;color:var(--ink);font:600 12px/1.2 Barlow,sans-serif;text-align:center;min-height:44px}
+.part img{display:block;width:100%;height:56px;object-fit:contain;margin-bottom:4px}.part small{display:block;color:var(--muted);font-weight:500}
+.part:hover,.part:focus-visible{border-color:var(--gold)}
+.lyr{background:#0f172a;border:1px solid var(--edge);border-radius:10px;padding:8px 10px;margin:8px 0}
+.lyr .top{display:flex;gap:8px;align-items:center}.lyr .top img{width:40px;height:30px;object-fit:contain}.lyr .top b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lyr .x{background:#1f2937;color:#fff;border:0;border-radius:999px;width:32px;height:32px;cursor:pointer}
+.lyr .row{grid-template-columns:70px 1fr;margin:4px 0}
+.drop{display:block;border:2px dashed var(--edge);border-radius:12px;padding:12px;text-align:center;cursor:pointer;font-weight:700}.drop:hover{border-color:var(--gold)}
+details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;color:var(--muted);font-size:14px;min-height:32px;display:flex;align-items:center}
+.checks{display:flex;flex-wrap:wrap;gap:10px;font-size:14px}
+.note{color:var(--muted);font-size:14px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0}
+.how div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-size:14px}
+.jump{display:none}
+/* phones: a small preview pinned at the top, the controls scroll under it, chips jump between sections */
+@media (max-width:900px){
+  .stage{top:0;z-index:20;padding:8px;border-radius:0 0 14px 14px;margin:0 -4px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .stage .view{max-width:min(100%,calc(26vh * 4 / 3));margin:0 auto}
+  .acts{gap:6px;margin-top:8px;justify-content:center;flex-wrap:nowrap}
+  .acts .btn{min-height:40px;padding:0 11px;font-size:13.5px;white-space:nowrap}
+  .acts label.checks{display:none}
+  #info{display:none}
+  .stage .jump{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:8px -8px 0;padding:0 8px 2px;scrollbar-width:none}
+  .jump::-webkit-scrollbar{display:none}
+  .stage .jump a{flex:none;font:700 13px Barlow,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;background:#0f172a}
+  .stage .jump a.on{background:var(--gold);border-color:var(--gold);color:#1a1400}
+  .panel h2{scroll-margin-top:var(--stageH,300px)}
+  .row{grid-template-columns:96px 1fr}
+  .ghero p{font-size:16px}
+}
+.how b{display:block;font:800 19px "Barlow Condensed",sans-serif;color:var(--gold)}
+</style></head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../">← Skin Gallery</a><a class="brand" href="../../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../../club-kit/">Club Kit</a><a href="../">🖼 Gallery</a><a href="../../lore/">SmallBall Lore</a></div></nav></div>
+<div class="wrap">
+<section class="ghero">
+<h1>🛠 Skin Builder</h1>
+<p>Build a stadium skin for any SmallBall park in a minute. Pick a look, tweak the wall, sky, crowd and field, put your clan's name on the wall, and download it. Every skin is drawn to the park's exact shape, so the players stand where they should.</p>
+</section>
+<div class="bld">
+  <div class="stage">
+    <div class="view"><canvas id="cv" width="800" height="600" aria-label="Skin preview"></canvas><img class="ov" id="ov" alt="" hidden></div>
+    <div class="acts">
+      <button class="btn go" id="dl" type="button">⬇ Download skin</button>
+      <button class="btn" id="shuffle" type="button">🎲 Shuffle</button>
+      <button class="btn" id="share" type="button">🔗 Share link</button>
+      <label class="checks"><input type="checkbox" id="showov"> Show the stencil lines</label>
+    </div>
+    <p class="note" id="info"></p>
+    <div class="jump" id="jump" role="navigation" aria-label="Jump to a section"></div>
+  </div>
+  <div class="panel" id="ctl">
+    <h2 id="sec-start-from">Start from</h2>
+    <div class="row"><label for="park">Park</label><select id="park"></select></div>
+    <div class="row"><label for="preset">Look</label><select id="preset"></select></div>
+    <h2 id="sec-colors">Colors</h2>
+    <div class="row"><label for="palette">Palette</label><select id="palette"></select></div>
+    <div class="row"><label>Custom</label><div class="cols"><input type="color" id="c1" title="Main color"><input type="color" id="c2" title="Second color"><input type="color" id="c3" title="Accent"><input type="color" id="c4" title="Dark"></div></div>
+    <h2 id="sec-outfield">Outfield</h2>
+    <div class="row"><label for="wall">Wall</label><select id="wall"></select></div>
+    <div class="row"><label for="s1">Wall signs</label><input type="text" id="s1" maxlength="24" placeholder="Sign 1"></div>
+    <div class="row"><label for="s2"></label><input type="text" id="s2" maxlength="24" placeholder="Sign 2"></div>
+    <div class="row"><label for="s3"></label><input type="text" id="s3" maxlength="24" placeholder="Sign 3"></div>
+    <div class="row"><label for="signFont">Lettering</label><select id="signFont"></select></div>
+    <div class="row"><label for="cap">Wall top</label><select id="cap"></select></div>
+    <div class="row"><label for="eye">Batter's eye</label><select id="eye"></select></div>
+    <div class="row"><label for="poles">Foul poles</label><select id="poles"></select></div>
+    <div class="row"><label for="board">Scoreboard</label><select id="board"></select></div>
+    <div class="row"><label for="towers">Light towers</label><select id="towers"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="distances"> Distance numbers on the wall</label></div>
+    <h2 id="sec-beyond-the-wall">Beyond the wall</h2>
+    <div class="row"><label for="sky">Sky</label><select id="sky"></select></div>
+    <div class="row"><label for="backdrop">Scenery</label><select id="backdrop"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="blimp"> Blimp</label><label><input type="checkbox" data-x="balloons"> Hot air balloons</label><label><input type="checkbox" data-x="birds"> Birds</label><label><input type="checkbox" data-x="rainbow"> Rainbow</label></div>
+    <div class="row"><label for="weather">Weather</label><select id="weather"></select></div>
+    <div class="row"><label for="plane">Plane banner</label><input type="text" id="plane" maxlength="28" placeholder="Words on a banner behind a plane"></div>
+    <div class="row"><label for="blimp">Blimp says</label><input type="text" id="blimp" maxlength="16" placeholder="SmallBall"></div>
+    <h2 id="sec-crowd">Crowd</h2>
+    <div class="row"><label for="stands">Stands</label><select id="stands"></select></div>
+    <div class="row"><label for="hats">Hats</label><select id="hats"></select></div>
+    <div class="row"><label for="seats">Seats</label><select id="seats"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="wave"> Doing the wave</label><label><input type="checkbox" data-x="crowdsigns"> Fans with signs</label></div>
+    <div class="row"><label for="crowd">How full</label><input type="range" id="crowd" min="0.2" max="1" step="0.02" value="0.82"></div>
+    <h2 id="sec-field">Field</h2>
+    <div class="row"><label for="grassPick">Grass</label><div class="pair"><select id="grassPick"></select><input type="color" id="grass" value="#4a9a3e" title="Grass color"></div></div>
+    <div class="row"><label for="mow">Mowing</label><select id="mow"></select></div>
+    <div class="row"><label for="lines">Foul lines</label><select id="lines"></select></div>
+    <div class="row"><label for="surface">Surface</label><select id="surface"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="ondeck"> On-deck circles</label><label><input type="checkbox" data-x="bullpens"> Bullpens</label><label><input type="checkbox" data-x="shadow"> Afternoon shadow</label></div>
+    <div class="row"><label for="logo">Field logo</label><input type="text" id="logo" maxlength="18" placeholder="Words on the grass"></div>
+    <div class="row"><label for="logoAt">Logo spot</label><div class="pair" style="grid-template-columns:1fr 1fr"><select id="logoAt"></select><select id="logoStyle"></select></div></div>
+    <h2 id="sec-infield">Infield</h2>
+    <div class="row"><label for="diamond">Shape</label><select id="diamond"></select></div>
+    <div class="row"><label for="infield">Dirt</label><div class="pair"><select id="infield"></select><input type="color" id="dirt" value="#b87c54" title="Dirt color"></div></div>
+    <div class="row"><label for="arc">Size</label><input type="range" id="arc" min="85" max="110" step="1" value="95" title="How far the dirt reaches (95 ft is standard)"></div>
+    <div class="row"><label for="igrassPick">Grass</label><div class="pair"><select id="igrassPick"></select><input type="color" id="igrass" value="#4a9a3e" title="Infield grass color"></div></div>
+    <div class="row"><label for="imow">Mowing</label><select id="imow"></select></div>
+    <div class="row"><label for="mound">Mound</label><select id="mound"></select></div>
+    <div class="row"><label for="plate">Home plate</label><select id="plate"></select></div>
+    <div class="row"><label for="bases">Bases</label><select id="bases"></select></div>
+    <div class="checks"><label><input type="checkbox" data-x="lip"> Grass edge</label><label><input type="checkbox" data-x="raked"> Raked dirt</label><label><input type="checkbox" data-x="chalk"> Coach's boxes</label></div>
+    <h2 id="sec-your-own-pictures">Your own pictures</h2>
+    <label class="drop" for="upload">➕ Add a picture (PNG with a see-through background works best)<input type="file" id="upload" accept="image/*" hidden></label>
+    <p class="note">Your pictures stay on your device. Put them on the wall, flat on the grass, behind the wall as scenery, or up in the sky.</p>
+    <div id="layers"></div>
+    <h2 id="sec-community-parts">Community parts</h2>
+    <p class="note">Made by SmallBall players. Tap one to add it, then move it around.</p>
+    <div class="parts" id="parts"></div>
+    <p class="note">Made something good? Post it in the 🏟 Skin Submissions thread on the SmallBall Discord: the picture, what it's called, where it goes (wall sign, field logo, scenery or sky) and your name. PNG with a see-through background, at least 400 px wide. Original art only: no real team or sponsor logos.</p>
+    <h2 id="sec-extras">Extras</h2>
+    <div class="checks"><label><input type="checkbox" id="lights"> Night lights</label><label><input type="checkbox" data-x="lights"> String lights</label><label><input type="checkbox" data-x="snow"> Falling snow</label><label><input type="checkbox" data-x="fireworks"> Fireworks</label><label><input type="checkbox" data-x="flags"> Pennant flags</label><label><input type="checkbox" data-x="confetti"> Confetti</label></div>
+    <p class="note" style="margin-top:14px">Keep it original: no real team names, sponsor logos or famous characters if you'd like it in the Gallery.</p>
+  </div>
+</div>
+<div class="how">
+      <div><b>1 · Download</b>Saves the picture at the park's exact size.</div>
+      <div><b>2 · 🏟 Skins</b>In SmallBall with the <a href="../../club-kit/">Club Kit</a>, open 🏟 Skins and click <b style="display:inline;font:inherit;color:inherit">Choose image</b> on the park.</div>
+      <div><b>3 · Share it</b>Proud of it? Post it in the 🏟 Skin Submissions thread on the SmallBall Discord for the Gallery.</div>
+    </div>
+</div>
+<footer><div class="wrap">Fan-made and unofficial. Colors from the Gallery's clan parks; every skin is drawn fresh. · <a href="../">🖼 Skin Gallery</a></div></footer>
+<!-- bump ?v= whenever builder.js / parks.js / palettes.js change, so browsers do not keep an old copy -->
+<script src="parks.js?v=6"></script><script src="palettes.js?v=6"></script><script src="builder.js?v=6"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const OPT={
+  wall:[["padded","Padded"],["brick","Brick"],["ivy","Brick and ivy"],["stone","Stone"],["hedge","Hedge"],["fence","Wood fence"],["bamboo","Bamboo"],["chainlink","Chain-link"],["panels","Tech panels"],["led","LED ribbon"],["neon","Neon"],["glass","Glass"]],
+  poles:[["classic","Yellow"],["team","Team color"],["neon","Neon"],["candy","Candy cane"]],
+  sky:[["day","Day"],["dawn","Dawn"],["sunset","Sunset"],["dusk","Dusk"],["overcast","Cloudy"],["night","Night"],["aurora","Northern lights"],["space","Outer space"]],
+  backdrop:[["mountains","Mountains"],["pines","Pine forest"],["city","City skyline"],["ocean","Ocean"],["lake","Lake and dock"],["trees","Trees"],["hills","Rolling hills"],["farm","Farm and cornfield"],["desert","Desert"],["volcano","Volcano"],["none","Nothing"]],
+  stands:[["crowd","Packed crowd"],["lawn","Lawn seats"],["none","Empty"]],
+  hats:[["none","No hats"],["caps","Team caps"],["beanies","Beanies"],["cowboy","Cowboy hats"],["party","Party hats"],["santa","Santa hats"]],
+  mow:[["checker","Checkerboard"],["stripes","Stripes"],["diagonal","Diamonds"],["crosshatch","Crosshatch"],["rings","Rings"],["sunburst","Sunburst"],["wide","Bold check"],["none","Plain"]],
+  diamond:[["classic","Classic"],["keyhole","Keyhole (path to the mound)"],["pits","Turf with sliding pits"],["dirt","All dirt"],["paths","Old-time base paths"]],
+  imow:[["same","Same as outfield"],["checker","Checkerboard"],["stripes","Stripes"],["diagonal","Diamonds"],["crosshatch","Crosshatch"],["rings","Rings"],["wide","Bold check"],["none","Plain"]],
+  igrassPick:[["same","Same as outfield"],["darker","A shade darker"],["lighter","A shade lighter"],["custom","Custom (the color box)"]],
+  mound:[["classic","Classic"],["big","Big"],["small","Small"],["ring","Team-color ring"]],
+  plate:[["round","Round"],["square","Square cut"],["team","Team-color ring"],["logo","Accent circle"]],
+  bases:[["white","White"],["team","Team color"],["accent","Accent"],["gold","Gold"]],
+  lines:[["white","White chalk"],["team","Team color"],["glow","Glowing"]],
+  signFont:[["block","Block"],["clean","Clean"],["retro","Retro"],["script","Script"]],
+  cap:[["auto","Matches the wall"],["yellow","Yellow"],["team","Team color"],["accent","Accent"],["white","White"],["black","Black"]],
+  eye:[["none","None"],["green","Dark green"],["team","Team color"],["black","Black"],["ivy","Ivy"]],
+  board:[["team","Team color"],["wood","Wood"],["silver","Silver"],["black","Black"],["neon","Neon"]],
+  logoAt:[["cf","Center field"],["infield","Infield grass"]],
+  towers:[["auto","Only with night lights"],["none","None"],["classic","Classic"],["modern","Modern"],["led","LED rings"]],
+  seats:[["team","Match the colors"],["team2","Team color"],["green","Green"],["red","Red"],["blue","Blue"],["wood","Wooden bleachers"]],
+  weather:[["clear","Clear"],["fog","Fog"],["rain","Rain"]],
+  logoStyle:[["paint","Painted"],["mowed","Mowed in"],["chalk","Chalk"]],
+  grassPick:[["#4a9a3e","Classic"],["#2f7d32","Lush"],["#6cbf4a","Spring"],["#2e8a5e","Blue-green"],["#9aa55a","Dry summer"],["custom","Custom (the color box)"]],
+  infield:[["clay","Clay"],["red","Red clay"],["brick","Brick dust"],["dark","Dark loam"],["sand","Sand"],["dust","Gray dust"],["gray","Stone gray"],["blue","Blue (yes, really)"],["custom","Custom (the color box)"]],
+  surface:[["grass","Grass"],["snow","Snow"]],
+};
+const PRESETS={
+  "Big League day":{plate:"team",towers:"modern",palette:"KSI",sky:"day",backdrop:"city",wall:"padded",poles:"classic",stands:"crowd",hats:"caps",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:["distances","ondeck","bullpens"],signs:["SmallBall","Home Run Here",""]},
+  "Old brick and ivy":{igrassPick:"darker",imow:"checker",seats:"green",palette:"TUS",sky:"day",backdrop:"trees",wall:"ivy",poles:"classic",stands:"crowd",hats:"none",mow:"checker",infield:"brick",surface:"grass",lights:false,extras:["distances","shadow"],signs:["","",""]},
+  "Friday Night Lights":{towers:"classic",palette:"TUS",sky:"night",backdrop:"city",wall:"padded",poles:"team",stands:"crowd",hats:"caps",mow:"checker",infield:"clay",surface:"grass",lights:true,extras:["ondeck","crowdsigns"],signs:["Friday Night Lights","SBTC",""]},
+  "Seaside at sunset":{plane:"Ahoy, ballpark!",palette:"PVT",sky:"sunset",backdrop:"ocean",wall:"fence",poles:"classic",stands:"crowd",hats:"none",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:[],signs:["Ahoy","Brawl Bucks",""]},
+  "Mountain town":{weather:"fog",seats:"wood",palette:"Divot Downs",sky:"day",backdrop:"mountains",wall:"fence",poles:"classic",stands:"lawn",hats:"none",mow:"checker",infield:"clay",surface:"grass",lights:false,extras:[],signs:["Teton Valley","",""]},
+  "Winter wonderland":{palette:"Holiday",sky:"night",backdrop:"trees",wall:"hedge",poles:"candy",stands:"crowd",hats:"santa",mow:"none",infield:"clay",surface:"snow",lights:false,extras:["lights","snow"],signs:["Holiday Ladder","",""]},
+  "Outer space":{palette:"Out of This World",sky:"space",backdrop:"desert",wall:"panels",poles:"neon",stands:"crowd",hats:"none",mow:"sunburst",infield:"dust",surface:"grass",lights:false,extras:[],signs:["Low Gravity Zone","SBTC",""]},
+  "Neon nights":{palette:"Drive-In",sky:"night",backdrop:"city",wall:"neon",poles:"neon",stands:"crowd",hats:"none",mow:"wide",infield:"clay",surface:"grass",lights:true,extras:["fireworks"],signs:["Honk for Home Runs","SBTC",""]},
+  "Farm league":{palette:"Divot Downs",sky:"day",backdrop:"farm",wall:"fence",poles:"classic",stands:"lawn",hats:"cowboy",mow:"stripes",infield:"clay",surface:"grass",lights:false,extras:["birds","shadow"],signs:["Corn Belt","Fresh Eggs",""],diamond:"paths",signFont:"retro",board:"wood",grass:"#6cbf4a"},
+  "Northern lights":{diamond:"pits",infield:"gray",towers:"led",palette:"TUS",sky:"aurora",backdrop:"pines",wall:"stone",poles:"classic",stands:"crowd",hats:"beanies",mow:"rings",surface:"grass",lights:true,extras:[],signs:["North Star","",""],eye:"green",board:"black",grass:"#2e8a5e"},
+  "Lakeside dawn":{palette:"PVT",sky:"dawn",backdrop:"lake",wall:"chainlink",poles:"classic",stands:"crowd",hats:"caps",mow:"diagonal",infield:"clay",surface:"grass",lights:false,extras:["balloons"],signs:["Gone Fishin'","Lake Effect",""],signFont:"script",board:"silver"},
+  "Volcano island":{palette:"Drive-In",sky:"sunset",backdrop:"volcano",wall:"bamboo",poles:"team",stands:"crowd",hats:"party",mow:"crosshatch",infield:"sand",surface:"grass",lights:false,extras:["flags"],signs:["Lava Zone","Aloha",""],logo:"Island Ball",logoStyle:"paint",board:"wood"},
+  "Championship day":{diamond:"keyhole",bases:"gold",plate:"logo",mound:"ring",plane:"Congrats, champs!",towers:"modern",palette:"KSI",sky:"day",backdrop:"city",wall:"led",poles:"team",stands:"crowd",hats:"caps",mow:"diagonal",infield:"clay",surface:"grass",lights:false,extras:["blimp","confetti","flags","wave","crowdsigns","distances"],signs:["Champions","SBTC",""],logo:"SmallBall",eye:"black",cap:"accent",lines:"team"},
+  "Clan colors: XsT":{palette:"XsT",sky:"day",backdrop:"city",wall:"padded",poles:"team",stands:"crowd",hats:"caps",mow:"checker",infield:"clay",surface:"grass",lights:false,extras:[],signs:["XsT","The Clan of Choice",""]},
+};
+const fill=(id,list)=>{$(id).innerHTML=list.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")};
+Object.keys(OPT).forEach(k=>fill(k,OPT[k]));
+fill("park",Object.entries(SB_PARKS).sort((a,b)=>a[0]-b[0]).map(([k,v])=>[k,`${v.name} (${v.w}×${v.h})`]));
+fill("preset",Object.keys(PRESETS).map(k=>[k,k]));
+fill("palette",Object.keys(SB_PALETTES).map(k=>[k,k]).concat([["custom","Custom (the color boxes)"]]));
+const toHex=c=>"#"+c.map(v=>Math.round(v).toString(16).padStart(2,"0")).join("");
+let seed=7, timer=null;
+function setPalBoxes(name){const p=SB_PALETTES[name]; if(!p) return; ["primary","secondary","accent","dark"].forEach((k,i)=>$("c"+(i+1)).value=toHex(p[k]));}
+// ---------- picture layers: your own uploads and community parts ----------
+const KINDS=[["sign","On the wall"],["field","On the grass"],["scenery","Behind the wall"],["sky","In the sky"]];
+let LAYERS=[], PARTS=[];
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image(); i.crossOrigin="anonymous"; i.onload=()=>res(i); i.onerror=rej; i.src=src;});
+function shrink(img,max){const k=Math.min(1,max/Math.max(img.width,img.height)); if(k>=1) return img; const c=document.createElement("canvas"); c.width=Math.round(img.width*k); c.height=Math.round(img.height*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); return c;}
+async function addLayer(o){
+  const img=shrink(await loadImg(o.src),900);
+  // new pictures start off to the side, clear of the scoreboard (which sits top middle); every other one on the right
+  const kind=o.kind||"sign", n=LAYERS.filter(L=>L.kind===kind).length, side=n%2?1:0;
+  const start={sign:[0.2,0.8],sky:[0.1,0.9],scenery:[0.12,0.88],field:[0.5,0.5]}[kind]||[0.5,0.5];
+  LAYERS.push(Object.assign({kind,along:start[side],up:kind==="field"?0.55:0.6,size:kind==="scenery"?0.35:0.5,mowed:false},o,{img})); paintLayers(); later();
+}
+function paintLayers(){
+  $("layers").innerHTML=LAYERS.map((L,i)=>`<div class="lyr" data-i="${i}"><div class="top"><img src="${L.thumb||L.src}" alt=""><b>${L.name.replace(/[<&]/g,"")}</b><button class="x" type="button" data-rm="${i}" title="Remove">✕</button></div>
+    <div class="row"><label>Where</label><select data-k="kind">${KINDS.map(([v,t])=>`<option value="${v}"${v===L.kind?" selected":""}>${t}</option>`).join("")}</select></div>
+    <div class="row"><label>Left/right</label><input type="range" min="0" max="1" step="0.01" data-k="along" value="${L.along}"></div>
+    <div class="row"><label>${L.kind==="field"?"Near/far":L.kind==="sign"?"(wall)":"Up/down"}</label><input type="range" min="0" max="1" step="0.01" data-k="up" value="${L.up}"${L.kind==="sign"?" disabled":""}></div>
+    <div class="row"><label>Size</label><input type="range" min="0" max="1" step="0.01" data-k="size" value="${L.size}"></div>
+    ${L.kind==="field"?`<label class="checks"><input type="checkbox" data-k="mowed"${L.mowed?" checked":""}> Mowed in (faint)</label>`:""}</div>`).join("");
+}
+$("layers").addEventListener("input",e=>{e.stopPropagation(); const box=e.target.closest(".lyr"); if(!box) return; const L=LAYERS[+box.dataset.i], k=e.target.dataset.k; if(!k) return;
+  L[k]=e.target.type==="checkbox"?e.target.checked:e.target.type==="range"?+e.target.value:e.target.value; if(k==="kind") paintLayers(); later();});
+$("layers").addEventListener("click",e=>{const b=e.target.closest("[data-rm]"); if(!b) return; LAYERS.splice(+b.dataset.rm,1); paintLayers(); later();});
+$("upload").addEventListener("change",async e=>{e.stopPropagation(); const f=e.target.files[0]; if(!f) return; const url=URL.createObjectURL(f);
+  try{await addLayer({src:url,name:f.name.replace(/\.[^.]+$/,""),kind:"sign",mine:true});}catch(_){alert("That picture didn't open. Try a PNG or JPG.");} e.target.value="";});
+fetch("parts/parts.json",{cache:"no-store"}).then(r=>r.json()).then(list=>{PARTS=list;
+  $("parts").innerHTML=list.map(p=>`<button type="button" class="part" data-part="${p.id}" title="${p.name} · by ${p.by}"><img src="parts/${p.file}" alt="">${p.name}<small>by ${p.by}</small></button>`).join("");
+  if(pendingParts) pendingParts.forEach(addPart);}).catch(()=>{$("parts").innerHTML='<p class="note">Community parts didn\'t load. Try again in a bit.</p>';});
+function addPart(o){const p=PARTS.find(x=>x.id===o.id); if(!p) return; const x={src:"parts/"+p.file,name:p.name,part:p.id,kind:o.kind||p.kind}; ["along","up","size"].forEach(k=>{if(o[k]!=null&&!isNaN(o[k])) x[k]=o[k];}); if(o.mowed) x.mowed=true; addLayer(x);}
+$("parts").addEventListener("click",e=>{const b=e.target.closest("[data-part]"); if(b) addPart({id:b.dataset.part});});
+let pendingParts=null;
+const DEF={grass:"#4a9a3e",cap:"auto",eye:"none",board:"team",signFont:"block",diamond:"classic",lines:"white",logo:"",logoAt:"cf",logoStyle:"paint",crowd:0.82,blimp:"",towers:"auto",seats:"team",weather:"clear",plane:"",arc:95,igrassPick:"same",imow:"same",mound:"classic",plate:"round",bases:"white"};
+function setGrass(v){$("grass").value=v; $("grassPick").value=OPT.grassPick.some(o=>o[0]===v)?v:"custom";}
+const DIRT_HEX={clay:"#b87c54",red:"#c45c3a",brick:"#a8563c",dark:"#7a543c",sand:"#e2cea0",dust:"#bab2a6",gray:"#96928c",blue:"#466eaa"};
+function applyPreset(name){
+  const p=Object.assign({},DEF,PRESETS[name]||{}); if(!PRESETS[name]) return;
+  ["palette","sky","backdrop","wall","poles","stands","hats","mow","infield","surface","cap","eye","board","signFont","diamond","lines","logo","logoAt","logoStyle","crowd","blimp","towers","seats","weather","plane","arc","igrassPick","imow","mound","plate","bases"].forEach(k=>$(k).value=p[k]);
+  setGrass(p.grass); if(DIRT_HEX[p.infield]) $("dirt").value=DIRT_HEX[p.infield]; $("igrass").value=p.grass||"#4a9a3e";
+  $("lights").checked=!!p.lights;
+  document.querySelectorAll("[data-x]").forEach(b=>b.checked=p.extras.includes(b.dataset.x));
+  ["s1","s2","s3"].forEach((id,i)=>$(id).value=p.signs[i]||"");
+  setPalBoxes(p.palette);
+}
+function recipe(){
+  const custom=$("palette").value==="custom";
+  return {park:+$("park").value,
+    palette:custom?{primary:$("c1").value,secondary:$("c2").value,accent:$("c3").value,dark:$("c4").value,light:"#f4f1ea"}:$("palette").value,
+    sky:$("sky").value,backdrop:$("backdrop").value,wall:$("wall").value,poles:$("poles").value,stands:$("stands").value,hats:$("hats").value,
+    mow:$("mow").value,infield:$("infield").value,surface:$("surface").value,lights:$("lights").checked,
+    grass:$("grass").value,cap:$("cap").value,eye:$("eye").value,board:$("board").value,signFont:$("signFont").value,diamond:$("diamond").value,lines:$("lines").value,
+    dirtColor:$("infield").value==="custom"?$("dirt").value:"",arc:+$("arc").value,igrass:$("igrassPick").value==="custom"?$("igrass").value:$("igrassPick").value,
+    imow:$("imow").value,mound:$("mound").value,plate:$("plate").value,bases:$("bases").value,
+    towers:$("towers").value,seats:$("seats").value==="team2"?"team":$("seats").value==="team"?"":$("seats").value,weather:$("weather").value,plane:$("plane").value.trim(),
+    layers:LAYERS,logo:$("logo").value.trim(),logoAt:$("logoAt").value,logoStyle:$("logoStyle").value,crowd:+$("crowd").value,blimp:$("blimp").value.trim(),
+    extras:[...document.querySelectorAll("[data-x]:checked")].map(b=>b.dataset.x),signs:[$("s1").value,$("s2").value,$("s3").value].map(s=>s.trim()).filter(Boolean),seed};
+}
+function draw(){
+  const r=recipe(), P=SB_PARKS[r.park], out=SkinBuilder.render(r), cv=$("cv");
+  cv.width=P.w; cv.height=P.h; cv.getContext("2d").drawImage(out,0,0);
+  $("ov").src=`stencils/park${String(r.park).padStart(2,"0")}.png`;
+  $("info").textContent=`${P.name} · ${P.w}×${P.h} · saves as ${fileName(r)}`;
+}
+const later=()=>{clearTimeout(timer);timer=setTimeout(draw,60)};
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"my-park";
+function fileName(r){const name=$("s1").value||$("preset").value; return `park${String(r.park).padStart(2,"0")}-${slug(name)}.jpg`;}
+$("ctl").addEventListener("input",e=>{ if(e.target.id==="preset"){applyPreset(e.target.value)} if(e.target.id==="palette"&&e.target.value!=="custom") setPalBoxes(e.target.value); if(/^c\d$/.test(e.target.id)) $("palette").value="custom"; if(e.target.id==="grassPick"&&e.target.value!=="custom") $("grass").value=e.target.value; if(e.target.id==="grass") $("grassPick").value="custom"; if(e.target.id==="dirt") $("infield").value="custom"; if(e.target.id==="infield"&&DIRT_HEX[e.target.value]) $("dirt").value=DIRT_HEX[e.target.value]; if(e.target.id==="igrass") $("igrassPick").value="custom"; later();});
+// 🔗 share: every control goes in the link, so the same design opens for whoever gets it
+// jump chips (phones): one per section; the current one lights up as you scroll
+(()=>{const hs=[...document.querySelectorAll("#ctl h2[id]")], nav=$("jump"), short={"Start from":"Start","Beyond the wall":"Sky & scenery","Your own pictures":"Your pictures","Community parts":"Parts"};
+  nav.innerHTML=hs.map(h=>`<a href="#${h.id}" data-for="${h.id}">${short[h.textContent]||h.textContent}</a>`).join("");
+  nav.addEventListener("click",e=>{const a=e.target.closest("a"); if(!a) return; e.preventDefault(); document.getElementById(a.dataset.for).scrollIntoView({behavior:"smooth",block:"start"});});
+  const stage=document.querySelector(".stage"), setH=()=>document.documentElement.style.setProperty("--stageH",(stage.offsetHeight+10)+"px"); setH(); addEventListener("resize",setH);
+  let tick=0; addEventListener("scroll",()=>{if(tick) return; tick=requestAnimationFrame(()=>{tick=0; const y=stage.getBoundingClientRect().bottom+90; let cur=hs[0]; hs.forEach(h=>{if(h.getBoundingClientRect().top<=y) cur=h;});
+    nav.querySelectorAll("a").forEach(a=>{const on=a.dataset.for===cur.id; if(on!==a.classList.contains("on")){a.classList.toggle("on",on); if(on) a.scrollIntoView({inline:"center",block:"nearest"});}});});},{passive:true});
+})();
+const CTL=()=>[...document.querySelectorAll("#ctl select,#ctl input")].filter(el=>(el.id||el.dataset.x)&&el.type!=="file");
+function stateToHash(){const q=new URLSearchParams(); q.set("park",$("park").value); q.set("seed",seed);
+  const ps=LAYERS.filter(L=>L.part).map(L=>[L.part,L.kind,L.along,L.up,L.size,L.mowed?1:0].join("~")); if(ps.length) q.set("parts",ps.join("!")); CTL().forEach(el=>{const k=el.id||"x-"+el.dataset.x; q.set(k,el.type==="checkbox"?(el.checked?"1":"0"):el.value)}); return "#"+q.toString();}
+function hashToState(h){const q=new URLSearchParams(h.replace(/^#/,"")); if(!q.has("park")) return false; CTL().forEach(el=>{const k=el.id||"x-"+el.dataset.x; if(!q.has(k)) return; if(el.type==="checkbox") el.checked=q.get(k)==="1"; else el.value=q.get(k);}); if(q.get("seed")) seed=+q.get("seed")||7;
+  if(q.get("parts")) pendingParts=q.get("parts").split("!").map(t=>{const [id,kind,a,u,sz,m]=t.split("~"); return {id,kind,along:+a,up:+u,size:+sz,mowed:m==="1"};});
+  return true;}
+$("share").onclick=async()=>{if(LAYERS.some(L=>L.mine)) $("info").textContent="Heads up: your own pictures aren't in the link (they stay on your device). Community parts are.";
+  const url=location.href.split("#")[0]+stateToHash(); history.replaceState(null,"",url); try{await navigator.clipboard.writeText(url); $("share").textContent="✓ Link copied";}catch(_){ $("share").textContent="✓ Link is in the address bar";} setTimeout(()=>$("share").textContent="🔗 Share link",2500);};
+$("shuffle").onclick=()=>{seed=(Math.random()*1e9)|0;draw()};
+$("showov").onchange=()=>{$("ov").hidden=!$("showov").checked};
+$("dl").onclick=()=>{const r=recipe(); const a=document.createElement("a"); a.download=fileName(r); a.href=$("cv").toDataURL("image/jpeg",0.92); a.click();};
+const q=new URLSearchParams(location.search);
+$("park").value=q.get("park")&&SB_PARKS[q.get("park")]?q.get("park"):"2";
+applyPreset(PRESETS[q.get("look")]?q.get("look"):"Big League day");
+if(q.get("look")) $("preset").value=q.get("look");
+if(location.hash) hashToState(location.hash);
+const fontsReady=document.fonts?Promise.all(["20px Anton","20px Bungee","20px Lobster","800 20px 'Barlow Condensed'"].map(f=>document.fonts.load(f).catch(()=>0))):Promise.resolve();
+fontsReady.then(draw); draw();
+})();
+</script>
+</body></html>

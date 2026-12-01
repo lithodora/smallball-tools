@@ -35,10 +35,33 @@ MV=$(ver_manifest broadcast-kit/manifest.json)
 TK=$(ver_manifest tournament-kit/manifest.json)
 echo "Club Kit $CK · phone $PH · iPad $IP · Multiview $MV · Tournament Kit $TK"
 [[ "$CK" == "$PH" && "$CK" == "$IP" ]] || echo "  ⚠️  the Club Kit, phone and iPad versions don't match"
+# The kit's own KIT_VERSION (the update banner compares it with downloads/version.json) must match, or players
+# who just updated get told to update again. Set it from each edition's version (skipped in --check).
+if [[ "${1:-}" != "--check" ]]; then
+  sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$CK"'\2/' club-kit/extension/kit.js
+  sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$PH"'\2/' club-kit/phone/SmallBall-Club-Kit.user.js
+  sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$IP"'\2/' club-kit/ipad/SmallBall-Club-Kit-iPad.user.js
+fi
 
 # 🧢 Club Kit (kokoro/build is the developer's bundling setup, not needed to run the kit)
 zip_folder club-kit/extension SmallBall-Club-Kit "$OUT/SmallBall-Club-Kit-v$CK.zip" kokoro/build
 cp "$OUT/SmallBall-Club-Kit-v$CK.zip" "$OUT/SmallBall-Club-Kit.zip"
+# ⬆️ What computer kits update themselves from (updater.js): the unzipped kit and a list of its files with fingerprints.
+# Only a release changes these, so players only ever get released versions. To roll back, put an older release's
+# folder here and add "pin": true to the list (kits then move back to that version too).
+rm -rf "$OUT/SmallBall-Club-Kit"; mkdir -p "$OUT/SmallBall-Club-Kit"
+unzip -q "$OUT/SmallBall-Club-Kit.zip" -d "$OUT"
+python3 - "$OUT/SmallBall-Club-Kit" "$CK" > "$OUT/club-kit-update.json" <<'PY'
+import hashlib, json, os, sys
+root, ver = sys.argv[1], sys.argv[2]
+files = []
+for d, _, fs in os.walk(root):
+    for f in fs:
+        p = os.path.join(d, f); rel = os.path.relpath(p, root).replace(os.sep, "/")
+        files.append({"p": rel, "h": hashlib.sha256(open(p, "rb").read()).hexdigest(), "s": os.path.getsize(p)})
+files.sort(key=lambda x: x["p"])
+print(json.dumps({"version": ver, "files": files}, indent=0))
+PY
 cp club-kit/phone/SmallBall-Club-Kit.user.js "$OUT/SmallBall-Club-Kit.user.js"
 cp club-kit/phone/SmallBall-Club-Kit.user.js "$OUT/SmallBall-Club-Kit-v$PH.user.js"
 cp club-kit/ipad/SmallBall-Club-Kit-iPad.user.js "$OUT/SmallBall-Club-Kit-iPad.user.js"
@@ -63,6 +86,7 @@ if [[ $CHECK == 1 ]]; then
   for f in "$OUT"/*; do
     b=$(basename "$f"); old="downloads/$b"
     if [[ ! -e "$old" ]]; then echo "  new      $b"
+    elif [[ -d "$f" ]]; then diff -rq "$f" "$old" >/dev/null && echo "  same     $b/" || echo "  changed  $b/"
     elif [[ "$b" == *.zip ]]; then
       a=$(unzip -Z1 "$old" | sort | while read -r n; do [[ "$n" == */ ]] || echo "$n $(unzip -p "$old" "$n" | sha1sum | cut -c1-12)"; done)
       c=$(unzip -Z1 "$f"   | sort | while read -r n; do [[ "$n" == */ ]] || echo "$n $(unzip -p "$f" "$n" | sha1sum | cut -c1-12)"; done)

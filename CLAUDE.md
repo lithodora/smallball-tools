@@ -7,11 +7,24 @@ The owner, Slip (Benton), isn't a coder and doesn't use Git. Do the GitHub work 
 - **Your own pull requests:** merge them yourself as soon as GitHub shows no conflicts. Don't wait for Slip; tell him in one line what changed.
 - **Pull requests from anyone else:** explain them to Slip in plain words and wait for his yes. Once he says yes, you do the merge for him.
 - **After every merge**, load `club-kit/extension` from `main` in Chrome (unpacked) and check that it loads with no errors (`node tools/chrome-load-test.mjs club-kit/extension` does this; it needs Chrome and playwright-core); tell Slip right away if anything broke.
-- Exception: the automatic data commits (`HtH Leaderboard update`, `Bracket update: …`) that the Google scripts push to `docs/hill/` and `docs/t/`.
+- Exception: the automatic data commits (`HtH Leaderboard update`, `Bracket update: …`) that the Google scripts push to `docs/hill/` and `docs/t/`, and `Fun modes leaderboard update` that the Fun modes robot (GitHub Actions) pushes to `docs/fun/games.json`.
 - Edit source folders only. `downloads/` is built by `scripts/build-release.sh` at release time.
 - If a change conflicts with someone else's merged work, show Slip the conflict and recommend a fix before overwriting anything.
 - Bump the tool's version and add a line under **Unreleased** in `RELEASE_NOTES.md`.
 - Merging changes to `hold-the-hill/HoldTheHill.gs` or `tournament-script/SmallBallTournament.gs` deploys them live right away; say so in the pull request.
+
+## More than one Claude session at a time
+Slip often has two or three sessions working at once, so the repo can change under you.
+- **Pull `main` right before you start any change, and again right before you push.** Make the change on top of what's there now.
+- **Patch, don't replace.** Never copy a whole file from your own build or an older copy over the one in the repo (`kit.js`, the phone/iPad scripts, `manifest.json`). Apply only your change to the current file, and check the diff is just your piece (lots of deleted lines means you are about to undo someone's work: stop and tell Slip).
+- If Slip names a lane for a session ("you own the watch page and chat"), stay in it and leave other areas to the other sessions.
+
+## The private kit (smallball-private)
+- Slip's private kit updates itself from `dist/SmallBall-Private-Club-Kit/` (its `updater.js` reads `files.json` there). A broken file there, or a merge-conflict marker, stops his updates, so check that folder loads in Chrome before every push.
+- Same rule as here: pull first, patch on top of what's there, never copy an older build over it.
+
+## Announcements
+When Slip asks for an announcement or a post: Discord markdown in a code block, plain words for players, the website link to the tool, no @ tags (he adds those himself), and Discord timestamps (`<t:…:t>`, `<t:…:R>`) for any deadline.
 
 ## Chrome AND Firefox (both, always)
 The Club Kit extension must work in both Chrome and Firefox. Lithodora maintains the Firefox side.
@@ -19,6 +32,12 @@ The Club Kit extension must work in both Chrome and Firefox. Lithodora maintains
 - Use only extension features both browsers support (e.g. `chrome.storage`, `alarms`, `notifications`, `runtime`, `tabs.create`, content scripts; Firefox needs 128+ for `"world": "MAIN"`). Nothing Chrome-only such as `offscreen`, `sidePanel`, `tabGroups`, `chrome.debugger`.
 - Keep the Firefox settings in `manifest.json`: the `browser_specific_settings.gecko` block, and `background` listing both `service_worker` (Chrome) and `scripts` (Firefox).
 - If something can only work in one browser, **tell Slip before you build it.**
+
+## SmallBall Radio belongs to Lithodora
+Lithodora is building the radio, so don't edit his files: `club-kit/extension/radio.js` and everything in `club-kit/extension/kokoro/`.
+- If Slip wants a radio change, open a GitHub issue for it (title starts with "Radio:", in plain words, with the data it could use) and leave the code to Lithodora.
+- If another change really has to touch those files (a bug fix that can't wait, a version bump), tell Slip first and keep it to the smallest possible edit.
+- The Multiview radio (`broadcast-kit/tk.js`) is where the Club Kit radio came from. If you change the radio part there, say so to Slip so he can tell Lithodora.
 
 ## Two kinds of docs: update the right one
 - **Technical** (how the code is laid out and works, how to contribute): `README.md`, `CONTRIBUTING.md`, `RELEASING.md`, each tool's `README.md`, `docs/*.md`.

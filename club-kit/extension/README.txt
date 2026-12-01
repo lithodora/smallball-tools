@@ -74,7 +74,7 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   It's the same booth as the Broadcast Kit's radio and shares its settings (the Standard voices for Mack and
   Dewey included); when the Broadcast window is open, the Broadcast Kit has the microphone. Turn the button off in ⚙ under Features.
 
-🔊 SMALLBALL AUDIO (new in 1.61.0, computer editions)
+🔊 SMALLBALL AUDIO (new in 1.75.0, computer editions)
   The game player's own sound, your way. Open ⚙ Club Kit settings → 🔊 SmallBall Audio.
   - Original (the default) leaves the game's sound exactly as SmallBall made it.
   - Custom mix: then reload the game page once. You get:
@@ -307,10 +307,18 @@ What it doesn't do
 - It never plays games, trains, changes lineups or saves anything. It only reads your own clubs' pages.
 
 Install (Chrome, Edge or Brave)
-1. Unzip this folder somewhere you'll keep it (keep manifest.json inside).
+1. Unzip this in your Downloads folder, so you get Downloads/SmallBall-Club-Kit (keep manifest.json inside).
+   Leave it there: the kit updates itself into that folder.
 2. Open chrome://extensions and turn on Developer mode (top right).
 3. Load unpacked -> pick this folder.
 4. Refresh play.smallball.com.
+
+Updates (1.70.0 and newer)
+  The kit updates itself. Every few hours it checks for a new release, saves the changed files into
+  Downloads/SmallBall-Club-Kit and restarts itself. Click its toolbar button (the puzzle piece ->
+  SmallBall Club Kit) to see your version, press Update now, or turn self-updates off.
+  If you keep the kit in a different folder, it tells you: move it to Downloads/SmallBall-Club-Kit
+  (remove the old copy in chrome://extensions, then Load unpacked the Downloads one).
 
 PHONE EDITION (SmallBall-Club-Kit-vX.user.js)
   Built for a quick look on your phone, not the full toolbox. It shows a card for each of your clubs
@@ -349,9 +357,29 @@ STADIUM SKINS (computer editions)
   drawn at its exact size, with home, the bases, the mound, the foul poles, the outfield wall and the
   scoreboard area marked where the game puts them. The next game you open at that park, from Watch, a live game or the Tournament Kit,
   shows your skin. Remove it to go back to the site's own picture, or untick "Show my skins in the game
-  player" to switch them all off. The kit ships no skins: you bring your own.
-  How it works: the player draws each park from a picture built into its page; the kit's small skins.js
-  file hands it your image instead when it loads that park. It changes nothing else and sends nothing.
+  player" to switch them all off.
+  🖼 SKIN GALLERY (new in 1.61.0): the 🖼 Gallery tab in the same window has ready-made skins, from classic
+  clan parks (XsT, KSI, TUS, PVT, SB Devils) to new ones like Wonderland Park and Ice Park. Pick a park at
+  the top, then "Use this" to put a skin on that park. New gallery skins show up without updating the kit.
+  Browse them all at https://slipnsliders.github.io/smallball-tools/skins/
+  How it works: the player loads each park's picture when a game opens; the kit's small skins.js file
+  hands it your image instead for that park. It changes nothing else and sends nothing.
+  ⛳ THE RANGE (new in 1.63.0): Topgolf scoring at League field. Tick "⛳ Range scoring" in the same window and
+  every ball put in play at League field scores points for where it first lands: 10 to 50 for the targets (the
+  bullseye in the middle of each counts double), 25 for a home run, 15 off the wall, 0 for a foul or a miss. A
+  dot marks the landing spot with "+30" (or whatever it scored), and a strip at the bottom keeps each team's total
+  for the game. Use the Gallery's "The Range (League field)" skin to see the targets. It reads the ball's flight
+  from the game player and touches nothing.
+  🎯 JURASSIC DARTS (new in 1.64.0): the same checkbox turns Jurassic Park into a giant dartboard on the outfield
+  grass. A ball that lands on it scores like darts: the slice's number, double on the outer ring, treble on the
+  inner ring, 25 for the outer bull, 50 for the bullseye. Pick the Gallery's "Jurassic Darts" skin to see it.
+  Since 1.65.0 it plays 301: each team starts on 301 and counts down, exactly zero is GAME SHOT (a leg won, back
+  to 301), and going under is a BUST (no score). Two raptor nests in the outfield corners are worth 25.
+  🎮 FUN MODES SWITCH (new in 1.66.0): you don't have to open 🏟 Skins. At League field, World Park and
+  Jurassic Park the game player shows a strip at the bottom with the park's fun mode and an ON / OFF pill.
+  Tap the strip to switch. The × on the OFF strip hides it (tick "⛳ Range scoring" in 🏟 Skins to bring it back).
+  ⛳ LONG RANGE (new in 1.65.0): World Park gets its own targets, out where its fly balls land, plus 30 off the
+  wall and 100 for a home run. Pick the Gallery's "Long Range (World Park)" skin to see them.
 
 ⛰️ HOLD THE HILL CARD (new in 1.32.0)
 If one of your clubs is on Hold the Hill, a red card sits in the bottom-right stack: your ladder spot ("#3 of 7"),

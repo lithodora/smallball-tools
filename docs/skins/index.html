@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Gallery · SmallBall ToolKits</title>
+<meta name="description" content="Stadium skins for SmallBall Baseball: classic clan parks and new ones, ready to use with the Club Kit.">
+<meta property="og:title" content="SmallBall Skin Gallery"><meta property="og:description" content="Stadium skins for every SmallBall park, one click away in the Club Kit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/site.css">
+<style>
+.ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
+.ghero h1{font:800 clamp(38px,6vw,64px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.ghero p{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 8px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:22px 0 8px}
+.how div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;font-size:15px}
+.how b{display:block;font:800 20px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:2px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 16px}
+.chip{font:700 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:40px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card a.pic{display:block;aspect-ratio:4/3;background:#0b1220}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .tx{padding:10px 14px 14px}
+.card h3{font:800 24px/1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.card .park{color:var(--gold);font-weight:700;font-size:14px}
+.card .by{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:15px;max-width:70ch}
+</style></head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../">← Home</a><a class="brand" href="../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../club-kit/">Club Kit</a><a href="../fun/">🏆 Fun Modes</a><a href="../lore/">SmallBall Lore</a></div></nav></div>
+<div class="wrap">
+<section class="ghero">
+<h1>🖼 Skin Gallery</h1>
+<p>Stadium skins for SmallBall's game player: classic clan parks from back in the day and new ones made today. Every skin is drawn for one park, so the players stand where they should.</p>
+<div class="how">
+<div><b>1 · Get the Club Kit</b>Install the <a href="../club-kit/">Club Kit</a> on your computer (Chrome or Firefox).</div>
+<div><b>2 · Open 🏟 Skins</b>The green button at the bottom left of SmallBall. Pick the 🖼 Gallery tab.</div>
+<div><b>3 · Use this</b>One click puts a skin on its park. Open a game there to see it.</div>
+</div>
+<p style="margin:14px 0 0"><a href="builder/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--gold);color:#1a1400;font:700 16px Barlow,sans-serif;text-decoration:none">🛠 Build your own in the Skin Builder</a></p>
+</section>
+<div class="bar" id="bar" role="group" aria-label="Filter by park"></div>
+<div class="grid" id="grid"><p class="note">Loading…</p></div>
+<p class="note">Made one? Build it on the free <a href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip">Skin Maker Stencil Pack</a> and send it to slipnsliders in the SBTC Discord. Gallery skins are original art: no real teams, sponsor logos or famous characters. Classic skins had a few real logos painted out.</p>
+</div>
+<footer><div class="wrap">Fan-made and unofficial. Skins belong to the people and clans who made them. · <a href="../">⚾ SmallBall ToolKits</a></div></footer>
+<script>
+const PARKS={2:"League field",3:"Training field",4:"Homerun stadium",5:"World Park",6:"Monster Park",7:"BrickYard",8:"Alice's Park",9:"Field of Dreams",10:"Letterbox Park",11:"Jurassic Park",12:"Ocean Park",13:"Centennial Field"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let all=[],park=0;
+function draw(){
+  const parks=[...new Set(all.map(k=>k.park))].sort((a,b)=>a-b);
+  document.getElementById("bar").innerHTML=`<button class="chip" data-p="0" aria-pressed="${!park}">All parks (${all.length})</button>`+parks.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${park===p}">${esc(PARKS[p])}</button>`).join("");
+  document.querySelectorAll("#bar .chip").forEach(b=>b.onclick=()=>{park=+b.dataset.p;draw()});
+  document.getElementById("grid").innerHTML=all.filter(k=>!park||k.park===park).map(k=>`<div class="card"><a class="pic" href="${encodeURIComponent(k.file)}" target="_blank" rel="noopener"><img src="thumbs/${encodeURIComponent(k.file)}" alt="${esc(k.name)}" loading="lazy"></a><div class="tx"><h3>${esc(k.name)}</h3><div class="park">${esc(PARKS[k.park])} · park ${k.park}</div><div class="by">by ${esc(k.by||"Classic")}</div></div></div>`).join("");
+}
+fetch("skins.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{all=j.skins||[];draw()}).catch(()=>{document.getElementById("grid").innerHTML='<p class="note">Couldn\'t load the gallery. Try again in a minute.</p>'});
+</script>
+</body></html>

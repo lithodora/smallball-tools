@@ -39,6 +39,10 @@ h2 small{font:600 12px system-ui,sans-serif;background:rgba(0,0,0,.25);color:var
 .nv{display:inline-block;min-width:26px;padding:2px 6px;border-radius:6px;background:#efe7d2;font:800 17px 'IBM Plex Mono',monospace}.nv.up{background:var(--turf,#1f5a36);color:#fff}
 .gs{display:inline-block;padding:0 6px;border-radius:5px;background:var(--deep);color:var(--cream);font:700 12px 'IBM Plex Mono',monospace}
 .sc .foot .bd{display:inline-block;margin:2px 4px 2px 0;padding:2px 8px;border-radius:999px;background:#f3ecd8;border:1px solid #e4d8b6;font:700 11.5px system-ui,sans-serif;color:var(--deep)}
+.pastl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}.pastc{display:block;text-decoration:none;background:var(--paper,#fffdf6);border:1px solid #ece2c8;border-top:4px solid #c9a227;border-radius:12px;padding:12px 14px;color:var(--deep)}.pastc b{display:block;font:800 17px Georgia,serif}.pastc span{display:block;margin-top:3px;font:700 13.5px system-ui,sans-serif;color:var(--muted)}.pastc i{display:block;margin-top:6px;font:700 12.5px system-ui,sans-serif;font-style:normal;color:#2a6fdb}
+.sbt{display:inline-flex;gap:4px;padding:4px;margin:0 0 12px;border-radius:999px;background:rgba(0,0,0,.25)}.sbt button{border:0;border-radius:999px;padding:7px 14px;font:800 13px system-ui,sans-serif;background:transparent;color:var(--cream);cursor:pointer}.sbt button.on{background:var(--cream);color:var(--deep)}
+.sc.sbm .gl{padding:6px 10px 10px;display:flex;flex-direction:column;gap:10px}.sc.sbm .gb{border-top:1px solid var(--line);padding-top:8px}.sc.sbm .gb:first-child{border-top:0;padding-top:2px}
+.sc.sbm .ls{overflow-x:auto;margin-top:6px}.sc.sbm .ls table{width:100%;border-collapse:collapse;font:600 12.5px 'IBM Plex Mono',ui-monospace,monospace}.sc.sbm .ls th{background:var(--deep);color:var(--cream);font-weight:700;padding:3px 0;text-align:center;min-width:20px}.sc.sbm .ls td{text-align:center;padding:4px 0;border-bottom:1px solid #efe7d2;color:var(--muted)}.sc.sbm .ls td.rn{color:var(--ink);font-weight:800}.sc.sbm .ls td.nm{text-align:left;font:700 12px system-ui,sans-serif;color:var(--ink);padding-left:4px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sc.sbm .ls .r{font-weight:800;color:var(--ink);background:#f3ecd8}.sc.sbm .ls tr.w td.nm{color:var(--deep)}.sc.sbm .gg{display:grid;grid-template-columns:44px 1fr auto 1fr;gap:6px;align-items:center;font:600 13px system-ui,sans-serif}.sc.sbm .gg .gn{color:var(--muted);font-size:11.5px;font-weight:800;text-transform:uppercase}.sc.sbm .gg span:last-child{text-align:right}.sc.sbm .gw{font-weight:800;color:var(--deep)}
 .nines{display:flex;flex-direction:column;gap:6px;padding:8px 10px 10px;border-top:1px solid var(--line)}.nn{font:600 13px system-ui,sans-serif;color:var(--muted)}.nn.on{font:800 14.5px system-ui,sans-serif;color:var(--deep)}
 @media(max-width:640px){.rounds{flex-direction:column;overflow:visible;gap:22px}.rounds .col{min-width:0!important;width:100%}.rounds .col .list{justify-content:flex-start}.sc td{font-size:14px}.sc .hd{flex-wrap:wrap;gap:4px}}
 .col{min-width:300px;flex:1;display:flex;flex-direction:column}
@@ -139,6 +143,7 @@ table.ex{min-width:330px}
 .c18 .b2{box-shadow:0 0 0 1.5px var(--flag),0 0 0 3px #fff,0 0 0 4.5px var(--flag)}
 .c18 .b3{background:var(--flag);color:#fff}
 .c18 .par{color:#a7ae9f}
+.c18 .bog{color:#c0392b;font-weight:700}
 .c18 tr.ms td{font:700 9px system-ui,sans-serif;color:var(--muted);background:#fbf8ee;padding:3px 1px}
 .c18 tr.ms td.ua{color:#1f5a36}.c18 tr.ms td.ub{color:#8a5a00}
 .c18 td.cl{background:#fff3c4}
@@ -280,7 +285,7 @@ function scoringSec(){
   var tn={};(D.seeds||[]).forEach(function(x){tn[x.id]=x});
   var nas=S.mode==='nassau'||!S.box;
   var h='<h2 id="scoring">🏅 How it’s scored <small>'+(D.done?'final':D.matches?'tonight':'this week')+'</small></h2><div class="scg">';
-  h+='<div class="card scc"><h3>🏆 Match play · the bracket</h3><p><b>Win holes, not ballgames.</b> Every inning is a hole. Your team keeps its better inning of your two clubs; more runs than the other team’s better inning wins the hole.</p><ul class="tlist"><li>Most holes wins the match: <i>3 &amp; 2</i>, <i>1 UP</i>.</li><li><b>Strokes (new next week):</b> the lower-star team gets a stroke (+1 run) on one hole for every 1.5★ it trails, up to 9, spread over both nines. Tonight: no strokes.</li><li>All square after 18: more total runs, then <b>fewer blank (0-run) holes</b> (new next week; tonight the biggest single game), then the higher seed.</li></ul>'+
+  h+='<div class="card scc"><h3>🏆 Match play · the bracket</h3><p><b>Win holes, not ballgames.</b> Every inning is a hole. Your team keeps its better inning of your two clubs; more runs than the other team’s better inning wins the hole.</p><ul class="tlist"><li>Most holes wins the match: <i>3 &amp; 2</i>, <i>1 UP</i>.</li><li><b>🟥 Bogey rule (new next week):</b> when one team has 3★ or more on the other (both clubs added), the higher-star team’s blank (0-run) innings are <b>bogeys</b>. The other team’s blank beats a bogey, so the bigger team has to score to win or halve a hole. Any runs still beat a blank. Closer matches play straight up.</li><li>All square after 18: more total runs, then <b>fewer blank (0-run) holes</b> (new next week; tonight the biggest single game), then the higher seed.</li></ul>'+
     (nas?'<p class="scn">⚠️ '+(S.mode==='nassau'?'This week is scored as a <b>Nassau</b>':'Box scores aren’t connected right now, so matches fall back to a <b>Nassau</b>')+': front 9, back 9 and overall runs, a point each; 2 points wins.</p>':'')+'</div>';
   h+='<div class="card scc"><h3>🏅 Stroke play · Round 1</h3><p>Your first 18 also counts as a <b>stroke-play round</b>, golf style: every run is −1 to par, so lower is better.</p><ul class="tlist"><li><b>Low team (net):</b> your team’s better inning on each hole.</li><li><b>Low player (gross):</b> your own club’s 18 innings, front game + back game.</li><li><b>Low player (net):</b> the same, after handicap strokes.</li><li><b>Max 3 a hole:</b> a hole counts at most 3 runs (an albatross), so one blowout can’t run away with it.</li><li>Ties: the better back nine wins.</li></ul></div>';
   var cl=(S.clubs||[]).slice().sort(function(a,b){return b.st-a.st||a.hcp-b.hcp});
@@ -320,7 +325,35 @@ function mpCard(m,tap){
   function row(x,i,w){var f=won[0][i],b=won[1][i],fo=won[0][1-i],bo=won[1][1-i];
     return '<tr'+(w?' class="w"':'')+'>'+teamCell(x,true)+'<td><b class="nv'+(f>fo?' up':'')+'">'+f+'</b></td><td><b class="nv'+(b>bo?' up':'')+'">'+b+'</b></td><td><b class="nv'+(f+b>fo+bo?' up':'')+'">'+(f+b)+'</b></td><td class="pt">'+(w?'⛳':'')+'</td></tr>'}
   return h+row(m.a,0,aw)+row(m.z,1,!aw)+'</table><div class="foot">'+(function(){var b=M.ca.bird+M.cb.bird,e=M.ca.eagle+M.cb.eagle,a=M.ca.alb+M.cb.alb,o=[];if(b)o.push('<span class="bd">🐦 '+b+' birdie'+(b>1?'s':'')+'</span>');if(e)o.push('<span class="bd">🦅 '+e+' eagle'+(e>1?'s':'')+'</span>');if(a)o.push('<span class="bd">💥 '+a+' albatross'+(a>1?'es':'')+'</span>');return o.join(' ')})()+'<span class="bd">🤝 '+(hv[0]+hv[1])+' halved</span></div></div>'}
+var SBM=(function(){try{return localStorage.getItem('sbx-sbm')==='1'}catch(e){return false}})();
+// ⚾ SmallBall scoring view: the same match as plain baseball, each game's final and each team's total runs.
+function sbCard(m){
+  var G=m.gr,ta=0,tb=0,wa=0,wb=0;G.forEach(function(g){ta+=g.ra;tb+=g.rb;if(g.ra>g.rb)wa++;else if(g.rb>g.ra)wb++});
+  var aw=m.w&&m.a&&m.w===m.a.id,zw=m.w&&m.z&&m.w===m.z.id,fin=m.w&&!m.prov;
+  var h='<div class="sc sbm'+(tHas(m,myTeam())?' me':'')+(canMU(m)?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+'</span><span class="st">⚾ '+(fin?'Final':G.length+' of 4 games shown')+'</span></div>';
+  h+='<table><tr><th>Team</th><th>Runs</th><th>Wins</th></tr>'+[[m.a,ta,wa,ta>tb,aw],[m.z,tb,wb,tb>ta,zw]].map(function(x){
+    return '<tr'+(x[4]?' class="w"':'')+'>'+teamCell(x[0],true)+'<td><b class="nv'+(x[3]?' up':'')+'">'+x[1]+'</b></td><td><b class="nv">'+x[2]+'</b></td></tr>'}).join('')+'</table>';
+  // Inning by inning: a line score for every game (the box score), or just the final if it couldn't be read.
+  var ln=function(g){if(!g.la||!g.lb)return '';var cell=function(v){return '<td'+(Number(v)>0?' class="rn"':'')+'>'+(v===''?'–':esc(v))+'</td>'};
+    return '<div class="ls"><table><tr><th></th>'+[1,2,3,4,5,6,7,8,9].map(function(i){return '<th>'+i+'</th>'}).join('')+'<th class="r">R</th></tr>'+
+      '<tr'+(g.ra>g.rb?' class="w"':'')+'><td class="nm">'+esc(g.an)+'</td>'+g.la.map(cell).join('')+'<td class="r">'+g.ra+'</td></tr>'+
+      '<tr'+(g.rb>g.ra?' class="w"':'')+'><td class="nm">'+esc(g.bn)+'</td>'+g.lb.map(cell).join('')+'<td class="r">'+g.rb+'</td></tr></table></div>'};
+  h+='<div class="gl">'+G.map(function(g){return '<div class="gb"><div class="gg"><span class="gn">'+(g.nine==='Front'?'Front':'Back')+'</span><span'+(g.ra>g.rb?' class="gw"':'')+'>'+esc(g.an)+'</span><b class="gs">'+g.ra+'–'+g.rb+'</b><span'+(g.rb>g.ra?' class="gw"':'')+'>'+esc(g.bn)+'</span></div>'+ln(g)+'</div>'}).join('')+'</div>';
+  if(fin&&m.sc&&m.sc[0])h+='<div class="foot">⛳ Golf result: <b>'+esc(m.sc[0])+'</b> (the result that counts)</div>';
+  return h+'</div>'}
+// 🏛️ Past Scrambles: every finished one from the Tournaments list, newest first, with its champion and a link.
+var PAST=null;function pastFill(){var el=document.getElementById('past');if(!el)return;
+  if(PAST){el.innerHTML=PAST;return}
+  fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/tournaments/index.json?t='+Date.now()).then(function(r){return r.json()}).then(function(J){
+    var me=location.pathname.split('/').filter(String).pop(),L=(J.list||[]).filter(function(t){return t.status==='done'&&t.fmt==='scramble'&&t.slug!==me}).sort(function(a,b){return(b.finished||b.start||0)-(a.finished||a.start||0)});
+    PAST=L.length?'<h2>🏛️ Past Scrambles</h2><div class="pastl">'+L.map(function(t){var d=new Date(t.finished||t.start||0);
+      return '<a class="pastc" href="'+esc(t.url)+'"><b>'+esc(t.name)+'</b><span>'+d.toLocaleDateString([],{month:'short',day:'numeric'})+(t.champ?' · 👑 '+esc(t.champ.n):'')+'</span><i>See the final bracket →</i></a>'}).join('')+'</div>':'';
+    el.innerHTML=PAST}).catch(function(){})}
+setTimeout(pastFill,800);setInterval(function(){if(document.getElementById('past')&&!document.getElementById('past').innerHTML&&PAST)pastFill()},2000);
+function sbmBar(){return '<div class="sbt" role="group" aria-label="Scoring view"><button data-sbm="0" class="'+(SBM?'':'on')+'">⛳ Golf scoring</button><button data-sbm="1" class="'+(SBM?'on':'')+'">⚾ SmallBall scoring</button></div>'}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('.sbt button'):null;if(!b)return;SBM=b.getAttribute('data-sbm')==='1';try{localStorage.setItem('sbx-sbm',SBM?'1':'0')}catch(x){}render()});
 function card(m){
+  if(SBM&&m.gr&&m.gr.length)return sbCard(m);
   var live=m.open&&!m.w, n=m.nas, aw=m.w&&m.a&&m.w===m.a.id, zw=m.w&&m.z&&m.w===m.z.id;
   var st=m.w?(m.prov?'Advanced'+(m.how==='clinched'?' · clinched':'')+' · full score soon':m.how==='no-show'?'Walkover':'Final'+(m.how?' · '+m.how:'')):live?(m.found?m.found+' of 4 games found':'On the tee'+(m.dl?' · by '+t(m.dl):'')):'Waiting';
   var tap=canMU(m);if(m.mp)return mpCard(m,tap);var h='<div class="sc'+(tHas(m,myTeam())?' me':'')+(live?' live':'')+(tap?' tap':'')+'" data-m="'+esc(m.id)+'"><div class="hd"><span>'+esc(m.l)+(tap?'<span class="mu">🔎 Matchup</span>':'')+'</span><span class="st">'+esc(st)+'</span></div><table><tr><th>Team</th><th>F9</th><th>B9</th><th>Tot</th><th>Pts</th></tr>';
@@ -398,10 +431,10 @@ function muData(m){
 function sc18(m){
   var M=m.mp,A=m.a,B=m.z,i,h='<div class="res18">'+esc(m.w===A.id?A.n:B.n)+' win '+esc(M.res==='AS'?'(all square, on '+(m.how==='to par'?'total score':m.how)+')':M.res)+'</div><div class="wrap18"><table class="c18"><tr><th>Hole</th>';
   for(i=1;i<=18;i++){h+='<th>'+i+'</th>';if(i===9)h+='<th>Out</th>'}h+='<th>In</th><th>Tot</th></tr>';
-  function cell(v,cl){var k=v==null?'':v>=3?'b3':v===2?'b2':v===1?'b1':'par';return '<td'+(cl?' class="cl"':'')+'><span class="r '+k+'">'+(v==null?'·':v===0?'–':v)+'</span></td>'}
-  function row(T,x,c){var r='<tr><td class="nm">'+esc(T.n.replace(/^Team /,''))+'</td>';for(i=0;i<18;i++){r+=cell(x[i],M.clinch===i+1);if(i===8)r+='<td class="sum">'+tp(c.out)+'</td>'}return r+'<td class="sum">'+tp(c.inn)+'</td><td class="sum">'+tp(c.par)+'</td></tr>'}
+  function cell(v,cl,bg){var k=v==null?'':v>=3?'b3':v===2?'b2':v===1?'b1':bg?'bog':'par';return '<td'+(cl?' class="cl"':'')+'><span class="r '+k+'">'+(v==null?'·':v===0?(bg?'□':'–'):v)+'</span></td>'}
+  function row(T,x,c,bg){var r='<tr><td class="nm">'+esc(T.n.replace(/^Team /,''))+'</td>';for(i=0;i<18;i++){r+=cell(x[i],M.clinch===i+1,bg);if(i===8)r+='<td class="sum">'+tp(c.out)+'</td>'}return r+'<td class="sum">'+tp(c.inn)+'</td><td class="sum">'+tp(c.par)+'</td></tr>'}
   var ms='<tr class="ms"><td class="nm">Match</td>';for(i=0;i<18;i++){var d=M.run[i];ms+='<td class="'+(d>0?'ua':d<0?'ub':'')+'">'+(d?Math.abs(d)+(d>0?'▲':'▼'):'AS')+'</td>';if(i===8)ms+='<td></td>'}ms+='<td></td><td></td></tr>';
-  return h+row(A,M.a,M.ca)+ms+row(B,M.b,M.cb)+'</table></div><div class="legend">Runs on each hole (your team’s better inning): ◯ birdie (1) · ◎ eagle (2) · ● albatross (3+) · – par · ▲ '+esc(A.n.replace(/^Team /,''))+' up · ▼ '+esc(B.n.replace(/^Team /,''))+' up'+(M.clinch?' · yellow = match decided':'')+'</div>'}
+  return h+row(A,M.a,M.ca,M.bogey==='a')+ms+row(B,M.b,M.cb,M.bogey==='b')+'</table></div><div class="legend">Runs on each hole (your team’s better inning): ◯ birdie (1) · ◎ eagle (2) · ● albatross (3+) · – par'+(M.bogey?' · □ bogey (the higher-star team’s blank)':'')+' · ▲ '+esc(A.n.replace(/^Team /,''))+' up · ▼ '+esc(B.n.replace(/^Team /,''))+' up'+(M.clinch?' · yellow = match decided':'')+'</div>'}
 function openM(id){
   var m=findM(id);if(!canMU(m))return;
   if(location.hash!=='#m='+id)history.replaceState(null,'','#m='+id);
@@ -489,9 +522,10 @@ function render(){
     h+=rules();
   } else {
     var R={},order=[];(D.matches||[]).forEach(function(m){if(m.v)return;if(!R[m.r]){R[m.r]=[];order.push(m.r)}R[m.r].push(m)});
-    h+='<h2 id="draw">⛳ The draw</h2><div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
+    h+='<h2 id="draw">⛳ The draw</h2>'+sbmBar()+'<div class="rounds">'+order.map(function(r){var L=R[r].filter(function(m){return !m.bye});if(!L.length)return'';
       var nm=L[0].l.split(' · ')[0];return '<div class="col"><h3>'+esc(nm)+'</h3><div class="list">'+L.map(card).join('')+'</div></div>'}).join('')+'</div>';
     h+=scoringSec();
+    h+='<div id="past"></div>';
     h+='<h2 id="teams">🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
     h+=rules();
   }

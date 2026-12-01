@@ -14,4 +14,6 @@ A release is when players get new downloads. Between releases, `main` has the ne
 
 ## Good to know
 - The phone and iPad scripts update themselves from `downloads/` on `main`, so they reach players as soon as step 6 is merged.
+- **Computer kits update themselves too (Club Kit 1.70.0+).** The build also writes `downloads/SmallBall-Club-Kit/` (the unzipped kit) and `downloads/club-kit-update.json` (its files with SHA-256 fingerprints). `club-kit/extension/updater.js` reads that list every 3 hours, downloads only the changed files into `Downloads/SmallBall-Club-Kit`, and reloads. So a merged release reaches computer players within a few hours too; nothing between releases does.
+- **Rolling back a bad release:** put the previous release's kit back into `downloads/SmallBall-Club-Kit/` (e.g. unzip `downloads/SmallBall-Club-Kit-v<old>.zip` there), rebuild the list for it, and add `"pin": true` to `club-kit-update.json`. Kits newer than the pinned version then move back to it on their next check. Remove `"pin"` with the next real release.
 - Old versioned files (e.g. `SmallBall-Club-Kit-v1.56.0.zip`) stay in `downloads/` so older links keep working.

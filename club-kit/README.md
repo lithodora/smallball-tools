@@ -7,6 +7,7 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 - `phone/SmallBall-Club-Kit.user.js` is the phone edition (Safari + Userscripts on iPhone, Firefox + Tampermonkey on Android).
 - `ipad/SmallBall-Club-Kit-iPad.user.js` is the iPad edition (Safari + Userscripts).
 - The zip, phone and iPad files in `downloads/` are built from these folders by `scripts/build-release.sh`; edit here, not there.
+- **Self-updates (1.70.0+):** `extension/updater.js` (pulled into the background by `alerts-bg.js` in Chrome; listed next to it in Firefox) and its toolbar pop-up (`popup.html`/`popup.js`). It reads `downloads/club-kit-update.json`, which only a release changes, and saves changed files into `Downloads/SmallBall-Club-Kit` with the `downloads` permission, then reloads. See `RELEASING.md` for rolling back.
 
 **Download the latest:** [SmallBall-Club-Kit.zip](https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip) ·
 [phone script](https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.user.js)
@@ -14,7 +15,7 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 `extension/radio.js` is built from the Broadcast Kit's radio booth (`broadcast-kit/tk.js`), so both kits share one radio.
 The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engine frame, worker and vendored kokoro-js / ONNX Runtime Web); `extension/kokoro/README.md` has the design notes. They're Club Kit only for now.
 
-### SmallBall Audio: the game player's own sound (1.61.0)
+### SmallBall Audio: the game player's own sound (1.75.0)
 
 SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files).
 Its crowd sits on a continuous "bed" of looping pink and brown noise bands, and its murmur, cheers and groans are

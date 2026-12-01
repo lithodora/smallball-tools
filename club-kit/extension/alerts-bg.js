@@ -82,3 +82,6 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (m.t === "sbx-kokoro-host") { (sbxHostP || (sbxHostP = sbxHostOpen().finally(() => { sbxHostP = null; }))).then((ok) => reply({ ok })); return true; }
   if (m.t === "sbx-kokoro-host-close" && chrome.offscreen && chrome.offscreen.closeDocument) chrome.offscreen.closeDocument().catch(() => {});
 });
+
+// ⬆️ Self-updates live in updater.js. Chrome runs one background file, so it's pulled in here; Firefox lists both.
+try { if (typeof importScripts === "function") importScripts("updater.js"); } catch (e) { }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.60.0
+// @version      1.74.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.60.0";   // filled in by the build
+  const KIT_VERSION = "1.74.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -146,7 +146,7 @@ const SBX_MOBILE = true;
   // The game player's big view per park; a skin is stretched to this size, so painting at it keeps proportions true.
   const SKIN_SIZE = { 3: [671, 561], 4: [700, 600], 10: [800, 450], 11: [714, 600] };
   const PARKS = {
-    2: "League field", 3: "Home field", 4: "Homerun stadium", 5: "World Park", 6: "Monster Park",
+    2: "League field", 3: "Training field", 4: "Homerun stadium", 5: "World Park", 6: "Monster Park",
     7: "BrickYard", 8: "Alice's Park", 9: "Field of Dreams", 10: "Letterbox Park", 11: "Jurassic Park",
     12: "Ocean Park", 13: "Centennial Field"
   };
@@ -158,19 +158,19 @@ const SBX_MOBILE = true;
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
-    ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
+    ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 Radio button in the game player (Mack and Dewey call the game out loud)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "tabs", "selector", "logos", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -185,6 +185,36 @@ const SBX_MOBILE = true;
   const goodToggle = () => `<label class="sbx-good" title="Count only good matches (same star rating) in the dashboard, summaries, stadium records, Pitching and Compare"><input type="checkbox" ${goodOnly() ? "checked" : ""}> Good matches only</label>`;
   const keepGame = (g) => !goodOnly() || g.good_match === true;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // 🎨 Site colors: recolor all of SmallBall (background, panels, text, links) by setting its own color variables.
+  // Presets or your own four colors; saved on this device, on every page, computer and phone alike.
+  const PAL_KEY = "sbx-palette";
+  // Easy on the eyes: soft, low-glare backgrounds (no pure white text on pure black except Pitch black), calm accents,
+  // and every pair checked for contrast (text ≥ 10:1, links ≥ 5:1 on panels).
+  const PALETTES = { smallball: null, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
+    nord: { bg: "#2e3440", panel: "#3b4252", ink: "#e5e9f0", accent: "#88c0d0" }, ballpark: { bg: "#0f1a14", panel: "#172820", ink: "#e2ece4", accent: "#e3c15a" },
+    solar: { bg: "#002b36", panel: "#073642", ink: "#e4ddc8", accent: "#5cb8e6" }, campfire: { bg: "#282828", panel: "#353230", ink: "#ebdbb2", accent: "#fabd2f" },
+    black: { bg: "#000000", panel: "#121214", ink: "#e8e8e8", accent: "#8ab4f8" }, sepia: { bg: "#f1e7d0", panel: "#fbf5e6", ink: "#3a3024", accent: "#8a4f0f" },
+    paper: { bg: "#eceff3", panel: "#ffffff", ink: "#1e293b", accent: "#1d5fd6" } };
+  const PAL_NAMES = { smallball: "SmallBall", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
+  const PAL_OLD = { crimson: "dim", sunset: "campfire", ocean: "solar" };   // retired looks move to the nearest new one
+  const palGet = () => { try { const p = JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; if (PAL_OLD[p.preset]) p.preset = PAL_OLD[p.preset]; return p; } catch (_) { return {}; } };
+  const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
+  function palApply() {
+    const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset], r = document.documentElement.style;
+    const keys = ["--bg", "--panel", "--panel-2", "--line", "--ink", "--ink-2", "--ink-3", "--blue", "--blue-dark"];
+    // SmallBall's light and dark looks also color a few things on their own (highlighted rows, tags): pick the one that
+    // matches the palette, and put SmallBall's own choice back when the palette is off.
+    const H = document.documentElement;
+    if (!c) { keys.forEach((k) => r.removeProperty(k)); H.removeAttribute("data-sbx-pal"); if (H.dataset.sbxTheme) { const t = H.dataset.sbxTheme; if (t === "-") H.removeAttribute("data-theme"); else H.setAttribute("data-theme", t); delete H.dataset.sbxTheme; } return; }
+    const hx = String(c.bg).replace("#", ""), lum = hx.length >= 6 ? (0.299 * parseInt(hx.slice(0, 2), 16) + 0.587 * parseInt(hx.slice(2, 4), 16) + 0.114 * parseInt(hx.slice(4, 6), 16)) / 255 : 0;
+    if (!H.dataset.sbxTheme) H.dataset.sbxTheme = H.getAttribute("data-theme") || "-";
+    H.setAttribute("data-theme", lum < 0.45 ? "dark" : "light");
+    const mix = (a, b, pc) => "color-mix(in srgb, " + a + " " + pc + "%, " + b + ")";
+    const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
+    keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
+  }
+  palApply();
+  window.addEventListener("storage", (e) => { if (e.key === PAL_KEY) palApply(); });
   async function getJSON(url, raw) {
     const r = await fetch(url, { credentials: "include" });
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -303,7 +333,75 @@ const SBX_MOBILE = true;
     if (hasChromeStorage) chrome.storage.local.set({ sbxLogos: next }); else lsSet({ sbxLogos: next });
     LOGOS = next; logoVer++; onLogosChanged();
   }
-  const logoImg = (id, cls) => on("logos") && LOGOS[id] ? `<img class="sbx-logo ${cls}" src="${LOGOS[id]}" alt="" aria-hidden="true">` : "";
+  const logoImg = (id, cls) => { const src = logoSrc(id); return src ? `<img class="sbx-logo ${cls}" src="${src}" alt="" aria-hidden="true">` : ""; };
+  // 🖼 Shared logos: club logos other Club Kit users shared. They go live right away; the bot posts each one to a
+  // Discord channel where mods can 🗑️ Remove it (see discord-bot/worker.js). The list is read every hour.
+  const LOGO_API = "https://smallball-bot.bamafan425.workers.dev/logos/";
+  const SHARED_KEY = "sbx-shared-logos", SENT_KEY = "sbx-logo-sent";
+  let SHARED = {}; try { SHARED = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}").logos || {}; } catch (_) {}
+  async function loadShared(force) {
+    if (!on("logoshare")) return;
+    let c = {}; try { c = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}"); } catch (_) {}
+    if (!force && c.at && Date.now() - c.at < 36e5) return;   // the shared list is read every hour
+    try {
+      const r = await fetch(LOGO_API + "index.json", { cache: "no-store" });
+      if (!r.ok) return;
+      const j = await r.json();
+      SHARED = j && typeof j === "object" ? j : {};
+      localStorage.setItem(SHARED_KEY, JSON.stringify({ at: Date.now(), logos: SHARED }));
+      logoVer++; onLogosChanged();
+    } catch (_) {}
+  }
+  setTimeout(() => loadShared(), 2000);
+  // Your own logo (if you set one) always wins over a shared one.
+  const logoSrc = (id) => (on("logos") && LOGOS[id]) || (on("logoshare") && SHARED[id] ? LOGO_API + encodeURIComponent(id) + ".png?v=" + SHARED[id] : "");
+  const logoSig = (d) => d ? d.length + ":" + d.slice(-32) : "";
+  const sentGet = () => { try { return JSON.parse(localStorage.getItem(SENT_KEY) || "{}"); } catch (_) { return {}; } };
+  // Where your own logo stands: "" (not shared), "wait" (shared but no longer up, e.g. a mod removed it) or "shared".
+  function shareState(id) {
+    const s = sentGet()[id];
+    if (!s || s.sig !== logoSig(LOGOS[id])) return "";
+    return Number(SHARED[id]) === Number(s.at) ? "shared" : "wait";
+  }
+  async function shareLogo(id, name) {
+    const r = await fetch(LOGO_API + "submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ club: String(id), name: String(name || "").slice(0, 60), image: LOGOS[id] }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.ok) throw new Error(j.error || "Couldn't send it right now");
+    const s = sentGet(); s[id] = { sig: logoSig(LOGOS[id]), at: j.at };
+    try { localStorage.setItem(SENT_KEY, JSON.stringify(s)); } catch (_) {}
+    SHARED = { ...SHARED, [id]: j.at };   // it's live now: show it as shared without waiting for the next list
+    try { const c = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}"); localStorage.setItem(SHARED_KEY, JSON.stringify({ at: c.at || 0, logos: SHARED })); } catch (_) {}
+  }
+  // Small logos next to club names in links all over the site (standings, schedules, games…).
+  function decorateLinks() {
+    if (!on("logos")) { const m = location.hash.match(/^#\/team\/(\d+)/), h1 = document.querySelector("main h1"); if (m && h1 && !ownIds().has(m[1])) otherHead(h1, m[1]); }
+    const root = document.querySelector("main") || document.body;
+    root.querySelectorAll(`a[href*="#/team/"]:not([data-sbxl="${logoVer}"])`).forEach((a) => {
+      a.dataset.sbxl = String(logoVer);
+      a.querySelectorAll("img.sbx-logo-inl").forEach((x) => x.remove());
+      if (a.closest('[id^="sbx"], h1') || a.querySelector("img, svg") || !a.textContent.trim()) return;
+      const m = /#\/team\/(\d+)/.exec(a.getAttribute("href") || ""), src = m && logoSrc(m[1]);
+      if (!src) return;
+      const img = document.createElement("img");
+      img.className = "sbx-logo sbx-logo-inl"; img.alt = ""; img.setAttribute("aria-hidden", "true"); img.loading = "lazy";
+      img.onerror = () => img.remove();
+      img.src = src;
+      a.prepend(img);
+    });
+  }
+  // Someone else's club page: their shared logo by the name.
+  function otherHead(h1, id) {
+    const head = h1.querySelector("img.sbx-logo-head");
+    if (head && head.dataset.club !== id) head.remove();
+    const src = h1.querySelector("img.sbx-logo-head") ? "" : logoSrc(id);
+    if (!src) return;
+    const img = document.createElement("img");
+    img.className = "sbx-logo sbx-logo-head"; img.alt = ""; img.dataset.club = id;
+    img.onerror = () => img.remove();
+    img.src = src;
+    h1.prepend(img);
+  }
+
   // If a logo sits on a plain white (or near-white) background, make that background transparent.
   // Only pixels connected to the outer edge are cleared, so white inside the artwork stays.
   function clearEdgeBackground(g, n, x0, y0, w, h) {
@@ -604,10 +702,293 @@ const SBX_MOBILE = true;
       html.sbx-m main h2 .sbx-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin: 8px 0 2px; }
       html.sbx-m main h2 .sbx-seg button { flex: 1 1 auto; min-height: 36px; padding: 8px 10px; font-size: 13.5px; }
       html.sbx-m main h2 .sbx-good { margin-top: 6px; }
-      #sbx-mdock { position: fixed; left: 10px; bottom: 74px; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
+      html.sbx-m body { padding-bottom: calc(var(--sbx-live-h, 60px) + 64px); }
+      /* 📱 Phone app bar: one full-width bar at the bottom (🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 · 💬), cards open above it */
+      html.sbx-appbar body { padding-bottom: calc(var(--sbx-live-h, 60px) + 8px); }
+      html.sbx-appbar #sbx-live { left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; gap: 6px !important; }
+      html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 8px; }
+      html.sbx-appbar #sbx-live > div:last-child { justify-content: space-around !important; gap: 0 !important; margin: 0 !important; padding: 5px 4px calc(5px + env(safe-area-inset-bottom, 0px)) !important; background: rgba(9,14,26,.97); border-top: 1px solid #1e293b; box-shadow: 0 -6px 18px rgba(0,0,0,.35); pointer-events: auto; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      html.sbx-appbar #sbx-live > div:last-child > * { flex: 1 1 0 !important; min-width: 0 !important; max-width: 96px !important; flex-direction: column !important; justify-content: center !important; gap: 1px !important; background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 12px !important; padding: 4px 2px !important; min-height: 48px !important; color: #94a3b8 !important; }
+      html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 21px; line-height: 1; }
+      html.sbx-appbar #sbx-live .sbx-tab .tl { font: 800 10.5px/1.2 system-ui, -apple-system, sans-serif; letter-spacing: .2px; }
+      html.sbx-appbar #sbx-live .sbx-tab .tb { position: absolute; top: 1px; left: calc(50% + 6px); min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #dc2626; color: #fff; font: 800 10.5px/18px system-ui, sans-serif; text-align: center; }
+      html.sbx-appbar #sbx-live .sbx-tab .tb.new { box-shadow: 0 0 0 2px #fde047; }
+      html.sbx-appbar #sbx-live .sbx-tab .su { position: absolute; top: 0; right: calc(50% + 8px); font-size: 11px; }
+      html.sbx-appbar #sbx-live .sbx-tab.on { color: #fde68a !important; background: rgba(250,204,21,.1) !important; }
+      html.sbx-appbar #sbx-mdock .pill, html.sbx-appbar #sbx-top { display: none !important; }
+      html.sbx-m #sbx-inbox { position: absolute !important; }
+      /* 📱 Phone redesign: a slim header (logo, club picker, then the menu as one strip you swipe) */
+      html.sbx-m header.top { padding: 6px 0 0 !important; }
+      html.sbx-m header.top .wrap { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; padding: 0 54px 0 10px !important; }
+      html.sbx-m header.top .logo { flex: none !important; margin: 0 !important; }
+      html.sbx-m header.top .logo img { height: 28px !important; width: auto !important; }
+      html.sbx-m header.top .since, html.sbx-m header.top .ver, html.sbx-m #who .who-me { display: none !important; }
+      html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-m #who .clubchip { min-width: 128px !important; flex: 0 1 auto !important; }
+      html.sbx-m #who .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
+      html.sbx-m #who a.who-out { display: none !important; }
+      html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 3px !important; white-space: nowrap !important; flex: none !important; }
+      html.sbx-m main h1 { font-size: 30px !important; line-height: 1.05 !important; }
+      html.sbx-m #nav { order: 2; flex: 1 0 100% !important; margin: 2px -44px 0 0 !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px !important; padding: 0 0 6px !important; }
+      html.sbx-m #nav::-webkit-scrollbar { display: none; }
+      html.sbx-m #nav a { flex: none !important; padding: 7px 11px !important; font-size: 12px !important; }
+      /* 📱 Season: the four big numbers fold into a 2×2 strip */
+      html.sbx-m .ss-top { display: flex !important; align-items: flex-end !important; justify-content: space-between !important; gap: 8px !important; flex-wrap: wrap !important; }
+      html.sbx-m .ss-top h1 { font-size: 32px !important; margin: 0 !important; }
+      html.sbx-m .ss-clock b { font-size: 20px !important; }
+      html.sbx-m .ss-tiles { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 6px !important; }
+      html.sbx-m .ss-tiles > div { padding: 8px 10px !important; min-height: 0 !important; }
+      html.sbx-m .ss-tiles > div b { font-size: 20px !important; line-height: 1.1 !important; }
+      html.sbx-m .ss-tiles > div span { font-size: 10.5px !important; }
+      /* 📱 Recent games: one line per game */
+      html.sbx-m table.sbx-gtab thead { display: none !important; }
+      html.sbx-m table.sbx-gtab, html.sbx-m table.sbx-gtab tbody { display: block !important; width: 100% !important; }
+      html.sbx-m table.sbx-gtab tr { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
+      html.sbx-m table.sbx-gtab td { display: block !important; padding: 0 !important; border: 0 !important; min-width: 0; }
+      html.sbx-m table.sbx-gtab td:nth-child(2) { order: 1; flex: none; white-space: nowrap; font-weight: 800; font-size: 14px; }
+      html.sbx-m table.sbx-gtab td:nth-child(3) { order: 2; flex: 1 1 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+      html.sbx-m table.sbx-gtab td:nth-child(3) .stars { display: none; }
+      html.sbx-m table.sbx-gtab td:nth-child(4) { order: 3; flex: none; white-space: nowrap; font-size: 11px; opacity: .8; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) { order: 4; flex: 0 1 auto; display: flex !important; gap: 4px; flex-wrap: nowrap; overflow: hidden; align-items: center; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) .tag { font-size: 10px !important; padding: 1px 7px !important; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) { order: 5; flex: none; margin-left: auto; display: flex !important; align-items: center; gap: 4px; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) .sbx-gid { display: none !important; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 3px 7px !important; font-size: 10px !important; border-width: 1px !important; min-height: 0 !important; letter-spacing: .3px; }
+      html.sbx-m table.sbx-gtab td:nth-child(n+6) { order: 6; flex: 1 1 100%; }
+      /* 📱 Season page: one section at a time, your clubs on top */
+      html.sbx-ssec-on #sbx-ssec { position: sticky; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px)); z-index: 2147481980; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; margin: 0 -2px 8px; background: var(--bg, #0c1222); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+      #sbx-ssec::-webkit-scrollbar { display: none; }
+      #sbx-ssec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
+      #sbx-ssec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
+      html[data-sbx-ssec="you"] main [data-sbxss]:not([data-sbxss~="you"]), html[data-sbx-ssec="big"] main [data-sbxss]:not([data-sbxss~="big"]), html[data-sbx-ssec="pro"] main [data-sbxss]:not([data-sbxss~="pro"]),
+      html[data-sbx-ssec="lists"] main [data-sbxss]:not([data-sbxss~="lists"]), html[data-sbx-ssec="stars"] main [data-sbxss]:not([data-sbxss~="stars"]), html[data-sbx-ssec="ladder"] main [data-sbxss]:not([data-sbxss~="ladder"]) { display: none !important; }
+      html.sbx-ssec-on main > .ss-leagues { display: block !important; }
+      html.sbx-ssec-on .ss-hero { padding: 12px !important; margin-bottom: 8px !important; }
+      html.sbx-ssec-on .ss-hero h1.page { font-size: 24px !important; }
+      html.sbx-ssec-on .ss-tiles { gap: 6px !important; }
+      html.sbx-ssec-on .ss-tiles > div { padding: 8px 10px !important; min-height: 0 !important; }
+      html.sbx-ssec-on .lg-head { padding: 10px !important; gap: 10px !important; }
+      html.sbx-ssec-on .lg-head img { max-width: 64px !important; height: auto !important; }
+      html.sbx-ssec-on main table { font-size: 12.5px !important; }
+      html.sbx-ssec-on main table td, html.sbx-ssec-on main table th { padding: 6px 4px !important; }
+      html.sbx-ssec-on main table .stars { font-size: 10px !important; letter-spacing: -.5px; white-space: nowrap; }
+      html.sbx-ssec-on main table .code { display: none !important; }
+      html.sbx-ssec-on main .tabs { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; gap: 6px !important; height: auto !important; }
+      html.sbx-ssec-on main .tabs > * { flex: none !important; }
+      main .sbx-ss-mine { background: rgba(250, 204, 21, .12) !important; box-shadow: inset 3px 0 0 #facc15; }
+      main .sbx-ss-flash { animation: sbxSsFlash 1.6s ease; }
+      @keyframes sbxSsFlash { 0%, 40% { background: rgba(250, 204, 21, .45); } 100% { background: rgba(250, 204, 21, .12); } }
+      #sbx-ssyou { margin: 0 0 10px; padding: 10px; border-radius: 14px; background: var(--panel, #141c31); border: 1px solid var(--line, #334155); }
+      #sbx-ssyou .yh { font: 900 15px system-ui, sans-serif; margin: 0 2px 8px; }
+      #sbx-ssyou button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 1px 8px; width: 100%; text-align: left; border: 0; border-radius: 10px; padding: 8px 10px; margin: 0 0 6px; background: rgba(250, 204, 21, .1); color: var(--ink, #e5e7eb); cursor: pointer; font: inherit; }
+      #sbx-ssyou button b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-ssyou button span { grid-column: 1; font-size: 11.5px; opacity: .75; }
+      #sbx-ssyou button em { grid-column: 2; grid-row: 1 / 3; align-self: center; font-style: normal; font-weight: 900; color: #facc15; white-space: nowrap; }
+      #sbx-ssyou .yn { font-size: 13px; opacity: .8; margin: 0 2px 6px; }
+      #sbx-ssyou .yt { font-size: 11px; opacity: .55; margin: 2px 2px 0; }
+      /* 📱 Games page: SmallBall's own game choices, same look, sized for a phone */
+      html.sbx-m .gp-top { gap: 8px !important; margin-bottom: 8px !important; }
+      html.sbx-m .gp-top .lede { display: none !important; }
+      html.sbx-m .gp-top h1.page { font-size: 24px !important; margin: 0 !important; }
+      html.sbx-m .gp-me { padding: 8px 12px !important; gap: 10px !important; min-height: 0 !important; }
+      html.sbx-m .gp-me .kit.big { width: 34px !important; height: 34px !important; flex: none; }
+      html.sbx-m .gp-me b { font-size: 16px !important; }
+      html.sbx-m .gp-rec { padding: 4px 10px !important; }
+      html.sbx-m .gp-rec b { font-size: 20px !important; line-height: 1.1 !important; }
+      html.sbx-m .gp { grid-template-columns: minmax(0, 1fr) !important; }
+      html.sbx-m .gp-main, html.sbx-m .gp > * { min-width: 0 !important; max-width: 100%; }
+      html.sbx-m .gp-acts { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px !important; }
+      html.sbx-m .gp-act { position: relative; min-height: 0 !important; height: auto !important; padding: 10px 11px !important; display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; gap: 2px !important; text-align: left !important; overflow: hidden; }
+      html.sbx-m .gp-act.quick { grid-column: 1 / -1; }
+      html.sbx-m .gp-act .gp-art { position: absolute !important; right: 8px; top: 8px; margin: 0 !important; transform: scale(.62); transform-origin: top right; opacity: .9; pointer-events: none; }
+      html.sbx-m .gp-act > b { font-size: 17px !important; line-height: 1.15 !important; margin: 0 !important; padding-right: 30px; }
+      html.sbx-m .gp-act .gp-opp { font-size: 11.5px !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0 !important; }
+      html.sbx-m .gp-act:not(.quick) .gp-opp .stars { display: none; }
+      html.sbx-m .gp-act > small { font-size: 10.5px !important; line-height: 1.25 !important; opacity: .8; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 !important; }
+      html.sbx-m .gp-act .gp-go { position: absolute !important; right: 10px; bottom: 10px; top: auto !important; margin: 0 !important; font-size: 12px !important; padding: 5px 11px !important; }
+      html.sbx-m .gp-act.quick > small { padding-right: 96px; }
+      html.sbx-m .gp-find { padding: 10px !important; }
+      html.sbx-m .gp-find-h { flex-wrap: wrap; gap: 6px !important; }
+      html.sbx-m .gp-find input.text { height: 38px !important; min-height: 0 !important; margin: 6px 0 !important; }
+      html.sbx-m .opp-grid { gap: 6px !important; }
+      html.sbx-m .oppc { padding: 7px 9px !important; gap: 9px !important; align-items: center !important; min-height: 0 !important; }
+      html.sbx-m .oppc > .kit { width: 26px !important; height: 26px !important; flex: none; }
+      html.sbx-m .oppc-t { flex: 1 1 auto; min-width: 0; gap: 0 !important; }
+      html.sbx-m .oppc-t > a { display: block; max-width: 100%; overflow: hidden; }
+      html.sbx-m .oppc-t b { display: block; font-size: 13.5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      html.sbx-m .oppc-t .code { display: none !important; }
+      html.sbx-m .oppc-t .stars { font-size: 10px !important; letter-spacing: -.5px; }
+      html.sbx-m .oppc-t small { font-size: 10px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+      html.sbx-m .oppc-a { flex: none; flex-direction: column !important; gap: 4px !important; }
+      html.sbx-m .oppc-a .btn { padding: 4px 9px !important; font-size: 10.5px !important; min-height: 0 !important; justify-content: center; gap: 4px; }
+      html.sbx-m .oppc-a .btn small { font-size: 8.5px !important; }
+      /* 📱 Squad: player cards */
+      html.sbx-pc-on main .scroll:has(> table.squad), html.sbx-pc-on main table.squad { display: none !important; }
+      #sbx-pc-bar { display: flex; gap: 6px; margin: 6px 0 8px; }
+      #sbx-pc-bar button { flex: 1; border: 1px solid var(--line, #334155); background: var(--panel, #0f172a); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 10px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-pc-bar button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
+      #sbx-pcards { display: flex; flex-direction: column; gap: 8px; }
+      #sbx-pcards .pc-card { display: flex; gap: 10px; align-items: flex-start; background: var(--panel, #0f172a); border: 1px solid var(--line, #263248); border-radius: 14px; padding: 10px 12px; cursor: pointer; }
+      #sbx-pcards .pc-spr { width: 40px; height: 40px; object-fit: contain; flex: none; image-rendering: pixelated; }
+      #sbx-pcards .pc-main { flex: 1; min-width: 0; }
+      #sbx-pcards .pc-nm { font-size: 15px; display: block; }
+      #sbx-pcards .pc-nm .tag { font-size: 10.5px; }
+      #sbx-pcards .pc-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; font-size: 12px; color: var(--ink-3, #94a3b8); margin-top: 2px; }
+      #sbx-pcards .pc-pos { font-weight: 800; color: var(--ink, #e5e7eb); background: var(--panel-2, #1e293b); border-radius: 6px; padding: 1px 7px; }
+      #sbx-pcards .pc-ov .stars { font-size: 11px; letter-spacing: -1px; }
+      #sbx-pcards .pc-sk { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 7px; }
+      #sbx-pcards .pc-sk span { display: flex; flex-direction: column; align-items: center; border-radius: 8px; padding: 3px 0; background: color-mix(in srgb, var(--c) 22%, transparent); border: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+      #sbx-pcards .pc-sk i { font: 700 9.5px/1.1 system-ui, sans-serif; font-style: normal; opacity: .8; }
+      #sbx-pcards .pc-sk b { font: 900 14px/1.15 system-ui, sans-serif; }
+      #sbx-pcards .pc-st { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+      #sbx-pcards .pc-st.full { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 8px; font-weight: 700; }
+      #sbx-pcards .pc-st i { font-style: normal; color: var(--ink-3, #94a3b8); font-size: 10.5px; }
+      /* 🎨 Settings: color swatches */
+      #sbx-set .s-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
+      #sbx-set .s-sw { display: flex; flex-direction: column; gap: 5px; align-items: stretch; border: 2px solid transparent; background: rgba(255,255,255,.04); border-radius: 12px; padding: 6px; cursor: pointer; color: inherit; font: 700 12px system-ui, sans-serif; }
+      #sbx-set .s-sw i { display: block; height: 34px; border-radius: 8px; border: 1px solid rgba(255,255,255,.15); }
+      #sbx-set .s-sw.on { border-color: #facc15; }
+      #sbx-set .s-palc label { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; }
+      #sbx-set .s-palc input[type=color] { width: 38px; height: 30px; border: 0; padding: 0; background: none; cursor: pointer; }
+      /* 📱 App layout v2: team bar at the bottom, status chips under the header, ☰ menu, team page in sections */
+      html.sbx-tbar-on body { padding-bottom: calc(14px + var(--sbx-live-h, 0px) + env(safe-area-inset-bottom, 0px)) !important; }
+      html.sbx-appbar #sbx-live { position: fixed !important; left: 8px !important; right: 8px !important; width: auto !important; bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; margin: 0 !important; flex-direction: column !important; gap: 6px !important; }
+      html.sbx-on-trainer.sbx-appbar #sbx-live { display: none !important; }
+      html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 !important; }
+      html.sbx-appbar #sbx-live > div:last-child > :first-child { margin-left: auto !important; }   /* right-aligned when they fit, scrollable from the first chip when they don't */
+      html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-start !important; gap: 6px !important; padding: 0 0 2px !important; pointer-events: none !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      html.sbx-appbar #sbx-live > div:last-child::-webkit-scrollbar { display: none; }
+      html.sbx-appbar #sbx-live > div:last-child > * { pointer-events: auto !important; flex: none !important; max-width: none !important; flex-direction: row !important; gap: 5px !important; min-height: 38px !important; padding: 6px 13px !important; border-radius: 999px !important; background: #0b1220 !important; border: 1px solid #334155 !important; color: #e5e7eb !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; }
+      html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 15px; }
+      html.sbx-appbar #sbx-live .sbx-tab .tl { font-size: 12.5px; }
+      html.sbx-appbar #sbx-live .sbx-tab .tb, html.sbx-appbar #sbx-live .sbx-tab .su { position: static; top: auto; left: auto; right: auto; }
+      html.sbx-appbar #sbx-live .sbx-tab.on { background: rgba(250,204,21,.16) !important; border-color: #facc15 !important; color: #fde68a !important; }
+      html.sbx-tbar-on #sbx-mdock { top: calc(var(--sbx-hdr-h, 52px) + var(--sbx-tbar-h, 56px) + 6px) !important; bottom: auto !important; }
+      html.sbx-tbar-on #sbx-mdock .pan { max-height: calc(100vh - var(--sbx-hdr-h, 52px) - var(--sbx-tbar-h, 56px) - 24px) !important; }
+      html.sbx-tbar-on #sbx-mdock .pill { display: none !important; }
+      /* the team bar sits right under the header (or the trainer banner) and stays there as you scroll */
+      #sbx-tbar { position: sticky; top: var(--sbx-hdr-h, 0px); z-index: 2147481990; display: flex; align-items: stretch; gap: 2px; margin: 0; padding: 4px 4px; background: rgba(9,14,26,.97); border-bottom: 1px solid #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+      #sbx-trnhead + #sbx-tbar { margin: -8px -10px 8px; }
+      #sbx-tbar > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; border: 0; background: none; color: #cbd5e1; text-decoration: none; border-radius: 12px; cursor: pointer; padding: 3px 1px; font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-tbar .ti { font-size: 18px; line-height: 1; }
+      #sbx-tbar .tl { font: 800 10.5px/1.15 system-ui, -apple-system, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-tbar .club { flex: 1.45 1 0; background: rgba(255,255,255,.06); border: 1px solid #334155; color: #f8fafc; }
+      #sbx-tbar .club .ti img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; display: block; }
+      #sbx-tbar .on { color: #fde68a; background: rgba(250,204,21,.12); }
+      html.sbx-focus #sbx-tbar { display: none !important; }
+      html.sbx-tbar-on .teamhead .th-btns { display: none !important; }
+      html.sbx-tbar-on #who .clubchip { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; min-width: 0 !important; }   /* the team bar shows (and switches) your club */
+      html.sbx-tbar-on #sbx-menubtn { margin-left: auto; }
+      html.sbx-m main > h2 { min-height: 0 !important; padding: 10px 12px !important; font-size: 19px !important; margin: 8px 0 !important; }
+      html.sbx-m .teamhead .record > div { min-width: 0; }
+      html.sbx-m .teamhead .record > div > :first-child { font-size: 22px !important; white-space: nowrap !important; }
+      /* ☰ the SmallBall menu as one button and a sheet of big tiles */
+      html.sbx-m.sbx-menu-on #nav, html.sbx-m.sbx-menu-on #who .who-out { display: none !important; }
+      /* the slim header stays at the top while you scroll (the 🔔 stays with it); team page tabs tuck in under it */
+      html.sbx-m.sbx-menu-on header.top { position: sticky !important; top: 0 !important; z-index: 2147482000 !important; background: var(--bg, #0c1222) !important; padding-bottom: 6px !important; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
+      html.sbx-m.sbx-menu-on #sbx-inbox { position: fixed !important; }
+      html.sbx-m.sbx-menu-on header.top .wrap { min-height: 0 !important; padding-top: 2px !important; }
+      html.sbx-m.sbx-menu-on #who { flex: 0 0 0 !important; }
+      html.sbx-m.sbx-menu-on #sbx-tsec { top: var(--sbx-hdr-h, 52px); }
+      #sbx-menubtn { order: 3; flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 18px; font: 900 16px/1 system-ui, -apple-system, sans-serif; letter-spacing: .3px; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45), inset 0 1px 0 rgba(255,255,255,.25); }
+      #sbx-menu { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+      #sbx-menu .mp { position: absolute; left: 8px; right: 8px; top: 8px; max-height: calc(100vh - 16px); overflow: auto; background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 12px; box-shadow: 0 20px 50px rgba(0,0,0,.6); font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-menu .mh { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font: 900 15px/1 system-ui, sans-serif; letter-spacing: .5px; }
+      #sbx-menu .mh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; padding: 8px 12px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-menu .mg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+      #sbx-menu .mg button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 12px 4px; border-radius: 14px; border: 1px solid #263248; background: #111a2e; color: inherit; font: 800 12.5px/1.15 system-ui, sans-serif; cursor: pointer; }
+      #sbx-menu .mg button i { font-style: normal; font-size: 24px; line-height: 1; }
+      #sbx-menu .mg button.on { border-color: #facc15; background: rgba(250,204,21,.1); color: #fde68a; }
+      #sbx-menu .ms { display: flex; gap: 8px; margin-top: 10px; }
+      #sbx-menu .ms button { flex: 1; border: 1px solid #334155; background: none; color: #cbd5e1; border-radius: 12px; padding: 10px; font: 700 12.5px/1 system-ui, sans-serif; cursor: pointer; }
+      /* 🧢 team page on phones: a tidy header and one section at a time */
+      html.sbx-m .teamhead { display: block !important; }
+      html.sbx-m .teamhead h1 { font-size: 26px !important; display: flex !important; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px !important; }
+      html.sbx-m .teamhead h1 img.sbx-logo-head { height: 40px !important; width: auto !important; }
+      html.sbx-m .teamhead h1 img.starbadge.head { height: 34px !important; width: auto !important; }
+      html.sbx-m .teamhead h1 img.flag.big { height: 18px !important; }
+      html.sbx-m #sbx-logo-ctl button { font-size: 11px !important; padding: 2px 8px !important; }
+      html.sbx-m .teamhead .facts { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 6px !important; scrollbar-width: none; padding-bottom: 2px; margin-top: 6px !important; }
+      html.sbx-m .teamhead .facts::-webkit-scrollbar { display: none; }
+      html.sbx-m .teamhead .facts .fact { flex: none !important; white-space: nowrap !important; }
+      html.sbx-m .teamhead .th-side { margin-top: 10px !important; }
+      html.sbx-m .teamhead .record { display: flex !important; gap: 10px !important; justify-content: space-between !important; flex-wrap: nowrap !important; }
+      html.sbx-m .teamhead .record > div b, html.sbx-m .teamhead .record > div strong { font-size: 24px !important; }
+      /* team page section tabs stack at the bottom too: team bar, then the tabs, then the chips */
+      html.sbx-tsec-on #sbx-tsec { position: sticky !important; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px)) !important; bottom: auto; margin: 0 -2px 6px !important; padding: 6px 4px !important; background: var(--bg, #0c1222) !important; z-index: 2147481980 !important; box-shadow: 0 4px 10px rgba(0,0,0,.25); }
+      #sbx-tsec { position: sticky; top: 0; z-index: 40; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 8px 2px; margin: 4px 0 6px; background: var(--bg, #0c1222); }
+      #sbx-tsec::-webkit-scrollbar { display: none; }
+      #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
+      #sbx-tsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
+      html[data-sbx-tsec="squad"] main > [data-sbxsec]:not([data-sbxsec="squad"]) { display: none !important; }
+      html[data-sbx-tsec="games"] main > [data-sbxsec]:not([data-sbxsec="games"]) { display: none !important; }
+      html[data-sbx-tsec="lineup"] main > [data-sbxsec]:not([data-sbxsec="lineup"]) { display: none !important; }
+      html[data-sbx-tsec="parks"] main > [data-sbxsec]:not([data-sbxsec="parks"]) { display: none !important; }
+      html[data-sbx-tsec="inv"] main > [data-sbxsec]:not([data-sbxsec="inv"]) { display: none !important; }
+      html[data-sbx-tsec="ach"] main > [data-sbxsec]:not([data-sbxsec="ach"]) { display: none !important; }
+      html[data-sbx-tsec="set"] main > [data-sbxsec]:not([data-sbxsec="set"]) { display: none !important; }
+      /* 📱 Asst. Trainer on phones: the skill board as one card per man, and a Send-to bar for the man you tapped */
+      html.sbx-m #sbx-dock .dk-sk { overflow: visible !important; }
+      html.sbx-m #sbx-dock .dk-sk table, html.sbx-m #sbx-dock .dk-sk tbody { display: block !important; width: 100% !important; min-width: 0 !important; }
+      html.sbx-m #sbx-dock .dk-sk tr:first-child { display: none !important; }
+      html.sbx-m #sbx-dock .dk-sk tr { display: grid !important; grid-template-columns: repeat(7, 1fr); gap: 3px; padding: 8px; margin: 0 0 6px; border: 1px solid #263248; border-radius: 12px; background: #0f1a30; cursor: pointer; }
+      html.sbx-m #sbx-dock .dk-sk tr.sel { border-color: #facc15; background: rgba(250,204,21,.08); }
+      html.sbx-m #sbx-dock .dk-sk td { display: flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 3px 0 !important; border: 0 !important; border-radius: 7px; background: rgba(255,255,255,.05); font: 800 13.5px/1.15 system-ui, sans-serif !important; min-width: 0; white-space: nowrap; }
+      html.sbx-m #sbx-dock .dk-sk td::before { font: 700 9.5px/1.1 system-ui, sans-serif; opacity: .65; margin-bottom: 1px; }
+      html.sbx-m #sbx-dock .dk-sk td.nm { grid-column: 1 / 6; grid-row: 1; align-items: flex-start; background: none; font-size: 14.5px !important; overflow: hidden; text-overflow: ellipsis; display: block !important; padding: 2px 0 !important; }
+      html.sbx-m #sbx-dock .dk-sk td.nm::before { content: none; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(2) { grid-column: 6; grid-row: 1; background: none; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(2)::before { content: "Pos"; }
+      html.sbx-m #sbx-dock .dk-sk td:last-child { grid-column: 7; grid-row: 1; background: none; }
+      html.sbx-m #sbx-dock .dk-sk td:last-child::before { content: "TP"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(3)::before { content: "Pitch"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(4)::before { content: "Catch"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(5)::before { content: "Throw"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(6)::before { content: "Run"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(7)::before { content: "Bat"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(8)::before { content: "Power"; }
+      html.sbx-m #sbx-dock .dk-sk td:nth-child(9)::before { content: "Contact"; }
+      html.sbx-m #sbx-dock .dk-sk td.nm > * { display: inline-flex !important; width: auto !important; max-width: none !important; vertical-align: middle; margin-left: 3px; }
+      html.sbx-m #sbx-dock .dk-sk td:not(.nm) i { display: block; font: 800 10.5px/1.1 system-ui, sans-serif; color: #4ade80; font-style: normal; }
+      html.sbx-m #sbx-dock .dk-sk td.lo { background: rgba(245,158,11,.22); color: #fbbf24; }
+      html.sbx-m #sbx-dock .dk-sk td.na { opacity: .4; }
+      html.sbx-m #sbx-dock .dk-h { flex-wrap: wrap; gap: 6px 10px; }
+      html.sbx-m #sbx-selbug.inl .send { display: none !important; }
+      /* 🎯 the man you tapped: one short panel (name, his skills, Send to) right under the field; it sticks under the team bar as you scroll */
+      #sbx-sendbar { position: sticky; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px) + 4px); z-index: 2147481970; grid-column: 1 / -1; margin: 8px 0; background: #0b1220; color: #f1f5f9; border: 1px solid #38bdf8; border-radius: 14px; padding: 7px 8px 8px; box-shadow: 0 8px 22px rgba(0,0,0,.5); font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-sendbar .sk { display: flex; gap: 4px; margin: 0 0 6px; }
+      #sbx-sendbar .sk span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; border-radius: 7px; padding: 2px 0; background: rgba(255,255,255,.06); font: 800 13px/1.1 system-ui, sans-serif; }
+      #sbx-sendbar .sk span i { font: 700 9px/1.1 system-ui, sans-serif; font-style: normal; opacity: .65; }
+      #sbx-sendbar .sk span em { font: 800 9.5px/1 system-ui, sans-serif; font-style: normal; color: #4ade80; }
+      #sbx-sendbar .sk span.lo { background: rgba(245,158,11,.22); color: #fbbf24; }
+      #sbx-sendbar .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+      #sbx-sendbar .sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-sendbar .sh span { font-size: 12px; opacity: .75; white-space: nowrap; }
+      #sbx-sendbar .sh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
+      #sbx-sendbar .sbr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+      #sbx-sendbar .sbr::-webkit-scrollbar { display: none; }
+      #sbx-sendbar .sbr button { min-width: 0; min-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: clip; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 2px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
+      #sbx-sendbar .sbr button.here { border-color: #facc15; color: #fde68a; }
+      #sbx-sendbar .sbr button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
+      #sbx-sendbar .sbr button.ok { background: #16a34a; color: #fff; }
+      /* 🏋️ Phone trainer: SmallBall's header and the live bar step aside for one clean "SmallBall Trainer" banner with the ☰ MENU */
+      html.sbx-trnhead-on .wrap > header, html.sbx-trnhead-on header.sitenav, html.sbx-trnhead-on #sbx-lb-ctl, html.sbx-trnhead-on #livebar, html.sbx-trnhead-on #sbx-atnotes { display: none !important; }
+      #sbx-trnhead { position: sticky; top: 0; z-index: 2147482000; display: flex; align-items: center; gap: 10px; margin: 0 -10px 8px; padding: 10px 62px calc(10px) 12px; background: linear-gradient(135deg, #0f2a1a, #0b1220 60%); border-bottom: 2px solid #22c55e; box-shadow: 0 6px 16px rgba(0,0,0,.35); color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-trnhead .ic { font-size: 26px; line-height: 1; }
+      #sbx-trnhead .tx { flex: 1; min-width: 0; }
+      #sbx-trnhead .lg { display: flex; align-items: center; gap: 7px; }
+      #sbx-trnhead .lg img { height: 30px; width: auto; display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+      #sbx-trnhead .tx b { display: block; font: 800 25px/1 "Big Shoulders Display", Anton, Impact, "Arial Narrow Bold", sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: #facc15; text-shadow: 0 2px 0 rgba(0,0,0,.45); padding-top: 2px; }
+      #sbx-trnhead .tx span { font-family: "Big Shoulders Display", system-ui, sans-serif; font-weight: 600; letter-spacing: .4px; margin-top: 2px; }
+      #sbx-trnhead .tx span { display: block; font-size: 12px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-trnhead button { flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 16px; font: 900 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45); }
+      /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
+      [id^="sbx-"] .card h3 > .nm { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; }   /* the page can scroll clear of the chips and the Clubs button */
+      #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
       #sbx-mdock .pill { display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; border: 2px solid #60a5fa; background: #0b1220; color: #e5e7eb; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
       #sbx-mdock .pan { display: none; width: min(420px, calc(100vw - 20px)); max-height: min(72vh, calc(100vh - 110px)); background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden; flex-direction: column; }
       #sbx-mdock.open .pill { display: none; } #sbx-mdock.open .pan { display: flex; }
+      #sbx-mdock:has(.body:empty) { display: none; }   /* a page with no club picker (the trainer): no empty Clubs panel */
       #sbx-mdock .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1f2937; }
       #sbx-mdock .hd .min { font: 800 13px/1 system-ui, sans-serif; padding: 9px 12px; border-radius: 999px; border: 1px solid #475569; background: #1e293b; color: inherit; cursor: pointer; }
       #sbx-mdock .body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px 12px; overscroll-behavior: contain; }
@@ -814,8 +1195,33 @@ const SBX_MOBILE = true;
       img.sbx-logo-tab { width: 22px; height: 22px; margin: -3px 7px -3px -4px; }
       img.sbx-logo-card { width: 40px; height: 40px; margin-right: 10px; }
       img.sbx-logo-head { width: 64px; height: 64px; margin-right: 14px; vertical-align: middle; }
+      img.sbx-logo-inl { width: 1.25em; height: 1.25em; margin: 0 .3em 0 0; vertical-align: -.3em; }
       :is(#sbx-dash, .sbx-tabbody) h3 .nm { display: inline-flex; align-items: center; }
+      #sbx-spill { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: 10px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb) !important; text-decoration: none !important; font: 600 12.5px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; }
+      #sbx-spill b { font: 800 14px/1 "Big Shoulders Display", Anton, Impact, sans-serif; letter-spacing: .4px; }
+      #sbx-spill.warm { border-color: #f59e0b; background: rgba(245, 158, 11, .14); color: #fde68a !important; }
+      #sbx-spill.hot { border-color: #ef4444; background: rgba(239, 68, 68, .18); color: #fecaca !important; animation: sbxSpill 1.6s ease-in-out infinite; }
+      @keyframes sbxSpill { 50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, .2); } }
+      html.sbx-m #sbx-spill { margin: 0 6px 0 auto; padding: 5px 9px; }
       #sbx-logo-ctl { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: middle; }
+      #sbx-lnudge { position: fixed; inset: 0; z-index: 2147483500; background: rgba(2,6,23,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+      #sbx-lnudge .ln-card { position: relative; width: min(420px, 100%); background: #0f172a; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 18px 16px 14px; box-shadow: 0 20px 50px rgba(0,0,0,.55); font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+      #sbx-lnudge .ln-x { position: absolute; top: 10px; right: 10px; border: 0; background: #1e293b; color: inherit; width: 30px; height: 30px; border-radius: 999px; cursor: pointer; }
+      #sbx-lnudge .ln-art { font-size: 34px; line-height: 1; }
+      #sbx-lnudge .ln-h { display: block; font: 800 24px/1.1 "Big Shoulders Display", Anton, Impact, sans-serif; letter-spacing: .5px; text-transform: uppercase; color: #facc15; margin: 6px 0 6px; }
+      #sbx-lnudge p { margin: 0 0 10px; opacity: .9; }
+      #sbx-lnudge .ln-list button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; border: 1px solid #334155; background: #111a2e; color: inherit; border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; cursor: pointer; font: 700 14px system-ui, sans-serif; text-align: left; }
+      #sbx-lnudge .ln-list span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-lnudge .ln-list em { flex: none; font-style: normal; color: #60a5fa; font-size: 12.5px; }
+      #sbx-lnudge .ln-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
+      #sbx-lnudge .ln-foot button { border: 0; background: none; color: #94a3b8; cursor: pointer; font: 600 13px system-ui, sans-serif; padding: 6px 2px; }
+      #sbx-lwalk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2147483400; width: min(400px, calc(100vw - 20px)); background: #0b1220; color: #f1f5f9; border: 1px solid #facc15; border-radius: 14px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5); font: 13.5px/1.4 system-ui, -apple-system, sans-serif; }
+      #sbx-lwalk .lw-n { font: 800 11px system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
+      #sbx-lwalk .lw-a { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+      #sbx-lwalk .lw-a button { border: 1px solid #334155; background: #1e293b; color: inherit; border-radius: 999px; padding: 6px 12px; cursor: pointer; font: 700 12.5px system-ui, sans-serif; }
+      #sbx-lwalk .lw-a button[data-lwa="go"], #sbx-lwalk .lw-a button[data-lwa="next"] { background: #2563eb; border-color: #60a5fa; color: #fff; }
+      .sbx-lw-glow { outline: 3px solid #facc15 !important; outline-offset: 2px; animation: sbxLwGlow 1.2s ease-in-out infinite; }
+      @keyframes sbxLwGlow { 50% { outline-color: rgba(250,204,21,.25); box-shadow: 0 0 0 6px rgba(250,204,21,.18); } }
       #sbx-logo-ctl button { font: inherit; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
     `;
     document.head.appendChild(st);
@@ -961,7 +1367,9 @@ const SBX_MOBILE = true;
     let ctl = document.getElementById("sbx-lb-ctl");
     const n = bar ? bar.querySelectorAll(".lb-row").length : 0;
     if (!bar || !n) { ctl?.remove(); bar?.classList.remove("sbx-lb-row", "sbx-lb-hide"); return; }
-    let mode = "stack"; try { mode = localStorage.getItem(LB_KEY) || (MOBILE ? "row" : "stack"); } catch (_) {}
+    // 📱 phones start with the live games (and their scores) folded away; switched once for phones that already had a choice
+    if (MOBILE) { try { if (!localStorage.getItem("sbx-livebar-m2")) { localStorage.setItem("sbx-livebar-m2", "1"); localStorage.setItem(LB_KEY, "hide"); } } catch (_) {} }
+    let mode = "stack"; try { mode = localStorage.getItem(LB_KEY) || (MOBILE ? "hide" : "stack"); } catch (_) {}
     bar.classList.toggle("sbx-lb-row", mode === "row"); bar.classList.toggle("sbx-lb-hide", mode === "hide");
     if (!ctl || ctl.nextElementSibling !== bar) {
       ctl?.remove();
@@ -1130,12 +1538,12 @@ const SBX_MOBILE = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
-    ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "charge", "live", "alerts"]],
+    ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
@@ -1194,6 +1602,15 @@ const SBX_MOBILE = true;
   // No browser dialogs (they can freeze helpers): an unsaved change just asks once, inside the page.
   function confirmLeave() { const b = document.querySelector("#sbx-set .s-save"); if (b && !b.dataset.warned) { b.dataset.warned = "1"; b.querySelector("span").textContent = "You have unsaved switches. Close again to drop them."; return false; } return true; }
   function featOn(k) { return ST.pend && k in ST.pend ? ST.pend[k] : on(k); }
+  function colorsSec() {
+    const pal = palGet(), cur = pal.preset || "smallball", pc = Object.assign({}, PALETTES.midnight, pal.c || {});
+    if (ST.q && !/colou?r|palette|theme|background|dark|light/i.test(ST.q)) return "";
+    const sw = (k) => { const c = k === "custom" ? pc : PALETTES[k]; const bg = c ? "linear-gradient(135deg," + c.bg + " 0 45%," + c.panel + " 45% 75%," + c.accent + " 75%)" : "linear-gradient(135deg,#0c1222 0 45%,#141c31 45% 75%,#7aa2ff 75%)";
+      return '<button type="button" data-pal="' + k + '" class="s-sw' + (cur === k ? " on" : "") + '" title="' + esc(PAL_NAMES[k]) + '"><i style="background:' + bg + '"></i><span>' + esc(PAL_NAMES[k]) + "</span></button>"; };
+    return '<section id="ss-colors"><h3>🎨 Site colors</h3><p>Recolor all of SmallBall: background, panels, text and links. Saves as you pick, on this device (computer and phone each keep their own).</p>' +
+      '<div class="s-pal">' + Object.keys(PALETTES).concat("custom").map(sw).join("") + "</div>" +
+      (cur === "custom" ? '<div class="s-row s-palc">' + [["bg", "Background"], ["panel", "Panels"], ["ink", "Text"], ["accent", "Links & buttons"]].map(([k, l]) => '<label><input type="color" data-palc="' + k + '" value="' + esc(pc[k]) + '"> ' + l + "</label>").join("") + "</div>" : "") + "</section>";
+  }
   function paintSettings() {
     const el = document.getElementById("sbx-set"); if (!el) return;
     const q = ST.q.trim().toLowerCase(), match = (t) => !q || t.toLowerCase().includes(q);
@@ -1209,14 +1626,14 @@ const SBX_MOBILE = true;
     const ao = alertOpt(), atm = atMode(), ats = atSide();
     const opts = match("alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
-      '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label></div></section>" : "";
+      '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard, in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
-    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), [["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + groups + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     if (ST.sec) { const t = el.querySelector("#ss-" + ST.sec); if (t) t.scrollIntoView(); ST.sec = ""; }
@@ -1242,7 +1659,10 @@ const SBX_MOBILE = true;
       try { localStorage.setItem(ALERT_OPT, JSON.stringify(o)); } catch (_) {}
       if (hasChromeStorage) { try { chrome.storage.local.set({ sbxAlertPop: !!o.pop }); } catch (_) {} }
     }));
+    el.querySelectorAll("[data-pal]").forEach((b) => (b.onclick = () => { const p = palGet(); p.preset = b.dataset.pal; if (p.preset === "custom" && !p.c) p.c = Object.assign({}, PALETTES.midnight); palSet(p); paintSettings(); }));
+    el.querySelectorAll("[data-palc]").forEach((i) => (i.oninput = () => { const p = palGet(); p.c = Object.assign({}, PALETTES.midnight, p.c || {}); p.c[i.dataset.palc] = i.value; p.preset = "custom"; palSet(p); }));
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
+    const sr = el.querySelector("[data-atr]"); if (sr) sr.onchange = () => { try { localStorage.setItem(AT_REST1, sr.checked ? "1" : "0"); } catch (_) {} };
     const sn = el.querySelector("[data-atn]"); if (sn) sn.onchange = () => { try { localStorage.setItem(AT_SIDE, JSON.stringify(Object.assign(atSide(), { n: sn.checked }))); } catch (_) {} };
     el.querySelectorAll("[data-t]").forEach((b) => (b.onclick = () => {
       const t = b.dataset.t;
@@ -1279,6 +1699,27 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.70.1", d: "Nov 30", items: ["📱 On phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count now, and the chips sit a little closer, so the 💬 Chat chip fits on the row again."] },
+    { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
+    { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
+    { v: "1.69.7", d: "Nov 30", items: ["⛳ Fun modes fix: Long Range (World Park) and Jurassic Darts scored balls against the wrong park's targets, so landings in a ring showed 0. They now wait for the game's real park."] },
+    { v: "1.69.6", d: "Nov 30", items: ["⛳ Fun modes stay out of the little live game on the SmallBall home page (the ON THE AIR box): no scoring strip and no fun skins there."] },
+    { v: "1.69.6", d: "Nov 30", items: ["🥊 The Hill, 🌱 Farm and 🏆 Tournaments chips start minimized now, with a red badge showing how many of your clubs are listed (a yellow ring means something changed). Tap a chip to open its cards."] },
+    { v: "1.69.4", d: "Nov 30", items: ["🎟 Fix: Ticket drop cards now really show in the chat (SmallBall writes the drop codes in lowercase)."] },
+    { v: "1.69.3", d: "Nov 30", items: ["🎟 Ticket drops in the Community chat show as a \"Ticket drop\" card (what it is, and who grabbed it). Tap it to open the full Community chat and grab it."] },
+    { v: "1.69.2", d: "Nov 30", items: ["🎮 Fun modes (⛳ The Range, ⛳ Long Range, 🎯 Jurassic Darts) and their skins now show only in your own exhibition games. Watching someone else's game, the park and scoring look as usual. Computer editions."] },
+    { v: "1.69.1", d: "Nov 30", items: ["💬 SmallCast: the Chat tab in the game wing switches between ⚾ Game chat and 🌐 Community chat (it remembers your pick). And the 💬 Community chat window is easier to read: bigger white text with blue names (some of SmallBall's own styles were leaking in and making it tiny, red and ALL CAPS)."] },
+    { v: "1.69.0", d: "Nov 30", items: ["🎮 Fun modes are exhibition-only now: ⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts (the scoring strip and their Gallery skins) only show up in exhibition games and practice. BigLeague and ProLeague games look and play as usual, even with a fun skin saved for that park."] },
+    { v: "1.68.2", d: "Nov 30", items: ["💬 Community chat fixes: the chat window looks right on every page (it showed up unstyled unless you had opened a game first), and giveaways show as cards (\"🎟 Quick Train: Pitching — grabbed by …\") instead of [[DROP]] codes."] },
+    { v: "1.68.1", d: "Nov 30", items: ["🖼 Shared club logos: on your own club page, set a logo and tap 📤 Share with everyone. Every Club Kit user sees it next to your club's name (standings, schedules, club pages). Logos other people shared show up for you too. Turn it off in ⚙ Settings → Club pages."] },
+    { v: "1.67.0", d: "Nov 30", items: ["🏆 Fun modes leaderboards on the website: slipnsliders.github.io/smallball-tools/fun/ (the fun modes themselves are computer editions only)."] },
+    { v: "1.66.0", d: "Nov 30", items: ["🎮 A Fun modes on/off switch in the game player (computer editions only). Nothing new on this edition."] },
+    { v: "1.65.0", d: "Nov 30", items: ["⛳ Long Range at World Park and 🎯 301 for Jurassic Darts (computer editions only). Nothing new on this edition."] },
+    { v: "1.64.0", d: "Nov 30", items: ["🎯 Jurassic Darts (computer editions only): dartboard scoring at Jurassic Park in the game player. Nothing new on this edition."] },
+    { v: "1.63.0", d: "Nov 30", items: ["⛳ The Range (computer editions only): Topgolf-style points for where League field balls land, in the game player. Nothing new on this edition."] },
+    { v: "1.62.1", d: "Nov 30", items: ["🖼 On your computer, Gallery skins can link to their event (Holiday Ladder Park links to the Holiday Ladder). Nothing changes here on your phone or iPad."] },
+    { v: "1.62.0", d: "Nov 30", items: ["💬 SmallBall's Community chat on every page: a 💬 Chat chip next to Hill · Farm · Tournaments, with a red count of new messages. Tap it for the chat roll and a Send box, without leaving the page you're on. Team links in messages show as the club's name. Turn it off in ⚙ → Hill & tournaments."] },
+    { v: "1.61.0", d: "Nov 30", items: ["🖼 Skin Gallery (on your computer): the 🏟 Skins window has a Gallery of ready-made stadium skins, from classic clan parks to Wonderland Park and Ice Park. Nothing changes here on your phone or iPad."] },
     { v: "1.60.0", d: "Nov 30", items: [
       "📻 <b>SmallBall Radio is a whole station now</b> (on your computer): Mack and Dewey stay on the air all over SmallBall. Play-by-play when you watch a game, with quick trips around the league at the breaks; your training progress on the trainer; and live scores, finals, standings, tournaments, the Hill and your own clubs everywhere else. Thanks, Lithodora!",
       "⚙️ All the radio's settings moved to ⚙ Club Kit settings → 📻 SmallBall Radio, where you can also set up and test the Enhanced voices without opening a game. The radio panel itself is small now: drag it anywhere, fold it into a slim bar, and it stays put from page to page.",
@@ -2029,6 +2470,9 @@ const SBX_MOBILE = true;
       ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
+      "html.sbx-focus header.sitenav,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>#inv,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
+      "#sbx-dock .dk-focus{margin-left:auto;flex:none;border:1px solid #38bdf8;background:#0c2a40;color:#e0f2fe;border-radius:999px;padding:7px 12px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer}html.sbx-focus #sbx-dock .dk-focus{border-color:#f87171;background:#3b0d12;color:#fecaca}",
+      "#sbx-selbug.inl{position:static!important;width:auto!important;max-width:1500px;margin:12px auto 0;grid-column:1/-1;box-shadow:none;border:1px solid #1e3a5f;padding:12px 14px}#sbx-selbug.inl .bg-h{cursor:default}#sbx-selbug.inl .pinb{display:none}#sbx-selbug.inl .sr{grid-template-columns:110px 1fr 30px 30px;padding:4px 0}#sbx-selbug.inl .tg{padding-left:110px}#sbx-selbug.inl .send{gap:6px}#sbx-selbug.inl .send button{padding:8px 11px;font-size:13px}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
       "#sbx-selbug .bg-h .pinb{margin-left:auto;background:none;border:0;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}#sbx-selbug .bg-h .pinb:hover{opacity:1}",
       "#sbx-dock select[data-atsortsel]{background:#13213f;color:#f4ebd9;border:1px solid #2d4373;border-radius:999px;padding:3px 8px;font:700 11.5px system-ui,sans-serif;cursor:pointer}",
@@ -2053,6 +2497,8 @@ const SBX_MOBILE = true;
   // full board above or below the trainer. The bug and the floating board drag by their title bar.
   const AT_PLACE = "sbx-at-place", AT_POS = "sbx-at-pos", AT_VIEW = "sbx-at-view", AT_WEAK = "sbx-at-weak";
   const atView = () => { try { return localStorage.getItem(AT_VIEW) === "skills" ? "skills" : "session"; } catch (_) { return "session"; } };
+  const AT_REST1 = "sbx-at-restfirst";   // 😴 start each practice with everyone resting ("0" = off; on unless turned off)
+  const atRestFirst = () => { try { return localStorage.getItem(AT_REST1) !== "0"; } catch (_) { return true; } };
   const AT_SORT = "sbx-at-sort";   // the board's order: "" = the club's own order, "tpd" = most TP left first, "tpa" = least first
   // "s<k>" / "S<k>" = by one SmallBall skill, highest / lowest first (k = P, C, T, R, BS, BP, BC); "pos" = by spot
   const atSort = () => { try { const v = localStorage.getItem(AT_SORT) || ""; return v === "tpd" || v === "tpa" || v === "pos" || /^[sS](P|C|T|R|BS|BP|BC)$/.test(v) ? v : ""; } catch (_) { return ""; } };
@@ -2082,8 +2528,9 @@ const SBX_MOBILE = true;
     return "";
   }
   const atShort = (n) => { const w = String(n || "").trim().split(/\s+/); return w.length > 1 ? w[0][0] + ". " + w.slice(1).join(" ") : w[0] || ""; };
-  const atPlace = () => { try { const v = localStorage.getItem(AT_PLACE); return ["float", "below", "above"].includes(v) ? v : "below"; } catch (_) { return "below"; } };
-  const atPlaceBtns = (pl, words) => '<span class="dk-pl" title="Where the Asst. Trainer sits">' + [["below", "⬇", "Below", "Under the trainer"], ["above", "⬆", "Above", "Above the trainer"], ["float", "🪟", "Float", "The whole board, floating beside the trainer"]]
+  // 📱 Phone: the Asst. Trainer is always a panel in the page (below, or above if you picked it); nothing floats.
+  const atPlace = () => { try { const v = localStorage.getItem(AT_PLACE); return MOBILE ? (v === "above" ? "above" : "below") : ["float", "below", "above"].includes(v) ? v : "below"; } catch (_) { return "below"; } };
+  const atPlaceBtns = (pl, words) => '<span class="dk-pl" title="Where the Asst. Trainer sits">' + [["below", "⬇", "Below", "Under the trainer"], ["above", "⬆", "Above", "Above the trainer"], ["float", "🪟", "Float", "The whole board, floating beside the trainer"]].filter((x) => !(MOBILE && x[0] === "float"))
     .map(([k, l, w, t]) => '<button type="button" data-atpl="' + k + '" class="' + (pl === k ? "on" : "") + '" title="' + t + '">' + l + (words ? " " + w : "") + "</button>").join("") + "</span>";
   function atDrag(el, posKey) {
     if (el.dataset.drag) return; el.dataset.drag = "1"; posKey = posKey || AT_POS;
@@ -2236,11 +2683,25 @@ const SBX_MOBILE = true;
     const html = "✅ Finish training" + txt;
     if (b.dataset.h !== html) { b.innerHTML = html; b.dataset.h = html; }
   }
+  // 🎯 Phone focus mode on the trainer: just the field and the Asst. Trainer panel, like a training app. Menus, chips,
+  // the inventory and the rest step aside (the ✅ Finish training button stays). Remembered in this browser.
+  const AT_FOCUS = "sbx-at-focus";
+  const atFocusOn = () => { try { return localStorage.getItem(AT_FOCUS) === "1"; } catch (_) { return false; } };
+  function mountFocus() {
+    const ok = MOBILE && isTrainer(), f = ok && atFocusOn();
+    document.documentElement.classList.toggle("sbx-focus", f);
+    const h = ok && document.querySelector("#sbx-dock .dk-h"); if (!h) return;
+    let b = h.querySelector(".dk-focus");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "dk-focus"; h.appendChild(b);
+      b.onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(AT_FOCUS, atFocusOn() ? "0" : "1"); } catch (_) {} mountFocus(); if (atFocusOn()) window.scrollTo({ top: 0 }); }; }
+    const t = f ? "✕ Exit focus" : "🎯 Focus";
+    if (b.textContent !== t) { b.textContent = t; b.title = f ? "Bring back the menus, cards and inventory" : "Just the trainer and this panel, like a training app"; }
+  }
   function mountAsst() {
     atStyle();
     const onTrainer = isTrainer(), team = tplanTeam();
     document.getElementById("sbx-tplan-btn")?.remove();   // the old floating button
-    if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); return; }
+    if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); mountFocus(); return; }
     document.getElementById("sbx-dock")?.remove(); document.getElementById("sbx-finish")?.remove(); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-atnotes")?.remove(); document.getElementById("sbx-selbug")?.remove(); tbRemove(); document.getElementById("sbx-tb-tab")?.remove(); AT.sess = null;
     // 📋 Training plan in your club page's header, beside the site's Training button
     const hb = document.querySelector("main .th-btns");
@@ -2572,6 +3033,18 @@ const SBX_MOBILE = true;
 .sbx-gut .clc{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.sbx-gut .ch{font-size:10.5px;font-weight:700;padding:2px 7px;border-radius:999px;background:#1e293b;color:#cbd5e1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .sbx-gut .ch.pro{background:#3b2a05;color:#fde68a}.sbx-gut .ch.hill{background:#3f0d16;color:#fecdd3}.sbx-gut .ch.t{background:#422006;color:#fed7aa}.sbx-gut .ch.win{background:#facc15;color:#1b1300}
 html.sbx-watch #sbx-live,html.sbx-watch #sbx-hillbar{display:none!important}
+#sbx-cchat{position:fixed;text-transform:none;letter-spacing:normal;right:16px;z-index:2147483200;width:min(420px,calc(100vw - 24px));height:min(520px,calc(100vh - 140px));display:flex;flex-direction:column;background:linear-gradient(180deg,#0e1a33,#0a1222);color:#e5e7eb;border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.55),0 0 0 1px #1d4ed8;font:13px/1.4 system-ui,sans-serif;overflow:hidden}
+#sbx-cchat .cc-h{display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(90deg,#1d4ed8,#1e3a8a);flex:none}#sbx-cchat .cc-h b{font-size:14px;color:#fff}
+#sbx-cchat .cc-n{font:800 10.5px/1 system-ui,sans-serif;color:#dbeafe;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:999px}
+#sbx-cchat .cc-go{margin-left:auto;color:#bfdbfe;font-weight:800;font-size:12px;text-decoration:none}#sbx-cchat .cc-x{all:unset;cursor:pointer;color:#bfdbfe;padding:0 4px;font-size:15px}
+#sbx-cchat .cc-l{flex:1;min-height:0;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;overscroll-behavior:contain}
+#sbx-cchat .ccm{padding:6px 9px;border-radius:10px;background:rgba(255,255,255,.05)}#sbx-cchat .ccm-h{display:flex;align-items:baseline;gap:6px}#sbx-cchat .ccm-h b{color:#93c5fd;font-weight:800}#sbx-cchat .ccm-h i{font-style:normal;font-size:10.5px;color:#64748b}
+#sbx-cchat .ccm-b{margin-top:2px;overflow-wrap:anywhere;white-space:pre-wrap}#sbx-cchat .ccd{display:inline-block;padding:4px 9px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:13px}#sbx-cchat .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}#sbx-cchat a.ccd{display:block;text-decoration:none!important;cursor:pointer}#sbx-cchat a.ccd:hover{filter:brightness(1.25)}#sbx-cchat .ccd-s{display:block;font-weight:500;font-size:12.5px;opacity:.85;margin-top:1px}#sbx-cchat .ccm-b a{color:#fde68a;font-weight:700;text-decoration:none}
+#sbx-cchat .cc-e{text-align:center;color:#64748b;padding:30px 0}#sbx-cchat .cc-err{flex:none;color:#fca5a5;font-size:12px;padding:0 12px}#sbx-cchat .cc-err:empty{display:none}
+#sbx-cchat .cc-f{flex:none;display:flex;align-items:center;gap:6px;padding:8px 10px 10px;border-top:1px solid #1e293b}
+#sbx-cchat .cc-h,#sbx-cchat .cc-n,#sbx-cchat .cc-l,#sbx-cchat .cc-l *{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:normal;text-transform:none}#sbx-cchat .cc-l{display:flex;font-size:14.5px;line-height:1.45;font-weight:400;color:#f1f5f9;gap:8px}#sbx-cchat .ccm{padding:8px 11px}#sbx-cchat .ccm-h b{font-size:13.5px;font-weight:800;color:#93c5fd}#sbx-cchat .ccm-h i{font-size:11px;font-style:normal;font-weight:500;color:#94a3b8}#sbx-cchat .ccm-b{font-size:14.5px;font-weight:400;color:#f1f5f9}#sbx-cchat .ccd{font-size:13.5px}
+#sbx-cchat .cc-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1e3a8a;background:#0b1220;color:#fff;font:14px system-ui,sans-serif;outline:none}#sbx-cchat .cc-in:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+#sbx-cchat .cc-c{font-size:10.5px;color:#64748b;width:22px;text-align:right}#sbx-cchat .cc-f button{all:unset;cursor:pointer;padding:9px 14px;border-radius:999px;background:#3b82f6;color:#fff;font:900 13px/1 system-ui,sans-serif}#sbx-cchat .cc-f button:disabled{opacity:.5}
 html.sbx-wdash #sbx-radio-launch,html.sbx-wdash #sbx-skin-launch,html.sbx-wdash #tk-launch,html.sbx-wdash #tk-qthis,html.sbx-wdash #sbx-set-launch,html.sbx-wdash .stage-wrap #rv-share{display:none!important}
 #sbx-cast.jumbo .jt-wing > *{zoom:var(--jbz,1)}
 .sbx-dash #sbx-ch{border-top:3px solid #22c55e;display:flex;flex-direction:column;background:radial-gradient(120% 40% at 0% 100%,rgba(34,197,94,.12),transparent 60%),linear-gradient(180deg,#071a12,#0a1016)!important;overflow:hidden!important}
@@ -2584,6 +3057,9 @@ html.sbx-wdash:not(.sbx-chfield) #lchat,html.sbx-wdash:not(.sbx-chfield) #lchat-
 .sbx-gut .ch-e{text-align:center;padding:20px 6px}.sbx-gut .ch-msg{flex:none;font-size:12px;color:#94a3b8;padding:8px;border-radius:10px;background:rgba(255,255,255,.05);margin-top:6px}
 .sbx-gut .chf{flex:none;display:flex;gap:6px;margin-top:6px}.sbx-gut .chf-in{flex:1;min-width:0;padding:9px 12px;border-radius:999px;border:1px solid #1f3a2c;background:#0b1712;color:#fff;font:14px system-ui,sans-serif;outline:none}.sbx-gut .chf-in:focus{border-color:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.2)}
 .sbx-gut .chf button{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;background:#22c55e;color:#052e16;font:900 13px/1 system-ui,sans-serif}
+.sbx-gut .ch-sw{display:inline-flex;flex:none;padding:2px;border-radius:999px;background:#0b1712;box-shadow:inset 0 0 0 1px #1f3a2c}.sbx-gut .ch-sw button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;letter-spacing:0;text-transform:none;padding:5px 9px;border-radius:999px;color:#86efac;white-space:nowrap}.sbx-gut .ch-sw button.on{background:#22c55e;color:#052e16}.sbx-gut .ch-sw button[data-chm=comm].on{background:#3b82f6;color:#fff}
+.sbx-gut .chf[data-comm] button{background:#3b82f6;color:#fff}.sbx-gut .chf[data-comm] .chf-in{border-color:#1e3a8a;background:#0b1220}.sbx-gut .ch-err{flex:none;color:#fca5a5;font-size:12px}.sbx-gut .ch-err:empty{display:none}
+.sbx-gut .ccd{display:inline-block;padding:3px 8px;border-radius:8px;background:rgba(250,204,21,.10);border:1px solid rgba(250,204,21,.3);color:#fde68a;font-weight:700;font-size:12.5px}.sbx-gut .ccd.open{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.45);color:#bbf7d0}.sbx-gut a.ccd{display:block;text-decoration:none!important;cursor:pointer}.sbx-gut a.ccd:hover{filter:brightness(1.25)}.sbx-gut .ccd-s{display:block;font-weight:500;font-size:11.5px;opacity:.85}.sbx-gut .chl a{color:#fde68a;font-weight:700;text-decoration:none}
 .sbx-dash .wt-n button[data-unread]:not([data-unread=""])::after{content:attr(data-unread);margin-left:5px;font-size:10px;padding:1px 6px;border-radius:999px;background:#ef4444;color:#fff}
 html.sbx-wdash .stage-wrap #live-badge{position:absolute!important;left:calc(var(--sbx-picl,0px) + 12px)!important;right:auto!important;top:auto!important;bottom:14px!important;transform:none!important;z-index:25!important;margin:0!important}
 #sbx-wl-btn{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483000;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 7px;border:0;border-radius:0 12px 12px 0;background:linear-gradient(180deg,#ffd24d,#f59e0b);color:#1b1300;font:900 11px/1 system-ui,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(255,255,255,.25) inset;animation:wlGlow 2.6s ease-in-out infinite}
@@ -2624,6 +3100,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash #sbx-hl{border-top:3px solid #e11d48;background:repeating-linear-gradient(-45deg,rgba(225,29,72,.06) 0 6px,transparent 6px 14px),linear-gradient(180deg,#24090f,#0d0b12)!important}
 .sbx-dash #sbx-cl{border-top:3px solid #14b8a6;background:radial-gradient(rgba(94,234,212,.07) 1px,transparent 1.5px) 0 0/12px 12px,linear-gradient(180deg,#062120,#0a1118)!important}
 .sbx-dash #sbx-lg-sc h4,.sbx-dash #sbx-lg-sc h4 *{color:#93c5fd}.sbx-dash #sbx-lg h4,.sbx-dash #sbx-lg h4 span{color:#fcd34d}.sbx-dash #sbx-hl h4,.sbx-dash #sbx-hl h4 span{color:#fda4af}.sbx-dash #sbx-cl h4{color:#5eead4}
+.sbx-gut .sc-cards{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.sbx-gut .sc-c{background:rgba(255,255,255,.04);border:1px solid #1e2a44;border-radius:10px;padding:6px 9px 7px}
+.sbx-gut .sc-c.tg{border-color:rgba(250,204,21,.45)}
+.sbx-gut .sc-h{display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:10.5px;color:#64748b;min-width:0}
+.sbx-gut .sc-h i{margin-left:auto;font-style:normal;white-space:nowrap}
+.sbx-gut .sc-k{font:900 9.5px system-ui,sans-serif;letter-spacing:.5px;color:#93c5fd;background:rgba(59,130,246,.15);padding:1px 6px;border-radius:5px}
+.sbx-gut .sc-tag{font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.07);padding:1px 6px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sbx-gut .sc-tn{font-weight:800;color:#fde68a!important;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.sbx-gut .sc-r{display:flex;align-items:center;gap:8px;font-size:12.5px;line-height:1.5;color:#94a3b8}
+.sbx-gut .sc-r .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbx-gut .sc-r .n a{color:inherit!important;text-decoration:none}
+.sbx-gut .sc-r b{flex:none;font:800 13px ui-monospace,monospace;min-width:18px;text-align:right}
+.sbx-gut .sc-r.w{color:#f8fafc;font-weight:800}.sbx-gut .sc-r.w b{color:#facc15}
 .sbx-gut table.sc-t tr.why td{padding:0 4px 5px!important;border-bottom:1px solid #16213a;font-size:10px;color:#64748b}.sbx-gut tr.why span{font-weight:800;color:#cbd5e1;background:rgba(255,255,255,.06);padding:1px 6px;border-radius:999px}.sbx-gut tr.why i{font-style:normal;margin-left:4px}
 .sbx-gut table.sc-t tr:not(.why):not(.tgb) td{border-bottom:0;padding-top:5px}
 .sbx-dash #sbx-tr{border-top:3px solid #8b5cf6;background:radial-gradient(120% 50% at 100% 0%,rgba(139,92,246,.14),transparent 60%),repeating-linear-gradient(45deg,rgba(196,181,253,.035) 0 1px,transparent 1px 10px),linear-gradient(180deg,#160f2e,#0b0c18)!important}
@@ -2945,6 +3433,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    const chm = e.target.closest("[data-chm]");
+    if (chm) { e.preventDefault(); try { localStorage.setItem("sbx-wch-mode", chm.dataset.chm); } catch (_) {} const box = document.getElementById("sbx-ch"); if (box) { box.innerHTML = chShell(); chPaint(); } return; }
     if (e.target.closest("[data-chfld]")) { e.preventDefault(); try { localStorage.setItem("sbx-chat-field", chField() ? "0" : "1"); } catch (_) {} document.documentElement.classList.toggle("sbx-chfield", chField()); wingsRepaint("wl"); return; }
     const wt = e.target.closest("[data-wtab]"); if (wt) { e.preventDefault(); const [sd, j] = wt.dataset.wtab.split(":"); ROT["w" + sd] = +j; ROT.hold["w" + sd] = Date.now(); wingsRepaint("w" + sd); return; }
     const pl = e.target.closest("[data-cplace]"); if (pl) { castSetPlace(pl.dataset.cplace); if (CAST) { CAST.sig = ""; castPaint(); } return; }
@@ -3002,7 +3492,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   setInterval(() => { if (onWatch()) chPoll(); }, 5000);
   const chatOn = () => !!document.getElementById("lchat");
-  const wpanOf = (side) => side === "r" && chatOn() ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  const wpanOf = (side) => side === "r" && (chatOn() || on("cchat")) ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  // ⚾ Game chat or 🌐 Community chat in the wing's Chat tab (remembered). No game chat on the page = Community.
+  const chMode = () => { if (!chatOn()) return "comm"; if (!on("cchat")) return "game"; try { return localStorage.getItem("sbx-wch-mode") === "comm" ? "comm" : "game"; } catch (_) { return "game"; } };
+  const ccWing = () => onWatch() && on("cchat") && chMode() === "comm";
   // SmallBall pins its chat to a box wider than the player, so the right wing would cover it. In the Full layout the
   // kit measures where that box really is and keeps the chat inside the park's right edge, with the 💬 button
   // beside the Send box. Leaving Full hands both back to SmallBall's own spots.
@@ -3037,7 +3530,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const form = document.querySelector("#lchat .lc-form"), msg = document.querySelector("#lchat .lc-msg");
     const canSend = form && !form.hidden && getComputedStyle(form).display !== "none";
     const fld = chField();
-    return `<h4><span class="ch-t">💬 Chat</span><span class="ch-n" id="sbx-ch-n"></span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
+    const md = chMode(), sw = chatOn() && on("cchat") ? `<span class="ch-sw"><button type="button" data-chm="game" class="${md === "game" ? "on" : ""}" title="This game's chat">⚾ Game</button><button type="button" data-chm="comm" class="${md === "comm" ? "on" : ""}" title="SmallBall's Community chat (the Community page)">🌐 Community</button></span>` : `<span class="ch-t">${md === "comm" ? "🌐 Community" : "💬 Chat"}</span>`;
+    if (md === "comm") { setTimeout(() => ccPoll(true), 0); return `<h4>${sw}<span class="ch-n" id="sbx-ch-n"></span></h4><div class="ch-l" id="sbx-ch-l"></div><div class="ch-err" id="sbx-ch-err"></div><form class="chf" data-comm><input class="chf-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`; }
+    return `<h4>${sw}<span class="ch-n" id="sbx-ch-n"></span><button type="button" class="ch-fld ${fld ? "on" : ""}" data-chfld title="Also show the chat bubbles on the field">🎈 On field: ${fld ? "on" : "off"}</button></h4><div class="ch-l" id="sbx-ch-l"></div>` +
       (canSend || !msg || !msg.textContent.trim() ? `<form class="chf"><input class="chf-in" maxlength="280" placeholder="Say something to everyone watching" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form>`
         : `<div class="ch-msg">${esc(msg.textContent.trim())}</div>`);
   }
@@ -3045,6 +3540,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const L = document.getElementById("sbx-ch-l");
     document.querySelectorAll('.sbx-dash [data-wtab^="r:"]').forEach((b) => { if (/💬/.test(b.textContent)) b.dataset.unread = CHAT.unread ? String(Math.min(99, CHAT.unread)) : ""; });
     if (!L) return;
+    if (chMode() === "comm") {
+      const st = L.scrollHeight - L.scrollTop - L.clientHeight < 40, cl = [...CC.msgs.values()].sort((a, b) => a.message_id - b.message_id).slice(-200);
+      const day = Date.now() - 864e5, ppl = new Set(cl.filter((m) => Date.parse(m.created_at) > day).map((m) => m.account_id)), N = document.getElementById("sbx-ch-n");
+      if (N) { N.textContent = ppl.size ? `👥 ${ppl.size} today` : ""; N.title = "Different people who posted in the Community chat in the last 24 hours"; }
+      L.innerHTML = cl.length ? cl.map((m) => `<div class="chl"><b style="color:#93c5fd">${esc(m.nick || "")}</b> ${ccBody(m.body || "")}<i>${esc(new Date(m.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}</i></div>`).join("")
+        : `<div class="muted ch-e">${CC.first ? "Loading the Community chat…" : "No messages yet."}</div>`;
+      const E = document.getElementById("sbx-ch-err"); if (E) E.textContent = CC.err || "";
+      const ci = document.querySelector("#sbx-ch .chf-in"); if (ci && CC.draft && !ci.value) ci.value = CC.draft;
+      if (st || L.dataset.cc !== "1") { L.scrollTop = L.scrollHeight; L.dataset.cc = "1"; }
+      return;
+    }
     const stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40, list = [...CHAT.msgs.values()].sort((a, b) => (a.n || 0) - (b.n || 0)).slice(-200);
     // 👥 who's talking: different people who posted in the last 10 minutes, and everyone who has posted this game
     const who = (m) => m.account_id || m.name, all = new Set([...CHAT.msgs.values()].map(who)), cut = Date.now() - 10 * 60000;
@@ -3055,12 +3561,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const inp = document.querySelector("#sbx-ch .chf-in"); if (inp && CHAT.draft && !inp.value) inp.value = CHAT.draft;
     if (stick) L.scrollTop = L.scrollHeight;
   }
-  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) CHAT.draft = e.target.value; }, true);
+  document.addEventListener("input", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) { if (chMode() === "comm") CC.draft = e.target.value; else CHAT.draft = e.target.value; } }, true);
   document.addEventListener("keydown", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) e.stopPropagation(); }, true);
   document.addEventListener("keyup", (e) => { if (e.target.closest && e.target.closest("#sbx-ch .chf-in")) e.stopPropagation(); }, true);
   document.addEventListener("submit", (e) => {
     const f = e.target.closest && e.target.closest("#sbx-ch .chf"); if (!f) return;
     e.preventDefault(); const inp = f.querySelector(".chf-in"), text = (inp.value || "").trim(); if (!text) return;
+    if (f.hasAttribute("data-comm")) { ccSend(text).then((ok) => { if (ok) { inp.value = ""; CC.draft = ""; } chPaint(); }); return; }
     const sf = document.querySelector("#lchat .lc-form"), si = sf && sf.querySelector(".lc-in"); if (!sf || !si) return;
     si.value = text; si.dispatchEvent(new Event("input", { bubbles: true }));
     if (sf.requestSubmit) sf.requestSubmit(); else sf.querySelector("button")?.click();
@@ -3345,10 +3852,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return { x, T, s, tag }; }).filter((r) => r.s > 0);
     rated.sort((p, q) => q.s - p.s || String(q.x.finished_at).localeCompare(String(p.x.finished_at)));
     const show = rated.slice(0, 10).sort((p, q) => String(q.x.finished_at).localeCompare(String(p.x.finished_at)));
-    return tourOnAir() + `<h4>📰 Scores that matter to you</h4>` + (show.length ? `<table class="lg-t sc-t">${show.map(({ x, T, tag }) => { const aw = x.away_runs > x.home_runs;
-      const row = `<tr class="${T ? "tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><td class="lg-k">${T ? T.icon : x.kind === "pro" ? "PRO" : "BIG"}</td><td class="${aw ? "w" : ""}">${teamA(x.away_team_id, x.away_name)}</td><td class="lg-sc">${x.away_runs}</td><td class="lg-sc">${x.home_runs}</td><td class="${aw ? "" : "w"}">${teamA(x.home_team_id, x.home_name)}</td></tr>`;
-      return T ? row + `<tr class="tgb" style="${tStyle(T)}"><td colspan="5"><a href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(T.name)}${T.lbl ? " · " + esc(T.lbl) : ""}</a></td></tr>`
-        : row + `<tr class="why"><td></td><td colspan="4"><span>${tag}</span> <i>${esc(new Date(x.finished_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</i></td></tr>`; }).join("")}</table><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
+    return tourOnAir() + `<h4>📰 Scores that matter to you</h4>` + (show.length ? `<div class="sc-cards">${show.map(({ x, T, tag }) => { const aw = x.away_runs > x.home_runs, when = esc(new Date(x.finished_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
+      const head = T ? `<a class="sc-tn" href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(String(T.name).replace(/^SBTC\s+/i, ""))}${T.lbl ? " · " + esc(T.lbl) : ""}</a>` : `<span class="sc-k">${x.kind === "pro" ? "PRO" : "BIG"}</span>${tag ? `<span class="sc-tag">${tag}</span>` : ""}`;
+      return `<div class="sc-c${T ? " tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><div class="sc-h">${head}<i>${when}</i></div>` +
+        `<div class="sc-r${aw ? " w" : ""}"><span class="n">${teamA(x.away_team_id, x.away_name)}</span><b>${x.away_runs}</b></div>` +
+        `<div class="sc-r${aw ? "" : " w"}"><span class="n">${teamA(x.home_team_id, x.home_name)}</span><b>${x.home_runs}</b></div></div>`; }).join("")}</div><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
       : `<div class="muted">${LG.at ? "No finals from your corner of SmallBall in the last stretch." : "Loading scores…"}</div>`);
   }
   function lgHtml() {
@@ -3563,6 +4071,20 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
   }
   const atSpotWord = (spot, out) => out && out.sat ? "the rest area" : out && out.spot === "BOX" ? "the batter's box" : out && out.spot === "DECK" ? "on deck" : (AT_SPOTS[spot] ? AT_SPOTS[spot][2].replace(/^\S+ /, "") : spot);
+  // 📌 Pins (Asst. Trainer): a pinned man stays put when you drop a magnet. The list lives in this tab's
+  // sessionStorage, where the kit's helper inside the trainer reads it.
+  const AT_PINS = "sbx-at-pins";
+  const atPins = () => { try { return new Set((JSON.parse(sessionStorage.getItem(AT_PINS) || "[]") || []).map(String)); } catch (_) { return new Set(); } };
+  function atPinToggle(pid, name) {
+    const s = atPins(), k = String(pid); if (!k || k === "undefined") return;
+    const on2 = !s.has(k); if (on2) s.add(k); else s.delete(k);
+    try { sessionStorage.setItem(AT_PINS, JSON.stringify([...s])); } catch (_) {}
+    atToast(on2 ? "📌 " + (name || "He") + " is pinned: a magnet won't move him. Tap 📌 again to unpin." : "📍 " + (name || "He") + " is unpinned.");
+    document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; });
+    const card = document.querySelector("[data-selpl]"); if (card) { const h = card.closest("[data-sig]"); if (h) h.dataset.sig = ""; }
+    atRedraw();
+  }
+  function atPinClear() { try { sessionStorage.removeItem(AT_PINS); } catch (_) {} atToast("📍 All pins cleared."); document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; }); atRedraw(); }
   async function atSendTo(name, spot, pid) {
     if (AT.sending) return; AT.sending = true;
     try {
@@ -3611,7 +4133,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const out = await atAsk({ sbxAt: "restall" }, 4000);
       if (!out) atToast("The trainer didn't answer. Reload the trainer (and the kit in chrome://extensions) and try again.");
       else if (!out.ok) atToast(out.msg || "SmallBall wouldn't move them.");
-      else atToast(out.n ? "😴 Sent " + out.n + " men to the rest area" + (out.left ? " (" + out.left + " stayed put)" : "") + ". Finish training can put your lineup back." : out.msg || "Everyone's already resting.");
+      else atToast(out.n ? "😴 Sent " + out.n + " men to the rest area" + (out.pinned ? " (📌 " + out.pinned + " pinned stayed)" : out.left ? " (" + out.left + " stayed put)" : "") + ". Finish training can put your lineup back." : out.msg || "Everyone's already resting.");
     } finally { AT.sending = false; setTimeout(atRedraw, 600); }
   }
   async function atSelectInTrainer(name, from, pid) {
@@ -3635,6 +4157,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     fire("pointerdown", hit.x, hit.y + 6); fire("pointerup", hit.x, hit.y + 6); window.dispatchEvent(new PointerEvent("pointerup", { clientX: hit.x, clientY: hit.y + 6, bubbles: true }));
     if (from) { from.classList.add("tapped"); setTimeout(() => from.classList.remove("tapped"), 700); }
   }
+  // 😴 Start each practice with everyone resting: when Practice opens in the trainer, the same tap as "Send all to rest
+  // area", once per practice. It waits for the trainer to say it's ready, and never moves anyone after that.
+  (function atRestWatch() {
+    if (!isTrainer()) return;
+    let wasReady = false, busy = false;
+    setInterval(async () => {
+      if (busy || document.hidden) return; busy = true;
+      try {
+        const r = await atAsk({ sbxAt: "ready" }, 1500), ready = !!(r && r.ok);
+        if (ready && !wasReady && atRestFirst()) {
+          const out = await atAsk({ sbxAt: "restall" }, 4000);
+          if (out && out.ok && out.n) atToast("😴 Everyone starts in the rest area (" + out.n + " men). Turn this off in ⚙️ Settings → Options → Asst. Trainer.");
+        }
+        if (r) wasReady = ready;   // no answer (old helper): try again next time
+      } finally { busy = false; }
+    }, 1500);
+  })();
   function atToast(msg) {
     let t = document.getElementById("sbx-at-toast"); if (!t) { t = document.createElement("div"); t.id = "sbx-at-toast"; document.body.appendChild(t); }
     t.textContent = msg; t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483600;background:#0f1b33;color:#f4ebd9;padding:10px 16px;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.5);font:13px system-ui,sans-serif";
@@ -3643,7 +4182,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📌 The player card can float (drag it anywhere) or sit pinned beside the trainer's stadium scoreboard, like SmallCast.
   const AT_SELPL = "sbx-at-selpl";
   // With the side rails on, the card starts pinned to the board (floating, it would sit on the right rail).
-  const atSelPl = () => { try { const v = localStorage.getItem(AT_SELPL); return v === "board" || v === "float" ? v : on("trails") ? "board" : "float"; } catch (_) { return "float"; } };
+  const atSelPl = () => { if (MOBILE) return "inline"; try { const v = localStorage.getItem(AT_SELPL); return v === "board" || v === "float" ? v : on("trails") ? "board" : "float"; } catch (_) { return "float"; } };
   function atPinSel(el) {
     const board = document.querySelector(".stage-wrap .sb"), sw = board && board.closest(".stage-wrap");
     if (!board || !sw) return false;
@@ -3658,8 +4197,40 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (el.dataset.bst !== st) { el.dataset.bst = st; el.style.cssText = st; }
     return true;
   }
+  // 📱 Phones: the man you tapped gets a Send-to bar at the bottom: one tap moves him (rest, bat, any position), no dragging on a small field
+  function atSendBar(p, skills, spent) {
+    let b = document.getElementById("sbx-sendbar");
+    if (!p) { b?.remove(); document.documentElement.classList.remove("sbx-send-on"); return; }
+    if (!b) { b = document.createElement("div"); b.id = "sbx-sendbar";
+      // Taps are handled on pointerup too: the trainer swallows touches (no click ever comes on some phones),
+      // and the game never sees a touch that starts on the panel, so it can't drop the man you picked.
+      for (const ty of ["pointerdown", "touchstart", "mousedown"]) b.addEventListener(ty, (e) => e.stopPropagation());
+      const tap = (e) => {
+        if (e.type === "pointerup" && e.button > 0) return;
+        if (Date.now() - (b._tapAt || 0) < 500) { e.preventDefault(); return; } b._tapAt = Date.now();
+        const s = e.target.closest("[data-sbs]");
+        if (s) { atSendTo(b._p.name, s.dataset.sbs, b._p.player_id); s.classList.add("ok"); setTimeout(() => s.classList.remove("ok"), 700); return; }
+        if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; atSendBar(null); return; }
+        b._tapAt = 0;
+      };
+      b.addEventListener("pointerup", tap); b.addEventListener("click", tap); }
+    // right under the field, above the Asst. Trainer panel
+    const dk = document.getElementById("sbx-dock"), main = document.querySelector(".wrap .main"), sc = main && main.querySelector(":scope > .stage-col");
+    if (dk && dk.parentNode) { if (b.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", b); } else if (sc) { if (b.previousElementSibling !== sc) sc.insertAdjacentElement("afterend", b); } else if (!b.isConnected) document.body.appendChild(b);
+    b._p = p; document.documentElement.classList.add("sbx-send-on");
+    const pos = String(p.position || ""), SH = { Pitching: "Pitch", Catching: "Catch", Throwing: "Throw", Running: "Run", "Bat Skill": "Bat", "Bat Power": "Power", "Bat Contact": "Contact" };
+    const sk = (skills || []).map((x) => '<span class="' + (x.lo ? "lo" : "") + '" title="' + esc(x.nm) + '"><i>' + esc(SH[x.nm] || String(x.nm).slice(0, 5)) + "</i>" + x.v + (x.g ? "<em>+" + x.g + "</em>" : "") + "</span>").join("");
+    const key = p.player_id + "|" + pos + "|" + Math.round(+p.tp || 0) + "|" + sk;
+    if (b.dataset.k === key) return; b.dataset.k = key;
+    const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
+    b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span><button type="button" data-sbx-x title="Close">✕</button></div>' + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
+      ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>";
+  }
   function mountSelBug(team, c, roster, S, plan, selP) {
     let el = document.getElementById("sbx-selbug");
+    if (MOBILE) { el?.remove(); if (!selP || AT.selHidden === selP.player_id) { atSendBar(null); return; }
+      const b0 = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, mine0 = atSkillsFor(selP), low0 = mine0.length ? Math.min.apply(null, mine0.map((x) => x.v)) : -1;
+      atSendBar(selP, mine0.map((x) => ({ nm: x.nm, v: x.v, g: Math.max(0, x.v - b0.s[x.i]), lo: x.v === low0 })), Math.max(0, Math.round(b0.tp - (+selP.tp || 0)))); return; }
     if (!selP || AT.selHidden === selP.player_id) { el?.remove(); return; }
     const spl = atSelPl();
     if (el && el.dataset.spl !== spl) { el.remove(); el = null; }
@@ -3670,8 +4241,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         let P = null; try { P = JSON.parse(localStorage.getItem(AT_SELPOS) || "null"); } catch (_) {}
         if (P && P.x < innerWidth - 120 && P.y < innerHeight - 50) { el.style.left = P.x + "px"; el.style.top = P.y + "px"; el.style.right = "auto"; }
         document.body.appendChild(el);
-      } else { el.dataset.pl = "pin"; el.classList.add("pin"); }
+      } else if (spl === "inline") { el.dataset.pl = "inline"; el.classList.add("inl"); }
+      else { el.dataset.pl = "pin"; el.classList.add("pin"); }
     }
+    // 📱 Phone: the man you tapped shows as a card in the page, right above the Asst. Trainer panel
+    if (spl === "inline") atSendBar(selP);
+    if (spl === "inline") { const dk = document.getElementById("sbx-dock"), mn = document.querySelector(".wrap .main"); if (dk && dk.parentNode) { if (el.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", el); } else if (mn && el.previousElementSibling !== mn) mn.insertAdjacentElement("afterend", el); }
     if (spl === "board" && !atPinSel(el)) { if (el.parentNode !== document.body) { el.style.cssText = ""; el.dataset.bst = ""; document.body.appendChild(el); } }
     const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, Pl = plan[selP.player_id] || {}, f = Pl.focus || [], bud = Pl.budget || {};
     const mine = atSkillsFor(selP), low = Math.min.apply(null, mine.map((x) => x.v)), tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
@@ -3680,15 +4255,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const rows = mine.map((x) => { const g = Math.max(0, x.v - b.s[x.i]); gsum += g; const B = +bud[x.k], used = tot.a[x.i];
       return '<div class="sr' + (x.v === low ? " lo" : "") + (f.includes(x.k) ? " pl" : "") + '"><span class="nm">' + (f.includes(x.k) ? "🎯 " : "") + x.nm + '</span><span class="bar"><i style="width:' + Math.max(2, Math.min(100, x.v)) + '%"></i></span><b>' + x.v + "</b><em>" + (g ? "+" + g : "") + "</em></div>" +
         (B ? '<div class="tg">' + used + " / " + B + " TP planned" + (used >= B ? " ✓" : "") + "</div>" : ""); }).join("");
-    const sig = selP.player_id + "|" + c.at + "|" + JSON.stringify(Pl) + "|" + atEv.length + "|" + spl;
+    const sig = selP.player_id + "|" + c.at + "|" + JSON.stringify(Pl) + "|" + atEv.length + "|" + spl + "|" + [...atPins()].join(",");
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = '<div class="bg-h"><b>🎯 ' + esc(selP.name) + badges(team, selP, roster) + '</b><i>' + esc(selP.position || "bench") + '</i><button type="button" class="pinb" data-selpl="' + (spl === "board" ? "float" : "board") + '" title="' + (spl === "board" ? "Float this card (drag it anywhere)" : "Pin this card beside the scoreboard") + '">' + (spl === "board" ? "🪟" : "📌") + '</button><button type="button" class="x" title="Hide until you click another man">✕</button></div>' +
       '<div class="nums"><span><b>' + tp + "</b> TP left</span><span>" + (sp ? '<b class="r">−' + sp + "</b> spent" : "no TP spent yet") + "</span><span>" + (gsum ? '<b class="g">+' + gsum + "</b> gained" : "no gains yet") + "</span></div>" + '<div class="tpl">' + tpBar(tp) + "</div>" + rows +
-      '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + "</div>" +
+      '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + '<button type="button" data-atpin title="' + (atPins().has(String(selP.player_id)) ? "Unpin him" : "Pin him: a magnet won't move him") + '"' + (atPins().has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + ">📌 " + (atPins().has(String(selP.player_id)) ? "Pinned" : "Pin") + "</button></div>" +
       '<div class="ft">Session since ' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (low >= 0 ? " · amber = his weakest skill" : "") + "</div>";
     el.querySelector(".x").onclick = () => { AT.selHidden = selP.player_id; el.remove(); };
     el.querySelector("[data-selpl]").onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(AT_SELPL, e.currentTarget.dataset.selpl); } catch (_) {} el.remove(); atRedraw(); };
     el.querySelectorAll("[data-send]").forEach((b) => (b.onclick = () => atSendTo(selP.name, b.dataset.send, selP.player_id)));
+    const pb = el.querySelector("[data-atpin]"); if (pb) pb.onclick = () => { el.dataset.sig = ""; atPinToggle(selP.player_id, selP.name); };
   }
   // 🧢 Side rails on the trainer: the black bars beside the field become controls. Left: your lineup (tap a man to
   // pick him up in the trainer). Right: the spots on the field (tap one to send the man you picked there), each with
@@ -3730,6 +4306,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       R.addEventListener("click", (e) => {
         const t = e.target.closest("[data-rtog]"); if (t) { try { localStorage.setItem(AT_RAILS, t.dataset.rtog); } catch (_) {} L.dataset.sig = ""; atRedraw(); return; }
         if (e.target.closest("[data-rall]")) { atRestAll(); return; }
+        if (e.target.closest("[data-rpin]")) { if (AT.railSel) atPinToggle(AT.railSel.player_id, AT.railSel.name); return; }
+        if (e.target.closest("[data-rpinx]")) { atPinClear(); return; }
         const b = e.target.closest("[data-rsend]"); if (!b) return;
         if (!AT.railSel) { atToast("Tap a man first (left rail, or on the field)."); return; }
         atSendTo(AT.railSel.name, b.dataset.rsend, AT.railSel.player_id);
@@ -3741,12 +4319,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     AT.railSel = selP || null;
     const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
-    const sig = [hidden, selP ? selP.player_id : "", roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(",")].join("|");
+    const pins = atPins(), sig = [hidden, selP ? selP.player_id : "", roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...pins].join(",")].join("|");
     if (L.dataset.sig !== sig) {
       L.dataset.sig = sig;
       const man = (p, n) => { const tp = Math.round(+p.tp || 0), b = S && S.base[p.player_id], sp = b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0;
         return '<button type="button" class="rm' + (selP && selP.player_id === p.player_id ? " sel" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="Pick up ' + esc(p.name) + ' in the trainer">' +
-          '<span class="no">' + (n || "") + '</span><span class="nm">' + esc(atShort(p.name)) + badges(team, p, roster) + '</span><span class="ps">' + esc(p.position || "") + '</span><span class="tp">' + tp + (sp ? '<i>−' + sp + "</i>" : "") + "</span></button>"; };
+          '<span class="no">' + (n || "") + '</span><span class="nm">' + (pins.has(String(p.player_id)) ? "📌 " : "") + esc(atShort(p.name)) + badges(team, p, roster) + '</span><span class="ps">' + esc(p.position || "") + '</span><span class="tp">' + tp + (sp ? '<i>−' + sp + "</i>" : "") + "</span></button>"; };
       L.innerHTML = hidden ? '<button type="button" class="rh" data-rtog="1" title="Show the side rails">🧢 ▸</button>' :
         '<div class="rt">🧢 Lineup <button type="button" data-rtog="0" title="Hide the side rails">✕</button></div>' + lineup.map((p, i) => man(p, i + 1)).join("") +
         (bench.length ? '<div class="rs">Bench</div>' + bench.map((p) => man(p, "")).join("") : "") + '<div class="rf">TP left · <i>−spent</i> this session</div>';
@@ -3754,7 +4332,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const spot = (k, label) => '<button type="button" class="rp' + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '" title="Send ' + (selP ? esc(selP.name) : "the man you picked") + " to " + label + '"><b>' + label + "</b><span>" + (at[k] ? esc(atShort(at[k].name)) : k === "BOX" ? "bats next" : k === "REST" ? "sit him out" : "open") + "</span></button>";
       R.innerHTML = hidden ? "" : '<div class="rt">📍 Send ' + (selP ? '<b>' + esc(atShort(selP.name)) + "</b>" : "to") + "</div>" + (selP ? "" : '<div class="rn">Tap a man on the left (or on the field) first.</div>') +
         spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") +
-        '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area"><b>😴 All</b><span>everyone rests</span></button>';
+        '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area (pinned men stay)"><b>😴 All</b><span>everyone rests</span></button>' +
+        (selP ? '<button type="button" class="rp" data-rpin="1" title="A pinned man stays put when you drop a magnet"' + (pins.has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + "><b>📌 " + (pins.has(String(selP.player_id)) ? "Pinned" : "Pin") + "</b><span>" + (pins.has(String(selP.player_id)) ? "tap to unpin" : "magnet-proof") + "</span></button>" : "") +
+        (pins.size ? '<button type="button" class="rp" data-rpinx="1" title="Unpin everyone"><b>📍 Clear</b><span>' + pins.size + " pinned</span></button>" : "");
       R.classList.toggle("nosel", !selP);
     }
     R.style.visibility = hidden ? "hidden" : "";
@@ -3950,6 +4530,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const k = a.dataset.tb;
         if (k === "fin") atWrapUp(team);
         else if (k === "restall") atRestAll();
+        else if (k === "pin" && AT.tbSel) { el.dataset.sig = ""; atPinToggle(AT.tbSel.player_id, AT.tbSel.name); }
+        else if (k === "pinx") { el.dataset.sig = ""; atPinClear(); }
         else if (k === "drop") { AT.tbDrop = !AT.tbDrop; el.dataset.sig = ""; atRedraw(); }
         else if (k === "ptag" && AT.tbSel) { ptagSet(team, AT.tbSel.player_id, +a.dataset.v); el.dataset.sig = ""; document.querySelectorAll("#sbx-dock,.sbx-rail,#sbx-selbug").forEach((x) => (x.dataset.sig = "")); atRedraw(); }
         else if (k === "hide") { try { localStorage.setItem(AT_TB, "0"); } catch (_) {} AT.tbDrop = false; tbRemove(); atRedraw(); }
@@ -3966,7 +4548,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tip = tbTip();
     let spent = 0, gains = 0;
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
-    const sig = [selP ? selP.player_id : "", c.at, atEv.length, srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(",")].join("|");
+    const sig = [selP ? selP.player_id : "", c.at, atEv.length, srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
     if (el.dataset.sig !== sig) {
       el.dataset.sig = sig;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
@@ -4008,7 +4590,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const A = '<div class="az"><div class="zh">📋 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
-        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (pinned men stay; Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        (selP ? '<button type="button" class="b' + (atPins().has(String(selP.player_id)) ? " on" : "") + '" data-tb="pin" title="A pinned man stays put when you drop a magnet (double-tap)">📌 ' + (atPins().has(String(selP.player_id)) ? "Pinned: " + esc(atShort(selP.name)) + " (tap to unpin)" : "Pin " + esc(atShort(selP.name)) + " (magnet-proof)") + "</button>" : '<div class="st" style="opacity:.75">📌 Pick a man to pin him (a magnet won\'t move him)</div>') +
+        (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster || roster, srt) + tbLists(team, roster, S);
       el.innerHTML = M + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
@@ -4041,6 +4625,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (tbOn) { }
     else if (floating) { if (el.parentNode !== document.body) document.body.appendChild(el); }
     else if (pl === "above") { if (el.nextElementSibling !== main) main.insertAdjacentElement("beforebegin", el); }
+    else if (MOBILE && main.querySelector(":scope > .stage-col")) {   // 📱 phone: right under the field, with the ticket inventory below the panel
+      const sc = main.querySelector(":scope > .stage-col"), sel = document.getElementById("sbx-selbug") || document.getElementById("sbx-sendbar"), after = sel && sel.parentNode === main && sel.previousElementSibling === sc ? sel : sc;
+      if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el); el.style.gridColumn = "1 / -1"; el.style.width = "auto"; el.style.margin = "12px 0";
+    }
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     const c = PROF[team];
     if (!c) { if (!AT.loading) { AT.loading = true; profileOf(team, 4000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } if (!el.innerHTML) el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span>Reading your club…</span></div>'; return; }
@@ -5148,6 +5736,27 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (el.innerHTML !== txt) el.innerHTML = txt;
   }
   setInterval(paintSeason, 60000);
+  // ⏳ Season countdown pill in SmallBall's header on every page (computer and phone): how long until the season
+  // changes, amber in the last 3 days, red and pulsing in the last day. Tap it for the Season page.
+  function mountSeasonPill() {
+    const H = document.querySelector("header.top .wrap"); let p = document.getElementById("sbx-spill");
+    if (!on("season") || !H || (MOBILE && isTrainer())) { p?.remove(); return; }
+    if ((!SEASON.data || Date.now() - SEASON.at > 600000) && !SEASON.busy) {
+      SEASON.busy = true;
+      getJSON("/season").then((d) => { SEASON.data = d && d.season; SEASON.at = Date.now(); }).catch(() => {}).finally(() => { SEASON.busy = false; });
+    }
+    const s = SEASON.data; if (!s || !s.closes_at) { p?.remove(); return; }
+    const skew = s.server_time ? Date.parse(s.server_time) - SEASON.at : 0, left = Date.parse(s.closes_at) - (Date.now() + skew);
+    const d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 3600e3), m = Math.floor(left % 3600e3 / 60e3);
+    const t = left <= 0 ? "closing" : d ? d + "d " + h + "h" : h + "h " + m + "m", lvl = left < 864e5 ? "hot" : left < 3 * 864e5 ? "warm" : "";
+    if (!p) { p = document.createElement("a"); p.id = "sbx-spill"; p.href = "#/season"; }
+    const mb = document.getElementById("sbx-menubtn");
+    if (MOBILE && mb && mb.parentNode === H) { if (p.nextElementSibling !== mb) H.insertBefore(p, mb); } else if (p.parentNode !== H) H.appendChild(p);
+    const html = "⏳ " + (MOBILE ? "" : esc(s.name || "Season") + " · ") + "<b>" + t + "</b>" + (MOBILE || left <= 0 ? "" : " left");
+    if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
+    if (p.dataset.lvl !== lvl) { p.dataset.lvl = lvl; p.className = lvl; }
+    p.title = (s.name || "Season") + " changes " + new Date(Date.parse(s.closes_at)).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  }
 
   // The squad table: a TP column on your own clubs, and player grade colors on any club.
   const SQ = { busy: false };
@@ -5958,7 +6567,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const b = ev.target.closest("button[data-v]"); if (!b) return;
         ev.stopPropagation();
         try { localStorage.setItem(SQUAD_VIEW, b.dataset.v); } catch (_) {}
-        squadView(t);
+        squadView(t); if (MOBILE) { try { playerCards(t); } catch (_) {} }
       };
     }
     const mineHere = ownIds().has(String((location.hash.match(/^#\/team\/(\d+)/) || [])[1]));
@@ -6013,6 +6622,63 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     goodStats(t, team);
     if (on("hotcold")) hotTags(t, team);
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
+    try { playerCards(t); } catch (e) { console.warn("[Club Kit] player cards", e); }
+  }
+  // 📱 Phone: the squad as player cards (sprite, name, position, stars, the seven skills as colored chips, the key
+  // stats), instead of a table you scroll sideways. 🃏 Cards / 📋 Table switch above it, remembered on this device.
+  const PC_KEY = "sbx-pcards";
+  function playerCards(t) {
+    const host = t.closest(".scroll") || t, want = MOBILE && (() => { try { return localStorage.getItem(PC_KEY) !== "0" && localStorage.getItem("sbx-squad-view") !== "recap"; } catch (_) { return true; } })();
+    let bar = document.getElementById("sbx-pc-bar"), box = document.getElementById("sbx-pcards");
+    const H = document.documentElement;
+    if (!MOBILE) { bar?.remove(); box?.remove(); H.classList.remove("sbx-pc-on"); return; }
+    if (!bar || !bar.isConnected) { bar = document.createElement("div"); bar.id = "sbx-pc-bar"; host.insertAdjacentElement("beforebegin", bar); }
+    const bh = '<button type="button" data-pcm="1" class="' + (want ? "on" : "") + '">🃏 Cards</button><button type="button" data-pcm="0" class="' + (want ? "" : "on") + '">📋 Table</button>';
+    if (bar.dataset.h !== bh) { bar.dataset.h = bh; bar.innerHTML = bh; bar.querySelectorAll("[data-pcm]").forEach((b) => (b.onclick = () => { try { localStorage.setItem(PC_KEY, b.dataset.pcm); } catch (_) {} box && (box.dataset.sig = ""); playerCards(t); })); }
+    H.classList.toggle("sbx-pc-on", !!want);
+    if (!want) { box?.remove(); return; }
+    // the cards follow Skills / Stats / All (Pitching, Compare and the log replace them)
+    let sv = "skills"; try { sv = localStorage.getItem("sbx-squad-view") || "skills"; } catch (_) {}
+    if (!/^(skills|stats|all)$/.test(sv)) { if (box) box.style.display = "none"; return; }
+    if (box && box.style.display === "none") box.style.display = "";
+    const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
+    const ix = (h) => heads.indexOf(h), rows = Array.from(t.querySelectorAll("tbody tr.man"));
+    if (!rows.length) return;
+    const sig = sv + "#" + heads.join("|") + "#" + rows.map((r) => r.textContent).join("|");
+    if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
+    if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+    const cell = (r, h) => { const i = ix(h); return i >= 0 ? r.children[i] : null; }, txt = (r, h) => { const c = cell(r, h); return c ? c.textContent.trim() : ""; };
+    const SK = [["P", "Pitch"], ["C", "Catch"], ["T", "Throw"], ["R", "Run"], ["BS", "Bat skill"], ["BP", "Power"], ["BC", "Contact"]];
+    const bcAt = ix("BC"), ST = sv === "stats" ? heads.filter((h, i) => h && i > Math.max(bcAt, ix("Name")) && !/^(Mood|TP|Overall)$/i.test(h)) : sv === "all" ? ["AVG", "OBP", "HR", "RBI", "E"].filter((h) => ix(h) >= 0) : [];
+    const numv = (r, h) => { const v = parseFloat(txt(r, h).replace(/[^\d.\-]/g, "")); return isFinite(v) ? v : null; };
+    const rng = {}; for (const h of ST) { const vs = rows.map((r) => numv(r, h)).filter((v) => v != null); if (vs.length > 1) rng[h] = [Math.min(...vs), Math.max(...vs)]; }
+    const stc = (r, h) => { const g = rng[h], v = numv(r, h); if (!g || v == null || !(g[1] > g[0])) return ""; let f = (v - g[0]) / (g[1] - g[0]); if (SQC_LOW.has(h)) f = 1 - f; return ' style="color:' + tierColor(Math.max(1, Math.min(10, Math.round(1 + f * 9)))) + '"'; };
+    box.innerHTML = rows.map((r, i) => {
+      const nc = cell(r, "Name"), img = r.querySelector("img.spr"), stars = cell(r, "Overall");
+      const sk = sv === "stats" ? "" : SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
+        return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + h + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
+      const st = ST.map((h) => "<span" + stc(r, h) + "><i>" + esc(h) + "</i> " + esc(txt(r, h)) + "</span>").join("");
+      const mood = txt(r, "Mood");
+      return '<div class="pc-card" data-pcr="' + i + '">' + (img ? '<img class="pc-spr" src="' + esc(img.getAttribute("src") || "") + '" alt="">' : "") +
+        '<div class="pc-main"><div class="pc-top"><b class="pc-nm">' + (nc ? nc.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, "") : "") + '</b></div><div class="pc-sub"><span class="pc-pos">' + esc(txt(r, "Pos") || "bench") + "</span>" +
+        (txt(r, "Bats") && txt(r, "Bats") !== "—" ? "<span>bats " + esc(txt(r, "Bats")) + "</span>" : "") + (stars ? '<span class="pc-ov">' + stars.innerHTML + "</span>" : "") + (mood ? "<span>" + esc(mood) + "</span>" : "") + "</div>" +
+        (sk ? '<div class="pc-sk">' + sk + "</div>" : "") + (st ? '<div class="pc-st' + (sv === "stats" ? " full" : "") + '">' + st + "</div>" : "") + "</div></div>";
+    }).join("");
+    box.querySelectorAll("[data-pcr]").forEach((c) => (c.onclick = (e) => { if (e.target.closest("a,button")) return; const r = rows[+c.dataset.pcr]; const b = r && (r.querySelector("td b") || r); b && b.click(); }));
+  }
+  // 📱 Phone: the recent games table becomes one tidy line per game (result, opponent, when; tags and buttons under it)
+  function phoneTables() {
+    if (!MOBILE) return;
+    if (!document.querySelector("main table.squad")) document.documentElement.classList.remove("sbx-pc-on");
+    document.querySelectorAll("main table:not(.sbx-gtab-chk)").forEach((t) => {
+      t.classList.add("sbx-gtab-chk");
+      const h = Array.from(t.querySelectorAll("thead th")).map((th) => th.textContent.trim());
+      if (h[0] === "Game" && h[1] === "Result" && h[2] === "Opponent") t.classList.add("sbx-gtab");
+    });
+    // short button words so a game's tags and buttons share one line
+    document.querySelectorAll("main table.sbx-gtab td:nth-child(5) .btn:not([data-sbxs])").forEach((b) => { b.dataset.sbxs = "1"; const w = b.textContent.trim(); if (/box score/i.test(w)) b.textContent = "📰 Box"; else if (/^report$/i.test(w)) b.textContent = "📄 Report"; });
+    const nav = document.querySelector("#nav"), on1 = nav && nav.querySelector("a.on");
+    if (on1 && nav.dataset.on !== on1.textContent) { nav.dataset.on = on1.textContent; nav.scrollLeft = Math.max(0, on1.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - nav.clientWidth / 2 + on1.offsetWidth / 2); }
   }
   // 📱 Phone & iPad: SmallBall's own squad table, tuned to scroll: the Name column stays put while the
   // numbers slide under them, the rows are tighter, and the stats join the color-coded star scale: each number is
@@ -6210,27 +6876,85 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 5. Logos: a big one by the club name on its page, plus Add / Change / Remove buttons.
   function ownIds() {
     const sel = document.getElementById("who-team");
-    return new Set(sel ? Array.from(sel.options).map((o) => o.value) : ownCached().map(String));
+    return new Set(sel ? Array.from(sel.options).map((o) => o.value).filter((v) => /^\d+$/.test(v)) : ownCached().map(String));   // not SmallBall's "Make a new team" choice
+  }
+  // 🖼 Logo nudge: now and then, a friendly card asks kit users whose clubs have no shared logo yet to add one and
+  // share it (so every Club Kit user sees it), with a walk-through that points at the right button on each step.
+  // "Maybe later" waits 3 days; "Don't ask again" stops it. Never on the trainer or while watching a game.
+  const NUDGE_KEY = "sbx-logo-nudge", WALK_KEY = "sbx-logo-walk";
+  const nudgeGet = () => { try { return JSON.parse(localStorage.getItem(NUDGE_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const nudgeSet = (o) => { try { localStorage.setItem(NUDGE_KEY, JSON.stringify(Object.assign(nudgeGet(), o))); } catch (_) {} };
+  const walkGet = () => { try { return sessionStorage.getItem(WALK_KEY) || ""; } catch (_) { return ""; } };
+  const walkSet = (id) => { try { if (id) sessionStorage.setItem(WALK_KEY, String(id)); else sessionStorage.removeItem(WALK_KEY); } catch (_) {} };
+  const clubName = (id) => { const sel = document.getElementById("who-team") || document.querySelector("select#team, select[name=team]"); const o = sel && [...sel.options].find((x) => x.value === String(id)); return ((o && o.textContent) || (PROF[id] && PROF[id].data && PROF[id].data.name) || "Club " + id).trim(); };
+  const needLogo = () => [...ownIds()].filter((id) => !SHARED[id] && shareState(id) !== "shared");
+  function logoNudge() {
+    if (!on("logos") || !on("logoshare")) return;
+    logoWalk();
+    if (walkGet() || document.getElementById("sbx-lnudge") || isTrainer() || /[?&](watch|game)=/.test(location.search) || location.pathname !== "/") return;
+    const n = nudgeGet(), now = Date.now();
+    if (n.never || (n.snooze && now < n.snooze)) return;
+    if (!logoNudge.t0) { logoNudge.t0 = now; return; }
+    if (now - logoNudge.t0 < 8000) return;   // let the page settle first
+    const need = needLogo(); if (!need.length || ownIds().size === 0) return;
+    nudgeSet({ snooze: now + 864e5 });   // shown at most once a day even if it's just closed
+    const el = document.createElement("div"); el.id = "sbx-lnudge";
+    el.innerHTML = '<div class="ln-card"><button type="button" class="ln-x" data-ln="later" title="Close">✕</button>' +
+      '<div class="ln-art">🖼️</div><b class="ln-h">Give your club a logo</b>' +
+      '<p>Club Kit users see each other\'s logos next to club names: on scores, standings, the Hill and tournaments. ' + (need.length === ownIds().size ? "None of your clubs have one yet." : need.length + " of your clubs don't have one yet.") + " It takes about a minute.</p>" +
+      '<div class="ln-list">' + need.slice(0, 6).map((id) => '<button type="button" data-lnw="' + id + '"><span>' + esc(clubName(id)) + "</span><em>Walk me through ›</em></button>").join("") + "</div>" +
+      '<div class="ln-foot"><button type="button" data-ln="later">Maybe later</button><button type="button" data-ln="never">Don\'t ask again</button></div></div>';
+    el.addEventListener("click", (e) => {
+      const w = e.target.closest("[data-lnw]"), a = e.target.closest("[data-ln]");
+      if (w) { walkSet(w.dataset.lnw); el.remove(); if (location.hash !== "#/team/" + w.dataset.lnw) location.hash = "#/team/" + w.dataset.lnw; setTimeout(logoWalk, 400); return; }
+      if (a) { if (a.dataset.ln === "never") nudgeSet({ never: true }); else nudgeSet({ snooze: Date.now() + 3 * 864e5 }); el.remove(); return; }
+      if (e.target === el) { nudgeSet({ snooze: Date.now() + 3 * 864e5 }); el.remove(); }
+    });
+    document.body.appendChild(el);
+  }
+  // The walk-through: a tip bubble pointing at "Add logo", then at "📤 Share with everyone", then a thank-you.
+  function logoWalk() {
+    const id = walkGet(); let tip = document.getElementById("sbx-lwalk");
+    document.querySelectorAll(".sbx-lw-glow").forEach((b) => b.classList.remove("sbx-lw-glow"));
+    if (!id) { tip?.remove(); return; }
+    if (!tip) { tip = document.createElement("div"); tip.id = "sbx-lwalk"; document.body.appendChild(tip);
+      tip.addEventListener("click", (e) => { const a = e.target.closest("[data-lwa]"); if (!a) return; const k = a.dataset.lwa;
+        if (k === "stop") { walkSet(""); logoWalk(); }
+        else if (k === "next") { const nx = needLogo().find((x) => x !== id); walkSet(nx || ""); if (nx) location.hash = "#/team/" + nx; logoWalk(); }
+        else if (k === "go") location.hash = "#/team/" + id; }); }
+    const here = location.hash === "#/team/" + id, ctl = document.getElementById("sbx-logo-ctl"), shared = SHARED[id] || shareState(id) === "shared" || /Shared/.test((ctl && ctl.querySelector('[data-act="share"]') || {}).textContent || "");
+    let step, body, btn = null;
+    if (!here || !ctl) { step = 0; body = "Open <b>" + esc(clubName(id)) + "</b>'s page to start."; }
+    else if (!LOGOS[id]) { step = 1; btn = ctl.querySelector('[data-act="set"]'); body = "Tap <b>Add logo</b> (it's glowing) and pick a picture. Square pictures look best; the kit trims and sizes it for you."; }
+    else if (!shared) { step = 2; btn = ctl.querySelector('[data-act="share"]'); body = "Looks great! Now tap <b>📤 Share with everyone</b> so every Club Kit user sees it. (A mod can take down anything that isn't a logo.)"; }
+    else { step = 3; body = "🎉 <b>Shared!</b> Everyone with the Club Kit sees it within the hour. Thanks for helping fill in the logo book."; }
+    if (btn) { btn.classList.add("sbx-lw-glow"); if (!btn.dataset.lwSeen) { btn.dataset.lwSeen = "1"; btn.scrollIntoView({ block: "center", behavior: "smooth" }); } }
+    const more = needLogo().filter((x) => x !== id).length;
+    const html = '<div class="lw-n">' + (step ? "Step " + Math.min(step, 2) + " of 2" : "Logo walk-through") + "</div><div class=\"lw-b\">" + body + '</div><div class="lw-a">' +
+      (step === 0 ? '<button type="button" data-lwa="go">Open it ›</button>' : "") + (step === 3 && more ? '<button type="button" data-lwa="next">Next club ›</button>' : "") +
+      '<button type="button" data-lwa="stop">' + (step === 3 ? "Done" : "Stop") + "</button></div>";
+    if (tip.dataset.h !== html) { tip.dataset.h = html; tip.innerHTML = html; }
   }
   function decorate() {
     // Your club page: a big logo by the club's name, plus Set / Remove buttons.
     const m = location.hash.match(/^#\/team\/(\d+)/);
     const id = m && m[1];
     const h1 = document.querySelector("main h1");
-    if (!id || !h1 || !ownIds().has(id)) { document.getElementById("sbx-logo-ctl")?.remove(); return; }
+    if (!id || !h1 || !ownIds().has(id)) { document.getElementById("sbx-logo-ctl")?.remove(); if (id && h1 && on("logoshare")) otherHead(h1, id); return; }
     const head = h1.querySelector("img.sbx-logo-head");
     if (head && head.dataset.club !== id) head.remove();
-    if (LOGOS[id] && !h1.querySelector("img.sbx-logo-head")) {
+    if (logoSrc(id) && !h1.querySelector("img.sbx-logo-head")) {
       h1.insertAdjacentHTML("afterbegin", logoImg(id, "sbx-logo-head"));
       h1.querySelector("img.sbx-logo-head").dataset.club = id;
     }
     let ctl = document.getElementById("sbx-logo-ctl");
-    if (ctl && ctl.dataset.club !== id + "|" + !!LOGOS[id]) { ctl.remove(); ctl = null; }
+    const ctlKey = id + "|" + !!LOGOS[id] + "|" + shareState(id) + "|" + on("logoshare");
+    if (ctl && ctl.dataset.club !== ctlKey) { ctl.remove(); ctl = null; }
     if (!ctl) {
       ctl = document.createElement("span");
       ctl.id = "sbx-logo-ctl";
-      ctl.dataset.club = id + "|" + !!LOGOS[id];
-      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}`;
+      ctl.dataset.club = ctlKey;
+      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
@@ -6244,6 +6968,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl.querySelector('[data-act="set"]').onclick = () => file.click();
       const del = ctl.querySelector('[data-act="del"]');
       if (del) del.onclick = () => saveLogo(id, null);
+      const shr = ctl.querySelector('[data-act="share"]');
+      if (shr) shr.onclick = async () => {
+        if (shareState(id) === "shared") { shr.textContent = "✅ Everyone sees this logo"; return; }
+        shr.disabled = true; shr.textContent = "Sending…";
+        try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "✅ Shared! Others see it within the hour"; ctl.dataset.club = ""; }
+        catch (e) { shr.disabled = false; shr.textContent = "⚠️ " + e.message; }
+      };
     }
   }
 
@@ -6828,7 +7559,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         }
         continue;
       }
-      if (!m.open) continue;
+      if (!m.open) {
+        // ⏳ Drawn but not open yet (the first wave, or waiting on the clock): keep your card up, it's the moment that matters
+        const side = scr ? ((m.a.clubs || []).some((c) => has(c.id)) ? "A" : (m.z.clubs || []).some((c) => has(c.id)) ? "B" : "") : has(m.a.id) ? "A" : has(m.z.id) ? "B" : "";
+        if (!side) continue;
+        const me = side === "A" ? m.a : m.z, opp = side === "A" ? m.z : m.a, soon = D.start && D.start > Date.now();
+        out.push({ k: t.slug + ":" + m.id, scr, title: icon + " " + D.name + " · " + m.l, sub: "<b>" + esc(String(me.n).replace(/^Team /, "")) + "</b> vs " + esc(String(opp.n).replace(/^Team /, "")) + (!scr && opp.id ? " <code>" + esc(opp.id) + "</code>" : ""),
+          lines: [{ t: "⏳ Your match is set. It opens " + (soon ? "at <b>" + esc(liveWhen(D.start)) + "</b>" : "with the next wave" + (D.wave ? " (every " + D.wave + " minutes)" : "")) + ". Be ready!" }], url: url + (scr ? "#m=" + m.id : "") });
+        continue;
+      }
       const dl = m.dl ? " · play by <b>" + esc(liveWhen(m.dl)) + "</b>" : "";
       if (scr) {
         const A = m.a, B = m.z, side = (A.clubs || []).some((c) => has(c.id)) ? "A" : (B.clubs || []).some((c) => has(c.id)) ? "B" : "";
@@ -6958,6 +7697,1063 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
     return out;
   }
+  // ⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge first, the Ace, the
+  // ladder, challenges, results, Brawl Bucks, the book). One column on phones, two on wide screens. Read-only: the
+  // 🥊 Charge buttons open the Master Form with the charge filled in, like the Hill cards.
+  const HP = { tab: "hill", t: 0, H: null };
+  try { HP.tab = sessionStorage.getItem("sbx-hpage-tab") || "hill"; } catch (_) {}
+  function hpCss() {
+    if (document.getElementById("sbx-hpage-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-hpage-css";
+    st.textContent = `
+#sbx-hpage{position:fixed;inset:0;z-index:2147483200;background:#0b1220;color:#e5e7eb;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;font:14.5px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-align:left}
+#sbx-hpage *{box-sizing:border-box}
+#sbx-hpage a{color:inherit}
+#sbx-hpage .hp-top{position:sticky;top:0;z-index:3;background:linear-gradient(180deg,#14532d,#0f3d22);border-bottom:2px solid #facc15;padding:10px 14px 0}
+#sbx-hpage .hp-in{max-width:1120px;margin:0 auto}
+#sbx-hpage .hp-tt{display:flex;align-items:center;gap:10px}
+#sbx-hpage .hp-tt h1{margin:0;font:900 21px/1.15 system-ui,sans-serif;flex:1;color:#fff}
+#sbx-hpage .hp-tt h1 small{display:block;font:600 12px/1.4 system-ui,sans-serif;opacity:.85;margin-top:2px}
+#sbx-hpage .hp-x{flex:none;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font:700 17px/1 system-ui;cursor:pointer}
+#sbx-hpage .hp-tabs{display:flex;gap:4px;margin-top:10px}
+#sbx-hpage .hp-tabs button{flex:1;max-width:180px;border:0;cursor:pointer;padding:9px 6px;border-radius:10px 10px 0 0;font:800 13.5px system-ui,sans-serif;white-space:nowrap;background:rgba(0,0,0,.25);color:#cbd5e1}
+#sbx-hpage .hp-tabs button.on{background:#0b1220;color:#facc15}
+#sbx-hpage .hp-body{max-width:1120px;margin:0 auto;padding:12px 12px 48px}
+#sbx-hpage .hp-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:0 16px}#sbx-hpage .hp-cols>div{min-width:0}
+@media (min-width:900px){#sbx-hpage .hp-cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}#sbx-hpage .hp-body{padding:16px 20px 56px}}
+#sbx-hpage .hp-card{background:#111a2e;border:1px solid #23304d;border-radius:14px;padding:12px 13px;margin-bottom:12px}
+#sbx-hpage .hp-lbl{font:800 11px system-ui,sans-serif;letter-spacing:.8px;color:#94a3b8;text-transform:uppercase;margin:14px 2px 6px;display:flex;justify-content:space-between;gap:8px}#sbx-hpage .hp-lbl span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+#sbx-hpage .hp-me{border:2px solid #facc15;background:linear-gradient(160deg,#1e293b,#111a2e)}
+#sbx-hpage .hp-me .r{display:flex;align-items:center;gap:12px}
+#sbx-hpage .hp-me .big{font:900 34px/1 system-ui,sans-serif;color:#facc15;min-width:44px}
+#sbx-hpage .hp-me .nm{font-weight:800}
+#sbx-hpage .hp-sub{font-size:12.5px;color:#94a3b8}
+#sbx-hpage .hp-pills{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 2px}
+#sbx-hpage .hp-pill{padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);font:700 12px system-ui,sans-serif}
+#sbx-hpage .hp-tgt{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #23304d}
+#sbx-hpage .hp-tgt .w{flex:1;min-width:0}#sbx-hpage .hp-tgt .w b{display:block}
+#sbx-hpage .hp-btn{display:inline-block;border:0;border-radius:10px;padding:9px 12px;font:800 13.5px system-ui,sans-serif;background:#facc15;color:#1b1300 !important;white-space:nowrap;text-decoration:none;cursor:pointer}
+#sbx-hpage .hp-btn.o{background:transparent;border:1px solid #475569;color:#e5e7eb !important}
+#sbx-hpage .hp-btn.lk{background:#3f3f46;color:#e4e4e7 !important;border:1px dashed #a1a1aa;cursor:not-allowed}
+#sbx-hpage .hp-note{font-size:12px;color:#94a3b8;margin-top:6px}
+#sbx-hpage .hp-msg{padding:6px 0;font-size:13.5px}
+#sbx-hpage .hp-ace{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 15% 20%,#3b2f0b,#111a2e 70%);border-color:#a16207}
+#sbx-hpage .hp-ace .s{font:900 40px/1 serif;color:#facc15}
+#sbx-hpage .hp-ace .st{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;font-size:12.5px;color:#cbd5e1}#sbx-hpage .hp-ace .st i{font-style:normal;color:#facc15;font-weight:800}
+#sbx-hpage .hp-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-top:1px solid #1c2741}
+#sbx-hpage .hp-row:first-child{border-top:0}
+#sbx-hpage .hp-rk{width:30px;flex:none;text-align:center;font:900 16px system-ui,sans-serif;color:#94a3b8}
+#sbx-hpage .hp-row.mine{background:rgba(250,204,21,.09);border-radius:10px;outline:1px solid rgba(250,204,21,.45)}
+#sbx-hpage .hp-row.mine .hp-rk{color:#facc15}
+#sbx-hpage .hp-row .w{flex:1;min-width:0}#sbx-hpage .hp-row .w b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hp-row .w>span{font-size:12px;color:#94a3b8}
+#sbx-hpage .hp-rec{font:700 12.5px system-ui,sans-serif;color:#cbd5e1;text-align:right;white-space:nowrap}
+#sbx-hpage .hp-tag{display:inline-block;font:800 10.5px/1.5 system-ui,sans-serif;padding:0 6px;border-radius:6px;background:#1e3a8a;color:#bfdbfe;margin-left:4px;vertical-align:1px}
+#sbx-hpage .hp-tag.y{background:#facc15;color:#1b1300}#sbx-hpage .hp-tag.r{background:#7f1d1d;color:#fecaca}#sbx-hpage .hp-tag.t{background:#7c2d12;color:#fed7aa}
+#sbx-hpage .hp-sc{font:900 14px system-ui,sans-serif;min-width:54px;text-align:center;padding:4px 6px;border-radius:8px;background:#0b1220;flex:none}
+#sbx-hpage .hp-kv{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #1c2741;font-size:13.5px}
+#sbx-hpage .hp-kv:first-child{border-top:0}#sbx-hpage .hp-kv i{font-style:normal;font-weight:800;color:#facc15;white-space:nowrap}
+#sbx-hpage .hp-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}#sbx-hpage .hp-foot .hp-btn{flex:1;text-align:center}
+#sbx-hpage code{font:700 12px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:1px 5px}
+@media (max-width:760px){#sbx-hpage .hp-btn{padding:10px 13px;font-size:14px}#sbx-hpage .hp-tabs button{font-size:13px}}`;
+    document.head.appendChild(st);
+  }
+  const hpWhen = (iso) => { const t = Date.parse(iso || ""); if (!t) return ""; const d = new Date(t), today = new Date().toDateString() === d.toDateString();
+    return today ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); };
+  const hpOdds = (o) => (o == null || o === "" ? "" : (Number(o) > 0 ? "+" : "−") + Math.abs(Number(o)));
+  function hpSpot(V, me, mine) {
+    const r = Number(me.rank), all = (V.ace ? [V.ace] : []).concat(V.ladder), reach = V.isFarm ? 999 : Number(V.reach) || 3;
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const w = (V.wallet || []).find((x) => x.name === me.name), fut = !V.isFarm && HP.H && HP.H.futures && (HP.H.futures.rows || []).find((x) => x.name === me.name);
+    const B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0, canAce = r === 1 || (openTo && r <= openTo);
+    let h = '<div class="hp-card hp-me"><div class="r"><div class="big">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</div><div style="min-width:0"><div class="nm">' + clubA(me.name, me.clubId) + " · " + esc(me.club) + '</div><div class="hp-sub">' + me.w + "–" + me.l +
+      (r === 0 ? " · " + (me.defenses || 0) + " defenses" + (me.next ? " · next defense +" + me.next : "") : "") + "</div></div></div>";
+    const pills = [];
+    if (w) { pills.push("💰 " + Number(w.bank).toLocaleString() + " BB"); if (w.streak) pills.push("🔥 " + w.streak + "-day streak"); if (w.items && w.items.length) pills.push("🎒 " + w.items.join(" ")); }
+    if (fut) pills.push("🔮 " + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")");
+    if (pills.length) h += '<div class="hp-pills">' + pills.map((p) => '<span class="hp-pill">' + esc(p) + "</span>").join("") + "</div>";
+    const ch = fightOf(me.name);
+    if (ch) {
+      const oN = ch.ch === me.name ? ch.df : ch.ch, opp = all.find((p) => p.name === oN);
+      if (/reported|airing/i.test(ch.status || "")) h += '<div class="hp-msg">📡 Your game vs <b>' + esc(oN) + "</b> is in. The result posts once it has aired.</div>";
+      else if (ch.ch === me.name) h += '<div class="hp-tgt"><div class="w"><b>🥊 You charged ' + esc(oN) + '</b><span class="hp-sub">Start a BigLeague game as the visitor · ⏱' + cdn(ch.deadline) + "</span></div>" + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") + "</div>";
+      else h += '<div class="hp-msg">🛡️ <b>' + esc(oN) + "</b> charged you. They start the game · ⏱" + cdn(ch.deadline) + "</div>";
+    } else if (r === 0) {
+      h += '<div class="hp-msg">' + (V.isFarm ? "🌱 You hold the Farm mound." : "♠ You hold the mound.") + " Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + ".</div>";
+      if (B && B.open) h += '<div class="hp-msg">🔔 <b>The Bell is ringing</b>: anyone on the climb can charge you (win by ' + (B.margin || 3) + "+) ·" + cdn(B.until) + "</div>";
+    } else if (me.rest && Date.parse(me.rest) > Date.now()) {
+      h += '<div class="hp-msg">🩹 <b>Recovering</b> from your last charge at the Ace. You can charge again' + cdn(me.rest) + "</div>";
+    } else {
+      const tg = [];
+      if (V.ace && B && B.open && !canAce) tg.push({ p: V.ace, ace: 1, t: "🔔 Bell is ringing: win by " + (B.margin || 3) + "+ for the title" + cdn(B.until), btn: "🔔 Charge" });
+      if (V.ace && canAce && V.ace.name !== me.name) tg.push({ p: V.ace, ace: 1, t: (V.isFarm ? "The Farm Ace" : "The Ace") + " · title shot · " + V.ace.w + "–" + V.ace.l });
+      V.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach && p.name !== me.name).sort((a, b) => a.rank - b.rank).forEach((p) => {
+        const n = hillNeed(r - Number(p.rank), V.isFarm); tg.push({ p, t: p.w + "–" + p.l + " · " + (n > 1 ? "win by " + n + "+" : "just win") }); });
+      h += '<div class="hp-lbl" style="margin-top:12px"><span>You can charge</span><span>' + (V.isFarm ? "anyone above you" : "reach " + reach) + "</span></div>";
+      if (!tg.length) h += '<div class="hp-msg">Nobody in reach right now. Win a defense or wait for the ladder to move.</div>';
+      tg.forEach((x) => { const busy = fightOf(x.p.name);
+        h += '<div class="hp-tgt"><div class="w"><b>' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + clubA(x.p.name, x.p.clubId) + " · " + esc(x.p.club) + '</b><span class="hp-sub">' + x.t + (busy ? " · 🔒 in a challenge with " + esc(busy.ch === x.p.name ? busy.df : busy.ch) : "") + "</span></div>" +
+          (busy ? '<span class="hp-btn lk" title="Busy in a challenge right now">🔒 Busy</span>' : '<a class="hp-btn" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener">' + (x.btn || "🥊 Charge") + "</a>") + "</div>"; });
+      const j = V.ladder.find((p) => r - Number(p.rank) === reach + 1);
+      if (j && !V.isFarm) h += '<div class="hp-note">🪜 #' + j.rank + " " + esc(j.name) + " is one past your reach: a Ladder Jump gets you there.</div>";
+      if (tg.length) h += '<div class="hp-note">🥊 Charge opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</div>';
+    }
+    return h + "</div>";
+  }
+  function hpLadder(V, mine) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
+    const rows = (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p.name);
+      return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</div><div class="w"><b>' + clubA(p.name, p.clubId) +
+        (r === 0 ? '<span class="hp-tag y">ACE</span>' : "") + (my ? '<span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r !== 0 ? '<span class="hp-tag">▲</span>' : "") + (p.stars ? '<span class="hp-tag">' + esc(p.stars) + "★</span>" : "") +
+        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(f.ch === p.name ? f.df : f.ch) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
+    return '<div class="hp-lbl"><span>' + (V.isFarm ? "The Farm Climb" : "The Climb") + "</span><span>" + (chs.length ? "⚔️ " + chs.length + " challenge" + (chs.length > 1 ? "s" : "") + " on" : "no challenges on") + '</span></div><div class="hp-card">' + rows + '<div class="hp-note">Tap a name to open that club in SmallBall.</div></div>';
+  }
+  function hpResults(V) {
+    const ms = (V.matches || []).slice(0, 10);
+    const chs = (V.charges || []).filter((c) => c.ch && c.df);
+    let h = "";
+    if (chs.length) h += '<div class="hp-lbl"><span>⚔️ Challenges on now</span><span>' + chs.length + '</span></div><div class="hp-card">' + chs.map((c) => '<div class="hp-row"><div class="w"><b>' + (c.chr != null ? "#" + esc(c.chr) + " " : "") + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : c.dfr != null ? "#" + esc(c.dfr) + " " : "") + esc(c.df) + "</b><span>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, result posts when it airs" : "play by " + esc(hpWhen(c.deadline)) + cdn(c.deadline)) + "</span></div></div>").join("") + "</div>";
+    h += '<div class="hp-lbl"><span>' + (V.isFarm ? "Farm results" : "Recent results") + '</span><span>newest first</span></div><div class="hp-card">' +
+      (ms.length ? ms.map((m) => '<div class="hp-row"><div class="hp-sc">' + esc(m.wr) + "–" + esc(m.lr) + '</div><div class="w"><b>' + '<span class="hp-tag ' + (/title/i.test(m.type) ? "t" : "") + '" style="margin:0 6px 0 0">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;color:#cbd5e1">beat</span> ' + esc(m.l) + "</b><span>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
+        (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '" style="color:#facc15;text-decoration:none">📺 Watch</a>' : "") + "</span></div></div>").join("") : '<div class="hp-msg">No games yet.</div>') + "</div>";
+    if (V.isFarm && (V.calledUp || []).length) h += '<div class="hp-lbl"><span>📣 Called up</span></div><div class="hp-card">' + V.calledUp.map((c) => '<div class="hp-msg">' + esc(typeof c === "string" ? c : (c.name || "") + (c.club ? " · " + c.club : "") + (c.date ? " · " + hpWhen(c.date) : "")) + "</div>").join("") + "</div>";
+    return h;
+  }
+  function hpBucks(H, mine) {
+    const myNames = new Set((H.ladder || []).concat(H.ace ? [H.ace] : []).concat((H.farm && H.farm.ladder) || []).filter((p) => mine.has(String(p.clubId))).map((p) => p.name));
+    const W = (H.wallet || []).slice().sort((a, b) => b.bank - a.bank);
+    let h = '<div class="hp-lbl"><span>💰 Brawl Bucks</span><span>' + W.length + ' wallets</span></div><div class="hp-card">' + W.map((w, i) => '<div class="hp-row' + (myNames.has(w.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(w.name) + (myNames.has(w.name) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(w.club || "") + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · 🎒 " + esc(w.items.join(" ")) : "") + '</span></div><div class="hp-rec">' + Number(w.bank).toLocaleString() + " BB</div></div>").join("") + "</div>";
+    const I = (H.items && H.items.items) || [];
+    if (I.length) h += '<div class="hp-lbl"><span>🛒 The shop</span><span>buy on the Master Form</span></div><div class="hp-card">' + I.map((x) => '<div class="hp-row"><div class="hp-rk">' + esc(x.icon || "") + '</div><div class="w"><b style="white-space:normal">' + esc(x.name) + ' <span class="hp-tag">' + esc(x.kind || "") + '</span></b><span>' + esc(x.what || "") + '</span></div><div class="hp-rec">' + esc(x.price) + " BB</div></div>").join("") + "</div>";
+    const C = H.cup || [];
+    if (C.length) h += '<div class="hp-lbl"><span>🏆 The Bench Clearer Cup</span><span>season ' + esc(H.season || "") + '</span></div><div class="hp-card">' + C.slice(0, 10).map((c, i) => '<div class="hp-row' + (myNames.has(c.name) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + esc(c.name) + "</b><span>" + esc(c.club || "") + '</span></div><div class="hp-rec">' + esc(c.pts) + " pts</div></div>").join("") + "</div>";
+    return h;
+  }
+  function hpBook(H) {
+    const bl = H.betLink, betUrl = bl && bl.url ? bl.url + "?usp=pp_url&" + bl.action + "=" + encodeURIComponent(bl.actionVal || "") : (H.formLink || HILL_BOARD);
+    let h = "";
+    if (H.poth && H.poth.label) h += '<div class="hp-card hp-me" style="padding:10px 13px"><b>' + esc(H.poth.label) + '</b><div class="hp-sub">until ' + esc(hpWhen(H.poth.until)) + cdn(H.poth.until) + "</div></div>";
+    const P = (H.day && H.day.props) || [];
+    if (P.length) h += '<div class="hp-lbl"><span>🎰 Today\'s props</span><span>' + (H.day.ends ? "close" + cdn(H.day.ends) : "") + '</span></div><div class="hp-card">' + P.map((p) => '<div class="hp-kv"><span>' + esc(p.q) + "</span><i>YES " + hpOdds(p.yes) + " · NO " + hpOdds(p.no) + "</i></div>").join("") + "</div>";
+    const F = (H.futures && H.futures.rows) || [];
+    if (F.length) h += '<div class="hp-lbl"><span>🔮 Who ends the season as Ace</span><span>futures</span></div><div class="hp-card">' + F.map((f) => '<div class="hp-kv"><span><b>' + esc(f.name) + '</b> <span class="hp-sub">' + esc(f.club) + " · " + esc(f.pct) + "%" + (f.move ? (f.move > 0 ? " ▲" : " ▼") + Math.abs(f.move) : "") + "</span></span><i>" + hpOdds(f.odds) + "</i></div>").join("") + "</div>";
+    const O = (H.betOpts || []).filter((x) => /🔮/.test(x)).slice(0, 12);
+    if (O.length) h += '<div class="hp-lbl"><span>⚔️ Lines on charges</span><span>' + (H.betOpts || []).length + ' bets open</span></div><div class="hp-card">' + O.map((x) => { const m = /^(.*)\(([+−-]\d+)\)\s*$/.exec(x.replace(/^🔮\s*/, "")); return '<div class="hp-kv"><span>' + esc(m ? m[1] : x) + "</span><i>" + esc(m ? m[2] : "") + "</i></div>"; }).join("") + "</div>";
+    const Wg = H.wagers || {}, live = (Wg.open || []).concat(Wg.live || []);
+    if (live.length) h += '<div class="hp-lbl"><span>🎟️ Bets riding</span><span>' + live.length + '</span></div><div class="hp-card">' + live.slice(0, 15).map((b) => '<div class="hp-msg">' + esc(typeof b === "string" ? b : [b.name, b.pick || b.bet, b.amt != null ? b.amt + " BB" : ""].filter(Boolean).join(" · ")) + "</div>").join("") + "</div>";
+    return h + '<div class="hp-foot"><a class="hp-btn" href="' + esc(betUrl) + '" target="_blank" rel="noopener">🎰 Place a bet</a></div><div class="hp-note">Play money only: Brawl Bucks, max ' + esc(Wg.max || "42% of your Brawl Bucks") + ".</div>";
+  }
+  // 🎨 The Hill page's look: Hill-card red (Farm green), your clubs as chips in the title panel, a strip of status
+  // chips, then the Charge board (everyone each of your clubs can charge), the Climb and the results side by side.
+  const HH_CSS = `
+#sbx-hpage .hh-hero{--hc:#ef4444;--hd:#7a1f2b;--hk:#2b0d12;background:linear-gradient(160deg,var(--hd),var(--hk));border:1px solid rgba(255,255,255,.08);border-left:5px solid var(--hc);border-radius:16px;padding:14px 16px 0;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sbx-hpage .hh-hero.farm{--hc:#22c55e;--hd:#1f5a2a;--hk:#0c2b14}
+#sbx-hpage .hh-ht{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+#sbx-hpage .hh-ttl{flex:0 1 auto;min-width:0}#sbx-hpage .hh-ttl h1{white-space:nowrap}
+#sbx-hpage .hh-ttl h1{margin:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.5px;text-transform:uppercase;color:#fff}
+#sbx-hpage .hh-sub{font-size:12.5px;opacity:.85;margin-top:6px}
+#sbx-hpage .hh-mine{display:flex;gap:6px;flex-wrap:wrap;align-items:center;align-content:center;flex:1 1 280px;min-width:0;padding-top:4px}
+#sbx-hpage .hh-club{display:inline-flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font:700 12.5px system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#sbx-hpage .hh-club b{display:inline-grid;place-items:center;min-width:26px;height:22px;padding:0 5px;border-radius:999px;background:var(--hc);color:#fff;font:900 12px system-ui}
+#sbx-hpage .hh-club.ace b{background:#facc15;color:#1b1300}#sbx-hpage .hh-club.fm b{background:#22c55e}
+#sbx-hpage .hh-club i{font-style:normal;opacity:.7;font-weight:600}
+#sbx-hpage .hh-club.on{outline:2px solid #facc15}
+#sbx-hpage .hh-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto;padding:0 0 8px 10px}
+#sbx-hpage .hh-big{display:inline-flex;flex-direction:column;align-items:flex-start;background:#facc15;color:#1b1300 !important;text-decoration:none;border-radius:12px;padding:8px 14px;font:900 14px/1.15 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#sbx-hpage .hh-big small{font:700 10.5px system-ui;opacity:.75;margin-top:2px}
+#sbx-hpage .hh-sm{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:7px 12px;font:800 12.5px system-ui,sans-serif;background:rgba(255,255,255,.14);color:#fff !important;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+#sbx-hpage .hh-tabs{display:flex;gap:4px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+#sbx-hpage .hh-tabs>button{flex:none;border:0;cursor:pointer;padding:9px 16px;border-radius:12px 12px 0 0;font:800 13px system-ui,sans-serif;background:rgba(0,0,0,.25);color:rgba(255,255,255,.75)}
+#sbx-hpage .hh-tabs>button.on{background:var(--bg,#0b1220);color:#facc15}
+#sbx-hpage .hh-strip{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+#sbx-hpage .hh-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);font:700 12.5px system-ui,sans-serif;color:var(--ink,#e5e7eb);white-space:nowrap}
+#sbx-hpage .hh-chip.r{border-color:#ef4444;background:linear-gradient(180deg,#7a1f2b,#2b0d12);color:#fecaca}
+#sbx-hpage .hh-chip.y{border-color:#facc15;background:rgba(250,204,21,.12);color:#fde68a}
+#sbx-hpage .hh-chip.g{border-color:#22c55e;background:rgba(34,197,94,.12);color:#bbf7d0}
+#sbx-hpage .hh-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 14px}
+@media (min-width:860px){#sbx-hpage .hh-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#sbx-hpage .hh-grid>.c3{grid-column:1 / -1}}
+@media (min-width:1180px){#sbx-hpage .hh-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr)}#sbx-hpage .hh-grid>.c3{grid-column:auto}}
+#sbx-hpage .hh-box{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+#sbx-hpage .hh-box.red{border-left:4px solid #ef4444}#sbx-hpage .hh-box.grn{border-left:4px solid #22c55e}
+#sbx-hpage .hh-h{display:flex;align-items:center;gap:8px;font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:14px 2px 6px}
+#sbx-hpage .hh-h span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700}
+#sbx-hpage .hh-who{display:flex;align-items:center;gap:8px;padding:4px 0 6px;font-size:13px}
+#sbx-hpage .hh-who b.rk{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font:900 13px system-ui}
+#sbx-hpage .hh-who.fm b.rk{background:#22c55e}#sbx-hpage .hh-who.ace b.rk{background:#facc15;color:#1b1300}
+#sbx-hpage .hh-who .nm{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hh-who .rc{color:var(--ink-3,#94a3b8);font-size:12px;white-space:nowrap}
+#sbx-hpage .hh-sep{border-top:1px solid var(--line,#23304d);margin:8px 0 6px}
+#sbx-hpage .hh-tg{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 4px}
+#sbx-hpage .hh-t{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;max-width:100%;padding:7px 11px;border-radius:12px;background:#facc15;color:#1b1300 !important;text-decoration:none;font:800 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#sbx-hpage .hh-t small{font:700 11px system-ui;opacity:.8}
+#sbx-hpage .hh-t.ace{background:linear-gradient(135deg,#facc15,#f59e0b)}
+#sbx-hpage .hh-t.bell{background:linear-gradient(135deg,#fde047,#f97316)}
+#sbx-hpage .hh-t.jump{background:transparent;color:#fde68a !important;border:1px dashed #facc15;box-shadow:none}
+#sbx-hpage .hh-t.busy{background:#3f3f46;color:#e4e4e7 !important;border:1px dashed #a1a1aa;box-shadow:none;cursor:not-allowed}
+#sbx-hpage .hh-msg{font-size:13px;padding:4px 0}
+#sbx-hpage .hh-msg .hp-btn{margin-left:6px;padding:5px 11px;font-size:12.5px}
+#sbx-hpage .hh-lr{display:flex;align-items:center;gap:9px;padding:6px 4px;border-top:1px solid var(--line,#1c2741);font-size:13px}
+#sbx-hpage .hh-lr:first-child{border-top:0}
+#sbx-hpage .hh-lr .rk{width:24px;text-align:center;font:900 14px system-ui;color:var(--ink-3,#94a3b8)}
+#sbx-hpage .hh-lr .w{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hh-lr .w small{color:var(--ink-3,#94a3b8);font-size:11.5px;margin-left:5px}
+#sbx-hpage .hh-lr .rc{font:700 12px system-ui;color:var(--ink-2,#cbd5e1);white-space:nowrap}
+#sbx-hpage .hh-lr.mine{background:rgba(250,204,21,.1);border-radius:8px;outline:1px solid rgba(250,204,21,.45)}
+#sbx-hpage .hh-lr.mine .rk{color:#facc15}
+#sbx-hpage .hh-lr.acer{background:linear-gradient(90deg,rgba(250,204,21,.16),transparent);border-radius:8px}
+#sbx-hpage .hh-lr .ch{font-size:11px;font-weight:800;color:#fca5a5}
+#sbx-hpage .hh-res{display:flex;gap:9px;align-items:center;padding:6px 0;border-top:1px solid var(--line,#1c2741);font-size:12.5px}
+#sbx-hpage .hh-res:first-child{border-top:0}
+#sbx-hpage .hh-res .sc{font:900 13px system-ui;min-width:46px;text-align:center;padding:3px 5px;border-radius:7px;background:var(--bg,#0b1220)}
+#sbx-hpage .hh-res .w{flex:1;min-width:0}#sbx-hpage .hh-res .w div{color:var(--ink-3,#94a3b8);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .hh-res .ty{font:800 9.5px system-ui;padding:1px 6px;border-radius:999px;background:#1e3a8a;color:#bfdbfe;margin-right:5px;vertical-align:1px}
+#sbx-hpage .hh-res .ty.t{background:#7f1d1d;color:#fecaca}
+#sbx-hpage .hh-res a{color:#facc15;text-decoration:none}
+#sbx-hpage.in .hh-hero{margin-top:2px}
+@media (max-width:760px){#sbx-hpage .hh-ttl h1{font-size:32px}#sbx-hpage .hh-hero{padding:12px 12px 0}#sbx-hpage .hh-mine{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}#sbx-hpage .hh-act{margin-left:0;width:100%;order:-1;padding:0 0 10px}#sbx-hpage .hh-big{flex:1 1 auto;flex-direction:row;align-items:center;gap:8px}#sbx-hpage .hh-big small{display:none}#sbx-hpage .hh-tabs>button{padding:9px 11px}}`;
+  // Everyone one of your clubs can charge right now (plus the one a 🪜 Ladder Jump reaches), or what it's doing instead.
+  function hhTargets(V, me) {
+    const r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n), all = (V.ace ? [V.ace] : []).concat(V.ladder);
+    const ch = fightOf(me.name);
+    if (ch) { const oN = ch.ch === me.name ? ch.df : ch.ch, opp = all.find((p) => p.name === oN);
+      if (/reported|airing/i.test(ch.status || "")) return { msg: "📡 Your game vs <b>" + esc(oN) + "</b> is in. The result posts once it airs." };
+      if (ch.ch === me.name) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
+      return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
+    if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
+    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at the Ace. Back" + cdn(me.rest) };
+    const list = [], canAce = r === 1 || (openTo && r <= openTo);
+    if (V.ace && V.ace.name !== me.name) {
+      if (canAce) list.push({ p: V.ace, ace: 1, cls: "ace", t: "title shot · " + V.ace.w + "–" + V.ace.l });
+      else if (B && B.open) list.push({ p: V.ace, ace: 1, cls: "bell", t: "🔔 Bell · win by " + (B.margin || 3) + "+" });
+    }
+    V.ladder.filter((p) => p.name !== me.name && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
+      .forEach((p) => { const n = hillNeed(r - Number(p.rank), V.isFarm); list.push({ p, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
+    if (!V.isFarm) { const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" }); }
+    list.forEach((x) => { const f = fightOf(x.p.name); if (f) { x.busy = 1; x.t = "🔒 busy vs " + (f.ch === x.p.name ? f.df : f.ch); } });
+    return { list, msg: list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move." };
+  }
+  function hhBoard(V, mine, noNote) {
+    const meRows = (V.ace ? [V.ace] : []).concat(V.ladder).filter((p) => mine.has(String(p.clubId)));
+    if (!meRows.length) return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '"><div class="hh-msg">None of your clubs are on ' + (V.isFarm ? "the 🌱 Farm Hill" : "Hold the Hill") + " yet. Join in Discord: <code>/join</code> with your club IDs.</div></div>";
+    return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '">' + meRows.map((me, i) => { const T = hhTargets(V, me), r = Number(me.rank);
+      return (i ? '<div class="hh-sep"></div>' : "") + '<div class="hh-who' + (V.isFarm ? " fm" : "") + (r === 0 ? " ace" : "") + '" id="hh-c-' + esc(me.clubId) + '"><b class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</b><span class="nm">' + clubA(me.club, me.clubId) + '</span><span class="rc">' + me.w + "–" + me.l + "</span></div>" +
+        (T.list && T.list.length ? '<div class="hh-tg">' + T.list.map((x) => x.busy ? '<span class="hh-t busy" title="In a challenge right now">' + (x.ace ? "♠ " : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + esc(x.t) + "</small></span>"
+          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener" title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
+        (T.msg ? '<div class="hh-msg">' + T.msg + "</div>" : ""); }).join("") +
+      (noNote ? "" : '<div class="hp-note">🥊 opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list with cooldowns and items.</div>') + "</div>";
+  }
+  function hhClimb(V, mine) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
+    return '<div class="hh-box">' + (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p.name);
+      return '<div class="hh-lr' + (my ? " mine" : "") + (r === 0 ? " acer" : "") + '"><span class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</span><span class="w"><b>' + clubA(p.name, p.clubId) + "</b>" + (my ? ' <span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r ? ' <span class="hp-tag">▲</span>' : "") + "<small>" + esc(p.club) + "</small>" +
+        (f ? ' <span class="ch">⚔️ ' + esc(f.ch === p.name ? f.df : f.ch) + "</span>" : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
+  }
+  function hhResults(V) {
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), ms = (V.matches || []).slice(0, 8);
+    let h = "";
+    if (chs.length) h += '<div class="hh-h">⚔️ Challenges on <span>' + chs.length + '</span></div><div class="hh-box red">' + chs.map((c) => '<div class="hh-res"><div class="w"><b>' + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : "") + esc(c.df) + "</b><div>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, posts when it airs" : "play by " + esc(hpWhen(c.deadline))) + "</div></div>" + (/reported|airing/i.test(c.status || "") ? "" : cdn(c.deadline)) + "</div>").join("") + "</div>";
+    h += '<div class="hh-h">📰 Results <span>newest first</span></div><div class="hh-box">' + (ms.length ? ms.map((m) => '<div class="hh-res"><span class="sc">' + esc(m.wr) + "–" + esc(m.lr) + '</span><div class="w"><b><span class="ty' + (/title/i.test(m.type) ? " t" : "") + '">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;opacity:.75">beat</span> ' + esc(m.l) + "</b><div>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
+      (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '">📺 Watch</a>' : "") + "</div></div></div>").join("") : '<div class="hh-msg">No games yet.</div>') + "</div>";
+    return h;
+  }
+  function hpRender() {
+    const el = document.getElementById("sbx-hpage"), H = HP.H; if (!el || el.dataset.kind !== "hill") return;
+    if (!document.getElementById("sbx-hh-css")) { const st = document.createElement("style"); st.id = "sbx-hh-css"; st.textContent = HH_CSS; document.head.appendChild(st); }
+    ["sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [TL_CSS, MS_CSS][i]; document.head.appendChild(st); } });
+    const y = el.scrollTop, mine = ownIds(), tab = HP.tab, F = H ? farmView(H) : null, V = tab === "farm" ? F : H, inl = el.classList.contains("in");
+    const end = H && H.seasonEnd ? Date.parse(H.seasonEnd) : 0;
+    const sub = H ? "Season " + esc(H.season || "") + (H.seasonClosed ? " · final" : end ? " · ends " + esc(new Date(end).toLocaleDateString([], { month: "short", day: "numeric" })) + (end - Date.now() > 2 * 864e5 ? " · " + Math.floor((end - Date.now()) / 864e5) + " days left" : cdn(H.seasonEnd)) : "") + " · updated " + esc(hpWhen(H.updated)) : "Loading the Hill…";
+    // 🧢 your clubs, Hill and Farm, as chips in the title panel
+    const clubs = [];
+    if (H) { (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => clubs.push({ p, v: "hill" }));
+      if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => clubs.push({ p, v: "farm" })); }
+    const clubChips = clubs.map(({ p, v }) => { const r = Number(p.rank);
+      return '<a class="hh-club' + (v === "farm" ? " fm" : "") + (r === 0 ? " ace" : "") + ((tab === v) ? " on" : "") + '" data-hhgo="' + v + '" data-hhid="' + esc(p.clubId) + '" title="' + esc(p.club) + (v === "farm" ? " (Farm)" : "") + '"><b>' + (r === 0 ? (v === "farm" ? "🌱" : "♠") : "#" + r) + "</b>" + esc(p.club.replace(/\s*-?XsT-?\s*$/i, "")) + "<i>" + p.w + "–" + p.l + "</i></a>"; }).join("");
+    const myNames = new Set(clubs.map((c) => c.p.name)), W = H ? (H.wallet || []).find((w) => myNames.has(w.name)) : null;
+    const tabs = [["hill", "⛰️ Hill"], ["farm", "🌱 Farm"], ["bucks", "💰 Bucks"], ["book", "🎰 Book"]];
+    const form = (H && H.formLink) || HILL_BOARD;
+    sbCss(); const hero = '<div class="hh-hero' + (tab === "farm" ? " farm" : "") + '"><div class="hh-ht">' + (tab === "farm" ? sbEm() : '<a class="sb-em" href="#/hill" title="Hold the Hill"><img src="' + HTH_ICON + '" alt="Hold the Hill"></a>') + '<div class="hh-ttl">' + sbTag() + '<h1>' + (tab === "farm" ? "🌱 The Farm Hill" : "Hold the Hill") + '</h1><div class="hh-sub">' + sub + "</div></div>" +
+      (clubChips ? '<div class="hh-mine">' + clubChips + "</div>" : "") +
+      "</div>" + '<div class="hh-tabs">' + tabs.map(([k, l]) => '<button type="button" data-hpt="' + k + '"' + (k === tab ? ' class="on"' : "") + ">" + l + "</button>").join("") + '<div class="hh-act"><a class="hh-big" href="' + HILL_BOARD + (tab === "farm" ? "#farm" : "") + '" target="_blank" rel="noopener" data-hpweb>📊 Full Leaderboard ↗<small>sportsbook · shop · awards · stats</small></a><a class="hh-sm" href="' + esc(form) + '" target="_blank" rel="noopener">📝 Master Form</a><button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div></div></div>";
+    // status chips: the Ace, the Bell, challenges, your Bucks and odds
+    let strip = "";
+    if (H && V && (tab === "hill" || tab === "farm")) { const A = V.ace, B = V.bell || {}, chs = (V.charges || []).filter((c) => c.ch && c.df).length, fut = !V.isFarm && H.futures && (H.futures.rows || []).find((x) => myNames.has(x.name));
+      strip = '<div class="hh-strip">' + (A ? '<span class="hh-chip y">' + (V.isFarm ? "🌱" : "♠") + " Ace <b>" + esc(A.name) + "</b> " + A.w + "–" + A.l + (A.defenses ? " · " + A.defenses + " def" : "") + (A.next ? " · next +" + A.next : "") + "</span>" : '<span class="hh-chip y">♠ The mound is empty</span>') +
+        (B.open ? '<span class="hh-chip r">🔔 Bell ringing' + cdn(B.until) + "</span>" : B.soon && B.next ? '<span class="hh-chip r">🔔 Bell at ' + esc(hpWhen(B.next)) + "</span>" : B.shield ? '<span class="hh-chip">🔔 Shield till ' + esc(hpWhen(B.shield)) + "</span>" : "") +
+        '<span class="hh-chip' + (chs ? " r" : "") + '">⚔️ ' + (chs ? chs + " challenge" + (chs > 1 ? "s" : "") + " on" : "No challenges on") + "</span>" +
+        (W ? '<span class="hh-chip g">💰 ' + Number(W.bank).toLocaleString() + " BB" + (W.streak ? " · 🔥" + W.streak : "") + "</span>" : "") + (fut ? '<span class="hh-chip">🔮 ' + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")</span>" : "") +
+        (H.poth && H.poth.label && !V.isFarm ? '<span class="hh-chip">🎯 ' + esc(String(H.poth.label).replace(/^🎯\s*PROP OF THE HOUR\s*·\s*/i, "")) + "</span>" : "") + "</div>"; }
+    let body = "";
+    if (!H) body = '<div class="hp-card hp-msg">Loading the Hill…</div>';
+    else if (tab === "bucks") body = '<div class="hp-cols"><div>' + hpBucks(H, mine).split('<div class="hp-lbl"><span>🛒').join('</div><div><div class="hp-lbl"><span>🛒') + "</div></div>";
+    else if (tab === "book") body = '<div class="hp-cols"><div>' + hpBook(H) + "</div><div></div></div>";
+    else if (!V) body = '<div class="hp-card hp-msg">The Farm Hill isn\'t running right now.</div>';
+    else body = '<div class="hh-grid"><div class="c1"><div class="hh-h" id="hh-charge">🥊 Who you can charge <span>' + (V.isFarm ? "anyone above you" : "reach " + (V.reach || 3)) + "</span></div>" + hhBoard(V, mine, !V.isFarm && F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => mine.has(String(p.clubId)))) +
+      (!V.isFarm && F && (F.ace ? [F.ace] : []).concat(F.ladder || []).some((p) => mine.has(String(p.clubId))) ? '<div class="hh-h">🌱 On the Farm <span>any win counts</span></div>' + hhBoard(F, mine) : "") + '</div><div class="c2"><div class="hh-h">🪜 ' + (V.isFarm ? "The Farm Climb" : "The Climb") + " <span>" + (V.ladder || []).length + ' clubs</span></div>' + hhClimb(V, mine) + '</div><div class="c3">' + hhResults(V) + "</div></div>";
+    el.innerHTML = hero + '<div class="hp-body" style="padding-top:0">' + strip + body + (H ? sbPanel(null, null) : "") + sbFoot() + "</div>";
+    el.querySelector("[data-hpx]").onclick = hpClose;
+    el.querySelectorAll("[data-hpt]").forEach((b) => { b.onclick = () => { if (inl) { location.hash = "#/hill" + (b.dataset.hpt === "hill" ? "" : "/" + b.dataset.hpt); return; } HP.tab = b.dataset.hpt; try { sessionStorage.setItem("sbx-hpage-tab", HP.tab); } catch (_) {} hpRender(); el.scrollTop = 0; }; });
+    el.querySelectorAll("[data-hhgo]").forEach((b) => { b.onclick = () => { const v = b.dataset.hhgo, id = b.dataset.hhid;
+      const jump = () => { const t = document.getElementById("hh-c-" + id); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); };
+      if (v === HP.tab) { jump(); return; }
+      if (inl) { location.hash = "#/hill" + (v === "hill" ? "" : "/" + v); setTimeout(jump, 150); } else { HP.tab = v; hpRender(); setTimeout(jump, 50); } }; });
+    if (!inl) el.querySelectorAll('a[href^="#/team/"]').forEach((a) => a.addEventListener("click", () => hpClose()));
+    el.scrollTop = y; paintCdn();
+    if (HP.jump) { const j = el.querySelector("#hh-charge"); if (j) { HP.jump = 0; setTimeout(() => { j.scrollIntoView({ behavior: "smooth", block: "start" }); const b = j.parentNode; b.style.transition = "box-shadow .4s"; b.style.boxShadow = "0 0 0 3px #facc15"; setTimeout(() => (b.style.boxShadow = ""), 1600); }, 60); } }
+  }
+  async function hpLoad() {
+    try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
+    if (LIVE.H) { HP.H = LIVE.H; hpRender(); }
+  }
+  function hpKey(e) { if (e.key === "Escape") hpClose(); }
+  function hpClose() {
+    const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) { location.hash = SBXR.from && !/^#\/(hill|tourneys)/.test(SBXR.from) ? SBXR.from : "#/"; return; }
+    if (el) el.remove();
+    clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); document.removeEventListener("keydown", hpKey);
+    document.documentElement.style.overflow = HP.ov || "";
+  }
+  function openHillPage(tab) {
+    if (sbxMain() && on("hillpage")) { const h = "#/hill" + (tab && tab !== "hill" ? "/" + tab : ""); if (location.hash !== h) location.hash = h; else sbxRoute(); return; }
+    if (tab) HP.tab = tab;
+    hpCss(); let el = document.getElementById("sbx-hpage");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Hold the Hill"); document.body.appendChild(el);
+      HP.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; document.addEventListener("keydown", hpKey); }
+    el.dataset.kind = "hill"; el.setAttribute("aria-label", "Hold the Hill"); clearTimeout(TP.t);
+    HP.H = LIVE.H || null; hpRender(); hpLoad();
+    clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && document.getElementById("sbx-hpage")) hpLoad(); }, 120000);
+  }
+  // Any Hill leaderboard link in the kit opens the full page instead (Ctrl/⌘-click still opens the website).
+  document.addEventListener("click", (e) => {
+    if (!(on("hillpage") || on("tourpage")) || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    const a = e.target.closest && e.target.closest("a[href]"); if (!a || a.hasAttribute("data-hpweb") || a.closest("#sbx-hpage")) return;
+    const h = a.getAttribute("href") || ""; if (!a.closest("[id^='sbx']")) return;
+    if (h.indexOf(HILL_BOARD) === 0 && on("hillpage")) { e.preventDefault(); e.stopPropagation(); openHillPage(/#farm/.test(h) ? "farm" : "hill"); return; }
+    const tm = /^https:\/\/slipnsliders\.github\.io\/smallball-tools\/(?:t\/([^/#?]+)|tournaments\/?(?:[#?]|$))/.exec(h);
+    if (tm && on("tourpage")) { e.preventDefault(); e.stopPropagation(); openTourPage(tm[1] || ""); }
+  }, true);
+
+  // 🏆 Tournaments full page: every live bracket inside SmallBall (the weekly Slow Pitch, the Minor League, the Sunday
+  // Scramble). Your matches first (with the same ▶ Start buttons as the cards), then who's in or the whole bracket.
+  // Same look as the ⛰️ Hill page; it checks for news every 45 seconds while a match is open or airing.
+  const SBX_INLINE_CSS = `
+#sbx-hpage .nm{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
+html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b2540;--line:#2b3654;--ink:#e7ebf5;--ink-2:#b3bcd3;--ink-3:#8791ab;color:var(--ink);background:#0c1222;border-radius:16px}
+#sbx-hpage .ms-upd summary{white-space:normal!important}
+#sbx-hpage.in{position:relative;inset:auto;z-index:auto;background:transparent;overflow:visible;color:var(--ink,#e5e7eb);font-family:var(--f-body,system-ui,sans-serif);margin:6px 0 30px}
+#sbx-hpage.in .hp-top{position:relative;top:auto;background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);padding:16px 18px 0;box-shadow:var(--shadow-1,none)}
+#sbx-hpage.in .hp-in{max-width:none}
+#sbx-hpage.in .hp-tt h1{font:800 44px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);color:var(--ink,#fff);letter-spacing:.3px}
+#sbx-hpage.in .hp-tt h1 small{font:500 13px/1.5 var(--f-body,system-ui);color:var(--ink-2,#b3bcd3);margin-top:6px}
+#sbx-hpage.in .hp-x{width:auto;height:auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#2b3654);background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3);font:700 12.5px var(--f-body,system-ui)}
+#sbx-hpage.in .hp-tabs{margin-top:14px;gap:6px;overflow-x:auto;padding-bottom:12px}
+#sbx-hpage.in .hp-tabs button{flex:none;max-width:none;border-radius:999px;padding:8px 15px;background:var(--panel-2,#1b2540);border:1px solid var(--line,#2b3654);color:var(--ink-2,#b3bcd3);font:700 13px var(--f-body,system-ui)}
+#sbx-hpage.in .hp-tabs button.on{background:var(--blue-dark,#5b86f0);border-color:var(--blue,#7aa2ff);color:#fff}
+#sbx-hpage.in .hp-body{max-width:none;padding:6px 0 20px}
+#sbx-hpage.in .hp-card,#sbx-hpage.in .tp-m{background:var(--panel,#141c31);border-color:var(--line,#2b3654)}
+#sbx-hpage.in .hp-me{border-color:var(--gold,#f0a500);background:linear-gradient(160deg,var(--panel-2,#1b2540),var(--panel,#141c31))}
+#sbx-hpage.in .hp-lbl,#sbx-hpage.in .tp-rh{font-family:var(--f-body,system-ui);color:var(--ink-3,#8791ab)}
+#sbx-hpage.in .hp-lbl{font-size:12px;margin-top:18px}
+#sbx-hpage.in .hp-row,#sbx-hpage.in .hp-tgt,#sbx-hpage.in .hp-kv,#sbx-hpage.in .tp-s,#sbx-hpage.in .tp-item{border-color:var(--line,#2b3654)}
+#sbx-hpage.in .hp-sub,#sbx-hpage.in .hp-note,#sbx-hpage.in .hp-row .w>span,#sbx-hpage.in .tp-f,#sbx-hpage.in .tp-s .n small{color:var(--ink-3,#8791ab)}
+#sbx-hpage.in .hp-rec,#sbx-hpage.in .tp-st,#sbx-hpage.in .hp-ace .st{color:var(--ink-2,#b3bcd3)}
+#sbx-hpage.in .hp-me .big,#sbx-hpage.in .hp-ace .s,#sbx-hpage.in .hp-row.mine .hp-rk,#sbx-hpage.in .hp-kv i,#sbx-hpage.in .hp-ace .st i{color:var(--gold,#f0a500)}
+#sbx-hpage.in .hp-me .big{font-family:var(--f-display,Impact,sans-serif);font-size:42px}
+#sbx-hpage.in .hp-row.mine{background:var(--tint-warn,#2e2614);outline-color:var(--gold,#f0a500)}
+#sbx-hpage.in .tp-m.mine{border-color:var(--gold,#f0a500)}#sbx-hpage.in .tp-s.me{background:var(--tint-warn,#2e2614)}
+#sbx-hpage.in .tp-m.live{border-color:var(--red,#ff4a5b)}
+#sbx-hpage.in .hp-btn{background:var(--gold,#f0a500);color:#1b1300 !important}
+#sbx-hpage.in .hp-btn.o{background:transparent;border-color:var(--line,#2b3654);color:var(--ink,#e7ebf5) !important}
+#sbx-hpage.in .hp-tag.y{background:var(--gold,#f0a500)}
+#sbx-hpage.in .hp-ace,#sbx-hpage.in .tp-champ{background:linear-gradient(135deg,var(--tint-warn,#2e2614),var(--panel,#141c31) 70%);border-color:var(--gold,#f0a500)}
+#sbx-hpage.in .tp-f{background:var(--panel-2,#1b2540)}
+#sbx-hpage.in .tp-s.win .n,#sbx-hpage.in .hp-tgt .w b,#sbx-hpage.in .hp-row .w b{color:var(--ink,#fff)}
+#sbx-hpage.in .tp-sc,#sbx-hpage.in .hp-sc{background:var(--bg,#0c1222)}
+@media (max-width:760px){#sbx-hpage.in .hp-tt h1{font-size:34px}#sbx-hpage.in .hp-top{padding:12px 12px 0}}
+`;
+  const TP = { slug: "", t: 0, idx: null, D: {} };
+  try { TP.slug = sessionStorage.getItem("sbx-tpage-slug") || ""; } catch (_) {}
+  const TP_CSS = `
+#sbx-hpage .tp-st{font-size:12.5px;color:#cbd5e1}
+#sbx-hpage .tp-champ{display:flex;gap:12px;align-items:center;background:radial-gradient(circle at 15% 20%,#3b2f0b,#111a2e 70%);border-color:#a16207}
+#sbx-hpage .tp-champ .s{font:900 38px/1 serif}
+#sbx-hpage .tp-rounds{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+#sbx-hpage .tp-round{flex:0 0 250px;min-width:0}
+#sbx-hpage .tp-rh{font:800 11px system-ui,sans-serif;letter-spacing:.6px;color:#94a3b8;text-transform:uppercase;margin:2px 2px 6px}
+#sbx-hpage .tp-m{background:#111a2e;border:1px solid #23304d;border-radius:12px;margin-bottom:8px;overflow:hidden}
+#sbx-hpage .tp-m.mine{border-color:#facc15;box-shadow:0 0 0 1px rgba(250,204,21,.4)}
+#sbx-hpage .tp-m.live{border-color:#ef4444}
+#sbx-hpage .tp-s{display:flex;align-items:center;gap:8px;padding:6px 9px;border-top:1px solid #1c2741;font-size:13px}
+#sbx-hpage .tp-s:first-of-type{border-top:0}
+#sbx-hpage .tp-s .sd{width:20px;flex:none;text-align:center;font:800 11px system-ui;color:#64748b}
+#sbx-hpage .tp-s .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .tp-s .n small{color:#94a3b8;font-size:11.5px}
+#sbx-hpage .tp-s.win .n{font-weight:800;color:#fff}#sbx-hpage .tp-s.lose{opacity:.55}
+#sbx-hpage .tp-s.me{background:rgba(250,204,21,.08)}
+#sbx-hpage .tp-s .r{font:900 13px system-ui;min-width:18px;text-align:right}
+#sbx-hpage .tp-f{display:flex;justify-content:space-between;gap:6px;padding:4px 9px 6px;font-size:11.5px;color:#94a3b8;background:rgba(0,0,0,.18)}
+#sbx-hpage .tp-f b{color:#e5e7eb;font-weight:700}
+#sbx-hpage .tp-card18{overflow-x:auto;margin-top:2px}
+#sbx-hpage .tp-card18 table{border-collapse:collapse;font:700 11px system-ui}
+#sbx-hpage .tp-card18 td{width:17px;height:18px;text-align:center;padding:0}
+#sbx-hpage .tp-card18 .nm{width:auto;text-align:left;padding-right:6px;color:#94a3b8;white-space:nowrap}
+#sbx-hpage .tp-b1{color:#93c5fd}#sbx-hpage .tp-b2{color:#4ade80}#sbx-hpage .tp-b3{color:#facc15}#sbx-hpage .tp-par{color:#64748b}#sbx-hpage .tp-bog{color:#f87171}
+#sbx-hpage .tp-item{border-top:1px solid #23304d;padding:9px 0}#sbx-hpage .tp-item:first-of-type{border-top:0;padding-top:2px}
+#sbx-hpage .tp-ln{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}#sbx-hpage .tp-ln>span{flex:1;min-width:0}
+@media (max-width:760px){#sbx-hpage .tp-rounds{flex-direction:column;overflow:visible}#sbx-hpage .tp-round{flex:none;width:100%}}`;
+  const tpIso = (ms) => (ms ? new Date(Number(ms)).toISOString() : "");
+  const tpArr = (v) => (Array.isArray(v) ? v : []);
+  const tpHas = (mine, x) => !!x && (mine.has(String(x.id)) || tpArr(x.clubs).some((c) => mine.has(String(c && c.id != null ? c.id : c))));
+  const tpName = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id)).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(x.n, x.id) + (x.o ? " <small>" + esc(x.o) + "</small>" : "") : esc(x.n || "");
+  function tpMatch(m, mine, scr) {
+    const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w;
+    const side = (x, bye, k) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";   // scores are stored winner first
+      return '<div class="tp-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + '</span><span class="n">' + (bye ? "<small>bye</small>" : tpName(x)) + (won ? " ✓" : "") + '</span><span class="r">' + esc(sc == null ? "" : sc) + "</span></div>"; };
+    const st = m.v ? "void" : m.bye ? "bye" : w ? (m.mp && m.mp.res ? "<b>" + esc(m.mp.res) + "</b>" : m.how ? esc(m.how) : "✅ final") + (m.prov ? " · provisional" : "")
+      : m.live || m.g ? "📡 game found, airing" : m.open ? "⏱ play by " + esc(liveWhen(m.dl)) + cdn(tpIso(m.dl)) : m.a && m.z ? "waiting" : "waiting for a winner";
+    let h = '<div class="tp-m' + (my ? " mine" : "") + (!w && (m.live || m.g) ? " live" : "") + '">' + side(m.a, m.byeA, "a") + side(m.z, m.byeZ, "z") +
+      '<div class="tp-f"><span>' + esc(String(m.l || "").replace(/^(Winners|Losers) round of \d+ · |^.*?· /, "")) + "</span><span>" + st + "</span></div>";
+    if (scr && m.mp && m.mp.a) {
+      const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
+      const row = (x, arr, bg) => "<tr><td class=\"nm\">" + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
+      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a") + row(m.z, m.mp.b, m.mp.bogey === "b") + "</table></div>";
+    }
+    return h + "</div>";
+  }
+  function tpBracket(ms, mine, scr) {
+    const groups = [["W", scr ? "Matches" : "Winners bracket"], ["L", "Losers bracket"], ["F", "Finals"], ["C", "Consolation"]];
+    const known = new Set(groups.map((g) => g[0])), other = ms.filter((m) => !known.has(m.b));
+    return groups.concat(other.length ? [["?", "More"]] : []).map(([b, name]) => {
+      const list = (b === "?" ? other : ms.filter((m) => m.b === b)).filter((m) => !m.bye && !m.v); if (!list.length) return "";
+      const rounds = [...new Set(list.map((m) => m.r))].sort((x, y) => x - y);
+      return '<div class="hp-lbl"><span>' + name + "</span><span>" + list.filter((m) => m.w).length + "/" + list.length + ' done</span></div><div class="tp-rounds">' + rounds.map((r) => {
+        const rm = list.filter((m) => m.r === r), lbl = String((rm[0] && rm[0].l) || "").split(" · ")[0];
+        return '<div class="tp-round"' + (scr ? ' style="flex-basis:330px"' : "") + '><div class="tp-rh">' + esc(lbl || "Round " + r) + "</div>" + rm.map((m) => tpMatch(m, mine, scr)).join("") + "</div>"; }).join("") + "</div>";
+    }).join("");
+  }
+  function tpYours(D, t, mine) {
+    let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
+    if (!it.length) return "";
+    return '<div class="hp-lbl"><span>Your matches</span><span>' + it.length + '</span></div><div class="hp-card hp-me">' + it.map((x) => '<div class="tp-item"><b>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</b>" + (x.sub ? '<div class="tp-st">' + x.sub + "</div>" : "") +
+      (x.lines || []).map((l) => '<div class="tp-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '">' + (l.btn || "▶ Start") + "</a>" : "") + "</div>").join("") + "</div>").join("") + "</div>";
+  }
+  function tpSignups(D, t, mine) {
+    const E = D.entrants || [], P = D.preview || {}, mineE = E.filter((e) => mine.has(String(e.id)));
+    let h = '<div class="hp-lbl"><span>Who\'s in</span><span>' + E.length + (P.size ? " of " + P.size + " spots" : "") + '</span></div><div class="hp-card">' +
+      (E.length ? E.map((e, i) => '<div class="hp-row' + (mine.has(String(e.id)) ? " mine" : "") + '"><div class="hp-rk">' + (i + 1) + '</div><div class="w"><b>' + clubA(e.n, e.id) + (mine.has(String(e.id)) ? '<span class="hp-tag y">YOU</span>' : "") + "</b><span>" + esc(e.o || "") + (e.p ? " · with " + esc(e.p) : "") + '</span></div><div class="hp-rec">' + stChip(e.st || ((MY.clubs || []).find((c) => c.id === String(e.id)) || {}).st) + "</div></div>").join("") : '<div class="hp-msg">Nobody yet. Be the first!</div>') + "</div>";
+    if (D.form || t.form) h += '<div class="hp-foot"><a class="hp-btn" href="' + esc(D.form || t.form) + '" target="_blank" rel="noopener">✍️ ' + (mineE.length ? "Sign up another club" : "Sign up") + "</a></div>";
+    if ((D.leagues || []).length > 1) h += '<div class="hp-note">' + D.leagues.map((l) => "<b>" + esc(l.n) + "</b>: " + esc(l.stars) + " (" + l.clubs + " in)").join(" · ") + "</div>";
+    if (P.matches && P.matches.length) h += tpBracket(P.matches.filter((m) => m.b === "W" && m.r === 1), mine, false).replace("Winners bracket", "If it started now: round 1");
+    return h;
+  }
+  function tpStroke(S, mine) {
+    const T = ((S && (S.teams || S.rows)) || []).slice().sort((x, y) => (Number(x.net) || 0) - (Number(y.net) || 0)); if (!T.length) return "";
+    return '<div class="hp-lbl"><span>⛳ Stroke play</span><span>net, best first</span></div><div class="hp-card">' + T.map((r, i) => { const my = tpHas(mine, r);
+      return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r.pos || i + 1) + '</div><div class="w"><b>' + esc(String(r.n || r.name || "").replace(/^Team /, "")) + "</b><span>gross " + esc(r.gross != null ? r.gross : "") + (r.hcp ? " · " + r.hcp + " strokes" : "") + '</span></div><div class="hp-rec">' + esc(r.net != null ? r.net : "") + "</div></div>"; }).join("") + "</div>";
+  }
+  // 🎨 Tournament page look (same family as the Hill page): the tournament's own color, your clubs and the buttons in
+  // the title panel, a Now bar, then ⭐ Mine / 🔴 Live / 🗂️ Full bracket.
+  const TL_CSS = `
+#sbx-hpage .th-wrap{padding:4px 0 10px}#sbx-hpage .th-sec{font:900 12px system-ui,sans-serif;letter-spacing:1px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:16px 2px 8px}
+#sbx-hpage .th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+#sbx-hpage .th-card{display:block;text-decoration:none;color:#f8fafc!important;border-radius:16px;padding:14px;background:linear-gradient(150deg,var(--c1,#1e3a8a),#0b1220 75%);border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer}
+#sbx-hpage .th-card:hover{border-color:#facc15}
+#sbx-hpage .th-top{display:flex;align-items:flex-start;gap:8px}#sbx-hpage .th-top b{flex:1;font:900 17px/1.15 system-ui,sans-serif}
+#sbx-hpage .th-st{flex:none;font:800 11.5px/1 system-ui,sans-serif;padding:5px 9px;border-radius:999px;background:rgba(0,0,0,.35);white-space:nowrap}
+#sbx-hpage .th-card.live .th-st{background:#b91c1c}#sbx-hpage .th-card.signups .th-st{background:#15803d}#sbx-hpage .th-card.done .th-st{background:#334155}
+#sbx-hpage .th-meta{font-size:12.5px;opacity:.85;margin-top:6px}#sbx-hpage .th-when{font-size:13px;margin-top:8px;font-weight:700}
+#sbx-hpage .th-go{display:inline-block;margin-top:10px;background:#facc15;color:#1b1300;font:900 13px system-ui,sans-serif;padding:7px 13px;border-radius:999px}
+#sbx-hpage .th-past{display:flex;flex-direction:column;gap:6px}
+#sbx-hpage .th-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--panel,#141c31);border:1px solid var(--line,#263248);text-decoration:none;color:inherit!important;cursor:pointer}
+#sbx-hpage .th-row b{flex:1;min-width:0;font-size:14px}#sbx-hpage .th-row span{font-size:12px;color:var(--ink-3,#94a3b8);text-align:right}
+#sbx-hpage .tl-tabs{flex-wrap:nowrap!important;overflow-x:auto;gap:7px!important;padding:2px 0 10px;scrollbar-width:none;align-items:center!important}
+#sbx-hpage .tl-tabs::-webkit-scrollbar{display:none}
+#sbx-hpage .tl-tabs>button{border-radius:999px!important;padding:10px 15px!important;font:900 13.5px system-ui,sans-serif!important;background:rgba(255,255,255,.12)!important;color:#fff!important;border:2px solid rgba(255,255,255,.28)!important;white-space:nowrap}
+#sbx-hpage .tl-tabs>button.on{background:#facc15!important;color:#1b1300!important;border-color:#facc15!important;box-shadow:0 4px 14px rgba(250,204,21,.35)}
+#sbx-hpage .tl-tabs>button.home{background:rgba(0,0,0,.35)!important}
+#sbx-hpage .tl-acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 4px}#sbx-hpage .tl-acts>*{margin:0!important}
+#sbx-hpage .tl-tabl{flex:none;font:900 11px system-ui,sans-serif;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-right:2px}
+#sbx-hpage .tl-hero{--c1:#2563eb;--c2:#60a5fa;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 55%,#0b1220),#0b1220 85%);border:1px solid rgba(255,255,255,.08);border-left:5px solid var(--c2);border-radius:16px;padding:14px 16px 0;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sbx-hpage .tl-ht{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap}
+#sbx-hpage .tl-ttl{flex:0 1 auto;min-width:0}
+#sbx-hpage .tl-ttl h1{margin:0;font:800 34px/1.02 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.4px;text-transform:uppercase;color:#fff}
+#sbx-hpage .tl-sub{font-size:12.5px;opacity:.85;margin-top:6px}
+#sbx-hpage .tl-mine{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 260px;min-width:0;padding-top:4px}
+#sbx-hpage .tl-club{display:inline-flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.14);color:#fff;font:700 12.5px system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+#sbx-hpage .tl-club i{font-style:normal;opacity:.75;font-weight:600}
+#sbx-hpage .tl-club.out{opacity:.55}
+#sbx-hpage .tl-tabs{display:flex;gap:4px;margin-top:10px;align-items:flex-end;flex-wrap:wrap}
+#sbx-hpage .tl-tabs>button{flex:none;border:0;cursor:pointer;padding:9px 14px;border-radius:12px 12px 0 0;font:800 13px system-ui,sans-serif;background:rgba(0,0,0,.25);color:rgba(255,255,255,.75)}
+#sbx-hpage .tl-tabs>button.on{background:var(--bg,#0b1220);color:#facc15}
+#sbx-hpage .tl-act{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto;padding:0 0 8px 10px}
+#sbx-hpage .tl-now{position:sticky;top:0;z-index:4;display:flex;gap:6px;flex-wrap:wrap;padding:9px 2px;margin:4px 0 2px;background:var(--bg,#0b1220)}
+#sbx-hpage .tl-now button{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font:800 12.5px system-ui,sans-serif;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);color:var(--ink,#e5e7eb);cursor:pointer;white-space:nowrap}
+#sbx-hpage .tl-now button.me{background:#facc15;color:#1b1300;border-color:#facc15}
+#sbx-hpage .tl-now button.live{border-color:#ef4444;color:#fecaca}
+#sbx-hpage .tl-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;animation:tlp 1.4s infinite}
+@keyframes tlp{0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}70%{box-shadow:0 0 0 7px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+#sbx-hpage .tl-onnow{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x mandatory}#sbx-hpage .tl-onnow .tl-round{flex:0 0 270px;scroll-snap-align:start}#sbx-hpage .tl-onnow .tl-round.scr{flex-basis:330px}
+#sbx-hpage .tl-views{display:flex;gap:6px;margin:6px 0 10px}
+#sbx-hpage .tl-views button{flex:1;max-width:220px;padding:9px 0;border-radius:10px;font:800 13px system-ui,sans-serif;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);color:var(--ink-2,#cbd5e1);cursor:pointer}
+#sbx-hpage .tl-views button.on{background:color-mix(in srgb,var(--c1,#2563eb) 70%,#0b1220);border-color:var(--c2,#60a5fa);color:#fff}
+#sbx-hpage .tl-me{background:linear-gradient(160deg,var(--panel-2,#1e293b),var(--panel,#111a2e));border:2px solid #facc15;border-radius:14px;padding:12px 13px;margin-bottom:10px}
+#sbx-hpage .tl-me .hd{display:flex;align-items:center;gap:8px;font-weight:800}
+#sbx-hpage .tl-me .hd span:first-child{flex:1;min-width:0}
+#sbx-hpage .tl-vs{display:flex;align-items:center;gap:10px;margin:10px 0}
+#sbx-hpage .tl-vs .w{flex:1;min-width:0}#sbx-hpage .tl-vs .w b{display:block;font-size:14px;line-height:1.2}#sbx-hpage .tl-vs .w span{font-size:12px;color:var(--ink-3,#94a3b8)}
+#sbx-hpage .tl-vs .x{font:900 12px system-ui;color:var(--ink-3,#64748b)}
+#sbx-hpage .tl-lg{flex:none;width:34px;height:34px;border-radius:6px;overflow:hidden;background-size:contain;background-repeat:no-repeat;background-position:center}
+#sbx-hpage .tl-lg.s{width:24px;height:24px;font-size:9.5px}
+#sbx-hpage .tl-ln{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}#sbx-hpage .tl-ln>span{flex:1;min-width:0}
+#sbx-hpage .tl-path{margin-top:10px;border-top:1px solid var(--line,#23304d);padding-top:9px;font-size:12.5px;display:grid;gap:5px}
+#sbx-hpage .tl-path div{display:flex;gap:8px}#sbx-hpage .tl-path i{font-style:normal;font-weight:800;min-width:46px}#sbx-hpage .tl-path .g{color:#4ade80}#sbx-hpage .tl-path .r{color:#f87171}
+#sbx-hpage .tl-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+#sbx-hpage .tl-pills button{padding:6px 11px;border-radius:999px;font:800 12px system-ui,sans-serif;background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);color:var(--ink-3,#94a3b8);cursor:pointer}
+#sbx-hpage .tl-pills button.on{background:#facc15;color:#1b1300;border-color:#facc15}#sbx-hpage .tl-pills button small{opacity:.75;font-weight:700}
+#sbx-hpage .tl-fold{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:transparent;border:1px dashed var(--line,#334155);margin-bottom:8px;font:700 13px system-ui,sans-serif;color:var(--ink-3,#94a3b8);cursor:pointer}
+#sbx-hpage .tl-fold b{color:var(--ink,#e5e7eb);flex:1}
+#sbx-hpage .tl-rounds{display:flex;gap:12px;overflow-x:auto;padding-bottom:6px;align-items:flex-start}
+#sbx-hpage .tl-round{flex:0 0 260px;min-width:0}#sbx-hpage .tl-round.scr{flex-basis:330px}
+#sbx-hpage .tl-rh{display:flex;justify-content:space-between;font:800 11px system-ui,sans-serif;letter-spacing:.6px;color:var(--ink-3,#94a3b8);text-transform:uppercase;margin:2px 2px 6px}
+#sbx-hpage .tl-m{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:12px;margin-bottom:9px;overflow:hidden}
+#sbx-hpage .tl-m.mine{border-color:#facc15}#sbx-hpage .tl-m.live{border-color:#ef4444}
+#sbx-hpage .tl-m.just{border-color:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.18),0 0 18px rgba(74,222,128,.25)}
+#sbx-hpage .tl-s{display:flex;align-items:center;gap:8px;padding:6px 9px;border-top:1px solid var(--line,#1c2741);font-size:13px}
+#sbx-hpage .tl-s:first-child{border-top:0}
+#sbx-hpage .tl-s .sd{width:16px;flex:none;text-align:center;font:800 10.5px system-ui;color:var(--ink-3,#64748b)}
+#sbx-hpage .tl-s .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .tl-s .n small{color:var(--ink-3,#94a3b8);font-size:11px;margin-left:4px}
+#sbx-hpage .tl-s .sc{font:900 17px system-ui;font-variant-numeric:tabular-nums;min-width:20px;text-align:right}
+#sbx-hpage .tl-s.win .n{font-weight:800;color:var(--ink,#fff)}#sbx-hpage .tl-s.lose{opacity:.5}#sbx-hpage .tl-s.lose .sc{font-size:14px}
+#sbx-hpage .tl-s.me{background:rgba(250,204,21,.08)}
+#sbx-hpage .tl-f{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px 6px;font-size:11.5px;color:var(--ink-3,#94a3b8);background:rgba(0,0,0,.2)}
+#sbx-hpage .tl-tag{display:inline-flex;align-items:center;gap:5px;font:800 10.5px system-ui;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--ink,#e5e7eb)}
+#sbx-hpage .tl-tag.l{background:#7f1d1d;color:#fecaca}#sbx-hpage .tl-tag.j{background:#14532d;color:#bbf7d0}#sbx-hpage .tl-tag.f{background:transparent;color:var(--ink-2,#cbd5e1);font-size:11.5px}
+#sbx-hpage .tl-play{display:flex;flex-wrap:wrap;gap:6px;padding:6px 9px 8px;background:rgba(250,204,21,.07);border-top:1px solid rgba(250,204,21,.25)}
+#sbx-hpage .tl-pl{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#facc15;color:#1b1300 !important;text-decoration:none;font:800 12.5px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#sbx-hpage .tl-pl.wait{background:transparent;color:var(--ink-2,#cbd5e1) !important;border:1px dashed var(--line,#475569);box-shadow:none}
+#sbx-hpage .tl-now a.go{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font:900 12.5px system-ui,sans-serif;background:#22c55e;color:#04210f !important;text-decoration:none;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+#sbx-hpage .tl-empty{padding:14px;border:1px dashed var(--line,#334155);border-radius:12px;color:var(--ink-3,#94a3b8);font-size:13px}
+@media (max-width:760px){#sbx-hpage .tl-ttl h1{font-size:28px}#sbx-hpage .tl-hero{padding:12px 12px 0}#sbx-hpage .tl-mine{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}#sbx-hpage .tl-act{margin-left:0;width:100%;order:-1;padding:0 0 10px}#sbx-hpage .tl-act .hh-big{flex:1 1 auto;flex-direction:row;align-items:center;gap:8px}#sbx-hpage .tl-act .hh-big small{display:none}#sbx-hpage .tl-rounds{flex-direction:column;overflow:visible}#sbx-hpage .tl-round,#sbx-hpage .tl-round.scr{flex:none;width:100%}#sbx-hpage .tl-tabs>button{padding:9px 10px}}`;
+  const TL = { view: {}, open: {}, seen: {}, first: {} };
+  const tlHue = (s) => { let h = 0; for (const c of String(s || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return "hsl(" + (h % 360) + " 55% 38%)"; };
+  const tlInit = (n) => String(n || "?").replace(/^Team\s+/i, "").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+  // A club's own shared logo as a small square; no logo, no badge (just the name)
+  function tlLogo(x, small) {
+    if (!x || x.open) return "";
+    const c = tpArr(x.clubs).length ? x.clubs[0] : x, src = c.id > 0 && c.id < 1e9 ? logoSrc(String(c.id)) : "";
+    return src ? '<span class="tl-lg' + (small ? " s" : "") + '" style="background-image:url(' + esc(src) + ')"></span>' : "";
+  }
+  const tlNm = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id) + (c.st ? stChip(c.st) : "")).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(x.n, x.id) + (x.st ? stChip(x.st) : "") + (x.o ? "<small>" + esc(x.o) + "</small>" : "") : esc(x.n || "");
+  const tlShort = (l) => String(l || "").replace(/^Winners round of (\d+)/, "W$1").replace(/^Losers round (\d+)/, "L$1").replace(/^Winners semifinal/, "W semi").replace(/^Winners final/, "W final").replace(/^Losers final/, "L final").replace(/^Grand final, reset/, "Reset").replace(/ · Match /, " · M");
+  // "just in": a result you hadn't seen on this page before (glows for 10 minutes)
+  function tlJust(slug, m) {
+    const k = slug + ":" + m.id, now = Date.now();
+    if (!m.w) return false;
+    if (!(k in TL.seen)) TL.seen[k] = TL.first[slug] ? now : 0;
+    return TL.seen[k] && now - TL.seen[k] < 600000;
+  }
+  // ▶ Your open matches' Start links (the same rules as your tournament cards), keyed by match id
+  function tlPlays(D, t, mine) {
+    const out = {}; let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
+    it.forEach((x) => { const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1]; if (!mid) return;
+      const m = (D.matches || []).find((y) => y.id === mid); if (!m || m.w) return;
+      const meA = tpHas(mine, m.a), opN = String(((meA ? m.z : m.a) || {}).n || "").replace(/^Team /, "");
+      out[mid] = (x.lines || []).map((l) => { const txt = String(l.t || "").replace(/<[^>]+>/g, ""), nine = (/^(Front|Back)\b/.exec(txt) || [])[1] || "";
+        const vs = (/ vs ([^·]+?)\s+\d+\s*·/.exec(txt) || / vs ([^·]+)/.exec(txt) || [])[1] || (nine ? "" : opN);
+        return { go: l.go || "", wait: !l.go, label: l.go ? "▶ " + (nine ? nine + ": " : "") + "Start" + (vs ? " vs " + vs.trim() : "") : /found|airing|played/i.test(txt) ? (nine ? nine + ": " : "") + (/played/i.test(txt) ? "✓ played" : "📡 game found") : (nine ? nine + ": " : "") + (/they tee off|starts the game/i.test(txt) ? "🛡️ they start" : txt.slice(0, 40)), title: txt }; }); });
+    return out;
+  }
+  function tlPills(m) {
+    const P = (TL.plays || {})[m.id]; if (!P || !P.length) return "";
+    return '<div class="tl-play">' + P.map((x) => x.go ? '<a class="tl-pl" href="' + esc(x.go) + '" title="' + esc(x.title) + ' (opens the game in SmallBall)">' + esc(x.label) + "</a>" : '<span class="tl-pl wait" title="' + esc(x.title) + '">' + esc(x.label) + "</span>").join("") + "</div>";
+  }
+  function tlMatch(slug, m, mine, scr) {
+    const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w, just = tlJust(slug, m), live = !w && (m.live || m.g);
+    const side = (x, bye) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";
+      return '<div class="tl-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + "</span>" + tlLogo(bye ? null : x, 1) + '<span class="n">' + (bye ? "<small>bye</small>" : tlNm(x)) + (won ? " ✓" : "") + '</span><span class="sc">' + esc(sc == null ? "" : sc) + "</span></div>"; };
+    const st = m.v ? '<span class="tl-tag f">void</span>' : w ? (just ? '<span class="tl-tag j">✨ JUST IN</span>' : '<span class="tl-tag f">' + (m.mp && m.mp.res ? esc(m.mp.res) : m.how ? esc(m.how) : "✅ final") + "</span>")
+      : live ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : m.open ? cdn(tpIso(m.dl)) : '<span class="tl-tag f">' + (m.a && m.z ? "waiting" : "TBD") + "</span>";
+    let h = '<div class="tl-m' + (my ? " mine" : "") + (live ? " live" : "") + (just ? " just" : "") + '" id="tl-m-' + esc(m.id) + '">' + side(m.a, m.byeA) + side(m.z, m.byeZ) + '<div class="tl-f"><span>' + esc(tlShort(m.l)) + "</span>" + st + "</div>" + (my ? tlPills(m) : "");
+    if (scr && m.mp && m.mp.a) {
+      const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
+      const row = (x, arr, bg) => '<tr><td class="nm">' + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
+      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a") + row(m.z, m.mp.b, m.mp.bogey === "b") + "</table></div>";
+    }
+    return h + "</div>";
+  }
+  // Where a match's winner and loser go next (from the bracket's links), in plain words
+  function tlNext(D, m, take) {
+    const key = m.id + ":" + take, nx = (D.matches || []).find((x) => x.fa === key || x.fz === key); if (!nx || nx.v) return "";
+    const otherKey = nx.fa === key ? nx.fz : nx.fa, other = nx.fa === key ? nx.z : nx.a;
+    let opp = "";
+    if (other && !other.open) opp = "<b>" + esc(String(other.n || "").replace(/^Team /, "")) + "</b>";
+    else if (otherKey) { const [sid, tk] = otherKey.split(":"), src = (D.matches || []).find((x) => x.id === sid);
+      if (src && src.a && src.z) opp = "<b>" + esc(String(src.a.n || "").replace(/^Team /, "")) + "</b> or <b>" + esc(String(src.z.n || "").replace(/^Team /, "")) + "</b>" + (tk === "L" ? " (the loser)" : "") + (src.live || src.g ? " (airing now)" : "");
+      else if (src) opp = (tk === "L" ? "the loser of " : "the winner of ") + esc(tlShort(src.l)); }
+    return esc(tlShort(nx.l)) + (opp ? " vs " + opp : "");
+  }
+  function tlMine(D, t, mine) {
+    let it = []; try { it = liveItems(D, t, mine); } catch (_) {}
+    const byId = {}; (D.matches || []).forEach((m) => { byId[m.id] = m; });
+    const cards = it.map((x) => {
+      const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1], m = mid && byId[mid];
+      let h = '<div class="tl-me"><div class="hd"><span>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</span>" + (m && m.open && !m.live && !m.g ? cdn(tpIso(m.dl)) : m && (m.live || m.g) ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : "") + "</div>";
+      if (m && m.a && m.z) { const meA = tpHas(mine, m.a), me = meA ? m.a : m.z, op = meA ? m.z : m.a;
+        h += '<div class="tl-vs">' + tlLogo(me) + '<div class="w"><b>' + esc(String(me.n || "").replace(/^Team /, "")) + "</b><span>you" + (me.s ? " · seed " + me.s : "") + '</span></div><span class="x">VS</span><div class="w" style="text-align:right"><b>' + esc(String(op.n || "").replace(/^Team /, "")) + "</b><span>" + esc(op.o || "") + (op.s ? " · seed " + op.s : "") + "</span></div>" + tlLogo(op) + "</div>"; }
+      else if (x.sub) h += '<div class="tp-st" style="margin:4px 0">' + x.sub + "</div>";
+      h += (x.lines || []).map((l) => '<div class="tl-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '" title="Opens the game in SmallBall">' + (l.btn || "▶ Start game") + "</a>" : "") + "</div>").join("");
+      if (m && D.fmt !== "scramble") { const wn = tlNext(D, m, "W"), ls = tlNext(D, m, "L");
+        if (wn || ls) h += '<div class="tl-path">' + (wn ? '<div><i class="g">Win →</i><span>' + wn + "</span></div>" : "") + (ls ? '<div><i class="r">Lose →</i><span>' + ls + "</span></div>" : '<div><i class="r">Lose →</i><span>you\'re out</span></div>') + "</div>"; }
+      return h + "</div>"; }).join("");
+    // your run so far: your finished matches
+    const done = (D.matches || []).filter((m) => m.w && !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+    return { cards, done, n: it.length };
+  }
+  function tlBracket(slug, D, ms, mine, scr) {
+    const groups = [["W", scr ? "Matches" : "Winners bracket"], ["L", "Losers bracket"], ["F", "Finals"], ["C", "Consolation"]];
+    const known = new Set(groups.map((g) => g[0])), other = ms.filter((m) => !known.has(m.b));
+    return groups.concat(other.length ? [["?", "More"]] : []).map(([b, name]) => {
+      const list = (b === "?" ? other : ms.filter((m) => m.b === b)).filter((m) => !m.bye && !m.v); if (!list.length) return "";
+      const rounds = [...new Set(list.map((m) => m.r))].sort((x, y) => x - y), cur = rounds.find((r) => list.some((m) => m.r === r && !m.w));
+      const pills = rounds.length > 1 ? '<div class="tl-pills">' + rounds.map((r) => { const rm = list.filter((m) => m.r === r); return '<button type="button" data-tlr="' + b + r + '"' + (r === cur ? ' class="on"' : "") + ">" + esc(tlShort(String(rm[0].l || "").split(" · ")[0]) || "R" + r) + " <small>" + rm.filter((m) => m.w).length + "/" + rm.length + "</small></button>"; }).join("") + "</div>" : "";
+      return '<div class="hh-h">' + name + "<span>" + list.filter((m) => m.w).length + "/" + list.length + " done</span></div>" + pills + '<div class="tl-rounds">' + rounds.map((r) => {
+        const rm = list.filter((m) => m.r === r), lbl = String((rm[0] && rm[0].l) || "").split(" · ")[0] || "Round " + r, k = slug + ":" + b + r, finished = rm.every((m) => m.w);
+        const folded = finished && r !== cur && r !== rounds[rounds.length - 1] && !TL.open[k] && rounds.length > 1;   // the last round never folds
+        if (folded) return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><button type="button" class="tl-fold" data-tlo="' + esc(k) + '"><span>▸</span><b>' + esc(lbl) + "</b>" + rm.length + "/" + rm.length + " done</button></div>";
+        return '<div class="tl-round' + (scr ? " scr" : "") + '" id="tl-r-' + b + r + '"><div class="tl-rh"><span>' + esc(lbl) + "</span>" + (finished && rounds.length > 1 ? '<span style="cursor:pointer" data-tlo="' + esc(k) + '">▾ fold</span>' : "") + "</div>" + rm.map((m) => tlMatch(slug, m, mine, scr)).join("") + "</div>"; }).join("") + "</div>";
+    }).join("");
+  }
+  // 🏆 Tournament Central home: what's open now (sign-ups and live brackets) and the ones already played
+  function tpHome(el, inl) {
+    const all = (TP.idx && TP.idx.list) || [], short = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
+    const open = all.filter((t) => t.status !== "done").sort((a, b) => (a.start || 0) - (b.start || 0)), past = all.filter((t) => t.status === "done").sort((a, b) => (b.finished || 0) - (a.finished || 0));
+    const fmtOf = (t) => (t.fmt === "double" ? "Double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt === "single" ? "Single elimination" : t.fmt || "");
+    const card = (t) => { const col = tourColor(t.slug, t.fmt === "scramble"), st = t.status === "signups" ? "signups" : "live";
+      const when = t.status === "signups" ? (t.signupClose ? "✍️ Sign-ups close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "✍️ Sign-ups open") : "🔴 Started " + esc(liveWhen(t.start));
+      return '<a class="th-card ' + st + '" href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '" style="--c1:' + col[0] + '"><div class="th-top"><b>' + esc(short(t.name)) + '</b><span class="th-st">' + (st === "signups" ? "✍️ Sign-ups" : "🔴 Live") + "</span></div>" +
+        '<div class="th-meta">' + esc([fmtOf(t), t.stars, t.clubs ? t.clubs + " clubs in" : ""].filter(Boolean).join(" · ")) + '</div><div class="th-when">' + when + '</div><span class="th-go">' + (st === "signups" ? "See who's in ▸" : "Open the bracket ▸") + "</span></a>"; };
+    const row = (t) => '<a class="th-row" href="#/tourneys/' + encodeURIComponent(t.slug) + '" data-tps="' + esc(t.slug) + '"><b>🏁 ' + esc(short(t.name)) + "</b><span>" + (t.champ && t.champ.n ? "👑 " + esc(String(t.champ.n).replace(/^Team /, "")) : "Final") + (t.finished ? "<br>" + esc(new Date(t.finished).toLocaleDateString([], { month: "short", day: "numeric" })) : "") + "</span></a>";
+    sbCss();
+    el.innerHTML = '<div class="tl-hero" style="--c1:#1e3a8a;--c2:#60a5fa"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>Tournament Central</h1><div class="tl-sub">' + (TP.idx ? open.length + " open now · " + past.length + " played" : "Loading…") + "</div></div></div></div>" +
+      '<div class="hp-body th-wrap">' + (open.length ? '<div class="th-sec">🔴 Open now</div><div class="th-grid">' + open.map(card).join("") + "</div>" : TP.idx ? '<div class="tl-empty">Nothing open right now. Watch the SBTC Discord for the next one.</div>' : "") +
+      (past.length ? '<div class="th-sec">🏁 Played</div><div class="th-past">' + past.map(row).join("") + "</div>" : "") + sbFoot() + "</div>";
+    el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = (e) => { e.preventDefault(); TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; tpRender(); tpLoad(); el.scrollTop = 0; }; });
+    paintCdn();
+  }
+  function tpRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "tour") return;
+    if (!document.getElementById("sbx-hh-css")) { const st = document.createElement("style"); st.id = "sbx-hh-css"; st.textContent = HH_CSS; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-tl-css")) { const st = document.createElement("style"); st.id = "sbx-tl-css"; st.textContent = TL_CSS; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-ms-css")) { const st = document.createElement("style"); st.id = "sbx-ms-css"; st.textContent = MS_CSS; document.head.appendChild(st); }
+    const y = el.scrollTop, mine = ownIds(), inl = el.classList.contains("in"), list = ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
+    if (TP.home || (!TP.slug && TP.idx)) { TP.home = true; tpHome(el, inl); return; }
+    if (!list.find((t) => t.slug === TP.slug) && list.length) TP.slug = list[0].slug;
+    const t = list.find((x) => x.slug === TP.slug), D = t && TP.D[t.slug], scr = !!(D && D.fmt === "scramble");
+    const short = (n) => String(n || "").replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "");
+    const col = t ? tourColor(t.slug, scr || t.fmt === "scramble") : ["#2563eb", "#60a5fa"];
+    let sub = "Loading…", body = "", clubs = "", now = "";
+    if (TP.idx && !list.length) { sub = "No tournaments running"; body = '<div class="tl-empty">No tournaments are running right now. Watch the SBTC Discord for the next one.</div>'; }
+    else if (t && !D) body = '<div class="tl-empty">Loading the bracket…</div>';
+    else if (t && D) {
+      if (!(t.slug in TL.first)) TL.first[t.slug] = 0;
+      sub = (t.status === "signups" ? "✍️ Sign-ups open" + (t.signupClose ? " · close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "") : t.status === "done" || D.done ? "🏁 Final" : "🔴 Live" + (D.wave ? " · " + D.wave + "-minute waves" : "")) +
+        " · " + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + (t.stars ? " · " + esc(t.stars) : "") + " · updated " + esc(hpWhen(new Date(D.updated || 0).toISOString()));
+      // your clubs in this one
+      const mineE = (D.entrants || []).filter((e) => mine.has(String(e.id)));
+      const ms = D.matches || [], alive = (id) => !ms.some((m) => m.w && !m.bye && ((m.b !== "W" || D.fmt !== "double") ? (m.a && m.z && (tpHas(new Set([String(id)]), m.a) || tpHas(new Set([String(id)]), m.z)) && !tpHas(new Set([String(id)]), (m.a.id === m.w ? m.a : m.z))) : false));
+      if (!MY.clubs && !MY.busy) myClubs().then(() => tpRender());
+      const [lo, hi] = tStarRange(t), open = t.status === "signups" && !(t.signupClose && t.signupClose < Date.now());
+      const inIds = new Set(mineE.map((e) => String(e.id))), byId = {}; (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
+      const yrows = mineE.map((e) => { const s = tStatus(t, D, String(e.id)) || { k: "in", t: "✍️ signed up" };
+        return '<div class="tl-yr">' + tlLogo({ id: e.id, n: e.n }, 1) + '<span class="n">' + esc(String(e.n).replace(/\s*-?XsT-?\s*$/i, "")) + stChip(e.st || (byId[String(e.id)] || {}).st) + '</span><span class="s ' + s.k + '">' + esc(s.t) + "</span></div>"; });
+      if (false) (MY.clubs || []).filter((c) => !inIds.has(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) => yrows.push('<div class="tl-yr">' + tlLogo({ id: Number(c.id), n: c.name }, 1) + '<span class="n" style="opacity:.75">' + esc(c.name.replace(/\s*-?XsT-?\s*$/i, "")) + stChip(c.st) + '</span><a class="sg" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener">✍️ Sign up</a></div>'));
+      clubs = yrows.length ? '<div class="tl-yours"><div class="yh"><span>' + "✍️ Your teams in this one" + "</span><span>" + mineE.length + " in" + (t.stars ? " · " + esc(t.stars) : "") + "</span></div>" + yrows.join("") + "</div>" : "";
+      if (!D.matches) {
+        body = '<div class="hp-cols"><div>' + tpSignups(D, t, mine) + '</div><div><div class="hh-h">When</div><div class="hh-box"><div class="hp-kv"><span>Sign-ups close</span><i>' + esc(liveWhen(t.signupClose)) + '</i></div><div class="hp-kv"><span>First matches</span><i>' + esc(liveWhen(t.start)) + '</i></div><div class="hp-kv"><span>Format</span><i>' + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + "</i></div>" + (t.prizes ? '<div class="hp-kv"><span>Prizes</span><i>' + esc(t.prizes) + "</i></div>" : "") + "</div></div></div>";
+      } else {
+        TL.plays = tlPlays(D, t, mine);
+        const firstGo = Object.values(TL.plays).flat().find((x) => x.go);
+        const Y = tlMine(D, t, mine), dec = ms.filter((m) => !m.bye && !m.v), live = dec.filter((m) => !m.w && (m.live || m.g)), open = dec.filter((m) => !m.w && m.open && !m.live && !m.g);
+        const myOpen = ms.find((m) => !m.w && m.open && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+        // One page, no modes: ① your match (if you have one), ② what's on now, ③ the bracket. The Now bar jumps.
+        const myAny = ms.some((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+        now = '<div class="tl-now">' + (firstGo ? '<a class="go" href="' + esc(firstGo.go) + '" title="' + esc(firstGo.title) + '">' + esc(firstGo.label.replace(/^▶ /, "▶ Play now: ")) + "</a>" : "") +
+          (Y.n ? '<button type="button" class="me" data-tlj="tl-sec-me">⭐ Your match' + (myOpen ? (myOpen.live || myOpen.g ? " · airing" : cdn(tpIso(myOpen.dl))) : "") + "</button>" : "") +
+          '<button type="button" class="live" data-tlj="tl-sec-now"><i class="tl-dot"' + (live.length ? "" : ' style="animation:none;background:#64748b"') + "></i>" + live.length + " airing · " + open.length + " open</button>" +
+          '<button type="button" data-tlj="tl-sec-br">🗂️ Bracket · ' + dec.filter((m) => m.w).length + "/" + dec.length + " done</button>" +
+          (myAny ? '<button type="button" data-tlfind="1" title="Jump to your team in the bracket">📍 Find my team</button>' : "") +
+          (D.done && D.champ ? '<button type="button" data-tlj="tl-sec-top">👑 ' + esc(String(D.champ.n || "").replace(/^Team /, "")) + "</button>" : "") + "</div>";
+        let main = '<div id="tl-sec-top"></div>';
+        if (D.done && D.champ) main += '<div class="hp-card tp-champ"><div class="s">👑</div>' + tlLogo(D.champ) + '<div><b style="font-size:16px">' + tlNm(D.champ) + '</b><div class="tp-st">Champion' + (D.runner ? " · runner-up " + tlNm(D.runner) : "") + (t.prizes ? " · " + esc(t.prizes) : "") + "</div></div></div>";
+        // ① your match: only when you have one coming or open
+        if (Y.cards) main += '<div class="hh-h" id="tl-sec-me">⭐ Your match <span>' + Y.n + "</span></div>" + Y.cards;
+        // ② on now: airing first, then open, in one sideways row (yours first)
+        const lv = live.concat(open).sort((a, b) => ((tpHas(mine, b.a) || tpHas(mine, b.z)) ? 1 : 0) - ((tpHas(mine, a.a) || tpHas(mine, a.z)) ? 1 : 0));
+        if (!D.done) main += '<div class="hh-h" id="tl-sec-now">🔴 On now <span>' + live.length + " airing · " + open.length + ' open</span></div>' +
+          (lv.length ? '<div class="tl-onnow">' + lv.map((m) => '<div class="tl-round' + (scr ? " scr" : "") + '">' + tlMatch(t.slug, m, mine, scr) + "</div>").join("") + "</div>" : '<div class="tl-empty">Nothing airing or open right now. The next wave opens soon.</div>');
+        // ③ the bracket, with your matches in gold and finished rounds folded
+        main += '<div id="tl-sec-br"></div>' + tlBracket(t.slug, D, ms, mine, scr) + (scr ? tpStroke(D.stroke, mine) : "");
+        body = main;
+        TL.first[t.slug] = 1;
+      }
+    }
+    const tabs = '<span class="tl-tabl">Switch ▸</span><button type="button" class="home" data-tphome title="All tournaments">🏠 All</button>' + list.map((x) => '<button type="button" data-tps="' + esc(x.slug) + '"' + (x.slug === TP.slug ? ' class="on"' : "") + ">" + (x.status === "signups" ? "✍️ " : x.status === "done" ? "🏁 " : "🔴 ") + esc(short(x.name)) + "</button>").join("");
+    const act = '<div class="tl-act"><a class="hh-big" href="' + esc(t ? t.url : TOURNEY_HOME) + '" target="_blank" rel="noopener" data-hpweb>🗂️ Bracket website ↗<small>every match · chat · Hall of Champions</small></a>' +
+      (t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
+      '<button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div>";
+    sbCss(); el.innerHTML = '<div class="tl-hero" style="--c1:' + col[0] + ";--c2:" + col[1] + '"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>' + esc(t ? short(t.name) : "Tournaments") + '</h1><div class="tl-sub">' + sub + "</div></div>" + (clubs || "") + "</div>" +
+      '<div class="tl-tabs">' + tabs + "</div>" + (act ? '<div class="tl-acts">' + act + "</div>" : "") + "</div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
+    el.querySelector("[data-hpx]").onclick = hpClose;
+    el.querySelectorAll("[data-tphome]").forEach((b) => { b.onclick = () => { TP.home = true; TP.slug = ""; if (inl) { location.hash = "#/tourneys"; return; } tpRender(); el.scrollTop = 0; }; });
+    el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = () => { TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; try { sessionStorage.setItem("sbx-tpage-slug", TP.slug); } catch (_) {} tpRender(); tpLoad(); el.scrollTop = 0; }; });
+    el.querySelectorAll("[data-tlv]").forEach((b) => { b.onclick = () => { if (!t) return; TL.view[t.slug] = b.dataset.tlv; tpRender(); }; });
+    el.querySelectorAll("[data-tlo]").forEach((b) => { b.onclick = () => { const k = b.dataset.tlo; TL.open[k] = !TL.open[k]; tpRender(); }; });
+    el.querySelectorAll("[data-tlr]").forEach((b) => { b.onclick = () => { const r = document.getElementById("tl-r-" + b.dataset.tlr); if (!r) return; const f = r.querySelector("[data-tlo]"); if (f && f.classList.contains("tl-fold")) { TL.open[f.dataset.tlo] = true; tpRender(); } const r2 = document.getElementById("tl-r-" + b.dataset.tlr); if (r2) r2.scrollIntoView({ behavior: "smooth", block: "start", inline: "start" }); }; });
+    el.querySelectorAll("[data-tlj]").forEach((b) => { b.onclick = () => { const s2 = document.getElementById(b.dataset.tlj); if (s2) s2.scrollIntoView({ behavior: "smooth", block: "start" }); }; });
+    el.querySelectorAll("[data-tlfind]").forEach((b) => { b.onclick = () => {
+      // open any folded round holding one of your matches, then jump to your newest match and flash it
+      const myMs = (D && D.matches || []).filter((m) => !m.bye && !m.v && (tpHas(mine, m.a) || tpHas(mine, m.z)));
+      let reopen = false; myMs.forEach((m) => { const k = t.slug + ":" + m.b + m.r; if (!TL.open[k]) { TL.open[k] = true; reopen = true; } }); if (reopen) tpRender();
+      const last = myMs.slice().sort((a, b) => (a.w ? 1 : 0) - (b.w ? 1 : 0) || b.r - a.r)[0], card = last && document.querySelector('#tl-sec-br ~ * #tl-m-' + last.id + ', .tl-rounds #tl-m-' + last.id);
+      const all = document.querySelectorAll("#sbx-hpage .tl-rounds #tl-m-" + (last ? last.id : "x")), tgt = all.length ? all[all.length - 1] : card;
+      if (tgt) { tgt.scrollIntoView({ behavior: "smooth", block: "center", inline: "center" }); tgt.animate([{ boxShadow: "0 0 0 0 rgba(250,204,21,.9)" }, { boxShadow: "0 0 0 10px rgba(250,204,21,0)" }], { duration: 900, iterations: 3 }); } }; });
+    if (!inl) el.querySelectorAll('a[href^="#/team/"],a[href*="sbx_as="]').forEach((a) => a.addEventListener("click", () => hpClose()));
+    el.scrollTop = y; paintCdn();
+  }
+  async function tpLoad() {
+    try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
+    const list = (TP.idx && TP.idx.list) || [], t = list.find((x) => x.slug === TP.slug) || list.find((x) => x.status !== "done") || list[0];
+    if (t && !TP.home) { if (!TP.slug) TP.slug = t.slug; const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || "");
+      if (m) { try { const D = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (D) TP.D[t.slug] = D; } catch (_) {} } }
+    tpRender();
+    const D = TP.D[TP.slug], hot = D && (D.matches || []).some((x) => !x.w && !x.v && (x.open || x.live || x.g));
+    clearTimeout(TP.t); TP.t = setTimeout(() => { if (document.getElementById("sbx-hpage") && document.getElementById("sbx-hpage").dataset.kind === "tour") { if (document.hidden) TP.t = setTimeout(tpLoad, 15000); else tpLoad(); } }, hot ? 45000 : 120000);
+  }
+  function openTourPage(slug) {
+    if (sbxMain() && on("tourpage")) { const h = "#/tourneys" + (slug ? "/" + encodeURIComponent(slug) : ""); if (location.hash !== h) location.hash = h; else sbxRoute(); return; }
+    if (slug) TP.slug = slug;
+    hpCss(); if (!document.getElementById("sbx-tpage-css")) { const st = document.createElement("style"); st.id = "sbx-tpage-css"; st.textContent = TP_CSS; document.head.appendChild(st); }
+    let el = document.getElementById("sbx-hpage");
+    if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.setAttribute("role", "dialog"); document.body.appendChild(el);
+      HP.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; document.addEventListener("keydown", hpKey); }
+    clearInterval(HP.t); HP.t = 0; el.dataset.kind = "tour"; el.setAttribute("aria-label", "Tournaments");
+    tpRender(); tpLoad();
+  }
+
+  // 🧭 The Hill and Tournaments pages live INSIDE SmallBall: their own addresses (#/hill, #/hill/farm, #/hill/bucks,
+  // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
+  // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
+  const SBXR = { kind: "", from: "#/", mo: null };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
+  function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
+  function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
+  function sbxNav() {
+    const nav = document.querySelector("header #nav") || document.querySelector("#nav"); if (!nav) return;
+    const r = sbxRouteOf(), want = [["sbtc", "My SBTC", "#/sbtc", on("hillpage") || on("tourpage")], ["hill", "Hill", "#/hill", on("hillpage")], ["tourneys", "Tournaments", "#/tourneys", on("tourpage")]];
+    const ref = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/shop/.test(a.getAttribute("href") || "")) || [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/community/.test(a.getAttribute("href") || "")) || nav.querySelector("a:not([data-sbx-nav])");
+    let after = ref;
+    want.forEach(([k, label, href, ok]) => {
+      let a = nav.querySelector('a[data-sbx-nav="' + k + '"]');
+      if (!ok) { if (a) a.remove(); return; }
+      if (!a) { a = document.createElement("a"); a.setAttribute("data-sbx-nav", k); a.href = href; a.textContent = label; a.title = k === "hill" ? "Hold the Hill (Club Kit)" : k === "sbtc" ? "My SBTC: your clubs, Hill, tournaments and Brawl Bucks (Club Kit)" : "Tournaments (Club Kit)"; }
+      a.className = ref ? String(ref.className || "").replace(/\bon\b/g, "").trim() : "";
+      const act = r && ((k === "hill" && r.kind === "hill") || (k === "tourneys" && r.kind === "tour") || (k === "sbtc" && r.kind === "sbtc"));
+      a.classList.toggle("on", !!act); if (act) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      a.style.opacity = act ? "" : ".6";   // extra links: quiet like Explorer
+      if (after && after.nextSibling !== a) after.after(a); else if (!after && a.parentNode !== nav) nav.appendChild(a);
+      after = a;
+    });
+    // SmallBall's own Community link stays where SmallBall puts it, before Shop, at full strength
+    const com = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/community/.test(a.getAttribute("href") || ""));
+    if (com) { com.style.opacity = ""; if (ref && /#\/shop/.test(ref.getAttribute("href") || "") && com.nextElementSibling !== ref && ref.compareDocumentPosition(com) & Node.DOCUMENT_POSITION_FOLLOWING) ref.before(com); }
+    const ex = nav.querySelector("#sbx-explorer"); if (ex && ex.nextSibling) nav.appendChild(ex);
+  }
+  function sbxRoute() {
+    sbxNav();
+    const r = sbxRouteOf(), main = sbxMain();
+    const okKind = r && (r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    if (!r || !okKind || !main) {
+      if (!r && location.hash) SBXR.from = location.hash;
+      if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); sbxUnhide(main); }
+      return;
+    }
+    hpCss(); if (!document.getElementById("sbx-tpage-css")) { const st = document.createElement("style"); st.id = "sbx-tpage-css"; st.textContent = TP_CSS; document.head.appendChild(st); }
+    if (!document.getElementById("sbx-inline-css")) { const st = document.createElement("style"); st.id = "sbx-inline-css"; st.textContent = SBX_INLINE_CSS; document.head.appendChild(st); }
+    let el = document.getElementById("sbx-hpage");
+    if (el && !el.classList.contains("in")) { el.remove(); el = null; document.removeEventListener("keydown", hpKey); document.documentElement.style.overflow = HP.ov || ""; }
+    const fresh = !el || SBXR.kind !== r.kind;
+    if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
+    if (el.parentNode !== main) main.appendChild(el);
+    sbxHide(main);
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
+    if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
+      SBXR.mo.observe(main, { childList: true }); }
+    const kindChanged = SBXR.kind !== r.kind; SBXR.kind = r.kind;
+    if (r.kind === "hill") {
+      clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
+      HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
+    } else if (r.kind === "sbtc") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); msRender(); if (kindChanged) msLoad();
+    } else {
+      clearInterval(HP.t); HP.t = 0; if (r.arg) { TP.slug = decodeURIComponent(r.arg); TP.home = false; } else { TP.home = true; TP.slug = ""; }
+      tpRender(); if (kindChanged || !TP.idx || r.arg) tpLoad();
+    }
+    if (fresh) { const y = (document.querySelector("header") || {}).offsetHeight || 0; if (window.scrollY > y) window.scrollTo({ top: Math.max(0, main.getBoundingClientRect().top + window.scrollY - 12) }); }
+  }
+  window.addEventListener("hashchange", () => { setTimeout(sbxRoute, 0); setTimeout(sbxNav, 80); setTimeout(sbxNav, 500); });   // SmallBall re-marks its nav after the address changes
+  setTimeout(sbxRoute, 600); setInterval(() => { if (document.querySelector("#nav") && !document.querySelector("#nav [data-sbx-nav]") && (on("hillpage") || on("tourpage"))) sbxNav(); }, 3000);
+
+  // 🧢 Your clubs as SmallBall knows them (name and stars), cached for 10 minutes; the owner name from the header.
+  const MY = { clubs: null, at: 0, busy: false };
+  const myOwner = () => { const a = document.querySelector("#who .who-me, a.who-me"); return a ? a.textContent.trim() : ""; };
+  const stOf = (p) => (p && p.stars != null ? Math.round(Number(p.stars)) / 10 : null);
+  async function myClubs(force) {
+    if (MY.clubs && !force && Date.now() - MY.at < 600000) return MY.clubs;
+    if (MY.busy) return MY.clubs || []; MY.busy = true;
+    try { const ids = [...ownIds()].filter(Boolean), out = [];
+      for (const id of ids) { let p = null; try { p = await profileOf(id, 600000); } catch (_) {} out.push({ id: String(id), name: (p && p.name) || "Club " + id, st: stOf(p) }); }
+      MY.clubs = out; MY.at = Date.now(); return out;
+    } finally { MY.busy = false; }
+  }
+  const stChip = (st) => (st == null || st === "" ? "" : '<span class="ms-st" style="--tc:' + tierColor(Math.ceil(Number(st)) || 0) + '">' + esc(Number(st).toFixed(1).replace(/\.0$/, "")) + "★</span>");
+  // A tournament's star rule ("0–6★ clubs", "Any club") as [min, max]
+  const tStarRange = (t) => { const m = /(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)\s*★/.exec(String((t && t.stars) || "")); if (m) return [Number(m[1]), Number(m[2])]; const u = /(?:up to|under|≤)\s*(\d+)/i.exec(String((t && t.stars) || "")); return u ? [0, Number(u[1])] : [0, 99]; };
+  // ✍️ The tournament sign-up form, filled in with a club when the bracket says how (pf), else plain
+  function signUrl(t, D, c) {
+    const pf = D && D.pf, base = (pf && pf.url) || (D && D.form) || (t && t.form) || "";
+    if (!pf || !pf.url || !c) return base;
+    const q = []; const add = (k, v) => { if (pf[k] && v != null && v !== "") q.push(pf[k] + "=" + encodeURIComponent(v)); };
+    add("owner", myOwner()); add("club", c.name); add("clubId", c.id); add("stars", c.st != null ? Math.round(c.st) : "");
+    return pf.url + "?usp=pp_url" + (q.length ? "&" + q.join("&") : "");
+  }
+  // 📝 The Hill's Master Form, set to an action, optionally with a club filled in for Register
+  function hillForm(H, act, c) {
+    const P = H && H.prefill; if (!P || !P.url || !P.action || !P[act]) return (H && H.formLink) || HILL_BOARD;
+    const q = [P.action + "=" + encodeURIComponent(P[act])];
+    if (act === "register" && c) { const add = (k, v) => { if (P["reg_" + k] && v != null && v !== "") q.push(P["reg_" + k] + "=" + encodeURIComponent(v)); };
+      add("owner", myOwner()); add("clubName", c.name); add("clubId", c.id); add("stars", c.st != null ? Math.round(c.st) : ""); }
+    return P.url + "?usp=pp_url&" + q.join("&");
+  }
+  // Where one of your clubs stands in one tournament
+  function tStatus(t, D, id) {
+    if (!D) return null;
+    const has = (x) => !!x && (String(x.id) === id || tpArr(x.clubs).some((c) => String(c.id) === id));
+    const inE = (D.entrants || []).some((e) => String(e.id) === id);
+    if (!D.matches) return inE ? { k: "in", t: "✍️ signed up" } : null;
+    const ms = D.matches.filter((m) => has(m.a) || has(m.z)); if (!ms.length && !inE) return null;
+    if (D.done && D.champ && has(D.champ)) return { k: "champ", t: "👑 champion" };
+    const live = ms.find((m) => !m.w && (m.live || m.g)), open = ms.find((m) => !m.w && m.open), wait = ms.find((m) => !m.w && !m.v && (!m.a || !m.z || !m.open));
+    if (live) return { k: "live", t: "📡 airing · " + tlShort(live.l), m: live };
+    if (open) return { k: "open", t: "⏱ match open · " + tlShort(open.l), m: open };
+    if (wait && !D.done) return { k: "wait", t: "⏳ next: " + tlShort(wait.l), m: wait };
+    const lost = ms.filter((m) => m.w && !m.bye && !has(m.a.id === m.w ? m.a : m.z)).length;
+    const lives = D.fmt === "double" ? 2 : 1;   // double elimination: out after the second loss
+    return D.done ? { k: "done", t: "🏁 finished" } : lost >= lives ? { k: "out", t: "out" } : { k: "wait", t: lost ? "⏳ alive in the losers bracket" : "⏳ next match soon" };
+  }
+  const MS_CSS = `
+#sbx-hpage .ms-st{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;font:800 11px system-ui,sans-serif;background:color-mix(in srgb,var(--tc) 30%,transparent);border:1px solid var(--tc);color:#fff;margin-left:5px;white-space:nowrap}
+#sbx-hpage .tl-yours{flex:1 1 300px;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 10px}
+#sbx-hpage .tl-yours .yh{font:800 10.5px system-ui;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-bottom:6px;display:flex;justify-content:space-between}
+#sbx-hpage .tl-yr{display:flex;align-items:center;gap:7px;padding:4px 0;font-size:12.5px;color:#fff}
+#sbx-hpage .tl-yr .n{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage .tl-yr .s{font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);white-space:nowrap}
+#sbx-hpage .tl-yr .s.live{background:#7f1d1d;color:#fecaca}#sbx-hpage .tl-yr .s.open{background:#facc15;color:#1b1300}#sbx-hpage .tl-yr .s.champ{background:#facc15;color:#1b1300}#sbx-hpage .tl-yr .s.out{opacity:.6}
+#sbx-hpage .tl-yr a.sg{font:800 11.5px system-ui;padding:3px 9px;border-radius:999px;background:#22c55e;color:#04210f !important;text-decoration:none;white-space:nowrap}
+#sbx-hpage .ms-hero{background:linear-gradient(160deg,#2b3a67,#0b1220 85%);border:1px solid rgba(255,255,255,.08);border-left:5px solid #b5382f;border-radius:16px;padding:14px 16px;color:#f4efe2;box-shadow:0 10px 28px rgba(0,0,0,.35)}
+#sbx-hpage .ms-hero h1{margin:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.5px;text-transform:uppercase;color:#fff}
+#sbx-hpage .ms-top{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+#sbx-hpage .ms-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#sbx-hpage .ms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+#sbx-hpage .ms-card{background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 60px),var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+#sbx-hpage .ms-card.hill{border-left:4px solid #ef4444}#sbx-hpage .ms-card.farm{border-left:4px solid #22c55e}
+#sbx-hpage .ms-ch{display:flex;align-items:center;gap:10px}
+#sbx-hpage .ms-ch .tl-lg,#sbx-hpage .ms-mono{width:42px;height:42px;flex:none}
+#sbx-hpage .ms-mono{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;font:800 15px var(--f-display,system-ui);letter-spacing:.5px;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--tc) 70%,#0b1220),#0b1220);border:1px solid color-mix(in srgb,var(--tc) 60%,transparent)}
+#sbx-hpage .ms-nm{flex:1;min-width:0;display:block;border:0;background:none;padding:0}
+#sbx-hpage .ms-nm>a{display:block;font:800 16px/1.15 var(--f-body,system-ui);color:var(--ink,#fff) !important;overflow-wrap:anywhere}
+#sbx-hpage .ms-sub{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:11px;color:var(--ink-3,#94a3b8)}#sbx-hpage .ms-sub .ms-st{margin-left:0}
+#sbx-hpage .ms-bd{flex:none;align-self:flex-start;font:800 12px system-ui;padding:4px 9px;border-radius:999px;white-space:nowrap}
+#sbx-hpage .ms-bd.hill{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444}#sbx-hpage .ms-bd.farm{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}
+#sbx-hpage .ms-rows{display:flex;flex-direction:column;flex:1}
+#sbx-hpage .ms-row{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:6px 0;border-top:1px solid var(--line,#1c2741)}
+#sbx-hpage .ms-row .k{width:20px;text-align:center;flex:none}#sbx-hpage .ms-row .v{flex:1;min-width:0}#sbx-hpage .ms-row .v a{color:inherit !important;font-weight:700;text-decoration:none}#sbx-hpage .ms-row .v a:hover{text-decoration:underline}
+#sbx-hpage .ms-row>small{flex:none;color:var(--ink-3,#94a3b8);font-size:11.5px;text-align:right;max-width:55%}
+#sbx-hpage .ms-row.t-done>small,#sbx-hpage .ms-row.t-out>small{opacity:.7}#sbx-hpage .ms-row.q{color:var(--ink-3,#94a3b8);font-size:12px}
+#sbx-hpage .ms-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}
+#sbx-hpage .ms-ups{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:4px 0 12px}#sbx-hpage .ms-upl{font:800 11px system-ui;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);padding:7px 2px 0}
+#sbx-hpage .ms-upd{border:1px solid rgba(250,204,21,.45);border-radius:14px;background:rgba(250,204,21,.07)}#sbx-hpage .ms-upd[open]{flex-basis:100%;background:var(--panel,#111a2e)}
+#sbx-hpage .ms-upd summary{list-style:none;cursor:pointer;padding:5px 11px;font-size:12.5px;white-space:nowrap}#sbx-hpage .ms-upd summary::-webkit-details-marker{display:none}#sbx-hpage .ms-upd summary small{color:var(--ink-3,#94a3b8)}
+#sbx-hpage .ms-upd .ms-upc{padding:2px 10px 10px}
+#sbx-hpage .ms-up{background:var(--panel,#111a2e);border:1px solid var(--line,#23304d);border-left:4px solid #facc15;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+#sbx-hpage .ms-uph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:7px;font-size:14px}#sbx-hpage .ms-uph small{color:var(--ink-3,#94a3b8);font-size:12px}
+#sbx-hpage .ms-upc{display:flex;flex-wrap:wrap;gap:6px}
+#sbx-hpage .ms-uc{display:inline-flex;align-items:center;gap:2px;padding:5px 10px;border-radius:999px;font:700 12px system-ui;color:var(--ink,#e5e7eb) !important;text-decoration:none;border:1px solid var(--line,#475569);background:rgba(255,255,255,.03)}#sbx-hpage .ms-uc:hover{border-color:#facc15;background:rgba(250,204,21,.1)}
+#sbx-hpage .ms-a{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;font:800 12px system-ui,sans-serif;background:#facc15;color:#1b1300 !important;text-decoration:none;border:0;cursor:pointer;white-space:nowrap}
+#sbx-hpage .ms-a.g{background:#22c55e;color:#04210f !important}#sbx-hpage .ms-a.o{background:transparent;border:1px solid var(--line,#475569);color:var(--ink,#e5e7eb) !important}#sbx-hpage .ms-a.r{background:linear-gradient(180deg,#7a1f2b,#2b0d12);border:1px solid #ef4444;color:#fecaca !important}
+#sbx-hpage .ms-alert{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,rgba(250,204,21,.16),transparent);border:1px solid rgba(250,204,21,.5);margin-bottom:8px;font-size:13.5px}
+#sbx-hpage .ms-alert>span{flex:1;min-width:0}
+#sbx-hpage .ms-tro{display:flex;flex-wrap:wrap;gap:8px}
+#sbx-hpage .ms-tr{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:linear-gradient(135deg,rgba(250,204,21,.18),var(--panel,#111a2e));border:1px solid rgba(250,204,21,.45);font-size:12.5px}
+#sbx-hpage .ms-tr b{display:block}#sbx-hpage .ms-tr .i{font-size:22px}
+@media (max-width:760px){#sbx-hpage .ms-hero h1{font-size:32px}}`;
+  async function msRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "sbtc") return;
+    ["sbx-hh-css", "sbx-tl-css", "sbx-ms-css"].forEach((id, i) => { if (!document.getElementById(id)) { const st = document.createElement("style"); st.id = id; st.textContent = [HH_CSS, TL_CSS, MS_CSS][i]; document.head.appendChild(st); } });
+    const inl = el.classList.contains("in"), H = LIVE.H || HP.H, F = H ? farmView(H) : null, list = ((TP.idx && TP.idx.list) || []).filter((t) => t.status !== "done" || (t.finished && Date.now() - t.finished < 3 * 864e5));
+    const clubs = MY.clubs || [], mine = ownIds();
+    const hillRows = H ? (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))) : [];
+    const farmRows = F ? (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))) : [];
+    const myName = (hillRows[0] || farmRows[0] || {}).name || "";
+    const W = H && myName ? (H.wallet || []).find((w) => w.name === myName) : null;
+    const awards = H ? (H.awards || []).filter((a) => a.who && a.who === myName) : [];
+    const champs = ((TP.idx && TP.idx.list) || []).filter((t) => t.champ && (mine.has(String(t.champ.id)) || tpArr(t.champ.clubs).some((c) => mine.has(String(c.id)))));
+    const unclaimed = H ? (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))) : [];
+    const wag = H && H.wagers ? (H.wagers.open || []).concat(H.wagers.live || []).filter((w) => JSON.stringify(w).includes(myName)) : [];
+    const farmMax = (F && F.max) || 6, onHill = hillRows.length > 0;
+    const chip = (cls, t) => '<span class="hh-chip ' + cls + '">' + t + "</span>";
+    sbCss(); let h = '<div class="ms-hero"><div class="ms-top"><img src="' + SBTC_ICON + '" alt="SBTC" style="width:84px;height:84px;border-radius:50%;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.5)"><div style="flex:1;min-width:0"><div class="sb-tag" style="margin:4px 0 6px"><b>SBTC</b> · SmallBall Tournament Central</div><h1>My SBTC</h1><div class="hh-sub">' + esc(myOwner() || myName || "Your account") + (myName && myName !== myOwner() ? " · on the Hill as <b>" + esc(myName) + "</b>" : "") + " · " + clubs.length + " clubs" + (H ? " · Hill season " + esc(H.season || "") : "") + "</div>" +
+      '<div class="ms-chips">' + (W ? chip("g", "💰 " + Number(W.bank).toLocaleString() + " Brawl Bucks") + (W.streak ? chip("", "🔥 " + W.streak + "-day streak") : "") + chip("", "🎒 " + (W.items && W.items.length ? esc(W.items.join(" ")) : "no items")) : chip("", "💰 No wallet yet: join the Hill")) +
+      chip(wag.length ? "y" : "", "🤝 " + wag.length + " wager" + (wag.length === 1 ? "" : "s")) + chip(awards.length + champs.length ? "y" : "", "🏅 " + (awards.length + champs.length) + " trophies") + "</div></div>" +
+      '<div class="hh-act" style="padding:0"><a class="hh-big" href="' + esc(hillForm(H, "charge")) + '" target="_blank" rel="noopener">📝 Master Form<small>charge · shop · bet · report</small></a><a class="hh-sm" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener" style="background:rgba(255,255,255,.14)">💬 SBTC Discord</a><button type="button" class="hh-sm" data-hpx style="background:rgba(255,255,255,.14)">' + (inl ? "← Back" : "✕ Close") + "</button></div></div>" +
+      '<div class="ms-chips" style="margin-top:12px">' + '<a class="ms-a r" href="#/hill">⛰️ Hill page</a><a class="ms-a" href="#/tourneys" style="background:linear-gradient(135deg,#b45309,#f59e0b)">🏆 Tournaments</a>' +
+      (H && H.prefill && H.prefill.shop ? '<a class="ms-a o" href="' + esc(hillForm(H, "shop")) + '" target="_blank" rel="noopener">🛒 Shop</a>' : "") + (H && H.betLink ? '<a class="ms-a o" href="' + esc(H.betLink.url + "?usp=pp_url&" + H.betLink.action + "=" + encodeURIComponent(H.betLink.actionVal || "")) + '" target="_blank" rel="noopener">🎰 Bet</a>' : "") +
+      (H ? '<a class="ms-a o" href="#/hill/charge" title="Every club you can charge right now, on the Hill page">🔎 Who can I charge?</a>' : "") + (H && H.prefill && H.prefill.wager ? '<a class="ms-a o" href="' + esc(hillForm(H, "wager")) + '" target="_blank" rel="noopener">🤝 Wager</a>' : "") +
+      (H && H.prefill && H.prefill.discordIdAct ? '<a class="ms-a o" href="' + esc(hillForm(H, "discordIdAct")) + '" target="_blank" rel="noopener">🔔 Discord ID</a>' : "") + "</div></div>";
+    // ⚠️ What needs you now
+    const alerts = [];
+    list.forEach((t) => { const D = TP.D[t.slug]; if (!D || !D.matches) return; let it = []; try { it = liveItems(D, t, mine); } catch (_) {} it.forEach((x) => (x.lines || []).forEach((l) => { if (l.go) alerts.push('<div class="ms-alert"><span>🏆 <b>' + esc(t.name) + "</b>: " + l.t + '</span><a class="ms-a g" href="' + esc(l.go) + '">▶ Play</a></div>'); })); });
+    [H, F].forEach((V) => { if (!V) return; (V.charges || []).filter((c) => c.ch && c.df && (c.ch === myName || c.df === myName)).forEach((c) => alerts.push('<div class="ms-alert"><span>' + (V.isFarm ? "🌱" : "⛰️") + " " + (c.ch === myName ? "You charged <b>" + esc(c.df) + "</b>" : "<b>" + esc(c.ch) + "</b> charged you") + cdn(c.deadline) + '</span><a class="ms-a r" href="#/hill' + (V.isFarm ? "/farm" : "") + '">Open</a></div>')); });
+    unclaimed.forEach((u) => alerts.push('<div class="ms-alert"><span>💸 <b>' + u.bb + " Brawl Bucks</b> of tournament winnings are waiting for <b>" + esc(u.name) + "</b>. Join the Hill to collect them.</span></div>"));
+    if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
+    // 🧢 one card per club
+    h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
+    if (!clubs.length) h += '<div class="tl-empty">Reading your clubs from SmallBall…</div>';
+    // ✍️ Open sign-ups: one row per tournament, a chip per club that can still join (instead of the same chips on every card)
+    const ups = [];
+    list.forEach((t) => { const D = TP.D[t.slug]; if (t.status !== "signups" || (t.signupClose && t.signupClose < Date.now())) return;
+      const [lo, hi] = tStarRange(t);
+      const ok = clubs.filter((c) => !tStatus(t, D, c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001)));
+      if (!ok.length) return;
+      ups.push('<details class="ms-upd"><summary>✍️ <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "")) + "</b> <small>" + ok.length + (ok.length === 1 ? " club can join" : " clubs can join") + (t.signupClose ? " · closes" + cdn(new Date(t.signupClose).toISOString()) : "") + ' ▾</small></summary><div class="ms-upc">' +
+        ok.map((c) => '<a class="ms-uc" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener" title="Sign up ' + esc(c.name) + (D && D.pf ? " (form opens filled in)" : "") + '">' + esc(c.name) + stChip(c.st) + "</a>").join("") + "</div></details>"); });
+    if (ups.length) h += '<div class="ms-ups"><span class="ms-upl">Sign-ups open</span>' + ups.join("") + "</div>";
+    const rankOf = (c) => hillRows.some((p) => String(p.clubId) === c.id) ? 0 : farmRows.some((p) => String(p.clubId) === c.id) ? 1 : list.some((t) => tStatus(t, TP.D[t.slug], c.id)) ? 2 : 3;
+    h += '<div class="ms-grid">' + clubs.slice().sort((a, b) => rankOf(a) - rankOf(b)).map((c) => {
+      const hr = hillRows.find((p) => String(p.clubId) === c.id), fr = farmRows.find((p) => String(p.clubId) === c.id);
+      const rows = [], acts = []; let badge = "";
+      if (hr) { const r = Number(hr.rank); badge = '<span class="ms-bd hill">' + (r === 0 ? "♠ Ace" : "⛰️ #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">⛰️</span><span class="v"><b>' + (r === 0 ? "The Ace of the Hill" : "#" + r + " on the Hill") + "</b></span><small>" + hr.w + "–" + hr.l + (r === 0 ? " · " + (hr.defenses || 0) + " def" : "") + "</small></div>"); acts.push('<a class="ms-a r" href="#/hill/charge">🥊 Who can I charge?</a>'); }
+      if (fr) { const r = Number(fr.rank); if (!badge) badge = '<span class="ms-bd farm">' + (r === 0 ? "🌱 Ace" : "🌱 #" + r) + "</span>"; rows.push('<div class="ms-row"><span class="k">🌱</span><span class="v"><b>' + (r === 0 ? "Farm Ace" : "#" + r + " on the Farm") + "</b></span><small>" + fr.w + "–" + fr.l + "</small></div>"); acts.push('<a class="ms-a g" href="#/hill/farm/charge">🥊 Farm: who can I charge?</a>'); }
+      if (!hr && !fr) {
+        const farmOk = c.st != null && c.st <= farmMax + 0.0001;
+        if (farmOk) acts.push('<a class="ms-a g" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. ' + farmMax + '★ and under can join the Farm.">➕ Add to the Farm</a>');
+        else if (!onHill) acts.push('<a class="ms-a r" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. One Hill club per owner.">➕ Join the Hill</a>');
+      }
+      list.forEach((t) => { const D = TP.D[t.slug], s = tStatus(t, D, c.id); if (!s) return;
+        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + "</small></div>"); });
+      if (!rows.length) rows.push('<div class="ms-row q"><span class="k">💤</span><span class="v">' + (hr || fr ? "" : onHill && !(c.st != null && c.st <= farmMax + 0.0001) ? "Off the ladders · your Hill club is " + esc(hillRows[0].club) : "Not on a ladder or in a tournament yet") + "</span></div>");
+      const nm = String(c.name || "Club"), ini = nm.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
+      const lg = tlLogo({ id: Number(c.id), n: nm }) || '<span class="ms-mono" style="--tc:' + tierColor(Math.ceil(Number(c.st)) || 0) + '">' + esc(ini) + "</span>";
+      return '<div class="ms-card' + (hr ? " hill" : fr ? " farm" : "") + '"><div class="ms-ch">' + lg + '<div class="ms-nm">' + clubA(nm, c.id) + '<div class="ms-sub">' + (stChip(c.st) || '<span class="ms-st" style="--tc:#475569">…★</span>') + "<span>#" + esc(c.id) + "</span></div></div>" + badge + "</div>" +
+        '<div class="ms-rows">' + rows.join("") + "</div>" + (acts.length ? '<div class="ms-acts">' + acts.join("") + "</div>" : "") + "</div>"; }).join("") + "</div>";
+    // 🏅 Trophy case
+    const tro = awards.map((a) => '<div class="ms-tr"><span class="i">' + esc(a.icon) + '</span><span><b>' + esc(a.name) + "</b>" + esc(a.value || a.what || "") + "</span></div>").concat(champs.map((t) => '<div class="ms-tr"><span class="i">👑</span><span><b>' + esc(t.name) + "</b>Champion</span></div>"));
+    h += '<div class="hh-h">🏅 Trophy case <span>' + tro.length + "</span></div>" + (tro.length ? '<div class="ms-tro">' + tro.join("") + "</div>" : '<div class="tl-empty">No trophies yet. Season awards and tournament titles land here.</div>');
+    el.innerHTML = h + sbFoot();
+    el.querySelector("[data-hpx]").onclick = hpClose;
+    paintCdn();
+  }
+  async function msLoad() {
+    try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
+    try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
+    msRender();
+    for (const t of ((TP.idx && TP.idx.list) || []).filter((x) => x.status !== "done" || (x.finished && Date.now() - x.finished < 3 * 864e5))) {
+      const m = /github\.io\/[^/]+\/(.*)$/.exec(t.url || ""); if (!m) continue;
+      try { const D = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (D) TP.D[t.slug] = D; } catch (_) {}
+    }
+    await myClubs(); msRender();
+  }
+
+  // 🃏 On the Games page, your Hill, Farm and tournament quick cards also sit above the games (the same cards as the
+  // bottom-right chips: a line or two and the one button that matters).
+  function mountGamesCards() {
+    const onGames = /^#\/games\b/.test(location.hash), top = document.querySelector("main .gp-top");
+    let el = document.getElementById("sbx-gcards");
+    if (!onGames || !top || !on("live") || !(LIVE.items || []).length) { if (el) el.remove(); return; }
+    const items = LIVE.items, key = JSON.stringify(items.map((x) => [x.k, x.title, x.mini && x.mini.top, (x.lines || []).map((l) => l.t + (l.go || ""))]));
+    if (!el) { el = document.createElement("section"); el.id = "sbx-gcards"; }
+    // under SmallBall's own game choices (Play, Good match, ProLeague, Exhibition); above the games if the page looks different
+    const acts = document.querySelector("main .gp-main > .gp-acts");
+    if (acts) { if (el.previousElementSibling !== acts) acts.insertAdjacentElement("afterend", el); } else if (el.nextElementSibling !== top) top.insertAdjacentElement("beforebegin", el);
+    if (el.dataset.key === key) return; el.dataset.key = key;
+    const card = (x) => {
+      const bg = x.bell ? "linear-gradient(180deg,#8a6200,#3b2400)" : x.farm ? "linear-gradient(180deg,#1f5a2a,#0c2b14)" : x.hill ? "linear-gradient(180deg,#7a1f2b,#2b0d12)" : x.scr ? "linear-gradient(180deg,#1f5a36,#0c3322)" : "linear-gradient(180deg,#1b2b52,#0e1b33)";
+      const edge = x.bell ? "#facc15" : x.farm ? "#22c55e" : x.hill ? "#ef4444" : x.scr ? "#4ade80" : "#facc15";
+      const gos = (x.mini && x.mini.go) ? [{ go: x.mini.go, btn: x.mini.btn, ext: x.mini.ext }] : (x.lines || []).filter((l) => l.go).slice(0, 3);
+      const line = x.mini ? '<div class="gc-l">' + x.mini.top + "</div>" + (x.mini.s ? '<div class="gc-l">' + x.mini.s + "</div>" : "") : (x.sub ? '<div class="gc-l">' + x.sub + "</div>" : "") + (x.lines || []).slice(0, 2).map((l) => '<div class="gc-l">' + l.t + "</div>").join("");
+      return '<div class="gc" style="background:' + bg + ";border-left-color:" + edge + '"><b class="gc-t">' + esc(x.title) + "</b>" + line +
+        '<div class="gc-b">' + gos.map((go) => '<a href="' + esc(go.go) + '"' + (go.ext ? ' target="_blank" rel="noopener"' : "") + ' class="gc-go" title="' + (go.ext ? "Opens the Master Form, filled in" : "Starts the game on SmallBall") + '">' + (go.btn || (gos.length > 1 && /^(Front|Back|\w+ nine)/i.test(go.t || "") ? "▶ " + String(go.t).split(":")[0] : "▶ Start game")) + "</a>").join("") + '<a href="' + esc(x.hill || x.farm ? "#/hill" + (x.farm ? "/farm" : "") : "#/tourneys" + (((/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1]) ? "/" + (/\/t\/([^/#?]+)/.exec(x.url || "") || [])[1] : "")) + '" class="gc-more">' + (x.hill || x.farm ? "⛰️ Hill page" : "🗂️ Bracket") + "</a></div></div>";
+    };
+    el.innerHTML = '<style>#sbx-gcards{margin:4px 0 14px}#sbx-gcards .gh{display:flex;align-items:center;gap:8px;font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:0 2px 8px}#sbx-gcards .gh a{margin-left:auto;text-transform:none;letter-spacing:0;color:#facc15;text-decoration:none}' +
+      '#sbx-gcards .gw{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}#sbx-gcards .gc{color:#f4efe2;border-radius:14px;padding:10px 12px;border-left:5px solid;box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 1px rgba(255,255,255,.08);display:flex;flex-direction:column;gap:4px;min-width:0}' +
+      '#sbx-gcards .gc-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-gcards .gc-l{font-size:12.5px;opacity:.92;line-height:1.35}#sbx-gcards .gc-l code{font:700 11.5px ui-monospace,monospace;background:rgba(250,204,21,.18);color:#fde68a;border-radius:5px;padding:0 4px}' +
+      '#sbx-gcards .gc-b{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:4px}#sbx-gcards .gc-go{background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 12px}#sbx-gcards .gc-more{background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:800;font-size:12px;border-radius:999px;padding:5px 11px}</style>' +
+      '<div class="gh">⚡ Your Hill &amp; tournament cards <a href="#/sbtc">🧢 My SBTC ›</a></div><div class="gw">' + items.map(card).join("") + "</div>";
+    paintCdn();
+  }
+
+  // 🏷️ SBTC branding: SmallBall Tournament Central's round badge, a title-panel tag and a Discord strip for the full pages
+  const SBTC_ICON = SBX_SITE + "assets/sbtc/sbtc-icon-128.png", HTH_ICON = SBX_SITE + "assets/hill/hth-icon-128.png";
+  const SB_CSS = `
+#sbx-hpage .sb-tag{display:inline-flex;align-items:center;gap:7px;margin:0 0 6px;font:800 10.5px/1 system-ui,sans-serif;letter-spacing:1.4px;text-transform:uppercase;color:rgba(255,255,255,.85);text-decoration:none}
+#sbx-hpage .sb-em{flex:none;display:block;margin:-2px 0 0}#sbx-hpage .sb-em img{width:84px;height:84px;border-radius:50%;display:block;box-shadow:0 4px 14px rgba(0,0,0,.5)}@media (max-width:760px){#sbx-hpage .sb-em img{width:56px;height:56px}}
+#sbx-hpage .sb-tag b{color:#f4d58d;font-weight:900}
+#sbx-hpage .sb-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 6px;padding:14px 18px;border-radius:14px;background:#efe3c8;border:3px double #2b3a67;color:#2b3a67;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#sbx-hpage .sb-foot img{width:64px;height:64px;border-radius:50%;flex:none}
+#sbx-hpage .sb-foot .t{flex:1;min-width:220px}
+#sbx-hpage .sb-foot .t b{display:block;font:900 17px/1.1 Georgia,"Times New Roman",serif;letter-spacing:1.2px;text-transform:uppercase;color:#b5382f}
+#sbx-hpage .sb-foot .t i{display:block;font:italic 600 13px Georgia,serif;margin-top:4px}
+#sbx-hpage .sb-foot .t span{display:block;font-size:12px;margin-top:4px;opacity:.85}
+#sbx-hpage .sb-foot a.j{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;background:#2b3a67;color:#f4d58d !important;text-decoration:none;font:900 13.5px system-ui,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#sbx-hpage .sb-foot a.j:hover{background:#b5382f;color:#fff !important}
+@media (max-width:760px){#sbx-hpage .sb-foot{padding:12px}#sbx-hpage .sb-foot img{width:48px;height:48px}#sbx-hpage .sb-foot a.j{width:100%;justify-content:center}}`;
+  const sbCss = () => { if (!document.getElementById("sbx-sb-css")) { const st = document.createElement("style"); st.id = "sbx-sb-css"; st.textContent = SB_CSS; document.head.appendChild(st); } };
+  const sbTag = () => '<a class="sb-tag" href="#/sbtc" title="My SBTC"><b>SBTC</b> · SmallBall Tournament Central</a>';
+  const sbEm = () => '<a class="sb-em" href="#/sbtc" title="SmallBall Tournament Central · My SBTC"><img src="' + SBTC_ICON + '" alt="SBTC"></a>';
+  const sbFoot = () => '<div class="sb-foot"><img src="' + SBTC_ICON + '" alt="SBTC"><div class="t"><b>SmallBall Tournament Central</b><i>Tournaments · Hold the Hill · The Farm · Est. 2026</i><span>Sign-ups, the Hill bot, the sportsbook, results and chat all live in the SBTC Discord.</span></div><a class="j" href="' + SBTC_DISCORD + '" target="_blank" rel="noopener">💬 Join the SBTC Discord</a></div>';
+
+  // 🧢 My SBTC panel (bottom of the Hill and Tournament pages): every club of yours registered in the system (on the
+  // Hill, the Farm or in a tournament), with stars and where it stands; sign-up chips for the tournament you're on.
+  function sbPanel(t, D) {
+    const H = LIVE.H || HP.H, F = H ? farmView(H) : null, mine = ownIds(), byId = {};
+    (MY.clubs || []).forEach((c) => { byId[c.id] = c; });
+    const reg = new Map(), add = (id, name, st, what) => { id = String(id); const r = reg.get(id) || { id, name: name || (byId[id] || {}).name || "Club " + id, st: (byId[id] || {}).st != null ? byId[id].st : st != null && st !== "" ? Number(st) : null, what: [] }; r.what.push(what); reg.set(id, r); };
+    if (H) (H.ace ? [H.ace] : []).concat(H.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, null, Number(p.rank) === 0 ? "♠ Hill Ace" : "⛰️ #" + p.rank));
+    if (F) (F.ace ? [F.ace] : []).concat(F.ladder || []).filter((p) => mine.has(String(p.clubId))).forEach((p) => add(p.clubId, p.club, p.stars, Number(p.rank) === 0 ? "🌱 Farm Ace" : "🌱 #" + p.rank));
+    ((TP.idx && TP.idx.list) || []).forEach((x) => { const DD = TP.D[x.slug]; if (!DD) return; (DD.entrants || []).filter((e) => mine.has(String(e.id))).forEach((e) => { const s = tStatus(x, DD, String(e.id)); add(e.id, e.n, e.st, "🏆 " + String(x.name).replace(/^SBTC\s+/i, "").replace(/\s+Tournament$/i, "") + (s && s.k !== "in" ? " · " + s.t : "")); }); });
+    const redraw = () => { const el = document.getElementById("sbx-hpage"); if (el && el.dataset.kind === "tour") tpRender(); else if (el && el.dataset.kind === "hill") hpRender(); };
+    if (!MY.clubs && !MY.busy) myClubs().then(redraw);
+    if (!H && !HP.pLoad) { HP.pLoad = 1; liveGet("docs/hill/board.json").then((B) => { if (B) { LIVE.H = B; LIVE.Hat = Date.now(); redraw(); } }).catch(() => {}); }
+    // on the Hill page, read the tournaments once so their entries show here too
+    if (!TP.allAt || Date.now() - TP.allAt > 300000) { TP.allAt = Date.now(); (async () => {
+      try { const idx = await liveGet("docs/tournaments/index.json"); if (idx) TP.idx = idx; } catch (_) {}
+      for (const x of ((TP.idx && TP.idx.list) || []).filter((y) => y.status !== "done" || (y.finished && Date.now() - y.finished < 3 * 864e5))) {
+        if (TP.D[x.slug]) continue; const m = /github\.io\/[^/]+\/(.*)$/.exec(x.url || ""); if (!m) continue;
+        try { const DD = await liveGet("docs/" + m[1].replace(/\/?$/, "/") + "bracket.json"); if (DD) TP.D[x.slug] = DD; } catch (_) {} }
+      redraw(); })(); }
+    // this tournament's sign-ups: your clubs not in it yet that fit its stars
+    let sign = "";
+    if (t && D && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now())) { const [lo, hi] = tStarRange(t), inIds = new Set((D.entrants || []).map((e) => String(e.id)));
+      sign = (MY.clubs || []).filter((c) => !inIds.has(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).map((c) => '<a class="ms-a g" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener">✍️ Sign up ' + esc(c.name.replace(/\s*-?XsT-?\s*$/i, "")) + stChip(c.st) + "</a>").join(""); }
+    const rows = [...reg.values()].map((r) => '<div class="tl-yr" style="color:inherit">' + tlLogo({ id: Number(r.id), n: r.name }, 1) + '<span class="n">' + clubA(r.name, r.id) + stChip(r.st) + "</span>" + r.what.map((w) => '<span class="s">' + esc(w) + "</span>").join("") + "</div>").join("");
+    return '<div class="hh-h">🧢 My SBTC <span>' + reg.size + ' teams in the system · <a href="#/sbtc" style="color:#facc15;text-decoration:none">open My SBTC ›</a></span></div><div class="hh-box" style="border-left:4px solid #b5382f">' +
+      (rows || '<div class="hh-msg">None of your clubs are in SBTC yet. <a href="#/sbtc" style="color:#facc15">Add one on My SBTC ›</a></div>') +
+      (sign ? '<div class="hh-sep"></div><div class="hh-msg" style="padding:0 0 6px">Not in ' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + " yet:</div>" + '<div class="ms-acts">' + sign + "</div>" : "") + "</div>";
+  }
   async function liveRefresh(force) {
     if (LIVE.busy || (document.hidden && !force && !on("alerts")) || !on("live")) return;
     const mine = ownIds();
@@ -6977,7 +8773,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))).forEach((u) => items.unshift({ k: "unclaimed:" + u.name, hill: true, bell: true, title: "💸 " + u.bb + " Brawl Bucks waiting for you", sub: "Tournament winnings for <b>" + esc(u.name) + "</b>, held until you join Hold the Hill.", url: HILL_BOARD,
             lines: [{ t: "Join the Hill and they land in your wallet: in Discord type <code>/join</code> with your club IDs and pick your Hill club. Spend them on items and the sportsbook." }] }));
         } catch (_) {} }
-      LIVE.items = items; LIVE.at = Date.now(); mountLive();
+      LIVE.items = items; LIVE.at = Date.now(); mountLive(); try { mountGamesCards(); } catch (_) {}
       try { alertsRun(); } catch (_) {}
     } finally { LIVE.busy = false; }
   }
@@ -7001,16 +8797,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // tournament you're in. ▾ on the button folds the cards away; the button then shows how many are waiting.
   const TOURNEY_HOME = "https://slipnsliders.github.io/smallball-tools/tournaments/";
   // Three chips at the bottom right, one per kind of card: 🥊 Hill, 🌱 Farm and 🏆 Tournaments. Each one shows or
-  // hides its own cards (this tab remembers). A chip whose cards are hidden shows how many there are, and a red dot
-  // when something on them changed since you last looked. On a phone they all start hidden, and each card opens
-  // on its own (▸ Open), so nothing covers the page you came to see.
+  // hides its own cards (this tab remembers). They start minimized everywhere: a chip whose cards are hidden shows
+  // how many there are on a red badge (with a yellow ring when something on them changed since you last looked).
+  // On a phone each card also opens on its own (▸ Open), so nothing covers the page you came to see.
   const LIVE_GRP_KEY = "sbx-live-grp", LIVE_SEEN_KEY = "sbx-live-seen";
   const liveMob = () => { try { return innerWidth <= 760 || (matchMedia("(pointer: coarse)").matches && innerWidth <= 1024); } catch (_) { return false; } };
   const cardGroup = (x) => (x.farm ? "farm" : x.hill ? "hill" : "tour");
   // The Games page keeps its own setting and starts with every group tucked away (just the chips), so the cards
   // never sit on top of the opponent list; open a group there and it stays open on the Games page.
   const grpKey = () => (/^#\/games\b/.test(location.hash) ? LIVE_GRP_KEY + "-games" : LIVE_GRP_KEY);
-  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) { const v = grpKey() === LIVE_GRP_KEY && !liveMob(); g = { hill: v, farm: v, tour: v }; } return g; };
+  const grpOpen = () => { let g = null; try { g = JSON.parse(sessionStorage.getItem(grpKey()) || "null"); } catch (_) {} if (!g) g = { hill: false, farm: false, tour: false }; return g; };
   function setGrpOpen(k, v) { const g = grpOpen(); g[k] = !!v; try { sessionStorage.setItem(grpKey(), JSON.stringify(g)); } catch (_) {} }
   const grpSeen = () => { try { return JSON.parse(localStorage.getItem(LIVE_SEEN_KEY) || "{}"); } catch (_) { return {}; } };
   function setGrpSeen(k, sig) { const s = grpSeen(); s[k] = sig; try { localStorage.setItem(LIVE_SEEN_KEY, JSON.stringify(s)); } catch (_) {} }
@@ -7022,6 +8818,103 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function setCardOpen(k, v) { const o = cardOpen(); if (v) o[k] = 1; else delete o[k]; try { sessionStorage.setItem(CARD_OPEN_KEY, JSON.stringify(o)); } catch (_) {} }
   // what counts as news on a card: its lines without the ticking countdowns
   const grpSig = (list) => list.map((x) => x.k + ":" + JSON.stringify(x.lines).replace(/<span class=\\"sbx-cdn[^>]*><\/span>/g, "")).join("|");
+  // 💬 SmallBall's Community chat (the chat roll) on every page: a 💬 chip beside Hill · Farm · Tournaments with an
+  // unread count, and a small window above it with the conversation and a Send box. It reads and posts through the
+  // same /chat that the Community page uses, as you; nothing is posted unless you press Send. Not shown on the
+  // Community page itself (the chat is right there) or while you watch a game (that has its own game chat).
+  const CC = { msgs: new Map(), last: 0, open: false, busy: false, at: 0, first: true, refs: { teams: {}, games: {}, drops: {} }, draft: "", err: "" };
+  const CC_SEEN = "sbx-cchat-seen", CC_ON = () => on("cchat") && !/^#\/community/.test(location.hash) && !onWatch();
+  const ccSeen = () => { try { return +(localStorage.getItem(CC_SEEN) || 0); } catch (_) { return 0; } };
+  const ccUnread = () => { const s0 = ccSeen(); let n = 0; for (const id of CC.msgs.keys()) if (id > s0) n++; return n; };
+  function ccChip(pill, badge, mob) {
+    if (!CC_ON()) return "";
+    const n = CC.first ? 0 : ccUnread(), o = CC.open;
+    return '<button type="button" data-cchat title="' + (o ? "Close the Community chat" : "SmallBall's Community chat") + '" style="' + pill + ";background:" + (o ? "#1d4ed8" : "#0b1220") + ";color:#bfdbfe;border:1px solid #3b82f6\">💬" + (mob ? "" : " Chat") + " " + (o ? "▾" : n ? badge(n > 99 ? "99+" : n, false) : "") + "</button>";
+  }
+  async function ccPoll(force) {
+    if (CC.busy || !(CC_ON() || ccWing()) || document.hidden) return;
+    if (!force && Date.now() - CC.at < (CC.open || ccWing() ? 5000 : 45000)) return;
+    CC.busy = true; CC.at = Date.now();
+    try {
+      const d = await getJSON("/chat?after=" + CC.last); if (!d) return;
+      if (d.refs) { Object.assign(CC.refs.teams, d.refs.teams || {}); Object.assign(CC.refs.games, d.refs.games || {}); Object.assign(CC.refs.drops, d.refs.drops || {}); }
+      let fresh = 0;
+      for (const m of d.messages || []) { if (!CC.msgs.has(m.message_id)) fresh++; CC.msgs.set(m.message_id, m); CC.last = Math.max(CC.last, m.message_id); }
+      if (CC.first) { CC.first = false; if (!ccSeen()) try { localStorage.setItem(CC_SEEN, String(CC.last)); } catch (_) {} }   // first time ever: start counting from now
+      while (CC.msgs.size > 200) CC.msgs.delete(CC.msgs.keys().next().value);
+      if (CC.open) ccMarkSeen();
+      if (fresh || CC.first === false) { ccPaint(); mountLive(); if (ccWing()) chPaint(); }
+    } catch (_) {} finally { CC.busy = false; }
+  }
+  setInterval(() => ccPoll(), 5000); setTimeout(() => ccPoll(true), 2500);
+  const ccMarkSeen = () => { try { if (CC.last > ccSeen()) localStorage.setItem(CC_SEEN, String(CC.last)); } catch (_) {} };
+  async function ccSend(text) {
+    CC.err = "";
+    try {
+      const r = await fetch("/chat", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+      if (!r.ok) { let m = "SmallBall didn't take that message (" + r.status + ")."; try { const j = await r.json(); if (j && (j.error || j.message)) m = j.error || j.message; } catch (_) {} throw new Error(m); }
+      await ccPoll(true); return true;
+    } catch (err) { CC.err = String(err.message || err); return false; }
+  }
+  function ccToggle(open) {
+    CC.open = open == null ? !CC.open : open;
+    let P = document.getElementById("sbx-cchat");
+    if (!CC.open) { P?.remove(); mountLive(); return; }
+    if (!P) {
+      castStyle();   // the chat window's styles live with the game-page styles; load them on any page
+      P = document.createElement("div"); P.id = "sbx-cchat"; document.body.appendChild(P);
+      P.innerHTML = `<div class="cc-h"><b>💬 Community chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">✕</button></div>
+        <div class="cc-l"></div><div class="cc-err"></div>
+        <form class="cc-f"><input class="cc-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><span class="cc-c">280</span><button type="submit">Send</button></form>`;
+      P.querySelector(".cc-x").onclick = () => ccToggle(false);
+      P.querySelector(".cc-go").onclick = () => setTimeout(() => ccToggle(false), 50);
+      P.querySelector(".cc-l").addEventListener("click", (e) => { if (e.target.closest("a.ccd")) setTimeout(() => ccToggle(false), 50); });
+      const inp = P.querySelector(".cc-in");
+      for (const ev of ["keydown", "keyup", "keypress"]) inp.addEventListener(ev, (e) => e.stopPropagation());
+      inp.addEventListener("input", () => { CC.draft = inp.value; P.querySelector(".cc-c").textContent = 280 - inp.value.length; });
+      P.querySelector(".cc-f").addEventListener("submit", async (e) => {
+        e.preventDefault(); const text = inp.value.trim(); if (!text) return;
+        const btn = P.querySelector(".cc-f button"); btn.disabled = true; CC.err = "";
+        try {
+          const r = await fetch("/chat", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+          if (!r.ok) { let m = "SmallBall didn't take that message (" + r.status + ")."; try { const j = await r.json(); if (j && (j.error || j.message)) m = j.error || j.message; } catch (_) {} throw new Error(m); }
+          inp.value = ""; CC.draft = ""; P.querySelector(".cc-c").textContent = "280"; await ccPoll(true);
+        } catch (err) { CC.err = String(err.message || err); } finally { btn.disabled = false; ccPaint(); inp.focus(); }
+      });
+    }
+    ccMarkSeen(); ccPaint(); mountLive(); ccPoll(true);
+    setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);
+  }
+  // 🎟 a drop (a Quick Train or a stadium someone gave away), shown the way the Community page shows it
+  const CC_SKILL = { pitch: "Pitching", hit: "Hitting", contact: "Contact", power: "Power", speed: "Speed", field: "Fielding", eye: "Eye", arm: "Arm", stamina: "Stamina" };
+  function ccDrop(n) {
+    const d = CC.refs.drops[n]; if (!d) return '<a class="ccd" href="/#/community"' + (onWatch() ? ' target="_blank" rel="noopener"' : "") + '><b>🎟 Ticket drop</b><span class="ccd-s">Open the Community chat ↗</span></a>';
+    const sk = String(d.arg || "").replace(/_skill$/, ""), what = d.kind === "stadium" ? (d.park_name || "A stadium") : d.kind === "qt" ? "Quick Train: " + (CC_SKILL[sk] || sk.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase())) : "A drop";
+    // the whole card opens the full Community chat (a new tab while you're watching a game)
+    const tail = d.claimed_name ? "Grabbed by " + esc(d.claimed_name) : "Up for grabs: grab it in the Community chat";
+    return '<a class="ccd' + (d.claimed_name ? "" : " open") + '" href="/#/community"' + (onWatch() ? ' target="_blank" rel="noopener"' : "") + ' title="Open the full Community chat"><b>🎟 Ticket drop</b> · ' + esc(what) + '<span class="ccd-s">' + tail + " ↗</span></a>";
+  }
+  function ccBody(t) {
+    // links to SmallBall teams and games show as their names when SmallBall told us who they are
+    return esc(t).replace(/\[\[drop:(\d+)\]\]/gi, (_, n) => ccDrop(n)).replace(/https?:\/\/[^\s<]+/g, (u) => {
+      const tm = /#\/team\/(\d+)/.exec(u), gm = /watch=(\d+)|#\/game\/(\d+)/.exec(u), T = tm && CC.refs.teams[tm[1]], G = gm && CC.refs.games[gm[1] || gm[2]];
+      const label = T ? "🧢 " + esc(T.name || T.team_name || "team") : G ? "⚾ " + esc((G.away_name || "") + (G.home_name ? " at " + G.home_name : "") || "game") : u.length > 46 ? u.slice(0, 44) + "…" : u;
+      return `<a href="${u}" target="_blank" rel="noopener">${label}</a>`; });
+  }
+  function ccPaint() {
+    const P = document.getElementById("sbx-cchat"); if (!P) return;
+    const L = P.querySelector(".cc-l"), stick = L.scrollHeight - L.scrollTop - L.clientHeight < 40;
+    const list = [...CC.msgs.values()].sort((a, b) => a.message_id - b.message_id);
+    const day = Date.now() - 864e5, people = new Set(list.filter((m) => Date.parse(m.created_at) > day).map((m) => m.account_id));
+    P.querySelector(".cc-n").textContent = people.size ? `👥 ${people.size} today` : "";
+    L.innerHTML = list.length ? list.map((m) => `<div class="ccm"><div class="ccm-h"><b>${esc(m.nick || "")}</b><i>${esc(new Date(m.created_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }))}${m.edited ? " · edited" : ""}</i></div><div class="ccm-b">${ccBody(m.body || "")}</div></div>`).join("")
+      : `<div class="cc-e">${CC.first ? "Loading the chat…" : "No messages yet."}</div>`;
+    P.querySelector(".cc-err").textContent = CC.err || "";
+    if (stick || !P.dataset.painted) { L.scrollTop = L.scrollHeight; P.dataset.painted = "1"; }
+    const live = document.getElementById("sbx-live"), row = live && live.lastElementChild;
+    if (false) { const t = Math.max(8, Math.round(row.getBoundingClientRect().bottom + 8)); P.style.top = t + "px"; P.style.bottom = "auto"; P.style.height = "min(520px, calc(100vh - " + (t + 84) + "px))"; }
+    else { P.style.top = ""; P.style.bottom = (row ? Math.round(window.innerHeight - row.getBoundingClientRect().top + 8) : 70) + "px"; }
+  }
   function mountLive() {
     if (!on("live")) return;
     let el = document.getElementById("sbx-live");
@@ -7033,7 +8926,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const news = (g) => !go[g] && by[g].length && seen[g] !== sig[g];
     const items = LIVE.items.filter((x) => go[cardGroup(x)]);
     const cmin = cardMin();
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/");
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-");
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -7074,20 +8967,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<a href="' + esc(x.url) + '" target="_blank" style="color:#facc15;font-size:12px;text-decoration:none;white-space:nowrap">' + (x.hill ? "📊 HtH Leaderboard" : x.scr ? "🔎 Card" : "🗂️ Bracket") + "</a>" + hideB + "</div>" +
         (x.sub ? '<div style="font-size:13px;opacity:.92;margin-top:3px">' + x.sub + "</div>" : "") + ln + "</div>";
     }).join("");
-    const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 10px" : "9px 11px");
-    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:' + (red ? "#dc2626" : "rgba(0,0,0,.35)") + ';color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
-    const chip = (g, ico, name, bg, fg, bd) => {
+    const pill = "white-space:nowrap;flex:none;border-radius:999px;font:800 14px/1 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto;text-decoration:none;display:inline-flex;align-items:center;gap:6px;position:relative;padding:" + (mob ? "11px 8px" : "9px 11px");
+    const badge = (n, red) => '<span style="min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:999px;background:#dc2626;' + (red ? "box-shadow:0 0 0 2px #fde047;" : "") + 'color:#fff;font:800 11.5px/20px system-ui,sans-serif;text-align:center">' + n + "</span>";
+    const chip = (g, ico, name, bg, fg, bd, lbl) => {  // lbl: a shorter label to show (📱 the 🏆 chip is icon-only)
       const n = by[g].length, o = go[g] && n;
       if (!n) return "";
-      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + name + " " + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
+      return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + (lbl == null ? name + " " : lbl) + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
     };
     // sign-ups open: a little green ✍️ tag on the 🏆 chip (it stays three chips)
-    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;left:-6px;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️ sign-ups</span>' : "";
+    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;' + (MOBILE ? "right:-4px" : "left:-6px") + ';padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️' + (MOBILE ? "" : " sign-ups") + '</span>' : "";
     // 🏆 with no tournament cards of yours: the chip just opens the Tournaments page
-    const tourChip = by.tour.length ? chip("tour", "🏆", mob ? "Tourneys" : "Tournaments", "#7c2d12", "#fde68a", "#f59e0b")
-      : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆 ' + (mob ? "Tourneys" : "Tournaments") + suTag + "</a>";
-    const cardsBox = cards ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
+    const tourChip = by.tour.length ? chip("tour", "🏆", "Tournaments", "#7c2d12", "#fde68a", "#f59e0b", mob ? "" : undefined)
+      : '<a data-home href="' + (on("tourpage") ? "#/tourneys" : TOURNEY_HOME) + '"' + (on("tourpage") ? "" : ' target="_blank" rel="noopener"') + ' title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
+    // 🏆 the tournament cards open with a way to Tournament Central's home page (every open and played tournament)
+    const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 Tournament Central · all tournaments ▸</a>' : "";
+    const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + ccChip(pill, badge, mob) + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
+    el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
     el.querySelectorAll("[data-open]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.open)]; setCardOpen(x.k, !cardOpen()[x.k]); mountLive(); }; });
@@ -7095,11 +8991,218 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // 📱 Phones: thumb-sized buttons and readable text on every card (the desktop sizes are too small to tap)
     if (mob) {
       el.querySelectorAll("[data-open],[data-min],a[href]").forEach((b) => { if (b.closest("#sbx-live > div:last-child") && !b.matches("[data-grp]")) return;
-        if (b.tagName === "DIV") return; b.style.minHeight = "36px"; b.style.display = "inline-flex"; b.style.alignItems = "center"; b.style.fontSize = "14px"; b.style.padding = "6px 12px"; b.style.maxWidth = "none"; });
+        if (b.tagName === "DIV") return; b.style.minHeight = "36px"; b.style.display = "inline-flex"; b.style.alignItems = "center"; b.style.fontSize = "14px"; b.style.padding = b.matches("[data-grp]") ? "6px 8px" : "6px 12px"; b.style.maxWidth = "none"; });
       el.querySelectorAll("#sbx-live b, #sbx-live span, #sbx-live div").forEach((t) => { const fs = parseFloat(t.style.fontSize); if (fs && fs < 13.5) t.style.fontSize = "13.5px"; });
       el.querySelectorAll("[data-min]").forEach((b) => { if (b.tagName === "DIV") { b.style.padding = "10px 12px"; b.style.minHeight = "44px"; } });
     }
+    if (MOBILE) appBar(el);
     paintCdn(); liveLift();
+  }
+  // 📱 App layout v2 (phones): a team bar at the bottom (your club, then ▶ Play · 🏋️ Train · 📋 Plan · 🧢 Lineup · 📜 Log),
+  // the SmallBall menu behind one ☰ button, and the team page shown one section at a time.
+  // 📱 Season page on a phone: one section at a time (Overview · BigLeague · ProLeague · Lists · Star Leagues · Ladder)
+  // with a sticky tab bar, and an Overview card that finds your clubs anywhere on the page (tap to jump to the row).
+  const SSEC_KEY = "sbx-ssec";
+  const SSECS = [["you", "📍 Overview"], ["big", "🏟 BigLeague"], ["pro", "🏆 ProLeague"], ["lists", "📊 Lists"], ["stars", "⭐ Star Leagues"], ["ladder", "🪜 Ladder"]];
+  const ssecGet = () => { try { return localStorage.getItem(SSEC_KEY) || "you"; } catch (_) { return "you"; } };
+  function ssecSet(k) { try { localStorage.setItem(SSEC_KEY, k); } catch (_) {} document.documentElement.setAttribute("data-sbx-ssec", k); seasonSections(); }
+  function seasonSections() {
+    const H = document.documentElement, main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
+    if (!MOBILE || !hero || !/^#\/season\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-ssec")) { H.removeAttribute("data-sbx-ssec"); H.classList.remove("sbx-ssec-on"); } document.getElementById("sbx-ssec")?.remove(); return; }
+    H.classList.add("sbx-ssec-on");
+    const tag = (el, k) => { if (el && el.dataset.sbxss !== k) el.dataset.sbxss = k; };
+    tag(hero, "you");
+    const grid = main.querySelector(":scope > .ss-leagues");
+    if (grid) { tag(grid, "big pro"); tag(grid.querySelector(".lg-card.big"), "big"); tag(grid.querySelector(".lg-card.pro"), "pro"); }
+    let cur = "";
+    [...main.children].forEach((c) => {
+      if (c === hero || c === grid || /^sbx-ss/.test(c.id) || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
+      if (c.tagName === "H2") { const t = c.textContent; cur = /bigleague list/i.test(t) ? "lists" : /star league/i.test(t) ? "stars" : /ladder/i.test(t) ? "ladder" : ""; }
+      if (c.matches("details.gp-rule")) { tag(c, "big"); return; }
+      if (cur) tag(c, cur);
+    });
+    const have = new Set([...main.querySelectorAll("[data-sbxss]")].flatMap((e) => e.dataset.sbxss.split(" ")));
+    let bar = document.getElementById("sbx-ssec");
+    if (!bar || bar.nextElementSibling !== hero) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-ssec"; hero.insertAdjacentElement("beforebegin", bar);
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-ssec]"); if (!b) return; ssecSet(b.dataset.ssec); window.scrollTo({ top: 0 }); }); }
+    let k = ssecGet(); if (!have.has(k)) k = "you";
+    const html = SSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-ssec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
+    if (H.getAttribute("data-sbx-ssec") !== k) H.setAttribute("data-sbx-ssec", k);
+    // 📍 your clubs, wherever they show on this page
+    const mine = ownIds(), names = { big: "BigLeague top ten", pro: "ProLeague", lists: "BigLeague lists", stars: "Star Leagues", ladder: "The ladder" }, hits = [];
+    main.querySelectorAll('a[href*="#/team/"]').forEach((a) => {
+      const id = ((a.getAttribute("href") || "").match(/#\/team\/(\d+)/) || [])[1]; if (!id || !mine.has(id) || a.closest("#sbx-ssyou")) return;
+      const row = a.closest("tr, li, .lad-row, div[class*='row']"), sec = a.closest("[data-sbxss]"), key = sec ? sec.dataset.sbxss.split(" ").pop() : ""; if (!row || !key || key === "you") return;
+      row.classList.add("sbx-ss-mine");
+      const card = a.closest(".card"), tab = card && card.querySelector(".tabs .on, .seg .on, [aria-selected=true]");
+      const tbl = a.closest("table"), hd = tbl ? [...tbl.querySelectorAll("thead th")].map((th) => th.textContent.trim()) : [], cells = row.tagName === "TR" ? [...row.children] : [];
+      const rk = cells.length ? (cells[0].textContent.match(/^\s*(\d+)/) || [])[1] : "", wi = hd.indexOf("W"), li = hd.indexOf("L");
+      const wl = wi >= 0 && li >= 0 && cells[wi] && cells[li] ? cells[wi].textContent.trim() + "–" + cells[li].textContent.trim() : "";
+      const nm = ((a.querySelector("b") || a).textContent || "").trim();
+      hits.push({ id, nm, key, where: names[key] + (tab ? " · " + tab.textContent.trim().replace(/\s+\d+$/, "") : ""), rk, wl, row });
+    });
+    let you = document.getElementById("sbx-ssyou");
+    if (!you || you.previousElementSibling !== hero) { you?.remove(); you = document.createElement("div"); you.id = "sbx-ssyou"; you.dataset.sbxss = "you"; hero.insertAdjacentElement("afterend", you);
+      you.addEventListener("click", (e) => { const b = e.target.closest("[data-ssj]"); if (!b) return; const h = you._hits[+b.dataset.ssj]; if (!h) return; ssecSet(h.key); setTimeout(() => { h.row.scrollIntoView({ block: "center" }); h.row.classList.add("sbx-ss-flash"); setTimeout(() => h.row.classList.remove("sbx-ss-flash"), 1600); }, 60); }); }
+    you._hits = hits;
+    const yh = '<div class="yh">📍 Your clubs this season</div>' + (hits.length ? hits.map((h, i) => '<button type="button" data-ssj="' + i + '"><b>' + esc(h.nm) + "</b><span>" + esc(h.where) + "</span><em>" + (h.rk ? "#" + esc(h.rk) : "") + (h.wl ? " · " + esc(h.wl) : "") + " ›</em></button>").join("")
+      : '<div class="yn">None of your clubs are on the lists showing right now. Open a tab below (ProLeague, Lists, Star Leagues) to look further.</div>') + '<div class="yt">Tap a club to jump to its row.</div>';
+    if (you.dataset.h !== yh) { you.dataset.h = yh; you.innerHTML = yh; }
+  }
+  const TSEC_KEY = "sbx-tsec";
+  const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
+  const tsecGet = () => { try { return localStorage.getItem(TSEC_KEY) || "squad"; } catch (_) { return "squad"; } };
+  function tsecSet(k) { try { localStorage.setItem(TSEC_KEY, k); } catch (_) {} if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
+  function teamSections() {
+    const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
+    if (!MOBILE || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); return; }
+    document.documentElement.classList.add("sbx-tsec-on");
+    const keyOf = (t) => /squad/i.test(t) ? "squad" : /games/i.test(t) ? "games" : /lineup/i.test(t) ? "lineup" : /stadium/i.test(t) ? "parks" : /inventory/i.test(t) ? "inv" : /achievement/i.test(t) ? "ach" : /setting/i.test(t) ? "set" : "";
+    let cur = "", have = new Set();
+    [...main.children].forEach((c) => {
+      if (c.id === "sbx-tsec" || c === head || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
+      if (c.tagName === "H2") cur = keyOf(c.textContent) || cur;
+      if (cur) { if (c.dataset.sbxsec !== cur) c.dataset.sbxsec = cur; have.add(cur); }
+    });
+    let bar = document.getElementById("sbx-tsec");
+    if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
+      bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
+    let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
+    const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
+    if (document.documentElement.getAttribute("data-sbx-tsec") !== k) document.documentElement.setAttribute("data-sbx-tsec", k);
+    // 🔋 Passive tab: what Passive Training is doing for this club right now, above SmallBall's own switch
+    const sh = [...main.children].find((c) => c.tagName === "H2" && c.dataset.sbxsec === "set"), m2 = /^#\/team\/(\d+)/.exec(location.hash), P = m2 && PROF[m2[1]];
+    let pr = document.getElementById("sbx-pasrep");
+    if (!sh || !P || !P.data || !P.data.mine) { pr?.remove(); return; }
+    if (!pr || pr.previousElementSibling !== sh) { pr?.remove(); pr = document.createElement("div"); pr.id = "sbx-pasrep"; pr.dataset.sbxsec = "set"; sh.insertAdjacentElement("afterend", pr); }
+    const d = P.data, on1 = !!d.passive_training, R = d.roster || [], Fp = new Set(d.field_pos || []), st = R.filter((m, i) => Fp.has(m.slot ?? i)), max = (d.team_tp_max || 100 * R.length) / Math.max(1, R.length);
+    const avg = st.length ? st.reduce((a, m) => a + (+m.tp || 0), 0) / st.length : 0, low = st.filter((m) => (+m.tp || 0) < max * 0.1).length;
+    const ph = '<div style="font:900 16px system-ui,sans-serif">' + (on1 ? "🔋 Passive Training is ON" : "🪫 Passive Training is OFF") + "</div>" +
+      '<div style="font-size:13px;margin-top:4px;opacity:.9">' + (on1 ? "Every game, good matches included, trains the men who play and spends their TP." : "Games don't train anyone. Turn it on and every game trains the men who play (and spends their TP).") + "</div>" +
+      (st.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span style="background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;font-weight:800;font-size:12.5px">Starters avg ' + Math.round(avg) + " TP</span>" + (low ? '<span style="background:rgba(245,158,11,.2);color:#fbbf24;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12.5px">' + low + " out of TP</span>" : "") + "</div>" : "") +
+      (on1 && avg < max * 0.1 ? '<div style="margin-top:8px;color:#fbbf24;font-weight:700;font-size:13px">⚠ The starters are out of TP, so games aren\'t training them. Turn it off until they refill.</div>' : "") +
+      '<div style="font-size:12px;opacity:.7;margin-top:8px">The switch is right below. The kit never flips it for you.</div>' + (typeof PRIVATE_PASSIVE !== "undefined" && PRIVATE_PASSIVE ? PRIVATE_PASSIVE.html(m2[1]) : "");
+    const css = "margin:8px 0 10px;padding:12px 14px;border-radius:14px;background:" + (on1 ? "linear-gradient(150deg,#14532d,#0b1220 80%)" : "linear-gradient(150deg,#3f3f46,#0b1220 80%)") + ";border:1px solid " + (on1 ? "#22c55e" : "#52525b") + ";color:#f8fafc";
+    if (pr.dataset.h !== ph) { pr.dataset.h = ph; pr.innerHTML = ph; pr.style.cssText = css; }
+  }
+  function tbarTeam() {
+    if (isTrainer()) { const q = Number(new URLSearchParams(location.search).get("team") || 0); if (q) return q; }
+    const m = /^#\/team\/(\d+)/.exec(location.hash); if (m && ownIds().has(m[1])) return Number(m[1]);
+    const sel = document.getElementById("who-team"); if (sel && Number(sel.value)) return Number(sel.value);
+    try { return Number(localStorage.getItem("sb.team") || 0) || 0; } catch (_) { return 0; }
+  }
+  function tbarGoTeam(team, then) {
+    const want = "#/team/" + team, sel = document.getElementById("who-team");
+    if (isTrainer()) { location.href = "/" + want; return; }
+    if (sel && sel.value !== String(team)) { sel.value = String(team); sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    if (location.hash !== want) location.hash = want;
+    let n = 0; const wait = () => { if (document.querySelector("main .teamhead") && location.hash === want) { setTimeout(then, 250); return; } if (++n < 40) setTimeout(wait, 150); }; wait();
+  }
+  function mountTbar() {
+    let bar = document.getElementById("sbx-tbar");
+    const team = MOBILE && on("tabs") ? tbarTeam() : 0;
+    if (!team) { bar?.remove(); document.documentElement.classList.remove("sbx-tbar-on"); return; }
+    const sel = document.getElementById("who-team"), opt = sel && [...sel.options].find((o) => Number(o.value) === team);
+    const name = ((opt && opt.textContent) || (PROF[team] && PROF[team].data && PROF[team].data.name) || "Club " + team).replace(/\s*-XsT-\s*$/, "").trim();
+    const lg = (typeof logoSrc === "function" && logoSrc(team)) || "";
+    const dk = document.getElementById("sbx-mdock"), dOpen = !!(dk && dk.classList.contains("open"));
+    const onTrn = isTrainer(), onPlay = /^#\/games/.test(location.hash), sec = document.documentElement.getAttribute("data-sbx-tsec");
+    const key = [team, name, lg, dOpen, onTrn, onPlay, sec].join("|");
+    if (!bar) { bar = document.createElement("nav"); bar.id = "sbx-tbar";
+      bar.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-tb]"); if (!b) return; const t = tbarTeam(); if (!t) return;
+        const k = b.dataset.tb;
+        if (k === "club") { e.preventDefault(); const d = document.getElementById("sbx-mdock"); if (d) { const o = !d.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} d.classList.toggle("open", o); } else tbarGoTeam(t, () => {}); bar.dataset.k = ""; mountTbar(); }
+        else if (k === "play") { e.preventDefault(); goPlay(t); }
+        else if (k === "lineup") { e.preventDefault(); tsecSet("lineup"); tbarGoTeam(t, () => { tsecSet("lineup"); const x = document.getElementById("sbx-tsec") || document.getElementById("t-lineup"); if (x) window.scrollTo({ top: x.getBoundingClientRect().top + window.scrollY - 4, behavior: "smooth" }); }); }
+        else if (k === "log") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const g = document.createElement("button"); g.dataset.atlog = String(t); g.style.display = "none"; document.body.appendChild(g); g.click(); g.remove(); }); }
+      });
+    }
+    const anchor = document.getElementById("sbx-trnhead") || document.querySelector("body > header.top");
+    if (anchor) { if (anchor.nextElementSibling !== bar) anchor.insertAdjacentElement("afterend", bar); } else if (bar.parentNode !== document.body || document.body.firstElementChild !== bar) document.body.insertBefore(bar, document.body.firstElementChild);
+    document.documentElement.classList.add("sbx-tbar-on"); document.documentElement.classList.toggle("sbx-on-trainer", isTrainer());
+    const th = bar.offsetHeight + "px"; if (document.documentElement.style.getPropertyValue("--sbx-tbar-h") !== th) document.documentElement.style.setProperty("--sbx-tbar-h", th);
+    if (bar.dataset.k === key) return; bar.dataset.k = key;
+    const it = (k, ico, l, cls, extra) => '<button type="button" data-tb="' + k + '" class="' + (cls || "") + '"' + (extra || "") + '><span class="ti">' + ico + '</span><span class="tl">' + l + "</span></button>";
+    bar.innerHTML = it("club", lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢", esc(name) + " " + (dOpen ? "▾" : "▴"), "club" + (dOpen ? " on" : ""), ' title="Your clubs: switch club, club cards"') +
+      it("play", "▶️", "Play", onPlay ? "on" : "") +
+      '<a data-tb="train" class="' + (onTrn ? "on" : "") + '" href="/training?team=' + team + '" title="Open the trainer for this club"><span class="ti">🏋️</span><span class="tl">Train</span></a>' +
+      '<button type="button" data-tb="plan" data-atplan="' + team + '" title="Plan this club\'s training"><span class="ti">📋</span><span class="tl">Plan</span></button>' +
+      it("lineup", "🧩", "Lineup", sec === "lineup" ? "on" : "") + it("log", "📜", "Log", "");
+  }
+  function mountMenu() {
+    const H = document.documentElement, wrap = document.querySelector("header.top .wrap"), nav = document.getElementById("nav");
+    let b = document.getElementById("sbx-menubtn");
+    if (!MOBILE || !wrap || !nav) { b?.remove(); H.classList.remove("sbx-menu-on"); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-menubtn"; b.textContent = "☰  MENU"; b.title = "SmallBall menu"; b.onclick = openMenu; }
+    if (b.parentNode !== wrap) wrap.appendChild(b);
+    H.classList.add("sbx-menu-on");
+    const hh = document.querySelector("header.top"), hv = hh ? hh.offsetHeight + "px" : ""; if (hv && H.style.getPropertyValue("--sbx-hdr-h") !== hv) H.style.setProperty("--sbx-hdr-h", hv);
+  }
+  // 🏋️ Phone trainer: a clean "SmallBall Trainer" banner (club name, ☰ MENU) instead of SmallBall's full header and the live bar
+  function mountTrnHead() {
+    const H = document.documentElement, ok = MOBILE && isTrainer(), wrap = document.querySelector("body > .wrap") || document.querySelector(".wrap");
+    let b = document.getElementById("sbx-trnhead");
+    if (!ok || !wrap) { b?.remove(); H.classList.remove("sbx-trnhead-on"); return; }
+    if (!b) { b = document.createElement("div"); b.id = "sbx-trnhead"; b.addEventListener("click", (e) => { if (e.target.closest("[data-thm]")) openMenu(); }); }
+    if (b.parentNode !== wrap || wrap.firstElementChild !== b) wrap.insertBefore(b, wrap.firstElementChild);
+    const team = tbarTeam(), sel = document.getElementById("who-team"), opt = sel && [...sel.options].find((o) => Number(o.value) === team);
+    const name = ((opt && opt.textContent) || (PROF[team] && PROF[team].data && PROF[team].data.name) || "").replace(/\s*-XsT-\s*$/, "").trim();
+    // SmallBall's own logo (the one in its header) with TRAINER set in SmallBall's display type
+    const lg = document.querySelector('img[alt="SmallBall"]:not(#sbx-trnhead img)'), lsrc = (lg && lg.getAttribute("src")) || "/img/sb_animlogo_today.webp";
+    const html = '<div class="tx"><div class="lg"><img src="' + esc(lsrc) + '" alt="SmallBall"><b>Trainer</b></div><span>' + esc(name || "Practice") + '</span></div><button type="button" data-thm title="SmallBall menu">☰ MENU</button>';
+    if (b.dataset.h !== html) { b.dataset.h = html; b.innerHTML = html; }
+    H.classList.add("sbx-trnhead-on");
+    const bh = b.offsetHeight + "px"; if (H.style.getPropertyValue("--sbx-hdr-h") !== bh) H.style.setProperty("--sbx-hdr-h", bh);
+  }
+  // 📱 The kit is the phone experience: SmallBall's once-a-day "Best on desktop · Mobile Commander coming soon" note stays away
+  function hideMobileNote() {
+    try { const t = new Date().toDateString(); if (localStorage.getItem("sb.mobileNote") !== t) localStorage.setItem("sb.mobileNote", t); } catch (_) {}
+    if (hideMobileNote.n > 40) return; hideMobileNote.n = (hideMobileNote.n || 0) + 1;   // the note only shows as the page opens
+    for (const e of document.querySelectorAll("body div, body aside")) { const tx = e.textContent || ""; if (tx.length < 300 && /Mobile Commander/i.test(tx) && !e.closest("[id^='sbx-']")) { let box = e; while (box.parentElement && box.parentElement !== document.body && (box.parentElement.textContent || "").length < 300) box = box.parentElement; box.remove(); break; } }
+  }
+  if (MOBILE) hideMobileNote();
+  function openMenu() {
+    document.getElementById("sbx-menu")?.remove();
+    const nav = document.getElementById("nav") || document.querySelector("header nav"); if (!nav) return;
+    const ICON = { team: "🧢", training: "🏋️", games: "⚾", season: "📅", community: "👥", shop: "🛒", "my sbtc": "🎟️", hill: "⛰️", tournaments: "🏆", explorer: "🧭" };
+    const links = [...nav.querySelectorAll("a")].filter((a) => a.textContent.trim());
+    const m = document.createElement("div"); m.id = "sbx-menu";
+    m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="mg">' +
+      links.map((a, i) => { const t = a.textContent.trim(); return '<button type="button" data-ml="' + i + '" class="' + (a.classList.contains("on") ? "on" : "") + '"><i>' + (ICON[t.toLowerCase()] || "•") + "</i>" + esc(t) + "</button>"; }).join("") +
+      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
+      '</div><div class="ms">' + (document.querySelector("#who a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector("#who button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
+    document.body.appendChild(m);
+    const close = () => m.remove();
+    m.addEventListener("click", (e) => {
+      if (e.target === m || e.target.closest("[data-mx]")) return close();
+      const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
+      if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
+      if (e.target.closest("[data-mchat]")) { close(); ccToggle(); return; }
+      if (e.target.closest("[data-macct]")) { close(); document.querySelector("#who a.who-out")?.click(); return; }
+      if (e.target.closest("[data-mout]")) { close(); (document.querySelector("#who button.who-out") || document.getElementById("who-out"))?.click(); }
+    });
+  }
+  // 📱 Phone: the chip row becomes an app-style tab bar across the bottom, with 🧢 Clubs as its first tab
+  function appBar(el) {
+    const row = el.lastElementChild; if (!row) return;
+    const dk = document.getElementById("sbx-mdock");
+    // the chips sit in the page right under SmallBall's header; cards open under them
+    if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
+    const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
+    [...row.children].forEach((b) => {
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
+      const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
+      b.classList.add("sbx-tab"); b.classList.toggle("on", !!on);
+      b.innerHTML = '<span class="ti">' + ico + '</span><span class="tl">' + lbl + "</span>" + (bd ? '<span class="tb' + (/fde047|253, 224, 71/.test(bd.getAttribute("style")) ? " new" : "") + '">' + esc(bd.textContent) + "</span>" : "") + (su ? '<span class="su" title="Sign-ups open">✍️</span>' : "");
+    });
+    const sb = row.querySelector("[data-sbxset]"); if (sb) sb.onclick = (e) => { e.stopPropagation(); openSettings(); };
+    const cb = row.querySelector("[data-clubs]");
+    if (cb) cb.onclick = (e) => { e.stopPropagation(); const o = !dk.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} dk.classList.toggle("open", o); cb.classList.toggle("on", o); };
+    document.documentElement.classList.add("sbx-appbar");
   }
   setTimeout(() => liveRefresh(true), 3000);
   // ⬆️ A newer kit is out: a small banner with the right one-tap update for this edition (once per version; ✕ hides it).
@@ -7110,9 +9213,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let latest = ""; try { const v = await liveGet("downloads/version.json"); latest = v && v.version; } catch (_) {}
     if (!latest || verNum(latest) <= verNum(KIT_VERSION)) return;
     try { if (localStorage.getItem(UPD_KEY) === latest) return; } catch (_) {}
+    // Computer kits that update themselves (updater.js) only speak up when updating didn't work, or is turned off.
+    const selfUpd = !TABLET && !MOBILE && (() => { try { return (chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) { return false; } })();
+    let au = {};
+    if (selfUpd) {
+      au = await new Promise((r) => { try { chrome.storage.local.get(["sbxAutoUpd", "sbxUpdProblem"], (v) => r(v || {})); } catch (_) { r({}); } });
+      if (!au.sbxUpdProblem && au.sbxAutoUpd !== false) return;
+    }
     const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/";
     const href = TABLET ? RAW + "SmallBall-Club-Kit-iPad.user.js" : MOBILE ? RAW + "SmallBall-Club-Kit.user.js" : "https://slipnsliders.github.io/smallball-tools/club-kit/";
-    const how = TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
+    const how = selfUpd ? (au.sbxUpdProblem ? String(au.sbxUpdProblem) : "Click the Club Kit's toolbar button (the puzzle piece → SmallBall Club Kit) and press Update now.") : TABLET || MOBILE ? "Tap Update, then Install in your userscript app (Safari: the aA button → Userscripts)." : "Download it, unzip over your Club Kit folder, then press ↻ on the kit in chrome://extensions.";
     const el = document.createElement("div"); el.id = "sbx-upd";
     el.style.cssText = "position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:2147483001;max-width:min(560px,94vw);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,#1e3a8a,#0b1220);color:#fff;border:1px solid #60a5fa;font:600 14px/1.35 system-ui,sans-serif;box-shadow:0 10px 28px rgba(0,0,0,.5)";
     el.innerHTML = '<span style="flex:1 1 220px">⬆️ <b>Club Kit ' + esc(latest) + '</b> is out (you have ' + esc(KIT_VERSION) + '). <span style="opacity:.8;font-weight:500">' + how + "</span></span>" +
@@ -7139,12 +9249,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
+      if (on("logoshare")) safe(decorateLinks);
+      safe(logoNudge);
+      safe(mountSeasonPill);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
       if (on("games")) safe(mountGamesFold);
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
+      safe(phoneTables);
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
@@ -7152,6 +9267,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       safe(paintCdn);
       if (on("totop")) safe(mountTopBtn);
       if (on("live")) safe(mountLive);
+      safe(mountGamesCards);
       if (on("explorer")) safe(mountExplorer);
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);
@@ -7808,7 +9924,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else if (spot === "BOX" || spot === "DECK") xy = f.spotXY({ spot: "DECK", benchAt: -1 });
     else xy = f.spotXY({ spot, benchAt: -1 });
     if (!xy || !isFinite(xy.x)) return { ok: false, msg: "SmallBall has no " + spot + " spot here." };
-    f.hold(man); f.drop(man, xy.x, xy.y);
+    pinKit(); f.hold(man); f.drop(man, xy.x, xy.y);
     try { D.benchSwap(before); } catch (_) {}
     // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
     // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
@@ -7848,13 +9964,61 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       let el = TAGS.els.get(m.pid);
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
-      const txt = short(m.name); if (el.textContent !== txt) el.textContent = txt;
+      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + short(m.name); if (el.textContent !== txt) el.textContent = txt;
       el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
   }
   requestAnimationFrame(tagFrame);
+  // 📌 Pins: a pinned man stays put when you drop a magnet (SmallBall's double-tap pulls everyone to one point).
+  // A magnet moves most of the field at once with nobody being dragged; when the kit sees that, it sets each pinned man
+  // back where he was, with the same pick-up-and-set-down as your own hands. Anything else that moves a pinned man
+  // (you dragging him or someone onto him, the kit's buttons, SmallBall rotating batters) is left alone.
+  // The pins are the kit's list in sessionStorage "sbx-at-pins" (player ids); they last for this tab.
+  const PIN = { raw: null, set: new Set(), rec: new Map(), hist: [], win: { held: false, kit: false }, act: 0, pend: 0, tries: [] };
+  const pinSet = () => { let r = ""; try { r = sessionStorage.getItem("sbx-at-pins") || ""; } catch (_) {} if (r !== PIN.raw) { PIN.raw = r; try { PIN.set = new Set((JSON.parse(r || "[]") || []).map(String)); } catch (_) { PIN.set = new Set(); } } return PIN.set; };
+  const pinKit = () => { PIN.win.kit = true; PIN.act = Date.now(); };
+  function pinBack(D, man, r) {
+    const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
+    let xy = null;
+    if (r.spot && !/^(REST|BENCH)$/.test(r.spot)) { try { xy = f.spotXY({ spot: r.spot, benchAt: -1 }); } catch (_) { xy = null; } }
+    if (!xy || !isFinite(xy.x)) xy = { x: r.x, y: r.y };
+    try { f.hold(man); f.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} D.dirty = true; } catch (_) {}
+  }
+  setInterval(() => {
+    const D = trainer(); if (!D || !D.field) { PIN.rec.clear(); PIN.hist = []; return; }
+    const f = D.field, now = Date.now(), pins = pinSet(), men = (f.men || []).filter((m) => !m.gone && isFinite(m.x));
+    if (f.held || D.drag) { PIN.act = now; if (f.held) PIN.win.held = true; }
+    for (const k of [...PIN.rec.keys()]) if (!pins.has(k)) PIN.rec.delete(k);
+    const snap = new Map(men.map((m) => [String(m.pid), { spot: m.spot, x: m.x, y: m.y }]));
+    PIN.hist.push({ t: now, snap }); while (PIN.hist.length > 6) PIN.hist.shift();
+    if (!pins.size) return;
+    // Mass move with nobody held: most men changed spot or moved since ~0.4 s ago = a magnet
+    const old = PIN.hist[0];
+    if (!PIN.pend && old && now - old.t >= 300 && !PIN.win.held && !PIN.win.kit && men.length >= 4) {
+      let moved = 0; for (const [k, a] of snap) { const b = old.snap.get(k); if (b && (a.spot !== b.spot || Math.hypot(a.x - b.x, a.y - b.y) > 20)) moved++; }
+      if (moved >= Math.max(3, Math.ceil(men.length * 0.5))) { PIN.pend = now; PIN.moved = [...snap.keys()].filter((k) => { const a = snap.get(k), b = old.snap.get(k); return b && (a.spot !== b.spot || Math.hypot(a.x - b.x, a.y - b.y) > 20); }); }
+    }
+    if (PIN.pend) {
+      if (now - PIN.pend < 650) return;   // let the pull finish
+      PIN.pend = 0; PIN.tries = PIN.tries.filter((t) => now - t < 10000);
+      // A magnet leaves everyone it pulled bunched up where you tapped (fielders chasing a ball don't bunch up)
+      const pts = (PIN.moved || []).filter((k) => !pins.has(k)).map((k) => snap.get(k)).filter(Boolean);
+      const cx = pts.reduce((a, q) => a + q.x, 0) / (pts.length || 1), cy = pts.reduce((a, q) => a + q.y, 0) / (pts.length || 1);
+      const bunched = pts.length >= 2 && pts.filter((q) => Math.hypot(q.x - cx, q.y - cy) <= 45).length >= pts.length * 0.6;
+      if (bunched && PIN.tries.length < 3) { PIN.tries.push(now); pinKit();
+        for (const m of men) { const r = PIN.rec.get(String(m.pid)); if (r && (m.spot !== r.spot || Math.hypot(m.x - r.x, m.y - r.y) > 20)) pinBack(D, m, r); } }
+      return;
+    }
+    // Calm: where each pinned man stands now is where he belongs (after your drags, the kit's moves, batter rotation)
+    if (now - PIN.act > 500) {
+      if (PIN.win.held || PIN.win.kit) PIN.hist = [{ t: now, snap }];   // start fresh after your moves and the kit's
+      PIN.win = { held: false, kit: false };
+      for (const m of men) { const k = String(m.pid); if (!pins.has(k)) continue; const r = PIN.rec.get(k);
+        if (!r || r.spot !== m.spot) PIN.rec.set(k, { spot: m.spot, x: m.x, y: m.y }); }
+    }
+  }, 100);
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
@@ -7862,13 +10026,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try {
       if (d.sbxAt === "project") {
         const v = window.smallballView; if (v && v.project) out = d.pts.map((p) => { const r = v.project(p[0], p[1], p[2] || 0); return [r.x, r.y]; });
+      } else if (d.sbxAt === "ready") {
+        // Is Practice open in the trainer, with nobody being dragged? (only looks; moves no one)
+        const D = trainer();
+        out = { ok: !!(D && D.field && (D.field.men || []).length && !D.field.held && !D.drag) };
       } else if (d.sbxAt === "restall") {
         // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
         const D = trainer();
         if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
         else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
         else {
-          const men = (D.field.men || []).filter((m) => !m.gone && !m.sat);
+          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && !pins.has(String(m.pid))); pinKit();
           let n = 0, i = 0;
           for (const man of men) {
             const before = new Map(D.field.men.map((a) => [a.pid, a.spot]));
@@ -7877,8 +10045,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
             if (man.sat) n++;
           }
           D.dirty = true;
-          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length;
-          out = { ok: n > 0 || !men.length, n, left, msg: men.length ? "" : "Everyone's already resting." };
+          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && pins.has(String(m.pid))).length;
+          out = { ok: n > 0 || !men.length, n, left, pinned, msg: men.length ? "" : pinned ? "Everyone's resting except your 📌 pinned men." : "Everyone's already resting." };
         }
       } else if (d.sbxAt === "send" || d.sbxAt === "focus") {
         const D = trainer();
