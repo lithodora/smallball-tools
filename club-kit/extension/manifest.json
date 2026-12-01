@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.90.3",
+  "version": "1.91.0",
   "description": "Quick club tabs, a readable club selector, your own club logos, a club dashboard, stadium records, PlayerOptimizer III by Jon2s and SmallBall Radio for play.smallball.com. Read-only: it never plays, trains or saves for you.",
   "browser_specific_settings": {
     "gecko": {
@@ -23,7 +23,6 @@
     { "matches": ["https://play.smallball.com/training*"], "js": ["game-audio.js"], "run_at": "document_start", "world": "MAIN" },
     { "matches": ["https://play.smallball.com/*"], "js": ["audio.js"], "run_at": "document_idle" },
     { "matches": ["https://play.smallball.com/training*"], "js": ["skins.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
-    { "matches": ["https://play.smallball.com/training*"], "js": ["range.js"], "run_at": "document_idle", "world": "MAIN", "all_frames": true },
     { "matches": ["https://play.smallball.com/training*"], "js": ["trainer-bridge.js"], "run_at": "document_idle", "world": "MAIN" }
   ]
 }
