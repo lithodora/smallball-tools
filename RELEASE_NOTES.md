@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.93.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.93.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.93.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.93.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.93.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.93.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -18,8 +18,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (51) · Club Kit 1.93.1
+- ↩️ **Exhibition 3× and 5× taken back out for now:** that idea is still being decided. SmallBall's own 1×, 2× and 4× are unchanged. (Club Kit 1.93.1)
+
 ## December 1, 2026 (50) · Club Kit 1.93.0
-- ⏩ **3× and 5× for exhibition games:** watching an exhibition, SmallBall's speed buttons get 3× and 5× next to its 1×, 2× and 4× (computer). (Club Kit 1.93.0)
+- ⏩ A short test of 3× and 5× for exhibition games (taken back out in 1.93.1). (Club Kit 1.93.0)
 
 ## December 1, 2026 (49) · Club Kit 1.92.7
 - ⚙️ **Trainer Options menu:** Don't Chase Balls, Replaced Man Rests and Keep Player at Pitcher moved into one ⚙️ Options menu in the kit's toolbar row (it shows how many are on). (Club Kit 1.92.7)

@@ -1,5 +1,5 @@
 {
-"version": "1.93.0",
+"version": "1.93.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -63,8 +63,8 @@
 },
 {
 "p": "kit.js",
-"h": "f1285ef3b9909ee87368a3d9094c8d9f2935c71ff66ddfd642625cff6363a9c8",
-"s": 1135864
+"h": "5babaf623e88cb754bcff7aa311092d7a9cb6c7b9925873abc8cf5c7153de7b7",
+"s": 1135603
 },
 {
 "p": "kokoro/README.md",
@@ -133,8 +133,8 @@
 },
 {
 "p": "manifest.json",
-"h": "4241863b5dbea59e38a7493e944d12d26344ccd2c5b10a62df548e18ccfc1e69",
-"s": 2436
+"h": "daca9ad88a941246680b06e07c83dc3fd679997d13cab239238f29bd3a495870",
+"s": 2305
 },
 {
 "p": "po3-content.js",
@@ -180,11 +180,6 @@
 "p": "updater.js",
 "h": "13d45c3b61e563d33d0312b1b8b94dfa08561400797a1398041f0a3513750219",
 "s": 7585
-},
-{
-"p": "watchspeed.js",
-"h": "f63e60ad1aad60950078eb887cb0f37e041701133e21555ba9a8cccbfdd78a79",
-"s": 2166
 }
 ]
 }
