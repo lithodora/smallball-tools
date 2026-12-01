@@ -335,6 +335,7 @@
   // team-color badge, but with no #/team/ link beside it, so kitSwap can't tell whose it is. Here the club number
   // comes from the row, or from the drawer's Team page link. The explorer redraws rows and the drawer on every
   // filter, page and click, so each badge remembers which club and logo it was done for and is redone if that changes.
+  const EXPL_BAD = new Set();   // logos that failed to load: those clubs keep their badge (no retry loop)
   function explLogos() {
     if (location.pathname !== "/explorer") return;
     const show = on("explogos") && (on("logos") || on("logoshare"));
@@ -343,7 +344,8 @@
       const tr = k.closest("tr[data-id]");
       if (tr) id = tr.dataset.id || "";
       else { const a = k.closest("#drawer")?.querySelector('a[href*="#/team/"]'); id = ((a && /#\/team\/(\d+)/.exec(a.getAttribute("href") || "")) || [])[1] || ""; }
-      const src = show && id ? logoSrc(id) : "", sig = src ? id + "|" + src : "";
+      let src = show && id ? logoSrc(id) : ""; if (EXPL_BAD.has(src)) src = "";
+      const sig = src ? id + "|" + src : "";
       const prev = k.previousElementSibling, had = prev && prev.classList.contains("sbx-logo-ex") ? prev : null;
       if ((k.dataset.sbxex || "") === sig && (!sig || had)) return;
       k.dataset.sbxex = sig;
@@ -351,7 +353,7 @@
       if (!src) return;   // no logo for this club: the team-color badge stays
       const sz = tr ? Math.max(26, k.offsetWidth, k.offsetHeight) : Math.max(40, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.5));
       const img = document.createElement("img"); img.className = "sbx-logo sbx-logo-kit sbx-logo-ex"; img.alt = ""; img.setAttribute("aria-hidden", "true"); img.loading = "lazy"; img.src = src;
-      img.onerror = () => { img.remove(); k.classList.remove("sbx-kithide"); };
+      img.onerror = () => { EXPL_BAD.add(src); k.dataset.sbxex = ""; img.remove(); k.classList.remove("sbx-kithide"); };
       img.style.width = img.style.height = sz + "px";
       k.insertAdjacentElement("beforebegin", img); k.classList.add("sbx-kithide");
     });
