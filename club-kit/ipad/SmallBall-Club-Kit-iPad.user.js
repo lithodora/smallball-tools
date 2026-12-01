@@ -874,7 +874,11 @@ const SBX_TABLET = true;
       #sbx-tbar .ti { font-size: 18px; line-height: 1; }
       #sbx-tbar .tl { font: 800 10.5px/1.15 system-ui, -apple-system, sans-serif; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-tbar .club { flex: 1.45 1 0; background: rgba(255,255,255,.06); border: 1px solid #334155; color: #f8fafc; }
-      #sbx-tbar .club .ti img { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; display: block; }
+      #sbx-tbar .club { flex: 1.7 1 0; background: linear-gradient(180deg, rgba(59,130,246,.22), rgba(59,130,246,.08)); border: 1.5px solid #60a5fa; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+      #sbx-tbar .club .cid { display: flex; align-items: center; gap: 4px; font: 800 16px/1 "Big Shoulders Display", Anton, system-ui, sans-serif; letter-spacing: .4px; color: #fff; }
+      #sbx-tbar .club .cid img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; display: block; }
+      #sbx-tbar .club .cid i { font-style: normal; font-size: 12px; color: #93c5fd; margin-left: 1px; }
+      #sbx-tbar .club .tl { color: #93c5fd; text-transform: uppercase; letter-spacing: .5px; font-size: 9.5px; }
       #sbx-tbar .on { color: #fde68a; background: rgba(250,204,21,.12); }
       html.sbx-focus #sbx-tbar { display: none !important; }
       html.sbx-tbar-on .teamhead .th-btns { display: none !important; }
@@ -9127,11 +9131,11 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const th = bar.offsetHeight + "px"; if (document.documentElement.style.getPropertyValue("--sbx-tbar-h") !== th) document.documentElement.style.setProperty("--sbx-tbar-h", th);
     if (bar.dataset.k === key) return; bar.dataset.k = key;
     const it = (k, ico, l, cls, extra) => '<button type="button" data-tb="' + k + '" class="' + (cls || "") + '"' + (extra || "") + '><span class="ti">' + ico + '</span><span class="tl">' + l + "</span></button>";
-    bar.innerHTML = it("club", lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢", esc(name) + " " + (dOpen ? "▾" : "▴"), "club" + (dOpen ? " on" : ""), ' title="Your clubs: switch club, club cards"') +
-      it("play", "▶️", "Play", onPlay ? "on" : "") +
-      '<a data-tb="train" class="' + (onTrn ? "on" : "") + '" href="/training?team=' + team + '" title="Open the trainer for this club"><span class="ti">🏋️</span><span class="tl">Train</span></a>' +
+    // 🧢 the club switcher reads like a dropdown: the club's ID (its logo or a cap), a ▾, and "Switch club" under it
+    bar.innerHTML = '<button type="button" data-tb="club" class="club' + (dOpen ? " on" : "") + '" title="' + esc(name) + ' (tap to switch club)"><span class="cid">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢") + "<b>#" + team + '</b><i>' + (dOpen ? "▴" : "▾") + '</i></span><span class="tl">Switch club</span></button>' +
       '<button type="button" data-tb="plan" data-atplan="' + team + '" title="Plan this club\'s training"><span class="ti">📋</span><span class="tl">Plan</span></button>' +
-      it("lineup", "🧩", "Lineup", sec === "lineup" ? "on" : "") + it("log", "📜", "Log", "");
+      '<a data-tb="train" class="' + (onTrn ? "on" : "") + '" href="/training?team=' + team + '" title="Open the trainer for this club"><span class="ti">🏋️</span><span class="tl">Train</span></a>' +
+      it("log", "📜", "Log", "") + it("lineup", "🧩", "Lineup", sec === "lineup" ? "on" : "") + it("play", "▶️", "Play", onPlay ? "on" : "");
   }
   function mountMenu() {
     const H = document.documentElement, wrap = document.querySelector("header.top .wrap"), nav = document.getElementById("nav");
