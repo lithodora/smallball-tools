@@ -255,6 +255,59 @@
       if (D && D.field) { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
     } catch (_) {}
   }, 300);
+  // 🌙 Train in Background (a switch beside the other trainer buttons, off to start): browsers freeze the trainer when
+  // its tab is hidden or the window is minimized, because SmallBall's clock runs on the screen's frame timer, and on
+  // return SmallBall counts only a split second of the time you were gone. With this on, while the tab is hidden the
+  // kit moves SmallBall's own trainer forward by the real time that passed, in its own 16 ms steps, so the drill you
+  // set up keeps going at the normal pace until TP runs out (SmallBall's own OUT OF TP rest still kicks in). It never
+  // starts a drill, moves a man, switches drills or finishes training: it only keeps the clock running, silently.
+  // A small worker timer drives it (browsers slow page timers in hidden tabs much more), with a 1 s page timer as backup.
+  // Chrome's Memory Saver can still unload a hidden tab: Settings → Performance → "Always keep these sites active".
+  const BG = { key: "sbx-bgtrain", w: null, last: 0, acc: 0, ran: 0, since: 0 };
+  const BG_STEP = 16, BG_MAX = 60000;   // SmallBall's own step; at most a minute of catch-up per tick
+  const bgShown = () => { try { return localStorage.getItem("sbx-bgtrain-btn") !== "0"; } catch (_) { return true; } };
+  const bgOn = () => { try { return bgShown() && localStorage.getItem(BG.key) === "1"; } catch (_) { return false; } };
+  function bgTick() {
+    const now = performance.now(), D = window.smallballPractice;
+    if (document.visibilityState !== "hidden" || !bgOn() || !D || !D.active || !D.link || !D.field || typeof D.step !== "function") {
+      if (BG.ran && document.visibilityState !== "hidden") { try { sessionStorage.setItem("sbx-bgtrain-last", JSON.stringify({ ms: Math.round(BG.ran), at: Date.now() })); } catch (_) {} BG.ran = 0; }
+      BG.last = now; BG.acc = 0; return;
+    }
+    BG.acc = Math.min(BG.acc + Math.max(0, now - (BG.last || now)), BG_MAX); BG.last = now;
+    if (BG.acc < BG_STEP) return;
+    const f = D.field, hooks = f.hooks || {}, snd = hooks.sound;
+    hooks.sound = () => {};   // no burst of bat cracks and crowd noise while you're away
+    try {
+      let n = 0;
+      while (BG.acc >= BG_STEP && n < 4000) { D.step(BG_STEP); BG.acc -= BG_STEP; BG.ran += BG_STEP; n++; }
+    } catch (_) {} finally { hooks.sound = snd; }
+  }
+  function bgTimer(on) {
+    if (on && !BG.w) {
+      try { const u = URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},250)"], { type: "text/javascript" })); BG.w = new Worker(u); BG.w.onmessage = bgTick; } catch (_) { BG.w = null; }
+    } else if (!on && BG.w) { try { BG.w.terminate(); } catch (_) {} BG.w = null; }
+  }
+  function bgButton() {
+    const have = document.getElementById("sbx-bgtrain");
+    if (!bgShown()) { if (have) have.remove(); return; }
+    const after = document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    if (!after || !after.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "Train in Background";
+      b.addEventListener("click", () => { try { localStorage.setItem(BG.key, bgOn() ? "0" : "1"); } catch (_) {} bgButton(); });
+    }
+    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    const v = String(bgOn());
+    let last = ""; try { const r = JSON.parse(sessionStorage.getItem("sbx-bgtrain-last") || "null"); if (r && r.ms >= 60000) last = " Last time away: " + Math.round(r.ms / 60000) + " min of training kept going."; } catch (_) {}
+    const t = v === "true" ? "Train in Background is ON: when this tab is hidden or the window is minimized, the drill you set up keeps going at the normal pace until TP runs out (quietly). It never starts drills, moves men or finishes training. Tip: in Chrome, Settings → Performance → add play.smallball.com to \"Always keep these sites active\" so Memory Saver doesn't unload the tab." + last + " Click to turn it off."
+      : "Train in Background is off: SmallBall's trainer stops when this tab is hidden or the window is minimized. Click to keep your drill going while you do other things (until TP runs out).";
+    if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    if (b.title !== t) b.title = t;
+    bgTimer(v === "true");
+  }
+  setInterval(() => { try { bgButton(); bgTick(); } catch (_) {} }, 1000);
+  document.addEventListener("visibilitychange", () => { try { bgTick(); bgButton(); } catch (_) {} });
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
