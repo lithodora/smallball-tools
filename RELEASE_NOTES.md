@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.79.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.79.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.79.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.79.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.79.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.79.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (19) · Club Kit 1.79.1
+- 🧹 **A tidy-up pass on every page** (from a full look at every SmallBall page, computer and phone, in Dark and Light): the kit's My SBTC, Hill and Tournaments menu links stay on one line, and on windows under about 1180px wide the floating 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings buttons shrink to their icons (point at one for its full name) so they cover less of the page. (Club Kit 1.79.1)
+- 🌙 **The game player page** gets your SmallBall look too: Dark mode carries over, and its header no longer runs off the right edge on narrower windows. (Club Kit 1.79.1)
+- 📱 **Phones:** the trainer's buttons (A-Bat, Field Balls, Don't Chase Balls…) sit on tidy rows instead of breaking words in half, the trainer follows your Dark mode, and the Squad heading's Skills · Stats · All · Pitching switch is one neat row. (Club Kit 1.79.1)
+- 🎨 **Easier to read:** the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Squad switches on SmallBall's blue headings in Dark mode. (Club Kit 1.79.1)
+- 🏷️ Name tags over the men on the trainer field keep the number: "11 V. Tiffin" (was "1. Van Tiffin"). (Club Kit 1.79.1)
 
 ## December 1, 2026 (18) · Club Kit 1.79.0
 - 🌙 **Train in Background** (computer): a new button in the trainer beside Don't Chase Balls. Browsers freeze SmallBall's trainer when its tab is hidden or the window is minimized. Turn this on and the drill you set up keeps going at the normal pace, quietly, until TP runs out. It never starts drills, moves men or finishes training. Tip for Chrome: Settings → Performance → add play.smallball.com to "Always keep these sites active" so Memory Saver doesn't unload the tab. (Club Kit 1.79.0)

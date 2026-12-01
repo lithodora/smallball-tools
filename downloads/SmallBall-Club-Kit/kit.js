@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.79.0";   // filled in by the build
+  const KIT_VERSION = "1.79.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -47,13 +47,13 @@
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer page in your SmallBall look: Dark mode carries over, a tidy header, and Radio · Skins · Multiview · Settings sit in the trainer's toolbar (computer and iPad)"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["bgtrain", "🌙 Train in Background button in the trainer (computer): when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["bgtrain", "🌙 Train in Background button in the trainer (computer): when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1324,15 +1324,34 @@
       html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; width: 360px; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel, #0f172a); color: var(--ink, #e5e7eb); border: 1px solid var(--line, #334155); box-shadow: 0 14px 30px rgba(0,0,0,.5); }
       html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-p { display: flex; }
       html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p > button { font-size: 12.5px !important; }
+      /* 🧹 Aesthetic pass (Dec 1): menu links stay on one line, phone trainer toolbar, phone section headings, light-look shades */
+      #nav a[data-sbx-nav], a#sbx-explorer { white-space: nowrap; }
+      html.sbx-m #pr-bar { flex-wrap: wrap !important; row-gap: 6px; }
+      html.sbx-m #pr-bar .modes { flex-wrap: wrap !important; gap: 6px !important; flex: 0 1 auto !important; min-width: 0; }
+      html.sbx-m #pr-bar .modes button { white-space: nowrap !important; padding: 6px 10px !important; font-size: 11px !important; letter-spacing: .04em !important; }
+      html.sbx-m main h2:has(> .sbx-seg) { flex-wrap: wrap !important; row-gap: 8px; height: auto !important; }
+      html.sbx-m main h2 > .sbx-seg { flex: 1 1 100% !important; flex-wrap: nowrap !important; gap: 0 !important; border-radius: 12px !important; margin: 4px 0 0 !important; order: 5; }
+      html.sbx-m main h2 > .sbx-seg button { flex: 1 1 0 !important; min-width: 0; white-space: nowrap; padding: 8px 6px !important; font-size: 13px !important; }
+      html.sbx-m main h2 > .sbx-good { flex: 1 1 100%; order: 6; margin: 0 !important; }
+      /* SmallBall's section headings are a light blue band in Dark mode: the kit's switches on them use dark ink there */
+      html[data-theme="dark"] main h2 > .sbx-seg button:not(.on), html[data-theme="dark"] main h2 > label.sbx-good { color: #0b1220 !important; opacity: 1 !important; }
+      html[data-theme="dark"] main h2 > .sbx-seg { border-color: rgba(11,18,32,.35) !important; }
+      html.sbx-lt #sbx-plstat a.yes span { color: #15803d !important; } html.sbx-lt #sbx-plstat a.close span { color: #92400e !important; }
+      html.sbx-lt #sbx-hpage .hh-lr.mine .rk { color: #92400e !important; }
+      /* 🖥 narrower computer windows: the floating Radio · Skins · Multiview · Settings buttons shrink to their icons (full label on hover) so they cover less of the page */
+      @media (max-width: 1180px) and (hover: hover) {
+        html:not(.sbx-m):not(.sbx-t) :is(#sbx-radio-launch, #sbx-skin-launch, #tk-launch, #sbx-set-launch) { max-width: 39px; overflow: hidden; white-space: nowrap; justify-content: flex-start; padding-left: 10px !important; padding-right: 0 !important; transition: max-width .2s ease; }
+        html:not(.sbx-m):not(.sbx-t) :is(#sbx-radio-launch, #sbx-skin-launch, #tk-launch, #sbx-set-launch):is(:hover, :focus-visible) { max-width: 260px; padding-right: 16px !important; }
+      }
       /* 🌙 Trainer page (html.sbx-trnd): your SmallBall look, a tidy header, the kit's buttons in the trainer toolbar */
-      html.sbx-trnd[data-theme="dark"] header.sitenav { background: var(--ground) !important; }
-      html.sbx-trnd[data-theme="dark"] .modes button { background: var(--panel) !important; }
-      html.sbx-trnd[data-theme="dark"] .sn-nav a.on { color: #0c1222 !important; }
-      html.sbx-trnd[data-theme="dark"] #park-pick option { background: var(--panel) !important; color: var(--ink) !important; }
-      html.sbx-trnd header.sitenav { flex-wrap: wrap !important; row-gap: 6px; }
-      html.sbx-trnd header.sitenav .sn-nav img.sbx-logo-inl { display: none !important; }
-      html.sbx-trnd header.sitenav .sn-club { flex: none !important; margin-left: auto; align-items: center !important; flex-wrap: nowrap; gap: 8px !important; padding: 6px 10px 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); white-space: nowrap; font-size: 13px; }
-      html.sbx-trnd header.sitenav .sn-club > span:first-child { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
+      html.sbx-trnpg[data-theme="dark"] header.sitenav { background: var(--ground) !important; }
+      html.sbx-trnpg[data-theme="dark"] .modes button { background: var(--panel) !important; }
+      html.sbx-trnpg[data-theme="dark"] .sn-nav a.on { color: #0c1222 !important; }
+      html.sbx-trnpg[data-theme="dark"] #park-pick option { background: var(--panel) !important; color: var(--ink) !important; }
+      html.sbx-trnpg header.sitenav { flex-wrap: wrap !important; row-gap: 6px; }
+      html.sbx-trnpg header.sitenav .sn-nav img.sbx-logo-inl { display: none !important; }
+      html.sbx-trnpg header.sitenav .sn-club { flex: none !important; margin-left: auto; align-items: center !important; flex-wrap: nowrap; gap: 8px !important; padding: 6px 10px 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); white-space: nowrap; font-size: 13px; }
+      html.sbx-trnpg header.sitenav .sn-club > span:first-child { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
       html.sbx-trnd :is(#sbx-radio-launch, #sbx-skin-launch, #tk-launch, #sbx-set-launch) { display: none !important; }
       #sbx-trntools { display: flex; gap: 6px; margin-left: auto; align-items: center; flex-wrap: wrap; }
       html.sbx-trnd #pr-help { margin-left: 8px !important; }
@@ -2000,6 +2019,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.79.1", d: "Dec 1", items: ["🧹 A tidy-up pass on every page: the kit's My SBTC, Hill and Tournaments menu links stay on one line on narrower windows, and on windows under about 1180px wide the floating 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings buttons shrink to their icons (point at one for its full name) so they cover less of the page.", "🌙 The game player page gets your SmallBall look too: Dark mode carries over and its header no longer runs off the right edge on narrower windows.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Skills · Stats · Pitching switch and Good matches only on SmallBall's blue section headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number too: 11 V. Tiffin (was 1. Van Tiffin)."], ipad: ["🌙 The game player page gets your SmallBall look too: Dark mode carries over and its header no longer runs off the right edge on narrower windows.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Skills · Stats · Pitching switch and Good matches only on SmallBall's blue section headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number too: 11 V. Tiffin (was 1. Van Tiffin)."], mob: ["📱 Phones: the trainer's buttons (A-Bat, Field Balls, Don't Chase Balls…) sit on tidy rows instead of breaking words in half, and the trainer follows your Dark mode.", "📱 Phones: on the Squad heading, Skills · Stats · All · Pitching is one neat row with Good matches only under it.", "🎨 Easier to read: the 🎯 ProLeague status lines in Light mode, the green Farm rank on the Hill page, and the Squad switches on SmallBall's blue headings in Dark mode.", "🏷️ Name tags over the men on the trainer field keep the number: 11 V. Tiffin (was 1. Van Tiffin)."] },
     { v: "1.79.0", d: "Dec 1", mob: [], items: ["🌙 <b>Train in Background</b>: a new button in the trainer, beside Don't Chase Balls. Turn it on and the drill you set up keeps going while the tab is hidden or the window is minimized (browsers normally freeze it), at the normal pace and quietly, until TP runs out. It never starts drills, moves men or finishes training. In Chrome, add play.smallball.com to Settings → Performance → \"Always keep these sites active\" so Memory Saver doesn't unload the tab."] },
     { v: "1.78.0", d: "Dec 1", items: ["😴 <b>Tired men stay resting</b> in the trainer: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area instead of walking back out to stand at their posts. 📌 Pinned men who are resting always stay put now.", "🪑 <b>Replaced Man Rests</b>: a new button beside Don't Chase Balls. Turn it on and when you put a man on a spot (your drag or Send to), the man he replaces goes to the rest area instead of running to the spot your man left, so sending your catcher to the mound no longer turns your pitcher into the catcher. Both are in ⚙ → 🏋️ Training."] },
     { v: "1.77.6", d: "Dec 1", items: [], mob: ["👆 Tap to explain: on a phone or iPad, tap one of the kit's little tags (🔥/🧊 hot and cold, the ⚾ pitcher chips, ★ star badges, tier and the club info in your team header) and a small bubble tells you what it means. Tap again, or anywhere else, to close it."] },
@@ -8277,7 +8297,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 #sbx-hpage .hh-h span{margin-left:auto;text-transform:none;letter-spacing:0;font-weight:700}
 #sbx-hpage .hh-who{display:flex;align-items:center;gap:8px;padding:4px 0 6px;font-size:13px}
 #sbx-hpage .hh-who b.rk{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border-radius:999px;background:#ef4444;color:#fff;font:900 13px system-ui}
-#sbx-hpage .hh-who.fm b.rk{background:#22c55e}#sbx-hpage .hh-who.ace b.rk{background:#facc15;color:#1b1300}
+#sbx-hpage .hh-who.fm b.rk{background:#15803d}#sbx-hpage .hh-who.ace b.rk{background:#facc15;color:#1b1300}
 #sbx-hpage .hh-who .nm{flex:1;min-width:0;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sbx-hpage .hh-who .rc{color:var(--ink-3,#94a3b8);font-size:12px;white-space:nowrap}
 #sbx-hpage .hh-sep{border-top:1px solid var(--line,#23304d);margin:8px 0 6px}
@@ -9718,16 +9738,17 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const TRN_DARK = { "--ground": "#0c1222", "--panel": "#141c31", "--panel-2": "#1b2540", "--line": "#2b3654", "--ink": "#e7ebf5", "--ink-2": "#b4bdd3", "--ink-3": "#8791ab", "--blue": "#7aa2ff", "--blue-dark": "#2563eb", "--chalk": "#e7ebf5" };
   const TRN_TOOLS = [["sbx-radio-launch", "📻", "Radio"], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
   function trnLook() {
-    const H = document.documentElement, ok = !MOBILE && isTrainer() && on("trnlook") && !!document.querySelector("header.sitenav, #pr-bar");
-    H.classList.toggle("sbx-trnd", ok);
+    const H = document.documentElement, pg = location.pathname === "/training" && on("trnlook") && !!document.querySelector("header.sitenav, #pr-bar, .stage-wrap"), ok = pg && !MOBILE && isTrainer();
+    H.classList.toggle("sbx-trnpg", pg); H.classList.toggle("sbx-trnd", ok);
     let mode = ""; try { mode = localStorage.getItem("sb.theme") || ""; } catch (_) {}
-    const dark = ok && !H.dataset.sbxPal && (mode === "dark" || (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches));
+    const dark = pg && !H.dataset.sbxPal && (mode === "dark" || (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches));
     if (dark && (H.dataset.sbxTrnDark !== "1" || !H.style.getPropertyValue("--ground"))) { Object.keys(TRN_DARK).forEach((k) => H.style.setProperty(k, TRN_DARK[k])); H.setAttribute("data-theme", "dark"); H.dataset.sbxTrnDark = "1"; }
     else if (!dark && H.dataset.sbxTrnDark === "1") { Object.keys(TRN_DARK).forEach((k) => H.style.removeProperty(k)); H.removeAttribute("data-theme"); delete H.dataset.sbxTrnDark; palApply(); }
-    if (!ok) { document.getElementById("sbx-trntools")?.remove(); return; }
+    if (!pg) { document.getElementById("sbx-trntools")?.remove(); return; }
     // SmallBall's see-through logo (the main pages use it; the trainer's .gif has a white box)
     const lg = document.querySelector("header.sitenav .sn-logo img");
     if (lg && (H.dataset.sbxTrnDark === "1" || H.dataset.sbxPal) && /sb_animlogo_today\.gif$/.test(lg.getAttribute("src") || "") && !lg.dataset.sbxGif) { lg.dataset.sbxGif = lg.getAttribute("src"); lg.addEventListener("error", () => { if (lg.dataset.sbxGif) lg.src = lg.dataset.sbxGif; }, { once: true }); lg.src = lg.dataset.sbxGif.replace(/\.gif$/, ".webp"); }
+    if (!ok) { document.getElementById("sbx-trntools")?.remove(); return; }
     const help = document.getElementById("pr-help"), bar = document.getElementById("pr-bar"); if (!bar) return;
     const have = TRN_TOOLS.filter(([id]) => document.getElementById(id)), sig = have.map(([id]) => id).join(",");
     let t = document.getElementById("sbx-trntools");
