@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 7) · Club Kit 1.74.5
 
 - 🎯 **ProLeague status on the Season page (1.74.5):** one line per club of yours: ▲ going up if the season ended now (winning record at 5★+), how many wins short it is, needs 5★, or already in a ProLeague (which one). Tap a club to open it.
 - 📱 **Lineup on a phone (1.74.5):** the position pickers use smaller type so the whole name shows.
