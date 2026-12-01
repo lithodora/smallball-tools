@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (12) · Club Kit 1.77.2
+- 📱 **iPad: a team bar and team page tabs.** A bar stays at the top as you scroll: your club (tap **#ID ▾** for a list of your clubs), 📋 Plan, 🏋️ Train, 📜 Log, 🧩 Lineup and ▶️ Play. Team pages show one section at a time with big tabs (Squad, Games, Lineup, Stadiums, Inventory, Achievements, 🔋 Passive) and open on 🧢 Squad. SmallBall's pop-ups get a big ✕ Close button at the bottom. In Split View the bar shrinks to the phone's size. (Club Kit 1.77.2)
 
 ## December 1, 2026 (11) · Club Kit 1.77.1
 - 👆 **iPad: made for fingers.** Bigger buttons on the club tabs, Play and Train, the bottom chips, the logo tools, settings checkboxes and the trainer's Send to buttons. Taps respond right away (no double-tap zoom wait), and the 🖼️ Logo tools no longer stay faded waiting for a hover that never comes. Behind the scenes the iPad edition now knows whether it's in portrait, landscape or Split View, so the next updates can fit each one. (Club Kit 1.77.1)
