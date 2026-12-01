@@ -657,11 +657,11 @@
     let h = FUN.hud;
     if (!h || !h.isConnected) {
       h = FUN.hud = document.createElement("div"); h.id = "sbx-cage";
-      h.style.cssText = "position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:40;max-width:calc(100% - 16px);font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:linear-gradient(180deg,#0b2545,#06182e);border:3px solid #f97316;border-radius:14px;padding:5px 12px 6px;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(250,204,21,.35);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden";
+      h.style.cssText = "position:fixed;left:8px;top:8px;z-index:9990;max-width:calc(100% - 16px);font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:linear-gradient(180deg,#0b2545,#06182e);border:3px solid #f97316;border-radius:14px;padding:5px 12px 6px;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(250,204,21,.35);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden";
       h.title = "⚾ Hitting Derby: tap for the leaders and a brag card";
       h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.open = !FUN.open; funPanel(D); });
       if (getComputedStyle(host).position === "static") host.style.position = "relative";
-      host.appendChild(h);
+      document.body.appendChild(h);   // fixed, so it can steer clear of the Trainer Board and the side boards
     }
     const f = D.field;
     const head = `<div style="font:900 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fdba74;text-align:center;margin-bottom:4px">⚾ HITTING DERBY ⚾</div>`;
@@ -690,6 +690,31 @@
     else if (L) flash = `<div style="text-align:center;margin-top:4px;font:900 15px/1.2 system-ui,sans-serif;color:${L.foul ? "#cbd5e1" : "#facc15"}">+${L.pts} ${cageEsc(L.label)}</div>`;
     put(head + row + flash);
     if (!FUN.lbAt || Date.now() - FUN.lbAt > 400) { FUN.lbAt = Date.now(); derbyBoard(D, host); }
+    const fr = derbyFree();
+    if (fr) {
+      const L = fr.left + 8 + "px", T = fr.top + 8 + "px", MW = Math.max(160, fr.right - fr.left - 16) + "px";   // top left of the open field, so the HITTING DERBY banner stays in view
+      if (h.style.left !== L) h.style.left = L; if (h.style.top !== T) h.style.top = T; if (h.style.maxWidth !== MW) h.style.maxWidth = MW;
+      if (FUN.lb) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px"; if (FUN.lb.style.right !== R) FUN.lb.style.right = R; if (FUN.lb.style.bottom !== B) FUN.lb.style.bottom = B; }
+      if (FUN.panel) { const PT = h.getBoundingClientRect().bottom + 6 + "px"; if (FUN.panel.style.left !== L) FUN.panel.style.left = L; if (FUN.panel.style.top !== PT) FUN.panel.style.top = PT; }
+    }
+  }
+  // The open part of the field: the stage minus the kit's Trainer Board (#sbx-tb, across the top) and side boards
+  // (#sbx-tbl / #sbx-tbr, .sbx-rail) that sit over it, so the Derby scoreboard and leaders are never hidden under them.
+  function derbyFree() {
+    const st = document.getElementById("stage"); if (!st) return null;
+    const S = st.getBoundingClientRect(); if (S.width < 50 || S.height < 50) return null;
+    const f = { left: S.left, top: S.top, right: S.right, bottom: S.bottom };
+    for (const o of document.querySelectorAll("#sbx-tb, .sbx-tbs, .sbx-rail, #sbx-dock, #sbx-selbug")) {
+      const cs = getComputedStyle(o); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity === 0) continue;
+      const r = o.getBoundingClientRect(); if (r.width < 4 || r.height < 4) continue;
+      const w = Math.min(r.right, S.right) - Math.max(r.left, S.left), hh = Math.min(r.bottom, S.bottom) - Math.max(r.top, S.top);
+      if (w <= 0 || hh <= 0) continue;
+      if (w >= S.width * 0.45 && r.top <= S.top + 30) f.top = Math.max(f.top, r.bottom);
+      else if (w >= S.width * 0.45 && r.bottom >= S.bottom - 30) f.bottom = Math.min(f.bottom, r.top);
+      else if (hh >= S.height * 0.35) { if (r.left + r.width / 2 > S.left + S.width / 2) f.right = Math.min(f.right, r.left); else f.left = Math.max(f.left, r.right); }
+    }
+    if (f.right - f.left < 120 || f.bottom - f.top < 80) return { left: S.left, top: S.top, right: S.right, bottom: S.bottom };
+    return f;
   }
   // 🏆 Derby Leaders: this practice's leaderboard, always on the field (bottom right, under the rest area),
   // with 📋 Share (copies it for Discord) and ↺ New derby. Only this practice: nothing is kept long term here.
@@ -720,11 +745,11 @@
           try { navigator.clipboard.writeText(t).then(done, fallback); } catch (_) { fallback(); }
         }
       });
-      host.appendChild(el);
+      document.body.appendChild(el);
     }
     if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
-    const narrow = host.clientWidth < 760;
-    el.style.cssText = "position:absolute;z-index:45;" + (narrow ? "right:6px;bottom:6px;width:min(250px,60%);font-size:10.5px" : "right:8px;bottom:8px;width:250px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
+    const fr = derbyFree(), narrow = fr ? fr.right - fr.left < 760 : host.clientWidth < 760;
+    el.style.cssText = "position:fixed;z-index:9990;right:" + (el.style.right || "8px") + ";bottom:" + (el.style.bottom || "8px") + ";" + (narrow ? "width:min(250px,60vw);font-size:10.5px" : "width:250px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
       ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
     const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
     const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
@@ -750,7 +775,7 @@
     if (!FUN.open) { if (p) p.remove(); FUN.panel = null; return; }
     if (!p || !p.isConnected) {
       p = FUN.panel = document.createElement("div"); p.id = "sbx-cage-p";
-      p.style.cssText = "position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:41;width:min(560px,calc(100% - 16px));max-height:70%;overflow:auto;font:600 12.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#e2e8f0;background:rgba(8,20,38,.96);border:2px solid #f97316;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)";
+      p.style.cssText = "position:fixed;left:8px;top:44px;z-index:9991;width:min(560px,calc(100vw - 16px));max-height:70%;overflow:auto;font:600 12.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#e2e8f0;background:rgba(8,20,38,.96);border:2px solid #f97316;border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)";
       p.addEventListener("click", (e) => {
         e.stopPropagation();
         const a = e.target.closest("[data-c]"); if (!a) return;
