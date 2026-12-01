@@ -676,7 +676,8 @@
       html.sbx-tbar-on.sbx-appbar #sbx-live { bottom: calc(72px + env(safe-area-inset-bottom, 0px)) !important; }
       html.sbx-on-trainer.sbx-appbar #sbx-live { display: none !important; }
       html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 !important; }
-      html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-end !important; gap: 6px !important; padding: 0 0 2px !important; pointer-events: none !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+      html.sbx-appbar #sbx-live > div:last-child > :first-child { margin-left: auto !important; }   /* right-aligned when they fit, scrollable from the first chip when they don't */
+      html.sbx-appbar #sbx-live > div:last-child { justify-content: flex-start !important; gap: 6px !important; padding: 0 0 2px !important; pointer-events: none !important; background: none !important; border: 0 !important; box-shadow: none !important; overflow-x: auto; scrollbar-width: none; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
       html.sbx-appbar #sbx-live > div:last-child::-webkit-scrollbar { display: none; }
       html.sbx-appbar #sbx-live > div:last-child > * { pointer-events: auto !important; flex: none !important; max-width: none !important; flex-direction: row !important; gap: 5px !important; min-height: 38px !important; padding: 6px 13px !important; border-radius: 999px !important; background: #0b1220 !important; border: 1px solid #334155 !important; color: #e5e7eb !important; box-shadow: 0 6px 16px rgba(0,0,0,.45) !important; }
       html.sbx-appbar #sbx-live .sbx-tab .ti { font-size: 15px; }
