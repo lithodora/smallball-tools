@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (15) · Club Kit 1.77.5
+- 🌙 **The trainer page matches the rest of the kit** (computer and iPad). Your SmallBall Dark mode (or your site colors) now carries over to the trainer, its header is tidy (no logo squeezed into the menu, your club on one line), and 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings sit in the trainer's own toolbar instead of floating over your lineup. Switch: ⚙ → 🏋️ Training. (Club Kit 1.77.5)
+- 🎨 **Easier to read in light looks** (SmallBall's Light mode, Paper, Sepia): the 🖼️ Logo menu no longer shows dark text on a dark box, and the countdowns, star ranks, warnings and win/loss marks get darker shades on light pages. Thanks, Lithodora! (Club Kit 1.77.5)
+- 💬 The Community chat window opens upward from its chip again; on the trainer it opened off the bottom of the screen. (Club Kit 1.77.5)
+- 🏷️ Short names keep a player's number: "11 Van Tiffin" shows as "11 V. Tiffin" (it showed "1. Van Tiffin") on pins and buttons. (Club Kit 1.77.5)
 
 ## December 1, 2026 (14) · Club Kit 1.77.4
 - 📱 **More of the kit on your phone:** ⚾ pitcher chips on your men (squad and lineup), ★ star badges in game lists (one small 4★ instead of a row of stars), 🤝 most played opponents in the games summary, a ⚾ Pitching view in the squad, and 📝 Team notes on the Squad tab. Each has its own switch in ⚙ settings. (Club Kit 1.77.4)
