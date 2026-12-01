@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.92.0
+// @version      1.92.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.0";   // filled in by the build
+  const KIT_VERSION = "1.92.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1710,6 +1710,7 @@ const SBX_TABLET = true;
       html.sbx-lt #sbx-lc .st.up { color: #15803d; } html.sbx-lt #sbx-lc .st.down { color: #b91c1c; } html.sbx-lt #sbx-lc .st.in { color: #1d4ed8; } html.sbx-lt #sbx-lc .st.close { color: #92400e; }
       html.sbx-lt #sbx-lc button small .u { color: #15803d; } html.sbx-lt #sbx-lc button small .d { color: #b91c1c; }
       #sbx-lc .lc-more { margin: 10px auto 0; display: flex; }
+      #sbx-lc .gm { display: inline-block; margin-left: 8px; font-size: 12.5px; opacity: .85; white-space: nowrap; } #sbx-lc .gm b { font-variant-numeric: tabular-nums; }
       #sbx-lc td:last-child { white-space: normal; } #sbx-lc .st { line-height: 1.25; }
       html.sbx-lt #sbx-lc { background: #fff; color: #0f172a; border-color: #cbd5e1; } html.sbx-lt #sbx-lc .lc-q { border-color: #cbd5e1; background: #f8fafc; }
       #sbx-lc .lc-e { padding: 12px 4px; opacity: .7; }
@@ -2286,6 +2287,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.92.1", d: "Dec 1", items: ["🎯 ProLeague qualifying now shows each club's <b>good-match record</b> (the one SmallBall goes by) right beside its status, e.g. ▲ Qualifies · Good matches 164–69. Point at it for how many good matches it's out of."] },
     { v: "1.92.0", d: "Dec 1", items: ["🏏 <b>Batting board</b> at the bottom right of the trainer's field (clear of the Trainer Board and the Asst. Trainer column): hard numbers for the man you picked, or the last man to bat. This practice (average, hard hits, HR, longest, average distance), his last 10 games (AVG / OBP / SLG, HR, K) and his career (AVG / OBP / SLG, HR, RBI). Fold it with ▾; switch: ⚙ → 🏋️ Training → Batting stats."], mob: [] },
     { v: "1.91.0", d: "Dec 1", items: ["🎮 <b>The Batting Cage is now the Club Kit's fun mode.</b> The old game-player Fun modes (⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts in exhibition games) and their website leaderboards are retired. Their skins stay in the 🖼 Gallery as ordinary skins and now show in every game. The Fun modes page on the website is now a how-to for the Batting Cage."] },
     { v: "1.90.3", d: "Dec 1", items: ["🏆 Hitting Derby: while Fun mode is on, the Derby Leaders take the place of the 🎟️ Inventory column in the trainer. Tap 🎟️ to peek at your tickets, and 🏆 Derby leaders brings them back. Turn Fun mode off and your tickets are back."] },
@@ -7937,9 +7939,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const total = shown.length, cap = U.all ? shown.length : 60; shown = shown.slice(0, cap);
     const fbtn = (k, t) => '<button type="button" data-lcf="' + k + '" class="' + (fl === k ? "on" : "") + '">' + t + "</button>";
     const pm = (r) => r.runs_for != null && r.runs_against != null ? (r.runs_for - r.runs_against > 0 ? "+" : "") + (r.runs_for - r.runs_against) : "";
+    const isQ = sel === "q" && q.length < 2;
     const tbl = !ready ? '<div class="lc-e">Loading…</div>' : !total ? '<div class="lc-e">' + (rows.length ? "No clubs match that filter here." : q.length >= 2 ? "No club or owner by that name in the lists loaded so far. Open a Star League to search it too." : "Nobody here yet.") + "</div>" :
-      "<table><thead><tr><th class=\"n\">#</th><th>Club</th><th class=\"n\">★</th><th class=\"n\">W–L</th>" + (isStar || q ? "" : '<th class="n hm">+/−</th>') + "<th>ProLeague status</th></tr></thead><tbody>" +
-      shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td><td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>" + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span></td></tr>").join("") + "</tbody></table>" +
+      "<table><thead><tr><th class=\"n\">#</th><th>Club</th><th class=\"n\">★</th>" + (isQ ? "" : "<th class=\"n\">W–L</th>") + (isStar || q ? "" : '<th class="n hm">+/−</th>') + "<th>ProLeague status" + (isQ ? " · good-match record" : "") + "</th></tr></thead><tbody>" +
+      shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 5★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
       (total > shown.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
     const html = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" +
       '<div class="lc-f">' + (sel === "q" && q.length < 2 ? fbtn("all", "All") + fbtn("up", "▲ Qualifying") + fbtn("close", "≈ Close") + fbtn("mine", "📍 My clubs") : fbtn("all", "All") + fbtn("up", "▲ Going up") + fbtn("down", "▼ Dropping") + fbtn("stay", "= Staying") + fbtn("mine", "📍 My clubs")) + "</div>" +
