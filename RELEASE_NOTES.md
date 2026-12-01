@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.81.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.81.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.81.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.82.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.82.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.82.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (25) · Club Kit 1.82.0
+- 🆕 **Newest club, always in view.** A small pill beside the ⏳ season countdown shows the newest SmallBall club, with +N for how many more were founded today. Point at it for the owner and the count; click it to open the club. (Computer and iPad; Club Kit 1.82.0)
+- 🔭 **Team Explorer, kit style.** Your Dark mode carries over, the filters stay at the top as you scroll, the table is a tidy card with easy-to-follow rows, and a 🆕 **New clubs today** strip lists every club founded today, newest first, with an *All new clubs ›* button. Switches: ⚙ → 🏠 Club pages. (Club Kit 1.82.0)
 
 ## December 1, 2026 (24) · Club Kit 1.81.2
 - 👆👆 **Double-tap to run:** every Send bar in the trainer now says **Double-tap a spot to send him running** (he gets there faster). On phones a quick double tap now counts as two taps. (Club Kit 1.81.2)

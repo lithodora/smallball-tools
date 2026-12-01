@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.81.2
+// @version      1.82.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.81.2";   // filled in by the build
+  const KIT_VERSION = "1.82.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -158,7 +158,7 @@ const SBX_MOBILE = true;
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 Newest club: a small pill beside the ⏳ season countdown (computer and iPad) and a New clubs today strip in the Team Explorer"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -170,7 +170,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["trnlook", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -211,7 +211,7 @@ const SBX_MOBILE = true;
   const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
   function palApply() {
     const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset], r = document.documentElement.style;
-    const keys = ["--bg", "--ground", "--chalk", "--panel", "--panel-2", "--line", "--ink", "--ink-2", "--ink-3", "--blue", "--blue-dark"];
+    const keys = ["--bg", "--ground", "--chalk", "--muted", "--chip", "--bar", "--panel", "--panel-2", "--line", "--ink", "--ink-2", "--ink-3", "--blue", "--blue-dark"];
     // SmallBall's light and dark looks also color a few things on their own (highlighted rows, tags): pick the one that
     // matches the palette, and put SmallBall's own choice back when the palette is off.
     const H = document.documentElement;
@@ -220,7 +220,7 @@ const SBX_MOBILE = true;
     if (!H.dataset.sbxTheme) H.dataset.sbxTheme = H.getAttribute("data-theme") || "-";
     H.setAttribute("data-theme", lum < 0.45 ? "dark" : "light");
     const mix = (a, b, pc) => "color-mix(in srgb, " + a + " " + pc + "%, " + b + ")";
-    const v = { "--bg": c.bg, "--ground": c.bg, "--chalk": c.ink, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
+    const v = { "--bg": c.bg, "--ground": c.bg, "--chalk": c.ink, "--muted": mix(c.ink, c.panel, 60), "--chip": mix(c.panel, c.ink, 90), "--bar": mix(c.panel, c.ink, 84), "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
     keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
   }
   palApply();
@@ -1509,6 +1509,33 @@ const SBX_MOBILE = true;
       html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; width: 360px; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 12px; background: var(--panel, #0f172a); color: var(--ink, #e5e7eb); border: 1px solid var(--line, #334155); box-shadow: 0 14px 30px rgba(0,0,0,.5); }
       html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-p { display: flex; }
       html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p > button { font-size: 12.5px !important; }
+      /* 🆕 Newest club pill (beside the season countdown) */
+      #sbx-npill { display: inline-flex; align-items: center; gap: 5px; flex: none; max-width: 230px; margin-left: 8px; padding: 5px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, #22c55e 55%, var(--line, #334155)); background: color-mix(in srgb, #22c55e 12%, var(--panel, #141c31)); color: var(--ink, #e5e7eb) !important; text-decoration: none !important; font: 600 12.5px system-ui, sans-serif; white-space: nowrap; }
+      #sbx-npill b { overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
+      #sbx-npill i { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(34,197,94,.22); color: #4ade80; }
+      html.sbx-lt #sbx-npill i { color: #15803d; }
+      html.sbx-lt #sbx-spill.warm { color: #92400e !important; } html.sbx-lt #sbx-spill.hot { color: #b91c1c !important; }
+      /* 🔭 Team Explorer: New clubs strip (any look) and the kit look (html.sbx-expl) */
+      #sbx-newstrip { max-width: 1240px; margin: 14px auto 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, #e2e5ee); background: linear-gradient(135deg, color-mix(in srgb, var(--good, #1f8a4c) 16%, var(--panel, #fff)), var(--panel, #fff)); color: var(--ink, #14182b); box-sizing: border-box; }
+      #sbx-newstrip .nh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+      #sbx-newstrip .nh b { font: 900 16px system-ui, sans-serif; } #sbx-newstrip .nh span { color: var(--muted, #636a80); font-size: 12.5px; }
+      #sbx-newstrip .nh a { margin-left: auto; font-weight: 800; font-size: 12.5px; color: var(--blue, #1d4fb8); text-decoration: none; }
+      #sbx-newstrip .nl { display: flex; gap: 6px; flex-wrap: wrap; }
+      #sbx-newstrip .nl a { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--chip, #eef1f8); border: 1px solid var(--line, #e2e5ee); color: var(--ink, #14182b); text-decoration: none; font-size: 12.5px; white-space: nowrap; max-width: 100%; }
+      #sbx-newstrip .nl a b { overflow: hidden; text-overflow: ellipsis; }
+      #sbx-newstrip .nl a i { font-style: normal; color: var(--muted, #636a80); font-size: 11.5px; }
+      #sbx-newstrip .nl a:first-child { border-color: var(--good, #1f8a4c); box-shadow: 0 0 0 1px var(--good, #1f8a4c) inset; }
+      #sbx-newstrip .nl a:hover { border-color: var(--blue, #1d4fb8); }
+      html.sbx-m #sbx-newstrip { margin: 10px 8px; }
+      html.sbx-expl body { background: var(--bg); }
+      html.sbx-expl body > .filters { position: sticky; top: 0; z-index: 15; background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+      html.sbx-expl body > main { max-width: 1240px; margin-left: auto; margin-right: auto; }
+      html.sbx-expl table.teams { border-collapse: separate !important; border-spacing: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; width: 100%; }
+      html.sbx-expl table.teams thead th { background: var(--chip); color: var(--muted); font-size: 11px; letter-spacing: .08em; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+      html.sbx-expl table.teams tbody tr { transition: background .12s; }
+      html.sbx-expl table.teams tbody tr:nth-child(even) { background: color-mix(in srgb, var(--chip) 45%, transparent); }
+      html.sbx-expl table.teams tbody tr:hover { background: color-mix(in srgb, var(--blue) 14%, transparent); cursor: pointer; }
+      html.sbx-expl table.teams td { border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
       /* 🧹 Aesthetic pass (Dec 1): menu links stay on one line, phone trainer toolbar, phone section headings, light-look shades */
       #nav a[data-sbx-nav], a#sbx-explorer { white-space: nowrap; }
       html.sbx-m #pr-bar { flex-wrap: wrap !important; row-gap: 6px; }
@@ -2036,7 +2063,7 @@ const SBX_MOBILE = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "trnlook", "alert"]],
@@ -2204,6 +2231,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.82.0", d: "Dec 1", items: ["🆕 Newest club: a small pill beside the ⏳ season countdown shows the newest SmallBall club (with +N for how many more were founded today). Point at it for the owner and the count; click it for the club's page.", "🔭 The Team Explorer gets the kit's look: your Dark mode carries over, the filters stay at the top as you scroll, the table is a tidy card with easy-to-follow rows, and a 🆕 New clubs today strip lists every club founded today (newest first) with an All new clubs › button. Switches: ⚙ → 🏠 Club pages."], mob: ["🔭 The Team Explorer gets the kit's look: your Dark mode carries over, the filters stay at the top as you scroll, and a 🆕 New clubs today strip lists every club founded today, newest first."] },
     { v: "1.81.2", d: "Dec 1", items: ["👆👆 Every Send bar in the trainer now says <b>Double-tap a spot to send him running</b> (he gets there faster). On phones a quick double tap now counts as two taps."] },
     { v: "1.81.1", d: "Dec 1", items: ["✂️ Logos with a white box around them get see-through corners: a round patch or badge saved on a white square (even a speckled JPEG) now sits cleanly on the page, with no white corners or pale halo. Only the white touching the outside edge goes; white inside the artwork stays. Works on new uploads, on logos you saved before (once, automatically; a logo you'd shared stays shared) and on logos other players shared. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.81.0", d: "Dec 1", items: ["⚾ <b>Keep Player at Pitcher</b>: a new button in the trainer. Turn it on and whoever is on the mound stays there and keeps throwing batting practice, even with no TP, when the team goes to rest (OUT OF TP). Drag or send him off yourself any time. Hide the button from ⚙ → 🏋️ Training."] },
@@ -6305,6 +6333,67 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     p.title = (s.name || "Season") + " changes " + new Date(Date.parse(s.closes_at)).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
 
+  // 🆕 Newest club. SmallBall's Team Explorer lists new clubs by founding day (a date, no time). New clubs reuse old,
+  // freed-up team numbers handed out in order, so the newest is the highest number founded on the latest day.
+  const NEWC_KEY = "sbx-newclub", NEWC = { busy: false, data: null };
+  const newcGet = () => { if (NEWC.data) return NEWC.data; try { return (NEWC.data = JSON.parse(localStorage.getItem(NEWC_KEY) || "null")); } catch (_) { return null; } };
+  function newcLoad(force) {
+    const c = newcGet();
+    if (NEWC.busy || document.hidden || (!force && c && Date.now() - c.at < 600000)) return;
+    NEWC.busy = true;
+    fetch("/explorer/teams?sort=founded&dir=desc&page=0&size=50&set=new&status=all", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null)).then((d) => {
+        const rows = (d && d.rows) || []; if (!rows.length) return;
+        const day = rows[0].founded_on, list = rows.filter((x) => x.founded_on === day).sort((a, b) => b.team_id - a.team_id).slice(0, 40)
+          .map((x) => ({ id: x.team_id, name: String(x.name || ""), owner: String(x.owner_nick || "") }));
+        NEWC.data = { at: Date.now(), day: String(day || "").slice(0, 10), total: d.total || 0, list };
+        try { localStorage.setItem(NEWC_KEY, JSON.stringify(NEWC.data)); } catch (_) {}
+      }).catch(() => {}).finally(() => { NEWC.busy = false; });
+  }
+  const newcToday = (c) => c && c.day === new Date().toISOString().slice(0, 10);   // SmallBall's days run on UTC
+  const newcDay = (c) => newcToday(c) ? "today" : new Date(c.day + "T12:00:00Z").toLocaleDateString([], { month: "short", day: "numeric" });
+  function mountNewPill() {
+    let p = document.getElementById("sbx-npill");
+    const H = document.querySelector("header.top .wrap");
+    if (!on("newclub") || MOBILE || !H) { p?.remove(); return; }
+    newcLoad();
+    const c = newcGet(), top = c && c.list && c.list[0]; if (!top) { p?.remove(); return; }
+    if (!p) { p = document.createElement("a"); p.id = "sbx-npill"; }
+    const sp = document.getElementById("sbx-spill");
+    if (sp && sp.parentNode === H) { if (sp.nextElementSibling !== p) sp.after(p); } else if (p.parentNode !== H) H.appendChild(p);
+    const n = c.list.length, html = '🆕 <b>' + esc(top.name) + "</b>" + (newcToday(c) && n > 1 ? '<i>+' + (n - 1) + "</i>" : "");
+    if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
+    p.href = "#/team/" + top.id;
+    p.title = "Newest club: " + top.name + " (#" + top.id + ")" + (top.owner ? ", by " + top.owner : "") + ", founded " + newcDay(c) + "." + (newcToday(c) ? " " + n + " new club" + (n === 1 ? "" : "s") + " today." : "") + " Open the Team Explorer to see them all.";
+  }
+  // 🔭 Team Explorer (/explorer): its own page with a light look only. The kit carries over your SmallBall look
+  // (Dark mode, or your site colors), tidies it up (sticky filters, card table) and adds a New clubs today strip.
+  const EXPL_DARK = { "--bg": "#0c1222", "--panel": "#141c31", "--ink": "#e7ebf5", "--muted": "#8f99b3", "--line": "#26314d", "--chip": "#1b2540", "--bar": "#22305a", "--blue": "#7aa2ff", "--blue-ink": "#0c1222", "--gold": "#facc15", "--good": "#4ade80", "--red": "#f87171", "--shadow": "0 10px 40px rgba(0,0,0,.5)" };
+  function explLook() {
+    const H = document.documentElement, ok = location.pathname === "/explorer" && on("explook");
+    H.classList.toggle("sbx-expl", ok);
+    let mode = ""; try { mode = localStorage.getItem("sb.theme") || ""; } catch (_) {}
+    const dark = ok && !H.dataset.sbxPal && (mode === "dark" || (mode !== "light" && matchMedia("(prefers-color-scheme: dark)").matches));
+    if (dark && (H.dataset.sbxExDark !== "1" || !H.style.getPropertyValue("--muted"))) { Object.keys(EXPL_DARK).forEach((k) => H.style.setProperty(k, EXPL_DARK[k])); H.setAttribute("data-theme", "dark"); H.dataset.sbxExDark = "1"; }
+    else if (!dark && H.dataset.sbxExDark === "1") { Object.keys(EXPL_DARK).forEach((k) => H.style.removeProperty(k)); H.removeAttribute("data-theme"); delete H.dataset.sbxExDark; palApply(); }
+    let st = document.getElementById("sbx-newstrip");
+    const main = document.querySelector("body > main");
+    if (location.pathname !== "/explorer" || !on("newclub") || !main) { st?.remove(); return; }
+    newcLoad();
+    const c = newcGet(); if (!c || !c.list || !c.list.length) { st?.remove(); return; }
+    if (!st) {
+      st = document.createElement("div"); st.id = "sbx-newstrip";
+      st.addEventListener("click", (e) => { if (e.target.closest("[data-allnew]")) { e.preventDefault(); location.href = "/explorer#set=new&sort=founded&dir=desc"; location.reload(); } });
+    }
+    if (st.nextElementSibling !== main) main.before(st);
+    const sig = c.at + "|" + c.list.length;
+    if (st.dataset.sig === sig) return;
+    st.dataset.sig = sig;
+    const today = newcToday(c), n = c.list.length;
+    st.innerHTML = '<div class="nh"><b>🆕 New clubs ' + (today ? "today" : "· " + newcDay(c)) + "</b><span>" + n + " founded " + newcDay(c) + (c.total ? " · " + c.total.toLocaleString() + " since the relaunch" : "") + '</span><a href="/explorer#set=new&sort=founded&dir=desc" data-allnew>All new clubs ›</a></div><div class="nl">' +
+      c.list.map((x, i) => '<a href="/#/team/' + x.id + '" title="#' + x.id + (x.owner ? " · owner " + esc(x.owner) : "") + (i === 0 ? " · the newest club" : "") + '">' + (i === 0 ? "✨ " : "") + "<b>" + esc(x.name) + "</b><i>#" + x.id + (x.owner ? " · " + esc(x.owner) : "") + "</i></a>").join("") + "</div>";
+  }
+
   // The squad table: a TP column on your own clubs, and player grade colors on any club.
   const SQ = { busy: false };
   function gradeSquad(t, byId) {
@@ -9979,7 +10068,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("logoshare")) safe(decorateLinks);
       safe(kitSwap);
       safe(logoNudge);
-      safe(mountSeasonPill);
+      safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
       safe(mountPlStatus);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
