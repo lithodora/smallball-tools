@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⏳ **Season countdown everywhere (1.74.4):** a pill in SmallBall's header on every page shows how long until the season changes (amber in the last 3 days, red in the last day). Tap it for the Season page.
+- 🖼️ **Give your club a logo (1.74.4):** if your clubs don't have a shared logo yet, a friendly card offers a walk-through: it opens your club, points at **Add logo**, then at **📤 Share with everyone**, then moves on to the next club. "Maybe later" waits 3 days; "Don't ask again" stops it.
 ## December 1, 2026 (overnight 5) · Club Kit 1.74.3
 
 - 📱 **Fixed: the Send to buttons on the trainer do nothing (1.74.3):** SmallBall's scoreboard style was making them ignore taps. They work now, laid out in two short rows (Rest · Bat · P · C · 1B · 2B, then SS · 3B · LF · CF · RF).
