@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Phone cleanup (1.71.4):** the 🧢 Clubs button moves up out of the way when a Hill or tournament card is open, the ✍️ sign-ups tag no longer hangs off the right edge, pages scroll clear of the buttons at the bottom, and the trainer no longer shows an empty Clubs panel.
+
 - ⚡ **New versions take effect right away:** every tournament runs its check as soon as an update goes live, instead of waiting for its next scheduled check. (Tournament Central v2.95)
 - 🐢 **Slow Pitch matches open the moment they're ready.** No more waiting for the next day: as soon as both clubs in a match are known, it opens with its own 24 hours, and the channel gets a post with both Start links. (Tournament Central v2.94)
 - 🐢 **Slow Pitch finds games faster** (every 5 minutes, was 15), and `/entry` shows both games of your Slow Pitch match: yours (with your Start link) and theirs. (Tournament Central v2.93)

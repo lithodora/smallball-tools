@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.71.3
+// @version      1.71.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -672,10 +672,12 @@ const SBX_MOBILE = true;
       html.sbx-m main h2 .sbx-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin: 8px 0 2px; }
       html.sbx-m main h2 .sbx-seg button { flex: 1 1 auto; min-height: 36px; padding: 8px 10px; font-size: 13.5px; }
       html.sbx-m main h2 .sbx-good { margin-top: 6px; }
-      #sbx-mdock { position: fixed; left: 10px; bottom: 74px; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
+      html.sbx-m body { padding-bottom: calc(var(--sbx-live-h, 60px) + 64px); }   /* the page can scroll clear of the chips and the Clubs button */
+      #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
       #sbx-mdock .pill { display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; border: 2px solid #60a5fa; background: #0b1220; color: #e5e7eb; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
       #sbx-mdock .pan { display: none; width: min(420px, calc(100vw - 20px)); max-height: min(72vh, calc(100vh - 110px)); background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden; flex-direction: column; }
       #sbx-mdock.open .pill { display: none; } #sbx-mdock.open .pan { display: flex; }
+      #sbx-mdock:has(.body:empty) { display: none; }   /* a page with no club picker (the trainer): no empty Clubs panel */
       #sbx-mdock .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1f2937; }
       #sbx-mdock .hd .min { font: 800 13px/1 system-ui, sans-serif; padding: 9px 12px; border-radius: 999px; border: 1px solid #475569; background: #1e293b; color: inherit; cursor: pointer; }
       #sbx-mdock .body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px 12px; overscroll-behavior: contain; }
@@ -7361,7 +7363,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + (lbl == null ? name + " " : lbl) + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
     };
     // sign-ups open: a little green ✍️ tag on the 🏆 chip (it stays three chips)
-    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;left:-6px;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️ sign-ups</span>' : "";
+    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;' + (MOBILE ? "right:-4px" : "left:-6px") + ';padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️' + (MOBILE ? "" : " sign-ups") + '</span>' : "";
     // 🏆 with no tournament cards of yours: the chip just opens the Tournaments page
     const tourChip = by.tour.length ? chip("tour", "🏆", "Tournaments", "#7c2d12", "#fde68a", "#f59e0b", mob ? "" : undefined)
       : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
