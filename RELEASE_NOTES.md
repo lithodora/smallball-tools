@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.76.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.76.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.76.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.76.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.76.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.76.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,9 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- Nothing yet.
+
+## December 1, 2026 (9) · Club Kit 1.76.2
 - 📱 **Updating on iPhone and iPad is easier.** The ⬆️ banner's Update button now opens a simple 3-step page instead of a page of code: https://slipnsliders.github.io/smallball-tools/update/ (Club Kit 1.76.2)
 - 📱 **iPhone and iPad editions are built together** from the same code as the computer kit, so every fix reaches both at once. This brings them fully up to date.
 
