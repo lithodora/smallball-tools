@@ -81,7 +81,13 @@
   function palApply() {
     const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset], r = document.documentElement.style;
     const keys = ["--bg", "--panel", "--panel-2", "--line", "--ink", "--ink-2", "--ink-3", "--blue", "--blue-dark"];
-    if (!c) { keys.forEach((k) => r.removeProperty(k)); document.documentElement.removeAttribute("data-sbx-pal"); return; }
+    // SmallBall's light and dark looks also color a few things on their own (highlighted rows, tags): pick the one that
+    // matches the palette, and put SmallBall's own choice back when the palette is off.
+    const H = document.documentElement;
+    if (!c) { keys.forEach((k) => r.removeProperty(k)); H.removeAttribute("data-sbx-pal"); if (H.dataset.sbxTheme) { const t = H.dataset.sbxTheme; if (t === "-") H.removeAttribute("data-theme"); else H.setAttribute("data-theme", t); delete H.dataset.sbxTheme; } return; }
+    const hx = String(c.bg).replace("#", ""), lum = hx.length >= 6 ? (0.299 * parseInt(hx.slice(0, 2), 16) + 0.587 * parseInt(hx.slice(2, 4), 16) + 0.114 * parseInt(hx.slice(4, 6), 16)) / 255 : 0;
+    if (!H.dataset.sbxTheme) H.dataset.sbxTheme = H.getAttribute("data-theme") || "-";
+    H.setAttribute("data-theme", lum < 0.45 ? "dark" : "light");
     const mix = (a, b, pc) => "color-mix(in srgb, " + a + " " + pc + "%, " + b + ")";
     const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", 82) };
     keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
@@ -608,7 +614,7 @@
       html.sbx-m header.top .logo img { height: 28px !important; width: auto !important; }
       html.sbx-m header.top .since, html.sbx-m header.top .ver, html.sbx-m #who .who-me { display: none !important; }
       html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
-      html.sbx-m #who .clubchip { min-width: 0 !important; flex: 0 1 auto !important; }
+      html.sbx-m #who .clubchip { min-width: 128px !important; flex: 0 1 auto !important; }
       html.sbx-m #who .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
       html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 3px !important; white-space: nowrap !important; flex: none !important; }
       html.sbx-m main h1 { font-size: 30px !important; line-height: 1.05 !important; }
