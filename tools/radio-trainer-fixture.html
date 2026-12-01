@@ -1,0 +1,29 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SmallBall stand-in trainer (Radio training test)</title>
+<style>body{font:14px sans-serif;background:#111;color:#ddd} .player{display:none}</style></head>
+<body>
+<!-- A stand-in for SmallBall's trainer, built only from the parts SmallBall Radio reads. The real trainer is the same
+     page as the game player, so it carries the player's markup hidden and empty, with placeholder team names
+     (#name-a "Cardinals", #name-b "Mariners", an empty #playlog). The radio must not take that for a game.
+     The batting cage is the kit's own sessionStorage "sbx-bat" (normally kept by trainer-bridge.js); the test
+     writes it with window.__bat(). The Asst. Trainer's session (TP spent, gains) is answered on sbx-news-req by
+     window.__sess (after the kit's own answer, so it wins). -->
+<div id="stage">Practice field</div>
+<div class="player"><b id="name-a">Cardinals</b> <b id="name-b">Mariners</b><div id="playlog"></div><div id="highlights"></div></div>
+<script>
+(() => {
+  const BAT = { club: "77", v: 0, last: "", box: "", men: {} };
+  window.__bat = (pid, name, ch) => {
+    const x = BAT.men[pid] || (BAT.men[pid] = { n: name, sw: 0, fair: 0, con: 0, hard: 0, hr: 0, ftSum: 0, ftN: 0, long: 0, last: 0, at: 0 });
+    Object.assign(x, ch || {}); if (x.last > x.long) x.long = x.last; x.at = Date.now();
+    BAT.v++; sessionStorage.setItem("sbx-bat", JSON.stringify(BAT));
+  };
+  window.__box = (pid) => { BAT.box = pid; BAT.v++; sessionStorage.setItem("sbx-bat", JSON.stringify(BAT)); };
+  window.__sess = null;
+  setTimeout(() => document.addEventListener("sbx-news-req", () => {
+    if (!window.__sess) return;
+    document.dispatchEvent(new CustomEvent("sbx-news", { detail: JSON.stringify({ v: 1, now: Date.now(), trainer: true, mine: ["77"], own: ["77"], names: { 77: "Ankh-Morpork City Watch" }, games: [], tour: [], train: window.__train || [], sess: window.__sess }) }));
+  }), 3000);
+})();
+</script>
+</body></html>
