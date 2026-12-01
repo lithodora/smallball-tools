@@ -1,5 +1,5 @@
 {
- "updated": 1796091884563,
+ "updated": 1796158298835,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -50,10 +50,18 @@
    "signupClose": 1796080800000,
    "start": 1796081100000,
    "clubs": 5,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796158290445,
+   "champ": {
+    "n": "Kingdom Keys",
+    "o": "Crez",
+    "id": 1064
+   },
+   "runner": {
+    "n": "DrugLxrds -TkO-",
+    "o": "Jwizz",
+    "id": 82688
+   }
   },
   {
    "slug": "sunday-sandlot-scramble",
