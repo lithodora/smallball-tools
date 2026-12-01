@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.86.0
+// @version      1.87.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.86.0";   // filled in by the build
+  const KIT_VERSION = "1.87.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2255,6 +2255,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.87.0", d: "Dec 1", items: ["⚾ Hitting Derby: the further a fair ball goes, the more it counts (+1 for every 10 ft past 100 ft; the last ball shows its distance).", "🏆 <b>Derby Leaders</b> board right on the field: this practice's men by best round, with the round they're on, home runs and longest ball. 📋 Share copies it for Discord; ↺ New derby starts over. Fold it with ▾."] },
     { v: "1.86.0", d: "Dec 1", items: ["🧰 The trainer's Club Kit buttons have their own tidy row under SmallBall's, in three groups: Drill (🚫 Don't Chase Balls · 🪑 Replaced Man Rests · ⚾ Keep Player at Pitcher), Clock (⏩ Speed · 🌙 Train in Background) and Fun (🎮 Fun mode). They no longer shuffle around.", "⚾ Fun mode is now the <b>Hitting Derby</b>: a big scoreboard over the field (at bat, round score, swing dots, average, club best) and a HITTING DERBY banner on the center-field wall."] },
     { v: "1.85.3", d: "Dec 1", items: ["🆕 New clubs now show only in the 🔭 Team Explorer (the New clubs today strip). The pill beside the season countdown is gone."], mob: [] },
     { v: "1.85.2", d: "Dec 1", items: ["🔧 Trainer buttons stay put: Speed, Keep Player at Pitcher and 🎮 Fun mode no longer get shuffled back and forth behind the scenes, so a click never lands on a button that is moving."] },
@@ -11609,7 +11610,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const CAGE_PTS = { "1B": 10, "3B": 10, "2B": 20, "SS": 20, "LF": 30, "RF": 30, "CF": 40 };
   const CAGE_COL = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#f43f5e" };
   const CAGE_R = { 10: 15, 20: 15, 30: 18, 40: 18 };
-  const CAGE = { contact: 1, hard: 2, hr: 25, round: 10 };
+  const CAGE = { contact: 1, hard: 2, hr: 25, round: 10, ftFrom: 100, ftPer: 10 };   // distance: +1 for every 10 ft past 100 ft (fair balls)
   function cageTargets(f) {
     const out = [];
     for (const s of Object.keys(CAGE_PTS)) {
@@ -11621,7 +11622,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   // One batted ball: what it's worth. b.flight.to is where SmallBall has already decided it comes down (feet).
   function cageScore(f, b, hard, hr) {
     const res = { pts: CAGE.contact + (hard ? CAGE.hard : 0), label: hard ? "Hard hit" : "Contact", hard: !!hard, hr: false, ring: 0, at: null };
-    if (hr) { res.hr = true; res.pts += CAGE.hr; res.label = "HOME RUN"; res.at = b.flight && b.flight.to ? { x: b.flight.to.x, y: b.flight.to.y } : null; return res; }
+    const far = (p) => { const ft = Math.round(Math.hypot(p.x, p.y)); res.ft = ft; const bonus = Math.max(0, Math.floor((ft - CAGE.ftFrom) / CAGE.ftPer)); res.pts += bonus; res.label += " · " + ft + " ft"; };   // the further it goes, the more it counts
+    if (hr) { res.hr = true; res.pts += CAGE.hr; res.label = "HOME RUN"; res.at = b.flight && b.flight.to ? { x: b.flight.to.x, y: b.flight.to.y } : null; if (res.at && isFinite(res.at.x)) far(res.at); return res; }
     const to = b && b.flight && b.flight.to; if (!to || !isFinite(to.x)) return res;
     res.at = { x: to.x, y: to.y };
     if (to.y < Math.abs(to.x) - 2) { res.label = "Foul"; res.foul = true; return res; }
@@ -11630,6 +11632,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (d <= t.r / 3) { res.pts += t.pts * 2; res.ring = t.pts; res.label = "Bullseye " + t.spot + " ×2"; break; }
       if (d <= t.r) { res.pts += t.pts; res.ring = t.pts; res.label = t.spot + " ring"; break; }
     }
+    far(to);
     return res;
   }
   // Records: { clubs: { <club>: { <pid>: { n, sw, pts, hr, hard, con, best, bestAt, bestHr } } } }. best = best round of 10.
@@ -11673,6 +11676,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     s.pts += res.pts; s.rpts += res.pts; s.con++; r.pts += res.pts; r.con++;
     if (res.hard) { s.hard++; r.hard++; }
     if (res.hr) { s.hr++; r.hr++; }
+    if (res.ft && !res.foul && !(s.long >= res.ft)) s.long = res.ft;
     res.pid = s.pid; res.t = Date.now();
     FUN.last = { pid: s.pid, at: Date.now(), res };
     if (res.at) { FUN.marks.push(res); if (FUN.marks.length > 12) FUN.marks.shift(); }
@@ -11716,7 +11720,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const v = String(funOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
-      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +2, home run +25, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
+      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +2, home run +25, +1 for every 10 ft a fair ball goes past 100 ft, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
         : "🎮 Fun mode is off. Click to turn on the Batting Cage: your men's batting practice swings score points (per 10 swings), with rings on the field, high scores for every man and a brag card for Discord. It only watches: it never changes the drill.";
     }
   }
@@ -11759,6 +11763,53 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (rec) flash = `<div style="text-align:center;margin-top:4px;font:900 15px/1.2 system-ui,sans-serif;color:#86efac">🏆 NEW CLUB BEST: ${cageEsc(short(rec.n))} ${rec.pts}!</div>`;
     else if (L) flash = `<div style="text-align:center;margin-top:4px;font:900 15px/1.2 system-ui,sans-serif;color:${L.foul ? "#cbd5e1" : "#facc15"}">+${L.pts} ${cageEsc(L.label)}</div>`;
     put(head + row + flash);
+    if (!FUN.lbAt || Date.now() - FUN.lbAt > 400) { FUN.lbAt = Date.now(); derbyBoard(D, host); }
+  }
+  // 🏆 Derby Leaders: this practice's leaderboard, always on the field (top right; bottom left on a narrow field),
+  // with 📋 Share (copies it for Discord) and ↺ New derby. Only this practice: nothing is kept long term here.
+  function derbyRows() {
+    return [...FUN.sess.values()].filter((x) => x.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || b.rpts - a.rpts || b.pts - a.pts);
+  }
+  function derbyCard(D) {
+    const club = (document.querySelector(".sn-club") && document.querySelector(".sn-club").textContent.trim()) || ("Club #" + (D.teamId || ""));
+    const medal = ["🥇", "🥈", "🥉"];
+    const lines = derbyRows().slice(0, 9).map((x, i) => `${medal[i] || (i + 1) + "."} ${short(x.n)} · ` + (x.best != null ? `best round ${x.best}` : `${x.rpts} so far (${x.rsw}/${CAGE.round})`) + (x.hr ? ` · ${x.hr} HR` : "") + (x.long ? ` · longest ${x.long} ft` : ""));
+    const day = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
+    return [`⚾ **Hitting Derby** · ${club} · ${day}`, ...(lines.length ? lines : ["(nobody has swung yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
+  }
+  function derbyBoard(D, host) {
+    let el = FUN.lb;
+    if (!el || !el.isConnected) {
+      el = FUN.lb = document.createElement("div"); el.id = "sbx-derby-lb";
+      for (const ev of ["pointerdown", "mousedown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
+      el.addEventListener("click", (e) => {
+        e.preventDefault(); e.stopPropagation();
+        const a = e.target.closest("[data-d]"); if (!a) return;
+        const c = a.getAttribute("data-d");
+        if (c === "new") { FUN.sess = new Map(); FUN.marks = []; FUN.last = null; FUN.lbAt = 0; return; }
+        if (c === "min") { FUN.lbMin = !FUN.lbMin; FUN.lbAt = 0; return; }
+        if (c === "share") {
+          const t = derbyCard(D), done = () => { a.textContent = "✅ Copied"; FUN.lbHold = Date.now() + 1800; };
+          const fallback = () => { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:-9999px"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (_) {} ta.remove(); };
+          try { navigator.clipboard.writeText(t).then(done, fallback); } catch (_) { fallback(); }
+        }
+      });
+      host.appendChild(el);
+    }
+    if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
+    const narrow = host.clientWidth < 760;
+    el.style.cssText = "position:absolute;z-index:40;" + (narrow ? "left:6px;bottom:6px;width:min(250px,60%);font-size:10.5px" : "right:8px;top:8px;width:250px;font-size:11.5px") +
+      ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
+    const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
+    const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
+    let html = `<div style="display:flex;align-items:center;gap:6px"><b style="color:#fdba74;letter-spacing:.1em;font-size:10.5px">🏆 DERBY LEADERS</b><span style="opacity:.6;font-size:9.5px">this practice</span><span data-d="min" title="${FUN.lbMin ? "Show" : "Fold"} the leaders" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">${FUN.lbMin ? "▸" : "▾"}</span></div>`;
+    if (!FUN.lbMin) {
+      if (!rows.length) html += `<div style="opacity:.75;margin:4px 0 2px">Nobody has swung yet. Best round of ${CAGE.round} swings wins.</div>`;
+      else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
+        rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
+      html += `<div style="display:flex;gap:6px;margin-top:5px"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New derby</button></div>`;
+    }
+    if (el.innerHTML !== html) el.innerHTML = html;
   }
   function cageCard(D) {
     const C = cageRecs().clubs[String(D.teamId || "")] || {};
@@ -11797,7 +11848,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       rows.map((r) => `<tr><td style="${td}">${cageEsc(short(r.n))}</td><td style="${td};color:#facc15;font-weight:800">${r.best ?? "–"}</td><td style="${td}">${cageAvg(r)}</td><td style="${td}">${r.sw}${sessCol && r.rsw && r.rsw < CAGE.round ? ` <small style="opacity:.6">(${r.rsw}/10)</small>` : ""}</td><td style="${td}">${r.con ? Math.round(r.hard * 100 / r.con) : 0}%</td><td style="${td}">${r.hr}</td></tr>`).join("") + "</table>"
       : `<p style="margin:4px 0;opacity:.75">Nobody yet.</p>`;
     const btn = "font:800 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:2px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer;margin-right:6px";
-    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · rings 10–40, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
+    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · +1 per 10 ft past 100 ft · rings 10–40, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
       `<div style="margin:6px 0 2px;font-weight:800;color:#fff">This practice</div>${tbl(sess, true)}` +
       `<div style="margin:10px 0 2px;font-weight:800;color:#fff">🏆 Club records <small style="opacity:.6;font-weight:600">(this browser)</small></div>${tbl(recs, false)}` +
       `<div style="margin-top:10px"><button type="button" data-c="copy" style="${btn}">📋 Copy brag card</button><button type="button" data-c="new" style="${btn}" title="Start this practice's table over (club records stay)">↺ New practice</button></div>`;
@@ -11871,7 +11922,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     requestAnimationFrame(funFrame);
     try {
       const D = trainer(), on = D && funOn();
-      if (!on) { if (FUN.hud) { FUN.hud.remove(); FUN.hud = null; } if (FUN.panel) { FUN.panel.remove(); FUN.panel = null; FUN.open = false; } if (FUN.cv) FUN.cv.style.display = "none"; return; }
+      if (!on) { if (FUN.hud) { FUN.hud.remove(); FUN.hud = null; } if (FUN.lb) { FUN.lb.remove(); FUN.lb = null; } if (FUN.panel) { FUN.panel.remove(); FUN.panel = null; FUN.open = false; } if (FUN.cv) FUN.cv.style.display = "none"; return; }
       funHud(D); funDraw(D);
       if (FUN.open && (!FUN.pAt || Date.now() - FUN.pAt > 1000)) { FUN.pAt = Date.now(); funPanel(D); }
     } catch (_) {}
