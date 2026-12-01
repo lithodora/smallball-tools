@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,12 +13,58 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume and the **Crowd ambience** (the steady crowd whoosh, the murmur and the cheers and groans; 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound starts with the page instead of waiting for your first click (so it never seems to wait for the Radio). **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.75.0)
-- 📻 **Enhanced Radio voices on the processor:** computers whose graphics the browser can't use can now run Enhanced voices on the processor instead, in Chrome, Edge and Brave, with at least 4 threads. The radio picks for you (graphics first) and uses the same voices and saved recordings either way. Setup takes about 40 minutes on the processor. Firefox still needs graphics. New Enhanced voices to start with: Mack is Adam, Dewey is Fenrir, Synthia is Sky, Brock is Liam and Gary is Eric (Chet stays Puck); voices you already picked are kept. (Club Kit 1.75.0)
-- 🎙️ **A fuller booth on SmallBall Radio:** Mack still calls the game, and now Dewey and the guest bring the numbers: what the batter has done today, the pitcher's strikeouts and walks, batters retired in a row, rallies, lead changes, inning recaps and close games late. Only what the game has already shown, never made up. Mack hands over now and then, there's a natural pause when the microphone changes hands, and after a big hit the crowd gets a couple of seconds before the booth talks about it (with SmallBall Audio's Custom mix, the game also dips less under a big call). The booth doesn't talk more often than before. (Club Kit 1.75.0)
-- 🎚️ **Broadcast sound for Enhanced voices:** evens out each voice's loudness and adds radio-style EQ and compression as each line plays, so the booth sounds like a modern sports broadcast. Saved recordings don't change; turn it off, or hear the difference with Compare on the last line, in ⚙ → SmallBall Radio → Sound. (Club Kit 1.75.0)
+- 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume and the **Crowd ambience** (the steady crowd whoosh, the murmur and the cheers and groans; 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound starts with the page instead of waiting for your first click (so it never seems to wait for the Radio). **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.76.0)
+- 📻 **Enhanced Radio voices on the processor:** computers whose graphics the browser can't use can now run Enhanced voices on the processor instead, in Chrome, Edge and Brave, with at least 4 threads. The radio picks for you (graphics first) and uses the same voices and saved recordings either way. Setup takes about 40 minutes on the processor. Firefox still needs graphics. New Enhanced voices to start with: Mack is Adam, Dewey is Fenrir, Synthia is Sky, Brock is Liam and Gary is Eric (Chet stays Puck); voices you already picked are kept. (Club Kit 1.76.0)
+- 🎙️ **A fuller booth on SmallBall Radio:** Mack still calls the game, and now Dewey and the guest bring the numbers: what the batter has done today, the pitcher's strikeouts and walks, batters retired in a row, rallies, lead changes, inning recaps and close games late. Only what the game has already shown, never made up. Mack hands over now and then, there's a natural pause when the microphone changes hands, and after a big hit the crowd gets a couple of seconds before the booth talks about it (with SmallBall Audio's Custom mix, the game also dips less under a big call). The booth doesn't talk more often than before. (Club Kit 1.76.0)
+- 🎚️ **Broadcast sound for Enhanced voices:** evens out each voice's loudness and adds radio-style EQ and compression as each line plays, so the booth sounds like a modern sports broadcast. Saved recordings don't change; turn it off, or hear the difference with Compare on the last line, in ⚙ → SmallBall Radio → Sound. (Club Kit 1.76.0)
 - 📺 **Multiview:** the radio's note about the player's Crowd button is gone (SmallBall hides that button now). (Multiview 0.12.1)
 
+## December 1, 2026 (7) · Club Kit 1.75.6
+
+- 🧢 **Computer team page header, logo first (1.75.6):** the club's logo sits big beside its name (the team-color badge stands in when there's no logo). The big star badge and the flags step aside, the facts row is smaller, and the logo buttons sit quietly under it until you point at them.
+## December 1, 2026 (6) · Club Kit 1.75.5
+
+- 📱 **Fixed: stuck on a player's highlights (1.75.5):** on a phone, SmallBall's pop-ups (a player's career and highlights, and the like) now sit above the kit's bars, so their × shows, and a big **✕ Close** button at the bottom always gets you out.
+## December 1, 2026 (5) · Club Kit 1.75.4
+
+- 💡 **Logo tips and an AI prompt (1.75.4):** by the logo buttons on your club page, **💡 What makes a good logo** lists what works (square, 256px+, plain or see-through background, one bold shape, 2 or 3 colors, few words, nothing copied from a real team), and **📋 Copy a ChatGPT prompt for this club** copies a ready-made prompt with your club's name and colors.
+## December 1, 2026 (4) · Club Kit 1.75.3
+
+- 🎨 **New: the Logo Maker (1.75.3):** [slipnsliders.github.io/smallball-tools/logos/maker/](https://slipnsliders.github.io/smallball-tools/logos/maker/). 12 shapes (circle, shield, home plate, ball cap, baseball, badge…), 14 team palettes or your own colors, 11 patterns, 17 emblems (crossed bats, mountains, a turtle stack…), 11 fonts, words around the ring, shine and shadow, 🎲 Surprise me and 8 ready-made looks. On your club page, tap **🎨 Logo maker** next to the logo buttons: it opens with your club's name and colors, and **✅ Use for my club** puts the logo straight on your club. Then tap the glowing **📤 Share with everyone**. (The ready-made badges are now **⚡ Quick logo**.)
+## December 1, 2026 (3) · Club Kit 1.75.2
+
+- 📤 **Sharing your logo is obvious (1.75.2):** after you upload or pick a logo, the **📤 Share with everyone** button glows gold and a line says only you see it until you share. Once it's shared the button settles to ✅ Shared.
+- 📱 **Team pages open on 🧢 Squad (1.75.2):** every time you open a team page on a phone it starts on the Squad tab. A tab you pick stays put while you're on that page; 🧩 Lineup on the team bar still jumps straight to the lineup.
+## December 1, 2026 (2) · Club Kit 1.75.1
+
+- 📱 **Bottom chips fit (1.75.1):** on a phone the 💬 🥊 🌱 🏆 chips are just their icons and red counts, so the 🏆 isn't cut off. Their cards start closed every time a page loads.
+- 📱 **Last 10 on a phone (1.75.1):** the team page's Games summary is a set of stat tiles (games, record, good matches, runs a game, streak…) with a big green/red W–L strip, and the strip in the team header got the same colors.
+## December 1, 2026 · Club Kit 1.75.0
+
+- 🖼️ **Logos front and center (1.75.0):** a club's logo is its face now. Wherever SmallBall shows the round team-color badge (the ID on a club page, "Playing as" on the Games page, opponent lists), a club with a logo shows its logo instead. The logo by the club's name is bigger too.
+- 🧢 **Team page header, logo first (1.75.0):** on a phone, the big star badge and the flag by the club's name step aside so the logo leads. No logo yet? The club's team-color badge stands in, big. On your own clubs, a short note invites you to upload a logo (square, 256px or bigger), or tap **🎨 Stock logo** for four ready-made badges in your club's colors with its initials.
+- 🔕 **No more 🔔 in the top right (1.75.0):** the bell button is gone in every version. Alerts still pop up as before.
+- 🏳️ **New switches (1.75.0):** ⚙ Settings → Club pages: **Hide country flags** and **Hide the round team-color badges** (both off to start; logos still show).
+- 🎯 **Phone trainer opens in Focus mode (1.75.0):** just the field and the Asst. Trainer. Tap ✕ Exit focus to bring the rest back (remembered).
+## December 1, 2026 (overnight 11) · Club Kit 1.74.9
+
+- 📊 **Club info in the team header (1.74.9):** on a phone, the big card at the top of your club's page now carries the quick-card goodies: stars to the next tier, Junior outlook, Passive, TP and when starters and bench are full, train times, good matches, runs a game, today, streak and form. (Replaces the Status tab from 1.74.8.)
+## December 1, 2026 (overnight 10) · Club Kit 1.74.8
+
+- 📊 **Status tab on your team pages (1.74.8):** on a phone, each of your clubs' pages opens on a 📊 Status tab with everything from its quick card: stars and tier, TP and when the bench and team are full, train times, good matches, records and streaks.
+- 🧢 **Your clubs list (1.74.8):** the #ID ▾ button now opens a plain list of your clubs. Tap one and you're on its page, and the list tucks away.
+- 🖼️ **Bigger logos on phones (1.74.8):** on the team page header, next to club names, in the club list and on the team bar.
+## December 1, 2026 (overnight 9) · Club Kit 1.74.7
+
+- 🖼️ **Logo tips (1.74.7):** the logo pop-up and walk-through now say what works best: a square picture, 256×256 or bigger (512×512 is great), PNG with a see-through or white background, logo filling the frame. On iPhone, pick Photo Library.
+## December 1, 2026 (overnight 8) · Club Kit 1.74.6
+
+- 📱 **Asst. Trainer on a phone, simplified (1.74.6):** just your men in two columns, each with his spot, a TP bar like the computer's, and today's gains. Tap a man to pick him; one 😴 All to rest button. The mode switches, skill board and gains feed stay on the computer.
+## December 1, 2026 (overnight 7) · Club Kit 1.74.5
+
+- 🎯 **ProLeague status on the Season page (1.74.5):** one line per club of yours: ▲ going up if the season ended now (winning record at 5★+), how many wins short it is, needs 5★, or already in a ProLeague (which one). Tap a club to open it.
+- 📱 **Lineup on a phone (1.74.5):** the position pickers use smaller type so the whole name shows.
+- 📱 **Team bar (1.74.5):** the club button now reads like a dropdown (your club's **#ID ▾** and SWITCH CLUB under it), and the buttons go in work order: #ID · Plan · Train · Log · Lineup · Play.
 ## December 1, 2026 (overnight 6) · Club Kit 1.74.4
 
 - ⏳ **Season countdown everywhere (1.74.4):** a pill in SmallBall's header on every page shows how long until the season changes (amber in the last 3 days, red in the last day). Tap it for the Season page.

@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo Maker · SmallBall ToolKits</title>
+<meta name="description" content="Make a club logo for SmallBall in a minute: pick a shape, colors, an emblem and lettering, then use it for your club or download it.">
+<meta property="og:title" content="SmallBall Logo Maker"><meta property="og:description" content="Make a club logo for SmallBall in a minute.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Anton&family=Bungee&family=Lobster&family=Alfa+Slab+One&family=Graduate&family=Pacifico&family=Black+Ops+One&family=Russo+One&family=Permanent+Marker&family=Big+Shoulders+Display:wght@800;900&family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css">
+<style>
+.ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
+.ghero h1{font:800 clamp(38px,6vw,64px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.ghero p{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 8px}
+.bld{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start;margin:18px 0 40px}
+@media (max-width:900px){.bld{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px;position:sticky;top:12px}
+.view{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.view .big{background:repeating-conic-gradient(#1e293b 0 25%,#0f172a 0 50%) 0 0/22px 22px;border-radius:12px;display:flex;align-items:center;justify-content:center;aspect-ratio:1}
+.view canvas{display:block;width:100%;max-width:440px;height:auto}
+.minis{display:flex;flex-direction:column;gap:10px;align-items:center;font-size:12px;color:var(--muted)}
+.minis .m{display:flex;align-items:center;gap:6px;background:#0f172a;border:1px solid var(--edge);border-radius:999px;padding:4px 10px 4px 4px;font-weight:700;color:var(--ink);white-space:nowrap}
+.minis img{display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.btn{font:700 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.btn[hidden]{display:none}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.pick:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+.panel h2{font:800 22px "Barlow Condensed",sans-serif;margin:16px 0 6px;color:var(--gold)}
+.panel h2:first-child{margin-top:0}
+.row{display:grid;grid-template-columns:96px 1fr;gap:8px;align-items:center;margin:6px 0}
+.row label{font-weight:600;font-size:14px}
+select,input[type=text]{font:500 15px Barlow,sans-serif;min-height:38px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid var(--edge);background:#0f172a;color:var(--ink);padding:0 8px}
+.cols{display:flex;gap:6px;flex-wrap:wrap}
+.cols input[type=color]{width:44px;height:36px;border:1px solid var(--edge);border-radius:6px;padding:0;background:none}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin:6px 0}
+.pick{background:#0f172a;border:1px solid var(--edge);border-radius:10px;padding:4px;cursor:pointer;color:var(--ink);font:600 11px/1.2 Barlow,sans-serif;text-align:center}
+.pick canvas{display:block;width:100%;height:auto}
+.pick.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin:6px 0}
+.pal{height:30px;border-radius:8px;border:1px solid var(--edge);cursor:pointer;padding:0;overflow:hidden;display:flex}
+.pal i{flex:1}
+.checks{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:6px 0}
+.note{color:var(--muted);font-size:14px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:14px 0}
+.how div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-size:14px}
+.how b{display:block;font:800 19px "Barlow Condensed",sans-serif;color:var(--gold)}
+#sent{display:none;margin-top:8px;padding:10px 12px;border-radius:10px;background:rgba(34,197,94,.12);border:1px solid #22c55e;font-weight:600}
+@media (max-width:900px){
+  .stage{top:0;z-index:20;padding:8px;border-radius:0 0 14px 14px;margin:0 -4px;box-shadow:0 10px 24px rgba(0,0,0,.45)}
+  .view{grid-template-columns:1fr}
+  .view .big{max-width:min(100%,30vh);margin:0 auto}
+  .minis{flex-direction:row;justify-content:center;flex-wrap:wrap}
+  .acts{justify-content:center;gap:6px}
+  .acts .btn{min-height:40px;padding:0 12px;font-size:14px}
+  .ghero p{font-size:16px}
+}
+</style></head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="brand" href="../../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../../club-kit/">Club Kit</a><a href="../../skins/">🖼 Skins</a><a href="../../lore/">SmallBall Lore</a></div></nav></div>
+<div class="wrap">
+<section class="ghero">
+<h1>🎨 Logo Maker</h1>
+<p>Make a logo for your SmallBall club in a minute. Pick a shape, your colors, an emblem and the lettering. Opened from the Club Kit, one tap puts it on your club; then tap <b>📤 Share with everyone</b> so every Club Kit player sees it.</p>
+</section>
+<div class="bld">
+  <div class="stage">
+    <div class="view">
+      <div class="big"><canvas id="cv" width="512" height="512" aria-label="Logo preview"></canvas></div>
+      <div class="minis" aria-hidden="true"><div class="m"><img id="m1" width="48" height="48" alt=""><span id="mn">Your club</span></div><div class="m"><img id="m2" width="24" height="24" alt=""><span>next to a name</span></div></div>
+    </div>
+    <div class="acts">
+      <button class="btn go" id="use" type="button" hidden>✅ Use for my club</button>
+      <button class="btn" id="dl" type="button">⬇ Download PNG</button>
+      <button class="btn" id="shuffle" type="button">🎲 Surprise me</button>
+      <button class="btn" id="share" type="button">🔗 Copy link</button>
+    </div>
+    <div id="sent"></div>
+  </div>
+  <div class="panel" id="ctl">
+    <h2>Start from</h2>
+    <div class="row"><label for="preset">Look</label><select id="preset"></select></div>
+    <h2>Shape</h2>
+    <div class="grid" id="shapes"></div>
+    <div class="row"><label for="border">Border</label><select id="border"><option value="none">None</option><option value="thin">Thin</option><option value="thick" selected>Thick</option><option value="double">Double</option></select></div>
+    <div class="row"><label for="pattern">Pattern</label><select id="pattern"></select></div>
+    <div class="checks"><label><input type="checkbox" id="gloss" checked> Shine</label><label><input type="checkbox" id="shadow" checked> Shadow</label></div>
+    <h2>Colors</h2>
+    <div class="pals" id="pals"></div>
+    <div class="row"><label>Your own</label><div class="cols"><input type="color" id="c1" value="#1e3a8a" title="Main"><input type="color" id="c2" value="#facc15" title="Trim"><input type="color" id="c3" value="#ffffff" title="Accent"><input type="color" id="tc" value="#ffffff" title="Lettering"></div></div>
+    <p class="note">Main · Trim · Accent · Lettering</p>
+    <h2>Emblem</h2>
+    <div class="grid" id="emblems"></div>
+    <div class="row"><label for="emColor">Color</label><select id="emColor"><option value="c3">Accent</option><option value="c2">Trim</option><option value="tc">Lettering</option><option value="c1">Main</option></select></div>
+    <div class="row"><label for="emSize">Size</label><input type="range" id="emSize" min="0.2" max="0.9" step="0.01" value="0.52"></div>
+    <div class="row"><label for="emY">Up / down</label><input type="range" id="emY" min="-0.45" max="0.45" step="0.01" value="-0.08"></div>
+    <h2>Lettering</h2>
+    <div class="row"><label for="text">Big letters</label><input type="text" id="text" maxlength="12" placeholder="Initials, a word or a number"></div>
+    <div class="row"><label for="font">Font</label><select id="font"></select></div>
+    <div class="row"><label for="tSize">Size</label><input type="range" id="tSize" min="0.12" max="0.6" step="0.01" value="0.34"></div>
+    <div class="row"><label for="tY">Up / down</label><input type="range" id="tY" min="-0.5" max="0.5" step="0.01" value="0.3"></div>
+    <div class="row"><label for="outline">Outline</label><input type="range" id="outline" min="0" max="24" step="1" value="10"></div>
+    <div class="row"><label for="top">Around the top</label><input type="text" id="top" maxlength="28" placeholder="e.g. your club's name"></div>
+    <div class="row"><label for="bot">Around the bottom</label><input type="text" id="bot" maxlength="28" placeholder="e.g. EST. 2001"></div>
+    <div class="row"><label for="arcFont">Ring font</label><select id="arcFont"></select></div>
+    <p class="note">The ring words show best on round shapes (circle, baseball, badge).</p>
+  </div>
+</div>
+<div class="how">
+  <div><b>1 · Make it</b>Start from a look or 🎲 Surprise me, then change anything. Simple and bold reads best at the small size next to club names.</div>
+  <div><b>2 · Put it on your club</b>Opened from your club page in the Club Kit (🎨 Logo maker by the logo buttons)? Tap <b>✅ Use for my club</b>. Otherwise download the PNG and use <b>Add logo</b> on your club page.</div>
+  <div><b>💡 What reads best</b>One bold shape that fills the square, 2 or 3 strong colors, and 1 to 3 letters at most. It shows as small as a letter next to club names, so check the little preview up top.</div>
+  <div><b>3 · Share it</b>Back on your club page, tap the glowing <b>📤 Share with everyone</b> so every Club Kit player sees your logo next to your club's name.</div>
+</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), cv=$("cv"), g=cv.getContext("2d"), N=512, C=N/2;
+const q=new URLSearchParams(location.search), CLUB=(q.get("club")||"").replace(/\D/g,""), NAME=(q.get("name")||"").slice(0,60);
+const SB_ORIGIN="https://play.smallball.com";
+const FONTS={"Big Shoulders":"900 {s}px 'Big Shoulders Display'","Anton":"{s}px Anton","Bungee":"{s}px Bungee","Alfa Slab":"{s}px 'Alfa Slab One'","Graduate":"{s}px Graduate","Black Ops":"{s}px 'Black Ops One'","Russo":"{s}px 'Russo One'","Barlow":"800 {s}px 'Barlow Condensed'","Script":"{s}px Lobster","Pacifico":"{s}px Pacifico","Marker":"{s}px 'Permanent Marker'"};
+const PALS=[["Navy & Gold","#1e3a8a","#facc15","#ffffff","#ffffff"],["Crimson","#9f1239","#ffffff","#f8fafc","#ffffff"],["Forest","#14532d","#fef3c7","#eab308","#fef3c7"],["Black & Orange","#111827","#f97316","#ffffff","#f97316"],["Royal & Red","#1d4ed8","#dc2626","#ffffff","#ffffff"],["Teal","#0f766e","#0b1220","#e2e8f0","#ffffff"],["Purple & Gold","#5b21b6","#fbbf24","#ffffff","#fbbf24"],["Maroon","#7f1d1d","#cbd5e1","#ffffff","#ffffff"],["Kelly","#15803d","#facc15","#ffffff","#ffffff"],["Powder","#7dd3fc","#0c4a6e","#ffffff","#0c4a6e"],["Brown & Gold","#5b3a1e","#f59e0b","#fde68a","#fde68a"],["Pink","#db2777","#111827","#ffffff","#ffffff"],["Sea turtle","#166534","#a16207","#bbf7d0","#fef9c3"],["Snow","#f8fafc","#0f172a","#0369a1","#0f172a"]];
+const PATTERNS={none:"None",pinstripe:"Pinstripes",stripes:"Wide stripes",diagonal:"Diagonal",halves:"Two halves",sash:"Sash",checker:"Checks",dots:"Dots",stars:"Stars",sunburst:"Sunburst",rings:"Rings"};
+const S={shape:"circle",border:"thick",pattern:"none",gloss:true,shadow:true,c1:"#1e3a8a",c2:"#facc15",c3:"#ffffff",tc:"#ffffff",emblem:"ball",emColor:"c3",emSize:.52,emY:-.08,text:"",font:"Big Shoulders",tSize:.34,tY:.3,outline:10,top:"",bot:"",arcFont:"Barlow"};
+const R=226;
+// ── shapes: each makes a path (in a 512 box) ──
+function star5(cx,cy,ro,ri,rot){g.beginPath();for(let i=0;i<10;i++){const r=i%2?ri:ro,a=rot-Math.PI/2+i*Math.PI/5;g[i?"lineTo":"moveTo"](cx+r*Math.cos(a),cy+r*Math.sin(a));}g.closePath();}
+function rrect(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+const SHAPES={
+  circle:["Circle",()=>{g.beginPath();g.arc(C,C,R,0,Math.PI*2);}],
+  shield:["Shield",()=>{g.beginPath();g.moveTo(C,22);g.lineTo(474,74);g.quadraticCurveTo(468,368,C,494);g.quadraticCurveTo(44,368,38,74);g.closePath();}],
+  diamond:["Diamond",()=>{g.beginPath();g.moveTo(C,18);g.lineTo(494,C);g.lineTo(C,494);g.lineTo(18,C);g.closePath();}],
+  hex:["Hexagon",()=>{g.beginPath();for(let i=0;i<6;i++){const a=Math.PI/6+i*Math.PI/3;g[i?"lineTo":"moveTo"](C+R*1.04*Math.cos(a),C+R*1.04*Math.sin(a));}g.closePath();}],
+  plate:["Home plate",()=>{g.beginPath();g.moveTo(44,40);g.lineTo(468,40);g.lineTo(468,300);g.lineTo(C,488);g.lineTo(44,300);g.closePath();}],
+  roundsq:["Square",()=>rrect(30,30,452,452,70)],
+  ball:["Baseball",()=>{g.beginPath();g.arc(C,C,R,0,Math.PI*2);}],
+  star:["Star",()=>star5(C,C+16,250,118,0)],
+  badge:["Badge",()=>{g.beginPath();const n=16;for(let i=0;i<n*2;i++){const r=i%2?R*.9:R,a=i*Math.PI/n;g[i?"lineTo":"moveTo"](C+r*Math.cos(a),C+r*Math.sin(a));}g.closePath();}],
+  cap:["Ball cap",()=>{g.beginPath();g.moveTo(70,330);g.bezierCurveTo(70,120,200,70,C+20,70);g.bezierCurveTo(390,70,446,190,446,330);g.lineTo(446,346);g.bezierCurveTo(470,350,500,372,500,396);g.bezierCurveTo(470,420,330,410,250,380);g.lineTo(70,380);g.closePath();}],
+  pennant:["Pennant",()=>{g.beginPath();g.moveTo(24,120);g.lineTo(500,C);g.lineTo(24,392);g.closePath();}],
+  oval:["Oval",()=>{g.beginPath();g.ellipse(C,C,R*1.06,R*.74,0,0,Math.PI*2);}]
+};
+const ROUND=new Set(["circle","ball","badge","oval"]);
+// ── emblems: drawn around (0,0) in a box about 2 units wide ──
+function P(pts){g.beginPath();pts.forEach(([x,y],i)=>g[i?"lineTo":"moveTo"](x,y));g.closePath();}
+function turtle(col,dark){ // one turtle, side view, facing right
+  g.fillStyle=col; g.beginPath(); g.ellipse(.78,-.02,.2,.15,0,0,Math.PI*2); g.fill();                         // head
+  [[-.55,.24],[-.15,.3],[.3,.3],[.55,.22]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,.12,.1,0,0,Math.PI*2);g.fill();}); // feet
+  g.beginPath(); g.moveTo(-.9,.18); g.lineTo(-1.08,.1); g.lineTo(-.86,.06); g.closePath(); g.fill();               // tail
+  g.beginPath(); g.ellipse(0,.12,.78,.58,0,Math.PI,0); g.closePath(); g.fill();                                   // shell
+  g.fillStyle=dark; g.beginPath(); g.ellipse(0,.12,.78,.1,0,0,Math.PI); g.fill();                                 // shell rim
+  g.strokeStyle=dark; g.lineWidth=.05; g.lineJoin="round";
+  [[-.42,-.08],[0,-.22],[.42,-.08]].forEach(([x,y])=>{g.beginPath();for(let i=0;i<6;i++){const a=i*Math.PI/3;g[i?"lineTo":"moveTo"](x+.17*Math.cos(a),y+.15*Math.sin(a));}g.closePath();g.stroke();});
+  g.fillStyle=dark; g.beginPath(); g.arc(.85,-.06,.035,0,Math.PI*2); g.fill();                                      // eye
+}
+const EMBLEMS={
+  none:["None",()=>{}],
+  ball:["Baseball",(col)=>{g.fillStyle="#f8f5ee";g.beginPath();g.arc(0,0,.9,0,Math.PI*2);g.fill();g.lineWidth=.04;g.strokeStyle="rgba(0,0,0,.25)";g.stroke();
+    g.strokeStyle="#dc2626";g.lineWidth=.06;g.setLineDash([.09,.07]);g.beginPath();g.arc(-1.42,0,1.05,-.68,.68);g.stroke();g.beginPath();g.arc(1.42,0,1.05,Math.PI-.68,Math.PI+.68);g.stroke();g.setLineDash([]);}],
+  bats:["Crossed bats",(col)=>{g.fillStyle=col;[-1,1].forEach(s=>{g.save();g.rotate(s*Math.PI/4);g.beginPath();g.moveTo(-.06,1);g.lineTo(.06,1);g.lineTo(.13,-.55);g.quadraticCurveTo(.15,-1.02,0,-1.02);g.quadraticCurveTo(-.15,-1.02,-.13,-.55);g.closePath();g.fill();g.beginPath();g.ellipse(0,1.02,.11,.05,0,0,Math.PI*2);g.fill();g.restore();});
+    g.fillStyle="#f8f5ee";g.beginPath();g.arc(0,-.52,.3,0,Math.PI*2);g.fill();g.strokeStyle="#dc2626";g.lineWidth=.035;g.beginPath();g.arc(-.48,-.52,.35,-.6,.6);g.stroke();g.beginPath();g.arc(.48,-.52,.35,Math.PI-.6,Math.PI+.6);g.stroke();}],
+  star:["Star",(col)=>{g.fillStyle=col;g.beginPath();for(let i=0;i<10;i++){const r=i%2?.4:.95,a=-Math.PI/2+i*Math.PI/5;g[i?"lineTo":"moveTo"](r*Math.cos(a),r*Math.sin(a));}g.closePath();g.fill();}],
+  stars3:["Three stars",(col)=>{g.fillStyle=col;[[-.62,.12,.36],[0,-.18,.5],[.62,.12,.36]].forEach(([x,y,r])=>{g.beginPath();for(let i=0;i<10;i++){const rr=i%2?r*.42:r,a=-Math.PI/2+i*Math.PI/5;g[i?"lineTo":"moveTo"](x+rr*Math.cos(a),y+rr*Math.sin(a));}g.closePath();g.fill();});}],
+  crown:["Crown",(col)=>{g.fillStyle=col;P([[-.9,.55],[-.9,-.35],[-.45,.05],[0,-.6],[.45,.05],[.9,-.35],[.9,.55]]);g.fill();[[-.9,-.42],[0,-.68],[.9,-.42]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,.1,0,Math.PI*2);g.fill();});}],
+  bolt:["Lightning",(col)=>{g.fillStyle=col;P([[.15,-1],[-.55,.12],[-.05,.12],[-.25,1],[.6,-.18],[.1,-.18],[.4,-1]]);g.fill();}],
+  peaks:["Mountains",(col)=>{g.fillStyle=col;P([[-1,.7],[-.45,-.35],[-.15,.05],[.15,-.8],[.5,-.1],[.68,-.35],[1,.7]]);g.fill();g.fillStyle="#f8fafc";P([[.15,-.8],[.33,-.45],[.22,-.5],[.13,-.38],[.03,-.5],[-.04,-.55]]);g.fill();P([[-.45,-.35],[-.33,-.15],[-.43,-.18],[-.52,-.12],[-.55,-.22]]);g.fill();}],
+  turtle:["Turtle",(col)=>{turtle(col,"rgba(0,0,0,.42)");}],
+  turtles:["Turtle stack",(col)=>{let y=.66,prev=0;[.62,.5,.4,.32,.25].forEach((s,i)=>{if(i)y=y-.44*prev-.36*s;g.save();g.translate(i%2?.05:-.03,y);g.scale(s,s);turtle(col,"rgba(0,0,0,.42)");g.restore();prev=s;});}],
+  paw:["Paw",(col)=>{g.fillStyle=col;g.beginPath();g.ellipse(0,.3,.5,.42,0,0,Math.PI*2);g.fill();[[-.62,-.2],[-.24,-.55],[.24,-.55],[.62,-.2]].forEach(([x,y])=>{g.beginPath();g.ellipse(x,y,.18,.24,x*.6,0,Math.PI*2);g.fill();});}],
+  flame:["Flame",(col)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,-1);g.bezierCurveTo(.5,-.4,.75,-.1,.7,.35);g.bezierCurveTo(.65,.85,.3,1,0,1);g.bezierCurveTo(-.3,1,-.68,.85,-.7,.35);g.bezierCurveTo(-.72,0,-.45,-.2,-.35,-.55);g.bezierCurveTo(-.2,-.25,-.05,-.3,0,-1);g.fill();g.fillStyle="rgba(255,255,255,.35)";g.beginPath();g.moveTo(0,-.1);g.bezierCurveTo(.3,.2,.38,.5,.3,.7);g.bezierCurveTo(.2,.9,-.2,.9,-.3,.7);g.bezierCurveTo(-.38,.45,-.2,.3,0,-.1);g.fill();}],
+  anchor:["Anchor",(col)=>{g.strokeStyle=col;g.fillStyle=col;g.lineWidth=.16;g.lineCap="round";g.beginPath();g.moveTo(0,-.62);g.lineTo(0,.85);g.stroke();g.beginPath();g.moveTo(-.42,-.32);g.lineTo(.42,-.32);g.stroke();g.beginPath();g.arc(0,.2,.72,.15,Math.PI-.15);g.stroke();g.lineWidth=.12;g.beginPath();g.arc(0,-.82,.2,0,Math.PI*2);g.stroke();P([[-.86,.4],[-.62,.22],[-.58,.52]]);g.fill();P([[.86,.4],[.62,.22],[.58,.52]]);g.fill();}],
+  wave:["Wave",(col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-1,.7);g.bezierCurveTo(-1,-.2,-.3,-.95,.4,-.75);g.bezierCurveTo(.9,-.6,1,-.15,.7,0);g.bezierCurveTo(.45,-.3,.05,-.25,.1,.05);g.bezierCurveTo(.15,.3,.6,.35,1,.3);g.lineTo(1,.7);g.closePath();g.fill();}],
+  pine:["Pine tree",(col)=>{g.fillStyle=col;P([[0,-1],[.5,-.3],[.25,-.3],[.7,.3],[.35,.3],[.85,.85],[-.85,.85],[-.35,.3],[-.7,.3],[-.25,-.3],[-.5,-.3]]);g.fill();g.fillRect(-.12,.85,.24,.18);}],
+  sun:["Sun",(col)=>{g.fillStyle=col;g.beginPath();g.arc(0,0,.45,0,Math.PI*2);g.fill();for(let i=0;i<12;i++){g.save();g.rotate(i*Math.PI/6);P([[-.09,-.58],[0,-.95],[.09,-.58]]);g.fill();g.restore();}}],
+  wing:["Wing",(col)=>{g.fillStyle=col;for(let i=0;i<4;i++){g.beginPath();g.moveTo(-.9,.3-i*.05);g.quadraticCurveTo(-.1,-.9+i*.28,.95,-.75+i*.38);g.quadraticCurveTo(.2,-.25+i*.3,-.9,.55-i*.02);g.closePath();g.globalAlpha=1-i*.12;g.fill();}g.globalAlpha=1;}],
+  glove:["Glove",(col)=>{g.fillStyle=col;g.beginPath();g.moveTo(-.55,.95);g.lineTo(-.7,.1);g.quadraticCurveTo(-.95,-.15,-.85,-.4);g.quadraticCurveTo(-.7,-.55,-.5,-.25);g.lineTo(-.48,-.75);g.quadraticCurveTo(-.4,-.95,-.25,-.75);g.lineTo(-.2,-.9);g.quadraticCurveTo(-.08,-1.05,.05,-.88);g.lineTo(.1,-.85);g.quadraticCurveTo(.25,-.98,.36,-.8);g.lineTo(.42,-.62);g.quadraticCurveTo(.58,-.72,.66,-.52);g.lineTo(.62,.25);g.quadraticCurveTo(.6,.7,.45,.95);g.closePath();g.fill();g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=.04;[-.33,-.07,.2,.45].forEach(x=>{g.beginPath();g.moveTo(x,-.55);g.lineTo(x*.9,.2);g.stroke();});g.beginPath();g.moveTo(-.5,.8);g.lineTo(.42,.8);g.stroke();}],
+  number:["Number #",(col)=>{}]
+};
+// ── drawing ──
+function fit(fontKey,text,maxW,size){let s=size;const f=FONTS[fontKey];for(let i=0;i<30;i++){g.font=f.replace("{s}",s);if(g.measureText(text).width<=maxW)break;s*=.94;}return s;}
+function pattern(){const c2=S.c2;g.save();g.globalAlpha=.9;g.fillStyle=c2;g.strokeStyle=c2;
+  switch(S.pattern){
+    case"pinstripe":g.globalAlpha=.55;g.lineWidth=4;for(let x=-N;x<2*N;x+=30){g.beginPath();g.moveTo(x,0);g.lineTo(x,N);g.stroke();}break;
+    case"stripes":g.globalAlpha=.85;for(let x=0;x<N;x+=128)g.fillRect(x+64,0,64,N);break;
+    case"diagonal":g.globalAlpha=.55;g.lineWidth=26;for(let x=-N;x<2*N;x+=74){g.beginPath();g.moveTo(x,0);g.lineTo(x+N,N);g.stroke();}break;
+    case"halves":g.fillRect(C,0,C,N);break;
+    case"sash":g.lineWidth=110;g.beginPath();g.moveTo(-40,90);g.lineTo(N+40,N-90);g.stroke();break;
+    case"checker":g.globalAlpha=.5;for(let y=0;y<N;y+=64)for(let x=(y/64)%2?64:0;x<N;x+=128)g.fillRect(x,y,64,64);break;
+    case"dots":g.globalAlpha=.45;for(let y=16;y<N;y+=40)for(let x=(y/40)%2?36:16;x<N;x+=40){g.beginPath();g.arc(x,y,7,0,Math.PI*2);g.fill();}break;
+    case"stars":g.globalAlpha=.4;for(let y=30;y<N;y+=78)for(let x=(Math.round(y/78)%2?70:30);x<N;x+=82)star5(x,y,15,6,0),g.fill();break;
+    case"sunburst":g.globalAlpha=.4;for(let i=0;i<24;i+=2){g.beginPath();g.moveTo(C,C);g.arc(C,C,N,i*Math.PI/12,(i+1)*Math.PI/12);g.closePath();g.fill();}break;
+    case"rings":g.globalAlpha=.6;g.lineWidth=14;[R*.82,R*.62].forEach(r=>{g.beginPath();g.arc(C,C,r,0,Math.PI*2);g.stroke();});break;
+  }g.restore();}
+function arcText(text,radius,top,fontKey,size,color){if(!text)return;g.save();g.font=FONTS[fontKey].replace("{s}",size);g.fillStyle=color;g.textAlign="center";g.textBaseline="middle";
+  const chars=[...text],ws=chars.map(ch=>g.measureText(ch).width+size*.08),total=ws.reduce((a,b)=>a+b,0),span=Math.min(total/radius,Math.PI*.95);const sc=span/(total/radius);
+  let a=(top?-Math.PI/2:Math.PI/2)+(top?-1:1)*span/2;
+  chars.forEach((ch,i)=>{const w=ws[i]/radius*sc;a+=(top?1:-1)*w/2;g.save();g.translate(C+radius*Math.cos(a),C+radius*Math.sin(a));g.rotate(a+(top?Math.PI/2:-Math.PI/2));
+    if(S.outline){g.lineWidth=Math.max(3,S.outline*.5);g.strokeStyle=S.c1;g.lineJoin="round";g.strokeText(ch,0,0);}g.fillText(ch,0,0);g.restore();a+=(top?1:-1)*w/2;});g.restore();}
+function draw(target){const T=target||g;const prev=g;
+  g.clearRect(0,0,N,N);const sh=SHAPES[S.shape][1];
+  // base
+  g.save();if(S.shadow){g.shadowColor="rgba(0,0,0,.45)";g.shadowBlur=18;g.shadowOffsetY=8;}
+  sh();g.fillStyle=S.shape==="ball"?"#f8f5ee":S.c1;g.fill();g.restore();
+  // inside: pattern, stitches, ring band
+  g.save();sh();g.clip();
+  if(S.shape==="ball"){g.fillStyle=S.c1;g.globalAlpha=.12;g.fillRect(0,0,N,N);g.globalAlpha=1;g.strokeStyle="#dc2626";g.lineWidth=7;g.setLineDash([16,12]);g.beginPath();g.arc(-150,C,300,-.62,.62);g.stroke();g.beginPath();g.arc(N+150,C,300,Math.PI-.62,Math.PI+.62);g.stroke();g.setLineDash([]);}
+  pattern();
+  if((S.top||S.bot)&&ROUND.has(S.shape)){g.lineWidth=74;g.strokeStyle=S.c1;g.globalAlpha=.94;g.beginPath();g.arc(C,C,R-44,0,Math.PI*2);g.stroke();g.globalAlpha=1;g.lineWidth=4;g.strokeStyle=S.c2;[R-82,R-6].forEach(r=>{g.beginPath();g.arc(C,C,r,0,Math.PI*2);g.stroke();});}
+  if(S.gloss){const gr=g.createLinearGradient(0,0,0,N);gr.addColorStop(0,"rgba(255,255,255,.26)");gr.addColorStop(.5,"rgba(255,255,255,.04)");gr.addColorStop(.5,"rgba(0,0,0,0)");gr.addColorStop(1,"rgba(0,0,0,.14)");g.fillStyle=gr;g.fillRect(0,0,N,N);}
+  g.restore();
+  // border
+  if(S.border!=="none"){g.save();g.lineJoin="round";const w={thin:10,thick:22,double:18}[S.border];sh();g.lineWidth=w;g.strokeStyle=S.c2;g.stroke();
+    if(S.border==="double"){g.translate(C,C);g.scale(.9,.9);g.translate(-C,-C);sh();g.lineWidth=7;g.strokeStyle=S.c3;g.stroke();}g.restore();}
+  // emblem
+  const em=EMBLEMS[S.emblem];if(em&&S.emblem!=="none"&&S.emblem!=="number"){g.save();g.translate(C,C+S.emY*C);const sz=S.emSize*C;g.scale(sz,sz);
+    if(S.outline&&!["ball","bats"].includes(S.emblem)){g.shadowColor="rgba(0,0,0,.35)";g.shadowBlur=6;}
+    em[1](S[S.emColor]||S.c3);g.restore();}
+  // big letters
+  const txt=(S.text||"").trim();if(txt){g.save();const maxW=(ROUND.has(S.shape)?.62:.78)*N,s=fit(S.font,txt,maxW,S.tSize*N);g.font=FONTS[S.font].replace("{s}",s);g.textAlign="center";g.textBaseline="middle";const y=C+S.tY*C;
+    if(S.outline){g.lineWidth=S.outline;g.strokeStyle=S.shape==="ball"?S.c1:S.c2;g.lineJoin="round";g.strokeText(txt,C,y);}g.fillStyle=S.tc;g.fillText(txt,C,y);g.restore();}
+  // ring words
+  if(ROUND.has(S.shape)||S.shape==="badge"){const rs=34;arcText((S.top||"").toUpperCase(),R-44,true,S.arcFont,rs,S.tc);arcText((S.bot||"").toUpperCase(),R-44,false,S.arcFont,rs,S.tc);}
+  else{g.save();g.textAlign="center";g.textBaseline="middle";g.fillStyle=S.tc;[[S.top,.16],[S.bot,.86]].forEach(([t,yf])=>{if(!t)return;const s=fit(S.arcFont,t.toUpperCase(),N*.62,34);g.font=FONTS[S.arcFont].replace("{s}",s);if(S.outline){g.lineWidth=Math.max(3,S.outline*.5);g.strokeStyle=S.c1;g.lineJoin="round";g.strokeText(t.toUpperCase(),C,N*yf);}g.fillText(t.toUpperCase(),C,N*yf);});g.restore();}
+  minis();}
+function out(px){const c=document.createElement("canvas");c.width=c.height=px;const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(cv,0,0,px,px);return c.toDataURL("image/png");}
+let mt=0,thumbing=false;function minis(){if(thumbing)return;clearTimeout(mt);mt=setTimeout(()=>{$("m1").src=out(96);$("m2").src=out(48);},60);}
+// ── controls ──
+function thumb(fn,sel,key){const wrap=$(sel);wrap.innerHTML="";Object.entries(fn).forEach(([k,[label]])=>{const b=document.createElement("button");b.type="button";b.className="pick";b.dataset.k=k;b.title=label;const c=document.createElement("canvas");c.width=c.height=96;b.appendChild(c);const sp=document.createElement("span");sp.textContent=label;b.appendChild(sp);b.onclick=()=>{S[key]=k;if(key==="emblem"&&k==="number"&&!S.text)S.text="1";sync();};wrap.appendChild(b);});}
+function drawThumbs(){const save=JSON.stringify(S);thumbing=true;
+  document.querySelectorAll("#shapes .pick").forEach(b=>{Object.assign(S,JSON.parse(save),{shape:b.dataset.k,text:"",top:"",bot:"",emblem:"none",shadow:false,pattern:"none"});draw();const c=b.querySelector("canvas"),x=c.getContext("2d");x.clearRect(0,0,96,96);x.drawImage(cv,0,0,96,96);});
+  document.querySelectorAll("#emblems .pick").forEach(b=>{Object.assign(S,JSON.parse(save),{shape:"circle",emblem:b.dataset.k,text:b.dataset.k==="number"?"7":"",tSize:.5,tY:0,top:"",bot:"",emSize:.62,emY:0,shadow:false,pattern:"none",border:"thin"});draw();const c=b.querySelector("canvas"),x=c.getContext("2d");x.clearRect(0,0,96,96);x.drawImage(cv,0,0,96,96);});
+  Object.assign(S,JSON.parse(save));thumbing=false;draw();}
+const IDS=["border","pattern","emColor","emSize","emY","text","font","tSize","tY","outline","top","bot","arcFont","c1","c2","c3","tc","gloss","shadow"];
+function sync(){IDS.forEach(id=>{const el=$(id);if(!el)return;if(el.type==="checkbox")el.checked=!!S[id];else el.value=S[id];});
+  document.querySelectorAll("#shapes .pick").forEach(b=>b.classList.toggle("on",b.dataset.k===S.shape));document.querySelectorAll("#emblems .pick").forEach(b=>b.classList.toggle("on",b.dataset.k===S.emblem));
+  draw();clearTimeout(sync.t);sync.t=setTimeout(drawThumbs,250);}
+IDS.forEach(id=>{const el=$(id);if(!el)return;el.addEventListener("input",()=>{S[id]=el.type==="checkbox"?el.checked:el.type==="range"?+el.value:el.value;draw();if(/^c\d|tc$/.test(id)){clearTimeout(sync.t);sync.t=setTimeout(drawThumbs,250);}});});
+$("pattern").innerHTML=Object.entries(PATTERNS).map(([k,v])=>`<option value="${k}">${v}</option>`).join("");
+$("font").innerHTML=$("arcFont").innerHTML=Object.keys(FONTS).map(k=>`<option>${k}</option>`).join("");
+$("pals").innerHTML=PALS.map((p,i)=>`<button type="button" class="pal" data-i="${i}" title="${p[0]}"><i style="background:${p[1]}"></i><i style="background:${p[2]}"></i><i style="background:${p[3]}"></i></button>`).join("");
+$("pals").onclick=e=>{const b=e.target.closest(".pal");if(!b)return;const p=PALS[+b.dataset.i];[S.c1,S.c2,S.c3,S.tc]=p.slice(1);sync();};
+thumb(SHAPES,"shapes","shape");thumb(EMBLEMS,"emblems","emblem");
+// ── looks ──
+const initials=(n)=>String(n||"").replace(/\s*-XsT-\s*$/i,"").replace(/[^A-Za-z0-9 ]+/g," ").trim().split(/\s+/).filter(w=>!/^(the|of|and|a|all|way)$/i.test(w)).slice(0,3).map(w=>w[0].toUpperCase()).join("")||"SB";
+const nm=NAME.replace(/\s*-XsT-\s*$/i,"").trim();
+const LOOKS={
+  "🐢 Turtles All the Way Down":{shape:"circle",border:"double",pattern:"rings",c1:"#166534",c2:"#a16207",c3:"#bbf7d0",tc:"#fef9c3",emblem:"turtles",emColor:"c3",emSize:.5,emY:.02,text:"",top:"Turtles all the",bot:"way down",arcFont:"Barlow",outline:8},
+  "Classic crest":{shape:"shield",border:"thick",pattern:"pinstripe",emblem:"bats",emColor:"c3",emSize:.5,emY:-.22,text:initials(nm),font:"Big Shoulders",tSize:.32,tY:.42,outline:10,top:"",bot:""},
+  "Round club seal":{shape:"circle",border:"double",pattern:"none",emblem:"ball",emSize:.4,emY:-.12,text:initials(nm),font:"Alfa Slab",tSize:.22,tY:.3,outline:6,top:nm||"Your club name",bot:"Est. "+new Date().getFullYear(),arcFont:"Barlow"},
+  "Script cap":{shape:"cap",border:"thin",pattern:"none",emblem:"none",text:(initials(nm)[0]||"S"),font:"Script",tSize:.5,tY:-.05,outline:12,top:"",bot:""},
+  "Mountain badge":{shape:"badge",border:"thick",pattern:"sunburst",emblem:"peaks",emColor:"c3",emSize:.55,emY:-.12,text:initials(nm),font:"Graduate",tSize:.2,tY:.42,outline:6,top:"",bot:""},
+  "Home plate":{shape:"plate",border:"thick",pattern:"stripes",emblem:"star",emColor:"c2",emSize:.24,emY:-.5,text:initials(nm),font:"Black Ops",tSize:.36,tY:.05,outline:12,top:"",bot:""},
+  "Retro baseball":{shape:"ball",border:"none",pattern:"none",emblem:"none",text:initials(nm),font:"Script",tSize:.4,tY:.02,outline:14,top:"",bot:""},
+  "Lightning diamond":{shape:"diamond",border:"thick",pattern:"halves",emblem:"bolt",emColor:"c3",emSize:.62,emY:0,text:"",outline:8,top:"",bot:""}
+};
+$("preset").innerHTML=Object.keys(LOOKS).map(k=>`<option>${k}</option>`).join("");
+$("preset").onchange=()=>{Object.assign(S,LOOKS[$("preset").value]);sync();};
+$("shuffle").onclick=()=>{const pick=a=>a[Math.floor(Math.random()*a.length)];const p=pick(PALS);[S.c1,S.c2,S.c3,S.tc]=p.slice(1);
+  S.shape=pick(Object.keys(SHAPES));S.pattern=pick(Object.keys(PATTERNS));S.emblem=pick(Object.keys(EMBLEMS).filter(k=>k!=="number"));S.border=pick(["thin","thick","double"]);S.font=pick(Object.keys(FONTS));
+  S.emSize=.4+Math.random()*.25;S.emY=S.text?-.15:0;S.text=Math.random()<.7?initials(nm):"";S.tY=S.emblem==="none"?0:.38;S.tSize=S.emblem==="none"?.42:.26;sync();};
+// ── share link / download / use ──
+const toHash=()=>"#"+encodeURIComponent(JSON.stringify(S));
+$("share").onclick=async()=>{const url=location.href.split("#")[0]+toHash();history.replaceState(null,"",url);try{await navigator.clipboard.writeText(url);$("share").textContent="✓ Link copied";}catch(_){$("share").textContent="✓ Link in the address bar";}setTimeout(()=>$("share").textContent="🔗 Copy link",2500);};
+$("dl").onclick=()=>{const a=document.createElement("a");a.download=(nm||"smallball-logo").replace(/[^\w-]+/g,"-").toLowerCase()+"-logo.png";a.href=out(512);a.click();};
+if(CLUB&&window.opener){$("use").hidden=false;$("mn").textContent=nm||"Your club";}
+$("use").onclick=()=>{try{window.opener.postMessage({type:"sbx-logo",club:CLUB,png:out(256)},SB_ORIGIN);$("sent").style.display="block";$("sent").innerHTML="✅ Sent to "+(nm?"<b>"+nm.replace(/[<>&]/g,"")+"</b>":"your club")+". Go back to the SmallBall tab and tap the glowing <b>📤 Share with everyone</b> so every Club Kit player sees it.";}catch(e){$("sent").style.display="block";$("sent").textContent="Couldn't reach the SmallBall tab. Download the PNG and use Add logo on your club page instead.";}};
+// ── start ──
+const hexOk=h=>/^#[0-9a-f]{6}$/i.test(h||"");
+let restored=false;if(location.hash.length>2){try{Object.assign(S,JSON.parse(decodeURIComponent(location.hash.slice(1))));restored=true;}catch(_){}}
+if(!restored){const look=q.get("look");Object.assign(S,LOOKS[look]||LOOKS[/turtle/i.test(nm)?"🐢 Turtles All the Way Down":"Classic crest"]);if(LOOKS[look])$("preset").value=look;else if(/turtle/i.test(nm))$("preset").value="🐢 Turtles All the Way Down";else $("preset").value="Classic crest";
+  if(hexOk(q.get("c1"))){S.c1=q.get("c1");if(hexOk(q.get("c2")))S.c2=q.get("c2");}}
+const ready=document.fonts?Promise.all(Object.values(FONTS).map(f=>document.fonts.load(f.replace("{s}","40")).catch(()=>0))):Promise.resolve();
+sync();ready.then(sync);
+})();
+</script>
+</body></html>

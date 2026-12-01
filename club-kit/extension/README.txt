@@ -68,12 +68,12 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   - Voices (Standard or Enhanced, with a ▶ preview for each character), guests, the game broadcast
     options (The show or straight play-by-play, jokes, pitches called, score updates, situation, Mack's
     lean), volume, mute and the organ, Test the booth, storage and a diagnostics box.
-  The booth (new in 1.75.0): Mack still calls every play, but Dewey and the guest now bring the numbers: what
+  The booth (new in 1.76.0): Mack still calls every play, but Dewey and the guest now bring the numbers: what
   the batter has done today, the pitcher's strikeouts and walks, how many he's retired in a row, rallies, lead
   changes, inning recaps and how the game stands late. They only say what the game has shown on screen. Mack
   hands over now and then, there's a natural pause when the microphone changes hands, and after a big hit the
   booth gives the crowd a couple of seconds before talking about it.
-  Broadcast sound (new in 1.75.0, Enhanced voices): evens out the voices' loudness and adds radio-style EQ and
+  Broadcast sound (new in 1.76.0, Enhanced voices): evens out the voices' loudness and adds radio-style EQ and
   compression as each line plays. Your saved recordings don't change. ⚙ → Sound → Compare on the last line
   plays the last line both ways. The Standard voices are your browser's own and play as they are.
   Speech is your browser's own (or the Enhanced voices, made on your computer). Nothing is sent anywhere,
@@ -82,7 +82,7 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   It's the same booth as the Broadcast Kit's radio and shares its settings (the Standard voices for Mack and
   Dewey included); when the Broadcast window is open, the Broadcast Kit has the microphone. Turn the button off in ⚙ under Features.
 
-🔊 SMALLBALL AUDIO (new in 1.75.0, computer editions)
+🔊 SMALLBALL AUDIO (new in 1.76.0, computer editions)
   The game player's own sound, your way. Open ⚙ Club Kit settings → 🔊 SmallBall Audio.
   - Original (the default) leaves the game's sound exactly as SmallBall made it.
   - Custom mix: then reload the game page once. You get:

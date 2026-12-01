@@ -15,7 +15,7 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 `extension/radio.js` is built from the Broadcast Kit's radio booth (`broadcast-kit/tk.js`), so both kits share one radio.
 The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engine frame, worker and vendored kokoro-js / ONNX Runtime Web); `extension/kokoro/README.md` has the design notes. They're Club Kit only for now.
 
-### SmallBall Audio: the game player's own sound (1.75.0)
+### SmallBall Audio: the game player's own sound (1.76.0)
 
 SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files).
 Its crowd sits on a continuous "bed" of looping pink and brown noise bands, and its murmur, cheers and groans are
@@ -71,7 +71,7 @@ pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volu
 - Tests: `node tools/game-audio-test.mjs` (Chrome + the stand-in player `tools/game-audio-fixture.html`): 53
   checks, including the four game sound on/muted × Radio on/off combinations.
 
-### SmallBall Radio: the booth as a broadcast (1.75.0)
+### SmallBall Radio: the booth as a broadcast (1.76.0)
 
 All in `radio.js`. What was there, what was wrong, and what changed:
 

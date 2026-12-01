@@ -61,7 +61,7 @@ Broadcast Kit.
 | Brock Callahan (guest) | `am_liam` (US) | 1.00 |
 | Gary Plainfield (guest) | `am_eric` (US) | 0.92 |
 
-New defaults in 1.75.0. A player who already saved their own picks keeps them (`R.ev` is merged over `KV`).
+New defaults in 1.76.0. A player who already saved their own picks keeps them (`R.ev` is merged over `KV`).
 
 `KV` / `KSP` in `radio.js`. Each picker in the Enhanced box lists *Not set — use Standard* and the 28 English Kokoro
 voices; the Standard box lists only browser voices. Kokoro has no pitch control, so the Standard engine's
@@ -233,7 +233,7 @@ partial setup already covers the time-critical calls.
 
 ## Testing (headless Chromium in a Linux VM, no GPU)
 
-* **Processor path (1.75.0, shipping code, 4-vCPU VM):** the hardware check chose the processor ("4-thread
+* **Processor path (1.76.0, shipping code, 4-vCPU VM):** the hardware check chose the processor ("4-thread
   processor"); the engine started "ready on wasm (fp32), 4 threads" with all 4 pool threads alive, ran at about
   0.93–1.05× real time, and setup pre-recorded clips with no page errors. A page open during 60 s of
   processor inference kept 60 fps (median frame 16.7 ms, 99th percentile 20.5 ms; timer lag at most 16 ms). Firefox reports "needs graphics" without

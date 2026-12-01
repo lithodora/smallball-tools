@@ -214,7 +214,7 @@
     // 1.60 (the network): what's on (auto = follow what you're doing, game = Game Day play-by-play only, league = Around
     // the League everywhere), the programming categories, and Keep station ready. How often they talk is "air".
     mode: "auto", cats: {}, keep: false,
-    bcast: true };   // 1.75: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
+    bcast: true };   // 1.76: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
   const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
@@ -524,7 +524,7 @@
   const gstate = (id) => GS[id] || (GS[id] = { hits: {}, kRun: 0, half: "", halfRuns: 0, on: 0, said: {}, last: Date.now(), guest: null, guestIn: false });
   const shortName = (g, full) => { const parts = full.split(/\s+/); const short = parts.length > 1 ? parts[parts.length - 1] : full; if (g.said[full]) return short; g.said[full] = 1; return full; };
 
-  // ---- 📋 The scorebook: what this game has shown so far (1.75) ----
+  // ---- 📋 The scorebook: what this game has shown so far (1.76) ----
   // Kept from the play log and the scoreboard only, so the booth never claims more than the screen has shown. The
   // log names the batter on hits, walks and strikeouts, but on a fielded out it names the fielder, so outs count
   // by side, never by batter (no "oh for three"). If the radio joined late, the backlog fills the book in; "full"
@@ -572,7 +572,7 @@
   const aN = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
   const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : say1(n) + " times");
 
-  // ---- 🎙️ Sharing the booth (1.75): who talks, how much, and when ----
+  // ---- 🎙️ Sharing the booth (1.76): who talks, how much, and when ----
   // Every line that actually plays is logged with its speaker and length, so the booth knows its own airtime.
   // Mack calls the game; the analysis (numbers from the scorebook, the batter's day, the pitcher's line, lead
   // changes, inning recaps) goes to whoever fits: Dewey always, the guest once he's in. The pick is weighted, not a
@@ -1225,7 +1225,7 @@
     return en.find((x) => !taken.includes(x.name)) || en[0] || null;
   }
   const who2name = (w, gk) => (w === "p" ? "Mack" : w === "c" ? "Dewey" : w === "s" ? "Synthia Small" : (GUESTS[gk] || {}).name || "Guest");
-  // ⏱️ The beat between lines (1.75): a hair when Mack keeps talking or the play is live, a breath when the mic
+  // ⏱️ The beat between lines (1.76): a hair when Mack keeps talking or the play is live, a breath when the mic
   // changes hands, and after a big call a couple of seconds for the crowd (the game comes back up from the duck)
   // before anyone analyses it. The next live call never waits for that.
   let lastEnd = 0, lastIt = null, gapT = 0;
@@ -1680,7 +1680,7 @@
     it.kT = setTimeout(() => { if (speaking === it && !it.kSrc) { speaking = null; it.kw = false; K.late++; pump(); } }, Math.max(0, left));
     kTick();
   }
-  // <bc> 🎚️ Broadcast sound for Enhanced voices (1.75): every clip is first brought to the same speech level, then one
+  // <bc> 🎚️ Broadcast sound for Enhanced voices (1.76): every clip is first brought to the same speech level, then one
   // shared chain does what a radio desk does: a rumble cut, a little less boxiness, presence where the words are,
   // gentle compression, and a limiter so nothing clips. It runs as a clip plays, so the saved clips never change.
   // Standard voices are the browser's own speech, which no page can process, so they play as they are.
