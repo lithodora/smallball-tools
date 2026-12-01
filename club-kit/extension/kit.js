@@ -9227,8 +9227,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   }
   const TSEC_KEY = "sbx-tsec";
   const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
-  const tsecGet = () => { try { return localStorage.getItem(TSEC_KEY) || "squad"; } catch (_) { return "squad"; } };
-  function tsecSet(k) { try { localStorage.setItem(TSEC_KEY, k); } catch (_) {} if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
+  // Every time you open a team page it starts on 🧢 Squad; a tab you pick holds while you stay on that page.
+  const TSEC = { page: "", k: "squad" };
+  const tsecGet = () => { const pg = location.hash.split("?")[0]; if (TSEC.page !== pg) { TSEC.page = pg; TSEC.k = "squad"; } return TSEC.k; };
+  function tsecSet(k) { TSEC.page = location.hash.split("?")[0]; TSEC.k = k; if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
   function teamSections() {
     const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
     if (!MOBILE || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); return; }

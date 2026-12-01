@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Team pages open on 🧢 Squad (1.75.2):** every time you open a team page on a phone it starts on the Squad tab. A tab you pick stays put while you're on that page; 🧩 Lineup on the team bar still jumps straight to the lineup.
 ## December 1, 2026 (2) · Club Kit 1.75.1
 
 - 📱 **Bottom chips fit (1.75.1):** on a phone the 💬 🥊 🌱 🏆 chips are just their icons and red counts, so the 🏆 isn't cut off. Their cards start closed every time a page loads.
