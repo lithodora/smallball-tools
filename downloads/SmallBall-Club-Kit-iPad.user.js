@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.77.0
+// @version      1.77.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.77.0";   // filled in by the build
+  const KIT_VERSION = "1.77.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -171,7 +171,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -180,6 +180,16 @@ const SBX_TABLET = true;
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
   const isTrainer = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
   if (MOBILE) document.documentElement.classList.add("sbx-m");
+  // 📱 iPad: page tags so layouts can fit the screen. html.sbx-t = iPad; plus one size tag for Safari's window:
+  // sbx-tn = narrow (Split View / Slide Over, under 700px), sbx-tp = portrait-sized (700–1049), sbx-tl = landscape-sized (1050+).
+  // By window width, not by which way the iPad is turned, so a split screen counts too. Re-checked on every resize.
+  const tabSize = () => { const w = window.innerWidth || document.documentElement.clientWidth || 1024; return w < 700 ? "tn" : w < 1050 ? "tp" : "tl"; };
+  if (TABLET) {
+    const H0 = document.documentElement; let tsz = "";
+    const setTsz = () => { const z = tabSize(); if (z === tsz) return; if (tsz) H0.classList.remove("sbx-" + tsz); H0.classList.add("sbx-" + z); tsz = z; };
+    H0.classList.add("sbx-t"); setTsz();
+    addEventListener("resize", setTsz, { passive: true }); addEventListener("orientationchange", () => setTimeout(setTsz, 150));
+  }
   // One switch for every tool: count good matches only (games between clubs with the same star rating).
   const GOOD_KEY = "sbx-good-only";
   const goodOnly = () => { try { return localStorage.getItem(GOOD_KEY) === "1"; } catch (_) { return false; } };
@@ -1384,6 +1394,22 @@ const SBX_TABLET = true;
       #sbx-logo-ctl .sbx-lhint { flex-basis: 100%; font-size: 11.5px; opacity: .75; margin-top: 4px; }
       #sbx-logo-ctl { flex-wrap: wrap; }
       #sbx-logo-ctl .sbx-ltips { flex-basis: 100%; margin-top: 4px; font-size: 12px; }
+      /* 👆 Touch screens: nothing hides until you hover (a finger never hovers) */
+      @media (hover: none) { html:not(.sbx-m) #sbx-logo-ctl, html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-t { opacity: 1 !important; } }
+      html.sbx-t #sbx-logo-ctl, html.sbx-t #sbx-logo-ctl .sbx-lmenu-t { opacity: 1 !important; }
+      /* 📱 iPad: finger-sized buttons (Apple's 44px where there's room), no double-tap zoom delay, no hover lifts that stick after a tap */
+      html.sbx-t { -webkit-tap-highlight-color: rgba(250,204,21,.22); }
+      html.sbx-t :is([id^="sbx-"], [class*="sbx-"]) :is(button, a, label, summary, select, input), html.sbx-t :is(button, a)[id^="sbx-"] { touch-action: manipulation; }
+      html.sbx-t #sbx-tabs button { min-height: 44px; }
+      html.sbx-t :is(#sbx-dash, .sbx-tabbody) .acts :is(.play, .trn) { min-height: 40px; min-width: 44px; }
+      html.sbx-t #sbx-live .sbx-tab { min-height: 44px; min-width: 44px; }
+      html.sbx-t #sbx-lb-ctl .seg button { min-height: 36px; padding: 6px 14px; }
+      html.sbx-t #sbx-logo-ctl > button, html.sbx-t #sbx-logo-ctl .sbx-lmenu-t, html.sbx-t #sbx-logo-ctl .sbx-lmenu-p > button { min-height: 40px; padding: 8px 14px !important; font-size: 13px !important; }
+      html.sbx-t #sbx-set input[type="checkbox"] { width: 22px; height: 22px; }
+      html.sbx-t #sbx-dock :is(.dk-finish, .dk-rall, .dk-mode button) { min-height: 40px; }
+      html.sbx-t #sbx-selbug .send button { min-height: 40px; min-width: 44px; padding: 6px 12px; font-size: 13px; }
+      html.sbx-t #sbx-cchat .cc-x { padding: 10px 12px; }
+      @media (hover: none) { html.sbx-t :is(#sbx-set-launch, #sbx-sus .sus-man, .sbx-ad):hover { transform: none !important; } }
       #sbx-logo-ctl .sbx-ltips summary { cursor: pointer; font-weight: 700; opacity: .85; }
       #sbx-logo-ctl .sbx-ltips ul { margin: 6px 0 8px 18px; padding: 0; line-height: 1.45; }
       #sbx-logo-ctl .sbx-ltips button { margin: 0; }
@@ -2006,6 +2032,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.77.1", d: "Dec 1", items: ["🧩 Phones: the Lineup Builder now has its on/off switch in ⚙ settings, and the phone Asst. Trainer gets its ✅ Finish training button back."], mob: ["👆 iPad: bigger, finger-sized buttons on the club tabs, Play and Train, the bottom chips, the logo tools, settings checkboxes and the trainer's Send to buttons. Taps respond right away (no double-tap zoom wait), and the 🖼️ Logo tools no longer stay faded waiting for a hover.", "🧩 Phones: the Lineup Builder now has its on/off switch in ⚙ settings, and the phone Asst. Trainer gets its ✅ Finish training button back."] },
     { v: "1.77.0", d: "Dec 1", items: ["🚫 <b>Don't Chase Balls</b> in the trainer: a new button beside SmallBall's A-Bat and Field Balls. Turn it on and nobody runs after a batted ball (not even the pitcher); the ball goes straight back to the mound, so your men save the fitness that chasing spends on Running and Glove reps. Your Field Balls, fungoes and catch play aren't touched. Hide the button from ⚙ → 🏋️ Training."] },
     { v: "1.76.2", d: "Dec 1", items: ["📱 Updating on a phone or iPad is easier: the ⬆️ banner's Update button opens a 3-step page (slipnsliders.github.io/smallball-tools/update/) instead of a page of code. The phone and iPad editions are now built from the same code as the computer kit, so they get every fix at the same time."], mob: ["⬆️ Updating is easier: the Update button on the ⬆️ banner now opens a 3-step page instead of a page of code.", "📱 The iPhone and iPad editions are now built together from the same code as the computer kit, so every fix reaches both at the same time. This one brings them fully up to date."] },
     { v: "1.76.0", d: "Dec 1", mob: [], items: [

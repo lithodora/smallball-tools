@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (11) · Club Kit 1.77.1
+- 👆 **iPad: made for fingers.** Bigger buttons on the club tabs, Play and Train, the bottom chips, the logo tools, settings checkboxes and the trainer's Send to buttons. Taps respond right away (no double-tap zoom wait), and the 🖼️ Logo tools no longer stay faded waiting for a hover that never comes. Behind the scenes the iPad edition now knows whether it's in portrait, landscape or Split View, so the next updates can fit each one. (Club Kit 1.77.1)
+- 🧩 **Phones:** the Lineup Builder has its on/off switch in ⚙ settings now, and the phone Asst. Trainer gets its ✅ Finish training button back. (Club Kit 1.77.1)
 
 ## December 1, 2026 (10) · Club Kit 1.77.0
 - 🚫 **Don't Chase Balls** in the trainer: a new button beside A-Bat and Field Balls. Turn it on and nobody runs after a batted ball (not even the pitcher); the ball goes straight back to the mound, so your men keep the fitness chasing would spend on Running and Glove reps. Field Balls, fungoes and catch play aren't touched. Hide it from ⚙ → 🏋️ Training. (Club Kit 1.77.0)
