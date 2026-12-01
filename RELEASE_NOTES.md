@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.75.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.75.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.75.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (6) · Club Kit 1.75.5
 
 - 📱 **Fixed: stuck on a player's highlights (1.75.5):** on a phone, SmallBall's pop-ups (a player's career and highlights, and the like) now sit above the kit's bars, so their × shows, and a big **✕ Close** button at the bottom always gets you out.
 ## December 1, 2026 (5) · Club Kit 1.75.4
