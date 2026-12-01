@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.97 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
 
+
+
+## December 1, 2026 (45) · Club Kit 1.92.3
+- 🏏 **Batting board:** smaller, shows only the man in the batter's box (selected or not) and hides when nobody is batting; − / + buttons size it and it remembers. (Club Kit 1.92.3)
 
 ## December 1, 2026 (44) · Club Kit 1.92.2
 - 🦓 **League center tables are easier to read:** alternating row colors and a highlight under your pointer; your own clubs stay gold. (Club Kit 1.92.2)

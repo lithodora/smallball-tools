@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.92.2
+// @version      1.92.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.2";   // filled in by the build
+  const KIT_VERSION = "1.92.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2289,6 +2289,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.92.3", d: "Dec 1", items: ["🏏 The Batting board is smaller, follows only the man in the batter's box (it hides when nobody is batting), and has − / + buttons to size it (remembered)."], mob: [] },
     { v: "1.92.2", d: "Dec 1", items: ["🦓 The League center's tables now have alternating row colors (and a highlight under your pointer), so long lists are easier to follow. Your own clubs stay gold."] },
     { v: "1.92.1", d: "Dec 1", items: ["🎯 ProLeague qualifying now shows each club's <b>good-match record</b> (the one SmallBall goes by) right beside its status, e.g. ▲ Qualifies · Good matches 164–69. Point at it for how many good matches it's out of."] },
     { v: "1.92.0", d: "Dec 1", items: ["🏏 <b>Batting board</b> at the bottom right of the trainer's field (clear of the Trainer Board and the Asst. Trainer column): hard numbers for the man you picked, or the last man to bat. This practice (average, hard hits, HR, longest, average distance), his last 10 games (AVG / OBP / SLG, HR, K) and his career (AVG / OBP / SLG, HR, RBI). Fold it with ▾; switch: ⚙ → 🏋️ Training → Batting stats."], mob: [] },
@@ -4892,6 +4893,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // trainer's field (clear of the Trainer Board and side boards), for the man you picked or else the last man to bat:
   // this practice (from the trainer helper's sbx-bat), his last 10 games (the hot/cold box-score sums) and his career.
   const BB = { el: null, fold: false, team: 0, pid: "" };
+  const BB_Z = "sbx-batboard-z", bbZ = () => { const v = Number(localStorage.getItem(BB_Z)); return v >= 0.6 && v <= 1.6 ? v : 1; };
   function atFree() {
     const st = document.getElementById("stage"); if (!st) return null;
     const S = st.getBoundingClientRect(); if (S.width < 50 || S.height < 50) return null;
@@ -4910,40 +4912,41 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function bbPlace() {
     const el = BB.el; if (!el || !el.isConnected) return;
     const fr = atFree(); if (!fr) return;
-    const R = Math.max(4, innerWidth - fr.right + 8) + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px";
-    if (el.style.right !== R) el.style.right = R; if (el.style.bottom !== B) el.style.bottom = B;
+    const R = Math.max(4, innerWidth - fr.right + 8) + "px", B = Math.max(4, innerHeight - fr.bottom + 8) + "px", T = "scale(" + bbZ() + ")";
+    if (el.style.right !== R) el.style.right = R; if (el.style.bottom !== B) el.style.bottom = B; if (el.style.transform !== T) el.style.transform = T;
   }
   setInterval(() => { try { bbPlace(); } catch (_) {} }, 400);
   function mountBatBoard(team, roster, selP) {
     const o = atBat(), show = on("batstats") && !MOBILE && /^\/training/.test(location.pathname);
-    const pid = selP ? String(selP.player_id) : o && o.last ? String(o.last) : "";
+    const pid = o && o.box ? String(o.box) : "";   // only the man in the batter's box
     const p = pid ? roster.find((r) => String(r.player_id) === pid) : null;
     if (!show || !p) { if (BB.el) { BB.el.remove(); BB.el = null; } return; }
     let el = BB.el;
     if (!el || !el.isConnected) {
       el = BB.el = document.createElement("div"); el.id = "sbx-batboard";
-      el.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9989;width:300px;box-sizing:border-box;font:700 11.5px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;color:#e0f2fe;background:rgba(3,26,40,.94);border:2px solid #38bdf8;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
+      el.style.cssText = "position:fixed;right:8px;bottom:8px;z-index:9989;width:250px;box-sizing:border-box;transform-origin:right bottom;font:700 10.5px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#e0f2fe;background:rgba(3,26,40,.94);border:2px solid #38bdf8;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
       for (const ev of ["pointerdown", "mousedown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
-      el.addEventListener("click", (e) => { const a = e.target.closest("[data-bb]"); if (!a) return; e.preventDefault(); e.stopPropagation(); if (a.dataset.bb === "fold") { BB.fold = !BB.fold; el.dataset.sig = ""; atRedraw(); } });
+      el.addEventListener("click", (e) => { const a = e.target.closest("[data-bb]"); if (!a) return; e.preventDefault(); e.stopPropagation(); if (a.dataset.bb === "fold") { BB.fold = !BB.fold; el.dataset.sig = ""; atRedraw(); } if (a.dataset.bb === "zin" || a.dataset.bb === "zout") { const z = Math.round(Math.max(0.6, Math.min(1.6, bbZ() + (a.dataset.bb === "zin" ? 0.1 : -0.1))) * 10) / 10; try { localStorage.setItem(BB_Z, String(z)); } catch (_) {} bbPlace(); } });
       document.body.appendChild(el);
     }
     loadHot(team).catch(() => {});   // last 10 games from box scores (cached 10 minutes; the 🔥/🧊 tags use it too)
     const x = o && o.men ? o.men[pid] : null, H = HOT[team] || {}, l10 = H.last10 ? H.last10[pid] : null, c = p.career || {};
     const f3 = (v) => v == null || !isFinite(v) ? "–" : v.toFixed(3).replace(/^0/, "");
-    const tile = (v, lab, col) => '<div style="flex:1;min-width:0;text-align:center;padding:3px 2px;border-radius:7px;background:rgba(56,189,248,.10)"><div style="font:900 15px/1.1 ui-monospace,Menlo,Consolas,monospace;color:' + (col || "#fff") + '">' + v + '</div><div style="font:800 8.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;opacity:.7;text-transform:uppercase">' + lab + "</div></div>";
-    const row = (title, sub, tiles) => '<div style="margin-top:6px"><div style="font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.12em;color:#7dd3fc">' + title + (sub ? ' <span style="opacity:.6;letter-spacing:0;font-weight:600">' + sub + "</span>" : "") + '</div><div style="display:flex;gap:4px;margin-top:3px">' + tiles + "</div></div>";
+    const tile = (v, lab, col) => '<div style="flex:1;min-width:0;text-align:center;padding:2px 1px;border-radius:6px;background:rgba(56,189,248,.10)"><div style="font:900 12.5px/1.1 ui-monospace,Menlo,Consolas,monospace;color:' + (col || "#fff") + '">' + v + '</div><div style="font:800 7.5px/1.2 system-ui,sans-serif;letter-spacing:.08em;opacity:.7;text-transform:uppercase">' + lab + "</div></div>";
+    const row = (title, sub, tiles) => '<div style="margin-top:5px"><div style="font:800 8.5px/1 system-ui,sans-serif;letter-spacing:.12em;color:#7dd3fc">' + title + (sub ? ' <span style="opacity:.6;letter-spacing:0;font-weight:600">' + sub + "</span>" : "") + '</div><div style="display:flex;gap:3px;margin-top:2px">' + tiles + "</div></div>";
     let body = "";
     if (x && x.sw) {
       const avgFt = x.ftN ? Math.round(x.ftSum / x.ftN) : 0;
       body += row("THIS PRACTICE", x.fair + " of " + x.sw + " swings", tile(batAvg(x), "avg", "#facc15") + tile(x.hard || 0, "hard") + tile(x.hr || 0, "hr") + tile(x.long ? x.long + "′" : "–", "longest") + tile(avgFt ? avgFt + "′" : "–", "avg dist"));
-    } else body += row("THIS PRACTICE", "", '<div style="opacity:.7;font-weight:600;padding:2px 0">No swings yet. Put him in the box.</div>');
+    } else body += row("THIS PRACTICE", "", '<div style="opacity:.7;font-weight:600;padding:2px 0">No swings yet this practice.</div>');
     if (l10 && l10.ab) { const ab = l10.ab, bb = l10.bb || 0; body += row("LAST 10 GAMES", l10.h + "-for-" + ab + (l10.g ? " · " + l10.g + " G" : ""), tile(f3(l10.h / ab), "avg", "#facc15") + tile(f3((l10.h + bb) / (ab + bb)), "obp") + tile(f3((l10.h + l10.b2 + 2 * l10.b3 + 3 * l10.hr) / ab), "slg") + tile(l10.hr || 0, "hr") + tile(l10.k || 0, "k")); }
     else body += row("LAST 10 GAMES", "", '<div style="opacity:.7;font-weight:600;padding:2px 0">' + (H.at ? "No at-bats in his last 10 games." : "Loading box scores…") + "</div>");
     const cab = c.at_bats || 0;
     if (cab) { const h = c.hits || 0, bb = c.walks || 0; body += row("CAREER", cab + " AB", tile(f3(h / cab), "avg", "#facc15") + tile(f3((h + bb) / (cab + bb)), "obp") + tile(f3((h + (c.doubles || 0) + 2 * (c.triples || 0) + 3 * (c.home_runs || 0)) / cab), "slg") + tile(c.home_runs || 0, "hr") + tile(c.runs_batted_in != null ? c.runs_batted_in : c.rbi != null ? c.rbi : "–", "rbi")); }
     const sig = pid + "|" + BB.fold + "|" + (o ? o.v : "") + "|" + (H.at || 0) + "|" + cab;
+    const zb = (k, t, ti) => '<span data-bb="' + k + '" title="' + ti + '" style="cursor:pointer;opacity:.8;padding:0 3px;font-size:12px">' + t + "</span>";
     if (el.dataset.sig === sig) { bbPlace(); return; } el.dataset.sig = sig;
-    el.innerHTML = '<div style="display:flex;align-items:center;gap:6px"><b style="color:#7dd3fc;letter-spacing:.1em;font-size:10.5px">🏏 BATTING</b><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px">' + esc(atShort(tidyNm(p.name))) + ' <span style="opacity:.6;font-size:10px">' + esc(p.position || "bench") + (selP ? "" : " · last at bat") + '</span></span><span data-bb="fold" title="' + (BB.fold ? "Show" : "Fold") + ' the numbers" style="cursor:pointer;opacity:.75;padding:0 2px">' + (BB.fold ? "▸" : "▾") + "</span></div>" + (BB.fold ? "" : body);
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:6px"><b style="color:#7dd3fc;letter-spacing:.1em;font-size:9.5px">🏏 AT BAT</b><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px">' + esc(atShort(tidyNm(p.name))) + ' <span style="opacity:.6;font-size:10px">' + esc(p.position || "bench") + " · at bat" + '</span></span>' + zb("zout", "−", "Smaller") + zb("zin", "+", "Bigger") + '<span data-bb="fold" title="' + (BB.fold ? "Show" : "Fold") + ' the numbers" style="cursor:pointer;opacity:.75;padding:0 2px">' + (BB.fold ? "▸" : "▾") + "</span></div>" + (BB.fold ? "" : body);
     bbPlace();
   }
   function mountSelBug(team, c, roster, S, plan, selP) {
@@ -11945,9 +11948,11 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function batSave(force) {
     if (!force && Date.now() - BAT.saveAt < 700) { BAT.dirty = true; return; }
     BAT.v++; BAT.saveAt = Date.now(); BAT.dirty = false;
-    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, last: BAT.lastPid || "", men: BAT.men })); } catch (_) {}
+    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, last: BAT.lastPid || "", box: BAT.boxPid || "", men: BAT.men })); } catch (_) {}
   }
   setInterval(() => { try { if (BAT.dirty) batSave(true); } catch (_) {} }, 800);
+  // who is in the batter's box right now (the Asst. Trainer's 🏏 Batting board follows him)
+  setInterval(() => { try { const D = trainer(); const m = D && D.field && (D.field.men || []).find((x) => x.spot === "BOX" && !x.gone); const pid = m && batOn() ? String(m.pid) : ""; if (pid !== (BAT.boxPid || "")) { BAT.boxPid = pid; if (m && D) batMan(D, m); batSave(true); } } catch (_) {} }, 500);
   function batSwing(D, m) { if (!batOn()) return; batMan(D, m).sw++; BAT.lastPid = String(m.pid); batSave(); }
   function batHit(D, b, hard, m, hr) {
     if (!batOn()) return;
