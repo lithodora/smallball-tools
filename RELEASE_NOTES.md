@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📤 **Sharing your logo is obvious (1.75.2):** after you upload or pick a logo, the **📤 Share with everyone** button glows gold and a line says only you see it until you share. Once it's shared the button settles to ✅ Shared.
 - 📱 **Team pages open on 🧢 Squad (1.75.2):** every time you open a team page on a phone it starts on the Squad tab. A tab you pick stays put while you're on that page; 🧩 Lineup on the team bar still jumps straight to the lineup.
 ## December 1, 2026 (2) · Club Kit 1.75.1
 
