@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.5 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.5 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.5 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.77.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.77.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.77.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (16) · Club Kit 1.77.6
+- 👆 **Tap to explain (phone and iPad):** tap one of the kit's little tags (🔥/🧊 hot and cold, the ⚾ pitcher chips, ★ star badges, tier, the club info in your team header) and a small bubble tells you what it means. Tap again, or anywhere else, to close it. Buttons, links and SmallBall's own rows work exactly as before. (Club Kit 1.77.6)
 
 ## December 1, 2026 (15) · Club Kit 1.77.5
 - 🌙 **The trainer page matches the rest of the kit** (computer and iPad). Your SmallBall Dark mode (or your site colors) now carries over to the trainer, its header is tidy (no logo squeezed into the menu, your club on one line), and 📻 Radio · 🏟 Skins · 📺 Multiview · ⚙️ Settings sit in the trainer's own toolbar instead of floating over your lineup. Switch: ⚙ → 🏋️ Training. (Club Kit 1.77.5)
