@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.70.2
+// @version      1.71.4
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.70.2";   // filled in by the build
+  const KIT_VERSION = "1.71.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -306,14 +306,14 @@ const SBX_TABLET = true;
   }
   const logoImg = (id, cls) => { const src = logoSrc(id); return src ? `<img class="sbx-logo ${cls}" src="${src}" alt="" aria-hidden="true">` : ""; };
   // 🖼 Shared logos: club logos other Club Kit users shared. They go live right away; the bot posts each one to a
-  // Discord channel where mods can 🗑️ Remove it (see discord-bot/worker.js). The list is read every 6 hours.
+  // Discord channel where mods can 🗑️ Remove it (see discord-bot/worker.js). The list is read every hour.
   const LOGO_API = "https://smallball-bot.bamafan425.workers.dev/logos/";
   const SHARED_KEY = "sbx-shared-logos", SENT_KEY = "sbx-logo-sent";
   let SHARED = {}; try { SHARED = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}").logos || {}; } catch (_) {}
   async function loadShared(force) {
     if (!on("logoshare")) return;
     let c = {}; try { c = JSON.parse(localStorage.getItem(SHARED_KEY) || "{}"); } catch (_) {}
-    if (!force && c.at && Date.now() - c.at < 6 * 36e5) return;
+    if (!force && c.at && Date.now() - c.at < 36e5) return;   // the shared list is read every hour
     try {
       const r = await fetch(LOGO_API + "index.json", { cache: "no-store" });
       if (!r.ok) return;
@@ -673,10 +673,12 @@ const SBX_TABLET = true;
       html.sbx-m main h2 .sbx-seg { display: flex; flex-wrap: wrap; gap: 4px; width: 100%; margin: 8px 0 2px; }
       html.sbx-m main h2 .sbx-seg button { flex: 1 1 auto; min-height: 36px; padding: 8px 10px; font-size: 13.5px; }
       html.sbx-m main h2 .sbx-good { margin-top: 6px; }
-      #sbx-mdock { position: fixed; left: 10px; bottom: 74px; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
+      html.sbx-m body { padding-bottom: calc(var(--sbx-live-h, 60px) + 64px); }   /* the page can scroll clear of the chips and the Clubs button */
+      #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
       #sbx-mdock .pill { display: inline-flex; align-items: center; gap: 6px; padding: 11px 16px; border-radius: 999px; border: 2px solid #60a5fa; background: #0b1220; color: #e5e7eb; font: 900 15px/1 system-ui, sans-serif; box-shadow: 0 6px 18px rgba(0,0,0,.45); cursor: pointer; }
       #sbx-mdock .pan { display: none; width: min(420px, calc(100vw - 20px)); max-height: min(72vh, calc(100vh - 110px)); background: #0b1220; color: #e5e7eb; border: 1px solid #334155; border-radius: 16px; box-shadow: 0 14px 40px rgba(0,0,0,.6); overflow: hidden; flex-direction: column; }
       #sbx-mdock.open .pill { display: none; } #sbx-mdock.open .pan { display: flex; }
+      #sbx-mdock:has(.body:empty) { display: none; }   /* a page with no club picker (the trainer): no empty Clubs panel */
       #sbx-mdock .hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #1f2937; }
       #sbx-mdock .hd .min { font: 800 13px/1 system-ui, sans-serif; padding: 9px 12px; border-radius: 999px; border: 1px solid #475569; background: #1e293b; color: inherit; cursor: pointer; }
       #sbx-mdock .body { overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 8px 10px 12px; overscroll-behavior: contain; }
@@ -3691,6 +3693,20 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
   }
   const atSpotWord = (spot, out) => out && out.sat ? "the rest area" : out && out.spot === "BOX" ? "the batter's box" : out && out.spot === "DECK" ? "on deck" : (AT_SPOTS[spot] ? AT_SPOTS[spot][2].replace(/^\S+ /, "") : spot);
+  // 📌 Pins (Asst. Trainer): a pinned man stays put when you drop a magnet. The list lives in this tab's
+  // sessionStorage, where the kit's helper inside the trainer reads it.
+  const AT_PINS = "sbx-at-pins";
+  const atPins = () => { try { return new Set((JSON.parse(sessionStorage.getItem(AT_PINS) || "[]") || []).map(String)); } catch (_) { return new Set(); } };
+  function atPinToggle(pid, name) {
+    const s = atPins(), k = String(pid); if (!k || k === "undefined") return;
+    const on2 = !s.has(k); if (on2) s.add(k); else s.delete(k);
+    try { sessionStorage.setItem(AT_PINS, JSON.stringify([...s])); } catch (_) {}
+    atToast(on2 ? "📌 " + (name || "He") + " is pinned: a magnet won't move him. Tap 📌 again to unpin." : "📍 " + (name || "He") + " is unpinned.");
+    document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; });
+    const card = document.querySelector("[data-selpl]"); if (card) { const h = card.closest("[data-sig]"); if (h) h.dataset.sig = ""; }
+    atRedraw();
+  }
+  function atPinClear() { try { sessionStorage.removeItem(AT_PINS); } catch (_) {} atToast("📍 All pins cleared."); document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; }); atRedraw(); }
   async function atSendTo(name, spot, pid) {
     if (AT.sending) return; AT.sending = true;
     try {
@@ -3739,7 +3755,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const out = await atAsk({ sbxAt: "restall" }, 4000);
       if (!out) atToast("The trainer didn't answer. Reload the trainer (and the kit in chrome://extensions) and try again.");
       else if (!out.ok) atToast(out.msg || "SmallBall wouldn't move them.");
-      else atToast(out.n ? "😴 Sent " + out.n + " men to the rest area" + (out.left ? " (" + out.left + " stayed put)" : "") + ". Finish training can put your lineup back." : out.msg || "Everyone's already resting.");
+      else atToast(out.n ? "😴 Sent " + out.n + " men to the rest area" + (out.pinned ? " (📌 " + out.pinned + " pinned stayed)" : out.left ? " (" + out.left + " stayed put)" : "") + ". Finish training can put your lineup back." : out.msg || "Everyone's already resting.");
     } finally { AT.sending = false; setTimeout(atRedraw, 600); }
   }
   async function atSelectInTrainer(name, from, pid) {
@@ -3825,15 +3841,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const rows = mine.map((x) => { const g = Math.max(0, x.v - b.s[x.i]); gsum += g; const B = +bud[x.k], used = tot.a[x.i];
       return '<div class="sr' + (x.v === low ? " lo" : "") + (f.includes(x.k) ? " pl" : "") + '"><span class="nm">' + (f.includes(x.k) ? "🎯 " : "") + x.nm + '</span><span class="bar"><i style="width:' + Math.max(2, Math.min(100, x.v)) + '%"></i></span><b>' + x.v + "</b><em>" + (g ? "+" + g : "") + "</em></div>" +
         (B ? '<div class="tg">' + used + " / " + B + " TP planned" + (used >= B ? " ✓" : "") + "</div>" : ""); }).join("");
-    const sig = selP.player_id + "|" + c.at + "|" + JSON.stringify(Pl) + "|" + atEv.length + "|" + spl;
+    const sig = selP.player_id + "|" + c.at + "|" + JSON.stringify(Pl) + "|" + atEv.length + "|" + spl + "|" + [...atPins()].join(",");
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.innerHTML = '<div class="bg-h"><b>🎯 ' + esc(selP.name) + badges(team, selP, roster) + '</b><i>' + esc(selP.position || "bench") + '</i><button type="button" class="pinb" data-selpl="' + (spl === "board" ? "float" : "board") + '" title="' + (spl === "board" ? "Float this card (drag it anywhere)" : "Pin this card beside the scoreboard") + '">' + (spl === "board" ? "🪟" : "📌") + '</button><button type="button" class="x" title="Hide until you click another man">✕</button></div>' +
       '<div class="nums"><span><b>' + tp + "</b> TP left</span><span>" + (sp ? '<b class="r">−' + sp + "</b> spent" : "no TP spent yet") + "</span><span>" + (gsum ? '<b class="g">+' + gsum + "</b> gained" : "no gains yet") + "</span></div>" + '<div class="tpl">' + tpBar(tp) + "</div>" + rows +
-      '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + "</div>" +
+      '<div class="send"><span>Send to</span>' + ["BOX", "P", "REST", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].map((k) => '<button type="button" data-send="' + k + '" title="Move him to ' + AT_SPOTS[k][2].replace(/^\S+ /, "") + '">' + AT_SPOTS[k][2] + "</button>").join("") + '<button type="button" data-atpin title="' + (atPins().has(String(selP.player_id)) ? "Unpin him" : "Pin him: a magnet won't move him") + '"' + (atPins().has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + ">📌 " + (atPins().has(String(selP.player_id)) ? "Pinned" : "Pin") + "</button></div>" +
       '<div class="ft">Session since ' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + (low >= 0 ? " · amber = his weakest skill" : "") + "</div>";
     el.querySelector(".x").onclick = () => { AT.selHidden = selP.player_id; el.remove(); };
     el.querySelector("[data-selpl]").onclick = (e) => { e.stopPropagation(); try { localStorage.setItem(AT_SELPL, e.currentTarget.dataset.selpl); } catch (_) {} el.remove(); atRedraw(); };
     el.querySelectorAll("[data-send]").forEach((b) => (b.onclick = () => atSendTo(selP.name, b.dataset.send, selP.player_id)));
+    const pb = el.querySelector("[data-atpin]"); if (pb) pb.onclick = () => { el.dataset.sig = ""; atPinToggle(selP.player_id, selP.name); };
   }
   // 🧢 Side rails on the trainer: the black bars beside the field become controls. Left: your lineup (tap a man to
   // pick him up in the trainer). Right: the spots on the field (tap one to send the man you picked there), each with
@@ -3875,6 +3892,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       R.addEventListener("click", (e) => {
         const t = e.target.closest("[data-rtog]"); if (t) { try { localStorage.setItem(AT_RAILS, t.dataset.rtog); } catch (_) {} L.dataset.sig = ""; atRedraw(); return; }
         if (e.target.closest("[data-rall]")) { atRestAll(); return; }
+        if (e.target.closest("[data-rpin]")) { if (AT.railSel) atPinToggle(AT.railSel.player_id, AT.railSel.name); return; }
+        if (e.target.closest("[data-rpinx]")) { atPinClear(); return; }
         const b = e.target.closest("[data-rsend]"); if (!b) return;
         if (!AT.railSel) { atToast("Tap a man first (left rail, or on the field)."); return; }
         atSendTo(AT.railSel.name, b.dataset.rsend, AT.railSel.player_id);
@@ -3886,12 +3905,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     AT.railSel = selP || null;
     const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
-    const sig = [hidden, selP ? selP.player_id : "", roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(",")].join("|");
+    const pins = atPins(), sig = [hidden, selP ? selP.player_id : "", roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...pins].join(",")].join("|");
     if (L.dataset.sig !== sig) {
       L.dataset.sig = sig;
       const man = (p, n) => { const tp = Math.round(+p.tp || 0), b = S && S.base[p.player_id], sp = b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0;
         return '<button type="button" class="rm' + (selP && selP.player_id === p.player_id ? " sel" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="Pick up ' + esc(p.name) + ' in the trainer">' +
-          '<span class="no">' + (n || "") + '</span><span class="nm">' + esc(atShort(p.name)) + badges(team, p, roster) + '</span><span class="ps">' + esc(p.position || "") + '</span><span class="tp">' + tp + (sp ? '<i>−' + sp + "</i>" : "") + "</span></button>"; };
+          '<span class="no">' + (n || "") + '</span><span class="nm">' + (pins.has(String(p.player_id)) ? "📌 " : "") + esc(atShort(p.name)) + badges(team, p, roster) + '</span><span class="ps">' + esc(p.position || "") + '</span><span class="tp">' + tp + (sp ? '<i>−' + sp + "</i>" : "") + "</span></button>"; };
       L.innerHTML = hidden ? '<button type="button" class="rh" data-rtog="1" title="Show the side rails">🧢 ▸</button>' :
         '<div class="rt">🧢 Lineup <button type="button" data-rtog="0" title="Hide the side rails">✕</button></div>' + lineup.map((p, i) => man(p, i + 1)).join("") +
         (bench.length ? '<div class="rs">Bench</div>' + bench.map((p) => man(p, "")).join("") : "") + '<div class="rf">TP left · <i>−spent</i> this session</div>';
@@ -3899,7 +3918,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const spot = (k, label) => '<button type="button" class="rp' + (selP && selP.position === k ? " here" : "") + '" data-rsend="' + k + '" title="Send ' + (selP ? esc(selP.name) : "the man you picked") + " to " + label + '"><b>' + label + "</b><span>" + (at[k] ? esc(atShort(at[k].name)) : k === "BOX" ? "bats next" : k === "REST" ? "sit him out" : "open") + "</span></button>";
       R.innerHTML = hidden ? "" : '<div class="rt">📍 Send ' + (selP ? '<b>' + esc(atShort(selP.name)) + "</b>" : "to") + "</div>" + (selP ? "" : '<div class="rn">Tap a man on the left (or on the field) first.</div>') +
         spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") +
-        '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area"><b>😴 All</b><span>everyone rests</span></button>';
+        '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area (pinned men stay)"><b>😴 All</b><span>everyone rests</span></button>' +
+        (selP ? '<button type="button" class="rp" data-rpin="1" title="A pinned man stays put when you drop a magnet"' + (pins.has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + "><b>📌 " + (pins.has(String(selP.player_id)) ? "Pinned" : "Pin") + "</b><span>" + (pins.has(String(selP.player_id)) ? "tap to unpin" : "magnet-proof") + "</span></button>" : "") +
+        (pins.size ? '<button type="button" class="rp" data-rpinx="1" title="Unpin everyone"><b>📍 Clear</b><span>' + pins.size + " pinned</span></button>" : "");
       R.classList.toggle("nosel", !selP);
     }
     R.style.visibility = hidden ? "hidden" : "";
@@ -4095,6 +4116,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const k = a.dataset.tb;
         if (k === "fin") atWrapUp(team);
         else if (k === "restall") atRestAll();
+        else if (k === "pin" && AT.tbSel) { el.dataset.sig = ""; atPinToggle(AT.tbSel.player_id, AT.tbSel.name); }
+        else if (k === "pinx") { el.dataset.sig = ""; atPinClear(); }
         else if (k === "drop") { AT.tbDrop = !AT.tbDrop; el.dataset.sig = ""; atRedraw(); }
         else if (k === "ptag" && AT.tbSel) { ptagSet(team, AT.tbSel.player_id, +a.dataset.v); el.dataset.sig = ""; document.querySelectorAll("#sbx-dock,.sbx-rail,#sbx-selbug").forEach((x) => (x.dataset.sig = "")); atRedraw(); }
         else if (k === "hide") { try { localStorage.setItem(AT_TB, "0"); } catch (_) {} AT.tbDrop = false; tbRemove(); atRedraw(); }
@@ -4111,7 +4134,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tip = tbTip();
     let spent = 0, gains = 0;
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
-    const sig = [selP ? selP.player_id : "", c.at, atEv.length, srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(",")].join("|");
+    const sig = [selP ? selP.player_id : "", c.at, atEv.length, srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
     if (el.dataset.sig !== sig) {
       el.dataset.sig = sig;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
@@ -4153,7 +4176,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const A = '<div class="az"><div class="zh">📋 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
-        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (pinned men stay; Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        (selP ? '<button type="button" class="b' + (atPins().has(String(selP.player_id)) ? " on" : "") + '" data-tb="pin" title="A pinned man stays put when you drop a magnet (double-tap)">📌 ' + (atPins().has(String(selP.player_id)) ? "Pinned: " + esc(atShort(selP.name)) + " (tap to unpin)" : "Pin " + esc(atShort(selP.name)) + " (magnet-proof)") + "</button>" : '<div class="st" style="opacity:.75">📌 Pick a man to pin him (a magnet won\'t move him)</div>') +
+        (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster || roster, srt) + tbLists(team, roster, S);
       el.innerHTML = M + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
@@ -6394,7 +6419,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (shr) shr.onclick = async () => {
         if (shareState(id) === "shared") { shr.textContent = "✅ Everyone sees this logo"; return; }
         shr.disabled = true; shr.textContent = "Sending…";
-        try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "✅ Shared! Others see it within a few hours"; ctl.dataset.club = ""; }
+        try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "✅ Shared! Others see it within the hour"; ctl.dataset.club = ""; }
         catch (e) { shr.disabled = false; shr.textContent = "⚠️ " + e.message; }
       };
     }
@@ -6981,7 +7006,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         }
         continue;
       }
-      if (!m.open) continue;
+      if (!m.open) {
+        // ⏳ Drawn but not open yet (the first wave, or waiting on the clock): keep your card up, it's the moment that matters
+        const side = scr ? ((m.a.clubs || []).some((c) => has(c.id)) ? "A" : (m.z.clubs || []).some((c) => has(c.id)) ? "B" : "") : has(m.a.id) ? "A" : has(m.z.id) ? "B" : "";
+        if (!side) continue;
+        const me = side === "A" ? m.a : m.z, opp = side === "A" ? m.z : m.a, soon = D.start && D.start > Date.now();
+        out.push({ k: t.slug + ":" + m.id, scr, title: icon + " " + D.name + " · " + m.l, sub: "<b>" + esc(String(me.n).replace(/^Team /, "")) + "</b> vs " + esc(String(opp.n).replace(/^Team /, "")) + (!scr && opp.id ? " <code>" + esc(opp.id) + "</code>" : ""),
+          lines: [{ t: "⏳ Your match is set. It opens " + (soon ? "at <b>" + esc(liveWhen(D.start)) + "</b>" : "with the next wave" + (D.wave ? " (every " + D.wave + " minutes)" : "")) + ". Be ready!" }], url: url + (scr ? "#m=" + m.id : "") });
+        continue;
+      }
       const dl = m.dl ? " · play by <b>" + esc(liveWhen(m.dl)) + "</b>" : "";
       if (scr) {
         const A = m.a, B = m.z, side = (A.clubs || []).some((c) => has(c.id)) ? "A" : (B.clubs || []).some((c) => has(c.id)) ? "B" : "";
@@ -7331,7 +7364,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return '<button type="button" data-grp="' + g + '" title="' + (o ? "Hide your " + name + " cards" : "Show your " + name + " cards") + '" style="' + pill + ";background:" + (o ? bg : "#0b1220") + ";color:" + fg + ";border:1px solid " + bd + '">' + ico + " " + (lbl == null ? name + " " : lbl) + (o ? "▾" : badge(n, news(g))) + (g === "tour" ? suTag : "") + "</button>";
     };
     // sign-ups open: a little green ✍️ tag on the 🏆 chip (it stays three chips)
-    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;left:-6px;padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️ sign-ups</span>' : "";
+    const suTag = su ? '<span title="Tournament sign-ups are open" style="position:absolute;top:-9px;' + (MOBILE ? "right:-4px" : "left:-6px") + ';padding:2px 6px;border-radius:999px;background:#16a34a;color:#fff;font:800 10.5px/1.3 system-ui,sans-serif;box-shadow:0 0 0 2px #0b1220">✍️' + (MOBILE ? "" : " sign-ups") + '</span>' : "";
     // 🏆 with no tournament cards of yours: the chip just opens the Tournaments page
     const tourChip = by.tour.length ? chip("tour", "🏆", "Tournaments", "#7c2d12", "#fde68a", "#f59e0b", mob ? "" : undefined)
       : '<a data-home href="' + TOURNEY_HOME + '" target="_blank" rel="noopener" title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
@@ -8177,7 +8210,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else if (spot === "BOX" || spot === "DECK") xy = f.spotXY({ spot: "DECK", benchAt: -1 });
     else xy = f.spotXY({ spot, benchAt: -1 });
     if (!xy || !isFinite(xy.x)) return { ok: false, msg: "SmallBall has no " + spot + " spot here." };
-    f.hold(man); f.drop(man, xy.x, xy.y);
+    pinKit(); f.hold(man); f.drop(man, xy.x, xy.y);
     try { D.benchSwap(before); } catch (_) {}
     // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
     // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
@@ -8217,13 +8250,61 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       let el = TAGS.els.get(m.pid);
       if (!el) { el = document.createElement("i"); TAGS.els.set(m.pid, el); }
       if (!el.isConnected) TAGS.box.appendChild(el);
-      const txt = short(m.name); if (el.textContent !== txt) el.textContent = txt;
+      const txt = (pinSet().has(String(m.pid)) ? "📌 " : "") + short(m.name); if (el.textContent !== txt) el.textContent = txt;
       el.className = (m.sat ? "sat" : "") + (m.spot === "BENCH" ? " bn" : "") + (D.field.focus === m ? " fo" : "");
       el.style.left = x + "px"; el.style.top = y + "px"; seen.add(m.pid);
     }
     for (const [pid, el] of TAGS.els) if (!seen.has(pid)) el.remove();
   }
   requestAnimationFrame(tagFrame);
+  // 📌 Pins: a pinned man stays put when you drop a magnet (SmallBall's double-tap pulls everyone to one point).
+  // A magnet moves most of the field at once with nobody being dragged; when the kit sees that, it sets each pinned man
+  // back where he was, with the same pick-up-and-set-down as your own hands. Anything else that moves a pinned man
+  // (you dragging him or someone onto him, the kit's buttons, SmallBall rotating batters) is left alone.
+  // The pins are the kit's list in sessionStorage "sbx-at-pins" (player ids); they last for this tab.
+  const PIN = { raw: null, set: new Set(), rec: new Map(), hist: [], win: { held: false, kit: false }, act: 0, pend: 0, tries: [] };
+  const pinSet = () => { let r = ""; try { r = sessionStorage.getItem("sbx-at-pins") || ""; } catch (_) {} if (r !== PIN.raw) { PIN.raw = r; try { PIN.set = new Set((JSON.parse(r || "[]") || []).map(String)); } catch (_) { PIN.set = new Set(); } } return PIN.set; };
+  const pinKit = () => { PIN.win.kit = true; PIN.act = Date.now(); };
+  function pinBack(D, man, r) {
+    const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
+    let xy = null;
+    if (r.spot && !/^(REST|BENCH)$/.test(r.spot)) { try { xy = f.spotXY({ spot: r.spot, benchAt: -1 }); } catch (_) { xy = null; } }
+    if (!xy || !isFinite(xy.x)) xy = { x: r.x, y: r.y };
+    try { f.hold(man); f.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} D.dirty = true; } catch (_) {}
+  }
+  setInterval(() => {
+    const D = trainer(); if (!D || !D.field) { PIN.rec.clear(); PIN.hist = []; return; }
+    const f = D.field, now = Date.now(), pins = pinSet(), men = (f.men || []).filter((m) => !m.gone && isFinite(m.x));
+    if (f.held || D.drag) { PIN.act = now; if (f.held) PIN.win.held = true; }
+    for (const k of [...PIN.rec.keys()]) if (!pins.has(k)) PIN.rec.delete(k);
+    const snap = new Map(men.map((m) => [String(m.pid), { spot: m.spot, x: m.x, y: m.y }]));
+    PIN.hist.push({ t: now, snap }); while (PIN.hist.length > 6) PIN.hist.shift();
+    if (!pins.size) return;
+    // Mass move with nobody held: most men changed spot or moved since ~0.4 s ago = a magnet
+    const old = PIN.hist[0];
+    if (!PIN.pend && old && now - old.t >= 300 && !PIN.win.held && !PIN.win.kit && men.length >= 4) {
+      let moved = 0; for (const [k, a] of snap) { const b = old.snap.get(k); if (b && (a.spot !== b.spot || Math.hypot(a.x - b.x, a.y - b.y) > 20)) moved++; }
+      if (moved >= Math.max(3, Math.ceil(men.length * 0.5))) { PIN.pend = now; PIN.moved = [...snap.keys()].filter((k) => { const a = snap.get(k), b = old.snap.get(k); return b && (a.spot !== b.spot || Math.hypot(a.x - b.x, a.y - b.y) > 20); }); }
+    }
+    if (PIN.pend) {
+      if (now - PIN.pend < 650) return;   // let the pull finish
+      PIN.pend = 0; PIN.tries = PIN.tries.filter((t) => now - t < 10000);
+      // A magnet leaves everyone it pulled bunched up where you tapped (fielders chasing a ball don't bunch up)
+      const pts = (PIN.moved || []).filter((k) => !pins.has(k)).map((k) => snap.get(k)).filter(Boolean);
+      const cx = pts.reduce((a, q) => a + q.x, 0) / (pts.length || 1), cy = pts.reduce((a, q) => a + q.y, 0) / (pts.length || 1);
+      const bunched = pts.length >= 2 && pts.filter((q) => Math.hypot(q.x - cx, q.y - cy) <= 45).length >= pts.length * 0.6;
+      if (bunched && PIN.tries.length < 3) { PIN.tries.push(now); pinKit();
+        for (const m of men) { const r = PIN.rec.get(String(m.pid)); if (r && (m.spot !== r.spot || Math.hypot(m.x - r.x, m.y - r.y) > 20)) pinBack(D, m, r); } }
+      return;
+    }
+    // Calm: where each pinned man stands now is where he belongs (after your drags, the kit's moves, batter rotation)
+    if (now - PIN.act > 500) {
+      if (PIN.win.held || PIN.win.kit) PIN.hist = [{ t: now, snap }];   // start fresh after your moves and the kit's
+      PIN.win = { held: false, kit: false };
+      for (const m of men) { const k = String(m.pid); if (!pins.has(k)) continue; const r = PIN.rec.get(k);
+        if (!r || r.spot !== m.spot) PIN.rec.set(k, { spot: m.spot, x: m.x, y: m.y }); }
+    }
+  }, 100);
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
@@ -8241,7 +8322,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
         else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
         else {
-          const men = (D.field.men || []).filter((m) => !m.gone && !m.sat);
+          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && !pins.has(String(m.pid))); pinKit();
           let n = 0, i = 0;
           for (const man of men) {
             const before = new Map(D.field.men.map((a) => [a.pid, a.spot]));
@@ -8250,8 +8331,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
             if (man.sat) n++;
           }
           D.dirty = true;
-          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length;
-          out = { ok: n > 0 || !men.length, n, left, msg: men.length ? "" : "Everyone's already resting." };
+          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && pins.has(String(m.pid))).length;
+          out = { ok: n > 0 || !men.length, n, left, pinned, msg: men.length ? "" : pinned ? "Everyone's resting except your 📌 pinned men." : "Everyone's already resting." };
         }
       } else if (d.sbxAt === "send" || d.sbxAt === "focus") {
         const D = trainer();

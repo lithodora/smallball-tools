@@ -2,17 +2,19 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.70.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.70.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.70.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.71.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.71.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.71.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.85 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.59 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.62 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 · Club Kit 1.71.4 · Tournament Central v2.95 · Hold the Hill 3.62
 
 - 📱 **Phone cleanup (1.71.4):** the 🧢 Clubs button moves up out of the way when a Hill or tournament card is open, the ✍️ sign-ups tag no longer hangs off the right edge, pages scroll clear of the buttons at the bottom, and the trainer no longer shows an empty Clubs panel.
 
