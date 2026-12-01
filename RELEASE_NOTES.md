@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Asst. Trainer on phones is all one panel (1.71.5):** right under the field, with your ticket inventory below it. Nothing floats over the trainer anymore: the man you tap shows as a card at the top of the panel, with bigger Send to buttons.
+- 🎯 **Focus mode for the trainer on phones (1.71.5):** tap **🎯 Focus** on the Asst. Trainer panel and everything else steps aside (menus, chips, inventory): just the field and the panel, like a training app. **✕ Exit focus** brings it all back.
+
 ## December 1, 2026 · Club Kit 1.71.4 · Tournament Central v2.95 · Hold the Hill 3.62
 
 - 📱 **Phone cleanup (1.71.4):** the 🧢 Clubs button moves up out of the way when a Hill or tournament card is open, the ✍️ sign-ups tag no longer hangs off the right edge, pages scroll clear of the buttons at the bottom, and the trainer no longer shows an empty Clubs panel.
