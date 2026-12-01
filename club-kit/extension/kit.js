@@ -658,7 +658,9 @@
       html.sbx-m .gp-me b { font-size: 16px !important; }
       html.sbx-m .gp-rec { padding: 4px 10px !important; }
       html.sbx-m .gp-rec b { font-size: 20px !important; line-height: 1.1 !important; }
-      html.sbx-m .gp-acts { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px !important; }
+      html.sbx-m .gp { grid-template-columns: minmax(0, 1fr) !important; }
+      html.sbx-m .gp-main, html.sbx-m .gp > * { min-width: 0 !important; max-width: 100%; }
+      html.sbx-m .gp-acts { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px !important; }
       html.sbx-m .gp-act { position: relative; min-height: 0 !important; height: auto !important; padding: 10px 11px !important; display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: flex-start !important; gap: 2px !important; text-align: left !important; overflow: hidden; }
       html.sbx-m .gp-act.quick { grid-column: 1 / -1; }
       html.sbx-m .gp-act .gp-art { position: absolute !important; right: 8px; top: 8px; margin: 0 !important; transform: scale(.62); transform-origin: top right; opacity: .9; pointer-events: none; }
