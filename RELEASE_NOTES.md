@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.85.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.85.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.85.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.85.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.85.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.85.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 · Club Kit 1.85.3
+- 🆕 **New clubs live in the Team Explorer only:** the newest-club pill beside the season countdown is gone; the 🔭 Team Explorer's New clubs today strip stays. (Club Kit 1.85.3)
 
 ## December 1, 2026 · Club Kit 1.85.2
 - 🔧 **Trainer buttons stay put:** since Speed went public, Speed, Keep Player at Pitcher and 🎮 Fun mode were being shuffled back and forth several times a second behind the scenes, so a click could land on a moving button. They now each keep one spot. (Club Kit 1.85.2)
