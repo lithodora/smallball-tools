@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.72.0";   // filled in by the build
+  const KIT_VERSION = "1.72.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -644,6 +644,7 @@
       html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 6px 10px !important; font-size: 11px !important; }
       html.sbx-m table.sbx-gtab td:nth-child(n+6) { grid-column: 1 / -1; }
       /* 📱 Squad: player cards */
+      html.sbx-pc-on main .scroll:has(> table.squad), html.sbx-pc-on main table.squad { display: none !important; }
       #sbx-pc-bar { display: flex; gap: 6px; margin: 6px 0 8px; }
       #sbx-pc-bar button { flex: 1; border: 1px solid var(--line, #334155); background: var(--panel, #0f172a); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 10px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; }
       #sbx-pc-bar button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
@@ -1030,7 +1031,9 @@
     let ctl = document.getElementById("sbx-lb-ctl");
     const n = bar ? bar.querySelectorAll(".lb-row").length : 0;
     if (!bar || !n) { ctl?.remove(); bar?.classList.remove("sbx-lb-row", "sbx-lb-hide"); return; }
-    let mode = "stack"; try { mode = localStorage.getItem(LB_KEY) || (MOBILE ? "row" : "stack"); } catch (_) {}
+    // 📱 phones start with the live games (and their scores) folded away; switched once for phones that already had a choice
+    if (MOBILE) { try { if (!localStorage.getItem("sbx-livebar-m2")) { localStorage.setItem("sbx-livebar-m2", "1"); localStorage.setItem(LB_KEY, "hide"); } } catch (_) {} }
+    let mode = "stack"; try { mode = localStorage.getItem(LB_KEY) || (MOBILE ? "hide" : "stack"); } catch (_) {}
     bar.classList.toggle("sbx-lb-row", mode === "row"); bar.classList.toggle("sbx-lb-hide", mode === "hide");
     if (!ctl || ctl.nextElementSibling !== bar) {
       ctl?.remove();
@@ -6301,17 +6304,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function playerCards(t) {
     const host = t.closest(".scroll") || t, want = MOBILE && (() => { try { return localStorage.getItem(PC_KEY) !== "0"; } catch (_) { return true; } })();
     let bar = document.getElementById("sbx-pc-bar"), box = document.getElementById("sbx-pcards");
-    if (!MOBILE) { bar?.remove(); box?.remove(); host.style.display = ""; return; }
-    if (!bar || bar.nextElementSibling !== host) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-pc-bar"; host.insertAdjacentElement("beforebegin", bar); }
+    const H = document.documentElement;
+    if (!MOBILE) { bar?.remove(); box?.remove(); H.classList.remove("sbx-pc-on"); return; }
+    if (!bar || !bar.isConnected) { bar = document.createElement("div"); bar.id = "sbx-pc-bar"; host.insertAdjacentElement("beforebegin", bar); }
     const bh = '<button type="button" data-pcm="1" class="' + (want ? "on" : "") + '">🃏 Cards</button><button type="button" data-pcm="0" class="' + (want ? "" : "on") + '">📋 Table</button>';
     if (bar.dataset.h !== bh) { bar.dataset.h = bh; bar.innerHTML = bh; bar.querySelectorAll("[data-pcm]").forEach((b) => (b.onclick = () => { try { localStorage.setItem(PC_KEY, b.dataset.pcm); } catch (_) {} box && (box.dataset.sig = ""); playerCards(t); })); }
-    if (!want) { box?.remove(); host.style.display = ""; return; }
+    H.classList.toggle("sbx-pc-on", !!want);
+    if (!want) { box?.remove(); return; }
     const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
     const ix = (h) => heads.indexOf(h), rows = Array.from(t.querySelectorAll("tbody tr.man"));
     if (!rows.length) return;
     const sig = heads.join("|") + "#" + rows.map((r) => r.textContent).join("|");
-    if (!box || box.previousElementSibling !== host) { box?.remove(); box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
-    host.style.display = "none";
+    if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
     if (box.dataset.sig === sig) return; box.dataset.sig = sig;
     const cell = (r, h) => { const i = ix(h); return i >= 0 ? r.children[i] : null; }, txt = (r, h) => { const c = cell(r, h); return c ? c.textContent.trim() : ""; };
     const SK = [["P", "Pitch"], ["C", "Catch"], ["T", "Throw"], ["R", "Run"], ["BS", "Bat skill"], ["BP", "Power"], ["BC", "Contact"]];
@@ -6332,6 +6336,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📱 Phone: the recent games table becomes one tidy line per game (result, opponent, when; tags and buttons under it)
   function phoneTables() {
     if (!MOBILE) return;
+    if (!document.querySelector("main table.squad")) document.documentElement.classList.remove("sbx-pc-on");
     document.querySelectorAll("main table:not(.sbx-gtab-chk)").forEach((t) => {
       t.classList.add("sbx-gtab-chk");
       const h = Array.from(t.querySelectorAll("thead th")).map((th) => th.textContent.trim());
@@ -8563,14 +8568,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const row = el.lastElementChild; if (!row) return;
     const dk = document.getElementById("sbx-mdock");
     if (dk) row.insertAdjacentHTML("afterbegin", '<button type="button" data-clubs title="Your clubs">🧢</button>');
+    row.insertAdjacentHTML("beforeend", '<button type="button" data-sbxset title="Club Kit settings">⚙️</button>');   // ⚙️ Settings always one tap away on a phone
     const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
-      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
+      const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
       const on = b.hasAttribute("data-clubs") ? dk && dk.classList.contains("open") : /▾/.test(b.textContent);
       b.classList.add("sbx-tab"); b.classList.toggle("on", !!on);
       b.innerHTML = '<span class="ti">' + ico + '</span><span class="tl">' + lbl + "</span>" + (bd ? '<span class="tb' + (/fde047|253, 224, 71/.test(bd.getAttribute("style")) ? " new" : "") + '">' + esc(bd.textContent) + "</span>" : "") + (su ? '<span class="su" title="Sign-ups open">✍️</span>' : "");
     });
+    const sb = row.querySelector("[data-sbxset]"); if (sb) sb.onclick = (e) => { e.stopPropagation(); openSettings(); };
     const cb = row.querySelector("[data-clubs]");
     if (cb) cb.onclick = (e) => { e.stopPropagation(); const o = !dk.classList.contains("open"); try { localStorage.setItem(MDOCK_KEY, o ? "1" : "0"); } catch (_) {} dk.classList.toggle("open", o); cb.classList.toggle("on", o); };
     document.documentElement.classList.add("sbx-appbar");

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.72.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.72.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.72.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.72.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.72.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.72.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,8 +14,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 1, 2026 (late night) · Club Kit 1.72.1
+
 - 📱 **Phones: live game scores start hidden (1.72.1).** The live games bar folds away behind "● N live games · show", so no scores pop up unless you tap it.
 - 📱 Fixed: the squad on team pages no longer flips between player cards and the table while SmallBall updates it.
+- 📱 **⚙️ Settings tab** in the phone app bar, so the Club Kit settings (and 🎨 Colors) are one tap away.
 
 - 💰 **Hold the Hill 3.63:** a Bounty Hunter that topples an Ace's Revenge reign now counts the reign the Ace came back from too, so a take-back pays the real bounty. Jwizz gets the rest of his.
 
