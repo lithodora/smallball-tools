@@ -226,7 +226,7 @@
     };
     P.setResting = function (on, ...more) {
       if (!on && this.resting && krOn()) {
-        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
+        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && !(m.spot === "P" && typeof kpOn === "function" && kpOn()) && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
       }
       return setRest.call(this, on, ...more);
     };
@@ -307,6 +307,42 @@
     bgTimer(v === "true");
   }
   setInterval(() => { try { bgButton(); bgTick(); } catch (_) {} }, 1000);
+  // ⚾ Keep Player at Pitcher (a switch beside the other trainer buttons, off to start): SmallBall sends a man with no
+  // TP to the rest area whenever its team rest is on (OUT OF TP, which starts when the batter and catcher run dry too),
+  // so a no-TP pitcher kept for batting practice walked off. With this on, whoever is on the mound skips SmallBall's
+  // rest calls (and the kit's keep-tired-men-resting) and keeps throwing. Dragging or sending him off still works.
+  const KP = { key: "sbx-keepp" };
+  const kpShown = () => { try { return localStorage.getItem("sbx-keepp-btn") !== "0"; } catch (_) { return true; } };
+  const kpOn = () => { try { return kpShown() && localStorage.getItem(KP.key) === "1"; } catch (_) { return false; } };
+  function kpHook(f) {
+    const P = f && Object.getPrototypeOf(f);
+    if (!P || P.__sbxKeepP || typeof P.shouldRest !== "function") return;
+    P.__sbxKeepP = true;
+    const should = P.shouldRest;
+    P.shouldRest = function (m, ...more) {
+      if (m && m.spot === "P" && !m.sat && kpOn()) return false;
+      return should.call(this, m, ...more);
+    };
+  }
+  function kpButton() {
+    const have = document.getElementById("sbx-keepp");
+    if (!kpShown()) { if (have) have.remove(); return; }
+    const after = document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    if (!after || !after.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-keepp"; b.type = "button"; b.textContent = "Keep Player at Pitcher";
+      b.addEventListener("click", () => { try { localStorage.setItem(KP.key, kpOn() ? "0" : "1"); } catch (_) {} kpButton(); });
+    }
+    if (b.previousElementSibling !== after) after.insertAdjacentElement("afterend", b);
+    const v = String(kpOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Keep Player at Pitcher is ON: whoever is on the mound stays there and keeps throwing, even with no TP, when the team goes to rest. Drag or send him off yourself. Click to turn it off."
+        : "Keep Player at Pitcher is off: a pitcher with no TP walks to the rest area when SmallBall rests the team (OUT OF TP). Click to keep him on the mound throwing batting practice.";
+    }
+  }
+  setInterval(() => { try { const D = trainer(); if (D) kpHook(D.field); kpButton(); } catch (_) {} }, 500);
   document.addEventListener("visibilitychange", () => { try { bgTick(); bgButton(); } catch (_) {} });
   // ⏸ One trainer per club (⚙ "onetab", on to start): if the same club's trainer is open in two tabs, only one of them
   // trains, so a club can't train twice at once. The tab that was there first keeps going; the newer one pauses (the
