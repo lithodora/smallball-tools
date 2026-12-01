@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.76.2
+// @version      1.77.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.76.2";   // filled in by the build
+  const KIT_VERSION = "1.77.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -165,13 +165,13 @@ const SBX_TABLET = true;
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1841,7 +1841,7 @@ const SBX_TABLET = true;
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
-    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
+    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
@@ -2006,6 +2006,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.77.0", d: "Dec 1", items: ["🚫 <b>Don't Chase Balls</b> in the trainer: a new button beside SmallBall's A-Bat and Field Balls. Turn it on and nobody runs after a batted ball (not even the pitcher); the ball goes straight back to the mound, so your men save the fitness that chasing spends on Running and Glove reps. Your Field Balls, fungoes and catch play aren't touched. Hide the button from ⚙ → 🏋️ Training."] },
     { v: "1.76.2", d: "Dec 1", items: ["📱 Updating on a phone or iPad is easier: the ⬆️ banner's Update button opens a 3-step page (slipnsliders.github.io/smallball-tools/update/) instead of a page of code. The phone and iPad editions are now built from the same code as the computer kit, so they get every fix at the same time."], mob: ["⬆️ Updating is easier: the Update button on the ⬆️ banner now opens a 3-step page instead of a page of code.", "📱 The iPhone and iPad editions are now built together from the same code as the computer kit, so every fix reaches both at the same time. This one brings them fully up to date."] },
     { v: "1.76.0", d: "Dec 1", mob: [], items: [
       "🔊 <b>SmallBall Audio</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick <b>Custom mix</b> to set the game's own volume and the <b>Crowd ambience</b> (the steady crowd whoosh, the murmur and the cheers and groans, 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound now starts with the page instead of waiting for your first click. <b>Original</b>, the default, leaves the game's sound exactly as it is.",
@@ -9662,6 +9663,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => document.documentElement.classList.toggle("sbx-gc", (MOBILE || TABLET) && on("sqcards")));
       // 🏷️ the trainer's name tags read this switch (the helper inside the trainer page draws them)
       safe(() => { const v = on("tnames") ? "1" : "0"; if (localStorage.getItem("sbx-tnames") !== v) localStorage.setItem("sbx-tnames", v); });
+      // 🚫 Don't Chase Balls: this ⚙ switch shows or hides the trainer button (the button itself turns the drill rule on and off)
+      safe(() => { const v = on("nochase") ? "1" : "0"; if (localStorage.getItem("sbx-nochase-btn") !== v) localStorage.setItem("sbx-nochase-btn", v); });
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
@@ -10468,6 +10471,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 // trainer you're using). The kit's buttons do exactly what your own drag-and-drop does, through the trainer's own
 // calls: pick a man up and set him down on a spot (SmallBall then swaps, rests or puts him on deck by its own rules),
 // or select him. It only acts when you press a kit button; it never plays, trains or saves anything by itself.
+// The one switch that changes the drill itself is 🚫 Don't Chase Balls (below), and only when you turn it on.
 (() => {
   const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   const REST = { x: 160, y: 60 };   // inside SmallBall's rest area (foul ground past first base)
@@ -10580,6 +10584,71 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         if (!r || r.spot !== m.spot) PIN.rec.set(k, { spot: m.spot, x: m.x, y: m.y }); }
     }
   }, 100);
+  // 🚫 Don't Chase Balls: a switch beside SmallBall's A-Bat and Field Balls buttons. With it on, nobody runs after a
+  // batted ball: whoever SmallBall sends after it is called back to his spot, and the ball goes straight back to the
+  // pitcher, the same way SmallBall hands back a dead ball. The men skip the Running and Glove reps (and the fitness)
+  // that chasing costs. Only batting-practice balls: your Field Balls, fungoes, throws and catch play are left alone.
+  // You turn it on yourself; it's saved in localStorage "sbx-nochase" ("1" = on). The ⚙ switch "nochase" can hide it.
+  const NC = { key: "sbx-nochase" };
+  const ncShown = () => { try { return localStorage.getItem("sbx-nochase-btn") !== "0"; } catch (_) { return true; } };
+  const ncOn = () => { try { return ncShown() && localStorage.getItem(NC.key) === "1"; } catch (_) { return false; } };
+  function ncCallOff(f, b) {
+    const c = b.chaser; if (!c) return;
+    b.chaser = null;
+    if (c.doing && c.doing.kind === "move" && c.doing.then === "field") { try { f.goHome(c, false, "Don't Chase Balls is on"); } catch (_) {} }
+  }
+  function ncToMound(f, b) {
+    ncCallOff(f, b);
+    let p = null; try { p = f.at("P"); } catch (_) {}
+    const ok = p && p !== f.held && !p.sat && !p.gone && f.work(p) && p.doing && p.doing.kind !== "magnet" && f.balls.filter((x) => x.holder === p).length < 2;
+    if (ok) { b.loose = null; b.looseAt = undefined; b.holder = p; b.at = { x: p.x, y: p.y, z: 4 }; return true; }
+    try { return !!f.teleport(b); } catch (_) { return false; }   // no pitcher free: SmallBall's own dead-ball hand-off
+  }
+  function ncHook(f) {
+    const P = f && Object.getPrototypeOf(f);
+    if (!P || P.__sbxNoChase || typeof P.stepBall !== "function" || typeof P.hitBall !== "function") return;
+    P.__sbxNoChase = true;
+    const step = P.stepBall, hit = P.hitBall;
+    P.hitBall = function (b, ...more) {
+      const was = new Map((this.men || []).map((m) => [m, m.doing]));
+      const r = hit.call(this, b, ...more);
+      if (b && b.kind === "bp" && ncOn()) {
+        try {
+          ncCallOff(this, b);
+          // a homer sends an outfielder to the track without tying him to the ball, so call back anyone the hit sent running
+          for (const m of this.men || []) if (m.doing !== was.get(m) && m.doing && m.doing.kind === "move" && m.doing.then === "field") this.goHome(m, false, "Don't Chase Balls is on");
+        } catch (_) {}
+      }
+      return r;
+    };
+    P.stepBall = function (b, ...more) {
+      if (b && b.kind === "bp" && !b.lent && !b.coach && !b.extra && !b.holder && ncOn()) {
+        try {
+          if (b.flight && !b.flight.catcher && b.chaser) ncCallOff(this, b);
+          if (b.loose && !b.flight) { ncToMound(this, b); return; }   // nobody goes after it, either way
+        } catch (_) {}
+      }
+      return step.call(this, b, ...more);
+    };
+  }
+  function ncButton() {
+    const fb = document.getElementById("pr-fb"), have = document.getElementById("sbx-nochase");
+    if (!ncShown()) { if (have) have.remove(); return; }
+    if (!fb || !fb.parentElement) return;
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-nochase"; b.type = "button"; b.textContent = "Don't Chase Balls";
+      b.addEventListener("click", () => { try { localStorage.setItem(NC.key, ncOn() ? "0" : "1"); } catch (_) {} ncButton(); });
+      fb.insertAdjacentElement("afterend", b);
+    }
+    const v = String(ncOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Don't Chase Balls is ON: nobody runs after a batted ball; it goes straight back to the pitcher (no Running or Glove reps from chasing). Click to let them chase again."
+        : "Don't Chase Balls is off: the nearest man runs after each batted ball (Running and Glove reps). Click to keep everyone at his spot and send the ball back to the pitcher.";
+    }
+  }
+  setInterval(() => { try { const D = trainer(); if (D) ncHook(D.field); ncButton(); } catch (_) {} }, 500);
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
