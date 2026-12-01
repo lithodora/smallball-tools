@@ -174,6 +174,54 @@ const busGain = (p) => p.evaluate(() => +[...window.__sbxAudioDebug.live].pop().
   await p.close();
 }
 
+// 10. Temporary crowd diagnostics: each kind of crowd sound on its own level
+{
+  const D = (diag, on = true) => ({ mode: "custom", game: 100, crowd: 100, duck: true, diagOn: on, diag });
+  const p = await open(D({}));
+  const st0 = await status(p);
+  ok(st0.diag && st0.diag.reverbSends === 2, "Diagnostics: both crowd buses' reverb sends found (near and far)", st0.diag);
+  await p.evaluate(() => { window.__fx.quiet = true; }); await p.waitForTimeout(100);
+  await p.evaluate(() => document.dispatchEvent(new CustomEvent("sbx-audio-ask")));
+  const c0 = (await status(p)).diag.counts;
+  await p.evaluate(() => { const f = window.__fx; f.voice(); f.chorus(); f.boo(); f.clap(); f.whistle(); f.chant(); f.ump(); f.bat(); f.mystery(); });
+  await p.evaluate(() => document.dispatchEvent(new CustomEvent("sbx-audio-ask")));
+  const c1 = (await status(p)).diag.counts, c = {}; for (const k of Object.keys(c1)) c[k] = c1[k] - (c0[k] || 0);
+  ok(c.voices === 1 && c.react === 2 && c.boos === 1 && c.claps === 1 && c.whistles === 1 && c.chants === 2 && c.fx === 2 && c.untagged === 1,
+    "Diagnostics: sounds sorted by the player method that made them (chorus → reactions, chant claps → chants, LFO skipped, unknown left alone)", c);
+  await set(p, D({ bed: 0, hiss: 0, voices: 0, react: 50, reverb: 0, fx: 0 })); await p.waitForTimeout(2200);
+  const g = await p.evaluate(() => { const st = [...window.__sbxAudioDebug.live].pop(); const r = (x) => +x.toFixed(3);
+    return { bed: st.beds.map((b) => r(b.gain.value)), hiss: st.hissG.map((h) => r(h.gain.value)), rev: r(st.revG.gain.value), voices: st.live.voices.map((x) => r(x.gain.value)), react: st.live.react.map((x) => r(x.gain.value)), boos: st.live.boos.map((x) => r(x.gain.value)), fx: st.live.fx.map((x) => r(x.gain.value)) }; });
+  ok(g.bed.every((x) => x === 0) && g.hiss.every((x) => x === 0) && g.rev === 0 && g.voices.every((x) => x === 0) && g.react.every((x) => x === 0.25) && g.boos.every((x) => x === 1) && g.fx.every((x) => x === 0),
+    "Diagnostics: bed, hiss, reverb, murmur, reactions and effects follow their own levels; boos stay at 100%", g);
+  // with murmur at 0, new murmur adds nothing to the far bus (bed already at 0)
+  const far0 = await p.evaluate(async () => { const f = window.__fx, a = f.tapFar, b = new Float32Array(2048); let m = 0; for (let i = 0; i < 12; i++) { f.voice(); await new Promise((r) => setTimeout(r, 40)); a.getFloatTimeDomainData(b); for (const x of b) m = Math.max(m, Math.abs(x)); } return m; });
+  const farBoo = await p.evaluate(async () => { const f = window.__fx, a = f.tapFar, b = new Float32Array(2048); let m = 0; for (let i = 0; i < 12; i++) { f.boo(); await new Promise((r) => setTimeout(r, 40)); a.getFloatTimeDomainData(b); for (const x of b) m = Math.max(m, Math.abs(x)); } return m; });
+  ok(far0 < 1e-4 && farBoo > 0.01, "Diagnostics: murmur at 0 is silent on the crowd bus, boos at 100% still sound", { far0, farBoo });
+  const rev = await level(p, "tapRev", 800);
+  ok(rev.max < -100, "Diagnostics: crowd reverb 0 → nothing reaches the reverb", rev);
+  await set(p, D({ bed: 0, hiss: 0, voices: 0, react: 50, reverb: 0, fx: 0 }, false)); await p.waitForTimeout(1500);
+  const off = await p.evaluate(() => { const st = [...window.__sbxAudioDebug.live].pop(); return [...st.beds, ...st.hissG, st.revG, ...Object.values(st.live).flat()].every((x) => x.gain.value > 0.99); });
+  ok(off, "Diagnostics off: every part back at 100%");
+  const before = (await status(p)).diag.counts.voices;
+  await p.evaluate(() => window.__fx.voice());
+  ok((await status(p)).diag.counts.voices === before, "Diagnostics off: new sounds aren't wrapped at all");
+  await p.evaluate(() => { const f = window.__fx; f.rebuild(); }); await p.waitForTimeout(300);
+  ok((await status(p)).diag.reverbSends === 2, "Diagnostics: reverb sends found again after a rebuild");
+  // the settings panel: Solo
+  await set(p, D({})); await p.evaluate(() => localStorage.setItem("sbx-audio", JSON.stringify({ mode: "custom", game: 100, crowd: 100, duck: true, diagOn: true, diag: {} })));
+  await p.evaluate(() => { const d = document.createElement("div"); d.id = "sbx-set"; d.innerHTML = '<div data-sbx-audio></div>'; document.body.appendChild(d); document.dispatchEvent(new CustomEvent("sbx-audio-settings")); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => document.querySelector('[data-sbx-audio] [data-solo="hiss"]').click()); await p.waitForTimeout(2200);
+  const solo = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem("sbx-audio")); const st = [...window.__sbxAudioDebug.live].pop(); return { diag: s.diag, crowd: s.crowd, hiss: +st.hissG[0].gain.value.toFixed(3), bed: +st.beds[0].gain.value.toFixed(3), rev: +st.revG.gain.value.toFixed(3), rows: document.querySelectorAll("[data-sbx-audio] input[data-d]").length, count: document.querySelector("[data-sbx-audio] [data-dcount]").textContent }; });
+  ok(solo.rows === 10 && solo.diag.hiss === 100 && solo.diag.bed === 0 && solo.diag.voices === 0 && solo.diag.reverb == null && solo.crowd === 100 && solo.hiss === 1 && solo.bed === 0 && solo.rev === 1,
+    "Settings: Solo keeps one part at 100%, the others at 0, leaves the reverb and the real Crowd noise setting alone", solo);
+  ok(/reverb links found 2/.test(solo.count), "Settings: the panel shows what's been heard", solo.count);
+  await p.evaluate(() => document.querySelector('[data-sbx-audio] [data-act="diag-all"]').click()); await p.waitForTimeout(1500);
+  const all = await p.evaluate(() => { const st = [...window.__sbxAudioDebug.live].pop(); return { d: JSON.parse(localStorage.getItem("sbx-audio")).diag, bed: +st.beds[0].gain.value.toFixed(3) }; });
+  ok(Object.keys(all.d).length === 0 && all.bed > 0.99, "Settings: All diagnostics to 100%", all);
+  await p.close();
+}
+
 ok(!errors.length, "No page errors", errors);
 console.log(`\n${pass} passed, ${fail} failed`);
 await ctx.close();

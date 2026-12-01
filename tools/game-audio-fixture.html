@@ -32,13 +32,15 @@
       const rev = t.createConvolver(); rev.buffer = this.buf(1, (L) => { for (let i = 0; i < L.length; i++) L[i] = (Math.random() * 2 - 1) * Math.exp(-6 * i / L.length); });
       this.revIn = t.createGain(); this.wet = t.createGain(); this.wet.gain.value = .6; this.revIn.connect(rev); rev.connect(this.wet); this.wet.connect(s);
       const gate = () => { const g = t.createGain(); g.gain.value = 1; this.gates.push(g); return g; };
-      this.near = t.createGain(); const l = gate(); this.near.connect(l); l.connect(s);
+      this.near = t.createGain(); const l = gate(); this.near.connect(l); l.connect(s); const c = t.createGain(); c.gain.value = .35; l.connect(c); c.connect(this.revIn);
       this.far = t.createGain(); const u = gate(), h = t.createBiquadFilter(); h.type = "lowpass"; h.frequency.value = 2800; const d = t.createGain(); d.gain.value = .55; this.far.connect(u).connect(h); h.connect(d).connect(s); h.connect(this.revIn);
       this.organIn = t.createGain(); const m = gate(); const osc = t.createOscillator(); osc.frequency.value = 5.8; const og = t.createGain(); og.gain.value = .15; osc.connect(og).connect(this.organIn.gain); osc.start(); this.organIn.connect(m).connect(s);
       this.sfx = t.createGain(); this.sfx.gain.value = .9; this.sfx.connect(s);
-      // test taps (the real player has none): crowd buses and effects bus, before the compressor
+      // test taps (the real player has none): crowd buses, effects bus and the reverb input, before the compressor
       this.tapFar = t.createAnalyser(); this.tapFar.fftSize = 2048; this.far.connect(this.tapFar);
       this.tapSfx = t.createAnalyser(); this.tapSfx.fftSize = 2048; this.sfx.connect(this.tapSfx);
+      this.tapNear = t.createAnalyser(); this.tapNear.fftSize = 2048; this.near.connect(this.tapNear);
+      this.tapRev = t.createAnalyser(); this.tapRev.fftSize = 2048; this.revIn.connect(this.tapRev);
       const bedBuf = (b) => (V === "nobed" ? this.white : b);
       [[this.brown, "lowpass", 420, .7], [this.pink, "bandpass", 850, .6], [this.pink, "bandpass", 1700, .9]].forEach(([L, N, q, z], i) => {
         const Z = t.createBufferSource(); Z.buffer = bedBuf(L); Z.loop = V !== "nobed";
@@ -66,6 +68,7 @@
       if (this.quiet) return;
       if (this.n % 40 === 0) this.bat();
       if (this.n % 8 === 0) this.voice();
+      if (this.n % 200 === 0) this.chorus();
     }
     shot(dest, len, gain, loop) {
       const t = this.ctx, n = t.currentTime + .01, s = t.createBufferSource(); s.buffer = this.white; s.loop = !!loop;
@@ -75,6 +78,14 @@
     }
     bat() { this.shot(this.sfx, .12, .9); }
     voice() { this.shot(this.far, .3, .4); }
+    // the player's crowd sounds, named as its own class methods are (diagnostics tag sounds by these names)
+    chorus() { this.voice(); this.voice(); }
+    boo() { this.voice(); }
+    clap() { this.shot(this.near, .05, .6); }
+    whistle() { this.shot(this.near, .4, .2); }
+    chant() { const t = this.ctx, o = t.createOscillator(); o.type = "sawtooth"; o.frequency.value = 200; const lfo = t.createOscillator(); lfo.frequency.value = 5; const lg = t.createGain(); lg.gain.value = 3; lfo.connect(lg).connect(o.frequency); const g = t.createGain(); g.gain.value = .1; o.connect(g).connect(this.far); o.start(); lfo.start(); o.stop(t.currentTime + .5); lfo.stop(t.currentTime + .5); this.clap(); }
+    ump() { this.shot(this.sfx, .3, .5); }
+    mystery() { this.shot(this.far, .2, .3); }
     whoosh() { this.shot(this.sfx, .4, .3, true); }
     newGame() { this.whoosh(); }
     rebuild() { try { this.ctx.close(); } catch (_) {} this.ctx = null; this.build(window.AudioContext); this.ctx.resume().catch(() => {}); }

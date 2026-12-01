@@ -13,7 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume, turn down the steady crowd whoosh (0 switches it off while the bat, mitt, umpire, cheers, chants and organ stay), and lower the game while SmallBall Radio is talking. **Original**, the default, leaves the game's sound exactly as it is. (Club Kit 1.61.0)
+- 🔊 **SmallBall Audio:** ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick **Custom mix** to set the game's own volume, turn down the steady crowd whoosh (0 switches it off while the bat, mitt, umpire, cheers, chants and organ stay), and lower the game while SmallBall Radio is talking. **Original**, the default, leaves the game's sound exactly as it is. A temporary 🔬 **Crowd diagnostics** panel (Custom mix only) gives each part of the crowd its own level and Solo button for listening tests. (Club Kit 1.61.0)
 - 📺 **Multiview:** the radio's note about the player's Crowd button is gone (SmallBall hides that button now). (Multiview 0.12.1)
 - 🗡️ **Hill leaderboard:** the Ajax Assassins banner and the 🏛️ Rafters list now show on the main board (they were stuck in the Farm's part). (Hold the Hill v3.59)
 - 🗡️ **Hill: starting the gang follows the open mound.** When the title shot opens to #2, #2 can start an Ajax Assassins gang too (and on down the open mound). The 24/48-hour backstop stays. (Hold the Hill v3.58)

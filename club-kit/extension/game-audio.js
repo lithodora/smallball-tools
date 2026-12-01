@@ -18,7 +18,9 @@
   if (window.top !== window) return;                        // not inside Multiview's tiles or other frames
   if (window.__sbxGameAudio) return; window.__sbxGameAudio = true;
   const KEY = "sbx-audio";
-  const DEF = { mode: "original", game: 100, crowd: 100, duck: true };
+  const DEF = { mode: "original", game: 100, crowd: 100, duck: true, diagOn: false, diag: {} };
+  // 🔬 Temporary crowd diagnostics: each kind of crowd sound on its own level, to judge them by ear.
+  const KINDS = ["bed", "hiss", "voices", "react", "boos", "claps", "whistles", "chants", "reverb", "fx"];
   const read = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {} return Object.assign({}, DEF, s); };
   let S = read();
   const status = { v: 1, mode: S.mode, hooked: false, contexts: 0, game: false, bed: 0, why: "" };
@@ -41,6 +43,22 @@
   const COLOR = new WeakMap();    // buffer → is its noise coloured (pink/brown) rather than white?
   const pct = (x) => Math.max(0, Math.min(100, +x || 0));
   const gainOf = (p) => Math.pow(pct(p) / 100, 2);          // slider → gain, so the low end has room
+  const diagLvl = (k) => { const v = S.diag && S.diag[k]; return S.mode === "custom" && S.diagOn && v != null ? gainOf(v) : 1; };
+  // Which kind of crowd sound is being made, from the names of the player's own sound methods on the call
+  // stack (they are class method names, which the site's minifier keeps). Diagnostics only: a later player
+  // build could rename them, and then sounds are simply left untagged (at 100%). First match wins.
+  const ROLES = [
+    ["fx", /^(ump|umpVoice|nb|bat|glove|whoosh|swish|foulTip|wall|dirt|step|organ|organNote|anthem|anthemNotes|mode)$/],   // bat, mitt, umpire, organ: not crowd (100% unless you turn them down to listen)
+    ["chants", /^(chant|runBar|sing|makeChoir|heyStomp|drumRally|rhythmClaps|ouendan|kick)$/],
+    ["boos", /^boo$/], ["react", /^chorus$/], ["whistles", /^whistle$/], ["claps", /^(clap|syncClap)$/], ["voices", /^voice$/],
+  ];
+  function kindNow() {
+    let st = ""; try { st = new Error().stack || ""; } catch (_) { return ""; }
+    const names = []; const re = /(?:at (?:new )?(?:[\w$]+\.)*|^)([\w$]+)(?: \(|@)/gm; let m;
+    while ((m = re.exec(st))) names.push(m[1]);
+    for (const [k, rx] of ROLES) if (names.some((n) => rx.test(n))) return k;
+    return "";
+  }
 
   // Lag-1 autocorrelation of the first channel: white noise ≈ 0, pink ≈ 0.6–0.9, brown ≈ 1.
   function coloured(buf) {
@@ -79,8 +97,12 @@
     const custom = S.mode === "custom";
     const game = !custom || !st.game ? 1 : gainOf(S.game) * (ducked && S.duck ? DUCK_TO : 1);
     glide(st.ctx, st.bus.gain, game, tau == null ? 0.2 : tau);
-    const crowd = !custom || !st.game ? 1 : gainOf(S.crowd);
+    const crowd = !custom || !st.game ? 1 : gainOf(S.crowd) * diagLvl("bed");
     for (const g of st.beds) glide(st.ctx, g.gain, crowd, 0.25);
+    const on = custom && st.game;
+    for (const g of st.hissG) glide(st.ctx, g.gain, on ? diagLvl("hiss") : 1, 0.1);
+    if (st.revG) glide(st.ctx, st.revG.gain, on ? diagLvl("reverb") : 1, 0.1);
+    for (const k of Object.keys(st.live)) { const v = on ? diagLvl(k) : 1; for (const g of st.live[k]) { try { g.gain.value = v; } catch (_) {} } }
   }
   function applyAll(tau) { for (const st of live) apply(st, tau); }
   function refresh() {
@@ -89,6 +111,7 @@
     status.bed = g.length ? g[g.length - 1].beds.length : 0;
     status.hiss = g.length ? g[g.length - 1].hiss : 0;
     status.why = live.size && !g.length ? "crowd-not-found" : "";
+    status.diag = g.length ? { on: !!S.diagOn, counts: g[g.length - 1].counts, reverbSends: g[g.length - 1].revSends || 0 } : null;
     publish();
   }
 
@@ -105,21 +128,60 @@
     st.building = false; st.born.clear();
     st.game = st.beds.length >= MIN_BED;
     st.built = true;
+    if (st.game) try { crowdReverb(st); } catch (_) {}
+    st.edges = [];
     if (st.game) { status.rebuilds = (status.rebuilds || 0) + (status.seenGame ? 1 : 0); status.seenGame = true; }
     apply(st, 0.01); refresh();
+  }
+  const KIND = new WeakMap();     // a crowd sound's source node → its kind (diagnostics)
+  const KG = new WeakMap();       // that source → the gain we put after it
+  function tag(st, node) { const k = kindNow(); if (k) KIND.set(node, k); else st.counts.untagged = (st.counts.untagged || 0) + 1; }
+  function kindGain(st, node, k) {
+    let g = KG.get(node);
+    if (!g) {
+      g = st.ctx.createGain(); g.gain.value = diagLvl(k); conn.call(node, g); KG.set(node, g);
+      const L = st.live[k] || (st.live[k] = []); L.push(g); if (L.length > 300) L.splice(0, L.length - 300);
+      st.counts[k] = (st.counts[k] || 0) + 1;
+    }
+    return g;
+  }
+  // After the player's graph is built: give the crowd's reverb sends a level of their own. The crowd buses are
+  // the ones the bed (far) and the cheer hiss (near) feed; their sends are the links from them into the gain
+  // that feeds the reverb (the ConvolverNode). Organ and effects sends are left alone.
+  function crowdReverb(st) {
+    const E = st.edges, out = (n) => E.filter((e) => e[0] === n).map((e) => e[1]);
+    const conv = E.find((e) => e[1] instanceof ConvolverNode); if (!conv) return;
+    const revIn = conv[0], buses = new Set();
+    for (const f of st.levels) {     // each bed band's / the hiss's own level → (panner) → its crowd bus
+      const own = E.find((e) => e[0] instanceof GainNode && e[0].gain === f.level); if (!own) continue;
+      let n = out(own[0])[0]; if (n instanceof StereoPannerNode) n = out(n)[0];
+      if (n instanceof GainNode && n !== revIn) buses.add(n);
+    }
+    // walk forward from each crowd bus (gate, filters, send gains) to the links into revIn
+    const sends = new Set();
+    for (const b of buses) { const seen = new Set([b]), q = [[b, 0]]; while (q.length) { const [n, d] = q.shift(); for (const x of out(n)) { if (x === revIn) sends.add(n); else if (d < 3 && !seen.has(x) && !(x instanceof DynamicsCompressorNode) && !(x instanceof ConvolverNode) && !(x instanceof AudioDestinationNode)) { seen.add(x); q.push([x, d + 1]); } } } }
+    if (!sends.size) return;
+    st.revG = st.ctx.createGain(); st.revG.gain.value = 1; conn.call(st.revG, revIn);
+    for (const n of sends) { try { disc.call(n, revIn); conn.call(n, st.revG); } catch (_) {} }
+    st.revSends = sends.size;
   }
   class SbxAudioContext extends AC {
     constructor(...a) {
       super(...a);
-      const st = { ctx: this, bus: null, out: [], building: true, born: new Set(), beds: [], hiss: 0, levels: [], game: false, made: 0, t0: performance.now() };
+      const st = { ctx: this, bus: null, out: [], edges: [], hissG: [], revG: null, live: {}, counts: {}, building: true, born: new Set(), beds: [], hiss: 0, levels: [], game: false, made: 0, t0: performance.now() };
       ST.set(this, st); live.add(st);
       Promise.resolve().then(() => classify(st));          // the player builds its whole graph in one go, right after this
       refresh();
     }
     createBufferSource(...a) {
       const s = super.createBufferSource(...a), st = ST.get(this);
-      if (st) { st.made++; if (st.building) st.born.add(s); }
+      if (st) { st.made++; if (st.building) st.born.add(s); else if (st.game && S.diagOn) tag(st, s); }
       return s;
+    }
+    createOscillator(...a) {
+      const o = super.createOscillator(...a), st = ST.get(this);
+      if (st && !st.building && st.game && S.diagOn) tag(st, o);
+      return o;
     }
     close(...a) {
       const st = ST.get(this);
@@ -133,6 +195,12 @@
   P.connect = function (dest, ...rest) {
     const st = this.context && ST.get(this.context);
     if (!st || !dest) return conn.call(this, dest, ...rest);
+    if (st.building && !(dest instanceof AudioParam)) st.edges.push([this, dest]);
+    const kd = KIND.get(this);
+    if (kd && !(dest instanceof AudioParam)) {
+      if (this instanceof OscillatorNode && this.frequency.value < 20) KIND.delete(this);   // a vibrato wobble, not a voice
+      else { conn.call(kindGain(st, this, kd), dest, ...rest); return dest; }
+    }
     if (dest === st.ctx.destination) { conn.call(this, busOf(st), ...rest); if (!st.out.includes(this)) st.out.push(this); return dest; }
     // a bed (or hiss) filter wiring into its own level control: keep that gain so the meter can read it
     const f = FILT.get(this);
@@ -146,10 +214,15 @@
         return dest;
       }
       st.hiss++; FILT.set(dest, { st, kind: "hiss" });
+      const g = st.ctx.createGain(); g.gain.value = 1; conn.call(this, g); conn.call(g, dest, ...rest);
+      INS.set(this, { g, dest }); st.hissG.push(g);
+      return dest;
     }
     return conn.call(this, dest, ...rest);
   };
   P.disconnect = function (...a) {
+    const kg = KG.get(this);
+    if (kg) { if (!a.length) { try { disc.call(kg); } catch (_) {} return disc.call(this); } if (!(a[0] instanceof AudioParam)) return disc.apply(kg, a); }
     const st = this.context && ST.get(this.context);
     if (st && a.length) {
       if (a[0] === st.ctx.destination && st.bus) a[0] = st.bus;

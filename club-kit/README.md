@@ -41,6 +41,22 @@ its crowd sits on a continuous "bed" of looping pink and brown noise bands, the 
   `src.start()`) and `{on:false}` when it ends, errors, is cut off (`hush`) or the engine stops. The page lowers the
   game bus to 35% (τ 0.15 s), restores it 350 ms after the last line (τ 0.6 s), and always restores after the
   line's expected length + 1.5 s if no "off" arrives. A muted radio doesn't duck.
+- 🔬 **Crowd diagnostics (temporary, for listening tests).** `diagOn` + `diag:{bed,hiss,voices,react,boos,claps,
+  whistles,chants,reverb,fx}` (0–100, default 100) in the same settings. Only in Custom mix, only for sounds made
+  while it is on.
+  - bed: multiplies the Crowd noise level. hiss: the white looping source found at build time gets its own gain.
+  - reverb: after build, the hook follows each bed/hiss level gain (through an optional panner) to its crowd bus,
+    walks forward ≤ 3 nodes to the links into the gain that feeds the `ConvolverNode`, and reroutes those links
+    (normally 2: near and far) through one gain. Dry sound is untouched; organ and effects sends are not crowd.
+  - Every buffer source / oscillator made after build is sorted by the **player's own method names on the call
+    stack** (`new Error().stack`, Chrome and Firefox formats): `ump|bat|glove|organ|…` → fx; `chant|runBar|sing|
+    makeChoir|heyStomp|drumRally|rhythmClaps|ouendan|kick` → chants; `boo`; `chorus` → react; `whistle`;
+    `clap|syncClap` → claps; `voice` → voices. First match wins, so a voice inside `chorus` is a reaction and a
+    clap inside a chant is a chant. A tagged source gets one gain after it; LFOs (< 20 Hz) are skipped.
+    These are class method names the site's minifier keeps today; if a build renames them, sounds count as
+    "unrecognised" and stay at 100%. This is why it is a diagnostic and not a setting.
+  - Can't be split: groans and reaction cheers are the same `chorus()` sound; claps and drums inside chants;
+    the reverb of one kind alone (the send is per bus, after the sounds are mixed).
 
 ### SmallBall Radio as a network (1.60.0)
 

@@ -2194,7 +2194,11 @@
     rsave();
     if (k === "keep") { kSend({ t: "grace", ms: kGrace() }); if (!R.keep) kHouse(); kPaint(); }
   }
-  function volNow() { if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} } }   // the line playing now follows the slider (Standard voices pick it up from the next line)
+  function volNow() {
+    if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} }
+    // an Enhanced line playing now follows the slider, so the game's ducking follows whether it can be heard
+    if (K.src) { if (!(VOL() > 0)) duck(false); else if (!ducking) duck(true, (K.src.buffer ? K.src.buffer.duration : 10) * 1000); }
+  }   // the line playing now follows the slider (Standard voices pick it up from the next line)
   // A new mode (or Game commentary switched on or off) while on the air: the booth changes over cleanly.
   function progChanged() {
     if (!R.on) return;

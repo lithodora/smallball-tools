@@ -89,6 +89,9 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   so Crowd noise here is the way to quiet it. Nothing is sent anywhere; it only changes volumes in your browser.
   If a SmallBall update changes how its crowd is made, the settings page says so and the kit leaves the game's
   sound completely alone until the kit is updated.
+  🔬 Crowd diagnostics (temporary, for testing by ear): in Custom mix, a level and a Solo button for each part of
+  the crowd: the whoosh, the cheer hiss, murmur, reaction cheers and groans, boos, claps, whistles, chants and
+  drums, the crowd's echo, and (to hear the crowd alone) the bat, umpire and organ. It will be removed later.
 
 🎙️ ENHANCED RADIO VOICES: STEP BY STEP (computer editions)
   Enhanced voices give Mack, Dewey, Synthia Small and the three guests natural, human-sounding voices instead of your
