@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.86.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.86.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.86.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.87.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.87.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.87.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (32) · Club Kit 1.87.0
+- ⚾ **Hitting Derby, distance counts:** the further a fair ball goes, the more it scores (+1 for every 10 ft past 100 ft).
+- 🏆 **Derby Leaders on the field:** this practice's men by best round, with the round they're on, home runs and longest ball. 📋 Share copies it for Discord. (Club Kit 1.87.0)
 
 ## December 1, 2026 (31) · Club Kit 1.86.0
 - 🧰 **Tidier trainer toolbar:** the Club Kit buttons have their own row under SmallBall's, in three groups: Drill (Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher), Clock (Speed, Train in Background) and Fun (Fun mode). They no longer shuffle around.
