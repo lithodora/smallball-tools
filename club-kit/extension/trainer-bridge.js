@@ -558,7 +558,7 @@
   const CAGE_COL = { 10: "#facc15", 20: "#fb923c", 30: "#38bdf8", 40: "#f43f5e", 60: "#a855f7", 80: "#10b981" };
   const CAGE_R = { 10: 15, 20: 15, 30: 18, 40: 18, 60: 14, 80: 14 };
   const CAGE_DEEP = { LF: 60, CF: 80, RF: 60 }, CAGE_DEEP_FT = 40;   // deep rings 40 ft behind each outfielder: hard to reach (SmallBall aims hits within ~45 ft of a fielder), big points
-  const CAGE = { contact: 1, hard: 2, hr: 25, round: 10, ftFrom: 100, ftPer: 10 };   // distance: +1 for every 10 ft past 100 ft (fair balls)
+  const CAGE = { contact: 1, hard: 10, hr: 25, round: 10, ftFrom: 100, ftPer: 10 };   // distance: +1 for every 10 ft past 100 ft (fair balls)
   function cageTargets(f) {
     const out = [];
     for (const s of Object.keys(CAGE_PTS)) {
@@ -570,7 +570,7 @@
   }
   // One batted ball: what it's worth. b.flight.to is where SmallBall has already decided it comes down (feet).
   function cageScore(f, b, hard, hr) {
-    const res = { pts: CAGE.contact + (hard ? CAGE.hard : 0), label: hard ? "Hard hit" : "Contact", hard: !!hard, hr: false, ring: 0, at: null };
+    const res = { pts: CAGE.contact + (hard ? CAGE.hard : 0), label: hard ? "💪 HARD HIT" : "Contact", hard: !!hard, hr: false, ring: 0, at: null };
     const far = (p) => { const ft = Math.round(Math.hypot(p.x, p.y)); res.ft = ft; const bonus = Math.max(0, Math.floor((ft - CAGE.ftFrom) / CAGE.ftPer)); res.pts += bonus; res.label += " · " + ft + " ft"; };   // the further it goes, the more it counts
     if (hr) { res.hr = true; res.pts += CAGE.hr; res.label = "HOME RUN"; res.at = b.flight && b.flight.to ? { x: b.flight.to.x, y: b.flight.to.y } : null; if (res.at && isFinite(res.at.x)) far(res.at); return res; }
     const to = b && b.flight && b.flight.to; if (!to || !isFinite(to.x)) return res;
@@ -578,8 +578,8 @@
     if (to.y < Math.abs(to.x) - 2) { res.label = "Foul"; res.foul = true; return res; }
     for (const t of cageTargets(f)) {
       const d = Math.hypot(to.x - t.x, to.y - t.y);
-      if (d <= t.r / 3) { res.pts += t.pts * 2; res.ring = t.pts; res.label = "Bullseye " + t.spot + " ×2"; break; }
-      if (d <= t.r) { res.pts += t.pts; res.ring = t.pts; res.label = t.spot + " ring"; break; }
+      if (d <= t.r / 3) { res.pts += t.pts * 2; res.ring = t.pts; res.label = (res.hard ? "💪 HARD · " : "") + "Bullseye " + t.spot + " ×2"; break; }
+      if (d <= t.r) { res.pts += t.pts; res.ring = t.pts; res.label = (res.hard ? "💪 HARD · " : "") + t.spot + " ring"; break; }
     }
     far(to);
     return res;
@@ -710,7 +710,7 @@
     const v = String(funOn());
     if (b.getAttribute("aria-pressed") !== v) {
       b.setAttribute("aria-pressed", v);
-      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +2, home run +25, +1 for every 10 ft a fair ball goes past 100 ft, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, deep LF/RF 60, deep CF 80, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
+      b.title = v === "true" ? "🎮 Fun mode (Batting Cage) is ON: every swing in batting practice scores (contact +1, hard hit +10, home run +25, +1 for every 10 ft a fair ball goes past 100 ft, plus the ring a ball lands on: 1B/3B 10, 2B/SS 20, LF/RF 30, CF 40, deep LF/RF 60, deep CF 80, bullseye ×2). Scores are per 10 swings. Tap the strip over the field for the leaders and a brag card. It only watches: it never changes the drill. Click to turn it off."
         : "🎮 Fun mode is off. Click to turn on the Batting Cage: your men's batting practice swings score points (per 10 swings), with rings on the field, high scores for every man and a brag card for Discord. It only watches: it never changes the drill.";
     }
   }
@@ -788,7 +788,7 @@
   function derbyCard(D) {
     const club = (document.querySelector(".sn-club") && document.querySelector(".sn-club").textContent.trim()) || ("Club #" + (D.teamId || ""));
     const medal = ["🥇", "🥈", "🥉"];
-    const lines = derbyRows().slice(0, 9).map((x, i) => `${medal[i] || (i + 1) + "."} ${short(x.n)} · ` + (x.best != null ? `best round ${x.best}` : `${x.rpts} so far (${x.rsw}/${CAGE.round})`) + (x.hr ? ` · ${x.hr} HR` : "") + (x.long ? ` · longest ${x.long} ft` : ""));
+    const lines = derbyRows().slice(0, 9).map((x, i) => `${medal[i] || (i + 1) + "."} ${short(x.n)} · ` + (x.best != null ? `best round ${x.best}` : `${x.rpts} so far (${x.rsw}/${CAGE.round})`) + (x.hard ? ` · ${x.hard} hard` : "") + (x.hr ? ` · ${x.hr} HR` : "") + (x.long ? ` · longest ${x.long} ft` : ""));
     const day = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric" });
     return [`⚾ **Hitting Derby** · ${club} · ${day}`, ...(lines.length ? lines : ["(nobody has swung yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
   }
@@ -813,15 +813,15 @@
     }
     if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
     const fr = derbyFree(), narrow = fr ? fr.right - fr.left < 760 : host.clientWidth < 760;
-    el.style.cssText = "position:fixed;z-index:9990;right:" + (el.style.right || "8px") + ";bottom:" + (el.style.bottom || "8px") + ";" + (narrow ? "width:min(250px,60vw);font-size:10.5px" : "width:250px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
+    el.style.cssText = "position:fixed;z-index:9990;right:" + (el.style.right || "8px") + ";bottom:" + (el.style.bottom || "8px") + ";" + (narrow ? "width:min(270px,62vw);font-size:10.5px" : "width:270px;font-size:11.5px") +   // bottom right, under the rest area (Slip)
       ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
     const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
     const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
     let html = `<div style="display:flex;align-items:center;gap:6px"><b style="color:#fdba74;letter-spacing:.1em;font-size:10.5px">🏆 DERBY LEADERS</b><span style="opacity:.6;font-size:9.5px">this practice</span><span data-d="min" title="${FUN.lbMin ? "Show" : "Fold"} the leaders" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">${FUN.lbMin ? "▸" : "▾"}</span></div>`;
     if (!FUN.lbMin) {
       if (!rows.length) html += `<div style="opacity:.75;margin:4px 0 2px">Nobody has swung yet. Best round of ${CAGE.round} swings wins.</div>`;
-      else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
-        rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
+      else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HARD</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
+        rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hard || ""}</td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
       html += `<div style="display:flex;gap:6px;margin-top:5px"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New derby</button></div>`;
     }
     if (el.innerHTML !== html) el.innerHTML = html;
@@ -863,7 +863,7 @@
       rows.map((r) => `<tr><td style="${td}">${cageEsc(short(r.n))}</td><td style="${td};color:#facc15;font-weight:800">${r.best ?? "–"}</td><td style="${td}">${cageAvg(r)}</td><td style="${td}">${r.sw}${sessCol && r.rsw && r.rsw < CAGE.round ? ` <small style="opacity:.6">(${r.rsw}/10)</small>` : ""}</td><td style="${td}">${r.con ? Math.round(r.hard * 100 / r.con) : 0}%</td><td style="${td}">${r.hr}</td></tr>`).join("") + "</table>"
       : `<p style="margin:4px 0;opacity:.75">Nobody yet.</p>`;
     const btn = "font:800 12px system-ui,sans-serif;padding:5px 10px;border-radius:999px;border:2px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer;margin-right:6px";
-    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard +2 · HR +25 · +1 per 10 ft past 100 ft · rings 10–40, deep rings 60–80, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
+    p.innerHTML = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><b style="font-size:14px;color:#fff">⚾ Hitting Derby</b><span style="opacity:.7">rounds of 10 swings · contact +1 · hard hit +10 · HR +25 · +1 per 10 ft past 100 ft · rings 10–40, deep rings 60–80, bullseye ×2</span><span data-c="x" style="margin-left:auto;cursor:pointer;opacity:.7;font-size:16px">✕</span></div>` +
       `<div style="margin:6px 0 2px;font-weight:800;color:#fff">This practice</div>${tbl(sess, true)}` +
       `<div style="margin:10px 0 2px;font-weight:800;color:#fff">🏆 Club records <small style="opacity:.6;font-weight:600">(this browser)</small></div>${tbl(recs, false)}` +
       `<div style="margin-top:10px"><button type="button" data-c="copy" style="${btn}">📋 Copy brag card</button><button type="button" data-c="new" style="${btn}" title="Start this practice's table over (club records stay)">↺ New practice</button></div>`;
@@ -901,7 +901,7 @@
       g.beginPath(); g.arc(p.x, p.y, 6 * dpr, 0, 7); g.fill(); g.stroke();
       if (age < 2.5) {
         g.globalAlpha = age < 1.8 ? 1 : (2.5 - age) / .7; g.font = `900 ${Math.round(20 * dpr)}px system-ui,sans-serif`; g.textAlign = "center";
-        g.lineWidth = 4 * dpr; g.strokeStyle = "rgba(0,0,0,.85)"; g.fillStyle = col; const y = p.y - (14 + age * 12) * dpr, t = m.hr ? "HR! +" + m.pts : "+" + m.pts;
+        g.lineWidth = 4 * dpr; g.strokeStyle = "rgba(0,0,0,.85)"; g.fillStyle = col; const y = p.y - (14 + age * 12) * dpr, t = (m.hr ? "HR! +" : m.hard ? "HARD +" : "+") + m.pts;
         g.strokeText(t, p.x, y); g.fillText(t, p.x, y);
       }
     }

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -19,6 +19,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
 
+
+
+## December 1, 2026 (39) · Club Kit 1.90.1
+- 💪 **Hitting Derby, hard hits:** worth +10 (was +2) and called out on the scoreboard and over the field; Derby Leaders and its Share post count each man's hard hits. (Club Kit 1.90.1)
 
 ## December 1, 2026 (38) · Club Kit 1.90.0
 - 🏏 **Batting stats in the trainer:** every man who bats gets a live line on his card for this practice: average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last). The Asst. Trainer adds a 🏏 Batting list, and each hit flashes its distance at the corner of the field. Watch only; switch in ⚙ → 🏋️ Training. (Club Kit 1.90.0)
