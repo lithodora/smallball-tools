@@ -966,9 +966,9 @@ const SBX_TABLET = true;
       #sbx-sendbar .sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-sendbar .sh span { font-size: 12px; opacity: .75; white-space: nowrap; }
       #sbx-sendbar .sh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
-      #sbx-sendbar .sb { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+      #sbx-sendbar .sb { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
       #sbx-sendbar .sb::-webkit-scrollbar { display: none; }
-      #sbx-sendbar .sb button { flex: none; min-width: 44px; min-height: 36px; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 11px; font: 800 13.5px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-sendbar .sb button { min-width: 0; min-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: clip; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 2px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
       #sbx-sendbar .sb button.here { border-color: #facc15; color: #fde68a; }
       #sbx-sendbar .sb button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
       #sbx-sendbar .sb button.ok { background: #16a34a; color: #fff; }
