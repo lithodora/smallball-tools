@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⭐ **Tournament script 2.97:** star levels on brackets, pages and posts come straight from SmallBall, not what was typed on the sign-up form. They update while sign-ups are open and lock when the bracket draws.
+
 - 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
 
