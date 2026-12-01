@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.97 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
 
+
+## December 1, 2026 (43) · Club Kit 1.92.1
+- 🎯 **ProLeague qualifying shows the good-match record** SmallBall uses (a winning good-match record at 5★+ goes up), right beside each club's status. (Club Kit 1.92.1)
 
 ## December 1, 2026 (42) · Club Kit 1.92.0
 - 🏏 **Batting board in the trainer** (computer and iPad): bottom right of the field, hard numbers for the man you picked or the last man to bat: this practice (average, hard hits, HR, longest, average distance), his last 10 games (AVG / OBP / SLG, HR, K) and his career (AVG / OBP / SLG, HR, RBI). (Club Kit 1.92.0)
