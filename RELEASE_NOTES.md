@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🖼️ **Logos front and center (1.75.0):** a club's logo is its face now. Wherever SmallBall shows the round team-color badge (the ID on a club page, "Playing as" on the Games page, opponent lists), a club with a logo shows its logo instead. The logo by the club's name is bigger too.
+- 🏳️ **New switches (1.75.0):** ⚙ Settings → Club pages: **Hide country flags** and **Hide the round team-color badges** (both off to start; logos still show).
+- 🎯 **Phone trainer opens in Focus mode (1.75.0):** just the field and the Asst. Trainer. Tap ✕ Exit focus to bring the rest back (remembered).
 ## December 1, 2026 (overnight 11) · Club Kit 1.74.9
 
 - 📊 **Club info in the team header (1.74.9):** on a phone, the big card at the top of your club's page now carries the quick-card goodies: stars to the next tier, Junior outlook, Passive, TP and when starters and bench are full, train times, good matches, runs a game, today, streak and form. (Replaces the Status tab from 1.74.8.)
