@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.90.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.90.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.90.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -21,6 +21,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (41) · Club Kit 1.90.3
+- 🏆 **Hitting Derby leaders in the Inventory column:** while Fun mode is on, the Derby Leaders take the place of the tickets column in the trainer; 🎟️ peeks at your tickets. (Club Kit 1.90.3)
 
 ## December 1, 2026 (40) · Club Kit 1.90.2
 - 🥚 **Hitting Derby:** the Derby Leaders are a little secret now: tap the Derby scoreboard and they drop open under it.

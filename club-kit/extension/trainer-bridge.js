@@ -723,12 +723,12 @@
       h = FUN.hud = document.createElement("div"); h.id = "sbx-cage";
       h.style.cssText = "position:fixed;left:8px;top:8px;z-index:9990;max-width:calc(100% - 16px);font:800 13px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:linear-gradient(180deg,#0b2545,#06182e);border:3px solid #f97316;border-radius:14px;padding:5px 12px 6px;box-shadow:0 6px 20px rgba(0,0,0,.5),inset 0 0 0 1px rgba(250,204,21,.35);text-shadow:0 1px 2px #000;cursor:pointer;user-select:none;white-space:nowrap;overflow:hidden";
       h.title = "⚾ Hitting Derby: tap for the leaders and a brag card";
-      h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.lbShow = !FUN.lbShow; FUN.lbAt = 0; if (!FUN.lbShow && FUN.open) { FUN.open = false; funPanel(D); } });   // 🥚 the Derby Leaders only open from here
+      h.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (document.getElementById("inv")) { FUN.open = !FUN.open; funPanel(D); return; } FUN.lbShow = !FUN.lbShow; FUN.lbAt = 0; if (!FUN.lbShow && FUN.open) { FUN.open = false; funPanel(D); } });   // with an Inventory column the leaders live there, so a tap opens the records
       if (getComputedStyle(host).position === "static") host.style.position = "relative";
       document.body.appendChild(h);   // fixed, so it can steer clear of the Trainer Board and the side boards
     }
     const f = D.field;
-    const head = `<div style="font:900 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fdba74;text-align:center;margin-bottom:4px">⚾ HITTING DERBY ⚾ <span style="opacity:.45;letter-spacing:0">${FUN.lbShow ? "▴" : "▾"}</span></div>`;
+    const head = `<div style="font:900 11px/1 system-ui,sans-serif;letter-spacing:.2em;color:#fdba74;text-align:center;margin-bottom:4px">⚾ HITTING DERBY ⚾ <span style="opacity:.45;letter-spacing:0">${document.getElementById("inv") ? "" : FUN.lbShow ? "▴" : "▾"}</span></div>`;
     const put = (html) => { if (h.innerHTML !== html) h.innerHTML = html; };
     if (f.abat) { put(head + `<div style="color:#fde68a;text-align:center">A-Bat is on: the Derby scores the wood bat. Turn A-Bat off to play.</div>`); return; }
     const bat = (f.men || []).find((m) => m.spot === "BOX" && !m.gone);
@@ -759,8 +759,8 @@
       const L = fr.left + 8 + "px", T = fr.top + 8 + "px", MW = Math.max(160, fr.right - fr.left - 16) + "px";   // top left of the open field, so the HITTING DERBY banner stays in view
       if (h.style.left !== L) h.style.left = L; if (h.style.top !== T) h.style.top = T; if (h.style.maxWidth !== MW) h.style.maxWidth = MW;
       const HB = h.getBoundingClientRect().bottom;
-      if (FUN.lb) { const LT = HB + 6 + "px"; if (FUN.lb.style.left !== L) FUN.lb.style.left = L; if (FUN.lb.style.top !== LT) FUN.lb.style.top = LT; }
-      if (FUN.panel) { const PT = (FUN.lb && FUN.lb.isConnected ? FUN.lb.getBoundingClientRect().bottom : HB) + 6 + "px"; if (FUN.panel.style.left !== L) FUN.panel.style.left = L; if (FUN.panel.style.top !== PT) FUN.panel.style.top = PT; }
+      if (FUN.lb && FUN.lb.parentElement === document.body) { const LT = HB + 6 + "px"; if (FUN.lb.style.left !== L) FUN.lb.style.left = L; if (FUN.lb.style.top !== LT) FUN.lb.style.top = LT; }
+      if (FUN.panel) { const PT = (FUN.lb && FUN.lb.parentElement === document.body ? FUN.lb.getBoundingClientRect().bottom : HB) + 6 + "px"; if (FUN.panel.style.left !== L) FUN.panel.style.left = L; if (FUN.panel.style.top !== PT) FUN.panel.style.top = PT; }
     }
   }
   // The open part of the field: the stage minus the kit's Trainer Board (#sbx-tb, across the top) and side boards
@@ -781,7 +781,7 @@
     if (f.right - f.left < 120 || f.bottom - f.top < 80) return { left: S.left, top: S.top, right: S.right, bottom: S.bottom };
     return f;
   }
-  // 🏆 Derby Leaders (🥚 an easter egg: it only opens from a tap on the Derby scoreboard, and drops open under it),
+  // 🏆 Derby Leaders: in SmallBall's Inventory column while Fun mode is on (or under the scoreboard on a tap),
   // with 📋 Share (copies it for Discord) and ↺ New derby. Only this practice: nothing is kept long term here.
   function derbyRows() {
     return [...FUN.sess.values()].filter((x) => x.sw).sort((a, b) => (b.best ?? -1) - (a.best ?? -1) || b.rpts - a.rpts || b.pts - a.pts);
@@ -794,7 +794,19 @@
     return [`⚾ **Hitting Derby** · ${club} · ${day}`, ...(lines.length ? lines : ["(nobody has swung yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
   }
   function derbyBoard(D, host) {
-    if (!FUN.lbShow) { if (FUN.lb) { FUN.lb.remove(); FUN.lb = null; } return; }
+    // While Fun mode is on, the leaders take the place of SmallBall's 🎟️ Inventory column (#inv); 🎟️ peeks at the
+    // tickets and a pill brings the leaders back. Without that column they drop open under the scoreboard (tap it).
+    const inv = document.getElementById("inv"), inInv = !!inv && !FUN.invPeek;
+    if (inv) {
+      if (!document.getElementById("sbx-derby-inv-css")) { const st = document.createElement("style"); st.id = "sbx-derby-inv-css"; st.textContent = "#inv.sbx-derby-on>:not(#sbx-derby-lb){display:none!important}"; (document.head || document.body).appendChild(st); }
+      inv.classList.toggle("sbx-derby-on", inInv);
+      let pk = document.getElementById("sbx-inv-peek");
+      if (!inInv) {
+        if (!pk) { pk = document.createElement("button"); pk.type = "button"; pk.id = "sbx-inv-peek"; pk.textContent = "🏆 Derby leaders"; pk.title = "Back to the Hitting Derby leaders"; pk.style.cssText = "display:block;width:100%;margin:0 0 8px;font:800 11px system-ui,sans-serif;padding:6px 8px;border-radius:999px;border:2px solid #f97316;background:#0b2545;color:#fed7aa;cursor:pointer"; pk.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); FUN.invPeek = false; FUN.lbAt = 0; }); }
+        if (inv.firstChild !== pk) inv.insertBefore(pk, inv.firstChild);
+      } else if (pk) pk.remove();
+    }
+    if (inv ? !inInv : !FUN.lbShow) { if (FUN.lb) { FUN.lb.remove(); FUN.lb = null; } return; }
     let el = FUN.lb;
     if (!el || !el.isConnected) {
       el = FUN.lb = document.createElement("div"); el.id = "sbx-derby-lb";
@@ -805,6 +817,7 @@
         const c = a.getAttribute("data-d");
         if (c === "new") { FUN.sess = new Map(); FUN.marks = []; FUN.last = null; FUN.lbAt = 0; return; }
         if (c === "min") { FUN.lbShow = false; FUN.lbAt = 0; if (FUN.open) { FUN.open = false; funPanel(D); } derbyBoard(D, host); return; }
+        if (c === "peek") { FUN.invPeek = true; FUN.lbAt = 0; derbyBoard(D, host); return; }
         if (c === "rec") { FUN.open = !FUN.open; funPanel(D); return; }
         if (c === "share") {
           const t = derbyCard(D), done = () => { a.textContent = "✅ Copied"; FUN.lbHold = Date.now() + 1800; };
@@ -812,21 +825,23 @@
           try { navigator.clipboard.writeText(t).then(done, fallback); } catch (_) { fallback(); }
         }
       });
-      document.body.appendChild(el);
     }
+    if (inInv) { if (el.parentElement !== inv || inv.firstChild !== el) inv.insertBefore(el, inv.firstChild); }
+    else if (el.parentElement !== document.body) document.body.appendChild(el);
     if (FUN.lbHold && Date.now() < FUN.lbHold) return;   // let "✅ Copied" show
-    const fr = derbyFree(), narrow = fr ? fr.right - fr.left < 760 : host.clientWidth < 760;
-    el.style.cssText = "position:fixed;z-index:9990;left:" + (el.style.left || "8px") + ";top:" + (el.style.top || "8px") + ";" + (narrow ? "width:min(270px,62vw);font-size:10.5px" : "width:270px;font-size:11.5px") +   // drops open under the Derby scoreboard
-      ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.92);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;user-select:none";
+    const look = ";font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-weight:700;line-height:1.3;color:#fff;background:rgba(6,24,46,.94);border:2px solid #f97316;border-radius:12px;padding:6px 8px;box-shadow:0 4px 16px rgba(0,0,0,.35);text-shadow:0 1px 2px #000;user-select:none;box-sizing:border-box";
+    if (inInv) el.style.cssText = "position:relative;width:100%;font-size:11px" + look;
+    else { const fr = derbyFree(), narrow = fr ? fr.right - fr.left < 760 : host.clientWidth < 760; el.style.cssText = "position:fixed;z-index:9990;left:" + (el.style.left || "8px") + ";top:" + (el.style.top || "8px") + ";" + (narrow ? "width:min(270px,62vw);font-size:10.5px" : "width:270px;font-size:11.5px") + look; }
     const rows = derbyRows(), medal = ["🥇", "🥈", "🥉"];
-    const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 9px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
-    let html = `<div style="display:flex;align-items:center;gap:6px"><b style="color:#fdba74;letter-spacing:.1em;font-size:10.5px">🏆 DERBY LEADERS</b><span style="opacity:.6;font-size:9.5px">this practice</span><span data-d="min" title="Close the leaders (tap the scoreboard to open them again)" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span></div>`;
-    {
-      if (!rows.length) html += `<div style="opacity:.75;margin:4px 0 2px">Nobody has swung yet. Best round of ${CAGE.round} swings wins.</div>`;
-      else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HARD</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
-        rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hard || ""}</td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
-      html += `<div style="display:flex;gap:6px;margin-top:5px"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New derby</button><button type="button" data-d="rec" style="${btn}" title="Club records kept on this device, and the club brag card">📜 Records</button></div>`;
-    }
+    const btn = "font:800 10.5px system-ui,sans-serif;padding:3px 8px;border-radius:999px;border:1.5px solid #f97316;background:transparent;color:#fed7aa;cursor:pointer";
+    let html = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><b style="color:#fdba74;letter-spacing:.1em;font-size:10.5px">🏆 DERBY LEADERS</b>` + (inInv ? "" : `<span style="opacity:.6;font-size:9.5px">this practice</span>`) +
+      (inInv ? `<span data-d="peek" title="Show your tickets (a 🏆 button brings the leaders back)" style="margin-left:auto;cursor:pointer;opacity:.85;padding:0 2px">🎟️</span>` : `<span data-d="min" title="Close the leaders (tap the scoreboard to open them again)" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span>`) + `</div>`;
+    if (!rows.length) html += `<div style="opacity:.75;margin:4px 0 2px">Nobody has swung yet. Best round of ${CAGE.round} swings wins.</div>`;
+    else if (inInv) html += rows.slice(0, 10).map((x, i) => `<div style="display:flex;gap:5px;align-items:baseline;margin-top:4px"><span style="width:16px;flex:none">${medal[i] || i + 1}</span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</span><b style="color:#facc15;font-weight:900">${x.best ?? "–"}</b></div>` +
+      `<div style="margin-left:21px;font-size:9.5px;opacity:.75;font-weight:600">now ${x.rpts} (${x.rsw}/${CAGE.round})` + (x.hard ? ` · ${x.hard} hard` : "") + (x.hr ? ` · ${x.hr} HR` : "") + (x.long ? ` · ${x.long}′` : "") + `</div>`).join("");
+    else html += `<table style="width:100%;border-collapse:collapse;margin-top:3px"><tr style="color:#fdba74;font-size:9.5px;letter-spacing:.06em"><td></td><td>MAN</td><td style="text-align:right">BEST</td><td style="text-align:right">NOW</td><td style="text-align:right">HARD</td><td style="text-align:right">HR</td><td style="text-align:right">LONG</td></tr>` +
+      rows.slice(0, 8).map((x, i) => `<tr><td style="width:18px">${medal[i] || i + 1}</td><td style="max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${cageEsc(short(x.n))}</td><td style="text-align:right;color:#facc15;font-weight:900">${x.best ?? "–"}</td><td style="text-align:right;opacity:.85">${x.rpts}<small style="opacity:.6"> ${x.rsw}/${CAGE.round}</small></td><td style="text-align:right">${x.hard || ""}</td><td style="text-align:right">${x.hr || ""}</td><td style="text-align:right;opacity:.85">${x.long ? x.long + "′" : ""}</td></tr>`).join("") + `</table>`;
+    html += `<div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap"><button type="button" data-d="share" style="${btn}" title="Copy these leaders for Discord">📋 Share</button><button type="button" data-d="new" style="${btn}" title="Start a new derby (clears this practice's leaders)">↺ New</button><button type="button" data-d="rec" style="${btn}" title="Club records kept on this device, and the club brag card">📜 Records</button></div>`;
     if (el.innerHTML !== html) el.innerHTML = html;
   }
   function cageCard(D) {
@@ -940,7 +955,7 @@
     requestAnimationFrame(funFrame);
     try {
       const D = trainer(), on = D && funOn();
-      if (!on) { if (FUN.hud) { FUN.hud.remove(); FUN.hud = null; } if (FUN.lb) { FUN.lb.remove(); FUN.lb = null; } if (FUN.panel) { FUN.panel.remove(); FUN.panel = null; FUN.open = false; } if (FUN.cv) FUN.cv.style.display = "none"; return; }
+      if (!on) { if (FUN.hud) { FUN.hud.remove(); FUN.hud = null; } if (FUN.lb) { FUN.lb.remove(); FUN.lb = null; } { const iv = document.getElementById("inv"); if (iv) iv.classList.remove("sbx-derby-on"); const pk = document.getElementById("sbx-inv-peek"); if (pk) pk.remove(); } if (FUN.panel) { FUN.panel.remove(); FUN.panel = null; FUN.open = false; } if (FUN.cv) FUN.cv.style.display = "none"; return; }
       funHud(D); funDraw(D);
       if (FUN.open && (!FUN.pAt || Date.now() - FUN.pAt > 1000)) { FUN.pAt = Date.now(); funPanel(D); }
     } catch (_) {}
