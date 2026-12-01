@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏆 **Tournament Central home page (1.73.4):** the Tournaments link opens a home page: what's open now (sign-ups and live brackets, as big cards) and every tournament already played, with its champion. Inside a tournament, the tabs to switch are big pills with a 🏠 All button back to the home page.
+- 🧢 Fixed: My SBTC (and the kit's club lists) no longer picks up SmallBall's "Make a new team" choice as a club.
+
 ## December 1, 2026 (overnight 2) · Club Kit 1.73.3
 
 - 📱 **Team page tabs at the bottom too (1.73.3):** on a phone the bottom stacks up: the team bar, then the Squad · Games · Lineup… tabs, then your Hill and tournament chips.
