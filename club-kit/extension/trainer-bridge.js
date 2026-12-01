@@ -269,7 +269,7 @@
   const bgOn = () => { try { return bgShown() && localStorage.getItem(BG.key) === "1"; } catch (_) { return false; } };
   function bgTick() {
     const now = performance.now(), D = window.smallballPractice;
-    if (document.visibilityState !== "hidden" || !bgOn() || !D || !D.active || !D.link || !D.field || typeof D.step !== "function") {
+    if (document.visibilityState !== "hidden" || !bgOn() || (typeof OT !== "undefined" && OT.paused) || !D || !D.active || !D.link || !D.field || typeof D.step !== "function") {
       if (BG.ran && document.visibilityState !== "hidden") { try { sessionStorage.setItem("sbx-bgtrain-last", JSON.stringify({ ms: Math.round(BG.ran), at: Date.now() })); } catch (_) {} BG.ran = 0; }
       BG.last = now; BG.acc = 0; return;
     }
@@ -308,6 +308,70 @@
   }
   setInterval(() => { try { bgButton(); bgTick(); } catch (_) {} }, 1000);
   document.addEventListener("visibilitychange", () => { try { bgTick(); bgButton(); } catch (_) {} });
+  // ⏸ One trainer per club (⚙ "onetab", on to start): if the same club's trainer is open in two tabs, only one of them
+  // trains, so a club can't train twice at once. The tab that was there first keeps going; the newer one pauses (the
+  // field freezes, nothing is sent) and offers "Train here instead", which hands training over and pauses the other.
+  // When the training tab closes, a paused tab takes over by itself. Different clubs in different tabs are untouched.
+  // Tabs check in every second over a BroadcastChannel, driven by a worker timer so hidden tabs keep checking in.
+  const OT = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), since: Date.now(), paused: false, peers: new Map(), ch: null, w: null, club: 0, wrapped: null };
+  const otOn = () => { try { return localStorage.getItem("sbx-onetab") !== "0"; } catch (_) { return true; } };
+  const otClub = (D) => { const n = Number(D && (D.teamId || 0)); if (n) return n; try { return Number(new URLSearchParams(location.search).get("team") || 0) || 0; } catch (_) { return 0; } };
+  function otWrap(D) {
+    if (!D || OT.wrapped === D || typeof D.step !== "function") return;
+    const step = D.step; OT.wrapped = D;
+    D.step = function (ms) { if (OT.paused) return; return step.call(this, ms); };   // SmallBall's frame loop and Train in Background both come through here
+  }
+  function otSend(t) { try { OT.ch && OT.ch.postMessage(Object.assign({ id: OT.id, club: OT.club, since: OT.since, owner: !OT.paused, at: Date.now() }, t || {})); } catch (_) {} }
+  function otOwnerElsewhere() {
+    const now = Date.now();
+    for (const [id, p] of OT.peers) {
+      if (now - p.at > 5000) { OT.peers.delete(id); continue; }
+      if (p.club === OT.club && p.owner && (p.since < OT.since || (p.since === OT.since && id < OT.id))) return p;
+    }
+    return null;
+  }
+  function otPaint() {
+    let b = document.getElementById("sbx-onetab");
+    if (!OT.paused) { if (b) b.remove(); return; }
+    const host = document.querySelector(".stage-wrap") || document.getElementById("stage") && document.getElementById("stage").parentElement;
+    if (!host) return;
+    if (!b) {
+      b = document.createElement("div"); b.id = "sbx-onetab";
+      b.style.cssText = "position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:40;max-width:min(92%,560px);background:rgba(15,26,58,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 14px;font:600 14px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)";
+      b.innerHTML = '<div>⏸ Paused: this club is training in another tab, so it doesn\'t train twice.</div><button type="button" style="margin:8px 0 4px;font:700 13px system-ui,-apple-system,Segoe UI,sans-serif;padding:6px 14px;border-radius:999px;border:0;background:#facc15;color:#1b1300;cursor:pointer">Train here instead</button><div style="font:400 11px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;opacity:.7">Turn this off in ⚙ Club Kit settings → 🏋️ Training.</div>';
+      b.querySelector("button").addEventListener("click", () => {
+        // become the oldest claim on this club, so every other tab steps aside and stays aside
+        let first = OT.since; for (const p of OT.peers.values()) if (p.club === OT.club && p.since < first) first = p.since;
+        OT.paused = false; OT.since = first - 1; otSend({ t: "take" }); otPaint();
+      });
+      if (getComputedStyle(host).position === "static") host.style.position = "relative";
+      host.appendChild(b);
+    }
+  }
+  function otTick() {
+    const D = trainer();
+    if (!D) { if (OT.paused) { OT.paused = false; otPaint(); } return; }
+    otWrap(D);
+    const club = otClub(D);
+    if (club !== OT.club) { OT.club = club; OT.since = Date.now(); }   // a club switch in this tab counts as opening it now
+    if (!otOn() || !club) { if (OT.paused) { OT.paused = false; otPaint(); } otSend({ t: "hb" }); return; }
+    const other = otOwnerElsewhere();
+    if (!OT.paused && other) OT.paused = true;          // someone had this club first: step aside
+    else if (OT.paused && !other) OT.paused = false;    // nobody is training it any more: take over
+    otSend({ t: "hb" }); otPaint();
+  }
+  try {
+    OT.ch = new BroadcastChannel("sbx-trainer");
+    OT.ch.onmessage = (e) => {
+      const m = e.data; if (!m || !m.id || m.id === OT.id) return;
+      if (m.t === "bye") { OT.peers.delete(m.id); return; }
+      OT.peers.set(m.id, { club: m.club, owner: !!m.owner, since: m.since, at: Date.now() });
+      if (m.t === "take" && m.club === OT.club && otOn()) { OT.paused = true; otPaint(); otSend({ t: "hb" }); }
+    };
+    addEventListener("pagehide", () => otSend({ t: "bye" }));
+    try { const u = URL.createObjectURL(new Blob(["setInterval(function(){postMessage(0)},1000)"], { type: "text/javascript" })); OT.w = new Worker(u); OT.w.onmessage = () => { try { otTick(); } catch (_) {} }; } catch (_) { OT.w = null; }
+    setInterval(() => { try { otTick(); } catch (_) {} }, 1000);
+  } catch (_) {}
   window.addEventListener("message", (e) => {
     const d = e.data;
     if (!d || !d.sbxAt || e.source !== window) return;
@@ -351,4 +415,19 @@
     } catch (err) { out = { ok: false, msg: "SmallBall said no: " + (err && err.message || err) }; }
     window.postMessage({ sbxAtR: d.id, out }, "*");
   });
+  // 📌 Pin everyone to start (⚙ "pinall", off to start): the first time a club's trainer opens in this tab, every man on
+  // it is pinned (a magnet won't move him; a resting pinned man stays resting). Unpin anyone with 📌 as usual: the kit
+  // only does this once per club per tab, so your unpins stick. It only adds to the kit's own pin list.
+  setInterval(() => {
+    try {
+      if (localStorage.getItem("sbx-pinall") !== "1") return;
+      const D = trainer(); if (!D || !D.field) return;
+      const men = (D.field.men || []).filter((m) => m.pid != null && !m.gone); if (men.length < 9) return;
+      const club = Number(D.teamId || 0) || 0, flag = "sbx-pinall-done-" + club;
+      if (sessionStorage.getItem(flag)) return;
+      const s = new Set((JSON.parse(sessionStorage.getItem("sbx-at-pins") || "[]") || []).map(String));
+      for (const m of men) s.add(String(m.pid));
+      sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); sessionStorage.setItem(flag, "1");
+    } catch (_) {}
+  }, 1000);
 })();
