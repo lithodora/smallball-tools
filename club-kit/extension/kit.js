@@ -2093,6 +2093,7 @@
       ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
+      "#sbx-selbug.inl{position:static!important;width:auto!important;max-width:1500px;margin:12px auto 0;grid-column:1/-1;box-shadow:none;border:1px solid #1e3a5f;padding:12px 14px}#sbx-selbug.inl .bg-h{cursor:default}#sbx-selbug.inl .pinb{display:none}#sbx-selbug.inl .sr{grid-template-columns:110px 1fr 30px 30px;padding:4px 0}#sbx-selbug.inl .tg{padding-left:110px}#sbx-selbug.inl .send{gap:6px}#sbx-selbug.inl .send button{padding:8px 11px;font-size:13px}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
       "#sbx-selbug .bg-h .pinb{margin-left:auto;background:none;border:0;cursor:pointer;font-size:13px;padding:0 2px;opacity:.8}#sbx-selbug .bg-h .pinb:hover{opacity:1}",
       "#sbx-dock select[data-atsortsel]{background:#13213f;color:#f4ebd9;border:1px solid #2d4373;border-radius:999px;padding:3px 8px;font:700 11.5px system-ui,sans-serif;cursor:pointer}",
@@ -2148,8 +2149,9 @@
     return "";
   }
   const atShort = (n) => { const w = String(n || "").trim().split(/\s+/); return w.length > 1 ? w[0][0] + ". " + w.slice(1).join(" ") : w[0] || ""; };
-  const atPlace = () => { try { const v = localStorage.getItem(AT_PLACE); return ["float", "below", "above"].includes(v) ? v : "below"; } catch (_) { return "below"; } };
-  const atPlaceBtns = (pl, words) => '<span class="dk-pl" title="Where the Asst. Trainer sits">' + [["below", "⬇", "Below", "Under the trainer"], ["above", "⬆", "Above", "Above the trainer"], ["float", "🪟", "Float", "The whole board, floating beside the trainer"]]
+  // 📱 Phone: the Asst. Trainer is always a panel in the page (below, or above if you picked it); nothing floats.
+  const atPlace = () => { try { const v = localStorage.getItem(AT_PLACE); return MOBILE ? (v === "above" ? "above" : "below") : ["float", "below", "above"].includes(v) ? v : "below"; } catch (_) { return "below"; } };
+  const atPlaceBtns = (pl, words) => '<span class="dk-pl" title="Where the Asst. Trainer sits">' + [["below", "⬇", "Below", "Under the trainer"], ["above", "⬆", "Above", "Above the trainer"], ["float", "🪟", "Float", "The whole board, floating beside the trainer"]].filter((x) => !(MOBILE && x[0] === "float"))
     .map(([k, l, w, t]) => '<button type="button" data-atpl="' + k + '" class="' + (pl === k ? "on" : "") + '" title="' + t + '">' + l + (words ? " " + w : "") + "</button>").join("") + "</span>";
   function atDrag(el, posKey) {
     if (el.dataset.drag) return; el.dataset.drag = "1"; posKey = posKey || AT_POS;
@@ -3774,7 +3776,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📌 The player card can float (drag it anywhere) or sit pinned beside the trainer's stadium scoreboard, like SmallCast.
   const AT_SELPL = "sbx-at-selpl";
   // With the side rails on, the card starts pinned to the board (floating, it would sit on the right rail).
-  const atSelPl = () => { try { const v = localStorage.getItem(AT_SELPL); return v === "board" || v === "float" ? v : on("trails") ? "board" : "float"; } catch (_) { return "float"; } };
+  const atSelPl = () => { if (MOBILE) return "inline"; try { const v = localStorage.getItem(AT_SELPL); return v === "board" || v === "float" ? v : on("trails") ? "board" : "float"; } catch (_) { return "float"; } };
   function atPinSel(el) {
     const board = document.querySelector(".stage-wrap .sb"), sw = board && board.closest(".stage-wrap");
     if (!board || !sw) return false;
@@ -3801,8 +3803,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         let P = null; try { P = JSON.parse(localStorage.getItem(AT_SELPOS) || "null"); } catch (_) {}
         if (P && P.x < innerWidth - 120 && P.y < innerHeight - 50) { el.style.left = P.x + "px"; el.style.top = P.y + "px"; el.style.right = "auto"; }
         document.body.appendChild(el);
-      } else { el.dataset.pl = "pin"; el.classList.add("pin"); }
+      } else if (spl === "inline") { el.dataset.pl = "inline"; el.classList.add("inl"); }
+      else { el.dataset.pl = "pin"; el.classList.add("pin"); }
     }
+    // 📱 Phone: the man you tapped shows as a card in the page, right above the Asst. Trainer panel
+    if (spl === "inline") { const dk = document.getElementById("sbx-dock"), mn = document.querySelector(".wrap .main"); if (dk && dk.parentNode) { if (el.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", el); } else if (mn && el.previousElementSibling !== mn) mn.insertAdjacentElement("afterend", el); }
     if (spl === "board" && !atPinSel(el)) { if (el.parentNode !== document.body) { el.style.cssText = ""; el.dataset.bst = ""; document.body.appendChild(el); } }
     const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, Pl = plan[selP.player_id] || {}, f = Pl.focus || [], bud = Pl.budget || {};
     const mine = atSkillsFor(selP), low = Math.min.apply(null, mine.map((x) => x.v)), tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
@@ -4181,6 +4186,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (tbOn) { }
     else if (floating) { if (el.parentNode !== document.body) document.body.appendChild(el); }
     else if (pl === "above") { if (el.nextElementSibling !== main) main.insertAdjacentElement("beforebegin", el); }
+    else if (MOBILE && main.querySelector(":scope > .stage-col")) {   // 📱 phone: right under the field, with the ticket inventory below the panel
+      const sc = main.querySelector(":scope > .stage-col"), sel = document.getElementById("sbx-selbug"), after = sel && sel.parentNode === main && sel.previousElementSibling === sc ? sel : sc;
+      if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el); el.style.gridColumn = "1 / -1"; el.style.width = "auto"; el.style.margin = "12px 0";
+    }
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     const c = PROF[team];
     if (!c) { if (!AT.loading) { AT.loading = true; profileOf(team, 4000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } if (!el.innerHTML) el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span>Reading your club…</span></div>'; return; }
