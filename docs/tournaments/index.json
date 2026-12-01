@@ -1,5 +1,5 @@
 {
- "updated": 1796091884563,
+ "updated": 1796164298595,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -20,6 +20,24 @@
    "runner": null
   },
   {
+   "slug": "sbtc-slow-pitch-minor-league-2",
+   "name": "SBTC Slow Pitch Minor League",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-slow-pitch-minor-league-2/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLScUT0nfkb4MADfRVQdnoK7X2oKSb2B9AgPoKx3_C6Fjce_cQw/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "double",
+   "kinds": "BigLeague",
+   "stars": "0–6★ clubs",
+   "wave": 60,
+   "signupClose": 1796250000000,
+   "start": 1796250300000,
+   "clubs": 6,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
+  {
    "slug": "sbtc-weekly-slow-pitch-tournament",
    "name": "SBTC Weekly Slow Pitch Tournament",
    "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-weekly-slow-pitch-tournament/",
@@ -27,12 +45,12 @@
    "prizes": "SmallBall Tickets and pictures of dogs",
    "fmt": "double",
    "kinds": "BigLeague",
-   "stars": "Any club",
+   "stars": "7–10★ clubs",
    "wave": 60,
-   "signupClose": 1796167200000,
-   "start": 1796167500000,
-   "clubs": 6,
-   "status": "signups",
+   "signupClose": 1796163000000,
+   "start": 1796163300000,
+   "clubs": 8,
+   "status": "live",
    "finished": 0,
    "champ": null,
    "runner": null
@@ -50,10 +68,18 @@
    "signupClose": 1796080800000,
    "start": 1796081100000,
    "clubs": 5,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796158290445,
+   "champ": {
+    "n": "Kingdom Keys",
+    "o": "Crez",
+    "id": 1064
+   },
+   "runner": {
+    "n": "DrugLxrds -TkO-",
+    "o": "Jwizz",
+    "id": 82688
+   }
   },
   {
    "slug": "sunday-sandlot-scramble",
