@@ -1,5 +1,5 @@
 {
- "updated": 1796160385475,
+ "updated": 1796163020190,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -29,9 +29,9 @@
    "kinds": "BigLeague",
    "stars": "Any club",
    "wave": 60,
-   "signupClose": 1796167200000,
-   "start": 1796167500000,
-   "clubs": 7,
+   "signupClose": 1796163000000,
+   "start": 1796163300000,
+   "clubs": 8,
    "status": "signups",
    "finished": 0,
    "champ": null,
