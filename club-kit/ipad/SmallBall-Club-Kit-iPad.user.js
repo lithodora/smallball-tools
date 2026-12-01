@@ -159,7 +159,7 @@ const SBX_TABLET = true;
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -171,8 +171,8 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
-  const OFF_TO_START = ["cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
+  const MOBILE_KEEP = ["noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding"];
+  const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["skinbtn", "radio", "optimizer"];
@@ -391,6 +391,31 @@ const SBX_TABLET = true;
     });
   }
   // Someone else's club page: their shared logo by the name.
+  // 🖼 A club's logo is its face: wherever SmallBall shows a club's round jersey-colors badge (team header, Games page,
+  // opponent lists…) and that club has a logo, the logo takes its place, a bit bigger. The page header uses it big.
+  function kitSwap() {
+    if (!on("logos") && !on("logoshare")) return;
+    const pageId = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
+    document.querySelectorAll('main span.kit:not([data-sbxk="' + logoVer + '"])').forEach((k) => {
+      k.dataset.sbxk = String(logoVer);
+      if (k.closest('[id^="sbx"]')) return;
+      const prev = k.previousElementSibling; if (prev && prev.classList.contains("sbx-logo-kit")) prev.remove();
+      k.classList.remove("sbx-kithide");
+      let id = null; const head = k.closest(".teamhead");
+      if (head) id = pageId;
+      else for (let p = k.parentElement, n = 0; p && n < 4 && !id; p = p.parentElement, n++) { const ls = new Set([...p.querySelectorAll('a[href*="#/team/"]')].map((a) => (/#\/team\/(\d+)/.exec(a.getAttribute("href") || "") || [])[1]).filter(Boolean)); if (ls.size === 1) id = [...ls][0]; else if (ls.size > 1) break; }
+      if (!id && k.closest(".gp-me")) id = String(tbarTeam() || "");
+      const src = id && logoSrc(id); if (!src) return;
+      const big = !!head, sz = Math.max(big ? (MOBILE ? 64 : 84) : 26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.25));
+      const img = document.createElement("img"); img.className = "sbx-logo sbx-logo-kit"; img.alt = ""; img.src = src; img.onerror = () => { img.remove(); k.classList.remove("sbx-kithide"); };
+      img.style.width = img.style.height = sz + "px";
+      k.insertAdjacentElement("beforebegin", img); k.classList.add("sbx-kithide");
+      if (head) head.classList.add("sbx-haslogo");
+      // one logo per row: drop the small one in the club's link
+      const row = k.parentElement && k.parentElement.parentElement; if (row && !head) row.querySelectorAll("img.sbx-logo-inl").forEach((x) => x.remove());
+    });
+    const H = document.documentElement; H.classList.toggle("sbx-noflags", on("noflags")); H.classList.toggle("sbx-nokits", on("nokits"));
+  }
   function otherHead(h1, id) {
     const head = h1.querySelector("img.sbx-logo-head");
     if (head && head.dataset.club !== id) head.remove();
@@ -1238,6 +1263,11 @@ const SBX_TABLET = true;
       #sbx-dash-head b { font-size: 15px; }
       #sbx-dash-head button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
+      span.kit.sbx-kithide { display: none !important; }
+      img.sbx-logo-kit { flex: none; object-fit: contain; vertical-align: middle; filter: drop-shadow(0 2px 4px rgba(0,0,0,.35)); }
+      .teamhead.sbx-haslogo h1 img.sbx-logo-head { display: none !important; }
+      html.sbx-noflags img.flag, html.sbx-noflags .flag { display: none !important; }
+      html.sbx-nokits span.kit { display: none !important; }
       img.sbx-logo-tab { width: 22px; height: 22px; margin: -3px 7px -3px -4px; }
       img.sbx-logo-card { width: 40px; height: 40px; margin-right: 10px; }
       img.sbx-logo-head { width: 64px; height: 64px; margin-right: 14px; vertical-align: middle; }
@@ -1601,7 +1631,7 @@ const SBX_TABLET = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logoshare", "noflags", "nokits", "dash", "season", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "alert"]],
@@ -2749,7 +2779,7 @@ const SBX_TABLET = true;
   // 🎯 Phone focus mode on the trainer: just the field and the Asst. Trainer panel, like a training app. Menus, chips,
   // the inventory and the rest step aside (the ✅ Finish training button stays). Remembered in this browser.
   const AT_FOCUS = "sbx-at-focus";
-  const atFocusOn = () => { try { return localStorage.getItem(AT_FOCUS) === "1"; } catch (_) { return false; } };
+  const atFocusOn = () => { try { return localStorage.getItem(AT_FOCUS) !== "0"; } catch (_) { return true; } };
   function mountFocus() {
     const ok = MOBILE && isTrainer(), f = ok && atFocusOn();
     document.documentElement.classList.toggle("sbx-focus", f);
@@ -9383,6 +9413,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
       if (on("logos")) safe(decorate);
       if (on("logoshare")) safe(decorateLinks);
+      safe(kitSwap);
       safe(logoNudge);
       safe(mountSeasonPill);
       safe(mountPlStatus);
