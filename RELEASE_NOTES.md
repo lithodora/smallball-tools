@@ -19,6 +19,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎚️ **Broadcast sound for Enhanced voices:** evens out each voice's loudness and adds radio-style EQ and compression as each line plays, so the booth sounds like a modern sports broadcast. Saved recordings don't change; turn it off, or hear the difference with Compare on the last line, in ⚙ → SmallBall Radio → Sound. (Club Kit 1.76.0)
 - 📺 **Multiview:** the radio's note about the player's Crowd button is gone (SmallBall hides that button now). (Multiview 0.12.1)
 
+- 🧢 **Computer team header, tidied (1.76.1):** the logo shows once, big, beside the name (the small badge by the club ID steps aside), the facts sit in neat small pills, and the logo tools fold into one **🖼️ Logo ▾** menu (Change, Logo maker, Quick logo, Remove, tips). A Share you haven't done yet stays out front, glowing.
 ## December 1, 2026 (7) · Club Kit 1.75.6
 
 - 🧢 **Computer team page header, logo first (1.75.6):** the club's logo sits big beside its name (the team-color badge stands in when there's no logo). The big star badge and the flags step aside, the facts row is smaller, and the logo buttons sit quietly under it until you point at them.
