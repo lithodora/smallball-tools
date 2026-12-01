@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 📻 **SmallBall Radio talks about your training:** on the trainer, Mack and Dewey were calling a "Cardinals at Mariners" game that wasn't happening. Now they do the training show: who steps into the cage (with his average this practice), home runs and the longest ball of the day, how much TP you've spent for how many skill points, and which men are running out of TP, with scores and league news in between. (Club Kit 1.94.0)
+
 - 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.93.0)
 
 - ⏳ **Tournament script 3.01:** the weekly Slow Pitch tournaments now restart 48 hours after the champion is crowned (was 24), so there's a two-day sign-up window. The Minor League #2 that's open now got the extra day too.

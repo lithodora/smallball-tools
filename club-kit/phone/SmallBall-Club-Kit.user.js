@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.93.0
+// @version      1.94.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.93.0";   // filled in by the build
+  const KIT_VERSION = "1.94.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2302,6 +2302,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.94.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
     { v: "1.93.0", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
     { v: "1.92.5", d: "Dec 1", mob: [], items: ["🧢 The Club Kit has its own toolbar icon now (a baseball). Pin it from the 🧩 puzzle-piece menu to keep it handy: it opens the kit's update panel."] },
     { v: "1.92.4", d: "Dec 1", items: ["🎯 ProLeague qualifying → 📍 My clubs now lists <b>every</b> club of yours, with why it isn't going up yet: needs 5★, needs N more wins for a winning good-match record, outside the BigLeague's top 500, no good matches yet, or already in a ProLeague."] },
@@ -10642,6 +10643,19 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   //   sbx-open-settings (detail: a section id)  → open ⚙️ Club Kit settings at that section
   //   sbx-news-req (detail: "load" or "")       → answer with sbx-news (detail: JSON); "load" also refreshes the data
   //                                               through SmallCast's own loaders (at most every 5 minutes, as there)
+  // This training session for the radio (the Asst. Trainer's numbers): the club, since when, TP spent, skill gained,
+  // TP left on the club and who's run dry. Null off the trainer or before the Asst. Trainer has read the club.
+  function radioSess() {
+    const S = AT.sess, c = S && isTrainer() && PROF[S.team]; if (!c || !c.data) return null;
+    let spent = 0, gains = 0, left = 0; const dry = [];
+    for (const p of c.data.roster || []) {
+      const x = S.base[p.player_id], tp = +p.tp || 0; left += tp;
+      if (p.position && tp < 5) dry.push(String(p.name || ""));
+      if (!x) continue;
+      spent += Math.max(0, Math.round(x.tp - tp)); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); });
+    }
+    return { team: String(S.team), name: String(c.data.name || ""), at: S.at, spent, gains, left: Math.round(left), dry: dry.slice(0, 9) };
+  }
   if (!MOBILE) {
     document.addEventListener("sbx-open-settings", (e) => { try { openSettings(String(e.detail || "")); } catch (_) {} });
     document.addEventListener("sbx-news-req", (e) => {
@@ -10662,6 +10676,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
           hill: H && H.ladder ? { ace: H.ace || null, ladder: (H.ladder || []).slice(0, 12), matches: (H.matches || []).slice(0, 12), seasonEnd: H.seasonEnd || "", farm: H.farm && H.farm.ladder ? { ace: H.farm.ace || null, ladder: H.farm.ladder.slice(0, 6) } : null } : null,
           why: load ? scoreWhy() : null,
           train: atEv.filter((x) => now - x.at < 45 * 60000).slice(-120),
+          sess: radioSess(),
         };
       } catch (_) {}
       document.dispatchEvent(new CustomEvent("sbx-news", { detail: out ? JSON.stringify(out) : "" }));
