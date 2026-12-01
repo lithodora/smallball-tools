@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.74.8";   // filled in by the build
+  const KIT_VERSION = "1.74.9";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -823,8 +823,6 @@
       #sbx-tsec::-webkit-scrollbar { display: none; }
       #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
       #sbx-tsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
-      html[data-sbx-tsec="stat"] main > [data-sbxsec]:not([data-sbxsec="stat"]) { display: none !important; }
-      html:not([data-sbx-tsec="stat"]) main > #sbx-tstat { display: none !important; }
       html[data-sbx-tsec="squad"] main > [data-sbxsec]:not([data-sbxsec="squad"]) { display: none !important; }
       html[data-sbx-tsec="games"] main > [data-sbxsec]:not([data-sbxsec="games"]) { display: none !important; }
       html[data-sbx-tsec="lineup"] main > [data-sbxsec]:not([data-sbxsec="lineup"]) { display: none !important; }
@@ -924,6 +922,14 @@
       html.sbx-m #sbx-mdock #sbx-tabs > button[data-club] { width: 100%; justify-content: flex-start; text-align: left; padding: 11px 12px !important; font-size: 14.5px !important; border-radius: 12px !important; }
       html.sbx-m #sbx-mdock #sbx-tabs > button[data-club][aria-pressed="true"] { outline: 2px solid #facc15; }
       html.sbx-m #sbx-mdock #sbx-tabs > .gear { align-self: flex-end; }
+      #sbx-thinfo { grid-column: 1 / -1; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line, #263248); font-size: 12.5px; line-height: 1.35; }
+      #sbx-thinfo .hi-b { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
+      #sbx-thinfo .hi-b > * { display: inline-flex; align-items: center; margin: 0 !important; padding: 3px 9px !important; border-radius: 999px; font-size: 11.5px !important; font-weight: 700; background: rgba(255,255,255,.07); }
+      #sbx-thinfo .hi-b .tier.warn { background: rgba(245,158,11,.16); color: #fcd34d; }
+      #sbx-thinfo .tp { margin: 0 0 6px; font-size: 12px; }
+      #sbx-thinfo .hi-r { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 12px; }
+      #sbx-thinfo .hi-r .row { display: flex; justify-content: space-between; gap: 6px; margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 12px; }
+      #sbx-thinfo .chips { margin-top: 6px; }
       #sbx-tstat { margin: 4px 0 12px; }
       #sbx-tstat .card { width: auto !important; max-width: none !important; margin: 0 !important; cursor: default; }
       #sbx-tstat .pfold, #sbx-tstat .sbx-cmin { display: none !important; }
@@ -9130,7 +9136,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (you.dataset.h !== yh) { you.dataset.h = yh; you.innerHTML = yh; }
   }
   const TSEC_KEY = "sbx-tsec";
-  const TSECS = [["stat", "📊 Status"], ["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
+  const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
   const tsecGet = () => { try { return localStorage.getItem(TSEC_KEY) || "squad"; } catch (_) { return "squad"; } };
   function tsecSet(k) { try { localStorage.setItem(TSEC_KEY, k); } catch (_) {} if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
   function teamSections() {
@@ -9144,19 +9150,28 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (c.tagName === "H2") cur = keyOf(c.textContent) || cur;
       if (cur) { if (c.dataset.sbxsec !== cur) c.dataset.sbxsec = cur; have.add(cur); }
     });
+    // 📊 Your club's quick-card goodies (tier, Junior outlook, Passive, TP and when it's full, train times, good matches,
+    // today, streak and form) right in the team header card, so the page opens with them.
+    document.getElementById("sbx-tstat")?.remove();
     const tid = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], srcCard = tid && ownIds().has(tid) ? document.querySelector('#sbx-dash .card[data-club="' + tid + '"]') : null;
-    let stc = document.getElementById("sbx-tstat");
+    let hi = document.getElementById("sbx-thinfo");
     if (srcCard) {
-      have.add("stat");
-      if (!stc) { stc = document.createElement("div"); stc.id = "sbx-tstat"; stc.dataset.sbxsec = "stat"; }
-      const sig = srcCard.innerHTML.length + ":" + srcCard.textContent.slice(0, 400);
-      if (stc.dataset.sig !== sig) { stc.dataset.sig = sig; const cl = srcCard.cloneNode(true); cl.removeAttribute("title"); cl.querySelectorAll("[id]").forEach((x) => x.removeAttribute("id")); stc.replaceChildren(cl); }
-    } else stc?.remove();
+      if (!hi || hi.parentNode !== head) { hi?.remove(); hi = document.createElement("div"); hi.id = "sbx-thinfo"; head.appendChild(hi); }
+      const sig = tid + ":" + srcCard.textContent.replace(/\s+/g, " ");
+      if (hi.dataset.sig !== sig) {
+        hi.dataset.sig = sig;
+        const take = (sel) => [...srcCard.querySelectorAll(":scope > " + sel)].map((x) => { const c = x.cloneNode(true); c.querySelectorAll("[id]").forEach((y) => y.removeAttribute("id")); return c; });
+        const badges = document.createElement("div"); badges.className = "hi-b";
+        [...take(".tier"), ...take(".badge")].forEach((c) => { if (c.tagName === "BUTTON") { const sp = document.createElement("span"); sp.className = c.className; sp.innerHTML = c.innerHTML; c = sp; } badges.appendChild(c); });
+        const rows = document.createElement("div"); rows.className = "hi-r";
+        take(".row").filter((r) => !/^\s*BigLeague/.test(r.textContent)).forEach((r) => rows.appendChild(r));
+        hi.replaceChildren(...[badges, ...take(".tp"), rows, ...take(".chips")].filter((x) => x.childNodes.length));
+      }
+    } else hi?.remove();
     let bar = document.getElementById("sbx-tsec");
     if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
-    if (stc && stc.previousElementSibling !== bar) bar.insertAdjacentElement("afterend", stc);
-    let k = tsecGet(); if (!have.has(k)) k = have.has("stat") ? "stat" : have.has("squad") ? "squad" : [...have][0] || "squad";
+    let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
     const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
     if (document.documentElement.getAttribute("data-sbx-tsec") !== k) document.documentElement.setAttribute("data-sbx-tsec", k);
