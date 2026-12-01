@@ -7644,7 +7644,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const SBX_INLINE_CSS = `
 #sbx-hpage .nm{background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b2540;--line:#2b3654;--ink:#e7ebf5;--ink-2:#b3bcd3;--ink-3:#8791ab;color:var(--ink);background:#0c1222;border-radius:16px}
-#sbx-hpage .ms-upd summary{white-space:normal}
+#sbx-hpage .ms-upd summary{white-space:normal!important}
 #sbx-hpage.in{position:relative;inset:auto;z-index:auto;background:transparent;overflow:visible;color:var(--ink,#e5e7eb);font-family:var(--f-body,system-ui,sans-serif);margin:6px 0 30px}
 #sbx-hpage.in .hp-top{position:relative;top:auto;background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);padding:16px 18px 0;box-shadow:var(--shadow-1,none)}
 #sbx-hpage.in .hp-in{max-width:none}
