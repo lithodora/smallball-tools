@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.75.6
+// @version      1.76.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.75.6";   // filled in by the build
+  const KIT_VERSION = "1.76.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -405,6 +405,7 @@ const SBX_MOBILE = true;
       else for (let p = k.parentElement, n = 0; p && n < 4 && !id; p = p.parentElement, n++) { const ls = new Set([...p.querySelectorAll('a[href*="#/team/"]')].map((a) => (/#\/team\/(\d+)/.exec(a.getAttribute("href") || "") || [])[1]).filter(Boolean)); if (ls.size === 1) id = [...ls][0]; else if (ls.size > 1) break; }
       if (!id && k.closest(".gp-me")) id = String(tbarTeam() || "");
       const src = id && logoSrc(id); if (!src) return;
+      if (head) { k.classList.add("sbx-kithide"); return; }   // the header already shows the logo big
       const sz = Math.max(26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.25));
       const img = document.createElement("img"); img.className = "sbx-logo sbx-logo-kit"; img.alt = ""; img.src = src; img.onerror = () => { img.remove(); k.classList.remove("sbx-kithide"); };
       img.style.width = img.style.height = sz + "px";
@@ -1347,6 +1348,15 @@ const SBX_MOBILE = true;
       #sbx-dash-head button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
       span.kit.sbx-kithide { display: none !important; }
+      /* 🖥 team header v2: tidy facts, one logo menu */
+      html:not(.sbx-m) .teamhead .facts { align-items: center !important; }
+      html:not(.sbx-m) .teamhead .facts > * { align-self: center !important; height: auto !important; }
+      html:not(.sbx-m) #sbx-logo-ctl { position: relative; display: inline-flex !important; flex-wrap: nowrap !important; gap: 8px; align-items: center; margin: 8px 0 0 !important; opacity: 1 !important; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-t { font: 700 12px system-ui, sans-serif !important; padding: 5px 12px !important; border-radius: 999px !important; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(148,163,184,.35) !important; color: inherit; cursor: pointer; opacity: .85; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-t:hover, html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-t { opacity: 1; border-color: #facc15 !important; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; width: 360px; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 12px; background: #0f172a; border: 1px solid #334155; box-shadow: 0 14px 30px rgba(0,0,0,.5); }
+      html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-p { display: flex; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p > button { font-size: 12.5px !important; }
       /* 🧢 Team page header: the logo leads; the big star badge and flags step aside, the facts get smaller */
       .teamhead h1 img.flag.big, .teamhead h1 img.starbadge.head { display: none !important; }
       .teamhead .facts a.fact:has(img.flag), .teamhead .facts .fact:has(> img.flag) { display: none !important; }
@@ -7215,6 +7225,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl.dataset.club = ctlKey;
       ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger), make one in 🎨 Logo maker, or tap ⚡ Quick logo.</span>'}<details class="sbx-ltips"><summary>💡 What makes a good logo</summary><ul><li><b>Square</b>, 256×256 or bigger (512 is great). PNG.</li><li><b>See-through or plain white background</b>; the kit clears white for you.</li><li><b>One bold shape</b> that fills the frame: a mascot, an emblem or 1 to 3 letters.</li><li><b>2 or 3 colors</b>, ideally your team colors, with strong contrast.</li><li><b>Few or no small words.</b> It shows as small as a letter next to club names, so test it squinting.</li><li>Your own art, or art you have the rights to: no pro team logos.</li></ul><button type="button" data-act="aiprompt">📋 Copy a ChatGPT prompt for this club</button><textarea class="sbx-aiprompt" readonly hidden></textarea></details>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
+      if (!MOBILE) {   // 🖥 computer: the logo tools fold into one small "🖼️ Logo ▾" menu (a pending Share stays out front)
+        const pnl = document.createElement("div"); pnl.className = "sbx-lmenu-p";
+        [...ctl.children].forEach((c) => { if (!c.classList.contains("sbx-share-cta")) pnl.appendChild(c); });
+        const t = document.createElement("button"); t.type = "button"; t.className = "sbx-lmenu-t"; t.textContent = LOGOS[id] ? "🖼️ Logo ▾" : "🖼️ Add a logo ▾";
+        t.onclick = (e) => { e.stopPropagation(); ctl.classList.toggle("open"); };
+        ctl.prepend(t); ctl.appendChild(pnl);
+        if (!window.__sbxLmenu) { window.__sbxLmenu = 1; document.addEventListener("click", (e) => { const c = document.getElementById("sbx-logo-ctl"); if (c && !c.contains(e.target)) c.classList.remove("open"); }); }
+      }
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
       file.setAttribute("aria-label", "Choose a logo image"); ctl.title = "Best: a square picture, 256×256 or bigger, PNG with a see-through or white background";

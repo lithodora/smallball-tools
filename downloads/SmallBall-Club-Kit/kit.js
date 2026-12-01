@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.75.6";   // filled in by the build
+  const KIT_VERSION = "1.76.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -288,6 +288,7 @@
       else for (let p = k.parentElement, n = 0; p && n < 4 && !id; p = p.parentElement, n++) { const ls = new Set([...p.querySelectorAll('a[href*="#/team/"]')].map((a) => (/#\/team\/(\d+)/.exec(a.getAttribute("href") || "") || [])[1]).filter(Boolean)); if (ls.size === 1) id = [...ls][0]; else if (ls.size > 1) break; }
       if (!id && k.closest(".gp-me")) id = String(tbarTeam() || "");
       const src = id && logoSrc(id); if (!src) return;
+      if (head) { k.classList.add("sbx-kithide"); return; }   // the header already shows the logo big
       const sz = Math.max(26, Math.round(Math.max(k.offsetWidth, k.offsetHeight) * 1.25));
       const img = document.createElement("img"); img.className = "sbx-logo sbx-logo-kit"; img.alt = ""; img.src = src; img.onerror = () => { img.remove(); k.classList.remove("sbx-kithide"); };
       img.style.width = img.style.height = sz + "px";
@@ -1241,6 +1242,15 @@
       #sbx-dash-head button { font: inherit; font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(127,127,127,.45); background: transparent; color: inherit; cursor: pointer; }
       img.sbx-logo { display: inline-block; object-fit: contain; vertical-align: middle; flex: none; }
       span.kit.sbx-kithide { display: none !important; }
+      /* 🖥 team header v2: tidy facts, one logo menu */
+      html:not(.sbx-m) .teamhead .facts { align-items: center !important; }
+      html:not(.sbx-m) .teamhead .facts > * { align-self: center !important; height: auto !important; }
+      html:not(.sbx-m) #sbx-logo-ctl { position: relative; display: inline-flex !important; flex-wrap: nowrap !important; gap: 8px; align-items: center; margin: 8px 0 0 !important; opacity: 1 !important; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-t { font: 700 12px system-ui, sans-serif !important; padding: 5px 12px !important; border-radius: 999px !important; background: rgba(255,255,255,.06) !important; border: 1px solid rgba(148,163,184,.35) !important; color: inherit; cursor: pointer; opacity: .85; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-t:hover, html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-t { opacity: 1; border-color: #facc15 !important; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 60; width: 360px; flex-wrap: wrap; gap: 6px; padding: 12px; border-radius: 12px; background: #0f172a; border: 1px solid #334155; box-shadow: 0 14px 30px rgba(0,0,0,.5); }
+      html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-p { display: flex; }
+      html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p > button { font-size: 12.5px !important; }
       /* 🧢 Team page header: the logo leads; the big star badge and flags step aside, the facts get smaller */
       .teamhead h1 img.flag.big, .teamhead h1 img.starbadge.head { display: none !important; }
       .teamhead .facts a.fact:has(img.flag), .teamhead .facts .fact:has(> img.flag) { display: none !important; }
@@ -1803,11 +1813,14 @@
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
     const radio = !MOBILE && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
-    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
+    const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
+    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
+    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + radio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + radio + audio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     const qi = el.querySelector(".s-q"); qi.oninput = () => { ST.q = qi.value; paintSettings(); }; if (focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
@@ -1845,6 +1858,7 @@
     }));
     const cl = el.querySelector("[data-clubs]"); if (cl) wireSetClubs(cl);
     if (el.querySelector("[data-sbx-radio]")) document.dispatchEvent(new CustomEvent("sbx-radio-settings"));   // radio.js fills its section
+    if (el.querySelector("[data-sbx-audio]")) document.dispatchEvent(new CustomEvent("sbx-audio-settings"));   // audio.js fills its section
     if (ST.sec) { const t = el.querySelector("#ss-" + ST.sec); if (t) t.scrollIntoView(); el.querySelectorAll("[data-go]").forEach((x) => x.classList.toggle("on", x.dataset.go === ST.sec)); ST.sec = ""; }
   }
   // ⭐ Your clubs: the same list as the ⚙ menu, saved straight away.
@@ -1874,6 +1888,12 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.76.0", d: "Dec 1", items: [
+      "🔊 <b>SmallBall Audio</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio. Pick <b>Custom mix</b> to set the game's own volume and the <b>Crowd ambience</b> (the steady crowd whoosh, the murmur and the cheers and groans, 15% to start), and to lower the game while SmallBall Radio is talking. The bat, mitt, umpire, organ, chants, claps, whistles and boos stay as they are, and the game's sound now starts with the page instead of waiting for your first click. <b>Original</b>, the default, leaves the game's sound exactly as it is.",
+      "📻 Enhanced Radio voices can now run on your computer's processor (Chrome, Edge and Brave, with at least 4 threads) when your graphics can't be used. It picks for you: graphics first, then the processor. Setup takes about 40 minutes on the processor. New Enhanced voices to start with: Mack is Adam, Dewey is Fenrir, Synthia is Sky, Brock is Liam and Gary is Eric (voices you already picked are kept).",
+      "🎙️ A fuller booth on SmallBall Radio: Mack still calls the game, and Dewey and the guest now bring the numbers (the batter's day, the pitcher's line, rallies, lead changes, inning recaps), only from what the game has shown. Natural pauses between voices, and the crowd gets a moment after a big hit.",
+      "🎚️ Broadcast sound for the Enhanced voices: even loudness, radio EQ and compression as each line plays (your saved recordings don't change). ⚙ → SmallBall Radio → Sound has Compare on the last line.",
+    ] },
     { v: "1.70.1", d: "Nov 30", items: ["📱 On phones the 🏆 Tournaments chip at the bottom is just 🏆 and its count now, and the chips sit a little closer, so the 💬 Chat chip fits on the row again."] },
     { v: "1.70.0", d: "Nov 30", items: ["⬆️ The computer kit updates itself now: every few hours it checks for a new release and installs it by itself. Keep the kit in Downloads/SmallBall-Club-Kit. Its toolbar button (puzzle piece → SmallBall Club Kit) shows your version and has Update now. (Phones and iPads already update themselves.)"] },
     { v: "1.69.8", d: "Nov 30", items: ["🏋️ Home field is now called Training field in the Club Kit, since it's the park you practice in."] },
@@ -7186,6 +7206,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl.dataset.club = ctlKey;
       ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger), make one in 🎨 Logo maker, or tap ⚡ Quick logo.</span>'}<details class="sbx-ltips"><summary>💡 What makes a good logo</summary><ul><li><b>Square</b>, 256×256 or bigger (512 is great). PNG.</li><li><b>See-through or plain white background</b>; the kit clears white for you.</li><li><b>One bold shape</b> that fills the frame: a mascot, an emblem or 1 to 3 letters.</li><li><b>2 or 3 colors</b>, ideally your team colors, with strong contrast.</li><li><b>Few or no small words.</b> It shows as small as a letter next to club names, so test it squinting.</li><li>Your own art, or art you have the rights to: no pro team logos.</li></ul><button type="button" data-act="aiprompt">📋 Copy a ChatGPT prompt for this club</button><textarea class="sbx-aiprompt" readonly hidden></textarea></details>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
+      if (!MOBILE) {   // 🖥 computer: the logo tools fold into one small "🖼️ Logo ▾" menu (a pending Share stays out front)
+        const pnl = document.createElement("div"); pnl.className = "sbx-lmenu-p";
+        [...ctl.children].forEach((c) => { if (!c.classList.contains("sbx-share-cta")) pnl.appendChild(c); });
+        const t = document.createElement("button"); t.type = "button"; t.className = "sbx-lmenu-t"; t.textContent = LOGOS[id] ? "🖼️ Logo ▾" : "🖼️ Add a logo ▾";
+        t.onclick = (e) => { e.stopPropagation(); ctl.classList.toggle("open"); };
+        ctl.prepend(t); ctl.appendChild(pnl);
+        if (!window.__sbxLmenu) { window.__sbxLmenu = 1; document.addEventListener("click", (e) => { const c = document.getElementById("sbx-logo-ctl"); if (c && !c.contains(e.target)) c.classList.remove("open"); }); }
+      }
       const file = document.createElement("input");
       file.type = "file"; file.accept = "image/*"; file.id = "sbx-logo-file"; file.hidden = true;
       file.setAttribute("aria-label", "Choose a logo image"); ctl.title = "Best: a square picture, 256×256 or bigger, PNG with a see-through or white background";

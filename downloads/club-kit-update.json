@@ -1,5 +1,5 @@
 {
-"version": "1.75.6",
+"version": "1.76.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -8,8 +8,8 @@
 },
 {
 "p": "README.txt",
-"h": "4cdb6701f612e238d1c0d5b77aa9b37168078298c378dde12fc5a12853d3cf6c",
-"s": 33312
+"h": "fb85ffafe283df874c414b006afa8136859606905d8a0b4eee83bea3baed083a",
+"s": 36155
 },
 {
 "p": "alert-icon.png",
@@ -22,6 +22,11 @@
 "s": 6392
 },
 {
+"p": "audio.js",
+"h": "fc20150780ff7ab21648421f87e3690b6fef05200d3b4d23ae174d9ae7774f8f",
+"s": 11639
+},
+{
 "p": "builder.js",
 "h": "40cdadc8dbfda712567acd280c2fdbf4b0e710c89ccaebd3ee61bcb55dd4ab7b",
 "s": 44730
@@ -32,14 +37,19 @@
 "s": 7225
 },
 {
+"p": "game-audio.js",
+"h": "030037819389bd8a24c928dd8facf2a4c22bd7a7b36d8b3ae07ee6382017f913",
+"s": 19613
+},
+{
 "p": "kit.js",
-"h": "27c58e1192ad7932f721a5a2afbdfade32eb724640b03b5daf7a6e365a97351f",
-"s": 1011587
+"h": "f452eace863c59d173147285603bbb6af05e75ca6c5f22f92c023b4b16c7baa0",
+"s": 1016278
 },
 {
 "p": "kokoro/README.md",
-"h": "75595e31bb86b30bbd837d7f2271b1176592da2f858a6b92bd8a8253564cb9c4",
-"s": 22726
+"h": "def858b746ab9076710ce35fe36d8c291aa9b7e5cc8fbb2f4bcf5227bddd4329",
+"s": 25117
 },
 {
 "p": "kokoro/engine.html",
@@ -48,8 +58,8 @@
 },
 {
 "p": "kokoro/engine.js",
-"h": "a46b1a6e3be3e8c6fe0e536c0242660792736c4b486dc968370b65eae0d92539",
-"s": 15788
+"h": "02c5e17f5b7d60d3099bd7b1ff4ca794342809ef724dd71c1cfc06dfad113647",
+"s": 15943
 },
 {
 "p": "kokoro/host.html",
@@ -78,13 +88,13 @@
 },
 {
 "p": "kokoro/vendor/SOURCES.txt",
-"h": "7951126950dfa05aeccaaff1d70d12fd10c7d16170a64dae1a865a3eaed6558e",
+"h": "40ee18f7a9032e9e61b3b3fa7956bf41040e163737242221f53ed58718a48ffd",
 "s": 696
 },
 {
 "p": "kokoro/vendor/kokoro.bundle.js",
-"h": "e42e79b03d4171eb43bf243be239811fdfd3bf8d63c705fb7d0f8a73efb97a0f",
-"s": 1884069
+"h": "1a49e1b841c0f2c195b3c608796fe5026ea3b5f93820efc82c7f0cb7fa0e64ff",
+"s": 1884080
 },
 {
 "p": "kokoro/vendor/ort-wasm-simd-threaded.asyncify.mjs",
@@ -98,13 +108,13 @@
 },
 {
 "p": "kokoro/worker.js",
-"h": "ee305b472b767b1fb82b45cd611adc284fd6733488c05f9f7542af29ace3185d",
-"s": 10627
+"h": "1d2471f9a396186e275bd004ce2f8220059f591deceef4b1057ca5902d85afbe",
+"s": 14352
 },
 {
 "p": "manifest.json",
-"h": "bf20e59493d9c77febdae8f55a3d9eac0a1d8b013bb89fc56c3073d4bd9e148a",
-"s": 1964
+"h": "034fda41ef570834e398129b810c200ad24a29044ecff56cd7e66c7f915418e5",
+"s": 2195
 },
 {
 "p": "po3-content.js",
@@ -128,8 +138,8 @@
 },
 {
 "p": "radio.js",
-"h": "5cd636621441a022002cd20f5c6d5814fbc2f56987e181b65072190fc0235ea5",
-"s": 212700
+"h": "e5ce0bd20ac406dcb68fcfe7928c8c01c927050a3a208eed66ba541bb65ab3f8",
+"s": 243855
 },
 {
 "p": "range.js",

@@ -68,11 +68,38 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   - Voices (Standard or Enhanced, with a ▶ preview for each character), guests, the game broadcast
     options (The show or straight play-by-play, jokes, pitches called, score updates, situation, Mack's
     lean), volume, mute and the organ, Test the booth, storage and a diagnostics box.
+  The booth (new in 1.76.0): Mack still calls every play, but Dewey and the guest now bring the numbers: what
+  the batter has done today, the pitcher's strikeouts and walks, how many he's retired in a row, rallies, lead
+  changes, inning recaps and how the game stands late. They only say what the game has shown on screen. Mack
+  hands over now and then, there's a natural pause when the microphone changes hands, and after a big hit the
+  booth gives the crowd a couple of seconds before talking about it.
+  Broadcast sound (new in 1.76.0, Enhanced voices): evens out the voices' loudness and adds radio-style EQ and
+  compression as each line plays. Your saved recordings don't change. ⚙ → Sound → Compare on the last line
+  plays the last line both ways. The Standard voices are your browser's own and play as they are.
   Speech is your browser's own (or the Enhanced voices, made on your computer). Nothing is sent anywhere,
   and the radio only reads what's on the page: it never clicks or changes anything in SmallBall. Skill
   numbers only come up for your own clubs. Turned off, it does nothing at all.
   It's the same booth as the Broadcast Kit's radio and shares its settings (the Standard voices for Mack and
   Dewey included); when the Broadcast window is open, the Broadcast Kit has the microphone. Turn the button off in ⚙ under Features.
+
+🔊 SMALLBALL AUDIO (new in 1.76.0, computer editions)
+  The game player's own sound, your way. Open ⚙ Club Kit settings → 🔊 SmallBall Audio.
+  - Original (the default) leaves the game's sound exactly as SmallBall made it.
+  - Custom mix: then reload the game page once. You get:
+    🔊 Game volume: everything the game plays, separate from the Radio's volume.
+    🌬️ Crowd ambience (15% to start): the crowd's steady background whoosh, its murmur, and its cheers and
+       groans after a play. Turn it up, down, or to 0. The bat, the catcher's mitt, the pitch and swing, the
+       umpire, the organ, chants, claps, whistles, boos and the stadium's echo all stay as they are.
+    📻 Lower the game while SmallBall Radio is talking (on by default): the game drops to about a third
+       while Mack and Dewey are speaking, Standard or Enhanced voices, and comes back up smoothly after.
+    ↺ Restore defaults puts Game volume at 100%, Crowd ambience at 15% and the Radio option back on.
+  With Custom mix, the game's sound starts as soon as the game page opens (SmallBall's player otherwise waits
+  for your first click on the page). If your browser hasn't let the page play sound yet, one click anywhere
+  starts it. The Radio is never needed for the game's sound, and turning it on or off doesn't change it.
+  The player's Sound / Muted button still works as always. SmallBall hides the player's own Crowd button now,
+  so Crowd ambience here is the way to quiet the crowd. Nothing is sent anywhere; it only changes volumes in
+  your browser. If a SmallBall update changes how its crowd is made, the settings page says so and the kit
+  leaves the game's sound completely alone until the kit is updated.
 
 🎙️ ENHANCED RADIO VOICES: STEP BY STEP (computer editions)
   Enhanced voices give Mack, Dewey, Synthia Small and the three guests natural, human-sounding voices instead of your
@@ -80,23 +107,26 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   your computer: nothing about your games is sent anywhere.
 
   Will it work on my computer?
-  Enhanced voices need a computer whose graphics your browser can use. Most recent computers qualify,
+  Enhanced voices use your computer's graphics when your browser can, which most recent computers can,
   including laptops without a separate graphics card, in an up-to-date Chrome, Edge or Brave (Firefox on
-  Windows, version 141 or newer). The radio checks for you before it downloads anything. If your computer
+  Windows, version 141 or newer). In Chrome, Edge or Brave they can also run on the processor instead, if it
+  has at least 4 threads (most computers from the last ten years do). It picks for you: graphics first, the
+  processor if the graphics can't be used. The radio checks before it downloads anything. If your computer
   can't run them, the Enhanced button is greyed out with a short reason, and the Standard voices keep
   working exactly as before.
 
   First-time setup (once per browser)
   1. Open ⚙ Club Kit settings and go to 📻 SmallBall Radio (or press ⚙ on the radio panel). You don't need
      to open a game.
-  2. Under Voices, the radio checks your graphics first (that's all opening the settings does).
+  2. Under Voices, the radio checks your graphics or processor first (that's all opening the settings does).
   3. Next to Voices, click Enhanced. Setup starts by itself.
   4. Wait while it works. The Enhanced voices box shows each step with a progress bar:
      - checking your computer can run the voices,
      - downloading the voices (about 330 MB, once),
      - checking that the voices sound right,
      - preparing the booth's regular commentary, so it's ready to play the moment it's needed.
-     Plan on 10 minutes or more the first time (longer on slower computers or connections). You can keep
+     Plan on 10 minutes or more the first time with graphics, about 40 minutes on the processor (longer
+     on slower computers or connections). You can keep
      playing meanwhile, and you can turn the radio on before it's finished.
   5. When the box says "Setup is done", you're ready. You never have to set it up again in this browser.
   Need to stop partway? Press Stop setup. Nothing is lost: Continue setup picks up where it left off.
