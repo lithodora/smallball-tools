@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **Team bar (1.74.5):** the club button now reads like a dropdown (your club's **#ID ▾** and SWITCH CLUB under it), and the buttons go in work order: #ID · Plan · Train · Log · Lineup · Play.
 ## December 1, 2026 (overnight 6) · Club Kit 1.74.4
 
 - ⏳ **Season countdown everywhere (1.74.4):** a pill in SmallBall's header on every page shows how long until the season changes (amber in the last 3 days, red in the last day). Tap it for the Season page.
