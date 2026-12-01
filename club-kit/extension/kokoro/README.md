@@ -54,11 +54,14 @@ Broadcast Kit.
 
 | Character | Kokoro voice | Speed |
 |---|---|---|
-| Mack Ramsey (play-by-play) | `am_michael` (US) | 1.10 |
-| Dewey Seeds (color) | `bm_george` (UK) | 0.95 |
+| Mack Ramsey (play-by-play) | `am_adam` (US) | 1.10 |
+| Dewey Seeds (color) | `am_fenrir` (US) | 0.95 |
+| Synthia Small | `af_sky` (US) | 0.88 |
 | Chet Lambert (guest) | `am_puck` (US) | 1.05 |
-| Brock Callahan (guest) | `am_fenrir` (US) | 1.00 |
-| Gary Plainfield (guest) | `bm_fable` (UK) | 0.92 |
+| Brock Callahan (guest) | `am_liam` (US) | 1.00 |
+| Gary Plainfield (guest) | `am_eric` (US) | 0.92 |
+
+New defaults in 1.75.0. A player who already saved their own picks keeps them (`R.ev` is merged over `KV`).
 
 `KV` / `KSP` in `radio.js`. Each picker in the Enhanced box lists *Not set — use Standard* and the 28 English Kokoro
 voices; the Standard box lists only browser voices. Kokoro has no pitch control, so the Standard engine's

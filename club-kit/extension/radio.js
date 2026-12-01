@@ -230,7 +230,7 @@
     try { document.dispatchEvent(new CustomEvent("sbx-audio-duck", { detail: JSON.stringify({ on, ms: Math.round(ms || 0) }) })); } catch (_) {}
   }
   // The Enhanced cast: one Kokoro voice per character by default. (Kokoro has no pitch control; the voices differ instead.)
-  const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable", s: "bf_isabella" };
+  const KV = { p: "am_adam", c: "am_fenrir", quiz: "am_puck", qb: "am_liam", obvious: "am_eric", s: "af_sky" };
   const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92, s: 0.88 };
   // Settings saved by the first Kokoro version: Voices was "browser" or "kokoro", and the Mack/Dewey/Guest pickers could hold a Kokoro
   // voice ("kokoro:am_michael") or, in Kokoro mode, a browser voice to mix the two. Carry each choice over.
