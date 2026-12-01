@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.87.2";   // filled in by the build
+  const KIT_VERSION = "1.87.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2137,6 +2137,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.87.3", d: "Dec 1", items: ["🏆 Hitting Derby: the scoreboard and the Derby Leaders board find the open part of the field, so the Trainer Board and the Asst. Trainer column no longer cover them (scoreboard top left, leaders bottom right)."] },
     { v: "1.87.2", d: "Dec 1", items: ["🏆 The Derby Leaders board moves to the bottom right of the field, under the rest area, so the Asst. Trainer no longer covers it."] },
     { v: "1.87.1", d: "Dec 1", items: ["🎯 Hitting Derby: three deep rings behind the outfielders for big points: deep left 60, deep center 80, deep right 60 (bullseye still doubles)."] },
     { v: "1.87.0", d: "Dec 1", items: ["⚾ Hitting Derby: the further a fair ball goes, the more it counts (+1 for every 10 ft past 100 ft; the last ball shows its distance).", "🏆 <b>Derby Leaders</b> board right on the field: this practice's men by best round, with the round they're on, home runs and longest ball. 📋 Share copies it for Discord; ↺ New derby starts over. Fold it with ▾."] },

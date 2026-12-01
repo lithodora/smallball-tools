@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.87.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.87.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.87.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.87.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.87.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.87.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (35) · Club Kit 1.87.3
+- 🏆 **Hitting Derby, never hidden:** the scoreboard and the Derby Leaders board find the open part of the field, so the Trainer Board and the Asst. Trainer column no longer cover them. (Club Kit 1.87.3)
 
 ## December 1, 2026 (34) · Club Kit 1.87.2
 - 🏆 **Derby Leaders moved:** the board sits at the bottom right of the field, under the rest area, so the Asst. Trainer no longer covers it. (Club Kit 1.87.2)
