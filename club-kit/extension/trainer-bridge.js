@@ -618,14 +618,14 @@
   function batSave(force) {
     if (!force && Date.now() - BAT.saveAt < 700) { BAT.dirty = true; return; }
     BAT.v++; BAT.saveAt = Date.now(); BAT.dirty = false;
-    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, men: BAT.men })); } catch (_) {}
+    try { sessionStorage.setItem("sbx-bat", JSON.stringify({ club: BAT.club, v: BAT.v, last: BAT.lastPid || "", men: BAT.men })); } catch (_) {}
   }
   setInterval(() => { try { if (BAT.dirty) batSave(true); } catch (_) {} }, 800);
-  function batSwing(D, m) { if (!batOn()) return; batMan(D, m).sw++; batSave(); }
+  function batSwing(D, m) { if (!batOn()) return; batMan(D, m).sw++; BAT.lastPid = String(m.pid); batSave(); }
   function batHit(D, b, hard, m, hr) {
     if (!batOn()) return;
     const x = batMan(D, m), to = b && b.flight && b.flight.to;
-    x.con++; if (hard) x.hard++; if (hr) x.hr++;
+    x.con++; if (hard) x.hard++; if (hr) x.hr++; BAT.lastPid = String(m.pid);
     let ft = 0, foul = false;
     if (to && isFinite(to.x) && isFinite(to.y)) { foul = !hr && to.y < Math.abs(to.x) - 2; ft = Math.round(Math.hypot(to.x, to.y)); }
     if (!foul) { x.fair++; if (ft) { x.ftSum += ft; x.ftN++; x.last = ft; x.at = Date.now(); if (ft > x.long) x.long = ft; } }
