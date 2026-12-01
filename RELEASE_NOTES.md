@@ -2,17 +2,19 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.74.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.74.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.74.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.0 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.62 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.64 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 1, 2026 (overnight 4) · Club Kit 1.74.2 · Hill 3.64
 
 - 🎁 **Hold the Hill 3.64:** a one-time commish gift: rgbartley gets a free 🧽 Margin Eraser for cashing the one-run-game prop.
 
