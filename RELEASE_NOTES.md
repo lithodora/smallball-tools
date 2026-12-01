@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- 🔔 **Hold the Hill 3.65:** when the Bell rings, #trash-talk gets a 📣 Bell callouts post tagging everyone on the climb who can charge the Ace right now (not resting, no charge already going).
 - Nothing yet.
 
 ## December 1, 2026 (26) · Club Kit 1.82.1
