@@ -68,6 +68,14 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   - Voices (Standard or Enhanced, with a ▶ preview for each character), guests, the game broadcast
     options (The show or straight play-by-play, jokes, pitches called, score updates, situation, Mack's
     lean), volume, mute and the organ, Test the booth, storage and a diagnostics box.
+  The booth (new in 1.75.0): Mack still calls every play, but Dewey and the guest now bring the numbers: what
+  the batter has done today, the pitcher's strikeouts and walks, how many he's retired in a row, rallies, lead
+  changes, inning recaps and how the game stands late. They only say what the game has shown on screen. Mack
+  hands over now and then, there's a natural pause when the microphone changes hands, and after a big hit the
+  booth gives the crowd a couple of seconds before talking about it.
+  Broadcast sound (new in 1.75.0, Enhanced voices): evens out the voices' loudness and adds radio-style EQ and
+  compression as each line plays. Your saved recordings don't change. ⚙ → Sound → Compare on the last line
+  plays the last line both ways. The Standard voices are your browser's own and play as they are.
   Speech is your browser's own (or the Enhanced voices, made on your computer). Nothing is sent anywhere,
   and the radio only reads what's on the page: it never clicks or changes anything in SmallBall. Skill
   numbers only come up for your own clubs. Turned off, it does nothing at all.

@@ -71,6 +71,51 @@ pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volu
 - Tests: `node tools/game-audio-test.mjs` (Chrome + the stand-in player `tools/game-audio-fixture.html`): 53
   checks, including the four game sound on/muted × Radio on/off combinations.
 
+### SmallBall Radio: the booth as a broadcast (1.75.0)
+
+All in `radio.js`. What was there, what was wrong, and what changed:
+
+- **Why Mack had ~90% of the air.** Everything game-side is Mack's: every pitch (`pitches: "all"` is the
+  default), batter intros, play results, score lines, "due up", inning updates and the filler's numbers. Dewey
+  only had quips (`quipOdds()` 0.36 in the default Play-by-play style) and every quip was a joke, never
+  information. Guests got ~14% of plays after they walked in. Dewey's lines were pri 1 with a 5 s shelf life, so
+  in a busy queue they expired behind pitch calls, and a big play's `cut` cleared them.
+- **The scorebook** (`book()`, `track()`, `trackScore()`): per game, built only from the play log and the
+  scoreboard, including the backlog the log already showed when the radio attached (`bookBacklog`), and kept
+  even while the radio is off. Hits, walks and strikeouts by batter (the log names him); outs only by side (on a
+  fielded out the log names the fielder, so no "oh for three"); per pitching side strikeouts, walks, hits and
+  batters retired in a row; per half hits, walks, batters aboard in a row and hits in a row; lead, lead changes
+  and the deepest deficit. `full` is true only if the log went back to the top of the first: whole-game totals
+  (strikeout milestones, "out-hit them", "lead change number three") are quoted only then. Starting pitchers'
+  names come from the opening banner (SmallBall has no bullpen).
+- **Analysis notes** (`batterNote`, `pitchNote`, `rallyNote`, `leadNoteText`, `halfNote`, and the filler's
+  numbers): each note has Dewey's wording and, where it suits them, Chet's (as a quiz), Brock's (as a jock) and
+  Gary's (stating the obvious, but with the real number). A note is said once (`topics`), and it **replaces** the
+  quip or Mack's add-on it would have sat next to, so the booth doesn't talk more often.
+- **Who says it** (`pickAnalyst`): a weighted pick among the analysts on (Dewey always, the guest once he's in):
+  role fit × time since that voice last spoke × (1.1 − its share of the last two minutes)², and a voice that just
+  spoke twice running is unlikely to go a third time. Airtime is logged as lines actually play (`onAir`). Not a rota.
+- **Exchanges**: at the end of a half Mack sometimes hands over ("Dewey, what are you seeing?") and now and then
+  says thanks after (`HANDOFF`, `ACK`; fixed lines, so they're pre-recorded for Enhanced voices).
+- **Timing** (`gapFor` in `pump`): 160 ms when the same voice goes on, 350–650 ms when the mic changes hands,
+  and 1.6–2.2 s after a big call (homer, triple, two or more runs, double play) so the crowd carries the moment.
+  Live calls (`live`: pitch calls, the crack of the bat; or any Mack line of priority 2+) never wait for a beat
+  and go ahead of waiting analysis in the queue. Shelf lives, priorities and `cut` are unchanged.
+- **Stadium**: a big call sends `{to: 0.6}` with its duck, so the game drops to 60% instead of 35% and the roar
+  stays under Mack; the beat after it lets the game come back up before anyone analyses the play.
+- **No repeats**: a score Mack gave in the last 20 s isn't added again to the end-of-half line.
+- **Broadcast sound** (`<bc>` block, Enhanced voices only, on by default as `R.bcast`): each clip is levelled to
+  −21 dBFS speech (a K-weighting-style measure over 30 ms blocks, pauses ignored; ±12 dB at most), then one shared
+  chain: 85 Hz 4th-order high-pass, −2.5 dB at 300 Hz, +3 dB at 3 kHz, +1.5 dB shelf from 8 kHz, a 3:1
+  compressor from −24 dB, then a −3 dB limiter and the Radio volume. It runs as a clip plays, so saved clips and
+  their keys are untouched. ⚙ shows *Compare on the last line* (that clip as made, then processed). Standard
+  voices are the browser's speech and can't be processed. On existing Kokoro recordings the level spread between
+  lines went from 2.2 dB to 1.5 dB (and 4.3 to 1.0 dB on another set), peaks stay below −6 dBFS, and the
+  processed level is about 2 dB above the raw average, so the volume slider feels the same.
+- Tests: `node tools/radio-booth-test.mjs [extension] [--seed 7] [--innings 4] [--pace 4500] [--style pbp|show]`
+  plays a seeded stand-in game (`tools/radio-booth-fixture.html`) with the kit loaded, and reports who talked
+  and for how long, how fast Mack called each play, repeats and page errors.
+
 ### SmallBall Radio as a network (1.60.0)
 
 `radio.js` runs on every play.smallball.com page, not only the game player. Its pieces:

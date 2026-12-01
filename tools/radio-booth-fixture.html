@@ -1,0 +1,95 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SmallBall stand-in game (Radio booth test)</title>
+<style>body{font:14px sans-serif;background:#111;color:#ddd} #playlog .ev span{color:#888;margin-right:6px} .box{display:flex;gap:14px;flex-wrap:wrap}</style></head>
+<body>
+<!-- A stand-in for SmallBall's game player, built only from the parts SmallBall Radio reads: the scoreboard
+     (#inning, #count, #outs, #score-a/-b, #stats, .sb-mph, .sb-msg, .sb-card, .sb-line .e), the opening banner
+     (.sb-take-txt, #poster) and the play log (#playlog, newest first, each line tagged T1/B1…).
+     It plays a seeded, scripted game: the same seed gives the same game, pitch for pitch.
+     Query: ?watch=1&seed=7&pace=4500&innings=4 (pace = ms between pitches). -->
+<div class="box">
+  <b id="name-a">Riverside Otters</b> <span id="score-a">0</span> ·
+  <b id="name-b">Hilltop Comets</b> <span id="score-b">0</span> ·
+  <span id="inning">▲ 1</span> · <span id="count">0-0</span> · <span id="outs">0 out</span> ·
+  <span id="stats">0 pitches · 0 HR</span> · <span class="sb-mph"></span>
+</div>
+<div class="sb-line"><span class="e">0</span><span class="e">0</span></div>
+<div class="sb-msg"></div>
+<div class="sb-card"></div>
+<div class="sb-take"><span class="sb-take-txt"></span></div><div id="poster"></div>
+<div id="playlog"></div>
+<div id="highlights"></div>
+<script>
+(() => {
+  const Q = new URLSearchParams(location.search), seed = +Q.get("seed") || 7, PACE = +Q.get("pace") || 4500, INN = +Q.get("innings") || 4;
+  let st = seed >>> 0; const rnd = () => { st = (st + 0x6d2b79f5) >>> 0; let t = st; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const $ = (s) => document.querySelector(s), set = (s, v) => { $(s).textContent = v; };
+  const POS = ["C", "1B", "2B", "3B", "SS", "LF", "CF", "RF", "P"];
+  const FIRST = ["Abe", "Ben", "Cal", "Dan", "Eli", "Finn", "Gus", "Hal", "Ike", "Jed", "Kip", "Lou", "Mo", "Ned", "Ollie", "Pete", "Quinn", "Ray"];
+  const LAST = ["Lowe", "Diaz", "Morrison", "Kowalski", "Brandt", "Okafor", "Yates", "Pruitt", "Navarro", "Sato", "Whitfield", "Cobb", "Rourke", "Abernathy", "Vance", "Lindqvist", "Mercer", "Tully"];
+  const team = (o) => Array.from({ length: 9 }, (_, i) => ({ no: 10 + o + i * 3, name: FIRST[o + i] + " " + LAST[o + i], pos: ["CF", "SS", "1B", "3B", "LF", "RF", "2B", "C", "P"][i], stars: +(2 + rnd() * 6).toFixed(1), h: 0 }));
+  const T = [team(0), team(9)];          // away, home
+  const G = window.__game = { log: [], over: false, pitches: 0, hr: 0, score: [0, 0], err: [0, 0] };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  set(".sb-take-txt", `Exhibition at World Park · starting pitchers ${T[0][8].no} ${T[0][8].name} and ${T[1][8].no} ${T[1][8].name}  `);
+  $("#poster").textContent = "World Park";
+  const post = (half, text) => { const ev = document.createElement("div"); ev.className = "ev"; ev.innerHTML = `<span>${half}</span>`; ev.append(text); $("#playlog").prepend(ev); G.log.push({ at: Date.now(), half, text }); };
+  const where = { 1: "to left", 2: "to center", 3: "to right", 4: "up the middle" };
+  async function game() {
+    await sleep(2500);
+    const up = [0, 0];
+    for (let inn = 1; inn <= INN; inn++) for (const s of [0, 1]) {
+      if (s === 1 && inn === INN && G.score[1] > G.score[0]) break;
+      const half = (s ? "B" : "T") + inn, bat = T[s]; let outs = 0, bases = [null, null, null];
+      set("#inning", (s ? "▼ " : "▲ ") + inn); set("#outs", "0 out");
+      const due = [0, 1, 2].map((k) => bat[(up[s] + k) % 9]); $(".sb-msg").textContent = "Due up for " + $(s ? "#name-b" : "#name-a").textContent + ": " + due.map((x) => `${x.no} ${x.name}`).join(" · ");
+      await sleep(PACE);
+      while (outs < 3) {
+        const B = bat[up[s] % 9]; up[s]++;
+        $(".sb-msg").innerHTML = `<b>Now batting: #${B.no} ${B.name}, ${B.pos}</b>`;
+        $(".sb-card").textContent = `${B.name} ${B.stars} ★ · ${B.h} H`;
+        set("#count", "0-0"); let b = 0, k = 0, res = "";
+        await sleep(PACE * 0.6);
+        while (!res) {
+          G.pitches++; const mph = 70 + Math.floor(rnd() * 27); set("#stats", `${G.pitches} pitches · ${G.hr} HR`); $(".sb-mph").textContent = `${mph} MPH · fastest today 96`;
+          const r = rnd();
+          if (r < 0.36) { b++; if (b === 4) res = "bb"; else { await sleep(350); set("#count", `${b}-${k}`); } }
+          else if (r < 0.66) { k++; if (k === 3) res = rnd() < 0.3 ? "kc" : "k"; else { await sleep(350); set("#count", `${b}-${k}`); } }
+          else if (r < 0.8) { if (k < 2) { k++; await sleep(350); set("#count", `${b}-${k}`); } }
+          else res = "play";
+          if (!res) { await sleep(PACE); continue; }
+          await sleep(res === "play" ? 1600 : 700);
+        }
+        let line = "", runs = 0, outsAdd = 0;
+        const adv = (n, batter) => { let sc = 0; for (let i = 2; i >= 0; i--) if (bases[i]) { const to = i + n; if (to >= 3) sc++; else bases[to] = bases[i]; bases[i] = null; } if (n >= 4) sc++; else bases[n - 1] = batter; return sc; };
+        const force = (batter) => { let sc = 0; if (bases[0]) { if (bases[1]) { if (bases[2]) sc++; bases[2] = bases[1]; } bases[1] = bases[0]; } bases[0] = batter; return sc; };
+        if (res === "bb") { runs = force(B); line = `${B.no} ${B.name} walks`; }
+        else if (res === "k" || res === "kc") { outsAdd = 1; line = `${B.no} ${B.name} ${res === "k" ? "strikes out" : "called out on strikes"}`; }
+        else {
+          const r = rnd();
+          if (r < 0.62) {
+            if (bases[0] && outs < 2 && rnd() < 0.25) { outsAdd = 2; bases[0] = null; line = "6-4-3 double play"; }
+            else { const p = POS[1 + Math.floor(rnd() * 8)]; const how = ["ground out", "fly out", "line out", "pop out"][Math.floor(rnd() * 4)]; outsAdd = 1; line = `${p} — ${how}`; }
+          } else if (r < 0.80) { runs = adv(1, B); line = `${B.no} ${B.name}: single ${where[1 + Math.floor(rnd() * 4)]}`; B.h++; }
+          else if (r < 0.88) { runs = adv(2, B); line = `${B.no} ${B.name}: double ${where[1 + Math.floor(rnd() * 3)]}`; B.h++; }
+          else if (r < 0.90) { runs = adv(3, B); line = `${B.no} ${B.name}: triple ${where[1 + Math.floor(rnd() * 3)]}`; B.h++; }
+          else if (r < 0.95) { runs = adv(4, B); line = `${B.no} ${B.name}: home run ${where[1 + Math.floor(rnd() * 3)]}`; B.h++; G.hr++; }
+          else { runs = force(B); line = "The throw pulls 1B off the bag, everybody safe"; G.err[1 - s]++; document.querySelectorAll(".sb-line .e")[1 - s].textContent = G.err[1 - s]; }
+          if (runs && /:/.test(line)) line += `, ${runs} scored`;
+        }
+        outs += outsAdd;
+        if (runs) { G.score[s] += runs; set(s ? "#score-b" : "#score-a", G.score[s]); }
+        set("#stats", `${G.pitches} pitches · ${G.hr} HR`);
+        post(half, line);
+        set("#outs", `${Math.min(outs, 2)} out`); set("#count", "0-0");
+        await sleep(PACE * 0.8);
+        if (s === 1 && inn === INN && G.score[1] > G.score[0]) break;   // walk-off
+      }
+      post(half, `— end of ${s ? "bottom" : "top"} ${inn} —`);
+      await sleep(PACE);
+    }
+    set("#inning", "FINAL"); G.over = true; G.endAt = Date.now();
+  }
+  window.__start = () => { if (!G.started) { G.started = Date.now(); game(); } };
+})();
+</script></body></html>

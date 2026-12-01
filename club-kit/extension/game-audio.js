@@ -91,12 +91,13 @@
   }
 
   // ---- Ducking: SmallBall Radio says when a line actually starts and ends ----
-  let ducked = false, duckSafety = 0, duckRelease = 0;
-  function setDuck(on, ms) {
+  let ducked = false, duckSafety = 0, duckRelease = 0, duckTo = DUCK_TO;
+  function setDuck(on, ms, to) {
     clearTimeout(duckRelease); clearTimeout(duckSafety);
     if (on) {
       duckSafety = setTimeout(() => setDuck(false), Math.min(60000, Math.max(2000, +ms || 20000)) + 1500);   // never stuck down
-      if (!ducked) { ducked = true; applyAll(0.15); }
+      const lvl = +to >= DUCK_TO && +to <= 1 ? +to : DUCK_TO;   // a big call asks for less (the crowd's roar stays under it)
+      if (!ducked || lvl !== duckTo) { ducked = true; duckTo = lvl; applyAll(0.15); }
     } else if (ducked) {
       duckRelease = setTimeout(() => { ducked = false; applyAll(0.6); }, 350);   // a short gap between lines doesn't bounce the game
     }
@@ -104,7 +105,7 @@
   function apply(st, tau) {
     if (!st.bus) return;
     const custom = S.mode === "custom";
-    const game = !custom || !st.game ? 1 : gainOf(S.game) * (ducked && S.duck ? DUCK_TO : 1);
+    const game = !custom || !st.game ? 1 : gainOf(S.game) * (ducked && S.duck ? duckTo : 1);
     glide(st.ctx, st.bus.gain, game, tau == null ? 0.2 : tau);
     const crowd = !custom || !st.game ? 1 : gainOf(S.crowd) * diagLvl("bed");
     for (const g of st.beds) glide(st.ctx, g.gain, crowd, 0.25);
@@ -288,7 +289,7 @@
   window.addEventListener("storage", (e) => { if (e.key === KEY) { S = read(); applyAll(0.2); refresh(); } });
   document.addEventListener("sbx-audio-duck", (e) => {
     let d = {}; try { d = typeof e.detail === "string" ? JSON.parse(e.detail) : {}; } catch (_) {}
-    setDuck(!!d.on, d.ms);
+    setDuck(!!d.on, d.ms, d.to);
   });
   // A snapshot for the settings page and testing: the crowd bed's own level (the player's crowd excitement shows
   // up there), the cheer hiss, and how many crowd sounds the player starts each second.
