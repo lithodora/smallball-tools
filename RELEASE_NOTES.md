@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- 🚚 **Tournament script 2.98:** clubs that sign up for the wrong star tournament move by themselves to the one they fit, using their SmallBall stars (a 6.8★ club counts as 6★), with a note in Discord. The main Slow Pitch is now 7★ and up, and the Minor League is 6★ and under.
 - Nothing yet.
 
 ## December 1, 2026 (47) · Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2
