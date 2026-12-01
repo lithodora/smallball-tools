@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.88.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.88.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.88.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.88.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.88.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.88.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔁 **Tournament script 2.96:** the weekly Slow Pitch (Major and Minor League) restarts by itself: 10 minutes after the champion is crowned, the next one opens for 24 hours with everyone from last time already signed up. Use `/withdraw` to sit out, `/signup` to join, and the bracket draws itself at the close.
 - Nothing yet.
 
+
+## December 1, 2026 · Club Kit 1.88.1
+- 🧢 **Phones: header chips stack.** The chips under a club's name (ID, stars, star rank, league, owner…) now wrap onto as many rows as they need, so you see them all without sliding sideways. A very long one (like an owner name) wraps inside its own chip. (Club Kit 1.88.1)
 ## December 1, 2026 (36) · Club Kit 1.88.0
 - 🏆 **League center on the Season page:** every ProLeague, the BigLeague and every Star League behind one row of buttons, with the whole table and each club's ProLeague status (▲ going up, ▼ dropping, = staying, or heading in). **🎯 Qualifying** lists every club across SmallBall that would go into the ProLeague if the season ended now, plus the ones close (a few wins short, or a winning record at 4★). Filters (▲ / ▼ / = / ≈ close / my clubs) and a 🔎 finder for any club or owner. Computer, phone and iPad. (Club Kit 1.88.0)
 
