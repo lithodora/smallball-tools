@@ -1213,6 +1213,17 @@ const SBX_TABLET = true;
       #sbx-spill.hot { border-color: #ef4444; background: rgba(239, 68, 68, .18); color: #fecaca !important; animation: sbxSpill 1.6s ease-in-out infinite; }
       @keyframes sbxSpill { 50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, .2); } }
       html.sbx-m #sbx-spill { margin: 0 6px 0 auto; padding: 5px 9px; }
+      #sbx-plstat { margin: 0 0 12px; padding: 10px; border-radius: 14px; background: var(--panel, #141c31); border: 1px solid var(--line, #334155); color: var(--ink, #e5e7eb); }
+      #sbx-plstat .ph { font: 900 15px system-ui, sans-serif; margin: 0 2px 8px; }
+      #sbx-plstat .ph span { display: block; font: 600 11.5px system-ui, sans-serif; opacity: .65; margin-top: 2px; }
+      #sbx-plstat a { display: block; text-decoration: none !important; color: inherit !important; border-radius: 10px; padding: 7px 10px; margin: 0 0 5px; background: rgba(255,255,255,.04); border-left: 4px solid #64748b; }
+      #sbx-plstat a b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #sbx-plstat a span { display: block; font-size: 12px; opacity: .85; }
+      #sbx-plstat a.yes { border-left-color: #22c55e; background: rgba(34,197,94,.1); } #sbx-plstat a.yes span { color: #86efac; opacity: 1; }
+      #sbx-plstat a.close { border-left-color: #f59e0b; background: rgba(245,158,11,.1); } #sbx-plstat a.close span { color: #fcd34d; opacity: 1; }
+      #sbx-plstat a.in { border-left-color: #60a5fa; background: rgba(96,165,250,.1); }
+      #sbx-plstat .pe { font-size: 13px; opacity: .7; }
+      html:not(.sbx-m) #sbx-plstat { max-width: 760px; }
       #sbx-logo-ctl { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: middle; }
       #sbx-lnudge { position: fixed; inset: 0; z-index: 2147483500; background: rgba(2,6,23,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
       #sbx-lnudge .ln-card { position: relative; width: min(420px, 100%); background: #0f172a; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 18px 16px 14px; box-shadow: 0 20px 50px rgba(0,0,0,.55); font: 14px/1.45 system-ui, -apple-system, sans-serif; }
@@ -6945,6 +6956,42 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<button type="button" data-lwa="stop">' + (step === 3 ? "Done" : "Stop") + "</button></div>";
     if (tip.dataset.h !== html) { tip.dataset.h = html; tip.innerHTML = html; }
   }
+  // 🎯 ProLeague status on the Season page, one line per club of yours: already in a ProLeague (which one), or
+  // where it stands on the way in. The rule (SmallBall's): at the season change the Junior league fills from the
+  // top of the BigLeague table with clubs that have a winning record at 5★ or better. Read-only, profiles cached 10 min.
+  const PLS = { busy: {}, fail: {} };
+  function mountPlStatus() {
+    const main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
+    let el = document.getElementById("sbx-plstat");
+    if (!hero || !/^#\/season\b/.test(location.hash)) { el?.remove(); return; }
+    const ids = [...ownIds()]; if (!ids.length) { el?.remove(); return; }
+    const rows = [];
+    for (const id of ids) {
+      const c = PROF[id], d = c && c.data;
+      if (!d || Date.now() - c.at > 600000) { if (!PLS.busy[id] && !(PLS.fail[id] > Date.now())) { PLS.busy[id] = 1; profileOf(id, 600000).catch(() => { PLS.fail[id] = Date.now() + 60000; }).finally(() => { PLS.busy[id] = 0; }); } if (!d) continue; }
+      const nm = String(d.name || clubName(id)).replace(/\s*-XsT-\s*$/, "").trim(), st = +d.star10 || 0;
+      let cls, txt;
+      if (+d.league_id > 0) { cls = "in"; txt = "🏆 In the ProLeague · " + esc(d.league_name || "League " + d.league_id); }
+      else {
+        const r = (d.record || []).find((x) => +x.league_id === 0), w = r ? +r.wins || 0 : 0, l = r ? +r.losses || 0 : 0;
+        const rk = r && r.rank ? " · #" + r.rank + " in the BigLeague" : "";
+        if (!r || !(w + l)) { cls = "no"; txt = "No BigLeague good matches yet"; }
+        else if (st < 5) { cls = "no"; txt = "Needs 5★ to go up (now " + st + "★) · " + w + "–" + l + rk; }
+        else if (w <= l) { const need = l - w + 1; cls = "close"; txt = "Needs a winning record: " + w + "–" + l + " · " + need + " more win" + (need > 1 ? "s" : "") + " than losses" + rk; }
+        else { cls = "yes"; txt = "▲ Going up if the season ended now · " + w + "–" + l + " · " + st + "★" + rk; }
+      }
+      rows.push({ id, nm, cls, txt });
+    }
+    if (!el) { el = document.createElement("div"); el.id = "sbx-plstat"; }
+    const after = document.getElementById("sbx-ssyou") || hero;
+    if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
+    if (MOBILE) el.dataset.sbxss = "you";
+    const order = { yes: 0, close: 1, in: 2, no: 3 };
+    rows.sort((a, b) => order[a.cls] - order[b.cls] || a.nm.localeCompare(b.nm));
+    const html = '<div class="ph">🎯 ProLeague status <span>winning record + 5★ goes up at the season change</span></div>' +
+      (rows.length ? rows.map((r) => '<a href="#/team/' + r.id + '" class="' + r.cls + '"><b>' + esc(r.nm) + "</b><span>" + r.txt + "</span></a>").join("") : '<div class="pe">Loading your clubs…</div>');
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
   function decorate() {
     // Your club page: a big logo by the club's name, plus Set / Remove buttons.
     const m = location.hash.match(/^#\/team\/(\d+)/);
@@ -9262,6 +9309,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("logoshare")) safe(decorateLinks);
       safe(logoNudge);
       safe(mountSeasonPill);
+      safe(mountPlStatus);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
