@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⚡ **New versions take effect right away:** every tournament runs its check as soon as an update goes live, instead of waiting for its next scheduled check. (Tournament Central v2.95)
 - 🐢 **Slow Pitch matches open the moment they're ready.** No more waiting for the next day: as soon as both clubs in a match are known, it opens with its own 24 hours, and the channel gets a post with both Start links. (Tournament Central v2.94)
 - 🐢 **Slow Pitch finds games faster** (every 5 minutes, was 15), and `/entry` shows both games of your Slow Pitch match: yours (with your Start link) and theirs. (Tournament Central v2.93)
 - ⏰ **Slow Pitch: the 24 hours are front and center.** The sign-up post, the bracket-set post and every round-open post lead with a big "⏰ You have 24 HOURS to play" and the close time with a countdown, and 4 hours before a round closes the channel tags every club that hasn't played yet (with its Start link). The bracket-set post also explains Slow Pitch properly now (it used the Quick Draw wording). (Tournament Central v2.92)
