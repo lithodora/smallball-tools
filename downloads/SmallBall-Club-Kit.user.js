@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.92.1
+// @version      1.92.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.92.1";   // filled in by the build
+  const KIT_VERSION = "1.92.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1703,7 +1703,9 @@ const SBX_MOBILE = true;
       #sbx-lc td.n, #sbx-lc th.n { text-align: right; }
       #sbx-lc td.c { white-space: normal; } #sbx-lc td.c a { color: inherit !important; font-weight: 800; text-decoration: none; } #sbx-lc td.c a:hover { text-decoration: underline; }
       #sbx-lc td.c em { display: block; font-style: normal; font-size: 12px; opacity: .65; }
-      #sbx-lc tr.me td { background: rgba(250,204,21,.12); }
+      #sbx-lc tbody tr:nth-child(even) td { background: rgba(127,127,127,.09); } #sbx-lc tbody tr:hover td { background: rgba(96,165,250,.12); }
+      html.sbx-lt #sbx-lc tbody tr:nth-child(even) td { background: #f1f5f9; } html.sbx-lt #sbx-lc tbody tr:hover td { background: #e0ecff; }
+      #sbx-lc tbody tr.me td { background: rgba(250,204,21,.16); } html.sbx-lt #sbx-lc tbody tr.me td { background: #fef3c7; }
       #sbx-lc .st { display: inline-block; font: 800 12px/1 system-ui, sans-serif; padding: 5px 8px; border-radius: 999px; background: rgba(127,127,127,.14); }
       #sbx-lc .st.up { background: rgba(34,197,94,.18); color: #4ade80; } #sbx-lc .st.down { background: rgba(239,68,68,.18); color: #f87171; } #sbx-lc .st.in { background: rgba(96,165,250,.16); color: #93c5fd; } #sbx-lc .st.close { background: rgba(245,158,11,.16); color: #fcd34d; }
       html.sbx-lt #sbx-lc .st.up { color: #15803d; } html.sbx-lt #sbx-lc .st.down { color: #b91c1c; } html.sbx-lt #sbx-lc .st.in { color: #1d4ed8; } html.sbx-lt #sbx-lc .st.close { color: #92400e; }
@@ -2286,6 +2288,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.92.2", d: "Dec 1", items: ["🦓 The League center's tables now have alternating row colors (and a highlight under your pointer), so long lists are easier to follow. Your own clubs stay gold."] },
     { v: "1.92.1", d: "Dec 1", items: ["🎯 ProLeague qualifying now shows each club's <b>good-match record</b> (the one SmallBall goes by) right beside its status, e.g. ▲ Qualifies · Good matches 164–69. Point at it for how many good matches it's out of."] },
     { v: "1.92.0", d: "Dec 1", items: ["🏏 <b>Batting board</b> at the bottom right of the trainer's field (clear of the Trainer Board and the Asst. Trainer column): hard numbers for the man you picked, or the last man to bat. This practice (average, hard hits, HR, longest, average distance), his last 10 games (AVG / OBP / SLG, HR, K) and his career (AVG / OBP / SLG, HR, RBI). Fold it with ▾; switch: ⚙ → 🏋️ Training → Batting stats."], mob: [] },
     { v: "1.91.0", d: "Dec 1", items: ["🎮 <b>The Batting Cage is now the Club Kit's fun mode.</b> The old game-player Fun modes (⛳ The Range, ⛳ Long Range and 🎯 Jurassic Darts in exhibition games) and their website leaderboards are retired. Their skins stay in the 🖼 Gallery as ordinary skins and now show in every game. The Fun modes page on the website is now a how-to for the Batting Cage."] },
