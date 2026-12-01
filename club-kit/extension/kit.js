@@ -71,12 +71,16 @@
   // 🎨 Site colors: recolor all of SmallBall (background, panels, text, links) by setting its own color variables.
   // Presets or your own four colors; saved on this device, on every page, computer and phone alike.
   const PAL_KEY = "sbx-palette";
-  const PALETTES = { smallball: null, midnight: { bg: "#070b16", panel: "#0f1629", ink: "#e7ebf5", accent: "#7aa2ff" }, black: { bg: "#000000", panel: "#0e0e10", ink: "#f2f2f2", accent: "#7aa2ff" },
-    ballpark: { bg: "#0a1d12", panel: "#12301f", ink: "#eaf6ee", accent: "#facc15" }, crimson: { bg: "#17090c", panel: "#2a1015", ink: "#f8eeee", accent: "#f43f5e" },
-    sunset: { bg: "#1b0f20", panel: "#2b1731", ink: "#fbeef5", accent: "#fb923c" }, ocean: { bg: "#04161f", panel: "#0b2733", ink: "#e6f6fb", accent: "#22d3ee" },
-    paper: { bg: "#efeae0", panel: "#fffdf8", ink: "#1f2937", accent: "#2563eb" } };
-  const PAL_NAMES = { smallball: "SmallBall", midnight: "Midnight", black: "Pitch black", ballpark: "Ballpark", crimson: "Crimson", sunset: "Sunset", ocean: "Ocean", paper: "Paper", custom: "Your own" };
-  const palGet = () => { try { return JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  // Easy on the eyes: soft, low-glare backgrounds (no pure white text on pure black except Pitch black), calm accents,
+  // and every pair checked for contrast (text ≥ 10:1, links ≥ 5:1 on panels).
+  const PALETTES = { smallball: null, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
+    nord: { bg: "#2e3440", panel: "#3b4252", ink: "#e5e9f0", accent: "#88c0d0" }, ballpark: { bg: "#0f1a14", panel: "#172820", ink: "#e2ece4", accent: "#e3c15a" },
+    solar: { bg: "#002b36", panel: "#073642", ink: "#e4ddc8", accent: "#5cb8e6" }, campfire: { bg: "#282828", panel: "#353230", ink: "#ebdbb2", accent: "#fabd2f" },
+    black: { bg: "#000000", panel: "#121214", ink: "#e8e8e8", accent: "#8ab4f8" }, sepia: { bg: "#f1e7d0", panel: "#fbf5e6", ink: "#3a3024", accent: "#8a4f0f" },
+    paper: { bg: "#eceff3", panel: "#ffffff", ink: "#1e293b", accent: "#1d5fd6" } };
+  const PAL_NAMES = { smallball: "SmallBall", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
+  const PAL_OLD = { crimson: "dim", sunset: "campfire", ocean: "solar" };   // retired looks move to the nearest new one
+  const palGet = () => { try { const p = JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; if (PAL_OLD[p.preset]) p.preset = PAL_OLD[p.preset]; return p; } catch (_) { return {}; } };
   const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
   function palApply() {
     const p = palGet(), c = p.preset === "custom" ? Object.assign({}, PALETTES.midnight, p.c || {}) : PALETTES[p.preset], r = document.documentElement.style;
@@ -89,7 +93,7 @@
     if (!H.dataset.sbxTheme) H.dataset.sbxTheme = H.getAttribute("data-theme") || "-";
     H.setAttribute("data-theme", lum < 0.45 ? "dark" : "light");
     const mix = (a, b, pc) => "color-mix(in srgb, " + a + " " + pc + "%, " + b + ")";
-    const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", 82) };
+    const v = { "--bg": c.bg, "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
     keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
   }
   palApply();
@@ -633,16 +637,18 @@
       /* 📱 Recent games: one line per game */
       html.sbx-m table.sbx-gtab thead { display: none !important; }
       html.sbx-m table.sbx-gtab, html.sbx-m table.sbx-gtab tbody { display: block !important; width: 100% !important; }
-      html.sbx-m table.sbx-gtab tr { display: grid !important; grid-template-columns: auto 1fr auto; gap: 3px 10px; align-items: center; padding: 9px 4px; border-bottom: 1px solid var(--line); }
+      html.sbx-m table.sbx-gtab tr { display: flex !important; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 8px 2px; border-bottom: 1px solid var(--line); }
       html.sbx-m table.sbx-gtab td { display: block !important; padding: 0 !important; border: 0 !important; min-width: 0; }
-      html.sbx-m table.sbx-gtab td:nth-child(2) { grid-column: 1; grid-row: 1; white-space: nowrap; font-weight: 700; }
-      html.sbx-m table.sbx-gtab td:nth-child(3) { grid-column: 2; grid-row: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(2) { order: 1; flex: none; white-space: nowrap; font-weight: 800; font-size: 14px; }
+      html.sbx-m table.sbx-gtab td:nth-child(3) { order: 2; flex: 1 1 58%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
       html.sbx-m table.sbx-gtab td:nth-child(3) .stars { display: none; }
-      html.sbx-m table.sbx-gtab td:nth-child(4) { grid-column: 3; grid-row: 1; white-space: nowrap; font-size: 11.5px; }
-      html.sbx-m table.sbx-gtab td:nth-child(1) { grid-column: 1 / -1; grid-row: 2; display: flex !important; gap: 4px; flex-wrap: wrap; align-items: center; }
-      html.sbx-m table.sbx-gtab td:nth-child(5) { grid-column: 1 / -1; grid-row: 3; display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px; white-space: normal; }
-      html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 6px 10px !important; font-size: 11px !important; }
-      html.sbx-m table.sbx-gtab td:nth-child(n+6) { grid-column: 1 / -1; }
+      html.sbx-m table.sbx-gtab td:nth-child(4) { order: 3; flex: none; white-space: nowrap; font-size: 11px; opacity: .8; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) { order: 4; flex: 0 1 auto; display: flex !important; gap: 4px; flex-wrap: nowrap; overflow: hidden; align-items: center; }
+      html.sbx-m table.sbx-gtab td:nth-child(1) .tag { font-size: 10px !important; padding: 1px 7px !important; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) { order: 5; flex: none; margin-left: auto; display: flex !important; align-items: center; gap: 4px; white-space: nowrap; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) .sbx-gid { display: none !important; }
+      html.sbx-m table.sbx-gtab td:nth-child(5) .btn { padding: 3px 7px !important; font-size: 10px !important; border-width: 1px !important; min-height: 0 !important; letter-spacing: .3px; }
+      html.sbx-m table.sbx-gtab td:nth-child(n+6) { order: 6; flex: 1 1 100%; }
       /* 📱 Squad: player cards */
       html.sbx-pc-on main .scroll:has(> table.squad), html.sbx-pc-on main table.squad { display: none !important; }
       #sbx-pc-bar { display: flex; gap: 6px; margin: 6px 0 8px; }
@@ -662,6 +668,7 @@
       #sbx-pcards .pc-sk i { font: 700 9.5px/1.1 system-ui, sans-serif; font-style: normal; opacity: .8; }
       #sbx-pcards .pc-sk b { font: 900 14px/1.15 system-ui, sans-serif; }
       #sbx-pcards .pc-st { display: flex; flex-wrap: wrap; gap: 2px 12px; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+      #sbx-pcards .pc-st.full { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px 8px; font-weight: 700; }
       #sbx-pcards .pc-st i { font-style: normal; color: var(--ink-3, #94a3b8); font-size: 10.5px; }
       /* 🎨 Settings: color swatches */
       #sbx-set .s-pal { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; margin: 8px 0; }
@@ -774,17 +781,20 @@
       html.sbx-m #sbx-dock .dk-sk td.na { opacity: .4; }
       html.sbx-m #sbx-dock .dk-h { flex-wrap: wrap; gap: 6px 10px; }
       html.sbx-m #sbx-selbug.inl .send { display: none !important; }
-      #sbx-sendbar { position: fixed; left: 6px; right: 6px; bottom: calc(74px + env(safe-area-inset-bottom, 0px)); z-index: 2147482993; background: #0b1220; color: #f1f5f9; border: 1px solid #38bdf8; border-radius: 14px; padding: 8px 8px 9px; box-shadow: 0 10px 28px rgba(0,0,0,.55); font-family: system-ui, -apple-system, sans-serif; }
-      html.sbx-send-on #sbx-sendbar { bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
-      html.sbx-focus #sbx-sendbar { bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important; }
-      html.sbx-send-on body { padding-bottom: calc(160px + env(safe-area-inset-bottom, 0px)) !important; }
-      #sbx-sendbar .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+      /* 🎯 the man you tapped: one short panel (name, his skills, Send to) right under the field; it sticks under the team bar as you scroll */
+      #sbx-sendbar { position: sticky; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px) + 4px); z-index: 2147481970; grid-column: 1 / -1; margin: 8px 0; background: #0b1220; color: #f1f5f9; border: 1px solid #38bdf8; border-radius: 14px; padding: 7px 8px 8px; box-shadow: 0 8px 22px rgba(0,0,0,.5); font-family: system-ui, -apple-system, sans-serif; }
+      #sbx-sendbar .sk { display: flex; gap: 4px; margin: 0 0 6px; }
+      #sbx-sendbar .sk span { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; border-radius: 7px; padding: 2px 0; background: rgba(255,255,255,.06); font: 800 13px/1.1 system-ui, sans-serif; }
+      #sbx-sendbar .sk span i { font: 700 9px/1.1 system-ui, sans-serif; font-style: normal; opacity: .65; }
+      #sbx-sendbar .sk span em { font: 800 9.5px/1 system-ui, sans-serif; font-style: normal; color: #4ade80; }
+      #sbx-sendbar .sk span.lo { background: rgba(245,158,11,.22); color: #fbbf24; }
+      #sbx-sendbar .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
       #sbx-sendbar .sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-sendbar .sh span { font-size: 12px; opacity: .75; white-space: nowrap; }
       #sbx-sendbar .sh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
       #sbx-sendbar .sb { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
       #sbx-sendbar .sb::-webkit-scrollbar { display: none; }
-      #sbx-sendbar .sb button { flex: none; min-width: 46px; min-height: 40px; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 11px; font: 800 13.5px/1 system-ui, sans-serif; cursor: pointer; }
+      #sbx-sendbar .sb button { flex: none; min-width: 44px; min-height: 36px; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 11px; font: 800 13.5px/1 system-ui, sans-serif; cursor: pointer; }
       #sbx-sendbar .sb button.here { border-color: #facc15; color: #fde68a; }
       #sbx-sendbar .sb button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
       #sbx-sendbar .sb button.ok { background: #16a34a; color: #fff; }
@@ -796,7 +806,6 @@
       #sbx-trnhead .tx b { display: block; font: 900 17px/1.1 system-ui, -apple-system, sans-serif; letter-spacing: .6px; text-transform: uppercase; }
       #sbx-trnhead .tx span { display: block; font-size: 12px; opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-trnhead button { flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 16px; font: 900 15px/1 system-ui, -apple-system, sans-serif; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45); }
-      html.sbx-send-on #sbx-finish { display: none !important; }   /* the Send-to bar takes the bottom; ✅ Finish training is also in the panel */
       /* SmallBall's own .nm style (a white pill in its light theme) must not reach the kit's club cards */
       [id^="sbx-"] .card h3 > .nm { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: inherit !important; }   /* the page can scroll clear of the chips and the Clubs button */
       #sbx-mdock { position: fixed; left: 10px; bottom: calc(var(--sbx-live-h, 62px) + 10px); transition: bottom .2s; z-index: 2147482995; font: 14px/1.35 system-ui, -apple-system, sans-serif; }
@@ -4066,25 +4075,40 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return true;
   }
   // 📱 Phones: the man you tapped gets a Send-to bar at the bottom: one tap moves him (rest, bat, any position), no dragging on a small field
-  function atSendBar(p) {
+  function atSendBar(p, skills, spent) {
     let b = document.getElementById("sbx-sendbar");
     if (!p) { b?.remove(); document.documentElement.classList.remove("sbx-send-on"); return; }
-    if (!b) { b = document.createElement("div"); b.id = "sbx-sendbar"; document.body.appendChild(b);
-      b.addEventListener("click", (e) => {
+    if (!b) { b = document.createElement("div"); b.id = "sbx-sendbar";
+      // Taps are handled on pointerup too: the trainer swallows touches (no click ever comes on some phones),
+      // and the game never sees a touch that starts on the panel, so it can't drop the man you picked.
+      for (const ty of ["pointerdown", "touchstart", "mousedown"]) b.addEventListener(ty, (e) => e.stopPropagation());
+      const tap = (e) => {
+        if (e.type === "pointerup" && e.button > 0) return;
+        if (Date.now() - (b._tapAt || 0) < 500) { e.preventDefault(); return; } b._tapAt = Date.now();
         const s = e.target.closest("[data-sbs]");
         if (s) { atSendTo(b._p.name, s.dataset.sbs, b._p.player_id); s.classList.add("ok"); setTimeout(() => s.classList.remove("ok"), 700); return; }
-        if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; document.getElementById("sbx-selbug")?.remove(); atSendBar(null); }
-      }); }
+        if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; atSendBar(null); return; }
+        b._tapAt = 0;
+      };
+      b.addEventListener("pointerup", tap); b.addEventListener("click", tap); }
+    // right under the field, above the Asst. Trainer panel
+    const dk = document.getElementById("sbx-dock"), main = document.querySelector(".wrap .main"), sc = main && main.querySelector(":scope > .stage-col");
+    if (dk && dk.parentNode) { if (b.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", b); } else if (sc) { if (b.previousElementSibling !== sc) sc.insertAdjacentElement("afterend", b); } else if (!b.isConnected) document.body.appendChild(b);
     b._p = p; document.documentElement.classList.add("sbx-send-on");
-    const pos = String(p.position || ""), key = p.player_id + "|" + pos + "|" + Math.round(+p.tp || 0);
+    const pos = String(p.position || ""), SH = { Pitching: "Pitch", Catching: "Catch", Throwing: "Throw", Running: "Run", "Bat Skill": "Bat", "Bat Power": "Power", "Bat Contact": "Contact" };
+    const sk = (skills || []).map((x) => '<span class="' + (x.lo ? "lo" : "") + '" title="' + esc(x.nm) + '"><i>' + esc(SH[x.nm] || String(x.nm).slice(0, 5)) + "</i>" + x.v + (x.g ? "<em>+" + x.g + "</em>" : "") + "</span>").join("");
+    const key = p.player_id + "|" + pos + "|" + Math.round(+p.tp || 0) + "|" + sk;
     if (b.dataset.k === key) return; b.dataset.k = key;
     const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
-    b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + ' TP</span><button type="button" data-sbx-x title="Close">✕</button></div><div class="sb">' +
+    b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span><button type="button" data-sbx-x title="Close">✕</button></div>' + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sb">' +
       ["REST", "BOX", "P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].filter((k) => AT_SPOTS[k]).map((k) => '<button type="button" data-sbs="' + k + '" class="' + (k === "REST" ? "rest" : "") + (k === pos ? " here" : "") + '" title="Move him to ' + esc(String(AT_SPOTS[k][2]).replace(/^\S+ /, "")) + '">' + (short[k] || k) + "</button>").join("") + "</div>";
   }
   function mountSelBug(team, c, roster, S, plan, selP) {
     let el = document.getElementById("sbx-selbug");
-    if (!selP || AT.selHidden === selP.player_id) { el?.remove(); if (MOBILE) atSendBar(null); return; }
+    if (MOBILE) { el?.remove(); if (!selP || AT.selHidden === selP.player_id) { atSendBar(null); return; }
+      const b0 = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, mine0 = atSkillsFor(selP), low0 = mine0.length ? Math.min.apply(null, mine0.map((x) => x.v)) : -1;
+      atSendBar(selP, mine0.map((x) => ({ nm: x.nm, v: x.v, g: Math.max(0, x.v - b0.s[x.i]), lo: x.v === low0 })), Math.max(0, Math.round(b0.tp - (+selP.tp || 0)))); return; }
+    if (!selP || AT.selHidden === selP.player_id) { el?.remove(); return; }
     const spl = atSelPl();
     if (el && el.dataset.spl !== spl) { el.remove(); el = null; }
     if (!el) {
@@ -4479,7 +4503,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else if (floating) { if (el.parentNode !== document.body) document.body.appendChild(el); }
     else if (pl === "above") { if (el.nextElementSibling !== main) main.insertAdjacentElement("beforebegin", el); }
     else if (MOBILE && main.querySelector(":scope > .stage-col")) {   // 📱 phone: right under the field, with the ticket inventory below the panel
-      const sc = main.querySelector(":scope > .stage-col"), sel = document.getElementById("sbx-selbug"), after = sel && sel.parentNode === main && sel.previousElementSibling === sc ? sel : sc;
+      const sc = main.querySelector(":scope > .stage-col"), sel = document.getElementById("sbx-selbug") || document.getElementById("sbx-sendbar"), after = sel && sel.parentNode === main && sel.previousElementSibling === sc ? sel : sc;
       if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el); el.style.gridColumn = "1 / -1"; el.style.width = "auto"; el.style.margin = "12px 0";
     }
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
@@ -6399,7 +6423,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const b = ev.target.closest("button[data-v]"); if (!b) return;
         ev.stopPropagation();
         try { localStorage.setItem(SQUAD_VIEW, b.dataset.v); } catch (_) {}
-        squadView(t);
+        squadView(t); if (MOBILE) { try { playerCards(t); } catch (_) {} }
       };
     }
     const mineHere = ownIds().has(String((location.hash.match(/^#\/team\/(\d+)/) || [])[1]));
@@ -6469,25 +6493,32 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (bar.dataset.h !== bh) { bar.dataset.h = bh; bar.innerHTML = bh; bar.querySelectorAll("[data-pcm]").forEach((b) => (b.onclick = () => { try { localStorage.setItem(PC_KEY, b.dataset.pcm); } catch (_) {} box && (box.dataset.sig = ""); playerCards(t); })); }
     H.classList.toggle("sbx-pc-on", !!want);
     if (!want) { box?.remove(); return; }
+    // the cards follow Skills / Stats / All (Pitching, Compare and the log replace them)
+    let sv = "skills"; try { sv = localStorage.getItem("sbx-squad-view") || "skills"; } catch (_) {}
+    if (!/^(skills|stats|all)$/.test(sv)) { if (box) box.style.display = "none"; return; }
+    if (box && box.style.display === "none") box.style.display = "";
     const heads = Array.from((t.querySelector("thead tr") || {}).children || []).map((th) => th.textContent.replace(/\?/g, "").trim());
     const ix = (h) => heads.indexOf(h), rows = Array.from(t.querySelectorAll("tbody tr.man"));
     if (!rows.length) return;
-    const sig = heads.join("|") + "#" + rows.map((r) => r.textContent).join("|");
+    const sig = sv + "#" + heads.join("|") + "#" + rows.map((r) => r.textContent).join("|");
     if (!box || !box.isConnected) { box = document.createElement("div"); box.id = "sbx-pcards"; host.insertAdjacentElement("afterend", box); }
     if (box.dataset.sig === sig) return; box.dataset.sig = sig;
     const cell = (r, h) => { const i = ix(h); return i >= 0 ? r.children[i] : null; }, txt = (r, h) => { const c = cell(r, h); return c ? c.textContent.trim() : ""; };
     const SK = [["P", "Pitch"], ["C", "Catch"], ["T", "Throw"], ["R", "Run"], ["BS", "Bat skill"], ["BP", "Power"], ["BC", "Contact"]];
-    const ST = ["AVG", "OBP", "HR", "RBI", "E"].filter((h) => ix(h) >= 0);
+    const bcAt = ix("BC"), ST = sv === "stats" ? heads.filter((h, i) => h && i > Math.max(bcAt, ix("Name")) && !/^(Mood|TP|Overall)$/i.test(h)) : sv === "all" ? ["AVG", "OBP", "HR", "RBI", "E"].filter((h) => ix(h) >= 0) : [];
+    const numv = (r, h) => { const v = parseFloat(txt(r, h).replace(/[^\d.\-]/g, "")); return isFinite(v) ? v : null; };
+    const rng = {}; for (const h of ST) { const vs = rows.map((r) => numv(r, h)).filter((v) => v != null); if (vs.length > 1) rng[h] = [Math.min(...vs), Math.max(...vs)]; }
+    const stc = (r, h) => { const g = rng[h], v = numv(r, h); if (!g || v == null || !(g[1] > g[0])) return ""; let f = (v - g[0]) / (g[1] - g[0]); if (SQC_LOW.has(h)) f = 1 - f; return ' style="color:' + tierColor(Math.max(1, Math.min(10, Math.round(1 + f * 9)))) + '"'; };
     box.innerHTML = rows.map((r, i) => {
       const nc = cell(r, "Name"), img = r.querySelector("img.spr"), stars = cell(r, "Overall");
-      const sk = SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
+      const sk = sv === "stats" ? "" : SK.filter(([h]) => ix(h) >= 0).map(([h, nm]) => { const c = cell(r, h), n = parseInt(c ? c.textContent : "", 10), dim = c && c.querySelector(".dim");
         return '<span title="' + nm + '" style="--c:' + tierColor(isNaN(n) ? 0 : n) + (dim ? ";opacity:.55" : "") + '"><i>' + h + "</i><b>" + (isNaN(n) ? "–" : n) + "</b></span>"; }).join("");
-      const st = ST.map((h) => '<span><i>' + h + "</i> " + esc(txt(r, h)) + "</span>").join("");
+      const st = ST.map((h) => "<span" + stc(r, h) + "><i>" + esc(h) + "</i> " + esc(txt(r, h)) + "</span>").join("");
       const mood = txt(r, "Mood");
       return '<div class="pc-card" data-pcr="' + i + '">' + (img ? '<img class="pc-spr" src="' + esc(img.getAttribute("src") || "") + '" alt="">' : "") +
         '<div class="pc-main"><div class="pc-top"><b class="pc-nm">' + (nc ? nc.innerHTML.replace(/<script[\s\S]*?<\/script>/gi, "") : "") + '</b></div><div class="pc-sub"><span class="pc-pos">' + esc(txt(r, "Pos") || "bench") + "</span>" +
         (txt(r, "Bats") && txt(r, "Bats") !== "—" ? "<span>bats " + esc(txt(r, "Bats")) + "</span>" : "") + (stars ? '<span class="pc-ov">' + stars.innerHTML + "</span>" : "") + (mood ? "<span>" + esc(mood) + "</span>" : "") + "</div>" +
-        '<div class="pc-sk">' + sk + "</div>" + (st ? '<div class="pc-st">' + st + "</div>" : "") + "</div></div>";
+        (sk ? '<div class="pc-sk">' + sk + "</div>" : "") + (st ? '<div class="pc-st' + (sv === "stats" ? " full" : "") + '">' + st + "</div>" : "") + "</div></div>";
     }).join("");
     box.querySelectorAll("[data-pcr]").forEach((c) => (c.onclick = (e) => { if (e.target.closest("a,button")) return; const r = rows[+c.dataset.pcr]; const b = r && (r.querySelector("td b") || r); b && b.click(); }));
   }
@@ -6500,6 +6531,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const h = Array.from(t.querySelectorAll("thead th")).map((th) => th.textContent.trim());
       if (h[0] === "Game" && h[1] === "Result" && h[2] === "Opponent") t.classList.add("sbx-gtab");
     });
+    // short button words so a game's tags and buttons share one line
+    document.querySelectorAll("main table.sbx-gtab td:nth-child(5) .btn:not([data-sbxs])").forEach((b) => { b.dataset.sbxs = "1"; const w = b.textContent.trim(); if (/box score/i.test(w)) b.textContent = "📰 Box"; else if (/^report$/i.test(w)) b.textContent = "📄 Report"; });
     const nav = document.querySelector("#nav"), on1 = nav && nav.querySelector("a.on");
     if (on1 && nav.dataset.on !== on1.textContent) { nav.dataset.on = on1.textContent; nav.scrollLeft = Math.max(0, on1.getBoundingClientRect().left - nav.getBoundingClientRect().left + nav.scrollLeft - nav.clientWidth / 2 + on1.offsetWidth / 2); }
   }
@@ -8767,7 +8800,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   // 📱 App layout v2 (phones): a team bar at the bottom (your club, then ▶ Play · 🏋️ Train · 📋 Plan · 🧢 Lineup · 📜 Log),
   // the SmallBall menu behind one ☰ button, and the team page shown one section at a time.
   const TSEC_KEY = "sbx-tsec";
-  const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "⚙️ Settings"]];
+  const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
   const tsecGet = () => { try { return localStorage.getItem(TSEC_KEY) || "squad"; } catch (_) { return "squad"; } };
   function tsecSet(k) { try { localStorage.setItem(TSEC_KEY, k); } catch (_) {} if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
   function teamSections() {
@@ -8788,6 +8821,20 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
     if (document.documentElement.getAttribute("data-sbx-tsec") !== k) document.documentElement.setAttribute("data-sbx-tsec", k);
+    // 🔋 Passive tab: what Passive Training is doing for this club right now, above SmallBall's own switch
+    const sh = [...main.children].find((c) => c.tagName === "H2" && c.dataset.sbxsec === "set"), m2 = /^#\/team\/(\d+)/.exec(location.hash), P = m2 && PROF[m2[1]];
+    let pr = document.getElementById("sbx-pasrep");
+    if (!sh || !P || !P.data || !P.data.mine) { pr?.remove(); return; }
+    if (!pr || pr.previousElementSibling !== sh) { pr?.remove(); pr = document.createElement("div"); pr.id = "sbx-pasrep"; pr.dataset.sbxsec = "set"; sh.insertAdjacentElement("afterend", pr); }
+    const d = P.data, on1 = !!d.passive_training, R = d.roster || [], Fp = new Set(d.field_pos || []), st = R.filter((m, i) => Fp.has(m.slot ?? i)), max = (d.team_tp_max || 100 * R.length) / Math.max(1, R.length);
+    const avg = st.length ? st.reduce((a, m) => a + (+m.tp || 0), 0) / st.length : 0, low = st.filter((m) => (+m.tp || 0) < max * 0.1).length;
+    const ph = '<div style="font:900 16px system-ui,sans-serif">' + (on1 ? "🔋 Passive Training is ON" : "🪫 Passive Training is OFF") + "</div>" +
+      '<div style="font-size:13px;margin-top:4px;opacity:.9">' + (on1 ? "Every game, good matches included, trains the men who play and spends their TP." : "Games don't train anyone. Turn it on and every game trains the men who play (and spends their TP).") + "</div>" +
+      (st.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span style="background:rgba(255,255,255,.08);border-radius:999px;padding:4px 10px;font-weight:800;font-size:12.5px">Starters avg ' + Math.round(avg) + " TP</span>" + (low ? '<span style="background:rgba(245,158,11,.2);color:#fbbf24;border-radius:999px;padding:4px 10px;font-weight:800;font-size:12.5px">' + low + " out of TP</span>" : "") + "</div>" : "") +
+      (on1 && avg < max * 0.1 ? '<div style="margin-top:8px;color:#fbbf24;font-weight:700;font-size:13px">⚠ The starters are out of TP, so games aren\'t training them. Turn it off until they refill.</div>' : "") +
+      '<div style="font-size:12px;opacity:.7;margin-top:8px">The switch is right below. The kit never flips it for you.</div>' + (typeof PRIVATE_PASSIVE !== "undefined" && PRIVATE_PASSIVE ? PRIVATE_PASSIVE.html(m2[1]) : "");
+    const css = "margin:8px 0 10px;padding:12px 14px;border-radius:14px;background:" + (on1 ? "linear-gradient(150deg,#14532d,#0b1220 80%)" : "linear-gradient(150deg,#3f3f46,#0b1220 80%)") + ";border:1px solid " + (on1 ? "#22c55e" : "#52525b") + ";color:#f8fafc";
+    if (pr.dataset.h !== ph) { pr.dataset.h = ph; pr.innerHTML = ph; pr.style.cssText = css; }
   }
   function tbarTeam() {
     if (isTrainer()) { const q = Number(new URLSearchParams(location.search).get("team") || 0); if (q) return q; }
