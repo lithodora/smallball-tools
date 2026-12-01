@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.85.1
+// @version      1.85.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.85.1";   // filled in by the build
+  const KIT_VERSION = "1.85.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2254,6 +2254,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.85.2", d: "Dec 1", items: ["🔧 Trainer buttons stay put: Speed, Keep Player at Pitcher and 🎮 Fun mode no longer get shuffled back and forth behind the scenes, so a click never lands on a button that is moving."] },
     { v: "1.85.1", d: "Dec 1", items: ["⏩ Trainer Speed: resting men now get their rest at real time while Speed is on (the faster clock was paying rest, and so TP, faster too). The drill still runs fast; only TP you spend is sped up."], mob: [] },
     { v: "1.85.0", d: "Dec 1", items: ["📈 <b>Team trends in the Training log.</b> A new card at the top of 📜 Training log shows how your club has moved in each skill over the last 7, 14 or 30 days (or All): the club average now, the change since the start, a little trend line, the skill points your men gained in training, the TP spent and the gain per 100 TP. Batting shows once as a whole (the average of the three bat skills) and then broken into Bat Skill, Bat Power and Bat Contact. Pick the range with the buttons; it's remembered on this device. It builds from the kit's own history of your club, so the longer you've had the kit, the further back it goes."] },
     { v: "1.84.1", d: "Dec 1", items: [], mob: [], phone: ["🔍 Trainer size: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your phone, the same way a pinch zooms, so taps on the field still land where your finger is. Drag the slider (50–150%) or tap ⤢ Fit my screen. Remembered on this phone; 100% puts it back."] },
@@ -11299,7 +11300,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function kpButton() {
     const have = document.getElementById("sbx-keepp");
     if (!kpShown()) { if (have) have.remove(); return; }
-    const after = document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");   // after Train in Background, so the two don't swap places every second
+    const after = (document.getElementById("sbx-bgtrain") && document.getElementById("sbx-speed")) || document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");   // after ⏩ Speed / Train in Background, so they don't swap places every second
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
@@ -11547,7 +11548,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function funButton() {
     const have = document.getElementById("sbx-fun");
     if (!funShown()) { if (have) have.remove(); return; }
-    const after = document.getElementById("sbx-keepp") || document.getElementById("sbx-bgtrain") || document.getElementById("sbx-bumprest") || document.getElementById("sbx-nochase") || document.getElementById("pr-fb");
+    // after whichever kit button is last in the row (⏩ Speed moves between Train in Background and Keep Player at Pitcher)
+    const row = ["sbx-nochase", "sbx-bumprest", "sbx-bgtrain", "sbx-speed", "sbx-keepp"].map((i) => document.getElementById(i)).filter(Boolean);
+    const after = row.sort((x, y) => (x.compareDocumentPosition(y) & 4 ? -1 : 1)).pop() || document.getElementById("pr-fb");
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {

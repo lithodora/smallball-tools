@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.85.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.85.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.85.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.85.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.85.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.85.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.1 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.1 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.95 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 · Club Kit 1.85.2
+- 🔧 **Trainer buttons stay put:** since Speed went public, Speed, Keep Player at Pitcher and 🎮 Fun mode were being shuffled back and forth several times a second behind the scenes, so a click could land on a moving button. They now each keep one spot. (Club Kit 1.85.2)
 
 ## December 1, 2026 (30) · Club Kit 1.85.1
 - ⏩ **Trainer Speed, fairer rest:** men resting on the bench or in the rest area now get their rest at real time while Speed is on. Before, the faster clock paid rest (and so TP) faster too. (Club Kit 1.85.1)
