@@ -134,7 +134,8 @@ async function pin(keys) {
 // ---- the model worker ----
 // In Chrome, Edge and Brave the worker lives in the voice host (host.js, an offscreen document), so a loaded model
 // survives SmallBall's page loads; this frame talks to it over a runtime port. Firefox (no offscreen documents), or if
-// the host can't be reached within 4 s, gets a worker right here, as before. The GPU check always runs here.
+// the host can't be reached within 4 s, gets a worker right here, as before. The hardware check (graphics card, else
+// the processor) always runs here; whether the processor's four threads really start is checked where the model runs.
 let grace = 3 * 60000;
 function hostWorker() {
   const q = []; let p = null, dead = false, local = null;
@@ -169,7 +170,7 @@ function hostWorker() {
   return w;
 }
 let probeW = null;
-function probeWorker() {   // the graphics check: a small worker of its own, here (it never loads the model)
+function probeWorker() {   // the hardware check: a small worker of its own, here (it never loads the model)
   if (probeW) return probeW;
   probeW = new Worker(new URL("worker.js", import.meta.url), { type: "module" });
   probeW.onmessage = (e) => { send(e.data || {}); try { probeW.terminate(); } catch (_) {} probeW = null; };
@@ -201,10 +202,10 @@ async function usage() {
 }
 
 async function handle(m) {
-  if (m.t === "probe") (worker || probeWorker()).postMessage({ t: "probe" });
+  if (m.t === "probe") (worker || probeWorker()).postMessage({ t: "probe", want: m.want });
   else if (m.t === "grace") { grace = Math.max(0, +m.ms || 0); if (worker && worker.grace) worker.grace(grace); }
   else if (m.t === "bye") { if (worker) { try { worker.terminate(); } catch (_) {} worker = null; } waiting.clear(); }   // unloaded on purpose: free the graphics card now
-  else if (m.t === "init") startWorker().postMessage({ t: "init", voices: m.voices });
+  else if (m.t === "init") startWorker().postMessage({ t: "init", voices: m.voices, want: m.want });
   else if (m.t === "get") {   // a saved line, no model needed
     const hit = await getClip(m.key);
     if (hit) send({ t: "audio", id: m.id, key: m.key, sr: hit.sr, pcm: hit.pcm.buffer, gen: 0, cached: true }, [hit.pcm.buffer]);

@@ -187,6 +187,7 @@
         for (const x of fresh) { const star = x.t.startsWith("*"); const t = star ? x.t.replace(/^\*\s*/, "") : x.t; const e = { k: x.h + "|" + x.t, h: x.h, t, hl: star ? "first time" : rare[x.h + "|" + t] || "", at: Date.now() }; L.push(e); added.push(e); }
         prev = keys;
         if (primed && added.length) radioFeed(id, added);   // the radio talks about new plays only, never the backlog
+        else if (!primed && added.length) bookBacklog(id, added);   // ...but the scorebook reads it
         primed = true;
         if (fresh.length) paintBooth();
       };
@@ -212,7 +213,8 @@
   const RDEF = { synthia: true, synthiaVoice: "", on: false, style: "pbp", quips: "some", updates: "half", air: "nonstop", sit: "some", lean: "fair", pbp: "", color: "", guestVoice: "", vol: 1, organ: true, game: 0, pitches: "all", guests: { quiz: true, qb: true, obvious: true }, engine: "standard", ksetup: null, kgpu: null,
     // 1.60 (the network): what's on (auto = follow what you're doing, game = Game Day play-by-play only, league = Around
     // the League everywhere), the programming categories, and Keep station ready. How often they talk is "air".
-    mode: "auto", cats: {}, keep: false };
+    mode: "auto", cats: {}, keep: false,
+    bcast: true };   // 1.76: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
   const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
@@ -220,8 +222,18 @@
   if (!["auto", "game", "league"].includes(R.mode)) R.mode = "auto";
   if (R.mute) { if (R.vol > 0) R.volBack = R.vol; R.vol = 0; } delete R.mute;   // (a 1.60 test build kept mute separately; mute is volume 0, as in 1.59.4)
   const VOL = () => (!(+R.vol > 0) ? 0 : Math.max(0.05, Math.min(1, +R.vol)));   // 0 is a true mute; otherwise the floor is 5%
+  // 🔊 SmallBall Audio (game-audio.js) lowers the game while a line is actually playing, if it's on and set to.
+  // "on" carries how long the line should last, so the game comes back up even if an "off" never arrives.
+  let ducking = false;
+  // A big call (a homer, a triple, runs scoring) ducks the game less, so the crowd's roar stays under Mack.
+  function duck(on, ms, big) {
+    if (on && !(VOL() > 0)) on = false;                    // the radio is muted: nothing to make room for
+    if (!on && !ducking) return;
+    ducking = on;
+    try { document.dispatchEvent(new CustomEvent("sbx-audio-duck", { detail: JSON.stringify(Object.assign({ on, ms: Math.round(ms || 0) }, on && big ? { to: 0.6 } : {})) })); } catch (_) {}
+  }
   // The Enhanced cast: one Kokoro voice per character by default. (Kokoro has no pitch control; the voices differ instead.)
-  const KV = { p: "am_michael", c: "bm_george", quiz: "am_puck", qb: "am_fenrir", obvious: "bm_fable", s: "bf_isabella" };
+  const KV = { p: "am_adam", c: "am_fenrir", quiz: "am_puck", qb: "am_liam", obvious: "am_eric", s: "af_sky" };
   const KSP = { p: 1.1, c: 0.95, quiz: 1.05, qb: 1.0, obvious: 0.92, s: 0.88 };
   // Settings saved by the first Kokoro version: Voices was "browser" or "kokoro", and the Mack/Dewey/Guest pickers could hold a Kokoro
   // voice ("kokoro:am_michael") or, in Kokoro mode, a browser voice to mix the two. Carry each choice over.
@@ -511,6 +523,184 @@
   const GS = {};
   const gstate = (id) => GS[id] || (GS[id] = { hits: {}, kRun: 0, half: "", halfRuns: 0, on: 0, said: {}, last: Date.now(), guest: null, guestIn: false });
   const shortName = (g, full) => { const parts = full.split(/\s+/); const short = parts.length > 1 ? parts[parts.length - 1] : full; if (g.said[full]) return short; g.said[full] = 1; return full; };
+
+  // ---- 📋 The scorebook: what this game has shown so far (1.76) ----
+  // Kept from the play log and the scoreboard only, so the booth never claims more than the screen has shown. The
+  // log names the batter on hits, walks and strikeouts, but on a fielded out it names the fielder, so outs count
+  // by side, never by batter (no "oh for three"). If the radio joined late, the backlog fills the book in; "full"
+  // says whether it goes back to the first pitch, and whole-game totals are only quoted when it does. In SmallBall
+  // the starting pitcher pitches the whole game (no bullpen), so pitching lines go to him by name when the opening
+  // banner gave it.
+  const HITW = { "1b": "single", "2b": "double", "3b": "triple", hr: "home run" };
+  function book(g) {
+    const side = () => ({ h: 0, bb: 0, k: 0 }), pit = () => ({ k: 0, w: 0, h: 0, row: 0 });
+    return g.bk || (g.bk = { full: false, seen: false, pa: {}, side: { away: side(), home: side() }, pit: { away: pit(), home: pit() }, half: null, lead: "", ever: false, changes: 0, down: { away: 0, home: 0 }, topics: {} });
+  }
+  function track(g, e, p) {
+    const bk = book(g), m = /^([TB])(\d+)/.exec(e.h || ""); if (!m) return null;
+    if (!bk.seen) { bk.seen = true; bk.full = m[1] === "T" && m[2] === "1"; }
+    const bat = m[1] === "T" ? "away" : "home", fld = bat === "away" ? "home" : "away";
+    if (p.k === "end") { bk.lastHalf = bk.half; bk.half = null; return null; }
+    if (!bk.half || bk.half.key !== e.h) bk.half = { key: e.h, inn: +m[2], bat, h: 0, bb: 0, k: 0, reach: 0, hitRow: 0, full: bk.full || !!bk.halfSeen };
+    bk.halfSeen = true;
+    const H = bk.half, P = bk.pit[fld], B = bk.side[bat];
+    const rec = (code) => { if (p.name) (bk.pa[p.name] || (bk.pa[p.name] = [])).push(code); };
+    if (HITW[p.k]) { rec(p.k); B.h++; P.h++; H.h++; H.reach++; H.hitRow++; P.row = 0; }
+    else if (p.k === "k" || p.k === "kc") { rec("k"); B.k++; P.k++; H.k++; P.row++; H.reach = 0; H.hitRow = 0; }
+    else if (p.k === "bb" || p.k === "hbp") { rec(p.k); if (p.k === "bb") { B.bb++; P.w++; H.bb++; } H.reach++; H.hitRow = 0; P.row = 0; }
+    else if (p.k === "out" || p.k === "dp") { P.row++; H.reach = 0; H.hitRow = 0; }
+    else if (p.k === "miscue" || (p.k === "runner" && /forced/.test(p.what || ""))) { P.row = 0; H.reach++; H.hitRow = 0; }   // the batter's aboard either way
+    return { bat, fld, H, P, B };
+  }
+  // The scoreboard's score: who leads, lead changes, and the deepest hole each side has been in.
+  function trackScore(g, score, quiet) {
+    const bk = book(g), [a, h] = score, now = a > h ? "away" : h > a ? "home" : "";
+    bk.down.away = Math.max(bk.down.away, h - a); bk.down.home = Math.max(bk.down.home, a - h);
+    let ev = null;
+    if (!quiet) {
+      if (now && bk.lead && now !== bk.lead) { bk.changes++; ev = { k: "change", side: now }; }
+      else if (now && !bk.lead) ev = { k: bk.ever ? "ahead" : "first", side: now };
+      else if (!now && bk.lead) ev = { k: "tie", side: bk.lead === "away" ? "home" : "away" };
+    }
+    if (now || a + h > 0) bk.ever = true; bk.lead = now;
+    return ev;
+  }
+  // A topic is said once, then rests (the same strikeout total isn't read twice).
+  const fresh = (g, key, ms) => { const t = book(g).topics; if (t[key] && Date.now() - t[key] < (ms || 864e5)) return false; return true; };
+  const mark = (g, key) => { book(g).topics[key] = Date.now(); };
+  const listW = (a) => (a.length > 1 ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1] : a[0] || "");
+  const aN = (w) => (/^[aeiou]/i.test(w) ? "an " : "a ") + w;
+  const times = (n) => (n === 1 ? "once" : n === 2 ? "twice" : say1(n) + " times");
+
+  // ---- 🎙️ Sharing the booth (1.76): who talks, how much, and when ----
+  // Every line that actually plays is logged with its speaker and length, so the booth knows its own airtime.
+  // Mack calls the game; the analysis (numbers from the scorebook, the batter's day, the pitcher's line, lead
+  // changes, inning recaps) goes to whoever fits: Dewey always, the guest once he's in. The pick is weighted, not a
+  // rota: a voice that's been quiet a while and holds a small share of the last two minutes is likelier.
+  const AIRLOG = [], AIRED = new Map();   // AIRED: line → when it last played (the booth doesn't repeat itself)
+  const airedLately = (t, ms) => AIRED.has(t) && Date.now() - AIRED.get(t) < (ms || 1200000);
+  function freshBit(key, pool) { for (let i = 0; i < 6; i++) { const b = pickFresh(key, pool); if (!airedLately(b[0][1])) return b; } return null; }
+  const voiceKey = (it) => (it.who === "g" ? it.g || "quiz" : it.who);
+  function onAir(it, ms) {
+    if (it.who === "pause") return;
+    const now = Date.now(); AIRLOG.push({ w: voiceKey(it), at: now, ms: Math.max(300, ms || 0) }); AIRED.set(it.text, now);
+    if (AIRED.size > 400) AIRED.delete(AIRED.keys().next().value);
+    while (AIRLOG.length && now - AIRLOG[0].at > 300000) AIRLOG.shift();
+  }
+  function airShare(w, win) {
+    const now = Date.now(); let me = 0, all = 0;
+    for (const x of AIRLOG) if (now - x.at < (win || 120000)) { all += x.ms; if (x.w === w) me += x.ms; }
+    return all ? me / all : 0;
+  }
+  const lastOnAir = (w) => { for (let i = AIRLOG.length - 1; i >= 0; i--) if (AIRLOG[i].w === w) return AIRLOG[i].at; return 0; };
+  const inARow = (w) => { let n = 0; for (let i = AIRLOG.length - 1; i >= 0 && AIRLOG[i].w === w; i--) n++; return n; };
+  // The analysts on now, with how well a note suits each (Dewey is the analyst; a guest takes his share in his own way).
+  // Lore and stories: a line that talks to Mack is Dewey's, one that talks to Dewey is Mack's; the rest mostly Dewey.
+  const loreWho = (t) => (/\bMack\b/.test(t) ? "c" : /\bDewey\b/.test(t) ? "p" : Math.random() < 0.25 ? "p" : "c");
+  function sayLore(pri, o) { const t = pickFresh("lore", L_COL.lore); return say(loreWho(t), t, pri, o); }
+  // Mack's had most of the last two minutes: the optional extras lean away from him (see the batter and the quips).
+  const mackHeavy = () => airShare("p") > 0.68;
+  function analysts(g) {
+    const a = [["c", 1]];
+    if (g.guestIn && g.guest && R.guests[g.guest]) a.push([g.guest, 0.8]);
+    return a;
+  }
+  function pickAnalyst(g, note) {
+    const now = Date.now();
+    const cand = analysts(g).filter(([w]) => note[w]).map(([w, fit]) => {
+      const since = now - (lastOnAir(w) || now - 60000);
+      let wt = fit * (0.35 + Math.min(1, since / 25000)) * Math.pow(1.1 - Math.min(1, airShare(w)), 2);
+      if (inARow(w) >= 2) wt *= 0.3;
+      return [w, wt];
+    });
+    if (!cand.length) return "";
+    let r = Math.random() * cand.reduce((s, [, x]) => s + x, 0);
+    for (const [w, x] of cand) if ((r -= x) <= 0) return w;
+    return cand[cand.length - 1][0];
+  }
+  // Mack hands over now and then (fixed lines, pre-recorded), and says thanks less often.
+  const HANDOFF = { c: ["Dewey, what are you seeing?", "Dewey?", "What do you make of it, Dewey?", "Dewey, take us through it."], quiz: ["Chet, your thoughts?", "Chet, what have you got?"], qb: ["Brock, how do you see it?", "Brock, what's your read?"], obvious: ["Gary, any analysis?", "Gary, break it down for us."] };
+  const ACK = ["Good point.", "Well said.", "Can't argue with that.", "Fair enough.", "I'll buy that."];
+  // Say an analysis note: pick the voice, maybe a handoff first, maybe a word from Mack after. Returns who spoke.
+  function analyze(id, g, note, o = {}) {
+    if (!note || (note.key && !fresh(g, note.key, note.rest))) return "";
+    const w = pickAnalyst(g, note); if (!w) return "";
+    if (note.key) mark(g, note.key);
+    const who = w === "c" ? "c" : "g", base = { maxAge: o.maxAge || 9000, talk: true, ev: o.ev, g: who === "g" ? w : undefined };
+    if (o.hand && Math.random() < o.hand) say("p", pickFresh("hand" + w, HANDOFF[w]), 1, Object.assign({}, base, { talk: true }));
+    const said = say(who, note[w], 1, base);
+    if (said && w === "c" && o.ack !== false && Math.random() < (o.ack || 0.12)) say("p", pickFresh("ack", ACK), 0, { maxAge: base.maxAge + 3000, talk: true, ackOf: said });
+    return w;
+  }
+  // The notes themselves. Each has Dewey's version and, where it suits them, the guests'. A missing version means
+  // that voice leaves it to the others.
+  const SIDE = (id, s) => { const t = teams(id); return s === "away" ? t.away : t.home; };
+  function pitcherName(id, fld) { const b = BS[id]; const n = b && b.sp && b.sp[fld]; return n ? n.split(/\s+/).pop() : ""; }
+  function batterNote(id, g, full) {
+    const bk = book(g), key = Object.keys(bk.pa).find((k) => k === full) || (() => { const last = full.split(/\s+/).pop(), m = Object.keys(bk.pa).filter((k) => k.split(/\s+/).pop() === last); return m.length === 1 ? m[0] : ""; })();
+    const pa = key ? bk.pa[key] : null; if (!pa || !pa.length) return null;
+    const n = full.split(/\s+/).pop(), hits = pa.filter((x) => HITW[x]), ks = pa.filter((x) => x === "k").length, bbs = pa.filter((x) => x === "bb").length;
+    const sig = pa.join(",");
+    if (hits.length >= 2) {
+      const words = hits.map((x) => HITW[x]), lst = listW(words.map(aN));
+      return { key: "bat:" + key + ":" + sig, c: `${n} already has ${lst} today.`, quiz: `The answer: ${lst}. The question: what has ${n} done today?`, obvious: `${n} has ${say1(hits.length)} hits today, Mack. That's more than none. I've studied this.`, qb: `${n}'s got ${say1(hits.length)} hits today. That's a winner's mentality. I'd know.` };
+    }
+    if (hits.length === 1) {
+      const w = HITW[hits[0]];
+      return { key: "bat:" + key + ":" + sig, c: hits[0] === "hr" ? `${n} homered earlier today. Pitchers remember that.` : `${n} has ${aN(w)} today already.`, quiz: `Earlier Today for two hundred: ${aN(w)}. Who is ${n}?`, qb: hits[0] === "hr" ? `${n} went deep earlier. Confidence, Mack. You can see it in the walk.` : "" };
+    }
+    if (ks >= 2) return { key: "bat:" + key + ":" + sig, c: `The pitcher has struck ${n} out ${times(ks)} already today.`, obvious: `${n} has struck out ${times(ks)} today. He'd like to stop doing that.`, qb: `${n}'s been punched out ${times(ks)}. Gotta flush it, Mack. I flush everything.` };
+    if (bbs >= 2) return { key: "bat:" + key + ":" + sig, c: `${n}'s walked ${times(bbs)} today. Good eye, or nobody wants to pitch to him.` };
+    return null;
+  }
+  function pitchNote(id, g, r, p) {
+    const P = r.P, pn = pitcherName(id, r.fld), who = pn || `the ${SIDE(id, r.fld)} pitcher`, Who = capF(who);
+    if ((p.k === "k" || p.k === "kc") && [5, 8, 10, 12, 15].includes(P.k) && book(g).full)
+      return { key: "pk:" + r.fld + ":" + P.k, c: `That's ${say1(P.k)} strikeouts for ${who} today.`, quiz: `Strikeouts for six hundred: ${say1(P.k)}. What is a good day for ${who}?`, obvious: `${Who} has ${say1(P.k)} strikeouts, Mack. Strikeouts are good for pitchers.`, qb: `${capF(say1(P.k))} strikeouts. That's a closer's mentality, and he's a starter.` };
+    if (["k", "kc", "out", "dp"].includes(p.k) && P.row >= 6 && P.row % 3 === 0)
+      return { key: "prow:" + r.fld + ":" + P.row, c: `${Who} has retired ${say1(P.row)} in a row.`, obvious: `${Who} keeps getting people out, Mack. ${capF(say1(P.row))} in a row. That's what you want.`, qb: `${capF(say1(P.row))} straight. He's in a rhythm, Mack. Rhythm is everything. Ask my dance instructor.` };
+    if (p.k === "bb" && P.w >= 4 && book(g).full) return { key: "pw:" + r.fld + ":" + P.w, c: `That's ${say1(P.w)} walks for ${who}. He's living dangerously.`, obvious: `${capF(say1(P.w))} walks. Walks put people on base, Mack.` };
+    return null;
+  }
+  function rallyNote(id, g, r) {
+    const H = r.H, team = SIDE(id, r.bat);
+    if (H.hitRow >= 3) return { key: "hrow:" + H.key + ":" + H.hitRow, c: `That's ${say1(H.hitRow)} straight hits for the ${team}.`, qb: `${capF(say1(H.hitRow))} hits in a row. That's a two-minute drill, Mack. In baseball.`, quiz: `${capF(say1(H.hitRow))} straight hits. What is a rally? Correct, and the ${team} control the board.` };
+    if (H.reach >= 3 && H.hitRow < 3) return { key: "reach:" + H.key + ":" + H.reach, c: `${capF(say1(H.reach))} straight ${team} aboard. Something's brewing.`, obvious: `The ${team} keep getting on base, Mack. That's how runs happen.` };
+    return null;
+  }
+  function leadNoteText(id, g, ev) {
+    const bk = book(g), team = SIDE(id, ev.side), other = SIDE(id, ev.side === "away" ? "home" : "away"), d = bk.down[ev.side];
+    const back = d >= 3 ? ` They were down ${say1(d)} in this one.` : "";
+    if (ev.k === "change") return { key: "lead:" + bk.changes, c: (bk.full && bk.changes >= 2 ? `That's lead change number ${say1(bk.changes)}. ` : "And that's a lead change. ") + `The ${team} are in front.` + back, qb: "That's momentum, Mack. You can't teach momentum. I've tried. Twice.", obvious: `The ${team} have more runs than the ${other} now. So they're winning.`, quiz: `Lead Changes for four hundred. Who are the ${team}? Correct.` };
+    if (ev.k === "tie") return { key: "tie:" + bk.changes + ":" + Date.now(), c: `And we're all square.${back}`, obvious: "Both teams have the same number of runs, Mack. That's a tie." , qb: `Tie ballgame. This is where champions are made. I'd know. I've made several.` };
+    if (ev.k === "first" && bk.full) return { key: "first", c: `First blood to the ${team}.`, quiz: `First to score, for two hundred. Who are the ${team}?` };
+    if (ev.k === "ahead" && back) return { key: "ahead:" + ev.side + ":" + d, c: `The ${team} have climbed all the way back.${back}` };
+    return null;
+  }
+  // At the end of a half: what that half was, and now and then how the game stands.
+  function halfNote(id, g, endHalf, inn) {
+    const bk = book(g), b = BS[id] || {}, H = bk.lastHalf, bat = endHalf === "top" ? "away" : "home", team = SIDE(id, bat);
+    const score = b.score || [0, 0], diff = Math.abs(score[0] - score[1]), lead = score[0] > score[1] ? "away" : score[1] > score[0] ? "home" : "";
+    // late and close: say so once an inning
+    if (inn >= 7 && diff <= 1 && fresh(g, "late:" + inn)) {
+      const wd = diff ? "One-run game" : "Tie game";
+      return { key: "late:" + inn, c: `${wd} in the ${ord(inn)}. Every pitch matters now.`, qb: `${wd}, ${ord(inn)} inning. This is winning time, Mack. I've won a lot of times.`, obvious: `${wd}, late. Somebody's going to win this, Mack. Probably.` };
+    }
+    // the pitcher who just worked the half, from the third on (only with the whole game in the book)
+    const fld = bat === "away" ? "home" : "away", P = bk.pit[fld], pn = pitcherName(id, fld);
+    if (bk.full && inn >= 3 && pn && (P.k >= 4 || P.w >= 3) && Math.random() < 0.5 && fresh(g, "pline:" + fld + ":" + P.k + ":" + P.w + ":" + P.h, 864e5) && fresh(g, "pline:" + fld, 360000)) {
+      mark(g, "pline:" + fld);
+      const parts = [`${say1(P.k)} strikeout${P.k === 1 ? "" : "s"}`, `${say1(P.w)} walk${P.w === 1 ? "" : "s"}`, `${say1(P.h)} hit${P.h === 1 ? "" : "s"}`];
+      return { key: "pline:" + fld + ":" + P.k + ":" + P.w + ":" + P.h, c: `${pn} through ${say1(inn)}: ${listW(parts)}.`, quiz: `${pn}'s line, for eight hundred: ${listW(parts)}. What is a day's work?`, obvious: `${pn} has thrown a lot of pitches, Mack. ${capF(listW(parts))}. Those are his numbers.` };
+    }
+    if (H && H.full && H.r >= 2) return { key: "rec:" + H.key, c: `The ${team}: ${say1(H.r)} runs on ${say1(H.h)} hit${H.h === 1 ? "" : "s"} that inning.`, quiz: `${capF(say1(H.r))} runs on ${say1(H.h)} hit${H.h === 1 ? "" : "s"}. What is a productive inning?`, obvious: `The ${team} scored ${say1(H.r)} runs that inning, Mack. Runs are the main thing.` };
+    if (endHalf === "bottom" && (inn === 3 || inn === 6) && bk.full && lead) {
+      const L = bk.side[lead], O = bk.side[lead === "away" ? "home" : "away"], lt = SIDE(id, lead), ot = SIDE(id, lead === "away" ? "home" : "away");
+      const hits = L.h > O.h ? ` They've out-hit the ${ot} ${say1(L.h)} to ${say1(O.h)}.` : L.h < O.h ? ` The ${ot} have more hits, ${say1(O.h)} to ${say1(L.h)}, and less to show for it.` : "";
+      return { key: "thru:" + inn, c: `Through ${say1(inn)}, the ${lt} lead by ${say1(diff)}.${hits}`, obvious: `Through ${say1(inn)}, the ${lt} are ahead, Mack. If the game ended now, they'd win. It doesn't end now.` };
+    }
+    return null;
+  }
   function radioGame() {
     const max = S.layout === "single" ? 1 : 4, ids = S.air.slice(0, max);
     if (R.game && ids.includes(R.game)) return R.game;
@@ -545,6 +735,8 @@
   function sitLine(id) {
     const b = BS[id]; if (!b || !b.score || !b.innTxt || /final/i.test(b.innTxt)) return "";
     const inn = innWords(b.innTxt); if (!inn) return "";
+    const sk = inn + "|" + b.outs + "|" + b.score.join("-"); if (b.sitKey === sk && Date.now() - b.sitAt < 60000) return "";   // nothing's changed since he said it
+    b.sitKey = sk; b.sitAt = Date.now();
     return capF(fill(pickFresh("sit", L_COL.sit), { inn, outs: outWords(b.outs), score: scoreLine(id, b, false, true) }).replace(/\s+/g, " ").trim());
   }
   const countWords = (b, s) => (b === 3 && s === 2 ? "full count" : `${b ? say1(b) : "oh"} and ${s ? say1(s) : "oh"}`);
@@ -573,7 +765,7 @@
       const errs = [...d.querySelectorAll(".sb-line .e")].map((e) => Number(e.textContent.trim())).filter((x) => !isNaN(x));
       const fastest = +((/fastest today\s*(\d+)/i.exec(tx(".sb-mph")) || [])[1] || 0);
       const innPrev = b.innTxt; b.innTxt = inn; b.outs = outsTxt;
-      if (b.pitches < 0) { b.pitches = np; b.cnt = cnt; b.score = score; b.batter = bm ? bm[1] : ""; b.final = /final/i.test(inn); b.hr = hrN; b.err = errs.slice(-2); b.fast = Math.max(fastest, mph); return; }
+      if (b.pitches < 0) { b.pitches = np; b.cnt = cnt; b.score = score; b.batter = bm ? bm[1] : ""; b.final = /final/i.test(inn); b.hr = hrN; b.err = errs.slice(-2); b.fast = Math.max(fastest, mph); trackScore(g, score, true); return; }
       const q0 = quipOdds();
       // the opening: where we are, who's pitching (both on the player's opening banner)
       if (!b.opened) {
@@ -581,6 +773,7 @@
         const park = PARK_NAMES.find((p) => take.includes(p));
         if (park || sp) {
           b.opened = true; b.park = park || ""; const t = teams(id, "top");
+          if (sp) b.sp = { away: sp[1].replace(/\*+/g, "").trim(), home: sp[2].replace(/\*+/g, "").trim() };   // the starters pitch the whole game
           say("p", `${park ? `We're coming to you from ${park}. ` : ""}${sp ? `On the mound, ${sp[1].replace(/\*+/g, "")} for the ${t.away}, and ${sp[2].replace(/\*+/g, "")} for the ${t.home}.` : ""}`, 2, { maxAge: 25000 });
           if (q0 && park && L_COL.park[park] && Math.random() < 0.85) say("c", pick(L_COL.park[park]), 1, { maxAge: 25000 });
           const mk = S.meta[id] || {};
@@ -630,11 +823,14 @@
         else if (q && R.lean !== "fair" && Math.random() < q * 0.5) line = fill(pickFresh(t.visBat ? "nvb" : "nhb", t.visBat ? NEEDLE.visBatter : NEEDLE.homeBatter), { n, team: t.bat });
         else if (!isNaN(stars) && Math.random() < 0.35) line = `Now batting, ${n}, a ${starWords(stars)} star hitter, ${POSP[bm[2]] || ""}.`;
         else line = pickFresh("bat", [`Now batting, ${n}, ${POSP[bm[2]] || ""}.`, `${n} steps in.`, `Here's ${n}.`]);
-        if (line && hToday >= 2) line += ` He's already got ${say1(hToday)} hits today.`;
-        else if (!line && hToday >= 2 && Math.random() < 0.6) line = `${n} again. He's already got ${say1(hToday)} hits today.`;
-        if (R.sit === "every" || (R.sit !== "off" && Math.random() < 0.22)) { const sl = sitLine(id); if (sl) say("p", sl, 1, { maxAge: 5000 }); }
+        // what he's done today, from the scorebook: the analyst's to tell, in place of Mack's add-on and the star quip
+        const bn0 = q && Math.random() < 0.7 ? batterNote(id, g, bm[1].replace(/\*+/g, "").trim()) : null, bn = bn0 && fresh(g, bn0.key) ? bn0 : null;
+        if (!bn && line && hToday >= 2) line += ` He's already got ${say1(hToday)} hits today.`;
+        else if (!bn && !line && hToday >= 2 && Math.random() < 0.6) line = `${n} again. He's already got ${say1(hToday)} hits today.`;
+        if (R.sit === "every" || (R.sit !== "off" && Math.random() < (mackHeavy() ? 0.11 : 0.22))) { const sl = sitLine(id); if (sl) say("p", sl, 1, { maxAge: 5000 }); }
         if (line) say("p", line, 1, { maxAge: 4000 });
-        if (q && !isNaN(stars) && stars < 2 && Math.random() < q * 0.7) say("c", fill(pickFresh("slo", L_COL.starLow), { s: starWords(stars) }), 1, { maxAge: 5000 });
+        if (bn && analyze(id, g, bn, { maxAge: 7000, ack: false })) { /* said */ }
+        else if (q && !isNaN(stars) && stars < 2 && Math.random() < q * 0.7) say("c", fill(pickFresh("slo", L_COL.starLow), { s: starWords(stars) }), 1, { maxAge: 5000 });
         else if (q && !isNaN(stars) && stars >= 6 && Math.random() < q * 0.45) say("c", fill(pickFresh("shi", L_COL.starHigh), { s: starWords(stars) }), 1, { maxAge: 5000 });
         else if (q && sk && Math.random() < q * 0.6) {
           const traits = [sk.pow >= 85 && "light-tower power", sk.con >= 90 && "a bat that finds everything", sk.run >= 90 && "wheels"].filter(Boolean);
@@ -656,10 +852,14 @@
           else if (s1 === s0 + 1 && b1 === b0) line = b1 === 0 && s1 < 2 ? pickFresh("strike", [`Strike ${say1(s1)}.`, `Strike ${say1(s1)}, on the corner.`]) : b1 === 3 && s1 === 2 ? "Strike two. Full count!" : pickFresh("strike2", [`Strike. ${capF(countWords(b1, s1))}.`, `Gets him. ${capF(countWords(b1, s1))}.`]);
           const key = (b1 === 3 && s1 === 2) || (b1 === 0 && s1 === 2) || (b1 === 3 && s1 === 0);
           const some = mode === "some" && !RQ.length && !speaking && ((b1 === 3 && s1 === 2 && Math.random() < 0.7) || Math.random() < 0.12);
-          if (line && (mode === "all" || (mode === "key" && key) || some)) {
+          // a routine ball or strike gives way when Dewey or the guest is mid-thought or waiting to speak (a radio
+          // play-by-play man doesn't call every pitch over his partner); the big counts are always called
+          const booth = (speaking && speaking.who !== "p" && speaking.who !== "pause") || RQ.some((x) => x.who !== "p" && x.who !== "pause" && !x.seg);
+          const yieldTo = mode === "all" && !key && booth && !(b1 === 3 && s1 === 2);
+          if (line && !yieldTo && (mode === "all" || (mode === "key" && key) || some)) {
             if (p.newHigh) line += ` ${p.mph} on the gun. That's the fastest pitch of the day!`;
             else if (p.mph && Math.random() < 0.14) line += ` ${say1(p.mph)} on the gun.`;
-            say("p", line, 1, { maxAge: 1800 });
+            say("p", line, 1, { maxAge: 1800, live: true });
             const q = quipOdds();
             if (q && p.mph && p.mph <= 70 && Math.random() < q * 0.35) say("c", fill(pickFresh("slow", L_COL.slow), { mph: p.mph }), 1, { maxAge: 3500 });
             else if (q && p.mph >= 93 && Math.random() < q * 0.5) say("c", fill(pickFresh("fast", L_COL.fast), { mph: p.mph }), 1, { maxAge: 3500 });
@@ -671,15 +871,17 @@
       // contact: a pitch, and the count didn't move. The ball's in play (or fouled off with two strikes).
       if (b.pending && now - b.pending.at > 750) {
         const pmode = pitchMode(b);
-        if (pmode === "all" || pmode === "key" || (pmode === "some" && b.pending.before[1] < 2 && !RQ.length && Math.random() < 0.25)) say("p", pickFresh("contact", L_PBP.contact), 2, { maxAge: 1500, cut: true });
+        if (pmode === "all" || pmode === "key" || (pmode === "some" && b.pending.before[1] < 2 && !RQ.length && Math.random() < 0.25)) say("p", pickFresh("contact", L_PBP.contact), 2, { maxAge: 1500, cut: true, live: true });
         b.pending = null;
       }
       // the score, as soon as the scoreboard changes
       if (score[0] !== b.score[0] || score[1] !== b.score[1]) {
         b.score = score; b.scoreAt = now; b.scoreSaid = false;
+        const lev = trackScore(g, score);   // a lead change, a tie, the first run: the analyst's, once Mack has called the play
+        if (lev && q0) setTimeout(() => { if (gameOn() && id === radioGame()) { const ln = leadNoteText(id, g, lev); if (ln) analyze(id, g, ln, { maxAge: 12000, ack: 0.15 }); } }, 2500);
         if (q0 && Math.abs(score[0] - score[1]) >= 10 && !b.blowSaid) { b.blowSaid = true; setTimeout(() => say("c", pick(L_COL.blowout), 1, { maxAge: 8000 }), 2500); }
       }
-      if (b.scoreAt && !b.scoreSaid && now - b.scoreAt > 1500) { b.scoreSaid = true; say("p", scoreLine(id, b), 2, { maxAge: 12000 }); }
+      if (b.scoreAt && !b.scoreSaid && now - b.scoreAt > 1500) { b.scoreSaid = true; b.scoreSaidAs = { v: b.score.join("-"), at: now }; say("p", scoreLine(id, b), 2, { maxAge: 12000 }); }
       // the final out
       if (/final/i.test(inn) && !b.final) {
         b.final = true; b.finalAt = Date.now(); organ(2);
@@ -875,7 +1077,7 @@
     if (k === "T7") return stretchSeg();
     if (k === "T6" && R.synthia !== false && Math.random() < 0.8) return synthiaSeg();
     if (R.synthia !== false && Math.random() < 0.07) return say("s", pickFresh("syncam", SYN.cameo), 1, { maxAge: 20000, ev: e });
-    if (Math.random() < 0.6) say(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore), 1, { maxAge: 20000, ev: e });
+    if (Math.random() < 0.6) sayLore(1, { maxAge: 20000, ev: e });
   }
 
   // ---- The play log feed: what each play was ----
@@ -886,48 +1088,57 @@
     say("g", pickFresh("g" + g.guest + cat, arr), 1, { maxAge: 5000 });
     if (Math.random() < 0.55) { const [w, s] = pick(G.roast); say(w, s, 1, { maxAge: 6000 }); }
   }
+  const playOf = (e) => parsePlay(e.t ? (e.hl === "first time" ? "* FIRST: " + e.t.replace(/^FIRST:\s*/i, "") : e.t) : "");
+  // The backlog (plays shown before the radio attached) goes into the scorebook without a word.
+  function bookBacklog(id, events) { const g = gstate(id); for (const e of events) track(g, e, playOf(e)); }
   function radioFeed(id, events) {
-    if (!gameOn() || (!TTS && !kEff()) || id !== radioGame()) return;
     const g = gstate(id), b = BS[id] || {};
-    for (const e of events) {
+    const plays = events.map((e) => { const p = playOf(e); return [e, p, track(g, e, p)]; });   // the scorebook keeps up even with the radio off
+    if (!gameOn() || (!TTS && !kEff()) || id !== radioGame()) return;
+    for (const [e, p, r] of plays) {
       g.last = Date.now();
-      const p = parsePlay(e.t ? (e.hl === "first time" ? "* FIRST: " + e.t.replace(/^FIRST:\s*/i, "") : e.t) : "");
       const t = teams(id, e.h);
       if (g.half !== e.h && p.k !== "end") { g.half = e.h; g.halfRuns = 0; g.on = 0; g.kRun = 0; }
       const q = quipOdds();
       const R2 = { maxAge: 9000, cut: true };
-      const col = (cat, o, boost = 0) => { if (q && Math.random() < Math.min(0.95, q + boost)) say("c", fill(pickFresh("c" + cat, L_COL[cat]), o), 1, { maxAge: 5000, ev: e }); };
+      const col = (cat, o, boost = 0) => { if (q && Math.random() < Math.min(0.95, q + boost + (mackHeavy() ? 0.12 : 0))) say("c", fill(pickFresh("c" + cat, L_COL[cat]), o), 1, { maxAge: 5000, ev: e }); };
       const mack = (cat, o, odds) => { if (R.lean === "fair") return; if (q && Math.random() < odds * (q / 0.36)) say("p", fill(pickFresh("n" + cat, NEEDLE[cat]), o), 1, { maxAge: 5000, ev: e }); };
       const n = p.name ? shortName(g, p.name) : "";
+      // Analysis from the scorebook goes to Dewey or the guest, in place of a quip (not on top of one).
+      const note = (x) => (x && q && Math.random() < Math.min(0.9, q + 0.4) ? analyze(id, g, x, { ev: e }) : "");
       if (["1b", "2b", "3b", "hr"].includes(p.k)) {
         g.hits[p.name] = (g.hits[p.name] || 0) + 1; g.on++; g.kRun = 0;
         let s = fill(pickFresh(p.k, L_PBP[p.k]), { n });
         g.halfRuns += p.k === "hr" && !p.scored ? 1 : p.scored;
         if (p.scored && p.k !== "hr") s += p.scored === 1 ? " A run scores." : ` ${capF(say1(p.scored))} runs score!`;
         if (p.k === "hr" && p.scored > 1) s += ` That's ${say1(p.scored)} runs!`;
-        say("p", s, 3, Object.assign({ ev: e, front: true }, R2));
-        if (p.k === "hr" || p.k === "3b" || p.scored >= 2) organ(p.k === "hr" ? 2 : 1);
+        const big = p.k === "hr" || p.k === "3b" || p.scored >= 2;
+        say("p", s, 3, Object.assign({ ev: e, front: true, big }, R2));
+        if (big) organ(p.k === "hr" ? 2 : 1);
         const h = g.hits[p.name];
         if (t.visBat) mack("visHit", {}, 0.22); else mack("homeHit", { team: t.bat }, 0.25);
-        if (h >= 2 && Math.random() < 0.6) col("multi", { n: shortName(g, p.name), h: say1(h) }, 0.3);
-        else if (p.scored >= 2 && Math.random() < 0.5) col("score2", {}, 0.3);
-        else col(p.k, { n }, p.k === "hr" ? 0.5 : p.k === "3b" ? 0.4 : 0);
-        guestChime(g, p.k);
+        if (!note(r && rallyNote(id, g, r))) {
+          if (h >= 2 && Math.random() < 0.6) col("multi", { n: shortName(g, p.name), h: say1(h) }, 0.3);
+          else if (p.scored >= 2 && Math.random() < 0.5) col("score2", {}, 0.3);
+          else col(p.k, { n }, p.k === "hr" ? 0.5 : p.k === "3b" ? 0.4 : 0);
+          guestChime(g, p.k);
+        }
       } else if (p.k === "k" || p.k === "kc") {
         g.kRun++;
         if (!SHOW() || g.kRun >= 2 || Math.random() < 0.55) say("p", fill(pickFresh(p.k, L_PBP[p.k]), { n }), 2, Object.assign({ ev: e }, R2));
         if (t.visBat) mack("visOut", { n }, 0.25);
-        if (g.kRun >= 2) col("kstreak", { s: say1(g.kRun) }, 0.25); else col(p.k, { n });
-        guestChime(g, "k");
+        if (!note(r && pitchNote(id, g, r, p))) {
+          if (g.kRun >= 2) col("kstreak", { s: say1(g.kRun) }, 0.25); else col(p.k, { n });
+          guestChime(g, "k");
+        }
       } else if (p.k === "bb" || p.k === "hbp") {
         g.on++; g.kRun = 0; g.halfRuns += p.scored || 0;
         if (!SHOW() || p.scored || Math.random() < 0.45) say("p", fill(pickFresh(p.k, L_PBP[p.k]), { n }) + (p.scored ? " And that forces in a run!" : ""), p.scored ? 3 : 2, Object.assign({ ev: e, front: !!p.scored }, R2));
-        if (p.k === "bb") { col("bb", {}); guestChime(g, "bb"); }
+        if (!note(r && (pitchNote(id, g, r, p) || rallyNote(id, g, r))) && p.k === "bb") { col("bb", {}); guestChime(g, "bb"); }
       } else if (p.k === "out") {
         g.kRun = 0;
         if (!SHOW() || (!RQ.length && Math.random() < 0.25)) say("p", fill(pickFresh(p.how, L_PBP[p.how] || L_PBP.out), { p: POS[p.pos] || p.pos, pn: POSN[p.pos] || p.pos, raw: p.raw }), 1, { maxAge: 6000, ev: e });
-        if (L_COL[p.how]) col(p.how, {}, -0.2);
-        guestChime(g, "out");
+        if (!note(r && pitchNote(id, g, r, p))) { if (L_COL[p.how]) col(p.how, {}, -0.2); guestChime(g, "out"); }
       } else if (p.k === "foul") {
         if (!SHOW() && pitchMode(b.iv ? b : { iv: [] }) === "all" && Math.random() < 0.5) say("p", pickFresh("foul", L_PBP.foul), 1, { maxAge: 1500 });
       } else if (p.k === "runner") {
@@ -935,17 +1146,22 @@
       } else if (p.k === "miscue") {
         say("p", pickFresh("miscue", L_PBP.miscue), 2, Object.assign({ ev: e }, R2)); col("miscue", {}, 0.3);
       } else if (p.k === "dp") {
-        say("p", pickFresh("dp", L_PBP.dp), 2, Object.assign({ ev: e }, R2)); col("dp", {}, 0.3); guestChime(g, "dp");
+        say("p", pickFresh("dp", L_PBP.dp), 2, Object.assign({ ev: e, big: true }, R2));
+        if (!note(r && pitchNote(id, g, r, p))) { col("dp", {}, 0.3); guestChime(g, "dp"); }
       } else if (p.k === "end") {
         const tm = p.half === "top" ? t.away : t.home, visHalf = p.half === "top";
         let s = `That'll do it for the ${p.half} of the ${ord(p.inn)}.`;
         const hk = (p.half === "top" ? "T" : "B") + p.inn, already = g.halfSaid && g.halfSaid[hk];
         if (!already && R.updates !== "off" && (R.updates === "half" || p.half === "bottom")) (g.halfSaid || (g.halfSaid = {}))[hk] = Date.now();
-        if (b.score && !already && R.updates !== "off" && (R.updates === "half" || p.half === "bottom")) s += ` ${p.half === "bottom" ? `After ${say1(p.inn)}, ` : ""}${scoreLine(id, b, false, true)}`;
+        const justSaid = b.score && b.scoreSaidAs && b.scoreSaidAs.v === b.score.join("-") && Date.now() - b.scoreSaidAs.at < 20000;   // Mack gave this score a moment ago
+        if (b.score && !already && !justSaid && R.updates !== "off" && (R.updates === "half" || p.half === "bottom")) s += ` ${p.half === "bottom" ? `After ${say1(p.inn)}, ` : ""}${scoreLine(id, b, false, true)}`;
         say("p", s, 3, { maxAge: 15000, ev: e });
         if (b.score) b.scoreSaid = true;
         if (p.inn === 6 && p.half === "bottom" && q && !g.tiredSaid && Math.random() < 0.8) { g.tiredSaid = true; say("c", pick(L_COL.tired), 1, { maxAge: 12000, ev: e }); }
-        if (g.halfRuns >= 3) { col("big", { team: tm }, 0.4); g.bigAt = Date.now(); }
+        const bkh = book(g).lastHalf; if (bkh) bkh.r = g.halfRuns;
+        const hn = q ? halfNote(id, g, p.half, p.inn) : null, recap = hn && Math.random() < 0.85 ? analyze(id, g, hn, { ev: e, maxAge: 15000, hand: 0.35, ack: 0.2 }) : "";
+        if (recap) { if (g.halfRuns >= 3) g.bigAt = Date.now(); }
+        else if (g.halfRuns >= 3) { col("big", { team: tm }, 0.4); g.bigAt = Date.now(); }
         else if (g.on === 0) { if (visHalf && q && R.lean !== "fair" && Math.random() < 0.6) say("p", fill(pickFresh("nvc", NEEDLE.visClean), { team: tm }), 1, { maxAge: 6000, ev: e }); else col("clean", {}, 0.2); }
         else if (g.halfRuns === 0 && g.on >= 2) col("stranded", {}, 0.2);
         // the guest walks in after the first half
@@ -953,7 +1169,7 @@
         // between halves is the show: stories, trivia, the BigLeague, the stretch
         const segQ = RQ.some((x) => x.seg);
         if (SHOW() && q) segment(id, g, p, e);
-        else if (q && (g.guestIn || p.inn > 1) && Math.random() < 0.5) say(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore), 1, { maxAge: 15000, ev: e });
+        else if (!recap && q && (g.guestIn || p.inn > 1) && Math.random() < 0.5) sayLore(1, { maxAge: 15000, ev: e });
         // 🌎 around the league, at a break that the show isn't using (never in the middle of a half-inning)
         if (!segQ && !RQ.some((x) => x.seg)) NET.breakDue = { id, p, at: Date.now(), n: (LOG[id] || []).length };
         g.half = ""; g.halfRuns = 0; g.on = 0; g.kRun = 0;
@@ -981,14 +1197,20 @@
     // which is already recorded, plus the rest as its own line, so the call itself never waits.
     const st = who === "p" && kLive({ who }) ? kStockText(text) : "";
     if (st) { say(who, st, pri, Object.assign({}, o, { cap: text })); return say(who, text.slice(st.length).trim(), pri, { maxAge: o.maxAge, cont: true, test: o.test }); }
+    // a one-liner Dewey, a guest or Synthia said in the last 20 minutes isn't said again (Mack's calls repeat by nature)
+    if (who !== "p" && who !== "pause" && !o.seg && !o.bit && !o.test && !o.cont && airedLately(text)) return;
     // a guest's line remembers which guest says it (each has his own voice)
     const g = who === "g" ? o.g || (GS[radioGame()] || {}).guest || Object.keys(GUESTS).find((x) => R.guests[x]) || "quiz" : "";
-    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk };
-    if (o.front) { let i = 0; while (i < RQ.length && RQ[i].pri >= pri && !RQ[i].seg) i++; RQ.splice(i, 0, it); } else RQ.push(it);
+    text = capF(String(text)); if (!text) return null;
+    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk, talk: !!o.talk, big: !!o.big, live: !!o.live, ackOf: o.ackOf };
+    // Live play-by-play (a pitch, the crack of the bat) goes ahead of analysis still waiting: the call can't wait.
+    if (o.live && !o.front) { let i = 0; while (i < RQ.length && !RQ[i].talk && !RQ[i].seg && RQ[i].pri >= pri) i++; RQ.splice(i, 0, it); }
+    else if (o.front) { let i = 0; while (i < RQ.length && RQ[i].pri >= pri && !RQ[i].seg) i++; RQ.splice(i, 0, it); } else RQ.push(it);
     while (RQ.length > 12 || RQ.filter((x) => !x.seg).length > 5) { let i = RQ.findIndex((x) => x.pri === 0 && !x.seg); if (i < 0) i = RQ.findIndex((x) => x.pri === 1 && !x.seg); if (i < 0) i = RQ.findIndex((x) => !x.seg); if (i < 0) i = RQ.length - 1; RQ.splice(i, 1); }
     if (o.cut) for (let i = RQ.length - 1; i >= 0; i--) if (RQ[i] !== it && !(RQ[i].brk && RQ[i].brk.on) && ((RQ[i].pri < 2 && !RQ[i].seg) || RQ[i].news)) RQ.splice(i, 1);   // ...and any league news waiting: the game comes first   // a big play clears the jokes waiting in line (no mid-sentence cancel: it can crash ChromeOS speech)
     pump();
     kTick();   // Enhanced voices: fetch or start making the next line while this one plays
+    return it;
   }
   let VO = [];
   function loadVoices() { VO = TTS ? speechSynthesis.getVoices() : []; setTimeout(paintRadio, 0); }
@@ -1003,11 +1225,30 @@
     return en.find((x) => !taken.includes(x.name)) || en[0] || null;
   }
   const who2name = (w, gk) => (w === "p" ? "Mack" : w === "c" ? "Dewey" : w === "s" ? "Synthia Small" : (GUESTS[gk] || {}).name || "Guest");
+  // ⏱️ The beat between lines (1.76): a hair when Mack keeps talking or the play is live, a breath when the mic
+  // changes hands, and after a big call a couple of seconds for the crowd (the game comes back up from the duck)
+  // before anyone analyses it. The next live call never waits for that.
+  let lastEnd = 0, lastIt = null, gapT = 0;
+  function lineEnded(it) { lastEnd = Date.now(); lastIt = it; }
+  function gapFor(nx) {
+    if (!lastIt || nx.who === "pause" || lastIt.who === "pause" || nx.cont) return 0;
+    const pbp = nx.live || (nx.who === "p" && nx.pri >= 2 && !nx.talk);
+    if (pbp) return 120;
+    if (nx.gapMs == null) {
+      const same = voiceKey(nx) === voiceKey(lastIt);
+      nx.gapMs = lastIt.big ? 1600 + Math.random() * 600 : same ? 160 : nx.seg || nx.news ? 300 + Math.random() * 200 : 350 + Math.random() * 300;
+    }
+    return nx.gapMs;
+  }
   function pump() {
     if (speaking || !RQ.length || !talking()) return;
     if (Date.now() - cutAt < 120) { setTimeout(pump, 130); return; }
+    while (RQ.length && Date.now() - RQ[0].at > RQ[0].maxAge) RQ.shift();   // stale lines don't hold up the beat
+    if (!RQ.length) return;
+    const wait = gapFor(RQ[0]) - (Date.now() - lastEnd);
+    if (wait > 15) { clearTimeout(gapT); gapT = setTimeout(pump, wait); return; }
     const it = RQ.shift();
-    if (Date.now() - it.at > it.maxAge) return pump();
+    if (it.ackOf && lastIt !== it.ackOf) return pump();   // Mack's "good point" only straight after the point
     if (it.brk) it.brk.on = true;   // a trip around the league, once it's begun, finishes (it's short) and comes back to the game
     if (it.on && !(kLive(it) && !it.kbad)) { try { it.on(); } catch (_) {} }   // Stream Mode cards go up the moment their line is spoken
     if (it.who === "pause") {           // a beat of silence (trivia thinking time)
@@ -1023,7 +1264,7 @@
       if (K.mem.has(it.kkey) || K.disk.has(it.kkey)) return kSpeak(it);
       if (it.pri < 2) return pump();
     }
-    if (speechDown || !TTS) { const nm0 = who2name(it.who, it.g); setCap(`🔇 <b>${esc(nm0)}:</b> ${esc(it.text)}`); tvCap(nm0, it.text); if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nm0}: ${it.text}`); speaking = it; setTimeout(() => { if (speaking === it) { speaking = null; pump(); } }, 900 + it.text.length * 45); return; }
+    if (speechDown || !TTS) { const nm0 = who2name(it.who, it.g); setCap(`🔇 <b>${esc(nm0)}:</b> ${esc(it.text)}`); tvCap(nm0, it.text); if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nm0}: ${it.text}`); speaking = it; onAir(it, 900 + it.text.length * 45); setTimeout(() => { if (speaking === it) { speaking = null; lineEnded(it); pump(); } }, 900 + it.text.length * 45); return; }
     const synth = speechSynthesis;
     const G = it.who === "g" ? GUESTS[it.g] : null;
     const u = new SpeechSynthesisUtterance(it.text), v = voiceFor(it.who, it.retry, it.g);
@@ -1032,8 +1273,8 @@
     u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = VOL();
     speaking = it; KEEP.push(u); if (KEEP.length > 30) KEEP.shift();
     let started = false;
-    const done = () => { if (speaking !== it) return; speaking = null; clearTimeout(rT); setTimeout(pump, it.who === "p" ? 120 : 280); };
-    u.onstart = () => { started = true; heard++; lastSpoke = Date.now(); lastErr = ""; fails = 0; };
+    const done = () => { if (speaking !== it) return; duck(false); speaking = null; clearTimeout(rT); lineEnded(it); setTimeout(pump, 100); };
+    u.onstart = () => { started = true; heard++; lastSpoke = Date.now(); lastErr = ""; fails = 0; if (speaking === it) { duck(true, 3000 + it.text.length * 95, it.big); onAir(it, it.text.length * 65 / (u.rate || 1)); } };
     u.onend = () => { lastSpoke = Date.now(); done(); };
     u.onerror = (e) => { const er = (e && e.error) || "error"; if (er !== "interrupted" && er !== "canceled") { lastErr = er; if (v) BADV.add(v.name); if (++fails >= 4) speechDown = true; else if (!it.retry) { it.retry = 1; RQ.unshift(it); } } done(); paintDiag(); };
     clearTimeout(rT); rT = setTimeout(done, 3000 + it.text.length * 95);   // Chrome sometimes never fires onend
@@ -1063,6 +1304,7 @@
   function hush() {
     if (speaking && speaking.kT) clearTimeout(speaking.kT);
     RQ.length = 0; speaking = null; clearTimeout(rT); cutAt = Date.now(); try { speechSynthesis.cancel(); } catch (_) {}
+    duck(false);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; }   // Enhanced voices: stop the line mid-word
   }
 
@@ -1089,9 +1331,12 @@
   // A neural voice for each member of the booth, made on this computer by Kokoro-82M (Apache-2.0). The kit ships
   // the code (kokoro/); the model and voice files download once, from Hugging Face, during the one-time setup, and
   // stay in the browser. Nothing about the game ever leaves the computer.
-  // Enhanced voices need a graphics card the browser can compute on (WebGPU; built-in graphics count). That's
-  // checked before anything is downloaded, and Enhanced can't be picked without it. On the processor Kokoro is
-  // several times slower than speech, far too slow for a live game, so there's no processor option.
+  // Enhanced voices run on a graphics card the browser can compute on (WebGPU; built-in graphics count), or else, in
+  // Chrome, Edge and Brave, on the processor with four WebAssembly threads (the same fp32 model, so the downloads and
+  // saved clips are shared). The hardware is picked by itself and checked before anything is downloaded; Enhanced
+  // can't be picked without one or the other. Firefox extensions get a single processor thread, far too slow, so
+  // there it's the graphics card or nothing. Every line's speed is watched, and the radio goes back to the Standard
+  // voices on its own if this computer can't keep up.
   // The engine (kokoro/engine.html, a hidden frame at the extension's own origin, with the model in a worker) is
   // only loaded while it's needed: setup, the radio on the air, or the booth test. Setup pre-records the fixed
   // commentary (pitch calls, fielding calls, color, banter, lore, stories, trivia, the guests) in each character's
@@ -1108,7 +1353,10 @@
   const KCHAR = [["p", "Mack Ramsey"], ["c", "Dewey Seeds"], ["s", "Synthia Small"], ["quiz", "Chet Lambert"], ["qb", "Brock Callahan"], ["obvious", "Gary Plainfield"]];
   const K = { st: "off", want: false, op: "", frame: null, port: null, dev: "", dtype: "", phase: "", loaded: 0, total: 0, err: "", note: "", busy: null, seq: 0, mem: new Map(), memBytes: 0, gens: [], fails: 0, rtf: 1, slow: false, late: 0, made: 0, hits: 0, disk: new Set(), getting: new Set(), fixed: new Set(), pre: null, src: null, usage: null, helloT: 0, after: null, vT: 0 };
   const UA = navigator.userAgent;
-  const kGpu = () => (R.kgpu && R.kgpu.ua === UA ? R.kgpu : null);              // the last graphics-card check, in this browser version
+  const kGpu = () => (R.kgpu && R.kgpu.ua === UA && "device" in R.kgpu ? R.kgpu : null);   // (a check from before the processor option is run again)              // the last hardware check (graphics card, else processor), in this browser version
+  const kWant = () => (kGpu() && kGpu().skipGpu ? "wasm" : "");                 // this graphics card garbled the voices: straight to the processor
+  const kOnCpu = () => (K.dev || (kGpu() && kGpu().device)) === "wasm";
+  const kWhere = () => (kOnCpu() ? "the processor" : "the graphics card");
   const kAvail = () => K_OK && !(kGpu() && !kGpu().ok);                          // Enhanced can be picked (not known to be unable)
   const kEff = () => kAvail() && R.engine === "enhanced";                        // Enhanced is picked and can run here
   const kSetUp = () => !!(R.ksetup && R.ksetup.done);
@@ -1158,7 +1406,7 @@
   // [character, words], most useful first: the time-critical calls, the booth test, the play-by-play, then color,
   // banter, the guests who are on, the break segments, and the long stories and lore last.
   function kLines() {
-    const out = [], add = (ch, t) => { if (t && !/[{}]/.test(t)) out.push([ch, t]); };
+    const out = [], add = (ch, t) => { if (t && !/[{}]/.test(t)) out.push([ch, capF(t)]); };   // (say() capitalises too)
     kStockTexts().forEach((t) => add("p", t));
     TEST_LINES.forEach(([ch, t]) => add(ch, t));
     for (const arr of Object.values(L_PBP)) for (const t of arr) {
@@ -1174,6 +1422,8 @@
       else if (Array.isArray(v)) v.forEach((t) => add(k === "pro" ? "p" : "c", t));
     }
     add("c", FIRST_NOTE); add("c", BACK_ON_AIR);
+    for (const [w, a] of Object.entries(HANDOFF)) if (w === "c" || R.guests[w]) a.forEach((t) => add("p", t));   // Mack's handoffs and thanks
+    ACK.forEach((t) => add("p", t));
     L_COL.banter.forEach((bit) => bit.forEach(([w, t]) => add(w, t)));
     for (const [gk, G] of Object.entries(GUESTS)) {
       if (!R.guests[gk]) continue;
@@ -1231,14 +1481,14 @@
     kPaint(); paintStage();
   }
   function kBoot() {
-    if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kSend({ t: "probe" }); }
-    else kSend({ t: "init", voices: kCastVoices() });
+    if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kSend({ t: "probe", want: kWant() }); }
+    else kSend({ t: "init", voices: kCastVoices(), want: kWant() });
     kPaint();
   }
-  function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe" }); else kFrame(); }
+  function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe", want: kWant() }); else kFrame(); }
   function kStop() {   // unload the engine and free its memory (the downloads and saved clips stay)
     clearTimeout(K.helloT);
-    if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; }
+    if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; duck(false); }
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
     kSend({ t: "bye" });   // unloaded on purpose: the voice host lets the engine go too (a page load doesn't say bye)
     { const pt = K.port, fr = K.frame; if (pt) pt.onmessage = null; setTimeout(() => { try { pt && pt.close(); } catch (_) {} if (fr) fr.remove(); }, 300); }   // (a moment for the bye to arrive)
@@ -1248,7 +1498,7 @@
     kPaint(); paintStage();
   }
   function kFail(why, gpu) {
-    if (gpu) { R.kgpu = { ok: false, why, ua: UA, at: Date.now() }; rsave(); }
+    if (gpu) { R.kgpu = { ok: false, why, device: "", ua: UA, at: Date.now() }; rsave(); }
     K.st = "failed"; K.err = why; K.busy = null; K.want = false; K.pre = null; K.op = ""; warm = 0;
     if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }
     if (prep) prepDone();   // go on the air (or run the test) with the Standard voices
@@ -1325,27 +1575,38 @@
       clearTimeout(K.helloT);
       kSend({ t: "grace", ms: kGrace() });
       kSend({ t: "keys" }); kSend({ t: "usage" });   // every clip this browser has saved, so saved lines are never remade or skipped
-      if (K.want) kBoot(); else if (K.op === "probe") kSend({ t: "probe" });
+      if (K.want) kBoot(); else if (K.op === "probe") kSend({ t: "probe", want: kWant() });
       if (K.after) { const a = K.after; K.after = null; a(); }
     }
     else if (m.t === "probe") {
-      R.kgpu = { ok: !!m.ok, why: m.why || "", gpu: m.gpu || "", ua: UA, at: Date.now() }; rsave();
+      const skip = !!(kGpu() && kGpu().skipGpu && m.device === "wasm");
+      R.kgpu = { ok: !!m.ok, why: m.why || m.gpuWhy || "", gpu: m.gpu || "", device: m.device || "", cpu: m.cpu || "", skipGpu: skip, ua: UA, at: Date.now() }; rsave();
       if (K.op === "probe") K.op = "";
-      if (K.want && K.st === "loading" && K.phase === "probe") { if (m.ok) { K.phase = "start"; kSend({ t: "init", voices: kCastVoices() }); } else return kFail(m.why, true); }
+      if (K.want && K.st === "loading" && K.phase === "probe") { if (m.ok) { K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: kWant() }); } else return kFail(m.why, true); }
       paintRadio();
     }
     else if (m.t === "progress") { K.phase = m.phase; if (m.phase === "download") { K.loaded = m.loaded; K.total = m.total; } kPaint(); }
     else if (m.t === "note") { K.note = m.text; kPaint(); }
     else if (m.t === "keys") { (m.keys || []).forEach((k) => K.disk.add(k)); K.keysAt = Date.now(); kTick(); }
     else if (m.t === "ready") {
-      K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.phase = ""; K.err = ""; warm = 0;
+      K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.threads = m.threads || 0; K.phase = ""; K.err = ""; warm = 0;
+      if (kGpu() && m.device && kGpu().device !== m.device) { R.kgpu.device = m.device; rsave(); }
       if (R.on || prep === "radio") K.kept = true;   // Keep station ready holds on to an engine the radio has used
       if (m.rtf > 0) K.rtf = m.rtf;   // the warm-up line is the first measure of speed
       kPreCheck(); kSend({ t: "usage" });
       if (prep) prepDone();
       kPaint(); paintDiag(); kTick();
     }
-    else if (m.t === "error") { if (K.st === "loading" || K.want) kFail(m.error || "the voices couldn't start", m.gpu); else { K.err = m.error || ""; kPaint(); } }
+    else if (m.t === "error") {
+      // a graphics card that garbles the voices: the processor can take over where it qualifies (a fresh engine, since
+      // ONNX Runtime's thread count is fixed once it starts)
+      if ((K.st === "loading" || K.want) && m.garbled && m.cpuOk) {
+        R.kgpu = { ok: true, why: m.error || "", gpu: "", device: "wasm", cpu: "", skipGpu: true, ua: UA, at: Date.now() }; rsave();
+        K.note = "The graphics card garbled the voices in testing, so they'll run on the processor instead.";
+        kSend({ t: "bye" }); K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: "wasm" }); kPaint(); return;
+      }
+      if (K.st === "loading" || K.want) kFail(m.error || "the voices couldn't start", m.gpu); else { K.err = m.error || ""; kPaint(); }
+    }
     else if (m.t === "has") { if (m.id === "pre") kPreHave(m.keys || []); else (m.keys || []).forEach((k) => K.disk.add(k)); }
     else if (m.t === "usage" || m.t === "cleared") {
       K.usage = m;
@@ -1419,18 +1680,67 @@
     it.kT = setTimeout(() => { if (speaking === it && !it.kSrc) { speaking = null; it.kw = false; K.late++; pump(); } }, Math.max(0, left));
     kTick();
   }
+  // <bc> 🎚️ Broadcast sound for Enhanced voices (1.76): every clip is first brought to the same speech level, then one
+  // shared chain does what a radio desk does: a rumble cut, a little less boxiness, presence where the words are,
+  // gentle compression, and a limiter so nothing clips. It runs as a clip plays, so the saved clips never change.
+  // Standard voices are the browser's own speech, which no page can process, so they play as they are.
+  const BC = { target: -21, maxGain: 12, make: -4 };   // dBFS speech level into the chain; ±12 dB levelling at most; makeup after the compressor
+  const dB = (x) => Math.pow(10, x / 20);
+  // Speech level, roughly as loudness meters hear it (a K-weighting-style filter: rumble out, +4 dB above 1.5 kHz),
+  // averaged over the 30 ms blocks within 30 dB of the loudest one, so pauses don't count.
+  function clipLevel(clip) {
+    if (clip.lvl != null) return clip.lvl;
+    const sr = clip.sr, w = (2 * Math.PI * 1500) / sr, A = dB(2), cs = Math.cos(w), al = Math.sin(w) / Math.SQRT2, sq = 2 * Math.sqrt(A) * al;
+    const a0 = (A + 1) - (A - 1) * cs + sq, b0 = (A * ((A + 1) + (A - 1) * cs + sq)) / a0, b1 = (-2 * A * ((A - 1) + (A + 1) * cs)) / a0, b2 = (A * ((A + 1) + (A - 1) * cs - sq)) / a0, a1 = (2 * ((A - 1) - (A + 1) * cs)) / a0, a2 = ((A + 1) - (A - 1) * cs - sq) / a0;
+    const hp = Math.exp((-2 * Math.PI * 100) / sr);
+    const x = clip.pcm, n = Math.max(1, Math.round(sr * 0.03)), e = []; let top = 0, x1 = 0, x2 = 0, y1 = 0, y2 = 0, hx = 0, hy = 0, s = 0, k = 0;
+    for (let i = 0; i < x.length; i++) {
+      const h = hp * (hy + x[i] - hx); hx = x[i]; hy = h;                       // high-pass, 100 Hz
+      const y = b0 * h + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = h; y2 = y1; y1 = y;   // high shelf, +4 dB at 1.5 kHz
+      s += y * y; if (++k === n) { s /= n; e.push(s); if (s > top) top = s; s = 0; k = 0; }
+    }
+    let sum = 0, c = 0; for (const v of e) if (v > top * 1e-3) { sum += v; c++; }
+    return (clip.lvl = c && sum > 0 ? 10 * Math.log10(sum / c) : -60);
+  }
+  const clipGain = (clip) => dB(Math.max(-BC.maxGain, Math.min(BC.maxGain, BC.target - clipLevel(clip))));
+  function bcChain(ac, vol) {
+    const f = (type, freq, q, gain) => { const n = ac.createBiquadFilter(); n.type = type; n.frequency.value = freq; if (q != null) n.Q.value = q; if (gain != null) n.gain.value = gain; return n; };
+    const hp1 = f("highpass", 85, 0.54), hp2 = f("highpass", 85, 1.31);          // 4th-order Butterworth rumble cut
+    const box = f("peaking", 300, 1.0, -2.5), pres = f("peaking", 3000, 0.8, 3), air = f("highshelf", 8000, null, 1.5);
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -24; comp.knee.value = 6; comp.ratio.value = 3; comp.attack.value = 0.005; comp.release.value = 0.2;
+    const make = ac.createGain(); make.gain.value = dB(BC.make);
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.08;
+    const out = ac.createGain(); out.gain.value = vol;
+    hp1.connect(hp2).connect(box).connect(pres).connect(air).connect(comp).connect(make).connect(lim).connect(out);
+    return { input: hp1, out };
+  }
+  // </bc>
+  function kBus(ac) {   // the shared chain, built once per audio context
+    if (!K.bc || K.bc.ac !== ac) { const c = bcChain(ac, VOL()); c.out.connect(ac.destination); K.bc = Object.assign(c, { ac }); }
+    return K.bc;
+  }
+  // Compare on the last Enhanced line: as made, then with the broadcast sound (the same clip, once each).
+  function kCompare() {
+    const clip = K.lastClip, ac = kAC(); if (!clip || !ac || K.src) return;
+    const buf = ac.createBuffer(1, clip.pcm.length, clip.sr); buf.getChannelData(0).set(clip.pcm);
+    const a = ac.createBufferSource(), ga = ac.createGain(); a.buffer = buf; ga.gain.value = VOL(); a.connect(ga).connect(ac.destination);
+    const b = ac.createBufferSource(), gb = ac.createGain(), bus = kBus(ac); b.buffer = buf; gb.gain.value = clipGain(clip); bus.out.gain.value = VOL(); b.connect(gb).connect(bus.input);
+    const t = ac.currentTime + 0.05; a.start(t); b.start(t + buf.duration + 0.7);
+  }
   function kPlay(it, clip) {
     clearTimeout(it.kT);
     if (Date.now() - it.at > it.maxAge) { speaking = null; it.kw = false; K.late++; return pump(); }   // made, but too late: the moment's gone
     const ac = kAC(); if (!ac) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); return pump(); }
     try {
       const buf = ac.createBuffer(1, clip.pcm.length, clip.sr); buf.getChannelData(0).set(clip.pcm);
-      const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf; gn.gain.value = VOL(); K.gn = gn;
-      src.connect(gn).connect(ac.destination);
+      const src = ac.createBufferSource(), gn = ac.createGain(); src.buffer = buf;
+      if (R.bcast !== false) { const bus = kBus(ac); gn.gain.value = clipGain(clip); bus.out.gain.value = VOL(); K.gn = bus.out; src.connect(gn).connect(bus.input); }
+      else { gn.gain.value = VOL(); K.gn = gn; src.connect(gn).connect(ac.destination); }
+      const first = !K.lastClip; K.lastClip = clip; if (first) setTimeout(paintSet, 0);   // the Compare button can show now
       it.kSrc = src; K.src = src;
-      src.onended = () => { if (K.src === src) K.src = null; lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; setTimeout(pump, it.who === "p" ? 120 : 280); };
+      src.onended = () => { if (K.src === src) { K.src = null; duck(false); } lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; lineEnded(it); setTimeout(pump, 100); };
       if (it.on) { try { it.on(); } catch (_) {} }
-      src.start(); heard++; lastSpoke = Date.now();
+      src.start(); heard++; lastSpoke = Date.now(); duck(true, buf.duration * 1000, it.big); onAir(it, buf.duration * 1000);
     } catch (e) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); K.err = String(e.message || e); return pump(); }
     const nmw = who2name(it.who, it.g), said = it.cap || it.text;
     if (!it.cont) {   // the second half of a split line is already on the caption
@@ -1447,9 +1757,9 @@
   const mmss = (ms) => { const t = Math.max(0, Math.round(ms / 1000)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
   function kPhase() {
     const so = K.t0 ? ` (${mmss(Date.now() - K.t0)} so far)` : "";
-    if (K.phase === "probe") return "Checking the graphics card…";
+    if (K.phase === "probe") return "Checking this computer's graphics card (and, if needed, its processor)…";
     if (K.phase === "download" && K.total) { const p = Math.min(100, Math.round((K.loaded / K.total) * 100)); return `${kSetUp() ? "Reading the voice model back from this browser's storage (nothing is downloaded again)" : "Downloading the voice model (first time only)"}: ${p}%, ${mb(K.loaded)} of ${mb(K.total)}.<div class="kbar"><i style="width:${p}%"></i></div>`; }
-    if (K.phase === "warmup") return `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
+    if (K.phase === "warmup") return kOnCpu() ? `Starting the voices on the processor (four threads)${so}. This is the slow part: about a minute every time the browser starts the engine.` : `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
     return `Starting the Enhanced voices${so}…`;
   }
   function kPreText() {
@@ -1465,9 +1775,9 @@
       if (K.slow && TTS) return `🐢 ${esc(K.note)} <button class="s-btn" data-act="kretry">Try Enhanced again</button>`;
       const pre = K.pre && K.pre.jobs && (K.pre.explicit || R.on) ? `<br>⏺ ${kPreText()}${K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">Stop</button>` : ""}` : K.pre ? `<br>⏺ ${kPreText()}` : "";
       const kept = !R.on && !prep && !testActive() && !(K.pre && K.pre.explicit) && kKeep() ? " Kept ready on this page (Keep station ready), so turning the radio on is instant." : "";
-      return `✅ Enhanced voices are running on the graphics card${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
+      return `✅ Enhanced voices are running on ${kOnCpu() ? `the processor${K.threads ? ` (${K.threads} threads)` : ""}` : "the graphics card"}${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
     }
-    if (!kSetUp()) return `One-time setup: checks the graphics card, downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> (it depends on the graphics card); you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
+    if (!kSetUp()) return `One-time setup: checks this computer's graphics card (or, in Chrome and Edge, its processor), downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> with a graphics card, <b>about 40 minutes</b> on the processor; you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
     return `✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when nothing needs it${R.keep ? " (or stays ready on the page once it's loaded: Keep station ready)" : ""}. Each start takes about a minute while the graphics card gets the voices going, even on a fast card; nothing is downloaded again.${HOSTED ? ` In this browser a loaded engine also carries over to the next SmallBall page for ${R.keep ? "15" : "3"} minutes, so moving between games and the trainer doesn't start it again.` : ""}`;
   }
   function kPaint() {
@@ -1482,7 +1792,7 @@
   }
   function kDiag() {
     const g = kGpu();
-    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}`, g ? `graphics check: ${g.ok ? "passed" : "failed"}${g.gpu ? ` (${g.gpu})` : ""}` : "graphics check: not run yet",
+    return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}${K.dev === "wasm" && K.threads ? `, ${K.threads} threads` : ""}`, g ? `hardware check: ${g.ok ? (g.device === "wasm" ? "processor" : "graphics card") : "failed"}${g.gpu ? ` (${g.gpu})` : g.cpu ? ` (${g.cpu})` : ""}${g.skipGpu ? ", graphics card skipped (garbled)" : ""}` : "hardware check: not run yet",
       `speed: ${K.rtf ? K.rtf.toFixed(2) + "× real time" : "not measured"}`, `lines made ${K.made}, from saved clips ${K.hits}, skipped as late ${K.late}`, `saved clips known: ${K.disk.size}`].join(" · ");
   }
   function kClear() {
@@ -1520,12 +1830,14 @@
   function filler(id, g) {
     const b = BS[id] || {}, roll = Math.random(), hitter = Object.entries(g.hits).sort((x, y) => y[1] - x[1])[0];
     if (R.updates !== "off" && roll < 0.22) { const sl = sitLine(id); if (sl) return say("p", sl, 0, { maxAge: 5000 }); }
-    if (roll < 0.32 && hitter && hitter[1] >= 2) return say("p", `${hitter[0].split(/\s+/).pop()} has ${say1(hitter[1])} hits today. He's the one to watch.`, 0, { maxAge: 5000 });
-    if (roll < 0.38 && b.pitches > 30) return say("p", `Pitch count's up to ${b.pitches}${b.pitches > 90 ? ", and there's no bullpen coming" : ""}.`, 0, { maxAge: 5000 });
-    if (roll < 0.43 && b.fast >= 80) return say("c", `Fastest pitch so far today: ${b.fast} on the gun.`, 0, { maxAge: 5000 });
+    // the numbers go to the analysts (Dewey, or the guest in his own way), each topic once in a while
+    const fill1 = (nt) => analyze(id, g, Object.assign({ rest: 240000 }, nt), { maxAge: 6000, ack: 0.1 });
+    if (roll < 0.32 && hitter && hitter[1] >= 2) { const hn = hitter[0].split(/\s+/).pop(); if (fill1({ key: "fh:" + hitter[0] + hitter[1], c: `${hn} has ${say1(hitter[1])} hits today. He's the one to watch.`, obvious: `${hn} has ${say1(hitter[1])} hits, Mack. Keep an eye on him. Both eyes, if you can.`, quiz: `Hits Today for three hundred: ${say1(hitter[1])}. Who is ${hn}?` })) return; }
+    if (roll < 0.38 && b.pitches > 30) { if (fill1({ key: "fpc", rest: 300000, c: `Pitch count's up to ${b.pitches}${b.pitches > 90 ? ", and there's no bullpen coming" : ""}.`, qb: b.pitches > 90 ? `${b.pitches} pitches and no bullpen. That's a gamer, Mack. I played through a broken everything.` : "" })) return; }
+    if (roll < 0.43 && b.fast >= 80 && fill1({ key: "ffast:" + b.fast, rest: 864e5, c: `Fastest pitch so far today: ${b.fast} on the gun.`, obvious: `The fastest pitch today was ${b.fast}, Mack. Nothing's been faster.` })) return;
     if (g.guestIn && roll < 0.55) return guestChime(g, "any", true);
-    if (roll < 0.66 && !RQ.length && catOn("talk")) { const bit = pickFresh("banter", L_COL.banter); bit.forEach(([w, t], i) => say(w, t, 0, { maxAge: 8000 + i * 6000 })); return; }
-    if (roll < 0.82) return say(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore), 0, { maxAge: 5000 });
+    if (roll < 0.66 && !RQ.length && catOn("talk")) { const bit = freshBit("banter", L_COL.banter); if (bit) { bit.forEach(([w, t], i) => say(w, t, 0, { maxAge: 8000 + i * 6000, bit: true })); return; } }
+    if (roll < 0.82) return sayLore(0, { maxAge: 5000 });
     say("c", pickFresh("idle", L_COL.idle), 0, { maxAge: 4000 });
   }
 
@@ -1564,8 +1876,8 @@
       ${row("On the program", `<div class="cats">${CATS.map(([k, l]) => `<label><input type="checkbox" data-cat="${k}"${R.cats[k] !== false ? " checked" : ""}> ${esc(l)}</label>`).join("")}</div><span class="muted">Only real SmallBall data is reported: if something isn't available, that kind of report is simply left out. Finals wait until a game's report has aired, so nothing is spoiled.</span>`)}
       <div class="rsub">🎙️ Voices</div>
       ${TTS ? "" : `<div class="s-row warn">This browser has no speech voices${on ? ", so the radio needs the Enhanced voices below to talk here" : ", so the radio can't talk here"}.</div>`}
-      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on your graphics card (one-time setup).</span>`)}
-      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU; most computers' built-in graphics qualify, in a recent Chrome or Edge (Firefox on Windows from version 141). ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer's graphics card can run the Enhanced voices (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
+      ${row("Voices", seg("engine", [["standard", "Standard"], ["enhanced", "Enhanced" + (checking ? " (checking…)" : ""), !(kAvail() && !checking)]], on ? "enhanced" : "standard") + `<span class="muted">Standard is your browser's own speech. Enhanced is a natural neural voice made on this computer, on the graphics card or, in Chrome and Edge, the processor; it's picked for you (one-time setup).</span>`)}
+      ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU (most computers' built-in graphics qualify, in a recent Chrome or Edge, and Firefox on Windows from version 141), or, in Chrome, Edge or Brave, a processor with at least 4 threads. ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer can run the Enhanced voices, on its graphics card or processor (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">${gpu.device === "wasm" ? `Hardware check: passed, on the processor${gpu.cpu ? ` (${esc(gpu.cpu)})` : ""}, since ${gpu.skipGpu ? "the graphics card garbled the voices" : "no usable graphics card was found"}.` : `Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.`}</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
       ${on ? `<div class="s-row"><p class="kstat"></p></div>
         ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. ${HOSTED ? "It also carries over to the next SmallBall page for 15 minutes instead of 3 (the trainer and the game player are their own pages)" : "In Firefox it can't survive a page load (the trainer and the game player are their own pages)"}, and it's let go after 15 minutes in a background tab.</span>`)}
         <div class="s-row"><span class="muted">Each character's Enhanced voice. "Not set" uses that character's Standard voice. Changing a voice means preparing that character's commentary again: a few minutes for most, longer for Mack (about half of it); commentary already prepared for a voice is reused. ▶ plays a sample. Nothing about the game is sent anywhere.</span></div>
@@ -1581,7 +1893,8 @@
       ${row("Mack", seg("lean", [["homer", "Home-team homer"], ["fair", "Down the middle"]]))}
       <div class="rsub">🔊 Sound</div>
       ${row("Volume", `<input type="range" min="0" max="1" step="0.05" value="${R.vol}" data-r="vol" style="width:180px"><label><input type="checkbox" data-r="mute"${R.vol <= 0 ? " checked" : ""}> Mute</label><label><input type="checkbox" data-r="organ"${R.organ ? " checked" : ""}> Organ stings</label>`)}
-      ${on ? row("Audio", `<span class="muted">Enhanced lines are made at 24 kHz on the graphics card, checked for garbled sound before they play, and saved as Opus (about a twelfth the size of plain audio) where the browser supports it. A line that comes out garbled is spoken with the Standard voice instead.</span>`) : ""}
+      ${row("Broadcast sound", `<label title="Evens out the voices' loudness and adds radio-style EQ and compression to the Enhanced voices as they play. Your saved recordings don't change. Standard voices are the browser's own and play as they are."><input type="checkbox" data-r="bcast"${R.bcast !== false ? " checked" : ""}> Level, EQ and compress the Enhanced voices</label>${K.lastClip ? `<button type="button" class="s-btn" data-act="kcmp" title="Plays the last Enhanced line twice: as it was made, then with the broadcast sound">▶ Compare on the last line</button>` : ""}`)}
+      ${on ? row("Audio", `<span class="muted">Enhanced lines are made at 24 kHz on ${kWhere()}, checked for garbled sound before they play, and saved as Opus (about a twelfth the size of plain audio) where the browser supports it. A line that comes out garbled is spoken with the Standard voice instead.</span>`) : ""}
       <div class="rsub">🧪 Booth test</div>
       ${row("Test the booth", `<button type="button" class="s-btn" data-act="rtest">Test the booth</button><span class="muted">One line from each of the five, in their voices${on ? " (the Enhanced engine starts first if it isn't running: about a minute)" : ""}. If you see the words but hear nothing, pick a different voice above (voices without "Google" in the name live on your computer and are the most reliable).</span>`)}
       <div class="rsub">💾 Storage</div>
@@ -2047,8 +2360,8 @@
   function netTalk() {
     NET.lastTalk = Date.now();
     const roll = Math.random();
-    if (roll < 0.4) { const bit = Math.random() < 0.6 ? pickFresh("nban", NET_BANTER) : pickFresh("banter", L_COL.banter); bit.forEach(([w, t]) => nsay(w, t)); return; }
-    if (roll < 0.75) return nsay(Math.random() < 0.3 ? "p" : "c", pickFresh("lore", L_COL.lore));
+    if (roll < 0.4) { const bit = Math.random() < 0.6 ? freshBit("nban", NET_BANTER) : freshBit("banter", L_COL.banter); if (bit) { bit.forEach(([w, t]) => nsay(w, t, { bit: true })); return; } }
+    if (roll < 0.75) return (() => { const t = pickFresh("lore", L_COL.lore); return nsay(loreWho(t), t); })();
     nsay("c", pickFresh("idle", L_COL.idle.filter((t) => !/pitcher|wave|third row|organist|binoculars|popcorn|keep score|grounds crew/i.test(t))));
   }
   // How often they talk, off the game: how long a silence they keep, how often a story, how often conversation.
@@ -2164,6 +2477,7 @@
     if (act === "kset") { kAC(); if (K.st === "failed") K.st = "off"; kPreStart("setup"); return; }
     if (act === "kcancel") { if (K.pre) K.pre.explicit = false; if (!R.on && !prep && !testActive()) kStop(); else kPaint(); return; }
     if (act === "kretry") { K.slow = false; K.gens = []; K.note = ""; if (K.st === "failed") { K.st = "off"; K.err = ""; if (!kSetUp()) { kAC(); kPreStart("setup"); } else if (R.on) { kAC(); kStart(); } } paintRadio(); return; }
+    if (act === "kcmp") { kCompare(); return; }
     if (act === "kcheck") { R.kgpu = null; rsave(); if (K.st === "failed") { K.st = "off"; K.err = ""; } kProbe(); paintRadio(); return; }
     if (act === "kclear") { kClear(); return; }
     if (act === "prepskip") { stdOnly = true; prepDone(); kHouse(); return; }   // this broadcast (or test) on Standard voices; the setting stays Enhanced
@@ -2184,7 +2498,11 @@
     rsave();
     if (k === "keep") { kSend({ t: "grace", ms: kGrace() }); if (!R.keep) kHouse(); kPaint(); }
   }
-  function volNow() { if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} } }   // the line playing now follows the slider (Standard voices pick it up from the next line)
+  function volNow() {
+    if (K.gn) { try { K.gn.gain.value = VOL(); } catch (_) {} }
+    // an Enhanced line playing now follows the slider, so the game's ducking follows whether it can be heard
+    if (K.src) { if (!(VOL() > 0)) duck(false); else if (!ducking) duck(true, (K.src.buffer ? K.src.buffer.duration : 10) * 1000); }
+  }   // the line playing now follows the slider (Standard voices pick it up from the next line)
   // A new mode (or Game commentary switched on or off) while on the air: the booth changes over cleanly.
   function progChanged() {
     if (!R.on) return;

@@ -26,7 +26,17 @@ function idbCaches() {
     async delete() { await new Promise((res) => { const r = indexedDB.deleteDatabase(FILES_DB); r.onsuccess = r.onerror = r.onblocked = () => res(); }); return true; },
   };
 }
-let KokoroTTS = null;
+// The processor path (Chrome, Edge, Brave): ONNX Runtime's WebAssembly threads are workers it starts itself
+// (Emscripten pthreads). Count the ones that start and answer, so the processor path only runs with all four.
+const THREADS = 4;
+const pool = { made: 0, alive: 0 };
+if (typeof self.Worker === "function") {
+  const Real = self.Worker;
+  self.Worker = class extends Real {
+    constructor(u, o) { super(u, o); pool.made++; let seen = false; this.addEventListener("message", () => { if (!seen) { seen = true; pool.alive++; } }); }
+  };
+}
+let KokoroTTS = null, tenv = null;
 async function lib() {
   if (KokoroTTS) return;
   if (!(await cachesWork()) && typeof indexedDB !== "undefined") { try { Object.defineProperty(self, "caches", { value: idbCaches(), configurable: true }); } catch (_) {} }
@@ -34,7 +44,7 @@ async function lib() {
   // ONNX Runtime's .wasm/.mjs come from the kit itself, never from a CDN (extension stores forbid remote code).
   // (transformers.js already skips local /models lookups in a worker.)
   m.env.wasmPaths = VENDOR;
-  KokoroTTS = m.KokoroTTS;
+  KokoroTTS = m.KokoroTTS; tenv = m.tenv;
 }
 
 let tts = null, device = "", dtype = "", busy = false, warmRtf = 0;
@@ -42,7 +52,7 @@ const post = (m, t) => self.postMessage(m, t || []);
 
 // Is there a graphics card this browser can really compute on? Checked before anything is downloaded: an adapter
 // that isn't a software stand-in, a device, and a tiny compute job whose answer is read back and checked.
-async function probe() {
+async function gpuProbe() {
   try {
     if (!self.navigator || !navigator.gpu) return { ok: false, why: "this browser doesn't offer WebGPU here" };
     const a = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
@@ -66,6 +76,27 @@ async function probe() {
     return { ok: true, gpu: name };
   } catch (e) { return { ok: false, why: "the graphics card couldn't be started (" + String((e && e.message) || e).slice(0, 120) + ")" }; }
 }
+// Can the processor run the voices here? Chrome, Edge and Brave only (Firefox extension pages get one thread), shared
+// WebAssembly memory (what threads need), and at least four processor threads. Whether the four threads really start
+// is checked when the model loads, in the place it actually runs.
+function cpuCheck() {
+  const ua = (self.navigator && navigator.userAgent) || "";
+  if (/Firefox\//.test(ua)) return { ok: false, why: "in Firefox the processor can't run them fast enough (extensions get a single thread there)" };
+  let shared = false;
+  try { shared = typeof SharedArrayBuffer !== "undefined" && new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }).buffer instanceof SharedArrayBuffer; } catch (_) {}
+  if (!shared) return { ok: false, why: "this browser can't run them on several processor threads here" };
+  const n = (self.navigator && navigator.hardwareConcurrency) || 0;
+  if (n < THREADS) return { ok: false, why: `the processor has ${n ? n + " thread" + (n === 1 ? "" : "s") : "too few threads"}, and they need ${THREADS}` };
+  return { ok: true, cpu: `${n}-thread processor` };
+}
+// The graphics card when it can (fastest), otherwise the processor where it qualifies. Checked before anything is downloaded.
+async function probe(want) {
+  const g = want === "wasm" ? { ok: false, why: "the graphics card was skipped" } : await gpuProbe();
+  if (g.ok) return { ok: true, device: "webgpu", gpu: g.gpu };
+  const c = cpuCheck();
+  if (c.ok) return { ok: true, device: "wasm", cpu: c.cpu, gpuWhy: g.why };
+  return { ok: false, why: `no graphics card they can use (${g.why}), and ${c.why}` };
+}
 
 async function load(dev) {
   // Downloads: a running total across the model's files, for the progress bar.
@@ -79,29 +110,43 @@ async function load(dev) {
       post({ t: "progress", phase: "download", loaded, total, file: p.file });
     } else if (p.status === "initiate") { files[p.file] = files[p.file] || { loaded: 0, total: 0 }; }
   };
-  dtype = dev === "webgpu" ? "fp32" : "q8";   // the graphics card runs the full fp32 model (~326 MB)
+  dtype = "fp32";   // the full model (~326 MB) on the graphics card and the processor alike: one download, one set of clips
   device = dev;
+  // The processor: exactly four WebAssembly threads. ONNX Runtime's automatic choice gives 1 here, because extension
+  // pages aren't cross-origin isolated (Chrome still gives them the shared memory threads need).
+  if (dev === "wasm") tenv.backends.onnx.wasm.numThreads = THREADS;
   tts = await KokoroTTS.from_pretrained(MODEL, { dtype, device: dev, progress_callback: progress });
 }
 
-// Enhanced voices run on the graphics card only: on the processor Kokoro is several times slower than speech on
-// most computers, far too slow for a live game.
-const DEVICE = "webgpu";
-async function init(voices) {
+// Enhanced voices run on the graphics card where it can (WebGPU), or else on the processor with four threads (Chrome,
+// Edge, Brave). The radio still watches the speed of every line and goes back to the Standard voices if this computer
+// can't keep up. "want" is "wasm" when this browser's graphics card was already found to garble the voices.
+async function init(voices, want) {
   const t0 = performance.now();
-  const p = await probe();
+  const p = await probe(want);
   if (!p.ok) throw Object.assign(new Error(p.why), { gpu: true });
   await lib();
+  const where = p.device === "webgpu" ? "the graphics card" : "the processor";
   try {
-    await load(DEVICE);
-    post({ t: "progress", phase: "warmup" });
+    await load(p.device);
+    post({ t: "progress", phase: "warmup", device: p.device });
     await warm(voices);
+    if (p.device === "wasm") await threadsCheck();
   } catch (e) {
     tts = null;
-    // garbled voices mean this graphics card can't do it; anything else (a download cut off) is worth another try
-    throw Object.assign(new Error((e && e.garbled ? "" : "the voices couldn't start on the graphics card: ") + String((e && e.message) || e).slice(0, 140)), { gpu: !!(e && e.garbled) });
+    // garbled voices or missing threads mean this computer can't do it that way; anything else (a download cut off) is worth another try
+    const hw = !!(e && (e.garbled || e.threads));
+    throw Object.assign(new Error((hw ? "" : `the voices couldn't start on ${where}: `) + String((e && e.message) || e).slice(0, 140)),
+      { gpu: hw, garbled: !!(e && e.garbled), cpuOk: !!(e && e.garbled) && cpuCheck().ok });
   }
-  post({ t: "ready", device, dtype, ms: Math.round(performance.now() - t0), rtf: +warmRtf.toFixed(3) });
+  post({ t: "ready", device, dtype, threads: device === "wasm" ? pool.alive + 1 : 0, ms: Math.round(performance.now() - t0), rtf: +warmRtf.toFixed(3), cpu: p.cpu || "", gpu: p.gpu || "" });
+}
+// All four threads must really be there: ONNX Runtime keeps the count it asked for (it falls back to 1 when it can't
+// use threads), and the three extra thread workers must have started and answered.
+async function threadsCheck() {
+  for (let i = 0; i < 40 && pool.alive < THREADS - 1; i++) await new Promise((r) => setTimeout(r, 50));
+  const used = tenv.backends.onnx.wasm.numThreads;
+  if (used !== THREADS || pool.alive < THREADS - 1) throw Object.assign(new Error(`only ${pool.alive + 1} of ${THREADS} processor threads started here`), { threads: true });
 }
 
 // The first run compiles the graph (and the GPU shaders), so make one short line now. The cast's voice files
@@ -144,14 +189,14 @@ async function speak(m) {
 self.onmessage = async (e) => {
   const m = e.data || {};
   try {
-    if (m.t === "probe") post(Object.assign({ t: "probe" }, await probe()));
-    else if (m.t === "init") { if (!tts) await init(m.voices); else post({ t: "ready", device, dtype, ms: 0 }); }
+    if (m.t === "probe") post(Object.assign({ t: "probe" }, await probe(m.want)));
+    else if (m.t === "init") { if (!tts) await init(m.voices, m.want); else post({ t: "ready", device, dtype, threads: device === "wasm" ? pool.alive + 1 : 0, ms: 0 }); }
     else if (m.t === "say") {
       if (!tts) throw new Error("not ready");
       if (busy) throw new Error("busy");
       busy = true; try { await speak(m); } finally { busy = false; }
     }
   } catch (err) {
-    post({ t: m.t === "say" ? "fail" : "error", id: m.id, key: m.key, gpu: !!(err && err.gpu), error: String((err && err.message) || err).slice(0, 300) });
+    post({ t: m.t === "say" ? "fail" : "error", id: m.id, key: m.key, gpu: !!(err && err.gpu), garbled: !!(err && err.garbled), cpuOk: !!(err && err.cpuOk), error: String((err && err.message) || err).slice(0, 300) });
   }
 };
