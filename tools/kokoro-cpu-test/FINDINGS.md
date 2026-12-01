@@ -16,6 +16,39 @@ second, independent copy). Two files were *stand-ins*: fp32 is thewh1teagle's `k
 weights, 325.5 MB, inputs renamed to match), and the tokenizer was rebuilt from Kokoro's vocabulary (checked to give the
 same token ids). On your PC, `serve.py` downloads the real files from Hugging Face and prints each file's SHA-256.
 
+## Update: results on Lithodora's PC (Windows, 16 logical processors), 2026-12-01
+
+These replace the cloud estimates where they differ. **The cloud machine was wrong about Chromium extensions.**
+
+**Firefox 161, regular page via `serve.py` (fp32, Club Kit ORT build, 3 repeats):** cross-origin isolated, SAB, WASM threads,
+SIMD all yes. `results-pc/firefox161-fp32.json`.
+
+| Threads | Thread workers | Median | 95th pct | Median RTF | Live lines: median / 95th | Live lines in time |
+|---|---|---|---|---|---|---|
+| 1 | 0 | 7.5 s | 17.1 s | 2.11 | 8.2 s / 16.8 s | 15 / 36 |
+| 2 | 1 | 4.7 s | 10.4 s | 1.31 | 5.1 s / 10.3 s | 24 / 36 |
+| 4 | 3 | 2.7 s | 6.6 s | 0.83 | 3.2 s / 6.5 s | 29 / 36 |
+| **8** | 7 | **2.0 s** | **4.6 s** | **0.58** | 2.2 s / 4.5 s | **31 / 36** |
+| Automatic (4) | 3 | 2.7 s | 5.7 s | 0.73 | 2.9 s / 5.5 s | 30 / 36 |
+
+The page stayed smooth throughout (worst timer lag 40 ms). The lines still late are the 1.8 s pitch extras and the long player intro.
+
+**Extension test (`ext-thread-test`, extension tab, fp32, one 7.2 s line):**
+
+| Browser | isolated | SAB | 1 thread | Automatic (what the kit does) | 4 threads asked |
+|---|---|---|---|---|---|
+| Firefox 161 | no | **no** | RTF 2.15 | 1 used, 2.15 | **1 used**, 0 workers, 2.25 |
+| Edge 158 | no | yes | 2.26 | 1 used, 2.16 | 4 used, 3 workers, **0.74** |
+
+* **Chrome/Edge: threads work inside the extension with no manifest change.** Chromium extension pages keep SharedArrayBuffer
+  without cross-origin isolation, so an explicit `numThreads` gives a real 3× speed-up. The kit only ran on 1 thread because it
+  left `numThreads` unset, and ORT's Automatic path checks `crossOriginIsolated`. (The cloud machine's "threads start but don't
+  help" result below didn't hold up on real hardware.)
+* **Firefox: no threads in extension pages** (no SAB, bug 1673477). There, the processor path stays single-threaded (~2.1 RTF)
+  unless inference moves to a regular page served with COOP/COEP.
+* Not yet measured on the PC: the extension *iframe* inside play.smallball.com (the kit's Firefox path and Chrome's fallback),
+  8 threads inside the extension, q8 on the PC, and the WebGPU comparison.
+
 ## Short answer
 
 1. **Yes, the old processor test was starved of threads: it ran on exactly 1.** The kit never sets a thread count, and
@@ -24,7 +57,7 @@ same token ids). On your PC, `serve.py` downloads the real files from Hugging Fa
    and it barely gains from them. On this machine, 4 threads took q8 from RTF 2.44 to 1.65 (still slower than speech) and
    fp32 from 2.31 to **0.85** (faster than speech). With ONNX Runtime's plain CPU build instead of the kit's asyncify one, fp32
    reached **0.79**.
-3. **Inside an extension page, the threads start but help much less.** I measured this here, and it's the open question for your PC.
+3. **(Cloud machine only, overturned on real hardware: see the update above.)** **Inside an extension page, the threads start but help much less.** I measured this here, and it's the open question for your PC.
    In Chromium the extension frame *has* `SharedArrayBuffer`, so asking for 4 threads gets 4 threads (3 extra workers really start).
    But a line took about as long as on 1 thread (RTF 1.6–2.5 against 0.84–0.93 for the same code on a web page in the same
    browser). That held even with the manifest made cross-origin isolated (COOP/COEP keys).

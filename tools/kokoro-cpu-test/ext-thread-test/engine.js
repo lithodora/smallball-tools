@@ -24,7 +24,7 @@ async function run() {
   }
   window.RESULT = r;
   if (self !== self.top) parent.postMessage({ t: "kokoro-thread-test", r }, "*");
-  show("\n" + JSON.stringify(r));
+  show("\nDone. (Copy everything above, including this line:)\n" + JSON.stringify(r));
 }
 document.getElementById("go").onclick = run;
 if (P.get("auto") === "1") run();
