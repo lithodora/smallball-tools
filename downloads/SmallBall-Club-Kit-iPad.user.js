@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.85.0
+// @version      1.85.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.85.0";   // filled in by the build
+  const KIT_VERSION = "1.85.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2255,6 +2255,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.85.1", d: "Dec 1", items: ["⏩ Trainer Speed: resting men now get their rest at real time while Speed is on (the faster clock was paying rest, and so TP, faster too). The drill still runs fast; only TP you spend is sped up."], mob: [] },
     { v: "1.85.0", d: "Dec 1", items: ["📈 <b>Team trends in the Training log.</b> A new card at the top of 📜 Training log shows how your club has moved in each skill over the last 7, 14 or 30 days (or All): the club average now, the change since the start, a little trend line, the skill points your men gained in training, the TP spent and the gain per 100 TP. Batting shows once as a whole (the average of the three bat skills) and then broken into Bat Skill, Bat Power and Bat Contact. Pick the range with the buttons; it's remembered on this device. It builds from the kit's own history of your club, so the longer you've had the kit, the further back it goes."] },
     { v: "1.84.1", d: "Dec 1", items: [], mob: [], phone: ["🔍 Trainer size: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your phone, the same way a pinch zooms, so taps on the field still land where your finger is. Drag the slider (50–150%) or tap ⤢ Fit my screen. Remembered on this phone; 100% puts it back."] },
     { v: "1.84.0", d: "Dec 1", items: ["⏩ <b>Trainer Speed</b> is back, like the old Deluxe Trainer: a ⏩ button in the trainer steps through Rational · Silent film comedy · Businessman · Star Trek · Insane. Faster only uses your TP sooner; it doesn't buy more. It stays under SmallBall's own training limit (about 5 reps a second, shared by all your trainer tabs), so a pitcher-and-catcher drill can really fly while a full field tops out around 1.6×. It drops back to Rational when the team rests or you pick someone up or send him. Train too many clubs at once and a 🐢 nudge suggests easing off. Switch: ⚙ → 🏋️ Training."], mob: [] },
@@ -11868,12 +11869,19 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     SP.acc = Math.min(SP.acc + w * (SP_LV[SP.lv][0] - 1), 400); SP.base += w;
     const f = D.field, hooks = (f && f.hooks) || {}, snd = hooks.sound;
     hooks.sound = () => {};
+    // Rest stays real time: SmallBall adds each resting man's seconds to D.sat on every step and pays them out as TP
+    // (link.rest). The extra steps must not count, so rest earned during them is put back and no rest is paid inside them.
+    const L = D.link, rest = L && typeof L.rest === "function" ? L.rest : null, sat = D.sat instanceof Map ? new Map(D.sat) : null;
+    if (rest) L.rest = () => {};
     try {
       while (SP.acc >= 16) {
         if (!spShareOk(5, 150)) { SP.acc = 0; SP.held = Date.now(); break; }
         D.step(16); SP.acc -= 16; SP.extra += 16;
       }
-    } catch (_) {} finally { hooks.sound = snd; }
+    } catch (_) {} finally {
+      hooks.sound = snd; if (rest) L.rest = rest;
+      if (sat) for (const k of [...D.sat.keys()]) D.sat.set(k, sat.has(k) ? sat.get(k) : 0);
+    }
     if (SP.base >= 3000) { SP.eff = 1 + SP.extra / SP.base; SP.extra = 0; SP.base = 0; spButton(); }
   }
   requestAnimationFrame(spFrame);

@@ -798,12 +798,19 @@
     SP.acc = Math.min(SP.acc + w * (SP_LV[SP.lv][0] - 1), 400); SP.base += w;
     const f = D.field, hooks = (f && f.hooks) || {}, snd = hooks.sound;
     hooks.sound = () => {};
+    // Rest stays real time: SmallBall adds each resting man's seconds to D.sat on every step and pays them out as TP
+    // (link.rest). The extra steps must not count, so rest earned during them is put back and no rest is paid inside them.
+    const L = D.link, rest = L && typeof L.rest === "function" ? L.rest : null, sat = D.sat instanceof Map ? new Map(D.sat) : null;
+    if (rest) L.rest = () => {};
     try {
       while (SP.acc >= 16) {
         if (!spShareOk(5, 150)) { SP.acc = 0; SP.held = Date.now(); break; }
         D.step(16); SP.acc -= 16; SP.extra += 16;
       }
-    } catch (_) {} finally { hooks.sound = snd; }
+    } catch (_) {} finally {
+      hooks.sound = snd; if (rest) L.rest = rest;
+      if (sat) for (const k of [...D.sat.keys()]) D.sat.set(k, sat.has(k) ? sat.get(k) : 0);
+    }
     if (SP.base >= 3000) { SP.eff = 1 + SP.extra / SP.base; SP.extra = 0; SP.base = 0; spButton(); }
   }
   requestAnimationFrame(spFrame);
