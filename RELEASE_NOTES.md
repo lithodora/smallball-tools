@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.12 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.12 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.12 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -50,6 +50,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (56) · Club Kit 1.100.0
+- 🧢 **New trainer drills (computer, phone and iPad):** 👟 **Cleats Off** stops running reps so your TP goes into catching and throwing. 🧢 **Catch drill → ⚾ Around the horn** keeps both catch balls going around the infield men you pick, with a REPS choice (Both, 💪 Arm only, 🧤 Glove only) and ↺ Reset the horn. Find them under 🏋️ Drill in the trainer toolbar. (Club Kit 1.100.0)
 
 ## December 1, 2026 · Club Kit 1.99.12
 - 🎨 **Phones and iPads: Train is blue, Play is green** on the team bar, the same colors as on the computer kit's club cards. (Club Kit 1.99.12)

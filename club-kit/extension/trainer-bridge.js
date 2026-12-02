@@ -18,7 +18,7 @@
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]]];
   function kitBar() {
     const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement;
     if (!row || !row.parentElement) return null;
@@ -442,6 +442,181 @@
     }
   }
   setInterval(() => { try { const D = trainer(); if (D) kpHook(D.field); kpButton(); } catch (_) {} }, 500);
+  // 👟 Cleats Off (Dec 1; was a private beta): while on, running reps (run_speed) are not sent to SmallBall,
+  // so the TP goes into catching (Glove) and throwing (Arm) instead of the running that leaks in from every move.
+  // Nothing is added: an unsent rep costs no TP and gives no gain. Off to start; localStorage sbx-glovearm = "1" on.
+  const GA = { key: "sbx-glovearm", link: null, dropped: 0 };
+  const gaOn = () => { try { return localStorage.getItem(GA.key) === "1"; } catch (_) { return false; } };
+  function gaHook(D) {
+    const L = D && D.link; if (!L || GA.link === L || typeof L.queue !== "function") return;
+    const q = L.queue; GA.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return q.call(this, pid, skill, n, ...more); };
+  }
+  function gaButton() {
+    const have = document.getElementById("sbx-glovearm");
+    if (!document.getElementById("pr-fb")) { if (have) have.remove(); return; }
+    let b = have;
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-glovearm"; b.type = "button"; b.textContent = "👟 Cleats Off";
+      b.addEventListener("click", () => { try { localStorage.setItem(GA.key, gaOn() ? "0" : "1"); } catch (_) {} gaButton(); });
+    }
+    kitPlace(b);
+    const v = String(gaOn()), t = v === "true"
+      ? "👟 Cleats off: nobody's running today. Running reps aren't sent to SmallBall, so your TP goes into catching and throwing (" + GA.dropped + " running reps held back so far). Click to put the cleats back on."
+      : "👟 Cleats Off: every move pays running reps now (about 1 per 30 ft). Click to take the cleats off: running reps aren't sent, so your TP goes into catching and throwing.";
+    if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    if (b.title !== t) b.title = t;
+  }
+  setInterval(() => { try { const D = trainer(); if (D) gaHook(D); gaButton(); } catch (_) {} }, 500);
+  // 🧢 Catch drill (Dec 1; was a private beta): one drill at a time. SmallBall gives every practice two catch
+  // balls (one starts with SS, one with CF) and plays catch with them (its decide()); the drill only picks the target,
+  // through SmallBall's own throwTo. ⚾ Around the horn keeps the balls going around the infield spots you include and
+  // back. A catch ball anyone else holds goes to the nearest man in the drill,
+  // so the drill gets both balls and nobody throws infield ↔ outfield. One Arm rep per throw and one Glove rep per
+  // catch (no running), whatever the distance. The 🧢 button opens a small setup box: pick the drill, then a man for
+  // each spot (that sends him there, like Send) or skip the spot. localStorage sbx-drill = {mode, skip: {horn}, pick, reps}.
+  const DRL = { key: "sbx-drill", open: false, box: null, held: 0, c: null, cAt: 0 };
+  const DRL_SPOTS = { horn: ["1B", "2B", "SS", "3B"] };
+  const DRL_NAME = { horn: "⚾ Around the horn" };
+  function drlGet() { try { const o = JSON.parse(localStorage.getItem(DRL.key) || "{}"); return { mode: o.mode === "horn" ? o.mode : "", skip: o.skip && typeof o.skip === "object" ? o.skip : {}, pick: o.pick && typeof o.pick === "object" ? o.pick : {}, reps: o.reps === "arm" || o.reps === "glove" ? o.reps : "" }; } catch (_) { return { mode: "", skip: {}, pick: {}, reps: "" }; } }
+  function drlSet(o) { try { localStorage.setItem(DRL.key, JSON.stringify(o)); } catch (_) {} DRL.cAt = 0; }
+  // 💪 Arm only / 🧤 Glove only (Slip, Dec 1): while Around the horn is on, the drill men's catch reps (Arm only) or
+  // throw reps (Glove only) aren't sent to SmallBall, like 👟 Cleats Off does for running. Unsent reps cost no TP
+  // and give no gain, so the TP goes into the other skill. Everyone else (batting practice, the pitcher) is untouched.
+  function drlDrop(pid, skill) {
+    if (skill !== "catch_skill" && skill !== "pass_power") return false;
+    if (!DRL.cAt || Date.now() - DRL.cAt > 1000) { DRL.c = drlGet(); DRL.cAt = Date.now(); }
+    const st = DRL.c; if (!st || !st.mode || !st.reps) return false;
+    if ((st.reps === "arm" ? "catch_skill" : "pass_power") !== skill) return false;
+    const D = trainer(); if (!D || !D.field) return false;
+    return drlSlots(st).some((x) => { const m = manAt(D.field, x); return m && String(m.pid) === String(pid); });
+  }
+  function drlSlots(st) { return st.mode ? DRL_SPOTS[st.mode].filter((x) => !(st.skip[st.mode] || []).includes(x)) : []; }
+  function drlSeq(S) { return S.length > 2 ? S.concat(S.slice(1, -1).reverse()) : S.slice(); }
+  // ↺ Reset (Slip, Dec 1: "make it easier to reset around the horn players"): every spot back in the drill, and the
+  // man picked for each spot (remembered in sbx-drill.pick) is sent back there, the same as picking him again, which
+  // also brings a resting man back out.
+  function drlReset() {
+    const D = trainer(); if (!D) return;
+    const st = drlGet(); st.skip.horn = []; drlSet(st);
+    for (const x of DRL_SPOTS.horn) {
+      const man = D.field.men.find((m) => !m.gone && String(m.pid) === String(st.pick[x] || "")) || manAt(D.field, x);
+      if (man && (man.spot !== x || man.sat) && man.spot !== "BOX" && D.field.held !== man) { try { place(D, man, x); } catch (_) {} }
+    }
+    DRL.kickAt = 0;
+  }
+  const DRL_FT = 170;   // only pass to a man within reach, or SmallBall throws to a cut-off man and the ball leaves the drill
+  function drHook(f) {
+    if (!f || typeof f.decide !== "function" || f.decide.__sbxDr) return;
+    const od = f.decide;
+    const w = function (e, t) {
+      try {
+        const S = drlSlots(drlGet());
+        if (t && t.kind === "catch" && e && S.length >= 2 && this.work(e) && !["BENCH", "BOX", "DECK"].includes(e.spot)) {
+          const home = this.spotXY(e);
+          if (home && Math.hypot(e.x - home.x, e.y - home.y) < 3) {
+            if (S.includes(e.spot)) {
+              const seq = drlSeq(S), i = t.__sbxI == null || seq[t.__sbxI] !== e.spot ? seq.indexOf(e.spot) : t.__sbxI;
+              for (let k = 1; k <= seq.length; k++) { const j = (i + k) % seq.length, m = this.at(seq[j]); if (m && m !== e && this.receptive(m) && Math.hypot(m.x - e.x, m.y - e.y) <= DRL_FT) { t.__sbxI = j; return this.throwTo(e, t, m); } }
+              e.doing = { kind: "hold", ball: t, until: this.clock + 200 }; return;
+            }
+            let best = null, bd = 1e9;   // anyone else: to the nearest man in the drill
+            for (const x of S) { const m = this.at(x); if (m && m !== e && this.receptive(m)) { const d = Math.hypot(m.x - e.x, m.y - e.y); if (d < bd) { bd = d; best = m; } } }
+            if (best) { t.__sbxI = null; return this.throwTo(e, t, best); }
+          }
+        }
+      } catch (_) {}
+      return od.apply(this, arguments);
+    };
+    w.__sbxDr = true; f.decide = w;
+  }
+  // Kick-off: the drill only steers throws, so when no catch ball is in it, it starts one. Men in the drill who are
+  // sat out (SmallBall's "the coach sat him out", from the kit's rest fixes or pins; SmallBall also puts both catch
+  // balls down when no fielder is working) are sent to their own spot, which is how SmallBall wakes a man (its drop
+  // clears sat). Then a free catch ball (on the ground, or held by an idle man outside the drill) goes to the first
+  // drill man who can take it. Sandbox (real engine): sat-out infield + both balls on the ground → throwing in seconds.
+  const manAt = (f, x) => f.men.find((m) => m.spot === x && !m.gone) || null;   // f.at() skips sat-out men
+  function drlKick(D) {
+    const f = D.field, S = drlSlots(drlGet()); DRL.why = "";
+    if (S.length < 2) return;
+    if (f.resting) { DRL.why = "The team is resting (out of TP). The drill starts again when they're back out."; return; }
+    // No more waking sat-out men here (Slip, Dec 1: Send all to rest and they ran back to the infield). Resting men
+    // stay resting; ↺ Reset the horn is the one-click way to send them all back.
+    const men = S.map((x) => manAt(f, x)).filter((m) => m && f.work(m));
+    if (men.length < 2) { DRL.why = S.some((x) => { const m = manAt(f, x); return m && m.sat; }) ? "Drill men are resting. ↺ Reset the horn sends them back." : "Put at least 2 men in the drill spots."; return; }
+    const inDrill = (bl) => bl.kind === "catch" && [bl.holder, bl.chaser, bl.flight && bl.flight.catcher].some((m) => m && S.includes(m.spot));
+    if (f.balls.some(inDrill)) return;
+    const busy = (m) => m && (m === f.held || !["idle", "hold", "rest"].includes(m.doing.kind));
+    const ball = f.balls.find((bl) => bl.kind === "catch" && !bl.flight && !bl.chaser && (bl.loose ? true : bl.holder && !S.includes(bl.holder.spot) && !busy(bl.holder)));
+    const to = men.find((m) => f.receptive(m));
+    if (!ball) { DRL.why = "Waiting for a catch ball: both are busy elsewhere."; return; }
+    if (!to) { DRL.why = "Waiting for a drill man to get to his spot."; return; }
+    const from = ball.holder; if (from && from.doing && from.doing.ball === ball) from.doing = { kind: "idle" };
+    ball.holder = to; ball.loose = null; ball.chaser = null; ball.flight = null; ball.at = { x: to.x, y: to.y, z: 4 }; ball.__sbxI = null;
+  }
+  function drlButton() {
+    const have = document.getElementById("sbx-drill");
+    if (!document.getElementById("pr-fb")) { if (have) have.remove(); if (DRL.box) { DRL.box.remove(); DRL.box = null; } return; }
+    let b = have;
+    if (!b) { b = document.createElement("button"); b.id = "sbx-drill"; b.type = "button"; b.addEventListener("click", () => { DRL.open = !DRL.open; drlButton(); }); }
+    kitPlace(b);
+    const st = drlGet(), lbl = st.mode ? DRL_NAME[st.mode] : "🧢 Catch drill", v = String(!!st.mode);
+    if (b.textContent !== lbl) b.textContent = lbl;
+    if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
+    const t = "Catch drill: Around the horn, and who throws. Click to " + (DRL.open ? "close" : "open") + " the setup.";
+    if (b.title !== t) b.title = t;
+    drlBox();
+  }
+  function drlBox() {
+    const D = trainer(); let el = DRL.box;
+    if (!DRL.open || !D) { if (el) { el.remove(); DRL.box = null; } return; }
+    if (!el || !el.isConnected) {
+      el = DRL.box = document.createElement("div"); el.id = "sbx-drillset";
+      el.style.cssText = "position:fixed;right:8px;top:8px;z-index:9992;width:250px;box-sizing:border-box;font:700 11.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#ecfdf5;background:rgba(4,32,24,.95);border:2px solid #34d399;border-radius:12px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:none";
+      for (const ev of ["pointerdown", "mousedown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-dx]")) { DRL.open = false; drlButton(); return; }
+        if (e.target.closest("[data-dr]")) { drlReset(); el.dataset.sig = ""; return; }
+        const k = e.target.closest("[data-dk]"); if (k) { const st = drlGet(); st.reps = k.dataset.dk; drlSet(st); el.dataset.sig = ""; drlButton(); return; }
+        const a = e.target.closest("[data-dm]"); if (!a) return;
+        const st = drlGet(); st.mode = a.dataset.dm; drlSet(st); el.dataset.sig = ""; drlButton();
+      });
+      el.addEventListener("change", (e) => {
+        const sel = e.target.closest("select[data-ds]"); if (!sel) return;
+        const spot = sel.dataset.ds, st = drlGet(), sk = new Set(st.skip[st.mode] || []);
+        if (sel.value === "skip") sk.add(spot);
+        else { sk.delete(spot); st.pick[spot] = sel.value; const D2 = trainer(), man = D2 && D2.field.men.find((m) => String(m.pid) === sel.value); if (man && man.spot !== spot) { try { place(D2, man, spot); } catch (_) {} } }
+        st.skip[st.mode] = [...sk]; drlSet(st); el.dataset.sig = "";
+      });
+      document.body.appendChild(el);
+    }
+    const fr = typeof derbyFree === "function" ? derbyFree() : null;   // top right of the open part of the field
+    if (fr) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", T = fr.top + 8 + "px"; if (el.style.right !== R) el.style.right = R; if (el.style.top !== T) el.style.top = T; }
+    const st = drlGet(), men = D.field.men.filter((m) => !m.gone);
+    const sig = JSON.stringify(st) + "|" + men.map((m) => m.pid + ":" + m.spot).join(",") + "|" + (DRL.why || "");
+    if (el.dataset.sig === sig) return;
+    el.dataset.sig = sig;
+    const tab = (k, t) => '<button type="button" data-dm="' + k + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 6px;border-radius:999px;cursor:pointer;border:1.5px solid #34d399;' + (st.mode === k ? "background:#34d399;color:#04201a" : "background:transparent;color:#a7f3d0") + '">' + t + "</button>";
+    let h = '<div style="display:flex;align-items:center;margin-bottom:6px"><b style="color:#6ee7b7;letter-spacing:.1em;font-size:10px">🧢 CATCH DRILL</b><span data-dx title="Close" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span></div><div style="display:flex;gap:4px">' + tab("", "Off") + tab("horn", "⚾ Around the horn") + "</div>";
+    if (!st.mode) h += '<div style="margin-top:7px;opacity:.85;font-weight:600">Normal catch play. Turn on Around the horn to keep both catch balls going around the infielders you choose.</div>';
+    else {
+      const skip = st.skip[st.mode] || [];
+      h += '<div style="margin-top:7px;opacity:.85;font-weight:600">' + "The ball goes around these spots and back." + " Pick who's at each spot (he runs there), or skip it.</div>";
+      for (const x of DRL_SPOTS[st.mode]) {
+        const cur = manAt(D.field, x), sk = skip.includes(x);
+        const opts = '<option value="skip"' + (sk ? " selected" : "") + ">— skip —</option>" + men.filter((m) => m.spot !== "BOX").map((m) => '<option value="' + m.pid + '"' + (!sk && cur === m ? " selected" : "") + ">" + cageEsc(short(m.name)) + " · " + m.spot + "</option>").join("");
+        h += '<label style="display:flex;align-items:center;gap:6px;margin-top:5px"><b style="width:26px">' + x + '</b><select data-ds="' + x + '" style="flex:1;min-width:0;font:600 11px system-ui,sans-serif;background:#062e22;color:#ecfdf5;border:1px solid #34d399;border-radius:6px;padding:2px 4px">' + opts + "</select></label>";
+      }
+      const rk = (k, t, tip) => '<button type="button" data-dk="' + k + '" title="' + tip + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 4px;border-radius:999px;cursor:pointer;border:1.5px solid #fbbf24;' + (st.reps === k ? "background:#fbbf24;color:#1c1300" : "background:transparent;color:#fde68a") + '">' + t + "</button>";
+      h += '<div style="margin-top:8px;color:#fde68a;letter-spacing:.08em;font-size:10px">REPS</div><div style="display:flex;gap:4px;margin-top:3px">' + rk("", "Both", "Throwing and catching reps, like normal") + rk("arm", "💪 Arm only", "Only throwing reps: catches by the drill men aren't sent, so TP goes into Arm") + rk("glove", "🧤 Glove only", "Only catching reps: throws by the drill men aren't sent, so TP goes into Glove") + "</div>";
+      if (st.reps) h += '<div style="margin-top:4px;opacity:.85;font-weight:600">' + (st.reps === "arm" ? "💪 Only throws count for the drill men: their catch reps aren't sent." : "🧤 Only catches count for the drill men: their throw reps aren't sent.") + "</div>";
+      h += '<button type="button" data-dr title="Put all four spots back in and send each man you picked back to his spot" style="margin-top:7px;width:100%;font:800 11px system-ui,sans-serif;padding:5px;border-radius:8px;cursor:pointer;border:1.5px solid #34d399;background:#065f46;color:#ecfdf5">↺ Reset the horn: everyone back to his spot</button>';
+      if (drlSlots(st).length < 2) h += '<div style="margin-top:6px;color:#fca5a5">Pick at least 2 spots.</div>';
+      else if (DRL.why) h += '<div style="margin-top:6px;color:#fde68a">⏳ ' + cageEsc(DRL.why) + "</div>";
+    }
+    el.innerHTML = h;
+  }
+  setInterval(() => { try { const D = trainer(); if (D) { drHook(D.field); if (drlGet().mode) { if (!DRL.kickAt || Date.now() - DRL.kickAt > 1000) { DRL.kickAt = Date.now(); drlKick(D); } } else DRL.why = ""; } drlButton(); } catch (_) {} }, 500);
   document.addEventListener("visibilitychange", () => { try { bgTick(); bgButton(); } catch (_) {} });
   // ⏸ One trainer per club (⚙ "onetab", on to start): if the same club's trainer is open in two tabs, only one of them
   // trains, so a club can't train twice at once. The tab that was there first keeps going; the newer one pauses (the
