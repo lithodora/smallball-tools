@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.97.0";   // filled in by the build
+  const KIT_VERSION = "1.97.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -41,7 +41,7 @@
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
-    ["plmove", "🎬 Moving players on the Player leaders board: SmallBall's own in-game animations in each club's colours (off = still sprites)"],
+    ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
@@ -1628,6 +1628,7 @@
       html.sbx-lt #sbx-lc .pl-r:nth-child(even) { background: #f1f5f9; } html.sbx-lt #sbx-lc .pl-r:hover { background: #e0ecff; }
       #sbx-lc .pl-r.me { background: rgba(250,204,21,.16) !important; } html.sbx-lt #sbx-lc .pl-r.me { background: #fef3c7 !important; }
       #sbx-lc .pl-k { font: 900 16px system-ui, sans-serif; text-align: center; opacity: .75; }
+      canvas.sbx-mvcv { object-fit: contain; image-rendering: pixelated; vertical-align: middle; display: inline-block; }
       #sbx-lc .pl-cv { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
       #sbx-lc .pl-spr { width: 64px; height: 64px; background: no-repeat center / contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
       #sbx-lc .pl-r.top { grid-template-columns: 34px 96px 1fr auto; padding: 6px 8px; }
@@ -2216,6 +2217,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.97.1", d: "Dec 1", items: ["🎬 <b>Moving players in your Squad and on player cards:</b> every SmallBall sprite (the Squad, the phone player cards, player pop-ups) now plays the matching in-game move in the man's own colors: the cap tip, the stretch, the swing, the windup, the slide… whatever pose his owner picked. Same switch as the leaders board (⚙ → 🏠 Club pages → 🎬 Moving players)."] },
     { v: "1.97.0", d: "Dec 1", items: ["🎬 <b>Moving players on the Player leaders board:</b> each leader now plays SmallBall's own in-game animation in his club's colors: home run and hits leaders swing, strikeout leaders pitch, triples leaders slide, sure-hands leaders make a leaping catch, and the Player of the game tips his cap. They only move while on screen. Switch: ⚙ → 🏠 Club pages (off = still sprites)."] },
     { v: "1.96.2", d: "Dec 1", items: [], mob: [], phone: ["🧢 Phones: Switch club works in the trainer again. Tap #ID ▾ (or, in 🎯 Focus mode, your club's name ▾ at the top) and a list of your clubs opens; tap one to open its trainer."] },
     { v: "1.96.1", d: "Dec 1", items: ["⏳ <b>Season countdown on every page:</b> the trainer, the game page and the Team Explorer show it in their top bar too, and when the game page hides its header (the full layout) a small ⏳ pill sits at the top left. Click it for the Season page."] },
@@ -8055,6 +8057,31 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if ("IntersectionObserver" in window) { RL.io = RL.io || new IntersectionObserver((es) => es.forEach((e) => { for (const x of RL.set) if (x.cv === e.target) x.vis = e.isIntersecting; })); RL.io.observe(cv); }
     if (!RL.raf) RL.raf = requestAnimationFrame(animLoop);
   }
+  // 🎬 The same moving players on SmallBall's own sprites everywhere else: the Squad, the phone player cards and
+  // the player pop-ups. Each still sprite (img.spr, /sprite/<pose>.png) gets the matching in-game move in the same
+  // colours; the still picture stays underneath (hidden), so SmallBall's page works as before.
+  const POSE_REEL = { ready: ["defense.stand", 4], set: ["defense.set", 4], clap: ["defense.idles.clap", 4], cap: ["defense.idles.hat", 4], breather: ["defense.idles.breath", 4],
+    flyball: ["defense.catch.fly", 2], high: ["defense.catch.high", 0], scoop: ["defense.catch.ground", 4], gun: ["defense.throw", 2], catcher: ["defense.catcher", 0], stretch: ["defense.pitch.set", 0],
+    windup: ["defense.pitch.throw", 0], stance: ["offense.swing.idle", 0], swing: ["offense.swing", 0], loosen: ["offense.swing.strech", 0], shoe: ["offense.swing.shoe", 0], sprint: ["offense.run", 4], slide: ["offense.runner.slide", 0] };
+  function moveSprites() {
+    if (!on("plmove") || isTrainer() || (typeof onWatch === "function" && onWatch())) return;
+    document.querySelectorAll('img.spr:not([data-sbxmv]), img.pc-spr:not([data-sbxmv])').forEach((img) => {
+      const src = img.getAttribute("src") || "", m = /\/sprite\/([a-z]+)\.png\?([^"]*)/.exec(src); img.dataset.sbxmv = "1"; if (!m) return;
+      const q = new URLSearchParams(m[2]), R0 = POSE_REEL[m[1]]; if (!R0) return;
+      const go = () => {
+        const w = img.offsetWidth, h = img.offsetHeight; if (!w || !h) return;
+        reelsLoad().then((R) => {
+          const A = R && animFrames(R, R0[0], R0[1], q.get("hat") || 0, q.get("uni") || 0, q.get("skin") || 0); if (!A || !img.isConnected) return;
+          const cv = document.createElement("canvas"); cv.width = A.W; cv.height = A.H; cv.className = "sbx-mvcv"; cv.style.width = w + "px"; cv.style.height = h + "px";
+          img.style.display = "none"; img.after(cv);
+          const a = { cv, A, off: Math.random() * A.frames.length, i: -1, vis: true }; RL.set.add(a);
+          if ("IntersectionObserver" in window) { RL.io = RL.io || new IntersectionObserver((es) => es.forEach((e) => { for (const x of RL.set) if (x.cv === e.target) x.vis = e.isIntersecting; })); RL.io.observe(cv); }
+          if (!RL.raf) RL.raf = requestAnimationFrame(animLoop);
+        });
+      };
+      if (img.complete) go(); else img.addEventListener("load", go, { once: true });
+    });
+  }
   function sprHydrate(root) {
     root.querySelectorAll(".pl-spr[data-anim]:not([data-done])").forEach((el) => {
       el.dataset.done = "1"; const [reel, dir, hat, uni, skin] = el.dataset.anim.split("|");
@@ -10719,7 +10746,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(kitSwap);
       safe(logoNudge);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
-      safe(mountPlStatus); safe(mountLeagues);
+      safe(mountPlStatus); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
