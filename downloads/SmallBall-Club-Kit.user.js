@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.99.2
+// @version      1.99.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.2";   // filled in by the build
+  const KIT_VERSION = "1.99.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2420,6 +2420,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.3", d: "Dec 1", items: ["🔧 SmallCast wings no longer cover the game player's own buttons (S · M · L · XL player size, speed): a wing you made taller now stops just above them."], mob: [] },
     { v: "1.99.2", d: "Dec 1", items: ["🧢 <b>Up to 12 clubs on the tab bar:</b> pick up to 12 clubs (⚙ → My clubs) and the tab bar stacks them in neat rows, up to 6 across, with the ⚙ gear staying top right. With more than 6, the tabs get a little more compact."], mob: [] },
     { v: "1.99.1", d: "Dec 1", items: [], mob: ["📱 Phones and iPads: the team bar on the game page is full width again, right under SmallBall's header (it had shrunk to a sliver floating at the top)."] },
     { v: "1.99.0", d: "Dec 1", items: ["🎨 <b>Modern finish on the game's players:</b> smooth shading between neighboring shades of the same color (the outline stays crisp), a soft rim of light on their top-left edges and a thin darker edge so they stand off the grass, plus a touch more contrast. Same art, colors and moves; best with XL. Switch: ⚙ → 📰 Games & box scores → 🎨 Modern finish."], mob: [] },
@@ -4635,12 +4636,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const zone = { l: [8, pe.L - 6], r: [sideL ? sideL.right + 8 : pe.R + 6, vw - 8] };
     if (sideL) zone.r[0] = Math.max(zone.r[0], sideL.right + 8);
     // the player's own controls in the blur (speed, size, live badge…) stay uncovered: the wing stops above or below them
-    const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] };
+    const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] }, ctl = [];
     for (const el of sw.querySelectorAll("button, a, input, select, [id], [class*='ctrl'], [class*='speed']")) {
       if (el.id === "rv-share" || el.id === "live-badge" || el.closest("#live-badge, #lchat, #lchat-btn, #sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
       const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.width > r0.width * 0.5 || getComputedStyle(el).visibility === "hidden") continue;
       for (const k of ["l", "r"]) {
         if (b.right <= zone[k][0] || b.left >= zone[k][1]) continue;
+        ctl.push(b);
         const c = cap[k], mid = (r0.top + r0.bottom) / 2;
         if (b.top > mid) { if (b.top - 6 - c[0] > r0.height * 0.6) c[1] = Math.min(c[1], b.top - 6); }
         else if (c[1] - (b.bottom + 6) > r0.height * 0.6) c[0] = Math.max(c[0], b.bottom + 6);
@@ -4658,7 +4660,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
       // the wings can start above the player (up to the top of the page) and run taller than it
       const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(2, LY.ht == null ? 1 : LY.ht)));
-      cap.l = cap.r = [wt, wb];
+      let wb2 = wb;
+      // a taller wing still stops above the player's own buttons (speed, S · M · L · XL…) so they stay clickable
+      for (const b of ctl) if (b.bottom > wt && b.top < wb2 && b.top - 6 - wt >= 200) wb2 = b.top - 6;
+      cap.l = cap.r = [wt, wb2];
       const eb = `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
       for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
         const w = wingBox(id, "sbx-gut sbx-dash" + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
