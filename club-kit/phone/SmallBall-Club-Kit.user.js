@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.100.2
+// @version      1.100.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.2";   // filled in by the build
+  const KIT_VERSION = "1.100.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2441,6 +2441,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.3", d: "Dec 1", items: ["📌 <b>Pin all</b> in the Asst. Trainer (Trainer Board, the Send rail and the phone Send bar) pins every man in one tap; 📍 Clear unpins them. ⚾ Around the horn gets a big <b>▶ Send them out to throw and catch</b> button that sends the men you picked to their spots."] },
     { v: "1.100.2", d: "Dec 1", items: ["🛡️ <b>Clans around SmallBall:</b> a 🛡️ Clan HQ link in the top menu, the owner's clan tag (like XsT) next to the club name on team pages, and a one-time card when one of your clubs carries an old clan's tag: claim it in one tap, or see how to join if the clan is open. ⚙ → 🛡️ Clan also gets ➕ Start a new clan. Switch: 🏠 Club pages → 🛡️ Clans."] },
     { v: "1.100.1", d: "Dec 1", items: ["⚾ The Catch drill is now just <b>⚾ Around the horn</b> (one button, red when it's on). On phones and iPads its setup opens as a big panel at the bottom of the screen with thumb-sized buttons."] },
     { v: "1.100.0", d: "Dec 1", items: ["🧢 Two new drills in the trainer toolbar (🏋️ <b>Drill</b>): <b>👟 Cleats Off</b> stops running reps, so your TP goes into catching and throwing. <b>🧢 Catch drill</b> opens a small box: turn on <b>⚾ Around the horn</b>, pick who plays 1B, 2B, SS and 3B (or skip a spot), and both catch balls go around the horn. <b>REPS</b> lets you pick Both, <b>💪 Arm only</b> or <b>🧤 Glove only</b>; <b>↺ Reset the horn</b> sends everyone back to his spot."] },
@@ -5102,6 +5103,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const card = document.querySelector("[data-selpl]"); if (card) { const h = card.closest("[data-sig]"); if (h) h.dataset.sig = ""; }
     atRedraw();
   }
+  // 📌 Pin all (Slip, Dec 1: "Pin all players is one I need"): the kit's helper in the trainer pins every man at once.
+  async function atPinAll() {
+    const out = await atAsk({ sbxAt: "pinall" }, 3000);
+    if (!out) atToast("The trainer didn't answer. Reload the trainer and try again.");
+    else if (!out.ok) atToast(out.msg || "Couldn't pin them.");
+    else atToast("📌 All " + out.all + " men pinned: a magnet won't move them. 📍 Clear unpins everyone.");
+    document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; }); setTimeout(atRedraw, 300);
+  }
   function atPinClear() { try { sessionStorage.removeItem(AT_PINS); } catch (_) {} atToast("📍 All pins cleared."); document.querySelectorAll("#sbx-rail-l, #sbx-rail-r, #sbx-tb").forEach((x) => { x.dataset.sig = ""; }); atRedraw(); }
   async function atSendTo(name, spot, pid) {
     if (AT.sending) return; AT.sending = true;
@@ -5231,6 +5240,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (e.target.closest("[data-sbx-x]")) { AT.selHidden = b._p.player_id; atSendBar(null); return; }
         if (e.target.closest("[data-sbpin]")) { b.dataset.k = ""; atPinToggle(b._p.player_id, b._p.name); return; }
         if (e.target.closest("[data-sbpx]")) { b.dataset.k = ""; atPinClear(); return; }
+        if (e.target.closest("[data-sbpa]")) { b.dataset.k = ""; atPinAll(); return; }
         b._tapAt = 0;
       };
       b.addEventListener("pointerup", tap); b.addEventListener("click", tap); }
@@ -5244,7 +5254,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const key = p.player_id + "|" + pos + "|" + Math.round(+p.tp || 0) + "|" + sk + "|" + (pinned ? 1 : 0) + "|" + pins.size + "|" + atBatV();
     const pbs = "font:800 11px system-ui,sans-serif;padding:4px 9px;border-radius:999px;margin-left:6px;cursor:pointer;white-space:nowrap;border:1.5px solid " + (pinned ? "#facc15;background:#facc15;color:#1b1300" : "#64748b;background:transparent;color:inherit");
     const pinBtns = '<button type="button" data-sbpin style="' + pbs + '" title="A pinned man stays put: a magnet won\'t move him">📌 ' + (pinned ? "Pinned" : "Pin") + "</button>" +
-      (pins.size ? '<button type="button" data-sbpx style="font:800 11px system-ui,sans-serif;padding:4px 9px;border-radius:999px;margin-left:4px;cursor:pointer;white-space:nowrap;border:1.5px solid #64748b;background:transparent;color:inherit" title="Unpin everyone">📍 Clear (' + pins.size + ")</button>" : "");
+      (pins.size ? '<button type="button" data-sbpx style="font:800 11px system-ui,sans-serif;padding:4px 9px;border-radius:999px;margin-left:4px;cursor:pointer;white-space:nowrap;border:1.5px solid #64748b;background:transparent;color:inherit" title="Unpin everyone">📍 Clear (' + pins.size + ")</button>" : "") +
+      '<button type="button" data-sbpa style="font:800 11px system-ui,sans-serif;padding:4px 9px;border-radius:999px;margin-left:4px;cursor:pointer;white-space:nowrap;border:1.5px solid #facc15;background:transparent;color:inherit" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>';
     if (b.dataset.k === key) return; b.dataset.k = key;
     const short = { REST: "😴 Rest", BOX: "🏏 Bat", P: "⚾ P" };
     b.innerHTML = '<div class="sh"><b>🎯 ' + esc(p.name) + "</b><span>" + esc(pos || "bench") + " · " + Math.round(+p.tp || 0) + " TP" + (spent ? ' <span style="color:#f87171">−' + spent + "</span>" : "") + '</span>' + pinBtns + '<button type="button" data-sbx-x title="Close">✕</button></div>' + atBatLine(p.player_id) + (sk ? '<div class="sk">' + sk + "</div>" : "") + '<div class="sbr">' +
@@ -5392,6 +5403,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (e.target.closest("[data-rall]")) { atRestAll(); return; }
         if (e.target.closest("[data-rpin]")) { if (AT.railSel) atPinToggle(AT.railSel.player_id, AT.railSel.name); return; }
         if (e.target.closest("[data-rpinx]")) { atPinClear(); return; }
+        if (e.target.closest("[data-rpina]")) { atPinAll(); return; }
         const b = e.target.closest("[data-rsend]"); if (!b) return;
         if (!AT.railSel) { atToast("Tap a man first (left rail, or on the field)."); return; }
         atSendTo(AT.railSel.name, b.dataset.rsend, AT.railSel.player_id);
@@ -5418,7 +5430,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") + '<div class="rn" style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' +
         '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area (pinned men stay)"><b>😴 All</b><span>everyone rests</span></button>' +
         (selP ? '<button type="button" class="rp" data-rpin="1" title="A pinned man stays put when you drop a magnet"' + (pins.has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + "><b>📌 " + (pins.has(String(selP.player_id)) ? "Pinned" : "Pin") + "</b><span>" + (pins.has(String(selP.player_id)) ? "tap to unpin" : "magnet-proof") + "</span></button>" : "") +
-        (pins.size ? '<button type="button" class="rp" data-rpinx="1" title="Unpin everyone"><b>📍 Clear</b><span>' + pins.size + " pinned</span></button>" : "");
+        (pins.size ? '<button type="button" class="rp" data-rpinx="1" title="Unpin everyone"><b>📍 Clear</b><span>' + pins.size + " pinned</span></button>" : "") +
+        '<button type="button" class="rp" data-rpina="1" title="Pin every man: a magnet won\'t move any of them"><b>📌 Pin all</b><span>magnet-proof</span></button>';
       R.classList.toggle("nosel", !selP);
     }
     R.style.visibility = hidden ? "hidden" : "";
@@ -5618,6 +5631,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         else if (k === "restall") atRestAll();
         else if (k === "pin" && AT.tbSel) { el.dataset.sig = ""; atPinToggle(AT.tbSel.player_id, AT.tbSel.name); }
         else if (k === "pinx") { el.dataset.sig = ""; atPinClear(); }
+        else if (k === "pinall") { el.dataset.sig = ""; atPinAll(); }
         else if (k === "drop") { AT.tbDrop = !AT.tbDrop; el.dataset.sig = ""; atRedraw(); }
         else if (k === "ptag" && AT.tbSel) { ptagSet(team, AT.tbSel.player_id, +a.dataset.v); el.dataset.sig = ""; document.querySelectorAll("#sbx-dock,.sbx-rail,#sbx-selbug").forEach((x) => (x.dataset.sig = "")); atRedraw(); }
         else if (k === "hide") { try { localStorage.setItem(AT_TB, "0"); } catch (_) {} AT.tbDrop = false; tbRemove(); atRedraw(); }
@@ -5679,6 +5693,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (pinned men stay; Finish training can put your lineup back)">😴 Send all to rest area</button>' +
         (selP ? '<button type="button" class="b' + (atPins().has(String(selP.player_id)) ? " on" : "") + '" data-tb="pin" title="A pinned man stays put when you drop a magnet (double-tap)">📌 ' + (atPins().has(String(selP.player_id)) ? "Pinned: " + esc(atShort(selP.name)) + " (tap to unpin)" : "Pin " + esc(atShort(selP.name)) + " (magnet-proof)") + "</button>" : '<div class="st" style="opacity:.75">📌 Pick a man to pin him (a magnet won\'t move him)</div>') +
         (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
+        '<button type="button" class="b" data-tb="pinall" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>' +
         atSortPick(srt) + '<button type="button" class="b' + (AT.tbDrop ? " on" : "") + '" data-tb="drop" title="The full board: every man, his gains and plan">📊 Skill board ' + (AT.tbDrop ? "▴" : "▾") + "</button>" + tbSorted(team, c.data.roster || roster, srt) + tbLists(team, roster, S);
       el.innerHTML = M + F;
       tbSide("l").innerHTML = L; tbSide("r").innerHTML = A; setTimeout(tbMarquee, 0);
@@ -12614,6 +12629,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!st.mode) h += '<div style="margin-top:7px;opacity:.85;font-weight:600">Normal catch play. Turn it On to keep both catch balls going around the infielders you pick.</div>';
     else {
       const skip = st.skip[st.mode] || [];
+      h += '<button type="button" data-dr title="Send each man you picked out to his spot (resting men too) to throw and catch" style="margin-top:8px;width:100%;font:900 12.5px system-ui,sans-serif;padding:7px;border-radius:10px;cursor:pointer;border:2px solid #fde68a;background:#16a34a;color:#fff">▶ Send them out to throw and catch</button>';
       h += '<div style="margin-top:7px;opacity:.85;font-weight:600">' + "The ball goes around these spots and back." + " Pick who's at each spot (he runs there), or skip it.</div>";
       for (const x of DRL_SPOTS[st.mode]) {
         const cur = manAt(D.field, x), sk = skip.includes(x);
@@ -12623,7 +12639,6 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       const rk = (k, t, tip) => '<button type="button" data-dk="' + k + '" title="' + tip + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 4px;border-radius:999px;cursor:pointer;border:1.5px solid #fbbf24;' + (st.reps === k ? "background:#fbbf24;color:#1c1300" : "background:transparent;color:#fde68a") + '">' + t + "</button>";
       h += '<div class="hd" style="margin-top:8px;color:#fde68a;letter-spacing:.08em;font-size:10px">REPS</div><div style="display:flex;gap:4px;margin-top:3px">' + rk("", "Both", "Throwing and catching reps, like normal") + rk("arm", "💪 Arm only", "Only throwing reps: catches by the drill men aren't sent, so TP goes into Arm") + rk("glove", "🧤 Glove only", "Only catching reps: throws by the drill men aren't sent, so TP goes into Glove") + "</div>";
       if (st.reps) h += '<div style="margin-top:4px;opacity:.85;font-weight:600">' + (st.reps === "arm" ? "💪 Only throws count for the drill men: their catch reps aren't sent." : "🧤 Only catches count for the drill men: their throw reps aren't sent.") + "</div>";
-      h += '<button type="button" data-dr title="Put all four spots back in and send each man you picked back to his spot" style="margin-top:7px;width:100%;font:800 11px system-ui,sans-serif;padding:5px;border-radius:8px;cursor:pointer;border:1.5px solid #34d399;background:#065f46;color:#ecfdf5">↺ Reset the horn: everyone back to his spot</button>';
       if (drlSlots(st).length < 2) h += '<div style="margin-top:6px;color:#fca5a5">Pick at least 2 spots.</div>';
       else if (DRL.why) h += '<div style="margin-top:6px;color:#fde68a">⏳ ' + cageEsc(DRL.why) + "</div>";
     }
@@ -12706,6 +12721,11 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         // Is Practice open in the trainer, with nobody being dragged? (only looks; moves no one)
         const D = trainer();
         out = { ok: !!(D && D.field && (D.field.men || []).length && !D.field.held && !D.drag) };
+      } else if (d.sbxAt === "pinall") {
+        // 📌 Pin all (Slip, Dec 1): every man on the field list goes on the kit's pin list (a magnet won't move him).
+        const D = trainer();
+        if (!D || !D.field) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else { const s = pinSet(), men = (D.field.men || []).filter((m) => m.pid != null && !m.gone); let n = 0; for (const m of men) if (!s.has(String(m.pid))) { s.add(String(m.pid)); n++; } try { sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); } catch (_) {} out = { ok: true, n, all: men.length }; }
       } else if (d.sbxAt === "restall") {
         // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
         const D = trainer();

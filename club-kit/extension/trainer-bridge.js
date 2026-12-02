@@ -604,6 +604,7 @@
     if (!st.mode) h += '<div style="margin-top:7px;opacity:.85;font-weight:600">Normal catch play. Turn it On to keep both catch balls going around the infielders you pick.</div>';
     else {
       const skip = st.skip[st.mode] || [];
+      h += '<button type="button" data-dr title="Send each man you picked out to his spot (resting men too) to throw and catch" style="margin-top:8px;width:100%;font:900 12.5px system-ui,sans-serif;padding:7px;border-radius:10px;cursor:pointer;border:2px solid #fde68a;background:#16a34a;color:#fff">▶ Send them out to throw and catch</button>';
       h += '<div style="margin-top:7px;opacity:.85;font-weight:600">' + "The ball goes around these spots and back." + " Pick who's at each spot (he runs there), or skip it.</div>";
       for (const x of DRL_SPOTS[st.mode]) {
         const cur = manAt(D.field, x), sk = skip.includes(x);
@@ -613,7 +614,6 @@
       const rk = (k, t, tip) => '<button type="button" data-dk="' + k + '" title="' + tip + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 4px;border-radius:999px;cursor:pointer;border:1.5px solid #fbbf24;' + (st.reps === k ? "background:#fbbf24;color:#1c1300" : "background:transparent;color:#fde68a") + '">' + t + "</button>";
       h += '<div class="hd" style="margin-top:8px;color:#fde68a;letter-spacing:.08em;font-size:10px">REPS</div><div style="display:flex;gap:4px;margin-top:3px">' + rk("", "Both", "Throwing and catching reps, like normal") + rk("arm", "💪 Arm only", "Only throwing reps: catches by the drill men aren't sent, so TP goes into Arm") + rk("glove", "🧤 Glove only", "Only catching reps: throws by the drill men aren't sent, so TP goes into Glove") + "</div>";
       if (st.reps) h += '<div style="margin-top:4px;opacity:.85;font-weight:600">' + (st.reps === "arm" ? "💪 Only throws count for the drill men: their catch reps aren't sent." : "🧤 Only catches count for the drill men: their throw reps aren't sent.") + "</div>";
-      h += '<button type="button" data-dr title="Put all four spots back in and send each man you picked back to his spot" style="margin-top:7px;width:100%;font:800 11px system-ui,sans-serif;padding:5px;border-radius:8px;cursor:pointer;border:1.5px solid #34d399;background:#065f46;color:#ecfdf5">↺ Reset the horn: everyone back to his spot</button>';
       if (drlSlots(st).length < 2) h += '<div style="margin-top:6px;color:#fca5a5">Pick at least 2 spots.</div>';
       else if (DRL.why) h += '<div style="margin-top:6px;color:#fde68a">⏳ ' + cageEsc(DRL.why) + "</div>";
     }
@@ -696,6 +696,11 @@
         // Is Practice open in the trainer, with nobody being dragged? (only looks; moves no one)
         const D = trainer();
         out = { ok: !!(D && D.field && (D.field.men || []).length && !D.field.held && !D.drag) };
+      } else if (d.sbxAt === "pinall") {
+        // 📌 Pin all (Slip, Dec 1): every man on the field list goes on the kit's pin list (a magnet won't move him).
+        const D = trainer();
+        if (!D || !D.field) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else { const s = pinSet(), men = (D.field.men || []).filter((m) => m.pid != null && !m.gone); let n = 0; for (const m of men) if (!s.has(String(m.pid))) { s.add(String(m.pid)); n++; } try { sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); } catch (_) {} out = { ok: true, n, all: men.length }; }
       } else if (d.sbxAt === "restall") {
         // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
         const D = trainer();
