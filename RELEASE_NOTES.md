@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.101.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.101.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.101.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.101.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.101.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.101.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -68,6 +68,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 2, 2026 (5) · Club Kit 1.101.1
+- 🧢 **No limit on the tab bar.** Pick as many clubs as you like for the tabs at the top (it was 12). Past 12 the bar just adds rows, 6 across. (Club Kit 1.101.1)
 
 ## December 2, 2026 (4) · Club Kit 1.101.0
 - 🚫 **No-hitters and 🏆 perfect games.** Every one since the relaunch (45 so far, 6 of them perfect) is now tracked. The SmallCast has a slide with the latest ones, the Season page's League center has a new 🏅 **Honors** board with the whole history (pitcher, both clubs, owners, score), and the pitchers and clubs who threw one get a 🏆 or 🚫 trophy in the Squad, on the Player leaders board and under the club's name. (Club Kit 1.101.0)
