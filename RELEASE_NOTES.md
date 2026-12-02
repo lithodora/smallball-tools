@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🖼️ **Favicons:** every website page has its own tab icon: 🥊 Hold the Hill and the Brawl, 🏆 tournaments and bracket pages (🐢 for Slow Pitch, ⛳ for the Scramble), 🧢 Club Kit, 📺 Multiview, 📜 Lore, 🏦 Prize Vault, 🎨 Logo Maker, 🏟️ Skins, and ⚾ for the rest.
+
 - 🏷️ **Club names follow SmallBall:** rename your club on SmallBall and the Hill (hourly, Hold the Hill 3.70) and tournament brackets (Tournament script 3.08) pick up the new name by themselves.
 
 - ⭐ **Tournament script 3.07:** every bracket page and post shows whole-star levels, including brackets drawn before the change (a 7.2 shows as 8★, like SmallBall).
