@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🎈 **Bobble heads (just for fun):** a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head. It only changes what you see on your screen; the game plays exactly the same. Off to start: turn it on in ⚙ → 📰 Games & box scores → Bobble heads, then press 🎈 (computer only). (Club Kit 1.96.0)
+
 - 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.95.0)
 
 - 📻 **SmallBall Radio talks about your training:** on the trainer, Mack and Dewey were calling a "Cardinals at Mariners" game that wasn't happening. Now they do the training show: who steps into the cage (with his average this practice), home runs and the longest ball of the day, how much TP you've spent for how many skill points, and which men are running out of TP, with scores and league news in between. (Club Kit 1.94.0)
