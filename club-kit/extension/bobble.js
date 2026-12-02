@@ -14,11 +14,13 @@
 //     poses seen from behind) are drawn as SmallBall drew them.
 //   • The renderers aren't reachable from outside the player's code, so this catches each one as it's built: its
 //     constructor sets this.viewW, and a one-time hook on that name patches the renderer's drawFrom.
-// The ⚙ switch "bobble" (off to start) writes localStorage "sbx-bobble-btn"; with it off this installs nothing.
+// The ⚙ switch "bobble" (off to start, saved in localStorage "sbx-features"): with it off this installs nothing.
 // The 🎈 button beside S · M · L turns heads on and off (localStorage "sbx-bobble" = "1") without a reload.
 (() => {
   if (window.__sbxBobble) return; window.__sbxBobble = true;
-  try { if (localStorage.getItem("sbx-bobble-btn") !== "1") return; } catch (_) { return; }
+  // The ⚙ switch itself (saved in sbx-features by the settings page before it reloads), so turning it on or off
+  // takes effect on that same reload.
+  try { if ((JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}).bobble !== true) return; } catch (_) { return; }
   const KEY = "sbx-bobble";
   const BODY = 0.8, HEAD = 2;              // body shrinks to 80%; the head grows to twice its normal size
   let live = false;
