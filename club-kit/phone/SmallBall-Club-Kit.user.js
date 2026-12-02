@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.97.2
+// @version      1.97.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.97.2";   // filled in by the build
+  const KIT_VERSION = "1.97.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -182,6 +182,23 @@ const SBX_MOBILE = true;
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
   const isTrainer = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
   if (MOBILE) document.documentElement.classList.add("sbx-m");
+  // 🛡️ Phone & iPad: SmallBall's game player and trainer show a red "Something went wrong while rendering" box for ANY
+  // uncaught script error while they start up. The phone/iPad kit runs inside the page but from another origin, so its
+  // errors reach SmallBall only as the bare words "Script error." (no file, no line: nothing SmallBall can act on, and
+  // SmallBall's own errors always carry a real message). SmallBall's listener is added before the kit loads, so the
+  // kit can't get in front of it; instead it watches SmallBall's box and hides it the moment it shows only
+  // "Script error.". The game keeps running underneath; the box is just a message.
+  if ((MOBILE || TABLET) && location.pathname === "/training") {
+    const bareBox = (b) => /rendering: Script error\. --- boot log/.test((b.textContent || "").replace(/\s+/g, " "));
+    const hide = (b) => { if (b.style.display !== "none" && bareBox(b)) b.style.display = "none"; };
+    let tries = 0;
+    const find = () => {
+      const b = document.getElementById("error");
+      if (b) { hide(b); new MutationObserver(() => hide(b)).observe(b, { attributes: true, attributeFilter: ["style"], childList: true, characterData: true, subtree: true }); return; }
+      if (++tries < 240) setTimeout(find, 500);
+    };
+    find();
+  }
   // 📱 iPad: page tags so layouts can fit the screen. html.sbx-t = iPad; plus one size tag for Safari's window:
   // sbx-tn = narrow (Split View / Slide Over, under 700px), sbx-tp = portrait-sized (700–1049), sbx-tl = landscape-sized (1050+).
   // By window width, not by which way the iPad is turned, so a split screen counts too. Re-checked on every resize.
@@ -2384,6 +2401,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.97.3", d: "Dec 1", items: [], mob: ["🛡️ Phones and iPads: a red \"Script error\" box could cover the game player while it started up. The kit no longer sets it off, and hides it if it ever shows, so the game stays in view."] },
     { v: "1.97.2", d: "Dec 1", items: [], mob: [], phone: ["📡 Phones, watching a game: a mini SmallCast sits above the player, where the live ticker goes: the score, inning, outs and count, who's at bat and how his day is going, and the last play (big plays light up). ▾ More adds the line score, the last few plays and how both clubs came in. No spoilers: it only shows what the player has shown.", "💬 The game chat and the Community chat now sit below the game (switch between ⚾ Game and 🌐 Community), so they no longer cover the field. Want the chat bubbles back on the field too? Tap 🎈 On field."] },
     { v: "1.97.1", d: "Dec 1", items: ["🎬 <b>Moving players in your Squad and on player cards:</b> every SmallBall sprite (the Squad, the phone player cards, player pop-ups) now plays the matching in-game move in the man's own colors: the cap tip, the stretch, the swing, the windup, the slide… whatever pose his owner picked. Same switch as the leaders board (⚙ → 🏠 Club pages → 🎬 Moving players)."] },
     { v: "1.97.0", d: "Dec 1", items: ["🎬 <b>Moving players on the Player leaders board:</b> each leader now plays SmallBall's own in-game animation in his club's colors: home run and hits leaders swing, strikeout leaders pitch, triples leaders slide, sure-hands leaders make a leaping catch, and the Player of the game tips his cap. They only move while on screen. Switch: ⚙ → 🏠 Club pages (off = still sprites)."] },
@@ -3706,7 +3724,7 @@ const SBX_MOBILE = true;
     if (!k) return;
     const ms = k === "hr" ? 7000 : 4500;
     C.jumbo = { txt: JUMBO[k][Math.floor(Math.random() * JUMBO[k].length)], k, until: Date.now() + ms };
-    C.sig = ""; setTimeout(() => { if (CAST === C && C.jumbo && Date.now() >= C.jumbo.until) { C.jumbo = null; C.sig = ""; castPaint(); } }, ms + 50);
+    C.sig = ""; setTimeout(() => { try { if (CAST === C && C.jumbo && Date.now() >= C.jumbo.until) { C.jumbo = null; C.sig = ""; castPaint(); } } catch (_) {} }, ms + 50);
   }
   // 📡 Mini SmallCast (phones): SmallCast's score, at bat and last play in one card where SmallBall's live ticker
   // (#livebar) sits, with the line score, recent plays and "coming in" under ▾ More. Below the player, the chat:
@@ -4416,7 +4434,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const chField = () => { try { return localStorage.getItem("sbx-chat-field") === "1"; } catch (_) { return false; } };
   function chColors(roll) { roll.querySelectorAll(".lc-line b").forEach((b) => { const n = b.textContent.trim(), c = b.style.color; if (n && c) CHAT.colors[n] = c; }); }
   function chShell() {
-    chWatch(); CHAT.unread = 0; setTimeout(chPaint, 0);
+    chWatch(); CHAT.unread = 0; setTimeout(() => { try { chPaint(); } catch (_) {} }, 0);
     const form = document.querySelector("#lchat .lc-form"), msg = document.querySelector("#lchat .lc-msg");
     const canSend = form && !form.hidden && getComputedStyle(form).display !== "none";
     const fld = chField();

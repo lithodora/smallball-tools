@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.97.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.97.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.97.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.97.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.97.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.97.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -23,6 +23,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.97.3
+- 🛡️ **Phones and iPads: no more "Script error" box over the game.** SmallBall shows a red "Something went wrong while rendering" box if anything on the page hiccups while its game player starts up; on phones and iPads an add-on hiccup shows there as just "Script error." The kit now hides that box the moment it appears, so the game stays in view. (Club Kit 1.97.3)
 ## December 1, 2026 · Club Kit 1.97.2
 - 📡 **Phones, watching a game: mini SmallCast.** A card above the player, where the live ticker goes: the score, inning, outs and count, who's at bat and how his day is going, the pitch count and speed, and the last play (big plays light up). **▾ More** adds the line score, the last few plays and how both clubs came in. No spoilers: it only shows what the player has shown. (Club Kit 1.97.2)
 - 💬 **Phones: game chat and Community chat below the game** (switch between ⚾ Game and 🌐 Community), so they no longer cover the field. **🎈 On field** brings the bubbles back on the field too. (Club Kit 1.97.2)
