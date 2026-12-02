@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.100.12
+// @version      1.100.13
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.12";   // filled in by the build
+  const KIT_VERSION = "1.100.13";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2442,6 +2442,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.13", d: "Dec 2", items: ["🧮 <b>Fixed: club page game summary stopped short.</b> It quit reading at the first exhibition game (those have no season number), so it could count only part of the season, e.g. 20–18 good matches when the club was really 45–45. It now reads the whole season and matches SmallBall's BigLeague table and the 🎯 ProLeague line."], mob: ["🧮 Fixed: club page game summary stopped short. It quit reading at the first exhibition game (those have no season number), so it could count only part of the season, e.g. 20–18 good matches when the club was really 45–45. It now reads the whole season and matches SmallBall's BigLeague table and the 🎯 ProLeague line."] },
     { v: "1.100.12", d: "Dec 1", items: ["↕ The <b>sort</b> list on the Trainer Board and the dock is bigger and stays open while you pick (it kept closing when the board refreshed)."] },
     { v: "1.100.11", d: "Dec 1", items: ["🏃 New <b>Send all to the field</b> button in the Asst. Trainer (next to 😴 Send all to rest): every resting man goes back out to an open field spot, his own spot first, men with TP first. Pinned men stay put."] },
     { v: "1.100.10", d: "Dec 1", items: ["🔧 SmallBall updated its trainer (v0.8.14) and changed how tired men go to rest. <b>Keep Player at Pitcher</b>, <b>Keep Everyone at Position</b> and <b>Replaced Man Rests</b> work again, and 😴 Send all to rest counts right."] },
@@ -6119,7 +6120,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const mine = (d.rows || []).filter((g) => g.home_team_id === team || g.away_team_id === team);
       if (!season) season = mine.reduce((m, g) => Math.max(m, g.season_id || 0), 0);
       rows.push(...mine.filter((g) => g.season_id === season));
-      next = mine.some((g) => g.season_id !== season) ? null : d.next;
+      next = mine.some((g) => g.season_id != null && g.season_id < season) ? null : d.next;
       pages++;
       await sleep(100);
     } while (next && pages < 100);
@@ -8856,7 +8857,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (!season) season = mine.reduce((m, g) => Math.max(m, g.season_id || 0), 0);
       const keep = scope === "all" ? mine : mine.filter((g) => g.season_id === season);
       rows.push(...keep);
-      next = (scope !== "all" && mine.some((g) => g.season_id !== season)) ? null : d.next;
+      next = (scope !== "all" && mine.some((g) => g.season_id != null && g.season_id < season)) ? null : d.next;
       pages++;
       PR.status = `Reading your games… ${rows.length}`; paintParkStatus();
       await sleep(100);

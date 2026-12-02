@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.12 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.12 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.12 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.13 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.13 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.13 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -68,6 +68,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 2, 2026 (3) · Club Kit 1.100.13
+- 🧮 **Fixed: the game summary on club pages counted only part of the season.** It stopped at the first exhibition game, so its good-match record could be way off (20–18 instead of 45–45). It now reads the whole season and matches SmallBall's table and the ProLeague line. The ballpark stats had the same problem and are fixed too. (Club Kit 1.100.13)
 
 ## December 1, 2026 (66) · Club Kit 1.100.12
 - ↕ **Easier sort list:** the sort-by-skill list on the Trainer Board is bigger and no longer snaps shut while you pick. (Club Kit 1.100.12)
