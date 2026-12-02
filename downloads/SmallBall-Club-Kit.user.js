@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.100.4
+// @version      1.100.5
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.4";   // filled in by the build
+  const KIT_VERSION = "1.100.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2441,6 +2441,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.5", d: "Dec 1", items: ["📍 New in the trainer's ⚙️ Options: <b>Keep Everyone at Position</b>. When your men run out of TP, everyone on a field spot stays put instead of walking to the rest area (like ⚾ Keep Player at Pitcher, for the whole field)."] },
     { v: "1.100.4", d: "Dec 1", items: ["⚙️ The trainer's <b>Options</b> menu now opens on top of everything, so the trainer can't hide it."] },
     { v: "1.100.3", d: "Dec 1", items: ["📌 <b>Pin all</b> in the Asst. Trainer (Trainer Board, the Send rail and the phone Send bar) pins every man in one tap; 📍 Clear unpins them. ⚾ Around the horn gets a big <b>▶ Send them out to throw and catch</b> button that sends the men you picked to their spots."] },
     { v: "1.100.2", d: "Dec 1", items: ["🛡️ <b>Clans around SmallBall:</b> a 🛡️ Clan HQ link in the top menu, the owner's clan tag (like XsT) next to the club name on team pages, and a one-time card when one of your clubs carries an old clan's tag: claim it in one tap, or see how to join if the clan is open. ⚙ → 🛡️ Clan also gets ➕ Start a new clan. Switch: 🏠 Club pages → 🛡️ Clans."] },
@@ -12044,7 +12045,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp", "sbx-keepall"]]];
   function kitBar() {
     const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement;
     if (!row || !row.parentElement) return null;
@@ -12318,7 +12319,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     };
     P.setResting = function (on, ...more) {
       if (!on && this.resting && krOn()) {
-        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && !(m.spot === "P" && typeof kpOn === "function" && kpOn()) && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
+        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && !(m.spot === "P" && typeof kpOn === "function" && kpOn()) && !(typeof kaKeeps === "function" && kaKeeps(m)) && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
       }
       return setRest.call(this, on, ...more);
     };
@@ -12449,6 +12450,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const should = P.shouldRest;
     P.shouldRest = function (m, ...more) {
       if (m && m.spot === "P" && !m.sat && kpOn()) return false;
+      if (kaKeeps(m)) return false;
       return should.call(this, m, ...more);
     };
   }
@@ -12470,7 +12472,29 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         : "Keep Player at Pitcher is off: a pitcher with no TP walks to the rest area when SmallBall rests the team (OUT OF TP). Click to keep him on the mound throwing batting practice.";
     }
   }
-  setInterval(() => { try { const D = trainer(); if (D) kpHook(D.field); kpButton(); } catch (_) {} }, 500);
+  // 📍 Keep Everyone at Position (Slip, Dec 2: "keep players at their position when TP runs out ... like Pitcher stays on
+  // mound"): the same rule as Keep Player at Pitcher, for every man on a field spot (P C 1B 2B SS 3B LF CF RF). When
+  // SmallBall rests the team (OUT OF TP), they stay where they are instead of walking to the rest area. A man with no TP
+  // gains nothing out there; drag or send anyone off yourself. Off to start; localStorage sbx-keepall.
+  const KA = { key: "sbx-keepall", spots: new Set(["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"]) };
+  const kaOn = () => { try { return localStorage.getItem(KA.key) === "1"; } catch (_) { return false; } };
+  const kaKeeps = (m) => !!(m && !m.sat && !m.gone && KA.spots.has(m.spot) && kaOn());
+  function kaButton() {
+    let b = document.getElementById("sbx-keepall");
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-keepall"; b.type = "button"; b.textContent = "📍 Keep Everyone at Position";
+      b.addEventListener("click", () => { try { localStorage.setItem(KA.key, kaOn() ? "0" : "1"); } catch (_) {} kaButton(); });
+    }
+    if (!document.getElementById("pr-fb") && !document.getElementById("sbx-trnkit")) return;
+    kitPlace(b);
+    const v = String(kaOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Keep Everyone at Position is ON: when the team runs out of TP, every man on a field spot stays there instead of walking to the rest area. Click to turn it off."
+        : "Keep Everyone at Position is off: men with no TP walk to the rest area when SmallBall rests the team (OUT OF TP). Click to keep them at their positions.";
+    }
+  }
+  setInterval(() => { try { const D = trainer(); if (D) kpHook(D.field); kpButton(); kaButton(); } catch (_) {} }, 500);
   // 👟 Cleats Off (Dec 1; was a private beta): while on, running reps (run_speed) are not sent to SmallBall,
   // so the TP goes into catching (Glove) and throwing (Arm) instead of the running that leaks in from every move.
   // Nothing is added: an unsent rep costs no TP and gives no gain. Off to start; localStorage sbx-glovearm = "1" on.

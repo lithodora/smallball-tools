@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.4";   // filled in by the build
+  const KIT_VERSION = "1.100.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2324,6 +2324,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.5", d: "Dec 1", items: ["📍 New in the trainer's ⚙️ Options: <b>Keep Everyone at Position</b>. When your men run out of TP, everyone on a field spot stays put instead of walking to the rest area (like ⚾ Keep Player at Pitcher, for the whole field)."] },
     { v: "1.100.4", d: "Dec 1", items: ["⚙️ The trainer's <b>Options</b> menu now opens on top of everything, so the trainer can't hide it."] },
     { v: "1.100.3", d: "Dec 1", items: ["📌 <b>Pin all</b> in the Asst. Trainer (Trainer Board, the Send rail and the phone Send bar) pins every man in one tap; 📍 Clear unpins them. ⚾ Around the horn gets a big <b>▶ Send them out to throw and catch</b> button that sends the men you picked to their spots."] },
     { v: "1.100.2", d: "Dec 1", items: ["🛡️ <b>Clans around SmallBall:</b> a 🛡️ Clan HQ link in the top menu, the owner's clan tag (like XsT) next to the club name on team pages, and a one-time card when one of your clubs carries an old clan's tag: claim it in one tap, or see how to join if the clan is open. ⚙ → 🛡️ Clan also gets ➕ Start a new clan. Switch: 🏠 Club pages → 🛡️ Clans."] },

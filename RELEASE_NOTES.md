@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -62,6 +62,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (61) · Club Kit 1.100.5
+- 📍 **Keep Everyone at Position:** a new switch in the trainer's ⚙️ Options. When your men run out of TP, everyone on a field spot stays where he is instead of walking to the rest area, like ⚾ Keep Player at Pitcher does for the mound. (Club Kit 1.100.5)
 
 ## December 1, 2026 (60) · Club Kit 1.100.4
 - ⚙️ **Options menu fixed:** in the trainer, the ⚙️ Options menu (next to Fun mode) now opens on top of everything instead of hiding behind the trainer. (Club Kit 1.100.4)
