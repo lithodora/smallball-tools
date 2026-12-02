@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.9 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.9 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.9 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.10 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.10 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.10 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -65,6 +65,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (64) · Club Kit 1.100.10
+- 🔧 **Fixed for SmallBall's new trainer (v0.8.14):** SmallBall changed how tired men go to rest, which broke Keep Player at Pitcher, Keep Everyone at Position and Replaced Man Rests. They work again. (Club Kit 1.100.10)
 
 ## December 2, 2026 (2) · Club Kit 1.100.9
 - 🎨 **Two new looks: Navy & gold and Harbor.** Soft navy with warm gold accents, and deep sea-teal with aqua accents. Pick them in ⚙ → Look. (Club Kit 1.100.9)

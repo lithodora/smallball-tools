@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.100.9
+// @version      1.100.10
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.9";   // filled in by the build
+  const KIT_VERSION = "1.100.10";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2442,6 +2442,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.10", d: "Dec 1", items: ["🔧 SmallBall updated its trainer (v0.8.14) and changed how tired men go to rest. <b>Keep Player at Pitcher</b>, <b>Keep Everyone at Position</b> and <b>Replaced Man Rests</b> work again, and 😴 Send all to rest counts right."] },
     { v: "1.100.9", d: "Dec 2", items: ["🎨 <b>Two new looks: Navy & gold</b> (soft navy with warm gold accents) <b>and Harbor</b> (deep sea-teal with aqua accents). Pick them in ⚙ → Look."] },
     { v: "1.100.8", d: "Dec 2", items: ["🎨 <b>New look: Dugout.</b> A softer charcoal-navy background with steel-blue accents: dark, but not super dark. Pick it in ⚙ → Look."] },
     { v: "1.100.7", d: "Dec 1", items: ["⚙️ <b>Trainer Options</b> now sits next to SmallBall's Sound / Muted buttons."] },
@@ -12250,10 +12251,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     try { D.benchSwap(before); } catch (_) {}
     // 🏏 To bat: SmallBall only lets a man reach the box from on deck, so put him on deck and bring him up now,
     // the same step SmallBall takes after 10 pitches (the man who was batting goes back where he came from).
-    if (spot === "BOX" && man.spot === "DECK") { const at = new Map(f.men.map((a) => [a, a.spot])); try { f.rotateBatter(); } catch (_) {} try { brRest(f, at, man); } catch (_) {} }
+    if (spot === "BOX" && man.spot === "DECK") { const at = new Map(f.men.map((a) => [a, a.spot])); try { if (typeof f.rotateBatter === "function") f.rotateBatter(); else if (typeof f.checkDeck === "function") f.checkDeck(); } catch (_) {} try { brRest(f, at, man); } catch (_) {} }
     D.dirty = true;
     const swap = f.men.find((o) => o !== man && before.get(o.pid) === spot && o.spot !== spot);
-    return { ok: true, spot: man.spot, sat: !!man.sat, swap: swap ? swap.name : "" };
+    return { ok: true, spot: man.spot, sat: !!man.sat || man.spot === "REST", swap: swap ? swap.name : "" };
   }
   // 🏷️ Name tags: every man's name floats over his head the whole session, instead of only when the mouse is on him.
   // Read-only: it reads where the trainer has each man and draws plain labels on top; it never moves anyone.
@@ -12433,14 +12434,15 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     for (const m of f.men || []) {
       if (m === mover || m.gone || m.sat || m === f.held || m.spot === "BENCH" || m.spot === "DECK") continue;
       const was = spots.get(m); if (was === undefined || was === m.spot) continue;
-      if (m.why !== "swapped out by a drop" && m.why !== "done hitting") continue;
-      try { f.sitOut(m); n++; } catch (_) {}
+      if (m.why !== "swapped out by a drop" && m.why !== "swapped by a drop" && m.why !== "done hitting") continue;
+      if (m.spot === "REST") continue;
+      try { if (typeof f.toRestArea === "function") f.toRestArea(m, null, "replaced, so the kit sent him to rest"); else f.sitOut(m); n++; } catch (_) {}
     }
     return n;
   }
   function restHook(f) {
     const P = f && Object.getPrototypeOf(f);
-    if (!P || P.__sbxRest || typeof P.drop !== "function" || typeof P.setResting !== "function") return;
+    if (!P || P.__sbxRest || typeof P.drop !== "function") return;   // v0.8.14 has no setResting
     P.__sbxRest = true;
     const drop = P.drop, setRest = P.setResting;
     P.drop = function (man, ...more) {
@@ -12449,7 +12451,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       try { brRest(this, spots, man); } catch (_) {}
       return r;
     };
-    P.setResting = function (on, ...more) {
+    if (typeof setRest === "function") P.setResting = function (on, ...more) {
       if (!on && this.resting && krOn()) {
         try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && !(m.spot === "P" && typeof kpOn === "function" && kpOn()) && !(typeof kaKeeps === "function" && kaKeeps(m)) && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
       }
@@ -12477,7 +12479,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   setInterval(() => {
     try {
       const D = trainer(); if (D) restHook(D.field); brButton();
-      if (D && D.field) { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
+      if (D && D.field && typeof D.field.sitOut === "function") { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
     } catch (_) {}
   }, 300);
   // 🌙 Train in Background (a switch beside the other trainer buttons, off to start): browsers freeze the trainer when
@@ -12577,9 +12579,11 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const kpOn = () => { try { return kpShown() && localStorage.getItem(KP.key) === "1"; } catch (_) { return false; } };
   function kpHook(f) {
     const P = f && Object.getPrototypeOf(f);
-    if (!P || P.__sbxKeepP || typeof P.shouldRest !== "function") return;
+    if (!P || P.__sbxKeepP || (typeof P.shouldRest !== "function" && typeof P.checkSpent !== "function")) return;
     P.__sbxKeepP = true;
-    const should = P.shouldRest;
+    // v0.8.14: checkSpent(m) sends a spent man to the rest area; skipping it keeps him playing (SmallBall's own playOn)
+    if (typeof P.checkSpent === "function") { const spent = P.checkSpent; P.checkSpent = function (m, ...more) { if (m && !m.gone && ((m.spot === "P" && kpOn()) || kaKeeps(m))) { if (this.fresh && !this.fresh(m)) m.playOn = true; return; } return spent.call(this, m, ...more); }; }
+    const should = P.shouldRest; if (typeof should !== "function") return;
     P.shouldRest = function (m, ...more) {
       if (m && m.spot === "P" && !m.sat && kpOn()) return false;
       if (kaKeeps(m)) return false;
@@ -12892,16 +12896,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
         else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
         else {
-          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && !pins.has(String(m.pid))); pinKit();
+          const pins = pinSet(), men = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && !pins.has(String(m.pid))); pinKit();
           let n = 0, i = 0;
           for (const man of men) {
             const before = new Map(D.field.men.map((a) => [a.pid, a.spot]));
             const xy = { x: REST.x + ((i % 4) - 1.5) * 8, y: REST.y + (Math.floor(i / 4) - 1) * 8 }; i++;
             try { D.field.hold(man); D.field.drop(man, xy.x, xy.y); try { D.benchSwap(before); } catch (_) {} } catch (_) {}
-            if (man.sat) n++;
+            if (man.sat || man.spot === "REST") n++;
           }
           D.dirty = true;
-          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat).length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && pins.has(String(m.pid))).length;
+          const left = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST").length, pinned = (D.field.men || []).filter((m) => !m.gone && !m.sat && m.spot !== "REST" && pins.has(String(m.pid))).length;
           out = { ok: n > 0 || !men.length, n, left, pinned, msg: men.length ? "" : pinned ? "Everyone's resting except your 📌 pinned men." : "Everyone's already resting." };
         }
       } else if (d.sbxAt === "send" || d.sbxAt === "focus") {
