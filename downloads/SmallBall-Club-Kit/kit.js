@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.11";   // filled in by the build
+  const KIT_VERSION = "1.100.12";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2324,6 +2324,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.12", d: "Dec 1", items: ["↕ The <b>sort</b> list on the Trainer Board and the dock is bigger and stays open while you pick (it kept closing when the board refreshed)."] },
     { v: "1.100.11", d: "Dec 1", items: ["🏃 New <b>Send all to the field</b> button in the Asst. Trainer (next to 😴 Send all to rest): every resting man goes back out to an open field spot, his own spot first, men with TP first. Pinned men stay put."] },
     { v: "1.100.10", d: "Dec 1", items: ["🔧 SmallBall updated its trainer (v0.8.14) and changed how tired men go to rest. <b>Keep Player at Pitcher</b>, <b>Keep Everyone at Position</b> and <b>Replaced Man Rests</b> work again, and 😴 Send all to rest counts right."] },
     { v: "1.100.9", d: "Dec 2", items: ["🎨 <b>Two new looks: Navy & gold</b> (soft navy with warm gold accents) <b>and Harbor</b> (deep sea-teal with aqua accents). Pick them in ⚙ → Look."] },
@@ -3275,7 +3276,8 @@
     const f = (SKL.find((x) => x[0] === m[2]) || [])[1], up = m[1] === "S", v = (p) => +p[f] || 0;
     return roster.slice().sort((a, b) => (up ? v(a) - v(b) : v(b) - v(a)));
   }
-  const atSortPick = (srt) => '<span class="dk-mode"><select data-atsortsel title="Sort the board">' +
+  const atSortBusy = (el) => { const a = document.activeElement; return !!(a && el && el.contains(a) && a.matches && a.matches("select")); };
+  const atSortPick = (srt) => '<span class="dk-mode"><select data-atsortsel title="Sort the board" style="min-height:30px;font-size:13px;padding:4px 10px;cursor:pointer">' +
     [["", "↕ Club order"], ["pos", "⚾ By position"], ["tpd", "TP left: most first"], ["tpa", "TP left: least first"]].concat(SKL.reduce((a, [k, , nm]) => a.concat([["s" + k, nm + ": highest first"], ["S" + k, nm + ": lowest first"]]), []))
       .map(([v, l]) => '<option value="' + v + '"' + (srt === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></span>";
   const atWeakOpen = () => { try { return localStorage.getItem(AT_WEAK) !== "0"; } catch (_) { return true; } };
@@ -5540,7 +5542,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         else if (k === "ptag" && AT.tbSel) { ptagSet(team, AT.tbSel.player_id, +a.dataset.v); el.dataset.sig = ""; document.querySelectorAll("#sbx-dock,.sbx-rail,#sbx-selbug").forEach((x) => (x.dataset.sig = "")); atRedraw(); }
         else if (k === "hide") { try { localStorage.setItem(AT_TB, "0"); } catch (_) {} AT.tbDrop = false; tbRemove(); atRedraw(); }
       };
-      el._change = (e) => { const s = e.target.closest("[data-atsortsel]"); if (s) { try { localStorage.setItem(AT_SORT, s.value); } catch (_) {} el.dataset.sig = ""; atRedraw(); } };
+      el._change = (e) => { const s = e.target.closest("[data-atsortsel]"); if (s) { try { localStorage.setItem(AT_SORT, s.value); } catch (_) {} try { s.blur(); } catch (_) {} el.dataset.sig = ""; atRedraw(); } };
       el.addEventListener("click", el._click); el.addEventListener("change", el._change);
       ["l", "r"].forEach((k) => { document.getElementById("sbx-tb" + k)?.remove(); tbSide(k); });
       if (!AT.tbWired) {
@@ -5553,7 +5555,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let spent = 0, gains = 0;
     roster.forEach((p) => { const x = S.base[p.player_id]; if (!x) return; spent += Math.max(0, Math.round(x.tp - (+p.tp || 0))); SKL.forEach(([, k], i) => { gains += Math.max(0, Math.round(+p[k] || 0) - x.s[i]); }); });
     const sig = [selP ? selP.player_id : "", c.at, atEv.length, atBatV(), srt, AT.tbDrop ? 1 : 0, tip, JSON.stringify(ptagAll()[team] || {}), JSON.stringify(plan[selP && selP.player_id] || {}), roster.map((p) => p.player_id + p.position + Math.round(+p.tp || 0)).join(","), [...atPins()].join(",")].join("|");
-    if (el.dataset.sig !== sig) {
+    if (el.dataset.sig !== sig && !atSortBusy(el)) {
       el.dataset.sig = sig;
       const lineup = roster.filter((p) => p.position).sort((a, b) => (+a.bats || 99) - (+b.bats || 99)), bench = roster.filter((p) => !p.position);
       const man = (p, n) => { const tp = Math.round(+p.tp || 0), b = S.base[p.player_id], sp = b ? Math.max(0, Math.round(b.tp - (+p.tp || 0))) : 0;
@@ -5666,7 +5668,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
     if (!tbOn) mountSelBug(team, c, roster, S, plan, selP);
     try { mountBatBoard(team, roster, selP); } catch (_) {}
-    if (el.dataset.sig === dsig) return;
+    if (el.dataset.sig === dsig || atSortBusy(el)) return;
     el.dataset.sig = dsig;
     let spent = 0, gains = 0, onPlan = 0, offPlan = 0, planned = 0;
     const tiles = order.map((p) => {
@@ -5747,7 +5749,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.querySelectorAll("[data-atpl]").forEach((b) => (b.onclick = () => { try { localStorage.setItem(AT_PLACE, b.dataset.atpl); } catch (_) {} atRedraw(); }));
     el.querySelectorAll("[data-atview]").forEach((b) => (b.onclick = () => { try { localStorage.setItem(AT_VIEW, b.dataset.atview); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
     el.querySelectorAll("[data-atsort]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const cur = atSort(), want = b.dataset.atsort; const next = cur === want ? (/^s/.test(want) ? "S" + want.slice(1) : "") : want; try { localStorage.setItem(AT_SORT, next); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
-    el.querySelectorAll("[data-atsortsel]").forEach((b) => (b.onchange = () => { try { localStorage.setItem(AT_SORT, b.value); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
+    el.querySelectorAll("[data-atsortsel]").forEach((b) => (b.onchange = () => { try { localStorage.setItem(AT_SORT, b.value); } catch (_) {} try { b.blur(); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
     el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
     el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll())); el.querySelectorAll("[data-atfall]").forEach((b) => (b.onclick = () => atFieldAll()));
   }
