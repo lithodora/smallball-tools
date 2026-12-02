@@ -639,12 +639,21 @@ const CLAN_SEED = [
       { when: 'Dec 2026', text: 'XsT reopens on Clan HQ.' }] },
   { tag: 'No-LiMiT-', name: 'No-LiMiT-', since: '2004', c1: '#7f1d1d', c2: '#f87171', about: 'A forum-era clan that recruited out of OSBC, the Official SmallBall Chat.',
     history: [{ when: '2004', text: 'Recruiting in OSBC; one member later said the recruiter was the reason he joined.' }, { when: 'Dec 2005', text: 'Answers the call in the clan wars thread.' }] },
-  { tag: 'AcA', name: 'AcA', since: '2005', c1: '#1e3a8a', c2: '#93c5fd', about: 'A forum-era clan.', history: [{ when: 'Dec 2005', text: 'Answers the call in the clan wars thread.' }] },
-  { tag: ')TUS(', name: ')TUS(', since: '2005', c1: '#14532d', c2: '#86efac', about: 'A forum-era clan. Its members built classic stadium skins still in the Skin Gallery.',
+  { tag: 'SBD', name: 'SB Devils', since: '2003', c1: '#991b1b', c2: '#fbbf24', about: 'The biggest clan SmallBall has seen: 133 clubs have carried the (SBD) tag since 2003, from 48 owners. They built Devil\'s World, Devil\'s Yard and more classic parks. martin still has two (SBD) clubs awake.',
+    history: [{ when: '2003', text: 'The first (SBD) clubs.' }, { when: '2019', text: 'The last big wave of (SBD) clubs retires.' }] },
+  { tag: 'AcA', name: 'AcA', since: '2003', c1: '#1e3a8a', c2: '#93c5fd', about: 'A forum-era clan: 57 clubs have carried the (AcA) tag since 2003, from 24 owners. quill and SteveCA still have four (AcA) clubs awake.',
+    history: [{ when: '2003', text: 'The first (AcA) clubs.' }, { when: 'Dec 2005', text: 'Answers the call in the clan wars thread.' }] },
+  { tag: ')TUS(', name: 'The Usual Suspects', since: '2005', c1: '#14532d', c2: '#86efac', about: 'The Usual Suspects wrote their tag in reversed brackets, )TUS( or }TUS{. 29 clubs have carried it. Ryan\'s The Usual Suspects TUS is the one still awake; Bird ran the most. Members built classic stadium skins still in the Skin Gallery.',
     history: [{ when: 'Dec 2005', text: 'LXXVII 77 of )TUS( asks if there will ever be another clan wars.' }] },
+  { tag: 'PvT', name: 'PvT', since: '', c1: '#3f3f46', c2: '#d4d4d8', about: 'A classic-era clan: 191 clubs have carried the PvT tag. Dormant today. PvT parks are in the Skin Gallery.', history: [] },
+  { tag: 'JBO', name: 'JBO', since: '2008', c1: '#0f766e', c2: '#99f6e4', about: '49 clubs have carried the *JBO* tag since 2008, from 20 owners. nayrsenyah18 and stubs still have *JBO* clubs awake.',
+    history: [{ when: '2008', text: 'The first *JBO* clubs.' }, { when: '2014', text: 'The last retired *JBO* club.' }] },
+  { tag: 'RIP', name: 'RIP', since: '2003', c1: '#1f2937', c2: '#e5e7eb', about: '13 clubs have carried the (RIP) tag since 2003, from 4 owners. Ripper still has five (RIP) clubs awake.', history: [{ when: '2003', text: 'The first (RIP) clubs.' }] },
+  { tag: 'TsT', name: 'TsT', since: '', c1: '#581c87', c2: '#e9d5ff', about: 'A clan tag still on two awake clubs today.', history: [] },
+  { tag: 'TkO', name: 'TkO', since: '', c1: '#7c2d12', c2: '#fdba74', about: 'A clan tag still on two awake clubs today.', history: [] },
+  { tag: 'DaM', name: 'DaM', since: '2005', c1: '#164e63', c2: '#a5f3fc', about: 'iSo\'s clan. iSo (DaM) posted in the 2005 clan wars thread, kept the loader alive in the 2021 Discord and is back hunting genetic gems in 2026. One DaM club is still awake.', history: [] },
+  { tag: 'THC', name: 'THC', since: '', c1: '#14532d', c2: '#bbf7d0', about: 'A classic-era clan. Dormant today: no THC clubs are awake.', history: [] },
   { tag: 'KSI', name: 'KSI', since: '', c1: '#312e81', c2: '#a5b4fc', about: 'A classic-era clan. Built the KSI Dome and KSI parks in the Skin Gallery.', history: [] },
-  { tag: 'PVT', name: 'PVT', since: '', c1: '#3f3f46', c2: '#d4d4d8', about: 'A classic-era clan with parks in the Skin Gallery.', history: [] },
-  { tag: 'SB Devils', name: 'SB Devils', since: '', c1: '#991b1b', c2: '#fbbf24', about: 'A classic-era clan. Built Devil\'s World, Devil\'s Yard and more classic parks.', history: [] },
 ];
 const clanKV = (env) => env.CLANS || env.LOGOS;
 const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
@@ -714,16 +723,31 @@ function cleanClan(o, old) {
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
   members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
+const CLAN_SEED_V = '2';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
-  if (raw) return JSON.parse(raw);
+  if (raw) { const idx = JSON.parse(raw); return (await kv.get('clans:seedv')) === CLAN_SEED_V ? idx : clanSeedUp(env, idx); }
   const idx = {};   // first visit: build the heritage spots and XsT
   for (const s of CLAN_SEED) {
     const slug = clanSlug(s.tag), c = cleanClan(s, { slug, tag: s.tag, status: s.status || 'heritage', featured: s.featured || '', created: Date.now(), revived: s.status === 'open' ? Date.now() : 0 });
     if (c.status !== 'open') c.members = [];
     await kv.put('clan:' + slug, JSON.stringify(c)); idx[slug] = clanSummary(c);
   }
-  await kv.put('clans:index', JSON.stringify(idx));
+  await kv.put('clans:index', JSON.stringify(idx)); await kv.put('clans:seedv', CLAN_SEED_V);
+  return idx;
+}
+// Adds new heritage spots and refreshes the text of ones still waiting to be claimed. "SB Devils" became SBD (its real tag).
+async function clanSeedUp(env, idx) {
+  const kv = clanKV(env);
+  if (idx.sbdevils && idx.sbdevils.status === 'heritage' && !idx.sbd) { delete idx.sbdevils; await kv.delete('clan:sbdevils'); }
+  for (const s of CLAN_SEED) {
+    const slug = clanSlug(s.tag), cur = idx[slug];
+    if (cur && cur.status !== 'heritage') continue;
+    const old = cur ? (await getClan(env, slug)) || {} : {};
+    const c = cleanClan(s, Object.assign({}, old, { slug, tag: s.tag, status: 'heritage', created: old.created || Date.now() }));
+    c.members = []; await kv.put('clan:' + slug, JSON.stringify(c)); idx[slug] = clanSummary(c);
+  }
+  await kv.put('clans:index', JSON.stringify(idx)); await kv.put('clans:seedv', CLAN_SEED_V);
   return idx;
 }
 async function getClan(env, slug) { const r = await clanKV(env).get('clan:' + slug); return r ? JSON.parse(r) : null; }
