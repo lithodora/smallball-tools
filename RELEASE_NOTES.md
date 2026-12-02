@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- 🎟️ **Hold the Hill 3.66:** the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, the odds, the stake and what it pays, with a bettor search) and the latest winners. `/me` in Discord lists your own open bets.
 - Nothing yet.
 
 ## December 1, 2026 (55) · Club Kit 1.96.1
