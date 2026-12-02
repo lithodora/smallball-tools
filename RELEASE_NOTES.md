@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌙 **Hold the Hill 3.71:** the open-mound clock keeps running overnight. Title shots open to the next spot on schedule, day or night.
+
 - 🖼️ **Favicons:** every website page has its own tab icon: 🥊 Hold the Hill and the Brawl, 🏆 tournaments and bracket pages (🐢 for Slow Pitch, ⛳ for the Scramble), 🧢 Club Kit, 📺 Multiview, 📜 Lore, 🏦 Prize Vault, 🎨 Logo Maker, 🏟️ Skins, and ⚾ for the rest.
 
 - 🏷️ **Club names follow SmallBall:** rename your club on SmallBall and the Hill (hourly, Hold the Hill 3.70) and tournament brackets (Tournament script 3.08) pick up the new name by themselves.
