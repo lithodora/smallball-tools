@@ -78,12 +78,16 @@ const COMMANDS = [
     { type: INT, name: 'bb', description: 'Brawl Bucks into the gang pot (more = more firepower)', required: false, min_value: 1, max_value: 5000 },
     { type: 6, name: 'who', description: 'Who to invite (with do: Invite)', required: false }] },
   { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
+  { name: 'clan', description: '🛡️ Join your clan\'s private channel with its invite code (or leave it)', options: [
+    { type: STR, name: 'code', description: 'Your clan\'s invite code (from your clan leader), like XsT-7KQ2A', required: false, max_length: 20 },
+    { type: STR, name: 'do', description: 'Join (default), leave, or see your clan', required: false, choices: [
+      { name: '🛡️ Join', value: 'join' }, { name: '👋 Leave', value: 'leave' }, { name: '👀 Show my clan', value: 'show' }] }] },
   { name: 'help', description: '❓ How SmallBall Tournament Central works (only you see it)', options: [
     { type: STR, name: 'topic', description: 'What do you want to learn?', required: false, choices: [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
+const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
@@ -218,6 +222,7 @@ export default {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       if (where === 'local') return json({ type: 4, data: helpMsg(((i.data.options || [])[0] || {}).value) });
+      if (where === 'clan') { const o = {}; (i.data.options || []).forEach((x) => { o[x.name] = x.value; }); ctx.waitUntil(clanCommand(env, base, o)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       if (where === 'bracket') { ctx.waitUntil(name === 'challenges' ? challengesReply(base) : bracketReply(base)); return json({ type: 5 }); }   // public: anyone in the channel can tap the link
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
       console.log('cmd', name, JSON.stringify(opts));
@@ -289,7 +294,7 @@ const HELP = {
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
@@ -670,7 +675,7 @@ function linkMember(out, prev, hid) {
 const cleanClubs = (L) => (Array.isArray(L) ? L : []).slice(0, 60).map((c) => ({ id: String((c && c.id) || '').replace(/\D/g, '').slice(0, 9), name: clanTxt(c && c.name, 40) })).filter((c) => c.id);
 // What a clan looks like to the public (no tokens, no left-out clubs); leaders also get each linked member's pick list.
 function publicClan(c, forEditor) {
-  const o = Object.assign({}, c);
+  const o = Object.assign({}, c); delete o.dc;
   o.members = (c.members || []).map((m) => {
     const x = { name: m.name, owner: m.owner, rank: m.rank, clubs: m.clubs || [] };
     if (m.all) { x.linked = m.linked || 1; if (forEditor) { x.pick = m.all.filter((cl) => (m.ex || []).indexOf(cl.id) < 0); x.hid = m.hid || []; } }
@@ -691,7 +696,7 @@ function cleanClan(o, old) {
   }).filter((m) => m.name);
   return {
     slug: old.slug, tag: old.tag, status: old.status || 'open', featured: old.featured || '', created: old.created || Date.now(),
-    revived: old.revived || 0, emblem: old.emblem || 0,
+    revived: old.revived || 0, emblem: old.emblem || 0, dc: old.dc || undefined,
     name: clanTxt(o.name != null ? o.name : old.name, 40) || old.tag,
     since: clanTxt(o.since != null ? o.since : old.since, 12),
     motto: clanTxt(o.motto != null ? o.motto : old.motto, 90),
@@ -708,7 +713,7 @@ function cleanClan(o, old) {
   };
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
-  members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
+  members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
   if (raw) return JSON.parse(raw);
@@ -785,12 +790,14 @@ async function decideApp(env, id, ok, who) {
     const cur = await getClan(env, a.slug);
     if (cur && cur.status === 'open') return { error: cur.tag + ' is already open. Use the admin page to hand it to a new leader.' };
     res = await openClan(env, a);
+    res.invite = await setClanCode(env, a.slug, a.tag);
+    res.discord = await clanDiscord(env, a.slug);
   }
   a.state = ok ? 'approved' : 'rejected'; a.by = who || ''; a.done = Date.now();
   await kv.put('clanapps', JSON.stringify(apps.filter((x) => x.state === 'pending' || Date.now() - (x.done || 0) < 30 * 86400000).slice(-200)));
   return Object.assign({ ok: true, app: a }, res);
 }
-const clanKeyNote = (a, key) => 'Send this to **' + (a.contact || a.leader) + '** (it works like a password; only you can see it here):\n```\n' + key + '\n```\nEdit page: <' + CLAN_SITE + 'edit/?c=' + a.slug + '>';
+const clanKeyNote = (a, key, invite, dsc) => 'Send this to **' + (a.contact || a.leader) + '** (the key works like a password; only you can see it here):\n```\nLeader key: ' + key + (invite ? '\nInvite code: ' + invite : '') + '\n```\nEdit page: <' + CLAN_SITE + 'edit/?c=' + a.slug + '>' + (dsc ? '\n' + dsc : '');
 
 async function clanRoute(req, env, ctx, url) {
   const p = url.pathname, H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -923,22 +930,25 @@ async function clanRoute(req, env, ctx, url) {
     if (o.do === 'newkey') {   // hand a clan to someone (also opens a heritage spot)
       if (!c) return out({ error: 'No clan by that name.' }, 404);
       if (c.status === 'heritage' && !o.leader) return out({ error: 'Add the new leader\'s name to open a heritage clan.' }, 400);
-      if (c.status === 'heritage') return out(Object.assign({ ok: true }, await openClan(env, { slug, tag: c.tag, leader: o.leader, owner: o.owner, clubs: o.clubs || '' })));
+      if (c.status === 'heritage') { const r = await openClan(env, { slug, tag: c.tag, leader: o.leader, owner: o.owner, clubs: o.clubs || '' }); r.invite = await setClanCode(env, slug, c.tag); r.discord = await clanDiscord(env, slug); return out(Object.assign({ ok: true }, r)); }
       const k = newClanKey(slug), keys = (await clanKeys(env, slug)).filter((x) => x.role !== 'leader');
       keys.unshift({ id: 'L' + Date.now().toString(36), h: await sha(k), role: 'leader', label: clanTxt(o.leader, 30) || 'Leader', at: Date.now() });
       await clanKV(env).put('clankeys:' + slug, JSON.stringify(keys));
       return out({ ok: true, key: k });
     }
+    if (o.do === 'discord') { if (!c || c.status !== 'open') return out({ error: 'Only open clans get a channel.' }, 400); return out(Object.assign({ ok: true }, await clanDiscord(env, slug))); }
     if (o.do === 'feature') { if (!c) return out({ error: 'No clan by that name.' }, 404); c.featured = clanTxt(o.label, 30); await putClan(env, c); return out({ ok: true }); }
     if (o.do === 'heritage') {   // add an old clan spot (or put an open clan back to waiting)
       const tag = c ? c.tag : clanTag(o.tag), s = clanSlug(tag);
       if (s.length < 2) return out({ error: 'Which tag?' }, 400);
       const n = cleanClan({ name: o.name || (c ? undefined : tag), since: o.since, about: o.about, c1: o.c1, c2: o.c2, members: [] }, c || { slug: s, tag, created: Date.now() });
+      await clanDiscordDrop(env, c); n.dc = undefined;
       n.status = 'heritage'; n.members = []; await putClan(env, n); await clanKV(env).delete('clankeys:' + s); await setClanCode(env, s, '', true);
       return out({ ok: true, clan: n });
     }
     if (o.do === 'remove') {
       if (!c) return out({ error: 'No clan by that name.' }, 404);
+      await clanDiscordDrop(env, c);
       const kv = clanKV(env), idx = await clanIndex(env); delete idx[slug];
       await kv.put('clans:index', JSON.stringify(idx)); await kv.delete('clan:' + slug); await kv.delete('clankeys:' + slug); await kv.delete('clanimg:' + slug);
       await clanOwnersSet(env, slug, []); await setClanCode(env, slug, '', true);
@@ -947,6 +957,79 @@ async function clanRoute(req, env, ctx, url) {
     return out({ error: 'Unknown admin action.' }, 400);
   }
   return out({ error: 'Not found' }, 404);
+}
+
+// 🏠 A clan's private Discord channel: a role in the clan's trim color and a channel under the 🛡️ Clans category that
+// only that role (plus the bot and server admins) can see. Made when a clan is approved or opened; members unlock it
+// with /clan code:<invite code>. Needs the bot to have Manage Roles + Manage Channels. Returns { ok, note }.
+const DSC_VIEW = 1024n, DSC_SEND = 2048n, DSC_HIST = 65536n, DSC_LINKS = 16384n, DSC_FILES = 32768n, DSC_REACT = 64n, DSC_THREAD = 34359738368n;
+async function dsc(env, method, path, body) {
+  const r = await fetch(API + path, { method, headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+  if (!r.ok) { const e = new Error((j && j.message) || ('Discord said ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+async function clanDiscord(env, slug) {
+  if (!env.BOT_TOKEN || !env.GUILD_ID) return { ok: false, note: 'No Discord channel: the bot has no server set up.' };
+  const c = await getClan(env, slug); if (!c || c.status !== 'open') return { ok: false, note: 'No Discord channel: the clan isn\'t open.' };
+  const g = env.GUILD_ID, dc = Object.assign({}, c.dc || {});
+  try {
+    const color = parseInt(String(c.c2 || '#facc15').slice(1), 16) || 0xfacc15;
+    if (dc.role) { try { await dsc(env, 'PATCH', '/guilds/' + g + '/roles/' + dc.role, { name: c.tag, color }); } catch (e) { if (e.status === 404) dc.role = ''; else throw e; } }
+    if (!dc.role) dc.role = (await dsc(env, 'POST', '/guilds/' + g + '/roles', { name: c.tag, color, hoist: false, mentionable: false, permissions: '0' })).id;
+    const me = (await dsc(env, 'GET', '/users/@me')).id;   // the bot's own user, so it can still post in the private channel
+    const chans = await dsc(env, 'GET', '/guilds/' + g + '/channels');
+    let cat = chans.find((x) => x.type === 4 && /clans/i.test(x.name || ''));
+    if (!cat) cat = await dsc(env, 'POST', '/guilds/' + g + '/channels', { name: '🛡️ Clans', type: 4, permission_overwrites: [{ id: g, type: 0, deny: String(DSC_VIEW) }, { id: me, type: 1, allow: String(DSC_VIEW | DSC_SEND) }] });
+    const allow = String(DSC_VIEW | DSC_SEND | DSC_HIST | DSC_LINKS | DSC_FILES | DSC_REACT | DSC_THREAD);
+    const over = [{ id: g, type: 0, deny: String(DSC_VIEW) }, { id: dc.role, type: 0, allow }, { id: me, type: 1, allow: String(DSC_VIEW | DSC_SEND | DSC_HIST) }];
+    const name = (String(c.tag).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || c.slug).slice(0, 40);
+    const topic = '[' + c.tag + '] clan channel · page: ' + CLAN_SITE + 'clan/?c=' + c.slug;
+    let made = false;
+    if (dc.channel && chans.some((x) => x.id === dc.channel)) await dsc(env, 'PATCH', '/channels/' + dc.channel, { parent_id: cat.id, permission_overwrites: over });
+    else { dc.channel = (await dsc(env, 'POST', '/guilds/' + g + '/channels', { name, type: 0, parent_id: cat.id, topic, permission_overwrites: over })).id; made = true; }
+    c.dc = dc; await putClan(env, c);
+    if (made) await dsc(env, 'POST', '/channels/' + dc.channel + '/messages', { content: '## 🛡️ Welcome to [' + c.tag + ']\nThis channel is only for ' + c.tag + ' (and the server admins). Clanmates get in with `/clan code:<your invite code>`; leaders find the code on their [edit page](<' + CLAN_SITE + 'edit/?c=' + c.slug + '>).\nClan page: <' + CLAN_SITE + 'clan/?c=' + c.slug + '>', allowed_mentions: { parse: [] } }).catch(() => {});
+    return { ok: true, note: '🏠 Private channel <#' + dc.channel + '> and role **' + c.tag + '** are ready. Members get in with `/clan code:<invite code>`.' };
+  } catch (e) {
+    if (Object.keys(dc).length) { c.dc = dc; await putClan(env, c).catch(() => {}); }
+    return { ok: false, note: '⚠️ Couldn\'t make the Discord channel (' + e.message + '). Give the bot **Manage Roles** and **Manage Channels**, then press 🏠 on the Clan HQ admin page.' };
+  }
+}
+async function clanDiscordDrop(env, c) {   // the clan closed: its role goes (the channel stays for admins to delete or keep)
+  if (!c || !c.dc || !c.dc.role || !env.BOT_TOKEN || !env.GUILD_ID) return;
+  await dsc(env, 'DELETE', '/guilds/' + env.GUILD_ID + '/roles/' + c.dc.role).catch(() => {});
+  try { const m = await clanDiscMap(env); Object.keys(m).forEach((k) => { if (m[k] === c.slug) delete m[k]; }); await clanKV(env).put('clandisc', JSON.stringify(m)); } catch (e) { }
+}
+async function clanDiscMap(env) { try { return JSON.parse((await clanKV(env).get('clandisc')) || '{}'); } catch (e) { return {}; } }
+// /clan: join with an invite code (gives the clan's role, so its channel shows up), leave, or show.
+async function clanCommand(env, base, o) {
+  const say = (t) => patch(base, t);
+  if (!clanKV(env)) return say('Clan HQ storage isn\'t connected to the bot yet.');
+  const uid = base.user.id, map = await clanDiscMap(env), cur = map[uid], act = o.do || (o.code ? 'join' : 'show');
+  const g = env.GUILD_ID;
+  if (act === 'show') {
+    const c = cur && (await getClan(env, cur));
+    return say(c ? '🛡️ You\'re in **[' + c.tag + ']**' + (c.dc && c.dc.channel ? ' · <#' + c.dc.channel + '>' : '') + ' · <' + CLAN_SITE + 'clan/?c=' + c.slug + '>' : 'You\'re not in a clan channel. Ask your clan leader for the invite code, then `/clan code:<code>`.\nAll clans: <' + CLAN_SITE + '>');
+  }
+  if (act === 'leave') {
+    if (!cur) return say('You\'re not in a clan channel.');
+    const c = await getClan(env, cur);
+    if (c && c.dc && c.dc.role) await dsc(env, 'DELETE', '/guilds/' + g + '/members/' + uid + '/roles/' + c.dc.role).catch(() => {});
+    delete map[uid]; await clanKV(env).put('clandisc', JSON.stringify(map));
+    return say('👋 You left **[' + ((c && c.tag) || cur) + ']**\'s channel.');
+  }
+  let codes = {}; try { codes = JSON.parse((await clanKV(env).get('clancodes')) || '{}'); } catch (e) { codes = {}; }
+  const slug = codes[String(o.code || '').trim().toUpperCase().replace(/\s+/g, '')];
+  if (!slug) return say('That invite code doesn\'t work. Ask your clan leader for the current one.');
+  if (cur && cur !== slug) { const oc = await getClan(env, cur); return say('You\'re in **[' + ((oc && oc.tag) || cur) + ']**\'s channel. Leave it first: `/clan do:Leave`.'); }
+  let c = await getClan(env, slug);
+  if (!c || c.status !== 'open') return say('That clan isn\'t open.');
+  if (!c.dc || !c.dc.role) { const r = await clanDiscord(env, slug); if (!r.ok) return say(r.note); c = await getClan(env, slug); }
+  try { await dsc(env, 'PUT', '/guilds/' + g + '/members/' + uid + '/roles/' + c.dc.role); }
+  catch (e) { return say('⚠️ Couldn\'t give you the ' + c.tag + ' role (' + e.message + '). Tell a server admin: the bot needs Manage Roles, and its role must sit above the clan roles.'); }
+  map[uid] = slug; await clanKV(env).put('clandisc', JSON.stringify(map));
+  return say('🛡️ Welcome to **[' + c.tag + ']**! Your clan channel: <#' + c.dc.channel + '>\n-# Owners: join on Clan HQ too, from the Club Kit (⚙ → 🛡️ Clan, same code), so your clubs show on the clan page.');
 }
 
 // ✅ / ✖️ on a clan application post. Admins only; the leader key comes back privately.
@@ -961,5 +1044,5 @@ async function clanButton(i, env, id) {
   const e = ((i.message && i.message.embeds) || [])[0] || {};
   await fetch(`${API}/channels/${i.channel_id}/messages/${i.message.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN },
     body: JSON.stringify({ embeds: [Object.assign({}, e, { color: act === 'clan_ok' ? 0x16a34a : 0x64748b, footer: { text: (act === 'clan_ok' ? '✅ Approved by ' : '✖️ Rejected by ') + who } })], components: [] }) }).catch(() => {});
-  return say(act === 'clan_ok' ? '✅ **[' + r.app.tag + ']** is open: <' + CLAN_SITE + 'clan/?c=' + r.app.slug + '>\n' + clanKeyNote(r.app, r.key) : '✖️ Rejected [' + r.app.tag + '].');
+  return say(act === 'clan_ok' ? '✅ **[' + r.app.tag + ']** is open: <' + CLAN_SITE + 'clan/?c=' + r.app.slug + '>\n' + clanKeyNote(r.app, r.key, r.invite, r.discord && r.discord.note) : '✖️ Rejected [' + r.app.tag + '].');
 }
