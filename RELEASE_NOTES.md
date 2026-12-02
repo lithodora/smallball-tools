@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🛡️ **TkO is now the SmallBall Syndicate [SBS]** on Clan HQ (Jwizz's clan), in purple and gold pinstripes. Shows up once the Discord bot (`worker.js`) is pasted.
+
 - 🏛️ **20 more old clans on Clan HQ**, found by scanning every club name on SmallBall for clan tags: aSi, aSBa, CoC, ASC, SaM, UcA, PVTM, BYSB, DnDaM, KD, AoA, DtW, MOB (likely the Chicago Mob), DmI, WnL, TsP, GsM, SHG, JMM and KCMB. Each is ready to claim, and the Club Kit's claim card offers them to owners whose clubs carry the tag. Shows up once the Discord bot (`worker.js`) is pasted.
 
 - 🏛️ **More heritage clans on Clan HQ:** SBD (the SB Devils, 133 clubs since 2003), JBO, RIP, TsT, TkO, DaM and THC join the wall, found by searching every club name for clan tags. AcA, )TUS( and PvT get their club counts. Shows up once the Discord bot (`worker.js`) is pasted.

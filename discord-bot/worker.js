@@ -650,7 +650,8 @@ const CLAN_SEED = [
     history: [{ when: '2008', text: 'The first *JBO* clubs.' }, { when: '2014', text: 'The last retired *JBO* club.' }] },
   { tag: 'RIP', name: 'RIP', since: '2003', c1: '#1f2937', c2: '#e5e7eb', about: '13 clubs have carried the (RIP) tag since 2003, from 4 owners. Ripper still has five (RIP) clubs awake.', history: [{ when: '2003', text: 'The first (RIP) clubs.' }] },
   { tag: 'TsT', name: 'TsT', since: '', c1: '#581c87', c2: '#e9d5ff', about: 'A clan tag still on two awake clubs today.', history: [] },
-  { tag: 'TkO', name: 'TkO', since: '', c1: '#7c2d12', c2: '#fdba74', about: 'A clan tag still on two awake clubs today.', history: [] },
+  { tag: 'SBS', name: 'SmallBall Syndicate', was: 'TkO', since: '', c1: '#5b1a5e', c2: '#e3b341', style: 'pinstripe', about: 'Jwizz\'s clan. It started as TkO (9 clubs from 5 owners carried the TkO tag) and is now the SmallBall Syndicate.',
+    history: [{ when: 'Dec 2026', text: 'TkO, started by Jwizz, becomes the SmallBall Syndicate [SBS].' }] },
   { tag: 'DaM', name: 'DaM', since: '2005', c1: '#164e63', c2: '#a5f3fc', about: 'iSo\'s clan. iSo (DaM) posted in the 2005 clan wars thread, kept the loader alive in the 2021 Discord and is back hunting genetic gems in 2026. One DaM club is still awake.', history: [] },
   { tag: 'THC', name: 'THC', since: '', c1: '#14532d', c2: '#bbf7d0', about: 'A classic-era clan. Dormant today: no THC clubs are awake.', history: [] },
   { tag: 'KSI', name: 'KSI', since: '', c1: '#312e81', c2: '#a5b4fc', about: 'A classic-era clan. Built the KSI Dome and KSI parks in the Skin Gallery.', history: [] },
@@ -743,7 +744,7 @@ function cleanClan(o, old) {
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
   members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
-const CLAN_SEED_V = '3';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
+const CLAN_SEED_V = '4';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
   if (raw) { const idx = JSON.parse(raw); return (await kv.get('clans:seedv')) === CLAN_SEED_V ? idx : clanSeedUp(env, idx); }
@@ -761,7 +762,9 @@ async function clanSeedUp(env, idx) {
   const kv = clanKV(env);
   if (idx.sbdevils && idx.sbdevils.status === 'heritage' && !idx.sbd) { delete idx.sbdevils; await kv.delete('clan:sbdevils'); }
   for (const s of CLAN_SEED) {
-    const slug = clanSlug(s.tag), cur = idx[slug];
+    const slug = clanSlug(s.tag);
+    if (s.was) { const ws = clanSlug(s.was); if (idx[ws] && idx[ws].status === 'heritage' && !idx[slug]) { delete idx[ws]; await kv.delete('clan:' + ws); } }   // a renamed clan (TkO → SBS)
+    const cur = idx[slug];
     if (cur && cur.status !== 'heritage') continue;
     const old = cur ? (await getClan(env, slug)) || {} : {};
     const c = cleanClan(s, Object.assign({}, old, { slug, tag: s.tag, status: 'heritage', created: old.created || Date.now() }));
