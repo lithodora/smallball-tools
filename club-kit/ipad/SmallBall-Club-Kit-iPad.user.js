@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.101.0
+// @version      1.101.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,10 +124,10 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.101.0";   // filled in by the build
+  const KIT_VERSION = "1.101.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
-  const MAX_DEFAULT = 4, MAX_TABS = 12;
+  const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
   // The game player (/training?watch=) is its own page without SmallBall's club picker, so the kit keeps the last
   // list of your clubs it saw on the main site and uses that there.
   const OWN_CACHE = "sbx-own-clubs";
@@ -1987,7 +1987,7 @@ const SBX_TABLET = true;
       return attach ? `<span class="sbx-tabc" data-club="${id}">${btn}<span class="sbx-tabbody"></span></span>` : btn;
     }).join("");
     bar.insertAdjacentHTML("beforeend", `<button type="button" class="gear" title="Club Kit settings: your clubs and which features are on">⚙</button>`);
-    // up to 12 clubs: 3 to a row for six or fewer, then 4, 5 or 6 to a row, so 12 still fit in two rows
+    // any number of clubs: 3 to a row for six or fewer, then 4, 5 or 6 to a row, and more rows past 12
     bar.style.setProperty("--sbx-tcols", String(want.length <= 6 ? 3 : want.length <= 8 ? 4 : want.length <= 10 ? 5 : 6)); bar.classList.toggle("many", want.length > 6);
     // 📱 Phone: the club tabs fold away behind one "🧢 Clubs" button (remembered in this browser)
     if (MOBILE && on("tabs") && !document.getElementById("sbx-mdock")) {
@@ -2375,7 +2375,7 @@ const SBX_TABLET = true;
     const opts = match("alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
       '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
-    const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (up to 12), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
+    const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (as many as you like), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
     const radio = !MOBILE && !TABLET && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
@@ -2456,6 +2456,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.101.1", d: "Dec 2", items: ["🧢 <b>No limit on the tab bar:</b> pick as many clubs as you like in ⚙ → My clubs (it was 12). Past 12 the bar just adds rows, 6 across."], mob: [] },
     { v: "1.101.0", d: "Dec 2", items: ["🚫 <b>No-hitters and 🏆 perfect games:</b> every one since the relaunch (45 so far, 6 perfect). A new SmallCast slide shows the latest; the whole history, with each pitcher moving in his club's colors, both clubs and their owners, is under 🏅 Honors in the Season page's League center (filters: Perfect games, Good matches, My clubs); and pitchers and clubs who threw one get a 🏆 / 🚫 trophy in the Squad, on the Player leaders board and under the club's name. The Player leaders robot keeps the list up to date. Switch: 🚫 No-hitters."], mob: ["🚫 No-hitters and 🏆 perfect games: every one since the relaunch, a SmallCast slide with the latest, the full list under 🏅 Honors in the League center, and trophies for the pitchers and clubs who threw them."] },
     { v: "1.100.13", d: "Dec 2", items: ["🧮 <b>Fixed: club page game summary stopped short.</b> It quit reading at the first exhibition game (those have no season number), so it could count only part of the season, e.g. 20–18 good matches when the club was really 45–45. It now reads the whole season and matches SmallBall's BigLeague table and the 🎯 ProLeague line."], mob: ["🧮 Fixed: club page game summary stopped short. It quit reading at the first exhibition game (those have no season number), so it could count only part of the season, e.g. 20–18 good matches when the club was really 45–45. It now reads the whole season and matches SmallBall's BigLeague table and the 🎯 ProLeague line."] },
     { v: "1.100.12", d: "Dec 1", items: ["↕ The <b>sort</b> list on the Trainer Board and the dock is bigger and stays open while you pick (it kept closing when the board refreshed)."] },
