@@ -19,7 +19,7 @@ const WORK = arg("work", ".players-work.json");
 const OUT = arg("out", "docs/players/leaders.json");
 const MAX = Number(arg("max", 700));        // box scores per run
 const PAUSE = Number(arg("pause", 350));     // ms between box scores
-const COOKIE = process.env.SB_COOKIE || "";
+const COOKIE = (process.env.SB_COOKIE || "").trim().replace(/^cookie:\s*/i, "");   // "name=value; …" (a leading "cookie:" is fine)
 const TOP = 25;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -102,7 +102,7 @@ function leaders(W) {
 }
 
 async function main() {
-  const meta = await getJSON("/season", false), season = meta.season;
+  const meta = await getJSON("/season", true), season = meta.season;
   let W = null; try { W = JSON.parse(fs.readFileSync(WORK, "utf8")); } catch (_) {}
   if (!W || W.season_id !== season.season_id) {
     if (W && W.games && fs.existsSync(path.dirname(OUT))) { try { fs.writeFileSync(path.join(path.dirname(OUT), "season-" + W.season_id + ".json"), JSON.stringify(leaders(W))); } catch (_) {} }
