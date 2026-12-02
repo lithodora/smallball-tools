@@ -1964,7 +1964,7 @@
   let cur = null;   // { key, id, f }
   const nameOf = (sel) => ((document.querySelector(sel) || {}).textContent || "").trim();
   async function follow() {
-    const pl = document.getElementById("playlog"); if (!pl) { if (cur) drop(); return; }
+    const pl = gameLog(); if (!pl) { if (cur) drop(); return; }
     const wid = Number(new URLSearchParams(location.search).get("watch")) || 0;
     const a = nameOf("#name-a"), h = nameOf("#name-b");
     const key = wid ? "g" + wid : a && h ? "n" + a + "|" + h : "";
@@ -1991,7 +1991,13 @@
   // What's on: "game" (play-by-play), "net" (league programming) or "" (Game Day, standing by off a game's page).
   const gamePage = () => location.pathname === "/training" && /[?&](watch|game)=\d+/.test(location.search);
   const trainerPage = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
-  const CTX = () => (cur || gamePage() || document.getElementById("playlog") ? "game" : trainerPage() ? "training" : "browse");
+  // The trainer is the same page as the game player, so it carries a hidden, empty #playlog (and placeholder team
+  // names, "Cardinals" and "Mariners"). Only a game page, or a play log that's actually on screen, is a game.
+  function gameLog() {
+    const pl = document.getElementById("playlog"); if (!pl) return null;
+    return gamePage() || (!trainerPage() && pl.getClientRects().length) ? pl : null;
+  }
+  const CTX = () => (cur || gamePage() || gameLog() ? "game" : trainerPage() ? "training" : "browse");
   const catOn = (k) => !R.cats || R.cats[k] !== false;
   const gameOver = () => { const b = cur && BS[cur.id]; return !!(b && b.final && Date.now() - (b.finalAt || 0) > 45000); };
   function prog() {
@@ -2037,6 +2043,12 @@
     mineL: ["You can't win 'em all. You can try, though.", "We'll get 'em next time, Mack.", "Shake it off. There's always another game in SmallBall."],
     hill: ["The Hill's a tough place to live, Mack. Ask anybody who's been knocked off it.", "King of the Hill. I'd settle for king of the snack bar.", "Everybody wants a piece of the top of the Hill."],
     tour: ["Tournament baseball, Mack. Everybody's a little more nervous.", "Bring your best club, folks. And a sandwich."],
+    cagehr: ["Get out the measuring tape!", "That one's going to need a search party.", "Somebody tell the neighbors to duck.", "Batting practice, game day, doesn't matter. Gone is gone."],
+    cagehard: ["Hit the snot out of that one.", "Listen to that bat, folks.", "That's a frozen rope.", "He squared that one up."],
+    cagelong: ["Longest ball of the practice so far.", "That's the new mark for the day, folks.", "Nobody's hit one further today."],
+    tpgood: ["That's a good rate of return, Mack. My bank should be so lucky.", "Points for the pie. That's efficient training."],
+    tpslow: ["TP goes out, points come back. Slowly. Like my retirement account.", "Patience, folks. The pie pays off eventually."],
+    tpdry: ["Somebody get those men a nap and a sandwich.", "Rest area's going to be crowded, Mack.", "Out of gas. Happens to the best of us. Happens to me by lunch."],
     train: ["Hard work pays off, Mack. That's what they tell me. I've never checked.", "That's the kind of session a trainer dreams about.", "Every point counts. Ask anybody stuck one point short of a star.", "Somebody's been doing their homework on the practice field."],
     stand: ["Standings don't lie, Mack. They exaggerate a little, but they don't lie.", "It's a long season. Unless it's almost over. Then it's a short season."],
   };
@@ -2316,6 +2328,19 @@
         add(`trs:${Math.floor(Date.now() / (12 * 60000))}`, "training", 50, [["p", `Training report from the practice field: ${num(NET.trSum)} skill points so far this session${club ? ` for the ${club}` : ""}${bn ? `, led by ${bn} with ${num(best.n)}` : ""}.`]]);
       }
     }
+    // 🏋️ the session on the trainer (the Asst. Trainer's numbers): TP spent for skill gained, and who's run dry
+    const Se = ctx === "training" && catOn("training") && d.sess;
+    if (Se && Se.spent >= 10) {
+      const club = nm2(Se.name || clubName(Se.team, "")), per = Se.gains ? Se.spent / Se.gains : 0;
+      add(`tps:${Se.team}:${Se.at}:${Math.floor(Se.spent / 50)}`, "training", 60, [["p", pickFresh("tps", [
+        `Training report on the ${club}: ${num(Se.spent)} TP spent this session, for ${num(Se.gains)} skill point${Se.gains === 1 ? "" : "s"}. ${num(Se.left)} TP left in the tank.`,
+        `Let's check the ledger at the practice field. The ${club} have put ${num(Se.spent)} TP to work and picked up ${num(Se.gains)} skill point${Se.gains === 1 ? "" : "s"}, with ${num(Se.left)} TP still to spend.`])],
+        ["c", per && per < 2.5 ? pickFresh("tpg", REACT.tpgood) : pickFresh("tpb", REACT.tpslow), 0.5]]);
+    }
+    if (Se && Se.dry && Se.dry.length >= 2) {
+      const ns = Se.dry.map((n) => String(n).replace(/\*+|\(P\)/g, "").trim().split(/\s+/).pop()).filter(Boolean).slice(0, 3);
+      if (ns.length >= 2) add(`tpd:${Se.team}:${Se.at}:${ns.join(",")}`, "training", 58, [["p", `Running on empty out there: ${ns.slice(0, -1).join(", ")} and ${ns[ns.length - 1]} are about out of TP.`], ["c", pickFresh("tpdc", REACT.tpdry), 0.5]]);
+    }
     return out;
   }
   // The best story right now: what matters most to you, fresh, and not the same kind of thing twice running.
@@ -2381,6 +2406,55 @@
     if (now - NET.lastId > C.id) return stationId();
     if (catOn("talk") && R.quips !== "off" && now - NET.lastTalk > C.talk && now - NET.lastStory > C.gap * 2) return netTalk();
   }, 1000);
+  // 🏏 The batting cage, live on the trainer: who steps in, the big hits, home runs and the longest ball of the practice.
+  // It reads the kit's own batting stats (sessionStorage "sbx-bat", kept by trainer-bridge.js; ⚙ "batstats"), so it
+  // only watches. The first read after the radio comes on is the starting point: nothing already hit is called.
+  const CAGE = { v: -1, club: "", men: null, box: "", long: 0, upAt: 0, hardAt: 0 };
+  const sur = (n) => String(n || "").replace(/\*+|\(P\)/g, "").trim().split(/\s+/).pop();
+  const ft = (n) => num(Math.round(n)) + " feet";
+  setInterval(() => {
+    const live = R.on && !prep && talking() && CTX() === "training" && prog() === "net" && catOn("training") && NET.started;
+    if (!live) { CAGE.men = null; CAGE.v = -1; return; }   // a fresh starting point when coverage comes back
+    let o = null; try { o = JSON.parse(sessionStorage.getItem("sbx-bat") || "null"); } catch (_) {}
+    if (!o || !o.men || +o.v === CAGE.v) return;
+    const prev = CAGE.club === String(o.club) ? CAGE.men : null;
+    CAGE.v = +o.v; CAGE.club = String(o.club); CAGE.men = JSON.parse(JSON.stringify(o.men));
+    const longest = Math.max(0, ...Object.values(o.men).map((x) => +x.long || 0));
+    if (!prev) { CAGE.box = String(o.box || ""); CAGE.long = longest; return; }   // the starting point
+    const now = Date.now(), C = CAD[R.air] || CAD.steady, quiet = !speaking && !RQ.length && now - lastSpoke > C.gap / 2;
+    const so = { maxAge: 15000, news: true };
+    for (const [pid, x] of Object.entries(o.men)) {
+      const p = prev[pid] || { hr: 0, hard: 0, long: 0, fair: 0, sw: 0 }, n = sur(x.n); if (!n) continue;
+      if ((+x.hr || 0) > (+p.hr || 0)) {
+        say("p", pickFresh("cgh", [`${n} gets all of it... and that ball is gone! A home run in the cage${x.last ? `, ${ft(x.last)}` : ""}.`, `Swing and a long drive by ${n}... see ya! Home run${x.last ? `, about ${ft(x.last)}` : ""}.`, `${n} launches one deep... and it's out of here! That's ${x.hr === 1 ? "his first homer" : `homer number ${num(x.hr)}`} of the practice.`]), 3, so);
+        if (quipOdds() && Math.random() < 0.6) say("c", pickFresh("cghc", REACT.cagehr), 2, so);
+        if (x.long > CAGE.long) CAGE.long = x.long;
+        continue;
+      }
+      if ((+x.long || 0) > CAGE.long && x.long >= 200 && x.long === x.last) {
+        CAGE.long = x.long;
+        if (quiet || now - CAGE.hardAt > 30000) { CAGE.hardAt = now; say("p", pickFresh("cgl", [`${n} drives one ${ft(x.long)}.`, `A long fly ball from ${n}, ${ft(x.long)}.`]), 2, so); say("c", pickFresh("cglc", REACT.cagelong), 2, so); }
+        continue;
+      }
+      if ((+x.hard || 0) > (+p.hard || 0) && quiet && now - CAGE.hardAt > 45000 && Math.random() < 0.5) {
+        CAGE.hardAt = now;
+        say("p", pickFresh("cgd", [`Hard contact from ${n}${x.last && x.at > now - 8000 ? `, ${ft(x.last)}` : ""}.`, `${n} rips one${x.last && x.at > now - 8000 ? ` out to ${ft(x.last)}` : ""}.`]), 1, so);
+        if (quipOdds() && Math.random() < 0.4) say("c", pickFresh("cgdc", REACT.cagehard), 1, so);
+      }
+    }
+    // who steps in: now and then, with his line for the practice once he has one
+    const box = String(o.box || "");
+    if (box && box !== CAGE.box) {
+      CAGE.box = box;
+      const x = o.men[box], n = x && sur(x.n);
+      if (n && quiet && now - CAGE.upAt > C.story / 3) {
+        CAGE.upAt = now;
+        const avg = x.sw >= 5 ? (x.fair / x.sw).toFixed(3).replace(/^0/, "") : "";
+        say("p", avg ? pickFresh("cgu", [`Now stepping into the cage, ${n}. He's hitting ${avg} this practice${x.long ? `, long ball ${ft(x.long)}` : ""}.`, `Here's ${n} at the plate. ${avg} so far today${x.hr ? `, with ${num(x.hr)} home run${x.hr === 1 ? "" : "s"}` : ""}.`])
+          : pickFresh("cgu0", [`${n} grabs a bat and steps in.`, `Next up in the cage, ${n}.`, `Here comes ${n} to take his cuts.`]), 1, so);
+      }
+    }
+  }, 1500);
   // 🌎 A quick trip around the league at a half-inning break (Automatic only): out, one story (two on Active), and back.
   // (It waits for the booth to finish the half-inning's wrap-up, and is dropped if the next play comes first.)
   setInterval(() => {

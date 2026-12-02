@@ -13,11 +13,9 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.95.1)
 
-- Nothing yet.
-
-
-
+- 📻 **SmallBall Radio talks about your training:** on the trainer, Mack and Dewey were calling a "Cardinals at Mariners" game that wasn't happening. Now they do the training show: who steps into the cage (with his average this practice), home runs and the longest ball of the day, how much TP you've spent for how many skill points, and which men are running out of TP, with scores and league news in between. (Club Kit 1.95.0)
 
 ## December 1, 2026 (52) · Club Kit 1.94.0
 - ⭐ **Player of the game:** SmallBall names one when a game ends (most hits; ties go to the winners) but doesn't keep it. The kit now shows him on SmallCast at the final, in every box score and its Discord copy, under each final in Scores that matter, and in your Squad: a ⭐ count by each man this season and a strip with your top five. (Club Kit 1.94.0)
