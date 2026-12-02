@@ -18,7 +18,9 @@
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp", "sbx-keepall"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
+  // ⚙️ Trainer Options (Slip, Dec 2): set-and-forget switches as toggle rows with a one-line note, in two groups.
+  const KIT_SUB = { "sbx-keepp": "A no-TP pitcher keeps throwing batting practice", "sbx-keepall": "Nobody walks off when TP runs out", "sbx-bumprest": "The man you swap out goes to rest", "sbx-bgtrain": "Keeps training when you switch tabs", "sbx-nochase": "Batted balls go back to the pitcher" };
   function kitBar() {
     const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement;
     if (!row || !row.parentElement) return null;
@@ -31,7 +33,16 @@
         "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}" +
         "#sbx-trnkit .sbx-kopt{position:relative;display:inline-flex}#sbx-trnkit .sbx-kopt[hidden]{display:none!important}" +
         "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:fixed;top:0;left:0;z-index:2147483600;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
-        "#sbx-trnkit .sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}#sbx-trnkit .sbx-koptpanel>i{color:#cbd5e1;opacity:.8;padding:0 2px 2px}";
+        "#sbx-trnkit .sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}#sbx-trnkit .sbx-koptpanel>i{color:#cbd5e1;opacity:.8;padding:0 2px 2px}" +
+        "#sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel)>i{display:none}#sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel){padding:2px 3px;background:transparent}#sbx-trnkit .sbx-kopt{margin-left:auto}" +
+        "#sbx-trnkit .sbx-koptpanel{min-width:270px!important;max-width:320px;gap:2px!important;padding:8px!important}" +
+        "#sbx-trnkit .sbx-koptpanel>b{font:900 10px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;padding:8px 6px 4px}" +
+        "#sbx-trnkit .sbx-koptpanel>button{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal!important;padding:7px 52px 7px 10px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#f1f5f9!important;text-transform:none!important;font:800 12.5px/1.2 system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer}" +
+        "#sbx-trnkit .sbx-koptpanel>button:hover{background:rgba(148,163,184,.14)!important}" +
+        "#sbx-trnkit .sbx-koptpanel>button::after{content:attr(data-sub);font:600 10.5px/1.25 system-ui,sans-serif;color:#94a3b8}" +
+        "#sbx-trnkit .sbx-koptpanel>button::before{content:\"\";position:absolute;right:10px;top:50%;width:32px;height:18px;margin-top:-9px;border-radius:9px;background:radial-gradient(circle at 9px 50%,#fff 6px,transparent 6.5px),#475569}" +
+        "#sbx-trnkit .sbx-koptpanel>button[aria-pressed=true]::before{background:radial-gradient(circle at 23px 50%,#fff 6px,transparent 6.5px),#22c55e}" +
+        "@keyframes sbxFunGlow{0%,100%{box-shadow:0 0 0 rgba(250,204,21,0)}40%{box-shadow:0 0 14px 4px rgba(250,204,21,.85),0 0 28px 8px rgba(168,85,247,.45)}}#sbx-fun.sbx-glow{animation:sbxFunGlow 2.4s ease-in-out}";
       document.head.appendChild(st);
     }
     let bar = document.getElementById("sbx-trnkit");
@@ -43,11 +54,12 @@
         if (name !== "Options") { bar.appendChild(g); continue; }
         // ⚙️ Options: a button that opens a small menu holding the option buttons (each still red when on)
         const w = document.createElement("span"); w.className = "sbx-kopt"; w.hidden = true;
-        const t = document.createElement("button"); t.type = "button"; t.className = "sbx-koptbtn"; t.setAttribute("aria-pressed", "false"); t.textContent = "⚙️ Options ▾";
+        const t = document.createElement("button"); t.type = "button"; t.className = "sbx-koptbtn"; t.setAttribute("aria-pressed", "false"); t.textContent = "⚙️ Trainer Options ▾";
         // fixed + placed under the button on open, so the trainer (stage, Trainer Board) can't cover it (Slip, Dec 2)
         const at = () => { const r = t.getBoundingClientRect(), pw = Math.max(210, g.offsetWidth || 210); g.style.top = Math.round(r.bottom + 4) + "px"; g.style.left = Math.round(Math.max(4, Math.min(innerWidth - pw - 4, r.right - pw))) + "px"; };
         t.addEventListener("click", (e) => { e.stopPropagation(); w.classList.toggle("open"); if (w.classList.contains("open")) at(); });
         addEventListener("scroll", () => { if (w.classList.contains("open")) at(); }, true); addEventListener("resize", () => { if (w.classList.contains("open")) at(); });
+        for (const [id, txt] of [["sbx-oh-fort", "🏰 Hold the Fort"], ["sbx-oh-ball", "⚾ The Ball"]]) { const h = document.createElement("b"); h.id = id; h.textContent = txt; g.appendChild(h); }
         g.classList.add("sbx-koptpanel"); w.appendChild(t); w.appendChild(g); bar.appendChild(w);
         document.addEventListener("click", (e) => { if (w.classList.contains("open") && !w.contains(e.target)) w.classList.remove("open"); }, true);
       }
@@ -55,6 +67,7 @@
     if (row.nextElementSibling !== bar) row.insertAdjacentElement("afterend", bar);
     return bar;
   }
+  (function funGlow() { setTimeout(() => { try { const f = document.getElementById("sbx-fun"); if (f && f.getAttribute("aria-pressed") !== "true" && !document.hidden) { f.classList.remove("sbx-glow"); void f.offsetWidth; f.classList.add("sbx-glow"); setTimeout(() => f.classList.remove("sbx-glow"), 2500); } } catch (_) {} funGlow(); }, 7000 + Math.random() * 18000); })();
   function kitTidy() {
     const bar = document.getElementById("sbx-trnkit"); if (!bar) return;
     let any = false;
@@ -63,7 +76,7 @@
       if (g.classList.contains("sbx-koptpanel")) {
         const w = g.parentElement, t = w && w.querySelector(".sbx-koptbtn"), n = g.querySelectorAll('button[aria-pressed="true"]').length;
         if (w && w.hidden !== empty) w.hidden = empty;
-        const lbl = "⚙️ Options" + (n ? " · " + n + " on" : "") + " ▾"; if (t && t.textContent !== lbl) t.textContent = lbl;
+        const lbl = "⚙️ Trainer Options" + (n ? " · " + n + " on" : "") + " ▾"; if (t && t.textContent !== lbl) t.textContent = lbl;
         continue;
       }
       if (g.hidden !== empty) g.hidden = empty;
@@ -72,6 +85,7 @@
   }
   function kitPlace(b) {
     const bar = kitBar(); if (!bar || !b) return;
+    if (KIT_SUB[b.id] && b.dataset.sub !== KIT_SUB[b.id]) b.dataset.sub = KIT_SUB[b.id];
     const gi = KIT_GRP.findIndex((x) => x[1].includes(b.id)); if (gi < 0) return;
     const ids = KIT_GRP[gi][1], g = bar.querySelector('.sbx-kgrp[data-grp="' + KIT_GRP[gi][0] + '"]'); if (!g) return;
     let ref = null;
