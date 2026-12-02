@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏷️ **Club names follow SmallBall:** rename your club on SmallBall and the Hill (hourly, Hold the Hill 3.70) and tournament brackets (Tournament script 3.08) pick up the new name by themselves.
+
 - ⭐ **Tournament script 3.07:** every bracket page and post shows whole-star levels, including brackets drawn before the change (a 7.2 shows as 8★, like SmallBall).
 
 - ⭐ **Tournament script 3.06:** stars pulled from SmallBall are now whole-star levels, the same number SmallBall shows on your club (a 4.3 average is a 5★ club, like SmallBall rounds it). Brackets, posts and the Major/Minor routing all use that number.
