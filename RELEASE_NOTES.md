@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.7 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.7 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.7 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.8 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.8 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.8 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -45,6 +45,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.8
+- ↕ **Taller SmallCast wings.** The wings can now run down over the game player's size and speed buttons (both are in the wing toolbar now), so wing height goes all the way, up to 3× the player. (Club Kit 1.99.8)
 
 ## December 1, 2026 · Club Kit 1.99.7
 - 🎯 **ProLeague status on every team page.** A bold, colored line in the header says whether the club goes up if the season ended now, how many good-match wins it's short, or that it needs 5★, with its good-match record and BigLeague rank. (Club Kit 1.99.7)
