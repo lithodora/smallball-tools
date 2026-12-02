@@ -2186,7 +2186,10 @@
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
     { v: "1.94.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
-    { v: "1.93.0", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
+    { v: "1.94.0", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
+    { v: "1.93.1", d: "Dec 1", items: ["↩️ The 3× and 5× buttons for exhibition games are off again for now, while that idea is still being decided."], mob: [] },
+    { v: "1.93.0", d: "Dec 1", items: ["⏩ A short test of extra watch speeds for exhibitions (taken back out in 1.93.1)."], mob: [] },
+    { v: "1.92.7", d: "Dec 1", items: ["⚙️ The trainer's Don't Chase Balls, Replaced Man Rests and Keep Player at Pitcher moved into one ⚙️ Options menu in the kit's toolbar row (it shows how many are on), so the row stays tidy."] },
     { v: "1.92.5", d: "Dec 1", mob: [], items: ["🧢 The Club Kit has its own toolbar icon now (a baseball). Pin it from the 🧩 puzzle-piece menu to keep it handy: it opens the kit's update panel."] },
     { v: "1.92.4", d: "Dec 1", items: ["🎯 ProLeague qualifying → 📍 My clubs now lists <b>every</b> club of yours, with why it isn't going up yet: needs 5★, needs N more wins for a winning good-match record, outside the BigLeague's top 500, no good matches yet, or already in a ProLeague."] },
     { v: "1.92.3", d: "Dec 1", items: ["🏏 The Batting board is smaller, follows only the man in the batter's box (it hides when nobody is batting), and has − / + buttons to size it (remembered)."], mob: [] },
@@ -10021,7 +10024,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       : '<div class="yn">None of your clubs are on the lists showing right now. Open a tab below (ProLeague, Lists, Star Leagues) to look further.</div>') + '<div class="yt">Tap a club to jump to its row.</div>';
     if (you.dataset.h !== yh) { you.dataset.h = yh; you.innerHTML = yh; }
   }
-  const TSEC_KEY = "sbx-tsec";
+  try { localStorage.removeItem("sbx-tsec"); } catch (_) {} // old team-tab memory, no longer read
   const TSECS = [["squad", "🧢 Squad"], ["games", "⚾ Games"], ["lineup", "🧩 Lineup"], ["parks", "🏟 Stadiums"], ["inv", "🎒 Inventory"], ["ach", "🏅 Achievements"], ["set", "🔋 Passive"]];
   // Every time you open a team page it starts on 🧢 Squad; a tab you pick holds while you stay on that page.
   const TSEC = { page: "", k: "squad" };

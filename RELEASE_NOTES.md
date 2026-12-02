@@ -2,12 +2,12 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.92.5 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.92.5 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.92.5 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.93.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.93.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.93.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 2.97 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.65 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -15,12 +15,21 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - 📻 **SmallBall Radio talks about your training:** on the trainer, Mack and Dewey were calling a "Cardinals at Mariners" game that wasn't happening. Now they do the training show: who steps into the cage (with his average this practice), home runs and the longest ball of the day, how much TP you've spent for how many skill points, and which men are running out of TP, with scores and league news in between. (Club Kit 1.94.0)
 
-- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.93.0)
+- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.94.0)
 
+## December 1, 2026 (51) · Club Kit 1.93.1
+- ↩️ **Exhibition 3× and 5× taken back out for now:** that idea is still being decided. SmallBall's own 1×, 2× and 4× are unchanged. (Club Kit 1.93.1)
+
+## December 1, 2026 (50) · Club Kit 1.93.0
+- ⏩ A short test of 3× and 5× for exhibition games (taken back out in 1.93.1). (Club Kit 1.93.0)
+
+## December 1, 2026 (49) · Club Kit 1.92.7
+- ⚙️ **Trainer Options menu:** Don't Chase Balls, Replaced Man Rests and Keep Player at Pitcher moved into one ⚙️ Options menu in the kit's toolbar row (it shows how many are on). (Club Kit 1.92.7)
+
+## December 1, 2026 (48) · Club Kit 1.92.6 · SmallBallTournament.gs 3.01
+- 🧹 **Tidy-up:** the kit clears an old saved setting it no longer uses (the phone/iPad team-page tab memory). Nothing changes on screen. (Club Kit 1.92.6)
 - ⏳ **Tournament script 3.01:** the weekly Slow Pitch tournaments now restart 48 hours after the champion is crowned (was 24), so there's a two-day sign-up window. The Minor League #2 that's open now got the extra day too.
-
 - 🆕 **Tournament script 3.00:** brand-new clubs that haven't played a game yet can sign up. They're checked on their SmallBall club page, and their stars send them to the right tournament (so new clubs land in the Minor League).
-
 - 🚚 **Tournament script 2.98:** clubs that sign up for the wrong star tournament move by themselves to the one they fit, using their SmallBall stars (a 6.8★ club counts as 6★), with a note in Discord. The main Slow Pitch is now 7★ and up, and the Minor League is 6★ and under.
 
 ## December 1, 2026 (47) · Club Kit 1.92.5 · Multiview 0.12.2 · Tournament Kit 1.1.2
