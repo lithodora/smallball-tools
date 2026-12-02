@@ -637,7 +637,7 @@ const CLAN_SEED = [
       { when: 'Feb 2006', text: 'Double Trouble by XsT: a weekly two-man tournament series.' },
       { when: 'Apr 2006', text: 'The XsT community team wins PL1 (First League) on a tiebreaker.' },
       { when: 'Dec 2026', text: 'XsT reopens on Clan HQ.' }] },
-  { tag: 'No-LiMiT-', name: 'No-LiMiT-', since: '2004', c1: '#7f1d1d', c2: '#f87171', about: 'A forum-era clan that recruited out of OSBC, the Official SmallBall Chat.',
+  { tag: 'No-LiMiT-', name: 'No-LiMiT-', since: '2004', c1: '#7f1d1d', c2: '#f87171', about: 'A forum-era clan that recruited out of OSBC, the Official SmallBall Chat. 37 clubs from 27 owners carried the No-LiMiT- tag, retired 2003–2018.',
     history: [{ when: '2004', text: 'Recruiting in OSBC; one member later said the recruiter was the reason he joined.' }, { when: 'Dec 2005', text: 'Answers the call in the clan wars thread.' }] },
   { tag: 'SBD', name: 'SB Devils', since: '2003', c1: '#991b1b', c2: '#fbbf24', about: 'The biggest clan SmallBall has seen: 133 clubs have carried the (SBD) tag since 2003, from 48 owners. They built Devil\'s World, Devil\'s Yard and more classic parks. martin still has two (SBD) clubs awake.',
     history: [{ when: '2003', text: 'The first (SBD) clubs.' }, { when: '2019', text: 'The last big wave of (SBD) clubs retires.' }] },
@@ -654,6 +654,26 @@ const CLAN_SEED = [
   { tag: 'DaM', name: 'DaM', since: '2005', c1: '#164e63', c2: '#a5f3fc', about: 'iSo\'s clan. iSo (DaM) posted in the 2005 clan wars thread, kept the loader alive in the 2021 Discord and is back hunting genetic gems in 2026. One DaM club is still awake.', history: [] },
   { tag: 'THC', name: 'THC', since: '', c1: '#14532d', c2: '#bbf7d0', about: 'A classic-era clan. Dormant today: no THC clubs are awake.', history: [] },
   { tag: 'KSI', name: 'KSI', since: '', c1: '#312e81', c2: '#a5b4fc', about: 'A classic-era clan. Built the KSI Dome and KSI parks in the Skin Gallery.', history: [] },
+  { tag: "aSi", name: "aSi", since: '', c1: "#1e3a8a", c2: "#fde68a", about: "Found by searching every club name on SmallBall: 60 clubs from 31 owners carried the aSi tag. Retired clubs date from 2005\u20132017. Dormant today.", history: [] },
+  { tag: "aSBa", name: "aSBa", since: '', c1: "#7c2d12", c2: "#fed7aa", about: "Found by searching every club name on SmallBall: 44 clubs from 31 owners carried the aSBa tag. Retired clubs date from 2005\u20132011. Dormant today.", history: [] },
+  { tag: "CoC", name: "CoC", since: '', c1: "#065f46", c2: "#a7f3d0", about: "Found by searching every club name on SmallBall: 32 clubs from 20 owners carried the CoC tag. Retired clubs date from 2002\u20132006. 6 still on SmallBall. Some XsT clubs also carried (CoC).", history: [] },
+  { tag: "ASC", name: "ASC", since: '', c1: "#1f2937", c2: "#93c5fd", about: "Found by searching every club name on SmallBall: 16 clubs from 14 owners carried the ASC tag. Retired clubs date from 2005\u20132012. Dormant today.", history: [] },
+  { tag: "SaM", name: "SaM", since: '', c1: "#4c1d95", c2: "#ddd6fe", about: "Found by searching every club name on SmallBall: 12 clubs from 11 owners carried the SaM tag. Retired clubs date from 2004\u20132006. 1 still on SmallBall.", history: [] },
+  { tag: "UcA", name: "UcA", since: '', c1: "#831843", c2: "#fbcfe8", about: "Found by searching every club name on SmallBall: 20 clubs from 11 owners carried the UcA tag. Retired clubs date from 2006\u20132016. Dormant today.", history: [] },
+  { tag: "PVTM", name: "PVTM", since: '', c1: "#27272a", c2: "#e4e4e7", about: "Found by searching every club name on SmallBall: 13 clubs from 9 owners carried the PVTM tag. Retired clubs date from 2003\u20132018. Dormant today. A cousin of PvT.", history: [] },
+  { tag: "BYSB", name: "BYSB", since: '', c1: "#14532d", c2: "#fef08a", about: "Found by searching every club name on SmallBall: 9 clubs from 7 owners carried the BYSB tag. Retired clubs date from 2005\u20132006. Dormant today.", history: [] },
+  { tag: "DnDaM", name: "DnDaM", since: '', c1: "#164e63", c2: "#67e8f9", about: "Found by searching every club name on SmallBall: 13 clubs from 6 owners carried the DnDaM tag. Retired clubs date from 2003. Dormant today. A cousin of DaM: its tag sits beside DaM in a few names.", history: [] },
+  { tag: "KD", name: "KD", since: '', c1: "#7f1d1d", c2: "#fca5a5", about: "Found by searching every club name on SmallBall: 6 clubs from 6 owners carried the KD tag. Retired clubs date from 2005\u20132013. Dormant today.", history: [] },
+  { tag: "AoA", name: "AoA", since: '', c1: "#3f6212", c2: "#d9f99d", about: "Found by searching every club name on SmallBall: 8 clubs from 6 owners carried the AoA tag. Retired clubs date from 2005\u20132007. Dormant today.", history: [] },
+  { tag: "DtW", name: "DtW", since: '', c1: "#18181b", c2: "#f87171", about: "Found by searching every club name on SmallBall: 6 clubs from 5 owners carried the DtW tag. Retired clubs date from 2009\u20132015. Dormant today. One member called his club the \"FadedSamuraiClan\".", history: [] },
+  { tag: "MOB", name: "MOB", since: '', c1: "#111827", c2: "#d1d5db", about: "Found by searching every club name on SmallBall: 7 clubs from 5 owners carried the MOB tag. Retired clubs date from 2004\u20132008. Dormant today. Likely the Chicago Mob: MarketWizard of the Chicago Mob chased First League titles in 2004.", history: [] },
+  { tag: "DmI", name: "DmI", since: '', c1: "#581c87", c2: "#f0abfc", about: "Found by searching every club name on SmallBall: 5 clubs from 5 owners carried the DmI tag. Retired clubs date from 2003\u20132004. Dormant today.", history: [] },
+  { tag: "WnL", name: "WnL", since: '', c1: "#0c4a6e", c2: "#bae6fd", about: "Found by searching every club name on SmallBall: 7 clubs from 5 owners carried the WnL tag. Retired clubs date from 2005\u20132018. Dormant today.", history: [] },
+  { tag: "TsP", name: "TsP", since: '', c1: "#713f12", c2: "#fde047", about: "Found by searching every club name on SmallBall: 5 clubs from 5 owners carried the TsP tag. Retired clubs date from 2006\u20132010. Dormant today.", history: [] },
+  { tag: "GsM", name: "GsM", since: '', c1: "#134e4a", c2: "#5eead4", about: "Found by searching every club name on SmallBall: 7 clubs from 5 owners carried the GsM tag. Retired clubs date from 2007\u20132013. Dormant today.", history: [] },
+  { tag: "SHG", name: "SHG", since: '', c1: "#1e1b4b", c2: "#c7d2fe", about: "Found by searching every club name on SmallBall: 6 clubs from 5 owners carried the SHG tag. Retired clubs date from 2008. Dormant today.", history: [] },
+  { tag: "JMM", name: "JMM", since: '', c1: "#7c2d12", c2: "#fdba74", about: "Found by searching every club name on SmallBall: 6 clubs from 4 owners carried the JMM tag. Retired clubs date from 2003\u20132004. Dormant today.", history: [] },
+  { tag: "KCMB", name: "KCMB", since: '', c1: "#0f172a", c2: "#7dd3fc", about: "Found by searching every club name on SmallBall: 4 clubs from 4 owners carried the KCMB tag. Retired clubs date from 2003. Dormant today.", history: [] },
 ];
 const clanKV = (env) => env.CLANS || env.LOGOS;
 const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
@@ -723,7 +743,7 @@ function cleanClan(o, old) {
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
   members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
-const CLAN_SEED_V = '2';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
+const CLAN_SEED_V = '3';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
   if (raw) { const idx = JSON.parse(raw); return (await kv.get('clans:seedv')) === CLAN_SEED_V ? idx : clanSeedUp(env, idx); }
