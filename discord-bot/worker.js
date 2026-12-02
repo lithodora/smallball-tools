@@ -650,8 +650,8 @@ const CLAN_SEED = [
     history: [{ when: '2008', text: 'The first *JBO* clubs.' }, { when: '2014', text: 'The last retired *JBO* club.' }] },
   { tag: 'RIP', name: 'RIP', since: '2003', c1: '#1f2937', c2: '#e5e7eb', about: '13 clubs have carried the (RIP) tag since 2003, from 4 owners. Ripper still has five (RIP) clubs awake.', history: [{ when: '2003', text: 'The first (RIP) clubs.' }] },
   { tag: 'TsT', name: 'TsT', since: '', c1: '#581c87', c2: '#e9d5ff', about: 'A clan tag still on two awake clubs today.', history: [] },
-  { tag: 'SBS', name: 'SmallBall Syndicate', was: 'TkO', since: '', c1: '#5b1a5e', c2: '#e3b341', style: 'pinstripe', about: 'Jwizz\'s clan. It started as TkO (9 clubs from 5 owners carried the TkO tag) and is now the SmallBall Syndicate.',
-    history: [{ when: 'Dec 2026', text: 'TkO, started by Jwizz, becomes the SmallBall Syndicate [SBS].' }] },
+  { tag: 'SBS', name: 'SmallBall Syndicate', was: 'TkO', since: '2003', motto: 'Formerly TkO', c1: '#5b1a5e', c2: '#e3b341', style: 'pinstripe', about: "The SmallBall Syndicate, formerly TkO. Jwizz has played SmallBall since March 2003, and TkO was his clan: 9 clubs from 6 owners carried the TkO tag, from Larry's Larsiny Family and GiffyLube's 12 Zany Men to Jim's 10★ East Side Dog Pound, JTTHEBRICk's Spittin TkO Fire and GCool's Constructive Criticism. By 2015 every TkO club had retired except Jwizz's own two, iMMORTAL HOSTiLiANS and DrugLxrds, which still wear -TkO-.\n\nFor SmallBall's relaunch, Jwizz renamed the clan the SmallBall Syndicate, tag SBS. Same clan, new name: the old TkO clubs are part of its history, and his new clubs carry - SBS -.",
+    history: [{ when: "2003", text: "Jwizz joins SmallBall (March 7). His iMMORTAL HOSTiLiANS and DrugLxrds carry the -TkO- tag." }, { when: "2000s", text: "TkO grows to 9 clubs from 6 owners: Jwizz, Larry, GiffyLube, Jim, JTTHEBRICk and GCool." }, { when: "2008", text: "Jim founds East Side Dog Pound ~TkO~, which reaches 10★, the clan's top club." }, { when: "2013–2015", text: "The other TkO clubs retire. Jwizz's two stay on SmallBall." }, { when: "Nov 2026", text: "Back after the relaunch, the Immortal Hostilians win two straight 2–1 games in the Black Friday Brawl, and Jwizz cashes a 775 Brawl Bucks bounty on Hold the Hill." }, { when: "Dec 2026", text: "TkO becomes the SmallBall Syndicate [SBS]. Dorchester Sluggers - SBS - is the first club with the new tag." }] },
   { tag: 'DaM', name: 'DaM', since: '2005', c1: '#164e63', c2: '#a5f3fc', about: 'iSo\'s clan. iSo (DaM) posted in the 2005 clan wars thread, kept the loader alive in the 2021 Discord and is back hunting genetic gems in 2026. One DaM club is still awake.', history: [] },
   { tag: 'THC', name: 'THC', since: '', c1: '#14532d', c2: '#bbf7d0', about: 'A classic-era clan. Dormant today: no THC clubs are awake.', history: [] },
   { tag: 'KSI', name: 'KSI', since: '', c1: '#312e81', c2: '#a5b4fc', about: 'A classic-era clan. Built the KSI Dome and KSI parks in the Skin Gallery.', history: [] },
@@ -744,7 +744,7 @@ function cleanClan(o, old) {
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
   members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
-const CLAN_SEED_V = '4';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
+const CLAN_SEED_V = '5';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
   if (raw) { const idx = JSON.parse(raw); return (await kv.get('clans:seedv')) === CLAN_SEED_V ? idx : clanSeedUp(env, idx); }
@@ -821,7 +821,7 @@ async function openClan(env, app) {
   const base = old || { slug, tag: app.tag, status: 'open', created: Date.now() };
   const c = cleanClan({ name: old ? old.name : app.name, about: old && old.about ? old.about : app.about, members: [{ name: leader.name, owner: leader.owner, rank: 'Leader', clubs: clubs.slice(0, 10).map((id) => ({ id, name: '' })) }] }, base);
   c.status = 'open'; c.revived = old && old.status === 'heritage' ? Date.now() : (old ? old.revived : 0);
-  if (old && old.status === 'heritage') c.history = (c.history || []).concat([{ when: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), text: c.tag + ' reopens on Clan HQ.' }]).slice(0, 25);
+  if (old && old.status === 'heritage') c.history = (c.history || []).concat([{ when: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), text: c.tag + (c.was ? ' (formerly ' + c.was + ')' : '') + ' opens on Clan HQ.' }]).slice(0, 25);
   await putClan(env, c);
   const key = newClanKey(slug);
   await clanKV(env).put('clankeys:' + slug, JSON.stringify([{ id: 'L' + Date.now().toString(36), h: await sha(key), role: 'leader', label: leader.name, at: Date.now() }]));
