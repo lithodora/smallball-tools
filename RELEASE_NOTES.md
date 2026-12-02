@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.94.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.94.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.94.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.95.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.95.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.95.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -13,8 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.95.1)
+- Nothing yet.
 
+## December 1, 2026 (53) · Club Kit 1.95.1
+- 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.95.1)
 - 📻 **SmallBall Radio talks about your training:** on the trainer, Mack and Dewey were calling a "Cardinals at Mariners" game that wasn't happening. Now they do the training show: who steps into the cage (with his average this practice), home runs and the longest ball of the day, how much TP you've spent for how many skill points, and which men are running out of TP, with scores and league news in between. (Club Kit 1.95.0)
 
 ## December 1, 2026 (52) · Club Kit 1.94.0
