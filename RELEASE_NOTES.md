@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.13 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.13 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.13 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.101.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.101.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.101.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -68,6 +68,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 2, 2026 (4) · Club Kit 1.101.0
+- 🚫 **No-hitters and 🏆 perfect games.** Every one since the relaunch (45 so far, 6 of them perfect) is now tracked. The SmallCast has a slide with the latest ones, the Season page's League center has a new 🏅 **Honors** board with the whole history (pitcher, both clubs, owners, score), and the pitchers and clubs who threw one get a 🏆 or 🚫 trophy in the Squad, on the Player leaders board and under the club's name. (Club Kit 1.101.0)
 
 ## December 2, 2026 (3) · Club Kit 1.100.13
 - 🧮 **Fixed: the game summary on club pages counted only part of the season.** It stopped at the first exhibition game, so its good-match record could be way off (20–18 instead of 45–45). It now reads the whole season and matches SmallBall's table and the ProLeague line. The ballpark stats had the same problem and are fixed too. (Club Kit 1.100.13)
