@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.11 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.11 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.11 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.12 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.12 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.12 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -67,6 +67,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (66) · Club Kit 1.100.12
+- ↕ **Easier sort list:** the sort-by-skill list on the Trainer Board is bigger and no longer snaps shut while you pick. (Club Kit 1.100.12)
 
 ## December 1, 2026 (65) · Club Kit 1.100.11
 - 🏃 **Send all to the field:** a new button next to 😴 Send all to rest in the Asst. Trainer sends every resting man back out to an open field spot (his own spot first). Handy now that SmallBall's magnet only works on the field. (Club Kit 1.100.11)
