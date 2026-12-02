@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏆 **Hold the Hill 3.67 · tournament betting:** bet Brawl Bucks on SBTC tournament matches. Odds come from SmallBall stars, and betting on a match closes when one of its games is found. No betting on your own match. Use `/bet` or the Master Form; it's paid from and into your Hill wallet. The lines are on the 🎰 Sportsbook tab.
+
 - 🎟️ **Hold the Hill 3.66:** the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, the odds, the stake and what it pays, with a bettor search) and the latest winners. `/me` in Discord lists your own open bets.
 - Nothing yet.
 
