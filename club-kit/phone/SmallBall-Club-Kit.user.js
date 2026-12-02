@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.100.3
+// @version      1.100.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.3";   // filled in by the build
+  const KIT_VERSION = "1.100.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2441,6 +2441,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.4", d: "Dec 1", items: ["⚙️ The trainer's <b>Options</b> menu now opens on top of everything, so the trainer can't hide it."] },
     { v: "1.100.3", d: "Dec 1", items: ["📌 <b>Pin all</b> in the Asst. Trainer (Trainer Board, the Send rail and the phone Send bar) pins every man in one tap; 📍 Clear unpins them. ⚾ Around the horn gets a big <b>▶ Send them out to throw and catch</b> button that sends the men you picked to their spots."] },
     { v: "1.100.2", d: "Dec 1", items: ["🛡️ <b>Clans around SmallBall:</b> a 🛡️ Clan HQ link in the top menu, the owner's clan tag (like XsT) next to the club name on team pages, and a one-time card when one of your clubs carries an old clan's tag: claim it in one tap, or see how to join if the clan is open. ⚙ → 🛡️ Clan also gets ➕ Start a new clan. Switch: 🏠 Club pages → 🛡️ Clans."] },
     { v: "1.100.1", d: "Dec 1", items: ["⚾ The Catch drill is now just <b>⚾ Around the horn</b> (one button, red when it's on). On phones and iPads its setup opens as a big panel at the bottom of the screen with thumb-sized buttons."] },
@@ -12055,7 +12056,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         "#sbx-trnkit .sbx-kgrp>i{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-style:normal;margin-right:2px}" +
         "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}" +
         "#sbx-trnkit .sbx-kopt{position:relative;display:inline-flex}#sbx-trnkit .sbx-kopt[hidden]{display:none!important}" +
-        "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:60;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
+        "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:fixed;top:0;left:0;z-index:2147483600;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
         "#sbx-trnkit .sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}#sbx-trnkit .sbx-koptpanel>i{color:#cbd5e1;opacity:.8;padding:0 2px 2px}";
       document.head.appendChild(st);
     }
@@ -12069,7 +12070,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         // ⚙️ Options: a button that opens a small menu holding the option buttons (each still red when on)
         const w = document.createElement("span"); w.className = "sbx-kopt"; w.hidden = true;
         const t = document.createElement("button"); t.type = "button"; t.className = "sbx-koptbtn"; t.setAttribute("aria-pressed", "false"); t.textContent = "⚙️ Options ▾";
-        t.addEventListener("click", (e) => { e.stopPropagation(); w.classList.toggle("open"); });
+        // fixed + placed under the button on open, so the trainer (stage, Trainer Board) can't cover it (Slip, Dec 2)
+        const at = () => { const r = t.getBoundingClientRect(), pw = Math.max(210, g.offsetWidth || 210); g.style.top = Math.round(r.bottom + 4) + "px"; g.style.left = Math.round(Math.max(4, Math.min(innerWidth - pw - 4, r.right - pw))) + "px"; };
+        t.addEventListener("click", (e) => { e.stopPropagation(); w.classList.toggle("open"); if (w.classList.contains("open")) at(); });
+        addEventListener("scroll", () => { if (w.classList.contains("open")) at(); }, true); addEventListener("resize", () => { if (w.classList.contains("open")) at(); });
         g.classList.add("sbx-koptpanel"); w.appendChild(t); w.appendChild(g); bar.appendChild(w);
         document.addEventListener("click", (e) => { if (w.classList.contains("open") && !w.contains(e.target)) w.classList.remove("open"); }, true);
       }
