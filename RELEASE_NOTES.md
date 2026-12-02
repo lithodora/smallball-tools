@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.98.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.98.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.98.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -32,6 +32,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.0
+- 🎨 **Modern finish on the game's players** (computer): smooth shading, a soft rim of light and a crisp edge so they stand off the grass, a touch more contrast. Same art, colors and moves. (Club Kit 1.99.0)
 
 ## December 1, 2026 · Club Kit 1.98.1
 - 🔄 **Phones: the mini SmallCast's panels.** Under the score, the big SmallCast's panels take turns: 📰 Scores, 📊 Standings, ⚔️ Rivals, 🧢 Clubs, ⛰️ Hill and 🏆 Tourneys. They change every 15 seconds; tap ‹ › or a dot to flip, and the one you pick stays for a minute. The live games button now sits above the mini SmallCast. (Club Kit 1.98.1)
