@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.10";   // filled in by the build
+  const KIT_VERSION = "1.99.11";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -1560,6 +1560,11 @@
       #sbx-mcast .mc-dots button { margin: 0; min-width: 22px; min-height: 28px; padding: 0; border: 0; background: none; position: relative; }
       #sbx-mcast .mc-dots button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #475569; }
       #sbx-mcast .mc-dots button.on::after { background: #ffc23d; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+      #sbx-mcast .mc-ph > button.mc-phide { min-width: 32px; font-size: 14px; color: #94a3b8; background: none; border-color: transparent; }
+      #sbx-mcast .mc-pw.off { padding-top: 6px; }
+      #sbx-mcast .mc-pw.off .mc-ph { margin-bottom: 0; }
+      #sbx-mcast .mc-pw.off .mc-pan { display: none; }
+      #sbx-mcast .mc-ph > button.mc-pshow { min-width: 0; padding: 4px 12px; font-size: 12.5px; color: #93c5fd; }
       #sbx-mcast .mc-pan { max-height: 250px; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; font-size: 13px; line-height: 1.4; color: #e5e7eb; }
       #sbx-mcast .mc-pan > .box { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; max-height: none !important; overflow: visible !important; }
       #sbx-mcast .mc-pan h4 { margin: 0 0 6px; font-size: 11.5px; }
@@ -2318,6 +2323,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.11", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: tap ✕ beside the panels to hide them (your phone remembers); 🔄 Show panels brings them back."] },
     { v: "1.99.10", d: "Dec 1", items: [], mob: ["📱 Phones and iPads: on the team bar, 🏋️ Train (green) and ▶️ Play (orange) now stand out, so they're easy to hit."] },
     { v: "1.99.9", d: "Dec 1", items: ["🛡️ <b>Clan HQ in the kit:</b> ⚙ Settings → 🛡️ Clan. Paste your clan's invite code and all of your clubs join your clan page on Clan HQ by themselves; untick any club you want left out (retired clubs start unticked). New clubs join it about once a day. Clan leaders make the code on their clan's edit page."] },
     { v: "1.99.8", d: "Dec 1", items: ["↕ <b>Taller SmallCast wings:</b> the wings now run down over the game player's S · M · L · XL and replay-speed buttons (those are in the wing toolbar now, speed too when you watch a replay), so the height slider and the ⇕ handle go all the way, up to 3× the player's height."], mob: [] },
@@ -3686,6 +3692,7 @@
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-mcmore]")) { e.preventDefault(); try { localStorage.setItem(MC_MORE, mcMore() ? "0" : "1"); } catch (_) {} el.dataset.sig = ""; mcastPaint(); }
         else if (e.target.closest("[data-mcbox]")) { e.preventDefault(); bs_boxOpen(Number(e.target.closest("[data-mcbox]").dataset.mcbox)); }
+        else if (e.target.closest("[data-mcpanoff]")) { e.preventDefault(); try { localStorage.setItem(MC_PANOFF, e.target.closest("[data-mcpanoff]").dataset.mcpanoff); } catch (_) {} mcPanel(true); }
         else if (e.target.closest("[data-mcp]")) { e.preventDefault(); const b = e.target.closest("[data-mcp]"), v = b.dataset.mcp; MCR.i = v === "+" ? MCR.i + 1 : v === "-" ? MCR.i - 1 : +v; MCR.hold = Date.now(); mcPanel(true); }
         else if (e.target.closest(".mc-pan")) wingClick(e);   // the panels' own ◀ ▶ (standings lists, Hill/Farm) and links
       });
@@ -3737,12 +3744,17 @@
   // dot flips them, and a tap holds that one still for a minute. Each panel loads its own data (shared with the wings).
   const MCP = [["sc", "📰 Scores"], ["lg", "📊 Standings"], ["rv", "⚔️ Rivals"], ["cl", "🧢 Clubs"], ["hl", "⛰️ Hill"], ["tr", "🏆 Tourneys"]];
   const MCR = { i: 0, hold: 0, shown: -1 };
+  const MC_PANOFF = "sbx-mcpan-off";   // ✕ hides the panels (remembered on this phone); 🔄 Panels brings them back
+  const mcPanOff = () => { try { return localStorage.getItem(MC_PANOFF) === "1"; } catch (_) { return false; } };
   function mcPanel(force) {
     const el = document.getElementById("sbx-mcast"), ph = el && el.querySelector(".mc-ph"), pan = el && el.querySelector(".mc-pan"); if (!pan) return;
+    const pw = el.querySelector(".mc-pw"), off = mcPanOff();
+    pw.classList.toggle("off", off);
+    if (off) { if (!ph.querySelector(".mc-pshow")) { ph.innerHTML = '<button type="button" class="mc-pshow" data-mcpanoff="0">🔄 Show panels</button>'; pan.innerHTML = ""; MCR.shown = -1; } return; }
     const n = MCP.length, i = mod(MCR.i, n), [k, label] = MCP[i];
     if (!force && MCR.shown === i && pan.firstElementChild && !/Loading/.test(pan.textContent)) return;
     MCR.shown = i;
-    ph.innerHTML = `<button type="button" data-mcp="-" aria-label="Previous panel">‹</button><b>${label}</b><span class="mc-dots">${MCP.map((_, j) => `<button type="button" data-mcp="${j}" class="${j === i ? "on" : ""}" aria-label="${MCP[j][1]}"></button>`).join("")}</span><button type="button" data-mcp="+" aria-label="Next panel">›</button>`;
+    ph.innerHTML = `<button type="button" data-mcp="-" aria-label="Previous panel">‹</button><b>${label}</b><span class="mc-dots">${MCP.map((_, j) => `<button type="button" data-mcp="${j}" class="${j === i ? "on" : ""}" aria-label="${MCP[j][1]}"></button>`).join("")}</span><button type="button" data-mcp="+" aria-label="Next panel">›</button><button type="button" class="mc-phide" data-mcpanoff="1" aria-label="Hide the panels" title="Hide the panels">✕</button>`;
     try { pan.innerHTML = WING_PANES[k](); } catch (_) { pan.innerHTML = '<div class="muted">Loading…</div>'; }
     pan.scrollTop = 0;
   }
