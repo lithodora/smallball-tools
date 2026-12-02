@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.96.2
+// @version      1.97.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.96.2";   // filled in by the build
+  const KIT_VERSION = "1.97.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -159,6 +159,7 @@ const SBX_TABLET = true;
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
+    ["plmove", "🎬 Moving players on the Player leaders board: SmallBall's own in-game animations in each club's colours (off = still sprites)"],
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
@@ -173,7 +174,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["pog", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["pog", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1745,6 +1746,7 @@ const SBX_TABLET = true;
       html.sbx-lt #sbx-lc .pl-r:nth-child(even) { background: #f1f5f9; } html.sbx-lt #sbx-lc .pl-r:hover { background: #e0ecff; }
       #sbx-lc .pl-r.me { background: rgba(250,204,21,.16) !important; } html.sbx-lt #sbx-lc .pl-r.me { background: #fef3c7 !important; }
       #sbx-lc .pl-k { font: 900 16px system-ui, sans-serif; text-align: center; opacity: .75; }
+      #sbx-lc .pl-cv { width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; display: block; }
       #sbx-lc .pl-spr { width: 64px; height: 64px; background: no-repeat center / contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
       #sbx-lc .pl-r.top { grid-template-columns: 34px 96px 1fr auto; padding: 6px 8px; }
       #sbx-lc .pl-r.top .pl-spr { width: 96px; height: 96px; } #sbx-lc .pl-r.top .pl-k { font-size: 22px; opacity: 1; color: #facc15; }
@@ -2164,7 +2166,7 @@ const SBX_TABLET = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2332,6 +2334,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.97.0", d: "Dec 1", items: ["🎬 <b>Moving players on the Player leaders board:</b> each leader now plays SmallBall's own in-game animation in his club's colors: home run and hits leaders swing, strikeout leaders pitch, triples leaders slide, sure-hands leaders make a leaping catch, and the Player of the game tips his cap. They only move while on screen. Switch: ⚙ → 🏠 Club pages (off = still sprites)."] },
     { v: "1.96.2", d: "Dec 1", items: [], mob: [], phone: ["🧢 Phones: Switch club works in the trainer again. Tap #ID ▾ (or, in 🎯 Focus mode, your club's name ▾ at the top) and a list of your clubs opens; tap one to open its trainer."] },
     { v: "1.96.1", d: "Dec 1", items: ["⏳ <b>Season countdown on every page:</b> the trainer, the game page and the Team Explorer show it in their top bar too, and when the game page hides its header (the full layout) a small ⏳ pill sits at the top left. Click it for the Season page."] },
     { v: "1.96.0", d: "Dec 1", items: ["⭐ <b>Player leaders across SmallBall</b> in the Season page's 🏆 League center: Player of the game, hits, home runs, RBI, average, OPS, doubles, triples, walks, pitcher strikeouts, wins, innings, runs allowed per 9 and sure hands, for every player in every BigLeague and ProLeague game this season. Each man shows with his sprite drawn bigger and smoother (point at it for a second pose) and his club's logo by the club name. 📍 My clubs shows just your men."] },
@@ -8070,7 +8073,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const body = rows.length ? '<div class="pl-list">' + rows.map((r, i) => {
       const tm = T[r.t] || {}, big = i < 3;
       return '<div class="pl-r' + (big ? " top" : "") + (mine.has(String(r.t)) ? " me" : "") + '"><b class="pl-k">' + (i + 1) + '</b>' +
-        '<span class="pl-spr" data-spr="' + cat[2] + "|" + (tm.hat || 0) + "|" + (tm.uni || 0) + "|" + (r.s || 0) + '" title="' + esc(r.n) + '"></span>' +
+        '<span class="pl-spr" data-spr="' + cat[2] + "|" + (tm.hat || 0) + "|" + (tm.uni || 0) + "|" + (r.s || 0) + '"' + (REEL_FOR[cat[0]] && on("plmove") ? ' data-anim="' + REEL_FOR[cat[0]].join("|") + "|" + (tm.hat || 0) + "|" + (tm.uni || 0) + "|" + (r.s || 0) + '"' : "") + ' title="' + esc(r.n) + '"></span>' +
         '<span class="pl-who"><b>' + esc(r.n || "#" + r.pid) + '</b><a class="pl-club" href="#/team/' + esc(String(r.t)) + '">' + logo(r.t) + esc(tm.n || "Club " + r.t) + "</a></span>" +
         '<span class="pl-v"><b>' + fmt(+r.v || 0) + "</b>" + (r.x ? "<em>" + esc(r.x) + "</em>" : r.g ? "<em>" + r.g + " games</em>" : "") + "</span></div>";
     }).join("") + "</div>" : '<div class="lc-e">' + (U.f === "mine" ? "None of your men on this list yet." : "Nobody here yet.") + "</div>";
@@ -8102,8 +8105,80 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     } catch (_) { ok(img.src); } }; img.onerror = () => ok(""); img.src = "/sprite/" + encodeURIComponent(pose) + ".png?hat=" + (+hat || 0) + "&uni=" + (+uni || 0) + "&skin=" + (+skin || 0) + "&z=1"; });
     SPR.set(key, pr); return pr;
   }
+  // 🎬 Moving players: SmallBall's own in-game animations (its reels file: 35 moves, up to 8 directions, up to 92
+  // frames), coloured for each club with the game's own cap/uniform/skin recolour, so a leader swings, pitches,
+  // slides or tips his cap. The file is the game's; the kit only reads it. Falls back to the still sprite.
+  const RL = { p: null, set: new Set(), raf: 0, cache: new Map(), io: null };
+  const REEL_FOR = { pog: ["defense.idles.hat", 4], h: ["offense.swing", 0], hr: ["offense.swing", 0], rbi: ["offense.swing", 0], avg: ["offense.swing.prepare", 0], ops: ["offense.swing", 0],
+    b2: ["offense.runner.slide", 0], b3: ["offense.runner.slide", 0], bb: ["offense.swing.relax", 0], pk: ["defense.pitch.throw", 0], w: ["defense.pitch.throw", 0], ip: ["defense.pitch.ready", 0], ra9: ["defense.pitch.throw", 0], e: ["defense.catch.fly", 2] };
+  function reelsLoad() {
+    if (RL.p) return RL.p;
+    RL.p = (async () => {
+      const get = async (u) => { const r = await fetch(u, { credentials: "same-origin" }); if (!r.ok) throw new Error(r.status); return r.json(); };
+      let u = null; try { u = localStorage.getItem("sbx-reels-url"); } catch (_) {}
+      let j = null; if (u) try { j = await get(u); } catch (_) { j = null; }
+      if (!j) {   // the file's name changes with each SmallBall update: read it off a game page (just the page text; nothing runs)
+        const h = await fetch("/training?watch=1", { credentials: "same-origin" }).then((r) => r.text()), m = h.match(/\/game\/reels\.[0-9a-f]+\.json/);
+        if (!m) throw new Error("no reels"); u = m[0]; try { localStorage.setItem("sbx-reels-url", u); } catch (_) {} j = await get(u);
+      }
+      const un = async (b64) => { const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); return new Uint8Array(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()); };
+      const meta = JSON.parse(new TextDecoder().decode(await un(j.meta))), pix = await un(j.pix), reels = new Map();
+      for (const d of meta.reels) { const dirs = new Map(); for (const f of d.dirs) dirs.set(f.d, f.f); reels.set(d.name, dirs); }
+      return { reels, pal: meta.palette, pix };
+    })().catch(() => null);
+    return RL.p;
+  }
+  // SmallBall's recolour (its game page's own maths): each palette colour is read as a cap, uniform, skin or shadow
+  // colour by its hue, then re-tinted from the club's hat / uni numbers and the man's skin.
+  const rgb2hsv = (r, g, b) => { const n = Math.max(r, g, b), m = Math.min(r, g, b), v = n / 255, sa = n ? (n - m) / n : 0; let h = 0; if (sa) { const l = n - m, c = (n - r) / l, u = (n - g) / l, d = (n - b) / l; h = r === n ? d - u : g === n ? 2 + c - d : 4 + u - c; h /= 6; if (h < 0) h += 1; } return [h, sa, v]; };
+  const hsv2rgb = (h, sa, v) => { if (!sa) { const c = Math.round(v * 255); return [c, c, c]; } const n = (h - Math.floor(h)) * 6, f = n - Math.floor(n), r = v * (1 - sa), a = v * (1 - sa * f), o = v * (1 - sa * (1 - f)), L = (c) => Math.round(c * 255);
+    switch (Math.trunc(n)) { case 0: return [L(v), L(o), L(r)]; case 1: return [L(a), L(v), L(r)]; case 2: return [L(r), L(v), L(o)]; case 3: return [L(r), L(a), L(v)]; case 4: return [L(o), L(r), L(v)]; default: return [L(v), L(r), L(a)]; } };
+  function kitPal(pal, hat, uni, skin) {
+    const hh = (hat & 15) / 15, hs = (hat >> 4 & 15) / 15, uh = (uni & 7) / 7, us = (uni >> 3 & 7) / 7, ua = (uni >> 6 & 3) / 3, ss = (skin & 3) / 3, lift = (f, e, t, n) => { f[2] = Math.min(1, f[2] * (e * (n - t) + t)); };
+    const out = pal.map((c) => [...c]);
+    for (let c = 1; c < 4 && c < out.length; c++) out[c] = [out[c][0], out[c][1], out[c][2], Math.round(out[c][3] * 0.6)];
+    for (let c = 4; c < pal.length; c++) {
+      const [r, g, b, a] = pal[c], f = rgb2hsv(r, g, b), kind = f[1] < 0.07 || (f[0] > 0.34 && f[1] < 0.2) ? 1 : f[0] > 0.58 && f[0] < 0.7 ? 0 : a < 255 && f[0] > 0.2 && f[0] < 0.4 ? 3 : 2;
+      if (kind === 0) out[c] = [...hsv2rgb(hh, hs, f[2]), a];
+      else if (kind === 1) { lift(f, us, 0.5, 1.2); out[c] = [...hsv2rgb(uh, ua, f[2]), a]; }
+      else if (kind === 2) { lift(f, ss, 0.4, 1.3); out[c] = [...hsv2rgb(f[0], f[1], f[2]), a]; }
+    }
+    return out;
+  }
+  function animFrames(R, reel, dir, hat, uni, skin) {
+    const key = [reel, dir, hat, uni, skin].join("|"); if (RL.cache.has(key)) return RL.cache.get(key);
+    const dirs = R.reels.get(reel); if (!dirs) return null;
+    const F = dirs.get(dir) || dirs.values().next().value; if (!F || !F.length) return null;
+    const pal = kitPal(R.pal, +hat || 0, +uni || 0, +skin || 0);
+    let l = 1e9, t = 1e9, r = -1e9, b = -1e9; for (const f of F) { l = Math.min(l, -f[2]); t = Math.min(t, -f[3]); r = Math.max(r, f[0] - f[2]); b = Math.max(b, f[1] - f[3]); }
+    const frames = F.map((f) => { const [w, h, , , off] = f, c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), im = x.createImageData(w, h);
+      for (let k = 0; k < w * h; k++) { const q = pal[R.pix[off + k]]; if (q) im.data.set(q, k * 4); } x.putImageData(im, 0, 0); return { c, hx: f[2], hy: f[3] }; });
+    // the box is sized to the man, centred on his feet (a bat sweep or a long throw may run off the edge)
+    const hys = F.map((f) => f[3]).sort((x, y) => x - y), up = Math.round(hys[hys.length >> 1] * 1.15), H = up + Math.max(2, b), W = Math.round(H * 1.1);
+    const out = { frames, l: -Math.round(W / 2), t: -up, W, H }; RL.cache.set(key, out); return out;
+  }
+  function animLoop(ts) {
+    RL.raf = 0; let any = false;
+    for (const a of RL.set) {
+      if (!a.cv.isConnected) { RL.set.delete(a); continue; }
+      any = true; if (!a.vis || document.hidden) continue;
+      const i = Math.floor((ts / 1000) * 24 + a.off) % a.A.frames.length; if (i === a.i) continue; a.i = i;
+      const f = a.A.frames[i], x = a.cv.getContext("2d"); x.clearRect(0, 0, a.cv.width, a.cv.height); x.drawImage(f.c, -a.A.l - f.hx, -a.A.t - f.hy);
+    }
+    if (any) RL.raf = requestAnimationFrame(animLoop);
+  }
+  function animMount(el, A) {
+    const cv = document.createElement("canvas"); cv.width = A.W; cv.height = A.H; cv.className = "pl-cv"; el.style.backgroundImage = ""; el.textContent = ""; el.appendChild(cv);
+    const a = { cv, A, off: Math.random() * A.frames.length, i: -1, vis: true }; RL.set.add(a);
+    if ("IntersectionObserver" in window) { RL.io = RL.io || new IntersectionObserver((es) => es.forEach((e) => { for (const x of RL.set) if (x.cv === e.target) x.vis = e.isIntersecting; })); RL.io.observe(cv); }
+    if (!RL.raf) RL.raf = requestAnimationFrame(animLoop);
+  }
   function sprHydrate(root) {
-    root.querySelectorAll(".pl-spr[data-spr]:not([data-done])").forEach((el) => {
+    root.querySelectorAll(".pl-spr[data-anim]:not([data-done])").forEach((el) => {
+      el.dataset.done = "1"; const [reel, dir, hat, uni, skin] = el.dataset.anim.split("|");
+      reelsLoad().then((R) => { const A = R && animFrames(R, reel, +dir, hat, uni, skin); if (A && el.isConnected) animMount(el, A); else { el.removeAttribute("data-done"); el.removeAttribute("data-anim"); sprHydrate(el.parentNode || root); } });
+    });
+    root.querySelectorAll(".pl-spr[data-spr]:not([data-anim]):not([data-done])").forEach((el) => {
       el.dataset.done = "1"; const [pose, hat, uni, skin] = el.dataset.spr.split("|"), alt = PL_ALT[pose];
       sprEnh(pose, hat, uni, skin).then((u) => { if (!u) return; el.style.backgroundImage = "url(" + u + ")";
         if (alt) { el.addEventListener("mouseenter", () => sprEnh(alt, hat, uni, skin).then((v) => { if (v && el.matches(":hover")) el.style.backgroundImage = "url(" + v + ")"; })); el.addEventListener("mouseleave", () => { el.style.backgroundImage = "url(" + u + ")"; }); } });
