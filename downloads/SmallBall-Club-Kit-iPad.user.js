@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.98.1
+// @version      1.99.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.98.1";   // filled in by the build
+  const KIT_VERSION = "1.99.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -161,6 +161,7 @@ const SBX_TABLET = true;
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
+    ["sprfx", "🎨 Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
@@ -180,7 +181,7 @@ const SBX_TABLET = true;
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["bigp", "smooth", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["bigp", "smooth", "sprfx", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   const on = (f) => (TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
   const isTrainer = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
@@ -2250,7 +2251,7 @@ const SBX_TABLET = true;
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "bigp", "smooth", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "bigp", "smooth", "sprfx", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
@@ -2416,6 +2417,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.0", d: "Dec 1", items: ["🎨 <b>Modern finish on the game's players:</b> smooth shading between neighboring shades of the same color (the outline stays crisp), a soft rim of light on their top-left edges and a thin darker edge so they stand off the grass, plus a touch more contrast. Same art, colors and moves; best with XL. Switch: ⚙ → 📰 Games & box scores → 🎨 Modern finish."], mob: [] },
     { v: "1.98.1", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: the big SmallCast's panels now turn under the score: 📰 Scores, 📊 Standings, ⚔️ Rivals, 🧢 Clubs, ⛰️ Hill and 🏆 Tourneys. They change every 15 seconds; tap ‹ › or a dot to flip, and the one you pick stays for a minute. The live games button now sits above the mini SmallCast."] },
     { v: "1.98.0", d: "Dec 1", items: ["🔍 <b>XL players + ✨ smooth players in the game:</b> SmallBall's player-size buttons (S · M · L, bottom right of the game player) get an <b>XL</b> button, and at L and XL the players are drawn with rounded edges instead of blocky steps. Same art, colors and moves; SmallBall remembers your size. Switches: ⚙ → 📰 Games & box scores."], mob: [] },
     { v: "1.97.3", d: "Dec 1", items: [], mob: ["🛡️ Phones and iPads: a red \"Script error\" box could cover the game player while it started up. The kit no longer sets it off, and hides it if it ever shows, so the game stays in view."] },
@@ -11053,7 +11055,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => { const v = on("batstats") ? "1" : "0"; if (localStorage.getItem("sbx-batstats") !== v) localStorage.setItem("sbx-batstats", v); });
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
-      safe(() => { for (const [k, ls] of [["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
+      safe(() => { for (const [k, ls] of [["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom);
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
