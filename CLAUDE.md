@@ -38,6 +38,7 @@ The Club Kit extension must work in both Chrome and Firefox. Lithodora maintains
 Lithodora is building the radio, so don't edit his files: `club-kit/extension/radio.js` and everything in `club-kit/extension/kokoro/`.
 - If Slip wants a radio change, open a GitHub issue for it (title starts with "Radio:", in plain words, with the data it could use) and leave the code to Lithodora.
 - If another change really has to touch those files (a bug fix that can't wait, a version bump), tell Slip first and keep it to the smallest possible edit.
+- **Everything of Lithodora's that gets merged also goes into Slip's private kit the same day** (smallball-private `dist/` and `dist/SmallBall-Private-Club-Kit/`): `radio.js` copied unchanged; his `kit.js` changes patched in (never copy the public kit.js over the private one); bump the private version and `files.json`. Don't wait for Slip to ask. (`kokoro/` isn't in the private `files.json`, so a change there needs a fresh private zip for Slip.)
 - The Multiview radio (`broadcast-kit/tk.js`) is where the Club Kit radio came from. If you change the radio part there, say so to Slip so he can tell Lithodora.
 
 ## Two kinds of docs: update the right one
