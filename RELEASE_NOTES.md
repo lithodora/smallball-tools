@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.7 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.7 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.7 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.8 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.8 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.8 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -65,6 +65,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 2, 2026 · Club Kit 1.100.8
+- 🎨 **New look: Dugout.** A softer charcoal-navy background with steel-blue accents: dark, but not super dark. Pick it in ⚙ → Look. (Club Kit 1.100.8)
 
 ## December 1, 2026 (63) · Club Kit 1.100.7
 - ⚙️ **Trainer Options moved:** it now sits next to SmallBall's Sound / Muted buttons in the trainer. (Club Kit 1.100.7)
