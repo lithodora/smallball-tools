@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.6";   // filled in by the build
+  const KIT_VERSION = "1.99.7";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -1661,6 +1661,13 @@
       #sbx-spill.hot { border-color: #ef4444; background: rgba(239, 68, 68, .18); color: #fecaca !important; animation: sbxSpill 1.6s ease-in-out infinite; }
       @keyframes sbxSpill { 50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, .2); } }
       html.sbx-m #sbx-spill { margin: 0 6px 0 auto; padding: 5px 9px; }
+      #sbx-plqh { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 4px; padding: 9px 14px; border-radius: 12px; text-decoration: none !important; color: #e5e7eb; background: rgba(148,163,184,.12); border: 1px solid rgba(148,163,184,.35); }
+      #sbx-plqh b { font: 900 15px/1.2 system-ui, sans-serif; } #sbx-plqh span { font: 600 12px/1.3 system-ui, sans-serif; opacity: .85; }
+      #sbx-plqh.yes { background: rgba(22,163,74,.18); border-color: #22c55e; } #sbx-plqh.yes b { color: #4ade80; }
+      #sbx-plqh.close { background: rgba(245,158,11,.15); border-color: #f59e0b; } #sbx-plqh.close b { color: #fbbf24; }
+      #sbx-plqh.no { background: rgba(239,68,68,.12); border-color: #ef4444; } #sbx-plqh.no b { color: #f87171; }
+      #sbx-plqh.in { background: rgba(250,204,21,.14); border-color: #facc15; } #sbx-plqh.in b { color: #fde047; }
+      html.sbx-lt #sbx-plqh { color: #0f172a; } html.sbx-lt #sbx-plqh.yes b { color: #15803d; } html.sbx-lt #sbx-plqh.close b { color: #92400e; } html.sbx-lt #sbx-plqh.no b { color: #b91c1c; } html.sbx-lt #sbx-plqh.in b { color: #854d0e; }
       #sbx-plstat { margin: 0 0 12px; padding: 10px; border-radius: 14px; background: var(--panel, #141c31); border: 1px solid var(--line, #334155); color: var(--ink, #e5e7eb); }
       #sbx-plstat .ph { font: 900 15px system-ui, sans-serif; margin: 0 2px 8px; }
       #sbx-plstat .ph span { display: block; font: 600 11.5px system-ui, sans-serif; opacity: .65; margin-top: 2px; }
@@ -2303,6 +2310,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.7", d: "Dec 1", items: ["🎯 <b>ProLeague status on every team page:</b> a bold line in the header, under the records: green ▲ goes up if the season ended now, amber N good-match wins short, red needs 5★, gold 🏆 already in a ProLeague, with the good-match record, stars and BigLeague rank. Works for any club; click it for the League center. Switch: 🏆 League center."], mob: [] },
     { v: "1.99.6", d: "Dec 1", items: ["🧮 <b>One good-match record everywhere:</b> your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."], mob: ["🧮 One good-match record everywhere: your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."] },
     { v: "1.99.5", d: "Dec 1", items: ["👤 <b>Player size in the SmallCast wings:</b> S · M · L · XL now sit in the wing toolbar, right after ⚙️ Settings, so they're always handy even when a tall wing covers the game player's own buttons. The wing height slider works fully again (1.99.3 had capped it)."], mob: [] },
     { v: "1.99.4", d: "Dec 1", items: ["🅺 <b>K Korner keeps hanging Ks:</b> every strikeout gets its own K card, wrapping onto more rows as they pile up, with no inning numbers, 🔥 counts or +more. A small gap marks each new inning, and the Ks of an inning where they struck out the side are gold."], mob: ["🅺 K Korner keeps hanging Ks: every strikeout gets its own K card, wrapping onto more rows, no numbers. Ks from striking out the side are gold."] },
@@ -8051,6 +8059,28 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // where it stands on the way in. The rule (SmallBall's): at the season change the Junior league fills from the
   // top of the BigLeague table with clubs that have a winning record at 5★ or better. Read-only, profiles cached 10 min.
   const PLS = { busy: {}, fail: {} };
+  // 🎯 The same ProLeague call on every team page, as a bold line in the header under the records (any club).
+  function mountPlqHead() {
+    const side = document.querySelector("main > .teamhead .th-side"), rec = side && side.querySelector(":scope > .record"), id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
+    let el = document.getElementById("sbx-plqh");
+    if (!rec || !id || !on("leagues")) { el?.remove(); return; }
+    const c = PROF[id], d = c && c.data;
+    if (!d || Date.now() - c.at > 600000) { if (!PLS.busy[id] && !(PLS.fail[id] > Date.now())) { PLS.busy[id] = 1; profileOf(id, 600000).catch(() => { PLS.fail[id] = Date.now() + 60000; }).finally(() => { PLS.busy[id] = 0; mountPlqHead(); }); } if (!d) { el?.remove(); return; } }
+    if (String(d.team_id || id) !== id) return;
+    const st = +d.star10 || 0, r = (d.record || []).find((x) => +x.league_id === 0), w = r ? +r.wins || 0 : 0, l = r ? +r.losses || 0 : 0;
+    const sub = r && (w + l) ? "Good matches " + w + "–" + l + " · " + st + "★" + (r.rank ? " · #" + r.rank + " in the BigLeague" : "") : st + "★";
+    let cls, big;
+    if (+d.league_id > 0) { cls = "in"; big = "🏆 In the ProLeague · " + (d.league_name || "League " + d.league_id); }
+    else if (!r || !(w + l)) { cls = "no"; big = "🎯 ProLeague: no BigLeague good matches yet"; }
+    else if (st < 5) { cls = "no"; big = "🎯 ProLeague: needs 5★ (now " + st + "★)"; }
+    else if (w <= l) { const need = l - w + 1; cls = "close"; big = "🎯 ProLeague: " + need + " good-match win" + (need > 1 ? "s" : "") + " short"; }
+    else { cls = "yes"; big = "🎯 ProLeague: ▲ goes up if the season ended now"; }
+    const html = '<b>' + esc(big) + "</b><span>" + esc(cls === "in" ? sub.replace(/^Good matches[^·]*· /, "") : sub) + "</span>";
+    if (!el) { el = document.createElement("a"); el.id = "sbx-plqh"; el.href = "#/season"; el.title = "To go up: 5★ or better and a winning good-match record (BigLeague games against clubs at the same star rating), when the season changes. Open the Season page's League center."; }
+    if (el.previousElementSibling !== rec) rec.insertAdjacentElement("afterend", el);
+    if (el.className !== cls) el.className = cls;
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
   function mountPlStatus() {
     const main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
     let el = document.getElementById("sbx-plstat");
@@ -10970,7 +11000,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(kitSwap);
       safe(logoNudge);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
-      safe(mountPlStatus); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
