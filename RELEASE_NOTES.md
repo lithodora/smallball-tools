@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.5 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.5 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.5 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -39,6 +39,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.6
+- 🧮 **One good-match record everywhere.** Club cards show SmallBall's own good-match record (the one the ProLeague goes by) with your BigLeague rank, and the badge says ▲ On track for the ProLeague or how many good-match wins you need. On a club's page, Good matches shows ties apart, and the all-games BigLeague number is labeled "All BigLeague games". (Club Kit 1.99.6)
 
 ## December 1, 2026 · Club Kit 1.99.5
 - 👤 **Player size (S · M · L · XL) in the SmallCast wings,** right after ⚙️ Settings in the wing toolbar, so it's there even when a tall wing covers the game player's buttons. The wing height slider works fully again. (Club Kit 1.99.5)

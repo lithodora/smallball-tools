@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.99.5
+// @version      1.99.6
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.5";   // filled in by the build
+  const KIT_VERSION = "1.99.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2421,6 +2421,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.6", d: "Dec 1", items: ["🧮 <b>One good-match record everywhere:</b> your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."], mob: ["🧮 One good-match record everywhere: your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."] },
     { v: "1.99.5", d: "Dec 1", items: ["👤 <b>Player size in the SmallCast wings:</b> S · M · L · XL now sit in the wing toolbar, right after ⚙️ Settings, so they're always handy even when a tall wing covers the game player's own buttons. The wing height slider works fully again (1.99.3 had capped it)."], mob: [] },
     { v: "1.99.4", d: "Dec 1", items: ["🅺 <b>K Korner keeps hanging Ks:</b> every strikeout gets its own K card, wrapping onto more rows as they pile up, with no inning numbers, 🔥 counts or +more. A small gap marks each new inning, and the Ks of an inning where they struck out the side are gold."], mob: ["🅺 K Korner keeps hanging Ks: every strikeout gets its own K card, wrapping onto more rows, no numbers. Ks from striking out the side are gold."] },
     { v: "1.99.3", d: "Dec 1", items: ["🔧 SmallCast wings no longer cover the game player's own buttons (S · M · L · XL player size, speed): a wing you made taller now stops just above them."], mob: [] },
@@ -6499,18 +6500,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const games = await seasonGames(team);
     await cdLatest(team, on("freeze") ? null : games);   // frozen lists leave out the airing game; the countdown needs it
     const res = (g) => { const h = g.home_team_id === team; const a = h ? g.home_runs : g.away_runs, b = h ? g.away_runs : g.home_runs; return a > b ? "w" : a < b ? "l" : "t"; };
-    const good = games.filter((g) => g.good_match === true);
-    const gw = good.filter((g) => res(g) === "w").length, gl = good.filter((g) => res(g) === "l").length;
+    const good = games.filter((g) => g.good_match === true && g.kind === "big");
     const rec = (prof.record || []).find((r) => r.league_id === 0) || {};
+    // SmallBall's BigLeague table counts only good matches (ties left out); it's the record the ProLeague goes by.
+    // Our own count of this season's games is the fallback before SmallBall lists the club.
+    const gw = rec.played ? +rec.wins || 0 : good.filter((g) => res(g) === "w").length, gl = rec.played ? +rec.losses || 0 : good.filter((g) => res(g) === "l").length;
+    const gt = rec.played ? Math.max(0, rec.played - gw - gl) : good.length - gw - gl;
     const pro = (prof.record || []).find((r) => r.league_id && r.league_id > 0);
     const star10 = prof.star10 != null ? prof.star10 : null;
     const net = gw - gl;
     const onLadder = prof.league_id && prof.league_id > 0;
     let badge;
     if (onLadder) badge = `<span class="badge ok">On the ladder: ${esc(prof.league_name || "ProLeague")}</span>`;
-    else if (star10 != null && star10 < 5) badge = `<span class="badge no">Needs 5 stars for Junior</span>`;
-    else if (net > 0) badge = `<span class="badge ok">On track for Junior · +${net}</span>`;
-    else badge = `<span class="badge no">Needs ${1 - net} more net good-match win${1 - net === 1 ? "" : "s"}</span>`;
+    else if (star10 != null && star10 < 5) badge = `<span class="badge no">Needs 5★ for the ProLeague</span>`;
+    else if (net > 0) badge = `<span class="badge ok">▲ On track for the ProLeague · +${net}</span>`;
+    else badge = `<span class="badge no">Needs ${1 - net} more good-match win${1 - net === 1 ? "" : "s"} for the ProLeague</span>`;
     const shown = games.filter(keepGame);
     const sorted = shown.slice().sort((a, b) => String(b.finished_at).localeCompare(String(a.finished_at)));
     const last10 = sorted.slice(0, 10);
@@ -6576,8 +6580,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         <div class="tptxt"><span>${fullTxt}</span></div>
         ${on("train") ? `<div class="tptxt next" title="Quick Train spends all TP, so train when the bars are full. Times are estimates from the refill speed."><span>${nextTxt}</span></div>` : ""}
       </div>
-      ${row("Good matches", `${gw}–${gl}`)}
-      ${row("BigLeague", `${rec.wins ?? 0}–${rec.losses ?? 0}${rec.rank ? ` · #${rec.rank}` : ""}`, true)}
+      ${row("Good matches", `${gw}–${gl}${gt ? ` <small>(${gt} tied)</small>` : ""}${rec.rank ? ` · #${rec.rank}` : ""}`)}
       ${pro ? row("ProLeague", `${pro.wins}–${pro.losses}${pro.rank ? ` · #${pro.rank}` : ""}`) : ""}
       ${row("Runs a game", rpg, true)}
       ${row("Today", todays.length ? `${tw}–${tl}${todays.length - tw - tl ? "–" + (todays.length - tw - tl) : ""} (${todays.length})` : "no games")}
@@ -8932,7 +8935,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!rows.length) return `<div class="sbx-gsum muted">No games yet this season.</div>`;
     const tally = (list) => { const t = [0, 0, 0]; for (const g of list) t["wlt".indexOf(resultOf(g, team))]++; return t; };
     const rec = (t) => `${t[0]}–${t[1]}${t[2] ? "–" + t[2] : ""}`;
-    const all = tally(rows), good = tally(rows.filter((g) => g.good_match === true));
+    const all = tally(rows), good = tally(rows.filter((g) => g.good_match === true && g.kind === "big"));
+    const recG = (t) => `${t[0]}–${t[1]}${t[2] ? ` <small>(${t[2]} tied)</small>` : ""}`;
     const big = tally(rows.filter((g) => g.kind === "big")), pro = rows.filter((g) => g.kind === "pro"), ex = rows.filter((g) => g.kind === "exhibition");
     const day = new Date(); day.setHours(0, 0, 0, 0);
     const today = tally(rows.filter((g) => new Date(g.finished_at) >= day));
@@ -8942,7 +8946,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const pct = all[0] + all[1] ? (all[0] / (all[0] + all[1])).toFixed(3).replace(/^0/, "") : "—";
     const item = (k, v) => `<span class="it"><span class="k">${k}</span><b>${v}</b></span>`;
     return `<div class="sbx-gsum">
-      ${goodOnly() ? `<span class="it gonly">Good matches only</span>` : ""}${item("Games", rows.length)}${item("Record", `${rec(all)} · ${pct}`)}${item("Good matches", rec(good))}${item("BigLeague", rec(big))}
+      ${goodOnly() ? `<span class="it gonly">Good matches only</span>` : ""}${item("Games", rows.length)}${item("Record", `${rec(all)} · ${pct}`)}${item("Good matches", recG(good))}${item("All BigLeague games", rec(big))}
       ${pro.length ? item("ProLeague", rec(tally(pro))) : ""}${ex.length ? item("Exhibitions", ex.length) : ""}
       ${item("Today", today[0] + today[1] + today[2] ? rec(today) : "none")}${item("Runs a game", `${(rf / rows.length).toFixed(1)}–${(ra / rows.length).toFixed(1)}`)}
       ${item("Streak", (r0 === "w" ? "W" : r0 === "l" ? "L" : "T") + n)}
