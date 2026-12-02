@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.97.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.97.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.97.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.98.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.98.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.98.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -25,6 +25,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.98.0
+- 🔍 **XL players and ✨ smooth players in the game** (computer): an XL button after SmallBall's S · M · L player sizes, and at L and XL the players get rounded edges instead of blocky steps. Same art, colors and moves. (Club Kit 1.98.0)
 
 ## December 1, 2026 · Club Kit 1.97.3
 - 🛡️ **Phones and iPads: no more "Script error" box over the game.** SmallBall shows a red "Something went wrong while rendering" box if anything on the page hiccups while its game player starts up; on phones and iPads an add-on hiccup shows there as just "Script error." The kit now hides that box the moment it appears, so the game stays in view. (Club Kit 1.97.3)
