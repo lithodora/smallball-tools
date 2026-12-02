@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🛡️ **Clan HQ** (new website page, `clans/`): every clan gets its own page with roster, colors, emblem, history and its own sections. Start a clan or claim one of the forum-era clans (No-LiMiT-, AcA, )TUS(, KSI, PVT, SB Devils) to reopen it. Slip approves, and the leader gets a key to edit the page and hand out organizer keys. XsT is open as the Clan of choice. Needs the Discord bot (`worker.js`) pasted into Cloudflare.
+
 - 🌙 **Hold the Hill 3.71:** the open-mound clock keeps running overnight. Title shots open to the next spot on schedule, day or night.
 
 - 🖼️ **Favicons:** every website page has its own tab icon: 🥊 Hold the Hill and the Brawl, 🏆 tournaments and bracket pages (🐢 for Slow Pitch, ⛳ for the Scramble), 🧢 Club Kit, 📺 Multiview, 📜 Lore, 🏦 Prize Vault, 🎨 Logo Maker, 🏟️ Skins, and ⚾ for the rest.
