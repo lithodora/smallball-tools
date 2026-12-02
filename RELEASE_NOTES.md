@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.10 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.10 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.10 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.11 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.11 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.11 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -47,6 +47,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.11
+- 📡 **Phones: hide the mini SmallCast's panels.** Tap ✕ beside the rotating panels to hide them (your phone remembers); 🔄 Show panels brings them back. (Club Kit 1.99.11)
 ## December 1, 2026 · Club Kit 1.99.10
 - 📱 **Phones and iPads: Train and Play stand out.** On the team bar, 🏋️ Train is green and ▶️ Play is orange, so they're easy to hit. (Club Kit 1.99.10)
 ## December 1, 2026 · Club Kit 1.99.9
