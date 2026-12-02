@@ -18,7 +18,7 @@
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
-  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp"]]];
+  const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed", "sbx-bgtrain"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-nochase", "sbx-bumprest", "sbx-keepp", "sbx-keepall"]]];
   function kitBar() {
     const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement;
     if (!row || !row.parentElement) return null;
@@ -292,7 +292,7 @@
     };
     P.setResting = function (on, ...more) {
       if (!on && this.resting && krOn()) {
-        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && !(m.spot === "P" && typeof kpOn === "function" && kpOn()) && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
+        try { for (const m of this.men || []) if (!m.sat && !m.gone && m.spot !== "BENCH" && !(m.spot === "P" && typeof kpOn === "function" && kpOn()) && !(typeof kaKeeps === "function" && kaKeeps(m)) && isResting(m) && !hasTP(m)) satOut(this, m); } catch (_) {}
       }
       return setRest.call(this, on, ...more);
     };
@@ -423,6 +423,7 @@
     const should = P.shouldRest;
     P.shouldRest = function (m, ...more) {
       if (m && m.spot === "P" && !m.sat && kpOn()) return false;
+      if (kaKeeps(m)) return false;
       return should.call(this, m, ...more);
     };
   }
@@ -444,7 +445,29 @@
         : "Keep Player at Pitcher is off: a pitcher with no TP walks to the rest area when SmallBall rests the team (OUT OF TP). Click to keep him on the mound throwing batting practice.";
     }
   }
-  setInterval(() => { try { const D = trainer(); if (D) kpHook(D.field); kpButton(); } catch (_) {} }, 500);
+  // 📍 Keep Everyone at Position (Slip, Dec 2: "keep players at their position when TP runs out ... like Pitcher stays on
+  // mound"): the same rule as Keep Player at Pitcher, for every man on a field spot (P C 1B 2B SS 3B LF CF RF). When
+  // SmallBall rests the team (OUT OF TP), they stay where they are instead of walking to the rest area. A man with no TP
+  // gains nothing out there; drag or send anyone off yourself. Off to start; localStorage sbx-keepall.
+  const KA = { key: "sbx-keepall", spots: new Set(["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"]) };
+  const kaOn = () => { try { return localStorage.getItem(KA.key) === "1"; } catch (_) { return false; } };
+  const kaKeeps = (m) => !!(m && !m.sat && !m.gone && KA.spots.has(m.spot) && kaOn());
+  function kaButton() {
+    let b = document.getElementById("sbx-keepall");
+    if (!b) {
+      b = document.createElement("button"); b.id = "sbx-keepall"; b.type = "button"; b.textContent = "📍 Keep Everyone at Position";
+      b.addEventListener("click", () => { try { localStorage.setItem(KA.key, kaOn() ? "0" : "1"); } catch (_) {} kaButton(); });
+    }
+    if (!document.getElementById("pr-fb") && !document.getElementById("sbx-trnkit")) return;
+    kitPlace(b);
+    const v = String(kaOn());
+    if (b.getAttribute("aria-pressed") !== v) {
+      b.setAttribute("aria-pressed", v);
+      b.title = v === "true" ? "Keep Everyone at Position is ON: when the team runs out of TP, every man on a field spot stays there instead of walking to the rest area. Click to turn it off."
+        : "Keep Everyone at Position is off: men with no TP walk to the rest area when SmallBall rests the team (OUT OF TP). Click to keep them at their positions.";
+    }
+  }
+  setInterval(() => { try { const D = trainer(); if (D) kpHook(D.field); kpButton(); kaButton(); } catch (_) {} }, 500);
   // 👟 Cleats Off (Dec 1; was a private beta): while on, running reps (run_speed) are not sent to SmallBall,
   // so the TP goes into catching (Glove) and throwing (Arm) instead of the running that leaks in from every move.
   // Nothing is added: an unsent rep costs no TP and gives no gain. Off to start; localStorage sbx-glovearm = "1" on.
