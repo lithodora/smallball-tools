@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⭐ **Tournament script 3.06:** stars pulled from SmallBall are now whole-star levels, the same number SmallBall shows on your club (a 4.3 average is a 5★ club, like SmallBall rounds it). Brackets, posts and the Major/Minor routing all use that number.
+
 - 🏆 **Hold the Hill 3.69:** tournament bets pay out within about 5 minutes of a result (it was hourly).
 
 - 🎰 **Tournament script 3.05:** Slow Pitch posts in Discord now carry the odds. When a match opens you see the match and game odds. After game 1 you see the new match odds and the other game's line. With the result you see the closing odds, whether the underdog or the favorite cashed, and who won each game for game bets. The 🎰 Odds boxes on bracket pages also stack neatly on phones.
