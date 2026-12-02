@@ -101,9 +101,9 @@ async function allTime(c) {
   if (HERITAGE === null) { try { const r = await fetch(HQ + 'heritage.json?t=' + Math.floor(Date.now() / 3600e3)); HERITAGE = r.ok ? await r.json() : {}; } catch (e) { HERITAGE = {}; } }
   const all = (HERITAGE && HERITAGE.clans) || {}, key = Object.keys(all).find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === c.slug), rows = key ? all[key] : null;
   if (!rows || !rows.length) return null;
-  // Owner names only: no owner numbers, no team names.
+  // Owner names only: no owner numbers, no team names. v2 rows are [name, live]; v1 rows were [id, team, name, ownerId, stars, retiredYear].
   const names = {}, live = {};
-  rows.forEach((r) => { const n = r[2] || ''; if (!n) return; names[n] = 1; if (!r[5]) live[n] = 1; });
+  rows.forEach((r) => { const v1 = r.length > 2, n = String((v1 ? r[2] : r[0]) || ''), on = v1 ? !r[5] : !!r[1]; if (!n) return; names[n] = 1; if (on) live[n] = 1; });
   const list = Object.keys(names).sort((a, b) => (live[b] ? 1 : 0) - (live[a] ? 1 : 0) || a.localeCompare(b));
   if (!list.length) return null;
   const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:800 20px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + plural(list.length, 'owner') })]);
