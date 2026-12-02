@@ -2,19 +2,17 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.9 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.9 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.9 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.65 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.71 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
-
-- 🛡️ **Clan HQ** (new website page, `clans/`): every clan gets its own page with roster, colors, emblem, history and its own sections. Start a clan or claim one of the forum-era clans (No-LiMiT-, AcA, )TUS(, KSI, PVT, SB Devils) to reopen it. Slip approves, and the leader gets a key to edit the page and hand out organizer keys. XsT is open as the Clan of choice. Needs the Discord bot (`worker.js`) pasted into Cloudflare.
 
 - 🌙 **Hold the Hill 3.71:** the open-mound clock keeps running overnight. Title shots open to the next spot on schedule, day or night.
 
@@ -45,6 +43,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.9
+- 🛡️ **Clans in the Club Kit.** ⚙ Settings → 🛡️ Clan: paste your clan's invite code and all of your clubs join your clan page on Clan HQ by themselves. Untick any club you want left out (retired clubs start unticked). New clubs join about once a day. (Computer, phone and iPad.)
+- 🛡️ **Clan HQ** (new website page, `clans/`): every clan gets its own page with roster, colors, emblem, history and its own sections. Start a clan or claim one of the forum-era clans (No-LiMiT-, AcA, )TUS(, KSI, PVT, SB Devils) to reopen it. Slip approves, and the leader gets a key to edit the page and hand out organizer keys. XsT is open as the Clan of choice. Clan leaders now make an invite code on their edit page and can hide any member's club with a tick box.
 
 ## December 1, 2026 · Club Kit 1.99.8
 - ↕ **Taller SmallCast wings.** The wings can now run down over the game player's size and speed buttons (both are in the wing toolbar now), so wing height goes all the way, up to 3× the player. (Club Kit 1.99.8)

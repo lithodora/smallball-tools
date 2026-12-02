@@ -619,6 +619,8 @@ async function logoButton(i, env, id) {
 //   GET  /clans/<slug>.png        the clan's emblem (256×256)     POST /clans/apply        new clan or claim
 //   POST /clans/check {slug,key}  sign in                         POST /clans/edit         save the page
 //   POST /clans/keys              organizer keys                  POST /clans/admin        admin (SHARED_SECRET)
+//   POST /clans/invite            make / change / turn off the invite code (leaders)
+//   POST /clans/join · sync · leave   from the Club Kit (invite code + the owner's own clubs)   GET /clans/owners.json
 const CLAN_ADMIN_BITS = 0x8n | 0x20n;   // Administrator or Manage Server may approve clans
 const CLAN_RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
 const CLAN_SITE = SITE + 'clans/';
@@ -655,14 +657,38 @@ function newClanKey(slug) {
   let k = ''; r.forEach((v, i) => { k += A[v % A.length] + (i % 5 === 4 && i < 14 ? '-' : ''); });
   return slug.toUpperCase().slice(0, 6) + '-' + k;
 }
+// 🔗 A member who joined from the Club Kit: `all` = every club SmallBall lists for the owner, `ex` = the clubs they left
+// out (their choice, from the kit), `hid` = clubs the clan's leaders hid. The page shows all − ex − hid.
+const clanIds = (L) => (Array.isArray(L) ? L : []).map((x) => String(x).replace(/\D/g, '')).filter(Boolean).slice(0, 60);
+function linkMember(out, prev, hid) {
+  out.all = prev.all; out.ex = prev.ex || []; out.mt = prev.mt; out.linked = prev.linked;
+  out.hid = clanIds(hid).filter((id) => out.all.some((c) => c.id === id));
+  out.clubs = out.all.filter((c) => out.ex.indexOf(c.id) < 0 && out.hid.indexOf(c.id) < 0).slice(0, 20);
+  if (!out.name) out.name = prev.name;
+  return out;
+}
+const cleanClubs = (L) => (Array.isArray(L) ? L : []).slice(0, 60).map((c) => ({ id: String((c && c.id) || '').replace(/\D/g, '').slice(0, 9), name: clanTxt(c && c.name, 40) })).filter((c) => c.id);
+// What a clan looks like to the public (no tokens, no left-out clubs); leaders also get each linked member's pick list.
+function publicClan(c, forEditor) {
+  const o = Object.assign({}, c);
+  o.members = (c.members || []).map((m) => {
+    const x = { name: m.name, owner: m.owner, rank: m.rank, clubs: m.clubs || [] };
+    if (m.all) { x.linked = m.linked || 1; if (forEditor) { x.pick = m.all.filter((cl) => (m.ex || []).indexOf(cl.id) < 0); x.hid = m.hid || []; } }
+    return x;
+  });
+  return o;
+}
 // Clean a clan as a leader (or the seed) sent it. Keeps only known fields with limits.
 function cleanClan(o, old) {
   old = old || {}; o = o || {};
-  const members = (Array.isArray(o.members) ? o.members : old.members || []).slice(0, 50).map((m) => ({
-    name: clanTxt(m && m.name, 30), owner: String((m && m.owner) || '').replace(/\D/g, '').slice(0, 9),
-    rank: CLAN_RANKS.indexOf(m && m.rank) >= 0 ? m.rank : 'Member',
-    clubs: (Array.isArray(m && m.clubs) ? m.clubs : []).slice(0, 10).map((c) => ({ id: String((c && c.id) || '').replace(/\D/g, '').slice(0, 9), name: clanTxt(c && c.name, 40) })).filter((c) => c.id || c.name),
-  })).filter((m) => m.name);
+  const prevBy = {}; (old.members || []).forEach((m) => { if (m.owner && m.all) prevBy[m.owner] = m; });
+  const members = (Array.isArray(o.members) ? o.members : old.members || []).slice(0, 50).map((m) => {
+    const owner = String((m && m.owner) || '').replace(/\D/g, '').slice(0, 9), prev = owner && prevBy[owner];
+    const out = { name: clanTxt(m && m.name, 30), owner, rank: CLAN_RANKS.indexOf(m && m.rank) >= 0 ? m.rank : 'Member',
+      clubs: (Array.isArray(m && m.clubs) ? m.clubs : []).slice(0, 10).map((c) => ({ id: String((c && c.id) || '').replace(/\D/g, '').slice(0, 9), name: clanTxt(c && c.name, 40) })).filter((c) => c.id || c.name) };
+    if (prev) linkMember(out, prev, Array.isArray(m && m.hid) ? m.hid : prev.hid);   // joined from the Club Kit: clubs come from SmallBall
+    return out;
+  }).filter((m) => m.name);
   return {
     slug: old.slug, tag: old.tag, status: old.status || 'open', featured: old.featured || '', created: old.created || Date.now(),
     revived: old.revived || 0, emblem: old.emblem || 0,
@@ -700,6 +726,29 @@ async function putClan(env, c) {
   const kv = clanKV(env), idx = await clanIndex(env);
   await kv.put('clan:' + c.slug, JSON.stringify(c)); idx[c.slug] = clanSummary(c);
   await kv.put('clans:index', JSON.stringify(idx));
+  await clanOwnersSet(env, c.slug, c.status === 'open' ? (c.members || []).map((m) => m.owner).filter(Boolean) : []);
+}
+// owner ID → clan slug, for "one clan per owner" and the Club Kit's tags.
+async function clanOwners(env) { try { return JSON.parse((await clanKV(env).get('clanowners')) || '{}'); } catch (e) { return {}; } }
+async function clanOwnersSet(env, slug, owners) {
+  const map = await clanOwners(env); let ch = false;
+  Object.keys(map).forEach((k) => { if (map[k] === slug && owners.indexOf(k) < 0) { delete map[k]; ch = true; } });
+  owners.forEach((k) => { if (!map[k]) { map[k] = slug; ch = true; } });
+  if (ch) await clanKV(env).put('clanowners', JSON.stringify(map));
+}
+// 🎟️ Invite codes: one per clan, shown to its leaders, changed or turned off any time. clancodes = { CODE: slug }.
+async function clanCode(env, slug) { try { return (JSON.parse((await clanKV(env).get('clanpriv:' + slug)) || '{}').code) || ''; } catch (e) { return ''; } }
+async function setClanCode(env, slug, tag, off) {
+  const kv = clanKV(env); let codes = {}; try { codes = JSON.parse((await kv.get('clancodes')) || '{}'); } catch (e) { codes = {}; }
+  Object.keys(codes).forEach((k) => { if (codes[k] === slug) delete codes[k]; });
+  let code = '';
+  if (!off) {
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(5));
+    code = (String(tag).replace(/[^A-Za-z0-9]/g, '').slice(0, 5) || 'CLAN') + '-' + [...r].map((v) => A[v % A.length]).join('');
+    codes[code.toUpperCase()] = slug;
+  }
+  await kv.put('clancodes', JSON.stringify(codes)); await kv.put('clanpriv:' + slug, JSON.stringify({ code }));
+  return code;
 }
 async function clanKeys(env, slug) { try { return JSON.parse((await clanKV(env).get('clankeys:' + slug)) || '[]'); } catch (e) { return []; } }
 async function clanAuth(env, slug, key) {
@@ -750,7 +799,12 @@ async function clanRoute(req, env, ctx, url) {
   if (!clanKV(env)) return out({ error: 'Clan HQ storage isn\'t connected to the bot yet.' }, 503);
   if (req.method === 'GET' && p === '/clans/index.json') return out(await clanIndex(env), 200, { 'cache-control': 'public, max-age=30' });
   let m = /^\/clans\/([a-z0-9]{1,12})\.json$/.exec(p);
-  if (req.method === 'GET' && m) { await clanIndex(env); const c = await getClan(env, m[1]); return c ? out(c, 200, { 'cache-control': 'public, max-age=30' }) : out({ error: 'No clan by that name.' }, 404); }
+  if (req.method === 'GET' && p === '/clans/owners.json') {   // { owner ID: [slug, tag] } for the Club Kit
+    const map = await clanOwners(env), idx = await clanIndex(env), o2 = {};
+    Object.keys(map).forEach((k) => { const c = idx[map[k]]; if (c && c.status === 'open') o2[k] = [c.slug, c.tag, c.c1, c.c2]; });
+    return out(o2, 200, { 'cache-control': 'public, max-age=300' });
+  }
+  if (req.method === 'GET' && m) { await clanIndex(env); const c = await getClan(env, m[1]); return c ? out(publicClan(c), 200, { 'cache-control': 'public, max-age=30' }) : out({ error: 'No clan by that name.' }, 404); }
   m = /^\/clans\/([a-z0-9]{1,12})\.png$/.exec(p);
   if (req.method === 'GET' && m) {
     const buf = await clanKV(env).get('clanimg:' + m[1], 'arrayBuffer');
@@ -789,14 +843,47 @@ async function clanRoute(req, env, ctx, url) {
     return out({ ok: true, id: a.id });
   }
 
+  // 🔗 From the Club Kit: join with an invite code, re-sync once a day, or leave. The kit sends the owner's own clubs
+  // (read from SmallBall while they're signed in) and the ones they left out; a member token proves it's them later.
+  if (p === '/clans/join' || p === '/clans/sync' || p === '/clans/leave') {
+    const owner = String(o.owner || '').replace(/\D/g, '').slice(0, 9);
+    if (!owner) return out({ error: 'The kit couldn\'t find your SmallBall owner number. Open one of your club pages and try again.' }, 400);
+    const all = cleanClubs(o.clubs), ex = clanIds(o.ex).filter((id) => all.some((c) => c.id === id)), nick = clanTxt(o.nick, 30) || 'Owner ' + owner;
+    let c, mem;
+    if (p === '/clans/join') {
+      if (!(await clanLimit(env, req, 'join', 20))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+      let codes = {}; try { codes = JSON.parse((await clanKV(env).get('clancodes')) || '{}'); } catch (e) { codes = {}; }
+      const s2 = codes[String(o.code || '').trim().toUpperCase().replace(/\s+/g, '')];
+      if (!s2) return out({ error: 'That invite code doesn\'t work. Ask your clan leader for the current one.' }, 404);
+      c = await getClan(env, s2);
+      if (!c || c.status !== 'open') return out({ error: 'That clan isn\'t open.' }, 400);
+      const other = (await clanOwners(env))[owner];
+      if (other && other !== s2) { const oc = await getClan(env, other); return out({ error: 'You\'re listed in [' + ((oc && oc.tag) || other) + ']. Leave it first (⚙ → 🛡️ Clan), or ask its leader to take you off.' }, 409); }
+      mem = (c.members || []).find((x) => x.owner === owner);
+      if (!mem) { if ((c.members || []).length >= 50) return out({ error: 'This clan is full (50 members).' }, 400); mem = { name: nick, owner, rank: 'Member', clubs: [] }; c.members = (c.members || []).concat([mem]); }
+      const mt = newClanKey('M'); mem.mt = await sha(mt); mem.linked = Date.now(); mem.all = all; mem.ex = ex;
+      linkMember(mem, mem, mem.hid);
+      await putClan(env, c);
+      return out({ ok: true, slug: c.slug, tag: c.tag, name: c.name, c1: c.c1, c2: c.c2, mt, clubs: mem.clubs.length });
+    }
+    c = await getClan(env, clanSlug(o.slug)); mem = c && (c.members || []).find((x) => x.owner === owner);
+    if (!c || c.status !== 'open' || !mem) return out({ error: 'You\'re not in this clan any more.', gone: true }, 404);
+    if (!mem.mt || mem.mt !== (await sha(String(o.mt || '')))) return out({ error: 'This device isn\'t linked to your clan spot. Join again with the invite code.', gone: true }, 403);
+    if (p === '/clans/leave') { c.members = c.members.filter((x) => x !== mem); await putClan(env, c); return out({ ok: true }); }
+    mem.all = all; mem.ex = ex; mem.linked = Date.now(); linkMember(mem, mem, mem.hid);
+    await putClan(env, c);
+    return out({ ok: true, slug: c.slug, tag: c.tag, name: c.name, c1: c.c1, c2: c.c2, clubs: mem.clubs.length });
+  }
+
   const slug = clanSlug(o.slug);
-  if (p === '/clans/check' || p === '/clans/edit' || p === '/clans/keys') {
+  if (p === '/clans/check' || p === '/clans/edit' || p === '/clans/keys' || p === '/clans/invite') {
     if (!(await clanLimit(env, req, 'try', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
     const who = await clanAuth(env, slug, o.key);
     if (!who) return out({ error: 'That key doesn\'t open this clan.' }, 403);
     const c = await getClan(env, slug);
     if (!c || c.status !== 'open') return out({ error: 'This clan isn\'t open.' }, 400);
-    if (p === '/clans/check') return out({ ok: true, role: who.role, label: who.label, clan: c });
+    if (p === '/clans/check') return out({ ok: true, role: who.role, label: who.label, clan: publicClan(c, true), invite: await clanCode(env, slug) });
+    if (p === '/clans/invite') return out({ ok: true, invite: await setClanCode(env, slug, c.tag, o.do === 'off') });
     if (p === '/clans/edit') {
       const n = cleanClan(o.clan, c);
       if (o.emblem === null) { await clanKV(env).delete('clanimg:' + slug); n.emblem = 0; }
@@ -806,7 +893,7 @@ async function clanRoute(req, env, ctx, url) {
         await clanKV(env).put('clanimg:' + slug, bytes.buffer); n.emblem = Date.now();
       }
       await putClan(env, n);
-      return out({ ok: true, clan: n });
+      return out({ ok: true, clan: publicClan(n, true) });
     }
     const keys = await clanKeys(env, slug);   // /clans/keys: list, add or remove organizer keys
     if (o.do === 'add') {
@@ -847,13 +934,14 @@ async function clanRoute(req, env, ctx, url) {
       const tag = c ? c.tag : clanTag(o.tag), s = clanSlug(tag);
       if (s.length < 2) return out({ error: 'Which tag?' }, 400);
       const n = cleanClan({ name: o.name || (c ? undefined : tag), since: o.since, about: o.about, c1: o.c1, c2: o.c2, members: [] }, c || { slug: s, tag, created: Date.now() });
-      n.status = 'heritage'; n.members = []; await putClan(env, n); await clanKV(env).delete('clankeys:' + s);
+      n.status = 'heritage'; n.members = []; await putClan(env, n); await clanKV(env).delete('clankeys:' + s); await setClanCode(env, s, '', true);
       return out({ ok: true, clan: n });
     }
     if (o.do === 'remove') {
       if (!c) return out({ error: 'No clan by that name.' }, 404);
       const kv = clanKV(env), idx = await clanIndex(env); delete idx[slug];
       await kv.put('clans:index', JSON.stringify(idx)); await kv.delete('clan:' + slug); await kv.delete('clankeys:' + slug); await kv.delete('clanimg:' + slug);
+      await clanOwnersSet(env, slug, []); await setClanCode(env, slug, '', true);
       return out({ ok: true });
     }
     return out({ error: 'Unknown admin action.' }, 400);
