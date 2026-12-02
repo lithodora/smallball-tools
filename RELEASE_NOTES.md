@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -39,6 +39,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.4
+- 🅺 **K Korner keeps hanging Ks.** Every strikeout gets its own K card on the stadium, wrapping onto more rows as they pile up, with no numbers. Ks from striking out the side are gold. (Club Kit 1.99.4)
 
 ## December 1, 2026 · Club Kit 1.99.3
 - 🔧 **SmallCast wings no longer cover the player-size buttons** (S · M · L · XL) or other buttons on the game player. A wing you made taller now stops just above them. (Club Kit 1.99.3)

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.3";   // filled in by the build
+  const KIT_VERSION = "1.99.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2303,6 +2303,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.4", d: "Dec 1", items: ["🅺 <b>K Korner keeps hanging Ks:</b> every strikeout gets its own K card, wrapping onto more rows as they pile up, with no inning numbers, 🔥 counts or +more. A small gap marks each new inning, and the Ks of an inning where they struck out the side are gold."], mob: ["🅺 K Korner keeps hanging Ks: every strikeout gets its own K card, wrapping onto more rows, no numbers. Ks from striking out the side are gold."] },
     { v: "1.99.3", d: "Dec 1", items: ["🔧 SmallCast wings no longer cover the game player's own buttons (S · M · L · XL player size, speed): a wing you made taller now stops just above them."], mob: [] },
     { v: "1.99.2", d: "Dec 1", items: ["🧢 <b>Up to 12 clubs on the tab bar:</b> pick up to 12 clubs (⚙ → My clubs) and the tab bar stacks them in neat rows, up to 6 across, with the ⚙ gear staying top right. With more than 6, the tabs get a little more compact."], mob: [] },
     { v: "1.99.1", d: "Dec 1", items: [], mob: ["📱 Phones and iPads: the team bar on the game page is full width again, right under SmallBall's header (it had shrunk to a sliver floating at the top)."] },
@@ -3747,9 +3748,7 @@
   // for a called third strike), the way the fans do it. Under the scoreboard, or above it when SmallCast hangs there.
   function castKs(B, sw, place) {
     // Home pitchers' Ks hang on the row next to the board (white cards, red K); with "both teams" on, the visitors'
-    // pitchers get a second row (navy cards, gold K). Cards are grouped by inning with the inning number between
-    // groups, and an inning struck out on three Ks gets one gold "side retired" card, so three plain K cards never
-    // hang side by side.
+    // pitchers get a second row (navy cards, gold K).
     let el = document.getElementById("sbx-kk");
     const C = CAST;
     const ksFor = (half) => (C && on("kcards") && B ? C.ev.filter((e) => e.h[0] === half && e.p.k === "k") : []);
@@ -3759,18 +3758,17 @@
     if (el.parentNode !== sw) sw.appendChild(el);
     const sz = Math.max(12, Math.min(22, Math.round(B.h / 6)));
     const groups = (ks) => { const g = []; for (const e of ks) { const n = +e.h.slice(1); const last = g[g.length - 1]; if (last && last.inn === n) last.ks.push(e); else g.push({ inn: n, ks: [e] }); } return g; };
+    // every K gets its own card, wrapping onto more rows as they pile up; a small gap between innings, and the
+    // Ks of an inning struck out on three or more go gold
     const rowHtml = (ks, cls, who) => {
-      let g = groups(ks), cards = 0, cut = 0;
-      for (let k = g.length - 1; k >= 0; k--) { cards += g[k].ks.length >= 3 ? 1 : g[k].ks.length; if (cards > 12) { cut = k + 1; break; } }
-      const hidden = g.slice(0, cut).reduce((x, y) => x + y.ks.length, 0); g = g.slice(cut);
-      const lastLive = ks.length && ks[ks.length - 1].live ? ks[ks.length - 1] : null;
-      return `<div class="kr ${cls}" title="${ks.length} strikeout${ks.length === 1 ? "" : "s"} by ${esc(who)} pitchers">` + (hidden ? `<b>+${hidden}</b>` : "") +
-        g.map((G, gi) => `<u>${G.inn}</u>` + (G.ks.length >= 3 ? `<i class="sr${G.ks.includes(lastLive) ? " new" : ""}" style="--r:${(gi * 37) % 7 - 3}deg" title="Struck out the side in the ${G.inn}">🔥${G.ks.length}</i>`
-          : G.ks.map((e, i) => `<i class="${e.p.look ? "lk" : ""}${e === lastLive ? " new" : ""}" style="--r:${((gi * 3 + i) * 37) % 7 - 3}deg">K</i>`).join(""))).join("") + "</div>";
+      const g = groups(ks), lastLive = ks.length && ks[ks.length - 1].live ? ks[ks.length - 1] : null;
+      return `<div class="kr ${cls}" title="${ks.length} strikeout${ks.length === 1 ? "" : "s"} by ${esc(who)} pitchers">` +
+        g.map((G, gi) => G.ks.map((e, i) => `<i class="${[e.p.look ? "lk" : "", G.ks.length >= 3 ? "sr" : "", i === 0 && gi ? "g" : "", e === lastLive ? "new" : ""].filter(Boolean).join(" ")}" style="--r:${((gi * 3 + i) * 37) % 7 - 3}deg"${G.ks.length >= 3 ? ` title="Struck out the side in the ${G.inn}"` : ""}>K</i>`).join("")).join("") + "</div>";
     };
+    const lines = (ks) => { const per = Math.max(1, Math.floor(B.w / (sz + 4))), n = ks.length + Math.max(0, groups(ks).length - 1); return Math.max(1, Math.ceil(n / per)); };
     const M = C.meta || {}, A = M.away || "the visiting", H = M.home || "the home";
     const html = (home.length ? rowHtml(home, "kh", H) : "") + (away.length ? rowHtml(away, "ka", A) : "");
-    const rows = (home.length ? 1 : 0) + (away.length ? 1 : 0), tall = rows * (sz * 1.45 + 6);
+    const rows = (home.length ? lines(home) : 0) + (away.length ? lines(away) : 0), tall = rows * (sz * 1.45 + 6);
     const top = place === "board" ? B.y - tall - 6 : B.y + B.h + 6;
     const st = `left:${Math.round(Math.max(4, B.x))}px;width:${Math.round(B.w)}px;top:${Math.round(Math.max(2, top))}px;--k:${sz}px`;
     if (el.dataset.st !== st) { el.dataset.st = st; el.style.cssText = st; }
@@ -4000,11 +3998,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 #sbx-cast.jumbo .jt-top .sc-logo{margin-right:4px}
 @keyframes jtIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
 #sbx-kk{position:absolute;z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:auto}
-#sbx-kk .kr{display:flex;align-items:center;gap:4px}
+#sbx-kk .kr{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px;max-width:100%}
+#sbx-kk i.g{margin-left:6px}
 #sbx-kk u{text-decoration:none;font:800 9px system-ui,sans-serif;color:rgba(255,255,255,.8);text-shadow:0 1px 2px #000;margin:0 1px 0 6px}
 #sbx-kk .kr>u:first-child,#sbx-kk b+u{margin-left:0}
 #sbx-kk .ka i{background:#1e3a8a;color:#fbbf24}
-#sbx-kk i.sr{width:calc(var(--k)*1.8);background:linear-gradient(#fde68a,#f59e0b);color:#7c2d12;font:900 calc(var(--k)*.62)/1 system-ui,sans-serif}
+#sbx-kk i.sr{background:linear-gradient(#fde68a,#f59e0b);color:#7c2d12}
 #sbx-kk .ka i.sr{background:linear-gradient(#fbbf24,#b45309);color:#1e3a8a}
 #sbx-kk i{display:inline-flex;align-items:center;justify-content:center;width:var(--k);height:calc(var(--k)*1.45);background:#fff;color:#c1121f;font:900 calc(var(--k)*1.05)/1 Georgia,"Times New Roman",serif;font-style:normal;border-radius:2px;box-shadow:0 2px 4px rgba(0,0,0,.45);transform:rotate(var(--r));transform-origin:top center}
 #sbx-kk i.lk{transform:rotate(var(--r)) scaleX(-1)}
