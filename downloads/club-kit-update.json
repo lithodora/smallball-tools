@@ -1,5 +1,5 @@
 {
-"version": "1.94.0",
+"version": "1.95.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -63,8 +63,8 @@
 },
 {
 "p": "kit.js",
-"h": "62f69fb8842bb6682b1c80eae0e7a9b80beb61252cc8aebaa6a7dc5ee4c14eee",
-"s": 1145474
+"h": "496d9fe62dcae57c69db3860026f51a378c1f8840a9454d3edb1fc79ad14ea4c",
+"s": 1148561
 },
 {
 "p": "kokoro/README.md",
@@ -133,7 +133,7 @@
 },
 {
 "p": "manifest.json",
-"h": "d675b046c98885c369fd33fe1a2ded7b0486421bb29c2ab54f69e49f196275a8",
+"h": "90c5139c77477bc1ade6e5bb4c6aa935dfab77b84e028f1ecc4657af9634d6a4",
 "s": 2305
 },
 {
@@ -158,8 +158,8 @@
 },
 {
 "p": "radio.js",
-"h": "e5ce0bd20ac406dcb68fcfe7928c8c01c927050a3a208eed66ba541bb65ab3f8",
-"s": 243855
+"h": "1fc6fa37ebbae9c61408a032cfcf1bd9bfc0cc9968dc6b1b8f1849f65b05bb83",
+"s": 250389
 },
 {
 "p": "rotate.js",
