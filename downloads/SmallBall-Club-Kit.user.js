@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.95.1
+// @version      1.96.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.95.1";   // filled in by the build
+  const KIT_VERSION = "1.96.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1732,6 +1732,23 @@ const SBX_MOBILE = true;
       html.sbx-lt #sbx-lc .st.up { color: #15803d; } html.sbx-lt #sbx-lc .st.down { color: #b91c1c; } html.sbx-lt #sbx-lc .st.in { color: #1d4ed8; } html.sbx-lt #sbx-lc .st.close { color: #92400e; } html.sbx-lt #sbx-lc .st.far { color: #b91c1c; }
       html.sbx-lt #sbx-lc button small .u { color: #15803d; } html.sbx-lt #sbx-lc button small .d { color: #b91c1c; }
       #sbx-lc .lc-more { margin: 10px auto 0; display: flex; }
+      #sbx-lc .lc-cats { margin-top: -2px; } #sbx-lc .lc-cats button { font-size: 12.5px; padding: 6px 10px; }
+      #sbx-lc .pl-list { display: flex; flex-direction: column; }
+      #sbx-lc .pl-r { display: grid; grid-template-columns: 34px 64px 1fr auto; align-items: center; gap: 10px; padding: 4px 8px; border-top: 1px solid rgba(127,127,127,.14); }
+      #sbx-lc .pl-r:nth-child(even) { background: rgba(127,127,127,.09); } #sbx-lc .pl-r:hover { background: rgba(96,165,250,.12); }
+      html.sbx-lt #sbx-lc .pl-r:nth-child(even) { background: #f1f5f9; } html.sbx-lt #sbx-lc .pl-r:hover { background: #e0ecff; }
+      #sbx-lc .pl-r.me { background: rgba(250,204,21,.16) !important; } html.sbx-lt #sbx-lc .pl-r.me { background: #fef3c7 !important; }
+      #sbx-lc .pl-k { font: 900 16px system-ui, sans-serif; text-align: center; opacity: .75; }
+      #sbx-lc .pl-spr { width: 64px; height: 64px; background: no-repeat center / contain; image-rendering: pixelated; filter: drop-shadow(0 2px 2px rgba(0,0,0,.45)); }
+      #sbx-lc .pl-r.top { grid-template-columns: 34px 96px 1fr auto; padding: 6px 8px; }
+      #sbx-lc .pl-r.top .pl-spr { width: 96px; height: 96px; } #sbx-lc .pl-r.top .pl-k { font-size: 22px; opacity: 1; color: #facc15; }
+      #sbx-lc .pl-who { display: flex; flex-direction: column; gap: 3px; min-width: 0; } #sbx-lc .pl-who > b { font: 800 15px system-ui, sans-serif; }
+      #sbx-lc .pl-r.top .pl-who > b { font-size: 18px; }
+      #sbx-lc .pl-club { display: inline-flex; align-items: center; gap: 7px; color: inherit !important; text-decoration: none; font-size: 13px; opacity: .85; } #sbx-lc .pl-club:hover { text-decoration: underline; opacity: 1; }
+      #sbx-lc .pl-logo { width: 24px; height: 24px; object-fit: contain; flex: none; } #sbx-lc .pl-logo.nl { display: inline-grid; place-items: center; border-radius: 50%; background: rgba(127,127,127,.25); font: 900 9px system-ui, sans-serif; }
+      #sbx-lc .pl-v { text-align: right; } #sbx-lc .pl-v b { display: block; font: 900 20px system-ui, sans-serif; font-variant-numeric: tabular-nums; } #sbx-lc .pl-r.top .pl-v b { font-size: 26px; }
+      #sbx-lc .pl-v em { font-style: normal; font-size: 11.5px; opacity: .6; }
+      @media (max-width: 700px) { #sbx-lc .pl-r { grid-template-columns: 26px 48px 1fr auto; gap: 8px; } #sbx-lc .pl-spr { width: 48px; height: 48px; } #sbx-lc .pl-r.top { grid-template-columns: 26px 72px 1fr auto; } #sbx-lc .pl-r.top .pl-spr { width: 72px; height: 72px; } }
       #sbx-lc .gm { display: inline-block; margin-left: 8px; font-size: 12.5px; opacity: .85; white-space: nowrap; } #sbx-lc .gm b { font-variant-numeric: tabular-nums; }
       #sbx-lc td:last-child { white-space: normal; } #sbx-lc .st { line-height: 1.25; }
       html.sbx-lt #sbx-lc { background: #fff; color: #0f172a; border-color: #cbd5e1; } html.sbx-lt #sbx-lc .lc-q { border-color: #cbd5e1; background: #f8fafc; }
@@ -2309,6 +2326,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.96.0", d: "Dec 1", items: ["⭐ <b>Player leaders across SmallBall</b> in the Season page's 🏆 League center: Player of the game, hits, home runs, RBI, average, OPS, doubles, triples, walks, pitcher strikeouts, wins, innings, runs allowed per 9 and sure hands, for every player in every BigLeague and ProLeague game this season. Each man shows with his sprite drawn bigger and smoother (point at it for a second pose) and his club's logo by the club name. 📍 My clubs shows just your men."] },
     { v: "1.95.1", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
     { v: "1.95.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
     { v: "1.94.0", d: "Dec 1", items: ["⭐ <b>Player of the game.</b> SmallBall names one on its FINAL board (the man with the most hits; ties go to the winners) but never keeps it. Now the kit does: SmallCast shows him when a game ends, every 📰 box score (and its Copy for Discord) names him, the Scores that matter list shows him under each final, and your Squad gets a ⭐ count by each man for this season plus a ⭐ Players of the game strip with your top five. Switch: ⚙ → 🏠 Club pages."] },
@@ -7953,7 +7971,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (fresh || LC.busy[k] || (LC.fail[k] || 0) > Date.now()) return LC.t[k];
     LC.busy[k] = 1;
     const url = k === "meta" ? "/season" : k === "big" ? "/season/standings?league=0" : k[0] === "p" ? "/season/standings?league=" + k.slice(1) : "/season/stars?star=" + k.slice(1);
-    getJSON(url).then((d) => { LC.t[k] = d; LC.at[k] = Date.now(); if (d && d.counts) LC.t.counts = d.counts; })
+    (k === "pl" ? liveGet("docs/players/leaders.json") : getJSON(url)).then((d) => { LC.t[k] = d; LC.at[k] = Date.now(); if (d && d.counts) LC.t.counts = d.counts; })
       .catch(() => { LC.fail[k] = Date.now() + 60000; }).finally(() => { LC.busy[k] = 0; mountLeagues(); });
     return LC.t[k];
   }
@@ -8016,6 +8034,63 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!a.length) return "Winning record + 5★, not marked to go up yet";
     const t = a.join(" and "); return t[0].toUpperCase() + t.slice(1);
   }
+  // ⭐ Player leaders: the whole season's top players across SmallBall (from the Player leaders robot, which reads
+  // every BigLeague and ProLeague box score), with each man's sprite drawn bigger and smoother, and his club's
+  // logo by the club name. Read-only.
+  const PL_CATS = [["pog", "⭐ Player of the game", "cap"], ["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["avg", "Average", "stance"], ["ops", "OPS", "swing"],
+    ["b2", "Doubles", "sprint"], ["b3", "Triples", "slide"], ["bb", "Walks", "loosen"], ["pk", "Strikeouts (P)", "windup"], ["w", "Wins (P)", "stretch"], ["ip", "Innings", "set"], ["ra9", "Runs / 9 (P)", "windup"], ["e", "Sure hands", "scoop"]];
+  const PL_ALT = { swing: "stance", stance: "swing", windup: "stretch", stretch: "windup", set: "gun", cap: "clap", sprint: "slide", slide: "sprint", loosen: "breather", scoop: "high" };
+  function lcPlayers(U, mine) {
+    const D = LC.t.pl;
+    if (!D) return '<div class="lc-e">' + (LC.fail.pl > Date.now() ? "The player leaders aren't up yet. The robot that reads every game posts them; check back soon." : "Loading the player leaders…") + "</div>";
+    const pc = U.pc || (() => { try { return localStorage.getItem("sbx-lc-pc"); } catch (_) { return null; } })() || "pog";
+    const cat = PL_CATS.find((c) => c[0] === pc) || PL_CATS[0], L = (D.lists || {})[cat[0]] || { d: [] }, T = D.teams || {};
+    const cats = '<div class="lc-row lc-cats"><i></i>' + PL_CATS.filter((c) => (D.lists || {})[c[0]]).map((c) => '<button type="button" data-lcp="' + c[0] + '" class="' + (c[0] === cat[0] ? "on" : "") + '">' + c[1] + "</button>").join("") + "</div>";
+    let rows = L.d || []; if (U.f === "mine") rows = rows.filter((r) => mine.has(String(r.t)));
+    const fmt = (v) => cat[0] === "avg" || cat[0] === "ops" ? String(v.toFixed(3)).replace(/^0/, "") : cat[0] === "ra9" ? v.toFixed(2) : cat[0] === "e" ? (100 - v * 100).toFixed(1) + "%" : String(v);
+    const logo = (t) => { const src = logoSrc(String(t)); return src ? '<img class="pl-logo" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="pl-logo nl">' + esc(((T[t] || {}).n || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase()) + "</span>"; };
+    const body = rows.length ? '<div class="pl-list">' + rows.map((r, i) => {
+      const tm = T[r.t] || {}, big = i < 3;
+      return '<div class="pl-r' + (big ? " top" : "") + (mine.has(String(r.t)) ? " me" : "") + '"><b class="pl-k">' + (i + 1) + '</b>' +
+        '<span class="pl-spr" data-spr="' + cat[2] + "|" + (tm.hat || 0) + "|" + (tm.uni || 0) + "|" + (r.s || 0) + '" title="' + esc(r.n) + '"></span>' +
+        '<span class="pl-who"><b>' + esc(r.n || "#" + r.pid) + '</b><a class="pl-club" href="#/team/' + esc(String(r.t)) + '">' + logo(r.t) + esc(tm.n || "Club " + r.t) + "</a></span>" +
+        '<span class="pl-v"><b>' + fmt(+r.v || 0) + "</b>" + (r.x ? "<em>" + esc(r.x) + "</em>" : r.g ? "<em>" + r.g + " games</em>" : "") + "</span></div>";
+    }).join("") + "</div>" : '<div class="lc-e">' + (U.f === "mine" ? "None of your men on this list yet." : "Nobody here yet.") + "</div>";
+    const when = D.updated_at ? new Date(D.updated_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+    return cats + '<div class="lc-f"><button type="button" data-lcf="all" class="' + (U.f !== "mine" ? "on" : "") + '">All</button><button type="button" data-lcf="mine" class="' + (U.f === "mine" ? "on" : "") + '">📍 My clubs</button></div>' +
+      '<div class="lc-t">' + esc(cat[1]) + "<span>" + esc(D.season || "") + " · " + (D.games || 0).toLocaleString() + " games" + (L.min ? " · " + esc(L.min) : "") + (D.complete ? "" : " · still adding the season's early games") + "</span></div>" + body +
+      '<div class="lc-k">' + (cat[0] === "pog" ? "Player of the game is SmallBall's own pick: the man with the most hits (ties go to the winners). " : "") + "BigLeague and ProLeague games only. Updated " + esc(when) + (D.note ? " · " + esc(D.note) : "") + "</div>";
+  }
+  // ✨ Enhanced sprites: SmallBall's own player sprite (same pose, cap, uniform and skin), smoothed with Scale2x
+  // twice so the edges round off without losing the pixel look. Built once per look and kept for the visit.
+  const SPR = new Map();
+  function sprEnh(pose, hat, uni, skin) {
+    const key = [pose, hat, uni, skin].join("|"); if (SPR.has(key)) return SPR.get(key);
+    const pr = new Promise((ok) => { const img = new Image(); img.onload = () => { try {
+      const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d"); x.drawImage(img, 0, 0);
+      let src = new Uint32Array(x.getImageData(0, 0, W, H).data.buffer.slice(0)), w = W, h = H;
+      for (let pass = 0; pass < 2; pass++) {
+        const out = new Uint32Array(w * 2 * h * 2), at = (i, j) => src[Math.max(0, Math.min(h - 1, j)) * w + Math.max(0, Math.min(w - 1, i))];
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+          const P = at(i, j), A = at(i, j - 1), B = at(i + 1, j), C = at(i - 1, j), D = at(i, j + 1);
+          let p1 = P, p2 = P, p3 = P, p4 = P;
+          if (C === A && C !== D && A !== B) p1 = A; if (A === B && A !== C && B !== D) p2 = B; if (D === C && D !== B && C !== A) p3 = C; if (B === D && B !== A && D !== C) p4 = D;
+          const o = (j * 2) * (w * 2) + i * 2; out[o] = p1; out[o + 1] = p2; out[o + w * 2] = p3; out[o + w * 2 + 1] = p4;
+        }
+        src = out; w *= 2; h *= 2;
+      }
+      const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(src.buffer), w, h), 0, 0);
+      ok(c2.toDataURL("image/png"));
+    } catch (_) { ok(img.src); } }; img.onerror = () => ok(""); img.src = "/sprite/" + encodeURIComponent(pose) + ".png?hat=" + (+hat || 0) + "&uni=" + (+uni || 0) + "&skin=" + (+skin || 0) + "&z=1"; });
+    SPR.set(key, pr); return pr;
+  }
+  function sprHydrate(root) {
+    root.querySelectorAll(".pl-spr[data-spr]:not([data-done])").forEach((el) => {
+      el.dataset.done = "1"; const [pose, hat, uni, skin] = el.dataset.spr.split("|"), alt = PL_ALT[pose];
+      sprEnh(pose, hat, uni, skin).then((u) => { if (!u) return; el.style.backgroundImage = "url(" + u + ")";
+        if (alt) { el.addEventListener("mouseenter", () => sprEnh(alt, hat, uni, skin).then((v) => { if (v && el.matches(":hover")) el.style.backgroundImage = "url(" + v + ")"; })); el.addEventListener("mouseleave", () => { el.style.backgroundImage = "url(" + u + ")"; }); } });
+    });
+  }
   function mountLeagues() {
     const main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
     let el = document.getElementById("sbx-lc");
@@ -8031,6 +8106,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const b = e.target.closest("button"); if (!b || !el.contains(b)) return;
         if (b.dataset.lcs) { U.sel = b.dataset.lcs; U.all = false; U.q = ""; el.querySelector(".lc-q").value = ""; lcSave(); }
         else if (b.dataset.lcf) { U.f = b.dataset.lcf; lcSave(); }
+        else if (b.dataset.lcp) { U.pc = b.dataset.lcp; U.all = false; try { localStorage.setItem("sbx-lc-pc", U.pc); } catch (_) {} }
         else if (b.dataset.lcall) U.all = true;
         mountLeagues();
       });
@@ -8078,7 +8154,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "<table><thead><tr><th class=\"n\">#</th><th>Club</th><th class=\"n\">★</th>" + (isQ ? "" : "<th class=\"n\">W–L</th>") + (isStar || q ? "" : '<th class="n hm">+/−</th>') + "<th>ProLeague status" + (isQ ? " · good-match record" : "") + "</th></tr></thead><tbody>" +
       shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ && r.wins != null ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 5★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
       (total > shown.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
-    const html = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" +
+    const PL = lcLoad("pl"), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + "</div>";
+    if (sel === "pl" && q.length < 2) {
+      const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcPlayers(U, mine);
+      const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } sprHydrate(b0); return;
+    }
+    const html = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow +
       '<div class="lc-f">' + (sel === "q" && q.length < 2 ? fbtn("all", "All") + fbtn("up", "▲ Qualifying") + fbtn("close", "≈ Close") + fbtn("mine", "📍 My clubs") : fbtn("all", "All") + fbtn("up", "▲ Going up") + fbtn("down", "▼ Dropping") + fbtn("stay", "= Staying") + fbtn("mine", "📍 My clubs")) + "</div>" +
       '<div class="lc-t">' + title + "<span>" + sub + "</span></div>" + tbl +
       '<div class="lc-k">ProLeague status is SmallBall\'s own "if the season ended now" mark. A yellow ring on a button = one of your clubs is in that league.</div>';
