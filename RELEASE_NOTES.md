@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.96.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.96.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.96.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.97.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.97.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.97.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -17,6 +17,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🎟️ **Hold the Hill 3.66:** the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, the odds, the stake and what it pays, with a bettor search) and the latest winners. `/me` in Discord lists your own open bets.
 - Nothing yet.
 
+
+## December 1, 2026 · Club Kit 1.97.0
+- 🎬 **Moving players on the Player leaders board:** each leader plays SmallBall's own in-game animation in his club's colors (swing, pitch, slide, leaping catch, tip of the cap), only while on screen. (Club Kit 1.97.0)
 
 ## December 1, 2026 · Club Kit 1.96.2
 - 🧢 **Phones: Switch club works in the trainer.** Tap **#ID ▾** (or, in 🎯 Focus mode, your club's name ▾ at the top) and a list of your clubs opens; tap one to open its trainer. (Club Kit 1.96.2)
