@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- **Tournament script 3.04:** the bracket page's ⭐ Mine button is now ⭐ My games.
+
 - 🎰 **Tournament script 3.03 · Odds mode:** bracket pages have a 🎰 Odds button beside Mine · Live · Full bracket. Turn it on to see the sportsbook odds (the match plus each club's game) on every match card, and tap one to bet. It's off to start, and each browser remembers your choice.
 
 - 🏆 **Hold the Hill 3.68:** in Slow Pitch you can bet each club's game on its own, as well as the whole match. After game 1, the match odds re-price from the score and stay open until game 2 is found. (Tournament script 3.02 keeps each game's score on the bracket data so those bets settle.)
