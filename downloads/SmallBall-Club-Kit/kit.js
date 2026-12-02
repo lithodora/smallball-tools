@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.8";   // filled in by the build
+  const KIT_VERSION = "1.99.9";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2238,15 +2238,17 @@
     // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
     const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
     const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
-    const nav = [["clubs", "⭐ Your clubs"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
+    const clanS = !q || match("clan hq invite code tag xst") ? clanSec() : "";
+    const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
     const body = el.querySelector(".s-body"), sc = body ? body.scrollTop : 0, focusQ = document.activeElement && document.activeElement.classList.contains("s-q");
     el.innerHTML = '<div class="s-top"><h2>⚙️ Club Kit settings</h2><input class="s-q" type="search" placeholder="Search settings, e.g. chime, box scores, Hill" value="' + esc(ST.q) + '"><button type="button" class="s-x" data-close>✕ Close</button></div>' +
-      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + colorsSec() + groups + radio + audio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
+      '<div class="s-main"><nav class="s-nav">' + nav.map(([id, t]) => '<a href="#" data-go="' + id + '">' + t + "</a>").join("") + '</nav><div class="s-body">' + (clubs + clanS + colorsSec() + groups + radio + audio + opts + kit || '<p class="muted">Nothing matches "' + esc(ST.q) + '".</p>') + "</div></div>" +
       (n ? '<div class="s-save"><span>' + n + " switch" + (n === 1 ? "" : "es") + ' changed. They take effect after a reload.</span><button type="button" class="no" data-undo>Undo</button><button type="button" class="go" data-apply>Save and reload</button></div>' : "");
     const nb = el.querySelector(".s-body"); nb.scrollTop = sc;
     const qi = el.querySelector(".s-q"); qi.oninput = () => { ST.q = qi.value; paintSettings(); }; if (focusQ) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); }
     el.querySelector("[data-close]").onclick = closeSettings;
+    const clanBox = el.querySelector("[data-clan]"); if (clanBox) clanPaint(clanBox);
     el.querySelectorAll("[data-go]").forEach((a) => (a.onclick = (e) => { e.preventDefault(); const t = el.querySelector("#ss-" + a.dataset.go); if (t) t.scrollIntoView({ behavior: "smooth" }); el.querySelectorAll("[data-go]").forEach((x) => x.classList.toggle("on", x === a)); }));
     el.querySelectorAll(".s-card[data-f]").forEach((c) => (c.onclick = () => {
       const k = c.dataset.f, want = !featOn(k); ST.pend = ST.pend || {};
@@ -2310,6 +2312,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.9", d: "Dec 1", items: ["🛡️ <b>Clan HQ in the kit:</b> ⚙ Settings → 🛡️ Clan. Paste your clan's invite code and all of your clubs join your clan page on Clan HQ by themselves; untick any club you want left out (retired clubs start unticked). New clubs join it about once a day. Clan leaders make the code on their clan's edit page."] },
     { v: "1.99.8", d: "Dec 1", items: ["↕ <b>Taller SmallCast wings:</b> the wings now run down over the game player's S · M · L · XL and replay-speed buttons (those are in the wing toolbar now, speed too when you watch a replay), so the height slider and the ⇕ handle go all the way, up to 3× the player's height."], mob: [] },
     { v: "1.99.7", d: "Dec 1", items: ["🎯 <b>ProLeague status on every team page:</b> a bold line in the header, under the records: green ▲ goes up if the season ended now, amber N good-match wins short, red needs 5★, gold 🏆 already in a ProLeague, with the good-match record, stars and BigLeague rank. Works for any club; click it for the League center. Switch: 🏆 League center."], mob: [] },
     { v: "1.99.6", d: "Dec 1", items: ["🧮 <b>One good-match record everywhere:</b> your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."], mob: ["🧮 One good-match record everywhere: your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."] },
@@ -7998,6 +8001,76 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
 
   // 5. Logos: a big one by the club name on its page, plus Add / Change / Remove buttons.
+  // 🛡️ Clan HQ: join your clan with its invite code. The kit reads your own owner page on SmallBall (every club you
+  // have, only while you're signed in) and sends it to the bot, minus the clubs you untick (retired clubs start unticked).
+  // About once a day it sends the list again, so a new club joins your clan page by itself. Read-only on SmallBall.
+  const CLAN_API = "https://smallball-bot.bamafan425.workers.dev/clans/", CLAN_HQ = "https://slipnsliders.github.io/smallball-tools/clans/", CLAN_KEY = "sbx-clan";
+  const clanGet = () => { try { return JSON.parse(localStorage.getItem(CLAN_KEY) || "null"); } catch (_) { return null; } };
+  const clanSet = (v) => { try { v ? localStorage.setItem(CLAN_KEY, JSON.stringify(v)) : localStorage.removeItem(CLAN_KEY); } catch (_) {} };
+  let CLAN_MINE = null;
+  async function clanMine(fresh) {
+    if (CLAN_MINE && !fresh) return CLAN_MINE;
+    const ids = [...ownIds()]; if (!ids.length) throw new Error("Open one of your club pages first, so the kit can find your clubs.");
+    const pr = await fetch("/teams/" + ids[0] + "/profile", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    if (!pr || !pr.owner_id) throw new Error("SmallBall didn't answer. Are you signed in?");
+    const ow = await fetch("/owners/" + pr.owner_id, { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+    const list = (ow && Array.isArray(ow.clubs) ? ow.clubs : []).map((c) => ({ id: String(c.team_id), name: String(c.name || ""), retired: !!(c.retired || c.vaulted) }));
+    if (!list.length) throw new Error("SmallBall didn't list your clubs. Try again in a minute.");
+    return (CLAN_MINE = { owner: String(pr.owner_id), nick: String((ow && ow.nick) || pr.owner_nick || ""), clubs: list });
+  }
+  async function clanPost(path, body) {
+    const r = await fetch(CLAN_API + path, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    const o = await r.json().catch(() => ({ error: "Clan HQ didn't answer. Try again in a minute." }));
+    if (!r.ok || o.error) { const e = new Error(o.error || "HTTP " + r.status); e.gone = !!o.gone; throw e; }
+    return o;
+  }
+  async function clanSync(st, mine) {
+    const o = await clanPost("sync", { slug: st.slug, owner: mine.owner, mt: st.mt, nick: mine.nick, clubs: mine.clubs, ex: st.ex || [] });
+    clanSet(Object.assign(st, { tag: o.tag, name: o.name, c1: o.c1, c2: o.c2, at: Date.now() }));
+    return o;
+  }
+  function clanSec() {
+    return '<section id="ss-clan"><h3>🛡️ Clan</h3><p>Your clan on <a href="' + CLAN_HQ + '" target="_blank" rel="noopener" style="color:#fde68a">Clan HQ</a>. Join with the invite code your clan leader gives you: your clubs come in by themselves, and you can leave any of them out.</p><div data-clan><div class="s-row muted">Loading your clubs…</div></div></section>';
+  }
+  async function clanPaint(box) {
+    const st = clanGet();
+    let mine; try { mine = await clanMine(); } catch (e) { box.innerHTML = '<div class="s-row">' + esc(e.message) + "</div>"; return; }
+    const ex = new Set(st ? st.ex || [] : mine.clubs.filter((c) => c.retired).map((c) => c.id));
+    const tick = '<div class="s-row" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px">' + mine.clubs.map((c) => '<label><input type="checkbox" data-cc="' + esc(c.id) + '"' + (ex.has(c.id) ? "" : " checked") + "> " + esc(c.name || "Club") + ' <span class="muted">' + esc(c.id) + (c.retired ? " · retired" : "") + "</span></label>").join("") + "</div>";
+    const chip = st ? '<b style="display:inline-block;padding:2px 8px;border-radius:6px;border:2px solid ' + esc(st.c2 || "#facc15") + ";background:" + esc(st.c1 || "#17213a") + ";color:" + esc(st.c2 || "#facc15") + '">' + esc(st.tag) + "</b>" : "";
+    box.innerHTML = (st
+      ? '<div class="s-row">' + chip + " <b>" + esc(st.name || st.tag) + '</b><a class="s-btn" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(st.slug) + '" target="_blank" rel="noopener" style="text-decoration:none">Clan page ↗</a><span class="muted">' + (st.at ? "Clubs sent " + new Date(st.at).toLocaleDateString() : "") + "</span></div>" +
+        "<p class=\"muted\" style=\"margin:8px 0\">Ticked clubs show on your clan page. New clubs you get join it by themselves (about once a day).</p>" + tick +
+        '<div class="s-row"><button type="button" class="s-btn" data-cl="save">💾 Save my club choices</button><button type="button" class="s-btn" data-cl="leave">👋 Leave ' + esc(st.tag) + '</button><span data-cm></span></div>'
+      : '<div class="s-row"><label>Invite code <input type="text" data-ccode placeholder="like XsT-7KQ2A" maxlength="20" style="width:170px"></label><button type="button" class="s-btn" data-cl="join">🛡️ Join</button><span data-cm></span></div>' +
+        '<p class="muted" style="margin:8px 0">These clubs join with you (owner ' + esc(mine.owner) + "). Untick any you want left out:</p>" + tick);
+    const say = (t, ok) => { const m = box.querySelector("[data-cm]"); if (m) { m.textContent = t; m.style.color = ok ? "#86efac" : "#fca5a5"; } };
+    const exNow = () => [...box.querySelectorAll("[data-cc]")].filter((x) => !x.checked).map((x) => x.dataset.cc);
+    box.querySelectorAll("[data-cl]").forEach((b) => (b.onclick = async () => {
+      const act = b.dataset.cl; b.disabled = true;
+      try {
+        if (act === "join") {
+          const code = (box.querySelector("[data-ccode]").value || "").trim();
+          if (!code) throw new Error("Paste your clan's invite code first.");
+          const o = await clanPost("join", { code, owner: mine.owner, nick: mine.nick, clubs: mine.clubs, ex: exNow() });
+          clanSet({ slug: o.slug, tag: o.tag, name: o.name, c1: o.c1, c2: o.c2, mt: o.mt, ex: exNow(), at: Date.now() });
+          return clanPaint(box);
+        }
+        if (act === "save") { const cur = clanGet(); cur.ex = exNow(); const o = await clanSync(cur, mine); say("✅ Saved: " + o.clubs + " club" + (o.clubs === 1 ? "" : "s") + " on your clan page.", true); }
+        if (act === "leave") {
+          if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "Tap again to leave"; setTimeout(() => { delete b.dataset.sure; b.textContent = "👋 Leave " + st.tag; }, 4000); return; }
+          await clanPost("leave", { slug: st.slug, owner: mine.owner, mt: st.mt }).catch((e) => { if (!e.gone) throw e; });
+          clanSet(null); return clanPaint(box);
+        }
+      } catch (e) { if (e.gone) { clanSet(null); return clanPaint(box); } say(e.message); }
+      finally { b.disabled = false; }
+    }));
+  }
+  // Once a day (never on the trainer or a game page): send your club list again so new clubs show on your clan page.
+  setTimeout(async () => {
+    const st = clanGet(); if (!st || isTrainer() || /[?&](watch|game)=/.test(location.search) || Date.now() - (st.at || 0) < 20 * 3600e3) return;
+    try { await clanSync(st, await clanMine(true)); } catch (e) { if (e.gone) clanSet(null); }
+  }, 20000);
   function ownIds() {
     const sel = document.getElementById("who-team");
     return new Set(sel ? Array.from(sel.options).map((o) => o.value).filter((v) => /^\d+$/.test(v)) : ownCached().map(String));   // not SmallBall's "Make a new team" choice

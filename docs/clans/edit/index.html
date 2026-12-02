@@ -42,7 +42,11 @@
 <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="recruiting" style="width:auto"> 🔎 We're recruiting</label>
 <label>Who you're looking for <input name="recruitNote" maxlength="160"></label>
 </fieldset>
-<fieldset><legend>Roster</legend><p class="note">Clubs: club ID then name, separated by semicolons, like <code>1008 Teton Sliders; 5555 Rams</code>. Clubs with a shared Club Kit logo show it.</p>
+<fieldset><legend>🎟️ Invite code</legend><p class="note">Owners join with this code in the Club Kit (⚙ → 🛡️ Clan). The kit brings in all of their clubs by itself, and they can leave any club out. Make a new code any time; the old one stops working.</p>
+<div id="invite"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm gold" id="inew">🎟️ Make a new code</button><button type="button" class="btn sm line" id="ioff">Turn invites off</button></div>
+</fieldset>
+<fieldset><legend>Roster</legend><p class="note">🔗 Members who joined with the invite code keep their clubs up to date from the Club Kit: untick a club to hide it from your page. For anyone else, type clubs as club ID then name, separated by semicolons, like <code>1008 Teton Sliders; 5555 Rams</code>.</p>
 <div id="members" style="display:grid;gap:10px"></div><button type="button" class="add" data-add="members">+ Add member</button></fieldset>
 <fieldset><legend>Your own sections</legend><p class="note">Up to 6: rules, trophies, how to join, rivalries, anything.</p>
 <div id="sections" style="display:grid;gap:10px"></div><button type="button" class="add" data-add="sections">+ Add section</button></fieldset>
@@ -68,9 +72,11 @@ let SLUG = (new URLSearchParams(location.search).get('c') || '').toLowerCase().r
 const RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'], MAX = { members: 50, sections: 6, history: 25, links: 4 };
 const inp = (k, v, ph, extra) => el('input', Object.assign({ 'data-k': k, value: v || '', placeholder: ph, 'aria-label': ph }, extra || {}));
 const ROW = {
-  members: (m) => [inp('name', m.name, 'Name', { maxlength: 30 }), inp('owner', m.owner, 'Owner ID', { maxlength: 9, inputmode: 'numeric' }),
+  members: (m) => [inp('name', m.name, 'Name', { maxlength: 30 }), inp('owner', m.owner, 'Owner ID', { maxlength: 9, inputmode: 'numeric', readonly: m.pick ? true : null, title: m.pick ? 'Linked from the Club Kit' : null }),
     el('select', { 'data-k': 'rank', 'aria-label': 'Rank' }, RANKS.map((r) => el('option', { value: r, text: r, selected: r === (m.rank || 'Member') }))),
-    inp('clubs', (m.clubs || []).map((c) => (c.id + ' ' + (c.name || '')).trim()).join('; '), 'Clubs: 1008 Teton Sliders; 5555 Rams', { maxlength: 400, style: 'flex-basis:100%' })],
+    m.pick ? el('div', { 'data-pick': '1', style: 'flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px' }, [el('span', { class: 'note', style: 'flex-basis:100%', text: '🔗 Joined from the Club Kit. Ticked clubs show on your page.' })].concat(
+      m.pick.map((c) => el('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:500' }, [el('input', { type: 'checkbox', 'data-club': c.id, checked: (m.hid || []).indexOf(c.id) < 0, style: 'width:auto' }), (c.name || 'Club') + ' · ' + c.id]))))
+    : inp('clubs', (m.clubs || []).map((c) => (c.id + ' ' + (c.name || '')).trim()).join('; '), 'Clubs: 1008 Teton Sliders; 5555 Rams', { maxlength: 400, style: 'flex-basis:100%' })],
   sections: (s) => [inp('title', s.title, 'Title', { maxlength: 60 }), el('textarea', { 'data-k': 'text', maxlength: 1500, placeholder: 'Text', 'aria-label': 'Text', style: 'flex-basis:100%' }, [s.text || ''])],
   history: (h) => [inp('when', h.when, 'When (like Apr 2006)', { maxlength: 20, style: 'flex:0 1 160px' }), inp('text', h.text, 'What happened', { maxlength: 300 })],
   links: (l) => [inp('label', l.label, 'Label', { maxlength: 30 }), inp('url', l.url, 'https://…', { maxlength: 200, inputmode: 'url' })],
@@ -85,7 +91,13 @@ function collect() {
   const f = $('#ed'), v = (n) => f.elements[n].value;
   return { name: v('name'), since: v('since'), motto: v('motto'), c1: v('c1'), c2: v('c2'), style: v('style'), about: v('about'), discord: v('discord').trim(),
     recruiting: f.elements.recruiting.checked, recruitNote: v('recruitNote'), sections: rowsOf('sections'), history: rowsOf('history'), links: rowsOf('links'),
-    members: rowsOf('members').map((m) => ({ name: m.name, owner: m.owner, rank: m.rank, clubs: String(m.clubs || '').split(/[;\n]/).map((t) => t.trim()).filter(Boolean).map((t) => { const x = /^(\d{2,9})\s*(.*)$/.exec(t); return x ? { id: x[1], name: x[2] } : { id: '', name: t }; }) })) };
+    members: [...$('#members').children].map((r) => {
+      const m = {}; r.querySelectorAll('[data-k]').forEach((x) => { m[x.dataset.k] = x.value; });
+      const pick = r.querySelector('[data-pick]'), out = { name: m.name, owner: m.owner, rank: m.rank };
+      if (pick) { out.hid = [...pick.querySelectorAll('[data-club]')].filter((x) => !x.checked).map((x) => x.dataset.club); out.clubs = [...pick.querySelectorAll('[data-club]')].filter((x) => x.checked).map((x) => ({ id: x.dataset.club, name: x.parentNode.textContent.replace(/ · \d+$/, '') })); }
+      else out.clubs = String(m.clubs || '').split(/[;\n]/).map((t) => t.trim()).filter(Boolean).map((t) => { const x = /^(\d{2,9})\s*(.*)$/.exec(t); return x ? { id: x[1], name: x[2] } : { id: '', name: t }; });
+      return out;
+    }) };
 }
 let pv; function changed() { DIRTY = true; clearTimeout(pv); pv = setTimeout(preview, 250); }
 async function preview() {
@@ -111,6 +123,14 @@ async function keys(action) {
     if (o.key) $('#knew').replaceChildren(el('p', { class: 'note', text: 'Here is the new key. Copy it now and send it privately; it won\'t be shown again:' }), el('div', { class: 'keybox', text: o.key }));
   } catch (e) { msg($('#knew'), e.message); }
 }
+function invite(code) {
+  const box = $('#invite');
+  if (!code) { box.replaceChildren(el('p', { class: 'note', text: 'Invites are off. Make a code to let owners join from the Club Kit.' })); return; }
+  const dm = 'You\'re invited to [' + CLAN.tag + '] on SmallBall Clan HQ! 🛡️\nIn the Club Kit open ⚙ Settings → 🛡️ Clan and enter this code: ' + code + '\nIt brings in your clubs by itself, and you can leave any club out. Our page: ' + HQ + 'clan/?c=' + CLAN.slug;
+  const copy = el('button', { type: 'button', class: 'btn sm line', text: '📋 Copy an invite message', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the code and copy it'; } } });
+  box.replaceChildren(el('div', { class: 'keybox', text: code }), el('p', { style: 'margin:8px 0 0' }, [copy]));
+}
+async function inviteDo(off) { try { const o = await postJ('invite', { slug: SLUG, key: KEY, do: off ? 'off' : 'new' }); invite(o.invite); } catch (e) { msg($('#invite'), e.message); } }
 async function signIn(slug, key, quiet) {
   try {
     const o = await postJ('check', { slug, key });
@@ -119,7 +139,7 @@ async function signIn(slug, key, quiet) {
     history.replaceState(null, '', '?c=' + slug);
     $('#signin').hidden = true; $('#ed').hidden = false;
     $('#who').textContent = 'Signed in to [' + o.clan.tag + '] as ' + o.label + ' (' + (o.role === 'leader' ? 'leader' : 'organizer') + ').';
-    fill(o.clan); keys();
+    fill(o.clan); keys(); invite(o.invite);
   } catch (e) { if (!quiet) msg($('#sout'), e.message); if (quiet) store.set('sbclan:' + slug, null); }
 }
 (async () => {
@@ -147,6 +167,8 @@ $('#emb').addEventListener('change', (e) => {
   img.src = url;
 });
 $('#embrm').addEventListener('click', () => { EMB = null; $('#emb').value = ''; changed(); });
+$('#inew').addEventListener('click', () => inviteDo(false));
+$('#ioff').addEventListener('click', () => inviteDo(true));
 $('#kadd').addEventListener('click', () => keys({ do: 'add', label: $('#klabel').value }));
 $('#out').addEventListener('click', () => { store.set('sbclan:' + SLUG, null); location.href = './'; });
 $('#ed').addEventListener('submit', async (e) => {
