@@ -30,7 +30,7 @@
         "#sbx-trnkit .sbx-kgrp>i{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-style:normal;margin-right:2px}" +
         "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}" +
         "#sbx-trnkit .sbx-kopt{position:relative;display:inline-flex}#sbx-trnkit .sbx-kopt[hidden]{display:none!important}" +
-        "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:absolute;top:calc(100% + 4px);right:0;z-index:60;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
+        "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:fixed;top:0;left:0;z-index:2147483600;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
         "#sbx-trnkit .sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}#sbx-trnkit .sbx-koptpanel>i{color:#cbd5e1;opacity:.8;padding:0 2px 2px}";
       document.head.appendChild(st);
     }
@@ -44,7 +44,10 @@
         // ⚙️ Options: a button that opens a small menu holding the option buttons (each still red when on)
         const w = document.createElement("span"); w.className = "sbx-kopt"; w.hidden = true;
         const t = document.createElement("button"); t.type = "button"; t.className = "sbx-koptbtn"; t.setAttribute("aria-pressed", "false"); t.textContent = "⚙️ Options ▾";
-        t.addEventListener("click", (e) => { e.stopPropagation(); w.classList.toggle("open"); });
+        // fixed + placed under the button on open, so the trainer (stage, Trainer Board) can't cover it (Slip, Dec 2)
+        const at = () => { const r = t.getBoundingClientRect(), pw = Math.max(210, g.offsetWidth || 210); g.style.top = Math.round(r.bottom + 4) + "px"; g.style.left = Math.round(Math.max(4, Math.min(innerWidth - pw - 4, r.right - pw))) + "px"; };
+        t.addEventListener("click", (e) => { e.stopPropagation(); w.classList.toggle("open"); if (w.classList.contains("open")) at(); });
+        addEventListener("scroll", () => { if (w.classList.contains("open")) at(); }, true); addEventListener("resize", () => { if (w.classList.contains("open")) at(); });
         g.classList.add("sbx-koptpanel"); w.appendChild(t); w.appendChild(g); bar.appendChild(w);
         document.addEventListener("click", (e) => { if (w.classList.contains("open") && !w.contains(e.target)) w.classList.remove("open"); }, true);
       }

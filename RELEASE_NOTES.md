@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -53,6 +53,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (60) · Club Kit 1.100.4
+- ⚙️ **Options menu fixed:** in the trainer, the ⚙️ Options menu (next to Fun mode) now opens on top of everything instead of hiding behind the trainer. (Club Kit 1.100.4)
 
 ## December 1, 2026 (59) · Club Kit 1.100.3
 - 📌 **Pin all** in the Asst. Trainer pins every man in one tap, and ⚾ Around the horn has a big **▶ Send them out** button that sends the men you picked out to throw and catch. (Club Kit 1.100.3)
