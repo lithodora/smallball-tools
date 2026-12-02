@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.100.6
+// @version      1.100.7
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.6";   // filled in by the build
+  const KIT_VERSION = "1.100.7";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2441,6 +2441,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.7", d: "Dec 1", items: ["⚙️ <b>Trainer Options</b> now sits next to SmallBall's Sound / Muted buttons."] },
     { v: "1.100.6", d: "Dec 1", items: ["⚙️ The trainer toolbar is tidier: the drills on the left, <b>⚙️ Trainer Options</b> on the right. Trainer Options is now a panel of on/off switches with a short note on each, in two groups: 🏰 <b>Hold the Fort</b> (Keep Player at Pitcher, Keep Everyone at Position, Replaced Man Rests, Train in Background) and ⚾ <b>The Ball</b> (Don't Chase Balls). And keep an eye on 🎮 Fun mode..."] },
     { v: "1.100.5", d: "Dec 1", items: ["📍 New in the trainer's ⚙️ Options: <b>Keep Everyone at Position</b>. When your men run out of TP, everyone on a field spot stays put instead of walking to the rest area (like ⚾ Keep Player at Pitcher, for the whole field)."] },
     { v: "1.100.4", d: "Dec 1", items: ["⚙️ The trainer's <b>Options</b> menu now opens on top of everything, so the trainer can't hide it."] },
@@ -12059,17 +12060,17 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         "#sbx-trnkit .sbx-kgrp{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;padding:2px 4px 2px 8px;border-radius:999px;background:rgba(120,135,170,.14)}" +
         "#sbx-trnkit .sbx-kgrp>i{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;opacity:.6;font-style:normal;margin-right:2px}" +
         "#sbx-trnkit button{font-size:11px!important;padding:5px 11px!important;white-space:nowrap}" +
-        "#sbx-trnkit .sbx-kopt{position:relative;display:inline-flex}#sbx-trnkit .sbx-kopt[hidden]{display:none!important}" +
-        "#sbx-trnkit .sbx-kgrp.sbx-koptpanel{display:none;position:fixed;top:0;left:0;z-index:2147483600;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
-        "#sbx-trnkit .sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}#sbx-trnkit .sbx-koptpanel>i{color:#cbd5e1;opacity:.8;padding:0 2px 2px}" +
-        "#sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel)>i{display:none}#sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel){padding:2px 3px;background:transparent}#sbx-trnkit .sbx-kopt{margin-left:auto}" +
-        "#sbx-trnkit .sbx-koptpanel{min-width:270px!important;max-width:320px;gap:2px!important;padding:8px!important}" +
-        "#sbx-trnkit .sbx-koptpanel>b{font:900 10px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;padding:8px 6px 4px}" +
-        "#sbx-trnkit .sbx-koptpanel>button{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal!important;padding:7px 52px 7px 10px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#f1f5f9!important;text-transform:none!important;font:800 12.5px/1.2 system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer}" +
-        "#sbx-trnkit .sbx-koptpanel>button:hover{background:rgba(148,163,184,.14)!important}" +
-        "#sbx-trnkit .sbx-koptpanel>button::after{content:attr(data-sub);font:600 10.5px/1.25 system-ui,sans-serif;color:#94a3b8}" +
-        "#sbx-trnkit .sbx-koptpanel>button::before{content:\"\";position:absolute;right:10px;top:50%;width:32px;height:18px;margin-top:-9px;border-radius:9px;background:radial-gradient(circle at 9px 50%,#fff 6px,transparent 6.5px),#475569}" +
-        "#sbx-trnkit .sbx-koptpanel>button[aria-pressed=true]::before{background:radial-gradient(circle at 23px 50%,#fff 6px,transparent 6.5px),#22c55e}" +
+        ".sbx-kopt{position:relative;display:inline-flex}.sbx-kopt[hidden]{display:none!important}" +
+        ".sbx-kgrp.sbx-koptpanel{display:none;position:fixed;top:0;left:0;z-index:2147483600;flex-direction:column;align-items:stretch;gap:5px;padding:7px;border-radius:12px;background:#0b1730;box-shadow:0 6px 18px rgba(0,0,0,.45);min-width:210px}" +
+        ".sbx-kopt.open .sbx-kgrp.sbx-koptpanel{display:flex}.sbx-koptpanel>i{font:800 9.5px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:#cbd5e1;opacity:.8;padding:0 2px 2px}" +
+        "#sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel)>i{display:none}#sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel){padding:2px 3px;background:transparent}" +
+        ".sbx-koptpanel{min-width:270px!important;max-width:320px;gap:2px!important;padding:8px!important}" +
+        ".sbx-koptpanel>b{font:900 10px/1 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#fde68a;padding:8px 6px 4px}" +
+        ".sbx-koptpanel>button{position:relative;display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;white-space:normal!important;padding:7px 52px 7px 10px!important;margin:0!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#f1f5f9!important;text-transform:none!important;font:800 12.5px/1.2 system-ui,sans-serif!important;box-shadow:none!important;cursor:pointer}" +
+        ".sbx-koptpanel>button:hover{background:rgba(148,163,184,.14)!important}" +
+        ".sbx-koptpanel>button::after{content:attr(data-sub);font:600 10.5px/1.25 system-ui,sans-serif;color:#94a3b8}" +
+        ".sbx-koptpanel>button::before{content:\"\";position:absolute;right:10px;top:50%;width:32px;height:18px;margin-top:-9px;border-radius:9px;background:radial-gradient(circle at 9px 50%,#fff 6px,transparent 6.5px),#475569}" +
+        ".sbx-koptpanel>button[aria-pressed=true]::before{background:radial-gradient(circle at 23px 50%,#fff 6px,transparent 6.5px),#22c55e}" +
         "@keyframes sbxFunGlow{0%,100%{box-shadow:0 0 0 rgba(250,204,21,0)}40%{box-shadow:0 0 14px 4px rgba(250,204,21,.85),0 0 28px 8px rgba(168,85,247,.45)}}#sbx-fun.sbx-glow{animation:sbxFunGlow 2.4s ease-in-out}";
       document.head.appendChild(st);
     }
@@ -12093,13 +12094,15 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       }
     }
     if (row.nextElementSibling !== bar) row.insertAdjacentElement("afterend", bar);
+    const snd = document.getElementById("sound"), ow = document.querySelector(".sbx-kopt");
+    if (snd && ow && ow.parentElement !== snd) snd.appendChild(ow);
     return bar;
   }
   (function funGlow() { setTimeout(() => { try { const f = document.getElementById("sbx-fun"); if (f && f.getAttribute("aria-pressed") !== "true" && !document.hidden) { f.classList.remove("sbx-glow"); void f.offsetWidth; f.classList.add("sbx-glow"); setTimeout(() => f.classList.remove("sbx-glow"), 2500); } } catch (_) {} funGlow(); }, 7000 + Math.random() * 18000); })();
   function kitTidy() {
     const bar = document.getElementById("sbx-trnkit"); if (!bar) return;
     let any = false;
-    for (const g of bar.querySelectorAll(".sbx-kgrp")) {
+    for (const g of document.querySelectorAll("#sbx-trnkit .sbx-kgrp, .sbx-koptpanel")) {
       const empty = !g.querySelector("button"); if (!empty) any = true;
       if (g.classList.contains("sbx-koptpanel")) {
         const w = g.parentElement, t = w && w.querySelector(".sbx-koptbtn"), n = g.querySelectorAll('button[aria-pressed="true"]').length;
@@ -12115,7 +12118,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const bar = kitBar(); if (!bar || !b) return;
     if (KIT_SUB[b.id] && b.dataset.sub !== KIT_SUB[b.id]) b.dataset.sub = KIT_SUB[b.id];
     const gi = KIT_GRP.findIndex((x) => x[1].includes(b.id)); if (gi < 0) return;
-    const ids = KIT_GRP[gi][1], g = bar.querySelector('.sbx-kgrp[data-grp="' + KIT_GRP[gi][0] + '"]'); if (!g) return;
+    const ids = KIT_GRP[gi][1], g = document.querySelector('.sbx-kgrp[data-grp="' + KIT_GRP[gi][0] + '"]'); if (!g) return;
     let ref = null;
     for (const id of ids.slice(ids.indexOf(b.id) + 1)) { const e = document.getElementById(id); if (e && e.parentElement === g) { ref = e; break; } }
     if (b.parentElement !== g || b.nextElementSibling !== ref) g.insertBefore(b, ref);
