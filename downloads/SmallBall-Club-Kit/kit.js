@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.7";   // filled in by the build
+  const KIT_VERSION = "1.99.8";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2310,6 +2310,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.8", d: "Dec 1", items: ["↕ <b>Taller SmallCast wings:</b> the wings now run down over the game player's S · M · L · XL and replay-speed buttons (those are in the wing toolbar now, speed too when you watch a replay), so the height slider and the ⇕ handle go all the way, up to 3× the player's height."], mob: [] },
     { v: "1.99.7", d: "Dec 1", items: ["🎯 <b>ProLeague status on every team page:</b> a bold line in the header, under the records: green ▲ goes up if the season ended now, amber N good-match wins short, red needs 5★, gold 🏆 already in a ProLeague, with the good-match record, stars and BigLeague rank. Works for any club; click it for the League center. Switch: 🏆 League center."], mob: [] },
     { v: "1.99.6", d: "Dec 1", items: ["🧮 <b>One good-match record everywhere:</b> your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."], mob: ["🧮 One good-match record everywhere: your club cards now show SmallBall's own good-match record (the BigLeague table the ProLeague goes by) with its rank, instead of a second count that could be a game behind, and the badge reads ▲ On track for the ProLeague / Needs N more good-match wins. On a club's page the summary's Good matches counts BigLeague good matches with ties shown apart (165–69 (14 tied)), and the other number is now labeled All BigLeague games."] },
     { v: "1.99.5", d: "Dec 1", items: ["👤 <b>Player size in the SmallCast wings:</b> S · M · L · XL now sit in the wing toolbar, right after ⚙️ Settings, so they're always handy even when a tall wing covers the game player's own buttons. The wing height slider works fully again (1.99.3 had capped it)."], mob: [] },
@@ -4281,6 +4282,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingClick(e) {
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
+    const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const chm = e.target.closest("[data-chm]");
@@ -4437,8 +4439,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   function wingSize() {
     const sz = [...document.querySelectorAll(".stage-wrap [data-size]")].filter((x) => x.offsetWidth);
-    if (!sz.length) return "";
-    return `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
+    const sp = [...document.querySelectorAll(".stage-wrap [data-speed]")].filter((x) => x.offsetWidth);
+    const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>` : "";
+    if (!sz.length) return spd;
+    return spd + `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
   }
   // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
   // enough to fill the width instead, so it has no blur at the sides)
@@ -4511,7 +4515,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sl = (k, label, min, max, show) => { const v = Math.round((L[k] == null ? WL_DEF[k] : L[k]) * 100); return show ? `<label class="wl-s"><span>${label}</span><input type="range" min="${min}" max="${max}" step="5" value="${v}" data-wls="${k}"><output>${v}%</output></label>` : ""; };
     P.innerHTML = `<div class="wl-h"><b>✏️ Watch layout</b><span>Saved for <b>${z}% zoom</b> · ${W}px window</span></div>` +
       `<div class="wl-m">${modes.map(([k, ic, nm, d]) => `<button type="button" data-wlm="${k}" class="${L.mode === k ? "on" : ""}"><i>${ic}</i><b>${nm}</b><small>${d}</small></button>`).join("")}</div>` +
-      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") + sl("ht", "↕ Wing height", 30, 200, L.mode === "full") + sl("top", "⬍ Wing top (− up, + down)", -80, 60, L.mode === "full") +
+      sl("box", "🟦 Scoreboard boxes", 60, 180, L.mode !== "cast") + sl("text", "🔠 Wing text size", 60, 160, L.mode === "full") + sl("wl", "⬅ Left wing width", 30, 100, L.mode === "full") + sl("wr", "➡ Right wing width", 30, 100, L.mode === "full") + sl("ht", "↕ Wing height", 30, 300, L.mode === "full") + sl("top", "⬍ Wing top (− up, + down)", -80, 60, L.mode === "full") +
       (L.mode === "full" ? `<div class="wl-tip">Or drag the gold handles: ⇔ on the wings' inner edges for width, ⇕ at the bottom for height.</div>` : L.mode === "cast" ? `<div class="wl-tip">Pick where SmallCast sits from the buttons in its title bar.</div>` : "") +
       `<div class="wl-b"><button type="button" data-wlreset>↺ Reset this zoom</button><button type="button" data-wltour>🎓 Walkthrough</button><button type="button" class="go" data-wldone>Done</button></div>`;
   }
@@ -4520,7 +4524,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const w = hd.closest(".sbx-dash"), k = w.dataset.side, avail = +w.dataset.avail || 1, x0 = e.clientX, y0 = e.clientY, R0 = w.getBoundingClientRect(), w0 = R0.width, h0 = R0.height, H0 = +w.dataset.h0 || h0, vert = hd.classList.contains("b");
     e.preventDefault(); hd.setPointerCapture(e.pointerId);
     const mv = (ev) => {
-      if (vert) wlSet({ ht: Math.max(0.3, Math.min(2, (h0 + ev.clientY - y0) / H0)) });
+      if (vert) wlSet({ ht: Math.max(0.3, Math.min(3, (h0 + ev.clientY - y0) / H0)) });
       else { const nw = k === "l" ? w0 + (ev.clientX - x0) : w0 - (ev.clientX - x0); wlSet({ ["w" + k]: Math.max(0.3, Math.min(1, nw / avail)) }); }
       castWings(CAST ? 1 : null); };
     const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); wlPaintEd(); };
@@ -4540,7 +4544,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // the player's own controls in the blur (speed, size, live badge…) stay uncovered: the wing stops above or below them
     const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] }, ctl = [];
     for (const el of sw.querySelectorAll("button, a, input, select, [id], [class*='ctrl'], [class*='speed']")) {
-      if (el.id === "rv-share" || el.id === "live-badge" || el.closest("#live-badge, #lchat, #lchat-btn, #sbx-cast, #sbx-kk, .sb") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
+      if (el.id === "rv-share" || el.id === "live-badge" || el.closest("#live-badge, #lchat, #lchat-btn, #sbx-cast, #sbx-kk, .sb, .stage-ctl, .sc-grp") || el.matches("[data-size], [data-speed]") || el.tagName === "CANVAS" || el.querySelector("canvas")) continue;
       const b = el.getBoundingClientRect(); if (!b.width || !b.height || b.width > r0.width * 0.5 || getComputedStyle(el).visibility === "hidden") continue;
       for (const k of ["l", "r"]) {
         if (b.right <= zone[k][0] || b.left >= zone[k][1]) continue;
@@ -4561,7 +4565,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       // both wings the same height: your wing top (a share of the player's height) and wing height
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
       // the wings can start above the player (up to the top of the page) and run taller than it
-      const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(2, LY.ht == null ? 1 : LY.ht)));
+      const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(3, LY.ht == null ? 1 : LY.ht)));
       cap.l = cap.r = [wt, wb];
       const eb = `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
       for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
