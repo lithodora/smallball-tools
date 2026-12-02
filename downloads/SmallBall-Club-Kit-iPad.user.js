@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.100.10
+// @version      1.100.11
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.10";   // filled in by the build
+  const KIT_VERSION = "1.100.11";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2442,6 +2442,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.11", d: "Dec 1", items: ["🏃 New <b>Send all to the field</b> button in the Asst. Trainer (next to 😴 Send all to rest): every resting man goes back out to an open field spot, his own spot first, men with TP first. Pinned men stay put."] },
     { v: "1.100.10", d: "Dec 1", items: ["🔧 SmallBall updated its trainer (v0.8.14) and changed how tired men go to rest. <b>Keep Player at Pitcher</b>, <b>Keep Everyone at Position</b> and <b>Replaced Man Rests</b> work again, and 😴 Send all to rest counts right."] },
     { v: "1.100.9", d: "Dec 2", items: ["🎨 <b>Two new looks: Navy & gold</b> (soft navy with warm gold accents) <b>and Harbor</b> (deep sea-teal with aqua accents). Pick them in ⚙ → Look."] },
     { v: "1.100.8", d: "Dec 2", items: ["🎨 <b>New look: Dugout.</b> A softer charcoal-navy background with steel-blue accents: dark, but not super dark. Pick it in ⚙ → Look."] },
@@ -5162,6 +5163,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     } finally { AT.sending = false; }
   }
   // 😴 Send everyone to the rest area in one tap (the trainer's own moves, same as sending each man by hand).
+  // 🏃 All to field: every resting man (not pinned) back out to an empty field spot, his own spot first.
+  async function atFieldAll() {
+    if (AT.sending) return; AT.sending = true;
+    try {
+      const out = await atAsk({ sbxAt: "fieldall" }, 4000);
+      if (!out) atToast("The trainer didn't answer. Reload the trainer (and the kit) and try again.");
+      else if (!out.ok) atToast(out.msg || "SmallBall wouldn't move them.");
+      else atToast(out.n ? "🏃 Sent " + out.n + " men out to the field" + (out.left ? " (" + out.left + " stayed: no open spot)" : "") + (out.pinned ? " (📌 " + out.pinned + " pinned stayed)" : "") + "." : out.msg || "Every field spot is already filled.");
+    } finally { AT.sending = false; setTimeout(atRedraw, 600); }
+  }
   async function atRestAll() {
     if (AT.sending) return; AT.sending = true;
     try {
@@ -5409,6 +5420,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       R.addEventListener("click", (e) => {
         const t = e.target.closest("[data-rtog]"); if (t) { try { localStorage.setItem(AT_RAILS, t.dataset.rtog); } catch (_) {} L.dataset.sig = ""; atRedraw(); return; }
         if (e.target.closest("[data-rall]")) { atRestAll(); return; }
+        if (e.target.closest("[data-rfld]")) { atFieldAll(); return; }
         if (e.target.closest("[data-rpin]")) { if (AT.railSel) atPinToggle(AT.railSel.player_id, AT.railSel.name); return; }
         if (e.target.closest("[data-rpinx]")) { atPinClear(); return; }
         if (e.target.closest("[data-rpina]")) { atPinAll(); return; }
@@ -5437,6 +5449,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       R.innerHTML = hidden ? "" : '<div class="rt">📍 Send ' + (selP ? '<b>' + esc(atShort(selP.name)) + "</b>" : "to") + "</div>" + (selP ? "" : '<div class="rn">Tap a man on the left (or on the field) first.</div>') +
         spot("BOX", "🏏 Bat") + spot("P", "⚾ P") + spot("C", "C") + spot("1B", "1B") + spot("2B", "2B") + spot("SS", "SS") + spot("3B", "3B") + spot("LF", "LF") + spot("CF", "CF") + spot("RF", "RF") + spot("REST", "😴 Rest") + '<div class="rn" style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' +
         '<button type="button" class="rp rall" data-rall="1" title="Send every man to the rest area (pinned men stay)"><b>😴 All</b><span>everyone rests</span></button>' +
+        '<button type="button" class="rp rall" data-rfld="1" title="Send every resting man back out to an open field spot (pinned men stay)"><b>🏃 All</b><span>to the field</span></button>' +
         (selP ? '<button type="button" class="rp" data-rpin="1" title="A pinned man stays put when you drop a magnet"' + (pins.has(String(selP.player_id)) ? ' style="background:#facc15;color:#1b1300"' : "") + "><b>📌 " + (pins.has(String(selP.player_id)) ? "Pinned" : "Pin") + "</b><span>" + (pins.has(String(selP.player_id)) ? "tap to unpin" : "magnet-proof") + "</span></button>" : "") +
         (pins.size ? '<button type="button" class="rp" data-rpinx="1" title="Unpin everyone"><b>📍 Clear</b><span>' + pins.size + " pinned</span></button>" : "") +
         '<button type="button" class="rp" data-rpina="1" title="Pin every man: a magnet won\'t move any of them"><b>📌 Pin all</b><span>magnet-proof</span></button>';
@@ -5637,6 +5650,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const k = a.dataset.tb;
         if (k === "fin") atWrapUp(team);
         else if (k === "restall") atRestAll();
+        else if (k === "fieldall") atFieldAll();
         else if (k === "pin" && AT.tbSel) { el.dataset.sig = ""; atPinToggle(AT.tbSel.player_id, AT.tbSel.name); }
         else if (k === "pinx") { el.dataset.sig = ""; atPinClear(); }
         else if (k === "pinall") { el.dataset.sig = ""; atPinAll(); }
@@ -5699,6 +5713,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
         '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (pinned men stay; Finish training can put your lineup back)">😴 Send all to rest area</button>' +
+        '<button type="button" class="b rall" data-tb="fieldall" title="Send every resting man back out to an open field spot, his own spot first (pinned men stay)">🏃 Send all to the field</button>' +
         (selP ? '<button type="button" class="b' + (atPins().has(String(selP.player_id)) ? " on" : "") + '" data-tb="pin" title="A pinned man stays put when you drop a magnet (double-tap)">📌 ' + (atPins().has(String(selP.player_id)) ? "Pinned: " + esc(atShort(selP.name)) + " (tap to unpin)" : "Pin " + esc(atShort(selP.name)) + " (magnet-proof)") + "</button>" : '<div class="st" style="opacity:.75">📌 Pick a man to pin him (a magnet won\'t move him)</div>') +
         (atPins().size ? '<button type="button" class="b" data-tb="pinx" title="Unpin everyone">📍 Clear pins (' + atPins().size + ")</button>" : "") +
         '<button type="button" class="b" data-tb="pinall" title="Pin every man: a magnet won\'t move any of them">📌 Pin all</button>' +
@@ -5790,7 +5805,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const feed = atEv.filter((e) => e.team === team && e.at >= S.at).slice(-40).reverse().map((e) => "<div>" + fmtT(e.at) + " · " + esc(e.name) + ": " + esc(e.k) + " " + e.from + " → <b>" + e.to + "</b></div>").join("") || '<div style="opacity:.6">Gains show up here as they land.</div>';
     const sortBtn = atSortPick(srt);
     const doneBtn = on("builder") ? '<button type="button" data-atdone class="dk-finish" title="Done training: see what this session did, then sort out your lineup">✅ Finish training</button>' : "";
-    const rallBtn = isTrainer() ? '<button type="button" data-atrall class="dk-rall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 All to rest</button>' : "";
+    const rallBtn = isTrainer() ? '<button type="button" data-atrall class="dk-rall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 All to rest</button><button type="button" data-atfall class="dk-rall" title="Send every resting man back out to an open field spot">🏃 All to field</button>' : "";
     const modes = doneBtn + rallBtn + sortBtn + '<span class="dk-mode"><button type="button" data-mode="plan" class="' + (cmp ? "on" : "") + '" title="Gold = gains in his plan, grey = gains outside it, with his TP targets">🎯 Compare to plan</button><button type="button" data-mode="gains" class="' + (cmp ? "" : "on") + '" title="Just TP and gains, no plan">📈 Just track gains</button></span>';
     if (MOBILE) {
       // 📱 Phone: just the men, two columns: name, spot, TP bar and today's gains. Tap one to pick him (the short panel
@@ -5805,7 +5820,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span class="ms">' + (spent ? "−" + spent + " TP · " : "") + "+" + gains + " skill</span></div>" +
         '<div class="ma">' + rallBtn + doneBtn + "</div>" + '<div class="mgrid">' + tl + "</div>";
       el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
-      el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll()));
+      el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll())); el.querySelectorAll("[data-atfall]").forEach((b) => (b.onclick = () => atFieldAll()));
       return;
     }
     if (pl === "bug") {
@@ -5852,7 +5867,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.querySelectorAll("[data-atsort]").forEach((b) => (b.onclick = (e) => { e.stopPropagation(); const cur = atSort(), want = b.dataset.atsort; const next = cur === want ? (/^s/.test(want) ? "S" + want.slice(1) : "") : want; try { localStorage.setItem(AT_SORT, next); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
     el.querySelectorAll("[data-atsortsel]").forEach((b) => (b.onchange = () => { try { localStorage.setItem(AT_SORT, b.value); } catch (_) {} el.dataset.sig = ""; atRedraw(); }));
     el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
-    el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll()));
+    el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll())); el.querySelectorAll("[data-atfall]").forEach((b) => (b.onclick = () => atFieldAll()));
   }
 
   // 🔭 The site's Team explorer only has a footer link: add a quiet one at the end of the top menu.
@@ -12240,6 +12255,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     kitTidy();
   }
   setInterval(() => { try { kitTidy(); } catch (_) {} }, 500);
+  // each man's last field spot, so 🏃 All to field can send him back where he was
+  const FA = { last: new Map() };
+  setInterval(() => { try { const D = trainer(); if (!D || !D.field) return; for (const m of D.field.men || []) if (["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].includes(m.spot) && !m.sat) FA.last.set(String(m.pid), m.spot); } catch (_) {} }, 500);
   function place(D, man, spot) {
     const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
     let xy;
@@ -12890,6 +12908,26 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         const D = trainer();
         if (!D || !D.field) out = { ok: false, msg: "Open Practice in the trainer first." };
         else { const s = pinSet(), men = (D.field.men || []).filter((m) => m.pid != null && !m.gone); let n = 0; for (const m of men) if (!s.has(String(m.pid))) { s.add(String(m.pid)); n++; } try { sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); } catch (_) {} out = { ok: true, n, all: men.length }; }
+      } else if (d.sbxAt === "fieldall") {
+        // 🏃 All to field (Slip, Dec 2: the magnet only works on the field now): every resting man goes back out to an
+        // empty field spot, his own last spot first, men with TP before men without. Pinned men stay where they are.
+        const D = trainer();
+        if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
+        else {
+          const f = D.field, pins = pinSet(), FS = ["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"];
+          const resting = (f.men || []).filter((m) => !m.gone && m !== f.held && (m.spot === "REST" || m.sat) && !pins.has(String(m.pid)));
+          const tp = (m) => { try { return f.fresh ? !!f.fresh(m) : true; } catch (_) { return true; } };
+          resting.sort((a, b) => (tp(b) ? 1 : 0) - (tp(a) ? 1 : 0));
+          const open = FS.filter((x) => !(f.men || []).some((m) => !m.gone && m.spot === x && !m.sat));
+          let n = 0; const used = new Set();
+          const go = (m, x) => { try { const r = place(D, m, x); if (r && r.ok) { n++; used.add(m); open.splice(open.indexOf(x), 1); } } catch (_) {} };
+          for (const m of resting) { const was = FA.last.get(String(m.pid)); if (was && open.includes(was)) go(m, was); }
+          for (const m of resting) { if (used.has(m) || !open.length) continue; go(m, open[0]); }
+          D.dirty = true;
+          const left = resting.length - n, pinned = (f.men || []).filter((m) => !m.gone && (m.spot === "REST" || m.sat) && pins.has(String(m.pid))).length;
+          out = { ok: true, n, left, pinned, msg: resting.length ? (open.length || left ? "" : "") : "Nobody is resting" + (pinned ? " (📌 pinned men stay put)" : "") + "." };
+        }
       } else if (d.sbxAt === "restall") {
         // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
         const D = trainer();

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.10 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.10 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.10 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.11 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.11 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.11 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -66,6 +66,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (65) · Club Kit 1.100.11
+- 🏃 **Send all to the field:** a new button next to 😴 Send all to rest in the Asst. Trainer sends every resting man back out to an open field spot (his own spot first). Handy now that SmallBall's magnet only works on the field. (Club Kit 1.100.11)
 
 ## December 1, 2026 (64) · Club Kit 1.100.10
 - 🔧 **Fixed for SmallBall's new trainer (v0.8.14):** SmallBall changed how tired men go to rest, which broke Keep Player at Pitcher, Keep Everyone at Position and Replaced Man Rests. They work again. (Club Kit 1.100.10)
