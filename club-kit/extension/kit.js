@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.9";   // filled in by the build
+  const KIT_VERSION = "1.100.10";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2324,6 +2324,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.10", d: "Dec 1", items: ["🔧 SmallBall updated its trainer (v0.8.14) and changed how tired men go to rest. <b>Keep Player at Pitcher</b>, <b>Keep Everyone at Position</b> and <b>Replaced Man Rests</b> work again, and 😴 Send all to rest counts right."] },
     { v: "1.100.9", d: "Dec 2", items: ["🎨 <b>Two new looks: Navy & gold</b> (soft navy with warm gold accents) <b>and Harbor</b> (deep sea-teal with aqua accents). Pick them in ⚙ → Look."] },
     { v: "1.100.8", d: "Dec 2", items: ["🎨 <b>New look: Dugout.</b> A softer charcoal-navy background with steel-blue accents: dark, but not super dark. Pick it in ⚙ → Look."] },
     { v: "1.100.7", d: "Dec 1", items: ["⚙️ <b>Trainer Options</b> now sits next to SmallBall's Sound / Muted buttons."] },
