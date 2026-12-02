@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.9";   // filled in by the build
+  const KIT_VERSION = "1.99.10";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -1035,6 +1035,12 @@
       #sbx-tbar .club .cid i { font-style: normal; font-size: 12px; color: #93c5fd; margin-left: 1px; }
       #sbx-tbar .club .tl { color: #93c5fd; text-transform: uppercase; letter-spacing: .5px; font-size: 9.5px; }
       #sbx-tbar .on { color: #fde68a; background: rgba(250,204,21,.12); }
+      /* the two buttons you use most stand out: 🏋️ Train in green, ▶️ Play in orange (the page you're on adds a gold ring) */
+      #sbx-tbar [data-tb="train"] { background: linear-gradient(180deg, rgba(34,197,94,.30), rgba(34,197,94,.10)); border: 1.5px solid #4ade80; color: #f0fdf4; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+      #sbx-tbar [data-tb="play"] { background: linear-gradient(180deg, rgba(249,115,22,.34), rgba(249,115,22,.12)); border: 1.5px solid #fb923c; color: #fff7ed; box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
+      #sbx-tbar :is([data-tb="train"], [data-tb="play"]) .tl { color: #fff; }
+      #sbx-tbar :is([data-tb="train"], [data-tb="play"]).on { box-shadow: inset 0 0 0 2px #fde68a; }
+      #sbx-tbar :is([data-tb="train"], [data-tb="play"]):active { filter: brightness(1.2); }
       html.sbx-focus #sbx-tbar { display: none !important; }
       html.sbx-tbar-on .teamhead .th-btns { display: none !important; }
       html.sbx-tbar-on #who .clubchip { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; min-width: 0 !important; }   /* the team bar shows (and switches) your club */
@@ -2312,6 +2318,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.10", d: "Dec 1", items: [], mob: ["📱 Phones and iPads: on the team bar, 🏋️ Train (green) and ▶️ Play (orange) now stand out, so they're easy to hit."] },
     { v: "1.99.9", d: "Dec 1", items: ["🛡️ <b>Clan HQ in the kit:</b> ⚙ Settings → 🛡️ Clan. Paste your clan's invite code and all of your clubs join your clan page on Clan HQ by themselves; untick any club you want left out (retired clubs start unticked). New clubs join it about once a day. Clan leaders make the code on their clan's edit page."] },
     { v: "1.99.8", d: "Dec 1", items: ["↕ <b>Taller SmallCast wings:</b> the wings now run down over the game player's S · M · L · XL and replay-speed buttons (those are in the wing toolbar now, speed too when you watch a replay), so the height slider and the ⇕ handle go all the way, up to 3× the player's height."], mob: [] },
     { v: "1.99.7", d: "Dec 1", items: ["🎯 <b>ProLeague status on every team page:</b> a bold line in the header, under the records: green ▲ goes up if the season ended now, amber N good-match wins short, red needs 5★, gold 🏆 already in a ProLeague, with the good-match record, stars and BigLeague rank. Works for any club; click it for the League center. Switch: 🏆 League center."], mob: [] },

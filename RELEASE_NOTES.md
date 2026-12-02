@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.9 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.9 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.9 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.10 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.10 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.10 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -46,6 +46,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.10
+- 📱 **Phones and iPads: Train and Play stand out.** On the team bar, 🏋️ Train is green and ▶️ Play is orange, so they're easy to hit. (Club Kit 1.99.10)
 ## December 1, 2026 · Club Kit 1.99.9
 - 🛡️ **Clans in the Club Kit.** ⚙ Settings → 🛡️ Clan: paste your clan's invite code and all of your clubs join your clan page on Clan HQ by themselves. Untick any club you want left out (retired clubs start unticked). New clubs join about once a day. (Computer, phone and iPad.)
 - 🛡️ **Clan HQ** (new website page, `clans/`): every clan gets its own page with roster, colors, emblem, history and its own sections. Start a clan or claim one of the forum-era clans (No-LiMiT-, AcA, )TUS(, KSI, PVT, SB Devils) to reopen it. Slip approves, and the leader gets a key to edit the page and hand out organizer keys. XsT is open as the Clan of choice. Clan leaders now make an invite code on their edit page and can hide any member's club with a tick box.
