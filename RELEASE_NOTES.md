@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.101.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.101.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.101.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.102.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.102.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.102.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -68,6 +68,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 2, 2026 (6) · Club Kit 1.102.0
+- 📈 **Stat trends on every club's page.** Batting average, OPS, runs and home runs a game, runs allowed, strikeouts and walks per 9, and errors: the last 10 games against the 10 before, the season with the club's rank among clubs at its star rating, a line of the whole season, and past seasons once this one ends. (Club Kit 1.102.0)
 
 ## December 2, 2026 (5) · Club Kit 1.101.1
 - 🧢 **No limit on the tab bar.** Pick as many clubs as you like for the tabs at the top (it was 12). Past 12 the bar just adds rows, 6 across. (Club Kit 1.101.1)

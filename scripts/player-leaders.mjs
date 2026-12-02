@@ -3,6 +3,10 @@
 // of each list to docs/players/leaders.json for the Club Kit's League center (and the website).
 // It also keeps the all-time list of 🚫 no-hitters and 🏆 perfect games in docs/players/honors.json (every
 // league box score, plus every exhibition shutout), with each club's owner; that file is never reset.
+// 📈 And each club's own team stats, game by game (batting, pitching, fielding), for the Club Kit's Stat
+// trends card: docs/players/teams/<club id % 32>.json holds, per club, the last 10 games, the 10 before,
+// the season, the season in 10-game steps, past seasons (carried over when the season changes) and the
+// club's rank among clubs at its star rating.
 //
 // Runs in GitHub Actions (.github/workflows/player-leaders.yml) every 30 minutes. Read-only on SmallBall:
 // the game list is public; a game's box score needs a logged-in SmallBall cookie (repo secret SB_COOKIE,
@@ -23,7 +27,12 @@ const MAX = Number(arg("max", 700));        // box scores per run
 const PAUSE = Number(arg("pause", 350));     // ms between box scores
 const COOKIE = (process.env.SB_COOKIE || "").trim().replace(/^cookie:\s*/i, "");   // "name=value; …" (a leading "cookie:" is fine)
 const TOP = 25;
-const HON = arg("honors", path.join(path.dirname(OUT), "honors.json"));   // 🚫 no-hitters and perfect games, all time
+const HON = arg("honors", path.join(path.dirname(OUT), "honors.json"));
+const TDIR = arg("teams", path.join(path.dirname(OUT), "teams"));    // 📈 club stat trends, 32 files
+const SHARDS = 32;
+// one club's line for one game: [game id, finished (s), good match 0/1, result 1/0/-1, runs, runs allowed,
+//  ab, h, 2b, 3b, hr, bb, k, errors, innings pitched, hits allowed, walks allowed, strikeouts by pitchers, hr allowed]
+const TL = ["id", "at", "gm", "res", "r", "ra", "ab", "h", "b2", "b3", "hr", "bb", "k", "e", "ip", "ha", "bba", "ka", "hra"];   // 🚫 no-hitters and perfect games, all time
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function getJSON(p, auth) {
@@ -74,6 +83,74 @@ function addGame(W, g) {
     });
   }
   W.games++;
+}
+
+function addLines(W, g) {
+  const R = g.result || {}, P = R.players || {}, ro = g.rosters || {};
+  if (!ro.away || !ro.home) return;
+  const runs = { away: +(g.away_runs ?? R.away_runs ?? 0), home: +(g.home_runs ?? R.home_runs ?? 0) };
+  const bat = {}, ip = {};
+  for (const sd of ["away", "home"]) {
+    const t = bat[sd] = { ab: 0, h: 0, b2: 0, b3: 0, hr: 0, bb: 0, k: 0 }; ip[sd] = 0;
+    for (const id of ro[sd].player_ids || []) { const L = P[id] || {}; for (const k in t) t[k] += +L[k] || 0; ip[sd] += +L.ip || 0; }
+  }
+  const at = Math.round(Date.parse(g.finished_at) / 1000) || 0;
+  W.L = W.L || {};
+  for (const sd of ["away", "home"]) {
+    const op = sd === "away" ? "home" : "away", b = bat[sd], o = bat[op], id = ro[sd].team_id;
+    const res = runs[sd] > runs[op] ? 1 : runs[sd] < runs[op] ? -1 : 0;
+    (W.L[id] = W.L[id] || []).push([g.game_id, at, g.good_match === true ? 1 : 0, res, runs[sd], runs[op], b.ab, b.h, b.b2, b.b3, b.hr, b.bb, b.k,
+      +((R.errors || {})[sd]) || 0, Math.round(ip[sd] * 10) / 10 || +R.innings || 9, o.h, o.bb, o.k, o.hr]);
+  }
+}
+// add up lines into one total ({g, w, l, r, ra, ab, …})
+function teamTot(lines) {
+  const t = { g: 0, w: 0, l: 0 }; for (const k of TL.slice(4)) t[k] = 0;
+  for (const L of lines) { t.g++; if (L[3] > 0) t.w++; else if (L[3] < 0) t.l++; for (let i = 4; i < TL.length; i++) t[TL[i]] += L[i]; }
+  t.ip = Math.round(t.ip * 10) / 10; return t;
+}
+const RATE = {
+  avg: (t) => t.ab ? t.h / t.ab : null,
+  ops: (t) => { const pa = t.ab + t.bb; return t.ab ? (pa ? (t.h + t.bb) / pa : 0) + (t.h + t.b2 + 2 * t.b3 + 3 * t.hr) / t.ab : null; },
+  rpg: (t) => t.g ? t.r / t.g : null, hrpg: (t) => t.g ? t.hr / t.g : null,
+  ra9: (t) => t.ip ? t.ra * 9 / t.ip : null, k9: (t) => t.ip ? t.ka * 9 / t.ip : null, bb9: (t) => t.ip ? t.bba * 9 / t.ip : null,
+  epg: (t) => t.g ? t.e / t.g : null,
+};
+const LOW = { ra9: 1, bb9: 1, epg: 1 };
+// 📈 write the 32 club files: this season from the work file, past seasons carried over from the old files
+function writeTeams(W, star) {
+  fs.mkdirSync(TDIR, { recursive: true });
+  const cur = {}, byStar = {};
+  for (const [id, lines] of Object.entries(W.L || {})) {
+    lines.sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+    const n = lines.length, season = teamTot(lines), ser = [];
+    for (let i = 0; i < n; i += 10) ser.push(teamTot(lines.slice(i, i + 10)));
+    const T = W.T[id] || {};
+    cur[id] = { n: T.n || "", hat: T.hat ?? 0, uni: T.uni ?? 0, star: star[id] || 0, l10: teamTot(lines.slice(-10)), p10: n > 10 ? teamTot(lines.slice(-20, -10)) : null, season, ser, form: lines.slice(-10).map((L) => L[3] > 0 ? "W" : L[3] < 0 ? "L" : "T").join("") };
+    if (star[id] && season.g >= 10) (byStar[star[id]] = byStar[star[id]] || []).push(id);
+  }
+  // rank each stat among clubs at the same star rating (10 games or more)
+  for (const ids of Object.values(byStar)) for (const k of Object.keys(RATE)) {
+    const v = ids.map((id) => [id, RATE[k](cur[id].season)]).filter((x) => x[1] != null).sort((a, b) => LOW[k] ? a[1] - b[1] : b[1] - a[1]);
+    v.forEach(([id], i) => { (cur[id].rk = cur[id].rk || {})[k] = [i + 1, v.length]; });
+  }
+  let files = 0;
+  for (let sh = 0; sh < SHARDS; sh++) {
+    const f = path.join(TDIR, sh + ".json");
+    let old = null; try { old = JSON.parse(fs.readFileSync(f, "utf8")); } catch (_) {}
+    const clubs = {}, newSeason = old && old.season_id !== W.season_id;
+    for (const [id, c] of Object.entries((old && old.clubs) || {})) {
+      let past = c.past || [];
+      if (newSeason && c.season && c.season.g) past = [{ s: old.season_id, sn: old.season, star: c.star || 0, t: c.season }].concat(past).slice(0, 12);
+      if (past.length || (!newSeason && cur[id])) clubs[id] = { n: c.n, hat: c.hat, uni: c.uni, past };
+    }
+    for (const [id, c] of Object.entries(cur)) if (+id % SHARDS === sh) clubs[id] = Object.assign({ past: (clubs[id] || {}).past || [] }, c);
+    for (const id of Object.keys(clubs)) if (+id % SHARDS !== sh) delete clubs[id];
+    const out = { v: 1, season_id: W.season_id, season: W.season, complete: !!(W.back_done && W.tl_back), updated_at: new Date().toISOString(), clubs };
+    const same = old && JSON.stringify(Object.assign({}, old, { updated_at: 0 })) === JSON.stringify(Object.assign({}, out, { updated_at: 0 }));
+    if (!same) { fs.writeFileSync(f, JSON.stringify(out)); files++; }
+  }
+  return files;
 }
 
 // 🚫 A no-hitter: the other club got no hits. Perfect: no walks and no errors behind him either. Every kind of
@@ -148,10 +225,11 @@ async function main() {
     for (const r of d.rows || []) {
       if (!r.finished_at) continue;
       if (Date.parse(r.finished_at) < since || (r.season_id && r.season_id !== season.season_id)) { reachedOld = true; break; }
-      if (W.back_done && r.game_id < W.top - 400) { reachedOld = true; break; }   // game numbers come out of order a little: keep a cushion
+      if (W.back_done && W.tl_back && r.game_id < W.top - 400) { reachedOld = true; break; }   // game numbers come out of order a little: keep a cushion
       // exhibitions don't count toward the leaders, but a shutout one gets a look for a no-hitter
       if (r.kind === "exhibition") { W.xdone = W.xdone || {}; if (!W.xdone[r.game_id] && Math.min(+r.away_runs || 0, +r.home_runs || 0) === 0) todo.push(r); continue; }
-      if (W.done[r.game_id]) continue;
+      W.tld = W.tld || {};
+      if (W.done[r.game_id] && W.tld[r.game_id]) continue;
       todo.push(r);
       if (todo.length >= MAX) break;
     }
@@ -170,13 +248,23 @@ async function main() {
       if (g.status === "final") {
         for (const x of nhOf(g)) if (!had.has(x.id + ":" + x.t)) { had.add(x.id + ":" + x.t); H.nh.push(x); newNh++; }
         if (r.kind === "exhibition") { W.xdone[r.game_id] = 1; }
-        else { addGame(W, g); W.done[r.game_id] = 1; W.top = Math.max(W.top, r.game_id); W.bottom = W.bottom ? Math.min(W.bottom, r.game_id) : r.game_id; added++; }
+        else {
+          if (!W.done[r.game_id]) { addGame(W, g); W.done[r.game_id] = 1; W.top = Math.max(W.top, r.game_id); W.bottom = W.bottom ? Math.min(W.bottom, r.game_id) : r.game_id; added++; }
+          if (!W.tld[r.game_id]) { addLines(W, g); W.tld[r.game_id] = 1; }
+        }
       }
     }
     catch (e) { if (e.auth) { authFail = e; break; } }
     await sleep(PAUSE);
   }
-  if (reachedOld && todo.length < MAX) W.back_done = true;
+  if (reachedOld && todo.length < MAX) { W.back_done = true; W.tl_back = true; }
+  // each club's star rating (BigLeague table and the star lists), for the same-star ranks
+  const star = {};
+  if (!authFail) {
+    try { for (const r of (await getJSON("/season/standings?league=0", true)).rows || []) if (r.star10) star[r.team_id] = +r.star10; } catch (e) { if (e.auth) authFail = e; }
+    for (let st = 1; st <= 10 && !authFail; st++) { try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) star[r.team_id] = +r.star10 || st; } catch (e) { if (e.auth) authFail = e; } await sleep(150); }
+  }
+  const teamFiles = writeTeams(W, star);
   // owners of any club in the no-hitter list we haven't looked up yet (a few at most per run)
   for (const x of H.nh) for (const t of [x.t, x.o]) if (t && H.own[t] == null && !authFail) {
     try { const pr = await getJSON("/teams/" + t + "/profile", true); H.own[t] = pr.owner_nick || ""; ownNew++; } catch (e) { if (e.auth) authFail = e; else H.own[t] = ""; }
@@ -195,7 +283,7 @@ async function main() {
   let prev = null; try { prev = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (_) {}
   const same = prev && JSON.stringify(Object.assign({}, prev, { updated_at: 0 })) === JSON.stringify(Object.assign({}, out, { updated_at: 0 }));
   if (!same) fs.writeFileSync(OUT, JSON.stringify(out));
-  console.log(`season ${season.name}: +${added} games, +${newNh} no-hitters (${W.games} in all, ${Object.keys(W.P).length} players)${W.back_done ? "" : ", still filling in the season"}${authFail ? " · " + authFail.message : ""}${same ? " · no change" : ""}`);
+  console.log(`season ${season.name}: +${added} games, +${newNh} no-hitters, ${teamFiles} club files, ${Object.keys(W.tld || {}).length} games with team lines (${W.games} in all, ${Object.keys(W.P).length} players)${W.back_done ? "" : ", still filling in the season"}${authFail ? " · " + authFail.message : ""}${same ? " · no change" : ""}`);
   if (authFail && !added) process.exitCode = 1;
 }
 main().catch((e) => { console.error(e.message || e); process.exitCode = 1; });
