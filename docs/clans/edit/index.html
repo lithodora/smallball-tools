@@ -42,7 +42,7 @@
 <label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="recruiting" style="width:auto"> 🔎 We're recruiting</label>
 <label>Who you're looking for <input name="recruitNote" maxlength="160"></label>
 </fieldset>
-<fieldset><legend>🎟️ Invite code</legend><p class="note">Owners join with this code in the Club Kit (⚙ → 🛡️ Clan). The kit brings in all of their clubs by itself, and they can leave any club out. Make a new code any time; the old one stops working.</p>
+<fieldset><legend>🎟️ Invite code</legend><p class="note">Owners join with this code in the Club Kit (⚙ → 🛡️ Clan). The kit brings in all of their clubs by itself, and they can leave any club out. Make a new code any time; the old one stops working. The same code gets clanmates into your private Discord channel in the SBTC server: they type <code>/clan code:&lt;your code&gt;</code>.</p>
 <div id="invite"></div>
 <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm gold" id="inew">🎟️ Make a new code</button><button type="button" class="btn sm line" id="ioff">Turn invites off</button></div>
 </fieldset>
@@ -126,7 +126,7 @@ async function keys(action) {
 function invite(code) {
   const box = $('#invite');
   if (!code) { box.replaceChildren(el('p', { class: 'note', text: 'Invites are off. Make a code to let owners join from the Club Kit.' })); return; }
-  const dm = 'You\'re invited to [' + CLAN.tag + '] on SmallBall Clan HQ! 🛡️\nIn the Club Kit open ⚙ Settings → 🛡️ Clan and enter this code: ' + code + '\nIt brings in your clubs by itself, and you can leave any club out. Our page: ' + HQ + 'clan/?c=' + CLAN.slug;
+  const dm = 'You\'re invited to [' + CLAN.tag + '] on SmallBall Clan HQ! 🛡️\nIn the Club Kit open ⚙ Settings → 🛡️ Clan and enter this code: ' + code + '\nIt brings in your clubs by itself, and you can leave any club out.\nIn the SBTC Discord, type /clan code:' + code + ' to get into our private channel.\nOur page: ' + HQ + 'clan/?c=' + CLAN.slug;
   const copy = el('button', { type: 'button', class: 'btn sm line', text: '📋 Copy an invite message', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the code and copy it'; } } });
   box.replaceChildren(el('div', { class: 'keybox', text: code }), el('p', { style: 'margin:8px 0 0' }, [copy]));
 }

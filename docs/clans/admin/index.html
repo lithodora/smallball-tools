@@ -33,11 +33,12 @@
 const $ = (s) => document.querySelector(s);
 let AK = ''; try { AK = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { }
 const admin = (o) => postJ('admin', Object.assign({ key: AK }, o));
-function keyResult(app, key) {
-  const dm = 'Your clan [' + app.tag + '] is approved on SmallBall Clan HQ! 🛡️\nLeader key: ' + key + '\nSign in here: ' + HQ + 'edit/?c=' + app.slug + '\nKeep the key private: it works like a password. On the edit page you can add members, pick colors, upload an emblem and make keys for co-organizers.';
+function keyResult(app, key, r) {
+  r = r || {};
+  const dm = 'Your clan [' + app.tag + '] is approved on SmallBall Clan HQ! 🛡️\nLeader key: ' + key + (r.invite ? '\nInvite code for your members: ' + r.invite : '') + '\nSign in here: ' + HQ + 'edit/?c=' + app.slug + (r.discord && r.discord.ok ? '\nYour private Discord channel is ready: type /clan code:' + (r.invite || '<invite code>') + ' in the SBTC server to get in.' : '') + '\nKeep the key private: it works like a password. On the edit page you can add members, pick colors, upload an emblem and make keys for co-organizers. Members join from the Club Kit (⚙ → 🛡️ Clan) with the invite code.';
   const copy = el('button', { type: 'button', class: 'btn sm gold', text: '📋 Copy the DM', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the text and copy it'; } } });
   $('#result').replaceChildren(el('div', { class: 'box', style: { borderColor: 'var(--gold)' } }, [el('h3', { text: '✅ [' + app.tag + '] is open' }),
-    el('p', { text: 'Send this to ' + (app.contact || app.leader || 'the leader') + ' in a Discord DM. The key is shown only now.' }), el('div', { class: 'keybox', text: key }),
+    el('p', { text: 'Send this to ' + (app.contact || app.leader || 'the leader') + ' in a Discord DM. The key is shown only now.' }), el('div', { class: 'keybox', text: key }), r.invite ? el('p', { class: 'note', style: 'margin-top:8px', text: 'Invite code: ' + r.invite }) : '', r.discord ? el('p', { class: 'note', text: r.discord.note.replace(/<#\d+>/, 'the channel').replace(/\*\*/g, '') }) : '',
     el('textarea', { readonly: true, style: 'width:100%;min-height:120px;margin-top:10px;background:#0b1120;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px;font:15px Barlow,sans-serif' }, [dm]), el('p', {}, [copy])]));
   $('#result').scrollIntoView({ behavior: 'smooth' });
 }
@@ -51,7 +52,7 @@ async function load() {
     el('h3', { text: (a.kind === 'claim' ? '🏛️ Claim: [' : '🛡️ New: [') + a.tag + ']' + (a.name && a.name !== a.tag ? ' ' + a.name : '') }),
     dl([['Leader', a.leader + (a.owner ? ' · owner ' + a.owner : '')], ['Discord', a.contact], ['Size', a.size], ['Clubs', a.clubs], ['About', a.about], [a.kind === 'claim' ? 'Why it\'s theirs' : 'Notes', a.proof], ['Sent', new Date(a.at).toLocaleString()]]),
     el('div', { class: 'cta', style: { margin: '6px 0 0' } }, [
-      el('button', { type: 'button', class: 'btn sm go', text: '✅ Approve', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'approve', id: a.id }); await load(); keyResult(r.app, r.key); } catch (err) { alert(err.message); e.target.disabled = false; } } }),
+      el('button', { type: 'button', class: 'btn sm go', text: '✅ Approve', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'approve', id: a.id }); await load(); keyResult(r.app, r.key, r); } catch (err) { alert(err.message); e.target.disabled = false; } } }),
       sure(el('button', { type: 'button', class: 'btn sm red', text: '✖️ Reject' }), '✖️ Reject', async () => { try { await admin({ do: 'reject', id: a.id }); load(); } catch (err) { alert(err.message); } })])])) : [el('p', { class: 'empty', text: 'Nothing waiting.' })]),
     done.length ? el('details', { style: 'margin-top:10px' }, [el('summary', { text: 'Recently decided (' + done.length + ')' })].concat(done.map((a) => el('p', { class: 'note', text: (a.state === 'approved' ? '✅ ' : '✖️ ') + '[' + a.tag + '] ' + a.leader + ' · ' + (a.by || '') + ' · ' + new Date(a.done || a.at).toLocaleDateString() })))) : '');
   const list = Object.values(o.clans).sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : a.tag.localeCompare(b.tag)));
@@ -63,10 +64,11 @@ async function load() {
       el('h3', {}, [tagChip(c), ' ', c.name !== c.tag ? c.name : '', el('span', { class: 'pill' + (c.status === 'open' ? ' new' : ' soon'), style: 'margin-left:8px', text: c.status === 'open' ? c.members + ' members' : 'heritage' })]),
       el('div', { class: 'line', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [lead, own,
         el('button', { type: 'button', class: 'btn sm line', text: c.status === 'heritage' ? '🔑 Open with this leader' : '🔑 New leader key', onclick: async () => {
-          try { const r = await admin({ do: 'newkey', slug: c.slug, leader: lead.value, owner: own.value }); await load(); keyResult({ tag: c.tag, slug: c.slug, leader: lead.value }, r.key); } catch (err) { alert(err.message); } } })]),
+          try { const r = await admin({ do: 'newkey', slug: c.slug, leader: lead.value, owner: own.value }); await load(); keyResult({ tag: c.tag, slug: c.slug, leader: lead.value }, r.key, r); } catch (err) { alert(err.message); } } })]),
       el('div', { class: 'line', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [feat,
         el('button', { type: 'button', class: 'btn sm line', text: '⭐ Set badge', onclick: async () => { try { await admin({ do: 'feature', slug: c.slug, label: feat.value }); load(); } catch (err) { alert(err.message); } } }),
         el('a', { class: 'btn sm line', href: '../clan/?c=' + c.slug, target: '_blank', text: 'View ↗' }),
+        c.status === 'open' ? el('button', { type: 'button', class: 'btn sm line', text: c.dch ? '🏠 Fix Discord channel' : '🏠 Make Discord channel', title: 'A role in the clan color and a private channel under 🛡️ Clans', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'discord', slug: c.slug }); e.target.textContent = r.ok ? '✅ Channel ready' : '⚠️ See note'; if (!r.ok) alert(r.note); } catch (err) { alert(err.message); } e.target.disabled = false; } }) : null,
         c.status === 'open' ? sure(el('button', { type: 'button', class: 'btn sm red', text: '🏛️ Back to heritage' }), '🏛️ Back to heritage', async () => { await admin({ do: 'heritage', slug: c.slug }); load(); }) : null,
         sure(el('button', { type: 'button', class: 'btn sm red', text: '🗑️ Remove' }), '🗑️ Remove', async () => { await admin({ do: 'remove', slug: c.slug }); load(); })])]);
     return row;
