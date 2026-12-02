@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.95.0";   // filled in by the build
+  const KIT_VERSION = "1.95.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -41,6 +41,7 @@
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
+    ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
@@ -54,7 +55,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["pog", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -774,6 +775,12 @@
       #sbx-boxtoast { position: fixed; right: 16px; bottom: calc(16px + var(--sbx-live-h, 0px)); z-index: 2147483003; display: flex; flex-direction: column; gap: 8px; }
       #sbx-boxtoast button { display: flex; align-items: center; gap: 10px; max-width: 360px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155; background: #0b1220; color: #e5e7eb; font: 600 13.5px/1.35 system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.45); cursor: pointer; }
       #sbx-boxtoast button b { color: #fde68a; }
+      span.sbx-pog { display: inline-flex; align-items: center; margin-left: .35em; padding: 0 .4em; height: 1.45em; border-radius: .45em; border: 1px solid #eab308; background: #422006; color: #fde68a; font: 800 .8em/1 system-ui, sans-serif; cursor: help; vertical-align: middle; }
+      html.sbx-lt span.sbx-pog { background: #fef9c3; color: #713f12; border-color: #ca8a04; }
+      #sbx-pogs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 8px; padding: 7px 12px; border-radius: 12px; border: 1px solid rgba(234,179,8,.45); background: rgba(234,179,8,.08); font: 600 13px/1.3 system-ui, sans-serif; }
+      #sbx-pogs b { font-weight: 900; } #sbx-pogs span { white-space: nowrap; } #sbx-pogs i { font-style: normal; font-weight: 900; color: #ca8a04; } #sbx-pogs em { margin-left: auto; font-style: normal; font-size: 11.5px; opacity: .6; }
+      #sbx-cast .situ .pog, #sbx-cw-l .sc-pog { color: #fde68a; } html.sbx-lt #sbx-cast .situ .pog { color: #854d0e; }
+      .sc-pog { font: 700 11.5px/1.3 system-ui, sans-serif; margin-top: 3px; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       :is(#sbx-dash, .sbx-tabbody) .acts .trn { background: transparent; color: inherit; border: 1px solid rgba(127,127,127,.45); }
       /* one color per action, everywhere in the kit: ▶ Play green, 🏋️ Training blue, 📋 Plan purple, 🧢 Lineup amber */
       :is(#sbx-dash, .sbx-tabbody) .acts .trn.c-train { background: #2563eb; color: #fff; border: 0; }
@@ -2017,7 +2024,7 @@
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2185,8 +2192,9 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.95.0", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
-    { v: "1.94.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
+    { v: "1.95.1", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
+    { v: "1.95.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
+    { v: "1.94.0", d: "Dec 1", items: ["⭐ <b>Player of the game.</b> SmallBall names one on its FINAL board (the man with the most hits; ties go to the winners) but never keeps it. Now the kit does: SmallCast shows him when a game ends, every 📰 box score (and its Copy for Discord) names him, the Scores that matter list shows him under each final, and your Squad gets a ⭐ count by each man for this season plus a ⭐ Players of the game strip with your top five. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.93.1", d: "Dec 1", items: ["↩️ The 3× and 5× buttons for exhibition games are off again for now, while that idea is still being decided."], mob: [] },
     { v: "1.93.0", d: "Dec 1", items: ["⏩ A short test of extra watch speeds for exhibitions (taken back out in 1.93.1)."], mob: [] },
     { v: "1.92.7", d: "Dec 1", items: ["⚙️ The trainer's Don't Chase Balls, Replaced Man Rests and Keep Player at Pitcher moved into one ⚙️ Options menu in the kit's toolbar row (it shows how many are on), so the row stays tidy."] },
@@ -2797,6 +2805,50 @@
     finally { H.busy = false; setTimeout(tick, 0); }
   }
 
+  // ⭐ Players of the game this season for your club, from every game this season (box scores, fetched gently once and kept).
+  const POGC = {};
+  function pogCount(team) {
+    const P = POGC[team] = POGC[team] || { at: 0, busy: false, map: null, n: 0 };
+    const meta = typeof lcLoad === "function" ? lcLoad("meta") : null, since = meta && meta.season ? Date.parse(meta.season.opened_at) : 0;
+    if (!since || P.busy || Date.now() - P.at < 15 * 60000) return P;
+    P.busy = true;
+    (async () => {
+      try {
+        const games = await gamesSince(team, since, 600);
+        await fillBoxes(games.filter((g) => !BOX[g.game_id] || !BOX[g.game_id].pg), () => location.hash.indexOf("/team/" + team) >= 0, null);
+        const map = {}; let n = 0;
+        for (const g of games) { const b = BOX[g.game_id]; let pg = b && b.pg; const r = potgRow(g.game_id); if (!pg && r) pg = [r.t, r.p, r.h];
+          if (!pg) continue; n++; if (Number(pg[0]) !== Number(team)) continue;
+          const m = map[pg[1]] = map[pg[1]] || { c: 0, last: 0, h: 0 }; m.c++; m.h += +pg[2] || 0; const f = Date.parse(g.finished_at) || 0; if (f > m.last) m.last = f; }
+        P.map = map; P.n = n; P.games = games.length; P.at = Date.now();
+      } catch (_) { P.at = Date.now() - 10 * 60000; }
+      finally { P.busy = false; setTimeout(tick, 0); }
+    })();
+    return P;
+  }
+  function pogTags(t, team) {
+    if (!team || !on("pog")) { t.querySelectorAll(".sbx-pog").forEach((x) => x.remove()); document.getElementById("sbx-pogs")?.remove(); return; }
+    const P = pogCount(team); if (!P.map) return;
+    const day = (ms) => new Date(ms).toLocaleDateString([], { month: "short", day: "numeric" });
+    for (const tr of t.querySelectorAll("tr.man")) {
+      const td = tr.children[3]; if (!td) continue;
+      const x = P.map[tr.dataset.pid], cur = td.querySelector(".sbx-pog"), want = x ? "⭐" + x.c : "";
+      if (cur && cur.textContent === want) continue;
+      if (cur) cur.remove(); if (!x) continue;
+      const sp = document.createElement("span"); sp.className = "sbx-pog"; sp.textContent = want;
+      sp.title = "⭐ Player of the game " + x.c + " time" + (x.c === 1 ? "" : "s") + " this season (last " + day(x.last) + "). SmallBall names the man with the most hits; ties go to the winners.";
+      const after = td.querySelector(":scope > .sbx-hot") || td.querySelector(":scope > b"); if (after) after.after(sp); else td.appendChild(sp);
+    }
+    // ⭐ Your stars: the top five above the squad
+    const names = {}; t.querySelectorAll("tr.man").forEach((tr) => { const b = tr.querySelector("td b"); if (b) names[tr.dataset.pid] = b.textContent.trim(); });
+    const top = Object.entries(P.map).filter(([pid]) => names[pid]).sort((a, b) => b[1].c - a[1].c || b[1].last - a[1].last).slice(0, 5);
+    let bar = document.getElementById("sbx-pogs");
+    const html = top.length ? '<b>⭐ Players of the game</b>' + top.map(([pid, m]) => '<span title="last ' + day(m.last) + '">' + esc(names[pid]) + " <i>×" + m.c + "</i></span>").join("") + '<em>' + P.games + " games this season</em>" : "";
+    if (!html) { bar?.remove(); return; }
+    if (!bar) { bar = document.createElement("div"); bar.id = "sbx-pogs"; }
+    if (bar.nextElementSibling !== t) t.parentNode.insertBefore(bar, t);
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+  }
   function hotTags(t, team) {
     if (!team) return;
     const H = HOT[team];
@@ -3899,7 +3951,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // At bat now: the batter, his day so far, and the pitch count.
     const day = {}; for (const e of C.ev) { const who = e.p.name || e.who; if (!who) continue; (day[who] = day[who] || []).push(castShort(e)); }
     const pillOf = (x) => `<span class="pill ${/^(1B|2B|3B|HR)$/.test(x) ? "g" : /^(K)$/.test(x) ? "r" : /^(BB|HBP)$/.test(x) ? "y" : ""}">${x}</span>`;
-    const situ = C.final ? `<div class="situ"><b>Final</b><span class="muted">${esc(A)} ${C.score[0]}, ${esc(H)} ${C.score[1]}</span></div>`
+    if (C.final && C.gid && on("pog") && C.potg === undefined) { C.potg = potgRow(C.gid) || null; if (!C.potg) { POTGQ.seen.delete(C.gid); potgWant(C.gid, () => { if (CAST === C) { C.potg = potgRow(C.gid); C.sig = ""; castPaint(); } }); } }
+    const pogH = C.final && C.potg ? `<span class="pog">⭐ Player of the game: <b>${esc(C.potg.n || "#" + C.potg.p)}</b> <span class="muted">(${esc(C.potg.club)}), ${C.potg.h} hit${C.potg.h === 1 ? "" : "s"}${C.potg.hr ? `, ${C.potg.hr} HR` : ""}</span></span>` : "";
+    const situ = C.final ? `<div class="situ"><b>Final</b><span class="muted">${esc(A)} ${C.score[0]}, ${esc(H)} ${C.score[1]}</span>${pogH}</div>`
       : `<div class="situ"><b>${esc(C.inn)}</b><span>Outs <b>${esc(C.outs || "0")}</b></span><span>Count <b>${esc(C.count || "0 - 0")}</b></span>${C.pitches ? `<span>Pitches <b>${C.pitches}</b></span>` : ""}${C.mph ? `<span>Last <b>${C.mph}</b> mph</span>` : ""}${C.fast ? `<span class="muted">fastest today ${C.fast}</span>` : ""}</div>` +
         (C.batter ? `<div class="situ"><span>At bat: <b>${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)}</b> <span class="muted">${esc(C.batPos || "")}</span></span><span>${(day[C.batter] || []).map(pillOf).join("") || '<span class="muted">first time up today</span>'}</span></div>` : "");
     // Coming in, and the strikeouts each staff has so far.
@@ -3923,7 +3977,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const J = C.jumbo && Date.now() < C.jumbo.until ? C.jumbo : null, n = Math.max(2, Math.floor((B.h - 24 - (el.dataset.jl === "left" ? B.pl : B.pr)) / 17));
       const brand = !J && Math.floor(Date.now() / 1000) % 30 < 5;   // every 30 seconds the video board shows the SmallCast card
       const left = J ? `<div class="jt-show jt-${J.k}">${esc(J.txt)}</div>` : brand ? `<div class="jt-brand">${castLogo("big")}<div class="jt-tag">EVERY PITCH · NO SPOILERS</div></div>`
-        : `<div class="jt-bat">${C.final ? `<div class="jt-lbl">FINAL</div><b>${esc(A)} ${C.score[0]} · ${esc(H)} ${C.score[1]}</b>` : cur ? `<div class="jt-lbl">NOW BATTING</div><b>${cur}</b>` : `<div class="jt-lbl">📡 SMALLCAST</div><b>${esc(A)} at ${esc(H)}</b>`}<div class="jt-k">K: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · ⚡${C.fast} mph` : ""}</div></div>`;
+        : `<div class="jt-bat">${C.final ? `<div class="jt-lbl">FINAL</div><b>${esc(A)} ${C.score[0]} · ${esc(H)} ${C.score[1]}</b>${C.potg ? `<div class="jt-k">⭐ Player of the game: ${esc(C.potg.n || "#" + C.potg.p)}, ${C.potg.h} H</div>` : ""}` : cur ? `<div class="jt-lbl">NOW BATTING</div><b>${cur}</b>` : `<div class="jt-lbl">📡 SMALLCAST</div><b>${esc(A)} at ${esc(H)}</b>`}<div class="jt-k">K: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · ⚡${C.fast} mph` : ""}</div></div>`;
       const pbp = evs.slice(-14).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>';
       castWings(castMode() === "full" ? A : null);
       const jl = el.dataset.jl || "both", wl = `<div class="jt-wing jt-l">${left}</div>`;
@@ -3937,7 +3991,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       // What the board leaves out: who's up and how his day's gone, the last few plays, the strikeouts.
       const more = fold, recent = evs.slice(-(more ? 12 : 4)).reverse();
       el.innerHTML = `<div class="ob-top"><b>${castLogo("sm")}</b><span class="cpl">${plBtns.replace(/^<span class="cpl">|<\/span>$/g, "")}</span><button type="button" class="ob-more" data-cfold title="${more ? "Fewer plays" : "More plays"}">${more ? "▴" : "▾"}</button></div>` +
-        (cur && !C.final ? `<div class="ob-bat">At bat: ${cur}</div>` : "") +
+        (cur && !C.final ? `<div class="ob-bat">At bat: ${cur}</div>` : "") + (C.final && C.potg ? `<div class="ob-bat">⭐ Player of the game: ${esc(C.potg.n || "#" + C.potg.p)} (${esc(C.potg.club)}), ${C.potg.h} H</div>` : "") +
         `<div class="ob-log">${recent.map((e) => `<div><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="muted">First pitch coming up.</div>'}</div>` +
         `<div class="ob-k">Strikeouts pitched: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · fastest ${C.fast} mph` : ""}</div>`;
       return;
@@ -4402,7 +4456,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const head = T ? `<a class="sc-tn" href="${esc(T.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener">${T.icon} ${esc(String(T.name).replace(/^SBTC\s+/i, ""))}${T.lbl ? " · " + esc(T.lbl) : ""}</a>` : `<span class="sc-k">${x.kind === "pro" ? "PRO" : "BIG"}</span>${tag ? `<span class="sc-tag">${tag}</span>` : ""}`;
       return `<div class="sc-c${T ? " tg" : ""}"${T ? ` style="${tStyle(T)}"` : ""}><div class="sc-h">${head}<i>${when}</i></div>` +
         `<div class="sc-r${aw ? " w" : ""}"><span class="n">${teamA(x.away_team_id, x.away_name)}</span><b>${x.away_runs}</b></div>` +
-        `<div class="sc-r${aw ? "" : " w"}"><span class="n">${teamA(x.home_team_id, x.home_name)}</span><b>${x.home_runs}</b></div></div>`; }).join("")}</div><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
+        `<div class="sc-r${aw ? "" : " w"}"><span class="n">${teamA(x.home_team_id, x.home_name)}</span><b>${x.home_runs}</b></div>` + (on("pog") ? (() => { const q = potgRow(x.game_id); if (!q) { potgWant(x.game_id, () => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }); return ""; } return `<div class="sc-pog" title="Player of the game: most hits (ties go to the winners)">⭐ ${esc(potgTxt(q))}</div>`; })() : "") + `</div>`; }).join("")}</div><div class="muted lg-f">Your clubs, tournaments, rivals, and clubs in your leagues, star lists and the Hill. Finals 30+ minutes old.</div>`
       : `<div class="muted">${LG.at ? "No finals from your corner of SmallBall in the last stretch." : "Loading scores…"}</div>`);
   }
   function lgHtml() {
@@ -5689,7 +5743,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const [A, H] = sides;
     for (const [me, opp] of [[A, H], [H, A]]) if (me.pitcher) me.pitch = { name: me.pitcher.name, ip: me.pitcher.L.ip || 0, h: opp.tot.h, r: opp.runs, bb: opp.tot.bb, k: opp.tot.k, hr: opp.tot.hr, pc: me.pitches };
     const fast = R.fastest && R.fastest.mph ? { mph: R.fastest.mph, who: (R.fastest.team_id === A.tid ? A : H).names[R.fastest.player_id] || "" } : null;
-    return { g, A, H, inn: Math.max(R.innings || 0, A.line.length, H.line.length, 9), hl: (R.highlights || []).slice(0, 12), fast, park: PARKS[g.park_id] || "", kind: g.kind };
+    const pg = potgOf(g); if (pg) { potgPut(gid, pg, Date.parse(g.finished_at || "") || 0); pg.n = (pg.t === A.tid ? A : H).names[pg.p] || pg.n; }
+    return { potg: on("pog") ? pg : null, g, A, H, inn: Math.max(R.innings || 0, A.line.length, H.line.length, 9), hl: (R.highlights || []).slice(0, 12), fast, park: PARKS[g.park_id] || "", kind: g.kind };
   }
   const bs_KINDN = { big: "BigLeague", pro: "Pro League", exhibition: "Exhibition" };
   function bs_boxHTML(d) {
@@ -5698,7 +5753,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const bat = (x) => `<h4>${esc(x.name)}</h4><div class="wrap"><table><tr><th>#</th><th class="l">Player</th><th>Pos</th><th>AB</th><th>H</th><th>2B</th><th>3B</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th><th>PO</th><th>A</th><th>E</th></tr>${x.bat.map((b) => `<tr><td>${b.n}</td><td class="l">${esc(b.name)}</td><td>${esc(b.pos)}</td>${["ab", "h", "b2", "b3", "hr", "rbi", "bb", "k", "po", "a", "e"].map((k) => `<td>${Number(b.L[k]) || 0}</td>`).join("")}</tr>`).join("")}<tr><td></td><td class="l"><b>Totals</b></td><td></td>${["ab", "h", "b2", "b3", "hr", "rbi", "bb", "k", "po", "a", "e"].map((k) => `<td><b>${x.tot[k]}</b></td>`).join("")}</tr></table></div>`;
     const pit = [A, H].filter((x) => x.pitch).map((x) => `<tr><td class="l">${esc(x.pitch.name)} <span style="opacity:.6">(${esc(x.name)})</span></td><td>${x.pitch.ip}</td><td>${x.pitch.h}</td><td>${x.pitch.r}</td><td>${x.pitch.bb}</td><td>${x.pitch.k}</td><td>${x.pitch.hr}</td><td>${x.pitch.pc != null ? x.pitch.pc : "–"}</td></tr>`).join("");
     const dp = A.tot.dp + H.tot.dp;
-    return `<div class="wrap"><table class="ls"><tr><th class="l"></th>${cols.map((i) => `<th>${i}</th>`).join("")}<th>R</th><th>H</th><th>E</th></tr>${ln(A)}${ln(H)}</table></div>
+    return (d.potg ? `<p class="sub" style="font-size:14px;opacity:1">⭐ <b>Player of the game:</b> ${esc(d.potg.n || "#" + d.potg.p)} (${esc(d.potg.club)}), ${d.potg.h} hit${d.potg.h === 1 ? "" : "s"}${d.potg.hr ? `, ${d.potg.hr} HR` : ""}${d.potg.rbi ? `, ${d.potg.rbi} RBI` : ""}</p>` : "") + `<div class="wrap"><table class="ls"><tr><th class="l"></th>${cols.map((i) => `<th>${i}</th>`).join("")}<th>R</th><th>H</th><th>E</th></tr>${ln(A)}${ln(H)}</table></div>
       ${bat(A)}${bat(H)}
       ${pit ? `<h4>Pitching</h4><div class="wrap"><table><tr><th class="l">Pitcher</th><th>IP</th><th>H</th><th>R</th><th>BB</th><th>K</th><th>HR</th><th>Pitches</th></tr>${pit}</table></div>` : ""}
       <p class="sub">${dp ? `Double plays: ${esc(A.name)} ${A.tot.dp}, ${esc(H.name)} ${H.tot.dp}. ` : ""}${d.fast ? `Fastest pitch: ${d.fast.mph} MPH${d.fast.who ? ` (${esc(d.fast.who)})` : ""}.` : ""}</p>
@@ -5711,7 +5766,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const head = padE("", nw) + " " + Array.from({ length: inn }, (_, i) => pad(i + 1, 2)).join("") + "   R  H  E";
     const bat = (x) => [`${x.name}`, "   Player                AB  H HR RBI BB  K", ...x.bat.map((b) => `${pad(b.n, 2)} ${padE(b.name.slice(0, 20), 20)} ${pad(Number(b.L.ab) || 0, 3)}${pad(Number(b.L.h) || 0, 3)}${pad(Number(b.L.hr) || 0, 3)}${pad(Number(b.L.rbi) || 0, 4)}${pad(Number(b.L.bb) || 0, 3)}${pad(Number(b.L.k) || 0, 3)}`)].join("\n");
     const pit = [A, H].filter((x) => x.pitch).map((x) => `${x.pitch.name} (${x.name}): ${x.pitch.ip} IP, ${x.pitch.h} H, ${x.pitch.r} R, ${x.pitch.bb} BB, ${x.pitch.k} K${x.pitch.pc != null ? `, ${x.pitch.pc} pitches` : ""}`).join("\n");
-    return "📰 " + `${A.name} ${A.runs}, ${H.name} ${H.runs}` + ` · ${bs_KINDN[d.kind] || d.kind}${d.park ? " · " + d.park : ""}\n` + "```\n" + head + "\n" + ln(A) + "\n" + ln(H) + "\n\n" + bat(A) + "\n\n" + bat(H) + (pit ? "\n\n" + pit : "") + "\n```";
+    return "📰 " + `${A.name} ${A.runs}, ${H.name} ${H.runs}` + ` · ${bs_KINDN[d.kind] || d.kind}${d.park ? " · " + d.park : ""}\n` + "```\n" + head + "\n" + ln(A) + "\n" + ln(H) + "\n\n" + bat(A) + "\n\n" + bat(H) + (pit ? "\n\n" + pit : "") + "\n```" + (d.potg ? "\n⭐ Player of the game: " + (d.potg.n || "#" + d.potg.p) + " (" + d.potg.club + "), " + d.potg.h + " hit" + (d.potg.h === 1 ? "" : "s") + (d.potg.hr ? ", " + d.potg.hr + " HR" : "") : "");
   }
   function bs_boxWin(html) {
     let ov = document.getElementById("sbx-box"); if (!ov) { ov = document.createElement("div"); ov.id = "sbx-box"; document.body.appendChild(ov); ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest(".x")) ov.remove(); }); }
@@ -5976,7 +6031,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       put(td, tr.dataset.pid, null, false);
       const hot = td.querySelector(":scope > .sbx-hot"), pc = td.querySelector(":scope > .sbx-pcw"), Ls = [...td.querySelectorAll(":scope > .tag")].filter((t) => t.textContent.trim() === "L");
       Ls.forEach((t) => { t.classList.add("sbx-lt"); t.title = "Lefty"; });
-      const want = [b, hot, pc].concat(Ls).filter(Boolean);
+      const want = [b, hot, td.querySelector(":scope > .sbx-pog"), pc].concat(Ls).filter(Boolean);
       for (let i = 1; i < want.length; i++) if (want[i - 1].nextElementSibling !== want[i]) want[i - 1].after(want[i]);
     });
     document.querySelectorAll(".chip[data-id] .xb-n").forEach((n) => {
@@ -6547,6 +6602,34 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       try { localStorage.setItem(BOX_KEY, JSON.stringify(BOX)); } catch (_) {}
     }
   };
+  // ⭐ Player of the game, SmallBall's way (its game page names him on the FINAL board but keeps no record): the
+  // man with the most hits; ties go to the winning club, then to whoever bats higher in the order.
+  function potgOf(g) {
+    const R = g && g.result, P = R && R.players, ro = g && g.rosters; if (!P || !ro || !ro.away || !ro.home) return null;
+    const aw = +(g.away_runs ?? R.away_runs ?? 0), hm = +(g.home_runs ?? R.home_runs ?? 0), win = aw > hm ? 0 : 1;
+    let best = null;
+    for (const sd of [win, 1 - win]) {
+      const x = ro[sd ? "home" : "away"], ids = x.player_ids || [], ord = Array.isArray(x.order) && x.order.length === ids.length ? x.order : ids.map((_, i) => i);
+      for (let k = 0; k < Math.min(9, ord.length); k++) { const ix = ord[k], pid = ids[ix], L = P[pid] || {}, h = +L.h || 0;
+        if (!best || h > best.h) best = { t: x.team_id, p: String(pid), n: ((x.cards || [])[ix] || {}).name || "", h, hr: +L.hr || 0, rbi: +L.rbi || 0, club: String(g[(sd ? "home" : "away") + "_name"] || x.name || "").replace(/\s*-XsT-\s*$/, "") }; }
+    }
+    return best;
+  }
+  const POTG_KEY = "sbx-potg-v1";
+  let POTG = {}; try { POTG = JSON.parse(localStorage.getItem(POTG_KEY) || "{}") || {}; } catch (_) {}
+  function potgPut(gid, pg, f) {
+    if (!gid || !pg) return; POTG[gid] = [pg.t, pg.p, pg.n, pg.h, pg.club, f || 0, pg.hr || 0, pg.rbi || 0];
+    clearTimeout(potgPut.t); potgPut.t = setTimeout(() => { try { const ids = Object.keys(POTG); if (ids.length > 4000) ids.sort((a, b) => (POTG[a][5] || 0) - (POTG[b][5] || 0)).slice(0, ids.length - 4000).forEach((k) => delete POTG[k]); localStorage.setItem(POTG_KEY, JSON.stringify(POTG)); } catch (_) {} }, 800);
+  }
+  const potgRow = (gid) => { const r = POTG[gid]; return r ? { t: r[0], p: r[1], n: r[2], h: r[3], club: r[4], f: r[5], hr: r[6], rbi: r[7] } : null; };
+  const potgTxt = (q) => (q.n || "#" + q.p) + ", " + q.h + " hit" + (q.h === 1 ? "" : "s") + (q.hr ? " · " + q.hr + " HR" : "");
+  // Games the kit hasn't seen yet are looked up one at a time, gently (finals only, so nothing is spoiled).
+  const POTGQ = { q: [], busy: false, seen: new Set() };
+  function potgWant(gid, then) {
+    if (!gid || POTG[gid] || POTGQ.seen.has(gid)) return; POTGQ.seen.add(gid); POTGQ.q.push([gid, then]);
+    if (POTGQ.busy) return; POTGQ.busy = true;
+    (async () => { while (POTGQ.q.length) { const [g, cb] = POTGQ.q.shift(); try { const d = await getJSON(`/games/${g}`, true); if (d && d.status === "final") { potgPut(g, potgOf(d), Date.parse(d.finished_at || "") || 0); cb && cb(); } } catch (_) {} await sleep(1200); } POTGQ.busy = false; })();
+  }
   function boxOf(gd) {
     const res = gd.result || {}, pl = res.players || {}, R = gd.rosters || {}, own = ownIds(), o = { f: Date.parse(gd.finished_at || res.finished_at || 0) || 0 };
     const runs = { home: gd.home_runs ?? res.home_runs ?? 0, away: gd.away_runs ?? res.away_runs ?? 0 };
@@ -6560,6 +6643,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       }
       o[side === "home" ? "h" : "a"] = S;
     }
+    const pg = potgOf(gd); if (pg) { o.pg = [pg.t, pg.p, pg.h]; potgPut(gd.game_id, pg, o.f); }
     return o;
   }
   const sideOf = (b, team) => (b && b.h && b.h.t === team ? [b.h, b.a] : b && b.a && b.a.t === team ? [b.a, b.h] : [null, null]);
@@ -7388,7 +7472,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (on("mood")) moodFaces(t);
     if (on("squadview")) squadView(t);
     goodStats(t, team);
-    if (on("hotcold")) hotTags(t, team);
+    if (on("hotcold")) hotTags(t, team); if (mine) pogTags(t, team); else { t.querySelectorAll(".sbx-pog").forEach((x) => x.remove()); document.getElementById("sbx-pogs")?.remove(); }
     try { squadCards(t); } catch (e) { console.warn("[Club Kit] squad cards", e); }
     try { playerCards(t); } catch (e) { console.warn("[Club Kit] player cards", e); }
   }
