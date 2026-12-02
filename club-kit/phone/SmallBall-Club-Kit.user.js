@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.100.8
+// @version      1.100.9
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.8";   // filled in by the build
+  const KIT_VERSION = "1.100.9";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -223,12 +223,12 @@ const SBX_MOBILE = true;
   const PAL_KEY = "sbx-palette";
   // Easy on the eyes: soft, low-glare backgrounds (no pure white text on pure black except Pitch black), calm accents,
   // and every pair checked for contrast (text ≥ 10:1, links ≥ 5:1 on panels).
-  const PALETTES = { smallball: null, dugout: { bg: "#232a36", panel: "#2e3644", ink: "#e6e9ef", accent: "#7cb2e6" }, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
+  const PALETTES = { smallball: null, dugout: { bg: "#232a36", panel: "#2e3644", ink: "#e6e9ef", accent: "#7cb2e6" }, navygold: { bg: "#1e2533", panel: "#283043", ink: "#e8e6df", accent: "#dcbb62" }, harbor: { bg: "#1f2b30", panel: "#29383e", ink: "#e2ecef", accent: "#66c6c6" }, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
     nord: { bg: "#2e3440", panel: "#3b4252", ink: "#e5e9f0", accent: "#88c0d0" }, ballpark: { bg: "#0f1a14", panel: "#172820", ink: "#e2ece4", accent: "#e3c15a" },
     solar: { bg: "#002b36", panel: "#073642", ink: "#e4ddc8", accent: "#5cb8e6" }, campfire: { bg: "#282828", panel: "#353230", ink: "#ebdbb2", accent: "#fabd2f" },
     black: { bg: "#000000", panel: "#121214", ink: "#e8e8e8", accent: "#8ab4f8" }, sepia: { bg: "#f1e7d0", panel: "#fbf5e6", ink: "#3a3024", accent: "#8a4f0f" },
     paper: { bg: "#eceff3", panel: "#ffffff", ink: "#1e293b", accent: "#1d5fd6" } };
-  const PAL_NAMES = { smallball: "SmallBall", dugout: "Dugout", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
+  const PAL_NAMES = { smallball: "SmallBall", dugout: "Dugout", navygold: "Navy & gold", harbor: "Harbor", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
   const PAL_OLD = { crimson: "dim", sunset: "campfire", ocean: "solar" };   // retired looks move to the nearest new one
   const palGet = () => { try { const p = JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; if (PAL_OLD[p.preset]) p.preset = PAL_OLD[p.preset]; return p; } catch (_) { return {}; } };
   const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
@@ -2441,6 +2441,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.9", d: "Dec 2", items: ["🎨 <b>Two new looks: Navy & gold</b> (soft navy with warm gold accents) <b>and Harbor</b> (deep sea-teal with aqua accents). Pick them in ⚙ → Look."] },
     { v: "1.100.8", d: "Dec 2", items: ["🎨 <b>New look: Dugout.</b> A softer charcoal-navy background with steel-blue accents: dark, but not super dark. Pick it in ⚙ → Look."] },
     { v: "1.100.7", d: "Dec 1", items: ["⚙️ <b>Trainer Options</b> now sits next to SmallBall's Sound / Muted buttons."] },
     { v: "1.100.6", d: "Dec 1", items: ["⚙️ The trainer toolbar is tidier: the drills on the left, <b>⚙️ Trainer Options</b> on the right. Trainer Options is now a panel of on/off switches with a short note on each, in two groups: 🏰 <b>Hold the Fort</b> (Keep Player at Pitcher, Keep Everyone at Position, Replaced Man Rests, Train in Background) and ⚾ <b>The Ball</b> (Don't Chase Balls). And keep an eye on 🎮 Fun mode..."] },

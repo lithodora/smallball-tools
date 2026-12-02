@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.9 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.9 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.9 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -65,6 +65,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 2, 2026 (2) · Club Kit 1.100.9
+- 🎨 **Two new looks: Navy & gold and Harbor.** Soft navy with warm gold accents, and deep sea-teal with aqua accents. Pick them in ⚙ → Look. (Club Kit 1.100.9)
 
 ## December 2, 2026 · Club Kit 1.100.8
 - 🎨 **New look: Dugout.** A softer charcoal-navy background with steel-blue accents: dark, but not super dark. Pick it in ⚙ → Look. (Club Kit 1.100.8)
