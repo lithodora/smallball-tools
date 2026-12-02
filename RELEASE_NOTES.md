@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏆 **Hold the Hill 3.69:** tournament bets pay out within about 5 minutes of a result (it was hourly).
+
+- 🎰 **Tournament script 3.05:** Slow Pitch posts in Discord now carry the odds. When a match opens you see the match and game odds. After game 1 you see the new match odds and the other game's line. With the result you see the closing odds, whether the underdog or the favorite cashed, and who won each game for game bets. The 🎰 Odds boxes on bracket pages also stack neatly on phones.
+
 - **Tournament script 3.04:** the bracket page's ⭐ Mine button is now ⭐ My games.
 
 - 🎰 **Tournament script 3.03 · Odds mode:** bracket pages have a 🎰 Odds button beside Mine · Live · Full bracket. Turn it on to see the sportsbook odds (the match plus each club's game) on every match card, and tap one to bet. It's off to start, and each browser remembers your choice.
