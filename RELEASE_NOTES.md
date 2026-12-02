@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.97.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.97.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.97.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.97.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.97.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.97.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -20,6 +20,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - Nothing yet.
 
 
+
+## December 1, 2026 · Club Kit 1.97.2
+- 📡 **Phones, watching a game: mini SmallCast.** A card above the player, where the live ticker goes: the score, inning, outs and count, who's at bat and how his day is going, the pitch count and speed, and the last play (big plays light up). **▾ More** adds the line score, the last few plays and how both clubs came in. No spoilers: it only shows what the player has shown. (Club Kit 1.97.2)
+- 💬 **Phones: game chat and Community chat below the game** (switch between ⚾ Game and 🌐 Community), so they no longer cover the field. **🎈 On field** brings the bubbles back on the field too. (Club Kit 1.97.2)
 ## December 1, 2026 · Club Kit 1.97.1
 - 🎬 **Moving players in your Squad and on player cards:** every SmallBall player sprite plays the matching in-game move in the man's colors (the pose his owner picked). (Club Kit 1.97.1)
 
