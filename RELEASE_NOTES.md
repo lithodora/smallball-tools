@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.95.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.95.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.95.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.96.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.96.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.96.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (54) · Club Kit 1.96.0
+- ⭐ **Player leaders across SmallBall:** the League center on the Season page now ranks every player in every BigLeague and ProLeague game this season: Player of the game, hits, home runs, RBI, average, OPS, doubles, triples, walks, pitcher strikeouts, wins, innings, runs allowed per 9 and sure hands. Each man shows with a bigger, smoother version of his SmallBall sprite and his club's logo. A robot reads the games every 30 minutes. (Club Kit 1.96.0)
 
 ## December 1, 2026 (53) · Club Kit 1.95.1
 - 🖼 **Club logos in more places:** each club's logo (your own, or one another Club Kit user shared) shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places. (Club Kit 1.95.1)
