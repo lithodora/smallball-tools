@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.98.0";   // filled in by the build
+  const KIT_VERSION = "1.98.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1543,6 +1543,18 @@
       #sbx-mcast .mc-ev { font-size: 13px; padding: 5px 0; border-bottom: 1px solid rgba(148,163,184,.1); }
       #sbx-mcast .mc-ev .mc-k { margin-right: 6px; }
       #sbx-mcast .mc-ci { display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 13px; }
+      #sbx-mcast .mc-pw { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(148,163,184,.18); }
+      #sbx-mcast .mc-ph { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+      #sbx-mcast .mc-ph b { font: 800 13px/1 system-ui, sans-serif; color: #e5e7eb; white-space: nowrap; }
+      #sbx-mcast .mc-ph > button { margin: 0; min-width: 36px; min-height: 32px; padding: 0; font-size: 18px; line-height: 1; }
+      #sbx-mcast .mc-ph > button:last-child { margin-left: 0; }
+      #sbx-mcast .mc-dots { display: flex; gap: 0; margin-left: auto; }
+      #sbx-mcast .mc-dots button { margin: 0; min-width: 22px; min-height: 28px; padding: 0; border: 0; background: none; position: relative; }
+      #sbx-mcast .mc-dots button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #475569; }
+      #sbx-mcast .mc-dots button.on::after { background: #ffc23d; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; }
+      #sbx-mcast .mc-pan { max-height: 250px; overflow: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; font-size: 13px; line-height: 1.4; color: #e5e7eb; }
+      #sbx-mcast .mc-pan > .box { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; max-height: none !important; overflow: visible !important; }
+      #sbx-mcast .mc-pan h4 { margin: 0 0 6px; font-size: 11.5px; }
       #sbx-mchat { margin: 4px 8px 14px; }
       #sbx-mchat .ch-n:empty { display: none; }
       #sbx-mchat #sbx-ch { height: min(380px, 58vh); padding: 10px 10px 8px; border-radius: 16px; box-sizing: border-box; }
@@ -2286,6 +2298,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.98.1", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: the big SmallCast's panels now turn under the score: 📰 Scores, 📊 Standings, ⚔️ Rivals, 🧢 Clubs, ⛰️ Hill and 🏆 Tourneys. They change every 15 seconds; tap ‹ › or a dot to flip, and the one you pick stays for a minute. The live games button now sits above the mini SmallCast."] },
     { v: "1.98.0", d: "Dec 1", items: ["🔍 <b>XL players + ✨ smooth players in the game:</b> SmallBall's player-size buttons (S · M · L, bottom right of the game player) get an <b>XL</b> button, and at L and XL the players are drawn with rounded edges instead of blocky steps. Same art, colors and moves; SmallBall remembers your size. Switches: ⚙ → 📰 Games & box scores."], mob: [] },
     { v: "1.97.3", d: "Dec 1", items: [], mob: ["🛡️ Phones and iPads: a red \"Script error\" box could cover the game player while it started up. The kit no longer sets it off, and hides it if it ever shows, so the game stays in view."] },
     { v: "1.97.2", d: "Dec 1", items: [], mob: [], phone: ["📡 Phones, watching a game: a mini SmallCast sits above the player, where the live ticker goes: the score, inning, outs and count, who's at bat and how his day is going, and the last play (big plays light up). ▾ More adds the line score, the last few plays and how both clubs came in. No spoilers: it only shows what the player has shown.", "💬 The game chat and the Community chat now sit below the game (switch between ⚾ Game and 🌐 Community), so they no longer cover the field. Want the chat bubbles back on the field too? Tap 🎈 On field."] },
@@ -3628,7 +3641,8 @@
     const s0 = document.getElementById("sbx-cast-css"), txt = s0 ? s0.textContent : "";
     if (!had && s0) s0.remove();
     const st = document.createElement("style"); st.id = "sbx-mchat-css";
-    st.textContent = txt.split("\n").filter((l) => /^\.sbx-dash #sbx-ch|^\.sbx-gut \.(ch|chl|chf|ccd|cc)/.test(l)).join("\n");
+    const L = txt.split("\n");
+    st.textContent = L.filter((l) => /^\.sbx-(dash|gut) [.#a-z]/.test(l)).join("\n") + "\n" + L.filter((l) => l.startsWith("#sbx-cast ")).map((l) => l.replace(/#sbx-cast (?=[.a-z])/g, ".sbx-gut ")).join("\n");
     document.head.appendChild(st);
   }
   function mcastPaint() {
@@ -3641,10 +3655,13 @@
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-mcmore]")) { e.preventDefault(); try { localStorage.setItem(MC_MORE, mcMore() ? "0" : "1"); } catch (_) {} el.dataset.sig = ""; mcastPaint(); }
         else if (e.target.closest("[data-mcbox]")) { e.preventDefault(); bs_boxOpen(Number(e.target.closest("[data-mcbox]").dataset.mcbox)); }
+        else if (e.target.closest("[data-mcp]")) { e.preventDefault(); const b = e.target.closest("[data-mcp]"), v = b.dataset.mcp; MCR.i = v === "+" ? MCR.i + 1 : v === "-" ? MCR.i - 1 : +v; MCR.hold = Date.now(); mcPanel(true); }
+        else if (e.target.closest(".mc-pan")) wingClick(e);   // the panels' own ◀ ▶ (standings lists, Hill/Farm) and links
       });
+      el.innerHTML = '<div class="mc-body"></div><div class="mc-pw"><div class="mc-ph"></div><div class="mc-pan sbx-dash sbx-gut"></div></div>';
     }
-    const lb = document.getElementById("sbx-lb-ctl") || document.getElementById("livebar"), anchor = lb && lb.parentNode ? lb : main;   // just above SmallBall's live ticker (and the kit's "live games · show" pill)
-    if (el.nextElementSibling !== anchor) anchor.parentNode.insertBefore(el, anchor);
+    const lb = document.getElementById("livebar");   // under SmallBall's live ticker: its "live games · show" button and the ticker stay above
+    if (lb && lb.parentNode) { if (lb.nextElementSibling !== el) lb.after(el); } else if (el.nextElementSibling !== main) main.parentNode.insertBefore(el, main);
     const tx = (q) => ((document.querySelector(q) || {}).textContent || "").trim();
     const M = C.meta || {}, A = M.away || tx("#name-a") || "Away", Hn = M.home || tx("#name-b") || "Home";
     const kind = { big: "BigLeague", pro: "ProLeague", exhibition: "Exhibition" }[M.kind] || "";
@@ -3679,11 +3696,27 @@
         const CI = C.coming, cin = CI ? `<div class="mc-ci"><span><b>${esc(A)}</b> ${CI.a.l10[0]}-${CI.a.l10[1]} last 10${CI.a.st ? " · " + CI.a.st : ""}</span><span><b>${esc(Hn)}</b> ${CI.h.l10[0]}-${CI.h.l10[1]} last 10${CI.h.st ? " · " + CI.h.st : ""}</span><span class="mc-m">${CI.h2hN ? `Head to head: ${esc(A)} ${CI.h2h[0]}-${CI.h2h[1]} in ${CI.h2hN}` : "First meeting"}</span></div>` : "";
         extra = `${ls}<div class="mc-h">Play by play</div>${feed}${cin ? '<div class="mc-h">Coming in</div>' + cin : ""}`;
       }
-      el.innerHTML = `<div class="mc-top">${castLogo("sm")}${C.final ? "" : '<i class="mc-live">LIVE</i>'}<span class="mc-kind">${esc(kind)}</span><button type="button" data-mcmore>${more ? "▴ Less" : "▾ More"}</button></div>` +
+      el.querySelector(".mc-body").innerHTML = `<div class="mc-top">${castLogo("sm")}${C.final ? "" : '<i class="mc-live">LIVE</i>'}<span class="mc-kind">${esc(kind)}</span><button type="button" data-mcmore>${more ? "▴ Less" : "▾ More"}</button></div>` +
         `<div class="mc-score"><div class="mc-tms">${team(0, A)}${team(1, Hn)}</div>${right}</div>${ab}${pit}${lp}${extra}`;
     }
+    mcStyle(); mcPanel(false);
     mchat();
   }
+  // 🔄 The big SmallCast's wing panels, one at a time under the mini SmallCast: they turn every 15 seconds; ‹ › or a
+  // dot flips them, and a tap holds that one still for a minute. Each panel loads its own data (shared with the wings).
+  const MCP = [["sc", "📰 Scores"], ["lg", "📊 Standings"], ["rv", "⚔️ Rivals"], ["cl", "🧢 Clubs"], ["hl", "⛰️ Hill"], ["tr", "🏆 Tourneys"]];
+  const MCR = { i: 0, hold: 0, shown: -1 };
+  function mcPanel(force) {
+    const el = document.getElementById("sbx-mcast"), ph = el && el.querySelector(".mc-ph"), pan = el && el.querySelector(".mc-pan"); if (!pan) return;
+    const n = MCP.length, i = mod(MCR.i, n), [k, label] = MCP[i];
+    if (!force && MCR.shown === i && pan.firstElementChild && !/Loading/.test(pan.textContent)) return;
+    MCR.shown = i;
+    ph.innerHTML = `<button type="button" data-mcp="-" aria-label="Previous panel">‹</button><b>${label}</b><span class="mc-dots">${MCP.map((_, j) => `<button type="button" data-mcp="${j}" class="${j === i ? "on" : ""}" aria-label="${MCP[j][1]}"></button>`).join("")}</span><button type="button" data-mcp="+" aria-label="Next panel">›</button>`;
+    try { pan.innerHTML = WING_PANES[k](); } catch (_) { pan.innerHTML = '<div class="muted">Loading…</div>'; }
+    pan.scrollTop = 0;
+  }
+  setInterval(() => { try { if (!document.getElementById("sbx-mcast")) return; if (Date.now() - MCR.hold >= 60000) { MCR.i++; mcPanel(true); } else mcPanel(false); } catch (_) {} }, 15000);
+  setInterval(() => { try { if (document.getElementById("sbx-mcast")) mcPanel(false); } catch (_) {} }, 4000);   // fills in a panel that was still loading
   // 💬 the chat below the player (phones): the desktop wing's Chat panel, ⚾ Game / 🌐 Community
   function mchat() {
     let el = document.getElementById("sbx-mchat");
