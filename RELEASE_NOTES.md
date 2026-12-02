@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.100.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.100.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.100.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -52,6 +52,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (58) · Club Kit 1.100.2
+- 🛡️ **Clans around SmallBall.** A 🛡️ Clan HQ link in the top menu; the owner's clan tag (like XsT) next to the club name on team pages; and if one of your clubs carries an old clan's tag, a one-time card to claim that clan in one tap (or, if it's already open, how to join). ⚙ Settings → 🛡️ Clan also has ➕ Start a new clan. (Computer, phone and iPad. Switch: 🏠 Club pages → 🛡️ Clans.)
+- 📜 **All-time rosters on Clan HQ:** clan pages can now list every club that ever carried the clan's tag, by owner (shows once the roster file is added).
 
 ## December 1, 2026 (57) · Club Kit 1.100.1
 - ⚾ **Around the horn, easier on phones:** the Catch drill is now just called ⚾ Around the horn, and on phones and iPads its setup opens as a big panel at the bottom of the screen with thumb-sized buttons. (Club Kit 1.100.1)
