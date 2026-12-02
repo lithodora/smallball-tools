@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.0";   // filled in by the build
+  const KIT_VERSION = "1.100.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2324,6 +2324,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.1", d: "Dec 1", items: ["⚾ The Catch drill is now just <b>⚾ Around the horn</b> (one button, red when it's on). On phones and iPads its setup opens as a big panel at the bottom of the screen with thumb-sized buttons."] },
     { v: "1.100.0", d: "Dec 1", items: ["🧢 Two new drills in the trainer toolbar (🏋️ <b>Drill</b>): <b>👟 Cleats Off</b> stops running reps, so your TP goes into catching and throwing. <b>🧢 Catch drill</b> opens a small box: turn on <b>⚾ Around the horn</b>, pick who plays 1B, 2B, SS and 3B (or skip a spot), and both catch balls go around the horn. <b>REPS</b> lets you pick Both, <b>💪 Arm only</b> or <b>🧤 Glove only</b>; <b>↺ Reset the horn</b> sends everyone back to his spot."] },
     { v: "1.99.12", d: "Dec 1", items: [], mob: ["🎨 Phones and iPads: the team bar's 🏋️ Train is now blue and ▶️ Play green, the same colors as on the computer kit's club cards."] },
     { v: "1.99.11", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: tap ✕ beside the panels to hide them (your phone remembers); 🔄 Show panels brings them back."] },

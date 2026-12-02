@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.100.0
+// @version      1.100.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.0";   // filled in by the build
+  const KIT_VERSION = "1.100.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2442,6 +2442,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.1", d: "Dec 1", items: ["⚾ The Catch drill is now just <b>⚾ Around the horn</b> (one button, red when it's on). On phones and iPads its setup opens as a big panel at the bottom of the screen with thumb-sized buttons."] },
     { v: "1.100.0", d: "Dec 1", items: ["🧢 Two new drills in the trainer toolbar (🏋️ <b>Drill</b>): <b>👟 Cleats Off</b> stops running reps, so your TP goes into catching and throwing. <b>🧢 Catch drill</b> opens a small box: turn on <b>⚾ Around the horn</b>, pick who plays 1B, 2B, SS and 3B (or skip a spot), and both catch balls go around the horn. <b>REPS</b> lets you pick Both, <b>💪 Arm only</b> or <b>🧤 Glove only</b>; <b>↺ Reset the horn</b> sends everyone back to his spot."] },
     { v: "1.99.12", d: "Dec 1", items: [], mob: ["🎨 Phones and iPads: the team bar's 🏋️ Train is now blue and ▶️ Play green, the same colors as on the computer kit's club cards."] },
     { v: "1.99.11", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: tap ✕ beside the panels to hide them (your phone remembers); 🔄 Show panels brings them back."] },
@@ -12588,10 +12589,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     let b = have;
     if (!b) { b = document.createElement("button"); b.id = "sbx-drill"; b.type = "button"; b.addEventListener("click", () => { DRL.open = !DRL.open; drlButton(); }); }
     kitPlace(b);
-    const st = drlGet(), lbl = st.mode ? DRL_NAME[st.mode] : "🧢 Catch drill", v = String(!!st.mode);
+    const st = drlGet(), lbl = "⚾ Around the horn", v = String(!!st.mode);
     if (b.textContent !== lbl) b.textContent = lbl;
     if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
-    const t = "Catch drill: Around the horn, and who throws. Click to " + (DRL.open ? "close" : "open") + " the setup.";
+    const t = "Around the horn" + (st.mode ? " is ON" : " is off") + ". Click to " + (DRL.open ? "close" : "open") + " the setup.";
     if (b.title !== t) b.title = t;
     drlBox();
   }
@@ -12600,6 +12601,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!DRL.open || !D) { if (el) { el.remove(); DRL.box = null; } return; }
     if (!el || !el.isConnected) {
       el = DRL.box = document.createElement("div"); el.id = "sbx-drillset";
+      DRL.mob = !!(window.matchMedia && matchMedia("(max-width: 760px), (pointer: coarse)").matches);
+      if (DRL.mob && !document.getElementById("sbx-drillset-css")) { const cs = document.createElement("style"); cs.id = "sbx-drillset-css"; cs.textContent = "#sbx-drillset.m{left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:auto!important;max-height:72vh;overflow:auto;font-size:14px!important;padding:12px!important;border-radius:16px!important}#sbx-drillset.m button,#sbx-drillset.m select{min-height:44px;font-size:15px!important}#sbx-drillset.m select{padding:6px 8px!important}#sbx-drillset.m label{margin-top:8px!important}#sbx-drillset.m label b{width:34px!important;font-size:15px}#sbx-drillset.m [data-dx]{font-size:22px;padding:4px 10px!important}#sbx-drillset.m .hd{font-size:13px!important}"; document.head.appendChild(cs); }
+      if (DRL.mob) el.className = "m";
       el.style.cssText = "position:fixed;right:8px;top:8px;z-index:9992;width:250px;box-sizing:border-box;font:700 11.5px/1.35 system-ui,-apple-system,Segoe UI,sans-serif;color:#ecfdf5;background:rgba(4,32,24,.95);border:2px solid #34d399;border-radius:12px;padding:8px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:none";
       for (const ev of ["pointerdown", "mousedown", "touchstart"]) el.addEventListener(ev, (e) => e.stopPropagation());
       el.addEventListener("click", (e) => {
@@ -12619,14 +12623,14 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       document.body.appendChild(el);
     }
     const fr = typeof derbyFree === "function" ? derbyFree() : null;   // top right of the open part of the field
-    if (fr) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", T = fr.top + 8 + "px"; if (el.style.right !== R) el.style.right = R; if (el.style.top !== T) el.style.top = T; }
+    if (fr && !DRL.mob) { const R = Math.max(4, innerWidth - fr.right + 8) + "px", T = fr.top + 8 + "px"; if (el.style.right !== R) el.style.right = R; if (el.style.top !== T) el.style.top = T; }
     const st = drlGet(), men = D.field.men.filter((m) => !m.gone);
     const sig = JSON.stringify(st) + "|" + men.map((m) => m.pid + ":" + m.spot).join(",") + "|" + (DRL.why || "");
     if (el.dataset.sig === sig) return;
     el.dataset.sig = sig;
     const tab = (k, t) => '<button type="button" data-dm="' + k + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 6px;border-radius:999px;cursor:pointer;border:1.5px solid #34d399;' + (st.mode === k ? "background:#34d399;color:#04201a" : "background:transparent;color:#a7f3d0") + '">' + t + "</button>";
-    let h = '<div style="display:flex;align-items:center;margin-bottom:6px"><b style="color:#6ee7b7;letter-spacing:.1em;font-size:10px">🧢 CATCH DRILL</b><span data-dx title="Close" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span></div><div style="display:flex;gap:4px">' + tab("", "Off") + tab("horn", "⚾ Around the horn") + "</div>";
-    if (!st.mode) h += '<div style="margin-top:7px;opacity:.85;font-weight:600">Normal catch play. Turn on Around the horn to keep both catch balls going around the infielders you choose.</div>';
+    let h = '<div style="display:flex;align-items:center;margin-bottom:6px"><b class="hd" style="color:#6ee7b7;letter-spacing:.1em;font-size:10px">⚾ AROUND THE HORN</b><span data-dx title="Close" style="margin-left:auto;cursor:pointer;opacity:.75;padding:0 2px">✕</span></div><div style="display:flex;gap:4px">' + tab("", "Off") + tab("horn", "On") + "</div>";
+    if (!st.mode) h += '<div style="margin-top:7px;opacity:.85;font-weight:600">Normal catch play. Turn it On to keep both catch balls going around the infielders you pick.</div>';
     else {
       const skip = st.skip[st.mode] || [];
       h += '<div style="margin-top:7px;opacity:.85;font-weight:600">' + "The ball goes around these spots and back." + " Pick who's at each spot (he runs there), or skip it.</div>";
@@ -12636,7 +12640,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         h += '<label style="display:flex;align-items:center;gap:6px;margin-top:5px"><b style="width:26px">' + x + '</b><select data-ds="' + x + '" style="flex:1;min-width:0;font:600 11px system-ui,sans-serif;background:#062e22;color:#ecfdf5;border:1px solid #34d399;border-radius:6px;padding:2px 4px">' + opts + "</select></label>";
       }
       const rk = (k, t, tip) => '<button type="button" data-dk="' + k + '" title="' + tip + '" style="flex:1;font:800 10.5px system-ui,sans-serif;padding:4px 4px;border-radius:999px;cursor:pointer;border:1.5px solid #fbbf24;' + (st.reps === k ? "background:#fbbf24;color:#1c1300" : "background:transparent;color:#fde68a") + '">' + t + "</button>";
-      h += '<div style="margin-top:8px;color:#fde68a;letter-spacing:.08em;font-size:10px">REPS</div><div style="display:flex;gap:4px;margin-top:3px">' + rk("", "Both", "Throwing and catching reps, like normal") + rk("arm", "💪 Arm only", "Only throwing reps: catches by the drill men aren't sent, so TP goes into Arm") + rk("glove", "🧤 Glove only", "Only catching reps: throws by the drill men aren't sent, so TP goes into Glove") + "</div>";
+      h += '<div class="hd" style="margin-top:8px;color:#fde68a;letter-spacing:.08em;font-size:10px">REPS</div><div style="display:flex;gap:4px;margin-top:3px">' + rk("", "Both", "Throwing and catching reps, like normal") + rk("arm", "💪 Arm only", "Only throwing reps: catches by the drill men aren't sent, so TP goes into Arm") + rk("glove", "🧤 Glove only", "Only catching reps: throws by the drill men aren't sent, so TP goes into Glove") + "</div>";
       if (st.reps) h += '<div style="margin-top:4px;opacity:.85;font-weight:600">' + (st.reps === "arm" ? "💪 Only throws count for the drill men: their catch reps aren't sent." : "🧤 Only catches count for the drill men: their throw reps aren't sent.") + "</div>";
       h += '<button type="button" data-dr title="Put all four spots back in and send each man you picked back to his spot" style="margin-top:7px;width:100%;font:800 11px system-ui,sans-serif;padding:5px;border-radius:8px;cursor:pointer;border:1.5px solid #34d399;background:#065f46;color:#ecfdf5">↺ Reset the horn: everyone back to his spot</button>';
       if (drlSlots(st).length < 2) h += '<div style="margin-top:6px;color:#fca5a5">Pick at least 2 spots.</div>';
