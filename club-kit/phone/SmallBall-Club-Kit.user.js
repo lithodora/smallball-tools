@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.99.0
+// @version      1.99.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.0";   // filled in by the build
+  const KIT_VERSION = "1.99.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2416,6 +2416,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.1", d: "Dec 1", items: [], mob: ["📱 Phones and iPads: the team bar on the game page is full width again, right under SmallBall's header (it had shrunk to a sliver floating at the top)."] },
     { v: "1.99.0", d: "Dec 1", items: ["🎨 <b>Modern finish on the game's players:</b> smooth shading between neighboring shades of the same color (the outline stays crisp), a soft rim of light on their top-left edges and a thin darker edge so they stand off the grass, plus a touch more contrast. Same art, colors and moves; best with XL. Switch: ⚙ → 📰 Games & box scores → 🎨 Modern finish."], mob: [] },
     { v: "1.98.1", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: the big SmallCast's panels now turn under the score: 📰 Scores, 📊 Standings, ⚔️ Rivals, 🧢 Clubs, ⛰️ Hill and 🏆 Tourneys. They change every 15 seconds; tap ‹ › or a dot to flip, and the one you pick stays for a minute. The live games button now sits above the mini SmallCast."] },
     { v: "1.98.0", d: "Dec 1", items: ["🔍 <b>XL players + ✨ smooth players in the game:</b> SmallBall's player-size buttons (S · M · L, bottom right of the game player) get an <b>XL</b> button, and at L and XL the players are drawn with rounded edges instead of blocky steps. Same art, colors and moves; SmallBall remembers your size. Switches: ⚙ → 📰 Games & box scores."], mob: [] },
@@ -10720,7 +10721,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         else if (k === "log") { e.preventDefault(); tsecSet("squad"); tbarGoTeam(t, () => { tsecSet("squad"); const g = document.createElement("button"); g.dataset.atlog = String(t); g.style.display = "none"; document.body.appendChild(g); g.click(); g.remove(); }); }
       });
     }
-    const anchor = document.getElementById("sbx-trnhead") || document.querySelector("body > header.top");
+    // under SmallBall's header: the site header, the phone trainer's banner, or the game page's own header (.wrap > header.sitenav,
+    // on /training?watch=…; without it the bar landed at the very top of the body and the game page's layout squeezed it to a sliver)
+    const anchor = document.getElementById("sbx-trnhead") || document.querySelector("body > header.top") || document.querySelector(".wrap > header.sitenav");
     if (anchor) { if (anchor.nextElementSibling !== bar) anchor.insertAdjacentElement("afterend", bar); } else if (bar.parentNode !== document.body || document.body.firstElementChild !== bar) document.body.insertBefore(bar, document.body.firstElementChild);
     document.documentElement.classList.add("sbx-tbar-on"); document.documentElement.classList.toggle("sbx-on-trainer", isTrainer());
     const th = bar.offsetHeight + "px"; if (document.documentElement.style.getPropertyValue("--sbx-tbar-h") !== th) document.documentElement.style.setProperty("--sbx-tbar-h", th);

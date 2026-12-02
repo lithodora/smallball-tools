@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -35,6 +35,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.1
+- 📱 **Phones and iPads: the team bar on the game page** is full width again, right under SmallBall's header, and stays at the top as you scroll (it had shrunk to a sliver floating at the top). (Club Kit 1.99.1)
 ## December 1, 2026 · Club Kit 1.99.0
 - 🎨 **Modern finish on the game's players** (computer): smooth shading, a soft rim of light and a crisp edge so they stand off the grass, a touch more contrast. Same art, colors and moves. (Club Kit 1.99.0)
 
