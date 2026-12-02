@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.99.4
+// @version      1.99.5
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.4";   // filled in by the build
+  const KIT_VERSION = "1.99.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -2420,6 +2420,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.5", d: "Dec 1", items: ["👤 <b>Player size in the SmallCast wings:</b> S · M · L · XL now sit in the wing toolbar, right after ⚙️ Settings, so they're always handy even when a tall wing covers the game player's own buttons. The wing height slider works fully again (1.99.3 had capped it)."], mob: [] },
     { v: "1.99.4", d: "Dec 1", items: ["🅺 <b>K Korner keeps hanging Ks:</b> every strikeout gets its own K card, wrapping onto more rows as they pile up, with no inning numbers, 🔥 counts or +more. A small gap marks each new inning, and the Ks of an inning where they struck out the side are gold."], mob: ["🅺 K Korner keeps hanging Ks: every strikeout gets its own K card, wrapping onto more rows, no numbers. Ks from striking out the side are gold."] },
     { v: "1.99.3", d: "Dec 1", items: ["🔧 SmallCast wings no longer cover the game player's own buttons (S · M · L · XL player size, speed): a wing you made taller now stops just above them."], mob: [] },
     { v: "1.99.2", d: "Dec 1", items: ["🧢 <b>Up to 12 clubs on the tab bar:</b> pick up to 12 clubs (⚙ → My clubs) and the tab bar stacks them in neat rows, up to 6 across, with the ⚙ gear staying top right. With more than 6, the tabs get a little more compact."], mob: [] },
@@ -4089,6 +4090,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .wvol{display:flex;align-items:center;gap:5px;flex:none;padding:6px 8px;border-radius:10px;background:linear-gradient(90deg,rgba(185,28,28,.35),rgba(17,26,46,.9));box-shadow:inset 0 0 0 1px rgba(239,68,68,.35)}
 .sbx-dash .wvol .wv-l{font-size:14px}.sbx-dash .wvol input{flex:1;min-width:0;accent-color:#ef4444}.sbx-dash .wvol .wv-p{flex:none;width:38px;text-align:right;font:800 12px/1 system-ui,sans-serif;color:#fecaca}
 .sbx-dash .wvol button{all:unset;cursor:pointer;flex:none;width:26px;height:24px;border-radius:7px;display:grid;place-items:center;background:#1e293b;color:#fff;font:900 14px/1 system-ui,sans-serif}.sbx-dash .wvol button:hover{background:#334155}
+.sbx-dash .wtools .wsz{display:flex;gap:2px;padding:2px;border-radius:9px;background:#111a2e;box-shadow:inset 0 0 0 1px #1e293b}
+.sbx-dash .wtools .wsz button{flex:1;padding:5px 0;border-radius:7px;background:none;box-shadow:none;font:800 11px/1 system-ui,sans-serif}
+.sbx-dash .wtools .wsz button.on{background:#dc2626;color:#fff}
+.sbx-dash .wtools.ico .wsz{grid-column:span 2}
 .sbx-dash .wtools.ico{grid-template-columns:repeat(7,1fr)}.sbx-dash .wtools.ico button span{display:none}.sbx-dash .wtools.ico button{padding:7px 0}
 .sbx-dash .wtools button:hover{background:#1e293b}.sbx-dash .wtools button i{font-style:normal}.sbx-dash .wtools button.on{background:linear-gradient(135deg,#991b1b,#ef4444)}.sbx-dash .wtools button.gold{background:#facc15;color:#1b1300;box-shadow:none}
 .sbx-gut .tcards{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
@@ -4384,6 +4389,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingClick(e) {
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
+    const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const chm = e.target.closest("[data-chm]");
     if (chm) { e.preventDefault(); try { localStorage.setItem("sbx-wch-mode", chm.dataset.chm); } catch (_) {} const box = document.getElementById("sbx-ch"); if (box) { box.innerHTML = chShell(); chPaint(); } return; }
@@ -4535,7 +4541,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-wl-btn", "✏️", "Layout"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
     const radioOn = document.documentElement.dataset.sbxRadioOn === "1";
     return (radioOn ? `<div class="wvol" id="sbx-wvol"><span class="wv-l">📻</span><button type="button" data-wvol="mute" class="wv-m" title="Mute or unmute the announcers"></button><button type="button" data-wvol="-" title="Quieter">−</button><input type="range" min="0" max="100" step="5" data-wvol="set" aria-label="Announcer volume"><button type="button" data-wvol="+" title="Louder">+</button><b class="wv-p"></b></div>` : "") +
-      `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}</div>`;
+      `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${wingSize()}</div>`;
+  }
+  function wingSize() {
+    const sz = [...document.querySelectorAll(".stage-wrap [data-size]")].filter((x) => x.offsetWidth);
+    if (!sz.length) return "";
+    return `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
   }
   // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
   // enough to fill the width instead, so it has no blur at the sides)
@@ -4659,10 +4670,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
       // the wings can start above the player (up to the top of the page) and run taller than it
       const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(2, LY.ht == null ? 1 : LY.ht)));
-      let wb2 = wb;
-      // a taller wing still stops above the player's own buttons (speed, S · M · L · XL…) so they stay clickable
-      for (const b of ctl) if (b.bottom > wt && b.top < wb2 && b.top - 6 - wt >= 200) wb2 = b.top - 6;
-      cap.l = cap.r = [wt, wb2];
+      cap.l = cap.r = [wt, wb];
       const eb = `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
       for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
         const w = wingBox(id, "sbx-gut sbx-dash" + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
