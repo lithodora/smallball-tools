@@ -96,6 +96,9 @@
     kitTidy();
   }
   setInterval(() => { try { kitTidy(); } catch (_) {} }, 500);
+  // each man's last field spot, so 🏃 All to field can send him back where he was
+  const FA = { last: new Map() };
+  setInterval(() => { try { const D = trainer(); if (!D || !D.field) return; for (const m of D.field.men || []) if (["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"].includes(m.spot) && !m.sat) FA.last.set(String(m.pid), m.spot); } catch (_) {} }, 500);
   function place(D, man, spot) {
     const f = D.field, before = new Map(f.men.map((a) => [a.pid, a.spot]));
     let xy;
@@ -746,6 +749,26 @@
         const D = trainer();
         if (!D || !D.field) out = { ok: false, msg: "Open Practice in the trainer first." };
         else { const s = pinSet(), men = (D.field.men || []).filter((m) => m.pid != null && !m.gone); let n = 0; for (const m of men) if (!s.has(String(m.pid))) { s.add(String(m.pid)); n++; } try { sessionStorage.setItem("sbx-at-pins", JSON.stringify([...s])); } catch (_) {} out = { ok: true, n, all: men.length }; }
+      } else if (d.sbxAt === "fieldall") {
+        // 🏃 All to field (Slip, Dec 2: the magnet only works on the field now): every resting man goes back out to an
+        // empty field spot, his own last spot first, men with TP before men without. Pinned men stay where they are.
+        const D = trainer();
+        if (!D) out = { ok: false, msg: "Open Practice in the trainer first." };
+        else if (D.field.held || D.drag) out = { ok: false, msg: "Let go of whoever you're holding first." };
+        else {
+          const f = D.field, pins = pinSet(), FS = ["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"];
+          const resting = (f.men || []).filter((m) => !m.gone && m !== f.held && (m.spot === "REST" || m.sat) && !pins.has(String(m.pid)));
+          const tp = (m) => { try { return f.fresh ? !!f.fresh(m) : true; } catch (_) { return true; } };
+          resting.sort((a, b) => (tp(b) ? 1 : 0) - (tp(a) ? 1 : 0));
+          const open = FS.filter((x) => !(f.men || []).some((m) => !m.gone && m.spot === x && !m.sat));
+          let n = 0; const used = new Set();
+          const go = (m, x) => { try { const r = place(D, m, x); if (r && r.ok) { n++; used.add(m); open.splice(open.indexOf(x), 1); } } catch (_) {} };
+          for (const m of resting) { const was = FA.last.get(String(m.pid)); if (was && open.includes(was)) go(m, was); }
+          for (const m of resting) { if (used.has(m) || !open.length) continue; go(m, open[0]); }
+          D.dirty = true;
+          const left = resting.length - n, pinned = (f.men || []).filter((m) => !m.gone && (m.spot === "REST" || m.sat) && pins.has(String(m.pid))).length;
+          out = { ok: true, n, left, pinned, msg: resting.length ? (open.length || left ? "" : "") : "Nobody is resting" + (pinned ? " (📌 pinned men stay put)" : "") + "." };
+        }
       } else if (d.sbxAt === "restall") {
         // 😴 Everyone to the rest area: the same pick-up-and-set-down as one man, done for each man not already resting.
         const D = trainer();
