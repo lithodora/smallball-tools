@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.99.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.99.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.99.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -35,6 +35,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 · Club Kit 1.99.2
+- 🧢 **Up to 12 clubs on the tab bar.** Pick up to 12 clubs in ⚙ → My clubs and the tab bar stacks them in rows of up to 6, with the gear staying top right. (Club Kit 1.99.2)
 
 ## December 1, 2026 · Club Kit 1.99.1
 - 📱 **Phones and iPads: the team bar on the game page** is full width again, right under SmallBall's header, and stays at the top as you scroll (it had shrunk to a sliver floating at the top). (Club Kit 1.99.1)
