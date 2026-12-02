@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.99.1
+// @version      1.99.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,10 +123,10 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.99.1";   // filled in by the build
+  const KIT_VERSION = "1.99.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
-  const MAX_DEFAULT = 4;
+  const MAX_DEFAULT = 4, MAX_TABS = 12;
   // The game player (/training?watch=) is its own page without SmallBall's club picker, so the kit keeps the last
   // list of your clubs it saw on the main site and uses that there.
   const OWN_CACHE = "sbx-own-clubs";
@@ -136,7 +136,7 @@ const SBX_MOBILE = true;
     const own = sel ? Array.from(sel.options).map((o) => Number(o.value)).filter(Boolean) : ownCached();
     if (sel && own.length) { try { const j = JSON.stringify(own); if (localStorage.getItem(OWN_CACHE) !== j) localStorage.setItem(OWN_CACHE, j); } catch (_) {} }
     const byId = own.slice().sort((a, b) => a - b);
-    const chosen = PICKED.filter((id) => own.includes(id));
+    const chosen = PICKED.filter((id) => own.includes(id)).slice(0, MAX_TABS);
     if (chosen.length) return chosen;
     const dflt = DEFAULT_CLUBS.filter((id) => own.includes(id));
     if (dflt.length) return dflt;
@@ -764,11 +764,12 @@ const SBX_MOBILE = true;
       #sbx-skins .skmsg a { color: #fde68a; font-weight: 800; }
       #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
       html:not(.sbx-m) #sbx-dash { display: none; }
-      #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
+      #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(var(--sbx-tcols, 3), minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
         flex: 1 1 100%; width: 100%; box-sizing: border-box; margin: 8px 0 6px !important; }
-      #sbx-tabs.sbx-full .gear { grid-column: 4; grid-row: 1; align-self: start; }
+      #sbx-tabs.sbx-full .gear { grid-column: -2 / -1; grid-row: 1; align-self: start; }
       #sbx-tabs.sbx-full .sbx-tabc > button { justify-content: center; }
-      @media (max-width: 760px) { #sbx-tabs.sbx-full { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } #sbx-tabs.sbx-full .gear { grid-column: 3; } }
+      #sbx-tabs.sbx-full.many { gap: 6px 8px; } #sbx-tabs.sbx-full.many .sbx-tabc { min-width: 0; } #sbx-tabs.sbx-full.many .sbx-tabc > button { font-size: 12px; gap: 4px; padding-left: 8px; padding-right: 8px; overflow: hidden; white-space: nowrap; min-width: 0; max-width: 100%; } #sbx-tabs.sbx-full.many .sbx-tabc > button .mk { font-size: 11px; margin-left: 2px; } #sbx-tabs.sbx-full.many .sbx-tabc > button .id { display: none; }
+      @media (max-width: 760px) { #sbx-tabs.sbx-full { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; } #sbx-tabs.sbx-full .gear { grid-column: -2 / -1; } }
       #sbx-tabs .sbx-tabc { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
       #sbx-tabs .sbx-tabc > button { width: 100%; }
       #sbx-tabs .sbx-tabc.open > button { border-bottom-left-radius: 0; border-bottom-right-radius: 0; border-color: #60a5fa; box-shadow: none; }
@@ -1952,6 +1953,8 @@ const SBX_MOBILE = true;
       return attach ? `<span class="sbx-tabc" data-club="${id}">${btn}<span class="sbx-tabbody"></span></span>` : btn;
     }).join("");
     bar.insertAdjacentHTML("beforeend", `<button type="button" class="gear" title="Club Kit settings: your clubs and which features are on">⚙</button>`);
+    // up to 12 clubs: 3 to a row for six or fewer, then 4, 5 or 6 to a row, so 12 still fit in two rows
+    bar.style.setProperty("--sbx-tcols", String(want.length <= 6 ? 3 : want.length <= 8 ? 4 : want.length <= 10 ? 5 : 6)); bar.classList.toggle("many", want.length > 6);
     // 📱 Phone: the club tabs fold away behind one "🧢 Clubs" button (remembered in this browser)
     if (MOBILE && on("tabs") && !document.getElementById("sbx-mdock")) {
       let tmin = false; try { tmin = localStorage.getItem("sbx-tabs-min") === "1"; } catch (_) {}
@@ -2214,6 +2217,7 @@ const SBX_MOBILE = true;
     list.addEventListener("change", (ev) => {
       const c = ev.target.closest("input[value]"); if (!c) return;
       const id = Number(c.value);
+      if (c.checked && order.length >= MAX_TABS && !order.includes(id)) { c.checked = false; c.closest("label,div") && (c.closest("label,div").title = "Up to " + MAX_TABS + " clubs on the bar: untick one first"); return; }
       order = order.filter((x) => x !== id);
       if (c.checked) order.push(id);
       list.innerHTML = clubsHtml();
@@ -2337,7 +2341,7 @@ const SBX_MOBILE = true;
     const opts = match("alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
       '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
-    const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard, in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
+    const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (up to 12), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
     const radio = !MOBILE && !TABLET && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
@@ -2409,13 +2413,14 @@ const SBX_MOBILE = true;
     };
     const nameOf = Object.fromEntries(setClubOpts().map((o) => [o.id, o.name]));
     const order = () => clubList().filter((id) => nameOf[id] != null);
-    box.querySelectorAll("[data-c]").forEach((c) => (c.onchange = () => { const id = Number(c.dataset.c); const o = order().filter((x) => x !== id); if (c.checked) o.push(id); save(o); }));
+    box.querySelectorAll("[data-c]").forEach((c) => (c.onchange = () => { const id = Number(c.dataset.c); if (c.checked && order().length >= MAX_TABS) { c.checked = false; c.parentElement.title = "Up to " + MAX_TABS + " clubs on the bar: untick one first"; return; } const o = order().filter((x) => x !== id); if (c.checked) o.push(id); save(o); }));
     box.querySelectorAll("[data-up],[data-down]").forEach((b) => (b.onclick = () => { const o = order(), id = Number(b.dataset.up || b.dataset.down), i = o.indexOf(id), j = b.dataset.up ? i - 1 : i + 1; if (i < 0 || j < 0 || j >= o.length) return; o.splice(i, 1); o.splice(j, 0, id); save(o); }));
   }
 
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.99.2", d: "Dec 1", items: ["🧢 <b>Up to 12 clubs on the tab bar:</b> pick up to 12 clubs (⚙ → My clubs) and the tab bar stacks them in neat rows, up to 6 across, with the ⚙ gear staying top right. With more than 6, the tabs get a little more compact."], mob: [] },
     { v: "1.99.1", d: "Dec 1", items: [], mob: ["📱 Phones and iPads: the team bar on the game page is full width again, right under SmallBall's header (it had shrunk to a sliver floating at the top)."] },
     { v: "1.99.0", d: "Dec 1", items: ["🎨 <b>Modern finish on the game's players:</b> smooth shading between neighboring shades of the same color (the outline stays crisp), a soft rim of light on their top-left edges and a thin darker edge so they stand off the grass, plus a touch more contrast. Same art, colors and moves; best with XL. Switch: ⚙ → 📰 Games & box scores → 🎨 Modern finish."], mob: [] },
     { v: "1.98.1", d: "Dec 1", items: [], mob: [], phone: ["📡 Mini SmallCast: the big SmallCast's panels now turn under the score: 📰 Scores, 📊 Standings, ⚔️ Rivals, 🧢 Clubs, ⛰️ Hill and 🏆 Tourneys. They change every 15 seconds; tap ‹ › or a dot to flip, and the one you pick stays for a minute. The live games button now sits above the mini SmallCast."] },
