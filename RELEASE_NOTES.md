@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Clan pages: the roster and all-time roster now show only SmallBall owner names (no owner numbers or team names).
 - Clan HQ: the SmallBall Syndicate page now says "Formerly TkO" and tells the TkO story, from Jwizz's 2003 clubs to the 2026 rename.
 - 🛡️ **TkO is now the SmallBall Syndicate [SBS]** on Clan HQ (Jwizz's clan), in purple and gold pinstripes. Shows up once the Discord bot (`worker.js`) is pasted.
 

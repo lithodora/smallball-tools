@@ -85,8 +85,7 @@ async function renderClan(c, mount, bust) {
     const order = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
     const mem = (c.members || []).slice().sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank));
     side.append(el('div', { class: 'box' }, [el('h3', { text: 'Roster' })].concat(mem.length ? mem.map((m) => el('div', { class: 'mem' }, [
-      el('div', { style: { flex: '1' } }, [el('b', { text: m.name }), m.owner ? el('small', { text: 'Owner ' + m.owner }) : null,
-        m.clubs && m.clubs.length ? el('div', { class: 'clubs' }, m.clubs.map((cl) => clubChip(cl, logos))) : null]),
+      el('div', { style: { flex: '1' } }, [el('b', { text: m.name })]),
       el('span', { class: 'rank ' + m.rank, text: m.rank })])) : [el('p', { class: 'empty', text: 'No members listed yet.' })])));
   } else {
     side.append(el('div', { class: 'box' }, [el('h3', { text: 'Were you there?' }), el('p', { text: 'If you ran or played in ' + c.tag + ' back in the day, claim it to reopen it. Slip checks claims against the old forum archive, then you get a leader key to rebuild the page and roster.' }),
@@ -102,14 +101,13 @@ async function allTime(c) {
   if (HERITAGE === null) { try { const r = await fetch(HQ + 'heritage.json?t=' + Math.floor(Date.now() / 3600e3)); HERITAGE = r.ok ? await r.json() : {}; } catch (e) { HERITAGE = {}; } }
   const all = (HERITAGE && HERITAGE.clans) || {}, key = Object.keys(all).find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, '') === c.slug), rows = key ? all[key] : null;
   if (!rows || !rows.length) return null;
-  const club = (r) => el('a', { class: 'club', href: 'https://play.smallball.com/#/team/' + r[0], target: '_blank', rel: 'noopener' }, [r[1] + (r[4] !== '' && r[4] != null ? ' · ' + r[4] + '★' : '') + (r[5] ? ' · ' + r[5] : '')]);
-  const live = rows.filter((r) => !r[5]), gone = rows.filter((r) => r[5]), by = {};
-  gone.forEach((r) => { (by[r[2] || '(no name)'] = by[r[2] || '(no name)'] || []).push(r); });
-  const owners = Object.keys(by).sort((a, b) => by[b].length - by[a].length || a.localeCompare(b));
-  const years = gone.map((r) => r[5]).sort();
-  const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:800 20px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + rows.length + ' clubs' })]);
-  det.append(el('p', { class: 'note', style: 'margin:8px 0', text: 'Every SmallBall club whose name carries the ' + c.tag + ' tag' + (HERITAGE.at ? ', as of ' + HERITAGE.at : '') + '. ' + live.length + ' still on SmallBall' + (years.length ? ', ' + gone.length + ' retired ' + years[0] + '–' + years[years.length - 1] : '') + '.' }));
-  if (live.length) det.append(el('h3', { text: 'Still on SmallBall' }), el('div', { class: 'clubs', style: 'margin-bottom:12px' }, live.map((r) => el('span', {}, [club(r), el('small', { style: 'color:var(--muted);margin:0 8px 0 4px', text: r[2] })]))));
-  if (owners.length) det.append(el('h3', { text: 'Retired, by owner' }), ...owners.map((o) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: o }), el('small', { text: ' · ' + by[o].length + ' club' + (by[o].length === 1 ? '' : 's') }), el('div', { class: 'clubs' }, by[o].map(club))])])));
+  // Owner names only: no owner numbers, no team names.
+  const names = {}, live = {};
+  rows.forEach((r) => { const n = r[2] || ''; if (!n) return; names[n] = 1; if (!r[5]) live[n] = 1; });
+  const list = Object.keys(names).sort((a, b) => (live[b] ? 1 : 0) - (live[a] ? 1 : 0) || a.localeCompare(b));
+  if (!list.length) return null;
+  const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:800 20px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + plural(list.length, 'owner') })]);
+  det.append(el('p', { class: 'note', style: 'margin:8px 0', text: 'Every SmallBall owner who has carried the ' + c.tag + ' tag' + (HERITAGE.at ? ', as of ' + HERITAGE.at : '') + '.' }));
+  det.append(...list.map((n) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: n })]), live[n] ? el('span', { class: 'rank Member', text: 'Still playing' }) : null])));
   return det;
 }
