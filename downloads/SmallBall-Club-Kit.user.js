@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.100.1
+// @version      1.100.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.100.1";   // filled in by the build
+  const KIT_VERSION = "1.100.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = 12;
@@ -165,7 +165,7 @@ const SBX_MOBILE = true;
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
-    ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
+    ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: a Clan HQ link in the top menu, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
@@ -176,7 +176,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["mcast", "pog", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["clans", "mcast", "pog", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2271,7 +2271,7 @@ const SBX_MOBILE = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "bigp", "smooth", "sprfx", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2441,6 +2441,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.100.2", d: "Dec 1", items: ["🛡️ <b>Clans around SmallBall:</b> a 🛡️ Clan HQ link in the top menu, the owner's clan tag (like XsT) next to the club name on team pages, and a one-time card when one of your clubs carries an old clan's tag: claim it in one tap, or see how to join if the clan is open. ⚙ → 🛡️ Clan also gets ➕ Start a new clan. Switch: 🏠 Club pages → 🛡️ Clans."] },
     { v: "1.100.1", d: "Dec 1", items: ["⚾ The Catch drill is now just <b>⚾ Around the horn</b> (one button, red when it's on). On phones and iPads its setup opens as a big panel at the bottom of the screen with thumb-sized buttons."] },
     { v: "1.100.0", d: "Dec 1", items: ["🧢 Two new drills in the trainer toolbar (🏋️ <b>Drill</b>): <b>👟 Cleats Off</b> stops running reps, so your TP goes into catching and throwing. <b>🧢 Catch drill</b> opens a small box: turn on <b>⚾ Around the horn</b>, pick who plays 1B, 2B, SS and 3B (or skip a spot), and both catch balls go around the horn. <b>REPS</b> lets you pick Both, <b>💪 Arm only</b> or <b>🧤 Glove only</b>; <b>↺ Reset the horn</b> sends everyone back to his spot."] },
     { v: "1.99.12", d: "Dec 1", items: [], mob: ["🎨 Phones and iPads: the team bar's 🏋️ Train is now blue and ▶️ Play green, the same colors as on the computer kit's club cards."] },
@@ -8182,7 +8183,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ? '<div class="s-row">' + chip + " <b>" + esc(st.name || st.tag) + '</b><a class="s-btn" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(st.slug) + '" target="_blank" rel="noopener" style="text-decoration:none">Clan page ↗</a><span class="muted">' + (st.at ? "Clubs sent " + new Date(st.at).toLocaleDateString() : "") + "</span></div>" +
         "<p class=\"muted\" style=\"margin:8px 0\">Ticked clubs show on your clan page. New clubs you get join it by themselves (about once a day).</p>" + tick +
         '<div class="s-row"><button type="button" class="s-btn" data-cl="save">💾 Save my club choices</button><button type="button" class="s-btn" data-cl="leave">👋 Leave ' + esc(st.tag) + '</button><span data-cm></span></div>'
-      : '<div class="s-row"><label>Invite code <input type="text" data-ccode placeholder="like XsT-7KQ2A" maxlength="20" style="width:170px"></label><button type="button" class="s-btn" data-cl="join">🛡️ Join</button><span data-cm></span></div>' +
+      : '<div class="s-row"><label>Invite code <input type="text" data-ccode placeholder="like XsT-7KQ2A" maxlength="20" style="width:170px"></label><button type="button" class="s-btn" data-cl="join">🛡️ Join</button><a class="s-btn" href="' + CLAN_HQ + 'apply/" target="_blank" rel="noopener" style="text-decoration:none">➕ Start a new clan ↗</a><span data-cm></span></div>' +
         '<p class="muted" style="margin:8px 0">These clubs join with you (owner ' + esc(mine.owner) + "). Untick any you want left out:</p>" + tick);
     const say = (t, ok) => { const m = box.querySelector("[data-cm]"); if (m) { m.textContent = t; m.style.color = ok ? "#86efac" : "#fca5a5"; } };
     const exNow = () => [...box.querySelectorAll("[data-cc]")].filter((x) => !x.checked).map((x) => x.dataset.cc);
@@ -8205,6 +8206,97 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       } catch (e) { if (e.gone) { clanSet(null); return clanPaint(box); } say(e.message); }
       finally { b.disabled = false; }
     }));
+  }
+  // 🛡️ Clans around SmallBall (⚙ switch "clans"): a Clan HQ link in the top menu, the owner's clan tag next to the
+  // club name on team pages, and once per clan a card when one of your own clubs carries an old clan's tag
+  // (claim it, or ask for an invite if the clan is open). Read-only on SmallBall; the claim goes to Clan HQ.
+  const CLAN_OWN_KEY = "sbx-clan-owners", CLAN_NUDGE_KEY = "sbx-clan-nudge";
+  let CLAN_OWN = null, CLAN_IDX = null, CLAN_PROF = {}, CLAN_NUDGED = false;
+  async function clanOwners() {
+    if (CLAN_OWN) return CLAN_OWN;
+    try { const c = JSON.parse(localStorage.getItem(CLAN_OWN_KEY) || "null"); if (c && Date.now() - c.at < 6 * 3600e3) return (CLAN_OWN = c.m); } catch (_) {}
+    const m = await fetch(CLAN_API + "owners.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+    try { localStorage.setItem(CLAN_OWN_KEY, JSON.stringify({ at: Date.now(), m })); } catch (_) {}
+    return (CLAN_OWN = m);
+  }
+  function mountClanLink() {
+    const nav = document.getElementById("nav");
+    if (!nav || nav.querySelector("#sbx-clanhq")) return;
+    const a = document.createElement("a");
+    a.id = "sbx-clanhq"; a.href = CLAN_HQ; a.target = "_blank"; a.rel = "noopener"; a.textContent = "🛡️ Clan HQ";
+    a.title = "Clan HQ: SmallBall's clans, old and new (added by the Club Kit)"; a.style.cssText = "opacity:.6";
+    const ex = nav.querySelector("#sbx-explorer"); ex ? nav.insertBefore(a, ex) : nav.appendChild(a);
+  }
+  async function mountClanTag() {
+    const m = /^#\/team\/(\d+)/.exec(location.hash), h1 = document.querySelector("main .teamhead h1");
+    if (!m || !h1 || h1.querySelector(".sbx-clantag[data-team='" + m[1] + "']")) return;
+    h1.querySelectorAll(".sbx-clantag").forEach((x) => x.remove());
+    if (CLAN_PROF[m[1]] === undefined) {
+      CLAN_PROF[m[1]] = null;
+      const p = await fetch("/teams/" + m[1] + "/profile", { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      CLAN_PROF[m[1]] = p && p.owner_id ? String(p.owner_id) : "";
+    }
+    const own = CLAN_PROF[m[1]]; if (!own) return;
+    const hit = (await clanOwners())[own]; if (!hit) return;
+    const h = document.querySelector("main .teamhead h1"); if (!h || h.querySelector(".sbx-clantag") || !location.hash.startsWith("#/team/" + m[1])) return;
+    const [slug, tag, c1, c2] = hit, a = document.createElement("a");
+    a.className = "sbx-clantag"; a.dataset.team = m[1]; a.href = CLAN_HQ + "clan/?c=" + encodeURIComponent(slug); a.target = "_blank"; a.rel = "noopener";
+    a.textContent = tag; a.title = "This club's owner is in [" + tag + "] on Clan HQ";
+    a.style.cssText = "display:inline-block;margin-left:10px;padding:2px 8px;border-radius:6px;font:800 15px/1.2 system-ui,sans-serif;letter-spacing:.03em;text-decoration:none;vertical-align:middle;text-transform:none;border:2px solid " + (c2 || "#facc15") + ";background:" + (c1 || "#17213a") + ";color:" + (c2 || "#facc15");
+    h.appendChild(a);
+  }
+  // Does a club name carry this clan's tag? Same rules as the Clan HQ roster search (tag set off by punctuation).
+  function clanTagIn(tag, name) {
+    name = String(name || ""); if (/hate|down with/i.test(name)) return false;
+    const core = String(tag).replace(/[^A-Za-z0-9]/g, ""), B = (t) => new RegExp("(^|[^A-Za-z0-9])" + t + "([^A-Za-z0-9]|$)");
+    if (core.length < 2) return false;
+    if (core === "RIP") return /\(RIP\)/.test(name);
+    if (/^NoLiMiT$/i.test(core)) return /No-?LiMiT/i.test(name);
+    if (core === "TUS") return /[)}\]]TUS[({\[]/.test(name) || /[([{]TUS[)\]}]/.test(name);
+    return B(core).test(name) || new RegExp("[^A-Za-z0-9 ]" + core.toUpperCase() + "[^A-Za-z0-9 ]").test(name);
+  }
+  async function clanNudge() {
+    if (CLAN_NUDGED || isTrainer() || /[?&](watch|game)=/.test(location.search) || !(location.hash === "" || location.hash === "#/" || location.hash === "#/home")) return;
+    CLAN_NUDGED = true;
+    let mine, idx; try { mine = await clanMine(); idx = await fetch(CLAN_API + "index.json").then((r) => r.json()); } catch (_) { return; }
+    let seen = {}; try { seen = JSON.parse(localStorage.getItem(CLAN_NUDGE_KEY) || "{}") || {}; } catch (_) {}
+    const cur = clanGet(), now = Date.now();
+    for (const c of Object.values(idx || {})) {
+      if (!c || (cur && cur.slug === c.slug) || seen[c.slug] === "never" || (seen[c.slug] && seen[c.slug] > now)) continue;
+      const hits = mine.clubs.filter((cl) => clanTagIn(c.tag, cl.name));
+      if (hits.length) return clanCard(c, hits, mine, seen);
+    }
+  }
+  function clanCard(c, hits, mine, seen) {
+    if (document.getElementById("sbx-clancard")) return;
+    const her = c.status === "heritage", el = document.createElement("div"), first = hits[0].name;
+    const save = (v) => { seen[c.slug] = v; try { localStorage.setItem(CLAN_NUDGE_KEY, JSON.stringify(seen)); } catch (_) {} };
+    el.id = "sbx-clancard";
+    el.style.cssText = "position:fixed;left:16px;bottom:16px;z-index:2147483400;max-width:380px;background:#0f1b33;color:#f4ebd9;border:2px solid " + (c.c2 || "#facc15") + ";border-radius:14px;padding:14px 16px;font:14px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 12px 32px rgba(0,0,0,.45)";
+    const chip = '<b style="display:inline-block;padding:1px 7px;border-radius:6px;border:2px solid ' + esc(c.c2 || "#facc15") + ";background:" + esc(c.c1 || "#17213a") + ";color:" + esc(c.c2 || "#facc15") + '">' + esc(c.tag) + "</b>";
+    const btn = "border:0;border-radius:9px;padding:7px 12px;font-weight:800;cursor:pointer;";
+    el.innerHTML = '<div style="font-weight:900;font-size:16px;margin-bottom:4px">' + (her ? "🏛️ An old clan is calling" : "🛡️ Your clan is on Clan HQ") + "</div>" +
+      "<div>Your club <b>" + esc(first) + "</b>" + (hits.length > 1 ? " (and " + (hits.length - 1) + " more)" : "") + " carries the " + chip + " tag. " +
+      (her ? esc(c.tag) + " is waiting to be reclaimed on Clan HQ. Claim it and you can rebuild its page, roster and private Discord channel." : esc(c.tag) + " is open on Clan HQ. Ask its leader for the invite code, then join in ⚙ Settings → 🛡️ Clan.") + "</div>" +
+      (her ? '<label style="display:block;margin:10px 0 4px;font-weight:700">Your Discord username</label><input data-cc-disc type="text" maxlength="40" style="width:100%;box-sizing:border-box;font:inherit;background:#13254a;color:inherit;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 9px">' : "") +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' +
+      (her ? '<button data-cc="claim" style="' + btn + 'background:#facc15;color:#1b1300">🏛️ Claim ' + esc(c.tag) + "</button>" : '<a href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(c.slug) + '" target="_blank" rel="noopener" style="' + btn + 'background:#facc15;color:#1b1300;text-decoration:none">See ' + esc(c.tag) + " ↗</a>") +
+      '<button data-cc="later" style="' + btn + 'background:rgba(255,255,255,.12);color:inherit">Not now</button><button data-cc="never" style="' + btn + 'background:transparent;color:inherit;opacity:.75">Don\'t ask again</button></div><div data-cc-msg style="margin-top:8px"></div>';
+    document.body.appendChild(el);
+    const msg = (t, ok) => { const m = el.querySelector("[data-cc-msg]"); m.textContent = t; m.style.color = ok ? "#86efac" : "#fca5a5"; };
+    el.querySelector('[data-cc="later"]').onclick = () => { save(Date.now() + 7 * 864e5); el.remove(); };
+    el.querySelector('[data-cc="never"]').onclick = () => { save("never"); el.remove(); };
+    const cl = el.querySelector('[data-cc="claim"]');
+    if (cl) cl.onclick = async () => {
+      const disc = (el.querySelector("[data-cc-disc]").value || "").trim();
+      if (!disc) return msg("Add your Discord username so Slip can send your leader key.");
+      cl.disabled = true;
+      try {
+        await clanPost("apply", { kind: "claim", slug: c.slug, leader: mine.nick || "Owner " + mine.owner, owner: mine.owner, contact: disc, clubs: hits.map((h) => h.id).join(" "),
+          proof: "Found by the Club Kit: " + hits.length + " of their clubs carry " + c.tag + ": " + hits.slice(0, 8).map((h) => h.name + " (" + h.id + ")").join(", ") });
+        save("never"); msg("✅ Sent. Slip will check it and send your leader key on Discord.", true); setTimeout(() => el.remove(), 6000);
+      } catch (e) { msg(e.message); cl.disabled = false; }
+    };
   }
   // Once a day (never on the trainer or a game page): send your club list again so new clubs show on your clan page.
   setTimeout(async () => {
@@ -11236,6 +11328,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("live")) safe(mountLive);
       safe(mountGamesCards);
       if (on("explorer")) safe(mountExplorer);
+      if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);
     } finally { busy = false; try { OBS.takeRecords(); } catch (_) {} }   // drop the changes the kit just made itself
