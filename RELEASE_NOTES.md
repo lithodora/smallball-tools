@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.96.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.96.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.96.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.96.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.96.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.96.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
 
+
+## December 1, 2026 · Club Kit 1.96.2
+- 🧢 **Phones: Switch club works in the trainer.** Tap **#ID ▾** (or, in 🎯 Focus mode, your club's name ▾ at the top) and a list of your clubs opens; tap one to open its trainer. (Club Kit 1.96.2)
 ## December 1, 2026 (55) · Club Kit 1.96.1
 - ⏳ **Season countdown on every page:** the trainer, the game page and the Team Explorer show it in their top bar too; when the game page hides its header, a small pill sits at the top left. (Club Kit 1.96.1)
 
