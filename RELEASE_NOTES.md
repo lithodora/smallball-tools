@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.93.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.93.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.93.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.94.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.94.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.94.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -18,6 +18,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (52) · Club Kit 1.94.0
+- ⭐ **Player of the game:** SmallBall names one when a game ends (most hits; ties go to the winners) but doesn't keep it. The kit now shows him on SmallCast at the final, in every box score and its Discord copy, under each final in Scores that matter, and in your Squad: a ⭐ count by each man this season and a strip with your top five. (Club Kit 1.94.0)
 
 ## December 1, 2026 (51) · Club Kit 1.93.1
 - ↩️ **Exhibition 3× and 5× taken back out for now:** that idea is still being decided. SmallBall's own 1×, 2× and 4× are unchanged. (Club Kit 1.93.1)
