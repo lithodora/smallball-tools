@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.96.0";   // filled in by the build
+  const KIT_VERSION = "1.96.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -1568,6 +1568,9 @@
       :is(#sbx-dash, .sbx-tabbody) h3 .nm { display: inline-flex; align-items: center; }
       #sbx-spill { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: 10px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb) !important; text-decoration: none !important; font: 600 12.5px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; }
       #sbx-spill b { font: 800 14px/1 "Big Shoulders Display", Anton, Impact, sans-serif; letter-spacing: .4px; }
+      #sbx-spill.fl { position: fixed; top: 8px; left: 12px; z-index: 2147482990; margin: 0; padding: 4px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.35); background: var(--panel, #141c31); }
+      header.sitenav #sbx-spill { margin: 0 10px 0 auto; align-self: center; }
+      header.sitenav #sbx-spill + .sn-club { margin-left: 0; }
       #sbx-spill.warm { border-color: #f59e0b; background: rgba(245, 158, 11, .14); color: #fde68a !important; }
       #sbx-spill.hot { border-color: #ef4444; background: rgba(239, 68, 68, .18); color: #fecaca !important; animation: sbxSpill 1.6s ease-in-out infinite; }
       @keyframes sbxSpill { 50% { box-shadow: 0 0 0 5px rgba(239, 68, 68, .2); } }
@@ -2209,6 +2212,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.96.1", d: "Dec 1", items: ["⏳ <b>Season countdown on every page:</b> the trainer, the game page and the Team Explorer show it in their top bar too, and when the game page hides its header (the full layout) a small ⏳ pill sits at the top left. Click it for the Season page."] },
     { v: "1.96.0", d: "Dec 1", items: ["⭐ <b>Player leaders across SmallBall</b> in the Season page's 🏆 League center: Player of the game, hits, home runs, RBI, average, OPS, doubles, triples, walks, pitcher strikeouts, wins, innings, runs allowed per 9 and sure hands, for every player in every BigLeague and ProLeague game this season. Each man shows with his sprite drawn bigger and smoother (point at it for a second pose) and his club's logo by the club name. 📍 My clubs shows just your men."] },
     { v: "1.95.1", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
     { v: "1.95.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
@@ -6457,8 +6461,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // ⏳ Season countdown pill in SmallBall's header on every page (computer and phone): how long until the season
   // changes, amber in the last 3 days, red and pulsing in the last day. Tap it for the Season page.
   function mountSeasonPill() {
-    const H = document.querySelector("header.top .wrap"); let p = document.getElementById("sbx-spill");
-    if (!on("season") || !H || (MOBILE && isTrainer())) { p?.remove(); return; }
+    // Every page: SmallBall's main header, or the trainer / game / Explorer header (header.sitenav); when no header
+    // shows (the game page's focus layout), a small pill floats at the top left.
+    const top = document.querySelector("header.top .wrap"), nav = document.querySelector("header.sitenav"), vis = (e) => !!(e && e.getClientRects().length && getComputedStyle(e).display !== "none");
+    const H = vis(top) ? top : vis(nav) ? nav : null, FL = !H; let p = document.getElementById("sbx-spill");
+    if (!on("season")) { p?.remove(); return; }
     if ((!SEASON.data || Date.now() - SEASON.at > 600000) && !SEASON.busy) {
       SEASON.busy = true;
       getJSON("/season").then((d) => { SEASON.data = d && d.season; SEASON.at = Date.now(); }).catch(() => {}).finally(() => { SEASON.busy = false; });
@@ -6467,12 +6474,19 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const skew = s.server_time ? Date.parse(s.server_time) - SEASON.at : 0, left = Date.parse(s.closes_at) - (Date.now() + skew);
     const d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 3600e3), m = Math.floor(left % 3600e3 / 60e3);
     const t = left <= 0 ? "closing" : d ? d + "d " + h + "h" : h + "h " + m + "m", lvl = left < 864e5 ? "hot" : left < 3 * 864e5 ? "warm" : "";
-    if (!p) { p = document.createElement("a"); p.id = "sbx-spill"; p.href = "#/season"; }
-    const mb = document.getElementById("sbx-menubtn");
-    if (MOBILE && mb && mb.parentNode === H) { if (p.nextElementSibling !== mb) H.insertBefore(p, mb); } else if (p.parentNode !== H) H.appendChild(p);
+    if (!p) { p = document.createElement("a"); p.id = "sbx-spill"; }
+    const href = location.pathname === "/" ? "#/season" : "/#/season"; if (p.getAttribute("href") !== href) p.setAttribute("href", href);
+    if (FL) { if (p.parentNode !== document.body) document.body.appendChild(p); p.classList.add("fl"); }
+    else {
+      p.classList.remove("fl");
+      const mb = document.getElementById("sbx-menubtn"), club = H === nav && H.querySelector(".sn-club");
+      if (MOBILE && mb && mb.parentNode === H) { if (p.nextElementSibling !== mb) H.insertBefore(p, mb); }
+      else if (club) { if (p.nextElementSibling !== club) H.insertBefore(p, club); }
+      else if (p.parentNode !== H) H.appendChild(p);
+    }
     const html = "⏳ " + (MOBILE ? "" : esc(s.name || "Season") + " · ") + "<b>" + t + "</b>" + (MOBILE || left <= 0 ? "" : " left");
     if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
-    if (p.dataset.lvl !== lvl) { p.dataset.lvl = lvl; p.className = lvl; }
+    if (p.dataset.lvl !== lvl) { p.dataset.lvl = lvl; p.classList.remove("warm", "hot"); if (lvl) p.classList.add(lvl); }
     p.title = (s.name || "Season") + " changes " + new Date(Date.parse(s.closes_at)).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
 

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.96.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.96.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.96.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.96.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.96.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.96.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.01 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 1, 2026 (55) · Club Kit 1.96.1
+- ⏳ **Season countdown on every page:** the trainer, the game page and the Team Explorer show it in their top bar too; when the game page hides its header, a small pill sits at the top left. (Club Kit 1.96.1)
 
 ## December 1, 2026 (54) · Club Kit 1.96.0
 - ⭐ **Player leaders across SmallBall:** the League center on the Season page now ranks every player in every BigLeague and ProLeague game this season: Player of the game, hits, home runs, RBI, average, OPS, doubles, triples, walks, pitcher strikeouts, wins, innings, runs allowed per 9 and sure hands. Each man shows with a bigger, smoother version of his SmallBall sprite and his club's logo. A robot reads the games every 30 minutes. (Club Kit 1.96.0)
