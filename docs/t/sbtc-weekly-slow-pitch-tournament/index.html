@@ -320,7 +320,7 @@ function nowBar(){
   return '<div class="nb">'+go+(my?'<button type="button" class="me" data-jump="m-'+esc(my.id)+'">⏱ Your match'+(my.dl&&!my.live?' · '+cnt(my.dl):my.live?' · airing':'')+'</button>':'')+
     '<button type="button" class="lv" data-v="live"><i class="dt'+(lv.length?'':' off')+'"></i>'+lv.length+' airing</button><button type="button" data-v="live">⏱ '+op.length+' open</button>'+
     '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(D.champ.n)+'</button>':'')+'</div>'+
-    '<div class="vw" id="vw">'+[['mine','⭐ Mine'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+(D.done||D.fmt==='scramble'?'':'<button type="button" class="odt'+(ODDS?' on':'')+'" data-odds="1" title="Show the Hill sportsbook odds on every match">🎰 Odds '+(ODDS?'on':'off')+'</button>')+'</div>';
+    '<div class="vw" id="vw">'+[['mine','⭐ My games'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+(D.done||D.fmt==='scramble'?'':'<button type="button" class="odt'+(ODDS?' on':'')+'" data-odds="1" title="Show the Hill sportsbook odds on every match">🎰 Odds '+(ODDS?'on':'off')+'</button>')+'</div>';
 }
 // Where your open match's winner and loser go next ("WR1M2:L" style links in the bracket data).
 function nextOf(m,take){var k=m.id+':'+take,nx=D.matches.filter(function(x){return (x.fa===k||x.fz===k)&&!x.v})[0];if(!nx)return '';
