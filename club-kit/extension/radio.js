@@ -14,6 +14,9 @@
   async function getJSON(url) { const r = await fetch(url, { credentials: "include" }); if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
   const KIND = { big: "BigLeague", pro: "ProLeague", exhibition: "Exhibition" };
   const nm = (s) => String(s || "").trim();
+  // A player's name as the booth says it. Some owners name players "5 Jeremy Daniels (L)": the number in front and
+  // anything in brackets at the end are left out, so the booth never says "L is doing this".
+  const pName = (s) => { const t = nm(s).replace(/\*+/g, "").replace(/(\s*[(\[{][^()\[\]{}]*[)\]}])+\s*$/, "").replace(/^#?\d+\s+(?=\D)/, "").replace(/\s+/g, " ").trim(); return t || nm(s); };
   const label = (m) => m ? `${esc(nm(m.away))} at ${esc(nm(m.home))}` : "Game";
   // Multiview's state, cut down to one game: the one in the player on this page.
   const S = { meta: {}, layout: "single", air: [], main: 0 };
@@ -281,7 +284,7 @@
   function parsePlay(raw) {
     const first = /^\*\s*FIRST:/i.test(raw);
     const t = raw.replace(/^\*\s*(FIRST:)?\s*/i, "").trim(); let m;
-    const nmClean = (s) => s.replace(/\*+/g, "").trim();
+    const nmClean = pName;
     if ((m = /^—\s*end of (top|bottom) (\d+)\s*—$/i.exec(t))) return { k: "end", half: m[1].toLowerCase(), inn: +m[2] };
     if ((m = /put up (\d+) in the (top|bottom) of the (\d+)/i.exec(t))) return { k: "bigfirst", runs: +m[1], first };
     if (/double play/i.test(t)) return { k: "dp", t, first };
@@ -429,7 +432,7 @@
   // Per-game memory, built only from what's on screen.
   const GS = {};
   const gstate = (id) => GS[id] || (GS[id] = { hits: {}, kRun: 0, half: "", halfRuns: 0, on: 0, said: {}, last: Date.now(), guest: null, guestIn: false });
-  const shortName = (g, full) => { const parts = full.split(/\s+/); const short = parts.length > 1 ? parts[parts.length - 1] : full; if (g.said[full]) return short; g.said[full] = 1; return full; };
+  const shortName = (g, full) => { full = pName(full); const parts = full.split(/\s+/); const short = parts.length > 1 ? parts[parts.length - 1] : full; if (g.said[full]) return short; g.said[full] = 1; return full; };
 
   // ---- 📋 The scorebook: what this game has shown so far (1.76) ----
   // Kept from the play log and the scoreboard only, so the booth never claims more than the screen has shown. The
@@ -631,7 +634,7 @@
   // from the player's diamond; the count, outs, score, inning and speeds from its scoreboard.
   function handOf(id, side, name) {
     const H = (S.meta[id] || {}).hands, m = H && H[side]; if (!m || !name) return "";
-    const n0 = String(name).replace(/\*+/g, "").trim(); if (m[n0]) return m[n0];
+    const n0 = pName(name); if (m[n0]) return m[n0];
     const last = n0.split(/\s+/).pop(), c = Object.keys(m).filter((k) => k.split(/\s+/).pop() === last);
     return c.length === 1 ? m[c[0]] : "";
   }
@@ -645,7 +648,7 @@
     const x = { inGame: true, game: true, b: cnt[0], s: cnt[1], outs: +String(b.outs || "").replace(/\D/g, "") || 0, bases: b.bases || null, inn, top, score: b.score || null,
       bhand: handOf(id, bat, batter), phand: handOf(id, fld, pit), stars: b.stars || 0, pa: pa.length, hitsToday: pa.filter((k) => HITW[k]).length, ksToday: pa.filter((k) => k === "k").length,
       kRun: g.kRun || 0, pc: b.pitches || 0, fast: b.fast || 0, slow: b.slowest || 0, parkD: PARKD[b.park] || null, leadChangeAt: g.leadChangeAt || 0 };
-    const sn = (s) => String(s || "").split(/\s+/).pop();
+    const sn = (s) => pName(s).split(/\s+/).pop();
     x.vars = { n: sn(batter), pitcher: sn(pit), bhand: x.bhand, phand: x.phand, hand: x.bhand, team: t.bat, fteam: t.fld, inning: ord(inn), outs: outWords(b.outs), park: b.park || "", count: countWords(cnt[0], cnt[1]),
       bases: basesWords(x.bases), cf: x.parkD ? x.parkD.cf : "", fl: x.parkD ? x.parkD.fl : "", fr: x.parkD ? x.parkD.fr : "", base: x.parkD ? x.parkD.base : "", mph: b.lastMph || "" };
     return extra ? Object.assign(x, extra, { vars: Object.assign(x.vars, extra.vars || {}) }) : x;
@@ -790,10 +793,10 @@
       // the batter
       if (bm && bm[1] !== b.batter) {
         b.batter = bm[1];
-        const t = teams(id, /▲/.test(inn) ? "top" : "bottom"), n = shortName(g, bm[1].replace(/\*+/g, "").trim());
+        const t = teams(id, /▲/.test(inn) ? "top" : "bottom"), n = shortName(g, bm[1]);
         const q = quipOdds();
         // the batter card: stars and hits today are public; skills only for your own clubs
-        const card = d.querySelector(".sb-card"), ct = card ? card.textContent : "", last = bm[1].trim().split(/\s+/).pop();
+        const card = d.querySelector(".sb-card"), ct = card ? card.textContent : "", last = pName(bm[1]).split(/\s+/).pop();
         const okCard = ct.includes(last), stars = okCard ? parseFloat((/([\d.]+)\s*★/.exec(ct) || [])[1]) : NaN, hToday = okCard ? +((/·\s*(\d+)\s*H\b/.exec(ct) || [])[1] || 0) : 0;
         b.stars = isNaN(stars) ? 0 : stars;
         const sk = okCard && MINE[id] && MINE[id].has(t.visBat ? "away" : "home") ? { pow: +((/POW\s*(\d+)/.exec(ct) || [])[1] || 0), con: +((/CON\s*(\d+)/.exec(ct) || [])[1] || 0), run: +((/RUN\s*(\d+)/.exec(ct) || [])[1] || 0) } : null;
@@ -803,7 +806,7 @@
         else if (q && R.lean !== "fair" && Math.random() < q * 0.5) { const l = lineOf(t.visBat ? "needle.visBatter" : "needle.homeBatter", { n, team: t.bat }); if (l) { line = l.t; lid = l.id; } }
         else { const l = lineOf("pbp.batter", bx, x, { filter: (e) => (e.needs !== "stars" || Math.random() < 0.6) && (POSP[bm[2]] || !/\{posp\}/.test(e.t)) }); if (l) { line = l.t; lid = l.id; } }
         // what he's done today, from the scorebook: the analyst's to tell, in place of Mack's add-on and the star quip
-        const bn0 = q && Math.random() < 0.7 ? batterNote(id, g, bm[1].replace(/\*+/g, "").trim()) : null, bn = bn0 && fresh(g, bn0.key) ? bn0 : null;
+        const bn0 = q && Math.random() < 0.7 ? batterNote(id, g, pName(bm[1])) : null, bn = bn0 && fresh(g, bn0.key) ? bn0 : null;
         if (!bn && line && hToday >= 2 && !/ for .* today| so far/.test(line)) { line += ` He's already got ${say1(hToday)} hits today.`; lid = ""; }
         else if (!bn && !line && hToday >= 2 && Math.random() < 0.6) line = `${n} again. He's already got ${say1(hToday)} hits today.`;
         if (R.sit === "every" || (R.sit !== "off" && Math.random() < (mackHeavy() ? 0.11 : 0.22))) { const sl = sitLine(id); if (sl) say("p", sl, 1, { maxAge: 5000 }); }
@@ -2172,7 +2175,7 @@
         S.meta[id] = { id, kind: g.kind || "", good: !!g.good_match, home: g.home_name || h || "the home team", away: g.away_name || a || "the visitors", hid: g.home_team_id, aid: g.away_team_id };
         // which side each player hits and throws from (the same reply: no extra request)
         const hands = {}, R0 = g.rosters || {};
-        for (const side of ["away", "home"]) { const cs = (R0[side] && R0[side].cards) || []; if (cs.length) hands[side] = Object.fromEntries(cs.filter((c) => c && c.name && typeof c.leftHanded === "boolean").map((c) => [String(c.name).trim(), c.leftHanded ? "left" : "right"])); }
+        for (const side of ["away", "home"]) { const cs = (R0[side] && R0[side].cards) || []; if (cs.length) hands[side] = Object.fromEntries(cs.filter((c) => c && c.name && typeof c.leftHanded === "boolean").map((c) => [pName(c.name), c.leftHanded ? "left" : "right"])); }
         if (hands.away || hands.home) S.meta[id].hands = hands;
       } catch (_) {}
     }
@@ -2467,7 +2470,7 @@
     if (d.train && d.train.length) {
       for (const e of d.train) {
         if (e.at <= NET.trAt) continue; NET.trAt = Math.max(NET.trAt, e.at);
-        const P0 = NET.tr[e.pid] || (NET.tr[e.pid] = { name: e.name, team: e.team, g: {}, ms: null, n: 0 });
+        const P0 = NET.tr[e.pid] || (NET.tr[e.pid] = { name: pName(e.name), team: e.team, g: {}, ms: null, n: 0 });
         P0.g[e.k] = (P0.g[e.k] || 0) + Math.max(0, e.to - e.from); P0.n += Math.max(0, e.to - e.from); P0.last = e.at;
         if (Math.floor(e.to / 10) > Math.floor(e.from / 10)) P0.ms = { k: e.k, to: e.to };
         NET.trSum += Math.max(0, e.to - e.from);
