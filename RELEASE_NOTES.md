@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 📻 **A smarter, funnier SmallBall Radio booth:** many more ways to call every kind of play, and Dewey and the guests talk real baseball about what's on screen (the count, the runners, lefty against lefty, the ballpark's fences). Replies only come after the line they answer (no more "Gary, they pay you for this" when Gary never spoke), and the booth remembers what it said across games and pages. New **Booth humor** setting: Classic, or Comedy for deadpan routines set off by what really happens on the field. With **Enhanced voices** the broadcast starts at once after setup (saved lines play while the voices load), setup is usable after the first few minutes, and a new **Commentary storage** setting (Standard, Expanded, Extensive, Complete) picks how much prepared commentary is kept on your computer; every line stays available whichever you pick. Slip's lore, the stories and the trivia are unchanged. (Club Kit 1.103.0)
 
 - Clan HQ pages now pick up website updates right away instead of showing an older copy for up to 10 minutes.
 - Clan pages: 📜 All-time rosters are live for 32 clans (434 owners), from a fresh scan of every club name. Owner names only.

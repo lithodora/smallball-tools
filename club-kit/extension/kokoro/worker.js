@@ -121,17 +121,21 @@ async function load(dev) {
 // Enhanced voices run on the graphics card where it can (WebGPU), or else on the processor with four threads (Chrome,
 // Edge, Brave). The radio still watches the speed of every line and goes back to the Standard voices if this computer
 // can't keep up. "want" is "wasm" when this browser's graphics card was already found to garble the voices.
-async function init(voices, want) {
-  const t0 = performance.now();
-  const p = await probe(want);
+async function init(voices, want, checked) {
+  // Each phase is timed on its own (the radio shows them under Diagnostics): the hardware check, loading the
+  // libraries, reading (or downloading) the model, compiling it with the first line, checking the voices, the threads.
+  const t0 = performance.now(), ph = {}; let tp = t0;
+  const lap = (k) => { const t = performance.now(); ph[k] = Math.round(t - tp); tp = t; };
+  const p = await probe(want); lap("probe");
   if (!p.ok) throw Object.assign(new Error(p.why), { gpu: true });
-  await lib();
+  await lib(); lap("lib");
   const where = p.device === "webgpu" ? "the graphics card" : "the processor";
+  let verified = [];
   try {
-    await load(p.device);
+    await load(p.device); lap("load");
     post({ t: "progress", phase: "warmup", device: p.device });
-    await warm(voices);
-    if (p.device === "wasm") await threadsCheck();
+    verified = await warm(voices, checked, lap);
+    if (p.device === "wasm") { await threadsCheck(); lap("threads"); }
   } catch (e) {
     tts = null;
     // garbled voices or missing threads mean this computer can't do it that way; anything else (a download cut off) is worth another try
@@ -139,7 +143,7 @@ async function init(voices, want) {
     throw Object.assign(new Error((hw ? "" : `the voices couldn't start on ${where}: `) + String((e && e.message) || e).slice(0, 140)),
       { gpu: hw, garbled: !!(e && e.garbled), cpuOk: !!(e && e.garbled) && cpuCheck().ok });
   }
-  post({ t: "ready", device, dtype, threads: device === "wasm" ? pool.alive + 1 : 0, ms: Math.round(performance.now() - t0), rtf: +warmRtf.toFixed(3), cpu: p.cpu || "", gpu: p.gpu || "" });
+  post({ t: "ready", device, dtype, threads: device === "wasm" ? pool.alive + 1 : 0, ms: Math.round(performance.now() - t0), phases: ph, verified, rtf: +warmRtf.toFixed(3), cpu: p.cpu || "", gpu: p.gpu || "" });
 }
 // All four threads must really be there: ONNX Runtime keeps the count it asked for (it falls back to 1 when it can't
 // use threads), and the three extra thread workers must have started and answered.
@@ -161,19 +165,31 @@ function garbled(pcm) {
   }
   return act > 200 && flips / act > 0.25;
 }
-async function warm(voices) {
-  const vs = voices || [];
+async function warm(voices, checked, lap) {
+  const vs = voices || [], ok = new Set(checked || []);
+  lap = lap || (() => {});
   let cache = null; try { cache = typeof caches !== "undefined" ? await caches.open("kokoro-voices") : null; } catch (_) {}
-  for (const v of vs) {
+  await Promise.all(vs.map(async (v) => {   // (all at once: each is a small file, and the cache answers saved ones at once)
     const url = `https://huggingface.co/${MODEL}/resolve/main/voices/${v}.bin`;
     try { if (cache && !(await cache.match(url))) { const r = await fetch(url); if (r.ok) await cache.put(url, r); } } catch (_) {}
-  }
-  if (!vs.length) return;
+  }));
+  lap("voices");
+  if (!vs.length) return [];
   await tts.generate("Play ball.", { voice: vs[0], speed: 1 });            // compiles; slow the first time
-  // On a graphics card, check every voice in the cast once: a card that garbles them can't run Enhanced voices.
-  if (device === "webgpu") for (const v of vs) { const a = await tts.generate("Ball one.", { voice: v, speed: 1 }); if (garbled(a.audio)) throw Object.assign(new Error("the graphics card garbled the " + v + " voice in testing"), { garbled: true }); }
-  const t0 = performance.now(), a = await tts.generate("Ball one.", { voice: vs[0], speed: 1 });
-  warmRtf = (performance.now() - t0) / Math.max(1, (a.audio.length / (a.sampling_rate || 24000)) * 1000);   // how long making a line takes, per second of speech
+  lap("compile");
+  // On a graphics card, check each voice in the cast once: a card that garbles them can't run Enhanced voices. A voice
+  // already checked on this graphics card and browser (the radio remembers) isn't checked again.
+  let last = null;
+  if (device === "webgpu") for (const v of vs) {
+    if (ok.has(v)) continue;
+    const t = performance.now(), a = await tts.generate("Ball one.", { voice: v, speed: 1 });
+    if (garbled(a.audio)) throw Object.assign(new Error("the graphics card garbled the " + v + " voice in testing"), { garbled: true });
+    last = { ms: performance.now() - t, a }; ok.add(v);
+  }
+  if (!last) { const t = performance.now(), a = await tts.generate("Ball one.", { voice: vs[0], speed: 1 }); last = { ms: performance.now() - t, a }; }
+  warmRtf = last.ms / Math.max(1, (last.a.audio.length / (last.a.sampling_rate || 24000)) * 1000);   // how long making a line takes, per second of speech
+  lap("check");
+  return device === "webgpu" ? [...ok] : [];
 }
 
 async function speak(m) {
@@ -190,7 +206,7 @@ self.onmessage = async (e) => {
   const m = e.data || {};
   try {
     if (m.t === "probe") post(Object.assign({ t: "probe" }, await probe(m.want)));
-    else if (m.t === "init") { if (!tts) await init(m.voices, m.want); else post({ t: "ready", device, dtype, threads: device === "wasm" ? pool.alive + 1 : 0, ms: 0 }); }
+    else if (m.t === "init") { if (!tts) await init(m.voices, m.want, m.checked); else post({ t: "ready", device, dtype, threads: device === "wasm" ? pool.alive + 1 : 0, ms: 0 }); }
     else if (m.t === "say") {
       if (!tts) throw new Error("not ready");
       if (busy) throw new Error("busy");
