@@ -12,6 +12,7 @@
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
 // Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
 // 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the channel where new logos are posted (plain text).
+// 🛡️ Clan HQ: uses KV binding CLANS if there is one, else LOGOS. CLAN_CHANNEL (plain text) = where clan applications post.
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
 // Panels: open https://<worker>/panels?key=<SHARED_SECRET>&hof=<channel ID>&vault=<channel ID> to post the 🏆 Hall of Fame
 // and 🏦 Prize Vault panels (either one alone is fine). They refresh themselves on the Worker's Cron Trigger
@@ -77,12 +78,16 @@ const COMMANDS = [
     { type: INT, name: 'bb', description: 'Brawl Bucks into the gang pot (more = more firepower)', required: false, min_value: 1, max_value: 5000 },
     { type: 6, name: 'who', description: 'Who to invite (with do: Invite)', required: false }] },
   { name: 'me', description: '💰 My Brawl Bucks, items, charge and recovery' },
+  { name: 'clan', description: '🛡️ Join your clan\'s private channel with its invite code (or leave it)', options: [
+    { type: STR, name: 'code', description: 'Your clan\'s invite code (from your clan leader), like XsT-7KQ2A', required: false, max_length: 20 },
+    { type: STR, name: 'do', description: 'Join (default), leave, or see your clan', required: false, choices: [
+      { name: '🛡️ Join', value: 'join' }, { name: '👋 Leave', value: 'leave' }, { name: '👀 Show my clan', value: 'show' }] }] },
   { name: 'help', description: '❓ How SmallBall Tournament Central works (only you see it)', options: [
     { type: STR, name: 'topic', description: 'What do you want to learn?', required: false, choices: [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
+const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
@@ -111,6 +116,7 @@ export default {
       return new Response(await r.text(), { status: r.status, headers: { 'content-type': 'application/json' } });
     }
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
+    if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -124,6 +130,7 @@ export default {
     if (i.type === 3) {
       const id = i.data.custom_id;
       if (id.indexOf('logo_') === 0) return logoButton(i, env, id);   // 🖼 shared logo approvals
+      if (id.indexOf('clan_') === 0) return clanButton(i, env, id);   // 🛡️ clan applications
       if (id === 'tsignup') {   // your saved clubs as buttons; first time → the box
         const clubs = await myClubs(env, base.user.id);
         if (!clubs.length) return json(signupModal());
@@ -215,6 +222,7 @@ export default {
       const name = i.data.name, where = ROUTE[name];
       if (!where) return json({ type: 4, data: { flags: EPHEMERAL, content: 'Unknown command.' } });
       if (where === 'local') return json({ type: 4, data: helpMsg(((i.data.options || [])[0] || {}).value) });
+      if (where === 'clan') { const o = {}; (i.data.options || []).forEach((x) => { o[x.name] = x.value; }); ctx.waitUntil(clanCommand(env, base, o)); return json({ type: 5, data: { flags: EPHEMERAL } }); }
       if (where === 'bracket') { ctx.waitUntil(name === 'challenges' ? challengesReply(base) : bracketReply(base)); return json({ type: 5 }); }   // public: anyone in the channel can tap the link
       const opts = {}; (i.data.options || []).forEach((o) => { opts[o.name] = o.value; });
       console.log('cmd', name, JSON.stringify(opts));
@@ -286,7 +294,7 @@ const HELP = {
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
   tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
-  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
+  commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
 function helpMsg(topic) {
   const t = HELP[topic] ? topic : '', h = HELP[t];
@@ -602,4 +610,486 @@ async function logoButton(i, env, id) {
   const r = await removeLogo(env, club, at);
   const line = r === 'restored' ? '🗑️ Removed by ' + who + '. The club\'s previous logo is back.' : r === 'removed' ? '🗑️ Removed by ' + who : 'Already replaced or removed.';
   return json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, image: e.image ? { url: e.image.url } : undefined, color: 0x64748b, footer: { text: line } }], components: [] } });
+}
+
+// ── 🛡️ Clan HQ ────────────────────────────────────────────────────────────────────────────────────────────────
+// The website's Clan HQ (docs/clans/) reads and writes clans here. Old clans from the 2003–06 days are pre-built as
+// "heritage" spots anyone from the old crew can apply to claim. New clans apply too. A server admin approves in
+// Discord (✅ Approve on the post) or on the HQ admin page; approving makes a leader key for the clan.
+// Leaders sign in on /clans/edit/ with that key: edit the page, members and colors, upload an emblem, and make
+// organizer keys for helpers. Keys are stored only as SHA-256 hashes.
+// Storage: KV binding CLANS if there is one, otherwise the LOGOS namespace (keys start with "clan").
+// CLAN_CHANNEL (a channel ID, plain text) gets the applications; without it they go to LOGO_CHANNEL, or only the admin page.
+//   GET  /clans/index.json        every clan (summary)            GET /clans/<slug>.json  one clan
+//   GET  /clans/<slug>.png        the clan's emblem (256×256)     POST /clans/apply        new clan or claim
+//   POST /clans/check {slug,key}  sign in                         POST /clans/edit         save the page
+//   POST /clans/keys              organizer keys                  POST /clans/admin        admin (SHARED_SECRET)
+//   POST /clans/invite            make / change / turn off the invite code (leaders)
+//   POST /clans/join · sync · leave   from the Club Kit (invite code + the owner's own clubs)   GET /clans/owners.json
+const CLAN_ADMIN_BITS = 0x8n | 0x20n;   // Administrator or Manage Server may approve clans
+const CLAN_RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
+const CLAN_SITE = SITE + 'clans/';
+const CLAN_SEED = [
+  { tag: 'XsT', name: 'XsT', status: 'open', since: '2004', c1: '#0b0b0b', c2: '#d4af37', featured: 'Clan of choice', motto: 'The clan of choice.',
+    about: 'One of the original SmallBall clans, back from the forum days. What XsT stands for stays in the clubhouse.',
+    leader: { name: 'Slip', owner: '3249' }, members: [{ name: 'Slip', owner: '3249', rank: 'Leader', clubs: [{ id: '1008', name: 'Teton Sliders' }] }],
+    history: [{ when: 'Nov 2004', text: 'The Mayberry Bijou Sluggers of XsT win the Season 104 Official Round Robin Tournament.' },
+      { when: 'Feb 2006', text: 'Double Trouble by XsT: a weekly two-man tournament series.' },
+      { when: 'Apr 2006', text: 'The XsT community team wins PL1 (First League) on a tiebreaker.' },
+      { when: 'Dec 2026', text: 'XsT reopens on Clan HQ.' }] },
+  { tag: 'No-LiMiT-', name: 'No-LiMiT-', since: '2004', c1: '#7f1d1d', c2: '#f87171', about: 'A forum-era clan that recruited out of OSBC, the Official SmallBall Chat. 37 clubs from 27 owners carried the No-LiMiT- tag, retired 2003–2018.',
+    history: [{ when: '2004', text: 'Recruiting in OSBC; one member later said the recruiter was the reason he joined.' }, { when: 'Dec 2005', text: 'Answers the call in the clan wars thread.' }] },
+  { tag: 'SBD', name: 'SB Devils', since: '2003', c1: '#991b1b', c2: '#fbbf24', about: 'The biggest clan SmallBall has seen: 133 clubs have carried the (SBD) tag since 2003, from 48 owners. They built Devil\'s World, Devil\'s Yard and more classic parks. martin still has two (SBD) clubs awake.',
+    history: [{ when: '2003', text: 'The first (SBD) clubs.' }, { when: '2019', text: 'The last big wave of (SBD) clubs retires.' }] },
+  { tag: 'AcA', name: 'AcA', since: '2003', c1: '#1e3a8a', c2: '#93c5fd', about: 'A forum-era clan: 57 clubs have carried the (AcA) tag since 2003, from 24 owners. quill and SteveCA still have four (AcA) clubs awake.',
+    history: [{ when: '2003', text: 'The first (AcA) clubs.' }, { when: 'Dec 2005', text: 'Answers the call in the clan wars thread.' }] },
+  { tag: ')TUS(', name: 'The Usual Suspects', since: '2005', c1: '#14532d', c2: '#86efac', about: 'The Usual Suspects wrote their tag in reversed brackets, )TUS( or }TUS{. 29 clubs have carried it. Ryan\'s The Usual Suspects TUS is the one still awake; Bird ran the most. Members built classic stadium skins still in the Skin Gallery.',
+    history: [{ when: 'Dec 2005', text: 'LXXVII 77 of )TUS( asks if there will ever be another clan wars.' }] },
+  { tag: 'PvT', name: 'PvT', since: '', c1: '#3f3f46', c2: '#d4d4d8', about: 'A classic-era clan: 191 clubs have carried the PvT tag. Dormant today. PvT parks are in the Skin Gallery.', history: [] },
+  { tag: 'JBO', name: 'JBO', since: '2008', c1: '#0f766e', c2: '#99f6e4', about: '49 clubs have carried the *JBO* tag since 2008, from 20 owners. nayrsenyah18 and stubs still have *JBO* clubs awake.',
+    history: [{ when: '2008', text: 'The first *JBO* clubs.' }, { when: '2014', text: 'The last retired *JBO* club.' }] },
+  { tag: 'RIP', name: 'RIP', since: '2003', c1: '#1f2937', c2: '#e5e7eb', about: '13 clubs have carried the (RIP) tag since 2003, from 4 owners. Ripper still has five (RIP) clubs awake.', history: [{ when: '2003', text: 'The first (RIP) clubs.' }] },
+  { tag: 'TsT', name: 'TsT', since: '', c1: '#581c87', c2: '#e9d5ff', about: 'A clan tag still on two awake clubs today.', history: [] },
+  { tag: 'SBS', name: 'SmallBall Syndicate', was: 'TkO', since: '2003', motto: 'Formerly TkO', c1: '#5b1a5e', c2: '#e3b341', style: 'pinstripe', about: "The SmallBall Syndicate, formerly TkO. Jwizz has played SmallBall since March 2003, and TkO was his clan: 9 clubs from 6 owners carried the TkO tag, from Larry's Larsiny Family and GiffyLube's 12 Zany Men to Jim's 10★ East Side Dog Pound, JTTHEBRICk's Spittin TkO Fire and GCool's Constructive Criticism. By 2015 every TkO club had retired except Jwizz's own two, iMMORTAL HOSTiLiANS and DrugLxrds, which still wear -TkO-.\n\nFor SmallBall's relaunch, Jwizz renamed the clan the SmallBall Syndicate, tag SBS. Same clan, new name: the old TkO clubs are part of its history, and his new clubs carry - SBS -.",
+    history: [{ when: "2003", text: "Jwizz joins SmallBall (March 7). His iMMORTAL HOSTiLiANS and DrugLxrds carry the -TkO- tag." }, { when: "2000s", text: "TkO grows to 9 clubs from 6 owners: Jwizz, Larry, GiffyLube, Jim, JTTHEBRICk and GCool." }, { when: "2008", text: "Jim founds East Side Dog Pound ~TkO~, which reaches 10★, the clan's top club." }, { when: "2013–2015", text: "The other TkO clubs retire. Jwizz's two stay on SmallBall." }, { when: "Nov 2026", text: "Back after the relaunch, the Immortal Hostilians win two straight 2–1 games in the Black Friday Brawl, and Jwizz cashes a 775 Brawl Bucks bounty on Hold the Hill." }, { when: "Dec 2026", text: "TkO becomes the SmallBall Syndicate [SBS]. Dorchester Sluggers - SBS - is the first club with the new tag." }] },
+  { tag: 'DaM', name: 'DaM', since: '2005', c1: '#164e63', c2: '#a5f3fc', about: 'iSo\'s clan. iSo (DaM) posted in the 2005 clan wars thread, kept the loader alive in the 2021 Discord and is back hunting genetic gems in 2026. One DaM club is still awake.', history: [] },
+  { tag: 'THC', name: 'THC', since: '', c1: '#14532d', c2: '#bbf7d0', about: 'A classic-era clan. Dormant today: no THC clubs are awake.', history: [] },
+  { tag: 'KSI', name: 'KSI', since: '', c1: '#312e81', c2: '#a5b4fc', about: 'A classic-era clan. Built the KSI Dome and KSI parks in the Skin Gallery.', history: [] },
+  { tag: "aSi", name: "aSi", since: '', c1: "#1e3a8a", c2: "#fde68a", about: "Found by searching every club name on SmallBall: 60 clubs from 31 owners carried the aSi tag. Retired clubs date from 2005\u20132017. Dormant today.", history: [] },
+  { tag: "aSBa", name: "aSBa", since: '', c1: "#7c2d12", c2: "#fed7aa", about: "Found by searching every club name on SmallBall: 44 clubs from 31 owners carried the aSBa tag. Retired clubs date from 2005\u20132011. Dormant today.", history: [] },
+  { tag: "CoC", name: "CoC", since: '', c1: "#065f46", c2: "#a7f3d0", about: "Found by searching every club name on SmallBall: 32 clubs from 20 owners carried the CoC tag. Retired clubs date from 2002\u20132006. 6 still on SmallBall. Some XsT clubs also carried (CoC).", history: [] },
+  { tag: "ASC", name: "ASC", since: '', c1: "#1f2937", c2: "#93c5fd", about: "Found by searching every club name on SmallBall: 16 clubs from 14 owners carried the ASC tag. Retired clubs date from 2005\u20132012. Dormant today.", history: [] },
+  { tag: "SaM", name: "SaM", since: '', c1: "#4c1d95", c2: "#ddd6fe", about: "Found by searching every club name on SmallBall: 12 clubs from 11 owners carried the SaM tag. Retired clubs date from 2004\u20132006. 1 still on SmallBall.", history: [] },
+  { tag: "UcA", name: "UcA", since: '', c1: "#831843", c2: "#fbcfe8", about: "Found by searching every club name on SmallBall: 20 clubs from 11 owners carried the UcA tag. Retired clubs date from 2006\u20132016. Dormant today.", history: [] },
+  { tag: "PVTM", name: "PVTM", since: '', c1: "#27272a", c2: "#e4e4e7", about: "Found by searching every club name on SmallBall: 13 clubs from 9 owners carried the PVTM tag. Retired clubs date from 2003\u20132018. Dormant today. A cousin of PvT.", history: [] },
+  { tag: "BYSB", name: "BYSB", since: '', c1: "#14532d", c2: "#fef08a", about: "Found by searching every club name on SmallBall: 9 clubs from 7 owners carried the BYSB tag. Retired clubs date from 2005\u20132006. Dormant today.", history: [] },
+  { tag: "DnDaM", name: "DnDaM", since: '', c1: "#164e63", c2: "#67e8f9", about: "Found by searching every club name on SmallBall: 13 clubs from 6 owners carried the DnDaM tag. Retired clubs date from 2003. Dormant today. A cousin of DaM: its tag sits beside DaM in a few names.", history: [] },
+  { tag: "KD", name: "KD", since: '', c1: "#7f1d1d", c2: "#fca5a5", about: "Found by searching every club name on SmallBall: 6 clubs from 6 owners carried the KD tag. Retired clubs date from 2005\u20132013. Dormant today.", history: [] },
+  { tag: "AoA", name: "AoA", since: '', c1: "#3f6212", c2: "#d9f99d", about: "Found by searching every club name on SmallBall: 8 clubs from 6 owners carried the AoA tag. Retired clubs date from 2005\u20132007. Dormant today.", history: [] },
+  { tag: "DtW", name: "DtW", since: '', c1: "#18181b", c2: "#f87171", about: "Found by searching every club name on SmallBall: 6 clubs from 5 owners carried the DtW tag. Retired clubs date from 2009\u20132015. Dormant today. One member called his club the \"FadedSamuraiClan\".", history: [] },
+  { tag: "MOB", name: "MOB", since: '', c1: "#111827", c2: "#d1d5db", about: "Found by searching every club name on SmallBall: 7 clubs from 5 owners carried the MOB tag. Retired clubs date from 2004\u20132008. Dormant today. Likely the Chicago Mob: MarketWizard of the Chicago Mob chased First League titles in 2004.", history: [] },
+  { tag: "DmI", name: "DmI", since: '', c1: "#581c87", c2: "#f0abfc", about: "Found by searching every club name on SmallBall: 5 clubs from 5 owners carried the DmI tag. Retired clubs date from 2003\u20132004. Dormant today.", history: [] },
+  { tag: "WnL", name: "WnL", since: '', c1: "#0c4a6e", c2: "#bae6fd", about: "Found by searching every club name on SmallBall: 7 clubs from 5 owners carried the WnL tag. Retired clubs date from 2005\u20132018. Dormant today.", history: [] },
+  { tag: "TsP", name: "TsP", since: '', c1: "#713f12", c2: "#fde047", about: "Found by searching every club name on SmallBall: 5 clubs from 5 owners carried the TsP tag. Retired clubs date from 2006\u20132010. Dormant today.", history: [] },
+  { tag: "GsM", name: "GsM", since: '', c1: "#134e4a", c2: "#5eead4", about: "Found by searching every club name on SmallBall: 7 clubs from 5 owners carried the GsM tag. Retired clubs date from 2007\u20132013. Dormant today.", history: [] },
+  { tag: "SHG", name: "SHG", since: '', c1: "#1e1b4b", c2: "#c7d2fe", about: "Found by searching every club name on SmallBall: 6 clubs from 5 owners carried the SHG tag. Retired clubs date from 2008. Dormant today.", history: [] },
+  { tag: "JMM", name: "JMM", since: '', c1: "#7c2d12", c2: "#fdba74", about: "Found by searching every club name on SmallBall: 6 clubs from 4 owners carried the JMM tag. Retired clubs date from 2003\u20132004. Dormant today.", history: [] },
+  { tag: "KCMB", name: "KCMB", since: '', c1: "#0f172a", c2: "#7dd3fc", about: "Found by searching every club name on SmallBall: 4 clubs from 4 owners carried the KCMB tag. Retired clubs date from 2003. Dormant today.", history: [] },
+];
+const clanKV = (env) => env.CLANS || env.LOGOS;
+const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+const clanTxt = (s, n, multi) => {
+  let t = String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '');
+  t = multi ? t.replace(/\n{3,}/g, '\n\n') : t.replace(/\s+/g, ' ');
+  return t.trim().slice(0, n);
+};
+const clanColor = (c, d) => (/^#[0-9a-f]{6}$/i.test(String(c || '')) ? String(c).toLowerCase() : d);
+const clanUrl = (u) => { const s = String(u || '').trim(); return /^https:\/\/[^\s"'<>]{4,200}$/.test(s) ? s : ''; };
+const clanTag = (t) => clanTxt(t, 10).replace(/[^A-Za-z0-9\-()[\]._! ]/g, '');
+async function sha(s) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(s))); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+function newClanKey(slug) {
+  const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(15));
+  let k = ''; r.forEach((v, i) => { k += A[v % A.length] + (i % 5 === 4 && i < 14 ? '-' : ''); });
+  return slug.toUpperCase().slice(0, 6) + '-' + k;
+}
+// 🔗 A member who joined from the Club Kit: `all` = every club SmallBall lists for the owner, `ex` = the clubs they left
+// out (their choice, from the kit), `hid` = clubs the clan's leaders hid. The page shows all − ex − hid.
+const clanIds = (L) => (Array.isArray(L) ? L : []).map((x) => String(x).replace(/\D/g, '')).filter(Boolean).slice(0, 60);
+function linkMember(out, prev, hid) {
+  out.all = prev.all; out.ex = prev.ex || []; out.mt = prev.mt; out.linked = prev.linked;
+  out.hid = clanIds(hid).filter((id) => out.all.some((c) => c.id === id));
+  out.clubs = out.all.filter((c) => out.ex.indexOf(c.id) < 0 && out.hid.indexOf(c.id) < 0).slice(0, 20);
+  if (!out.name) out.name = prev.name;
+  return out;
+}
+const cleanClubs = (L) => (Array.isArray(L) ? L : []).slice(0, 60).map((c) => ({ id: String((c && c.id) || '').replace(/\D/g, '').slice(0, 9), name: clanTxt(c && c.name, 40) })).filter((c) => c.id);
+// What a clan looks like to the public (no tokens, no left-out clubs); leaders also get each linked member's pick list.
+function publicClan(c, forEditor) {
+  const o = Object.assign({}, c); delete o.dc;
+  o.members = (c.members || []).map((m) => {
+    const x = { name: m.name, owner: m.owner, rank: m.rank, clubs: m.clubs || [] };
+    if (m.all) { x.linked = m.linked || 1; if (forEditor) { x.pick = m.all.filter((cl) => (m.ex || []).indexOf(cl.id) < 0); x.hid = m.hid || []; } }
+    return x;
+  });
+  return o;
+}
+// Clean a clan as a leader (or the seed) sent it. Keeps only known fields with limits.
+function cleanClan(o, old) {
+  old = old || {}; o = o || {};
+  const prevBy = {}; (old.members || []).forEach((m) => { if (m.owner && m.all) prevBy[m.owner] = m; });
+  const members = (Array.isArray(o.members) ? o.members : old.members || []).slice(0, 50).map((m) => {
+    const owner = String((m && m.owner) || '').replace(/\D/g, '').slice(0, 9), prev = owner && prevBy[owner];
+    const out = { name: clanTxt(m && m.name, 30), owner, rank: CLAN_RANKS.indexOf(m && m.rank) >= 0 ? m.rank : 'Member',
+      clubs: (Array.isArray(m && m.clubs) ? m.clubs : []).slice(0, 10).map((c) => ({ id: String((c && c.id) || '').replace(/\D/g, '').slice(0, 9), name: clanTxt(c && c.name, 40) })).filter((c) => c.id || c.name) };
+    if (prev) linkMember(out, prev, Array.isArray(m && m.hid) ? m.hid : prev.hid);   // joined from the Club Kit: clubs come from SmallBall
+    return out;
+  }).filter((m) => m.name);
+  return {
+    slug: old.slug, tag: old.tag, status: old.status || 'open', featured: old.featured || '', created: old.created || Date.now(),
+    revived: old.revived || 0, emblem: old.emblem || 0, dc: old.dc || undefined,
+    name: clanTxt(o.name != null ? o.name : old.name, 40) || old.tag,
+    since: clanTxt(o.since != null ? o.since : old.since, 12),
+    motto: clanTxt(o.motto != null ? o.motto : old.motto, 90),
+    about: clanTxt(o.about != null ? o.about : old.about, 2000, true),
+    c1: clanColor(o.c1, old.c1 || '#17213a'), c2: clanColor(o.c2, old.c2 || '#facc15'),
+    style: ['stripes', 'solid', 'diamond', 'pinstripe'].indexOf(o.style) >= 0 ? o.style : (old.style || 'stripes'),
+    discord: /^https:\/\/(discord\.gg|discord\.com\/invite)\/[\w-]{2,40}$/.test(String(o.discord || '')) ? o.discord : (o.discord === '' ? '' : old.discord || ''),
+    recruiting: o.recruiting != null ? !!o.recruiting : !!old.recruiting,
+    recruitNote: clanTxt(o.recruitNote != null ? o.recruitNote : old.recruitNote, 160),
+    sections: (Array.isArray(o.sections) ? o.sections : old.sections || []).slice(0, 6).map((s) => ({ title: clanTxt(s && s.title, 60), text: clanTxt(s && s.text, 1500, true) })).filter((s) => s.title || s.text),
+    links: (Array.isArray(o.links) ? o.links : old.links || []).slice(0, 4).map((l) => ({ label: clanTxt(l && l.label, 30), url: clanUrl(l && l.url) })).filter((l) => l.label && l.url),
+    history: (Array.isArray(o.history) ? o.history : old.history || []).slice(0, 25).map((h) => ({ when: clanTxt(h && h.when, 20), text: clanTxt(h && h.text, 300) })).filter((h) => h.text),
+    members, updated: Date.now(),
+  };
+}
+const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
+  members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
+const CLAN_SEED_V = '5';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
+async function clanIndex(env) {
+  const kv = clanKV(env), raw = await kv.get('clans:index');
+  if (raw) { const idx = JSON.parse(raw); return (await kv.get('clans:seedv')) === CLAN_SEED_V ? idx : clanSeedUp(env, idx); }
+  const idx = {};   // first visit: build the heritage spots and XsT
+  for (const s of CLAN_SEED) {
+    const slug = clanSlug(s.tag), c = cleanClan(s, { slug, tag: s.tag, status: s.status || 'heritage', featured: s.featured || '', created: Date.now(), revived: s.status === 'open' ? Date.now() : 0 });
+    if (c.status !== 'open') c.members = [];
+    await kv.put('clan:' + slug, JSON.stringify(c)); idx[slug] = clanSummary(c);
+  }
+  await kv.put('clans:index', JSON.stringify(idx)); await kv.put('clans:seedv', CLAN_SEED_V);
+  return idx;
+}
+// Adds new heritage spots and refreshes the text of ones still waiting to be claimed. "SB Devils" became SBD (its real tag).
+async function clanSeedUp(env, idx) {
+  const kv = clanKV(env);
+  if (idx.sbdevils && idx.sbdevils.status === 'heritage' && !idx.sbd) { delete idx.sbdevils; await kv.delete('clan:sbdevils'); }
+  for (const s of CLAN_SEED) {
+    const slug = clanSlug(s.tag);
+    if (s.was) { const ws = clanSlug(s.was); if (idx[ws] && idx[ws].status === 'heritage' && !idx[slug]) { delete idx[ws]; await kv.delete('clan:' + ws); } }   // a renamed clan (TkO → SBS)
+    const cur = idx[slug];
+    if (cur && cur.status !== 'heritage') continue;
+    const old = cur ? (await getClan(env, slug)) || {} : {};
+    const c = cleanClan(s, Object.assign({}, old, { slug, tag: s.tag, status: 'heritage', created: old.created || Date.now() }));
+    c.members = []; await kv.put('clan:' + slug, JSON.stringify(c)); idx[slug] = clanSummary(c);
+  }
+  await kv.put('clans:index', JSON.stringify(idx)); await kv.put('clans:seedv', CLAN_SEED_V);
+  return idx;
+}
+async function getClan(env, slug) { const r = await clanKV(env).get('clan:' + slug); return r ? JSON.parse(r) : null; }
+async function putClan(env, c) {
+  const kv = clanKV(env), idx = await clanIndex(env);
+  await kv.put('clan:' + c.slug, JSON.stringify(c)); idx[c.slug] = clanSummary(c);
+  await kv.put('clans:index', JSON.stringify(idx));
+  await clanOwnersSet(env, c.slug, c.status === 'open' ? (c.members || []).map((m) => m.owner).filter(Boolean) : []);
+}
+// owner ID → clan slug, for "one clan per owner" and the Club Kit's tags.
+async function clanOwners(env) { try { return JSON.parse((await clanKV(env).get('clanowners')) || '{}'); } catch (e) { return {}; } }
+async function clanOwnersSet(env, slug, owners) {
+  const map = await clanOwners(env); let ch = false;
+  Object.keys(map).forEach((k) => { if (map[k] === slug && owners.indexOf(k) < 0) { delete map[k]; ch = true; } });
+  owners.forEach((k) => { if (!map[k]) { map[k] = slug; ch = true; } });
+  if (ch) await clanKV(env).put('clanowners', JSON.stringify(map));
+}
+// 🎟️ Invite codes: one per clan, shown to its leaders, changed or turned off any time. clancodes = { CODE: slug }.
+async function clanCode(env, slug) { try { return (JSON.parse((await clanKV(env).get('clanpriv:' + slug)) || '{}').code) || ''; } catch (e) { return ''; } }
+async function setClanCode(env, slug, tag, off) {
+  const kv = clanKV(env); let codes = {}; try { codes = JSON.parse((await kv.get('clancodes')) || '{}'); } catch (e) { codes = {}; }
+  Object.keys(codes).forEach((k) => { if (codes[k] === slug) delete codes[k]; });
+  let code = '';
+  if (!off) {
+    const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', r = crypto.getRandomValues(new Uint8Array(5));
+    code = (String(tag).replace(/[^A-Za-z0-9]/g, '').slice(0, 5) || 'CLAN') + '-' + [...r].map((v) => A[v % A.length]).join('');
+    codes[code.toUpperCase()] = slug;
+  }
+  await kv.put('clancodes', JSON.stringify(codes)); await kv.put('clanpriv:' + slug, JSON.stringify({ code }));
+  return code;
+}
+async function clanKeys(env, slug) { try { return JSON.parse((await clanKV(env).get('clankeys:' + slug)) || '[]'); } catch (e) { return []; } }
+async function clanAuth(env, slug, key) {
+  if (!slug || !key) return null;
+  const h = await sha(String(key).trim().toUpperCase());
+  return (await clanKeys(env, slug)).find((k) => k.h === h) || null;
+}
+async function clanLimit(env, req, what, max) {
+  const kv = clanKV(env), k = 'clanrl:' + what + ':' + (req.headers.get('cf-connecting-ip') || 'unknown'), n = Number(await kv.get(k)) || 0;
+  if (n >= max) return false;
+  await kv.put(k, String(n + 1), { expirationTtl: 3600 }); return true;
+}
+// Open a clan for a new leader: a fresh leader key replaces every old key. Returns the key (shown once).
+async function openClan(env, app) {
+  const slug = app.slug, old = await getClan(env, slug);
+  const leader = { name: clanTxt(app.leader, 30) || 'Leader', owner: String(app.owner || '').replace(/\D/g, '').slice(0, 9) };
+  const clubs = String(app.clubs || '').match(/\d{2,9}/g) || [];
+  const base = old || { slug, tag: app.tag, status: 'open', created: Date.now() };
+  const c = cleanClan({ name: old ? old.name : app.name, about: old && old.about ? old.about : app.about, members: [{ name: leader.name, owner: leader.owner, rank: 'Leader', clubs: clubs.slice(0, 10).map((id) => ({ id, name: '' })) }] }, base);
+  c.status = 'open'; c.revived = old && old.status === 'heritage' ? Date.now() : (old ? old.revived : 0);
+  if (old && old.status === 'heritage') c.history = (c.history || []).concat([{ when: new Date().toLocaleDateString('en-US', { month: 'short', year: 'numeric' }), text: c.tag + (c.was ? ' (formerly ' + c.was + ')' : '') + ' opens on Clan HQ.' }]).slice(0, 25);
+  await putClan(env, c);
+  const key = newClanKey(slug);
+  await clanKV(env).put('clankeys:' + slug, JSON.stringify([{ id: 'L' + Date.now().toString(36), h: await sha(key), role: 'leader', label: leader.name, at: Date.now() }]));
+  return { key, clan: c };
+}
+async function clanApps(env) { try { return JSON.parse((await clanKV(env).get('clanapps')) || '[]'); } catch (e) { return []; } }
+async function decideApp(env, id, ok, who) {
+  const kv = clanKV(env), apps = await clanApps(env), a = apps.find((x) => x.id === id);
+  if (!a) return { error: 'That application is already done or gone.' };
+  if (a.state !== 'pending') return { error: 'Already ' + a.state + '.' };
+  let res = {};
+  if (ok) {
+    const cur = await getClan(env, a.slug);
+    if (cur && cur.status === 'open') return { error: cur.tag + ' is already open. Use the admin page to hand it to a new leader.' };
+    res = await openClan(env, a);
+    res.invite = await setClanCode(env, a.slug, a.tag);
+    res.discord = await clanDiscord(env, a.slug);
+  }
+  a.state = ok ? 'approved' : 'rejected'; a.by = who || ''; a.done = Date.now();
+  await kv.put('clanapps', JSON.stringify(apps.filter((x) => x.state === 'pending' || Date.now() - (x.done || 0) < 30 * 86400000).slice(-200)));
+  return Object.assign({ ok: true, app: a }, res);
+}
+const clanKeyNote = (a, key, invite, dsc) => 'Send this to **' + (a.contact || a.leader) + '** (the key works like a password; only you can see it here):\n```\nLeader key: ' + key + (invite ? '\nInvite code: ' + invite : '') + '\n```\nEdit page: <' + CLAN_SITE + 'edit/?c=' + a.slug + '>' + (dsc ? '\n' + dsc : '');
+
+async function clanRoute(req, env, ctx, url) {
+  const p = url.pathname, H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (!clanKV(env)) return out({ error: 'Clan HQ storage isn\'t connected to the bot yet.' }, 503);
+  if (req.method === 'GET' && p === '/clans/index.json') return out(await clanIndex(env), 200, { 'cache-control': 'public, max-age=30' });
+  let m = /^\/clans\/([a-z0-9]{1,12})\.json$/.exec(p);
+  if (req.method === 'GET' && p === '/clans/owners.json') {   // { owner ID: [slug, tag] } for the Club Kit
+    const map = await clanOwners(env), idx = await clanIndex(env), o2 = {};
+    Object.keys(map).forEach((k) => { const c = idx[map[k]]; if (c && c.status === 'open') o2[k] = [c.slug, c.tag, c.c1, c.c2]; });
+    return out(o2, 200, { 'cache-control': 'public, max-age=300' });
+  }
+  if (req.method === 'GET' && m) { await clanIndex(env); const c = await getClan(env, m[1]); return c ? out(publicClan(c), 200, { 'cache-control': 'public, max-age=30' }) : out({ error: 'No clan by that name.' }, 404); }
+  m = /^\/clans\/([a-z0-9]{1,12})\.png$/.exec(p);
+  if (req.method === 'GET' && m) {
+    const buf = await clanKV(env).get('clanimg:' + m[1], 'arrayBuffer');
+    return buf ? new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no emblem', { status: 404, headers: LOGO_CORS });
+  }
+  if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
+  const o = await req.json().catch(() => ({}));
+
+  if (p === '/clans/apply') {
+    const kind = o.kind === 'claim' ? 'claim' : 'new', idx = await clanIndex(env);
+    const tag = kind === 'claim' ? ((idx[clanSlug(o.slug)] || {}).tag || '') : clanTag(o.tag), slug = clanSlug(tag);
+    if (slug === 'index') return out({ error: 'Pick another tag.' }, 400);
+    if (slug.length < 2) return out({ error: kind === 'claim' ? 'Which clan are you claiming?' : 'Pick a tag with at least 2 letters or numbers.' }, 400);
+    const cur = idx[slug];
+    if (kind === 'claim' && (!cur || cur.status !== 'heritage')) return out({ error: 'That clan isn\'t waiting to be claimed.' }, 400);
+    if (kind === 'new' && cur) return out({ error: cur.status === 'heritage' ? tag + ' is an old clan waiting to be claimed. Use Claim on its card instead.' : 'The tag ' + cur.tag + ' is taken.' }, 409);
+    const a = { id: 'A' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), kind, slug, tag, state: 'pending', at: Date.now(),
+      name: clanTxt(o.name, 40) || tag, leader: clanTxt(o.leader, 30), owner: String(o.owner || '').replace(/\D/g, '').slice(0, 9),
+      contact: clanTxt(o.contact, 40), clubs: (String(o.clubs || '').match(/\d{2,9}/g) || []).slice(0, 10).join(' '),
+      size: clanTxt(o.size, 20), about: clanTxt(o.about, 600, true), proof: clanTxt(o.proof, 600, true) };
+    if (!a.leader || !a.contact) return out({ error: 'Add your name and how to reach you on Discord.' }, 400);
+    const apps = await clanApps(env);
+    if (apps.some((x) => x.state === 'pending' && x.slug === slug)) return out({ error: 'Someone already applied for ' + tag + '. Slip will sort it out; ask in Discord if that was you.' }, 409);
+    if (!(await clanLimit(env, req, 'apply', 3))) return out({ error: 'That\'s a lot of applications for one hour. Try again later.' }, 429);
+    apps.push(a); await clanKV(env).put('clanapps', JSON.stringify(apps.slice(-200)));
+    const ch = env.CLAN_CHANNEL || env.LOGO_CHANNEL;
+    if (ch && env.BOT_TOKEN) {
+      const f = (n, v) => (v ? { name: n, value: String(v).slice(0, 1024), inline: n.length < 14 } : null);
+      ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+        embeds: [{ title: (kind === 'claim' ? '🏛️ Claim request: ' : '🛡️ New clan: ') + '[' + tag + ']' + (a.name !== tag ? ' ' + a.name : ''), url: CLAN_SITE + 'admin/', color: kind === 'claim' ? 0xd4af37 : 0x2f6bf0,
+          fields: [f('Leader', a.leader + (a.owner ? ' · owner ' + a.owner : '')), f('Discord', a.contact), f('Size', a.size), f('Clubs', a.clubs), f('About', a.about), f(kind === 'claim' ? 'Why it\'s theirs' : 'Notes', a.proof)].filter(Boolean),
+          footer: { text: 'Approve makes a leader key, shown only to you.' } }],
+        components: [{ type: 1, components: [{ type: 2, style: 3, label: 'Approve', emoji: { name: '✅' }, custom_id: 'clan_ok:' + a.id }, { type: 2, style: 4, label: 'Reject', emoji: { name: '✖️' }, custom_id: 'clan_no:' + a.id },
+          { type: 2, style: 5, label: 'Clan HQ admin', url: CLAN_SITE + 'admin/' }] }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+    }
+    return out({ ok: true, id: a.id });
+  }
+
+  // 🔗 From the Club Kit: join with an invite code, re-sync once a day, or leave. The kit sends the owner's own clubs
+  // (read from SmallBall while they're signed in) and the ones they left out; a member token proves it's them later.
+  if (p === '/clans/join' || p === '/clans/sync' || p === '/clans/leave') {
+    const owner = String(o.owner || '').replace(/\D/g, '').slice(0, 9);
+    if (!owner) return out({ error: 'The kit couldn\'t find your SmallBall owner number. Open one of your club pages and try again.' }, 400);
+    const all = cleanClubs(o.clubs), ex = clanIds(o.ex).filter((id) => all.some((c) => c.id === id)), nick = clanTxt(o.nick, 30) || 'Owner ' + owner;
+    let c, mem;
+    if (p === '/clans/join') {
+      if (!(await clanLimit(env, req, 'join', 20))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+      let codes = {}; try { codes = JSON.parse((await clanKV(env).get('clancodes')) || '{}'); } catch (e) { codes = {}; }
+      const s2 = codes[String(o.code || '').trim().toUpperCase().replace(/\s+/g, '')];
+      if (!s2) return out({ error: 'That invite code doesn\'t work. Ask your clan leader for the current one.' }, 404);
+      c = await getClan(env, s2);
+      if (!c || c.status !== 'open') return out({ error: 'That clan isn\'t open.' }, 400);
+      const other = (await clanOwners(env))[owner];
+      if (other && other !== s2) { const oc = await getClan(env, other); return out({ error: 'You\'re listed in [' + ((oc && oc.tag) || other) + ']. Leave it first (⚙ → 🛡️ Clan), or ask its leader to take you off.' }, 409); }
+      mem = (c.members || []).find((x) => x.owner === owner);
+      if (!mem) { if ((c.members || []).length >= 50) return out({ error: 'This clan is full (50 members).' }, 400); mem = { name: nick, owner, rank: 'Member', clubs: [] }; c.members = (c.members || []).concat([mem]); }
+      const mt = newClanKey('M'); mem.mt = await sha(mt); mem.linked = Date.now(); mem.all = all; mem.ex = ex;
+      linkMember(mem, mem, mem.hid);
+      await putClan(env, c);
+      return out({ ok: true, slug: c.slug, tag: c.tag, name: c.name, c1: c.c1, c2: c.c2, mt, clubs: mem.clubs.length });
+    }
+    c = await getClan(env, clanSlug(o.slug)); mem = c && (c.members || []).find((x) => x.owner === owner);
+    if (!c || c.status !== 'open' || !mem) return out({ error: 'You\'re not in this clan any more.', gone: true }, 404);
+    if (!mem.mt || mem.mt !== (await sha(String(o.mt || '')))) return out({ error: 'This device isn\'t linked to your clan spot. Join again with the invite code.', gone: true }, 403);
+    if (p === '/clans/leave') { c.members = c.members.filter((x) => x !== mem); await putClan(env, c); return out({ ok: true }); }
+    mem.all = all; mem.ex = ex; mem.linked = Date.now(); linkMember(mem, mem, mem.hid);
+    await putClan(env, c);
+    return out({ ok: true, slug: c.slug, tag: c.tag, name: c.name, c1: c.c1, c2: c.c2, clubs: mem.clubs.length });
+  }
+
+  const slug = clanSlug(o.slug);
+  if (p === '/clans/check' || p === '/clans/edit' || p === '/clans/keys' || p === '/clans/invite') {
+    if (!(await clanLimit(env, req, 'try', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+    const who = await clanAuth(env, slug, o.key);
+    if (!who) return out({ error: 'That key doesn\'t open this clan.' }, 403);
+    const c = await getClan(env, slug);
+    if (!c || c.status !== 'open') return out({ error: 'This clan isn\'t open.' }, 400);
+    if (p === '/clans/check') return out({ ok: true, role: who.role, label: who.label, clan: publicClan(c, true), invite: await clanCode(env, slug) });
+    if (p === '/clans/invite') return out({ ok: true, invite: await setClanCode(env, slug, c.tag, o.do === 'off') });
+    if (p === '/clans/edit') {
+      const n = cleanClan(o.clan, c);
+      if (o.emblem === null) { await clanKV(env).delete('clanimg:' + slug); n.emblem = 0; }
+      else if (o.emblem) {
+        let bytes; try { bytes = Uint8Array.from(atob(String(o.emblem).replace(/^data:image\/png;base64,/, '')), (x) => x.charCodeAt(0)); } catch (e) { return out({ error: 'That emblem could not be read.' }, 400); }
+        if (bytes.length > LOGO_MAX || !isPng256(bytes)) return out({ error: 'The emblem must be a 256×256 PNG under 200 KB (the page makes one for you).' }, 400);
+        await clanKV(env).put('clanimg:' + slug, bytes.buffer); n.emblem = Date.now();
+      }
+      await putClan(env, n);
+      return out({ ok: true, clan: publicClan(n, true) });
+    }
+    const keys = await clanKeys(env, slug);   // /clans/keys: list, add or remove organizer keys
+    if (o.do === 'add') {
+      if (keys.length >= 6) return out({ error: 'Six keys at most. Remove one first.' }, 400);
+      const k = newClanKey(slug); keys.push({ id: 'O' + Date.now().toString(36), h: await sha(k), role: 'organizer', label: clanTxt(o.label, 30) || 'Organizer', at: Date.now() });
+      await clanKV(env).put('clankeys:' + slug, JSON.stringify(keys));
+      return out({ ok: true, key: k, keys: keys.map((x) => ({ id: x.id, role: x.role, label: x.label, at: x.at, me: x.h === who.h })) });
+    }
+    if (o.do === 'remove') {
+      const t = keys.find((x) => x.id === o.id);
+      if (!t) return out({ error: 'No such key.' }, 404);
+      if (t.role === 'leader') return out({ error: 'The leader key can\'t be removed here. Ask Slip for a new one.' }, 400);
+      if (who.role !== 'leader' && t.h !== who.h) return out({ error: 'Only the leader can remove other organizers\' keys.' }, 403);
+      await clanKV(env).put('clankeys:' + slug, JSON.stringify(keys.filter((x) => x.id !== o.id)));
+    }
+    return out({ ok: true, keys: (await clanKeys(env, slug)).map((x) => ({ id: x.id, role: x.role, label: x.label, at: x.at, me: x.h === who.h })) });
+  }
+
+  if (p === '/clans/admin') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) {
+      await clanLimit(env, req, 'admin', 20);
+      return out({ error: 'Wrong admin key.' }, 403);
+    }
+    if (o.do === 'list') return out({ ok: true, apps: (await clanApps(env)).slice().reverse(), clans: await clanIndex(env) });
+    if (o.do === 'approve' || o.do === 'reject') return out(await decideApp(env, String(o.id || ''), o.do === 'approve', 'admin page'));
+    const c = slug ? await getClan(env, slug) : null;
+    if (o.do === 'newkey') {   // hand a clan to someone (also opens a heritage spot)
+      if (!c) return out({ error: 'No clan by that name.' }, 404);
+      if (c.status === 'heritage' && !o.leader) return out({ error: 'Add the new leader\'s name to open a heritage clan.' }, 400);
+      if (c.status === 'heritage') { const r = await openClan(env, { slug, tag: c.tag, leader: o.leader, owner: o.owner, clubs: o.clubs || '' }); r.invite = await setClanCode(env, slug, c.tag); r.discord = await clanDiscord(env, slug); return out(Object.assign({ ok: true }, r)); }
+      const k = newClanKey(slug), keys = (await clanKeys(env, slug)).filter((x) => x.role !== 'leader');
+      keys.unshift({ id: 'L' + Date.now().toString(36), h: await sha(k), role: 'leader', label: clanTxt(o.leader, 30) || 'Leader', at: Date.now() });
+      await clanKV(env).put('clankeys:' + slug, JSON.stringify(keys));
+      return out({ ok: true, key: k });
+    }
+    if (o.do === 'discord') { if (!c || c.status !== 'open') return out({ error: 'Only open clans get a channel.' }, 400); return out(Object.assign({ ok: true }, await clanDiscord(env, slug))); }
+    if (o.do === 'feature') { if (!c) return out({ error: 'No clan by that name.' }, 404); c.featured = clanTxt(o.label, 30); await putClan(env, c); return out({ ok: true }); }
+    if (o.do === 'heritage') {   // add an old clan spot (or put an open clan back to waiting)
+      const tag = c ? c.tag : clanTag(o.tag), s = clanSlug(tag);
+      if (s.length < 2) return out({ error: 'Which tag?' }, 400);
+      const n = cleanClan({ name: o.name || (c ? undefined : tag), since: o.since, about: o.about, c1: o.c1, c2: o.c2, members: [] }, c || { slug: s, tag, created: Date.now() });
+      await clanDiscordDrop(env, c); n.dc = undefined;
+      n.status = 'heritage'; n.members = []; await putClan(env, n); await clanKV(env).delete('clankeys:' + s); await setClanCode(env, s, '', true);
+      return out({ ok: true, clan: n });
+    }
+    if (o.do === 'remove') {
+      if (!c) return out({ error: 'No clan by that name.' }, 404);
+      await clanDiscordDrop(env, c);
+      const kv = clanKV(env), idx = await clanIndex(env); delete idx[slug];
+      await kv.put('clans:index', JSON.stringify(idx)); await kv.delete('clan:' + slug); await kv.delete('clankeys:' + slug); await kv.delete('clanimg:' + slug);
+      await clanOwnersSet(env, slug, []); await setClanCode(env, slug, '', true);
+      return out({ ok: true });
+    }
+    return out({ error: 'Unknown admin action.' }, 400);
+  }
+  return out({ error: 'Not found' }, 404);
+}
+
+// 🏠 A clan's private Discord channel: a role in the clan's trim color and a channel under the 🛡️ Clans category that
+// only that role (plus the bot and server admins) can see. Made when a clan is approved or opened; members unlock it
+// with /clan code:<invite code>. Needs the bot to have Manage Roles + Manage Channels. Returns { ok, note }.
+const DSC_VIEW = 1024n, DSC_SEND = 2048n, DSC_HIST = 65536n, DSC_LINKS = 16384n, DSC_FILES = 32768n, DSC_REACT = 64n, DSC_THREAD = 34359738368n;
+async function dsc(env, method, path, body) {
+  const r = await fetch(API + path, { method, headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: body ? JSON.stringify(body) : undefined });
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch (e) { j = null; }
+  if (!r.ok) { const e = new Error((j && j.message) || ('Discord said ' + r.status)); e.status = r.status; throw e; }
+  return j;
+}
+async function clanDiscord(env, slug) {
+  if (!env.BOT_TOKEN || !env.GUILD_ID) return { ok: false, note: 'No Discord channel: the bot has no server set up.' };
+  const c = await getClan(env, slug); if (!c || c.status !== 'open') return { ok: false, note: 'No Discord channel: the clan isn\'t open.' };
+  const g = env.GUILD_ID, dc = Object.assign({}, c.dc || {});
+  try {
+    const color = parseInt(String(c.c2 || '#facc15').slice(1), 16) || 0xfacc15;
+    if (dc.role) { try { await dsc(env, 'PATCH', '/guilds/' + g + '/roles/' + dc.role, { name: c.tag, color }); } catch (e) { if (e.status === 404) dc.role = ''; else throw e; } }
+    if (!dc.role) dc.role = (await dsc(env, 'POST', '/guilds/' + g + '/roles', { name: c.tag, color, hoist: false, mentionable: false, permissions: '0' })).id;
+    const me = (await dsc(env, 'GET', '/users/@me')).id;   // the bot's own user, so it can still post in the private channel
+    const chans = await dsc(env, 'GET', '/guilds/' + g + '/channels');
+    let cat = chans.find((x) => x.type === 4 && /clans/i.test(x.name || ''));
+    if (!cat) cat = await dsc(env, 'POST', '/guilds/' + g + '/channels', { name: '🛡️ Clans', type: 4, permission_overwrites: [{ id: g, type: 0, deny: String(DSC_VIEW) }, { id: me, type: 1, allow: String(DSC_VIEW | DSC_SEND) }] });
+    const allow = String(DSC_VIEW | DSC_SEND | DSC_HIST | DSC_LINKS | DSC_FILES | DSC_REACT | DSC_THREAD);
+    const over = [{ id: g, type: 0, deny: String(DSC_VIEW) }, { id: dc.role, type: 0, allow }, { id: me, type: 1, allow: String(DSC_VIEW | DSC_SEND | DSC_HIST) }];
+    const name = (String(c.tag).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || c.slug).slice(0, 40);
+    const topic = '[' + c.tag + '] clan channel · page: ' + CLAN_SITE + 'clan/?c=' + c.slug;
+    let made = false;
+    if (dc.channel && chans.some((x) => x.id === dc.channel)) await dsc(env, 'PATCH', '/channels/' + dc.channel, { parent_id: cat.id, permission_overwrites: over });
+    else { dc.channel = (await dsc(env, 'POST', '/guilds/' + g + '/channels', { name, type: 0, parent_id: cat.id, topic, permission_overwrites: over })).id; made = true; }
+    c.dc = dc; await putClan(env, c);
+    if (made) await dsc(env, 'POST', '/channels/' + dc.channel + '/messages', { content: '## 🛡️ Welcome to [' + c.tag + ']\nThis channel is only for ' + c.tag + ' (and the server admins). Clanmates get in with `/clan code:<your invite code>`; leaders find the code on their [edit page](<' + CLAN_SITE + 'edit/?c=' + c.slug + '>).\nClan page: <' + CLAN_SITE + 'clan/?c=' + c.slug + '>', allowed_mentions: { parse: [] } }).catch(() => {});
+    return { ok: true, note: '🏠 Private channel <#' + dc.channel + '> and role **' + c.tag + '** are ready. Members get in with `/clan code:<invite code>`.' };
+  } catch (e) {
+    if (Object.keys(dc).length) { c.dc = dc; await putClan(env, c).catch(() => {}); }
+    return { ok: false, note: '⚠️ Couldn\'t make the Discord channel (' + e.message + '). Give the bot **Manage Roles** and **Manage Channels**, then press 🏠 on the Clan HQ admin page.' };
+  }
+}
+async function clanDiscordDrop(env, c) {   // the clan closed: its role goes (the channel stays for admins to delete or keep)
+  if (!c || !c.dc || !c.dc.role || !env.BOT_TOKEN || !env.GUILD_ID) return;
+  await dsc(env, 'DELETE', '/guilds/' + env.GUILD_ID + '/roles/' + c.dc.role).catch(() => {});
+  try { const m = await clanDiscMap(env); Object.keys(m).forEach((k) => { if (m[k] === c.slug) delete m[k]; }); await clanKV(env).put('clandisc', JSON.stringify(m)); } catch (e) { }
+}
+async function clanDiscMap(env) { try { return JSON.parse((await clanKV(env).get('clandisc')) || '{}'); } catch (e) { return {}; } }
+// /clan: join with an invite code (gives the clan's role, so its channel shows up), leave, or show.
+async function clanCommand(env, base, o) {
+  const say = (t) => patch(base, t);
+  if (!clanKV(env)) return say('Clan HQ storage isn\'t connected to the bot yet.');
+  const uid = base.user.id, map = await clanDiscMap(env), cur = map[uid], act = o.do || (o.code ? 'join' : 'show');
+  const g = env.GUILD_ID;
+  if (act === 'show') {
+    const c = cur && (await getClan(env, cur));
+    return say(c ? '🛡️ You\'re in **[' + c.tag + ']**' + (c.dc && c.dc.channel ? ' · <#' + c.dc.channel + '>' : '') + ' · <' + CLAN_SITE + 'clan/?c=' + c.slug + '>' : 'You\'re not in a clan channel. Ask your clan leader for the invite code, then `/clan code:<code>`.\nAll clans: <' + CLAN_SITE + '>');
+  }
+  if (act === 'leave') {
+    if (!cur) return say('You\'re not in a clan channel.');
+    const c = await getClan(env, cur);
+    if (c && c.dc && c.dc.role) await dsc(env, 'DELETE', '/guilds/' + g + '/members/' + uid + '/roles/' + c.dc.role).catch(() => {});
+    delete map[uid]; await clanKV(env).put('clandisc', JSON.stringify(map));
+    return say('👋 You left **[' + ((c && c.tag) || cur) + ']**\'s channel.');
+  }
+  let codes = {}; try { codes = JSON.parse((await clanKV(env).get('clancodes')) || '{}'); } catch (e) { codes = {}; }
+  const slug = codes[String(o.code || '').trim().toUpperCase().replace(/\s+/g, '')];
+  if (!slug) return say('That invite code doesn\'t work. Ask your clan leader for the current one.');
+  if (cur && cur !== slug) { const oc = await getClan(env, cur); return say('You\'re in **[' + ((oc && oc.tag) || cur) + ']**\'s channel. Leave it first: `/clan do:Leave`.'); }
+  let c = await getClan(env, slug);
+  if (!c || c.status !== 'open') return say('That clan isn\'t open.');
+  if (!c.dc || !c.dc.role) { const r = await clanDiscord(env, slug); if (!r.ok) return say(r.note); c = await getClan(env, slug); }
+  try { await dsc(env, 'PUT', '/guilds/' + g + '/members/' + uid + '/roles/' + c.dc.role); }
+  catch (e) { return say('⚠️ Couldn\'t give you the ' + c.tag + ' role (' + e.message + '). Tell a server admin: the bot needs Manage Roles, and its role must sit above the clan roles.'); }
+  map[uid] = slug; await clanKV(env).put('clandisc', JSON.stringify(map));
+  return say('🛡️ Welcome to **[' + c.tag + ']**! Your clan channel: <#' + c.dc.channel + '>\n-# Owners: join on Clan HQ too, from the Club Kit (⚙ → 🛡️ Clan, same code), so your clubs show on the clan page.');
+}
+
+// ✅ / ✖️ on a clan application post. Admins only; the leader key comes back privately.
+async function clanButton(i, env, id) {
+  const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t, allowed_mentions: { parse: [] } } });
+  let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
+  if (!(perms & CLAN_ADMIN_BITS)) return say('Only server admins can approve clans.');
+  if (!clanKV(env)) return say('Clan HQ storage isn\'t connected to the bot yet.');
+  const [act, appId] = id.split(':'), u = (i.member && i.member.user) || {}, who = u.global_name || u.username || 'an admin';
+  const r = await decideApp(env, appId, act === 'clan_ok', who);
+  if (r.error) return say(r.error);
+  const e = ((i.message && i.message.embeds) || [])[0] || {};
+  await fetch(`${API}/channels/${i.channel_id}/messages/${i.message.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN },
+    body: JSON.stringify({ embeds: [Object.assign({}, e, { color: act === 'clan_ok' ? 0x16a34a : 0x64748b, footer: { text: (act === 'clan_ok' ? '✅ Approved by ' : '✖️ Rejected by ') + who } })], components: [] }) }).catch(() => {});
+  return say(act === 'clan_ok' ? '✅ **[' + r.app.tag + ']** is open: <' + CLAN_SITE + 'clan/?c=' + r.app.slug + '>\n' + clanKeyNote(r.app, r.key, r.invite, r.discord && r.discord.note) : '✖️ Rejected [' + r.app.tag + '].');
 }

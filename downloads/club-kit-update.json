@@ -1,5 +1,5 @@
 {
-"version": "1.93.1",
+"version": "1.102.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -25,6 +25,11 @@
 "p": "audio.js",
 "h": "fc20150780ff7ab21648421f87e3690b6fef05200d3b4d23ae174d9ae7774f8f",
 "s": 11639
+},
+{
+"p": "bigplayers.js",
+"h": "44d463849286a186012049e67677da74a0f0ea903904d43878eeb73316a1cb80",
+"s": 7958
 },
 {
 "p": "builder.js",
@@ -63,8 +68,8 @@
 },
 {
 "p": "kit.js",
-"h": "5babaf623e88cb754bcff7aa311092d7a9cb6c7b9925873abc8cf5c7153de7b7",
-"s": 1135603
+"h": "9e8958046338049d3d142f3ab69c865838eac1e015bbb9211b5993f792e64564",
+"s": 1255455
 },
 {
 "p": "kokoro/README.md",
@@ -133,8 +138,8 @@
 },
 {
 "p": "manifest.json",
-"h": "daca9ad88a941246680b06e07c83dc3fd679997d13cab239238f29bd3a495870",
-"s": 2305
+"h": "b9e178527295cf6fd99a0adabe1ea00ab78b7413aea115505edcb86a1f684de5",
+"s": 2457
 },
 {
 "p": "po3-content.js",
@@ -158,8 +163,8 @@
 },
 {
 "p": "radio.js",
-"h": "e5ce0bd20ac406dcb68fcfe7928c8c01c927050a3a208eed66ba541bb65ab3f8",
-"s": 243855
+"h": "1fc6fa37ebbae9c61408a032cfcf1bd9bfc0cc9968dc6b1b8f1849f65b05bb83",
+"s": 250389
 },
 {
 "p": "rotate.js",
@@ -173,8 +178,8 @@
 },
 {
 "p": "trainer-bridge.js",
-"h": "427c2434aedd1c7ba62c2199dcd3b1ccc5f17058d1078522ef4be479921c3fb2",
-"s": 92303
+"h": "6f249dc753efd1511143fbac6b21c01c03482612894c9f0215e433430063d2fc",
+"s": 118754
 },
 {
 "p": "updater.js",
