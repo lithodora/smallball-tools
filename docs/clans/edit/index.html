@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit your clan · SmallBall Clan HQ</title>
+<meta name="description" content="Leaders and organizers edit their clan page on SmallBall Clan HQ."><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261202a">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../../club-kit/">Club Kit</a><a href="../../hold-the-hill/">Hold the Hill</a><a href="../../tournaments/">Tournaments</a><a href="../../lore/">SmallBall Lore</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<main class="wrap">
+<section class="hq"><h1>Edit <span>your clan</span></h1>
+<p>Sign in with your clan's leader or organizer key. Your changes show on your clan page as soon as you save.</p></section>
+<form class="form" id="signin" novalidate>
+<div class="two">
+<label>Clan <select name="slug" id="cslug"><option value="">Loading…</option></select></label>
+<label>Key <small>Looks like XST-ABCDE-FGHJK-LMNPQ.</small><input name="key" id="ckey" autocomplete="off" spellcheck="false"></label>
+</div>
+<label style="display:flex;gap:10px;align-items:center;font-weight:500"><input type="checkbox" id="remember" checked style="width:auto"> Remember my key on this device</label>
+<div id="sout"></div>
+<div><button class="btn go" type="submit">Sign in</button></div>
+<p class="note">No key yet? <a href="../apply/">Start or claim a clan</a>. Lost it? Ask Slip in Discord for a new one.</p>
+</form>
+
+<form class="form" id="ed" hidden novalidate style="max-width:none">
+<p class="note" id="who"></p>
+<div class="cols" style="margin-top:0">
+<div style="display:grid;gap:16px">
+<fieldset><legend>Look</legend>
+<div class="two"><label>Clan name <input name="name" maxlength="40"></label><label>Since <small>Year the clan started.</small><input name="since" maxlength="12"></label></div>
+<label>Motto <input name="motto" maxlength="90"></label>
+<div class="two"><label>Main color <input type="color" name="c1"></label><label>Trim color <input type="color" name="c2"></label></div>
+<label>Banner <select name="style"><option value="stripes">Stripes</option><option value="pinstripe">Pinstripes</option><option value="diamond">Diamonds</option><option value="solid">Solid</option></select></label>
+<label>Emblem <small>Any picture; it's cropped to a circle-friendly square. Tip: the <a href="../../logos/maker/" target="_blank" rel="noopener">Logo Maker</a> makes good ones.</small><input type="file" id="emb" accept="image/*"></label>
+<div><button type="button" class="btn sm line" id="embrm">Remove emblem</button></div>
+<p class="note">Your tag is <b id="tagname"></b>. To change it, ask Slip.</p>
+</fieldset>
+<fieldset><legend>About</legend>
+<label>About the clan <textarea name="about" maxlength="2000" style="min-height:140px"></textarea></label>
+<label>Clan Discord invite <small>Optional. Like https://discord.gg/abc123</small><input name="discord" maxlength="80" inputmode="url"></label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="checkbox" name="recruiting" style="width:auto"> 🔎 We're recruiting</label>
+<label>Who you're looking for <input name="recruitNote" maxlength="160"></label>
+</fieldset>
+<fieldset><legend>🎟️ Invite code</legend><p class="note">Owners join with this code in the Club Kit (⚙ → 🛡️ Clan). The kit brings in all of their clubs by itself, and they can leave any club out. Make a new code any time; the old one stops working. The same code gets clanmates into your private Discord channel in the SBTC server: they type <code>/clan code:&lt;your code&gt;</code>.</p>
+<div id="invite"></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn sm gold" id="inew">🎟️ Make a new code</button><button type="button" class="btn sm line" id="ioff">Turn invites off</button></div>
+</fieldset>
+<fieldset><legend>Roster</legend><p class="note">🔗 Members who joined with the invite code keep their clubs up to date from the Club Kit: untick a club to hide it from your page. For anyone else, type clubs as club ID then name, separated by semicolons, like <code>1008 Teton Sliders; 5555 Rams</code>.</p>
+<div id="members" style="display:grid;gap:10px"></div><button type="button" class="add" data-add="members">+ Add member</button></fieldset>
+<fieldset><legend>Your own sections</legend><p class="note">Up to 6: rules, trophies, how to join, rivalries, anything.</p>
+<div id="sections" style="display:grid;gap:10px"></div><button type="button" class="add" data-add="sections">+ Add section</button></fieldset>
+<fieldset><legend>History</legend><div id="history" style="display:grid;gap:10px"></div><button type="button" class="add" data-add="history">+ Add moment</button></fieldset>
+<fieldset><legend>Links</legend><p class="note">Up to 4, https only.</p><div id="links" style="display:grid;gap:10px"></div><button type="button" class="add" data-add="links">+ Add link</button></fieldset>
+<fieldset><legend>Organizer keys</legend><p class="note">Give helpers their own key so they can edit too. Remove a key to lock that person out.</p>
+<div id="keys"></div>
+<div class="line" style="display:flex;gap:8px;flex-wrap:wrap"><input id="klabel" placeholder="Who is it for?" maxlength="30" style="flex:1 1 180px"><button type="button" class="btn sm line" id="kadd">Make a key</button></div>
+<div id="knew"></div>
+</fieldset>
+</div>
+<div><h3 style="margin-top:0">Preview</h3><div id="preview"></div></div>
+</div>
+<div class="sticky"><button class="btn go" type="submit">💾 Save</button><a class="btn line sm" id="view" target="_blank" rel="noopener">View page ↗</a><button type="button" class="btn line sm" id="out">Sign out</button><span id="eout" style="flex:1 1 220px"></span></div>
+</form>
+</main>
+<footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../../">⚾ SmallBall ToolKits</a></div></footer>
+<script src="../../clans/clans.js?v=20261202a"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
+let SLUG = (new URLSearchParams(location.search).get('c') || '').toLowerCase().replace(/[^a-z0-9]/g, ''), KEY = '', CLAN = null, EMB, DIRTY = false;
+const RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'], MAX = { members: 50, sections: 6, history: 25, links: 4 };
+const inp = (k, v, ph, extra) => el('input', Object.assign({ 'data-k': k, value: v || '', placeholder: ph, 'aria-label': ph }, extra || {}));
+const ROW = {
+  members: (m) => [inp('name', m.name, 'Name', { maxlength: 30 }), inp('owner', m.owner, 'Owner ID', { maxlength: 9, inputmode: 'numeric', readonly: m.pick ? true : null, title: m.pick ? 'Linked from the Club Kit' : null }),
+    el('select', { 'data-k': 'rank', 'aria-label': 'Rank' }, RANKS.map((r) => el('option', { value: r, text: r, selected: r === (m.rank || 'Member') }))),
+    m.pick ? el('div', { 'data-pick': '1', style: 'flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px' }, [el('span', { class: 'note', style: 'flex-basis:100%', text: '🔗 Joined from the Club Kit. Ticked clubs show on your page.' })].concat(
+      m.pick.map((c) => el('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:500' }, [el('input', { type: 'checkbox', 'data-club': c.id, checked: (m.hid || []).indexOf(c.id) < 0, style: 'width:auto' }), (c.name || 'Club') + ' · ' + c.id]))))
+    : inp('clubs', (m.clubs || []).map((c) => (c.id + ' ' + (c.name || '')).trim()).join('; '), 'Clubs: 1008 Teton Sliders; 5555 Rams', { maxlength: 400, style: 'flex-basis:100%' })],
+  sections: (s) => [inp('title', s.title, 'Title', { maxlength: 60 }), el('textarea', { 'data-k': 'text', maxlength: 1500, placeholder: 'Text', 'aria-label': 'Text', style: 'flex-basis:100%' }, [s.text || ''])],
+  history: (h) => [inp('when', h.when, 'When (like Apr 2006)', { maxlength: 20, style: 'flex:0 1 160px' }), inp('text', h.text, 'What happened', { maxlength: 300 })],
+  links: (l) => [inp('label', l.label, 'Label', { maxlength: 30 }), inp('url', l.url, 'https://…', { maxlength: 200, inputmode: 'url' })],
+};
+function addRow(kind, item) {
+  const box = $('#' + kind); if (box.children.length >= MAX[kind]) return;
+  const r = el('div', { class: 'rowed' }, [el('div', { class: 'line' }, ROW[kind](item || {}).concat([el('button', { type: 'button', class: 'x', 'aria-label': 'Remove', text: '✕', onclick: () => { r.remove(); changed(); } })]))]);
+  box.append(r);
+}
+const rowsOf = (kind) => [...$('#' + kind).children].map((r) => { const o = {}; r.querySelectorAll('[data-k]').forEach((x) => { o[x.dataset.k] = x.value; }); return o; });
+function collect() {
+  const f = $('#ed'), v = (n) => f.elements[n].value;
+  return { name: v('name'), since: v('since'), motto: v('motto'), c1: v('c1'), c2: v('c2'), style: v('style'), about: v('about'), discord: v('discord').trim(),
+    recruiting: f.elements.recruiting.checked, recruitNote: v('recruitNote'), sections: rowsOf('sections'), history: rowsOf('history'), links: rowsOf('links'),
+    members: [...$('#members').children].map((r) => {
+      const m = {}; r.querySelectorAll('[data-k]').forEach((x) => { m[x.dataset.k] = x.value; });
+      const pick = r.querySelector('[data-pick]'), out = { name: m.name, owner: m.owner, rank: m.rank };
+      if (pick) { out.hid = [...pick.querySelectorAll('[data-club]')].filter((x) => !x.checked).map((x) => x.dataset.club); out.clubs = [...pick.querySelectorAll('[data-club]')].filter((x) => x.checked).map((x) => ({ id: x.dataset.club, name: x.parentNode.textContent.replace(/ · \d+$/, '') })); }
+      else out.clubs = String(m.clubs || '').split(/[;\n]/).map((t) => t.trim()).filter(Boolean).map((t) => { const x = /^(\d{2,9})\s*(.*)$/.exec(t); return x ? { id: x[1], name: x[2] } : { id: '', name: t }; });
+      return out;
+    }) };
+}
+let pv; function changed() { DIRTY = true; clearTimeout(pv); pv = setTimeout(preview, 250); }
+async function preview() {
+  const c = Object.assign({}, CLAN, collect(), { emblem: EMB === null ? 0 : CLAN.emblem });
+  await renderClan(c, $('#preview'));
+  if (EMB) { const box = $('#preview .cemb'); box.replaceChildren(el('img', { src: EMB, alt: '' })); }
+  $('#preview').querySelectorAll('a').forEach((a) => a.setAttribute('tabindex', '-1'));
+}
+function fill(c) {
+  CLAN = c; EMB = undefined; DIRTY = false;
+  const f = $('#ed');
+  ['name', 'since', 'motto', 'c1', 'c2', 'style', 'about', 'discord', 'recruitNote'].forEach((n) => { f.elements[n].value = c[n] || ''; });
+  f.elements.recruiting.checked = !!c.recruiting;
+  $('#tagname').textContent = '[' + c.tag + ']';
+  Object.keys(ROW).forEach((k) => { $('#' + k).replaceChildren(); (c[k] || []).forEach((it) => addRow(k, it)); });
+  $('#view').href = '../clan/?c=' + c.slug; preview();
+}
+async function keys(action) {
+  try {
+    const o = await postJ('keys', Object.assign({ slug: SLUG, key: KEY }, action || {}));
+    $('#keys').replaceChildren(...o.keys.map((k) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: k.label + (k.me ? ' (you)' : '') }), el('small', { text: (k.role === 'leader' ? 'Leader key' : 'Organizer key') + ' · made ' + new Date(k.at).toLocaleDateString() })]),
+      k.role !== 'leader' ? el('button', { type: 'button', class: 'x', text: 'Remove', onclick: () => keys({ do: 'remove', id: k.id }) }) : null])));
+    if (o.key) $('#knew').replaceChildren(el('p', { class: 'note', text: 'Here is the new key. Copy it now and send it privately; it won\'t be shown again:' }), el('div', { class: 'keybox', text: o.key }));
+  } catch (e) { msg($('#knew'), e.message); }
+}
+function invite(code) {
+  const box = $('#invite');
+  if (!code) { box.replaceChildren(el('p', { class: 'note', text: 'Invites are off. Make a code to let owners join from the Club Kit.' })); return; }
+  const dm = 'You\'re invited to [' + CLAN.tag + '] on SmallBall Clan HQ! 🛡️\nIn the Club Kit open ⚙ Settings → 🛡️ Clan and enter this code: ' + code + '\nIt brings in your clubs by itself, and you can leave any club out.\nIn the SBTC Discord, type /clan code:' + code + ' to get into our private channel.\nOur page: ' + HQ + 'clan/?c=' + CLAN.slug;
+  const copy = el('button', { type: 'button', class: 'btn sm line', text: '📋 Copy an invite message', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the code and copy it'; } } });
+  box.replaceChildren(el('div', { class: 'keybox', text: code }), el('p', { style: 'margin:8px 0 0' }, [copy]));
+}
+async function inviteDo(off) { try { const o = await postJ('invite', { slug: SLUG, key: KEY, do: off ? 'off' : 'new' }); invite(o.invite); } catch (e) { msg($('#invite'), e.message); } }
+async function signIn(slug, key, quiet) {
+  try {
+    const o = await postJ('check', { slug, key });
+    SLUG = slug; KEY = key.trim().toUpperCase();
+    if ($('#remember').checked) store.set('sbclan:' + slug, KEY); else store.set('sbclan:' + slug, null);
+    history.replaceState(null, '', '?c=' + slug);
+    $('#signin').hidden = true; $('#ed').hidden = false;
+    $('#who').textContent = 'Signed in to [' + o.clan.tag + '] as ' + o.label + ' (' + (o.role === 'leader' ? 'leader' : 'organizer') + ').';
+    fill(o.clan); keys(); invite(o.invite);
+  } catch (e) { if (!quiet) msg($('#sout'), e.message); if (quiet) store.set('sbclan:' + slug, null); }
+}
+(async () => {
+  try {
+    const open = Object.values(await getJ('index.json')).filter((c) => c.status === 'open').sort((a, b) => a.tag.localeCompare(b.tag));
+    $('#cslug').replaceChildren(el('option', { value: '', text: 'Pick your clan…' }), ...open.map((c) => el('option', { value: c.slug, text: '[' + c.tag + '] ' + (c.name !== c.tag ? c.name : '') })));
+    if (SLUG) { $('#cslug').value = SLUG; const k = store.get('sbclan:' + SLUG); if (k) signIn(SLUG, k, true); }
+  } catch (e) { msg($('#sout'), 'Couldn\'t load the clans: ' + e.message); }
+})();
+$('#signin').addEventListener('submit', (e) => { e.preventDefault(); const s = $('#cslug').value, k = $('#ckey').value; if (!s || !k.trim()) return msg($('#sout'), 'Pick your clan and paste your key.'); signIn(s, k); });
+$('#ed').addEventListener('input', changed);
+$('#ed').addEventListener('click', (e) => { const k = e.target.dataset && e.target.dataset.add; if (k) { addRow(k); changed(); } });
+$('#emb').addEventListener('change', (e) => {
+  const file = e.target.files[0]; if (!file) return;
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const s = Math.min(img.width, img.height), x = cv.getContext('2d');
+    x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 256, 256);
+    EMB = cv.toDataURL('image/png'); URL.revokeObjectURL(url);
+    if (EMB.length > 270000) { EMB = undefined; return msg($('#eout'), 'That picture is too detailed to save. Try a simpler one.'); }
+    changed();
+  };
+  img.onerror = () => msg($('#eout'), 'That file isn\'t a picture this browser can read.');
+  img.src = url;
+});
+$('#embrm').addEventListener('click', () => { EMB = null; $('#emb').value = ''; changed(); });
+$('#inew').addEventListener('click', () => inviteDo(false));
+$('#ioff').addEventListener('click', () => inviteDo(true));
+$('#kadd').addEventListener('click', () => keys({ do: 'add', label: $('#klabel').value }));
+$('#out').addEventListener('click', () => { store.set('sbclan:' + SLUG, null); location.href = './'; });
+$('#ed').addEventListener('submit', async (e) => {
+  e.preventDefault(); const b = e.submitter || $('#ed button[type=submit]'); b.disabled = true;
+  try {
+    const body = { slug: SLUG, key: KEY, clan: collect() }; if (EMB !== undefined) body.emblem = EMB;
+    const o = await postJ('edit', body);
+    fill(o.clan); msg($('#eout'), '✅ Saved. It\'s live on your clan page.', true);
+  } catch (err) { msg($('#eout'), err.message); }
+  b.disabled = false;
+});
+addEventListener('beforeunload', (e) => { if (DIRTY) { e.preventDefault(); e.returnValue = ''; } });
+</script>
+</body></html>

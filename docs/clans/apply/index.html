@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start or claim a clan · SmallBall Clan HQ</title>
+<meta name="description" content="Apply to put your clan on SmallBall Clan HQ, or claim a forum-era clan to reopen it.">
+<meta property="og:title" content="Start or claim a clan · SmallBall Clan HQ"><meta property="og:description" content="Apply to put your clan on SmallBall Clan HQ, or claim a forum-era clan to reopen it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261202a">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../../club-kit/">Club Kit</a><a href="../../hold-the-hill/">Hold the Hill</a><a href="../../tournaments/">Tournaments</a><a href="../../lore/">SmallBall Lore</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<main class="wrap">
+<section class="hq"><h1>Start or <span>claim a clan</span></h1>
+<p>Tell us about your clan. Slip reads every application and sends the leader a key to build the clan's page. Applications usually get an answer within a day or two.</p></section>
+<form class="form" id="f" novalidate>
+<fieldset><legend>What are you doing?</legend>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="radio" name="kind" value="new" checked style="width:auto"> 🛡️ Starting a new clan</label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="radio" name="kind" value="claim" style="width:auto"> 🏛️ Claiming an old clan from the forum days</label>
+</fieldset>
+<div id="newbits" class="two">
+<label>Clan tag <small>2 to 10 characters, shown in brackets like [XsT]. Upper and lower case are kept as you type them.</small><input name="tag" maxlength="10" autocomplete="off"></label>
+<label>Clan name <small>Optional: the full name, if it has one.</small><input name="name" maxlength="40"></label>
+</div>
+<div id="claimbits" hidden>
+<label>Which clan? <select name="slug" id="slug"><option value="">Loading…</option></select></label>
+</div>
+<div class="two">
+<label>Your name <small>What the clan calls you.</small><input name="leader" maxlength="30" required></label>
+<label>Your Discord username <small>So Slip can send you the leader key.</small><input name="contact" maxlength="40" required></label>
+<label>SmallBall owner ID <small>Optional. The number on your SmallBall profile.</small><input name="owner" inputmode="numeric" maxlength="9"></label>
+<label>Your club IDs <small>Optional, spaces between.</small><input name="clubs" inputmode="numeric" maxlength="80"></label>
+</div>
+<label>How many members so far? <input name="size" maxlength="20"></label>
+<label>About the clan <small>Who you are, what you play for.</small><textarea name="about" maxlength="600"></textarea></label>
+<label id="prooflbl">Anything else? <small>Notes for Slip.</small><textarea name="proof" maxlength="600"></textarea></label>
+<div id="out"></div>
+<div><button class="btn go" type="submit">Send application</button></div>
+</form>
+</main>
+<footer><div class="wrap">Clan HQ is fan-made and unofficial. Clan pages are written by each clan's leaders. · <a href="../../">⚾ SmallBall ToolKits</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a></div></footer>
+<script src="../../clans/clans.js?v=20261202a"></script>
+<script>
+const f = document.getElementById('f'), out = document.getElementById('out'), sel = document.getElementById('slug');
+const want = (new URLSearchParams(location.search).get('claim') || '').toLowerCase();
+function mode() {
+  const claim = f.kind.value === 'claim';
+  document.getElementById('newbits').hidden = claim; document.getElementById('claimbits').hidden = !claim;
+  document.getElementById('prooflbl').firstChild.textContent = claim ? 'Why is it yours? ' : 'Anything else? ';
+  document.getElementById('prooflbl').querySelector('small').textContent = claim ? 'Your old forum name, your old clubs, what you remember. Slip checks it against the forum archive.' : 'Notes for Slip.';
+}
+f.addEventListener('change', (e) => { if (e.target.name === 'kind') mode(); });
+(async () => {
+  try {
+    const h = Object.values(await getJ('index.json')).filter((c) => c.status === 'heritage');
+    sel.replaceChildren(el('option', { value: '', text: h.length ? 'Pick a clan…' : 'No old clans are waiting right now' }), ...h.map((c) => el('option', { value: c.slug, text: '[' + c.tag + '] · ' + (c.since ? 'since ' + c.since : 'classic era') })));
+    if (want && h.some((c) => c.slug === want)) { sel.value = want; f.kind.value = 'claim'; }
+  } catch (e) { sel.replaceChildren(el('option', { value: '', text: 'Couldn\'t load the list' })); }
+  mode();
+})();
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f));
+  if (d.kind === 'claim' && !d.slug) return msg(out, 'Pick the clan you\'re claiming.');
+  if (d.kind === 'new' && String(d.tag).replace(/[^A-Za-z0-9]/g, '').length < 2) return msg(out, 'Your tag needs at least 2 letters or numbers.');
+  if (!d.leader.trim() || !d.contact.trim()) return msg(out, 'Add your name and your Discord username.');
+  const b = f.querySelector('button'); b.disabled = true;
+  try {
+    await postJ('apply', d);
+    f.querySelectorAll('input,textarea,select').forEach((x) => (x.disabled = true));
+    msg(out, '✅ Sent. Slip will look at it and send your leader key on Discord (' + d.contact + ').', true);
+  } catch (err) { msg(out, err.message); b.disabled = false; }
+});
+</script>
+</body></html>

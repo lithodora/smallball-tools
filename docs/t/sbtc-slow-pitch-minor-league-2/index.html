@@ -2,6 +2,7 @@
 <title>SBTC Slow Pitch Minor League · live bracket</title>
 <meta property="og:title" content="SBTC Slow Pitch Minor League · live bracket"><meta property="og:description" content="A SmallBall double-elimination tournament. Sign up, see the bracket, follow every result.">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<link id="fav" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#0E1B33;--panel:#15274a;--edge:#2b4170;--ink:#F4EBD9;--muted:#9fb0cf;--red:#C8102E;--gold:#ffd166;--green:#34d399}
 *{box-sizing:border-box}body{margin:0;background:var(--bg) repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 14px);color:var(--ink);font:15px/1.4 Oswald,system-ui,sans-serif}
@@ -214,6 +215,12 @@ details.pvb[open]>summary{margin-bottom:8px}details.pvb .sec.wb,details.pvb .sec
 @keyframes pls{0%{box-shadow:0 0 0 0 rgba(200,16,46,.75)}70%{box-shadow:0 0 0 7px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
 .vw{display:flex;gap:6px;padding:4px 22px 10px}.vw button{flex:1;max-width:220px;padding:9px 0;border-radius:10px;font:700 14px Oswald,system-ui,sans-serif;background:var(--panel);border:1px solid var(--edge);color:var(--muted);cursor:pointer}
 .vw button.on{background:var(--red);border-color:var(--red);color:#fff}
+.vw button.odt{flex:0 0 auto;padding:9px 12px}.vw button.odt.on{background:var(--gold,#ffd166);border-color:var(--gold,#ffd166);color:#1b1300}
+.odds{margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,209,102,.07);border:1px dashed rgba(255,209,102,.45);font:600 13px system-ui,sans-serif}
+.odds .orow{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px}.col .odds .orow{grid-template-columns:1fr}
+@media(max-width:700px){.odds{font-size:14px;padding:8px 7px}.odds .orow{grid-template-columns:1fr}.odds .ob{padding:9px 10px;white-space:normal}.odds .ok{font-size:12.5px}}.odds .ok{grid-column:1/-1;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.odds .ob{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--edge);color:var(--ink,#fff);text-decoration:none;white-space:nowrap;overflow:hidden}
+.odds a.ob:hover{border-color:var(--gold,#ffd166)}.odds .ob b{color:#ffd166}.odds .otip{font-size:11.5px;opacity:.7;font-weight:500}.odds .on2{font-size:12.5px;opacity:.8}
 .rp{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.rp button{padding:5px 11px;border-radius:999px;font:700 12px Oswald,system-ui,sans-serif;background:var(--panel);border:1px solid var(--edge);color:var(--muted);cursor:pointer}
 .rp button.on{background:var(--gold);color:#1b1300;border-color:var(--gold)}.rp button small{opacity:.75}
 .cols .col.fc,.cols.shrunk .col.fc,.cols.big .col.fc{min-width:44px!important;width:44px!important;max-width:44px!important;flex:0 0 44px!important;justify-content:flex-start;padding:0!important;background:none!important;border:0!important}.col.fc button{writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 7px;border-radius:10px;background:transparent;border:1px dashed var(--edge);color:var(--muted);font:700 12px Oswald,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
@@ -266,7 +273,7 @@ function box(m,full){
   else if(m.open&&!m.live&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">'+esc(x.n)+'</a>'};st+='<br>▶ Start it from either side: '+sl(m.a,m.z)+' · '+sl(m.z,m.a);}
   var ft=m.g?(st?st+' · ':'')+'<a href="https://play.smallball.com/training?watch='+esc(m.g)+'" target="_blank">📺 game '+esc(m.g)+'</a>':st;
   var tag=ji?'<span class="tg j">✨ JUST IN</span>':m.live&&!m.w?'<span class="tg l"><i class="dt"></i>AIRING</span>':'';
-  return '<div id="m-'+esc(m.id)+'" class="m'+(ME&&has(m,ME)?' me':'')+(m.w&&!m.bye?' done':'')+(m.live?' live':m.open?' open':'')+(ji?' just':'')+(m.byeA||m.byeZ?' bye':'')+'"><div class="lab"><span>'+esc(full?(m.l||m.id):(((m.l||m.id).split(' · ')[1])||m.l||m.id))+'</span>'+tag+'</div>'+side(m.a,m.byeA,m,true)+side(m.z,m.byeZ,m,false)+(ft?'<div class="ft">'+ft+'</div>':'')+pills+'</div>';
+  return '<div id="m-'+esc(m.id)+'" class="m'+(ME&&has(m,ME)?' me':'')+(m.w&&!m.bye?' done':'')+(m.live?' live':m.open?' open':'')+(ji?' just':'')+(m.byeA||m.byeZ?' bye':'')+'"><div class="lab"><span>'+esc(full?(m.l||m.id):(((m.l||m.id).split(' · ')[1])||m.l||m.id))+'</span>'+tag+'</div>'+side(m.a,m.byeA,m,true)+side(m.z,m.byeZ,m,false)+(ft?'<div class="ft">'+ft+'</div>':'')+pills+(ODDS?oddsStrip(m):'')+'</div>';
 }
 var OPEN={};
 function cols(list,name,key){
@@ -290,6 +297,20 @@ function cols(list,name,key){
     return '<div'+(key?' id="r-'+key+r+'"':'')+' class="col'+(byes.length?' fold':'')+(past?' past':'')+'"><h3>'+(byes.length&&ms.length?'Play-in games':esc(name(r,ms.length?ms:rs[r])))+'</h3>'+bl+'<div class="ms">'+ms.map(function(m){return box(m)}).join('')+'</div></div>'}).join('');
   return pill+'<div class="cols'+(big?' big':'')+(anyPast?' shrunk':'')+'">'+inner+'</div>';
 }
+// 🎰 Odds mode: the Hill sportsbook's lines on each match card (off to start, remembered in this browser).
+var ODDS=(function(){try{return localStorage.getItem('sbtc_odds')==='1'}catch(e){return false}})(),TBL=null,BLK=null,ODT=0;
+var SLUG=(location.pathname.match(/\/t\/([^\/]+)/)||[])[1]||'';
+function loadOdds(){fetch('../../hill/board.json?t='+Date.now()).then(function(r){return r.json()}).then(function(H){TBL={};(H.tourLines||[]).forEach(function(L){if(L.slug===SLUG)(TBL[L.mid]=TBL[L.mid]||[]).push(L)});BLK=H.betLink||null;render()}).catch(function(){TBL={};render()})}
+function setOdds(on){ODDS=on;try{localStorage.setItem('sbtc_odds',on?'1':'0')}catch(e){}clearInterval(ODT);if(on){loadOdds();ODT=setInterval(loadOdds,120000)}render()}
+function oddsStrip(m){
+  if(m.w||m.v||m.bye)return '';
+  if(!TBL)return '<div class="odds"><span class="on2">🎰 loading odds…</span></div>';
+  var Ls=TBL[m.id];if(!Ls||!Ls.length)return m.open&&m.a&&m.z?'<div class="odds"><span class="on2">🎰 Betting closed for now (a game is in progress)</span></div>':'';
+  var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o)},bl=function(x){var u=BLK?BLK.url+'?usp=pp_url&'+BLK.action+'='+encodeURIComponent(BLK.actionVal)+'&'+BLK.bet+'='+encodeURIComponent(x.lab):'';var nm=esc(x.n.length>26?x.n.slice(0,25)+'…':x.n);return u?'<a class="ob" target="_blank" rel="noopener" href="'+esc(u)+'" title="Bet this on the Master Form">'+nm+' <b>'+fo(x.odds)+'</b></a>':'<span class="ob">'+nm+' <b>'+fo(x.odds)+'</b></span>'};
+  return '<div class="odds">'+Ls.map(function(L){return '<div class="orow"><span class="ok">'+(L.mk==='TLEG'?'🎯 '+esc(L.starter.length>16?L.starter.slice(0,15)+'…':L.starter)+'’s game':'🏆 Match'+(L.note?' · '+esc(L.note):''))+'</span>'+bl(L.side.a)+bl(L.side.z)+'</div>'}).join('')+'<div class="otip">Brawl Bucks from your Hill wallet · tap to bet, or <code>/bet</code> in Discord · no betting on your own match</div></div>';
+}
+if(ODDS){loadOdds();ODT=setInterval(loadOdds,120000)}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-odds]'):null;if(b)setOdds(!ODDS)});
 // ⭐ Mine / 🔴 Live / 🗂️ Full bracket
 var VIEW=(function(){try{return sessionStorage.getItem('sbtc_view')||''}catch(e){return ''}})();
 function viewOf(){if(VIEW)return VIEW;return ME&&!D.done&&D.matches&&D.matches.some(function(m){return has(m,ME)&&!m.w&&!m.v&&!m.bye})?'mine':'full'}
@@ -301,7 +322,7 @@ function nowBar(){
   return '<div class="nb">'+go+(my?'<button type="button" class="me" data-jump="m-'+esc(my.id)+'">⏱ Your match'+(my.dl&&!my.live?' · '+cnt(my.dl):my.live?' · airing':'')+'</button>':'')+
     '<button type="button" class="lv" data-v="live"><i class="dt'+(lv.length?'':' off')+'"></i>'+lv.length+' airing</button><button type="button" data-v="live">⏱ '+op.length+' open</button>'+
     '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(D.champ.n)+'</button>':'')+'</div>'+
-    '<div class="vw" id="vw">'+[['mine','⭐ Mine'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+'</div>';
+    '<div class="vw" id="vw">'+[['mine','⭐ My games'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+(D.done||D.fmt==='scramble'?'':'<button type="button" class="odt'+(ODDS?' on':'')+'" data-odds="1" title="Show the Hill sportsbook odds on every match">🎰 Odds '+(ODDS?'on':'off')+'</button>')+'</div>';
 }
 // Where your open match's winner and loser go next ("WR1M2:L" style links in the bracket data).
 function nextOf(m,take){var k=m.id+':'+take,nx=D.matches.filter(function(x){return (x.fa===k||x.fz===k)&&!x.v})[0];if(!nx)return '';
@@ -428,7 +449,8 @@ function rules(){
   h+='</div>'+(D.prizes?'<p style="margin:12px 2px 0">🎁 <b>Prizes:</b> '+esc(D.prizes)+'</p>':'')+'</details></div>';
   return h;
 }
-function render(){
+var FAV_SP='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%90%A2%3C/text%3E%3C/svg%3E';
+function render(){var fv=document.getElementById('fav');if(fv&&D&&D.pace==='slowpitch'&&fv.getAttribute('href')!==FAV_SP)fv.setAttribute('href',FAV_SP);
   var HOME=/github.io$/.test(location.host)?location.pathname.split('/').slice(0,2).join('/')+'/tournaments/':'https://slipnsliders.github.io/smallball-tools/tournaments/';
   var h=kbar(D.name,D.matches?[['now','Now'],!D.done&&['field','On the field'],['bracket','Bracket'],D.out&&D.out.length&&['standings',D.done?'Standings':'Knocked out'],['clubs','Clubs'],['rules','Rules']]:[['now','How to join'],['clubs','Who’s in'],['rules','Rules'],['bracket','Preview']]);
   h+=leagueBar();

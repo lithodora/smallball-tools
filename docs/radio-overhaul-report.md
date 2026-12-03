@@ -1,4 +1,4 @@
-# SmallBall Radio: dialogue, personality and performance overhaul (Club Kit 1.97.0)
+# SmallBall Radio: dialogue, personality and performance overhaul (Club Kit 1.103.0)
 
 Report for review. Measured numbers say how they were measured; anything not measured is marked **estimate**.
 Test machine: the cloud container (Linux VM, 4 vCPU, headless Chromium 158, **no GPU, no speech voices, no access to
@@ -89,7 +89,7 @@ Commentary storage (default cast, all guests; **estimates** from 0.8 s + 68 ms/c
 |---|---|---|---|---|
 | Standard (tiers 0–1) | 944 | 48 min | ~11 MB | ~102 MB |
 | Expanded (0–2), new setups | 1,854 | 115 min | ~25 MB | ~244 MB |
-| Extensive (0–3), setups before 1.97 | 2,147 | 146 min | ~32 MB | ~250 MB (capped) |
+| Extensive (0–3), setups before 1.103 | 2,147 | 146 min | ~32 MB | ~250 MB (capped) |
 | Complete (+ guests off, lore in both voices) | 2,249 | 162 min | ~36 MB | ~250 MB (capped) |
 
 The setting never limits what's said. The engine pins the level's clips most-needed first up to its budget, keeps
@@ -113,7 +113,7 @@ so they're identical for every format. Details: `kokoro/README.md`.
 | Test | Result |
 |---|---|
 | `tools/radio-dialogue-test.mjs` (new) | all checks pass (loads, verbatim, needs, speakers, ids, target sizes, manifest order) |
-| `tools/chrome-load-test.mjs club-kit/extension` | 1.97.0 loads, no errors or warnings, no page errors |
+| `tools/chrome-load-test.mjs club-kit/extension` | 1.103.0 loads, no errors or warnings, no page errors |
 | `tools/mobile-load-test.mjs` phone + iPad (rebuilt) | no errors on any page |
 | Clip storage harness (engine.js in Chromium) | pass (see above) |
 | `tools/radio-trainer-test.mjs` | 8 of 9; the one miss ("a man stepping into the cage") fails on the old code too in this container (timing) |

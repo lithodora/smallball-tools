@@ -186,7 +186,7 @@ needed, in parallel with generation) and is never skipped for being slow to make
 past its shelf life. Measured: a dynamic line (Mack's intro with the team names) made in one browser session played
 from disk in the next at the moment the radio came on (cold: 20 s to make on the CPU stand-in).
 
-## Pre-recording (1.97.0: tiers from the dialogue library)
+## Pre-recording (1.103.0: tiers from the dialogue library)
 
 `kLines()` in `radio.js` builds the list from the dialogue library (`radio/dialogue/*.js`, see `docs/radio-dialogue.md`):
 every line with no live game details, plus templates whose only blanks can be filled ahead (fielding calls for all
@@ -201,7 +201,7 @@ nine positions; "Ball {n}" and "Strike. {count}." for every count). Each line ha
 
 (Counted from the library with `0.8 s + 68 ms a character` per line; estimates.) **Commentary storage** decides how
 many tiers are kept for good: Standard 0–1, Expanded 0–2 (new setups), Extensive 0–3 (browsers set up before
-1.97.0, which already hold about that much), Complete 0–3 plus switched-off guests and lore in both voices
+1.103.0, which already hold about that much), Complete 0–3 plus switched-off guests and lore in both voices
 (2,249 lines, 162 min). It never limits what the booth says: anything not kept is made when it's needed and kept
 for a while with the live lines.
 
@@ -218,7 +218,7 @@ for a while with the live lines.
 * **A voice change** re-pins the clips for the new voices (essentials first, tier order) and makes what's missing
   without reloading the model when it's running; clips already made for that voice are reused.
 
-### Start-up phases (1.97.0)
+### Start-up phases (1.103.0)
 
 The worker times each phase and reports them with `ready` (`phases`: `probe`, `lib`, `load` (the model read back
 from the Cache API, or downloaded), `voices`, `compile` (the first line), `check` (the garble check), `threads`);
@@ -240,7 +240,7 @@ of the minute; that part can't be skipped while the model is FP32 and loaded fre
 
 * Clips are stored as **Opus at 32 kbit/s** through WebCodecs (`AudioEncoder`/`AudioDecoder`; Chrome/Edge 94+,
   Firefox 130+), checked once with a real round trip; where that isn't available they're stored as 16-bit PCM,
-  deflated (`CompressionStream("deflate-raw")`, lossless) since 1.97.0. See "Storage format" below.
+  deflated (`CompressionStream("deflate-raw")`, lossless) since 1.103.0. See "Storage format" below.
   Measured: 50 pre-recorded lines (85 s of speech) took 340 KB, about 12× smaller than PCM. Decoders return Opus at
   48 kHz; the clip plays at the rate it comes back at.
 * The old cache was one 40 MB LRU shared by everything, about 14 minutes of 16-bit speech: too small for the
@@ -251,7 +251,7 @@ of the minute; that part can't be skipped while the model is FP32 and loaded fre
   partition embedded-frame storage by top-level site; the frame is only embedded on play.smallball.com, so it always
   sees the same storage. Storage is best-effort; if the browser evicts it, the radio notices the missing clips the
   next time the engine starts and records them again while the booth is quiet.
-* **Limits (1.97.0):** `pin` takes the storage level's budget (its estimate × 1.6, at least 8 MB, at most 250 MB),
+* **Limits (1.103.0):** `pin` takes the storage level's budget (its estimate × 1.6, at least 8 MB, at most 250 MB),
   pins the level's clips most-needed first up to it, and a new "keep for good" clip that would go over is stored as
   an ordinary one. Shrinking the level un-pins the rest (they make way first); growing it fills in progressively.
   If the browser refuses a write (quota), the engine drops half the live lines, tries once more, and otherwise
@@ -262,7 +262,7 @@ of the minute; that part can't be skipped while the model is FP32 and loaded fre
 * **Clear Enhanced downloads** (in the Enhanced box, and in the Standard box once set up) deletes both caches and
   both databases, unloads the engine, resets setup and switches Voices to Standard.
 
-## Storage format (measured 1.97.0)
+## Storage format (measured 1.103.0)
 
 Six Kokoro FP32 lines (34 s, 24 kHz mono, am_michael and bm_george), headless Chromium 158 on a Linux VM, WebCodecs
 and CompressionStream; per second of speech:

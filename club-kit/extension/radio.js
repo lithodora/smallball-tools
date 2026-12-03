@@ -215,14 +215,14 @@
     // the League everywhere), the programming categories, and Keep station ready. How often they talk is "air".
     mode: "auto", cats: {}, keep: false,
     bcast: true,     // 1.76: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
-    humor: "classic" };   // 1.97: Booth humor (classic, or comedy: the deadpan routines). Commentary storage: R.cstore
+    humor: "classic" };   // 1.103: Booth humor (classic, or comedy: the deadpan routines). Commentary storage: R.cstore
   const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
   R.cats = Object.assign(Object.fromEntries(CATS.map(([k]) => [k, true])), R.cats && typeof R.cats === "object" ? R.cats : {});
   if (!["auto", "game", "league"].includes(R.mode)) R.mode = "auto";
   if (!["classic", "comedy"].includes(R.humor)) R.humor = "classic";
-  // Commentary storage: Expanded for a new setup; Extensive for a browser set up before 1.97, which already holds about that much
+  // Commentary storage: Expanded for a new setup; Extensive for a browser set up before 1.103, which already holds about that much
   if (!["standard", "expanded", "extensive", "complete"].includes(R.cstore)) R.cstore = R.ksetup && R.ksetup.done ? "extensive" : "expanded";
   if (R.mute) { if (R.vol > 0) R.volBack = R.vol; R.vol = 0; } delete R.mute;   // (a 1.60 test build kept mute separately; mute is volume 0, as in 1.59.4)
   const VOL = () => (!(+R.vol > 0) ? 0 : Math.max(0.05, Math.min(1, +R.vol)));   // 0 is a true mute; otherwise the floor is 5%

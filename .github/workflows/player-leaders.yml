@@ -1,0 +1,54 @@
+# ⭐ Player leaders robot: every 30 minutes, reads the season's finished games from SmallBall and updates
+# docs/players/leaders.json (Player of the game, hits, home runs, RBI, average, pitching…), which the Club
+# Kit's League center and the website read. Needs the repo secret SB_COOKIE (a logged-in SmallBall cookie,
+# the same one Tournament Central uses). Read-only on SmallBall. Commits only that one file, as
+# "Player leaders update", and only when it changed.
+name: Player leaders
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: player-leaders
+  cancel-in-progress: false
+
+jobs:
+  leaders:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # The running season totals (big, never committed) carry over between runs in the Actions cache.
+      - uses: actions/cache/restore@v4
+        with:
+          path: .players-work.json
+          key: players-work-${{ github.run_id }}
+          restore-keys: players-work-
+      - name: Read new games
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
+          node scripts/player-leaders.mjs --max 700 --pause 350
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.players-work.json') != ''
+        with:
+          path: .players-work.json
+          key: players-work-${{ github.run_id }}
+      - name: Commit the leaderboard
+        run: |
+          git add docs/players/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          git commit -q -m "Player leaders update"
+          git status --porcelain | head -5
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1

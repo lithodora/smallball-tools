@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clan HQ admin</title>
+<meta name="description" content="Clan HQ admin."><meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261202a">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall ToolKits</a></div>
+<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../../club-kit/">Club Kit</a><a href="../../hold-the-hill/">Hold the Hill</a><a href="../../tournaments/">Tournaments</a><a href="../../lore/">SmallBall Lore</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<main class="wrap">
+<section class="hq"><h1>Clan HQ <span>admin</span></h1>
+<p>Approve clans, hand out leader keys and manage the heritage spots. For Slip and server admins.</p></section>
+<form class="form" id="login" novalidate>
+<label>Admin key <small>The bot's shared secret (🏆 Tournament → 🤖 Discord bot keys). Kept only until you close this tab.</small><input type="password" id="akey" autocomplete="off"></label>
+<div id="lout"></div><div><button class="btn go" type="submit">Open</button></div>
+</form>
+<div id="panel" hidden>
+<section class="sec" style="padding-top:10px"><h2>Applications</h2><div id="result"></div><div id="apps"></div></section>
+<section class="sec"><h2>Clans</h2><div id="clans"></div></section>
+<section class="sec"><h2>Add a heritage spot</h2><p class="sub">An old clan someone remembers that isn't on the wall yet.</p>
+<form class="form" id="her" novalidate>
+<div class="two"><label>Tag <input name="tag" maxlength="10"></label><label>Since <input name="since" maxlength="12"></label>
+<label>Main color <input type="color" name="c1" value="#3f3f46"></label><label>Trim color <input type="color" name="c2" value="#facc15"></label></div>
+<label>About <textarea name="about" maxlength="600"></textarea></label>
+<div id="hout"></div><div><button class="btn line" type="submit">Add spot</button></div></form></section>
+</div>
+</main>
+<footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../../">⚾ SmallBall ToolKits</a></div></footer>
+<script src="../../clans/clans.js?v=20261202a"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+let AK = ''; try { AK = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { }
+const admin = (o) => postJ('admin', Object.assign({ key: AK }, o));
+function keyResult(app, key, r) {
+  r = r || {};
+  const dm = 'Your clan [' + app.tag + '] is approved on SmallBall Clan HQ! 🛡️\nLeader key: ' + key + (r.invite ? '\nInvite code for your members: ' + r.invite : '') + '\nSign in here: ' + HQ + 'edit/?c=' + app.slug + (r.discord && r.discord.ok ? '\nYour private Discord channel is ready: type /clan code:' + (r.invite || '<invite code>') + ' in the SBTC server to get in.' : '') + '\nKeep the key private: it works like a password. On the edit page you can add members, pick colors, upload an emblem and make keys for co-organizers. Members join from the Club Kit (⚙ → 🛡️ Clan) with the invite code.';
+  const copy = el('button', { type: 'button', class: 'btn sm gold', text: '📋 Copy the DM', onclick: async () => { try { await navigator.clipboard.writeText(dm); copy.textContent = '✅ Copied'; } catch (e) { copy.textContent = 'Select the text and copy it'; } } });
+  $('#result').replaceChildren(el('div', { class: 'box', style: { borderColor: 'var(--gold)' } }, [el('h3', { text: '✅ [' + app.tag + '] is open' }),
+    el('p', { text: 'Send this to ' + (app.contact || app.leader || 'the leader') + ' in a Discord DM. The key is shown only now.' }), el('div', { class: 'keybox', text: key }), r.invite ? el('p', { class: 'note', style: 'margin-top:8px', text: 'Invite code: ' + r.invite }) : '', r.discord ? el('p', { class: 'note', text: r.discord.note.replace(/<#\d+>/, 'the channel').replace(/\*\*/g, '') }) : '',
+    el('textarea', { readonly: true, style: 'width:100%;min-height:120px;margin-top:10px;background:#0b1120;color:var(--ink);border:1px solid var(--edge);border-radius:10px;padding:10px;font:15px Barlow,sans-serif' }, [dm]), el('p', {}, [copy])]));
+  $('#result').scrollIntoView({ behavior: 'smooth' });
+}
+function sure(btn, label, go) { btn.addEventListener('click', () => { if (btn.dataset.armed) return go(); btn.dataset.armed = 1; btn.textContent = 'Sure? ' + label; setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 4000); }); return btn; }
+async function load() {
+  const o = await admin({ do: 'list' });
+  $('#login').hidden = true; $('#panel').hidden = false;
+  const pend = o.apps.filter((a) => a.state === 'pending'), done = o.apps.filter((a) => a.state !== 'pending').slice(0, 15);
+  const dl = (pairs) => el('dl', {}, pairs.filter((p) => p[1]).flatMap((p) => [el('dt', { text: p[0] }), el('dd', { text: p[1] })]));
+  $('#apps').replaceChildren(...(pend.length ? pend.map((a) => el('div', { class: 'app' }, [
+    el('h3', { text: (a.kind === 'claim' ? '🏛️ Claim: [' : '🛡️ New: [') + a.tag + ']' + (a.name && a.name !== a.tag ? ' ' + a.name : '') }),
+    dl([['Leader', a.leader + (a.owner ? ' · owner ' + a.owner : '')], ['Discord', a.contact], ['Size', a.size], ['Clubs', a.clubs], ['About', a.about], [a.kind === 'claim' ? 'Why it\'s theirs' : 'Notes', a.proof], ['Sent', new Date(a.at).toLocaleString()]]),
+    el('div', { class: 'cta', style: { margin: '6px 0 0' } }, [
+      el('button', { type: 'button', class: 'btn sm go', text: '✅ Approve', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'approve', id: a.id }); await load(); keyResult(r.app, r.key, r); } catch (err) { alert(err.message); e.target.disabled = false; } } }),
+      sure(el('button', { type: 'button', class: 'btn sm red', text: '✖️ Reject' }), '✖️ Reject', async () => { try { await admin({ do: 'reject', id: a.id }); load(); } catch (err) { alert(err.message); } })])])) : [el('p', { class: 'empty', text: 'Nothing waiting.' })]),
+    done.length ? el('details', { style: 'margin-top:10px' }, [el('summary', { text: 'Recently decided (' + done.length + ')' })].concat(done.map((a) => el('p', { class: 'note', text: (a.state === 'approved' ? '✅ ' : '✖️ ') + '[' + a.tag + '] ' + a.leader + ' · ' + (a.by || '') + ' · ' + new Date(a.done || a.at).toLocaleDateString() })))) : '');
+  const list = Object.values(o.clans).sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : a.tag.localeCompare(b.tag)));
+  $('#clans').replaceChildren(...list.map((c) => {
+    const lead = el('input', { placeholder: c.status === 'heritage' ? 'New leader\'s name' : 'Leader\'s name (optional)', maxlength: 30, style: 'flex:1 1 160px' });
+    const own = el('input', { placeholder: 'Owner ID', maxlength: 9, inputmode: 'numeric', style: 'flex:0 1 110px' });
+    const feat = el('input', { value: c.featured || '', placeholder: 'Badge (blank = none)', maxlength: 30, style: 'flex:1 1 160px' });
+    const row = el('div', { class: 'app' }, [
+      el('h3', {}, [tagChip(c), ' ', c.name !== c.tag ? c.name : '', el('span', { class: 'pill' + (c.status === 'open' ? ' new' : ' soon'), style: 'margin-left:8px', text: c.status === 'open' ? c.members + ' members' : 'heritage' })]),
+      el('div', { class: 'line', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [lead, own,
+        el('button', { type: 'button', class: 'btn sm line', text: c.status === 'heritage' ? '🔑 Open with this leader' : '🔑 New leader key', onclick: async () => {
+          try { const r = await admin({ do: 'newkey', slug: c.slug, leader: lead.value, owner: own.value }); await load(); keyResult({ tag: c.tag, slug: c.slug, leader: lead.value }, r.key, r); } catch (err) { alert(err.message); } } })]),
+      el('div', { class: 'line', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [feat,
+        el('button', { type: 'button', class: 'btn sm line', text: '⭐ Set badge', onclick: async () => { try { await admin({ do: 'feature', slug: c.slug, label: feat.value }); load(); } catch (err) { alert(err.message); } } }),
+        el('a', { class: 'btn sm line', href: '../clan/?c=' + c.slug, target: '_blank', text: 'View ↗' }),
+        c.status === 'open' ? el('button', { type: 'button', class: 'btn sm line', text: c.dch ? '🏠 Fix Discord channel' : '🏠 Make Discord channel', title: 'A role in the clan color and a private channel under 🛡️ Clans', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'discord', slug: c.slug }); e.target.textContent = r.ok ? '✅ Channel ready' : '⚠️ See note'; if (!r.ok) alert(r.note); } catch (err) { alert(err.message); } e.target.disabled = false; } }) : null,
+        c.status === 'open' ? sure(el('button', { type: 'button', class: 'btn sm red', text: '🏛️ Back to heritage' }), '🏛️ Back to heritage', async () => { await admin({ do: 'heritage', slug: c.slug }); load(); }) : null,
+        sure(el('button', { type: 'button', class: 'btn sm red', text: '🗑️ Remove' }), '🗑️ Remove', async () => { await admin({ do: 'remove', slug: c.slug }); load(); })])]);
+    return row;
+  }));
+}
+$('#login').addEventListener('submit', async (e) => { e.preventDefault(); AK = $('#akey').value.trim(); try { await load(); try { sessionStorage.setItem('sbclan-admin', AK); } catch (x) { } } catch (err) { msg($('#lout'), err.message); } });
+$('#her').addEventListener('submit', async (e) => { e.preventDefault(); const d = Object.fromEntries(new FormData(e.target)); try { await admin(Object.assign({ do: 'heritage' }, d)); e.target.reset(); msg($('#hout'), '✅ Added.', true); load(); } catch (err) { msg($('#hout'), err.message); } });
+if (AK) load().catch(() => { AK = ''; });
+</script>
+</body></html>

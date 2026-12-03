@@ -71,7 +71,7 @@ pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volu
 - Tests: `node tools/game-audio-test.mjs` (Chrome + the stand-in player `tools/game-audio-fixture.html`): 53
   checks, including the four game sound on/muted × Radio on/off combinations.
 
-### SmallBall Radio: the dialogue library and whole conversations (1.97.0)
+### SmallBall Radio: the dialogue library and whole conversations (1.103.0)
 
 - **Words vs engine.** Every scripted line is in `extension/radio/dialogue/*.js`, registered through
   `extension/radio/lib.js` (`SBXR.add` pools, `SBXR.conv` conversations, `SBXR.set` structured blocks). The manifest
