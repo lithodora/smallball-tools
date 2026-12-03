@@ -1661,6 +1661,7 @@
   }
   function kPreDone() {
     const p = K.pre; K.pre = null;
+    try { localStorage.removeItem("sbx-radio-kprep"); } catch (_) {}
     const first = !kSetUp() || (p && p.kind === "setup");
     if (!kSetUp()) { R.ksetup = { done: true, at: Date.now(), tiers: 1 }; rsave(); }
     if (p && p.total) K.note = first ? `Setup is done: ${p.total + p.have} lines are prepared (${CSTORE[cstore()].label} storage). Enhanced voices start by themselves when the radio goes on or you test the booth.` : `${p.explicit ? "The new voice is ready" : "Commentary prepared"}: ${p.total} lines${p.have ? `, ${p.have} reused` : ""}.`;
@@ -1795,7 +1796,14 @@
     while (p.i < p.jobs.length && K.disk.has(p.jobs[p.i].key)) { p.i++; p.n++; }
     const j = p.jobs[p.i];
     if (j && j.tier > 0 && !kSetUp()) kEssentialsDone();
-    if (j) { if (busy && kEst(j.text) > 2500) return; p.i++; p.n++; return kReq(j.key, j.text, j.v, j.sp, "fixed", true); }
+    if (j && busy && kEst(j.text) > 2500) {   // a long line waits for a quiet moment; meanwhile the next short ones go ahead
+      for (let k = p.i + 1, end = Math.min(p.jobs.length, p.i + 200); k < end; k++) {
+        const s = p.jobs[k];
+        if (!K.disk.has(s.key) && kEst(s.text) <= 2500) return kReq(s.key, s.text, s.v, s.sp, "fixed", true);
+      }
+      return;
+    }
+    if (j) { p.i++; p.n++; return kReq(j.key, j.text, j.v, j.sp, "fixed", true); }
     kPreDone();
   }
   function kReq(key, text, voice, speed, keep, quiet) { K.busy = { id: "j" + ++K.seq, key, text, keep, t0: Date.now(), est: kEst(text) }; kSend({ t: "say", id: K.busy.id, key, text, voice, speed, keep, quiet: !!quiet }); }
@@ -1898,15 +1906,23 @@
     if (K.phase === "warmup") return kOnCpu() ? `Starting the voices on the processor (four threads)${so}. This is the slow part: about a minute every time the browser starts the engine.` : `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
     return `Starting the Enhanced voices${so}…`;
   }
+  // Progress counts every line of the storage level that's saved, so it carries on from page to page (each page
+  // starts its own engine on Firefox; what was saved on the last page is never made again).
   function kPreText() {
-    const p = K.pre; if (!p || !p.jobs) return "Checking which lines are already prepared…";
-    const pc = p.total ? Math.min(100, Math.round((p.n / p.total) * 100)) : 0, left = p.made ? (p.genMs / p.made) * Math.max(0, p.total - p.n) : 0;
-    return `${p.kind === "setup" ? "Preparing the booth's commentary" : "Preparing commentary for the new voice"}: ${p.n} of ${p.total}${left ? `, ${mins(left)} left` : ""}.${p.explicit ? "" : " (Only while the booth is quiet.)"}<div class="kbar"><i style="width:${pc}%"></i></div>`;
+    const p = K.pre, last = kPrepLast();
+    if (!p || !p.jobs) return `Checking which lines are already prepared…${last ? ` (${last.ready} of ${last.all} were ready last time)` : ""}`;
+    const all = p.have + p.jobs.length; let ready = p.have; for (const j of p.jobs) if (K.disk.has(j.key)) ready++;
+    kPrepSave(ready, all);
+    const pc = all ? Math.min(100, Math.round((ready / all) * 100)) : 0, left = p.made ? (p.genMs / p.made) * Math.max(0, all - ready) : 0;
+    const what = p.kind === "setup" ? "Preparing the booth's commentary" : p.explicit ? "Preparing commentary for the new voice" : `Preparing the rest of the commentary (${CSTORE[cstore()].label} storage)`;
+    return `${what}: ${ready} of ${all} lines ready${left ? `, ${mins(left)} left` : ""}.${p.explicit ? "" : " It carries on whenever the radio is on, and picks up where it left off on the next page."}<div class="kbar"><i style="width:${pc}%"></i></div>`;
   }
+  const kPrepLast = () => { try { const v = JSON.parse(localStorage.getItem("sbx-radio-kprep") || "null"); return v && v.all && v.ready < v.all ? v : null; } catch (_) { return null; } };
+  const kPrepSave = (ready, all) => { if (K.prepSaved === ready + "/" + all) return; K.prepSaved = ready + "/" + all; try { localStorage.setItem("sbx-radio-kprep", JSON.stringify({ ready, all, at: Date.now() })); } catch (_) {} };
   function kStatus() {
     if (K.st === "failed") return `⚠️ Enhanced voices couldn't start: ${esc(K.err)}. The booth is using the Standard voices. <button class="s-btn" data-act="kretry">Try again</button>`;
     if (K.vPend) return "⏳ Voice changed: preparing its commentary in a moment. Changing a voice means preparing that character's commentary again, which can take several minutes (Mack's is about half of it).";
-    if (K.st === "loading") return `⏳ ${!K.pre ? warm ? "Warming up: saved lines play in the Enhanced voices now; the rest are on the Standard voices until the engine is ready. " : "" : K.pre.kind === "setup" ? "Setting up Enhanced voices. " : "Preparing commentary for the new voice. "}${kPhase()}${K.pre && K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">${K.pre.kind === "setup" ? "Stop setup" : "Stop"}</button>` : ""}`;
+    if (K.st === "loading") return `⏳ ${!K.pre ? warm ? "Warming up: saved lines play in the Enhanced voices now; the rest are on the Standard voices until the engine is ready. " : "" : K.pre.kind === "setup" ? "Setting up Enhanced voices. " : K.pre.explicit ? "Preparing commentary for the new voice. " : ""}${kPhase()}${K.pre && K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">${K.pre.kind === "setup" ? "Stop setup" : "Stop"}</button>` : ""}`;
     if (K.st === "ready") {
       if (K.slow && TTS) return `🐢 ${esc(K.note)} <button class="s-btn" data-act="kretry">Try Enhanced again</button>`;
       const pre = K.pre && K.pre.jobs && (K.pre.explicit || R.on) ? `<br>⏺ ${kPreText()}${K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">Stop</button>` : ""}` : K.pre ? `<br>⏺ ${kPreText()}` : "";
