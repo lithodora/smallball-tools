@@ -1,5 +1,5 @@
 {
-"version": "1.102.0",
+"version": "1.104.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -8,8 +8,8 @@
 },
 {
 "p": "README.txt",
-"h": "fb85ffafe283df874c414b006afa8136859606905d8a0b4eee83bea3baed083a",
-"s": 36155
+"h": "ff507f2ba2cf9b362db669ceb735760f596d08fc144ecfcebe41d13799892ff2",
+"s": 38388
 },
 {
 "p": "alert-icon.png",
@@ -30,6 +30,11 @@
 "p": "bigplayers.js",
 "h": "44d463849286a186012049e67677da74a0f0ea903904d43878eeb73316a1cb80",
 "s": 7958
+},
+{
+"p": "bobble.js",
+"h": "3b769c42dc3258d59c8a39a6b16e63969467f7caf0e14fd1e69cd0c4149d7ba7",
+"s": 7637
 },
 {
 "p": "builder.js",
@@ -68,13 +73,13 @@
 },
 {
 "p": "kit.js",
-"h": "9e8958046338049d3d142f3ab69c865838eac1e015bbb9211b5993f792e64564",
-"s": 1255455
+"h": "ee951c0d10be3190a185611cdde14be78c95511f857e22038961f47a0541bdd6",
+"s": 1256909
 },
 {
 "p": "kokoro/README.md",
-"h": "def858b746ab9076710ce35fe36d8c291aa9b7e5cc8fbb2f4bcf5227bddd4329",
-"s": 25117
+"h": "79ef94a46b1ba3e04c4b07b1ba539f7f848f22e4bb0316c961ec4abea33650ff",
+"s": 29627
 },
 {
 "p": "kokoro/engine.html",
@@ -83,8 +88,8 @@
 },
 {
 "p": "kokoro/engine.js",
-"h": "02c5e17f5b7d60d3099bd7b1ff4ca794342809ef724dd71c1cfc06dfad113647",
-"s": 15943
+"h": "3298f229f902b3738fda7471c8e6cdae887712687d775e8530bb17a1888d9c42",
+"s": 18727
 },
 {
 "p": "kokoro/host.html",
@@ -133,13 +138,13 @@
 },
 {
 "p": "kokoro/worker.js",
-"h": "1d2471f9a396186e275bd004ce2f8220059f591deceef4b1057ca5902d85afbe",
-"s": 14352
+"h": "f8f800d4759a2ea50bd4f6ff4de3b7f0fae3b7955bef4c55caf8d7d340774b6d",
+"s": 15405
 },
 {
 "p": "manifest.json",
-"h": "b9e178527295cf6fd99a0adabe1ea00ab78b7413aea115505edcb86a1f684de5",
-"s": 2457
+"h": "7d7ba53c6da4002da5e748fa52ba5cb83883a834a6f4256b8cb8bae38332275c",
+"s": 3022
 },
 {
 "p": "po3-content.js",
@@ -163,8 +168,83 @@
 },
 {
 "p": "radio.js",
-"h": "1fc6fa37ebbae9c61408a032cfcf1bd9bfc0cc9968dc6b1b8f1849f65b05bb83",
-"s": 250389
+"h": "b9b5293cf3d8e92f36e75feae35317f0249ee52e1a19b9176ae80f8700184e71",
+"s": 246278
+},
+{
+"p": "radio/dialogue/analysis.js",
+"h": "6eacd361d0f8a87c6dba3768a4b3d010d6f53981f499b22fe235679b723c641e",
+"s": 18270
+},
+{
+"p": "radio/dialogue/banter.js",
+"h": "9e8775677a3dc2a5866563c3b444cfe6917f769a44a70eb583aef5429515467b",
+"s": 9703
+},
+{
+"p": "radio/dialogue/booth.js",
+"h": "596e7a0e2afb263b7f3a08526c76393de9cad71fd3f2bc7c1ae4d6533e9e7fe6",
+"s": 2387
+},
+{
+"p": "radio/dialogue/comedy.js",
+"h": "023cdfeeb59e32849c9d8b757f4ea651ac014bdafcff2117d05e00733b1e4238",
+"s": 20785
+},
+{
+"p": "radio/dialogue/guests.js",
+"h": "463891f4d384c58827f179bf2a9ea69b6e15c30d3c42d21f7201df21bd14e0ce",
+"s": 11268
+},
+{
+"p": "radio/dialogue/lore.js",
+"h": "8a1f61dfde547d12d34faa7efe6605ae913b0e2b206a7e88e7b275c777eda145",
+"s": 13589
+},
+{
+"p": "radio/dialogue/network.js",
+"h": "3b3f2bae1f36439b6dceb62d5f2a46d4ad4d11dfad2b95f9840f4baa2e923659",
+"s": 13338
+},
+{
+"p": "radio/dialogue/pbp.js",
+"h": "255dacbe04f54b9ffc1a9cd5723e38976bc06a0683637085f99cb0d72c4628f4",
+"s": 17351
+},
+{
+"p": "radio/dialogue/reactions.js",
+"h": "3f313def380594a185e7c91303f5f889c89fab210089a07d345352ee9367db4e",
+"s": 11811
+},
+{
+"p": "radio/dialogue/responses.js",
+"h": "dffe27e1e6d3d044457c38530f89c77dd458026a1a20ef0d9d1bd1a30e5c6680",
+"s": 3333
+},
+{
+"p": "radio/dialogue/situational.js",
+"h": "ce584395507d02d50ec4c310a0faab9b788bdaa7b46669eefe37da58576e8687",
+"s": 7788
+},
+{
+"p": "radio/dialogue/stories.js",
+"h": "06358118889517cef3561809318e55e6416434d5fc66e985574d75ab2a4cf163",
+"s": 4696
+},
+{
+"p": "radio/dialogue/synthia.js",
+"h": "5970576c0de5e218c980026491cdb06ec24ab05c9ef3bfd1c377de5fc27cb04f",
+"s": 4792
+},
+{
+"p": "radio/dialogue/trivia.js",
+"h": "a778c68ba45a250f2e0408ce9fa2a690d6f68c0c641519670581da3c1c21d0db",
+"s": 2874
+},
+{
+"p": "radio/lib.js",
+"h": "15af38e5b342dd833a7fbfc73a66cda80cc45b11e54e748615074a4040f88a8f",
+"s": 3372
 },
 {
 "p": "rotate.js",

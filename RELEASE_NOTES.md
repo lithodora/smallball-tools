@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.102.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.102.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.102.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.104.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.104.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.104.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,64 +13,12 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- Nothing yet.
+
+## December 3, 2026 · Club Kit 1.104.1
 - 📻 **Radio names:** the booth leaves out a number in front of a player's name and anything in brackets after it, so "5 Jeremy Daniels (L)" is called Jeremy Daniels, not "L". (Club Kit 1.104.1)
 - 🎈 **Bobble heads (just for fun):** a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head. It only changes what you see on your screen; the game plays exactly the same. Off to start: turn it on in ⚙ → 📰 Games & box scores → Bobble heads, then press 🎈 (computer only). (Club Kit 1.104.0)
 - 📻 **A smarter, funnier SmallBall Radio booth:** many more ways to call every kind of play, and Dewey and the guests talk real baseball about what's on screen (the count, the runners, lefty against lefty, the ballpark's fences). Replies only come after the line they answer (no more "Gary, they pay you for this" when Gary never spoke), and the booth remembers what it said across games and pages. New **Booth humor** setting: Classic, or Comedy for deadpan routines set off by what really happens on the field. With **Enhanced voices** the broadcast starts at once after setup (saved lines play while the voices load), setup is usable after the first few minutes, and a new **Commentary storage** setting (Standard, Expanded, Extensive, Complete) picks how much prepared commentary is kept on your computer; every line stays available whichever you pick. Slip's lore, the stories and the trivia are unchanged. (Club Kit 1.103.0)
-
-- Clan HQ pages now pick up website updates right away instead of showing an older copy for up to 10 minutes.
-- Clan pages: 📜 All-time rosters are live for 32 clans (434 owners), from a fresh scan of every club name. Owner names only.
-- Clan pages: the roster and all-time roster now show only SmallBall owner names (no owner numbers or team names).
-- Clan HQ: the SmallBall Syndicate page now says "Formerly TkO" and tells the TkO story, from Jwizz's 2003 clubs to the 2026 rename.
-- 🛡️ **TkO is now the SmallBall Syndicate [SBS]** on Clan HQ (Jwizz's clan), in purple and gold pinstripes. Shows up once the Discord bot (`worker.js`) is pasted.
-
-- 🏛️ **20 more old clans on Clan HQ**, found by scanning every club name on SmallBall for clan tags: aSi, aSBa, CoC, ASC, SaM, UcA, PVTM, BYSB, DnDaM, KD, AoA, DtW, MOB (likely the Chicago Mob), DmI, WnL, TsP, GsM, SHG, JMM and KCMB. Each is ready to claim, and the Club Kit's claim card offers them to owners whose clubs carry the tag. Shows up once the Discord bot (`worker.js`) is pasted.
-
-- 🏛️ **More heritage clans on Clan HQ:** SBD (the SB Devils, 133 clubs since 2003), JBO, RIP, TsT, TkO, DaM and THC join the wall, found by searching every club name for clan tags. AcA, )TUS( and PvT get their club counts. Shows up once the Discord bot (`worker.js`) is pasted.
-
-- 🏠 **Private clan channels in the SBTC Discord:** every approved clan gets its own role and private channel under 🛡️ Clans. Clanmates get in with `/clan code:<invite code>` (the same code that joins the clan in the Club Kit). Needs the Discord bot (`worker.js`) pasted into Cloudflare and the bot allowed to Manage Roles and Manage Channels.
-
-- 🌙 **Hold the Hill 3.71:** the open-mound clock keeps running overnight. Title shots open to the next spot on schedule, day or night.
-
-- 🖼️ **Favicons:** every website page has its own tab icon: 🥊 Hold the Hill and the Brawl, 🏆 tournaments and bracket pages (🐢 for Slow Pitch, ⛳ for the Scramble), 🧢 Club Kit, 📺 Multiview, 📜 Lore, 🏦 Prize Vault, 🎨 Logo Maker, 🏟️ Skins, and ⚾ for the rest.
-
-- 🏷️ **Club names follow SmallBall:** rename your club on SmallBall and the Hill (hourly, Hold the Hill 3.70) and tournament brackets (Tournament script 3.08) pick up the new name by themselves.
-
-- ⭐ **Tournament script 3.07:** every bracket page and post shows whole-star levels, including brackets drawn before the change (a 7.2 shows as 8★, like SmallBall).
-
-- ⭐ **Tournament script 3.06:** stars pulled from SmallBall are now whole-star levels, the same number SmallBall shows on your club (a 4.3 average is a 5★ club, like SmallBall rounds it). Brackets, posts and the Major/Minor routing all use that number.
-
-- 🏆 **Hold the Hill 3.69:** tournament bets pay out within about 5 minutes of a result (it was hourly).
-
-- 🎰 **Tournament script 3.05:** Slow Pitch posts in Discord now carry the odds. When a match opens you see the match and game odds. After game 1 you see the new match odds and the other game's line. With the result you see the closing odds, whether the underdog or the favorite cashed, and who won each game for game bets. The 🎰 Odds boxes on bracket pages also stack neatly on phones.
-
-- **Tournament script 3.04:** the bracket page's ⭐ Mine button is now ⭐ My games.
-
-- 🎰 **Tournament script 3.03 · Odds mode:** bracket pages have a 🎰 Odds button beside Mine · Live · Full bracket. Turn it on to see the sportsbook odds (the match plus each club's game) on every match card, and tap one to bet. It's off to start, and each browser remembers your choice.
-
-- 🏆 **Hold the Hill 3.68:** in Slow Pitch you can bet each club's game on its own, as well as the whole match. After game 1, the match odds re-price from the score and stay open until game 2 is found. (Tournament script 3.02 keeps each game's score on the bracket data so those bets settle.)
-
-- 🏆 **Hold the Hill 3.67 · tournament betting:** bet Brawl Bucks on SBTC tournament matches. Odds come from SmallBall stars, and betting on a match closes when one of its games is found. No betting on your own match. Use `/bet` or the Master Form; it's paid from and into your Hill wallet. The lines are on the 🎰 Sportsbook tab.
-
-- 🎟️ **Hold the Hill 3.66:** the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, the odds, the stake and what it pays, with a bettor search) and the latest winners. `/me` in Discord lists your own open bets.
-- Nothing yet.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 ## December 2, 2026 (6) · Club Kit 1.102.0
 - 📈 **Stat trends on every club's page.** Batting average, OPS, runs and home runs a game, runs allowed, strikeouts and walks per 9, and errors: the last 10 games against the 10 before, the season with the club's rank among clubs at its star rating, a line of the whole season, and past seasons once this one ends. (Club Kit 1.102.0)
@@ -107,6 +55,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 1, 2026 (61) · Club Kit 1.100.5
 - 📍 **Keep Everyone at Position:** a new switch in the trainer's ⚙️ Options. When your men run out of TP, everyone on a field spot stays where he is instead of walking to the rest area, like ⚾ Keep Player at Pitcher does for the mound. (Club Kit 1.100.5)
+- Clan HQ pages now pick up website updates right away instead of showing an older copy for up to 10 minutes.
+- Clan pages: 📜 All-time rosters are live for 32 clans (434 owners), from a fresh scan of every club name. Owner names only.
+- Clan pages: the roster and all-time roster now show only SmallBall owner names (no owner numbers or team names).
+- Clan HQ: the SmallBall Syndicate page now says "Formerly TkO" and tells the TkO story, from Jwizz's 2003 clubs to the 2026 rename.
+- 🛡️ **TkO is now the SmallBall Syndicate [SBS]** on Clan HQ (Jwizz's clan), in purple and gold pinstripes. Shows up once the Discord bot (`worker.js`) is pasted.
+- 🏛️ **20 more old clans on Clan HQ**, found by scanning every club name on SmallBall for clan tags: aSi, aSBa, CoC, ASC, SaM, UcA, PVTM, BYSB, DnDaM, KD, AoA, DtW, MOB (likely the Chicago Mob), DmI, WnL, TsP, GsM, SHG, JMM and KCMB. Each is ready to claim, and the Club Kit's claim card offers them to owners whose clubs carry the tag. Shows up once the Discord bot (`worker.js`) is pasted.
 
 ## December 1, 2026 (60) · Club Kit 1.100.4
 - ⚙️ **Options menu fixed:** in the trainer, the ⚙️ Options menu (next to Fun mode) now opens on top of everything instead of hiding behind the trainer. (Club Kit 1.100.4)
@@ -123,6 +77,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 1, 2026 (56) · Club Kit 1.100.0
 - 🧢 **New trainer drills (computer, phone and iPad):** 👟 **Cleats Off** stops running reps so your TP goes into catching and throwing. 🧢 **Catch drill → ⚾ Around the horn** keeps both catch balls going around the infield men you pick, with a REPS choice (Both, 💪 Arm only, 🧤 Glove only) and ↺ Reset the horn. Find them under 🏋️ Drill in the trainer toolbar. (Club Kit 1.100.0)
+- 🏛️ **More heritage clans on Clan HQ:** SBD (the SB Devils, 133 clubs since 2003), JBO, RIP, TsT, TkO, DaM and THC join the wall, found by searching every club name for clan tags. AcA, )TUS( and PvT get their club counts. Shows up once the Discord bot (`worker.js`) is pasted.
 
 ## December 1, 2026 · Club Kit 1.99.12
 - 🎨 **Phones and iPads: Train is blue, Play is green** on the team bar, the same colors as on the computer kit's club cards. (Club Kit 1.99.12)
@@ -130,12 +85,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📡 **Phones: hide the mini SmallCast's panels.** Tap ✕ beside the rotating panels to hide them (your phone remembers); 🔄 Show panels brings them back. (Club Kit 1.99.11)
 ## December 1, 2026 · Club Kit 1.99.10
 - 📱 **Phones and iPads: Train and Play stand out.** On the team bar, 🏋️ Train is green and ▶️ Play is orange, so they're easy to hit. (Club Kit 1.99.10)
+- 🏠 **Private clan channels in the SBTC Discord:** every approved clan gets its own role and private channel under 🛡️ Clans. Clanmates get in with `/clan code:<invite code>` (the same code that joins the clan in the Club Kit). Needs the Discord bot (`worker.js`) pasted into Cloudflare and the bot allowed to Manage Roles and Manage Channels.
 ## December 1, 2026 · Club Kit 1.99.9
 - 🛡️ **Clans in the Club Kit.** ⚙ Settings → 🛡️ Clan: paste your clan's invite code and all of your clubs join your clan page on Clan HQ by themselves. Untick any club you want left out (retired clubs start unticked). New clubs join about once a day. (Computer, phone and iPad.)
 - 🛡️ **Clan HQ** (new website page, `clans/`): every clan gets its own page with roster, colors, emblem, history and its own sections. Start a clan or claim one of the forum-era clans (No-LiMiT-, AcA, )TUS(, KSI, PVT, SB Devils) to reopen it. Slip approves, and the leader gets a key to edit the page and hand out organizer keys. XsT is open as the Clan of choice. Clan leaders now make an invite code on their edit page and can hide any member's club with a tick box.
 
 ## December 1, 2026 · Club Kit 1.99.8
 - ↕ **Taller SmallCast wings.** The wings can now run down over the game player's size and speed buttons (both are in the wing toolbar now), so wing height goes all the way, up to 3× the player. (Club Kit 1.99.8)
+- 🌙 **Hold the Hill 3.71:** the open-mound clock keeps running overnight. Title shots open to the next spot on schedule, day or night.
+- 🖼️ **Favicons:** every website page has its own tab icon: 🥊 Hold the Hill and the Brawl, 🏆 tournaments and bracket pages (🐢 for Slow Pitch, ⛳ for the Scramble), 🧢 Club Kit, 📺 Multiview, 📜 Lore, 🏦 Prize Vault, 🎨 Logo Maker, 🏟️ Skins, and ⚾ for the rest.
 
 ## December 1, 2026 · Club Kit 1.99.7
 - 🎯 **ProLeague status on every team page.** A bold, colored line in the header says whether the club goes up if the season ended now, how many good-match wins it's short, or that it needs 5★, with its good-match record and BigLeague rank. (Club Kit 1.99.7)
@@ -151,33 +109,43 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## December 1, 2026 · Club Kit 1.99.3
 - 🔧 **SmallCast wings no longer cover the player-size buttons** (S · M · L · XL) or other buttons on the game player. A wing you made taller now stops just above them. (Club Kit 1.99.3)
+- 🏷️ **Club names follow SmallBall:** rename your club on SmallBall and the Hill (hourly, Hold the Hill 3.70) and tournament brackets (Tournament script 3.08) pick up the new name by themselves.
+- ⭐ **Tournament script 3.07:** every bracket page and post shows whole-star levels, including brackets drawn before the change (a 7.2 shows as 8★, like SmallBall).
 
 ## December 1, 2026 · Club Kit 1.99.2
 - 🧢 **Up to 12 clubs on the tab bar.** Pick up to 12 clubs in ⚙ → My clubs and the tab bar stacks them in rows of up to 6, with the gear staying top right. (Club Kit 1.99.2)
 
 ## December 1, 2026 · Club Kit 1.99.1
 - 📱 **Phones and iPads: the team bar on the game page** is full width again, right under SmallBall's header, and stays at the top as you scroll (it had shrunk to a sliver floating at the top). (Club Kit 1.99.1)
+- ⭐ **Tournament script 3.06:** stars pulled from SmallBall are now whole-star levels, the same number SmallBall shows on your club (a 4.3 average is a 5★ club, like SmallBall rounds it). Brackets, posts and the Major/Minor routing all use that number.
 ## December 1, 2026 · Club Kit 1.99.0
 - 🎨 **Modern finish on the game's players** (computer): smooth shading, a soft rim of light and a crisp edge so they stand off the grass, a touch more contrast. Same art, colors and moves. (Club Kit 1.99.0)
+- 🏆 **Hold the Hill 3.69:** tournament bets pay out within about 5 minutes of a result (it was hourly).
+- 🎰 **Tournament script 3.05:** Slow Pitch posts in Discord now carry the odds. When a match opens you see the match and game odds. After game 1 you see the new match odds and the other game's line. With the result you see the closing odds, whether the underdog or the favorite cashed, and who won each game for game bets. The 🎰 Odds boxes on bracket pages also stack neatly on phones.
 
 ## December 1, 2026 · Club Kit 1.98.1
 - 🔄 **Phones: the mini SmallCast's panels.** Under the score, the big SmallCast's panels take turns: 📰 Scores, 📊 Standings, ⚔️ Rivals, 🧢 Clubs, ⛰️ Hill and 🏆 Tourneys. They change every 15 seconds; tap ‹ › or a dot to flip, and the one you pick stays for a minute. The live games button now sits above the mini SmallCast. (Club Kit 1.98.1)
+- **Tournament script 3.04:** the bracket page's ⭐ Mine button is now ⭐ My games.
 ## December 1, 2026 · Club Kit 1.98.0
 - 🔍 **XL players and ✨ smooth players in the game** (computer): an XL button after SmallBall's S · M · L player sizes, and at L and XL the players get rounded edges instead of blocky steps. Same art, colors and moves. (Club Kit 1.98.0)
+- 🎰 **Tournament script 3.03 · Odds mode:** bracket pages have a 🎰 Odds button beside Mine · Live · Full bracket. Turn it on to see the sportsbook odds (the match plus each club's game) on every match card, and tap one to bet. It's off to start, and each browser remembers your choice.
 
 ## December 1, 2026 · Club Kit 1.97.3
 - 🛡️ **Phones and iPads: no more "Script error" box over the game.** SmallBall shows a red "Something went wrong while rendering" box if anything on the page hiccups while its game player starts up; on phones and iPads an add-on hiccup shows there as just "Script error." The kit now hides that box the moment it appears, so the game stays in view. (Club Kit 1.97.3)
 ## December 1, 2026 · Club Kit 1.97.2
 - 📡 **Phones, watching a game: mini SmallCast.** A card above the player, where the live ticker goes: the score, inning, outs and count, who's at bat and how his day is going, the pitch count and speed, and the last play (big plays light up). **▾ More** adds the line score, the last few plays and how both clubs came in. No spoilers: it only shows what the player has shown. (Club Kit 1.97.2)
 - 💬 **Phones: game chat and Community chat below the game** (switch between ⚾ Game and 🌐 Community), so they no longer cover the field. **🎈 On field** brings the bubbles back on the field too. (Club Kit 1.97.2)
+- 🏆 **Hold the Hill 3.68:** in Slow Pitch you can bet each club's game on its own, as well as the whole match. After game 1, the match odds re-price from the score and stay open until game 2 is found. (Tournament script 3.02 keeps each game's score on the bracket data so those bets settle.)
 ## December 1, 2026 · Club Kit 1.97.1
 - 🎬 **Moving players in your Squad and on player cards:** every SmallBall player sprite plays the matching in-game move in the man's colors (the pose his owner picked). (Club Kit 1.97.1)
+- 🏆 **Hold the Hill 3.67 · tournament betting:** bet Brawl Bucks on SBTC tournament matches. Odds come from SmallBall stars, and betting on a match closes when one of its games is found. No betting on your own match. Use `/bet` or the Master Form; it's paid from and into your Hill wallet. The lines are on the 🎰 Sportsbook tab.
 
 ## December 1, 2026 · Club Kit 1.97.0
 - 🎬 **Moving players on the Player leaders board:** each leader plays SmallBall's own in-game animation in his club's colors (swing, pitch, slide, leaping catch, tip of the cap), only while on screen. (Club Kit 1.97.0)
 
 ## December 1, 2026 · Club Kit 1.96.2
 - 🧢 **Phones: Switch club works in the trainer.** Tap **#ID ▾** (or, in 🎯 Focus mode, your club's name ▾ at the top) and a list of your clubs opens; tap one to open its trainer. (Club Kit 1.96.2)
+- 🎟️ **Hold the Hill 3.66:** the leaderboard's 🎰 Sportsbook tab lists every open bet (who, the bet, the odds, the stake and what it pays, with a bettor search) and the latest winners. `/me` in Discord lists your own open bets.
 ## December 1, 2026 (55) · Club Kit 1.96.1
 - ⏳ **Season countdown on every page:** the trainer, the game page and the Team Explorer show it in their top bar too; when the game page hides its header, a small pill sits at the top left. (Club Kit 1.96.1)
 
