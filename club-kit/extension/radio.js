@@ -214,12 +214,16 @@
     // 1.60 (the network): what's on (auto = follow what you're doing, game = Game Day play-by-play only, league = Around
     // the League everywhere), the programming categories, and Keep station ready. How often they talk is "air".
     mode: "auto", cats: {}, keep: false,
-    bcast: true };   // 1.76: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
+    bcast: true,     // 1.76: Broadcast sound (levelling, EQ and compression on the Enhanced voices)
+    humor: "classic" };   // 1.103: Booth humor (classic, or comedy: the deadpan routines). Commentary storage: R.cstore
   const CATS = [["game", "Game commentary"], ["training", "Training commentary"], ["live", "Live scores"], ["finals", "Final scores"], ["tourney", "Tournament news"], ["hill", "Hill updates"], ["standings", "League standings"], ["club", "Your clubs' news"], ["events", "Upcoming events"], ["talk", "Announcer conversation"]];
   let R; try { R = Object.assign({}, RDEF, JSON.parse(localStorage.getItem(RKEY) || "{}")); } catch (_) { R = Object.assign({}, RDEF); }
   R.guests = Object.assign({}, RDEF.guests, R.guests || {});
   R.cats = Object.assign(Object.fromEntries(CATS.map(([k]) => [k, true])), R.cats && typeof R.cats === "object" ? R.cats : {});
   if (!["auto", "game", "league"].includes(R.mode)) R.mode = "auto";
+  if (!["classic", "comedy"].includes(R.humor)) R.humor = "classic";
+  // Commentary storage: Expanded for a new setup; Extensive for a browser set up before 1.103, which already holds about that much
+  if (!["standard", "expanded", "extensive", "complete"].includes(R.cstore)) R.cstore = R.ksetup && R.ksetup.done ? "extensive" : "expanded";
   if (R.mute) { if (R.vol > 0) R.volBack = R.vol; R.vol = 0; } delete R.mute;   // (a 1.60 test build kept mute separately; mute is volume 0, as in 1.59.4)
   const VOL = () => (!(+R.vol > 0) ? 0 : Math.max(0.05, Math.min(1, +R.vol)));   // 0 is a true mute; otherwise the floor is 5%
   // 🔊 SmallBall Audio (game-audio.js) lowers the game while a line is actually playing, if it's on and set to.
@@ -256,8 +260,15 @@
   const TTS = typeof speechSynthesis !== "undefined";
   const pick = (a) => a[Math.floor(Math.random() * a.length)];
   const lastPick = {};
-  function pickFresh(cat, a) { if (a.length < 2) return a[0]; const seen = lastPick[cat] || (lastPick[cat] = []), keep = Math.min(a.length - 1, Math.max(1, Math.floor(a.length * 0.7))); let s, n = 0; do { s = pick(a); } while (seen.includes(s) && ++n < 12); seen.push(s); while (seen.length > keep) seen.shift(); return s; }
-  const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : ""));
+  function pickFresh(cat, a) {
+    if (!a || a.length < 2) return a ? a[0] : undefined;
+    const seen = lastPick[cat] || (lastPick[cat] = []), keep = Math.min(a.length - 1, Math.max(1, Math.floor(a.length * 0.7)));
+    let c = a.filter((s) => !seen.includes(s)); if (!c.length) c = a;
+    // library lines: the less recently heard half (in this browser, across games and pages) comes first
+    try { const h = c.map((s) => [s, typeof s === "string" ? heardAt(idOf(s)) : 0]); if (h.some((x) => x[1])) c = h.sort((x, y) => x[1] - y[1]).slice(0, Math.max(1, Math.ceil(h.length / 2))).map((x) => x[0]); } catch (_) {}
+    const s = pick(c); seen.push(s); while (seen.length > keep) seen.shift(); return s;
+  }
+  const fill = (s, o) => { const r = String(s).replace(/\{(\w+)\}/g, (_, k) => (o[k] != null ? o[k] : "")); try { if (r !== s) { const e = LIB.byText.get(s); if (e) { RENDER.set(normT(r), e.id); if (RENDER.size > 400) RENDER.delete(RENDER.keys().next().value); } } } catch (_) {} return r; };
   const say1 = (n) => ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"][n] || String(n);
   const capF = (s) => s.replace(/^./, (c) => c.toUpperCase());
   const ord = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || n + "th";
@@ -274,6 +285,11 @@
     if ((m = /^—\s*end of (top|bottom) (\d+)\s*—$/i.exec(t))) return { k: "end", half: m[1].toLowerCase(), inn: +m[2] };
     if ((m = /put up (\d+) in the (top|bottom) of the (\d+)/i.exec(t))) return { k: "bigfirst", runs: +m[1], first };
     if (/double play/i.test(t)) return { k: "dp", t, first };
+    // (checked in SmallBall's game player: "Name homers (2 runs)", "E — Name throws it away", "Name picked off 2")
+    if ((m = /^(?:(\d+)\s+)?(.+?)\s+homers\b(?:\s*\((\d+)\s+runs?\))?/i.exec(t))) return { k: "hr", name: nmClean(m[2]), what: "homers", scored: +(m[3] || 1), num: +(m[1] || 0), first };
+    if ((m = /^E\s+—\s+(?:(.+?)\s+(throws it away|pulled off the bag)|(.+))$/i.exec(t))) return { k: "miscue", f: m[1] ? nmClean(m[1]) : "", how: (m[2] || m[3] || "").toLowerCase(), t, first };
+    if ((m = /^(?:(\d+)\s+)?(.+?)\s+picked off\s*(\d)?/i.exec(t)) && !/:/.test(t)) return { k: "pickoff", name: nmClean(m[2]), base: ["", "first", "second", "third"][+(m[3] || 0)] || "", first };
+    if (/\b(does|do) not count\b/i.test(t)) return { k: "nocount", t };
     if (first && (m = /^(\d+)\s+(.+?)\s+—\s+(.+)$/.exec(t))) return { k: "milestone", name: nmClean(m[2]), what: m[3], t };
     if ((m = /^(.+?):\s*(forced at|out at|thrown out at|caught stealing|steals|picked off)\s*(\w+)?/i.exec(t)) && !/^\d+\s/.test(t)) return { k: "runner", name: nmClean(m[1]), what: m[2].toLowerCase(), base: (m[3] || "").toLowerCase(), first };
     if ((m = /^(?:(\d+)\s+)?([^:—]+?):\s*(.+?)(?:,\s*(\d+)\s+scored)?$/i.exec(t))) {
@@ -287,7 +303,7 @@
     }
     if ((m = /^(1B|2B|3B|SS|LF|CF|RF|P|C)\s+—\s+(.+)$/.exec(t))) {
       const how = m[2].toLowerCase();
-      return { k: "out", pos: m[1], how: /fly/.test(how) ? "fly" : /line/.test(how) ? "line" : /ground/.test(how) ? "ground" : /pop/.test(how) ? "pop" : how, raw: m[2], first };
+      return { k: "out", pos: m[1], how: /fly/.test(how) ? "fly" : /line/.test(how) ? "line" : /ground/.test(how) ? "ground" : /pop/.test(how) ? "pop" : how, raw: m[2].replace(/,\s*\d+\s+scored.*$/i, ""), scored: +((/,\s*(\d+)\s+scored/i.exec(m[2]) || [])[1] || 0), first };
     }
     if (/^foul/i.test(t)) return { k: "foul" };
     if (/off the bag|error|bobble|drops|boot/i.test(t)) return { k: "miscue", t, first };
@@ -295,229 +311,120 @@
     return { k: first ? "milestone" : "raw", t, first };
   }
 
-  // ---- What the booth says ----
-  const L_PBP = {
-    "1b": ["Base hit, {n}.", "{n} pokes one through. Single.", "{n} finds a hole, and he's aboard.", "Bouncer up the middle, base hit for {n}."],
-    "2b": ["Into the gap! {n} into second with a double.", "Off the wall! Stand-up double for {n}.", "Two-bagger for {n}!", "Down the line, fair ball! {n} cruises into second."],
-    "3b": ["He's going for three... and he's in! Triple, {n}!", "Triple! {n} is flying around the bases!", "Rattling around the corner, {n} into third standing up!"],
-    hr: ["Gone! {n} with a home run!", "Way back... and outta here! {n}!", "Get up, baseball... it's gone! Home run, {n}!"],
-    k: ["{n} strikes out.", "Struck him out! {n} goes down swinging.", "Strike three, and {n} sits down."],
-    kc: ["{n} caught looking.", "Called strike three on {n}. He's not happy about it.", "Paint! {n} watches strike three go by."],
-    bb: ["{n} draws a walk.", "Ball four. {n} takes his base.", "{n} works the walk."],
-    hbp: ["Oh, it got him! {n} takes his base, and maybe some ice."],
-    fly: ["Caught in {p}. Out.", "And it's caught. One more out.", "Settles under it in {p}. Out."],
-    line: ["Lined right at {pn}. Out.", "Snared by {pn}!", "Right at {pn}. Out."],
-    ground: ["Grounder to {pn}, throw on time. Out.", "Chopper to {pn}, and he's out.", "{pn} handles it. Out."],
-    pop: ["Popped up. {pn} squeezes it.", "Infield pop, {pn} has it. Out."],
-    out: ["{raw}, {pn}."],
-    foul: ["Fouled away.", "Foul ball.", "Fouled back."],
-    runner: ["{n}, {what} {base}."],
-    miscue: ["Oh! The throw pulls him off the bag! Everybody's safe!", "And it's mishandled! Runners are moving!"],
-    dp: ["Double play! Two outs on one swing!", "Around the horn, double play!"],
-    milestone: ["Mark it down, folks: {t}. That's a first!"],
-    contact: ["Swung on, and hit...", "Here's the swing... and contact!", "There's a drive...", "Swung on..."],
+  // ---- What the booth says: the dialogue library (radio/lib.js and radio/dialogue/*.js) ----
+  // Every word the booth says from a script lives in the library, one file per kind of talk; this engine only decides
+  // when to say what. Each line and conversation has a stable id, and the booth remembers when each was last heard (in
+  // this browser, across games and pages), so the least recently heard comes up first and comedy routines don't repeat.
+  const SBXR = globalThis.SBXR || {};
+  const LIB = SBXR.LIB || { pools: {}, convs: {}, data: {}, byText: new Map(), problems: [] }, LD = LIB.data;
+  if (!SBXR.LIB) console.warn("SmallBall Radio: the dialogue library didn't load");
+  const pool = (cat) => LIB.pools[cat] || [];
+  const texts = (cat) => pool(cat).map((e) => e.t);
+  const GUESTS = LD.guests || {};
+  const LORE = LD.lore || [], STORIES = LD.stories || [], TRIVIA = LD.trivia || [];
+  const SYN = Object.assign({ intro: [], hello: [], report: [], out: [], react: [], cameo: [] }, LD.synthia || {});
+  const NETL = LD.net || {}, REACT = LD.react || {}, PARKS = LD.park || {}, PARKD = LD.parkDims || {}, NOTES = LD.notes || {};
+  const TEST_LINES = LD.test || [];
+  // Who says a line when the library doesn't name him: Mack calls the game, Dewey does the rest.
+  const DEFWHO = (cat) => (/^(pbp|needle|resp\.|analysis\.p|trivia\.open|net\.|stretch\.open|cage\.)/.test(cat) ? "p" : "c");
+  const whoOf = (e) => e.who || DEFWHO(e.cat || "");
+  // ---- 🗂️ Memory: when each line was last heard (sbx-radio-hist-v1: { id: [when, times] }) ----
+  const HISTK = "sbx-radio-hist-v1", HIST_MAX = 3000, HIST_DAYS = 30;
+  let HIST = {}; try { HIST = JSON.parse(localStorage.getItem(HISTK) || "{}") || {}; } catch (_) { HIST = {}; }
+  let histT = 0;
+  function histSave() {
+    histT = 0;
+    let disk = {}; try { disk = JSON.parse(localStorage.getItem(HISTK) || "{}") || {}; } catch (_) {}
+    for (const [k, v] of Object.entries(disk)) if (!HIST[k] || HIST[k][0] < v[0]) HIST[k] = v;   // another tab's memory too
+    const cut = Date.now() - HIST_DAYS * 864e5; let ent = Object.entries(HIST).filter(([, v]) => v && v[0] > cut);
+    if (ent.length > HIST_MAX) ent = ent.sort((a, b) => b[1][0] - a[1][0]).slice(0, HIST_MAX);
+    HIST = Object.fromEntries(ent);
+    try { localStorage.setItem(HISTK, JSON.stringify(HIST)); } catch (_) {}
+  }
+  function heardNow(id) { if (!id) return; const h = HIST[id]; HIST[id] = [Date.now(), (h ? h[1] : 0) + 1]; if (!histT) histT = setTimeout(histSave, 4000); }
+  window.addEventListener("pagehide", () => { if (histT) { clearTimeout(histT); histSave(); } });
+  const heardAt = (id) => (HIST[id] ? HIST[id][0] : 0);
+  const PICKED = new Map();   // chosen but not heard yet (queued): not chosen again for a minute
+  const lastUse = (id) => Math.max(heardAt(id), PICKED.get(id) || 0);
+  // The rendered words of a library line, back to its id (for lines that come through pickFresh and fill)
+  const RENDER = new Map();
+  const normT = (t) => String(t || "").replace(/\s+/g, " ").trim().toLowerCase();
+  const idOf = (text) => { const e = LIB.byText.get(text); return e ? e.id : RENDER.get(normT(text)) || ""; };
+  // Pick from candidates: the least recently heard third or so, weighted (lines that fit the moment count double).
+  function choose(c, wt) {
+    if (!c.length) return null;
+    const now = Date.now(); for (const [k, t] of PICKED) if (now - t > 60000) PICKED.delete(k);
+    const s = c.slice().sort((a, b) => lastUse(a.id) - lastUse(b.id) || Math.random() - 0.5);
+    const top = s.slice(0, Math.max(1, Math.ceil(s.length * 0.4)));
+    let r = Math.random() * top.reduce((x, e) => x + (wt ? wt(e) : 1), 0);
+    for (const e of top) if ((r -= wt ? wt(e) : 1) <= 0) { PICKED.set(e.id, now); return e; }
+    PICKED.set(top[0].id, now); return top[0];
+  }
+
+  // ---- 🎭 Booth humor (Classic or Comedy) and the moment on screen (NEEDS) ----
+  // A line marked humor: "comedy" only plays with Booth humor: Comedy; "classic" only with Classic.
+  const humorOk = (e) => !e.humor || e.humor === (R.humor === "comedy" ? "comedy" : "classic");
+  // needs: what must be true on screen right now. Each is read from the game the player has shown, never guessed.
+  const NEEDS = {
+    // the hit itself (#outcome-detail: "Squared it up · 312 ft")
+    squared: (x) => x.how === "squared", pulled: (x) => x.how === "pulled", oppo: (x) => x.how === "oppo", early: (x) => x.how === "early", late: (x) => x.how === "late",
+    ft: (x) => x.ft > 0, dirt: (x) => !!x.dirt, called: (x) => !!x.called, flyOut: (x) => !!x.flyOut,
+    // the batter
+    stars: (x) => x.stars > 0, batterHand: (x) => !!x.bhand, batterLefty: (x) => x.bhand === "left", batterRighty: (x) => x.bhand === "right",
+    batterLine: (x) => x.pa > 0, hotHitter: (x) => x.hitsToday >= 2, coldHitter: (x) => x.ksToday >= 2 && !x.hitsToday,
+    // the pitcher and the matchup (the game's rosters say who throws and hits from which side)
+    pitcherHand: (x) => !!x.phand, pitcherLefty: (x) => x.phand === "left", pitcherRighty: (x) => x.phand === "right",
+    sameHand: (x) => !!x.bhand && x.bhand === x.phand, oppHand: (x) => !!x.bhand && !!x.phand && x.bhand !== x.phand,
+    sameHandL: (x) => x.bhand === "left" && x.phand === "left", sameHandR: (x) => x.bhand === "right" && x.phand === "right",
+    pitchCountHigh: (x) => x.pc >= 90, speedSpread: (x) => x.fast - x.slow >= 15 && x.slow > 0, noBullpen: (x) => x.game,
+    // the count
+    fullCount: (x) => x.b === 3 && x.s === 2, twoStrikes: (x) => x.s === 2, threeOh: (x) => x.b === 3 && x.s === 0, ohTwo: (x) => x.b === 0 && x.s === 2, firstStrike: (x) => x.b === 0 && x.s === 1,
+    // runners (#diamond) and outs
+    basesKnown: (x) => !!x.bases, runnerOn: (x) => !!x.bases && x.bases.some(Boolean), twoOn: (x) => !!x.bases && x.bases.filter(Boolean).length >= 2,
+    runnerOnFirst: (x) => !!x.bases && !!x.bases[0], basesLoaded: (x) => !!x.bases && x.bases.every(Boolean), corners: (x) => !!x.bases && x.bases[0] && !x.bases[1] && x.bases[2],
+    risp: (x) => !!x.bases && (x.bases[1] || x.bases[2]), dpSituation: (x) => !!x.bases && !!x.bases[0] && x.outs < 2, sacFly: (x) => !!x.bases && !!x.bases[2] && x.outs < 2,
+    twoOuts: (x) => x.outs === 2, noOuts: (x) => x.outs === 0, twoOutsEmpty: (x) => x.outs === 2 && !!x.bases && !x.bases.some(Boolean),
+    // the score and the inning
+    tie: (x) => x.inGame && x.score && x.score[0] === x.score[1] && x.inn >= 1, scoreless: (x) => x.inGame && x.score && !x.score[0] && !x.score[1] && x.inn >= 4,
+    blowout: (x) => x.inGame && x.score && Math.abs(x.score[0] - x.score[1]) >= 7, extras: (x) => x.inn >= 10, lateInning: (x) => x.inn >= 7,
+    lateClose: (x) => x.inn >= 7 && x.score && Math.abs(x.score[0] - x.score[1]) <= 1, battingLead: (x) => x.score && x.score[x.top ? 0 : 1] > x.score[x.top ? 1 : 0],
+    justLeadChange: (x) => Date.now() - (x.leadChangeAt || 0) < 30000, kStreak3: (x) => x.kRun >= 3, tieScorer: (x) => !!x.player,
+    // the ballpark (its fences and base paths, from the game player)
+    parkKnown: (x) => !!x.parkD, parkShortLeft: (x) => !!x.parkD && x.parkD.fl <= 260, parkShortRight: (x) => !!x.parkD && x.parkD.fr <= 260,
+    parkDeepCenter: (x) => !!x.parkD && x.parkD.cf >= 395, parkSmall: (x) => !!x.parkD && x.parkD.cf <= 300, parkLongBases: (x) => !!x.parkD && x.parkD.base > 90,
   };
-  const L_COL = {
-    hr: ["Tell that baseball to send us a postcard!", "Somebody in the parking lot just lost a windshield.", "That ball's got frequent flier miles now, Mack.", "He didn't just hit it. He evicted it.", "I'd like to apologize to that baseball on behalf of all of us."],
-    "3b": ["Triples are the most fun thing in baseball, and I will not be taking questions.", "{n}'s running like the buffet's about to close.", "I haven't moved that fast since the ice cream truck in nineteen eighty-seven."],
-    "2b": ["Right in the gap. That's where hits go to be happy.", "{n} is seeing it like a beach ball today.", "Doubles win ballgames, Mack. So do triples. And runs. I've said too much."],
-    "1b": ["A single's a single. Doesn't have to be pretty, just has to be on first.", "Seeing-eye single. That ball had GPS.", "Duck snort! My favorite kind of hit. Don't ask me why."],
-    multi: ["That's {h} hits for {n} today. Somebody check that bat for a permit.", "{n} is locked in. He could hit a pea with a pool noodle right now."],
-    k: ["Sit down, son. The bench has snacks.", "He swung at that like it owed him money.", "That pitch had more moves than my uncle at a wedding."],
-    kstreak: ["That's {s} strikeouts in a row. The fans are fanning themselves.", "{s} straight punchouts. Somebody tell the hitters the ball is round."],
-    kc: ["Caught looking. That's the baseball version of watching the bus pull away.", "He'll be thinking about that one in the shower tonight."],
-    bb: ["A walk's as good as a hit, unless you're trying to impress somebody.", "That pitch was somewhere in the next zip code.", "Free pass. Like the mints at the front desk."],
-    fly: ["Can of corn.", "Hung up there long enough to file taxes."],
-    line: ["Hit it hard, right at somebody. Cruel game, Mack.", "Atom ball. Nothing you can do."],
-    ground: ["Rolled over that one.", "Routine as a Tuesday."],
-    pop: ["That's a souvenir for nobody."],
-    score2: ["Here they come! Run, run, run!", "Crooked number! I love a crooked number.", "Rally caps, everybody!"],
-    miscue: ["Whoa! The glove went one way and the throw went the other.", "That'll be an awkward film session tomorrow."],
-    dp: ["Twin killing! A pitcher's best friend.", "Two for the price of one. Very economical."],
-    clean: ["Quick inning. I couldn't even finish my hot dog.", "In and out. Like me at the dentist."],
-    big: ["The {team} are batting around like it's batting practice!", "Somebody get the bullpen on the phone. Landline, cell phone, carrier pigeon, anything."],
-    stranded: ["Runners left aboard. You hate to see it.", "All dressed up and nowhere to go."],
-    milestone: ["That's a first, Mack! Somebody grab that ball for the trophy case.", "Firsts are special. Ask me about my first mustache. Actually, don't."],
-    slow: ["{mph} miles an hour. My mailman throws harder than that.", "{mph}. You could read the stitches on that one. You could read a novel.", "{mph} on the gun. That's not a fastball, that's a suggestion."],
-    fast: ["{mph}! That's gas!", "{mph}. You hear that pop? That's a grown man's fastball."],
-    full: ["Full count. This is where legends are made. Or not. Usually not.", "Payoff pitch coming. I can't look. I'm looking."],
-    idle: ["Beautiful day for a ballgame, Mack.", "You can smell the popcorn from up here, Mack. Somebody's burning it, but you can smell it.", "I brought binoculars today. Wrong prescription. Everybody looks like a hot dog.",
-      "Fun fact, Mack: nobody in this ballpark has ever caught a foul ball in the booth. I'd like to be the first. Throw it up here.", "The wave's trying to start in section twelve. It's not going to make it. It never makes it.",
-      "My doctor told me to cut back on ballpark nachos. So I switched to ballpark nachos with extra cheese. That's a different food.", "Somewhere out there a kid's listening to this on the radio, Mack. Hi, kid. Do your homework.",
-      "I tried to keep score with a pencil today. I'm on my third pencil and it's the second inning.", "You know what I love about baseball? There's no clock. You know what I hate about baseball? There's no clock.",
-      "The grounds crew mowed a checkerboard into the outfield. I lost at checkers to it.", "I've got a lucky charm in my pocket, Mack. It's a peanut. I'm going to eat it in the ninth.",
-      "Mack, if you could have any superpower in baseball, what would it be? Mine's being able to find my car after the game.", "The pitcher's taking his time. I respect that. I take my time with everything. Ask my wife about the deck.",
-      "There's a guy in the third row with a sign that just says 'HI MOM'. Hi, mom. Not his mom. Mine. She listens.", "No bullpen, no DH drama, no replay review. SmallBall, Mack. Just ball.",
-      "Every one of these players is one of a kind, Mack. Genetically. The game says so. Some of them are one of a kind in the wrong way.", "The organist here only knows three songs, and I'm pretty sure they're all the same song.", "If you're just joining us, pull up a chair. Not mine. Mine's taken.", "I've been doing this thirty years, Mack, and I still don't know the infield fly rule.", "I've seen a lot of baseball, Mack. Most of it from this exact seat. The seat has a dent now."],
-    banter: [
-      [["c", "Mack, settle something for me. Hot dog: a sandwich?"], ["p", "Dewey, we are calling a baseball game."], ["c", "That's not a no."]],
-      [["p", "Dewey, what's the first thing you'd do as Commissioner?"], ["c", "Free hot dog Fridays. Then I'd fix football."], ["p", "There's no football."], ["c", "That's how bad it was."]],
-      [["c", "I tried training my own club once, Mack."], ["p", "How'd that go?"], ["c", "I put the whole pie into running. Then I found out about the running bug."]],
-      [["p", "Our producer says we've got listeners in fourteen states tonight."], ["c", "Fourteen! Say hi to the other thirty-six for me."]],
-      [["c", "You ever notice the umpire never gets a mood face, Mack?"], ["p", "He doesn't have moods, Dewey. He has rules."], ["c", "Sounds like my landlord."]],
-      [["p", "Dewey, rank the ballparks. Go."], ["c", "Ocean Park, for the sand. Then anywhere with a short line at the concession stand."], ["p", "That's every park in the seventh inning."]],
-      [["c", "Mack, if this game had a theme song, what would it be?"], ["p", "Whatever the organist knows. So, one of four songs."]],
-      [["p", "Quick reminder, folks: we're SmallBall Radio, and we have no sponsors."], ["c", "If you'd like to sponsor us, we accept hot dogs."]],
-    ],
-    sit: ["{inn}, {outs}. {score}", "{outs} here in the {inn}. {score}", "We're in the {inn} with {outs}. {score}", "Here in the {inn}, {outs}. {score}"],
-    starLow: ["{s} stars. I've had Yelp reviews with more stars than that.", "{s} stars, Mack. He's here for the snacks.", "A {s} star hitter. Somebody's cousin needed a job."],
-    starHigh: ["{s} stars. That's a grown man, Mack.", "{s} stars. Pitchers have nightmares about this guy.", "{s} stars. Pitch around him. Pitch around the whole zip code."],
-    errors: ["That's {e} errors for the {team} today. Somebody check those gloves for holes.", "Error number {e} for the {team}. The infield has turned into a slip and slide."],
-    pitches100: ["That's a hundred pitches in this one, Mack. My arm hurts just watching.", "Pitch number one hundred. Somebody bring that man a bucket of ice."],
-    hrCount: ["That's {n} homers in this one. Somebody tell the grounds crew to check the fences.", "Homer number {n} today. Lock up your windshields."],
-    // SmallBall lore, from the Home Plate News archive (2002–2009, 2026) and the SmallBall Library, in the booth's own words
-    lore: [
-      "SmallBall's been at this since 1999, Mack. First season opened February eighteenth, two thousand one.",
-      "Season four eighty-three ended in the summer of 2019, then the lights went out for seven years. Welcome back, everybody.",
-      "Busiest year ever was 2002. A hundred and twenty thousand sign-ups. Half of 'em named a guy R2-D2.",
-      "In 2003 the game minted sixty-nine thousand four hundred twenty new clubs. I'm told that number is a coincidence.",
-      "Somewhere in the vault there's still a HAL 9000 playing the field. Hasn't missed a ground ball. Hasn't been trained since the Bush administration.",
-      "One of the last box scores to survive from 2019: skins forty-two, Comic Book Villains nothing. Somebody had a day.",
-      "Remember the trainer wars, Mack? ST versus DT. Families were torn apart.",
-      "Free DT Fridays. Best day of the week in two thousand four.",
-      "Back in the day, a Zz next to a club meant free win. Still does, mostly.",
-      "Sunday night spawner attacks. Guys making no-name clubs just to beat 'em up. Dark times, Dewey.",
-      "Frogging. Three computers, three games at once. Some men chose violence.",
-      "The Commish always said there are no slumps in SmallBall. I'd like him to come explain this lineup.",
-      "The Commish still owns the New York 9. Club number one. Some things never change. Like all sales being final.",
-      "Fourth League, Mack. The paper called it a crime against humanity back in oh-four. They weren't wrong.",
-      "The oh-four day in the life of a SmallBaller: up at five, train four clubs, lambaste the Commish, fall asleep on the keyboard. Nailed it.",
-      "SmallBall stickers used to come out of Half Moon Bay, California. Send a self-addressed stamped envelope. I'm still waiting on mine.",
-      "These physics came straight out of the 1999 Java game. That ball's been flying the same way for twenty-seven years.",
-      "Every man in this league is genetically unique, Mack. Some of 'em uniquely bad.",
-      "Retired clubs sleep with their skills frozen. Rip Van Winkle with a glove.",
-      "Back in the day you'd hear the umpire yell out from your boss's office and know he was sneaking a game in.",
-      "When the forums went down on Fat Tuesday oh-four, grown men wrote poetry about it. I was one of them.",
-      "Kids on dial-up found this game on RealArcade in 2001. Some of 'em are still training the same club.",
-      "Fix football. Fix football. Fix football. The three pillars of every Commish wishlist ever written.",
-      "Honor rating, Mack. Beat good clubs and it climbs. Beat the Zz's and you're just a spawner with extra steps.",
-      "Plug and play guys. Brag on the forums, then challenge everybody. You know the type.",
-      "Owners used to post hit lists. Clubs they were coming for. Very mafia.",
-      "Legends of the First League: Ryes Crew, Retry, Dark Elf's Destroyers. For Elf, winning First League was like getting the morning paper.",
-      "Season thirteen to eighty-two, only thirty-eight different clubs won First League. Out of a hundred ninety thousand. Good luck, everybody.",
-      "Whole pie training. Spend the entire pie on one skill and pray. That's how I raised my kids.",
-      "Herbert Hoover quotes used to show up in Home Plate News for no reason at all. Honestly, a better sports page than most.",
-      "Back in 2002 the paper ran a piece on training monkeys. Verdict: a monkey training your team isn't cheating, as long as you tell the monkey where to spend the pie.",
-      "There was a whole season in the early days where nobody could hit a home run. One-nothing games, twenty-three innings. Then they fixed it, and the next season everything was thirty to twenty-nine.",
-      "The Factcat TP leak. Found on a Saturday night, fixed by Sunday. Legend says a club touched ten stars for a few minutes. A few glorious minutes.",
-      "Remember the running bug? Train running and your whole pie vanished. So nobody trained running, and nobody could beat out a throw from right field.",
-      "Pies used to refill every twelve hours, Mack. If you had a job, you had a problem.",
-      "Monster Park's original name was Fox Stadium. To catch a fox, you need speed, a glove and an arm. Power alone won't cut it.",
-      "Letterbox Park got discontinued back in January oh-four. And yet here it is. Nothing in SmallBall ever really dies.",
-      "The 900 Club, 2002. Ninety-nine limited-edition clubs, numbered nine hundred to nine ninety-nine, sixty-five bucks apiece. And the paper told everybody else to go stomp 'em.",
-      "They only ever made a hundred forty-four official SmallBall caps. The rest of us wore regular hats like animals.",
-      "The SmallBall Mall once listed an official SmallBall Bug. A car. Twenty-seven thousand dollars. It did not exist, but they said they'd build you one.",
-      "Knuckle dusted, Mack. That's when a club wins First League and then vanishes the very next season. Like a magician. A really good magician.",
-      "U.F.O.: Unconfirmed Fraudulent Opponent. You can't prove he's cheating, but you know. You just know.",
-      "DT envy. Those who don't have the Deluxe Trainer wish they did. Official glossary term, two thousand two.",
-      "Back in 2002 SmallBall had sixty-five thousand owners in over thirty countries. Greece had two clubs, and one of 'em won First League.",
-      "Ryes Crew won First League four seasons in a row. The champion right after said matching that was impossible. Nobody's argued.",
-      "SmallBall Radio, the original, had season reports in 2002 and an open phone line to Northern California. We're the revival, Dewey. Show some respect.",
-      "The original SmallBall Radio had a frog. Johnny Bosco. Management was terrified of what he'd say. He mostly said ribbit.",
-      "There was a 2002 contest for the fictional origin of SmallBall. The winner: a kid breaks a window, mom says no baseball in the house, so he makes it small. SmallBall.",
-      "Life in the SmallBall Lane: Seventh League is a highway rest stop. You stop to stretch, take a nap, and three seasons later you're still there.",
-      "There's a legend of a strange old man in Sixth League preaching the evils of the tenth star. Ten-star club. Stuck in Sixth for four seasons. Make of that what you will.",
-      "The Commissioner will never ask for your password. If he does, he's a fake. Words to live by since two thousand three.",
-      "Two-day pies, 2002. Solipsta explained it with a jelly bean jar: same beans every day, bigger jar. Still the best explanation anyone's ever given.",
-      "In the old days the Pro Leagues had a mercy rule. Imagine getting mercy-ruled in a league game by a four-star club.",
-      "Somebody once took Easter off from training and lost a whole star. Family time is expensive in SmallBall.",
-      "Pi shows up in Home Plate News over and over. Three point one four one five nine, on down the line. Twenty-four years, nobody's explained it. The Commish likes pie.",
-      "The 600 Club came with a quote ticket. Your own message right on the scoreboard. Imagine what people put up there.",
-      "The old paper said it best: the best clubs in SmallBall don't always have the best skills. They have the best managers.",
-      "The Wildcat PL Push. Ask any old-timer about it. SmallBall at its peak, Mack.",
-      "Christmas 2004. SmallStarz goes crazy. Tickets raining down on the moderators like confetti. Best holiday in SmallBall history.",
-      "Dial-up days, Dewey. Ten, fifteen minutes on Net Zero just to load your team page. Then you'd find out you lost.",
-      "Some owners ran thirteen clubs at once back in the day. Frustrating? Yes. Glorious? Also yes.",
-      "The Official SmallBall Chat. Opened New Year's Eve 2003, shut down October 2006. Some owners didn't visit. They lived there. Slip'N'Sliders lived there.",
-      "Sunday nights in the chat, everybody up late waiting on the First League guys to play their games. Appointment television, but it's a chat room.",
-      "Hammer Wars. I wasn't there. Nobody who was there will talk about it.",
-      "Freerolls, wake-up calls, late night chat. The old-timers say the community was the real game. The baseball was just the excuse.",
-      "SmallBall used to be run by a company called AndNow. Owners had opinions about AndNow. Strong ones.",
-      "The old forums had a thread called The Search for Commish. Two hundred eighty-six replies. The man vanished and the whole league turned detective.",
-      "One owner wrote it plain back in 2006: PL4 was a breeze, PL3 is the devil. Five seasons in Third League. Still the truest thing ever posted.",
-      // The Commish Returns: the SmallBall chat room, August 16, 2007 (the log on the ToolKits lore page)
-      "August sixteenth, two thousand seven. The Commish walks into the chat room after two years gone. His first word was hell. Then he fixed it to hello.",
-      "First thing the Commish wanted to know after two years away: is my form ID really six sixty-six? Priorities, Dewey.",
-      "Two minutes into his big comeback, the Commish asks the chat room where the guys who want to sue him are. Reading the room, Mack.",
-      "Right as the Commish logged back in, one guy announced hockey comes out tomorrow. Got kicked from the room for five minutes. Missed the return of the king.",
-      "They asked the Commish what's next for SmallBall. His answer: fix stuff. Well. He used a stronger word than stuff.",
-      "Mid Q and A, the Commish types brb. Somebody says brb in Commish time means two years. He was back in ten minutes. Growth.",
-      "The night the Commish came back, the chat room hit thirty-nine people. Old record was twenty-nine. Somebody typed eat it, Grapevine.",
-      "Lefty Ticket, five bucks. Seven hundred team, eighty-five. The Commish coming back to SmallBall? Priceless. Somebody actually typed that in the chat in oh-seven.",
-      "The Commish came back on August sixteenth, oh-seven. Thirtieth anniversary of Elvis. One owner set his recorder for CNN in case the King came back too.",
-      "Somebody asked the Commish if he was going to ban them. He asked right back: are you going to ban ME? Mutual assured banning.",
-      "The Commish called SmallBall his baby. Said he never meant to be away so long. Time just kept on marching by.",
-      "Hockey was so close, the Commish said, back in oh-seven. Hockey has been coming out tomorrow for about twenty years now.",
-      "There was a SmallBall for the PlayStation 2, Mack. Really cool, the Commish said. Then the company paying for it went under.",
-      "SmallBall Boxing. The Commish loved the idea. Said the training alone would make it worth it. I'd have trained a heavyweight.",
-      "In oh-seven the Commish said new stadiums were coming. Maybe one for season two hundred. We're in the four hundreds, Dewey. I'm still refreshing.",
-      "Somebody made the Commish promise to say something before he ever vanished again. He said yes, or he'd mail them his little finger.",
-      "Alice, Ocean, Jurassic. The rare parks. In oh-seven the Commish swore they'd stay rare. Prizes only.",
-      "The Commish once said six hundred clubs should only ever be prizes, never sold. Somebody write that on a napkin.",
-      "Slip missed the Commish's whole comeback because he was in school. Somebody saved the chat log for him. That's the only reason anybody knows what got said.",
-      "The Commish asked the room for the top ten things he missed while he was gone. Number one: the season crash. Number two: everybody complaining he left.",
-      "The Commish told the chat he was now the newb of SmallBall. Typed not the newb first. Then corrected it. Honest man.",
-      "Autotraining in the Deluxe Trainer, the Commish said, is kind of like a training bot. No little balls, no glory.",
-      "The famous oh-seven chat ends with the Commish typing sniff, then poof. And he was gone. Again.",
-      "Footy came back on the same morning the Commish did. SmallBall Football, Mack. Some guys had their teams at a hundred percent when it went down.",
-      "Somebody in that oh-seven chat pitched a Commish welcome back tournament. Winner gets a seven hundred club. Nobody knows if it ever got played.",
-      "The Commish told the old chat that if people are angry, they don't have to hold back. Bold thing to say to SmallBall owners.",
-      "Which Commish comeback was your favorite, Dewey? Oh-seven or twenty twenty-six? Or are we missing a few?",
-      "The Commish has come back at least twice now, Mack. August oh-seven in a chat room, and November twenty twenty-six with the whole league. I'm starting to think he likes the entrance.",
-      "Oh-seven, he came back to a chat room of thirty-nine people. Twenty twenty-six, he came back to two hundred forty thousand clubs. Bigger crowd, Dewey.",
-      "Rank the Commish comebacks. Oh-seven had the brb and the poof. Twenty twenty-six had seven years of dust and two point nine million men waking up. Tough call.",
-      "If you've got a Commish comeback we don't know about, call the booth. Somebody out there saved a chat log. Somebody always does.",
-      "Three things you can count on in SmallBall: the Commish disappears, the Commish comes back, and somebody asks about hockey.",
-      "Where'd the Commish go for two years? Jobs and projects around San Francisco, he said. Nokia for a while. Even a pinball game for a phone.",
-      "Old-timers used to hand out free Deluxe Trainer clubs to new owners on the forums. That's SmallBall. Somebody always hands you a glove.",
-    ],
-    park: {
-      "Jurassic Park": ["Jurassic Park, folks. Teams have been known to lose their nerve when the dinosaur shows up.", "No homers over those cliffs, Mack. Everything stays in the yard. Fielders, earn your money."],
-      "World Park": ["World Park. Deep fences. Home run hitters come here to cry. Speed and contact clubs love it.", "World Park, where one dropped flag can turn a whole ballgame. Ask the old poets."],
-      "Monster Park": ["Monster Park. That wall in left has eaten more fly balls than I've eaten hot dogs.", "Monster Park. Bring speed, bring contact, leave the long ball at home.", "Monster Park. Back in oh-two they called it Fox Stadium. To catch a fox, you need legs, a glove and an arm."],
-      "Ocean Park": ["Ocean Park! Scoreboard's gonna light up like a pinball machine.", "Ocean Park. Players have been known to lose focus and wander off to play in the sand."],
-      "Alice's Park": ["Alice's Park. A lefty's paradise. And the players get distracted flirting with Alice.", "Alice's Park, built for the lefties. Righties, keep your eyes on the ball. And off Alice."],
-      "Field of Dreams": ["Field of Dreams. Plays honest, all facets of the game. Somebody always wanders off into the corn.", "Field of Dreams. A fair park. Just don't hit it into the corn, you'll never see it again."],
-      "BrickYard": ["The BrickYard. Right-handed power goes to die here.", "BrickYard. Old-school park. Righty sluggers, good luck.", "The BrickYard. Catch one off those bricks and it's not an out. Lefties love it here."],
-      "Homerun stadium": ["Homerun stadium. Pinball scores, folks. Pitchers, bring a helmet.", "Homerun stadium. The name is not a suggestion.", "Homerun stadium, opened back in oh-three. Owners bought it on purpose. Think about that."],
-      "Centennial Field": ["Centennial Field. Built to celebrate season one hundred. Five bucks a ticket back then. All sales final.", "Centennial Field, the season one hundred park. Some history in these seats."],
-      "League field": ["League field, the park every club gets. Home of everybody who hasn't bought a stadium ticket.", "Good old League field. No frills, no excuses."],
-      "Home field": ["Home field. The practice grounds, where every rep teaches somebody something.", "Home field. Nice and cozy."],
-      "Letterbox Park": ["Letterbox Park. Wide and short. Like me.", "Letterbox Park. Bring your reading glasses.", "Letterbox Park! They discontinued this place in oh-four. Nothing in SmallBall ever really dies."],
-    },
-    exhibition: ["It's an exhibition, folks. Counts for nothing on the record, but with Passive Training on, every strikeout is a batting rep. Somebody's here to study.", "Exhibition game. No standings on the line, just pride. And reps."],
-    pro: ["ProLeague game. The ladder, Mack. Nine rungs from Junior to First, one up or one down every season.", "ProLeague! The organ plays the home club's anthem before these. I stood. I always stand."],
-    good: ["And it's a good match: two clubs at the same star rating. This one counts for the Junior League climb.", "Good match today. Same stars, no excuses."],
-    blowout: ["This is getting out of hand. We're approaching skins forty-two, Comic Book Villains zero territory.", "Somebody call the Commish. This needs a mercy rule, and SmallBall doesn't have one."],
-    tired: ["No bullpen in SmallBall, Mack. One man, one game. He's losing about a percent a pitch, so by now he's throwing on fumes.", "Seventh inning, and there's no bullpen to save him. Whatever he's got left, that's the menu."],
-    errLib: ["Low-star clubs make more errors. That's not me talking, that's the SmallBall Library.", "The ball never teleports in this game, Mack. It just goes wherever the glove isn't."],
-    final: ["All sales final, folks. Some things never change.", "Drive home safe, everybody. Tip your hot dog guy.", "That's a wrap. I'm going to go find my car. I parked it somewhere."],
-    intro: ["Mack, I've got a good feeling about this one. Then again, I had a good feeling about the gas station sushi.", "I stretched, I hydrated, and I'm wearing my lucky socks. Both of them.", "Somebody parked in my spot again, Mack, so you know I'm fired up."],
-  };
-  // Mack bleeds home-team colors and has no time for the visitors.
-  const NEEDLE = {
-    visBatter: ["Here's {n}. His batting average is more of a rumor, really.", "{n} steps in. Folks, great time to grab a hot dog.", "Here comes {n}. Keep your expectations low and you'll never be disappointed."],
-    homeBatter: ["Here's {n}. Let's go, {team}!", "{n} to the plate. This guy rakes, Dewey.", "{n} steps in, and the home crowd is on its feet. Well, some of it."],
-    visOut: ["Sit down, {n}. And stay down.", "That swing was ugly as hell, and I say that with love. I don't.", "Shocking. Truly nobody saw that coming."],
-    visClean: ["And the {team} go down in order. Drive safe, fellas. Watch for potholes on the way out.", "One, two, three for the {team}. Somebody check if their bus is still running."],
-    visHit: ["Even a broken clock, Dewey.", "Fine. Good for him, I guess.", "Lucky. That's all that was."],
-    homeHit: ["That's how we do it around here!", "Oh, the {team} smell blood now!", "Yes sir! Put it on the fridge!"],
-  };
-  // Guests drop by the booth. Original characters; any resemblance is the booth's problem.
-  const GUESTS = {
-    quiz: { name: "Chet Lambert", pitch: 1.18, rate: 1.0,
-      intro: ["p", "Joining us in the booth, the host of television's longest running quiz show, Chet Lambert."], hello: "Thank you, Mack. And remember, folks: please phrase your cheers in the form of a question.",
-      lines: { hr: ["Ballparks for one thousand. What is... gone?", "The answer: four hundred feet and a souvenir. The question: what is a home run?"], k: ["The answer: three strikes. The question: what is, sit down?", "Ooh, I'm sorry. We were looking for 'make contact.'"], bb: ["Four balls. What is a walk? Correct, and you control the board."], dp: ["It's a Daily Double! Two outs on one play!"], out: ["What is a can of corn? Correct, for two hundred.", "The category is Routine Outs. Nobody buzzed in."], any: ["Let's check the scores. Mack, you're doing well. Dewey, you're in the negatives.", "Fun fact about our next batter: he once ate a sandwich.", "SmallBall History for five hundred: this man still owns club number one. Who is the Commish?", "Glossary for three hundred: a club marked Zz. What is... asleep, and probably an easy win?", "Old Trainers for two hundred: the trainer that was free on Fridays. What is the DT?", "Potent Potables... I'm sorry, Potent Pies. What is Training Potential?", "SmallBall Slang for four hundred: wins First League, vanishes the next season. What is knuckle dusted?", "Defunct Ballparks for six hundred: discontinued in oh-four, and yet here we are. What is Letterbox Park?", "SmallBall Merchandise for one thousand: twenty-seven thousand dollars, does not exist. What is the SmallBall Bug?"] },
-      roast: [["c", "Chet, nobody asked you a question."], ["p", "Chet, it's a ballgame. Put down the little cards."], ["c", "He's been doing that all night, Mack. I asked him where the bathroom was and he said, what is down the hall."], ["p", "Chet, the scoreboard is not a game board. Stop buzzing in."]] },
-    qb: { name: "Brock Callahan", pitch: 0.88, rate: 1.04,
-      intro: ["p", "Also with us, a man with more championship rings than fingers, quarterback Brock Callahan."], hello: "Happy to be here, guys. I've been hydrating since Tuesday.",
-      lines: { hr: ["That's what I call hip rotation. You know what else rotates? Crops. Think about it.", "When I see a ball go out like that, I think: championship DNA. I had mine tested. It's mostly championship."], "3b": ["In football, we'd call that a quarterback sneak. It's not. But it's the same energy."], k: ["See, he's in his own head. I sleep in a pressurized egg, so I'm never in my own head. I'm in the egg."], out: ["He made a great play there. And when you make a great play, that's a great play."], bb: ["Four balls? In my day you got one ball and you were grateful."], any: ["I haven't eaten a strawberry since two thousand nine. Too many seeds. Seeds slow you down.", "You know what wins ballgames, Mack? Winning. I've done a lot of it.", "I like this pitcher's footwork. Reminds me of me. Everything reminds me of me.", "In my day we trained on the ST. Uphill. Both ways. In the snow.", "I quick trained once. Whole pie, one skill. Felt incredible. Couldn't feel my legs for a week.", "I had a trainer monkey once. Great work ethic. Terrible with the pie.", "I own a SmallBall Bug. The car. Twenty-seven grand. They said it didn't exist. They built it for me. That's championship energy."] },
-      roast: [["c", "Brock, you said the hot dog vendor had championship DNA."], ["p", "Thank you, Brock. Riveting, as always."], ["c", "Brock just asked me if the infield dirt is gluten free."], ["p", "Brock, that's a bat. You can't throw it."]] },
-    obvious: { name: "Gary Plainfield", pitch: 1.0, rate: 0.95,
-      intro: ["p", "And in the booth, the analyst's analyst, Gary Plainfield."], hello: "Thanks, Mack. Today's key to the game: whoever scores more runs, wins.",
-      lines: { hr: ["When the ball goes over the fence like that, that's a home run. That's just baseball."], k: ["Three strikes there, Mack. That's an out. I've studied this."], out: ["That's a big out. Because it's an out."], any: ["If they want to win this game, they'll need to score more runs than the other team.", "You can see he's a batter, Mack. He's holding a bat.", "The team that's ahead right now is winning.", "If a club has a Zz next to it, Mack, it's probably asleep. I've studied this.", "There's no bullpen in this game, so the pitcher who starts... is the pitcher. That's just facts.", "Seventh League is in between Eighth League and Sixth League, Mack. I've studied the map."] },
-      roast: [["c", "Groundbreaking, Gary."], ["p", "Gary, they pay you for this."], ["c", "Somebody write that down. Actually, don't."]] },
-  };
+  const needList = (n) => (Array.isArray(n) ? n : String(n).split("+")).map((s) => s.trim()).filter(Boolean);
+  const needsOk = (e, x) => !e.needs || needList(e.needs).every((k) => NEEDS[k] && x && NEEDS[k](x));
+  // "ballpark" talk belongs to a game; anything else marked with a topic rests 15 minutes once it's been heard.
+  const topicOk = (e, x) => !e.topic || e.topic === "talk" || (e.topic === "ballpark" ? !!(x && x.inGame) : Date.now() - heardAt("topic:" + e.topic) > 15 * 60000);
+  // A line from a pool that fits right now, or null (silence is allowed). opt.rest: an optional line isn't repeated
+  // within that long (comedy: never within the same game).
+  function pickE(cat, x, opt = {}) {
+    const now = Date.now(), cands = (Array.isArray(cat) ? cat.flatMap(pool) : pool(cat)).filter((e) => humorOk(e) && needsOk(e, x) && topicOk(e, x) && (!opt.who || whoOf(e) === opt.who) && (!opt.filter || opt.filter(e)));
+    const rest = opt.rest != null ? opt.rest : 0;
+    const ok = rest ? cands.filter((e) => now - heardAt(e.id) > (e.humor === "comedy" ? Math.max(rest, 6 * 36e5) : rest)) : cands;
+    return choose(ok, (e) => (e.needs ? 2 : 1) * (e.w || 1));
+  }
+  // The words of a pool line, filled in: { t, id, e } or null
+  function lineOf(cat, vars, x, opt) {
+    const e = pickE(cat, x, opt); if (!e) return null;
+    const t = fill(e.t, vars || {}); RENDER.set(normT(t), e.id); if (RENDER.size > 400) RENDER.delete(RENDER.keys().next().value);
+    return { t, id: e.id, e, who: whoOf(e) };
+  }
+  // A conversation that fits right now, filled in: { id, lines: [[who, text]], c } or null
+  function convOf(cat, vars, x, opt = {}) {
+    const now = Date.now();
+    const cands = (Array.isArray(cat) ? cat.flatMap((k) => LIB.convs[k] || []) : LIB.convs[cat] || []).filter((c) => humorOk(c) && needsOk(c, x) && topicOk(c, x) && (!opt.trig || c.trig === opt.trig) && (!opt.filter || opt.filter(c))
+      && now - heardAt(c.id) > (c.humor === "comedy" || /^comedy/.test(c.cat) ? 6 * 36e5 : opt.rest != null ? opt.rest : 45 * 60000));
+    const c = choose(cands, (cv) => (cv.needs ? 2 : 1) * (cv.w || 1)); if (!c) return null;
+    return { id: c.id, c, topic: c.topic, lines: c.lines.map((l) => [l.w, fill(pickFresh(c.id + ":" + l.alts[0], l.alts), vars || {}), l.o || {}]) };
+  }
+  // The analysis notes (analysis.js): one template per voice, filled in.
+  function noteT(key, vars, k) {
+    const n = NOTES[key] || {}, o = { key: k || key };
+    for (const [w, t] of Object.entries(n)) if (t) o[w] = fill(t, vars);
+    return o;
+  }
 
   // Per-game memory, built only from what's on screen.
   const GS = {};
@@ -578,8 +485,7 @@
   // changes, inning recaps) goes to whoever fits: Dewey always, the guest once he's in. The pick is weighted, not a
   // rota: a voice that's been quiet a while and holds a small share of the last two minutes is likelier.
   const AIRLOG = [], AIRED = new Map();   // AIRED: line → when it last played (the booth doesn't repeat itself)
-  const airedLately = (t, ms) => AIRED.has(t) && Date.now() - AIRED.get(t) < (ms || 1200000);
-  function freshBit(key, pool) { for (let i = 0; i < 6; i++) { const b = pickFresh(key, pool); if (!airedLately(b[0][1])) return b; } return null; }
+  const airedLately = (t, ms) => { const w = ms || 1200000; if (AIRED.has(t) && Date.now() - AIRED.get(t) < w) return true; const id = idOf(t); return !!id && Date.now() - heardAt(id) < w; };
   const voiceKey = (it) => (it.who === "g" ? it.g || "quiz" : it.who);
   function onAir(it, ms) {
     if (it.who === "pause") return;
@@ -597,7 +503,7 @@
   // The analysts on now, with how well a note suits each (Dewey is the analyst; a guest takes his share in his own way).
   // Lore and stories: a line that talks to Mack is Dewey's, one that talks to Dewey is Mack's; the rest mostly Dewey.
   const loreWho = (t) => (/\bMack\b/.test(t) ? "c" : /\bDewey\b/.test(t) ? "p" : Math.random() < 0.25 ? "p" : "c");
-  function sayLore(pri, o) { const t = pickFresh("lore", L_COL.lore); return say(loreWho(t), t, pri, o); }
+  function sayLore(pri, o) { const t = pickFresh("lore", LORE); return t ? say(loreWho(t), t, pri, o) : null; }
   // Mack's had most of the last two minutes: the optional extras lean away from him (see the batter and the quips).
   const mackHeavy = () => airShare("p") > 0.68;
   function analysts(g) {
@@ -618,19 +524,17 @@
     for (const [w, x] of cand) if ((r -= x) <= 0) return w;
     return cand[cand.length - 1][0];
   }
-  // Mack hands over now and then (fixed lines, pre-recorded), and says thanks less often.
-  const HANDOFF = { c: ["Dewey, what are you seeing?", "Dewey?", "What do you make of it, Dewey?", "Dewey, take us through it."], quiz: ["Chet, your thoughts?", "Chet, what have you got?"], qb: ["Brock, how do you see it?", "Brock, what's your read?"], obvious: ["Gary, any analysis?", "Gary, break it down for us."] };
-  const ACK = ["Good point.", "Well said.", "Can't argue with that.", "Fair enough.", "I'll buy that."];
-  // Say an analysis note: pick the voice, maybe a handoff first, maybe a word from Mack after. Returns who spoke.
+  // Say an analysis note as one exchange: maybe Mack's handoff first, the note, maybe a word from Mack after. The
+  // handoff and the thanks only play around a note that's actually heard (see talk()). Returns who spoke, or "".
   function analyze(id, g, note, o = {}) {
     if (!note || (note.key && !fresh(g, note.key, note.rest))) return "";
     const w = pickAnalyst(g, note); if (!w) return "";
     if (note.key) mark(g, note.key);
-    const who = w === "c" ? "c" : "g", base = { maxAge: o.maxAge || 9000, talk: true, ev: o.ev, g: who === "g" ? w : undefined };
-    if (o.hand && Math.random() < o.hand) say("p", pickFresh("hand" + w, HANDOFF[w]), 1, Object.assign({}, base, { talk: true }));
-    const said = say(who, note[w], 1, base);
-    if (said && w === "c" && o.ack !== false && Math.random() < (o.ack || 0.12)) say("p", pickFresh("ack", ACK), 0, { maxAge: base.maxAge + 3000, talk: true, ackOf: said });
-    return w;
+    const who = w === "c" ? "c" : "g", lines = [], H = (LD.handoff || {})[w];
+    if (o.hand && H && H.length && Math.random() < o.hand) lines.push(["p", pickFresh("hand" + w, H)]);
+    lines.push([who, note[w]]);
+    if (w === "c" && o.ack !== false && Math.random() < (o.ack || 0.12)) { const a = lineOf("resp.agree", {}, gx(id)); if (a) lines.push(["p", a.t, { lid: a.id, pri: 0 }]); }
+    return talk(lines, { kind: "note", pri: 1, maxAge: o.maxAge || 9000, step: 3000, ev: o.ev, talk: true, noDep: true, g: who === "g" ? w : undefined }) ? w : "";
   }
   // The notes themselves. Each has Dewey's version and, where it suits them, the guests'. A missing version means
   // that voice leaves it to the others.
@@ -640,41 +544,33 @@
     const bk = book(g), key = Object.keys(bk.pa).find((k) => k === full) || (() => { const last = full.split(/\s+/).pop(), m = Object.keys(bk.pa).filter((k) => k.split(/\s+/).pop() === last); return m.length === 1 ? m[0] : ""; })();
     const pa = key ? bk.pa[key] : null; if (!pa || !pa.length) return null;
     const n = full.split(/\s+/).pop(), hits = pa.filter((x) => HITW[x]), ks = pa.filter((x) => x === "k").length, bbs = pa.filter((x) => x === "bb").length;
-    const sig = pa.join(",");
-    if (hits.length >= 2) {
-      const words = hits.map((x) => HITW[x]), lst = listW(words.map(aN));
-      return { key: "bat:" + key + ":" + sig, c: `${n} already has ${lst} today.`, quiz: `The answer: ${lst}. The question: what has ${n} done today?`, obvious: `${n} has ${say1(hits.length)} hits today, Mack. That's more than none. I've studied this.`, qb: `${n}'s got ${say1(hits.length)} hits today. That's a winner's mentality. I'd know.` };
-    }
-    if (hits.length === 1) {
-      const w = HITW[hits[0]];
-      return { key: "bat:" + key + ":" + sig, c: hits[0] === "hr" ? `${n} homered earlier today. Pitchers remember that.` : `${n} has ${aN(w)} today already.`, quiz: `Earlier Today for two hundred: ${aN(w)}. Who is ${n}?`, qb: hits[0] === "hr" ? `${n} went deep earlier. Confidence, Mack. You can see it in the walk.` : "" };
-    }
-    if (ks >= 2) return { key: "bat:" + key + ":" + sig, c: `The pitcher has struck ${n} out ${times(ks)} already today.`, obvious: `${n} has struck out ${times(ks)} today. He'd like to stop doing that.`, qb: `${n}'s been punched out ${times(ks)}. Gotta flush it, Mack. I flush everything.` };
-    if (bbs >= 2) return { key: "bat:" + key + ":" + sig, c: `${n}'s walked ${times(bbs)} today. Good eye, or nobody wants to pitch to him.` };
+    const k = "bat:" + key + ":" + pa.join(",");
+    if (hits.length >= 2) return noteT("bat.multi", { n, lst: listW(hits.map((x) => aN(HITW[x]))), h: say1(hits.length) }, k);
+    if (hits.length === 1) return hits[0] === "hr" ? noteT("bat.hr1", { n }, k) : noteT("bat.one", { n, aw: aN(HITW[hits[0]]) }, k);
+    if (ks >= 2) return noteT("bat.ks", { n, times: times(ks) }, k);
+    if (bbs >= 2) return noteT("bat.bbs", { n, times: times(bbs) }, k);
     return null;
   }
   function pitchNote(id, g, r, p) {
     const P = r.P, pn = pitcherName(id, r.fld), who = pn || `the ${SIDE(id, r.fld)} pitcher`, Who = capF(who);
-    if ((p.k === "k" || p.k === "kc") && [5, 8, 10, 12, 15].includes(P.k) && book(g).full)
-      return { key: "pk:" + r.fld + ":" + P.k, c: `That's ${say1(P.k)} strikeouts for ${who} today.`, quiz: `Strikeouts for six hundred: ${say1(P.k)}. What is a good day for ${who}?`, obvious: `${Who} has ${say1(P.k)} strikeouts, Mack. Strikeouts are good for pitchers.`, qb: `${capF(say1(P.k))} strikeouts. That's a closer's mentality, and he's a starter.` };
-    if (["k", "kc", "out", "dp"].includes(p.k) && P.row >= 6 && P.row % 3 === 0)
-      return { key: "prow:" + r.fld + ":" + P.row, c: `${Who} has retired ${say1(P.row)} in a row.`, obvious: `${Who} keeps getting people out, Mack. ${capF(say1(P.row))} in a row. That's what you want.`, qb: `${capF(say1(P.row))} straight. He's in a rhythm, Mack. Rhythm is everything. Ask my dance instructor.` };
-    if (p.k === "bb" && P.w >= 4 && book(g).full) return { key: "pw:" + r.fld + ":" + P.w, c: `That's ${say1(P.w)} walks for ${who}. He's living dangerously.`, obvious: `${capF(say1(P.w))} walks. Walks put people on base, Mack.` };
+    if ((p.k === "k" || p.k === "kc") && [5, 8, 10, 12, 15].includes(P.k) && book(g).full) return noteT("pit.k", { who, Who, k: say1(P.k), K: capF(say1(P.k)) }, "pk:" + r.fld + ":" + P.k);
+    if (["k", "kc", "out", "dp"].includes(p.k) && P.row >= 6 && P.row % 3 === 0) return noteT("pit.row", { who, Who, r: say1(P.row), R: capF(say1(P.row)) }, "prow:" + r.fld + ":" + P.row);
+    if (p.k === "bb" && P.w >= 4 && book(g).full) return noteT("pit.bb", { who, Who, w: say1(P.w), W: capF(say1(P.w)) }, "pw:" + r.fld + ":" + P.w);
     return null;
   }
   function rallyNote(id, g, r) {
     const H = r.H, team = SIDE(id, r.bat);
-    if (H.hitRow >= 3) return { key: "hrow:" + H.key + ":" + H.hitRow, c: `That's ${say1(H.hitRow)} straight hits for the ${team}.`, qb: `${capF(say1(H.hitRow))} hits in a row. That's a two-minute drill, Mack. In baseball.`, quiz: `${capF(say1(H.hitRow))} straight hits. What is a rally? Correct, and the ${team} control the board.` };
-    if (H.reach >= 3 && H.hitRow < 3) return { key: "reach:" + H.key + ":" + H.reach, c: `${capF(say1(H.reach))} straight ${team} aboard. Something's brewing.`, obvious: `The ${team} keep getting on base, Mack. That's how runs happen.` };
+    if (H.hitRow >= 3) return noteT("rally.hits", { team, r: say1(H.hitRow), R: capF(say1(H.hitRow)) }, "hrow:" + H.key + ":" + H.hitRow);
+    if (H.reach >= 3 && H.hitRow < 3) return noteT("rally.reach", { team, r: say1(H.reach), R: capF(say1(H.reach)) }, "reach:" + H.key + ":" + H.reach);
     return null;
   }
   function leadNoteText(id, g, ev) {
     const bk = book(g), team = SIDE(id, ev.side), other = SIDE(id, ev.side === "away" ? "home" : "away"), d = bk.down[ev.side];
-    const back = d >= 3 ? ` They were down ${say1(d)} in this one.` : "";
-    if (ev.k === "change") return { key: "lead:" + bk.changes, c: (bk.full && bk.changes >= 2 ? `That's lead change number ${say1(bk.changes)}. ` : "And that's a lead change. ") + `The ${team} are in front.` + back, qb: "That's momentum, Mack. You can't teach momentum. I've tried. Twice.", obvious: `The ${team} have more runs than the ${other} now. So they're winning.`, quiz: `Lead Changes for four hundred. Who are the ${team}? Correct.` };
-    if (ev.k === "tie") return { key: "tie:" + bk.changes + ":" + Date.now(), c: `And we're all square.${back}`, obvious: "Both teams have the same number of runs, Mack. That's a tie." , qb: `Tie ballgame. This is where champions are made. I'd know. I've made several.` };
-    if (ev.k === "first" && bk.full) return { key: "first", c: `First blood to the ${team}.`, quiz: `First to score, for two hundred. Who are the ${team}?` };
-    if (ev.k === "ahead" && back) return { key: "ahead:" + ev.side + ":" + d, c: `The ${team} have climbed all the way back.${back}` };
+    const back = d >= 3 ? fill((NOTES["lead.back"] || {}).c || "", { d: say1(d) }) : "";
+    if (ev.k === "change") return bk.full && bk.changes >= 2 ? noteT("lead.changeN", { team, other, back, k: say1(bk.changes) }, "lead:" + bk.changes) : noteT("lead.change", { team, other, back }, "lead:" + bk.changes);
+    if (ev.k === "tie") return noteT("lead.tie", { back }, "tie:" + bk.changes + ":" + Date.now());
+    if (ev.k === "first" && bk.full) return noteT("lead.first", { team }, "first");
+    if (ev.k === "ahead" && back) return noteT("lead.ahead", { team, back }, "ahead:" + ev.side + ":" + d);
     return null;
   }
   // At the end of a half: what that half was, and now and then how the game stands.
@@ -682,22 +578,19 @@
     const bk = book(g), b = BS[id] || {}, H = bk.lastHalf, bat = endHalf === "top" ? "away" : "home", team = SIDE(id, bat);
     const score = b.score || [0, 0], diff = Math.abs(score[0] - score[1]), lead = score[0] > score[1] ? "away" : score[1] > score[0] ? "home" : "";
     // late and close: say so once an inning
-    if (inn >= 7 && diff <= 1 && fresh(g, "late:" + inn)) {
-      const wd = diff ? "One-run game" : "Tie game";
-      return { key: "late:" + inn, c: `${wd} in the ${ord(inn)}. Every pitch matters now.`, qb: `${wd}, ${ord(inn)} inning. This is winning time, Mack. I've won a lot of times.`, obvious: `${wd}, late. Somebody's going to win this, Mack. Probably.` };
-    }
+    if (inn >= 7 && diff <= 1 && fresh(g, "late:" + inn)) return noteT("half.late", { wd: diff ? "One-run game" : "Tie game", inning: ord(inn) }, "late:" + inn);
     // the pitcher who just worked the half, from the third on (only with the whole game in the book)
     const fld = bat === "away" ? "home" : "away", P = bk.pit[fld], pn = pitcherName(id, fld);
     if (bk.full && inn >= 3 && pn && (P.k >= 4 || P.w >= 3) && Math.random() < 0.5 && fresh(g, "pline:" + fld + ":" + P.k + ":" + P.w + ":" + P.h, 864e5) && fresh(g, "pline:" + fld, 360000)) {
       mark(g, "pline:" + fld);
-      const parts = [`${say1(P.k)} strikeout${P.k === 1 ? "" : "s"}`, `${say1(P.w)} walk${P.w === 1 ? "" : "s"}`, `${say1(P.h)} hit${P.h === 1 ? "" : "s"}`];
-      return { key: "pline:" + fld + ":" + P.k + ":" + P.w + ":" + P.h, c: `${pn} through ${say1(inn)}: ${listW(parts)}.`, quiz: `${pn}'s line, for eight hundred: ${listW(parts)}. What is a day's work?`, obvious: `${pn} has thrown a lot of pitches, Mack. ${capF(listW(parts))}. Those are his numbers.` };
+      const parts = listW([`${say1(P.k)} strikeout${P.k === 1 ? "" : "s"}`, `${say1(P.w)} walk${P.w === 1 ? "" : "s"}`, `${say1(P.h)} hit${P.h === 1 ? "" : "s"}`]);
+      return noteT("half.pline", { pn, i: say1(inn), parts, Parts: capF(parts) }, "pline:" + fld + ":" + P.k + ":" + P.w + ":" + P.h);
     }
-    if (H && H.full && H.r >= 2) return { key: "rec:" + H.key, c: `The ${team}: ${say1(H.r)} runs on ${say1(H.h)} hit${H.h === 1 ? "" : "s"} that inning.`, quiz: `${capF(say1(H.r))} runs on ${say1(H.h)} hit${H.h === 1 ? "" : "s"}. What is a productive inning?`, obvious: `The ${team} scored ${say1(H.r)} runs that inning, Mack. Runs are the main thing.` };
+    if (H && H.full && H.r >= 2) return noteT("half.recap", { team, r: say1(H.r), R: capF(say1(H.r)), h: `${say1(H.h)} hit${H.h === 1 ? "" : "s"}` }, "rec:" + H.key);
     if (endHalf === "bottom" && (inn === 3 || inn === 6) && bk.full && lead) {
       const L = bk.side[lead], O = bk.side[lead === "away" ? "home" : "away"], lt = SIDE(id, lead), ot = SIDE(id, lead === "away" ? "home" : "away");
-      const hits = L.h > O.h ? ` They've out-hit the ${ot} ${say1(L.h)} to ${say1(O.h)}.` : L.h < O.h ? ` The ${ot} have more hits, ${say1(O.h)} to ${say1(L.h)}, and less to show for it.` : "";
-      return { key: "thru:" + inn, c: `Through ${say1(inn)}, the ${lt} lead by ${say1(diff)}.${hits}`, obvious: `Through ${say1(inn)}, the ${lt} are ahead, Mack. If the game ended now, they'd win. It doesn't end now.` };
+      const hits = L.h > O.h ? fill((NOTES["half.thru.outhit"] || {}).c || "", { other: ot, a: say1(L.h), b: say1(O.h) }) : L.h < O.h ? fill((NOTES["half.thru.more"] || {}).c || "", { other: ot, a: say1(O.h), b: say1(L.h) }) : "";
+      return noteT("half.thru", { team: lt, i: say1(inn), d: say1(diff), hits }, "thru:" + inn);
     }
     return null;
   }
@@ -721,23 +614,88 @@
   }
   const starWords = (x) => String(x).replace(/\.0$/, "");
   function scoreLine(id, b, final, plain) {
-    const t = teams(id), [a, h] = b.score;
-    if (a === h) return final ? `${capF(say1(a))} all.` : `We're tied at ${say1(a)}.`;
-    const homeUp = h > a, hi = Math.max(a, h), lo = Math.min(a, h), lead = homeUp ? t.home : t.away, trail = homeUp ? t.away : t.home;
-    if (homeUp && !final && !plain && R.lean !== "fair" && Math.random() < 0.4) return `The good guys are up, ${say1(hi)} to ${say1(lo)}!`;
-    return `${lead} ${say1(hi)}, ${trail} ${say1(lo)}.`;
+    const t = teams(id), [a, h] = b.score, L = (cat, v) => { const l = lineOf(cat, v); return l ? l.t : ""; };
+    if (a === h) return final ? `${capF(say1(a))} all.` : L("pbp.score.tie", { a: say1(a), A: capF(say1(a)) }) || `We're tied at ${say1(a)}.`;
+    const homeUp = h > a, hi = say1(Math.max(a, h)), lo = say1(Math.min(a, h)), lead = homeUp ? t.home : t.away, trail = homeUp ? t.away : t.home;
+    if (homeUp && !final && !plain && R.lean !== "fair" && Math.random() < 0.4) return L("pbp.score.homer", { hi, lo, home: t.home }) || `The good guys are up, ${hi} to ${lo}!`;
+    if (final) return `${lead} ${hi}, ${trail} ${lo}.`;
+    return L("pbp.score.lead", { lead, hi, trail, lo }) || `${lead} ${hi}, ${trail} ${lo}.`;
   }
   function innWords(txt) {
     const n = +((/(\d+)/.exec(txt || "") || [])[1] || 0); if (!n) return "";
     return `${/▼|bot/i.test(txt) ? "bottom" : "top"} of the ${ord(n)}`;
   }
   const outWords = (o) => { const n = +String(o || "").replace(/\D/g, "") || 0; return n === 0 ? "nobody out" : n === 1 ? "one out" : "two outs"; };
+  // ---- 🧭 The moment on screen, for the library's needs and placeholders (only what the player has shown) ----
+  // Handedness comes from the game's rosters (the /games/{id} the radio already reads for the matchup); the runners
+  // from the player's diamond; the count, outs, score, inning and speeds from its scoreboard.
+  function handOf(id, side, name) {
+    const H = (S.meta[id] || {}).hands, m = H && H[side]; if (!m || !name) return "";
+    const n0 = String(name).replace(/\*+/g, "").trim(); if (m[n0]) return m[n0];
+    const last = n0.split(/\s+/).pop(), c = Object.keys(m).filter((k) => k.split(/\s+/).pop() === last);
+    return c.length === 1 ? m[c[0]] : "";
+  }
+  const basesWords = (bs) => { if (!bs) return ""; const on = ["first", "second", "third"].filter((_, i) => bs[i]); return !on.length ? "bases empty" : on.length === 3 ? "bases loaded" : `${on.length > 1 ? "runners" : "a runner"} on ${listW(on)}`; };
+  function gx(id, extra) {
+    const b = BS[id] || {}, g = GS[id] || {}, bk = g.bk, cnt = b.cnt || [0, 0];
+    const inn = +((/(\d+)/.exec(b.innTxt || "") || [])[1] || 0), top = !/▼|bot/i.test(b.innTxt || "");
+    const bat = top ? "away" : "home", fld = top ? "home" : "away", t = teams(id, top ? "top" : "bottom");
+    const batter = String(b.batter || "").replace(/\*+/g, "").trim(), pit = b.sp ? b.sp[fld] : "";
+    const pa = bk && batter ? bk.pa[batter] || [] : [];
+    const x = { inGame: true, game: true, b: cnt[0], s: cnt[1], outs: +String(b.outs || "").replace(/\D/g, "") || 0, bases: b.bases || null, inn, top, score: b.score || null,
+      bhand: handOf(id, bat, batter), phand: handOf(id, fld, pit), stars: b.stars || 0, pa: pa.length, hitsToday: pa.filter((k) => HITW[k]).length, ksToday: pa.filter((k) => k === "k").length,
+      kRun: g.kRun || 0, pc: b.pitches || 0, fast: b.fast || 0, slow: b.slowest || 0, parkD: PARKD[b.park] || null, leadChangeAt: g.leadChangeAt || 0 };
+    const sn = (s) => String(s || "").split(/\s+/).pop();
+    x.vars = { n: sn(batter), pitcher: sn(pit), bhand: x.bhand, phand: x.phand, hand: x.bhand, team: t.bat, fteam: t.fld, inning: ord(inn), outs: outWords(b.outs), park: b.park || "", count: countWords(cnt[0], cnt[1]),
+      bases: basesWords(x.bases), cf: x.parkD ? x.parkD.cf : "", fl: x.parkD ? x.parkD.fl : "", fr: x.parkD ? x.parkD.fr : "", base: x.parkD ? x.parkD.base : "", mph: b.lastMph || "" };
+    return extra ? Object.assign(x, extra, { vars: Object.assign(x.vars, extra.vars || {}) }) : x;
+  }
+  // ---- 🎭 Situational talk: set off by what really happened, never invented to fit a joke ----
+  // Comedy: a routine from comedy.sit for that event (if the booth's comedy clock allows). Classic: now and then one of
+  // Dewey's one-liners for the moment (sit.c). Returns true if something was queued.
+  const TRIG_NEED = { tie: "tie", leadChange: "justLeadChange", basesLoaded: "basesLoaded", extras: "extras", blowout: "blowout", scoreless: "scoreless", kStreak: "kStreak3", runnerOnFirst: "runnerOnFirst" };
+  function sitJoke(id, trig, extra = {}) {
+    const q = quipOdds(); if (!q || !gameOn()) return false;
+    const x = gx(id, extra);
+    if (R.humor === "comedy") {
+      if (!routineOk(true) || Math.random() > Math.min(0.9, q + 0.2)) return false;
+      const c = convOf("comedy.sit", x.vars, x, { trig });
+      return !!(c && talk(c.lines, { id: c.id, kind: "comedy", topic: c.topic, pri: 1, maxAge: 9000, step: 5000, hold: 12000 }));
+    }
+    const nd = TRIG_NEED[trig]; if (!nd || !quipOk() || Math.random() > q * 0.6) return false;
+    const l = lineOf("sit.c", x.vars, x, { rest: 30 * 60000, filter: (e) => needList(e.needs || "").includes(nd) });
+    return !!(l && say("c", l.t, 1, { maxAge: 7000, lid: l.id, kind: "quip" }));
+  }
+  // A new batter, with nothing else to say about him: now and then the analyst's read on the matchup or the situation
+  // (handedness, the count, runners, the park), a guest's version of it, a short serious exchange, or a joke that fits.
+  function atBatTalk(id, g, x) {
+    if (RQ.length > 1 || Math.random() > 0.45) return;
+    const r = Math.random();
+    if (R.humor === "comedy" && r < 0.18 && routineOk(true)) {
+      const trig = pick(["runnerOnFirst", "hand", "basesLoaded", "park", "scoreless"].filter((t) => t === "hand" ? NEEDS.pitcherHand(x) : t === "park" ? NEEDS.parkKnown(x) : NEEDS[TRIG_NEED[t] || t] && NEEDS[TRIG_NEED[t] || t](x)));
+      if (trig && sitJoke(id, trig)) return;
+    }
+    const gk = g.guestIn && g.guest && R.guests[g.guest] ? g.guest : "";
+    if (gk && r < 0.3) { const G = GUESTS[gk]; const k = G && (G.know || []).filter((e) => needsOk(e, x) && !airedLately(e.t)); if (k && k.length) { const e = pick(k); talk([["g", e.t, { g: gk }]], { kind: "analysis", pri: 1, maxAge: 6000, g: gk }); return; } }
+    if (r < 0.62) {   // Dewey's read, and sometimes Mack's nod
+      const l = lineOf("analysis.c", x.vars, x, { rest: 40 * 60000 }); if (!l) return;
+      const lines = [["c", l.t, { lid: l.id }]];
+      if (Math.random() < 0.18) { const a = lineOf("resp.agree", {}, x); if (a) lines.push(["p", a.t, { lid: a.id, pri: 0 }]); }
+      talk(lines, { kind: "analysis", topic: l.e.topic, pri: 1, maxAge: 7000, step: 3000 }); return;
+    }
+    if (r < 0.75) { const l = lineOf("analysis.p", x.vars, x, { rest: 40 * 60000 }); if (l) say("p", l.t, 1, { maxAge: 5000, lid: l.id, topic: l.e.topic, kind: "analysis" }); return; }
+    if (r < 0.9 && !RQ.length) {   // a short serious exchange, no jokes
+      const c = convOf("analysis.conv", Object.assign({}, x.vars, { parkSays: x.parkD ? fill(texts("park.dims")[0] || "", x.vars) : "" }), x, { rest: 3 * 36e5 });
+      if (c) talk(c.lines, { id: c.id, kind: "serious", topic: c.topic, pri: 1, maxAge: 8000, step: 5000, hold: 6000 });
+    }
+  }
   function sitLine(id) {
     const b = BS[id]; if (!b || !b.score || !b.innTxt || /final/i.test(b.innTxt)) return "";
     const inn = innWords(b.innTxt); if (!inn) return "";
     const sk = inn + "|" + b.outs + "|" + b.score.join("-"); if (b.sitKey === sk && Date.now() - b.sitAt < 60000) return "";   // nothing's changed since he said it
     b.sitKey = sk; b.sitAt = Date.now();
-    return capF(fill(pickFresh("sit", L_COL.sit), { inn, outs: outWords(b.outs), score: scoreLine(id, b, false, true) }).replace(/\s+/g, " ").trim());
+    const x = gx(id), l = lineOf("pbp.sit", Object.assign({}, x.vars, { inn, outs: outWords(b.outs), score: scoreLine(id, b, false, true) }), x);
+    return l ? capF(l.t.replace(/\s+/g, " ").trim()) : "";
   }
   const countWords = (b, s) => (b === 3 && s === 2 ? "full count" : `${b ? say1(b) : "oh"} and ${s ? say1(s) : "oh"}`);
   function pitchMode(b) {
@@ -747,7 +705,7 @@
     return med < 2200 ? "off" : med < 3800 ? "key" : "all";       // 4× → results only, 2× → the big counts, 1× → every pitch
   }
   function watchBoard(f, id) {
-    const b = BS[id] = { pitches: -1, cnt: [0, 0], pending: null, iv: [], lastPitch: 0, batter: "", score: null, final: false, hr: 0, err: [0, 0], fast: 0, dueSaid: "", opened: false };
+    const b = BS[id] = { pitches: -1, cnt: [0, 0], pending: null, iv: [], lastPitch: 0, batter: "", score: null, final: false, hr: 0, err: [0, 0], fast: 0, slowest: 0, dueSaid: "", opened: false, bases: null, out: null };
     loadMine(id);
     const iv = setInterval(() => {
       if (!f.isConnected) { clearInterval(iv); return; }
@@ -764,6 +722,11 @@
       const stats = tx("#stats"), hrN = +((/(\d+)\s*HR/.exec(stats) || [])[1] || 0);
       const errs = [...d.querySelectorAll(".sb-line .e")].map((e) => Number(e.textContent.trim())).filter((x) => !isNaN(x));
       const fastest = +((/fastest today\s*(\d+)/i.exec(tx(".sb-mph")) || [])[1] || 0);
+      // the runners, from the player's diamond (first, second, third), when it shows them
+      const dia = d.querySelectorAll("#diamond i[data-on]"); b.bases = dia.length === 3 ? [...dia].map((x) => x.getAttribute("data-on") === "1") : null;
+      // what the last pitch or ball in play was ("Single" · "Squared it up · 312 ft"; "Ball" · "in the dirt"; "Called strike" · "taken")
+      const oc = tx("#outcome"), od = tx("#outcome-detail");
+      if (oc && (!b.out || b.out.k !== oc + "|" + od)) b.out = { k: oc + "|" + od, oc, od, at: now };
       const innPrev = b.innTxt; b.innTxt = inn; b.outs = outsTxt;
       if (b.pitches < 0) { b.pitches = np; b.cnt = cnt; b.score = score; b.batter = bm ? bm[1] : ""; b.final = /final/i.test(inn); b.hr = hrN; b.err = errs.slice(-2); b.fast = Math.max(fastest, mph); trackScore(g, score, true); return; }
       const q0 = quipOdds();
@@ -774,10 +737,13 @@
         if (park || sp) {
           b.opened = true; b.park = park || ""; const t = teams(id, "top");
           if (sp) b.sp = { away: sp[1].replace(/\*+/g, "").trim(), home: sp[2].replace(/\*+/g, "").trim() };   // the starters pitch the whole game
-          say("p", `${park ? `We're coming to you from ${park}. ` : ""}${sp ? `On the mound, ${sp[1].replace(/\*+/g, "")} for the ${t.away}, and ${sp[2].replace(/\*+/g, "")} for the ${t.home}.` : ""}`, 2, { maxAge: 25000 });
-          if (q0 && park && L_COL.park[park] && Math.random() < 0.85) say("c", pick(L_COL.park[park]), 1, { maxAge: 25000 });
+          // the opening call and Dewey's word on the ballpark: one conversation (no remark on a park nobody named)
+          const lines = [["p", `${park ? `We're coming to you from ${park}. ` : ""}${sp ? `On the mound, ${sp[1].replace(/\*+/g, "")} for the ${t.away}, and ${sp[2].replace(/\*+/g, "")} for the ${t.home}.` : ""}`]];
+          if (q0 && park && PARKS[park] && Math.random() < 0.85) lines.push(["c", pickFresh("park" + park, PARKS[park]), { pri: 1 }]);
+          else if (q0 && park && Math.random() < 0.5) { const x = gx(id), l = lineOf("park.dims", x.vars, x); if (l) lines.push(["c", l.t, { pri: 1, lid: l.id, kind: "analysis" }]); }
+          talk(lines, { kind: "open", pri: 2, maxAge: 25000, step: 6000, glue: false });
           const mk = S.meta[id] || {};
-          if (q0 && Math.random() < 0.6) { const kl = mk.kind === "exhibition" ? L_COL.exhibition : mk.kind === "pro" ? L_COL.pro : mk.good ? L_COL.good : null; if (kl) say(mk.kind === "pro" ? "p" : "c", pick(kl), 1, { maxAge: 25000 }); }
+          if (q0 && Math.random() < 0.6) { const kc = mk.kind === "exhibition" ? "game.exhibition" : mk.kind === "pro" ? "game.pro" : mk.good ? "game.good" : ""; const l = kc && lineOf(kc, {}); if (l) say(l.who, l.t, 1, { maxAge: 25000, lid: l.id }); }
         } else if (np > 0) b.opened = true;
       }
       // between halves: who's due up
@@ -788,27 +754,39 @@
         if (names.length && key !== b.dueSaid) {
           b.dueSaid = key;
           const list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
-          say("p", pickFresh("due", [`Due up: ${list}.`, `Coming up this half: ${list}.`, `${list}, due up.`]), 2, { maxAge: 10000 });
+          const due = /^Due up for\s+(.+?):/i.exec(clean), l = lineOf("pbp.due", { list, team: due ? spk(due[1]) : "" }, null, { filter: (e) => !!due || !/\{team\}/.test(e.t) });
+          if (l) say("p", l.t, 2, { maxAge: 10000, lid: l.id });
         }
       }
       // errors on the line score
       if (errs.length >= 2) {
         const e2 = errs.slice(-2);
-        [0, 1].forEach((i) => { if (e2[i] > (b.err[i] || 0)) { const t = teams(id); const team = i === 0 ? t.away : t.home; if (q0 && e2[i] >= 2) say("c", fill(pickFresh("err", L_COL.errors), { e: say1(e2[i]), team }), 1, { maxAge: 9000 }); else { say("p", `And that'll be an error on the ${team}.`, 1, { maxAge: 9000 }); if (q0 && Math.random() < 0.35) say("c", pick(L_COL.errLib), 1, { maxAge: 9000 }); } } });
+        [0, 1].forEach((i) => {
+          if (e2[i] <= (b.err[i] || 0)) return;
+          const t = teams(id), team = i === 0 ? t.away : t.home; g.errAt = now;
+          if (q0 && e2[i] >= 2) { const l = lineOf("color.errors", { e: say1(e2[i]), team }); if (l) say("c", l.t, 1, { maxAge: 9000, lid: l.id }); }
+          else if (!(g.missAt && now - g.missAt < 8000)) {   // (the play log named the error a moment ago: no need to say it twice)
+            const l = lineOf("pbp.error.side", { team }); if (l) say("p", l.t, 1, { maxAge: 9000, lid: l.id });
+            if (q0 && Math.random() < 0.35) { const l2 = lineOf("game.errLib", {}); if (l2) say("c", l2.t, 1, { maxAge: 9000, lid: l2.id }); }
+          }
+          sitJoke(id, "error");
+        });
         b.err = e2;
       }
       // home run count for the game
-      if (hrN > b.hr) { b.hr = hrN; if (hrN >= 2 && q0) say("c", fill(pickFresh("hrc", L_COL.hrCount), { n: say1(hrN) }), 1, { maxAge: 10000 }); }
+      if (hrN > b.hr) { b.hr = hrN; if (hrN >= 2 && q0) { const l = lineOf("color.hrCount", { n: say1(hrN) }); if (l) say("c", l.t, 1, { maxAge: 10000, lid: l.id }); } }
       // the inning changed on the scoreboard: the score, every half (or every full inning), whatever the play log says
       if (innPrev && inn && innPrev !== inn && !/final/i.test(inn) && R.updates !== "off") {
         const n0 = +((/(\d+)/.exec(innPrev) || [])[1] || 0), wasBot = /▼|bot/i.test(innPrev), key = (wasBot ? "B" : "T") + n0;
         if (n0 && !(g.halfSaid && g.halfSaid[key]) && (R.updates === "half" || wasBot)) {
           (g.halfSaid || (g.halfSaid = {}))[key] = Date.now();
-          const lead = wasBot ? pickFresh("endinn", [`After ${say1(n0)}, `, `Through ${say1(n0)}, `, `${capF(say1(n0))} in the books: `]) : pickFresh("midinn", [`Middle of the ${ord(n0)}: `, `Halfway through the ${ord(n0)}, `, `At the break in the ${ord(n0)}, `]);
-          say("p", lead + scoreLine(id, Object.assign({}, b, { score }), false, true), 3, { maxAge: 20000 });
+          const l = wasBot ? lineOf("pbp.endinn", { i: say1(n0), I: capF(say1(n0)) }) : lineOf("pbp.midinn", { inning: ord(n0) });
+          say("p", (l ? l.t : "") + scoreLine(id, Object.assign({}, b, { score }), false, true), 3, { maxAge: 20000, lid: l && l.id });
           if (b.score) b.scoreSaid = true;
         }
       }
+      // extra innings, once
+      if (inn !== innPrev && +((/(\d+)/.exec(inn) || [])[1] || 0) >= 10 && !g.xSaid) { g.xSaid = true; setTimeout(() => sitJoke(id, "extras"), 4000); }
       // the batter
       if (bm && bm[1] !== b.batter) {
         b.batter = bm[1];
@@ -817,39 +795,44 @@
         // the batter card: stars and hits today are public; skills only for your own clubs
         const card = d.querySelector(".sb-card"), ct = card ? card.textContent : "", last = bm[1].trim().split(/\s+/).pop();
         const okCard = ct.includes(last), stars = okCard ? parseFloat((/([\d.]+)\s*★/.exec(ct) || [])[1]) : NaN, hToday = okCard ? +((/·\s*(\d+)\s*H\b/.exec(ct) || [])[1] || 0) : 0;
+        b.stars = isNaN(stars) ? 0 : stars;
         const sk = okCard && MINE[id] && MINE[id].has(t.visBat ? "away" : "home") ? { pow: +((/POW\s*(\d+)/.exec(ct) || [])[1] || 0), con: +((/CON\s*(\d+)/.exec(ct) || [])[1] || 0), run: +((/RUN\s*(\d+)/.exec(ct) || [])[1] || 0) } : null;
-        let line;
+        const x = gx(id), bx = Object.assign({}, x.vars, { n, posp: POSP[bm[2]] || "", s: isNaN(stars) ? "" : starWords(stars), team: t.bat, hits: say1(x.hitsToday), pa: say1(x.pa) });
+        let line, lid;
         if (SHOW() && (RQ.length || speaking || Math.random() > 0.4)) { /* the show skips most intros */ }
-        else if (q && R.lean !== "fair" && Math.random() < q * 0.5) line = fill(pickFresh(t.visBat ? "nvb" : "nhb", t.visBat ? NEEDLE.visBatter : NEEDLE.homeBatter), { n, team: t.bat });
-        else if (!isNaN(stars) && Math.random() < 0.35) line = `Now batting, ${n}, a ${starWords(stars)} star hitter, ${POSP[bm[2]] || ""}.`;
-        else line = pickFresh("bat", [`Now batting, ${n}, ${POSP[bm[2]] || ""}.`, `${n} steps in.`, `Here's ${n}.`]);
+        else if (q && R.lean !== "fair" && Math.random() < q * 0.5) { const l = lineOf(t.visBat ? "needle.visBatter" : "needle.homeBatter", { n, team: t.bat }); if (l) { line = l.t; lid = l.id; } }
+        else { const l = lineOf("pbp.batter", bx, x, { filter: (e) => (e.needs !== "stars" || Math.random() < 0.6) && (POSP[bm[2]] || !/\{posp\}/.test(e.t)) }); if (l) { line = l.t; lid = l.id; } }
         // what he's done today, from the scorebook: the analyst's to tell, in place of Mack's add-on and the star quip
         const bn0 = q && Math.random() < 0.7 ? batterNote(id, g, bm[1].replace(/\*+/g, "").trim()) : null, bn = bn0 && fresh(g, bn0.key) ? bn0 : null;
-        if (!bn && line && hToday >= 2) line += ` He's already got ${say1(hToday)} hits today.`;
+        if (!bn && line && hToday >= 2 && !/ for .* today| so far/.test(line)) { line += ` He's already got ${say1(hToday)} hits today.`; lid = ""; }
         else if (!bn && !line && hToday >= 2 && Math.random() < 0.6) line = `${n} again. He's already got ${say1(hToday)} hits today.`;
         if (R.sit === "every" || (R.sit !== "off" && Math.random() < (mackHeavy() ? 0.11 : 0.22))) { const sl = sitLine(id); if (sl) say("p", sl, 1, { maxAge: 5000 }); }
-        if (line) say("p", line, 1, { maxAge: 4000 });
+        if (line) say("p", line, 1, { maxAge: 4000, lid });
         if (bn && analyze(id, g, bn, { maxAge: 7000, ack: false })) { /* said */ }
-        else if (q && !isNaN(stars) && stars < 2 && Math.random() < q * 0.7) say("c", fill(pickFresh("slo", L_COL.starLow), { s: starWords(stars) }), 1, { maxAge: 5000 });
-        else if (q && !isNaN(stars) && stars >= 6 && Math.random() < q * 0.45) say("c", fill(pickFresh("shi", L_COL.starHigh), { s: starWords(stars) }), 1, { maxAge: 5000 });
+        else if (q && !isNaN(stars) && stars < 2 && Math.random() < q * 0.7) { const l = lineOf("color.starLow", { s: starWords(stars) }); if (l) say("c", l.t, 1, { maxAge: 5000, lid: l.id, kind: "quip" }); }
+        else if (q && !isNaN(stars) && stars >= 6 && Math.random() < q * 0.45) { const l = lineOf("color.starHigh", { s: starWords(stars) }); if (l) say("c", l.t, 1, { maxAge: 5000, lid: l.id, kind: "quip" }); }
         else if (q && sk && Math.random() < q * 0.6) {
           const traits = [sk.pow >= 85 && "light-tower power", sk.con >= 90 && "a bat that finds everything", sk.run >= 90 && "wheels"].filter(Boolean);
           if (traits.length) say("c", `This guy's got ${traits.join(", and ")}. Our guy, Mack.`, 1, { maxAge: 5000 });
         }
+        else if (q) atBatTalk(id, g, x);   // the matchup and the situation: Dewey's read, a guest's, a serious word, or a joke that fits
       }
       // a pitch
       if (np > b.pitches) {
         if (b.lastPitch) b.iv.push(now - b.lastPitch); b.lastPitch = now; g.last = now;
-        const newHigh = mph > b.fast && b.fast > 0 && mph >= 85; if (mph > b.fast) b.fast = mph;
+        const newHigh = mph > b.fast && b.fast > 0 && mph >= 85; if (mph > b.fast) b.fast = mph; if (mph && (!b.slowest || mph < b.slowest)) b.slowest = mph; b.lastMph = mph;
         b.pending = { at: now, before: b.cnt.slice(), mph, newHigh }; b.pitches = np;
-        if (q0 && (np === 100 || np === 150)) say("c", pickFresh("p100", L_COL.pitches100).replace("one hundred", np === 150 ? "one fifty" : "one hundred").replace("a hundred", np === 150 ? "a hundred and fifty" : "a hundred"), 1, { maxAge: 6000 });
+        if (q0 && (np === 100 || np === 150)) { const l = lineOf("color.pitches100", {}); if (l) say("c", l.t.replace("one hundred", np === 150 ? "one fifty" : "one hundred").replace("a hundred", np === 150 ? "a hundred and fifty" : "a hundred"), 1, { maxAge: 6000, lid: l.id }); }
       }
       if (cnt[0] !== b.cnt[0] || cnt[1] !== b.cnt[1]) {
         const p = b.pending, mode = pitchMode(b);
         if (p && mode !== "off") {
-          const [b0, s0] = p.before, [b1, s1] = cnt; let line = "";
-          if (b1 === b0 + 1 && s1 === s0) line = s1 === 0 && b1 < 3 ? pickFresh("ball", [`Ball ${say1(b1)}.`, `Outside, ball ${say1(b1)}.`, `Low. Ball ${say1(b1)}.`]) : b1 === 3 && s1 === 2 ? "Ball three. Full count!" : pickFresh("ball2", [`Ball. ${capF(countWords(b1, s1))}.`, `Misses. ${capF(countWords(b1, s1))}.`]);
-          else if (s1 === s0 + 1 && b1 === b0) line = b1 === 0 && s1 < 2 ? pickFresh("strike", [`Strike ${say1(s1)}.`, `Strike ${say1(s1)}, on the corner.`]) : b1 === 3 && s1 === 2 ? "Strike two. Full count!" : pickFresh("strike2", [`Strike. ${capF(countWords(b1, s1))}.`, `Gets him. ${capF(countWords(b1, s1))}.`]);
+          const [b0, s0] = p.before, [b1, s1] = cnt; let line = "", lid = "";
+          // the call: no claims about where the pitch was. "In the dirt" and "taken" only when the player said so.
+          const o = b.out && now - b.out.at < 4000 ? b.out : null, px = { dirt: !!(o && /dirt/i.test(o.od)), called: !!(o && /called/i.test(o.oc)) };
+          const call = (cat, v) => { const l = lineOf(cat, v, px); if (l) { line = l.t; lid = l.id; } };
+          if (b1 === b0 + 1 && s1 === s0) { if (b1 === 3 && s1 === 2) call("pbp.ball.full", {}); else if (s1 === 0 && b1 < 3) call(px.dirt && Math.random() < 0.5 ? "pbp.ball.dirt" : "pbp.ball.n", { n: say1(b1) }); else call("pbp.ball.count", { count: capF(countWords(b1, s1)) }); }
+          else if (s1 === s0 + 1 && b1 === b0) { if (b1 === 3 && s1 === 2) call("pbp.strike.full", {}); else if (b1 === 0 && s1 < 2) call(px.called && Math.random() < 0.5 ? "pbp.strike.called" : "pbp.strike.n", { n: say1(s1) }); else call("pbp.strike.count", { count: capF(countWords(b1, s1)) }); }
           const key = (b1 === 3 && s1 === 2) || (b1 === 0 && s1 === 2) || (b1 === 3 && s1 === 0);
           const some = mode === "some" && !RQ.length && !speaking && ((b1 === 3 && s1 === 2 && Math.random() < 0.7) || Math.random() < 0.12);
           // a routine ball or strike gives way when Dewey or the guest is mid-thought or waiting to speak (a radio
@@ -857,13 +840,13 @@
           const booth = (speaking && speaking.who !== "p" && speaking.who !== "pause") || RQ.some((x) => x.who !== "p" && x.who !== "pause" && !x.seg);
           const yieldTo = mode === "all" && !key && booth && !(b1 === 3 && s1 === 2);
           if (line && !yieldTo && (mode === "all" || (mode === "key" && key) || some)) {
-            if (p.newHigh) line += ` ${p.mph} on the gun. That's the fastest pitch of the day!`;
-            else if (p.mph && Math.random() < 0.14) line += ` ${say1(p.mph)} on the gun.`;
-            say("p", line, 1, { maxAge: 1800, live: true });
+            if (p.newHigh) { line += ` ${p.mph} on the gun. That's the fastest pitch of the day!`; lid = ""; }
+            else if (p.mph && Math.random() < 0.14) { line += ` ${say1(p.mph)} on the gun.`; }
+            say("p", line, 1, { maxAge: 1800, live: true, lid });
             const q = quipOdds();
-            if (q && p.mph && p.mph <= 70 && Math.random() < q * 0.35) say("c", fill(pickFresh("slow", L_COL.slow), { mph: p.mph }), 1, { maxAge: 3500 });
-            else if (q && p.mph >= 93 && Math.random() < q * 0.5) say("c", fill(pickFresh("fast", L_COL.fast), { mph: p.mph }), 1, { maxAge: 3500 });
-            else if (q && b1 === 3 && s1 === 2 && Math.random() < q * 0.5) say("c", pickFresh("full", L_COL.full), 1, { maxAge: 3000 });
+            if (q && p.mph && p.mph <= 70 && Math.random() < q * 0.35) { if (!sitJoke(id, "slow", { mph: p.mph })) { const l = lineOf("color.slow", { mph: p.mph }); if (l) say("c", l.t, 1, { maxAge: 3500, lid: l.id, kind: "quip" }); } }
+            else if (q && p.mph >= 93 && Math.random() < q * 0.5) { if (!sitJoke(id, "fast", { mph: p.mph })) { const l = lineOf("color.fast", { mph: p.mph }); if (l) say("c", l.t, 1, { maxAge: 3500, lid: l.id, kind: "quip" }); } }
+            else if (q && b1 === 3 && s1 === 2 && Math.random() < q * 0.5) { const l = lineOf("color.full", {}); if (l) say("c", l.t, 1, { maxAge: 3000, lid: l.id }); }
           }
         }
         b.pending = null; b.cnt = cnt;
@@ -871,182 +854,84 @@
       // contact: a pitch, and the count didn't move. The ball's in play (or fouled off with two strikes).
       if (b.pending && now - b.pending.at > 750) {
         const pmode = pitchMode(b);
-        if (pmode === "all" || pmode === "key" || (pmode === "some" && b.pending.before[1] < 2 && !RQ.length && Math.random() < 0.25)) say("p", pickFresh("contact", L_PBP.contact), 2, { maxAge: 1500, cut: true, live: true });
+        if (pmode === "all" || pmode === "key" || (pmode === "some" && b.pending.before[1] < 2 && !RQ.length && Math.random() < 0.25)) { const l = lineOf("pbp.contact", {}); if (l) say("p", l.t, 2, { maxAge: 1500, cut: true, live: true, lid: l.id }); }
         b.pending = null;
       }
       // the score, as soon as the scoreboard changes
       if (score[0] !== b.score[0] || score[1] !== b.score[1]) {
         b.score = score; b.scoreAt = now; b.scoreSaid = false;
         const lev = trackScore(g, score);   // a lead change, a tie, the first run: the analyst's, once Mack has called the play
-        if (lev && q0) setTimeout(() => { if (gameOn() && id === radioGame()) { const ln = leadNoteText(id, g, lev); if (ln) analyze(id, g, ln, { maxAge: 12000, ack: 0.15 }); } }, 2500);
-        if (q0 && Math.abs(score[0] - score[1]) >= 10 && !b.blowSaid) { b.blowSaid = true; setTimeout(() => say("c", pick(L_COL.blowout), 1, { maxAge: 8000 }), 2500); }
+        if (lev && (lev.k === "change" || lev.k === "tie")) g.leadChangeAt = now;
+        if (lev && q0) setTimeout(() => {
+          if (!gameOn() || id !== radioGame()) return;
+          // Comedy: a tie or a lead change may get its routine (the man who scored, when the play log named him) instead of the note
+          if ((lev.k === "tie" || lev.k === "change") && sitJoke(id, lev.k === "tie" ? "tie" : "leadChange", { player: lev.k === "tie" && g.scorer && now - g.scorer.at < 15000 ? g.scorer.n : "", vars: { team: SIDE(id, lev.side), player: g.scorer ? g.scorer.n : "" } })) return;
+          const ln = leadNoteText(id, g, lev); if (ln) analyze(id, g, ln, { maxAge: 12000, ack: 0.15 });
+        }, 2500);
+        if (q0 && Math.abs(score[0] - score[1]) >= 10 && !b.blowSaid) { b.blowSaid = true; setTimeout(() => { if (!sitJoke(id, "blowout")) { const l = lineOf("game.blowout", {}); if (l) say("c", l.t, 1, { maxAge: 8000, lid: l.id }); } }, 2500); }
       }
       if (b.scoreAt && !b.scoreSaid && now - b.scoreAt > 1500) { b.scoreSaid = true; b.scoreSaidAs = { v: b.score.join("-"), at: now }; say("p", scoreLine(id, b), 2, { maxAge: 12000 }); }
       // the final out
       if (/final/i.test(inn) && !b.final) {
         b.final = true; b.finalAt = Date.now(); organ(2);
-        say("p", `And that's the ballgame! Final score: ${scoreLine(id, b, true)}`, 3, { maxAge: 30000, cut: true });
-        if (quipOdds()) say("c", pickFresh("final", L_COL.final), 3, { maxAge: 30000 });
+        const l = lineOf("pbp.final", { score: scoreLine(id, b, true) });
+        say("p", l ? l.t : `And that's the ballgame! Final score: ${scoreLine(id, b, true)}`, 3, { maxAge: 30000, cut: true, lid: l && l.id });
+        if (quipOdds()) { const l2 = lineOf("color.final", {}); if (l2) say("c", l2.t, 3, { maxAge: 30000, lid: l2.id }); }
       }
     }, 150);
   }
 
 
   // ---- The show: segments for the breaks between half-innings ----
-  // Stories are little two-man bits, from the Home Plate News archive and the old forums (see LORE.md).
-  const STORIES = [
-    [["p", "Dewey, tell the folks about the season nobody could hit a home run."], ["c", "Early days, Mack. Not one homer all season. Games went one-nothing, twenty-three innings, an hour and a half."], ["p", "And the next season?"], ["c", "They fixed it. Too well. Every game was thirty to twenty-nine. Three homers a game per hitter. Pitchers wept."]],
-    [["c", "You know what the Factcat leak was, Mack?"], ["p", "Enlighten me."], ["c", "A bug that handed out free training. Found on a Saturday night, fixed by Sunday morning. Legend says a club touched ten stars for a few minutes."], ["p", "Ten stars. For a few minutes. Like Cinderella, if Cinderella was a shortstop."]],
-    [["p", "Back in 2002 the SmallBall Mall sold an official cap. They made a hundred forty-four of them."], ["c", "And the SmallBall Bug, Mack. Don't forget the Bug."], ["p", "A car. Twenty-seven thousand dollars. It did not exist."], ["c", "But they said they'd build you one! That's customer service."]],
-    [["c", "Mack, Monster Park didn't always have that name."], ["p", "No?"], ["c", "Fox Stadium. 2002. The paper said to catch a fox you need legs, a glove and an arm. Power alone won't cut it."], ["p", "So it's a fox hunt. With bats. Got it."]],
-    [["p", "Ryes Crew won First League four seasons in a row, Dewey."], ["c", "And the next champion, a twenty-year-old from a Greek village of two thousand people, said matching that was impossible."], ["p", "She learned baseball watching CNN and won First League anyway."], ["c", "I learned baseball watching CNN and I'm in the booth. We all have our paths."]],
-    [["c", "In 2002 the paper asked: if a monkey trained your team for you, would you be a cheater?"], ["p", "And?"], ["c", "Verdict: no. As long as you tell the monkey where to spend the pie. The monkey's a tool. You're still the manager."], ["p", "I've worked for that monkey."]],
-    [["p", "Fat Tuesday, two thousand four. The forums went down."], ["c", "Grown men wrote poetry about it, Mack. Rhyming poetry. In the newspaper."], ["p", "Did the forums come back?"], ["c", "They did. The poetry did not improve."]],
-    [["c", "Remember the Official SmallBall Chat?"], ["p", "New Year's Eve 2003 to October 2006."], ["c", "Some owners visited. Some owners lived there. Slip'N'Sliders lived there. They had to evict him."], ["p", "He's still looking for a new chat, Dewey. Somewhere, somehow, someway."]],
-    [["p", "The original SmallBall Radio, Dewey. Two thousand two. Season reports and an open phone line to Northern California."], ["c", "And a frog. Johnny Bosco. Management was terrified of what he'd say."], ["p", "What did he say?"], ["c", "Ribbit. Mostly ribbit. We're carrying on his legacy."]],
-    [["c", "The 900 Club, Mack. 2002. Ninety-nine limited edition clubs, numbered nine hundred to nine ninety-nine."], ["p", "What did they cost?"], ["c", "Sixty-five bucks. And the paper told everybody else to go stomp them when they showed up."], ["p", "Pay sixty-five dollars to get stomped. That's SmallBall."]],
-    [["p", "In 2006 the Commish went quiet, and the forums started a thread called The Search for Commish."], ["c", "Two hundred eighty-six replies, Mack. Somebody spotted his name online one day and the whole league lost its mind."], ["p", "Did they find him?"], ["c", "He came back in 2026 with a new game. Took the long way."]],
-    [["c", "Life in the SmallBall Lane, Mack. Old Home Plate News column."], ["p", "Go on."], ["c", "Seventh League is a highway rest stop. You pull in to stretch, maybe nap, and three seasons later you're friends with the vending machine guy."], ["p", "And Sixth League?"], ["c", "There's an old man in a tent preaching the evils of the tenth star. Ten-star club. Stuck in Sixth for four seasons."]],
-    [["p", "Dial-up days, Dewey."], ["c", "Ten, fifteen minutes on Net Zero just to load your team page."], ["p", "And then?"], ["c", "And then you find out you lost to a club named Comic Book Villains. Character building."]],
-    [["c", "A kid wrote the official fictional origin of SmallBall in 2002."], ["p", "Let's hear it."], ["c", "Kid breaks a window playing ball in the house. Mom says no baseball in the house. So he makes it small."], ["p", "SmallBall. Honestly that's better than most real origin stories."]],
-  ];
-  const TRIVIA = [
-    ["What year did the first SmallBall season open?", "Two thousand one. February eighteenth."],
-    ["Which club number does the Commish own?", "Number one. The New York 9."],
-    ["What was Monster Park called back in 2002?", "Fox Stadium."],
-    ["How many official SmallBall caps were ever made?", "One hundred forty-four."],
-    ["What did the SmallBall Mall want for the SmallBall Bug?", "Twenty-seven thousand dollars. For a car that did not exist."],
-    ["What does a Zz next to a club mean?", "Asleep. And probably an easy win."],
-    ["What do you call a club that wins First League and vanishes the next season?", "Knuckle dusted."],
-    ["What does U.F.O. stand for in SmallBall slang?", "Unconfirmed Fraudulent Opponent."],
-    ["How many clubs were born in 2003, the biggest crop ever?", "Sixty-nine thousand four hundred twenty."],
-    ["Which ballpark was discontinued in January 2004?", "Letterbox Park. And yet, here it is."],
-    ["How many First League titles in a row did Ryes Crew win?", "Four."],
-    ["What did a 900 Club team cost in 2002?", "Sixty-five dollars."],
-    ["Before 2002, how often did your TP pie refill?", "Every twelve hours."],
-    ["What was the name of the frog on the original SmallBall Radio?", "Johnny Bosco."],
-    ["Which season did Centennial Park celebrate?", "Season one hundred."],
-    ["How many clubs came back for the 2026 relaunch?", "Two hundred forty-two thousand, one hundred ninety-one."],
-    ["How many levels are on the ProLeague ladder?", "Nine. Junior up to First."],
-    ["How fast can a ten-star arm throw in this game?", "A hundred and one."],
-    ["In old SmallBall slang, what's frogging?", "Starting games from several computers at once."],
-    ["Which trainer was free every Friday?", "The Deluxe Trainer. Free DT Fridays."],
-    ["What season number did the relaunch open with?", "Four eighty-four."],
-    ["Where did the free SmallBall stickers ship from?", "Half Moon Bay, California."],
-    ["How long is a SmallBall season?", "Two weeks."],
-    ["How many bullpen pitchers does a SmallBall club carry?", "None. One man, one game."],
-  ];
-  // Fixed lines from the break segments and elsewhere, kept here so Enhanced voices can pre-record them.
-  const TRIV_OPEN = ["It's time for SmallBall Trivia!", "SmallBall Trivia time, folks. Play along at home.", "Trivia break! Brought to you by nobody. We have no sponsors."];
-  const STRETCH_OPEN = "It's the seventh inning stretch! Everybody up.";
-  const STRETCH_C = ["I'm up. I'm stretching. Something popped.", "The organist is giving it everything she's got. She's got about four notes.", "Stretch it out, folks. The pitcher sure can't. No bullpen."];
-  const BIGQ = ["Those clubs play more games than I eat hot dogs, and Mack, I eat a lot of hot dogs.", "The BigLeague: anybody can play anybody. It's democracy with bats.", "I'm told the standings are updated live. Unlike me."];
-  const FIRST_NOTE = "And that's a first, by the way. Write it down.";
-  const BACK_ON_AIR = "SmallBall Radio, back on the air. First time since the frog. Somebody check on Johnny Bosco.";
-  // The booth test: one line from each of the five.
-  const TEST_LINES = [["p", "Testing, one two. Mack Ramsey here. Two and one... swung on, and that ball is outta here!"], ["c", "And I'm Dewey Seeds. They've asked me to stop eating the microphone foam."],
-    ["quiz", "Chet Lambert here. What is... a microphone check?"], ["qb", "Brock Callahan. I've been hydrating for this mic check since Tuesday."], ["obvious", "Gary Plainfield. If you can hear this, the microphone is working. I've studied this."]];
-  const WRONG = ["Is it... Herbert Hoover?", "I'm going to say forty-two.", "Pass. I panicked.", "Whatever the Commish says, I'm saying that.", "Can I phone a friend? Johnny Bosco?", "Is the answer pie? It's usually pie."];
+  // Stories (stories.js, from the Home Plate News archive and the old forums, see LORE.md), trivia (trivia.js),
+  // Synthia (synthia.js), the BigLeague and the stretch. Each is one conversation: a line plays only after the one
+  // before it was heard, so an answer never comes without its question.
+  const SEG = { maxAge: 90000, seg: true, step: 0, pri: 2, glue: false, hold: 45000 };
   function storySeg() {
-    const st = pickFresh("story", STORIES);
-    st.forEach(([w, t], i) => say(w, t, 2, { maxAge: 90000, seg: true, on: i === 0 ? () => tvCard({ k: "From the archives", h: "Tales from the Dugout", p: "Mack and Dewey dig into SmallBall history." }, 9000 * st.length) : null }));
+    const st = pickFresh("story", STORIES); if (!st) return;
+    talk(st.map(([w, t]) => [w, t]), Object.assign({}, SEG, { kind: "story", id: "story#" + SBXR.hash(st[0][1]), on: () => tvCard({ k: "From the archives", h: "Tales from the Dugout", p: "Mack and Dewey dig into SmallBall history." }, 9000 * st.length) }));
   }
   // 📼 Synthia Small: the original voice of SmallBall Radio (2002), still in the booth and a little off her rocker.
   // Once a game she reads a "season report" from whatever year she thinks it is, and now and then she pipes up mid-game.
-  const SYN = {
-    intro: [
-      "And now, back to the O.G. of SmallBall Radio. She's been doing this since two thousand two. Synthia Small.",
-      "Folks, the original voice of SmallBall Radio is in the building. Synthia, the mic is yours.",
-      "Now back to the O.G. of SmallBall Radio, Synthia Small. Somebody help her find the microphone.",
-      "It's that time, everybody. The first lady of SmallBall Radio, the one, the only, Synthia Small.",
-    ],
-    hello: [
-      "Thank you, Mack. Or is it Mark? It's always been one of you.",
-      "Is this thing on? Johnny, stop chewing on the cord.",
-      "Hello, hello. This is Synthia Small with your season report. Which season? A good one, dear.",
-      "Good evening, SmallBallers. Or good morning. I don't have a window in here.",
-    ],
-    report: [
-      "Here is your season report. The pies are refilling every twelve hours now, so set your alarm clocks, everybody.",
-      "Big news from the Eighth League. There is an Eighth League now. I've been told that's news.",
-      "The Deluxe Trainer is out, and Free DT Fridays are back. Or they're gone. One of those.",
-      "A reminder from the Commissioner: he will never ask for your password. I asked for his once. He didn't give me his either.",
-      "First League standings this week: Ryes Crew is on top. Ryes Crew is always on top. I checked in two thousand three and I haven't needed to check since.",
-      "We have a caller on the open line from Northern California. Go ahead, caller. ... He hung up. They always hang up.",
-      "My grandson tells me the game came back after seven years. I never left, dear. I've been sitting right here in this booth the whole time. Nobody brought me lunch.",
-      "The weather in Half Moon Bay is lovely. That's where the stickers come from. I have four hundred of them in my purse. Would you like one?",
-      "Johnny Bosco the frog sends his regards. He says ribbit. I think he means it this time.",
-      "Don't forget to train your running, folks. Unless it eats your whole pie. Then don't.",
-      "I'm told the score is something to something. I leave the numbers to the young men.",
-      "In my day we loaded the team page on dial-up. Fifteen minutes. It built character. And dust.",
-      "The Fourth League is a crime against humanity. I said that on the air in two thousand four and they made me apologize. I'm not sorry.",
-      "A big hello to the Official SmallBall Chat. Thirty-nine people last night! A record! Somebody tell the Grapevine.",
-      "And the Commish is back! Again! I've baked a pie. A two-day pie. It's in the jar with the jelly beans.",
-      "Hockey comes out tomorrow. I've been saying that since two thousand seven, and one of these days I'm going to be right.",
-      "Somebody asked me what a spawner is. I said it's a fish. They said no. I'm sticking with fish.",
-      "Ten-star clubs are very nice, but I've always liked a nice four-star club. They call more often.",
-    ],
-    out: [
-      "That's your season report. Back to you, Mack. Mack? Where did he go?",
-      "This has been Synthia Small. Eat your vegetables and train your catchers.",
-      "Back to the boys. Somebody wake up Dewey.",
-      "That's all from me. I'll be right here. I'm always right here.",
-    ],
-    react: [
-      ["c", "Thank you, Synthia. Some of that was even from this century."],
-      ["p", "Synthia Small, everybody. A national treasure. Mostly national."],
-      ["c", "She's been in that booth since two thousand two, Mack. Nobody knows how. The door's been locked from the outside."],
-      ["p", "We love you, Synthia. Somebody walk her back to the lounge. The good chair."],
-      ["c", "I'm checking, Mack. There is no Eighth League. There hasn't been for years. Don't tell her."],
-    ],
-    cameo: [
-      "Was that a home run? In my day we called those doubles and we were grateful.",
-      "Is it the seventh inning yet? I brought peanuts. They're from two thousand three but they're sealed.",
-      "That young man in center field looks just like my second husband. He couldn't catch either.",
-      "Mack, dear, is this the Fourth League? It feels like the Fourth League.",
-      "Somebody tell Johnny the frog to get off the scorer's table.",
-      "I'd like to dedicate this pitch to everyone still on dial-up.",
-      "Oh, a walk. Lovely. I love a walk. Good for the heart.",
-    ],
-  };
   function synthiaSeg() {
-    say("p", pickFresh("synin", SYN.intro), 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "SmallBall Radio Classic", h: "📼 Synthia Small", p: "The original voice of SmallBall Radio, since 2002" }, 15000) });
-    say("s", pickFresh("synhi", SYN.hello), 2, { maxAge: 90000, seg: true });
-    const n = Math.random() < 0.5 ? 2 : 3; for (let i = 0; i < n; i++) say("s", pickFresh("synrep", SYN.report), 2, { maxAge: 90000, seg: true });
-    say("s", pickFresh("synout", SYN.out), 2, { maxAge: 90000, seg: true });
-    const [w, t] = pick(SYN.react); say(w, t, 2, { maxAge: 90000, seg: true });
+    const lines = [["p", pickFresh("synin", SYN.intro)], ["s", pickFresh("synhi", SYN.hello)]];
+    const n = Math.random() < 0.5 ? 2 : 3, rep = new Set(); for (let i = 0; i < n; i++) rep.add(pickFresh("synrep", SYN.report)); rep.forEach((t) => lines.push(["s", t]));
+    lines.push(["s", pickFresh("synout", SYN.out)]);
+    const rx = pick(SYN.react); if (rx) lines.push([rx[0], rx[1]]);
+    talk(lines, Object.assign({}, SEG, { kind: "synthia", on: () => tvCard({ k: "SmallBall Radio Classic", h: "📼 Synthia Small", p: "The original voice of SmallBall Radio, since 2002" }, 15000) }));
   }
   function triviaSeg(g) {
-    const [qq, a] = pickFresh("trivia", TRIVIA), host = g.guestIn && g.guest === "quiz" ? "g" : "p";
-    say("p", pickFresh("trivh", TRIV_OPEN), 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "SmallBall Trivia", h: qq, p: "Answer in chat before the booth does." }, 60000) });
-    say(host, qq, 2, { maxAge: 90000, seg: true });
-    say("pause", "🤔 Think about it…", 2, { maxAge: 90000, seg: true, ms: 6000, on: () => tvCard({ k: "SmallBall Trivia", h: qq, p: "Answer in chat before the booth does.", clock: 6 }, 60000) });
-    if (Math.random() < 0.6) say("c", pick(WRONG), 2, { maxAge: 90000, seg: true });
-    say(host, (host === "g" ? "The correct question was... " : "The answer: ") + a, 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "SmallBall Trivia · Answer", h: a, p: qq }, 12000) });
+    const tq = pickFresh("trivia", TRIVIA); if (!tq) return;
+    const [qq, a] = tq, host = g.guestIn && g.guest === "quiz" ? "g" : "p", lines = [];
+    const op = lineOf("trivia.open", {}); lines.push(["p", op ? op.t : "It's time for SmallBall Trivia!", { lid: op && op.id }]);
+    lines.push([host, qq, host === "g" ? { g: "quiz" } : {}]);
+    lines.push(["pause", "🤔 Think about it…", { ms: 6000, on: () => tvCard({ k: "SmallBall Trivia", h: qq, p: "Answer in chat before the booth does.", clock: 6 }, 60000) }]);
+    if (Math.random() < 0.6) { const w = lineOf("trivia.wrong", {}); if (w) lines.push(["c", w.t, { lid: w.id }]); }
+    lines.push([host, (host === "g" ? "The correct question was... " : "The answer: ") + a, Object.assign(host === "g" ? { g: "quiz" } : {}, { on: () => tvCard({ k: "SmallBall Trivia · Answer", h: a, p: qq }, 12000) })]);
+    talk(lines, Object.assign({}, SEG, { kind: "trivia", g: host === "g" ? "quiz" : undefined, on: () => tvCard({ k: "SmallBall Trivia", h: qq, p: "Answer in chat before the booth does." }, 60000) }));
   }
   async function leagueSeg(id) {
     try {
       const s = await getJSON("/season"); const big = (s.big || []).slice().sort((a, b) => a.rank - b.rank).slice(0, 3);
       if (!big.length) return storySeg();
-      const nm = (x) => spk(x.name);
+      const nm = (x) => spk(x.name), lines = [];
       let line = `Around the BigLeague. Leading the way, the ${nm(big[0])}, with ${big[0].wins} wins.`;
       if (big[1]) line += ` Then the ${nm(big[1])}${big[2] ? `, and the ${nm(big[2])}` : ""}.`;
       const hidden = tvSpoilClubs();
-      say("p", line, 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "Around the BigLeague", h: "The Top Three", list: big.map((x) => `${spk(x.name)}${hidden.has(String(x.team_id)) ? "" : ` · ${x.wins}-${x.losses}`}`) }, 25000) });
+      lines.push(["p", line]);
       const first = s.pro && (s.pro[1] || s.pro["1"]); const top = Array.isArray(first) && first[0];
       const days = s.season && s.season.closes_at ? Math.ceil((Date.parse(s.season.closes_at) - Date.parse(s.season.server_time || new Date().toISOString())) / 864e5) : 0;
-      if (top && top.name) say("p", `Up in First League, the ${spk(top.name)} sit on top.${days > 0 ? ` ${capF(say1(days))} day${days === 1 ? "" : "s"} left in ${s.season.name || "the season"}.` : ""}`, 2, { maxAge: 90000, seg: true });
-      else if (days > 0) say("p", `${capF(say1(days))} day${days === 1 ? "" : "s"} left in ${s.season.name || "the season"}.`, 2, { maxAge: 90000, seg: true });
+      if (top && top.name) lines.push(["p", `Up in First League, the ${spk(top.name)} sit on top.${days > 0 ? ` ${capF(say1(days))} day${days === 1 ? "" : "s"} left in ${s.season.name || "the season"}.` : ""}`]);
+      else if (days > 0) lines.push(["p", `${capF(say1(days))} day${days === 1 ? "" : "s"} left in ${s.season.name || "the season"}.`]);
       const ours = (s.big || []).find((x) => S.meta[id] && (x.team_id === S.meta[id].hid || x.team_id === S.meta[id].aid));
-      if (ours) say("c", `And hey, the ${spk(ours.name)} are on that board too. Number ${ours.rank}. Somebody's been playing.`, 2, { maxAge: 90000, seg: true });
-      else say("c", pickFresh("bigq", BIGQ), 2, { maxAge: 90000, seg: true });
+      if (ours) lines.push(["c", `And hey, the ${spk(ours.name)} are on that board too. Number ${ours.rank}. Somebody's been playing.`]);
+      else { const l = lineOf("bigq", {}); if (l) lines.push(["c", l.t, { lid: l.id }]); }
+      talk(lines, Object.assign({}, SEG, { kind: "league", on: () => tvCard({ k: "Around the BigLeague", h: "The Top Three", list: big.map((x) => `${spk(x.name)}${hidden.has(String(x.team_id)) ? "" : ` · ${x.wins}-${x.losses}`}`) }, 25000) }));
     } catch (_) { storySeg(); }
   }
   function stretchSeg() {
-    say("p", STRETCH_OPEN, 2, { maxAge: 90000, seg: true, on: () => tvCard({ k: "Seventh inning stretch", h: "Everybody up!", p: "♪ Take Me Out to the Ball Game ♪" }, 16000) });
-    setTimeout(() => melody(), 2500);
-    say("pause", "🎵 …", 2, { maxAge: 90000, seg: true, ms: 7000 });
-    say("c", pickFresh("stretch", STRETCH_C), 2, { maxAge: 90000, seg: true });
+    const l = lineOf("stretch.c", {});
+    talk([["p", LD["stretch.open"] || "It's the seventh inning stretch! Everybody up."], ["pause", "🎵 …", { ms: 7000 }], l && ["c", l.t, { lid: l.id }]], Object.assign({}, SEG, { kind: "stretch", on: () => { tvCard({ k: "Seventh inning stretch", h: "Everybody up!", p: "♪ Take Me Out to the Ball Game ♪" }, 16000); setTimeout(() => melody(), 2500); } }));
   }
   // The opening of "Take Me Out to the Ball Game" (1908, public domain) on the booth organ.
   function melody() {
@@ -1076,96 +961,139 @@
     if (k === "T5") { leagueSeg(id); return; }
     if (k === "T7") return stretchSeg();
     if (k === "T6" && R.synthia !== false && Math.random() < 0.8) return synthiaSeg();
-    if (R.synthia !== false && Math.random() < 0.07) return say("s", pickFresh("syncam", SYN.cameo), 1, { maxAge: 20000, ev: e });
+    if (R.synthia !== false && Math.random() < 0.07) return say("s", pickFresh("syncam", SYN.cameo), 1, { maxAge: 20000, ev: e, kind: "quip" });
     if (Math.random() < 0.6) sayLore(1, { maxAge: 20000, ev: e });
   }
 
   // ---- The play log feed: what each play was ----
+  // A guest's remark after a play, and, now and then, Mack's or Dewey's answer to it: one exchange, so the answer only
+  // plays if the guest was actually heard. A remark in a quiet moment ("any") is a routine on the booth's comedy clock.
   function guestChime(g, cat, force) {
-    const G = g.guest && GUESTS[g.guest]; if (!G || !g.guestIn) return;
-    const q = quipOdds(); if (!q || (!force && Math.random() > q * 0.4)) return;
-    const arr = G.lines[cat] || (Math.random() < 0.35 ? G.lines.any : null); if (!arr) return;
-    say("g", pickFresh("g" + g.guest + cat, arr), 1, { maxAge: 5000 });
-    if (Math.random() < 0.55) { const [w, s] = pick(G.roast); say(w, s, 1, { maxAge: 6000 }); }
+    const G = g.guest && GUESTS[g.guest]; if (!G || !g.guestIn || !R.guests[g.guest]) return false;
+    const q = quipOdds(); if (!q || (!force && Math.random() > q * 0.4)) return false;
+    const quiet = cat === "any" || !G.lines[cat];
+    if (quiet ? !routineOk(true) : !quipOk()) return false;
+    const arr = G.lines[cat] || (Math.random() < 0.35 ? G.lines.any : null); if (!arr) return false;
+    const t = pickFresh("g" + g.guest + cat, arr.filter((x) => !airedLately(x))); if (!t) return false;
+    const lines = [["g", t, { g: g.guest }]];
+    if (Math.random() < 0.5) { const rr = pickFresh("roast" + g.guest, G.roast); if (rr) lines.push([rr[0], rr[1]]); }
+    return !!talk(lines, { kind: quiet ? "guest" : "quip", pri: 1, maxAge: 5000, step: 2000, g: g.guest, hold: 0 });
   }
   const playOf = (e) => parsePlay(e.t ? (e.hl === "first time" ? "* FIRST: " + e.t.replace(/^FIRST:\s*/i, "") : e.t) : "");
   // The backlog (plays shown before the radio attached) goes into the scorebook without a word.
   function bookBacklog(id, events) { const g = gstate(id); for (const e of events) track(g, e, playOf(e)); }
+  // How the ball was hit, from the player's result line ("Squared it up · 312 ft"), for the hit that was just logged.
+  const HOW = [[/squared/i, "squared"], [/pulled/i, "pulled"], [/went with/i, "oppo"], [/out in front/i, "early"], [/late on/i, "late"]];
+  function hitHow(b, k) {
+    const o = b.out; if (!o || Date.now() - o.at > 12000) return {};
+    const want = { "1b": /single|base hit/i, "2b": /double/i, "3b": /triple/i, hr: /home|homer/i }[k];
+    if (want && o.oc && !want.test(o.oc) && /single|double|triple|home|homer|out|strike|ball|walk/i.test(o.oc)) return {};   // that result line is about something else
+    const h = HOW.find(([re]) => re.test(o.od)), ft = +((/(\d{2,3})\s*ft/i.exec(o.od) || [])[1] || 0);
+    return { how: h ? h[1] : "", ft };
+  }
   function radioFeed(id, events) {
     const g = gstate(id), b = BS[id] || {};
     const plays = events.map((e) => { const p = playOf(e); return [e, p, track(g, e, p)]; });   // the scorebook keeps up even with the radio off
     if (!gameOn() || (!TTS && !kEff()) || id !== radioGame()) return;
     for (const [e, p, r] of plays) {
+      PLAY = { call: null };
+      try { feedOne(id, g, b, e, p, r); } finally { PLAY = null; }
+    }
+  }
+  function feedOne(id, g, b, e, p, r) {
+    {
       g.last = Date.now();
       const t = teams(id, e.h);
       if (g.half !== e.h && p.k !== "end") { g.half = e.h; g.halfRuns = 0; g.on = 0; g.kRun = 0; }
       const q = quipOdds();
       const R2 = { maxAge: 9000, cut: true };
-      const col = (cat, o, boost = 0) => { if (q && Math.random() < Math.min(0.95, q + boost + (mackHeavy() ? 0.12 : 0))) say("c", fill(pickFresh("c" + cat, L_COL[cat]), o), 1, { maxAge: 5000, ev: e }); };
-      const mack = (cat, o, odds) => { if (R.lean === "fair") return; if (q && Math.random() < odds * (q / 0.36)) say("p", fill(pickFresh("n" + cat, NEEDLE[cat]), o), 1, { maxAge: 5000, ev: e }); };
+      const call = (cat, v, x) => lineOf(cat, v, x) || { t: "", id: "" };
+      // Dewey's reaction (reactions.js): a quip, now and then, if the booth hasn't just had one
+      const col = (cat, o, boost = 0, x) => { if (q && quipOk() && Math.random() < Math.min(0.95, q + boost + (mackHeavy() ? 0.12 : 0))) { const l = lineOf("color." + cat, o, x); if (l) say("c", l.t, 1, { maxAge: 5000, ev: e, lid: l.id, kind: "quip" }); } };
+      const mack = (cat, o, odds) => { if (R.lean === "fair") return; if (q && Math.random() < odds * (q / 0.36)) { const l = lineOf("needle." + cat, o); if (l) say("p", l.t, 1, { maxAge: 5000, ev: e, lid: l.id }); } };
       const n = p.name ? shortName(g, p.name) : "";
       // Analysis from the scorebook goes to Dewey or the guest, in place of a quip (not on top of one).
       const note = (x) => (x && q && Math.random() < Math.min(0.9, q + 0.4) ? analyze(id, g, x, { ev: e }) : "");
       if (["1b", "2b", "3b", "hr"].includes(p.k)) {
         g.hits[p.name] = (g.hits[p.name] || 0) + 1; g.on++; g.kRun = 0;
-        let s = fill(pickFresh(p.k, L_PBP[p.k]), { n });
+        const hx = hitHow(b, p.k), l = call("pbp." + p.k, { n, ft: hx.ft || "" }, hx);
+        let s = l.t || `${capF(HITW[p.k])}, ${n}.`;
         g.halfRuns += p.k === "hr" && !p.scored ? 1 : p.scored;
+        if (p.k === "hr") g.scorer = { n, at: Date.now() };   // (only a home run says for sure who scored)
         if (p.scored && p.k !== "hr") s += p.scored === 1 ? " A run scores." : ` ${capF(say1(p.scored))} runs score!`;
-        if (p.k === "hr" && p.scored > 1) s += ` That's ${say1(p.scored)} runs!`;
+        if (p.k === "hr" && p.scored > 1) s += p.scored === 4 ? " A grand slam!" : ` That's ${say1(p.scored)} runs!`;
         const big = p.k === "hr" || p.k === "3b" || p.scored >= 2;
-        say("p", s, 3, Object.assign({ ev: e, front: true, big }, R2));
+        say("p", s, 3, Object.assign({ ev: e, front: true, big, lid: s === l.t ? l.id : "", isCall: true }, R2));
         if (big) organ(p.k === "hr" ? 2 : 1);
         const h = g.hits[p.name];
         if (t.visBat) mack("visHit", {}, 0.22); else mack("homeHit", { team: t.bat }, 0.25);
         if (!note(r && rallyNote(id, g, r))) {
-          if (h >= 2 && Math.random() < 0.6) col("multi", { n: shortName(g, p.name), h: say1(h) }, 0.3);
+          if (p.k === "hr" && Math.random() < 0.35 && sitJoke(id, "hr")) { /* a routine instead */ }
+          else if (h >= 2 && Math.random() < 0.6) col("multi", { n: shortName(g, p.name), h: say1(h) }, 0.3);
           else if (p.scored >= 2 && Math.random() < 0.5) col("score2", {}, 0.3);
-          else col(p.k, { n }, p.k === "hr" ? 0.5 : p.k === "3b" ? 0.4 : 0);
+          else col(p.k, { n, ft: hx.ft || "" }, p.k === "hr" ? 0.5 : p.k === "3b" ? 0.4 : 0, hx);
           guestChime(g, p.k);
         }
       } else if (p.k === "k" || p.k === "kc") {
         g.kRun++;
-        if (!SHOW() || g.kRun >= 2 || Math.random() < 0.55) say("p", fill(pickFresh(p.k, L_PBP[p.k]), { n }), 2, Object.assign({ ev: e }, R2));
+        if (!SHOW() || g.kRun >= 2 || Math.random() < 0.55) { const l = call("pbp." + p.k, { n }); if (l.t) say("p", l.t, 2, Object.assign({ ev: e, lid: l.id, isCall: true }, R2)); }
         if (t.visBat) mack("visOut", { n }, 0.25);
         if (!note(r && pitchNote(id, g, r, p))) {
-          if (g.kRun >= 2) col("kstreak", { s: say1(g.kRun) }, 0.25); else col(p.k, { n });
+          if (g.kRun >= 3 && Math.random() < 0.5 && sitJoke(id, "kStreak")) { /* a routine instead */ }
+          else if (g.kRun >= 2) col("kstreak", { s: say1(g.kRun) }, 0.25); else col(p.k, { n });
           guestChime(g, "k");
         }
       } else if (p.k === "bb" || p.k === "hbp") {
         g.on++; g.kRun = 0; g.halfRuns += p.scored || 0;
-        if (!SHOW() || p.scored || Math.random() < 0.45) say("p", fill(pickFresh(p.k, L_PBP[p.k]), { n }) + (p.scored ? " And that forces in a run!" : ""), p.scored ? 3 : 2, Object.assign({ ev: e, front: !!p.scored }, R2));
+        if (!SHOW() || p.scored || Math.random() < 0.45) { const l = call("pbp." + p.k, { n }); if (l.t) say("p", l.t + (p.scored ? " And that forces in a run!" : ""), p.scored ? 3 : 2, Object.assign({ ev: e, front: !!p.scored, lid: p.scored ? "" : l.id, isCall: true }, R2)); }
         if (!note(r && (pitchNote(id, g, r, p) || rallyNote(id, g, r))) && p.k === "bb") { col("bb", {}); guestChime(g, "bb"); }
       } else if (p.k === "out") {
-        g.kRun = 0;
-        if (!SHOW() || (!RQ.length && Math.random() < 0.25)) say("p", fill(pickFresh(p.how, L_PBP[p.how] || L_PBP.out), { p: POS[p.pos] || p.pos, pn: POSN[p.pos] || p.pos, raw: p.raw }), 1, { maxAge: 6000, ev: e });
-        if (!note(r && pitchNote(id, g, r, p))) { if (L_COL[p.how]) col(p.how, {}, -0.2); guestChime(g, "out"); }
+        g.kRun = 0; g.halfRuns += p.scored || 0;
+        const ox = { flyOut: p.how === "fly" && p.scored > 0 };
+        if (p.scored) { const l = call("pbp.runsOnOut", {}, ox); say("p", l.t || (p.scored === 1 ? "A run scores on the play." : `${capF(say1(p.scored))} runs score on the play.`), 2, Object.assign({ ev: e, lid: l.id, isCall: true }, R2)); }
+        else if (!SHOW() || (!RQ.length && Math.random() < 0.25)) { const l = call(pool("pbp." + p.how).length ? "pbp." + p.how : "pbp.out", { p: POS[p.pos] || p.pos, pn: POSN[p.pos] || p.pos, raw: p.raw }); if (l.t) say("p", l.t, 1, { maxAge: 6000, ev: e, lid: l.id, isCall: true }); }
+        if (!note(r && pitchNote(id, g, r, p))) { if (pool("color." + p.how).length) col(p.how, {}, -0.2); guestChime(g, "out"); }
       } else if (p.k === "foul") {
-        if (!SHOW() && pitchMode(b.iv ? b : { iv: [] }) === "all" && Math.random() < 0.5) say("p", pickFresh("foul", L_PBP.foul), 1, { maxAge: 1500 });
+        if (!SHOW() && pitchMode(b.iv ? b : { iv: [] }) === "all" && Math.random() < 0.5) { const l = call("pbp.foul", {}); if (l.t) say("p", l.t, 1, { maxAge: 1500, lid: l.id }); }
       } else if (p.k === "runner") {
-        say("p", fill(L_PBP.runner[0], { n, what: p.what, base: p.base }), 1, { maxAge: 5000, ev: e });
+        const l = call("pbp.runner", { n, what: p.what, base: p.base }); if (l.t) say("p", l.t, 1, { maxAge: 5000, ev: e });
+      } else if (p.k === "pickoff") {
+        const l = call("pbp.pickoff", { n, base: p.base || "the bag" }); if (l.t) say("p", l.t, 2, Object.assign({ ev: e, lid: l.id, isCall: true }, R2));
+      } else if (p.k === "nocount") {
+        const l = call("pbp.nocount", {}); if (l.t) say("p", l.t, 2, { maxAge: 8000, ev: e, lid: l.id });
       } else if (p.k === "miscue") {
-        say("p", pickFresh("miscue", L_PBP.miscue), 2, Object.assign({ ev: e }, R2)); col("miscue", {}, 0.3);
+        g.missAt = Date.now();
+        const l = p.f ? call("pbp.error.who", { f: spk(p.f).split(/\s+/).pop() }) : call("pbp.miscue", {});
+        say("p", l.t || "And it's mishandled!", 2, Object.assign({ ev: e, lid: l.id, isCall: true }, R2));
+        if (!(Math.random() < 0.4 && sitJoke(id, "error"))) col("miscue", {}, 0.3);
       } else if (p.k === "dp") {
-        say("p", pickFresh("dp", L_PBP.dp), 2, Object.assign({ ev: e, big: true }, R2));
-        if (!note(r && pitchNote(id, g, r, p))) { col("dp", {}, 0.3); guestChime(g, "dp"); }
+        const l = call("pbp.dp", {}); say("p", l.t || "Double play!", 2, Object.assign({ ev: e, big: true, lid: l.id, isCall: true }, R2));
+        if (!note(r && pitchNote(id, g, r, p))) { if (!(Math.random() < 0.4 && sitJoke(id, "dp"))) col("dp", {}, 0.3); guestChime(g, "dp"); }
       } else if (p.k === "end") {
         const tm = p.half === "top" ? t.away : t.home, visHalf = p.half === "top";
-        let s = `That'll do it for the ${p.half} of the ${ord(p.inn)}.`;
+        const eh = call("pbp.endhalf", { half: p.half, inning: ord(p.inn), nexthalf: p.half === "top" ? "bottom" : "top", nextinning: ord(p.half === "top" ? p.inn : p.inn + 1) });
+        let s = eh.t || `That'll do it for the ${p.half} of the ${ord(p.inn)}.`, lid = eh.id;
         const hk = (p.half === "top" ? "T" : "B") + p.inn, already = g.halfSaid && g.halfSaid[hk];
         if (!already && R.updates !== "off" && (R.updates === "half" || p.half === "bottom")) (g.halfSaid || (g.halfSaid = {}))[hk] = Date.now();
         const justSaid = b.score && b.scoreSaidAs && b.scoreSaidAs.v === b.score.join("-") && Date.now() - b.scoreSaidAs.at < 20000;   // Mack gave this score a moment ago
-        if (b.score && !already && !justSaid && R.updates !== "off" && (R.updates === "half" || p.half === "bottom")) s += ` ${p.half === "bottom" ? `After ${say1(p.inn)}, ` : ""}${scoreLine(id, b, false, true)}`;
-        say("p", s, 3, { maxAge: 15000, ev: e });
+        if (b.score && !already && !justSaid && R.updates !== "off" && (R.updates === "half" || p.half === "bottom")) { const sl = scoreLine(id, b, false, true); s += ` ${p.half === "bottom" ? `After ${say1(p.inn)}, ${sl}` : capF(sl)}`; lid = ""; }
+        say("p", s, 3, { maxAge: 15000, ev: e, lid });
         if (b.score) b.scoreSaid = true;
-        if (p.inn === 6 && p.half === "bottom" && q && !g.tiredSaid && Math.random() < 0.8) { g.tiredSaid = true; say("c", pick(L_COL.tired), 1, { maxAge: 12000, ev: e }); }
+        if (p.inn === 6 && p.half === "bottom" && q && !g.tiredSaid && Math.random() < 0.8) { g.tiredSaid = true; const l = call("game.tired", {}); if (l.t) say("c", l.t, 1, { maxAge: 12000, ev: e, lid: l.id }); }
         const bkh = book(g).lastHalf; if (bkh) bkh.r = g.halfRuns;
         const hn = q ? halfNote(id, g, p.half, p.inn) : null, recap = hn && Math.random() < 0.85 ? analyze(id, g, hn, { ev: e, maxAge: 15000, hand: 0.35, ack: 0.2 }) : "";
         if (recap) { if (g.halfRuns >= 3) g.bigAt = Date.now(); }
         else if (g.halfRuns >= 3) { col("big", { team: tm }, 0.4); g.bigAt = Date.now(); }
-        else if (g.on === 0) { if (visHalf && q && R.lean !== "fair" && Math.random() < 0.6) say("p", fill(pickFresh("nvc", NEEDLE.visClean), { team: tm }), 1, { maxAge: 6000, ev: e }); else col("clean", {}, 0.2); }
+        else if (g.on === 0) { if (visHalf && q && R.lean !== "fair" && Math.random() < 0.6) { const l = call("needle.visClean", { team: tm }); if (l.t) say("p", l.t, 1, { maxAge: 6000, ev: e, lid: l.id }); } else col("clean", {}, 0.2); }
         else if (g.halfRuns === 0 && g.on >= 2) col("stranded", {}, 0.2);
-        // the guest walks in after the first half
-        if (!g.guestIn && g.guest && q) { const G = GUESTS[g.guest]; g.guestIn = true; say(G.intro[0], G.intro[1], 2, { maxAge: 20000 }); say("g", G.hello, 2, { maxAge: 20000 }); if (Math.random() < 0.7) { const [w, s2] = pick(G.roast); say(w, s2, 1, { maxAge: 20000 }); } }
+        else if (!recap && b.score && !b.score[0] && !b.score[1] && p.inn >= 5 && Math.random() < 0.5) sitJoke(id, "scoreless");
+        // the guest walks in after the first half (his hello only after he's introduced; a word back only after the hello)
+        if (!g.guestIn && g.guest && q && R.guests[g.guest]) {
+          const G = GUESTS[g.guest]; g.guestIn = true;
+          const lines = [[G.intro[0], G.intro[1]], ["g", G.hello, { g: g.guest }]];
+          if (Math.random() < 0.6) { const rr = pickFresh("roast" + g.guest, G.roast); if (rr) lines.push([rr[0], rr[1], { pri: 1 }]); }
+          talk(lines, { kind: "intro", pri: 2, maxAge: 20000, step: 4000, g: g.guest, glue: false, hold: 20000 });
+        }
         // between halves is the show: stories, trivia, the BigLeague, the stretch
         const segQ = RQ.some((x) => x.seg);
         if (SHOW() && q) segment(id, g, p, e);
@@ -1176,10 +1104,11 @@
       } else if (p.k === "bigfirst") {
         if (Date.now() - (g.bigAt || 0) > 15000) { col("big", { team: t.bat }, 0.5); g.bigAt = Date.now(); }
       } else if (p.k === "milestone") {
-        say("p", p.name && p.what ? `Mark it down, folks: that ${p.what.toLowerCase()} is a first for ${shortName(g, p.name)}!` : fill(L_PBP.milestone[0], { t: p.t.replace(/^\d+\s+/, "").replace(/\*+/g, "") }), 2, { maxAge: 9000, ev: e });
+        const l = call("pbp.milestone", { t: String(p.t || "").replace(/^\d+\s+/, "").replace(/\*+/g, "") });
+        say("p", p.name && p.what ? `Mark it down, folks: that ${p.what.toLowerCase()} is a first for ${shortName(g, p.name)}!` : l.t, 2, { maxAge: 9000, ev: e });
         col("milestone", {}, 0.4);
       }
-      if (p.first && !["milestone", "bigfirst"].includes(p.k) && q && Math.random() < 0.5) say("c", FIRST_NOTE, 1, { maxAge: 6000, ev: e });
+      if (p.first && !["milestone", "bigfirst"].includes(p.k) && q && Math.random() < 0.5) { const l = call("color.first", {}); if (l.t) say("c", l.t, 1, { maxAge: 6000, ev: e, lid: l.id }); }
     }
   }
 
@@ -1195,23 +1124,138 @@
   function say(who, text, pri, o = {}) {
     // Enhanced voices: a stock pitch call with more after it ("Ball one. 92 on the gun.") goes out as the stock call,
     // which is already recorded, plus the rest as its own line, so the call itself never waits.
-    const st = who === "p" && kLive({ who }) ? kStockText(text) : "";
+    const st = who === "p" && !o.conv && kLive({ who }) ? kStockText(text) : "";
     if (st) { say(who, st, pri, Object.assign({}, o, { cap: text })); return say(who, text.slice(st.length).trim(), pri, { maxAge: o.maxAge, cont: true, test: o.test }); }
     // a one-liner Dewey, a guest or Synthia said in the last 20 minutes isn't said again (Mack's calls repeat by nature)
-    if (who !== "p" && who !== "pause" && !o.seg && !o.bit && !o.test && !o.cont && airedLately(text)) return;
+    if (who !== "p" && who !== "pause" && !o.seg && !o.bit && !o.test && !o.cont && airedLately(text)) return null;
     // a guest's line remembers which guest says it (each has his own voice)
-    const g = who === "g" ? o.g || (GS[radioGame()] || {}).guest || Object.keys(GUESTS).find((x) => R.guests[x]) || "quiz" : "";
-    text = capF(String(text)); if (!text) return null;
-    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk, talk: !!o.talk, big: !!o.big, live: !!o.live, ackOf: o.ackOf };
+    const g = who === "g" ? o.g || guestNow() : "";
+    text = capF(String(text || "")); if (!text) return null;
+    const it = { who, g, text, pri, at: Date.now(), maxAge: o.maxAge || 6000, ev: o.ev, seg: !!o.seg, ms: o.ms || 0, on: o.on, cap: o.cap, cont: !!o.cont, test: !!o.test, news: !!o.news, brk: o.brk, talk: !!o.talk, big: !!o.big, live: !!o.live,
+      conv: o.conv, ci: o.ci, lid: o.lid || idOf(text), topic: o.topic, kind: o.kind || (o.conv ? o.conv.kind : "") };
+    if (it.lid) PICKED.set(it.lid, Date.now());
+    if (o.isCall && PLAY) PLAY.call = it;
+    else { const dp = o.dep !== undefined ? o.dep : !o.noDep && !o.live ? PLAY : null; if (dp) it.dep = dp; }
     // Live play-by-play (a pitch, the crack of the bat) goes ahead of analysis still waiting: the call can't wait.
     if (o.live && !o.front) { let i = 0; while (i < RQ.length && !RQ[i].talk && !RQ[i].seg && RQ[i].pri >= pri) i++; RQ.splice(i, 0, it); }
     else if (o.front) { let i = 0; while (i < RQ.length && RQ[i].pri >= pri && !RQ[i].seg) i++; RQ.splice(i, 0, it); } else RQ.push(it);
-    while (RQ.length > 12 || RQ.filter((x) => !x.seg).length > 5) { let i = RQ.findIndex((x) => x.pri === 0 && !x.seg); if (i < 0) i = RQ.findIndex((x) => x.pri === 1 && !x.seg); if (i < 0) i = RQ.findIndex((x) => !x.seg); if (i < 0) i = RQ.length - 1; RQ.splice(i, 1); }
-    if (o.cut) for (let i = RQ.length - 1; i >= 0; i--) if (RQ[i] !== it && !(RQ[i].brk && RQ[i].brk.on) && ((RQ[i].pri < 2 && !RQ[i].seg) || RQ[i].news)) RQ.splice(i, 1);   // ...and any league news waiting: the game comes first   // a big play clears the jokes waiting in line (no mid-sentence cancel: it can crash ChromeOS speech)
+    while (RQ.length > 12 || RQ.filter((x) => !x.seg).length > 5) {
+      // crowded: the least important line goes (a conversation goes as a whole, never half of it)
+      let i = RQ.findIndex((x) => x.pri === 0 && !x.seg); if (i < 0) i = RQ.findIndex((x) => x.pri === 1 && !x.seg); if (i < 0) i = RQ.findIndex((x) => !x.seg); if (i < 0) i = RQ.length - 1;
+      undelivered(RQ.splice(i, 1)[0], "crowded");
+    }
+    // a big play clears the jokes waiting in line (no mid-sentence cancel: it can crash ChromeOS speech)...
+    // ...and any league news waiting: the game comes first
+    if (o.cut) for (let i = RQ.length - 1; i >= 0; i--) if (RQ[i] && RQ[i] !== it && !(RQ[i].brk && RQ[i].brk.on) && ((RQ[i].pri < 2 && !RQ[i].seg) || RQ[i].news)) undelivered(RQ.splice(i, 1)[0], "cut");
+    if (!RQ.includes(it)) return null;   // (crowded out at once)
     pump();
     kTick();   // Enhanced voices: fetch or start making the next line while this one plays
     return it;
   }
+  const guestNow = () => (GS[radioGame()] || {}).guest || Object.keys(GUESTS).find((x) => R.guests[x]) || "quiz";
+
+  // ---- 🗣️ Conversations: a line that answers another only plays if that one was heard ----
+  // talk() queues a scripted exchange as one conversation. Its lines play in order, each only after the one before it
+  // actually finished playing (not when it was made or queued). If a line is skipped (too late, crowded out, cut off by
+  // a big play, the voice failed), the rest is dropped, so nobody answers something nobody heard. A play between two
+  // lines ends a conversation too (a pitch call doesn't). With Enhanced voices a conversation starts only once every
+  // line of it is ready to play; until then it waits off the air (never holding up the broadcast), and it's dropped if
+  // its moment passes.
+  // Developer trace (off unless localStorage "sbx-radio-dev" is "1"): every line heard or skipped, as a
+  // "sbx-radio-test-out" event on the page, for tools/radio-booth-test.mjs. Nothing leaves the page.
+  const DEVON = (() => { try { return localStorage.getItem("sbx-radio-dev") === "1"; } catch (_) { return false; } })();
+  function dev(kind, it, why) {
+    if (!DEVON || !it) return;
+    try { document.dispatchEvent(new CustomEvent("sbx-radio-test-out", { detail: JSON.stringify({ kind, who: it.who, g: it.g || "", text: it.text || "", lid: it.lid || "", conv: it.conv ? it.conv.id || it.conv.kind : "", cs: it.conv ? it.conv.seq : 0, cn: it.conv ? it.conv.n : 0, ci: it.ci, ck: (it.conv && it.conv.kind) || it.kind || "", pri: it.pri, why: why || "", humor: R.humor, at: Date.now() }) })); } catch (_) {}
+  }
+  const STATS = { heard: 0, convs: 0, convsDone: 0, convsDropped: 0, skip: {}, held: 0 };
+  const HELD = [];
+  let CSEQ = 0;
+  function convKill(C, why) {
+    if (!C || C.dead) return; C.dead = true; C.why = why;
+    if (C.started) STATS.convsDropped++;
+    for (let i = RQ.length - 1; i >= 0; i--) if (RQ[i].conv === C) RQ.splice(i, 1);
+    const h = HELD.indexOf(C); if (h >= 0) HELD.splice(h, 1);
+  }
+  function undelivered(it, why) {
+    if (!it) return; STATS.skip[why] = (STATS.skip[why] || 0) + 1;
+    if (it.conv) convKill(it.conv, why);
+    dev("skip", it, why);
+  }
+  function delivered(it) {
+    if (!it || it.done) return; it.done = true;
+    if (it.who !== "pause") STATS.heard++;
+    lastHeard = it;
+    heardNow(it.lid);
+    const C = it.conv;
+    if (C) {
+      C.next = it.ci + 1; C.last = it;
+      if (it.ci === 0) { C.started = true; heardNow(C.id); if (C.topic) heardNow("topic:" + C.topic); boothRoutine(C); }
+      if (C.next >= C.n) { STATS.convsDone++; C.done = true; }
+    } else if (it.topic) heardNow("topic:" + it.topic);
+    boothBeat(it);
+    dev("heard", it);
+  }
+  // The play being reacted to, while radioFeed handles it: a reaction (Dewey's quip, Mack's needle, a guest's line,
+  // a comedy bit about it) only plays if Mack's call of that play was heard. (In The show, where Mack sometimes
+  // leaves a play to the picture, there's no call to wait for.)
+  let PLAY = null;
+  function talk(lines, o = {}) {
+    if (PLAY && o.dep === undefined && !o.noDep) o.dep = PLAY;
+    lines = (lines || []).filter((l) => l && l[1]);
+    if (!lines.length) return null;
+    const C = { id: o.id || "", seq: ++CSEQ, n: lines.length, next: 0, dead: false, glue: o.glue !== false, kind: o.kind || "", topic: o.topic, at: Date.now(), lines, o };
+    STATS.convs++;
+    if (ROUTINE.has(C.kind)) BOOTH.pend = C;
+    // optional talk waits until every line can play (and is dropped if its moment passes); a call that matters (pri 2+)
+    // goes now, as live lines always have: its follow-ups are dropped if it doesn't make it
+    if ((o.pri || 0) < 2 && !convReady(C)) { if (o.hold === 0) { STATS.skip.notReady = (STATS.skip.notReady || 0) + 1; return null; } C.hold = Date.now() + (o.hold || Math.max(8000, o.maxAge || 9000)); STATS.held++; HELD.push(C); kTick(); return C; }
+    return convQueue(C) ? C : null;
+  }
+  function convQueue(C) {
+    const o = C.o, step = o.step != null ? o.step : 6000;
+    C.at = Date.now();
+    for (let i = 0; i < C.lines.length; i++) {
+      const [w, t, lo] = C.lines[i];
+      const it = say(w, t, lo && lo.pri != null ? lo.pri : o.pri != null ? o.pri : 1, Object.assign({}, o, lo || {}, { conv: C, ci: i, maxAge: (o.maxAge || 9000) + i * step, bit: true, on: i === 0 ? o.on : lo && lo.on }));
+      if (!it) { convKill(C, "refused"); return false; }
+    }
+    return true;
+  }
+  // Every line of a conversation can play now: saved or made already (Enhanced), or it's on a Standard voice.
+  function convReady(C) {
+    if (!kEff() || stdOnly || (K.slow && TTS) || !(K.st === "ready" || (warm && K.st === "loading"))) return true;
+    return C.lines.every(([w, t, lo]) => { const it = convIt(C, w, t, lo); return !kVoice(it) || K.mem.has(it.kkey) || K.disk.has(it.kkey); });
+  }
+  function convIt(C, w, t, lo) { const it = { who: w, g: (lo && lo.g) || C.o.g || "", text: capF(String(t)) }; if (w === "g" && !it.g) it.g = guestNow(); if (kVoice(it)) kJob(it); return it; }
+  // Held conversations go on the air once they're ready and the booth is free, or are dropped when their moment passes.
+  setInterval(() => {
+    const now = Date.now();
+    for (let i = HELD.length - 1; i >= 0; i--) {
+      const C = HELD[i];
+      if (C.dead) { HELD.splice(i, 1); continue; }
+      if (now > C.hold || !talking()) { HELD.splice(i, 1); C.dead = true; STATS.skip.notReady = (STATS.skip.notReady || 0) + 1; continue; }
+      if (!speaking && !RQ.length && convReady(C)) { HELD.splice(i, 1); convQueue(C); }
+    }
+  }, 300);
+
+  // ---- 🎭 The booth's comedy clock: a baseball broadcast with jokes in it, not the other way round ----
+  // One routine at a time (banter, a comedy bit, a guest's aside and its answer): after one, the booth waits 45 to 90
+  // seconds (shorter on Active, longer on Occasional) and at least one piece of baseball before the next. Short answers
+  // ("Good point.") aren't routines. A one-line joke waits a few seconds after any other.
+  const BOOTH = { lastRoutine: 0, cd: 0, ball: 1, lastQuip: 0 };
+  const ROUTINE = new Set(["banter", "comedy", "guest", "netbanter", "chat"]);
+  function boothRoutine(C) { if (!ROUTINE.has(C.kind)) return; BOOTH.lastRoutine = Date.now(); BOOTH.ball = 0; BOOTH.cd = ({ quiet: 90000, steady: 70000, nonstop: 45000 }[R.air] || 70000) * (0.85 + Math.random() * 0.3); }
+  function boothBeat(it) {
+    if (it.conv && ROUTINE.has(it.conv.kind)) return;
+    if (it.kind === "quip") { BOOTH.lastQuip = Date.now(); return; }
+    if (it.who === "p" && !it.bit && !it.news && !it.seg) BOOTH.ball++;   // Mack calling the game
+    else if (it.kind === "note" || it.kind === "analysis") BOOTH.ball++;
+  }
+  // (a routine already queued or waiting to be ready counts too, so two can't be lined up back to back)
+  const routinePending = () => !!(BOOTH.pend && !BOOTH.pend.dead && !BOOTH.pend.done && Date.now() - BOOTH.pend.at < 60000);
+  const routineOk = (inGame) => !routinePending() && Date.now() - BOOTH.lastRoutine >= BOOTH.cd && (!inGame || BOOTH.ball >= 1) && Date.now() - BOOTH.lastQuip > 8000;
+  const quipOk = () => Date.now() - BOOTH.lastQuip > 12000 && Date.now() - BOOTH.lastRoutine > 15000;
   let VO = [];
   function loadVoices() { VO = TTS ? speechSynthesis.getVoices() : []; setTimeout(paintRadio, 0); }
   if (TTS) { loadVoices(); speechSynthesis.addEventListener?.("voiceschanged", loadVoices); }
@@ -1229,6 +1273,7 @@
   // changes hands, and after a big call a couple of seconds for the crowd (the game comes back up from the duck)
   // before anyone analyses it. The next live call never waits for that.
   let lastEnd = 0, lastIt = null, gapT = 0;
+  let lastHeard = null;
   function lineEnded(it) { lastEnd = Date.now(); lastIt = it; }
   function gapFor(nx) {
     if (!lastIt || nx.who === "pause" || lastIt.who === "pause" || nx.cont) return 0;
@@ -1243,17 +1288,20 @@
   function pump() {
     if (speaking || !RQ.length || !talking()) return;
     if (Date.now() - cutAt < 120) { setTimeout(pump, 130); return; }
-    while (RQ.length && Date.now() - RQ[0].at > RQ[0].maxAge) RQ.shift();   // stale lines don't hold up the beat
+    while (RQ.length && Date.now() - RQ[0].at > RQ[0].maxAge) undelivered(RQ.shift(), "stale");   // stale lines don't hold up the beat
     if (!RQ.length) return;
     const wait = gapFor(RQ[0]) - (Date.now() - lastEnd);
     if (wait > 15) { clearTimeout(gapT); gapT = setTimeout(pump, wait); return; }
     const it = RQ.shift();
-    if (it.ackOf && lastIt !== it.ackOf) return pump();   // Mack's "good point" only straight after the point
+    // a conversation's next line only straight after the line before it was heard (a pitch call may come between)
+    if (it.conv && (it.conv.dead || it.ci !== it.conv.next)) { undelivered(it, "order"); return pump(); }
+    if (it.conv && it.conv.glue && it.ci > 0 && lastHeard && lastHeard !== it.conv.last && !lastHeard.live) { undelivered(it, "interrupted"); return pump(); }
+    if (it.dep && it.dep.call && !it.dep.call.done) { undelivered(it, "noSetup"); return pump(); }   // a reaction to a call nobody heard
     if (it.brk) it.brk.on = true;   // a trip around the league, once it's begun, finishes (it's short) and comes back to the game
     if (it.on && !(kLive(it) && !it.kbad)) { try { it.on(); } catch (_) {} }   // Stream Mode cards go up the moment their line is spoken
     if (it.who === "pause") {           // a beat of silence (trivia thinking time)
       speaking = it; setCap(it.text ? esc(it.text) : "🤔 …"); tvCap("", "");
-      setTimeout(() => { if (speaking === it) { speaking = null; pump(); } }, it.ms || 5000); return;
+      setTimeout(() => { if (speaking === it) { speaking = null; delivered(it); pump(); } }, it.ms || 5000); return;
     }
     if (kLive(it) && !it.kbad) return kSpeak(it);    // Enhanced voices (it fires it.on when the line actually starts)
     // Warming up after a page change: lines already saved play in their Enhanced voice straight from storage (no model
@@ -1262,9 +1310,9 @@
       if (!K.keysAt && Date.now() - warm < 5000) { RQ.unshift(it); setTimeout(pump, 250); return; }
       kJob(it);
       if (K.mem.has(it.kkey) || K.disk.has(it.kkey)) return kSpeak(it);
-      if (it.pri < 2) return pump();
+      if (it.pri < 2) { undelivered(it, "warming"); return pump(); }
     }
-    if (speechDown || !TTS) { const nm0 = who2name(it.who, it.g); setCap(`🔇 <b>${esc(nm0)}:</b> ${esc(it.text)}`); tvCap(nm0, it.text); if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nm0}: ${it.text}`); speaking = it; onAir(it, 900 + it.text.length * 45); setTimeout(() => { if (speaking === it) { speaking = null; lineEnded(it); pump(); } }, 900 + it.text.length * 45); return; }
+    if (speechDown || !TTS) { const nm0 = who2name(it.who, it.g); setCap(`🔇 <b>${esc(nm0)}:</b> ${esc(it.text)}`); tvCap(nm0, it.text); if (it.ev) (it.ev.radio || (it.ev.radio = [])).push(`${nm0}: ${it.text}`); speaking = it; onAir(it, 900 + it.text.length * 45); setTimeout(() => { if (speaking === it) { speaking = null; lineEnded(it); delivered(it); pump(); } }, 900 + it.text.length * 45); return; }
     const synth = speechSynthesis;
     const G = it.who === "g" ? GUESTS[it.g] : null;
     const u = new SpeechSynthesisUtterance(it.text), v = voiceFor(it.who, it.retry, it.g);
@@ -1273,10 +1321,11 @@
     u.pitch = it.who === "c" ? 0.8 : it.who === "s" ? 1.25 : it.who === "g" ? (G ? G.pitch : 1) : 1.05; u.volume = VOL();
     speaking = it; KEEP.push(u); if (KEEP.length > 30) KEEP.shift();
     let started = false;
-    const done = () => { if (speaking !== it) return; duck(false); speaking = null; clearTimeout(rT); lineEnded(it); setTimeout(pump, 100); };
+    // heard: the line started and ended (or ran its full length without an end event, which Chrome sometimes skips)
+    const done = (again) => { if (speaking !== it) return; duck(false); speaking = null; clearTimeout(rT); lineEnded(it); if (started) delivered(it); else if (!again) undelivered(it, "voice"); setTimeout(pump, 100); };
     u.onstart = () => { started = true; heard++; lastSpoke = Date.now(); lastErr = ""; fails = 0; if (speaking === it) { duck(true, 3000 + it.text.length * 95, it.big); onAir(it, it.text.length * 65 / (u.rate || 1)); } };
     u.onend = () => { lastSpoke = Date.now(); done(); };
-    u.onerror = (e) => { const er = (e && e.error) || "error"; if (er !== "interrupted" && er !== "canceled") { lastErr = er; if (v) BADV.add(v.name); if (++fails >= 4) speechDown = true; else if (!it.retry) { it.retry = 1; RQ.unshift(it); } } done(); paintDiag(); };
+    u.onerror = (e) => { const er = (e && e.error) || "error"; if (er !== "interrupted" && er !== "canceled") { lastErr = er; if (v) BADV.add(v.name); if (++fails >= 4) { speechDown = true; if (it.retry !== 2) { it.retry = 2; RQ.unshift(it); return done(true), paintDiag(); } } else if (!it.retry) { it.retry = 1; RQ.unshift(it); return done(true), paintDiag(); } } done(); paintDiag(); };
     clearTimeout(rT); rT = setTimeout(done, 3000 + it.text.length * 95);   // Chrome sometimes never fires onend
     // a line that hasn't started after 2 seconds: the engine is stuck. Reset it and retry once on a local voice.
     setTimeout(() => {
@@ -1286,7 +1335,7 @@
       if (++fails >= 4) speechDown = true;
       try { synth.cancel(); } catch (_) {}   // a line that never started: clear the stuck queue once
       speaking = null; clearTimeout(rT); cutAt = Date.now();
-      if (!it.retry) { it.retry = 1; it.at = Date.now(); RQ.unshift(it); }
+      if (!it.retry) { it.retry = 1; it.at = Date.now(); RQ.unshift(it); } else undelivered(it, "voice");
       setTimeout(pump, 150); paintDiag();
     }, 2000);
     try { if (synth.paused) synth.resume(); } catch (_) {}
@@ -1303,7 +1352,9 @@
   }
   function hush() {
     if (speaking && speaking.kT) clearTimeout(speaking.kT);
-    RQ.length = 0; speaking = null; clearTimeout(rT); cutAt = Date.now(); try { speechSynthesis.cancel(); } catch (_) {}
+    const was = speaking; while (RQ.length) undelivered(RQ.shift(), "hush"); speaking = null; if (was) undelivered(was, "hush");
+    for (const C of HELD.splice(0)) C.dead = true;
+    clearTimeout(rT); cutAt = Date.now(); try { speechSynthesis.cancel(); } catch (_) {}
     duck(false);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; }   // Enhanced voices: stop the line mid-word
   }
@@ -1380,18 +1431,38 @@
   }
 
   // ---- The fixed commentary: every line the booth can say that has no live game details in it ----
-  // These mirror the ball/strike/contact calls in watchBoard().
-  function kStockTexts() {
+  // Built from the dialogue library, in tiers, most needed first:
+  //   0 the calls that can't wait (ball, strike, contact, foul) and the booth test
+  //   1 the rest of the play-by-play, the reactions and the short answers
+  //   2 banter, comedy, analysis, the guests, the network, the ballpark
+  //   3 lore, stories, trivia and Synthia
+  // A line in a library file can set its own tier (tier: 0–3).
+  const TIER = (cat) => (/^pbp\.(contact|ball|strike|foul)/.test(cat) ? 0 : /^(pbp|color|needle|resp|respC|game|stretch|bigq)\b/.test(cat) ? 1 : /^(lore|stories|trivia|synthia)\b/.test(cat) ? 3 : 2);
+  // Commentary storage (Radio settings): how much of that is kept on this computer for good. Everything else is still
+  // said; it's made when it's needed and kept only for a while. (Estimates: see kEstBytes.)
+  const CSTORE = {
+    standard: { tier: 1, label: "Standard", what: "the play-by-play, the calls and the booth's quick reactions" },
+    expanded: { tier: 2, label: "Expanded", what: "plus banter, comedy, analysis, the network and your guests" },
+    extensive: { tier: 3, label: "Extensive", what: "plus the lore, the stories, trivia and Synthia" },
+    complete: { tier: 3, all: true, label: "Complete", what: "everything, including guests you've switched off and lore in both voices" },
+  };
+  const cstore = () => (CSTORE[R.cstore] ? R.cstore : "expanded");
+  // The ways a template with only these blanks can be filled in ahead of time (anything else is live: names, numbers)
+  const EXPAND = {
+    n: (cat) => (/^pbp\.ball/.test(cat) ? ["one", "two"] : /^pbp\.strike/.test(cat) ? ["one", "two"] : null),
+    count: (cat) => { if (!/^pbp\.(ball|strike)/.test(cat)) return null; const o = []; for (let b = 0; b <= 3; b++) for (let s = 0; s <= 2; s++) if (!(b === 3 && s === 2) && (b || s)) o.push(capF(countWords(b, s))); return o; },
+  };
+  function expand(t, cat) {
+    const ph = [...new Set([...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]))];
+    if (!ph.length) return [t];
+    if (ph.every((x) => x === "p" || x === "pn")) return Object.keys(POS).map((pos) => fill(t, { p: POS[pos], pn: POSN[pos] }));   // fielding calls, every position
+    if (ph.length === 1 && EXPAND[ph[0]]) { const v = EXPAND[ph[0]](cat); if (v) return v.map((x) => fill(t, { [ph[0]]: x })); }
+    return [];
+  }
+  function kStockTexts() {   // the tier-0 pitch calls in Mack's voice, which can't wait to be made
     if (K.stockTx) return K.stockTx;
-    const a = [...L_PBP.contact], add = (s) => { if (!a.includes(s)) a.push(s); };
-    [1, 2].forEach((n) => { add(`Strike ${say1(1)}.`); add(`Ball ${say1(n)}.`); add(`Strike ${say1(1)}, on the corner.`); add(`Outside, ball ${say1(n)}.`); add(`Low. Ball ${say1(n)}.`); });
-    add("Ball three. Full count!"); add("Strike two. Full count!");
-    for (let b1 = 0; b1 <= 3; b1++) for (let s1 = 0; s1 <= 2; s1++) {
-      if (b1 === 3 && s1 === 2) continue;
-      const cw = capF(countWords(b1, s1));
-      if (b1 >= 1 && !(s1 === 0 && b1 < 3)) { add(`Ball. ${cw}.`); add(`Misses. ${cw}.`); }
-      if (s1 >= 1 && !(b1 === 0 && s1 < 2)) { add(`Strike. ${cw}.`); add(`Gets him. ${cw}.`); }
-    }
+    const a = [];
+    for (const [cat, arr] of Object.entries(LIB.pools)) if (/^pbp\.(contact|ball|strike)/.test(cat)) for (const e of arr) for (const t of expand(e.t, cat)) if (!a.includes(t)) a.push(t);
     K.stockLong = a.slice().sort((x, y) => y.length - x.length);
     return (K.stockTx = a);
   }
@@ -1403,53 +1474,81 @@
     const k = kKey(R.ev.p, KSP.p, s);
     return K.mem.has(k) || K.disk.has(k) ? s : "";
   }
-  // [character, words], most useful first: the time-critical calls, the booth test, the play-by-play, then color,
-  // banter, the guests who are on, the break segments, and the long stories and lore last.
-  function kLines() {
-    const out = [], add = (ch, t) => { if (t && !/[{}]/.test(t)) out.push([ch, capF(t)]); };   // (say() capitalises too)
-    kStockTexts().forEach((t) => add("p", t));
-    TEST_LINES.forEach(([ch, t]) => add(ch, t));
-    for (const arr of Object.values(L_PBP)) for (const t of arr) {
-      const ph = [...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
-      if (ph.length && ph.every((x) => x === "p" || x === "pn")) for (const pos of Object.keys(POS)) add("p", fill(t, { p: POS[pos], pn: POSN[pos] }));   // fielding calls, every position
-      else add("p", t);
+  // [character, words, tier] for every fixed line, most needed first. all: the guests who are switched off too, and
+  // lore in both voices (Complete storage).
+  function kLines(all) {
+    const ck = (all ? 1 : 0) + JSON.stringify(R.guests);
+    if (K.lc && K.lc.k === ck) return K.lc.v;
+    const out = [], add = (ch, t, tier) => { if (t && !/[{}]/.test(t)) out.push([ch, capF(t), tier]); };   // (say() capitalises too)
+    const on = (gk) => all || R.guests[gk];
+    const guestsFor = (w) => (w === "g" ? Object.keys(GUESTS).filter(on) : [w]);
+    kStockTexts().forEach((t) => add("p", t, 0));
+    TEST_LINES.forEach(([ch, t]) => add(ch, t, 0));
+    for (const [cat, arr] of Object.entries(LIB.pools)) for (const e of arr) {
+      const tier = e.tier != null ? e.tier : TIER(cat), w = whoOf(e);
+      if (GUESTS[w] && !on(w)) continue;
+      for (const t of expand(e.t, cat)) for (const ch of guestsFor(w)) add(ch, t, tier);
     }
-    for (const arr of Object.values(NEEDLE)) arr.forEach((t) => add("p", t));
-    for (const [k, v] of Object.entries(L_COL)) {
-      if (k === "lore" || k === "banter") continue;
-      if (k === "park") Object.values(v).forEach((a) => a.forEach((t) => add("c", t)));
-      else if (k === "pitches100") v.forEach((t) => { add("c", t); add("c", t.replace("one hundred", "one fifty").replace("a hundred", "a hundred and fifty")); });
-      else if (Array.isArray(v)) v.forEach((t) => add(k === "pro" ? "p" : "c", t));
+    for (const [cat, arr] of Object.entries(LIB.convs)) for (const c of arr) {
+      const tier = c.tier != null ? c.tier : TIER(cat);
+      for (const l of c.lines) for (const a of l.alts) for (const t of expand(a, cat)) for (const ch of guestsFor(l.w)) if (!GUESTS[ch] || on(ch)) add(ch, t, tier);
     }
-    add("c", FIRST_NOTE); add("c", BACK_ON_AIR);
-    for (const [w, a] of Object.entries(HANDOFF)) if (w === "c" || R.guests[w]) a.forEach((t) => add("p", t));   // Mack's handoffs and thanks
-    ACK.forEach((t) => add("p", t));
-    L_COL.banter.forEach((bit) => bit.forEach(([w, t]) => add(w, t)));
+    for (const [w, a] of Object.entries(LD.handoff || {})) if (w === "c" || on(w)) [].concat(a).forEach((t) => add("p", t, 1));   // Mack's handoffs and thanks
+    for (const [w, t] of Object.values(LD["resp.comeback"] || {})) add(w, t, 1);
+    add("p", LD["stretch.open"], 1); add("c", LD.backOnAir, 1);
+    Object.values(PARKS).forEach((a) => [].concat(a).forEach((t) => add("c", t, 2)));
     for (const [gk, G] of Object.entries(GUESTS)) {
-      if (!R.guests[gk]) continue;
-      add(G.intro[0], G.intro[1]); add(gk, G.hello);
-      Object.values(G.lines).forEach((a) => a.forEach((t) => add(gk, t)));
-      G.roast.forEach(([w, t]) => add(w, t));
+      if (!on(gk)) continue;
+      add(G.intro[0], G.intro[1], 2); add(gk, G.hello, 2);
+      Object.values(G.lines).forEach((a) => a.forEach((t) => add(gk, t, 2)));
+      (G.know || []).forEach((k) => add(gk, k.t, 2));
+      G.roast.forEach(([w, t]) => add(w, t, 2));
     }
-    TRIV_OPEN.forEach((t) => add("p", t)); WRONG.forEach((t) => add("c", t));
-    add("p", STRETCH_OPEN); STRETCH_C.forEach((t) => add("c", t)); BIGQ.forEach((t) => add("c", t));
-    TRIVIA.forEach(([q, a]) => { add("p", q); add("p", "The answer: " + a); if (R.guests.quiz) { add("quiz", q); add("quiz", "The correct question was... " + a); } });
-    STORIES.forEach((st) => st.forEach(([w, t]) => add(w, t)));
-    L_COL.lore.forEach((t) => { add("c", t); add("p", t); });   // lore comes from either of them
-    netFixed().forEach(([w, t]) => add(w, t));   // 🌎 the network's station breaks, transitions and reactions
-    SYN.intro.forEach((t) => add("p", t)); [...SYN.hello, ...SYN.report, ...SYN.out, ...SYN.cameo].forEach((t) => add("s", t)); SYN.react.forEach(([w, t]) => add(w, t));   // 📼 Synthia Small
+    netFixed().forEach(([w, t]) => add(w, t, 2));   // 🌎 the network's station breaks, transitions and reactions
+    TRIVIA.forEach(([q, a]) => { add("p", q, 3); add("p", "The answer: " + a, 3); if (on("quiz")) { add("quiz", q, 3); add("quiz", "The correct question was... " + a, 3); } });
+    STORIES.forEach((st) => st.forEach(([w, t]) => add(w, t, 3)));
+    LORE.forEach((t) => { if (all) { add("c", t, 3); add("p", t, 3); } else add(/\bMack\b/.test(t) ? "c" : /\bDewey\b/.test(t) ? "p" : "c", t, 3); });   // lore comes from either of them
+    SYN.intro.forEach((t) => add("p", t, 3)); [...SYN.hello, ...SYN.report, ...SYN.out, ...SYN.cameo].forEach((t) => add("s", t, 3)); SYN.react.forEach(([w, t]) => add(w, t, 3));   // 📼 Synthia Small
+    out.sort((a, b) => a[2] - b[2]);   // (stable: the order above within a tier)
+    K.lc = { k: ck, v: out };
     return out;
   }
-  // The lines to pre-record for the current Enhanced voices (characters without one are skipped), one per clip.
-  function kFixedJobs() {
-    const seen = new Set(), jobs = [];
-    for (const [ch, text] of kLines()) {
+  // Saved size of a line, estimated: speech runs about 0.8 s + 68 ms a character; Opus at 32 kbps is about 3.6 KB a
+  // second (measured on Kokoro speech), deflated 16-bit PCM 35 KB (24 kHz). Measured numbers replace these once clips exist (K.usage).
+  const kEstSec = (text) => 0.8 + 0.068 * text.length;
+  const kRate = () => (K.usage && K.usage.rate > 0 ? K.usage.rate : K.usage && K.usage.opus === false ? 35500 : 3700);
+  // The lines to keep for a storage level in the current voices (characters without one are skipped), one per clip.
+  function kJobsFor(level) {
+    const L = CSTORE[level] || CSTORE.expanded, seen = new Set(), jobs = [];
+    for (const [ch, text, tier] of kLines(!!L.all)) {
+      if (tier > L.tier) continue;
       const v = R.ev[ch]; if (!v) continue;
       const sp = KSP[ch] || 1, key = kKey(v, sp, text);
       if (seen.has(key)) continue; seen.add(key);
-      jobs.push({ key, text, v, sp });
+      jobs.push({ key, text, v, sp, tier });
     }
-    K.fixed = seen;
+    return jobs;
+  }
+  function kEstimate(level) {   // { lines, sec, bytes } for a storage level, in the current voices
+    const jobs = kJobsFor(level); let sec = 0; for (const j of jobs) sec += kEstSec(j.text);
+    return { lines: jobs.length, sec, bytes: sec * kRate() };
+  }
+  // Each level's estimate, for the settings (the current voices; saved clips' real size replaces the guess once known)
+  function kEstText() {
+    if (!kSetUp() && !K.usage) return "";
+    const rows = Object.entries(CSTORE).map(([k, L]) => { const e = kEstimate(k); return `${L.label} ${e.lines.toLocaleString()} lines, about ${mb(e.bytes)}`; });
+    return `Estimated for your voices: ${rows.join(" · ")}${K.usage && K.usage.rate > 0 ? "" : " (estimates until clips are saved)"}.`;
+  }
+  // The storage level changed: pin the new set (a smaller level gives the rest back as ordinary clips, which make way
+  // first; a bigger one is filled in while the radio's on and the booth is quiet). Needs the engine frame, not the model.
+  function kStoreChanged() {
+    if (!kEff() || !kSetUp()) return;
+    if (K.port) return kPreCheck();
+    K.op = "store"; K.after = () => kPreCheck(); kFrame();
+  }
+  function kFixedJobs() {
+    const jobs = kJobsFor(cstore());
+    K.fixed = new Set(jobs.map((j) => j.key));
     return jobs;
   }
 
@@ -1482,14 +1581,16 @@
   }
   function kBoot() {
     if (!(kGpu() && kGpu().ok)) { K.phase = "probe"; kSend({ t: "probe", want: kWant() }); }
-    else kSend({ t: "init", voices: kCastVoices(), want: kWant() });
+    else kSend({ t: "init", voices: kCastVoices(), want: kWant(), checked: kChecked() });
     kPaint();
   }
+  // Voices already checked on this graphics card in this browser (a card that garbles a voice garbles it every time)
+  const kChecked = () => { const g = kGpu(); return g && g.ok && g.device === "webgpu" && Array.isArray(g.checked) ? g.checked : []; };
   function kProbe() { if (!K_OK || K.op) return; K.op = "probe"; if (K.port) kSend({ t: "probe", want: kWant() }); else kFrame(); }
   function kStop() {   // unload the engine and free its memory (the downloads and saved clips stay)
     clearTimeout(K.helloT);
     if (K.src) { try { K.src.onended = null; K.src.stop(); } catch (_) {} K.src = null; duck(false); }
-    if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
+    if (speaking && speaking.kw) { const w0 = speaking; clearTimeout(w0.kT); speaking = null; undelivered(w0, "engine"); setTimeout(pump, 50); }   // free the line it was on, so the booth carries on
     kSend({ t: "bye" });   // unloaded on purpose: the voice host lets the engine go too (a page load doesn't say bye)
     { const pt = K.port, fr = K.frame; if (pt) pt.onmessage = null; setTimeout(() => { try { pt && pt.close(); } catch (_) {} if (fr) fr.remove(); }, 300); }   // (a moment for the bye to arrive)
     Object.assign(K, { frame: null, port: null, st: K.st === "failed" ? "failed" : "off", want: false, op: "", busy: null, phase: "", after: null, pre: null, mem: new Map(), memBytes: 0, kept: false, keysAt: 0, t0: 0 });
@@ -1500,7 +1601,7 @@
   function kFail(why, gpu) {
     if (gpu) { R.kgpu = { ok: false, why, device: "", ua: UA, at: Date.now() }; rsave(); }
     K.st = "failed"; K.err = why; K.busy = null; K.want = false; K.pre = null; K.op = ""; warm = 0;
-    if (speaking && speaking.kw) { clearTimeout(speaking.kT); speaking = null; setTimeout(pump, 50); }
+    if (speaking && speaking.kw) { const w0 = speaking; clearTimeout(w0.kT); speaking = null; undelivered(w0, "engine"); setTimeout(pump, 50); }
     if (prep) prepDone();   // go on the air (or run the test) with the Standard voices
     paintRadio(); paintDiag();
   }
@@ -1535,23 +1636,35 @@
     K.preWant = jobs;
     kSend({ t: "has", id: "pre", keys: jobs.map((j) => j.key) });
   }
+  // The space the chosen storage level may take for good: its estimate with room to spare (the estimate is rough
+  // until clips exist), never under 8 MB. Past it, clips are still made and kept for a while, just not for good.
+  const kLimit = (jobs) => { let sec = 0; for (const j of jobs) sec += kEstSec(j.text); return Math.max(8e6, Math.round(sec * kRate() * 1.6)); };
   function kPreHave(have) {
     const jobs = K.preWant || []; K.preWant = null;
     have.forEach((k) => K.disk.add(k));
-    kSend({ t: "pin", keys: jobs.map((j) => j.key) });   // these stay; live lines can't push them out
+    kSend({ t: "pin", keys: jobs.map((j) => j.key), limit: kLimit(jobs) });   // these stay; live lines can't push them out
     const miss = jobs.filter((j) => !K.disk.has(j.key));
     if (!miss.length) { if (K.pre || !kSetUp()) kPreDone(); return; }
-    // missing lines: during setup or after a voice change, make them now; otherwise (the radio found a gap, say the
-    // browser cleared some storage) fill them in quietly while the booth is idle
+    // missing lines, most needed first (the tiers): during setup or after a voice change, make them now; otherwise (a
+    // bigger storage level, a library update, the browser cleared some storage) fill them in while the booth is quiet
     if (!K.pre) K.pre = { kind: kSetUp() ? "update" : "setup", explicit: false, i: 0, made: 0, genMs: 0, n: 0 };
-    Object.assign(K.pre, { jobs: miss, i: 0, total: miss.length, have: jobs.length - miss.length });
+    Object.assign(K.pre, { jobs: miss, i: 0, n: 0, total: miss.length, have: jobs.length - miss.length, ess: miss.filter((j) => j.tier === 0).length });
     kPaint(); kTick();
+  }
+  // Setup is usable as soon as the essentials (the calls that can't wait, and the booth test) are saved: the rest of
+  // the commentary carries on being prepared, here while setup runs, then whenever the radio is on and the booth is quiet.
+  function kEssentialsDone() {
+    if (kSetUp()) return;
+    R.ksetup = { done: true, at: Date.now(), tiers: 1 }; rsave();
+    K.note = "Enhanced voices are ready to use. The rest of the commentary keeps being prepared in the background (here while setup runs, and later while the radio is on); anything not prepared yet is made as it's needed.";
+    paintRadio();
   }
   function kPreDone() {
     const p = K.pre; K.pre = null;
-    const first = !kSetUp();
-    R.ksetup = { done: true, at: Date.now() }; rsave();
-    if (p && p.total) K.note = first ? `Setup is done: ${p.total + p.have} lines are prepared. Enhanced voices start by themselves when the radio goes on or you test the booth.` : `The new voice is ready: ${p.total} lines prepared${p.have ? `, ${p.have} reused` : ""}.`;
+    try { localStorage.removeItem("sbx-radio-kprep"); } catch (_) {}
+    const first = !kSetUp() || (p && p.kind === "setup");
+    if (!kSetUp()) { R.ksetup = { done: true, at: Date.now(), tiers: 1 }; rsave(); }
+    if (p && p.total) K.note = first ? `Setup is done: ${p.total + p.have} lines are prepared (${CSTORE[cstore()].label} storage). Enhanced voices start by themselves when the radio goes on or you test the booth.` : `${p.explicit ? "The new voice is ready" : "Commentary prepared"}: ${p.total} lines${p.have ? `, ${p.have} reused` : ""}.`;
     else if (first) K.note = "Setup is done. Enhanced voices start by themselves when the radio goes on or you test the booth.";
     else if (p && p.explicit) K.note = "The new voice is ready: its commentary was already prepared, so it was reused.";
     kSend({ t: "usage" });
@@ -1582,7 +1695,7 @@
       const skip = !!(kGpu() && kGpu().skipGpu && m.device === "wasm");
       R.kgpu = { ok: !!m.ok, why: m.why || m.gpuWhy || "", gpu: m.gpu || "", device: m.device || "", cpu: m.cpu || "", skipGpu: skip, ua: UA, at: Date.now() }; rsave();
       if (K.op === "probe") K.op = "";
-      if (K.want && K.st === "loading" && K.phase === "probe") { if (m.ok) { K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: kWant() }); } else return kFail(m.why, true); }
+      if (K.want && K.st === "loading" && K.phase === "probe") { if (m.ok) { K.phase = "start"; kSend({ t: "init", voices: kCastVoices(), want: kWant(), checked: kChecked() }); } else return kFail(m.why, true); }
       paintRadio();
     }
     else if (m.t === "progress") { K.phase = m.phase; if (m.phase === "download") { K.loaded = m.loaded; K.total = m.total; } kPaint(); }
@@ -1591,6 +1704,8 @@
     else if (m.t === "ready") {
       K.st = "ready"; K.dev = m.device; K.dtype = m.dtype; K.threads = m.threads || 0; K.phase = ""; K.err = ""; warm = 0;
       if (kGpu() && m.device && kGpu().device !== m.device) { R.kgpu.device = m.device; rsave(); }
+      if (kGpu() && Array.isArray(m.verified) && m.verified.length) { R.kgpu.checked = m.verified.slice(0, 40); rsave(); }
+      if (m.ms) { K.start = { ms: m.ms, phases: m.phases || {}, at: Date.now(), pageMs: K.t0 ? Date.now() - K.t0 : 0 }; try { localStorage.setItem("sbx-radio-kstart", JSON.stringify(K.start)); } catch (_) {} }
       if (R.on || prep === "radio") K.kept = true;   // Keep station ready holds on to an engine the radio has used
       if (m.rtf > 0) K.rtf = m.rtf;   // the warm-up line is the first measure of speed
       kPreCheck(); kSend({ t: "usage" });
@@ -1609,7 +1724,7 @@
     }
     else if (m.t === "has") { if (m.id === "pre") kPreHave(m.keys || []); else (m.keys || []).forEach((k) => K.disk.add(k)); }
     else if (m.t === "usage" || m.t === "cleared") {
-      K.usage = m;
+      K.usage = m; if (K.op === "store" && m.t === "usage" && !K.preWant) K.op = "";
       if (m.t === "cleared") { K.disk.clear(); K.op = ""; K.note = "Enhanced voice downloads and saved clips are cleared."; kStop(); paintRadio(); }
       kPaint();
     }
@@ -1656,30 +1771,59 @@
     for (const it of live) { kJob(it); if (!K.mem.has(it.kkey) && K.disk.has(it.kkey) && !K.getting.has(it.kkey)) kGet(it.kkey); }
     if (K.st !== "ready" || K.busy) return;
     const now = Date.now();
+    // 1 what's on the air or queued, in order, skipping what can't be ready before it goes stale
     for (const it of live) {
       if (K.mem.has(it.kkey) || K.disk.has(it.kkey) || K.getting.has(it.kkey)) continue;
       if (now + kEst(it.text) > it.at + it.maxAge) continue;
       return kReq(it.kkey, it.text, it.kv, it.ksp, it.text.length <= 240 ? (K.fixed.has(it.kkey) ? "fixed" : "dyn") : false);
     }
-    if (on && (speaking || RQ.length)) return;   // pre-recording waits for a quiet booth
+    // 2 conversations waiting to start: every line is made before the first one plays (they're dropped if their moment passes)
+    if (on) for (const C of HELD) {
+      if (C.dead) continue;
+      for (const [w, t, lo] of C.lines) {
+        const it = convIt(C, w, t, lo);
+        if (!kVoice(it) || K.mem.has(it.kkey) || K.disk.has(it.kkey) || K.getting.has(it.kkey)) continue;
+        return kReq(it.kkey, it.text, it.kv, it.ksp, it.text.length <= 240 ? (K.fixed.has(it.kkey) ? "fixed" : "dyn") : false);
+      }
+    }
+    // 3 the commentary for the storage level, most needed first. With the booth talking, only on a computer with time to
+    // spare (making a line takes under half as long as saying it), only short lines, and only once everything queued is
+    // ready, so the broadcast never waits on it.
     const p = K.pre; if (!p || !p.jobs) return;
     if (!p.explicit && !on) return;
+    const busy = on && (speaking || RQ.length);
+    if (busy && !(K.rtf > 0 && K.rtf < 0.5 && live.every((it) => K.mem.has(it.kkey) || K.disk.has(it.kkey)))) return;
     while (p.i < p.jobs.length && K.disk.has(p.jobs[p.i].key)) { p.i++; p.n++; }
     const j = p.jobs[p.i];
+    if (j && j.tier > 0 && !kSetUp()) kEssentialsDone();
+    if (j && busy && kEst(j.text) > 2500) {   // a long line waits for a quiet moment; meanwhile the next short ones go ahead
+      for (let k = p.i + 1, end = Math.min(p.jobs.length, p.i + 200); k < end; k++) {
+        const s = p.jobs[k];
+        if (!K.disk.has(s.key) && kEst(s.text) <= 2500) return kReq(s.key, s.text, s.v, s.sp, "fixed", true);
+      }
+      return;
+    }
     if (j) { p.i++; p.n++; return kReq(j.key, j.text, j.v, j.sp, "fixed", true); }
     kPreDone();
   }
-  function kReq(key, text, voice, speed, keep, quiet) { K.busy = { id: "j" + ++K.seq, key, text, keep }; kSend({ t: "say", id: K.busy.id, key, text, voice, speed, keep, quiet: !!quiet }); }
+  function kReq(key, text, voice, speed, keep, quiet) { K.busy = { id: "j" + ++K.seq, key, text, keep, t0: Date.now(), est: kEst(text) }; kSend({ t: "say", id: K.busy.id, key, text, voice, speed, keep, quiet: !!quiet }); }
   // Speak a line with Enhanced voices: right away if it's made or saved, otherwise wait for it, but never past its shelf life.
   function kSpeak(it) {
     kJob(it); speaking = it; it.kw = true;
     const hit = kMemGet(it.kkey); if (hit) return kPlay(it, hit);
     const left = it.at + it.maxAge - Date.now();
     const coming = K.disk.has(it.kkey) || K.getting.has(it.kkey) || (K.busy && K.busy.key === it.kkey);
-    if (!coming && kEst(it.text) > left) { speaking = null; it.kw = false; K.late++; return pump(); }
-    it.kT = setTimeout(() => { if (speaking === it && !it.kSrc) { speaking = null; it.kw = false; K.late++; pump(); } }, Math.max(0, left));
+    // can it be made in time? (after whatever the engine is in the middle of making)
+    if (!coming && kBusyLeft() + kEst(it.text) > left) {
+      speaking = null; it.kw = false; K.late++;
+      // a call that matters (a play, the score) goes out on the Standard voice instead of being lost; the rest is skipped
+      if (it.pri >= 2 && TTS && !speechDown && !it.conv) { it.kbad = true; RQ.unshift(it); return pump(); }
+      undelivered(it, "late"); return pump();
+    }
+    it.kT = setTimeout(() => { if (speaking === it && !it.kSrc) { speaking = null; it.kw = false; K.late++; undelivered(it, "late"); pump(); } }, Math.max(0, left));
     kTick();
   }
+  const kBusyLeft = () => (K.busy && K.busy.t0 ? Math.max(0, (K.busy.est || 0) - (Date.now() - K.busy.t0)) : 0);
   // <bc> 🎚️ Broadcast sound for Enhanced voices (1.76): every clip is first brought to the same speech level, then one
   // shared chain does what a radio desk does: a rumble cut, a little less boxiness, presence where the words are,
   // gentle compression, and a limiter so nothing clips. It runs as a clip plays, so the saved clips never change.
@@ -1729,7 +1873,7 @@
   }
   function kPlay(it, clip) {
     clearTimeout(it.kT);
-    if (Date.now() - it.at > it.maxAge) { speaking = null; it.kw = false; K.late++; return pump(); }   // made, but too late: the moment's gone
+    if (Date.now() - it.at > it.maxAge) { speaking = null; it.kw = false; K.late++; undelivered(it, "late"); return pump(); }   // made, but too late: the moment's gone
     const ac = kAC(); if (!ac) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); return pump(); }
     try {
       const buf = ac.createBuffer(1, clip.pcm.length, clip.sr); buf.getChannelData(0).set(clip.pcm);
@@ -1738,7 +1882,7 @@
       else { gn.gain.value = VOL(); K.gn = gn; src.connect(gn).connect(ac.destination); }
       const first = !K.lastClip; K.lastClip = clip; if (first) setTimeout(paintSet, 0);   // the Compare button can show now
       it.kSrc = src; K.src = src;
-      src.onended = () => { if (K.src === src) { K.src = null; duck(false); } lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; lineEnded(it); setTimeout(pump, 100); };
+      src.onended = () => { if (K.src === src) { K.src = null; duck(false); } lastSpoke = Date.now(); if (speaking !== it) return; speaking = null; lineEnded(it); delivered(it); setTimeout(pump, 100); };
       if (it.on) { try { it.on(); } catch (_) {} }
       src.start(); heard++; lastSpoke = Date.now(); duck(true, buf.duration * 1000, it.big); onAir(it, buf.duration * 1000);
     } catch (e) { speaking = null; it.kw = false; it.kbad = true; RQ.unshift(it); K.err = String(e.message || e); return pump(); }
@@ -1762,38 +1906,56 @@
     if (K.phase === "warmup") return kOnCpu() ? `Starting the voices on the processor (four threads)${so}. This is the slow part: about a minute every time the browser starts the engine.` : `Starting the voices on the graphics card and checking each one sounds right${so}. This is the slow part: about a minute every time the browser starts the engine, even on a fast card (measured on an RTX 4070 SUPER).`;
     return `Starting the Enhanced voices${so}…`;
   }
+  // Progress counts every line of the storage level that's saved, so it carries on from page to page (each page
+  // starts its own engine on Firefox; what was saved on the last page is never made again).
   function kPreText() {
-    const p = K.pre; if (!p || !p.jobs) return "Checking which lines are already prepared…";
-    const pc = p.total ? Math.min(100, Math.round((p.n / p.total) * 100)) : 0, left = p.made ? (p.genMs / p.made) * Math.max(0, p.total - p.n) : 0;
-    return `${p.kind === "setup" ? "Preparing the booth's commentary" : "Preparing commentary for the new voice"}: ${p.n} of ${p.total}${left ? `, ${mins(left)} left` : ""}.${p.explicit ? "" : " (Only while the booth is quiet.)"}<div class="kbar"><i style="width:${pc}%"></i></div>`;
+    const p = K.pre, last = kPrepLast();
+    if (!p || !p.jobs) return `Checking which lines are already prepared…${last ? ` (${last.ready} of ${last.all} were ready last time)` : ""}`;
+    const all = p.have + p.jobs.length; let ready = p.have; for (const j of p.jobs) if (K.disk.has(j.key)) ready++;
+    kPrepSave(ready, all);
+    const pc = all ? Math.min(100, Math.round((ready / all) * 100)) : 0, left = p.made ? (p.genMs / p.made) * Math.max(0, all - ready) : 0;
+    const what = p.kind === "setup" ? "Preparing the booth's commentary" : p.explicit ? "Preparing commentary for the new voice" : `Preparing the rest of the commentary (${CSTORE[cstore()].label} storage)`;
+    return `${what}: ${ready} of ${all} lines ready${left ? `, ${mins(left)} left` : ""}.${p.explicit ? "" : " It carries on whenever the radio is on, and picks up where it left off on the next page."}<div class="kbar"><i style="width:${pc}%"></i></div>`;
   }
+  const kPrepLast = () => { try { const v = JSON.parse(localStorage.getItem("sbx-radio-kprep") || "null"); return v && v.all && v.ready < v.all ? v : null; } catch (_) { return null; } };
+  const kPrepSave = (ready, all) => { if (K.prepSaved === ready + "/" + all) return; K.prepSaved = ready + "/" + all; try { localStorage.setItem("sbx-radio-kprep", JSON.stringify({ ready, all, at: Date.now() })); } catch (_) {} };
   function kStatus() {
     if (K.st === "failed") return `⚠️ Enhanced voices couldn't start: ${esc(K.err)}. The booth is using the Standard voices. <button class="s-btn" data-act="kretry">Try again</button>`;
     if (K.vPend) return "⏳ Voice changed: preparing its commentary in a moment. Changing a voice means preparing that character's commentary again, which can take several minutes (Mack's is about half of it).";
-    if (K.st === "loading") return `⏳ ${!K.pre ? warm ? "Warming up: saved lines play in the Enhanced voices now; the rest are on the Standard voices until the engine is ready. " : "" : K.pre.kind === "setup" ? "Setting up Enhanced voices. " : "Preparing commentary for the new voice. "}${kPhase()}${K.pre && K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">${K.pre.kind === "setup" ? "Stop setup" : "Stop"}</button>` : ""}`;
+    if (K.st === "loading") return `⏳ ${!K.pre ? warm ? "Warming up: saved lines play in the Enhanced voices now; the rest are on the Standard voices until the engine is ready. " : "" : K.pre.kind === "setup" ? "Setting up Enhanced voices. " : K.pre.explicit ? "Preparing commentary for the new voice. " : ""}${kPhase()}${K.pre && K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">${K.pre.kind === "setup" ? "Stop setup" : "Stop"}</button>` : ""}`;
     if (K.st === "ready") {
       if (K.slow && TTS) return `🐢 ${esc(K.note)} <button class="s-btn" data-act="kretry">Try Enhanced again</button>`;
       const pre = K.pre && K.pre.jobs && (K.pre.explicit || R.on) ? `<br>⏺ ${kPreText()}${K.pre.explicit ? ` <button class="s-btn" data-act="kcancel">Stop</button>` : ""}` : K.pre ? `<br>⏺ ${kPreText()}` : "";
       const kept = !R.on && !prep && !testActive() && !(K.pre && K.pre.explicit) && kKeep() ? " Kept ready on this page (Keep station ready), so turning the radio on is instant." : "";
       return `✅ Enhanced voices are running on ${kOnCpu() ? `the processor${K.threads ? ` (${K.threads} threads)` : ""}` : "the graphics card"}${K.made + K.hits ? `: ${K.made + K.hits} lines so far, ${K.hits} from saved clips${K.late ? `, ${K.late} skipped as too late` : ""}` : ""}.${kept}${pre}`;
     }
-    if (!kSetUp()) return `One-time setup: checks this computer's graphics card (or, in Chrome and Edge, its processor), downloads the voice model (about 330 MB), starts it, checks every voice sounds right and prepares the booth's regular commentary (about 48 minutes of speech), then unloads until it's needed. <b>Plan on 10 minutes or longer</b> with a graphics card, <b>about 40 minutes</b> on the processor; you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
+    if (!kSetUp()) return `One-time setup: checks this computer's graphics card (or, in Chrome and Edge, its processor), downloads the voice model (about 330 MB), starts it, checks every voice sounds right, then prepares the quick calls (ball, strike, contact: about 3 minutes of speech). After that the radio is ready to use, and the rest of the commentary for your Commentary storage level keeps being prepared, here while setup runs and later while the radio is on. <b>Plan on about 2 minutes</b> with a graphics card, <b>about 5</b> on the processor, before the radio is ready (estimates, plus the download the first time); you can stop it and carry on later, and the radio works on the Standard voices meanwhile. <button class="s-btn go" data-act="kset">${R.ksetup ? "Continue setup" : "Set up Enhanced voices"}</button>`;
     return `✅ Set up. The engine loads by itself when the radio goes on or you test the booth, and unloads when nothing needs it${R.keep ? " (or stays ready on the page once it's loaded: Keep station ready)" : ""}. Each start takes about a minute while the graphics card gets the voices going, even on a fast card; nothing is downloaded again.${HOSTED ? ` In this browser a loaded engine also carries over to the next SmallBall page for ${R.keep ? "15" : "3"} minutes, so moving between games and the trainer doesn't start it again.` : ""}`;
+  }
+  function kUseText() {
+    const U = K.usage; if (!U) return "";
+    const model = Math.max(0, (U.total || 0) - (U.clips || 0));
+    return `Stored in this browser: ${mb(U.total || 0)} in all. Voice model about ${mb(model)}; commentary ${mb(U.clips || 0)} (${(U.fixedN || 0).toLocaleString()} lines kept for good${U.fixed ? `, ${mb(U.fixed)}` : ""}; ${(U.dynN || 0).toLocaleString()} recent lines kept for a while${U.dyn ? `, ${mb(U.dyn)}` : ""}).${U.full && Date.now() - U.full < 864e5 ? " ⚠️ The browser ran out of room for saved commentary today: lines are being made as they're needed instead. A smaller Commentary storage level, or more free disk space, fixes it." : ""}`;
   }
   function kPaint() {
     const H = SH();
     if (H) {
       const el = H.querySelector(".kstat"); if (el) el.innerHTML = kStatus() + (K.note && !(K.slow && K.st === "ready") ? ` <span class="muted">${esc(K.note)}</span>` : "");
-      const u = H.querySelector(".kuse"); if (u) u.textContent = K.usage ? `Stored in this browser: ${mb(K.usage.total || 0)}${K.usage.clips ? ` (saved lines: ${mb(K.usage.clips)})` : ""}.` : "";
+      const u = H.querySelector(".kuse"); if (u) u.textContent = kUseText();
+      const ke = H.querySelector(".kest"); if (ke && K.usage !== K.estFor) { K.estFor = K.usage; ke.textContent = kEstText(); }
       const d = H.querySelector(".kdiag"); if (d) d.textContent = kDiag();
     }
     if (prep) { const cap = ov.querySelector(".rcap"); if (cap && !cap.querySelector('[data-act="prepskip"]')) setCap(`${prep === "test" ? "Preparing Enhanced voices for the booth test." : "Tuning in: preparing Enhanced voices for your broadcast. This takes about a minute (much longer the very first time)."}<div class="rrow" style="margin:6px 0 0"><button type="button" class="mini" data-act="prepskip">${prep === "test" ? "Test with Standard voices" : "Start with Standard voices"}</button></div>`); }
     else if (warm && R.on && K.st === "loading") { const st = ov.querySelector(".rstat"); if (st) st.textContent = progLabel() + " · Enhanced voices warming up"; }
   }
+  const KPH = { probe: "hardware check", lib: "libraries", load: "model", voices: "voice files", compile: "compile", check: "voice check", threads: "threads" };
+  try { K.start = JSON.parse(localStorage.getItem("sbx-radio-kstart") || "null"); } catch (_) {}
   function kDiag() {
     const g = kGpu();
     return [`Engine: ${K.st}${K.dev ? ` on ${K.dev}` : ""}${K.dtype ? ` (${K.dtype})` : ""}${K.dev === "wasm" && K.threads ? `, ${K.threads} threads` : ""}`, g ? `hardware check: ${g.ok ? (g.device === "wasm" ? "processor" : "graphics card") : "failed"}${g.gpu ? ` (${g.gpu})` : g.cpu ? ` (${g.cpu})` : ""}${g.skipGpu ? ", graphics card skipped (garbled)" : ""}` : "hardware check: not run yet",
-      `speed: ${K.rtf ? K.rtf.toFixed(2) + "× real time" : "not measured"}`, `lines made ${K.made}, from saved clips ${K.hits}, skipped as late ${K.late}`, `saved clips known: ${K.disk.size}`].join(" · ");
+      `speed: ${K.rtf ? K.rtf.toFixed(2) + "× real time" : "not measured"}`, `lines made ${K.made}, from saved clips ${K.hits}, skipped as late ${K.late}`, `saved clips known: ${K.disk.size}`,
+      K.start ? `last start: ${(K.start.ms / 1000).toFixed(1)} s in the engine (${Object.entries(K.start.phases).map(([k, v]) => `${KPH[k] || k} ${(v / 1000).toFixed(1)} s`).join(", ")})${K.start.pageMs ? `, ${(K.start.pageMs / 1000).toFixed(1)} s from the click` : ""}` : "",
+      `booth: ${STATS.heard} lines heard, ${STATS.convsDone} conversations finished, ${STATS.convsDropped} dropped, ${Object.values(STATS.skip).reduce((a, b) => a + b, 0)} lines skipped`].filter(Boolean).join(" · ");
   }
   function kClear() {
     const go = () => kSend({ t: "clear" });
@@ -1815,7 +1977,7 @@
     g.guest = pool.length ? pick(pool) : null; g.guestIn = false;
     const t = teams(id, "top");
     say("p", `Hello again, everybody. Mack Ramsey here with Dewey Seeds, and welcome to SmallBall Radio. It's the ${t.away} visiting your ${t.home}.`, 3, { maxAge: 30000 });
-    if (R.quips !== "off") say("c", Math.random() < 0.3 ? BACK_ON_AIR : pickFresh("intro", L_COL.intro), 3, { maxAge: 30000 });
+    if (R.quips !== "off") { const l = Math.random() < 0.3 && LD.backOnAir ? { t: LD.backOnAir } : lineOf("color.intro", {}); if (l) say("c", l.t, 3, { maxAge: 30000, lid: l.id }); }
   }
   // Fill the dead air now and then.
   setInterval(() => {
@@ -1831,14 +1993,44 @@
     const b = BS[id] || {}, roll = Math.random(), hitter = Object.entries(g.hits).sort((x, y) => y[1] - x[1])[0];
     if (R.updates !== "off" && roll < 0.22) { const sl = sitLine(id); if (sl) return say("p", sl, 0, { maxAge: 5000 }); }
     // the numbers go to the analysts (Dewey, or the guest in his own way), each topic once in a while
-    const fill1 = (nt) => analyze(id, g, Object.assign({ rest: 240000 }, nt), { maxAge: 6000, ack: 0.1 });
-    if (roll < 0.32 && hitter && hitter[1] >= 2) { const hn = hitter[0].split(/\s+/).pop(); if (fill1({ key: "fh:" + hitter[0] + hitter[1], c: `${hn} has ${say1(hitter[1])} hits today. He's the one to watch.`, obvious: `${hn} has ${say1(hitter[1])} hits, Mack. Keep an eye on him. Both eyes, if you can.`, quiz: `Hits Today for three hundred: ${say1(hitter[1])}. Who is ${hn}?` })) return; }
-    if (roll < 0.38 && b.pitches > 30) { if (fill1({ key: "fpc", rest: 300000, c: `Pitch count's up to ${b.pitches}${b.pitches > 90 ? ", and there's no bullpen coming" : ""}.`, qb: b.pitches > 90 ? `${b.pitches} pitches and no bullpen. That's a gamer, Mack. I played through a broken everything.` : "" })) return; }
-    if (roll < 0.43 && b.fast >= 80 && fill1({ key: "ffast:" + b.fast, rest: 864e5, c: `Fastest pitch so far today: ${b.fast} on the gun.`, obvious: `The fastest pitch today was ${b.fast}, Mack. Nothing's been faster.` })) return;
-    if (g.guestIn && roll < 0.55) return guestChime(g, "any", true);
-    if (roll < 0.66 && !RQ.length && catOn("talk")) { const bit = freshBit("banter", L_COL.banter); if (bit) { bit.forEach(([w, t], i) => say(w, t, 0, { maxAge: 8000 + i * 6000, bit: true })); return; } }
+    const fill1 = (key, vars, k, rest) => analyze(id, g, Object.assign({ rest: rest || 240000 }, noteT(key, vars, k)), { maxAge: 6000, ack: 0.1 });
+    if (roll < 0.32 && hitter && hitter[1] >= 2) { const hn = hitter[0].split(/\s+/).pop(); if (fill1("fill.hitter", { hn, h: say1(hitter[1]) }, "fh:" + hitter[0] + hitter[1])) return; }
+    if (roll < 0.38 && b.pitches > 30) { if (fill1(b.pitches > 90 ? "fill.pcHigh" : "fill.pc", { pc: b.pitches }, "fpc", 300000)) return; }
+    if (roll < 0.43 && b.fast >= 80 && fill1("fill.fast", { mph: b.fast }, "ffast:" + b.fast, 864e5)) return;
+    if (g.guestIn && roll < 0.55 && routineOk(true)) return guestChime(g, "any", true);
+    if (roll < 0.66 && catOn("talk") && !RQ.length && routineOk(true) && boothBit(gx(id), true)) return;
     if (roll < 0.82) return sayLore(0, { maxAge: 5000 });
-    say("c", pickFresh("idle", L_COL.idle), 0, { maxAge: 4000 });
+    idleLine(gx(id), true);
+  }
+  // A conversation between Mack and Dewey: the Classic banter, or with Booth humor: Comedy one of the routines (now and
+  // then Mack gets the punchline), or one of Dewey's observations with an answer from Mack. False if nothing fits now.
+  function boothBit(x, inGame) {
+    const opt = { maxAge: 9000, step: 6000, pri: 0, hold: 8000 };
+    if (R.humor === "comedy") {
+      const r = Math.random();
+      if (r < 0.45) { const c = convOf(["comedy", "comedy.mack"], x.vars, x); if (c) return !!talk(c.lines, Object.assign({ id: c.id, kind: "comedy", topic: c.topic }, opt)); }
+      if (r < 0.75 && obsTalk("comedy.obs", x)) return true;
+    }
+    const c = convOf("banter", x.vars, x); if (!c) return false;
+    return !!talk(c.lines, Object.assign({ id: c.id, kind: "banter", topic: c.topic }, opt));
+  }
+  // An observation (one line), answered by intent now and then: not every remark gets a reply.
+  function obsTalk(cat, x, o = {}, l0) {
+    const l = l0 || lineOf(cat, x.vars, x, { rest: 6 * 36e5 }); if (!l) return false;
+    const lines = [[l.who, l.t, { lid: l.id }]], intents = [].concat(l.e.resp || []);
+    if (intents.length && Math.random() < 0.6) {
+      const want = pick(intents), r = lineOf(l.who === "p" ? "respC." + want : "resp." + want, {}, x) || lineOf(l.who === "p" ? "respC.agree" : "resp.ack", {}, x);
+      if (r) { lines.push([r.who === l.who ? (l.who === "p" ? "c" : "p") : r.who, r.t, { lid: r.id }]); const cb = (LD["resp.comeback"] || {})[r.t]; if (cb && Math.random() < 0.5) lines.push([cb[0], cb[1]]); }
+    }
+    return !!talk(lines, Object.assign({ kind: lines.length > 1 ? "comedy" : "quip", topic: l.e.topic, maxAge: 7000, step: 4000, pri: 0, hold: 6000 }, o));
+  }
+  // One of Dewey's quiet-moment lines (comedy observations count as routines, so they wait their turn).
+  function idleLine(x, inGame) {
+    if (R.humor === "comedy" && Math.random() < 0.4 && routineOk(inGame) && obsTalk("comedy.obs", x)) return true;
+    const l = lineOf("banter.idle", x.vars, x, { rest: 20 * 60000, filter: (e) => inGame || !e.needs }); if (!l) return false;
+    if (l.e.humor === "comedy" && !routineOk(inGame)) return false;
+    if (l.e.resp) return obsTalk("banter.idle", x, {}, l);
+    return !!say(l.who, l.t, 0, { maxAge: 4000, lid: l.id, kind: "quip", topic: l.e.topic });
   }
 
   // ---------- ⚙️ Settings: Club Kit settings → 📻 SmallBall Radio ----------
@@ -1880,6 +2072,7 @@
       ${why ? `<div class="s-row warn">Enhanced voices aren't available here: ${esc(why)}.${R.engine === "enhanced" ? " The Standard voices are on." : ""} They need a graphics card the browser can use through WebGPU (most computers' built-in graphics qualify, in a recent Chrome or Edge, and Firefox on Windows from version 141), or, in Chrome, Edge or Brave, a processor with at least 4 threads. ${K_OK ? `<button type="button" class="s-btn" data-act="kcheck">Check again</button>` : ""}</div>` : checking ? `<div class="s-row">Checking whether this computer can run the Enhanced voices, on its graphics card or processor (nothing is downloaded)…</div>` : gpu && gpu.ok ? `<div class="s-row"><span class="muted">${gpu.device === "wasm" ? `Hardware check: passed, on the processor${gpu.cpu ? ` (${esc(gpu.cpu)})` : ""}, since ${gpu.skipGpu ? "the graphics card garbled the voices" : "no usable graphics card was found"}.` : `Graphics card check: passed${gpu.gpu ? ` (${esc(gpu.gpu)})` : ""}.`}</span><button type="button" class="s-btn" data-act="kcheck">Check again</button></div>` : ""}
       ${on ? `<div class="s-row"><p class="kstat"></p></div>
         ${row("Keep station ready", `<label><input type="checkbox" data-r="keep"${R.keep ? " checked" : ""}> Keep the Enhanced voices loaded on the page when the radio goes off</label><span class="muted">Turning the radio back on is then instant. Off by default: the engine is unloaded the moment nothing needs it, to give the graphics card back. ${HOSTED ? "It also carries over to the next SmallBall page for 15 minutes instead of 3 (the trainer and the game player are their own pages)" : "In Firefox it can't survive a page load (the trainer and the game player are their own pages)"}, and it's let go after 15 minutes in a background tab.</span>`)}
+        ${row("Commentary storage", seg("cstore", Object.entries(CSTORE).map(([k, L]) => [k, L.label])) + `<span class="muted">${esc(CSTORE[cstore()].label)}: ${esc(CSTORE[cstore()].what)}.</span><span class="muted kest">${kEstText()}</span><span class="muted">SmallBall Radio can prepare and save commentary in advance so announcers can respond more quickly during broadcasts. Saving more commentary reduces real-time processing requirements, improves responsiveness, reduces skipped lines and makes conversations smoother. All dialogue remains available regardless of your storage selection. Dialogue that is not permanently saved can still be generated and played as needed. Additional commentary is prepared progressively without requiring you to wait for the entire library before listening.</span>`)}
         <div class="s-row"><span class="muted">Each character's Enhanced voice. "Not set" uses that character's Standard voice. Changing a voice means preparing that character's commentary again: a few minutes for most, longer for Mack (about half of it); commentary already prepared for a voice is reused. ▶ plays a sample. Nothing about the game is sent anywhere.</span></div>
         ${eRows}
         <details><summary>Standard voices · the backup, and for anyone not set above</summary>${sRows}</details>` : `${sRows}${R.ksetup && K_OK ? `<div class="s-row"><span class="muted">Enhanced voices are set up in this browser.</span><button type="button" class="s-btn" data-act="kclear">Clear Enhanced downloads</button></div>` : ""}`}
@@ -1887,6 +2080,7 @@
       <div class="rsub">⚾ Game broadcast</div>
       ${row("Booth style", seg("style", [["show", "The show"], ["pbp", "Play-by-play"]]))}
       ${row("Quips", seg("quips", [["off", "Off"], ["some", "Some"], ["lots", "Lots"]]))}
+      ${row("Booth humor", seg("humor", [["classic", "Classic"], ["comedy", "Comedy"]]) + `<span class="muted">${R.humor === "comedy" ? "Comedy: deadpan routines and running bits between the baseball, set off by what's really happening on the field. Never more talk than Classic, and never two bits back to back." : "Classic: the booth's usual banter and quips."} The play-by-play and the analysis are the same either way.</span>`)}
       ${row("Pitch calls", seg("pitches", [["some", "Now and then"], ["all", "Every pitch"], ["off", "Off"]]))}
       ${row("Score updates", seg("updates", [["half", "Every half"], ["inning", "Every inning"], ["off", "Off"]]))}
       ${row("Situation", seg("sit", [["some", "Now and then"], ["every", "Every batter"], ["off", "Off"]]))}
@@ -1924,7 +2118,7 @@
     if (kEff() && K.st !== "ready") {   // Enhanced: get the engine ready first, then go on the air by itself
       kAC(); if (K.st === "failed") K.st = "off";
       // coming back on by itself after a page change: on the air at once, saved Enhanced lines first (see pump)
-      if (auto && kSetUp()) { warm = Date.now(); kStart(); radioGo(); return; }
+      if (kSetUp()) { warm = Date.now(); kStart(); radioGo(); return; }
       prep = "radio"; kStart(); claimTab();
       paintRadio(); kPaint(); return;
     }
@@ -1976,6 +2170,10 @@
       if (wid) try {   // what the game is, never how it ended: no runs are read
         const g = await getJSON(`/games/${wid}`);
         S.meta[id] = { id, kind: g.kind || "", good: !!g.good_match, home: g.home_name || h || "the home team", away: g.away_name || a || "the visitors", hid: g.home_team_id, aid: g.away_team_id };
+        // which side each player hits and throws from (the same reply: no extra request)
+        const hands = {}, R0 = g.rosters || {};
+        for (const side of ["away", "home"]) { const cs = (R0[side] && R0[side].cards) || []; if (cs.length) hands[side] = Object.fromEntries(cs.filter((c) => c && c.name && typeof c.leftHanded === "boolean").map((c) => [String(c.name).trim(), c.leftHanded ? "left" : "right"])); }
+        if (hands.away || hands.home) S.meta[id].hands = hands;
       } catch (_) {}
     }
     const me = { key, id }; me.f = { get contentDocument() { return document; }, get isConnected() { return cur === me; } };
@@ -2020,47 +2218,11 @@
   // Lines the network says. Fixed ones (no names or numbers) are pre-recorded with the Enhanced voices, like the rest.
   const DAYPART = () => { const h = new Date().getHours(); return h < 12 ? "this morning" : h < 17 ? "this afternoon" : h < 21 ? "this evening" : "tonight"; };
   const DAYPARTS = ["this morning", "this afternoon", "this evening", "tonight"];
-  const STATION = ["You're listening to SmallBall Radio, your home for baseball around the league.", "This is SmallBall Radio. Mack Ramsey and Dewey Seeds, keeping you company.", "You're tuned to SmallBall Radio. No sponsors, no static, just ball.", "SmallBall Radio: scores, stories and the occasional hot dog.", "SmallBall Radio, all baseball, all the time. Well, most of the time."];
-  const STATION_C = ["And I'm Dewey Seeds. Stay with us.", "Don't touch that dial, folks.", "We'll be here all day. Literally. They locked the door."];
-  const OPEN_BROWSE = ["Hello again, everybody, and welcome to SmallBall Radio. Mack Ramsey here with Dewey Seeds, with scores and news from all around the league.", "Good to have you with us on SmallBall Radio. Mack Ramsey and Dewey Seeds, bringing you the scores, the standings and everything in between."];
-  const OPEN_TRAIN = ["Welcome to SmallBall Radio. We're out at the practice field today, keeping an eye on the workouts, with scores from around the league.", "SmallBall Radio, coming to you from the practice field. Let's see who's putting in the work."];
-  const OPEN_C = ["Good to be here, Mack. I brought snacks for the scoreboard.", "Let's get to it, Mack. I've got a whole notebook of scores. Mostly doodles, but some scores.", "Mack, I'm ready. I've had three coffees and a hot dog. Breakfast of champions."];
-  const TRANS_OUT = ["Let's take a quick look at what's happening elsewhere around SmallBall.", "While they change sides, let's check in around the league.", "Time for a quick trip around the league.", "Let's check the out-of-town scoreboard."];
-  const TRANS_BACK = ["And now, back to the action here at {park}.", "Back to the ballgame here at {park}."];
-  const TRANS_BACK0 = ["And now, back to the action.", "Back to our ballgame.", "And that's the news. Back to the ballpark."];
-  const TRANS_NEXT = ["Elsewhere around the league...", "Meanwhile, around SmallBall...", "In other news...", "Here's another one for you."];
-  const POSTGAME = ["That's it from the ballpark. Let's head around the league.", "That one's in the books. Let's see what's happening elsewhere around SmallBall."];
-  const SCORE_OPEN = ["Let's run through the scoreboard.", "Here's a look at some finals from around the league.", "Scoreboard time, folks."];
-  const FINAL_OPEN = ["We have a final coming in from {where}...", "A final just came across the wire from {where}...", "Got a final for you from {where}..."];
-  const HANDOFF_HILL = ["Dewey, we've got some interesting results coming in from the Hill {dp}.", "Dewey, what's the word from the Hill {dp}?"];
-  const HANDOFF_TOUR = ["Dewey, you've got some tournament news for us.", "Dewey, what's happening in the tournaments?"];
-  const REACT = {
-    blowout: ["That one got out of hand early, Mack.", "That's not a ballgame, that's a demolition.", "Somebody check on the losing dugout. Bring cookies."],
-    shutout: ["A shutout! Somebody give that pitcher a nap.", "Zero runs. You don't see a bagel like that every day, Mack."],
-    close: ["One run. That's baseball at its finest, Mack.", "Down to the wire. I've got no fingernails left."],
-    slug: ["Lot of runs in that one. The scoreboard operator needs a raise.", "Somebody check the fences for leaks."],
-    mineW: ["That's how we like it, Mack!", "Put that one on the fridge!", "Good guys win! I love it when that happens."],
-    mineL: ["You can't win 'em all. You can try, though.", "We'll get 'em next time, Mack.", "Shake it off. There's always another game in SmallBall."],
-    hill: ["The Hill's a tough place to live, Mack. Ask anybody who's been knocked off it.", "King of the Hill. I'd settle for king of the snack bar.", "Everybody wants a piece of the top of the Hill."],
-    tour: ["Tournament baseball, Mack. Everybody's a little more nervous.", "Bring your best club, folks. And a sandwich."],
-    cagehr: ["Get out the measuring tape!", "That one's going to need a search party.", "Somebody tell the neighbors to duck.", "Batting practice, game day, doesn't matter. Gone is gone."],
-    cagehard: ["Hit the snot out of that one.", "Listen to that bat, folks.", "That's a frozen rope.", "He squared that one up."],
-    cagelong: ["Longest ball of the practice so far.", "That's the new mark for the day, folks.", "Nobody's hit one further today."],
-    tpgood: ["That's a good rate of return, Mack. My bank should be so lucky.", "Points for the pie. That's efficient training."],
-    tpslow: ["TP goes out, points come back. Slowly. Like my retirement account.", "Patience, folks. The pie pays off eventually."],
-    tpdry: ["Somebody get those men a nap and a sandwich.", "Rest area's going to be crowded, Mack.", "Out of gas. Happens to the best of us. Happens to me by lunch."],
-    train: ["Hard work pays off, Mack. That's what they tell me. I've never checked.", "That's the kind of session a trainer dreams about.", "Every point counts. Ask anybody stuck one point short of a star.", "Somebody's been doing their homework on the practice field."],
-    stand: ["Standings don't lie, Mack. They exaggerate a little, but they don't lie.", "It's a long season. Unless it's almost over. Then it's a short season."],
-  };
-  const NET_BANTER = [
-    [["c", "Mack, how many games are going on around the league right now?"], ["p", "More than I can count, Dewey."], ["c", "So, four?"]],
-    [["p", "Dewey, you ever think about training your own club again?"], ["c", "Every day, Mack. Then I lie down until it passes."]],
-    [["c", "I love a good scoreboard, Mack. All those numbers."], ["p", "Most of them are runs, Dewey."], ["c", "That's what I love about them."]],
-    [["p", "Quiet stretch around the league, folks."], ["c", "Quiet's good, Mack. Quiet means everybody's training."], ["p", "Or napping."], ["c", "Or training while napping. The SmallBall way."]],
-    [["c", "What's the best part of a SmallBall day, Mack?"], ["p", "The first pitch."], ["c", "Wrong. Lunch."]],
-    [["p", "If you're just tuning in, this is SmallBall Radio."], ["c", "And if you've been here a while, thank you. Seriously. Go stretch your legs."]],
-    [["c", "Mack, do you think the players can hear us?"], ["p", "No, Dewey."], ["c", "Good. I said some things about the left fielder."]],
-  ];
+  // The network's own lines (radio/dialogue/network.js)
+  const N_ = (k) => NETL[k] || [];
+  const STATION = N_("station").concat(texts("net.station")), STATION_C = N_("stationC"), OPEN_BROWSE = N_("openBrowse"), OPEN_TRAIN = N_("openTrain"), OPEN_C = N_("openC");
+  const TRANS_OUT = N_("transOut"), TRANS_BACK = N_("transBack"), TRANS_BACK0 = N_("transBack0"), TRANS_NEXT = N_("transNext").concat(texts("net.transNext")), POSTGAME = N_("postgame");
+  const SCORE_OPEN = N_("scoreOpen"), FINAL_OPEN = N_("finalOpen"), HANDOFF_HILL = N_("handoffHill"), HANDOFF_TOUR = N_("handoffTour");
   // The fixed network lines, for pre-recording (kLines).
   function netFixed() {
     const out = [];
@@ -2071,7 +2233,6 @@
     ["the BigLeague", "the Pro Leagues", "First League", "Second League", "Third League"].forEach((where) => FINAL_OPEN.forEach((t) => out.push(["p", fill(t, { where })])));
     OPEN_C.forEach((t) => out.push(["c", t]));
     Object.values(REACT).forEach((a) => a.forEach((t) => out.push(["c", t])));
-    NET_BANTER.forEach((bit) => bit.forEach(([w, t]) => out.push([w, t])));
     return out;
   }
 
@@ -2362,32 +2523,46 @@
     return top;
   }
   const nsay = (who, text, o) => say(who, text, 1, Object.assign({ maxAge: 70000, news: true }, o || {}));
-  function netAir(st, o) {
+  // A report and the booth's reaction to it go out as one conversation: no reaction to a report that wasn't heard.
+  const NOPT = { kind: "news", news: true, pri: 1, maxAge: 70000, step: 4000, hold: 20000 };
+  function netLines(st, o) {
     const keys = [].concat(st.key, st.key2 || []);
     markSaid(keys);
-    if (!o && NET.lastStory && Date.now() - NET.lastStory < 4 * 60000 && NET.lastCat && NET.lastCat !== st.cat && Math.random() < 0.35) nsay("p", pickFresh("tnx", TRANS_NEXT));
-    for (const [w, t, odds] of st.lines) { if (odds != null && (!quipOdds() || Math.random() > odds)) continue; nsay(w, t, o); }
+    const lines = [];
+    if (!o && NET.lastStory && Date.now() - NET.lastStory < 4 * 60000 && NET.lastCat && NET.lastCat !== st.cat && Math.random() < 0.35) lines.push(["p", pickFresh("tnx", TRANS_NEXT)]);
+    for (const [w, t, odds] of st.lines) { if (odds != null && (!quipOdds() || Math.random() > odds)) continue; lines.push([w, t]); }
     NET.lastStory = Date.now(); NET.lastCat = st.cat;
+    return lines;
   }
+  function netAir(st, o) { talk(netLines(st, o), Object.assign({}, NOPT, o || {})); }
   function stationId() {
     NET.lastId = Date.now();
-    nsay("p", pickFresh("sid", STATION));
-    if (Math.random() < 0.4) nsay("c", pickFresh("sidc", STATION_C));
+    const lines = [["p", pickFresh("sid", STATION)]];
+    if (Math.random() < 0.4) lines.push(["c", pickFresh("sidc", STATION_C)]);
+    talk(lines, Object.assign({}, NOPT, { kind: "station" }));
   }
   function netOpen() {
     NET.started = Date.now(); NET.lastId = Date.now();
-    const ctx = CTX();
-    if (NET.prog === "game") nsay("p", pickFresh("pg", POSTGAME));
-    else { nsay("p", pickFresh(ctx === "training" ? "otr" : "obr", ctx === "training" && R.mode === "auto" ? OPEN_TRAIN : OPEN_BROWSE)); if (R.quips !== "off" && catOn("talk")) nsay("c", pickFresh("oc", OPEN_C)); }
+    const ctx = CTX(), lines = [];
+    if (NET.prog === "game") lines.push(["p", pickFresh("pg", POSTGAME)]);
+    else { lines.push(["p", pickFresh(ctx === "training" ? "otr" : "obr", ctx === "training" && R.mode === "auto" ? OPEN_TRAIN : OPEN_BROWSE)]); if (R.quips !== "off" && catOn("talk")) lines.push(["c", pickFresh("oc", OPEN_C)]); }
+    talk(lines, Object.assign({}, NOPT, { kind: "station" }));
     NET.prog = "net";
     NET.lastStory = Date.now() - 60000;
   }
+  // Off the game: the booth's own conversation (the network's, the ballpark's banter, and with Booth humor: Comedy now
+  // and then one of Mack's punchlines), a piece of SmallBall lore, or one of Dewey's quiet lines.
   function netTalk() {
     NET.lastTalk = Date.now();
-    const roll = Math.random();
-    if (roll < 0.4) { const bit = Math.random() < 0.6 ? freshBit("nban", NET_BANTER) : freshBit("banter", L_COL.banter); if (bit) { bit.forEach(([w, t]) => nsay(w, t, { bit: true })); return; } }
-    if (roll < 0.75) return (() => { const t = pickFresh("lore", L_COL.lore); return nsay(loreWho(t), t); })();
-    nsay("c", pickFresh("idle", L_COL.idle.filter((t) => !/pitcher|wave|third row|organist|binoculars|popcorn|keep score|grounds crew/i.test(t))));
+    const x = { inGame: false, vars: {} }, roll = Math.random();
+    if (roll < 0.4 && routineOk(false)) {
+      const cats = R.humor === "comedy" && Math.random() < 0.3 ? ["net.banter", "comedy.mack"] : Math.random() < 0.6 ? "net.banter" : ["net.banter", "banter"];
+      const c = convOf(cats, {}, x);
+      if (c) { talk(c.lines, Object.assign({}, NOPT, { id: c.id, kind: "netbanter", topic: c.topic, step: 6000, hold: 15000 })); return; }
+    }
+    if (roll < 0.75) { const t = pickFresh("lore", LORE); if (t) nsay(loreWho(t), t); return; }
+    const l = lineOf("banter.idle", {}, x, { rest: 20 * 60000, filter: (e) => !e.needs && !/pitcher|wave|third row|organist|binoculars|popcorn|keep score|grounds crew/i.test(e.t) });
+    if (l && (l.e.humor !== "comedy" || routineOk(false))) nsay(l.who, l.t, { lid: l.id, kind: "quip" });
   }
   // How often they talk, off the game: how long a silence they keep, how often a story, how often conversation.
   const CAD = { quiet: { gap: 25000, story: 270000, talk: 240000, id: 15 * 60000, brk: 12 * 60000 }, steady: { gap: 9000, story: 100000, talk: 75000, id: 12 * 60000, brk: 7 * 60000 }, nonstop: { gap: 3500, story: 50000, talk: 32000, id: 9 * 60000, brk: 4 * 60000 } };
@@ -2412,6 +2587,12 @@
   const CAGE = { v: -1, club: "", men: null, box: "", long: 0, upAt: 0, hardAt: 0 };
   const sur = (n) => String(n || "").replace(/\*+|\(P\)/g, "").trim().split(/\s+/).pop();
   const ft = (n) => num(Math.round(n)) + " feet";
+  // Mack's call and, if there is one, Dewey's reaction: one conversation (no reaction to a call that wasn't heard)
+  function cageTalk(l, react, pri, so) {
+    const lines = [["p", l.t, { lid: l.id }]];
+    if (react && react.length) lines.push(["c", pickFresh("cg" + pri, react), { pri: Math.max(1, pri - 1) }]);
+    talk(lines, Object.assign({ kind: "cage", pri, step: 3000, hold: 8000 }, so));
+  }
   setInterval(() => {
     const live = R.on && !prep && talking() && CTX() === "training" && prog() === "net" && catOn("training") && NET.started;
     if (!live) { CAGE.men = null; CAGE.v = -1; return; }   // a fresh starting point when coverage comes back
@@ -2426,20 +2607,20 @@
     for (const [pid, x] of Object.entries(o.men)) {
       const p = prev[pid] || { hr: 0, hard: 0, long: 0, fair: 0, sw: 0 }, n = sur(x.n); if (!n) continue;
       if ((+x.hr || 0) > (+p.hr || 0)) {
-        say("p", pickFresh("cgh", [`${n} gets all of it... and that ball is gone! A home run in the cage${x.last ? `, ${ft(x.last)}` : ""}.`, `Swing and a long drive by ${n}... see ya! Home run${x.last ? `, about ${ft(x.last)}` : ""}.`, `${n} launches one deep... and it's out of here! That's ${x.hr === 1 ? "his first homer" : `homer number ${num(x.hr)}`} of the practice.`]), 3, so);
-        if (quipOdds() && Math.random() < 0.6) say("c", pickFresh("cghc", REACT.cagehr), 2, so);
+        const l = lineOf("cage.hr", { n, ftc: x.last ? `, ${ft(x.last)}` : "", about: x.last ? `, about ${ft(x.last)}` : "", nth: x.hr === 1 ? "his first homer" : `homer number ${num(x.hr)}` });
+        if (l) cageTalk(l, quipOdds() && Math.random() < 0.6 ? REACT.cagehr : null, 3, so);
         if (x.long > CAGE.long) CAGE.long = x.long;
         continue;
       }
       if ((+x.long || 0) > CAGE.long && x.long >= 200 && x.long === x.last) {
         CAGE.long = x.long;
-        if (quiet || now - CAGE.hardAt > 30000) { CAGE.hardAt = now; say("p", pickFresh("cgl", [`${n} drives one ${ft(x.long)}.`, `A long fly ball from ${n}, ${ft(x.long)}.`]), 2, so); say("c", pickFresh("cglc", REACT.cagelong), 2, so); }
+        if (quiet || now - CAGE.hardAt > 30000) { CAGE.hardAt = now; const l = lineOf("cage.long", { n, ft: ft(x.long) }); if (l) cageTalk(l, REACT.cagelong, 2, so); }
         continue;
       }
       if ((+x.hard || 0) > (+p.hard || 0) && quiet && now - CAGE.hardAt > 45000 && Math.random() < 0.5) {
         CAGE.hardAt = now;
-        say("p", pickFresh("cgd", [`Hard contact from ${n}${x.last && x.at > now - 8000 ? `, ${ft(x.last)}` : ""}.`, `${n} rips one${x.last && x.at > now - 8000 ? ` out to ${ft(x.last)}` : ""}.`]), 1, so);
-        if (quipOdds() && Math.random() < 0.4) say("c", pickFresh("cgdc", REACT.cagehard), 1, so);
+        const fresh1 = x.last && x.at > now - 8000, l = lineOf("cage.hard", { n, ftc: fresh1 ? `, ${ft(x.last)}` : "", outto: fresh1 ? ` out to ${ft(x.last)}` : "" });
+        if (l) cageTalk(l, quipOdds() && Math.random() < 0.4 ? REACT.cagehard : null, 1, so);
       }
     }
     // who steps in: now and then, with his line for the practice once he has one
@@ -2450,8 +2631,8 @@
       if (n && quiet && now - CAGE.upAt > C.story / 3) {
         CAGE.upAt = now;
         const avg = x.sw >= 5 ? (x.fair / x.sw).toFixed(3).replace(/^0/, "") : "";
-        say("p", avg ? pickFresh("cgu", [`Now stepping into the cage, ${n}. He's hitting ${avg} this practice${x.long ? `, long ball ${ft(x.long)}` : ""}.`, `Here's ${n} at the plate. ${avg} so far today${x.hr ? `, with ${num(x.hr)} home run${x.hr === 1 ? "" : "s"}` : ""}.`])
-          : pickFresh("cgu0", [`${n} grabs a bat and steps in.`, `Next up in the cage, ${n}.`, `Here comes ${n} to take his cuts.`]), 1, so);
+        const l = avg ? lineOf("cage.up", { n, avg, longc: x.long ? `, long ball ${ft(x.long)}` : "", hrc: x.hr ? `, with ${num(x.hr)} home run${x.hr === 1 ? "" : "s"}` : "" }) : lineOf("cage.up0", { n });
+        if (l) say("p", l.t, 1, Object.assign({ lid: l.id }, so));
       }
     }
   }, 1500);
@@ -2471,12 +2652,12 @@
     if (now - NET.at > 30000) netRefresh();
     const st = netPick(true); if (!st || st.cat === "talk") return;
     NET.breakAt = now;
-    const o = { seg: true, maxAge: 50000, brk: {} };
-    nsay("p", pickFresh("tout", TRANS_OUT), o);
-    netAir(st, o);
-    if (R.air === "nonstop" && Math.random() < 0.5) { const s2 = netPick(true); if (s2 && s2.key !== st.key) netAir(s2, o); }
+    // one conversation: out to the league, the stories, and back to the ballpark (a break that can't start isn't half-run)
+    const o = { seg: true, maxAge: 50000, brk: {} }, lines = [["p", pickFresh("tout", TRANS_OUT)]].concat(netLines(st, o));
+    if (R.air === "nonstop" && Math.random() < 0.5) { const s2 = netPick(true); if (s2 && s2.key !== st.key) lines.push(...netLines(s2, o)); }
     const park = (BS[id] || {}).park;
-    nsay("p", park ? fill(pickFresh("tbk", TRANS_BACK), { park }) : pickFresh("tbk0", TRANS_BACK0), o);
+    lines.push(["p", park ? fill(pickFresh("tbk", TRANS_BACK), { park }) : pickFresh("tbk0", TRANS_BACK0)]);
+    talk(lines, Object.assign({}, NOPT, o, { kind: "break", step: 3000, hold: 25000 }));
   }
 
   // ---------- The panel on the page ----------
@@ -2539,7 +2720,8 @@
       } else if (!kEff() && was) { K.pre = null; if (prep) prepDone(); if (K.st === "failed") K.st = "off"; kStop(); }   // Standard: unload now
       paintRadio(); return;
     }
-    if (seg && ["quips", "pitches", "style", "updates", "sit", "air", "lean", "mode"].includes(seg.dataset.seg)) { R[seg.dataset.seg] = b.dataset.v; rsave(); if (seg.dataset.seg === "mode") progChanged(); paintRadio(); return; }
+    if (seg && seg.dataset.seg === "cstore") { if (R.cstore !== b.dataset.v) { R.cstore = b.dataset.v; rsave(); kStoreChanged(); } paintRadio(); return; }
+    if (seg && ["quips", "pitches", "style", "updates", "sit", "air", "lean", "mode", "humor"].includes(seg.dataset.seg)) { R[seg.dataset.seg] = b.dataset.v; rsave(); if (seg.dataset.seg === "mode") progChanged(); paintRadio(); return; }
     const act = b.dataset.act;
     if (act === "close") return setOpen(false);
     if (act === "min") return setMin(true);

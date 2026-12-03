@@ -13,9 +13,11 @@
 const SITE = "https://play.smallball.com";
 const DB = "sbx-radio-kokoro";
 const DYN_LIMIT = 30 * 1024 * 1024;     // live (one-off) lines: 30 MB, oldest-used dropped first
-const FIXED_LIMIT = 250 * 1024 * 1024;  // pre-recorded lines: only reached if Opus isn't available (16-bit PCM)
+const FIXED_LIMIT = 250 * 1024 * 1024;  // pre-recorded lines: the most any storage level may keep for good
+let fixedLimit = FIXED_LIMIT;           // the radio's Commentary storage level sets this (pin); past it, clips are kept as ordinary ones
+let full = 0;                           // when the browser last refused to store a clip (out of space)
 const CLIP_MAX_S = 30;                  // no clip over 30 s
-let port = null, worker = null, db = null, dynBytes = 0, fixedBytes = 0;
+let port = null, worker = null, db = null, dynBytes = 0, fixedBytes = 0, dynN = 0, fixedN = 0, fixedMs = 0, timedBytes = 0;
 const waiting = new Map();   // job id → the say message, while the worker makes it
 
 addEventListener("message", (e) => {
@@ -81,32 +83,54 @@ function idb() {
 const tx = (stores, mode, fn) => idb().then((d) => new Promise((res, rej) => { const t = d.transaction(stores, mode); let out; Promise.resolve(fn(t)).then((v) => { out = v; }); t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error); }));
 const req = (r) => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const each = (t, fn) => new Promise((res) => { const c = t.objectStore("meta").openCursor(); c.onsuccess = () => { const cur = c.result; if (!cur) return res(); fn(cur); cur.continue(); }; c.onerror = () => res(); });
-async function tally() { dynBytes = 0; fixedBytes = 0; await tx(["meta"], "readonly", (t) => each(t, (cur) => { if (cur.value.fixed) fixedBytes += cur.value.n || 0; else dynBytes += cur.value.n || 0; })); }
+async function tally() {
+  dynBytes = 0; fixedBytes = 0; dynN = 0; fixedN = 0; fixedMs = 0; timedBytes = 0;
+  await tx(["meta"], "readonly", (t) => each(t, (cur) => { const v = cur.value; if (v.ms) { fixedMs += v.ms; timedBytes += v.n || 0; } if (v.fixed) { fixedBytes += v.n || 0; fixedN++; } else { dynBytes += v.n || 0; dynN++; } }));
+}
 async function getClip(k) {
   try {
     const hit = await tx(["pcm"], "readonly", (t) => req(t.objectStore("pcm").get(k)));
     if (!hit) return null;
     tx(["meta"], "readwrite", (t) => { const st = t.objectStore("meta"); req(st.get(k)).then((m) => { if (m) { m.used = Date.now(); st.put(m); } }); }).catch(() => {});
     if (hit.codec === "opus") return await opusDec(hit.data);
-    const i16 = new Int16Array(hit.data || hit.pcm), f = new Float32Array(i16.length);   // 16-bit (and clips saved before Opus)
+    const raw = hit.codec === "pcm16z" ? await unzip(hit.data) : hit.data || hit.pcm;
+    const i16 = new Int16Array(raw), f = new Float32Array(i16.length);   // 16-bit (and clips saved before Opus)
     for (let i = 0; i < i16.length; i++) f[i] = i16[i] / 32767;
     return { sr: hit.sr, pcm: f };
   } catch (_) { return null; }
 }
+// Without Opus (Firefox before 130), 16-bit audio is stored deflated: lossless, and still quick to read back.
+const pipe = async (buf, S) => new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(S)).arrayBuffer()).buffer;
+const zip = (buf) => (typeof CompressionStream === "function" ? pipe(buf, new CompressionStream("deflate-raw")) : Promise.reject(new Error("no CompressionStream")));
+const unzip = (buf) => pipe(buf, new DecompressionStream("deflate-raw"));
 async function putClip(k, sr, f32, fixed) {
   if (f32.length > CLIP_MAX_S * sr) return;
   let data, codec;
   if (sr === SR && (await opusOk())) { try { data = await opusEnc(f32); codec = "opus"; } catch (_) {} }
-  if (!data) { const i16 = new Int16Array(f32.length); for (let i = 0; i < f32.length; i++) { const v = Math.max(-1, Math.min(1, f32[i])); i16[i] = Math.round(v * 32767); } data = i16.buffer; codec = "pcm16"; }
-  try {
-    await tx(["meta", "pcm"], "readwrite", (t) => { t.objectStore("pcm").put({ k, sr, codec, data }); t.objectStore("meta").put({ k, n: data.byteLength, used: Date.now(), fixed: fixed ? 1 : 0 }); });
-    if (fixed) fixedBytes += data.byteLength; else dynBytes += data.byteLength;
-    if (dynBytes > DYN_LIMIT || fixedBytes > FIXED_LIMIT) await trim();
-  } catch (_) {}
+  if (!data) {
+    const i16 = new Int16Array(f32.length); for (let i = 0; i < f32.length; i++) { const v = Math.max(-1, Math.min(1, f32[i])); i16[i] = Math.round(v * 32767); }
+    data = i16.buffer; codec = "pcm16";
+    try { const z = await zip(data); if (z.byteLength < data.byteLength) { data = z; codec = "pcm16z"; } } catch (_) {}   // lossless, about a quarter smaller (measured: 48 → 35 KB a second)
+  }
+  if (fixed && fixedBytes + data.byteLength > fixedLimit) fixed = false;   // over the storage level: kept for a while, not for good
+  const ms = Math.round((f32.length / sr) * 1000);
+  const put = () => tx(["meta", "pcm"], "readwrite", (t) => { t.objectStore("pcm").put({ k, sr, codec, data }); t.objectStore("meta").put({ k, n: data.byteLength, ms, used: Date.now(), fixed: fixed ? 1 : 0 }); });
+  try { await put(); }
+  catch (e) {
+    // the browser is out of room for this extension: make space from the live lines and try once more; if it still
+    // won't fit, the line is simply not saved (it plays from memory, and is made again next time)
+    if (!(e && /quota/i.test(e.name + " " + e.message))) return;
+    full = Date.now();
+    await trim(true).catch(() => {});
+    try { await put(); } catch (_) { return; }
+  }
+  fixedMs += ms; timedBytes += data.byteLength;
+  if (fixed) { fixedBytes += data.byteLength; fixedN++; } else { dynBytes += data.byteLength; dynN++; }
+  if (dynBytes > DYN_LIMIT || fixedBytes > fixedLimit) await trim().catch(() => {});
 }
-async function trim() {   // drop the least recently used live lines until they're back under 80% of their space (pinned lines stay)
+async function trim(hard) {   // drop the least recently used live lines until they're back under 80% of their space (pinned lines stay); hard: out of room, drop half
   await tally();
-  const goalD = DYN_LIMIT * 0.8, goalF = FIXED_LIMIT * 0.9;
+  const goalD = hard ? dynBytes * 0.5 : DYN_LIMIT * 0.8, goalF = fixedLimit * 0.98;
   if (dynBytes <= goalD && fixedBytes <= goalF) return;
   await tx(["meta", "pcm"], "readwrite", (t) => new Promise((res) => {
     const c = t.objectStore("meta").index("used").openCursor();
@@ -123,10 +147,17 @@ async function haveKeys(keys) {
   try { return await tx(["meta"], "readonly", (t) => Promise.all(keys.map((k) => req(t.objectStore("meta").getKey(k)).then((v) => (v != null ? k : null))))).then((a) => a.filter(Boolean)); } catch (_) { return []; }
 }
 async function allKeys() { try { return await tx(["meta"], "readonly", (t) => req(t.objectStore("meta").getAllKeys())); } catch (_) { return []; } }
-// Pin exactly these clips (the pre-recorded lines for the current voices). Lines pinned before but not in the list
-// (a character's voice changed) become ordinary clips: kept while there's room, so switching back is free.
-async function pin(keys) {
-  const want = new Set(keys);
+// Pin exactly these clips (the pre-recorded lines for the current voices and Commentary storage level), most needed
+// first, up to the level's space. Lines pinned before but not in the list (a character's voice changed, a smaller
+// level) become ordinary clips: kept while there's room, so switching back is free, and the oldest go first.
+async function pin(keys, limit) {
+  if (limit > 0) fixedLimit = Math.min(FIXED_LIMIT, limit);
+  const rank = new Map(keys.map((k, i) => [k, i]));
+  const sizes = [];
+  try { await tx(["meta"], "readonly", (t) => each(t, (cur) => { const v = cur.value; if (rank.has(v.k)) sizes.push([rank.get(v.k), v.k, v.n || 0]); })); } catch (_) {}
+  sizes.sort((a, b) => a[0] - b[0]);
+  const want = new Set(); let sum = 0;
+  for (const [, k, n] of sizes) { if (sum + n > fixedLimit) break; sum += n; want.add(k); }
   try { await tx(["meta"], "readwrite", (t) => each(t, (cur) => { const v = cur.value, f = want.has(v.k) ? 1 : 0; if ((v.fixed ? 1 : 0) !== f) { v.fixed = f; cur.update(v); } })); } catch (_) {}
   await trim().catch(() => {});
 }
@@ -198,14 +229,15 @@ function startWorker() {
 async function usage() {
   let total = 0; try { total = (await navigator.storage.estimate()).usage || 0; } catch (_) {}
   try { await tally(); } catch (_) {}
-  return { t: "usage", total, clips: dynBytes + fixedBytes, fixed: fixedBytes, opus: await opusOk() };
+  let quota = 0; try { quota = (await navigator.storage.estimate()).quota || 0; } catch (_) {}
+  return { t: "usage", total, quota, clips: dynBytes + fixedBytes, fixed: fixedBytes, fixedN, rate: fixedMs > 60000 ? timedBytes / (fixedMs / 1000) : 0, dyn: dynBytes, dynN, limit: fixedLimit, full, opus: await opusOk() };
 }
 
 async function handle(m) {
   if (m.t === "probe") (worker || probeWorker()).postMessage({ t: "probe", want: m.want });
   else if (m.t === "grace") { grace = Math.max(0, +m.ms || 0); if (worker && worker.grace) worker.grace(grace); }
   else if (m.t === "bye") { if (worker) { try { worker.terminate(); } catch (_) {} worker = null; } waiting.clear(); }   // unloaded on purpose: free the graphics card now
-  else if (m.t === "init") startWorker().postMessage({ t: "init", voices: m.voices, want: m.want });
+  else if (m.t === "init") startWorker().postMessage({ t: "init", voices: m.voices, want: m.want, checked: m.checked || [] });
   else if (m.t === "get") {   // a saved line, no model needed
     const hit = await getClip(m.key);
     if (hit) send({ t: "audio", id: m.id, key: m.key, sr: hit.sr, pcm: hit.pcm.buffer, gen: 0, cached: true }, [hit.pcm.buffer]);
@@ -223,7 +255,7 @@ async function handle(m) {
   }
   else if (m.t === "has") send({ t: "has", id: m.id, keys: await haveKeys(m.keys || []) });
   else if (m.t === "keys") send({ t: "keys", keys: await allKeys() });
-  else if (m.t === "pin") { await pin(m.keys || []); send(await usage()); }
+  else if (m.t === "pin") { await pin(m.keys || [], +m.limit || 0); send(await usage()); }
   else if (m.t === "usage") send(await usage());
   else if (m.t === "clear") {
     // Everything the Enhanced voices ever stored: the model, the voices, the clips.
@@ -233,7 +265,7 @@ async function handle(m) {
     const errs = [];
     if (typeof caches !== "undefined") for (const n of ["transformers-cache", "kokoro-voices"]) { try { await caches.delete(n); } catch (e) { errs.push(String(e)); } }
     for (const name of [DB, "sbx-radio-kokoro-files"]) await new Promise((res) => { try { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = r.onblocked = () => res(); } catch (_) { res(); } });   // clips; downloads kept in IndexedDB where the Cache API wasn't available
-    dynBytes = 0; fixedBytes = 0;
+    dynBytes = 0; fixedBytes = 0; dynN = 0; fixedN = 0; fixedMs = 0; full = 0;
     send(Object.assign(await usage(), { t: "cleared", errors: errs }));
   }
 }

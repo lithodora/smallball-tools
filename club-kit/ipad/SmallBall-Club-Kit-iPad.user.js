@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.103.0
+// @version      1.104.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.103.0";   // filled in by the build
+  const KIT_VERSION = "1.104.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2470,7 +2470,8 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.103.0", d: "Dec 3", items: ["🎈 <b>Bobble heads (just for fun):</b> a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head. It only changes your screen; the game plays the same. Off to start: turn it on in ⚙ → 📰 Games & box scores → Bobble heads, then press 🎈."], mob: [] },
+    { v: "1.104.0", d: "Dec 3", items: ["🎈 <b>Bobble heads (just for fun):</b> a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head. It only changes your screen; the game plays the same. Off to start: turn it on in ⚙ → 📰 Games & box scores → Bobble heads, then press 🎈."], mob: [] },
+    { v: "1.103.0", d: "Dec 3", items: ["📻 <b>A smarter, funnier radio booth:</b> far more to say on every kind of play, real baseball talk about the moment on screen (the count, the runners, who hits from which side, the ballpark), and a reply is only ever heard after the line it answers. New: ⚙ → 📻 SmallBall Radio → Booth humor: Classic, or Comedy for deadpan routines between the baseball. With Enhanced voices, the broadcast starts right away once setup is done, and a new Commentary storage setting picks how much prepared commentary is kept on your computer (all of it stays available either way)."], mob: [] },
     { v: "1.102.0", d: "Dec 2", items: ["📈 <b>Stat trends on every club's page:</b> 🏏 batting average, 💥 OPS, 🏃 runs and 💣 home runs a game, 🧱 runs allowed, 🔥 strikeouts and 🚶 walks per 9, and 🧤 errors. The big number is the last 10 games with an arrow against the 10 before; under it the season, the club's rank among clubs at its star rating (🥇🥈🥉 for the top 3) and a line of the whole season in 10-game steps. Past seasons line up in a 📚 table once this season ends. Kept up by the Player leaders robot from every BigLeague and ProLeague box score. Switch: 📈 Stat trends."], mob: ["📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season, the club's rank among same-star clubs, and past seasons."] },
     { v: "1.101.1", d: "Dec 2", items: ["🧢 <b>No limit on the tab bar:</b> pick as many clubs as you like in ⚙ → My clubs (it was 12). Past 12 the bar just adds rows, 6 across."], mob: [] },
     { v: "1.101.0", d: "Dec 2", items: ["🚫 <b>No-hitters and 🏆 perfect games:</b> every one since the relaunch (45 so far, 6 perfect). A new SmallCast slide shows the latest; the whole history, with each pitcher moving in his club's colors, both clubs and their owners, is under 🏅 Honors in the Season page's League center (filters: Perfect games, Good matches, My clubs); and pitchers and clubs who threw one get a 🏆 / 🚫 trophy in the Squad, on the Player leaders board and under the club's name. The Player leaders robot keeps the list up to date. Switch: 🚫 No-hitters."], mob: ["🚫 No-hitters and 🏆 perfect games: every one since the relaunch, a SmallCast slide with the latest, the full list under 🏅 Honors in the League center, and trophies for the pitchers and clubs who threw them."] },

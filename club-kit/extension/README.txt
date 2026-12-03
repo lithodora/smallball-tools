@@ -73,6 +73,15 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   changes, inning recaps and how the game stands late. They only say what the game has shown on screen. Mack
   hands over now and then, there's a natural pause when the microphone changes hands, and after a big hit the
   booth gives the crowd a couple of seconds before talking about it.
+  Booth humor (new in 1.103.0): Classic (the default) is the booth you know. Comedy adds deadpan routines and
+  running bits between the baseball, set off by what's really happening on the field (a tie, a runner on first,
+  a lefty on the mound). It never makes them talk more than Classic, there's always some baseball between two
+  bits, and a routine is never repeated in the same game. The play-by-play and the analysis are the same either way.
+  Smarter booth (new in 1.103.0): a lot more to say (every kind of play has 15 to 25 ways to call it), and
+  Dewey and the guests talk real baseball about the moment on screen: the count, the runners, who hits and
+  throws from which side, the ballpark's fences. A reply is only ever heard after the line it answers (no more
+  "Gary, they pay you for this" when Gary never spoke), and the booth remembers what it has said, across games
+  and pages, so you hear fresh lines first.
   Broadcast sound (new in 1.76.0, Enhanced voices): evens out the voices' loudness and adds radio-style EQ and
   compression as each line plays. Your saved recordings don't change. ⚙ → Sound → Compare on the last line
   plays the last line both ways. The Standard voices are your browser's own and play as they are.
@@ -128,19 +137,32 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
      Plan on 10 minutes or more the first time with graphics, about 40 minutes on the processor (longer
      on slower computers or connections). You can keep
      playing meanwhile, and you can turn the radio on before it's finished.
-  5. When the box says "Setup is done", you're ready. You never have to set it up again in this browser.
+  5. The radio is ready to use as soon as the box says the Enhanced voices are ready (the quick calls are
+     prepared first, in a few minutes); the rest of the commentary keeps being prepared while setup runs, and
+     later while the radio is on. When the box says "Setup is done", everything for your storage level is saved.
+     You never have to set it up again in this browser.
   Need to stop partway? Press Stop setup. Nothing is lost: Continue setup picks up where it left off.
 
   Listening to a game
   1. Click 📻 Turn the radio on.
-  2. The panel shows a turning ⏳ and "Tuning in the station…" while the voices start. Each start takes
-     about a minute, even after setup and even on a fast graphics card (we timed it on an RTX 4070 SUPER).
-     Lines that were recorded ahead of time play right away meanwhile, and the broadcast begins by itself
-     as soon as the voices are ready.
-  3. In a hurry? Press Start with Standard voices to go on the air right away with the browser's voices.
-     That's for this broadcast only: next time you turn the radio on, it uses Enhanced again.
+  2. Once setup is done, the broadcast starts right away: lines that were prepared ahead of time play in the
+     Enhanced voices at once, the important calls fill in on the Standard voices, and everything is Enhanced
+     as soon as the voices have started (about a minute; a bit less from 1.103.0, since a voice already checked
+     on your computer isn't checked again).
+  3. Before setup is finished, the panel shows "Tuning in the station…" while the voices start. In a hurry?
+     Press Start with Standard voices to go on the air right away with the browser's voices. That's for this
+     broadcast only: next time you turn the radio on, it uses Enhanced again.
   4. Click the button again to turn the radio off. The voices stop at once and step aside until next time,
      so they don't slow your computer down while you're not listening.
+  Commentary storage (new in 1.103.0, under the Enhanced voices): how much prepared commentary is kept on your
+  computer for good. Standard: the play-by-play, the calls and quick reactions. Expanded (the default for a
+  new setup): plus banter, comedy, analysis, the network and your guests. Extensive (the default if you set up
+  before 1.103.0): plus the lore, stories, trivia and Synthia. Complete: everything, including guests you've
+  switched off. The settings show an estimate of each level's size and what's stored now (the voice model and
+  the commentary). All dialogue remains available whatever you pick: what isn't saved is made when it's
+  needed. A smaller level frees space (the extra lines are dropped first when room is needed); a bigger one
+  fills in progressively while the radio is on. If the browser runs out of room, the settings say so and lines
+  are made as they're needed instead.
   Keep station ready (off unless you turn it on): keeps the Enhanced voices loaded while this SmallBall page is open,
   so turning the radio back on, or the next game on the same page, starts at once. It uses your graphics
   memory the whole time.
