@@ -186,26 +186,48 @@ needed, in parallel with generation) and is never skipped for being slow to make
 past its shelf life. Measured: a dynamic line (Mack's intro with the team names) made in one browser session played
 from disk in the next at the moment the radio came on (cold: 20 s to make on the CPU stand-in).
 
-## Pre-recording
+## Pre-recording (1.97.0: tiers from the dialogue library)
 
-`kLines()` in `radio.js` lists every line that has no live game details:
+`kLines()` in `radio.js` builds the list from the dialogue library (`radio/dialogue/*.js`, see `docs/radio-dialogue.md`):
+every line with no live game details, plus templates whose only blanks can be filled ahead (fielding calls for all
+nine positions; "Ball {n}" and "Strike. {count}." for every count). Each line has a tier, and the list is sorted by it:
 
-* pitch and contact calls (the stock ball/strike/count calls), and the booth test lines
-* play-by-play calls with no names, and the fielding calls expanded for all nine positions
-* Mack's needles without names; Dewey's color, idle lines, ballpark lines, exhibition/ProLeague/good-match, blowout,
-  tired arm, errors, final, intro, 100/150 pitches
-* booth banter, the guests' intros, hellos, lines and roasts (guests that are switched on)
-* trivia openers, wrong answers, questions and answers (Mack, and Chet when he's on), seventh-inning stretch,
-  BigLeague asides, the archive stories, and the lore (in both Mack's and Dewey's voices, since either says it)
+| Tier | What | Default cast, all guests on |
+|---|---|---|
+| 0 | ball, strike, count and contact calls, fouls, the booth test | 77 lines, 3 min of speech |
+| 1 | the rest of the play-by-play, Dewey's reactions, Mack's needles, short answers and hand-offs | to 944 lines, 48 min |
+| 2 | banter, comedy, analysis, situational lines, the ballparks, the guests, the network | to 1,854 lines, 115 min |
+| 3 | lore, stories, trivia, Synthia Small | to 2,147 lines, 146 min |
 
-With the default cast and all guests on that's **648 clips, 42,700 characters, about 48 minutes of speech**
-(Mack 313, Dewey 242, Chet 67, Brock 15, Gary 11). Lines with names, scores, counts with the gun reading,
-standings or player stats are made on demand. A stock call with an extra ("Ball one. 92 on the gun.") plays the
-recorded call at once and makes the rest while it plays.
+(Counted from the library with `0.8 s + 68 ms a character` per line; estimates.) **Commentary storage** decides how
+many tiers are kept for good: Standard 0–1, Expanded 0–2 (new setups), Extensive 0–3 (browsers set up before
+1.97.0, which already hold about that much), Complete 0–3 plus switched-off guests and lore in both voices
+(2,249 lines, 162 min). It never limits what the booth says: anything not kept is made when it's needed and kept
+for a while with the live lines.
 
-Setup time depends on the hardware: it's ~48 minutes of speech × the RTF (about 5 minutes at RTF 0.1 on a card,
-15 at 0.3; about 35–45 minutes on a 4-thread processor at RTF 0.75–0.95). Lines are recorded most-useful first (pitch calls, test lines, play-by-play, color…, lore last), so a
-partial setup already covers the time-critical calls.
+* **Setup is usable after tier 0.** As soon as the first tier-1 job comes up, setup is marked done (the radio can go
+  on the air), and the rest carries on: here while the setup panel runs, later only while the radio is on.
+* **Order of work** in `kTick()`: (1) what's on the air or queued, skipping lines that can't be ready before they go
+  stale; (2) held conversations, every line before the first plays; (3) the storage level's lines. With the booth
+  talking, (3) only runs on a computer with time to spare (RTF under 0.5), only for short lines (under 2.5 s to make)
+  and only once everything queued is ready, so the broadcast never waits on it. One job at a time, one worker.
+* **Going on the air:** once setup is done, turning the radio on goes on the air at once ("warm" start): saved
+  clips play straight from IndexedDB with no model loaded, calls that matter go out on the Standard voice, and other
+  talk that isn't saved is skipped until the engine is ready.
+* A stock call with an extra ("Ball one. 92 on the gun.") plays the recorded call at once and makes the rest while it plays.
+* **A voice change** re-pins the clips for the new voices (essentials first, tier order) and makes what's missing
+  without reloading the model when it's running; clips already made for that voice are reused.
+
+### Start-up phases (1.97.0)
+
+The worker times each phase and reports them with `ready` (`phases`: `probe`, `lib`, `load` (the model read back
+from the Cache API, or downloaded), `voices`, `compile` (the first line), `check` (the garble check), `threads`);
+the radio keeps the last one (localStorage `sbx-radio-kstart`) and shows it in the settings' diagnostics line with
+the time from the click. The garble check makes one short line per voice on a graphics card; a voice that passed on
+this graphics card in this browser version is now remembered (`R.kgpu.checked`) and not checked again, and the speed
+measure reuses the last check instead of making another line, so a start makes 1–2 warm-up lines instead of 2 +
+the cast. Voice files are fetched in parallel. (On the RTX 4070 SUPER the first line, compiling the graphs, was most
+of the minute; that part can't be skipped while the model is FP32 and loaded fresh.)
 
 ## Storage
 
@@ -213,11 +235,12 @@ partial setup already covers the time-critical calls.
 |---|---|---|
 | Model (fp32), config, tokenizer | Cache API `transformers-cache` (IndexedDB `sbx-radio-kokoro-files` where the Cache API refuses) | ~326 MB |
 | Voice files | Cache API `kokoro-voices` | ~0.5 MB each |
-| Pre-recorded lines (pinned) | IndexedDB `sbx-radio-kokoro` | ~11.5 MB as Opus for the default cast (~140 MB if stored as 16-bit PCM) |
+| Pre-recorded lines (pinned) | IndexedDB `sbx-radio-kokoro` | by Commentary storage, about 11 / 25 / 32 / 36 MB as Opus (Standard / Expanded / Extensive / Complete); estimates |
 | Live lines | same database, not pinned | up to 30 MB, least recently used dropped first |
 
 * Clips are stored as **Opus at 32 kbit/s** through WebCodecs (`AudioEncoder`/`AudioDecoder`; Chrome/Edge 94+,
-  Firefox 130+), checked once with a real round trip; where that isn't available they're stored as 16-bit PCM.
+  Firefox 130+), checked once with a real round trip; where that isn't available they're stored as 16-bit PCM,
+  deflated (`CompressionStream("deflate-raw")`, lossless) since 1.97.0. See "Storage format" below.
   Measured: 50 pre-recorded lines (85 s of speech) took 340 KB, about 12× smaller than PCM. Decoders return Opus at
   48 kHz; the clip plays at the rate it comes back at.
 * The old cache was one 40 MB LRU shared by everything, about 14 minutes of 16-bit speech: too small for the
@@ -228,8 +251,38 @@ partial setup already covers the time-critical calls.
   partition embedded-frame storage by top-level site; the frame is only embedded on play.smallball.com, so it always
   sees the same storage. Storage is best-effort; if the browser evicts it, the radio notices the missing clips the
   next time the engine starts and records them again while the booth is quiet.
+* **Limits (1.97.0):** `pin` takes the storage level's budget (its estimate × 1.6, at least 8 MB, at most 250 MB),
+  pins the level's clips most-needed first up to it, and a new "keep for good" clip that would go over is stored as
+  an ordinary one. Shrinking the level un-pins the rest (they make way first); growing it fills in progressively.
+  If the browser refuses a write (quota), the engine drops half the live lines, tries once more, and otherwise
+  skips saving; the settings say so for a day.
+* **Usage** (`usage`): the total the extension's origin uses (`navigator.storage.estimate`), the commentary (kept for
+  good / for a while, bytes and counts), the measured bytes a second of speech (once a minute is saved) and the
+  budget. The voice model is shown as the total less the commentary.
 * **Clear Enhanced downloads** (in the Enhanced box, and in the Standard box once set up) deletes both caches and
   both databases, unloads the engine, resets setup and switches Voices to Standard.
+
+## Storage format (measured 1.97.0)
+
+Six Kokoro FP32 lines (34 s, 24 kHz mono, am_michael and bm_george), headless Chromium 158 on a Linux VM, WebCodecs
+and CompressionStream; per second of speech:
+
+| Format | Size | Encode | Decode | Quality |
+|---|---|---|---|---|
+| Float32 (as made) | 94 KB | – | – | reference |
+| 16-bit PCM | 47 KB | 0.3 ms | 0.1 ms | transparent (90 dB SNR) |
+| 16-bit PCM + deflate (lossless) | 35 KB | 2.7 ms | 0.7 ms | identical to 16-bit |
+| Opus 24 kbit/s | 2.7 KB | 14 ms | 6 ms | perceptual codec* |
+| **Opus 32 kbit/s (kept)** | **3.6 KB** | 14 ms | 6 ms | perceptual codec* |
+| Opus 48 kbit/s | 5.4 KB | 15 ms | 6 ms | perceptual codec* |
+
+\*Waveform SNR (10–12 dB) and log-spectral distance (8.2–8.8 dB) don't rate a perceptual codec fairly; at 32 kbit/s
+mono, speech is generally regarded as transparent for this use, and 48 kbit/s barely moved either number. Decision:
+keep Opus 32 kbit/s (13× smaller than 16-bit, cheap to decode: a 3 s line in ~18 ms, far under the time to make it),
+and store the fallback (browsers without Opus encoding) as deflated 16-bit, lossless and 26% smaller. The FP32
+model is unchanged, and the broadcast chain (levelling, EQ, compression, limiter, ducking) runs at playback, so it's
+the same for every format. Browser support: Opus via WebCodecs in Chrome/Edge 94+ and Firefox 130+;
+CompressionStream in Chrome 80+ and Firefox 113+ (the kit needs Firefox 128+).
 
 ## Testing (headless Chromium in a Linux VM, no GPU)
 

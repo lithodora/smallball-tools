@@ -71,6 +71,40 @@ pct², defaults 100 and 15), `duck` (true). Players see two sliders: **Game volu
 - Tests: `node tools/game-audio-test.mjs` (Chrome + the stand-in player `tools/game-audio-fixture.html`): 53
   checks, including the four game sound on/muted × Radio on/off combinations.
 
+### SmallBall Radio: the dialogue library and whole conversations (1.97.0)
+
+- **Words vs engine.** Every scripted line is in `extension/radio/dialogue/*.js`, registered through
+  `extension/radio/lib.js` (`SBXR.add` pools, `SBXR.conv` conversations, `SBXR.set` structured blocks). The manifest
+  loads `radio/lib.js`, the dialogue files, then `radio.js` into the same content-script world. The format, fields
+  (`who`, `needs`, `humor`, `topic`, `w`, `tier`, `resp`) and rules are in `docs/radio-dialogue.md`. Lore, stories,
+  trivia, Synthia, the ballparks and the network's reactions moved word for word (fingerprints in the test).
+- **Ids and memory.** Each line and conversation has a stable id (category + fingerprint). `sbx-radio-hist-v1` in
+  localStorage keeps `{id: [last heard, times]}` (3,000 ids, 30 days, merged across tabs on save). `choose()` picks
+  from the least recently heard 40%, weighted (×2 when a line's `needs` fit); comedy can't repeat within 6 hours.
+- **The moment on screen** (`gx()` + `NEEDS`): runners from `#diamond`, the last pitch / ball in play from
+  `#outcome` / `#outcome-detail`, count, outs, score, inning and speeds from the scoreboard, handedness from the
+  `/games/{id}` rosters `follow()` already fetched (`cards[].leftHanded`), park dimensions by name. No new requests.
+- **Conversations** (`talk()`): an exchange is one object (`C`) whose lines are queued together and marked
+  `conv`/`ci`. `delivered()` (a line actually finished) and `undelivered()` (skipped: stale, cut, crowded, late,
+  engine, warming) drive it: a reply plays only after the line before it was heard (`pump()` checks), anything that
+  breaks the chain (a skip, or other talk getting in between unless it's a live call) drops the rest
+  (`convKill`). Optional talk (pri < 2) with Enhanced voices waits in `HELD` until every line is saved or made, then
+  goes straight through, or is dropped when its moment passes; calls that matter (pri ≥ 2) go at once as before.
+  Guests' answers, roasts, acknowledgments, network reports and reactions, breaks, the cage, Synthia, trivia and
+  stories all go through it.
+- **Comedy clock.** `BOOTH`: one routine (banter, comedy, guest aside, network banter) at a time, then 45/70/90 s
+  (±15%, by How often they talk) and at least one piece of baseball before the next; one-liners wait 12 s after a
+  quip and 15 s after a routine. Booth humor (`R.humor`: classic | comedy) picks the pools; Comedy replaces some of
+  the Classic talk instead of adding to it.
+- **Play log parsing:** `parsePlay()` now reads `Name homers (N runs)`, `E — Name throws it away|pulled off the bag`,
+  `Name picked off 2` and "the run does not count", which the old parser missed.
+- **Developer trace:** with localStorage `sbx-radio-dev` = `1`, every heard / skipped line is a `sbx-radio-test-out`
+  event (JSON) on the page. `tools/radio-booth-test.mjs` uses it to check conversation integrity.
+- **Enhanced:** tiered pre-recording, Commentary storage levels, the warm start, start-up phase timings and the
+  storage format are in `extension/kokoro/README.md`.
+- Tests: `node tools/radio-dialogue-test.mjs` (the library, no browser) and
+  `node tools/radio-booth-test.mjs --humor classic|comedy` (a scripted game in Chrome).
+
 ### SmallBall Radio: the booth as a broadcast (1.76.0)
 
 All in `radio.js`. What was there, what was wrong, and what changed:

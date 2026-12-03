@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.95.0
+// @version      1.97.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.95.0";   // filled in by the build
+  const KIT_VERSION = "1.97.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4;
@@ -2303,6 +2303,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.97.0", d: "Dec 3", items: ["📻 <b>A smarter, funnier radio booth:</b> far more to say on every kind of play, real baseball talk about the moment on screen (the count, the runners, who hits from which side, the ballpark), and a reply is only ever heard after the line it answers. New: ⚙ → 📻 SmallBall Radio → Booth humor: Classic, or Comedy for deadpan routines between the baseball. With Enhanced voices, the broadcast starts right away once setup is done, and a new Commentary storage setting picks how much prepared commentary is kept on your computer (all of it stays available either way)."], mob: [] },
     { v: "1.95.0", d: "Dec 1", items: ["🖼 <b>Club logos in more places:</b> each club's logo (your own, or one another Club Kit user shared) now shows in place of the round team-color badge in the Team Explorer (the list and the club drawer) and in the Season page standings. Clubs without a logo keep their badge. Switch: ⚙ → 🏠 Club pages → Club logos in more places."] },
     { v: "1.94.0", d: "Dec 1", items: ["📻 <b>SmallBall Radio on the trainer:</b> Mack and Dewey now cover your training instead of a \"Cardinals at Mariners\" game nobody's playing (the trainer page hides an empty game player, and the radio took it for a game). They call who steps into the cage with his average this practice, home runs and the longest ball of the day, give TP-spent-for-skill reports from the Asst. Trainer, and mention men running out of TP, with scores and news in between. Watch only."], mob: [] },
     { v: "1.93.1", d: "Dec 1", items: ["↩️ The 3× and 5× buttons for exhibition games are off again for now, while that idea is still being decided."], mob: [] },
