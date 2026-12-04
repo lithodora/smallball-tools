@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.110.3
+// @version      1.110.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.110.3";   // filled in by the build
+  const KIT_VERSION = "1.110.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1815,6 +1815,11 @@ const SBX_MOBILE = true;
       #sbx-spill { display: inline-flex; align-items: center; gap: 5px; flex: none; margin-left: 10px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb) !important; text-decoration: none !important; font: 600 12.5px/1 system-ui, -apple-system, sans-serif; white-space: nowrap; }
       #sbx-spill b { font: 800 14px/1 "Big Shoulders Display", Anton, Impact, sans-serif; letter-spacing: .4px; }
       #sbx-spill.fl { position: fixed; top: 8px; left: 12px; z-index: 2147482990; margin: 0; padding: 4px 10px; font-size: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.35); background: var(--panel, #141c31); }
+      /* SmallBall's top menu with the kit's links (Forums, SBSN, Clan HQ, Explorer): a bit tighter so it stays on one
+         row, and if the window is too narrow it wraps to a second row instead of breaking words and stretching the pills */
+      #nav { flex-wrap: wrap !important; align-items: center !important; row-gap: 4px; }
+      #nav > a { white-space: nowrap; padding-left: 8px !important; padding-right: 8px !important; }
+      #nav > a[id^="sbx-"] { padding-left: 6px !important; padding-right: 6px !important; font-size: .88em !important; }
       header.sitenav #sbx-spill { margin: 0 10px 0 auto; align-self: center; }
       header.sitenav #sbx-spill + .sn-club { margin-left: 0; }
       #sbx-spill.warm { border-color: #f59e0b; background: rgba(245, 158, 11, .14); color: #fde68a !important; }
@@ -2472,6 +2477,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.110.4", d: "Dec 4", items: ["🔧 <b>Top menu fixed:</b> with the kit's Forums, SBSN and Clan HQ links, SmallBall's top menu got too long, so words broke onto two lines and the highlighted tab stretched tall. The menu is a little tighter now and stays on one row; on a narrow window it wraps neatly to a second row."], mob: [] },
     { v: "1.110.3", d: "Dec 4", items: ["🏪 A shorter description for the browser stores."], mob: [] },
     { v: "1.110.2", d: "Dec 4", items: ["🖼 Sharing a club logo now asks you to confirm it's one you made or have permission to use (no real teams' or brands' logos). Tap 📤 Share once to see the rule, tap again to share."] },
     { v: "1.110.1", d: "Dec 4", items: ["🏪 Getting ready for the Chrome Web Store, Edge Add-ons and Firefox Add-ons. Store installs are kept up to date by your browser, so the toolbar pop-up just says so there. Nothing changes for the download edition."], mob: [] },

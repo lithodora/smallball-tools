@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,9 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 4, 2026 (8) · Club Kit 1.110.4
+- 🔧 **Top menu fixed.** SmallBall's top menu (with the kit's Forums, SBSN and Clan HQ links) stays on one row again instead of breaking words and stretching the highlighted tab; on a narrow window it wraps neatly. (Club Kit 1.110.4)
 
 ## December 4, 2026 (7) · Club Kit 1.110.3
 
