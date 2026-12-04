@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏪 A shorter Club Kit description, so it fits the browser stores. (Club Kit 1.110.3)
+
 ## December 4, 2026 (6) · Club Kit 1.110.2
 
 - 🖼 **Sharing logos:** 📤 Share now asks you to confirm the logo is one you made or have permission to use (no real teams' or brands' logos): tap once to see the rule, tap again to share. (Club Kit 1.110.2)
