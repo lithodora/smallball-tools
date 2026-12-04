@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎄 **Hold the Hill 3.74:** Season 1 ends Sunday, Dec 20 at 11:59 PM Mountain. The leaderboard's countdown and the final buzzer follow that date.
+
 - 🪞 **Hold the Hill 3.73 · bet on yourself:** you can now bet on yourself to win your own charge, matchup, tournament match or game, or the season futures. You can never bet against yourself. Your odds carry a little extra juice (10%), and the post says so: you get better odds on other teams.
 - 🎙️ **Write for the booth (website):** a page where anyone can pitch a line, a bit or a story for Mack and Dewey. It builds a tidy pitch to paste in the Discord for Lithodora. At /booth/.
 - 📺 **SBSN countdown page (website):** a "next broadcast" page with a live countdown for sharing in Discord, at /live/.
