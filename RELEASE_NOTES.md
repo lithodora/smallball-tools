@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🖼 **Sharing logos:** 📤 Share now asks you to confirm the logo is one you made or have permission to use (no real teams' or brands' logos): tap once to see the rule, tap again to share. (Club Kit 1.110.2)
+- 🏟 **Skin Gallery:** Gateway Park was taken out (it was built on a photo of a real ballpark). If you already use it, your saved copy keeps working.
+
 ## December 4, 2026 (5) · Club Kit 1.110.1 · Hold the Hill 3.75
 
 - 🏪 **Getting ready for the browser stores:** a store edition of the Club Kit for the Chrome Web Store, Edge Add-ons and Firefox Add-ons, plus a 🔒 [privacy page](https://slipnsliders.github.io/smallball-tools/privacy/). Store installs are signed and updated by your browser, with no Developer mode and nothing saved into Downloads (which is what some antivirus programs, like Windows Defender, mistook for a virus). The download edition works the same as before. (Club Kit 1.110.1)
