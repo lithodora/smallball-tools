@@ -2,17 +2,19 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.71 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 4, 2026 (5) · Club Kit 1.110.1 · Hold the Hill 3.75
 
 - 🏪 **Getting ready for the browser stores:** a store edition of the Club Kit for the Chrome Web Store, Edge Add-ons and Firefox Add-ons, plus a 🔒 [privacy page](https://slipnsliders.github.io/smallball-tools/privacy/). Store installs are signed and updated by your browser, with no Developer mode and nothing saved into Downloads (which is what some antivirus programs, like Windows Defender, mistook for a virus). The download edition works the same as before. (Club Kit 1.110.1)
 
@@ -29,7 +31,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - Clan pages: all-time rosters can carry a note and roles; The Usual Suspects' roster apologizes to Mo and lists him first as Co-founder.
 - Clan pages: Mo, a co-founder of The Usual Suspects, is now on its all-time roster.
 - 🔥 **Hold the Hill 3.72:** a dethroned Ace has 12 hours to declare the Ace's Revenge, and the leaderboard shows the time left.
-- Nothing yet.
 - 📸 **Season snapshots (website robot):** a new robot keeps a full copy of each season's standings (every league table, the Star Leagues and the Player leaders board), so a season's final tables are still there after it closes. Season 484 is the first one saved.
 
 
