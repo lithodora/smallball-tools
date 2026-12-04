@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.104.1";   // filled in by the build
+  const KIT_VERSION = "1.104.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2352,6 +2352,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.104.2", d: "Dec 3", items: ["⬆️ The kit's first self-update now saves the whole kit into Downloads/SmallBall-Club-Kit, so that folder always loads on its own (before, it only got the changed files, and Chrome couldn't load it if it wasn't complete). The Club Kit needs Chrome 121 or newer, and older Chrome now says so."], mob: [] },
     { v: "1.104.1", d: "Dec 3", items: ["📻 The radio booth now says a player's name without a number in front or a note in brackets at the end, so \"5 Jeremy Daniels (L)\" is just Jeremy Daniels (it used to say \"L\")."], mob: [] },
     { v: "1.104.0", d: "Dec 3", items: ["🎈 <b>Bobble heads (just for fun):</b> a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head. It only changes your screen; the game plays the same. Off to start: turn it on in ⚙ → 📰 Games & box scores → Bobble heads, then press 🎈."], mob: [] },
     { v: "1.103.0", d: "Dec 3", items: ["📻 <b>A smarter, funnier radio booth:</b> far more to say on every kind of play, real baseball talk about the moment on screen (the count, the runners, who hits from which side, the ballpark), and a reply is only ever heard after the line it answers. New: ⚙ → 📻 SmallBall Radio → Booth humor: Classic, or Comedy for deadpan routines between the baseball. With Enhanced voices, the broadcast starts right away once setup is done, and a new Commentary storage setting picks how much prepared commentary is kept on your computer (all of it stays available either way)."], mob: [] },
