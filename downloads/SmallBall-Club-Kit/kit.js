@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.104.4";   // filled in by the build
+  const KIT_VERSION = "1.104.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2354,6 +2354,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.104.5", d: "Dec 1", items: ["↕ The <b>sort</b> button on the Trainer Board and dock now opens the kit's own menu, so it stays open while the board refreshes."] },
     { v: "1.104.4", d: "Dec 3", items: ["🔇 <b>Mute the game:</b> a 🔊 Sound button by S · M · L · XL under the field, and in the SmallCast toolbar, mutes SmallBall's own game sound (bat, crowd, organ) at once. SmallBall Radio keeps talking. It stays muted from game to game until you click again; also in ⚙ → 🔊 SmallBall Audio."], mob: [] },
     { v: "1.104.3", d: "Dec 3", items: ["🆔 <b>Game ID, click to copy:</b> every SmallCast layout shows the game's number (🆔 10704), and the game list on club pages shows it as a chip by each game. Click either to copy it for Discord, a challenge or a bug report."], mob: ["🆔 Game ID in the mini SmallCast: tap it to copy the game's number."] },
     { v: "1.104.2", d: "Dec 3", items: ["⬆️ The kit's first self-update now saves the whole kit into Downloads/SmallBall-Club-Kit, so that folder always loads on its own (before, it only got the changed files, and Chrome couldn't load it if it wasn't complete). The Club Kit needs Chrome 121 or newer, and older Chrome now says so."], mob: [] },
@@ -3317,9 +3318,29 @@
     return roster.slice().sort((a, b) => (up ? v(a) - v(b) : v(b) - v(a)));
   }
   const atSortBusy = (el) => { const a = document.activeElement; return !!(a && el && el.contains(a) && a.matches && a.matches("select")); };
-  const atSortPick = (srt) => '<span class="dk-mode"><select data-atsortsel title="Sort the board" style="min-height:30px;font-size:13px;padding:4px 10px;cursor:pointer">' +
-    [["", "↕ Club order"], ["pos", "⚾ By position"], ["tpd", "TP left: most first"], ["tpa", "TP left: least first"]].concat(SKL.reduce((a, [k, , nm]) => a.concat([["s" + k, nm + ": highest first"], ["S" + k, nm + ": lowest first"]]), []))
-      .map(([v, l]) => '<option value="' + v + '"' + (srt === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></span>";
+  // ↕ Sort: the kit's own pop-up menu (Slip, Dec 2: the dropdown kept closing). The board and dock redraw every second
+  // or so, which shut a native <select> while it was open; this menu lives on <body>, outside anything that redraws.
+  const atSortOpts = () => [["", "↕ Club order"], ["pos", "⚾ By position"], ["tpd", "TP left: most first"], ["tpa", "TP left: least first"]].concat(SKL.reduce((a, [k, , nm]) => a.concat([["s" + k, nm + ": highest first"], ["S" + k, nm + ": lowest first"]]), []));
+  const atSortPick = (srt) => { const o = atSortOpts().find((x) => x[0] === srt) || atSortOpts()[0];
+    return '<span class="dk-mode"><button type="button" data-atsortbtn title="Sort the board" style="min-height:30px;font:800 12.5px system-ui,sans-serif;padding:4px 12px;border-radius:999px;cursor:pointer;border:1px solid #2d4373;background:#13213f;color:#f4ebd9">' + esc(o[1]) + " ▾</button></span>"; };
+  document.addEventListener("click", (e) => {
+    const t = e.target, m = document.getElementById("sbx-sortmenu");
+    const v = t.closest && t.closest("[data-atsortv]");
+    if (v) { try { localStorage.setItem(AT_SORT, v.dataset.atsortv); } catch (_) {} if (m) m.remove(); document.querySelectorAll("#sbx-tb,#sbx-dock").forEach((x) => (x.dataset.sig = "")); atRedraw(); return; }
+    const b = t.closest && t.closest("[data-atsortbtn]");
+    if (b) {
+      if (m) { m.remove(); return; }
+      const cur = atSort(), r = b.getBoundingClientRect(), mm = document.createElement("div"); mm.id = "sbx-sortmenu";
+      mm.style.cssText = "position:fixed;z-index:2147483600;background:#0b1730;border:1px solid #2d4373;border-radius:12px;padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:3px;max-height:60vh;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.5);width:min(380px,92vw)";
+      mm.innerHTML = atSortOpts().map(([k, l], i) => '<button type="button" data-atsortv="' + k + '" style="' + (i < 4 ? "grid-column:span 1;" : "") + "text-align:left;min-height:34px;padding:6px 9px;border-radius:8px;cursor:pointer;font:700 12.5px system-ui,sans-serif;border:1px solid " + (k === cur ? "#fbbf24;background:#fbbf24;color:#1c1300" : "transparent;background:rgba(148,163,184,.1);color:#f1f5f9") + '">' + esc(l) + "</button>").join("");
+      document.body.appendChild(mm);
+      const h = mm.offsetHeight, w = mm.offsetWidth, below = innerHeight - r.bottom - 8;
+      mm.style.top = Math.round(below >= h || r.top < h ? Math.min(r.bottom + 4, innerHeight - h - 4) : r.top - h - 4) + "px";
+      mm.style.left = Math.round(Math.max(4, Math.min(innerWidth - w - 4, r.left))) + "px";
+      return;
+    }
+    if (m && !m.contains(t)) m.remove();
+  }, true);
   const atWeakOpen = () => { try { return localStorage.getItem(AT_WEAK) !== "0"; } catch (_) { return true; } };
   // A man's skills that count for him: Pitching only for the man on the mound (everyone's would be "weakest" otherwise).
   const atSkillsFor = (p) => SKL.map(([k, f, nm], i) => ({ k, i, nm, v: Math.round(+p[f] || 0) })).filter((x) => x.k !== "P" || p.position === "P");

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.104.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.104.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.104.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.104.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.104.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.104.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -20,6 +20,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔥 **Hold the Hill 3.72:** a dethroned Ace has 12 hours to declare the Ace's Revenge, and the leaderboard shows the time left.
 - Nothing yet.
 - 📸 **Season snapshots (website robot):** a new robot keeps a full copy of each season's standings (every league table, the Star Leagues and the Player leaders board), so a season's final tables are still there after it closes. Season 484 is the first one saved.
+
+
+## December 1, 2026 (67) · Club Kit 1.104.5
+- ↕ **Sort menu fixed for good:** the Trainer Board's sort button now opens the kit's own menu, which stays open while the board refreshes. (Club Kit 1.104.5)
 
 ## December 3, 2026 (4) · Club Kit 1.104.4
 - 🔇 **Mute the game.** One click on 🔊 Sound (by S · M · L · XL under the field, or in the SmallCast toolbar) mutes SmallBall's own game sound. SmallBall Radio keeps talking, and it stays muted from game to game until you click again. (Club Kit 1.104.4, computer)
