@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.108.0
+// @version      1.109.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.108.0";   // filled in by the build
+  const KIT_VERSION = "1.109.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2472,6 +2472,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.109.0", d: "Dec 4", items: ["🐢 <b>Slow Pitch made obvious:</b> on the 🏆 tournament pages every Slow Pitch match card shows both games (each club starts one) and where each stands: to start, airing, or who won it. Your match card has a ▶ Start your game button and a line for their game, and a green banner says both clubs start a game every match."] },
     { v: "1.108.0", d: "Dec 1", items: ["🎯 The Asst. Trainer now follows SmallBall's own selected man by his player ID, not his name, so men named like 1. (L), even two with the same name, can be picked. A name like 3. (L) also shows in full instead of just (L)."] },
     { v: "1.107.1", d: "Dec 4", items: ["🗣️ <b>The SmallBall Forums:</b> a 🗣️ Forums link in SmallBall's top menu (next to 🛡️ Clan HQ) and a card in the kit's rotating ads, for the new community forums at smallball.discourse.group. They're just getting off the ground: come say hi."] },
     { v: "1.107.0", d: "Dec 1", items: ["🎯 Fixed for good: when men's names differ only by a number (1 and 11), the Asst. Trainer now keeps the man you clicked selected instead of jumping to the other one."] },
@@ -9759,6 +9760,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       } else {
         const me = has(m.a.id) ? m.a : has(m.z.id) ? m.z : null; if (!me) continue;
         const opp = me === m.a ? m.z : m.a, starts = (me.s || 99) > (opp.s || 99);
+        if (D.pace === "slowpitch") {   // 🐢 Slow Pitch: BOTH clubs start a game; total runs over the two games wins
+          const myK = me === m.a ? "A" : "B", opK = myK === "A" ? "B" : "A", sp = m.sp || {}, gst = (k) => { const g = sp[k]; if (!g) return ""; if (!g.aired) return "📡 found, airing"; const my = me === m.a ? g.ra : g.rb, op = me === m.a ? g.rb : g.ra; return "✓ played · " + (my > op ? "you won " : my < op ? "you lost " : "tied ") + Math.max(my, op) + "–" + Math.min(my, op); };
+          out.push({ k: t.slug + ":" + m.id, scr, title: "🐢 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(opp.n) + " <code>" + esc(opp.id) + "</code>" + dl + " · ⚾ <b>2 games</b>: each club starts one, total runs wins",
+            lines: [{ t: "⚾ <b>Your game</b>: you start it vs " + esc(opp.n) + (gst(myK) ? " · " + gst(myK) : " · not started yet"), go: sp[myK] ? "" : liveStart(me.id, opp.id), btn: "▶ Start your game" },
+              { t: "⚾ <b>Their game</b>: " + esc(opp.n) + " starts it vs you" + (gst(opK) ? " · " + gst(opK) : " · be ready to play") }], url });
+          continue;
+        }
         const line = m.live || m.g ? { t: "📡 Game found. The result posts once it has aired." }
           : starts ? { t: "🥊 You <b>start the game</b> (BigLeague, not Exhibition)", go: liveStart(me.id, opp.id) }
           : { t: "🛡️ " + esc(opp.n) + " starts the game. Be ready to play." };
@@ -10382,6 +10390,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage .tl-lg{flex:none;width:34px;height:34px;border-radius:6px;overflow:hidden;background-size:contain;background-repeat:no-repeat;background-position:center}
 #sbx-hpage .tl-lg.s{width:24px;height:24px;font-size:9.5px}
 #sbx-hpage .tl-ln{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13.5px}#sbx-hpage .tl-ln>span{flex:1;min-width:0}
+#sbx-hpage .tl-gs{padding:5px 9px 6px;border-top:1px dashed var(--line,#23304d);display:grid;gap:3px;font-size:12px}#sbx-hpage .tl-g{display:flex;justify-content:space-between;gap:8px;color:var(--ink-3,#94a3b8)}#sbx-hpage .tl-g span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-hpage .tl-g.on{color:#fecaca}#sbx-hpage .tl-g.done{color:var(--ink,#e5e7eb)}#sbx-hpage .tl-g .tl-dot{display:inline-block;width:6px;height:6px;margin-right:4px}
+#sbx-hpage .tl-sprule{margin:2px 0 10px;padding:9px 12px;border-radius:12px;background:rgba(74,222,128,.08);border:1px solid rgba(74,222,128,.35);font:700 13px system-ui,sans-serif}
 #sbx-hpage .tl-path{margin-top:10px;border-top:1px solid var(--line,#23304d);padding-top:9px;font-size:12.5px;display:grid;gap:5px}
 #sbx-hpage .tl-path div{display:flex;gap:8px}#sbx-hpage .tl-path i{font-style:normal;font-weight:800;min-width:46px}#sbx-hpage .tl-path .g{color:#4ade80}#sbx-hpage .tl-path .r{color:#f87171}
 #sbx-hpage .tl-pills{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
@@ -10412,7 +10422,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage .tl-now a.go{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;font:900 12.5px system-ui,sans-serif;background:#22c55e;color:#04210f !important;text-decoration:none;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
 #sbx-hpage .tl-empty{padding:14px;border:1px dashed var(--line,#334155);border-radius:12px;color:var(--ink-3,#94a3b8);font-size:13px}
 @media (max-width:760px){#sbx-hpage .tl-ttl h1{font-size:28px}#sbx-hpage .tl-hero{padding:12px 12px 0}#sbx-hpage .tl-mine{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}#sbx-hpage .tl-act{margin-left:0;width:100%;order:-1;padding:0 0 10px}#sbx-hpage .tl-act .hh-big{flex:1 1 auto;flex-direction:row;align-items:center;gap:8px}#sbx-hpage .tl-act .hh-big small{display:none}#sbx-hpage .tl-rounds{flex-direction:column;overflow:visible}#sbx-hpage .tl-round,#sbx-hpage .tl-round.scr{flex:none;width:100%}#sbx-hpage .tl-tabs>button{padding:9px 10px}}`;
-  const TL = { view: {}, open: {}, seen: {}, first: {} };
+  const TL = { view: {}, open: {}, seen: {}, first: {}, sp: {} };
   const tlHue = (s) => { let h = 0; for (const c of String(s || "")) h = (h * 31 + c.charCodeAt(0)) >>> 0; return "hsl(" + (h % 360) + " 55% 38%)"; };
   const tlInit = (n) => String(n || "?").replace(/^Team\s+/i, "").replace(/[^A-Za-z0-9 ]/g, " ").trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
   // A club's own shared logo as a small square; no logo, no badge (just the name)
@@ -10445,13 +10455,21 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const P = (TL.plays || {})[m.id]; if (!P || !P.length) return "";
     return '<div class="tl-play">' + P.map((x) => x.go ? '<a class="tl-pl" href="' + esc(x.go) + '" title="' + esc(x.title) + ' (opens the game in SmallBall)">' + esc(x.label) + "</a>" : '<span class="tl-pl wait" title="' + esc(x.title) + '">' + esc(x.label) + "</span>").join("") + "</div>";
   }
+  // 🐢 Slow Pitch: each club starts one game; total runs over both wins. One row per game with where it stands.
+  function tlGames(m) {
+    const sp = m.sp || {}, lg = m.lg || {}, nm = (x) => esc(String((x && x.n) || "").replace(/^Team /, "").replace(/\s*-\S+-$/, "").slice(0, 18));
+    const row = (k, x) => { const g = lg[k] || sp[k], aired = lg[k] || (g && g.aired), sc = aired && g.ra != null ? (g.ra === g.rb ? "tied <b>" + g.ra + "–" + g.rb + "</b>" : nm(g.ra > g.rb ? m.a : m.z) + " <b>" + Math.max(g.ra, g.rb) + "–" + Math.min(g.ra, g.rb) + "</b>") : "";
+      const st = sc ? sc : g ? '<i class="tl-dot"></i>airing' : m.w ? "—" : m.open ? "to start" : "waiting";
+      return '<div class="tl-g' + (sc ? " done" : g ? " on" : "") + '"><span>⚾ ' + nm(x) + "’s game</span><span>" + st + "</span></div>"; };
+    return '<div class="tl-gs">' + row("A", m.a) + row("B", m.z) + "</div>";
+  }
   function tlMatch(slug, m, mine, scr) {
     const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w, just = tlJust(slug, m), live = !w && (m.live || m.g);
     const side = (x, bye) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";
       return '<div class="tl-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + "</span>" + tlLogo(bye ? null : x, 1) + '<span class="n">' + (bye ? "<small>bye</small>" : tlNm(x)) + (won ? " ✓" : "") + '</span><span class="sc">' + esc(sc == null ? "" : sc) + "</span></div>"; };
     const st = m.v ? '<span class="tl-tag f">void</span>' : w ? (just ? '<span class="tl-tag j">✨ JUST IN</span>' : '<span class="tl-tag f">' + (m.mp && m.mp.res ? esc(m.mp.res) : m.how ? esc(m.how) : "✅ final") + "</span>")
       : live ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : m.open ? cdn(tpIso(m.dl)) : '<span class="tl-tag f">' + (m.a && m.z ? "waiting" : "TBD") + "</span>";
-    let h = '<div class="tl-m' + (my ? " mine" : "") + (live ? " live" : "") + (just ? " just" : "") + '" id="tl-m-' + esc(m.id) + '">' + side(m.a, m.byeA) + side(m.z, m.byeZ) + '<div class="tl-f"><span>' + esc(tlShort(m.l)) + "</span>" + st + "</div>" + (my ? tlPills(m) : "");
+    let h = '<div class="tl-m' + (my ? " mine" : "") + (live ? " live" : "") + (just ? " just" : "") + '" id="tl-m-' + esc(m.id) + '">' + side(m.a, m.byeA) + side(m.z, m.byeZ) + (TL.sp[slug] && m.a && m.z && !m.byeA && !m.byeZ ? tlGames(m) : "") + '<div class="tl-f"><span>' + esc(tlShort(m.l)) + "</span>" + st + "</div>" + (my ? tlPills(m) : "");
     if (scr && m.mp && m.mp.a) {
       const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
       const row = (x, arr, bg) => '<tr><td class="nm">' + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
@@ -10536,6 +10554,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (!(t.slug in TL.first)) TL.first[t.slug] = 0;
       sub = (t.status === "signups" ? "✍️ Sign-ups open" + (t.signupClose ? " · close " + esc(liveWhen(t.signupClose)) + cdn(tpIso(t.signupClose)) : "") : t.status === "done" || D.done ? "🏁 Final" : "🔴 Live" + (D.wave ? " · " + D.wave + "-minute waves" : "")) +
         " · " + esc(t.fmt === "double" ? "double elimination" : t.fmt === "scramble" ? "2-club scramble" : t.fmt || "") + (t.stars ? " · " + esc(t.stars) : "") + " · updated " + esc(hpWhen(new Date(D.updated || 0).toISOString()));
+      TL.sp[t.slug] = D.pace === "slowpitch";
+
       // your clubs in this one
       const mineE = (D.entrants || []).filter((e) => mine.has(String(e.id)));
       const ms = D.matches || [], alive = (id) => !ms.some((m) => m.w && !m.bye && ((m.b !== "W" || D.fmt !== "double") ? (m.a && m.z && (tpHas(new Set([String(id)]), m.a) || tpHas(new Set([String(id)]), m.z)) && !tpHas(new Set([String(id)]), (m.a.id === m.w ? m.a : m.z))) : false));
@@ -10580,7 +10600,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       (t && t.form && t.status === "signups" ? '<a class="hh-sm" href="' + esc(t.form) + '" target="_blank" rel="noopener">✍️ Sign up</a>' : "") + (D && D.chat ? '<a class="hh-sm" href="' + esc(D.chat) + '" target="_blank" rel="noopener">💬 Discord</a>' : "") +
       '<button type="button" class="hh-sm" data-hpx title="Back">' + (inl ? "← Back" : "✕ Close") + "</button></div>";
     sbCss(); el.innerHTML = '<div class="tl-hero" style="--c1:' + col[0] + ";--c2:" + col[1] + '"><div class="tl-ht">' + sbEm() + '<div class="tl-ttl">' + sbTag() + '<h1>' + esc(t ? short(t.name) : "Tournaments") + '</h1><div class="tl-sub">' + sub + "</div></div>" + (clubs || "") + "</div>" +
-      '<div class="tl-tabs">' + tabs + "</div>" + (act ? '<div class="tl-acts">' + act + "</div>" : "") + "</div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
+      '<div class="tl-tabs">' + tabs + "</div>" + (act ? '<div class="tl-acts">' + act + "</div>" : "") + "</div>" + '<div class="hp-body" style="padding-top:0;--c1:' + col[0] + ";--c2:" + col[1] + '">' + (t && D && TL.sp[t.slug] && !D.done ? '<div class="tl-sprule">🐢 Slow Pitch: <b>both clubs start a game every match</b> (BigLeague, not Exhibition). Total runs over the two games wins. 24 hours a match.</div>' : "") + now + body + (t && D ? sbPanel(t, D) : "") + sbFoot() + "</div>";
     el.querySelector("[data-hpx]").onclick = hpClose;
     el.querySelectorAll("[data-tphome]").forEach((b) => { b.onclick = () => { TP.home = true; TP.slug = ""; if (inl) { location.hash = "#/tourneys"; return; } tpRender(); el.scrollTop = 0; }; });
     el.querySelectorAll("[data-tps]").forEach((b) => { b.onclick = () => { TP.home = false; if (inl) { location.hash = "#/tourneys/" + encodeURIComponent(b.dataset.tps); return; } TP.slug = b.dataset.tps; try { sessionStorage.setItem("sbx-tpage-slug", TP.slug); } catch (_) {} tpRender(); tpLoad(); el.scrollTop = 0; }; });

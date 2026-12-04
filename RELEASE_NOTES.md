@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.108.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.108.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.108.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.109.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.109.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.109.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -34,6 +34,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 4, 2026 (72) · Club Kit 1.109.0
+- 🐢 **Slow Pitch made obvious:** on the Club Kit's 🏆 tournament pages every Slow Pitch match card shows both games (each club starts one) and where each one stands: to start, airing, or who won it. Your own match card has a ▶ Start your game button and a line for the other club's game, and a green banner says both clubs start a game every match. (Club Kit 1.109.0)
 
 ## December 1, 2026 (71) · Club Kit 1.108.0
 - 🎯 **Picking men with look-alike names:** the Asst. Trainer now follows SmallBall's own selected man by player ID instead of by name, so men named like 1. (L), even two with the same name, can be picked, and 3. (L) shows in full instead of just (L). (Club Kit 1.108.0)
