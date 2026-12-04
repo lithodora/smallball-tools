@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.105.0";   // filled in by the build
+  const KIT_VERSION = "1.106.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2354,6 +2354,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.106.0", d: "Dec 1", items: ["🎯 Fixed: picking a man from the Asst. Trainer's lists could pick the wrong one when names start the same (click 1, get 11). An exact name always wins now."] },
     { v: "1.105.0", d: "Dec 1", items: ["📊 The <b>Skill board</b> is back in plain sight in the 📜 Training log (it was tucked away at the bottom). Under it, the new 🏭 <b>Loss Factory</b> shows where your men are losing skill to SmallBall's forgetting: 📉 Losses, 📈 Gains or ↕ Both, over 24 hours, 3 days or 7 days, man by man and for the whole club."] },
     { v: "1.104.5", d: "Dec 1", items: ["↕ The <b>sort</b> button on the Trainer Board and dock now opens the kit's own menu, so it stays open while the board refreshes."] },
     { v: "1.104.4", d: "Dec 3", items: ["🔇 <b>Mute the game:</b> a 🔊 Sound button by S · M · L · XL under the field, and in the SmallCast toolbar, mutes SmallBall's own game sound (bat, crowd, organ) at once. SmallBall Radio keeps talking. It stays muted from game to game until you click again; also in ⚙ → 🔊 SmallBall Audio."], mob: [] },
@@ -5175,12 +5176,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const key = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
     const r = cv.getBoundingClientRect(), want = key(name), step = 7;
     const fire = (type, x, y, extra) => cv.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", isPrimary: true, button: 0, buttons: type === "pointerdown" ? 1 : 0 }, extra || {})));
-    let hit = null;
+    // an exact name wins; a partial one ("1" is the start of "11") only when it's the only man it could be
+    let hit = null; const part = new Map();
     for (let y = r.top + 4; y < r.bottom && !hit; y += step)
       for (let x = r.left + 4; x < r.right; x += step) {
         fire("pointermove", x, y);
-        if (!hv.hidden) { const got = key(hv.childNodes[0] ? hv.childNodes[0].textContent : hv.textContent); if (got && (got === want || got.startsWith(want) || want.startsWith(got))) { hit = { x, y }; break; } }
+        if (!hv.hidden) { const got = key(hv.childNodes[0] ? hv.childNodes[0].textContent : hv.textContent); if (!got) continue; if (got === want) { hit = { x, y }; break; } if ((got.startsWith(want) || want.startsWith(got)) && !part.has(got)) part.set(got, { x, y }); }
       }
+    if (!hit && part.size === 1) hit = [...part.values()][0];
     cv.dispatchEvent(new PointerEvent("pointerleave", { bubbles: false }));
     if (!hit) { atToast("Couldn't find " + name + " on the field right now (men off the field can't be picked)."); return; }
     // a few pixels lower: the label's box starts at his head, his middle is a surer tap

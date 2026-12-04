@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.105.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.105.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.105.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.106.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.106.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.106.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -25,6 +25,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📸 **Season snapshots (website robot):** a new robot keeps a full copy of each season's standings (every league table, the Star Leagues and the Player leaders board), so a season's final tables are still there after it closes. Season 484 is the first one saved.
 
 
+
+
+## December 1, 2026 (69) · Club Kit 1.106.0
+- 🎯 **Fixed: picking the wrong man.** Clicking a man in the Asst. Trainer's lists could pick another man whose name starts the same way (click 1, get 11). An exact name always wins now. (Club Kit 1.106.0)
 
 ## December 1, 2026 (68) · Club Kit 1.105.0
 - 📊 **Skill board is back** in the 📜 Training log, front and center. Under it, the new 🏭 **Loss Factory** tracks skill your men lose to SmallBall's forgetting, with 📉 Losses, 📈 Gains and ↕ Both modes over 24 hours, 3 days or 7 days. (Club Kit 1.105.0)

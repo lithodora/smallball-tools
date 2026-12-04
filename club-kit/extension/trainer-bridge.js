@@ -11,7 +11,9 @@
     const men = (f.men || []).filter((m) => !m.gone);
     if (d.pid != null) { const m = men.find((m) => String(m.pid) === String(d.pid)); if (m) return m; }
     const want = key(d.name);
-    return men.find((m) => key(m.name) === want) || men.find((m) => want && key(m.name) && (key(m.name).startsWith(want) || want.startsWith(key(m.name)))) || null;
+    const exact = men.find((m) => key(m.name) === want); if (exact) return exact;
+    const part = men.filter((m) => want && key(m.name) && (key(m.name).startsWith(want) || want.startsWith(key(m.name))));
+    return part.length === 1 ? part[0] : null;
   }
   function trainer() { const D = window.smallballPractice; return D && D.active && D.field ? D : null; }
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
