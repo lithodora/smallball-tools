@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.107.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.107.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.107.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.108.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.108.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.108.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -31,6 +31,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (71) · Club Kit 1.108.0
+- 🎯 **Picking men with look-alike names:** the Asst. Trainer now follows SmallBall's own selected man by player ID instead of by name, so men named like 1. (L), even two with the same name, can be picked, and 3. (L) shows in full instead of just (L). (Club Kit 1.108.0)
 
 ## December 4, 2026 · Club Kit 1.107.1
 - 🗣️ **The SmallBall Forums.** A 🗣️ Forums link in SmallBall's top menu and a card in the kit's ads for the new community forums at [smallball.discourse.group](https://smallball.discourse.group/). They're just getting started, so come say hi. (Club Kit 1.107.1, every edition)
