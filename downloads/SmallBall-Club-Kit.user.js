@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.107.0
+// @version      1.107.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.107.0";   // filled in by the build
+  const KIT_VERSION = "1.107.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2471,6 +2471,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.107.1", d: "Dec 4", items: ["🗣️ <b>The SmallBall Forums:</b> a 🗣️ Forums link in SmallBall's top menu (next to 🛡️ Clan HQ) and a card in the kit's rotating ads, for the new community forums at smallball.discourse.group. They're just getting off the ground: come say hi."] },
     { v: "1.107.0", d: "Dec 1", items: ["🎯 Fixed for good: when men's names differ only by a number (1 and 11), the Asst. Trainer now keeps the man you clicked selected instead of jumping to the other one."] },
     { v: "1.106.0", d: "Dec 1", items: ["🎯 Fixed: picking a man from the Asst. Trainer's lists could pick the wrong one when names start the same (click 1, get 11). An exact name always wins now."] },
     { v: "1.105.0", d: "Dec 1", items: ["📊 The <b>Skill board</b> is back in plain sight in the 📜 Training log (it was tucked away at the bottom). Under it, the new 🏭 <b>Loss Factory</b> shows where your men are losing skill to SmallBall's forgetting: 📉 Losses, 📈 Gains or ↕ Both, over 24 hours, 3 days or 7 days, man by man and for the whole club."] },
@@ -4201,6 +4202,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut .rv-tag{flex:none;font:900 9.5px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px}.sbx-gut .rv-tag.nem{background:#7f1d1d;color:#fecaca}.sbx-gut .rv-tag.vic{background:#14532d;color:#bbf7d0}
 .sbx-gut .rvr-m{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#94a3b8;margin-top:3px}.sbx-gut .rvr-m span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sbx-gut .rv-last{flex:none;font-weight:800}.sbx-gut .rv-last.w{color:#4ade80}.sbx-gut .rv-last.l{color:#f87171}
+.sbx-ad.ad-forum{background:linear-gradient(135deg,#0e7490,#164e63 75%),#164e63}.sbx-ad.ad-forum .ad-s b{color:#fde68a}
 .sbx-ad.ad-dc{background:linear-gradient(135deg,#5865f2,#1e1b4b 75%),#1e1b4b}.sbx-ad.ad-dc .ad-s b{color:#fde68a}
 .sbx-dash .box.wp.fitc{flex:0 1 auto!important}.sbx-dash .box.wfill{flex:1 1 0;min-height:0;overflow:auto;scrollbar-width:thin}
 .sbx-dash .box.wp{flex:1 1 0!important;min-height:0;max-height:none!important;overflow:auto;scrollbar-width:thin;animation:sbxLg .4s ease}
@@ -4488,6 +4490,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // they sit in a strip right under the player instead, so they always show. They never cover SmallBall's own
   // side column (Bases, Player, highlights). Every club name opens its page in a new tab.
   const SBX_SITE = "https://slipnsliders.github.io/smallball-tools/", SBTC_DISCORD = "https://discord.gg/6GR4nPe9h", SUPPORT_URL = "https://paypal.me/slipnsliders";
+  const FORUMS = "https://smallball.discourse.group/";   // 🗣️ the SmallBall community forums
   const ROT = { lg: 0, ad: 0, hl: 0, wl: 0, wr: 0, hold: {} };   // where each carousel is; a ◀ ▶ tap holds that one still for 40 seconds
   const WING_PANES = {
     sc: () => `<div class="box grow" id="sbx-lg-sc">${lgScores()}</div>`,
@@ -5049,6 +5052,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         s: [T.stars, T.kinds, T.fmt === "double" ? "double elimination" : T.fmt === "single" ? "single elimination" : T.fmt].filter(Boolean).map(esc).join(" · ") + (T.prizes ? "<br>🎁 " + esc(String(T.prizes).slice(0, 110)) + (String(T.prizes).length > 110 ? "…" : "") : " · pays Brawl Bucks"),
         b: T.status === "live" ? "🗂️ Live bracket" : "🗂️ Tournament page", b2: T.status !== "live" && T.form ? ["✍️ Sign up", T.form] : ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-cfb", url: SBX_SITE + "playoff/", t: "🏈 THE SMALLBALL COLLEGE FOOTBALL PLAYOFF", l: "4-club squads play on real playoff game days. Real fans get first dibs on their school.", s: "Type <b>/fan</b> in the SBTC Discord to claim yours", b: "🏈 Preview", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
+    ads.push({ c: "ad-forum", url: FORUMS, t: "🗣️ THE SMALLBALL FORUMS", l: "A new home for the whole SmallBall community: strategy, training tips, club stories, trades of ideas and questions for the Commish.", s: "Brand new and getting off the ground · come say hi", b: "🗣️ Visit the forums", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     ads.push({ c: "ad-dc", url: SBTC_DISCORD, t: "💬 THE SBTC DISCORD", l: "Where SmallBall's tool club hangs out: the Hill, tournaments, the sportsbook and the CFB Playoff, all run by slash commands.", s: "<b>/join</b> the Hill · <b>/fan</b> your school · <b>/challenges</b> · <b>/bracket</b> · live game calls and Bell alerts", b: "💬 Join the server" });
     ads.push({ c: "ad-kit", url: SBX_SITE + "club-kit/", t: "🧰 TELL A FRIEND: THE CLUB KIT", l: "Club cards, squad colors, box scores, SmallCast and all of this, free.", s: "Chrome, phone and iPad editions", b: "🧰 Get the Club Kit", b2: ["💬 SBTC Discord", SBTC_DISCORD] });
     return ads;
@@ -8418,6 +8422,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try { localStorage.setItem(CLAN_OWN_KEY, JSON.stringify({ at: Date.now(), m })); } catch (_) {}
     return (CLAN_OWN = m);
   }
+  // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
+  function mountForumLink() {
+    const nav = document.getElementById("nav");
+    if (!nav || nav.querySelector("#sbx-forums")) return;
+    const a = document.createElement("a");
+    a.id = "sbx-forums"; a.href = FORUMS; a.target = "_blank"; a.rel = "noopener"; a.textContent = "🗣️ Forums";
+    a.title = "The SmallBall community forums: talk shop, ask questions, share your club (added by the Club Kit)"; a.style.cssText = "opacity:.6";
+    const after = nav.querySelector("#sbx-clanhq"), ex = nav.querySelector("#sbx-explorer");
+    if (after) after.after(a); else if (ex) nav.insertBefore(a, ex); else nav.appendChild(a);
+  }
   function mountClanLink() {
     const nav = document.getElementById("nav");
     if (!nav || nav.querySelector("#sbx-clanhq")) return;
@@ -11667,6 +11681,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("live")) safe(mountLive);
       safe(mountGamesCards);
       if (on("explorer")) safe(mountExplorer);
+      safe(mountForumLink);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);
