@@ -1,0 +1,42 @@
+{
+ "v": 1,
+ "season": "Season 484",
+ "season_id": 486,
+ "opened_at": "2026-11-21T02:22:56.064Z",
+ "closes_at": "2026-12-05T02:22:56.064Z",
+ "saved_at": "2026-12-04T00:16:11.333Z",
+ "closed": false,
+ "leagues": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "stars": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10
+ ],
+ "has_leaders": true,
+ "files": [
+  "season.json",
+  "standings.json",
+  "stars.json",
+  "leaders.json"
+ ],
+ "errors": []
+}
