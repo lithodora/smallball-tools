@@ -40,6 +40,10 @@ def build(target):
     else:
         bg.pop("service_worker", None); m.pop("minimum_chrome_version", None)
     m["action"]["default_title"] = "SmallBall Club Kit"
+    if len(m.get("description", "")) > 132:   # the Chrome Web Store refuses longer descriptions
+        sys.exit("build-store: manifest description is %d characters; the stores allow 132" % len(m["description"]))
+    if len(m.get("name", "")) > 75:
+        sys.exit("build-store: manifest name is longer than 75 characters")
     json.dump(m, open(mpath, "w", encoding="utf-8"), indent=2, ensure_ascii=False)
 
     bgjs = os.path.join(work, "alerts-bg.js")
