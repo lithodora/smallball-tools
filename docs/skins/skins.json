@@ -204,15 +204,6 @@
    "h": 600
   },
   {
-   "id": "park06-gateway-park",
-   "park": 6,
-   "name": "Gateway Park",
-   "by": "ISO",
-   "file": "park06-gateway-park.jpg",
-   "w": 800,
-   "h": 600
-  },
-  {
    "id": "park06-ksi",
    "park": 6,
    "name": "KSI",
