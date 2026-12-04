@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 4, 2026 (6) · Club Kit 1.110.2
 
 - 🖼 **Sharing logos:** 📤 Share now asks you to confirm the logo is one you made or have permission to use (no real teams' or brands' logos): tap once to see the rule, tap again to share. (Club Kit 1.110.2)
 - 🏟 **Skin Gallery:** Gateway Park was taken out (it was built on a photo of a real ballpark). If you already use it, your saved copy keeps working.
