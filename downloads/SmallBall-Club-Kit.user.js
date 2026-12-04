@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.109.0
+// @version      1.110.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.109.0";   // filled in by the build
+  const KIT_VERSION = "1.110.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -157,6 +157,7 @@ const SBX_MOBILE = true;
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
+    ["sbsn", "📺 SBSN live: a link in SmallBall's top menu that turns into a red LIVE button, and one pop-up, when the SmallBall Sports Network is live on Twitch"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
@@ -178,7 +179,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["clans", "mcast", "pog", "nohit", "stattrends", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2307,7 +2308,7 @@ const SBX_MOBILE = true;
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
-    ["extras", "📻 Extras", "Stadium skins and the radio.", ["skinbtn", "radio"]],
+    ["extras", "📻 Extras", "Stadium skins, the radio and SBSN.", ["skinbtn", "radio", "sbsn"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   const featAvail = (k) => !(TABLET && TABLET_OFF.includes(k)) && !(MOBILE && !MOBILE_KEEP.includes(k));
@@ -2471,6 +2472,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.110.0", d: "Dec 4", items: ["📺 <b>SBSN live:</b> when the SmallBall Sports Network is live on Twitch, a red 🔴 SBSN LIVE button shows in SmallBall's top menu and one pop-up tells you. Click either to watch. In the day before a show the menu shows its start time on your clock, with a link to the countdown. Switch it off under ⚙ Extras."] },
     { v: "1.109.0", d: "Dec 4", items: ["🐢 <b>Slow Pitch made obvious:</b> on the 🏆 tournament pages every Slow Pitch match card shows both games (each club starts one) and where each stands: to start, airing, or who won it. Your match card has a ▶ Start your game button and a line for their game, and a green banner says both clubs start a game every match."] },
     { v: "1.108.0", d: "Dec 1", items: ["🎯 The Asst. Trainer now follows SmallBall's own selected man by his player ID, not his name, so men named like 1. (L), even two with the same name, can be picked. A name like 3. (L) also shows in full instead of just (L)."] },
     { v: "1.107.1", d: "Dec 4", items: ["🗣️ <b>The SmallBall Forums:</b> a 🗣️ Forums link in SmallBall's top menu (next to 🛡️ Clan HQ) and a card in the kit's rotating ads, for the new community forums at smallball.discourse.group. They're just getting off the ground: come say hi."] },
@@ -8427,6 +8429,45 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try { localStorage.setItem(CLAN_OWN_KEY, JSON.stringify({ at: Date.now(), m })); } catch (_) {}
     return (CLAN_OWN = m);
   }
+  // 📺 SBSN (⚙ switch "sbsn"): the SmallBall Sports Network, the community's Twitch broadcast. Reads the website's
+  // small show file (docs/live/live.json: title, start, twitch, and optionally end and live true/false) every two
+  // minutes. A link in SmallBall's top menu shows the next show's start time (your clock) in the day before it,
+  // turns into a red LIVE button while the show is on, and one pop-up per show says it's live. A show runs from
+  // "start" for three hours unless "end" says otherwise; "live": true forces it on (an early start), false off.
+  // Only a link: nothing is embedded, and nothing on SmallBall changes.
+  const SBSN_PAGE = "https://slipnsliders.github.io/smallball-tools/live/", SBSN_SEEN = "sbx-sbsn-seen";
+  const SBSN = { d: null, at: 0, busy: false };
+  function sbsnState() {
+    const d = SBSN.d; if (!d || typeof d !== "object") return null;
+    const s = Date.parse(d.start || ""), now = Date.now(), ok = isFinite(s), e = Date.parse(d.end || "") || s + 3 * 3600e3;
+    if (d.live === true || (d.live !== false && ok && now >= s && now < e)) return { live: true, d, s: ok ? s : 0 };
+    if (ok && now < s && s - now < 24 * 3600e3) return { live: false, d, s };
+    return null;
+  }
+  function mountSbsn() {
+    if (Date.now() - SBSN.at > 120000 && !SBSN.busy) {
+      SBSN.busy = true;
+      liveGet("docs/live/live.json").then((d) => { if (d) SBSN.d = d; }).catch(() => {}).then(() => { SBSN.at = Date.now(); SBSN.busy = false; });
+    }
+    const nav = document.getElementById("nav"), st = sbsnState(); let a = document.getElementById("sbx-sbsn");
+    if (!st || !nav) { if (a) a.remove(); return; }
+    const tw = /^https:\/\/(www\.)?twitch\.tv\/\w+\/?$/.test(st.d.twitch || "") ? st.d.twitch : SBSN_PAGE;
+    const name = String(st.d.title || "").slice(0, 80);
+    const txt = st.live ? "🔴 SBSN LIVE" : "📺 SBSN " + new Date(st.s).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const href = st.live ? tw : SBSN_PAGE, sig = txt + "|" + href + "|" + name;
+    if (!a) { a = document.createElement("a"); a.id = "sbx-sbsn"; a.target = "_blank"; a.rel = "noopener"; }
+    if (a.parentNode !== nav) { const after = nav.querySelector("#sbx-forums") || nav.querySelector("#sbx-clanhq"), ex = nav.querySelector("#sbx-explorer"); if (after) after.after(a); else if (ex) nav.insertBefore(a, ex); else nav.appendChild(a); }
+    if (a.dataset.sig !== sig) {
+      a.dataset.sig = sig; a.textContent = txt; a.href = href;
+      a.title = st.live ? "SBSN is live on Twitch" + (name ? ": " + name : "") + ". Click to watch (added by the Club Kit)" : "The SmallBall Sports Network goes live at this time" + (name ? ": " + name : "") + ". Click for the countdown (added by the Club Kit)";
+      a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none" : "white-space:nowrap;opacity:.6";
+    }
+    if (st.live) {
+      const key = String(st.d.start || "live"); let seen = ""; try { seen = localStorage.getItem(SBSN_SEEN) || ""; } catch (_) {}
+      if (seen !== key) { try { localStorage.setItem(SBSN_SEEN, key); } catch (_) {} toast({ ico: "📺", title: "SBSN is live" + (name ? ": " + name : ""), text: "The SmallBall Sports Network is on the air on Twitch. Click to watch.", url: tw, hot: true }); }
+    }
+  }
+  setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
   // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
   function mountForumLink() {
     const nav = document.getElementById("nav");
@@ -11706,6 +11747,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(mountGamesCards);
       if (on("explorer")) safe(mountExplorer);
       safe(mountForumLink);
+      if (on("sbsn")) safe(mountSbsn);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);
