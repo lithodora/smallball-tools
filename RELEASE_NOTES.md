@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 📺 **SBSN countdown page (website):** a "next broadcast" page with a live countdown for sharing in Discord, at /live/.
 
 - Clan pages: all-time rosters can carry a note and roles; The Usual Suspects' roster apologizes to Mo and lists him first as Co-founder.
 - Clan pages: Mo, a co-founder of The Usual Suspects, is now on its all-time roster.
