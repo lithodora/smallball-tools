@@ -9,7 +9,7 @@
   document.documentElement.dataset.sbxAudioUi = "1";          // tells kit.js to draw the section
 
   const KEY = "sbx-audio";
-  const DEF = { mode: "original", game: 100, crowd: 15, duck: true, diagOn: false, diag: {} };
+  const DEF = { mode: "original", game: 100, crowd: 15, duck: true, mute: false, diagOn: false, diag: {} };
   // 🔬 Crowd diagnostics, for developers: one level per kind of crowd sound, to judge them by ear. Hidden from
   // players; shown (and obeyed by game-audio.js) only with localStorage "sbx-audio-dev" = "1" on play.smallball.com.
   const DEV = (() => { try { return localStorage.getItem("sbx-audio-dev") === "1"; } catch (_) { return false; } })();
@@ -69,6 +69,7 @@
     const custom = A.mode === "custom";
     const slider = (k, label, note) => `<div class="s-row${custom ? "" : " off"}"><b class="rl">${label}</b><input type="range" min="0" max="100" step="1" value="${A[k]}" data-a="${k}" aria-label="${label}"><span class="pc" data-p="${k}">${A[k]}%</span>${note ? `<span class="muted">${note}</span>` : ""}</div>`;
     h.innerHTML =
+      `<div class="s-row"><b class="rl">🔇 Mute</b><label><input type="checkbox" data-a="mute"${A.mute ? " checked" : ""}> Mute SmallBall's game sound (bat, crowd, organ). SmallBall Radio keeps talking. Also on the game player: the 🔊 Sound button by S · M · L · XL and in the SmallCast toolbar.</label></div>` +
       `<div class="s-row"><b class="rl">Game sound</b><span class="seg"><button type="button" data-m="original" class="${custom ? "" : "on"}">Original</button><button type="button" data-m="custom" class="${custom ? "on" : ""}">Custom mix</button></span><span class="muted">Original leaves the game's sound alone. Custom mix uses the settings below.</span></div>` +
       slider("game", "🔊 Game volume", "") +
       slider("crowd", "🌬️ Crowd ambience", "The crowd's steady background, murmur, and cheers and groans. The bat, mitt, umpire, organ, chants, claps, whistles, boos and the stadium's echo stay as they are.") +
@@ -79,6 +80,7 @@
     h.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => { A.mode = b.dataset.m; save(); paint(); }));
     h.querySelectorAll("input[type=range][data-a]").forEach((r) => (r.oninput = () => { A[r.dataset.a] = +r.value; const p = h.querySelector(`[data-p="${r.dataset.a}"]`); if (p) p.textContent = r.value + "%"; save(); }));
     const d = h.querySelector('input[type=checkbox][data-a="duck"]'); if (d) d.onchange = () => { A.duck = d.checked; save(); };
+    const mu = h.querySelector('input[type=checkbox][data-a="mute"]'); if (mu) mu.onchange = () => { A.mute = mu.checked; save(); };
     const dOn = h.querySelector('input[type=checkbox][data-diag-on]'); if (dOn) dOn.onchange = () => { A.diagOn = dOn.checked; save(); paint(); };
     h.querySelectorAll("input[type=range][data-d]").forEach((r) => (r.oninput = () => { setD(r.dataset.d, +r.value); const p = h.querySelector(`[data-dp="${r.dataset.d}"]`); if (p) p.textContent = r.value + "%"; save(); }));
     h.querySelectorAll("[data-solo]").forEach((b) => (b.onclick = () => {
@@ -86,7 +88,7 @@
     }));
     const dAll = h.querySelector('[data-act="diag-all"]'); if (dAll) dAll.onclick = () => { A.diag = {}; save(); paint(); };
     const det = h.querySelector("details[data-diag]"); if (det) det.ontoggle = () => { diagOpen = det.open; };
-    h.querySelector('[data-act="reset"]').onclick = () => { A = Object.assign({}, DEF, { mode: A.mode }); save(); paint(); };
+    h.querySelector('[data-act="reset"]').onclick = () => { A = Object.assign({}, DEF, { mode: A.mode, mute: A.mute }); save(); paint(); };
   }
   let diagOpen = false;
   const setD = (k, v) => { A.diag = Object.assign({}, A.diag, { [k]: pct(v) }); };

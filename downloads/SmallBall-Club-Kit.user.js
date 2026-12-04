@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.104.3
+// @version      1.104.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.104.3";   // filled in by the build
+  const KIT_VERSION = "1.104.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2471,6 +2471,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.104.4", d: "Dec 3", items: ["🔇 <b>Mute the game:</b> a 🔊 Sound button by S · M · L · XL under the field, and in the SmallCast toolbar, mutes SmallBall's own game sound (bat, crowd, organ) at once. SmallBall Radio keeps talking. It stays muted from game to game until you click again; also in ⚙ → 🔊 SmallBall Audio."], mob: [] },
     { v: "1.104.3", d: "Dec 3", items: ["🆔 <b>Game ID, click to copy:</b> every SmallCast layout shows the game's number (🆔 10704), and the game list on club pages shows it as a chip by each game. Click either to copy it for Discord, a challenge or a bug report."], mob: ["🆔 Game ID in the mini SmallCast: tap it to copy the game's number."] },
     { v: "1.104.2", d: "Dec 3", items: ["⬆️ The kit's first self-update now saves the whole kit into Downloads/SmallBall-Club-Kit, so that folder always loads on its own (before, it only got the changed files, and Chrome couldn't load it if it wasn't complete). The Club Kit needs Chrome 121 or newer, and older Chrome now says so."], mob: [] },
     { v: "1.104.1", d: "Dec 3", items: ["📻 The radio booth now says a player's name without a number in front or a note in brackets at the end, so \"5 Jeremy Daniels (L)\" is just Jeremy Daniels (it used to say \"L\")."], mob: [] },
@@ -4188,6 +4189,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash .wtools .wsz{display:flex;gap:2px;padding:2px;border-radius:9px;background:#111a2e;box-shadow:inset 0 0 0 1px #1e293b}
 .sbx-dash .wtools .wsz button{flex:1;padding:5px 0;border-radius:7px;background:none;box-shadow:none;font:800 11px/1 system-ui,sans-serif}
 .sbx-dash .wtools .wsz button.on{background:#dc2626;color:#fff}
+.sbx-dash .wtools .wsz.wmute button{padding:5px 8px;white-space:nowrap}
+#sbx-mute-grp button.on{background:#dc2626 !important;color:#fff !important}
 .sbx-dash .wtools.ico .wsz{grid-column:span 2}
 .sbx-dash .wtools.ico{grid-template-columns:repeat(7,1fr)}.sbx-dash .wtools.ico button span{display:none}.sbx-dash .wtools.ico button{padding:7px 0}
 .sbx-dash .wtools button:hover{background:#1e293b}.sbx-dash .wtools button i{font-style:normal}.sbx-dash .wtools button.on{background:linear-gradient(135deg,#991b1b,#ef4444)}.sbx-dash .wtools button.gold{background:#facc15;color:#1b1300;box-shadow:none}
@@ -4639,12 +4642,37 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return (radioOn ? `<div class="wvol" id="sbx-wvol"><span class="wv-l">📻</span><button type="button" data-wvol="mute" class="wv-m" title="Mute or unmute the announcers"></button><button type="button" data-wvol="-" title="Quieter">−</button><input type="range" min="0" max="100" step="5" data-wvol="set" aria-label="Announcer volume"><button type="button" data-wvol="+" title="Louder">+</button><b class="wv-p"></b></div>` : "") +
       `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${wingSize()}</div>`;
   }
+  // 🔇 Mute SmallBall's own game sound (bat, crowd, organ…) with one click; SmallBall Radio keeps talking. The
+  // setting is the 🔊 SmallBall Audio one ("sbx-audio" on this site), so it stays muted from game to game until
+  // you click again. game-audio.js (in the page) does the muting. Computer only: phones and iPads don't have it.
+  const MUTE_OK = !MOBILE && !TABLET;
+  const muteRead = () => { try { return !!(JSON.parse(localStorage.getItem("sbx-audio") || "{}") || {}).mute; } catch (_) { return false; } };
+  function muteSet(on) {
+    let a = {}; try { a = JSON.parse(localStorage.getItem("sbx-audio") || "{}") || {}; } catch (_) {}
+    a.mute = !!on;
+    try { localStorage.setItem("sbx-audio", JSON.stringify(a)); } catch (_) {}
+    try { document.dispatchEvent(new CustomEvent("sbx-audio-set", { detail: JSON.stringify(Object.assign({ mode: "original", game: 100, crowd: 15, duck: true, diagOn: false, diag: {} }, a)) })); } catch (_) {}
+    mountMute(); if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} }
+  }
+  const muteBtn = (cls) => { const m = muteRead(); return `<button type="button" class="${cls || ""}${m ? " on" : ""}" data-sbxmute title="${m ? "SmallBall's game sound is muted (the Radio still talks). Click to hear it again." : "Mute SmallBall's game sound: the bat, crowd and organ. SmallBall Radio keeps talking."}" aria-pressed="${m}">${m ? "🔇 Muted" : "🔊 Sound"}</button>`; };
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-sbxmute]"); if (!b || !MUTE_OK) return; e.preventDefault(); e.stopPropagation(); muteSet(!muteRead()); }, true);
+  // next to the player's own size buttons, under the field
+  function mountMute() {
+    let g = document.getElementById("sbx-mute-grp");
+    const sizeGrp = MUTE_OK && /^\/training/.test(location.pathname) && /[?&]watch=\d/.test(location.search) ? document.querySelector('.stage-wrap .sc-grp [data-size]')?.closest(".sc-grp") : null;
+    if (!sizeGrp) { g?.remove(); return; }
+    if (!g) { g = document.createElement("div"); g.id = "sbx-mute-grp"; g.className = "sc-grp"; }
+    if (g.previousElementSibling !== sizeGrp) sizeGrp.after(g);
+    const h = muteBtn(""); if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; }
+  }
+  if (MUTE_OK) { setInterval(mountMute, 1000); window.addEventListener("storage", (e) => { if (e.key === "sbx-audio") { mountMute(); if (CAST) CAST.sig = ""; } }); }
   function wingSize() {
     const sz = [...document.querySelectorAll(".stage-wrap [data-size]")].filter((x) => x.offsetWidth);
     const sp = [...document.querySelectorAll(".stage-wrap [data-speed]")].filter((x) => x.offsetWidth);
     const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>` : "";
-    if (!sz.length) return spd;
-    return spd + `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
+    const mu = MUTE_OK ? `<div class="wsz wmute" title="Game sound">${muteBtn("")}</div>` : "";
+    if (!sz.length) return spd + mu;
+    return spd + mu + `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
   }
   // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
   // enough to fill the width instead, so it has no blur at the sides)
