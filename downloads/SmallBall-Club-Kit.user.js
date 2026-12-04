@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.110.1
+// @version      1.110.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.110.1";   // filled in by the build
+  const KIT_VERSION = "1.110.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2472,6 +2472,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.110.2", d: "Dec 4", items: ["🖼 Sharing a club logo now asks you to confirm it's one you made or have permission to use (no real teams' or brands' logos). Tap 📤 Share once to see the rule, tap again to share."] },
     { v: "1.110.1", d: "Dec 4", items: ["🏪 Getting ready for the Chrome Web Store, Edge Add-ons and Firefox Add-ons. Store installs are kept up to date by your browser, so the toolbar pop-up just says so there. Nothing changes for the download edition."], mob: [] },
     { v: "1.110.0", d: "Dec 4", items: ["📺 <b>SBSN live:</b> when the SmallBall Sports Network is live on Twitch, a red 🔴 SBSN LIVE button shows in SmallBall's top menu and one pop-up tells you. Click either to watch. In the day before a show the menu shows its start time on your clock, with a link to the countdown. Switch it off under ⚙ Extras."] },
     { v: "1.109.0", d: "Dec 4", items: ["🐢 <b>Slow Pitch made obvious:</b> on the 🏆 tournament pages every Slow Pitch match card shows both games (each club starts one) and where each stands: to start, airing, or who won it. Your match card has a ▶ Start your game button and a line for their game, and a green banner says both clubs start a game every match."] },
@@ -8615,7 +8616,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let step, body, btn = null;
     if (!here || !ctl) { step = 0; body = "Open <b>" + esc(clubName(id)) + "</b>'s page to start."; }
     else if (!LOGOS[id]) { step = 1; btn = ctl.querySelector('[data-act="set"]'); body = "Tap <b>Add logo</b> (it's glowing) and pick a picture (on iPhone: <b>Photo Library</b>). <div class=\"lw-tip\">📐 <b>Best:</b> a square picture, 256×256 or bigger (512×512 is great), PNG with a see-through or plain white background, the logo filling the frame. Wide pictures still work; the kit fits it in a square and clears a white background for you.</div>"; }
-    else if (!shared) { step = 2; btn = ctl.querySelector('[data-act="share"]'); body = "Looks great! Now tap <b>📤 Share with everyone</b> so every Club Kit user sees it. (A mod can take down anything that isn't a logo.)"; }
+    else if (!shared) { step = 2; btn = ctl.querySelector('[data-act="share"]'); body = "Looks great! Now tap <b>📤 Share with everyone</b> so every Club Kit user sees it. Only share a logo you made or have permission to use: no real teams' or brands' logos. (A mod can take down anything that breaks that.)"; }
     else { step = 3; body = "🎉 <b>Shared!</b> Everyone with the Club Kit sees it within the hour. Thanks for helping fill in the logo book."; }
     if (btn) { btn.classList.add("sbx-lw-glow"); if (!btn.dataset.lwSeen) { btn.dataset.lwSeen = "1"; btn.scrollIntoView({ block: "center", behavior: "smooth" }); } }
     const more = needLogo().filter((x) => x !== id).length;
@@ -9078,7 +9079,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ctl = document.createElement("span");
       ctl.id = "sbx-logo-ctl";
       ctl.dataset.club = ctlKey;
-      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger), make one in 🎨 Logo maker, or tap ⚡ Quick logo.</span>'}<details class="sbx-ltips"><summary>💡 What makes a good logo</summary><ul><li><b>Square</b>, 256×256 or bigger (512 is great). PNG.</li><li><b>See-through or plain white background</b>; the kit clears white for you.</li><li><b>One bold shape</b> that fills the frame: a mascot, an emblem or 1 to 3 letters.</li><li><b>2 or 3 colors</b>, ideally your team colors, with strong contrast.</li><li><b>Few or no small words.</b> It shows as small as a letter next to club names, so test it squinting.</li><li>Your own art, or art you have the rights to: no pro team logos.</li></ul><button type="button" data-act="aiprompt">📋 Copy a ChatGPT prompt for this club</button><textarea class="sbx-aiprompt" readonly hidden></textarea></details>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
+      ctl.innerHTML = `<button type="button" data-act="set">${LOGOS[id] ? "Change logo" : "Add logo"}</button><button type="button" data-act="maker" title="Make a logo: shapes, colors, emblems, lettering">🎨 Logo maker</button>${LOGOS[id] ? "" : '<button type="button" data-act="stock" title="Ready-made badges in your colors with your initials">⚡ Quick logo</button><span class="sbx-lhint">🖼️ Your club\'s logo shows everywhere: upload one (square, 256px or bigger), make one in 🎨 Logo maker, or tap ⚡ Quick logo.</span>'}<details class="sbx-ltips"><summary>💡 What makes a good logo</summary><ul><li><b>Square</b>, 256×256 or bigger (512 is great). PNG.</li><li><b>See-through or plain white background</b>; the kit clears white for you.</li><li><b>One bold shape</b> that fills the frame: a mascot, an emblem or 1 to 3 letters.</li><li><b>2 or 3 colors</b>, ideally your team colors, with strong contrast.</li><li><b>Few or no small words.</b> It shows as small as a letter next to club names, so test it squinting.</li><li>Your own art, or art you have the rights to: no pro team logos.</li></ul><button type="button" data-act="aiprompt">📋 Copy a ChatGPT prompt for this club</button><textarea class="sbx-aiprompt" readonly hidden></textarea></details>${LOGOS[id] ? '<button type="button" data-act="del">Remove</button>' : ""}${LOGOS[id] && on("logoshare") ? `<button type="button" data-act="share" class="${shareState(id) === "shared" ? "" : "sbx-share-cta"}" title="Every Club Kit user sees it next to your club's name. Only share a logo you made or have permission to use (no real teams' or brands' logos).">${{ shared: "✅ Shared", wait: "📤 Share again" }[shareState(id)] || "📤 Share with everyone"}</button>${shareState(id) === "shared" ? "" : '<span class="sbx-lhint sbx-share-hint">👀 Only you see this logo so far. Tap <b>📤 Share with everyone</b> and every Club Kit player sees it next to your club.</span>'}` : ""}`;
       h1.insertAdjacentElement("afterend", ctl);
       if (!MOBILE) {   // 🖥 computer: the logo tools fold into one small "🖼️ Logo ▾" menu (a pending Share stays out front)
         const pnl = document.createElement("div"); pnl.className = "sbx-lmenu-p";
@@ -9119,6 +9120,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const shr = ctl.querySelector('[data-act="share"]');
       if (shr) shr.onclick = async () => {
         if (shareState(id) === "shared") { shr.textContent = "✅ Everyone sees this logo"; return; }
+        // First tap: the rule (no real teams' or brands' logos unless you have permission). Second tap within 15 s shares.
+        if (!shr.dataset.okd || Date.now() - Number(shr.dataset.okd) > 15000) {
+          shr.dataset.okd = String(Date.now()); shr.textContent = "✋ Only a logo you made or have permission to use · tap again to share";
+          setTimeout(() => { if (shr.dataset.okd && Date.now() - Number(shr.dataset.okd) >= 15000 && /tap again/.test(shr.textContent)) { delete shr.dataset.okd; shr.textContent = "📤 Share with everyone"; } }, 15100);
+          return;
+        }
+        delete shr.dataset.okd;
         shr.disabled = true; shr.textContent = "Sending…";
         try { await shareLogo(id, h1.textContent.trim()); shr.textContent = "✅ Shared! Others see it within the hour"; ctl.dataset.club = ""; }
         catch (e) { shr.disabled = false; shr.textContent = "⚠️ " + e.message; }
