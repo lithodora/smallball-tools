@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Write for the booth · SmallBall Radio</title>
+<meta property="og:title" content="🎙️ Write for the booth">
+<meta property="og:description" content="Pitch a line, a bit or a story for Mack and Dewey on SmallBall Radio and SBSN. Good ones go on the air, and get a shout-out.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎙️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #16284a 0%, #0E1B33 70%); color: #F4EBD9; font: 500 17px/1.5 Oswald, 'Arial Narrow', system-ui, sans-serif; }
+  .bar { display: flex; align-items: stretch; background: #0E1B33; border-bottom: 5px solid #C8102E; font: 400 28px/1 'Bebas Neue', Impact, sans-serif; }
+  .bar span { display: flex; align-items: center; padding: 12px 18px; }
+  .bar .net { background: #C8102E; letter-spacing: .12em; }
+  .bar .what { letter-spacing: .06em; font-size: 21px; }
+  main { max-width: 760px; margin: 0 auto; padding: 26px 16px 60px; }
+  h1 { margin: 0 0 6px; font: 400 clamp(40px, 8vw, 72px)/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .02em; }
+  h2 { margin: 28px 0 8px; font: 400 26px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .08em; color: #ff8a8a; }
+  p { margin: 8px 0; color: #d9cfbb; }
+  .card { margin-top: 18px; padding: 18px; background: #141c31; border: 2px solid #2b3654; border-top: 5px solid #C8102E; border-radius: 14px; }
+  label { display: block; margin: 14px 0 5px; font-weight: 600; letter-spacing: .04em; }
+  label small { font-weight: 500; color: #b9c2d6; }
+  select, input, textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 2px solid #475569; background: #0E1B33; color: #F4EBD9; font: 500 17px/1.4 Oswald, 'Arial Narrow', system-ui, sans-serif; }
+  textarea { min-height: 110px; resize: vertical; }
+  select:focus, input:focus, textarea:focus { outline: 3px solid #fde68a; outline-offset: 1px; }
+  .hint { font-size: 15px; color: #b9c2d6; margin: 5px 0 0; }
+  .warn { color: #fde68a; }
+  pre { margin: 12px 0 0; padding: 14px; background: #0b1220; border: 2px dashed #475569; border-radius: 10px; white-space: pre-wrap; overflow-wrap: anywhere; font: 500 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #eef2fb; }
+  button { margin-top: 12px; padding: 12px 22px; border: 0; border-radius: 999px; background: #fde68a; color: #1a1300; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .08em; cursor: pointer; }
+  button:disabled { opacity: .45; cursor: default; }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  ul { margin: 8px 0; padding-left: 22px; color: #d9cfbb; } li { margin: 5px 0; }
+  code { background: #0b1220; border-radius: 5px; padding: 1px 6px; color: #fde68a; }
+  a { color: #fde68a; }
+</style>
+</head>
+<body>
+<div class="bar"><span class="net">SBSN</span><span class="what">Write for the booth</span></div>
+<main>
+  <h1>🎙️ Write for the booth</h1>
+  <p>Mack and Dewey call every game on SmallBall Radio and on SBSN, and they always need fresh material. Pitch a line, a bit or a story here. Lithodora, who runs the Radio, picks the ones that go on the air.</p>
+
+  <div class="card">
+    <label for="kind">What kind of line is it?</label>
+    <select id="kind">
+      <option value="Reaction to a play|reactions.js">A reaction to a play</option>
+      <option value="Play call|pbp.js">A play call (Mack describing what happened)</option>
+      <option value="Baseball smarts|analysis.js">Baseball smarts (Dewey explaining the game)</option>
+      <option value="Banter|banter.js">Banter between Mack and Dewey</option>
+      <option value="Comedy bit|comedy.js">A comedy bit</option>
+      <option value="Fits a situation or a ballpark|situational.js">Something for one situation or ballpark</option>
+      <option value="Guest line|guests.js">A line for a guest (Chet, Brock or Gary)</option>
+      <option value="Around the League|network.js">Around the League (scores and news from other games)</option>
+      <option value="Story or trivia (for Slip)|stories / trivia / lore">A true SmallBall story or trivia question</option>
+    </select>
+
+    <label for="who">Who says it?</label>
+    <select id="who">
+      <option>Dewey (color commentary)</option>
+      <option>Mack (play-by-play)</option>
+      <option>Mack and Dewey, back and forth</option>
+      <option>Chet Lambert (answers like a quiz show)</option>
+      <option>Brock Callahan (makes it about himself)</option>
+      <option>Gary Plainfield (states the obvious)</option>
+    </select>
+
+    <label for="when">When does it fit?</label>
+    <select id="when">
+      <option>Any time</option>
+      <option>After a home run</option>
+      <option>After a strikeout</option>
+      <option>After a double play</option>
+      <option>After an error</option>
+      <option>Bases loaded</option>
+      <option>Tie game</option>
+      <option>The lead just changed</option>
+      <option>A blowout</option>
+      <option>A scoreless game</option>
+      <option>Extra innings</option>
+      <option>Between innings</option>
+      <option>At one ballpark (say which in the line box)</option>
+      <option>Something else (say when in the line box)</option>
+    </select>
+
+    <label for="line">The line <small>(for a back-and-forth, one line per row, starting with <code>Mack:</code> or <code>Dewey:</code>)</small></label>
+    <textarea id="line" maxlength="900" placeholder="Dewey: That ball had a family."></textarea>
+    <p class="hint" id="count">Keep each line to a sentence or two. It has to sound right out loud.</p>
+
+    <label for="by">Your name <small>(how you want to be credited)</small></label>
+    <input id="by" maxlength="40" autocomplete="off" placeholder="Your SmallBall or Discord name">
+
+    <h2>Your pitch</h2>
+    <p>Copy this and paste it in the <b>booth-writers</b> channel on the SBTC Discord.</p>
+    <pre id="out" aria-live="polite">Write a line and it shows up here, ready to copy.</pre>
+    <button type="button" id="copy" disabled>Copy my pitch</button>
+    <p class="hint" id="done" hidden>Copied. Paste it in the booth-writers channel. Thanks for writing!</p>
+  </div>
+
+  <h2>What makes a good line</h2>
+  <ul>
+    <li><b>Short.</b> One or two sentences. Say it out loud first.</li>
+    <li><b>Only what the game shows.</b> The booth knows the score, the inning, the count, the outs, who is on base and where the ball went. It does not know pitch types, so no "nasty slider".</li>
+    <li><b>Write <code>{n}</code> for the batter's name</b> and the booth fills it in: "<code>{n}</code> got all of that one."</li>
+    <li><b>True if it's about SmallBall.</b> One pitcher throws the whole game here, for example. If you're not sure, leave it out.</li>
+    <li><b>Clean and friendly.</b> No real people, no digs at a player or a club owner, no spoilers.</li>
+    <li><b>Stories and trivia</b> must be true. Tell us where it comes from (an old forum post, Home Plate News, your own club's history).</li>
+  </ul>
+  <p>Not every line makes it, and a line may be trimmed to fit the booth. If yours airs, you get a shout-out in the Discord.</p>
+  <p><a href="../">SmallBall ToolKits home</a> · <a href="../live/">SBSN: next broadcast</a></p>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const out = $("out"), copy = $("copy"), done = $("done");
+  function build() {
+    const [kind, file] = $("kind").value.split("|"), line = $("line").value.replace(/\r/g, "").replace(/\n{3,}/g, "\n\n").trim(), by = $("by").value.replace(/\s+/g, " ").trim();
+    const longest = line.split("\n").reduce((m, x) => Math.max(m, x.length), 0);
+    $("count").textContent = longest > 170 ? "That line is long (" + longest + " letters). Lines over about 170 usually get trimmed." : "Keep each line to a sentence or two. It has to sound right out loud.";
+    $("count").classList.toggle("warn", longest > 170);
+    done.hidden = true;
+    if (!line) { out.textContent = "Write a line and it shows up here, ready to copy."; copy.disabled = true; return; }
+    out.textContent = "🎙️ Booth pitch (for Lithodora)\nKind: " + kind + " [" + file + "]\nWho: " + $("who").value + "\nWhen: " + $("when").value + "\nBy: " + (by || "(no name)") + "\n---\n" + line;
+    copy.disabled = false;
+  }
+  for (const id of ["kind", "who", "when", "line", "by"]) $(id).addEventListener("input", build);
+  copy.addEventListener("click", async () => {
+    const text = out.textContent;
+    try { await navigator.clipboard.writeText(text); }
+    catch (_) { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand("copy"); } catch (e) {} }
+    done.hidden = false;
+  });
+  build();
+</script>
+</body>
+</html>

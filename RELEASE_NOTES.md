@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🎙️ **Write for the booth (website):** a page where anyone can pitch a line, a bit or a story for Mack and Dewey. It builds a tidy pitch to paste in the Discord for Lithodora. At /booth/.
 - 📺 **SBSN countdown page (website):** a "next broadcast" page with a live countdown for sharing in Discord, at /live/.
 
 - Clan pages: all-time rosters can carry a note and roles; The Usual Suspects' roster apologizes to Mo and lists him first as Co-founder.
