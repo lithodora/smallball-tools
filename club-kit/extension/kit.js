@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.106.0";   // filled in by the build
+  const KIT_VERSION = "1.107.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2354,6 +2354,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.107.0", d: "Dec 1", items: ["🎯 Fixed for good: when men's names differ only by a number (1 and 11), the Asst. Trainer now keeps the man you clicked selected instead of jumping to the other one."] },
     { v: "1.106.0", d: "Dec 1", items: ["🎯 Fixed: picking a man from the Asst. Trainer's lists could pick the wrong one when names start the same (click 1, get 11). An exact name always wins now."] },
     { v: "1.105.0", d: "Dec 1", items: ["📊 The <b>Skill board</b> is back in plain sight in the 📜 Training log (it was tucked away at the bottom). Under it, the new 🏭 <b>Loss Factory</b> shows where your men are losing skill to SmallBall's forgetting: 📉 Losses, 📈 Gains or ↕ Both, over 24 hours, 3 days or 7 days, man by man and for the whole club."] },
     { v: "1.104.5", d: "Dec 1", items: ["↕ The <b>sort</b> button on the Trainer Board and dock now opens the kit's own menu, so it stays open while the board refreshes."] },
@@ -5043,7 +5044,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const atKey = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
   function atFindMan(name) {
     const boxes = atScan(null, 6), want = atKey(name);
-    const k = Object.keys(boxes).find((x) => x === want) || Object.keys(boxes).find((x) => x.startsWith(want) || want.startsWith(x));
+    const part = Object.keys(boxes).filter((x) => x.startsWith(want) || want.startsWith(x));
+    const k = Object.keys(boxes).find((x) => x === want) || (part.length === 1 ? part[0] : null);
     const b = k && boxes[k]; if (!b) return null;
     return { x: (b.l + b.r) / 2, y: (b.t + b.b) / 2, feet: { x: (b.l + b.r) / 2, y: b.b }, box: b };   // grab him by the middle; his feet are where he stands
   }
@@ -5168,6 +5170,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     } finally { AT.sending = false; setTimeout(atRedraw, 600); }
   }
   async function atSelectInTrainer(name, from, pid) {
+    AT.pickPid = pid != null ? String(pid) : ""; AT.pickName = String(name || "");
     const out = await atAsk({ sbxAt: "focus", name, pid });
     if (out && out.ok) { if (from) { from.classList.add("tapped"); setTimeout(() => from.classList.remove("tapped"), 700); } return; }
     if (out && /Couldn't find|Let go/.test(out.msg || "")) { atToast(out.msg); return; }
@@ -5760,9 +5763,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       // SmallBall turns the card on with its "on" class (the card can sit in a panel the trainer keeps out of view).
       // On the trainer the man you click shows on the stadium scoreboard's player card (.sb-card); in the game
       // player it's SmallBall's Player card (#player). Either one names him.
+      const full = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
       const key = (t) => String(t || "").replace(/^\s*#?\d+\s+/, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
       const nm = key(heldSel); if (!nm) return null;
-      return roster.find((p) => key(p.name) === nm) || roster.find((p) => key(p.name) && (key(p.name).startsWith(nm) || nm.startsWith(key(p.name)))) || null;
+      const whole = roster.filter((p) => full(p.name) === full(heldSel)); if (whole.length === 1) return whole[0];
+      const ex = roster.filter((p) => key(p.name) === nm), picked = AT.pickPid && roster.find((p) => String(p.player_id) === AT.pickPid);
+      if (picked && (ex.includes(picked) || full(picked.name) === full(heldSel) || key(picked.name) === nm)) return picked;
+      if (ex.length) return ex[0];
+      const part = roster.filter((p) => key(p.name) && (key(p.name).startsWith(nm) || nm.startsWith(key(p.name))));
+      return part.length === 1 ? part[0] : null;
     })();
     const selRaw = heldSel, selOn = true;
     const srt = atSort(), order = atOrder(roster, srt);

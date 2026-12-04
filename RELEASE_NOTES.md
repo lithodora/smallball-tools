@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.106.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.106.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.106.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.107.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.107.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.107.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -30,6 +30,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (70) · Club Kit 1.107.0
+- 🎯 **Picking the right man, part 2:** when names differ only by a number (1 and 11), the Asst. Trainer now keeps the man you clicked instead of jumping to the other. (Club Kit 1.107.0)
 
 ## December 1, 2026 (69) · Club Kit 1.106.0
 - 🎯 **Fixed: picking the wrong man.** Clicking a man in the Asst. Trainer's lists could pick another man whose name starts the same way (click 1, get 11). An exact name always wins now. (Club Kit 1.106.0)
