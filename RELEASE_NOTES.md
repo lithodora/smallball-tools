@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.104.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.104.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.104.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.104.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.104.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.104.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+
+## December 3, 2026 (2) · Club Kit 1.104.2
+- ⬆️ **Self-update fills the whole folder:** the kit's first self-update now saves every file into Downloads/SmallBall-Club-Kit, not just the changed ones, so that folder always loads on its own. The Club Kit needs Chrome 121 or newer, and an older Chrome now says so instead of a manifest error. (Club Kit 1.104.2)
 
 ## December 3, 2026 · Club Kit 1.104.1
 - 📻 **Radio names:** the booth leaves out a number in front of a player's name and anything in brackets after it, so "5 Jeremy Daniels (L)" is called Jeremy Daniels, not "L". (Club Kit 1.104.1)

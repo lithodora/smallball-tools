@@ -53,7 +53,7 @@
   let busy = false;
   async function check(manual) {
     if (busy) return { ok: false, error: "Already checking." };
-    const s = await st(["sbxAutoUpd", "sbxUpdProblem"]), now = chrome.runtime.getManifest().version;
+    const s = await st(["sbxAutoUpd", "sbxUpdProblem", "sbxUpdFull"]), now = chrome.runtime.getManifest().version;
     if (!manual && s.sbxAutoUpd === false) return { ok: true, off: true };
     if (!manual && s.sbxUpdProblem) return { ok: false, error: s.sbxUpdProblem };   // wait for you to fix the folder first
     busy = true;
@@ -63,8 +63,11 @@
       const d = cmp(list.version, now);
       if (!(d > 0 || (d < 0 && list.pin))) { await set({ sbxUpdStatus: d < 0 ? "You're ahead of the release (" + now + ")." : "Up to date (" + now + ")." }); return { ok: true, updated: false }; }
       await set({ sbxUpdStatus: "Updating to " + list.version + "…" });
+      // The first update saves every file, not just the changed ones: if the kit runs from another folder (a git
+      // checkout, or a zip unpacked as "SmallBall-Club-Kit (2)"), Downloads/SmallBall-Club-Kit would otherwise be
+      // left half-filled (no icons, …) and Chrome refuses to load it. After that, only the changed files.
       const todo = [];
-      for (const f of list.files) if ((await ownSha(f.p)) !== f.h) todo.push(f);
+      for (const f of list.files) if (!s.sbxUpdFull || (await ownSha(f.p)) !== f.h) todo.push(f);
       const got = [];
       for (const f of todo) {
         const b = await get(SRC + f.p.split("/").map(encodeURIComponent).join("/"), true);
@@ -72,7 +75,7 @@
         got.push([f.p, b]);
       }
       await quiet(async () => { for (const [p, b] of got) await save(b, p); });
-      await set({ sbxUpdFrom: now, sbxUpdTo: list.version, sbxUpdAt: Date.now(), sbxUpdStatus: "Updated to " + list.version + " (" + got.length + " file" + (got.length === 1 ? "" : "s") + ") ✓" });
+      await set({ sbxUpdFull: true, sbxUpdFrom: now, sbxUpdTo: list.version, sbxUpdAt: Date.now(), sbxUpdStatus: "Updated to " + list.version + " (" + got.length + " file" + (got.length === 1 ? "" : "s") + ") ✓" });
       setTimeout(() => chrome.runtime.reload(), 500);
       return { ok: true, updated: true, version: list.version };
     } catch (e) {
@@ -85,7 +88,7 @@
   chrome.runtime.onInstalled.addListener(async () => {
     const s = await st(["sbxUpdTo", "sbxUpdAt"]), now = chrome.runtime.getManifest().version;
     if (s.sbxUpdTo && Date.now() - (s.sbxUpdAt || 0) < 120000 && s.sbxUpdTo !== now) {
-      await set({ sbxUpdTo: "", sbxUpdProblem: "The new version was saved to Downloads/" + FOLDER + ", but your kit runs from a different folder. Load that folder instead (chrome://extensions → remove this copy → Load unpacked), then press Update now.", sbxUpdStatus: "⚠️ Your kit runs from a different folder." });
+      await set({ sbxUpdTo: "", sbxUpdFull: false, sbxUpdProblem: "The new version was saved to Downloads/" + FOLDER + ", but your kit runs from a different folder. Load that folder instead (chrome://extensions → remove this copy → Load unpacked), then press Update now.", sbxUpdStatus: "⚠️ Your kit runs from a different folder." });
     } else if (s.sbxUpdTo === now) {
       await set({ sbxUpdTo: "", sbxUpdProblem: "", sbxUpdStatus: "Updated to " + now + " ✓" });
       try { chrome.action.setBadgeText({ text: "NEW" }); chrome.action.setBadgeBackgroundColor({ color: "#16a34a" }); } catch (_) {}
