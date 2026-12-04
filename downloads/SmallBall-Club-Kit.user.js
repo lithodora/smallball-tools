@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.110.0
+// @version      1.110.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.110.0";   // filled in by the build
+  const KIT_VERSION = "1.110.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2472,6 +2472,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.110.1", d: "Dec 4", items: ["🏪 Getting ready for the Chrome Web Store, Edge Add-ons and Firefox Add-ons. Store installs are kept up to date by your browser, so the toolbar pop-up just says so there. Nothing changes for the download edition."], mob: [] },
     { v: "1.110.0", d: "Dec 4", items: ["📺 <b>SBSN live:</b> when the SmallBall Sports Network is live on Twitch, a red 🔴 SBSN LIVE button shows in SmallBall's top menu and one pop-up tells you. Click either to watch. In the day before a show the menu shows its start time on your clock, with a link to the countdown. Switch it off under ⚙ Extras."] },
     { v: "1.109.0", d: "Dec 4", items: ["🐢 <b>Slow Pitch made obvious:</b> on the 🏆 tournament pages every Slow Pitch match card shows both games (each club starts one) and where each stands: to start, airing, or who won it. Your match card has a ▶ Start your game button and a line for their game, and a green banner says both clubs start a game every match."] },
     { v: "1.108.0", d: "Dec 1", items: ["🎯 The Asst. Trainer now follows SmallBall's own selected man by his player ID, not his name, so men named like 1. (L), even two with the same name, can be picked. A name like 3. (L) also shows in full instead of just (L)."] },
@@ -11534,6 +11535,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     try { if (localStorage.getItem(UPD_KEY) === latest) return; } catch (_) {}
     // Computer kits that update themselves (updater.js) only speak up when updating didn't work, or is turned off.
     const selfUpd = !TABLET && !MOBILE && (() => { try { return (chrome.runtime.getManifest().permissions || []).includes("downloads"); } catch (_) { return false; } })();
+    if (!TABLET && !MOBILE && !selfUpd) return;   // store edition (Chrome Web Store / Firefox Add-ons): the browser updates it; GitHub releases arrive before store review, so no banner
     let au = {};
     if (selfUpd) {
       au = await new Promise((r) => { try { chrome.storage.local.get(["sbxAutoUpd", "sbxUpdProblem"], (v) => r(v || {})); } catch (_) { r({}); } });

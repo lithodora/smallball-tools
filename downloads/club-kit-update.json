@@ -1,5 +1,5 @@
 {
-"version": "1.110.0",
+"version": "1.110.1",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -73,8 +73,8 @@
 },
 {
 "p": "kit.js",
-"h": "43680e67d945265c8ccc86479df42a111b5f8647ecfc65325e0480198b45c015",
-"s": 1283017
+"h": "e2987d6935c0e0b9fa019309a4803d255bdacbd057a5c4749efddd79597d6b9a",
+"s": 1283473
 },
 {
 "p": "kokoro/README.md",
@@ -143,7 +143,7 @@
 },
 {
 "p": "manifest.json",
-"h": "a56ca8d420b9ec701b4c70ee769dc445f0117b87107cf03105e21addf7226659",
+"h": "e6b3499ff82625d852940f9be9ccd6239f201ca18a9faffb8d951b2c35ddeb44",
 "s": 3057
 },
 {
@@ -158,13 +158,13 @@
 },
 {
 "p": "popup.html",
-"h": "925697125a9ac14d3b3758c46ee59b96517fd6851d77375b6d7fe515946c3cc1",
-"s": 1200
+"h": "7f523f2c352929ee81410e4c3201611fff3d3d9c56b842aa9719ce233b506704",
+"s": 1210
 },
 {
 "p": "popup.js",
-"h": "a197326b9dcd6e2871bed01faa6a95ec3e1bfce0516ed6d99cb061416ccbf1d4",
-"s": 961
+"h": "9514dff13761d1b512219ef4da9dfa84593e691df69ecb41a1ddd96d401d13a3",
+"s": 1542
 },
 {
 "p": "radio.js",
