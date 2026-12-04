@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Clan pages: all-time rosters can carry a note and roles; The Usual Suspects' roster apologizes to Mo and lists him first as Co-founder.
 - Clan pages: Mo, a co-founder of The Usual Suspects, is now on its all-time roster.
 - 🔥 **Hold the Hill 3.72:** a dethroned Ace has 12 hours to declare the Ace's Revenge, and the leaderboard shows the time left.
 - Nothing yet.

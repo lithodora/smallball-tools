@@ -108,6 +108,10 @@ async function allTime(c) {
   if (!list.length) return null;
   const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:800 20px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + plural(list.length, 'owner') })]);
   det.append(el('p', { class: 'note', style: 'margin:8px 0', text: 'Every SmallBall owner who has carried the ' + c.tag + ' tag' + (HERITAGE.at ? ', as of ' + HERITAGE.at : '') + '.' }));
-  det.append(...list.map((n) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: n })]), live[n] ? el('span', { class: 'rank Member', text: 'Still playing' }) : null])));
+  // Hand-added notes and roles (heritage.json: notes { TAG: text }, roles { TAG: { name: role } }).
+  const note = ((HERITAGE.notes || {})[key]) || '', roles = ((HERITAGE.roles || {})[key]) || {};
+  if (note) det.append(el('p', { class: 'note', style: 'margin:8px 0;padding:8px 10px;border-left:3px solid var(--c2,var(--gold));background:rgba(255,255,255,.04)', text: note }));
+  list.sort((a, b) => (roles[b] ? 1 : 0) - (roles[a] ? 1 : 0));
+  det.append(...list.map((n) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: n })]), roles[n] ? el('span', { class: 'rank Leader', text: roles[n] }) : null, live[n] ? el('span', { class: 'rank Member', style: 'margin-left:6px', text: 'Still playing' }) : null])));
   return det;
 }
