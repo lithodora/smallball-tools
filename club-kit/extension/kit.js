@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.107.1";   // filled in by the build
+  const KIT_VERSION = "1.108.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2354,6 +2354,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.108.0", d: "Dec 1", items: ["🎯 The Asst. Trainer now follows SmallBall's own selected man by his player ID, not his name, so men named like 1. (L), even two with the same name, can be picked. A name like 3. (L) also shows in full instead of just (L)."] },
     { v: "1.107.1", d: "Dec 4", items: ["🗣️ <b>The SmallBall Forums:</b> a 🗣️ Forums link in SmallBall's top menu (next to 🛡️ Clan HQ) and a card in the kit's rotating ads, for the new community forums at smallball.discourse.group. They're just getting off the ground: come say hi."] },
     { v: "1.107.0", d: "Dec 1", items: ["🎯 Fixed for good: when men's names differ only by a number (1 and 11), the Asst. Trainer now keeps the man you clicked selected instead of jumping to the other one."] },
     { v: "1.106.0", d: "Dec 1", items: ["🎯 Fixed: picking a man from the Asst. Trainer's lists could pick the wrong one when names start the same (click 1, get 11). An exact name always wins now."] },
@@ -5498,7 +5499,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const h = on("hotcold") && HOT[team] && HOT[team].map ? HOT[team].map[p.player_id] : null;
     return (h ? '<i class="sbx-bd ' + h.tag + '" title="' + esc(h.tip) + '">' + (h.tag === "hot" ? "🔥" : "🧊") + "</i>" : "") + pChip(team, p, roster) + (isLefty(p) ? '<i class="sbx-bd lt" title="Lefty">L</i>' : "");
   }
-  const tidyNm = (n) => String(n || "").replace(/^\s*\d+\s*\.\s*/, "").replace(/\s*\(P\)\s*/gi, " ").replace(/\*+/g, "").trim();
+  const tidyNm = (n) => { const a = String(n || "").replace(/\s*\(P\)\s*/gi, " ").replace(/\*+/g, "").trim(), b = a.replace(/^\s*\d+\s*\.\s*/, "").trim(); return /[a-z0-9]/i.test(b.replace(/\([^)]*\)/g, "")) ? b : a; };
   // 📋 Trainer Board: the whole Asst. Trainer in one band across the top of the trainer picture, over the stadium
   // scoreboard and the full width, like SmallCast. Lineup | the man you picked | a field to send him to | the
   // session and Finish training. It locks onto #stage in page coordinates, so it scales with the picture at any
@@ -5761,9 +5762,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const view = atView(), weakOpen = atWeakOpen();
     // The man you've clicked in the trainer: SmallBall's own Player card (#player) names him in #p-name.
     // Hold the last man clicked: the board flashes reports over his name now and then, and he should stay put until you click someone else.
-    const nowSel = atSelName(); if (nowSel) { if (nowSel !== AT.selName) AT.selHidden = null; AT.selName = nowSel; AT.selTeam = team; }
+    // SmallBall's own selected man, by player id (the bridge puts it on <html data-sbx-focus>): no name guessing
+    const fpid = document.documentElement.dataset.sbxFocus || "", fman = fpid ? roster.find((p) => String(p.player_id) === fpid) : null;
+    if (fman) { AT.selName = fman.name; AT.selTeam = team; AT.pickPid = fpid; }
+    const nowSel = fman ? "" : atSelName(); if (nowSel) { if (nowSel !== AT.selName) AT.selHidden = null; AT.selName = nowSel; AT.selTeam = team; }
     const heldSel = AT.selTeam === team ? AT.selName || "" : "";
-    const selP = (function () {
+    const selP = fman || (function () {
       // SmallBall turns the card on with its "on" class (the card can sit in a panel the trainer keeps out of view).
       // On the trainer the man you click shows on the stadium scoreboard's player card (.sb-card); in the game
       // player it's SmallBall's Player card (#player). Either one names him.
