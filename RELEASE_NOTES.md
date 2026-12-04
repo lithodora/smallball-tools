@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.110.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.110.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.110.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 4, 2026 (7) · Club Kit 1.110.3
 
 - 🏪 A shorter Club Kit description, so it fits the browser stores. (Club Kit 1.110.3)
 
