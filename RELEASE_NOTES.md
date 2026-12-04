@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🗣️ **The forums on the website:** a 🗣️ Forums link in the home page menu and in the footer of the main pages, pointing to the SmallBall community forums at [smallball.discourse.group](https://smallball.discourse.group/). Plus a Forum Desk page (/forum/) that turns a tournament's sign-ups, results or final, or the Hold the Hill ladder, into a ready-to-post forum write-up. Scores show only once a game has aired.
+
 - 🎄 **Hold the Hill 3.75 · the Holiday Ladder:** right after Season 1 closes (Dec 20, 11:59 PM Mountain, once the last charges are played), the 🎄 Holiday Ladder opens by itself. It's a fresh climb in sign-up order at 0-0, the Ace on the mound stays, and Brawl Bucks, items and streaks all carry over. It runs through Dec 31, 11:59 PM Mountain.
 
 - 🎄 **Hold the Hill 3.74:** Season 1 ends Sunday, Dec 20 at 11:59 PM Mountain. The leaderboard's countdown and the final buzzer follow that date.
