@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Clan pages: Mo, a co-founder of The Usual Suspects, is now on its all-time roster.
 - 🔥 **Hold the Hill 3.72:** a dethroned Ace has 12 hours to declare the Ace's Revenge, and the leaderboard shows the time left.
 - Nothing yet.
 - 📸 **Season snapshots (website robot):** a new robot keeps a full copy of each season's standings (every league table, the Star Leagues and the Player leaders board), so a season's final tables are still there after it closes. Season 484 is the first one saved.
