@@ -5,6 +5,9 @@
 // of its own while every other sound stays as it is (bat, mitt, pitch and swing, umpire, organ, chants, claps,
 // whistles, boos, stadium echo), starts the game's sound with the page, and lowers the game while SmallBall Radio talks.
 // It only changes volumes inside this browser tab. Nothing is sent anywhere and nothing in the game is clicked.
+// 🔇 Mute (the "mute" setting) silences the game's own sound at once, in either mode; the Radio keeps talking.
+// With Original sound, the only thing installed is one volume knob at 100% in front of the speakers, so Mute
+// can work without a reload; the game's sound is otherwise untouched.
 //
 // How it finds things without relying on the player's minified names:
 //   • The player looks up window.AudioContext when its sound starts, so a subclass installed here is what it builds on.
@@ -22,7 +25,7 @@
   if (window.top !== window) return;                        // not inside Multiview's tiles or other frames
   if (window.__sbxGameAudio) return; window.__sbxGameAudio = true;
   const KEY = "sbx-audio";
-  const DEF = { mode: "original", game: 100, crowd: 15, duck: true, diagOn: false, diag: {} };
+  const DEF = { mode: "original", game: 100, crowd: 15, duck: true, mute: false, diagOn: false, diag: {} };
   // 🌬️ Crowd ambience (the "crowd" setting) is the crowd bed plus the crowd's murmur and its reaction cheers and groans.
   const AMBIENCE = { voices: 1, react: 1 };
   // 🔬 Crowd diagnostics (developers only; the settings show them with localStorage "sbx-audio-dev" = "1"):
@@ -30,13 +33,34 @@
   const KINDS = ["bed", "hiss", "voices", "react", "boos", "claps", "whistles", "chants", "reverb", "fx"];
   const read = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {} return Object.assign({}, DEF, s); };
   let S = read();
-  const status = { v: 1, mode: S.mode, hooked: false, contexts: 0, game: false, bed: 0, why: "" };
+  const status = { v: 1, mode: S.mode, hooked: false, contexts: 0, game: false, bed: 0, why: "", mute: !!S.mute };
   const publish = () => {
     try { document.documentElement.dataset.sbxAudio = JSON.stringify(status); } catch (_) {}
     try { document.dispatchEvent(new CustomEvent("sbx-audio-status")); } catch (_) {}
   };
-  // Original sound: install nothing at all, so the game is exactly as SmallBall made it.
-  if (S.mode !== "custom") { status.why = "original"; publish(); return; }
+  // Original sound: the game exactly as SmallBall made it, with one volume knob (at 100%) in front of the speakers
+  // so 🔇 Mute works straight away. Nothing else is changed.
+  if (S.mode !== "custom") {
+    status.why = "original";
+    const AC0 = window.AudioContext, AN0 = window.AudioNode;
+    if (typeof AC0 !== "function" || typeof AN0 !== "function") { publish(); return; }
+    const P0 = AN0.prototype, c0 = P0.connect, d0 = P0.disconnect, BUS = new WeakMap(), ctxs = new Set();
+    const lvl = () => (S.mute ? 0 : 1);
+    const set0 = (b, ctx) => { if (ctx.state !== "running") { try { b.gain.cancelScheduledValues(0); b.gain.value = lvl(); } catch (_) {} return; } try { const t = ctx.currentTime; b.gain.cancelScheduledValues(t); b.gain.setValueAtTime(b.gain.value, t); b.gain.linearRampToValueAtTime(lvl(), t + 0.12); } catch (_) { try { b.gain.value = lvl(); } catch (__) {} } };
+    const bus0 = (ctx) => { let b = BUS.get(ctx); if (!b) { b = ctx.createGain(); b.gain.value = lvl(); c0.call(b, ctx.destination); BUS.set(ctx, b); ctxs.add(ctx); status.contexts = ctxs.size; publish(); } return b; };
+    P0.connect = function (dest, ...r) {
+      try { const ctx = this.context; if (dest && ctx && dest === ctx.destination && !(ctx instanceof OfflineAudioContext)) { c0.call(this, bus0(ctx), ...r); return dest; } } catch (_) {}
+      return c0.call(this, dest, ...r);
+    };
+    P0.disconnect = function (...a) {
+      try { const ctx = this.context; if (a.length && ctx && a[0] === ctx.destination && BUS.has(ctx)) a[0] = BUS.get(ctx); } catch (_) {}
+      return d0.apply(this, a);
+    };
+    const upd = () => { S = read(); status.mute = !!S.mute; for (const ctx of ctxs) { const b = BUS.get(ctx); if (b) set0(b, ctx); } publish(); };
+    document.addEventListener("sbx-audio-set", (e) => { try { const d = typeof e.detail === "string" ? JSON.parse(e.detail) : null; if (d) { S = Object.assign({}, DEF, d); status.mute = !!S.mute; for (const ctx of ctxs) { const b = BUS.get(ctx); if (b) set0(b, ctx); } publish(); return; } } catch (_) {} upd(); });
+    window.addEventListener("storage", (e) => { if (e.key === KEY) upd(); });
+    status.hooked = "mute-only"; publish(); return;
+  }
   const AC = window.AudioContext;
   if (typeof AC !== "function" || typeof AudioNode !== "function") { status.why = "no-web-audio"; publish(); return; }
 
@@ -105,8 +129,8 @@
   function apply(st, tau) {
     if (!st.bus) return;
     const custom = S.mode === "custom";
-    const game = !custom || !st.game ? 1 : gainOf(S.game) * (ducked && S.duck ? duckTo : 1);
-    glide(st.ctx, st.bus.gain, game, tau == null ? 0.2 : tau);
+    const game = S.mute ? 0 : !custom || !st.game ? 1 : gainOf(S.game) * (ducked && S.duck ? duckTo : 1);
+    if (st.ctx.state !== "running") { try { st.bus.gain.cancelScheduledValues(0); st.bus.gain.value = game; } catch (_) {} } else glide(st.ctx, st.bus.gain, game, tau == null ? 0.2 : tau);
     const crowd = !custom || !st.game ? 1 : gainOf(S.crowd) * diagLvl("bed");
     for (const g of st.beds) glide(st.ctx, g.gain, crowd, 0.25);
     const on = custom && st.game;
@@ -117,7 +141,7 @@
   function applyAll(tau) { for (const st of live) apply(st, tau); }
   function refresh() {
     const g = [...live].filter((st) => st.game);
-    status.mode = S.mode; status.contexts = live.size; status.game = g.length > 0;
+    status.mode = S.mode; status.contexts = live.size; status.game = g.length > 0; status.mute = !!S.mute;
     status.bed = g.length ? g[g.length - 1].beds.length : 0;
     status.hiss = g.length ? g[g.length - 1].hiss : 0;
     status.why = live.size && !g.length ? "crowd-not-found" : "";
