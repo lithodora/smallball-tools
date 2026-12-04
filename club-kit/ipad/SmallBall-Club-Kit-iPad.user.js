@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.104.5
+// @version      1.105.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.104.5";   // filled in by the build
+  const KIT_VERSION = "1.105.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2472,6 +2472,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.105.0", d: "Dec 1", items: ["📊 The <b>Skill board</b> is back in plain sight in the 📜 Training log (it was tucked away at the bottom). Under it, the new 🏭 <b>Loss Factory</b> shows where your men are losing skill to SmallBall's forgetting: 📉 Losses, 📈 Gains or ↕ Both, over 24 hours, 3 days or 7 days, man by man and for the whole club."] },
     { v: "1.104.5", d: "Dec 1", items: ["↕ The <b>sort</b> button on the Trainer Board and dock now opens the kit's own menu, so it stays open while the board refreshes."] },
     { v: "1.104.4", d: "Dec 3", items: ["🔇 <b>Mute the game:</b> a 🔊 Sound button by S · M · L · XL under the field, and in the SmallCast toolbar, mutes SmallBall's own game sound (bat, crowd, organ) at once. SmallBall Radio keeps talking. It stays muted from game to game until you click again; also in ⚙ → 🔊 SmallBall Audio."], mob: [] },
     { v: "1.104.3", d: "Dec 3", items: ["🆔 <b>Game ID, click to copy:</b> every SmallCast layout shows the game's number (🆔 10704), and the game list on club pages shows it as a chip by each game. Click either to copy it for Discord, a challenge or a bug report."], mob: ["🆔 Game ID in the mini SmallCast: tap it to copy the game's number."] },
@@ -7621,6 +7622,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       #sbx-recap.lg2 .trd tr.sub td:first-child{padding-left:22px;font-size:12.5px;opacity:.9}
       #sbx-recap.lg2 .trd .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
       #sbx-recap.lg2 .trd .up{color:#16a34a;font-weight:800}#sbx-recap.lg2 .trd .dn{color:#dc2626;font-weight:800}
+      #sbx-recap.lg2 .trd.lf .rg{margin-left:0}#sbx-recap.lg2 .trd.lf .rg:first-of-type{margin-left:auto}
+      #sbx-recap.lg2 .lft{border-collapse:collapse;width:100%;font:600 13px system-ui,sans-serif}#sbx-recap.lg2 .lft th,#sbx-recap.lg2 .lft td{padding:4px 6px;text-align:center;border-bottom:1px solid rgba(127,127,127,.15);white-space:nowrap}#sbx-recap.lg2 .lft tbody th{text-align:left}#sbx-recap.lg2 .lft tr.sum th,#sbx-recap.lg2 .lft tr.sum td{border-top:2px solid rgba(127,127,127,.35);font-weight:800}
+      #sbx-recap.lg2 .sb-card{margin:0 0 16px}
       #sbx-recap.lg2 .trd .ft{font-size:11.5px;opacity:.65;margin-top:6px}
       @media(max-width:640px){#sbx-recap.lg2 .trd .hm{display:none}#sbx-recap.lg2 .trd td.sp{width:80px}#sbx-recap.lg2 .trd .rg{margin-left:0}}
       #sbx-recap.lg2 .pasw{margin-top:18px}
@@ -7701,11 +7705,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<div class="men">' + (men.concat(spentOnly).map((x) => '<div><b>' + esc(nm(x.id)) + '</b><span class="n">' + (x.tp ? x.tp + " TP" : "") + '</span><span class="chips">' + x.g.map((v, i) => (v ? chip(keys[i], names[i] + " +" + v) : "")).join("") + (x.g.some((v) => v) ? "" : '<span class="k">no gain yet</span>') + "</span></div>").join("") || '<div class="k">No per-man detail for this one.</div>') + "</div></details>";
     }
     const pas = PRIVATE_PASSIVE ? PRIVATE_PASSIVE.html(team) : "";
-    const more = (pas ? '<div class="pasw">' + pas + "</div>" : "") + '<details class="more"' + (box.dataset.openMore ? " open" : "") + '><summary>🎲 Skill board</summary>' + skillBoard(team) + "</details>";
+    const more = (pas ? '<div class="pasw">' + pas + "</div>" : "") + "";
     const html = '<div class="lh"><h3>📜 Training log</h3><span class="k">Every session the kit has seen for this club (it reads your TP and skills each time you visit). Press one for who gained what.</span></div>' +
-      '<div class="sum"><div><b>' + W.length + '</b><span>sessions this week</span></div><div><b>' + wtp.toLocaleString() + '</b><span>TP spent</span></div><div><b class="g">+' + wg + '</b><span>skill gained</span></div><div><b>' + (wtp ? Math.round(wg / wtp * 100) : "–") + '</b><span>skill per 100 TP</span></div>' + (topSk ? '<div><b>' + esc(names[topSk[1]]) + '</b><span>most gained (+' + topSk[0] + ")</span></div>" : "") + "</div>" + trendCard(team) +
+      '<div class="sum"><div><b>' + W.length + '</b><span>sessions this week</span></div><div><b>' + wtp.toLocaleString() + '</b><span>TP spent</span></div><div><b class="g">+' + wg + '</b><span>skill gained</span></div><div><b>' + (wtp ? Math.round(wg / wtp * 100) : "–") + '</b><span>skill per 100 TP</span></div>' + (topSk ? '<div><b>' + esc(names[topSk[1]]) + '</b><span>most gained (+' + topSk[0] + ")</span></div>" : "") + "</div>" + trendCard(team) + skillBoard(team) + lossCard(team) +
       (rows.length ? list : '<div class="empty">No sessions logged yet. Train, then come back to this club page: the kit spots each session from your TP and skills between visits.</div>') + more;
     if (box.dataset.h !== html) { const op = [...box.querySelectorAll("details.ss")].map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0); box.innerHTML = html; box.dataset.h = html; const ds = box.querySelectorAll("details.ss"); op.forEach((i) => ds[i] && (ds[i].open = true)); const mo = box.querySelector("details.more"); if (mo) mo.ontoggle = () => { box.dataset.openMore = mo.open ? "1" : ""; }; }
+    if (!box.dataset.lfb) { box.dataset.lfb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-lfm],[data-lfd]"); if (!b || !box.contains(b)) return; try { if (b.dataset.lfm) localStorage.setItem(LF_MODE, b.dataset.lfm); else localStorage.setItem(LF_DAYS, b.dataset.lfd); } catch (_) {} const c = box.querySelector(".trd.lf"); if (c) c.outerHTML = lossCard(team); }); }
     if (!box.dataset.trb) { box.dataset.trb = "1"; box.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-trd]"); if (!b || !box.contains(b)) return; try { localStorage.setItem(TREND_KEY, b.dataset.trd); } catch (_) {} const c = box.querySelector(".trd"); if (c) c.outerHTML = trendCard(team); const n = box.querySelector('[data-trd="' + b.dataset.trd + '"]'); if (n) n.focus(); }); }
   }
   function recapPanel(host) {
@@ -7791,6 +7796,50 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Needs no games and no history, so a brand-new club gets the full picture straight away.
   const SITE_SK = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
   const POS_ORDER = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"];
+  // 🏭 Loss Factory (Slip, Dec 3): where skill is leaking. SmallBall's forgetting takes skill off men who aren't trained
+  // (decay); this adds up every drop (and every rise) between the kit's snapshots of each man (tplog skh: one every few
+  // hours you visit, kept 7 days). Modes: 📉 Losses, 📈 Gains, ↕ Both. Ranges: 24 hours, 3 days, 7 days.
+  const LF_MODE = "sbx-lf-mode", LF_DAYS = "sbx-lf-days";
+  const lfGet = (k, d) => { try { return localStorage.getItem(k) || d; } catch (_) { return d; } };
+  function lossCard(team) {
+    const mode = lfGet(LF_MODE, "loss"), days = +lfGet(LF_DAYS, "3") || 3, now = Date.now(), start = now - days * 864e5;
+    const K = ((tpLogAll()[team] || {}).skh || []).filter((k) => k && k.sk).sort((a, b) => a.at - b.at);
+    const d = PROF[team] && PROF[team].data, roster = (d && d.roster) || [], name = {};
+    roster.forEach((m) => { name[m.player_id] = String(m.name).replace(/\*+$/, ""); });
+    const btn = (attr, v, t, on) => '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + t + "</button>";
+    const head = '<div class="th"><b>🏭 Loss Factory</b><span class="k">' + (mode === "gain" ? "Where your men gained skill" : mode === "both" ? "Skill gained and lost, man by man" : "Where your men are losing skill (SmallBall's forgetting, when they aren't trained)") + "</span>" +
+      '<span class="rg" role="group" aria-label="Mode">' + btn("data-lfm", "loss", "📉 Losses", mode === "loss") + btn("data-lfm", "gain", "📈 Gains", mode === "gain") + btn("data-lfm", "both", "↕ Both", mode === "both") + "</span>" +
+      '<span class="rg" role="group" aria-label="Range">' + btn("data-lfd", "1", "24 h", days === 1) + btn("data-lfd", "3", "3 days", days === 3) + btn("data-lfd", "7", "7 days", days === 7) + "</span></div>";
+    let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
+    const pts = K.slice(bi);
+    if (pts.length < 2) return '<div class="trd lf">' + head + '<div class="empty">Not enough history yet. The kit notes each man\'s skills every few hours when you visit this club; check back in a day.</div></div>';
+    const G = {}, L = {};
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1].sk, b = pts[i].sk;
+      for (const id of Object.keys(b)) { const x = a[id], y = b[id]; if (!x || !y) continue;
+        for (let j = 0; j < 7; j++) { const dl = (+y[j] || 0) - (+x[j] || 0); if (dl > 0) (G[id] || (G[id] = [0, 0, 0, 0, 0, 0, 0]))[j] += dl; else if (dl < 0) (L[id] || (L[id] = [0, 0, 0, 0, 0, 0, 0]))[j] -= dl; } }
+    }
+    const ids = [...new Set([...Object.keys(G), ...Object.keys(L)])].filter((id) => name[id] != null || roster.length === 0);
+    const z = [0, 0, 0, 0, 0, 0, 0], sum = (A) => A.reduce((x, y) => x + y, 0);
+    const tot = (M) => z.map((_, j) => ids.reduce((a, id) => a + ((M[id] || z)[j]), 0));
+    const TG = tot(G), TL = tot(L);
+    const key = (id) => mode === "gain" ? sum(G[id] || z) : mode === "both" ? sum(G[id] || z) - sum(L[id] || z) : sum(L[id] || z);
+    const men = ids.filter((id) => mode === "gain" ? sum(G[id] || z) : mode === "loss" ? sum(L[id] || z) : sum(G[id] || z) + sum(L[id] || z)).sort((a, b) => mode === "both" ? key(a) - key(b) : key(b) - key(a));
+    const cell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j];
+      const gs = g ? '<span class="up">+' + g + "</span>" : "", ls = l ? '<span class="dn">−' + l + "</span>" : "";
+      return "<td>" + (mode === "gain" ? gs : mode === "loss" ? ls : [gs, ls].filter(Boolean).join(" ")) + "</td>"; };
+    const totCell = (id) => { const g = sum(G[id] || z), l = sum(L[id] || z), n = g - l;
+      return "<td><b>" + (mode === "gain" ? '<span class="up">+' + g + "</span>" : mode === "loss" ? '<span class="dn">−' + l + "</span>" : '<span class="' + (n >= 0 ? "up" : "dn") + '">' + (n >= 0 ? "+" : "−") + Math.abs(n) + "</span>") + "</b></td>"; };
+    const club = z.map((_, j) => { const g = TG[j], l = TL[j]; return "<td>" + (mode === "gain" ? (g ? '<span class="up">+' + g + "</span>" : "") : mode === "loss" ? (l ? '<span class="dn">−' + l + "</span>" : "") : [g ? '<span class="up">+' + g + "</span>" : "", l ? '<span class="dn">−' + l + "</span>" : ""].filter(Boolean).join(" ")) + "</td>"; }).join("");
+    const worst = z.map((_, j) => j).sort((a, b) => TL[b] - TL[a])[0];
+    const since = new Date(pts[0].at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric" });
+    const note = mode === "gain" ? "+" + sum(TG) + " skill gained across the club" : mode === "loss" ? (sum(TL) ? "−" + sum(TL) + " skill lost across the club; most in " + esc(SKL[worst][2]) : "No skill lost in this range.") : "+" + sum(TG) + " gained · −" + sum(TL) + " lost · net " + (sum(TG) - sum(TL) >= 0 ? "+" : "−") + Math.abs(sum(TG) - sum(TL));
+    const table = men.length ? '<div class="sbx-pitch-scroll"><table class="lft"><thead><tr><th>Man</th>' + SKL.map(([k, , nm]) => '<th title="' + esc(nm) + '">' + k + "</th>").join("") + "<th>Total</th></tr></thead><tbody>" +
+      men.map((id) => "<tr><th>" + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => cell(id, j)).join("") + totCell(id) + "</tr>").join("") +
+      '<tr class="sum"><th>Club</th>' + club + totCell("__none__").replace(/<b>.*<\/b>/, "<b>" + (mode === "gain" ? '<span class="up">+' + sum(TG) + "</span>" : mode === "loss" ? '<span class="dn">−' + sum(TL) + "</span>" : (sum(TG) - sum(TL) >= 0 ? '<span class="up">+' : '<span class="dn">−') + Math.abs(sum(TG) - sum(TL)) + "</span>") + "</b>") + "</tr></tbody></table></div>"
+      : '<div class="empty">' + (mode === "loss" ? "Nobody lost skill in this range. 🎉" : mode === "gain" ? "No gains logged in this range." : "No change logged in this range.") + "</div>";
+    return '<div class="trd lf">' + head + '<div class="k" style="margin:0 0 8px">' + note + " · since " + esc(since) + " (from the kit's snapshots each time you visit)</div>" + table + "</div>";
+  }
   function skillBoard(team) {
     const d = PROF[team] && PROF[team].data; if (!d || !Array.isArray(d.roster)) return "";
     const tr = d.trained || {}, { max } = tpManRates(d);
