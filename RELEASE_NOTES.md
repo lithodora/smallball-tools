@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+- 📸 **Season snapshots (website robot):** a new robot keeps a full copy of each season's standings (every league table, the Star Leagues and the Player leaders board), so a season's final tables are still there after it closes. Season 484 is the first one saved.
 
 ## December 3, 2026 · Club Kit 1.104.1
 - 📻 **Radio names:** the booth leaves out a number in front of a player's name and anything in brackets after it, so "5 Jeremy Daniels (L)" is called Jeremy Daniels, not "L". (Club Kit 1.104.1)

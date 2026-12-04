@@ -1,0 +1,48 @@
+# 📸 Season snapshot robot: keeps a full copy of the season's standings (every league table, the Star Leagues,
+# the season page and the Player leaders board) in docs/seasons/<season number>/, so a season's final tables
+# are still there after it closes. Checks every 20 minutes but only saves when the last copy is over 6 hours
+# old or the season closes within 3 hours. Needs the repo secret SB_COOKIE (the Player leaders robot's).
+# Read-only on SmallBall. Commits only docs/seasons/, as "Season snapshot update", and only when it changed.
+name: Season snapshot
+
+on:
+  schedule:
+    - cron: "3,23,43 * * * *"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Save now, even if the last snapshot is recent"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: season-snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Save the standings
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+          FORCE: ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
+          node scripts/season-snapshot.mjs $FORCE
+      - name: Commit the snapshot
+        run: |
+          git add docs/seasons/ 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
+          git commit -q -m "Season snapshot update"
+          for i in 1 2 3; do git pull -q --rebase --autostash origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
