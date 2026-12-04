@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.110.2
+// @version      1.110.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.110.2";   // filled in by the build
+  const KIT_VERSION = "1.110.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2473,6 +2473,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.110.3", d: "Dec 4", items: ["🏪 A shorter description for the browser stores."], mob: [] },
     { v: "1.110.2", d: "Dec 4", items: ["🖼 Sharing a club logo now asks you to confirm it's one you made or have permission to use (no real teams' or brands' logos). Tap 📤 Share once to see the rule, tap again to share."] },
     { v: "1.110.1", d: "Dec 4", items: ["🏪 Getting ready for the Chrome Web Store, Edge Add-ons and Firefox Add-ons. Store installs are kept up to date by your browser, so the toolbar pop-up just says so there. Nothing changes for the download edition."], mob: [] },
     { v: "1.110.0", d: "Dec 4", items: ["📺 <b>SBSN live:</b> when the SmallBall Sports Network is live on Twitch, a red 🔴 SBSN LIVE button shows in SmallBall's top menu and one pop-up tells you. Click either to watch. In the day before a show the menu shows its start time on your clock, with a link to the countdown. Switch it off under ⚙ Extras."] },
