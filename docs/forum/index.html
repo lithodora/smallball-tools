@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Forum Desk · SmallBall Tournament Central</title>
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗣️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at top, #16284a 0%, #0E1B33 70%); color: #F4EBD9; font: 500 17px/1.5 Oswald, 'Arial Narrow', system-ui, sans-serif; }
+  .bar { display: flex; align-items: stretch; background: #0E1B33; border-bottom: 5px solid #C8102E; font: 400 28px/1 'Bebas Neue', Impact, sans-serif; }
+  .bar span { display: flex; align-items: center; padding: 12px 18px; }
+  .bar .net { background: #C8102E; letter-spacing: .12em; }
+  .bar .what { letter-spacing: .06em; font-size: 21px; }
+  main { max-width: 760px; margin: 0 auto; padding: 26px 16px 60px; }
+  h1 { margin: 0 0 6px; font: 400 clamp(40px, 8vw, 64px)/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .02em; }
+  h2 { margin: 0 0 8px; font: 400 26px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .08em; color: #ff8a8a; }
+  p { margin: 8px 0; color: #d9cfbb; }
+  .card { margin-top: 18px; padding: 18px; background: #141c31; border: 2px solid #2b3654; border-top: 5px solid #C8102E; border-radius: 14px; }
+  label { display: block; margin: 14px 0 5px; font-weight: 600; letter-spacing: .04em; }
+  label small { font-weight: 500; color: #b9c2d6; }
+  select, input, textarea { width: 100%; padding: 10px 12px; border-radius: 9px; border: 2px solid #475569; background: #0E1B33; color: #F4EBD9; font: 500 17px/1.4 Oswald, 'Arial Narrow', system-ui, sans-serif; }
+  textarea { min-height: 300px; resize: vertical; font: 500 15px/1.5 ui-monospace, Menlo, Consolas, monospace; color: #eef2fb; }
+  select:focus, input:focus, textarea:focus { outline: 3px solid #fde68a; outline-offset: 1px; }
+  .hint { font-size: 15px; color: #b9c2d6; margin: 5px 0 0; }
+  .warn { color: #fde68a; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  button, a.btn { display: inline-block; padding: 12px 22px; border: 0; border-radius: 999px; background: #fde68a; color: #1a1300; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .08em; cursor: pointer; text-decoration: none; }
+  button.alt, a.btn.alt { background: #2b3654; color: #F4EBD9; }
+  button:focus-visible, a.btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  ol { margin: 8px 0; padding-left: 22px; color: #d9cfbb; } li { margin: 5px 0; }
+  a { color: #fde68a; }
+  #said { min-height: 1.5em; color: #86efac; }
+</style>
+</head>
+<body>
+<div class="bar"><span class="net">SBTC</span><span class="what">Forum Desk</span></div>
+<main>
+  <h1>🗣️ Forum Desk</h1>
+  <p>Builds a ready-to-post forum write-up from the live tournament and Hold the Hill pages. Pick one, check the words, then open it on the <a href="https://smallball.discourse.group/" target="_blank" rel="noopener">SmallBall forums</a> already filled in. You press Post there yourself; nothing here posts for you.</p>
+
+  <div class="card">
+    <h2>1 · What are you posting?</h2>
+    <label for="what">Post</label>
+    <select id="what"><option value="">Loading…</option></select>
+    <label for="cat">Forum category</label>
+    <select id="cat">
+      <option value="leagues-competition">Leagues &amp; Competition</option>
+      <option value="the-clubhouse">The Clubhouse</option>
+      <option value="announcements-updates">Announcements &amp; Updates</option>
+      <option value="training-strategy">Training &amp; Strategy</option>
+      <option value="questions-help">Questions &amp; Help</option>
+      <option value="off-topic">Off Topic</option>
+    </select>
+    <p class="hint" id="fresh"></p>
+  </div>
+
+  <div class="card">
+    <h2>2 · Check the words</h2>
+    <label for="title">Title</label>
+    <input id="title" maxlength="200">
+    <label for="body">Post <small>(forum formatting; edit anything)</small></label>
+    <textarea id="body" spellcheck="true"></textarea>
+    <p class="hint">Scores only show here once a game has aired, the same as the bracket page, so nothing is spoiled.</p>
+  </div>
+
+  <div class="card">
+    <h2>3 · Send it to the forum</h2>
+    <p><b>New topic:</b> opens the forum's new-topic box with the title and post filled in. Sign in there, look it over, press <b>Create Topic</b>.</p>
+    <div class="row"><a class="btn" id="go" href="#" target="_blank" rel="noopener">Open as a new topic</a></div>
+    <p style="margin-top:18px"><b>Update to a topic that's already up:</b> paste the topic's address once and it's remembered on this device. Then copy the post, open the topic, press Reply and paste.</p>
+    <label for="topic">That topic's address <small>(optional)</small></label>
+    <input id="topic" placeholder="https://smallball.discourse.group/t/…" inputmode="url">
+    <div class="row"><button id="copy" type="button">Copy the post</button><a class="btn alt" id="open" href="#" target="_blank" rel="noopener" hidden>Open the topic</a></div>
+    <p id="said" role="status" aria-live="polite"></p>
+  </div>
+</main>
+<script>
+(function () {
+  "use strict";
+  var FORUM = "https://smallball.discourse.group/", SITE = "https://slipnsliders.github.io/smallball-tools/", DISCORD = "https://discord.gg/DH6KxXHgR";
+  var $ = function (id) { return document.getElementById(id); };
+  var posts = [], hill = null;
+
+  function when(ms) {
+    if (!ms) return "to be announced";
+    try {
+      return new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(ms)) + " Mountain time";
+    } catch (e) { return new Date(ms).toUTCString(); }
+  }
+  function day(ms) {
+    try { return new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" }).format(new Date(ms)); } catch (e) { return ""; }
+  }
+  // Keep names from turning into forum formatting (a club called N*S, a tag like _BC_).
+  function safe(s) { return String(s == null ? "" : s).replace(/([\\*_`~\[\]<>|#])/g, "\\$1").trim(); }
+  function who(c) {
+    if (!c) return "to be decided";
+    if (c.clubs) return "**" + safe(c.n) + "** (" + c.clubs.map(function (x) { return safe(x.n); }).join(" + ") + ")";
+    return "**" + safe(c.n) + "**" + (c.o ? " (" + safe(c.o) + (c.st ? ", " + c.st + "★" : "") + ")" : "");
+  }
+  function fmtName(T) {
+    var f = { double: "Double elimination", single: "Single elimination", scramble: "Sunday Sandlot Scramble: two-club teams, 18 holes of match play plus a stroke play leaderboard" }[T.fmt] || "Bracket";
+    var p = T.pace === "slowpitch" ? " · Slow Pitch (each club starts one game per round; total runs win)" : T.pace === "quickdraw" ? " · Quick Draw (live: play as soon as your match opens)" : "";
+    return f + p;
+  }
+  var FOOT = "\n\n---\n*SmallBall Tournament Central (SBTC) is a player-run tournament series, not an official SmallBall event. Tools, brackets and the Hill: " + SITE + "*";
+
+  function tourneyPosts(L, B) {
+    var name = B.name || L.name, tag = (B.start || L.start) ? " (" + day(B.start || L.start) + ")" : "", url = L.url || (SITE + "t/" + L.slug + "/"), out = [];
+    var ms = (B.matches || []).filter(function (m) { return !m.bye; });
+    var done = ms.filter(function (m) { return m.w && !m.prov; });
+    var line = function (m) {
+      var aw = m.a && m.w === m.a.id, W = aw ? m.a : m.z, X = aw ? m.z : m.a, sc = m.sc && m.sc.length ? (m.sc.length > 1 ? m.sc[0] + "–" + m.sc[1] : String(m.sc[0])) : "";   // the score is stored winner first
+      return "- **" + safe(m.l) + ":** " + who(W) + " beat " + who(X) + (sc ? ", " + safe(sc) : "") + (m.how ? " (" + safe(m.how) + ")" : "") + (m.g ? " · [watch](https://play.smallball.com/training?watch=" + encodeURIComponent(m.g) + ")" : "");
+    };
+    if (!B.done && !done.length) {
+      var ent = (B.entrants || []);
+      out.push({ label: "🏆 " + name + " · sign-ups" + tag, title: "🏆 " + name + ": sign-ups are open", body:
+        "**" + safe(name) + "** is open for sign-ups.\n\n" +
+        "- **Starts:** " + when(B.start || L.start) + "\n" +
+        "- **Sign-ups close:** " + when(B.signupClose || L.signupClose) + "\n" +
+        "- **Format:** " + fmtName(B.fmt ? B : L) + "\n" +
+        "- **Who can play:** " + safe(B.stars || L.stars || "Any club") + "\n" +
+        (B.prizes || L.prizes ? "- **Prizes:** " + safe(B.prizes || L.prizes) + "\n" : "") +
+        "- **Signed up so far:** " + (ent.length || L.clubs || 0) + (ent.length ? " (" + ent.slice(0, 16).map(function (e) { return safe(e.n); }).join(", ") + (ent.length > 16 ? ", …" : "") + ")" : "") + "\n\n" +
+        "### How to sign up\n" +
+        "1. In the SBTC Discord, type `/signup` and pick your club: " + DISCORD + "\n" +
+        (B.form || L.form ? "2. Or use the sign-up form: " + (B.form || L.form) + "\n" : "") +
+        "\n📋 **Live bracket, your next step and the rules:** " + url + FOOT });
+    }
+    if (done.length && !B.done) {
+      var next = ms.filter(function (m) { return !m.w && m.a && m.z; });
+      var gone = (B.out || []).slice().sort(function (a, b) { return (a.place || 99) - (b.place || 99); });
+      out.push({ label: "🏆 " + name + " · results so far" + tag, title: "🏆 " + name + ": results so far (" + day(Date.now()) + ")", body:
+        "Where **" + safe(name) + "** stands as of " + when(B.updated || Date.now()) + ".\n\n" +
+        "### Results\n" + done.map(line).join("\n") + "\n\n" +
+        (next.length ? "### Up next\n" + next.map(function (m) { return "- **" + safe(m.l) + ":** " + who(m.a) + " v " + who(m.z) + (m.dl ? " · play by " + when(m.dl) : ""); }).join("\n") + "\n\n" : "") +
+        (gone.length ? "### Out\n" + gone.map(function (o) { return "- " + (o.place ? "#" + o.place + " " : "") + who(o) + (o.how ? " · " + safe(o.how) : ""); }).join("\n") + "\n\n" : "") +
+        "📋 **Live bracket:** " + url + FOOT });
+    }
+    if (B.done && B.champ) {
+      var places = (B.out || []).slice().sort(function (a, b) { return (a.place || 99) - (b.place || 99); }).slice(0, 8);
+      var st = B.stroke && B.stroke.teams ? B.stroke.teams.slice().sort(function (a, b) { return a.net - b.net; }).slice(0, 5) : [];
+      var par = function (n) { return n === 0 ? "E" : (n > 0 ? "+" : "") + n; };
+      out.push({ label: "👑 " + name + " · final" + tag, title: "👑 " + name + ": " + (B.champ.n || "we have a champion") + " wins it", body:
+        "**" + safe(name) + "** is in the books.\n\n" +
+        "👑 **Champion:** " + who(B.champ) + "\n" +
+        (B.runner ? "🥈 **Runner-up:** " + who(B.runner) + "\n" : "") +
+        (places.length ? "\n### How everyone finished\n" + places.map(function (o) { return "- " + (o.place ? "#" + o.place + " " : "") + who(o) + (o.w != null ? " · " + o.w + "-" + o.l : ""); }).join("\n") + "\n" : "") +
+        (st.length ? "\n### Stroke play leaderboard (net)\n" + st.map(function (t, i) { return (i + 1) + ". **" + safe(t.n) + "** · net " + par(t.net) + " (gross " + par(t.gross) + ")"; }).join("\n") + "\n" : "") +
+        (done.length ? "\n### Every result\n" + done.map(line).join("\n") + "\n" : "") +
+        "\n📋 **Final bracket:** " + url + FOOT });
+    }
+    return out;
+  }
+
+  function hillPost(H) {
+    var a = H.ace || {}, lad = (H.ladder || []).slice(0, 8), rec = (H.matches || []).slice(0, 8), F = H.farm || {};
+    var row = function (p, i) { return (i + 1) + ". **" + safe(p.name) + "** (" + safe(p.club) + ") · " + p.w + "-" + p.l; };
+    var res = function (m) { return "- " + day(Date.parse(m.date)) + " · " + safe(m.type) + ": **" + safe(m.w) + "** beat " + safe(m.l) + " " + m.wr + "–" + m.lr + (m.outcome ? " · " + safe(m.outcome) : ""); };
+    return { label: "⛰️ Hold the Hill · ladder update", title: "⛰️ Hold the Hill: ladder update (" + day(Date.now()) + ")", body:
+      "The state of the Hill as of " + when(Date.parse(H.updated) || H.updated || Date.now()) + ".\n\n" +
+      "♠️ **The Ace:** **" + safe(a.name) + "** (" + safe(a.club) + ") · " + (a.rdef || 0) + " defense" + (a.rdef === 1 ? "" : "s") + " this reign · " + a.w + "-" + a.l + " on the season\n\n" +
+      (lad.length ? "### The ladder\n" + lad.map(row).join("\n") + "\n\n" : "") +
+      (rec.length ? "### Latest games\n" + rec.map(res).join("\n") + "\n\n" : "") +
+      (F.ace ? "### 🌱 Farm Hill (6★ and under)\n🐶 **Farm Dog:** **" + safe(F.ace.name) + "** (" + safe(F.ace.club) + ")\n" + (F.ladder || []).slice(0, 5).map(row).join("\n") + "\n\n" : "") +
+      (H.seasonEnd ? "⏳ Season " + (H.season || "") + " ends " + when(Date.parse(H.seasonEnd)) + ".\n\n" : "") +
+      "📊 **Live Hold the Hill Leaderboard:** " + SITE + "hill/\n" +
+      "🥊 **Want in?** How it works: " + SITE + "hold-the-hill/ · sign up in the SBTC Discord: " + DISCORD + FOOT };
+  }
+
+  var INTRO = { label: "👋 Intro · SmallBall ToolKits, SBTC and SBSN", cat: "the-clubhouse", title: "SmallBall ToolKits, tournaments and SBSN: what's out there for players", body:
+    "Hi all, Slip here (SlipnSliders from the old forums).\n\n" +
+    "Since the game came back I've been building free, player-made extras around SmallBall. Here's what's out there, all in one place: " + SITE + "\n\n" +
+    "- 🧢 **Club Kit:** a browser add-on (computer, phone and iPad) that makes running your clubs quicker: a club dashboard, quick club tabs, logos, training helpers, scouting reports, stat trends and SmallBall Radio. It informs; you still press every button.\n" +
+    "- ⛰️ **Hold the Hill:** a king-of-the-hill ladder with a live leaderboard, plus a Farm Hill for clubs 6★ and under.\n" +
+    "- 🏆 **SmallBall Tournament Central (SBTC):** weekly Slow Pitch brackets, the Sunday Sandlot Scramble and special events, with live bracket pages.\n" +
+    "- 🛡️ **Clan HQ:** pages for the old clans and new ones. If your old clan is listed, you can claim it.\n" +
+    "- 📺 **SBSN:** SmallBall games live on Twitch with booth commentary: https://twitch.tv/SmallBallSportsNetwork\n\n" +
+    "All of it is player-run and not official SmallBall. I'll post tournament sign-ups and results here in Leagues & Competition so forum folks don't need Discord to follow along.\n\n" +
+    "Questions, ideas or bugs: reply here. What would you like to see next?" };
+
+  function pick() {
+    var p = posts[+$("what").value]; if (!p) return;
+    $("title").value = p.title; $("body").value = p.body;
+    if (p.cat) $("cat").value = p.cat; else $("cat").value = "leagues-competition";
+    var t = ""; try { t = localStorage.getItem("sbtc-forum-topic:" + p.key) || ""; } catch (e) {}
+    $("topic").value = t; sync();
+  }
+  function topicOk(u) { return u.indexOf(FORUM + "t/") === 0; }
+  function sync() {
+    var q = "title=" + encodeURIComponent($("title").value) + "&category=" + encodeURIComponent($("cat").value), b = "&body=" + encodeURIComponent($("body").value);
+    var long = (q + b).length > 7000;   // very long links get cut off by some browsers
+    $("go").href = FORUM + "new-topic?" + q + (long ? "" : b);
+    $("go").dataset.long = long ? "1" : "";
+    var u = $("topic").value.trim();
+    $("open").hidden = !topicOk(u); if (topicOk(u)) $("open").href = u;
+  }
+  function copy(then) {
+    var t = $("body").value;
+    var ok = function () { $("said").textContent = then; }, no = function () { $("body").select(); $("said").textContent = "Couldn't copy by itself: the post is selected, copy it by hand."; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, no); else { $("body").select(); try { document.execCommand("copy") ? ok() : no(); } catch (e) { no(); } }
+  }
+  $("what").addEventListener("change", pick);
+  ["title", "body", "cat"].forEach(function (id) { $(id).addEventListener("input", sync); });
+  $("topic").addEventListener("input", function () {
+    var p = posts[+$("what").value], u = $("topic").value.trim();
+    if (p) { try { u ? localStorage.setItem("sbtc-forum-topic:" + p.key, u) : localStorage.removeItem("sbtc-forum-topic:" + p.key); } catch (e) {} }
+    sync();
+  });
+  $("copy").addEventListener("click", function () { copy("Copied. Open the topic, press Reply and paste."); });
+  $("go").addEventListener("click", function () { if ($("go").dataset.long) copy("This post is too long to send in a link, so it's copied: paste it into the box on the forum."); });
+
+  function get(u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
+  function fill() {
+    var sel = $("what"); sel.innerHTML = "";
+    posts.forEach(function (p, i) { var o = document.createElement("option"); o.value = i; o.textContent = p.label; sel.appendChild(o); });
+    pick();
+  }
+  Promise.all([
+    get("../tournaments/index.json").then(function (I) {
+      return Promise.all((I.list || []).slice(0, 12).map(function (L) {
+        return get("../t/" + encodeURIComponent(L.slug) + "/bracket.json").then(function (B) { return tourneyPosts(L, B).map(function (p) { p.key = L.slug; return p; }); }, function () { return []; });
+      }));
+    }).then(function (a) { return [].concat.apply([], a); }, function () { return []; }),
+    get("../hill/board.json").then(function (H) { var p = hillPost(H); p.key = "hill"; return [p]; }, function () { return []; })
+  ]).then(function (r) {
+    INTRO.key = "intro";
+    posts = r[0].concat(r[1], [INTRO]);
+    $("fresh").textContent = r[0].length || r[1].length ? "Built from the live pages just now. Reload this page for the latest." : "Couldn't read the live tournament or Hill pages just now. The intro post still works; reload to try again.";
+    fill();
+  });
+})();
+</script>
+</body>
+</html>
