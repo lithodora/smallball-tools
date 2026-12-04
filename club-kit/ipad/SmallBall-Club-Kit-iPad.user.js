@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.104.2
+// @version      1.104.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.104.2";   // filled in by the build
+  const KIT_VERSION = "1.104.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -912,7 +912,9 @@ const SBX_TABLET = true;
       #sbx-box .row { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid #1f2937; border-radius: 10px; margin: 6px 0; background: #0f172a; }
       #sbx-box .row .t { flex: 1; font-weight: 700; } #sbx-box .row .m { font-size: 12px; opacity: .7; }
       #sbx-box .row.wait { opacity: .75; }
-      .sbx-gid { font-size: 11.5px; opacity: .55; margin-right: 8px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .sbx-gid { margin-right: 8px; }
+      button.sbx-gidc { all: unset; box-sizing: border-box; display: inline-flex !important; align-items: center; gap: 3px; width: auto !important; height: auto !important; min-width: 0 !important; padding: 1px 7px !important; border-radius: 999px !important; font: 700 11.5px/1.5 system-ui, sans-serif !important; font-variant-numeric: tabular-nums; letter-spacing: 0 !important; text-transform: none !important; white-space: nowrap; cursor: copy; background: rgba(148,163,184,.16) !important; color: inherit !important; border: 1px solid rgba(148,163,184,.35) !important; box-shadow: none !important; vertical-align: middle; margin: 0 0 0 6px !important; flex: none !important; }
+      button.sbx-gidc:hover { background: rgba(148,163,184,.3) !important; } button.sbx-gid.sbx-gidc { margin: 0 8px 0 0 !important; }
       .sbx-bxcell { margin-left: 6px; } .sbx-bxl { cursor: pointer; white-space: nowrap; }
       #sbx-boxtoast { position: fixed; right: 16px; bottom: calc(16px + var(--sbx-live-h, 0px)); z-index: 2147483003; display: flex; flex-direction: column; gap: 8px; }
       #sbx-boxtoast button { display: flex; align-items: center; gap: 10px; max-width: 360px; text-align: left; padding: 12px 14px; border-radius: 12px; border: 1px solid #334155; background: #0b1220; color: #e5e7eb; font: 600 13.5px/1.35 system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.45); cursor: pointer; }
@@ -2470,6 +2472,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.104.3", d: "Dec 3", items: ["🆔 <b>Game ID, click to copy:</b> every SmallCast layout shows the game's number (🆔 10704), and the game list on club pages shows it as a chip by each game. Click either to copy it for Discord, a challenge or a bug report."], mob: ["🆔 Game ID in the mini SmallCast: tap it to copy the game's number."] },
     { v: "1.104.2", d: "Dec 3", items: ["⬆️ The kit's first self-update now saves the whole kit into Downloads/SmallBall-Club-Kit, so that folder always loads on its own (before, it only got the changed files, and Chrome couldn't load it if it wasn't complete). The Club Kit needs Chrome 121 or newer, and older Chrome now says so."], mob: [] },
     { v: "1.104.1", d: "Dec 3", items: ["📻 The radio booth now says a player's name without a number in front or a note in brackets at the end, so \"5 Jeremy Daniels (L)\" is just Jeremy Daniels (it used to say \"L\")."], mob: [] },
     { v: "1.104.0", d: "Dec 3", items: ["🎈 <b>Bobble heads (just for fun):</b> a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head. It only changes your screen; the game plays the same. Off to start: turn it on in ⚙ → 📰 Games & box scores → Bobble heads, then press 🎈."], mob: [] },
@@ -3753,6 +3756,14 @@ const SBX_TABLET = true;
   function castSetPlace(pl) { if (pl === "jumbo") wlSet({ mode: castMode() === "full" ? "full" : "board" }); else { wlSet({ mode: "cast" }); try { localStorage.setItem(CAST_PLACE, pl); } catch (_) {} } }
   // The SmallCast mark: a ball sending out a signal, and the name in two colors.
   const CAST_MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M23 6.5a12 12 0 0 1 0 19" fill="none" stroke="#ffc23d" stroke-width="2.4" stroke-linecap="round" opacity=".55"/><path d="M20 10a7.5 7.5 0 0 1 0 12" fill="none" stroke="#ffc23d" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="16" r="8" fill="#fff"/><path d="M6 10.5c2.2 3 2.2 8 0 11M16 10.5c-2.2 3-2.2 8 0 11" fill="none" stroke="#e11d48" stroke-width="1.4" stroke-dasharray="1.6 1.4"/></svg>';
+  // 🆔 the game's number, click to copy it (for Discord, a challenge, a bug report…)
+  const gidChip = (gid) => gid ? `<button type="button" class="sbx-gidc" data-copygid="${esc(String(gid))}" title="Game ID ${esc(String(gid))} · click to copy">🆔 ${esc(String(gid))}</button>` : "";
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-copygid]"); if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const id = b.dataset.copygid, done = () => { const t = b.textContent; b.textContent = "✅ Copied"; setTimeout(() => { b.textContent = t; }, 1200); };
+    try { navigator.clipboard.writeText(id).then(done, done); } catch (_) { done(); }
+  }, true);
   const castLogo = (cls) => `<span class="sc-logo ${cls || ""}">${CAST_MARK}<b>SMALL</b><i>CAST</i></span>`;
   let CAST = null;
   const castNew = (gid) => ({ gid, ev: [], keys: [], primed: false, half: {}, order: [], score: [0, 0], batter: "", prevBatter: "", batAt: 0, meta: null, coming: null, sig: "" });
@@ -3904,7 +3915,7 @@ const SBX_TABLET = true;
         const CI = C.coming, cin = CI ? `<div class="mc-ci"><span><b>${esc(A)}</b> ${CI.a.l10[0]}-${CI.a.l10[1]} last 10${CI.a.st ? " · " + CI.a.st : ""}</span><span><b>${esc(Hn)}</b> ${CI.h.l10[0]}-${CI.h.l10[1]} last 10${CI.h.st ? " · " + CI.h.st : ""}</span><span class="mc-m">${CI.h2hN ? `Head to head: ${esc(A)} ${CI.h2h[0]}-${CI.h2h[1]} in ${CI.h2hN}` : "First meeting"}</span></div>` : "";
         extra = `${ls}<div class="mc-h">Play by play</div>${feed}${cin ? '<div class="mc-h">Coming in</div>' + cin : ""}`;
       }
-      el.querySelector(".mc-body").innerHTML = `<div class="mc-top">${castLogo("sm")}${C.final ? "" : '<i class="mc-live">LIVE</i>'}<span class="mc-kind">${esc(kind)}</span><button type="button" data-mcmore>${more ? "▴ Less" : "▾ More"}</button></div>` +
+      el.querySelector(".mc-body").innerHTML = `<div class="mc-top">${castLogo("sm")}${C.final ? "" : '<i class="mc-live">LIVE</i>'}<span class="mc-kind">${esc(kind)}</span>${gidChip(C.gid)}<button type="button" data-mcmore>${more ? "▴ Less" : "▾ More"}</button></div>` +
         `<div class="mc-score"><div class="mc-tms">${team(0, A)}${team(1, Hn)}</div>${right}</div>${ab}${pit}${lp}${extra}`;
     }
     mcStyle(); mcPanel(false);
@@ -4362,7 +4373,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.classList.toggle("fold", fold);
     const M = C.meta || {}, A = M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), H = M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim();
     const kind = { big: "BigLeague", pro: "ProLeague", exhibition: "Exhibition" }[M.kind] || "";
-    const head = `<div class="ch"><span class="t">${castLogo()}${C.final ? "" : "<i>LIVE</i>"}</span><span class="sub">${esc(A)} at ${esc(H)}${kind ? " · " + kind : ""}</span>` +
+    const head = `<div class="ch"><span class="t">${castLogo()}${C.final ? "" : "<i>LIVE</i>"}</span><span class="sub">${esc(A)} at ${esc(H)}${kind ? " · " + kind : ""}</span>${gidChip(C.gid)}` +
       (document.getElementById("sbx-radio-launch") ? '<button type="button" data-cradio title="Mack and Dewey call this game out loud">📻 Radio</button>' : "") +
       (document.getElementById("tk-launch") ? '<button type="button" data-cbc title="Open Multiview">📺 Multiview</button>' : "") +
       (C.final && C.gid ? `<button type="button" data-cbox="${C.gid}">📰 Box score</button>` : "") +
@@ -4423,7 +4434,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const pbp = evs.slice(-14).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>';
       castWings(castMode() === "full" ? A : null);
       const jl = el.dataset.jl || "both", wl = `<div class="jt-wing jt-l">${left}</div>`;
-      el.innerHTML = (jl === "right" ? `<div></div>${wl}` : jl === "left" ? wl : `${wl}<div></div>`) + `<div class="jt-wing jt-r"><div class="jt-top">${castLogo("sm")}<span class="jt-lbl">PLAY BY PLAY</span>${plBtns}</div>${evs.slice(-n).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>'}</div>` + (jl === "left" ? "<div></div>" : "");
+      el.innerHTML = (jl === "right" ? `<div></div>${wl}` : jl === "left" ? wl : `${wl}<div></div>`) + `<div class="jt-wing jt-r"><div class="jt-top">${castLogo("sm")}<span class="jt-lbl">PLAY BY PLAY</span>${gidChip(C.gid)}${plBtns}</div>${evs.slice(-n).reverse().map((e) => `<div class="jt-ev"><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="jt-ev">First pitch coming up.</div>'}</div>` + (jl === "left" ? "<div></div>" : "");
       el.classList.toggle("jt-one", jl !== "both");
       return;
     }
@@ -4432,7 +4443,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const last = evs[evs.length - 1], cur = C.batter ? `${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)} ${(day[C.batter] || []).map(pillOf).join("")}` : "";
       // What the board leaves out: who's up and how his day's gone, the last few plays, the strikeouts.
       const more = fold, recent = evs.slice(-(more ? 12 : 4)).reverse();
-      el.innerHTML = `<div class="ob-top"><b>${castLogo("sm")}</b><span class="cpl">${plBtns.replace(/^<span class="cpl">|<\/span>$/g, "")}</span><button type="button" class="ob-more" data-cfold title="${more ? "Fewer plays" : "More plays"}">${more ? "▴" : "▾"}</button></div>` +
+      el.innerHTML = `<div class="ob-top"><b>${castLogo("sm")}</b>${gidChip(C.gid)}<span class="cpl">${plBtns.replace(/^<span class="cpl">|<\/span>$/g, "")}</span><button type="button" class="ob-more" data-cfold title="${more ? "Fewer plays" : "More plays"}">${more ? "▴" : "▾"}</button></div>` +
         (cur && !C.final ? `<div class="ob-bat">At bat: ${cur}</div>` : "") + (C.final && C.potg ? `<div class="ob-bat">⭐ Player of the game: ${esc(C.potg.n || "#" + C.potg.p)} (${esc(C.potg.club)}), ${C.potg.h} H</div>` : "") +
         `<div class="ob-log">${recent.map((e) => `<div><span>${castHalfName(e.h)}</span> ${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</div>`).join("") || '<div class="muted">First pitch coming up.</div>'}</div>` +
         `<div class="ob-k">Strikeouts pitched: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · fastest ${C.fast} mph` : ""}</div>`;
@@ -6346,7 +6357,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       let cell = a.parentElement.querySelector(":scope > .sbx-bxcell");
       if (!cell) {
         cell = document.createElement("span"); cell.className = "sbx-bxcell";
-        cell.innerHTML = `<span class="sbx-gid" title="Game number">#${gid}</span><button type="button" class="btn small sbx-bxl" data-boxg="${gid}" title="Box score for game ${gid}">📰 Box score</button>`;
+        cell.innerHTML = `<button type="button" class="sbx-gid sbx-gidc" data-copygid="${gid}" title="Game ID ${gid} · click to copy">🆔 ${gid}</button><button type="button" class="btn small sbx-bxl" data-boxg="${gid}" title="Box score for game ${gid}">📰 Box score</button>`;
         a.parentElement.insertBefore(cell.firstChild, a); a.after(cell);
       }
       const b = cell.querySelector(".sbx-bxl"), u = CD_UNTIL[gid], locked = u != null && u > now;
