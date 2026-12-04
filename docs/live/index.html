@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBSN · Next broadcast</title>
+<meta property="og:title" content="📺 SBSN: the SmallBall Sports Network">
+<meta property="og:description" content="Countdown to the next SBSN broadcast: live SmallBall games with Mack and Dewey in the booth, Hold the Hill, tournaments and the whole league.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#C8102E">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📺</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&display=swap">
+<style>
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: radial-gradient(ellipse at center, #16284a 0%, #0E1B33 70%); color: #F4EBD9; font: 500 18px/1.45 Oswald, 'Arial Narrow', system-ui, sans-serif; }
+  .bar { display: flex; align-items: stretch; background: #0E1B33; border-bottom: 5px solid #C8102E; font: 400 30px/1 'Bebas Neue', Impact, sans-serif; }
+  .bar span { display: flex; align-items: center; padding: 12px 18px; }
+  .bar .net { background: #C8102E; letter-spacing: .12em; }
+  .bar .what { letter-spacing: .06em; font-size: 22px; flex: 1; }
+  .bar .live { background: #C8102E; letter-spacing: .14em; font-size: 22px; display: none; }
+  body.on .bar .live { display: flex; }
+  main { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 28px 18px 40px; }
+  .k { font: 400 clamp(20px, 3.4vw, 34px)/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .18em; color: #ff8a8a; }
+  h1 { margin: 10px 0 6px; font: 400 clamp(44px, 9vw, 110px)/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .02em; }
+  .sub { max-width: 720px; color: #d9cfbb; }
+  .clock { display: flex; gap: clamp(8px, 2vw, 22px); margin: 30px 0 12px; }
+  .clock div { min-width: clamp(74px, 16vw, 150px); padding: 14px 8px 10px; background: #0E1B33; border: 3px solid #F4EBD9; box-shadow: 0 8px 0 #C8102E; }
+  .clock b { display: block; font: 400 clamp(46px, 10vw, 104px)/1 'Bebas Neue', Impact, sans-serif; font-variant-numeric: tabular-nums; }
+  .clock small { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; color: #ffb4b4; }
+  .when { margin-top: 18px; color: #fde68a; }
+  .pill { display: inline-block; margin-top: 22px; padding: 12px 26px; border-radius: 999px; border: 2px solid #facc15; background: #141c31; color: #fde68a; font: 800 16px system-ui, sans-serif; text-decoration: none; }
+  .pill.go { background: #C8102E; border-color: #C8102E; color: #fff; font-size: 20px; }
+  .onair { display: none; margin: 26px 0 6px; font: 400 clamp(54px, 12vw, 130px)/1 'Bebas Neue', Impact, sans-serif; color: #fff; }
+  body.on .clock { display: none; } body.on .onair { display: block; }
+  footer { padding: 14px 18px; background: #0E1B33; border-top: 5px solid #C8102E; text-align: center; font-size: 15px; }
+  footer a { color: #fde68a; margin: 0 8px; text-decoration: none; white-space: nowrap; }
+  .dot { display: inline-block; width: .5em; height: .5em; border-radius: 50%; background: #fff; margin-right: .35em; animation: blink 1.6s infinite; }
+  @keyframes blink { 50% { opacity: .25; } }
+</style>
+</head>
+<body>
+<div class="bar"><span class="net">SBSN</span><span class="what">SmallBall Sports Network</span><span class="live"><i class="dot"></i>LIVE</span></div>
+<main>
+  <div class="k" id="k">Next on SBSN</div>
+  <h1 id="title">SBSN</h1>
+  <div class="sub" id="sub">Live SmallBall games with Mack and Dewey in the booth.</div>
+  <div class="clock" id="clock" aria-live="off">
+    <div><b id="d">0</b><small>days</small></div><div><b id="h">00</b><small>hours</small></div><div><b id="m">00</b><small>minutes</small></div><div><b id="s">00</b><small>seconds</small></div>
+  </div>
+  <div class="onair">On the air now</div>
+  <div class="when" id="when"></div>
+  <a class="pill go" id="watch" href="#" hidden>▶ Watch on Twitch</a>
+  <div class="when" id="nolink" hidden>The link is in the SBTC Discord.</div>
+</main>
+<footer>
+  <a href="../hill/">⛰️ Hold the Hill</a><a href="../tournaments/">🏆 Tournaments</a><a href="../club-kit/">🧩 Club Kit</a><a href="../vault/">🏦 Prize Vault</a><a href="../">🛠️ SmallBall ToolKits</a>
+</footer>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id), p2 = (n) => String(n).padStart(2, "0");
+  let L = { title: "SBSN", sub: "", start: "", twitch: "" };
+  try { L = Object.assign(L, await (await fetch("live.json?t=" + Date.now(), { cache: "no-store" })).json()); } catch (_) {}
+  const at = Date.parse(L.start || "");
+  $("title").textContent = L.title || "SBSN"; if (L.sub) $("sub").textContent = L.sub;
+  const tw = /^https:\/\/(www\.)?twitch\.tv\/[A-Za-z0-9_]+\/?$/.test(L.twitch || "") ? L.twitch : "";
+  if (tw) { $("watch").href = tw; $("watch").hidden = false; } else $("nolink").hidden = false;
+  if (!at) { $("clock").style.display = "none"; $("k").textContent = "SBSN"; return; }
+  const local = new Date(at).toLocaleString([], { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+  const mt = new Date(at).toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" });
+  $("when").textContent = local + "  ·  " + mt + " Mountain";
+  const tick = () => {
+    const ms = at - Date.now();
+    if (ms <= 0) { document.body.classList.toggle("on", ms > -4 * 3600000); $("k").textContent = ms > -4 * 3600000 ? "Live on SBSN" : "That broadcast has ended"; if (ms <= -4 * 3600000) { $("clock").style.display = "none"; } return; }
+    const t = Math.floor(ms / 1000);
+    $("d").textContent = Math.floor(t / 86400); $("h").textContent = p2(Math.floor(t % 86400 / 3600)); $("m").textContent = p2(Math.floor(t % 3600 / 60)); $("s").textContent = p2(t % 60);
+  };
+  tick(); setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
