@@ -21,17 +21,28 @@
   // plus a running total on data-sbx-dt-sum, so the Club Kit's ✅ Finish training can wrap up a DT session.
   const DTK = { team: 0, at: 0, base: null, sumAt: 0, log: [] };
   const DT_SK = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
+  const DT_SAY = [["Bullpen", "pen"], ["Throwing lane", "lane"], ["Power cage", "power"], ["Skill cage", "skill"], ["Contact cage", "contY"], ["Track", "track"], ["Catching", "gun"], ["Gun", "gun"]];
+  function dtStat(m, txt) {
+    if (!m || m.pid == null || typeof txt !== "string") return; const i = txt.indexOf(" \u00b7 "); if (i < 0) return;
+    const nm = txt.slice(0, i), rest = txt.slice(i + 3), k = (DT_SAY.find(([p]) => nm.startsWith(p)) || [])[1]; if (!k) return;
+    const v = parseFloat((rest.match(/-?\d+(\.\d+)?/) || [])[0]), S = DTK.st || (DTK.st = {}), P = S[m.pid] || (S[m.pid] = {}), o = P[k] || (P[k] = { n: 0, sum: 0, best: null, last: "" });
+    o.last = rest; if (!isNaN(v)) { o.n++; o.sum += v; o.v = v; o.best = o.best == null ? v : k === "track" ? Math.min(o.best, v) : Math.max(o.best, v); }
+  }
   function dtNow() { const t = window.__sbDt; return t && t.srv && t.teamId && document.documentElement.classList.contains("dt-open") ? t : null; }
   setInterval(() => { try {
     const t = dtNow(), r = document.documentElement;
     if (!t) { if (r.dataset.sbxDt) { delete r.dataset.sbxDt; delete r.dataset.sbxDtSum; } DTK.team = 0; DTK.base = null; return; }
+    // 📈 Station stats (Slip, Dec 5): DT says each result over the man's head ("Bullpen · 57 mph", "Power cage · 312 ft",
+    // "Throwing lane · 210 ft, on line", "Skill cage · on target 64%", "Track · lap in 12.3 s"). Read-only: the kit keeps each
+    // man's last, best and average for this DT session.
+    if (!t.__sbxSay && typeof t.sayFor === "function") { const sf = t.sayFor; t.sayFor = function (m, txt, ...a) { try { dtStat(m, txt); } catch (_) {} return sf.call(this, m, txt, ...a); }; t.__sbxSay = true; }
     if (!t.__sbxRep && typeof t.rep === "function") { const rp = t.rep; t.rep = function (...a) { DTK.log.push(performance.now()); if (DTK.log.length > 2000) DTK.log.splice(0, 1000); return rp.apply(this, a); }; t.__sbxRep = true; }
     const men = (t.men || []).filter((m) => m && m.pid != null);
     if (DTK.team !== t.teamId || !DTK.base) {
       const base = {}; let ok = 0;
       for (const m of men) { const c = t.srv.card(m.pid); if (!c) continue; ok++; base[m.pid] = { tp: Math.round(+t.srv.fitLeft(m.pid) || 0), s: DT_SK.map((k) => Math.round(+c[k] || 0)) }; }
       if (!ok) return;
-      DTK.team = t.teamId; DTK.at = Date.now(); DTK.base = base;
+      DTK.team = t.teamId; DTK.at = Date.now(); DTK.base = base; DTK.st = {};
       // 😴 Start DT with Rest All (Slip, Dec 4; on to start, localStorage sbx-dt-restall "0" = off): everyone starts in the
       // rest area when DT opens a club, so nobody trains until you place him or start AutoTrain. Uses DT's own Rest All.
       let ra = true; try { ra = localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) {}
@@ -426,8 +437,8 @@
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto }; });
-    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, men });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto, st: (DTK.st && DTK.st[m.pid]) || null }; });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, boards: t.boards || null, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
