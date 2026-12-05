@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.112.2
+// @version      1.112.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.112.2";   // filled in by the build
+  const KIT_VERSION = "1.112.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2480,6 +2480,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.112.3", d: "Dec 1", items: ["📱 Deluxe Trainer on phones, take 3: the black space is used. Up top, the picked man's skills as a big bar graph with big colored numbers (tap a skill to send him to train it) and his baseballs right under them (tap ⚾ to add one, ↺ to clear, ▶ Auto for DT's AutoTrain). Down at your thumb: the 8 Send buttons and your men."] },
     { v: "1.112.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones, take 2: one thin top row (DT's ClipBoard, AutoTrain, Rest All and Positions are already on its field header), your men as a swipe row right above the field, and the 8 Send stations as one row of big thumb buttons right below it."] },
     { v: "1.112.1", d: "Dec 4", items: ["📅 <b>Past seasons in the League center:</b> a 📅 Season row on the Season page lets you flip back to 📚 Season 484 (and every season after it): the BigLeague, every ProLeague, the Star Leagues, who went up and down, and the Player leaders, exactly as they stood when the season closed. ↩ takes you back to the live season."], mob: ["📅 Past seasons in the League center: flip back to 📚 Season 484 to see every league, who went up and down, and the Player leaders as they stood at the close."] },
     { v: "1.112.0", d: "Dec 1", items: ["⚾ <b>TP plan for the Deluxe Trainer</b>: open 📊 Board → ⚾ TP plan. Each man's 10 baseballs show as one colored bar with − / + for every skill, plus one-tap recipes (Even, Hitter, Pitcher, Fielder, Speed, or 📋 My plan). <b>Put in DT</b> fills DT's ClipBoard; <b>▶ Put in DT + Start AutoTrain</b> also starts DT's own AutoTrain. And 😴 <b>Start DT with Rest All</b> (on to start) puts everyone in the rest area when DT opens."] },
@@ -3630,7 +3631,7 @@ const SBX_MOBILE = true;
       @media (max-width:640px){html.dt-open #dt #dt-auto,html.dt-open #dt #dt-clip,html.dt-open #dt #dt-pos,html.dt-open #dt #dt-rest,html.dt-open #dt #dt-names,html.dt-open #dt #dt-fs,html.dt-open #dt .dt-srv,html.dt-open #dt .dt-top>b{display:none!important}html.dt-open #dt .dt-top{flex-wrap:nowrap!important;gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt #dt-club{max-width:28vw!important;width:28vw!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{padding:0 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
       #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .body{padding:4px;overflow:hidden}#sbx-dtr.stk .stn8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
       #sbx-dtr.stk .stn8 button{min-height:58px!important;padding:2px!important;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Inter,sans-serif!important;line-height:1.1}#sbx-dtr.stk .stn8 .ic{font-size:21px}#sbx-dtr.stk .stn8 button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dtr.stk .stn8 button.full{opacity:.45}#sbx-dtr.stk .msg{margin:2px 0 0;font-size:11px}
-      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
+      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtk .tab{display:none}#sbx-dtk .body{display:flex;flex-direction:column;gap:5px;padding:7px 8px;overflow:hidden}#sbx-dtk .kh{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}#sbx-dtk .kh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtk .kh .wl{opacity:.8}#sbx-dtk .kh q{flex:1;min-width:40px;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kh q::before,#sbx-dtk .kh q::after{content:none}#sbx-dtk .kh q i{display:block;height:100%;background:#e0a526}#sbx-dtk .kg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kt{min-height:0!important;padding:3px 1px!important;border-radius:10px!important;background:#ffffff0f!important;border:1px solid #ffffff1c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9.5px Inter,sans-serif!important;color:#e8f0e2!important;line-height:1.05}#sbx-dtk .kt{position:relative;overflow:hidden;justify-content:flex-end!important;padding-bottom:4px!important}#sbx-dtk .kt>*{position:relative}#sbx-dtk .kt .gb{position:absolute;left:0;right:0;bottom:0;border-top:3px solid;opacity:.9}#sbx-dtk .kt b{font:900 var(--kf,24px)/1 Inter,sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000}#sbx-dtk .kt small{text-shadow:0 1px 2px #000}#sbx-dtk .kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kb button{min-height:30px!important;padding:0!important;border-radius:15px!important;font:800 13px Inter,sans-serif!important;background:#ffffff12!important;border:1px solid #ffffff26!important;color:#fff!important}#sbx-dtk .kb button.z{opacity:.45}#sbx-dtk .kh button{min-height:26px!important;padding:0 9px!important;border-radius:13px!important;font:800 11.5px Inter,sans-serif!important;flex:none}#sbx-dtk .kh button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh .bt{color:#ffd23a;font-weight:800}#sbx-dtk .kh b{flex:1 1 auto;min-width:4em}#sbx-dtk .kh .wl{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}@media (max-width:430px){#sbx-dtk .kh q{display:none}}#sbx-dtk .kt small{font-size:9px;opacity:.75;font-weight:700}#sbx-dtk .kt .up{font-size:10px}#sbx-dtk .kt.on{border-color:#ffd23a!important;background:#ffd23a24!important;box-shadow:0 0 0 1px #ffd23a inset}#sbx-dtk .hint{font-size:10.5px;opacity:.6;text-align:center}#sbx-dtr.stk .body{display:flex;flex-direction:column}#sbx-dtr.stk .stn8{flex:1;min-height:0}#sbx-dtr.stk .stn8 button{font-size:11px!important}#sbx-dtr.stk .stn8 .ic{font-size:24px}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
       .sbx-dtrail .body{flex:1;min-height:0;overflow:auto;background:rgba(9,18,6,.88);border:1px solid #ffffff22;border-radius:14px;padding:8px}
       .sbx-dtrail:not(.open) .body{display:none}.sbx-dtrail.dock .tab{display:none}.sbx-dtrail:not(.dock){width:auto!important}.sbx-dtrail:not(.dock).open{width:250px!important}
       .sbx-dtrail .tab{align-self:flex-start;min-height:34px!important;font:800 13px Inter,sans-serif!important;padding:0 12px!important;border-radius:17px!important;background:rgba(9,18,6,.9)!important}#sbx-dtr .tab{align-self:flex-end}
@@ -3663,23 +3664,35 @@ const SBX_MOBILE = true;
     if (t.closest('[data-dtx="sort"]')) { const o = ["order", "tp", "gain"]; DTU.sort = o[(o.indexOf(DTU.sort) + 1) % o.length]; try { localStorage.setItem("sbx-dt-sort", DTU.sort); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="board"]')) { DTU.board = true; DTU.tab = "plan"; dtBoard(true); dtBar(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    const bl = t.closest("[data-dtball]"), bx = t.closest('[data-dtx="bclr"]');
+    if (bl || bx) { const act = (D.men || []).find((m) => m.act); if (!act) return; const S = Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, act.sched || {});
+      if (bx) Object.keys(S).forEach((x) => { S[x] = 0; }); else { const id = bl.dataset.dtball; if (dtBalls(S) >= 10) { const o = Object.keys(S).filter((x) => x !== id && S[x] > 0).sort((a, b) => S[b] - S[a])[0]; if (!o) return; S[o]--; } S[id]++; }
+      act.sched = S; const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="auto"]')) { const r = await dtCmd({ op: "auto", on: !D.auto }); if (!r || !r.ok) { DTU.toast = "Couldn't press AutoTrain."; DTU.toastAt = Date.now(); } rail.dataset.sig = ""; setTimeout(dtRails, 400); return; }
     const pk = t.closest("[data-dtpick]"); if (pk) { await dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
     const sd = t.closest("[data-dtsend]"); if (sd) { const act = (D.men || []).find((m) => m.act); if (!act) { DTU.toast = "Pick a man first (left list)."; DTU.toastAt = Date.now(); dtRails(); return; }
       const r = await dtCmd({ op: "send", pid: act.pid, where: sd.dataset.dtsend }); DTU.toast = r && !r.ok ? r.msg || "Couldn't send him." : ""; DTU.toastAt = Date.now(); const rr = document.getElementById("sbx-dtr"); if (rr) rr.dataset.sig = ""; dtRails(); }
   }
   function dtRails() {
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
-    if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); return; }
+    if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); return; }
     dtCss();
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
     const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = gap >= 170, w = Math.min(340, gap);
-    const tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(sr.bottom - cr.bottom) - 12, stack = !dock && tg >= 60 && bg >= 60;
+    const vb = Math.min(sr.bottom, window.innerHeight || sr.bottom), tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(vb - cr.bottom) - 12, stack = !dock && tg >= 60 && bg >= 60;
+    // Phone portrait (Slip, Dec 5: lots of black space top and bottom): look at the top, thumbs at the bottom. When the bottom band
+    // has room, the Send row and the men row both sit under the field and the top band becomes a big skill card for the picked man.
+    const menBot = stack && bg >= 150, sendH = menBot ? Math.max(60, Math.min(110, bg - 74)) : Math.min(bg, 84), cTop = Math.round(cr.top - sr.top), cBot = Math.round(cr.bottom - sr.top);
+    const kH = stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6) : 0;
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
-      const css = stack ? (k ? "top:" + Math.round(cr.bottom - sr.top + 6) + "px;bottom:auto;height:" + Math.min(bg, 84) + "px" : "top:" + Math.max(6, Math.round(cr.top - sr.top - 72)) + "px;bottom:auto;height:66px") : "";
+      const css = stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:66px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
       if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
     }
+    let K = document.getElementById("sbx-dtk");
+    if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(6, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(6, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
+    else if (K) { K.remove(); K = null; }
     const vbar = dock && gap >= 206; let V = document.getElementById("sbx-dts");
     if (vbar) { V = dtRail("sbx-dts"); V.classList.add("dock", "open", "vbar"); L.style.width = (w - 62) + "px"; V.style.left = (8 + (w - 62) + 5) + "px"; V.style.width = "54px"; }
     else if (V) V.remove();
@@ -3696,6 +3709,14 @@ const SBX_MOBILE = true;
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>";
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
+    if (K) { const ksig = JSON.stringify([act, fm, kH, D.auto]);
+      if (K.dataset.sig !== ksig) { K.dataset.sig = ksig; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = (v) => v >= 80 ? "#5dff5d" : v >= 65 ? "#b6f36b" : v >= 50 ? "#ffd23a" : v >= 35 ? "#ff9f43" : "#ff6b6b";
+        const st = act ? DT_STN.find((x) => x[0] === act.w) : null, onSi = st ? st[3] : -1;
+        K.querySelector(".body").innerHTML = !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
+          '<div class="kh"><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">⚾" + dtBalls(act.sched) + "/10</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto\" class=\"" + (D.auto ? "on" : "") + "\" title=\"DT's own AutoTrain\">" + (D.auto ? "⏸ Auto on" : "▶ Auto") + "</button></div>" +
+          '<div class="kg">' + SKL.map((x, i) => { const v = Math.round(act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
+            return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
+          '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>"; } }
     if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
       if (V.dataset.sig !== vsig) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
         V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
