@@ -53,6 +53,7 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
   .acts .btn{min-height:40px;padding:0 11px;font-size:13.5px;white-space:nowrap}
   .acts label.checks{display:none}
   #info{display:none}
+  .acts .w{display:none}
   .stage .jump{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;margin:8px -8px 0;padding:0 8px 2px;scrollbar-width:none}
   .jump::-webkit-scrollbar{display:none}
   .stage .jump a{flex:none;font:700 13px Barlow,sans-serif;color:var(--ink);text-decoration:none;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;background:#0f172a}
@@ -76,8 +77,9 @@ details.more{margin-top:8px}details.more summary{cursor:pointer;font-weight:700;
     <div class="view"><canvas id="cv" width="800" height="600" aria-label="Skin preview"></canvas><img class="ov" id="ov" alt="" hidden></div>
     <div class="acts">
       <button class="btn go" id="dl" type="button">⬇ Download skin</button>
-      <button class="btn" id="shuffle" type="button">🎲 Shuffle</button>
-      <button class="btn" id="share" type="button">🔗 Share link</button>
+      <button class="btn" id="pub" type="button">📤 Share to gallery</button>
+      <button class="btn" id="shuffle" type="button" title="Shuffle">🎲<span class="w"> Shuffle</span></button>
+      <button class="btn" id="share" type="button" title="Copy a link to this design">🔗<span class="w"> Share link</span></button>
       <label class="checks"><input type="checkbox" id="showov"> Show the stencil lines</label>
     </div>
     <p class="note" id="info"></p>
@@ -293,7 +295,7 @@ function hashToState(h){const q=new URLSearchParams(h.replace(/^#/,"")); if(!q.h
   if(q.get("parts")) pendingParts=q.get("parts").split("!").map(t=>{const [id,kind,a,u,sz,m]=t.split("~"); return {id,kind,along:+a,up:+u,size:+sz,mowed:m==="1"};});
   return true;}
 $("share").onclick=async()=>{if(LAYERS.some(L=>L.mine)) $("info").textContent="Heads up: your own pictures aren't in the link (they stay on your device). Community parts are.";
-  const url=location.href.split("#")[0]+stateToHash(); history.replaceState(null,"",url); try{await navigator.clipboard.writeText(url); $("share").textContent="✓ Link copied";}catch(_){ $("share").textContent="✓ Link is in the address bar";} setTimeout(()=>$("share").textContent="🔗 Share link",2500);};
+  const url=location.href.split("#")[0]+stateToHash(); history.replaceState(null,"",url); try{await navigator.clipboard.writeText(url); $("share").textContent="✓ Link copied";}catch(_){ $("share").textContent="✓ Link is in the address bar";} setTimeout(()=>$("share").innerHTML="🔗<span class=w> Share link</span>",2500);};
 $("shuffle").onclick=()=>{seed=(Math.random()*1e9)|0;draw()};
 $("showov").onchange=()=>{$("ov").hidden=!$("showov").checked};
 $("dl").onclick=()=>{const r=recipe(); const a=document.createElement("a"); a.download=fileName(r); a.href=$("cv").toDataURL("image/jpeg",0.92); a.click();};
@@ -304,6 +306,35 @@ if(q.get("look")) $("preset").value=q.get("look");
 if(location.hash) hashToState(location.hash);
 const fontsReady=document.fonts?Promise.all(["20px Anton","20px Bungee","20px Lobster","800 20px 'Barlow Condensed'"].map(f=>document.fonts.load(f).catch(()=>0))):Promise.resolve();
 fontsReady.then(draw); draw();
+})();
+</script>
+<dialog id="pubdlg" style="border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);max-width:min(92vw,440px);padding:18px">
+<form method="dialog" id="pubf">
+<h2 style="font:800 26px 'Barlow Condensed',sans-serif;text-transform:uppercase;margin:0 0 6px">📤 Share to the Skin Gallery</h2>
+<p class="note" style="margin:0 0 10px">It goes live right away in the <a href="../" target="_blank" rel="noopener">Skin Gallery</a>, and other players can use it with the Club Kit.</p>
+<label style="display:block;font-weight:700;margin:8px 0 4px" for="pubname">Skin name</label><input id="pubname" type="text" maxlength="40" style="width:100%;min-height:40px">
+<label style="display:block;font-weight:700;margin:8px 0 4px" for="pubby">Made by</label><input id="pubby" type="text" maxlength="30" placeholder="Your name, club or clan" style="width:100%;min-height:40px">
+<label style="display:flex;gap:8px;align-items:flex-start;margin:12px 0 0;font-weight:600"><input id="pubok" type="checkbox" style="width:20px;height:20px;flex:none"> No real team names, sponsor logos or famous characters (your own pictures included).</label>
+<p id="pubmsg" role="status" style="min-height:22px;font-weight:600;margin:10px 0 0"></p>
+<p style="display:flex;gap:8px;justify-content:flex-end;margin:12px 0 0"><button class="btn" value="cancel" type="submit">Cancel</button><button class="btn go" id="pubgo" type="button">📤 Share it</button></p>
+</form></dialog>
+<script>
+(()=>{const BOT="https://smallball-bot.bamafan425.workers.dev/skins/", $=id=>document.getElementById(id);
+  const msg=(t,ok)=>{$("pubmsg").textContent=t;$("pubmsg").style.color=ok===true?"#4ade80":ok===false?"#f87171":""};
+  $("pub").onclick=()=>{const t=($("logo")&&$("logo").value)||($("preset")&&$("preset").value)||"My park"; if(!$("pubname").value)$("pubname").value=String(t).slice(0,40);
+    try{$("pubby").value=$("pubby").value||localStorage.getItem("sbx-skin-maker")||""}catch(_){} msg(""); $("pubdlg").showModal();};
+  $("pubgo").onclick=async()=>{
+    if($("pubname").value.trim().length<2)return msg("Give your skin a name.",false);
+    if($("pubby").value.trim().length<2)return msg("Put your name, club or clan under Made by.",false);
+    if(!$("pubok").checked)return msg("Tick the box first.",false);
+    try{localStorage.setItem("sbx-skin-maker",$("pubby").value.trim())}catch(_){}
+    const cv=$("cv"); let q=.9,data=cv.toDataURL("image/jpeg",q); while(data.length>1.9e6&&q>.5){q-=.1;data=cv.toDataURL("image/jpeg",q)}
+    $("pubgo").disabled=true; msg("Sharing…");
+    try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("park").value,name:$("pubname").value,by:$("pubby").value,image:data})});
+      const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok)throw new Error(j.error||"The gallery said no ("+r.status+").");
+      $("pubmsg").innerHTML='✓ Shared! <a href="'+j.url+'" target="_blank" rel="noopener">See it in the gallery ↗</a>'; $("pubmsg").style.color="#4ade80";
+    }catch(e){msg(e.message&&!/fetch/i.test(e.message)?e.message:"Couldn't reach the gallery right now. Try again in a minute, or download it and post it in the 🏟 Skin Submissions thread.",false)}
+    $("pubgo").disabled=false;};
 })();
 </script>
 </body></html>

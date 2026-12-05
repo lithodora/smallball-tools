@@ -2,59 +2,252 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%9F%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <title>Skin Gallery · SmallBall ToolKits</title>
-<meta name="description" content="Stadium skins for SmallBall Baseball: classic clan parks and new ones, ready to use with the Club Kit.">
+<meta name="description" content="Stadium skins for SmallBall Baseball made by players: new ones, vintage clan parks from back in the day, and fun-mode parks. Share yours.">
 <meta property="og:title" content="SmallBall Skin Gallery"><meta property="og:description" content="Stadium skins for every SmallBall park, one click away in the Club Kit.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/site.css">
 <style>
-.ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
+.ghero{padding-block:clamp(20px,3vw,36px) 4px;max-width:960px}
 .ghero h1{font:800 clamp(38px,6vw,64px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
-.ghero p{font-size:18px;color:var(--muted);max-width:62ch;margin:0 0 8px}
-.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin:22px 0 8px}
-.how div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 16px;font-size:15px}
-.how b{display:block;font:800 20px "Barlow Condensed",sans-serif;color:var(--gold);margin-bottom:2px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0 16px}
-.chip{font:700 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
+.ghero p{font-size:18px;color:var(--muted);max-width:64ch;margin:0 0 8px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 18px;border-radius:999px;font:700 16px Barlow,sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--edge);background:transparent;color:var(--ink)}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.btn.vint{border-color:#b45309;color:#fbbf24}
+.btn:focus-visible,.chip:focus-visible,.card button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.how{display:flex;flex-wrap:wrap;gap:6px 18px;margin:14px 0 0;color:var(--muted);font-size:15px}
+.how b{color:var(--ink)}
+h2.row{font:800 28px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:34px 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2.row small{font:500 15px Barlow,sans-serif;color:var(--muted);text-transform:none}
+.strip{display:grid;grid-auto-flow:column;grid-auto-columns:min(78vw,300px);gap:14px;overflow-x:auto;padding:8px 2px 14px;scroll-snap-type:x mandatory}
+.strip .card{scroll-snap-align:start}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
+.chip{font:700 14px Barlow,sans-serif;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1400}
-.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:40px}
-.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
-.card a.pic{display:block;aspect-ratio:4/3;background:#0b1220}
-.card img{width:100%;height:100%;object-fit:cover;display:block}
-.card .tx{padding:10px 14px 14px}
-.card h3{font:800 24px/1 "Barlow Condensed",sans-serif;margin:0 0 4px}
+.tools select,.tools input,.share input,.share select{min-height:40px;border-radius:10px;border:2px solid var(--edge);background:var(--panel);color:var(--ink);font:600 15px Barlow,sans-serif;padding:0 10px}
+.tools input{flex:1 1 180px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px;margin-bottom:30px}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.card .pic{display:block;position:relative;overflow:hidden;aspect-ratio:4/3;background:#0b1220;cursor:zoom-in;border:0;padding:0;margin:0;width:100%;font:inherit}
+.card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.badges{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+.bd{font:700 12px Barlow,sans-serif;padding:3px 8px;border-radius:999px;background:rgba(10,14,24,.82);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.bd.ft{background:#f2c94c;color:#1a1400;border-color:#f2c94c}.bd.vt{background:#7c2d12;border-color:#b45309;color:#fde68a}
+.bd.fun{background:#14532d;border-color:#22c55e}.bd.cm{background:#1e3a8a;border-color:#3b82f6}.bd.nw{background:#be123c;border-color:#fb7185}
+.card .tx{padding:10px 14px 12px;display:flex;flex-direction:column;gap:4px;flex:1}
+.card h3{font:800 23px/1 "Barlow Condensed",sans-serif;margin:0}
 .card .park{color:var(--gold);font-weight:700;font-size:14px}
 .card .by{color:var(--muted);font-size:14px}
-.note{color:var(--muted);font-size:15px;max-width:70ch}
+.card .by button{background:none;border:0;padding:0;color:var(--ink);font:600 14px Barlow,sans-serif;text-decoration:underline;cursor:pointer}
+.card .foot{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.card .foot .st{color:var(--muted);font-size:14px}
+.like{min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:700 14px Barlow,sans-serif;cursor:pointer}
+.like.on{border-color:#fb7185;color:#fb7185}
+.vers{display:inline-flex;border:2px solid var(--edge);border-radius:999px;overflow:hidden}
+.vers button{min-height:32px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Barlow,sans-serif;cursor:pointer}
+.vers button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.makers{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 10px}
+.mk{display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink);font:600 15px Barlow,sans-serif;text-align:left}
+.mk b{font:800 22px "Barlow Condensed",sans-serif;color:var(--gold);min-width:26px}
+.mk span{display:block;color:var(--muted);font-size:13px;font-weight:500}
+.share{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:18px;margin:34px 0 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:18px}
+@media(max-width:820px){.share{grid-template-columns:1fr}}
+.share h2{grid-column:1/-1;margin:0}
+.share label{display:block;font-weight:700;font-size:14px;margin:10px 0 4px}
+.share input[type=text],.share select{width:100%}
+.share .ck{display:flex;gap:8px;align-items:flex-start;font-weight:600;margin-top:12px}
+.share .ck input{width:20px;height:20px;margin-top:2px;flex:none}
+.share .vbox{border-left:3px solid #b45309;padding-left:10px;margin-top:6px}
+.prev{position:relative;background:#0b1220;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center;color:var(--muted)}
+.prev img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.prev img.ov{opacity:.55}
+.msg{min-height:22px;font-weight:600;margin-top:8px}
+.msg.bad{color:#f87171}.msg.good{color:#4ade80}
+.rules{color:var(--muted);font-size:14px}
+.note{color:var(--muted);font-size:15px;max-width:72ch}
+dialog.lb{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}
+dialog.lb::backdrop{background:rgba(0,0,0,.8)}
+dialog.lb img{display:block;max-width:100%;max-height:82vh;border-radius:10px}
+dialog.lb .cap{color:#fff;font:600 15px Barlow,sans-serif;margin-top:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font:700 14px Barlow,sans-serif;padding:0 14px;cursor:pointer}
+[hidden]{display:none!important}
 </style></head>
 <body><div class="seam"></div>
 <div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../">← Home</a><a class="brand" href="../">⚾ SmallBall ToolKits</a></div>
 <div class="navlinks"><a href="../club-kit/">Club Kit</a><a href="../fun/">⚾ Hitting Derby</a><a href="../lore/">SmallBall Lore</a></div></nav></div>
 <div class="wrap">
 <section class="ghero">
-<h1>🖼 Skin Gallery</h1>
-<p>Stadium skins for SmallBall's game player: classic clan parks from back in the day and new ones made today. Every skin is drawn for one park, so the players stand where they should.</p>
-<div class="how">
-<div><b>1 · Get the Club Kit</b>Install the <a href="../club-kit/">Club Kit</a> on your computer (Chrome or Firefox).</div>
-<div><b>2 · Open 🏟 Skins</b>The green button at the bottom left of SmallBall. Pick the 🖼 Gallery tab.</div>
-<div><b>3 · Use this</b>One click puts a skin on its park. Open a game there to see it.</div>
+<h1>🏟 Skin Gallery</h1>
+<p>Stadium skins for SmallBall's game player, made by players. New parks, vintage clan parks from back in the day, and fun-mode parks. Every skin is drawn for one park, so the players stand where they should.</p>
+<div class="cta">
+<a class="btn gold" href="#share" data-share>📤 Share a skin</a>
+<a class="btn" href="builder/">🛠 Build one in the Skin Builder</a>
+<a class="btn vint" href="#share" data-share="vintage">🕰 Got an old skin? Share it</a>
 </div>
-<p style="margin:14px 0 0"><a href="builder/" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--gold);color:#1a1400;font:700 16px Barlow,sans-serif;text-decoration:none">🛠 Build your own in the Skin Builder</a></p>
+<div class="how"><span><b>Use one:</b> install the <a href="../club-kit/">Club Kit</a> (computer) → 🏟 Skins at the bottom left of SmallBall → 🖼 Gallery → <b>Use this</b>.</span></div>
 </section>
-<div class="bar" id="bar" role="group" aria-label="Filter by park"></div>
-<div class="grid" id="grid"><p class="note">Loading…</p></div>
-<p class="note">Made one? Build it on the free <a href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip">Skin Maker Stencil Pack</a> and send it to slipnsliders in the SBTC Discord. Gallery skins are original art: no real teams, sponsor logos or famous characters. Classic skins had a few real logos painted out.</p>
+<div id="rows"></div>
+<h2 class="row" id="all">All skins <small id="count"></small></h2>
+<div class="tools">
+<div id="kinds" role="group" aria-label="Show"></div>
+<select id="park" aria-label="Park"></select>
+<select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="used">Most used</option><option value="liked">Most liked</option><option value="name">A–Z</option></select>
+<input id="q" type="search" placeholder="Search name or maker" aria-label="Search">
 </div>
+<div class="grid" id="grid"><p class="note">Loading…</p></div>
+<h2 class="row">🏅 Top skin makers <small>by how many players use their skins</small></h2>
+<div class="makers" id="makers"></div>
+
+<section class="share" id="share">
+<h2 class="row" style="margin:0">📤 Share a skin <small>it goes live right away</small></h2>
+<div>
+<label for="s-park">Park</label><select id="s-park"></select>
+<p class="rules" id="s-size"></p>
+<label for="s-file">Picture (JPG or PNG)</label><input type="file" id="s-file" accept="image/png,image/jpeg,image/webp">
+<label for="s-name">Skin name</label><input type="text" id="s-name" maxlength="40" placeholder="e.g. Moonlight Mesa">
+<label for="s-by">Made by</label><input type="text" id="s-by" maxlength="30" placeholder="Your name, club or clan">
+<label class="ck"><input type="checkbox" id="s-vint"> 🕰 This is a vintage skin from back in the day</label>
+<div class="vbox" id="s-vbox" hidden>
+<label for="s-era">When was it made?</label><input type="text" id="s-era" maxlength="20" placeholder="e.g. 2005, or the forum days">
+<label for="s-from">Shared by</label><input type="text" id="s-from" maxlength="30" placeholder="Your name (if someone else made it)">
+<p class="rules">Old skins are SmallBall history. Put the original maker or clan under Made by (or "Unknown").</p>
+</div>
+<label class="ck"><input type="checkbox" id="s-ok"> It's original art, or a vintage skin, with no real team names, sponsor logos or famous characters.</label>
+<p style="margin:14px 0 0"><button class="btn gold" id="s-go" type="button">📤 Share it</button></p>
+<p class="msg" id="s-msg" role="status"></p>
+<p class="rules">Mods can feature or take down any skin. Up to 4 shares an hour. Made in the Skin Builder? Use its 📤 Share button.</p>
+</div>
+<div>
+<div class="prev" id="s-prev">Your skin shows here, with the park's lines on top so you can check it fits.</div>
+<label class="ck"><input type="checkbox" id="s-ov" checked> Show the park's lines (bases, foul lines, fence)</label>
+</div>
+</section>
+<p class="note">Want to make one by hand? Draw it on the free <a href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip">Skin Maker Stencil Pack</a> (a guide and a see-through overlay for every park). Classic skins had a few real logos painted out.</p>
+</div>
+<dialog class="lb" id="lb"><img id="lb-img" alt=""><div class="cap"><span id="lb-cap"></span><span><button type="button" id="lb-copy">🔗 Copy link</button> <button type="button" id="lb-x">✕ Close</button></span></div></dialog>
 <footer><div class="wrap">Fan-made and unofficial. Skins belong to the people and clans who made them. · <a href="../">⚾ SmallBall ToolKits</a></div></footer>
 <script>
+const BOT="https://smallball-bot.bamafan425.workers.dev/skins/";
 const PARKS={2:"League field",3:"Training field",4:"Homerun stadium",5:"World Park",6:"Monster Park",7:"BrickYard",8:"Alice's Park",9:"Field of Dreams",10:"Letterbox Park",11:"Jurassic Park",12:"Ocean Park",13:"Centennial Field"};
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let all=[],park=0;
-function draw(){
-  const parks=[...new Set(all.map(k=>k.park))].sort((a,b)=>a-b);
-  document.getElementById("bar").innerHTML=`<button class="chip" data-p="0" aria-pressed="${!park}">All parks (${all.length})</button>`+parks.map(p=>`<button class="chip" data-p="${p}" aria-pressed="${park===p}">${esc(PARKS[p])}</button>`).join("");
-  document.querySelectorAll("#bar .chip").forEach(b=>b.onclick=()=>{park=+b.dataset.p;draw()});
-  document.getElementById("grid").innerHTML=all.filter(k=>!park||k.park===park).map(k=>`<div class="card"><a class="pic" href="${encodeURIComponent(k.file)}" target="_blank" rel="noopener"><img src="thumbs/${encodeURIComponent(k.file)}" alt="${esc(k.name)}" loading="lazy"></a><div class="tx"><h3>${esc(k.name)}</h3><div class="park">${esc(PARKS[k.park])} · park ${k.park}</div><div class="by">by ${esc(k.by||"Classic")}</div></div></div>`).join("");
+const SIZE={2:[800,600],3:[671,561],4:[700,600],5:[800,600],6:[800,600],7:[800,600],8:[800,600],9:[800,600],10:[800,450],11:[714,600],12:[800,600],13:[800,600]};
+const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LIKED="sbx-skin-likes"; let liked={}; try{liked=JSON.parse(localStorage.getItem(LIKED))||{}}catch(_){}
+let all=[], kind="all", maker="", openId=new URLSearchParams(location.search).get("skin");
+const DAY=864e5, isNew=k=>k.at&&Date.now()-k.at<14*DAY;
+// one list for both sources: gallery skins (skins.json) and shared ones (the bot); remasters ride on their original's card
+function merge(gal,stats,com){
+  const byId={}, out=[];
+  gal.forEach((k,i)=>{const s=stats[k.id]||{}; const r=Object.assign({},k,{src:k.file,thumb:"thumbs/"+encodeURIComponent(k.file),full:encodeURIComponent(k.file),likes:s.likes||0,uses:s.uses||0,order:i,at:k.at||0}); byId[k.id]=r;});
+  gal.forEach(k=>{const r=byId[k.id]; if(k.remasterOf&&byId[k.remasterOf]){(byId[k.remasterOf].alts=byId[k.remasterOf].alts||[]).push(r)} else out.push(r)});
+  com.forEach(k=>out.push(Object.assign({},k,{community:true,thumb:BOT+k.id+"."+(k.type==="png"?"png":"jpg"),full:BOT+k.id+"."+(k.type==="png"?"png":"jpg")})));
+  out.forEach(r=>{(r.alts||[]).forEach(a=>{r.likes+=a.likes;r.uses+=a.uses})});
+  return out;
 }
-fetch("skins.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{all=j.skins||[];draw()}).catch(()=>{document.getElementById("grid").innerHTML='<p class="note">Couldn\'t load the gallery. Try again in a minute.</p>'});
+function badges(k){const b=[];
+  if(k.featured)b.push('<span class="bd ft">⭐ Featured</span>');
+  if(k.vintage)b.push(`<span class="bd vt">🕰 Vintage${k.era?" · "+esc(k.era):""}</span>`);
+  if(k.fun)b.push('<span class="bd fun">⛳ Fun mode</span>');
+  if(k.community&&!k.vintage)b.push('<span class="bd cm">👥 Player-made</span>');
+  if(isNew(k))b.push('<span class="bd nw">🆕 New</span>');
+  if(k.alts)b.push('<span class="bd">✨ + Remastered</span>');
+  return b.join("");}
+function card(k){
+  const id=k.id, lk=liked[id]?" on":"";
+  return `<div class="card" data-id="${esc(id)}"><button class="pic" type="button" data-open="${esc(id)}" aria-label="View ${esc(k.name)}"><img src="${k.thumb}" alt="${esc(k.name)}" loading="lazy"></button>
+   <div class="badges">${badges(k)}</div>
+   <div class="tx"><h3>${esc(k.name)}</h3><span class="park">${esc(PARKS[k.park])}</span>
+   <span class="by">by <button type="button" data-maker="${esc(k.by)}">${esc(k.by||"Classic")}</button>${k.from?` · shared by ${esc(k.from)}`:""}</span>
+   <div class="foot">${k.alts?`<span class="vers" role="group" aria-label="Version"><button type="button" aria-pressed="true" data-ver="${esc(id)}">Original</button>${k.alts.map(a=>`<button type="button" aria-pressed="false" data-ver="${esc(a.id)}">Remastered</button>`).join("")}</span>`:""}
+   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span></div></div></div>`;}
+function rows(){
+  const R=[]; const take=(f,n)=>all.filter(f).slice(0,n);
+  const feat=all.filter(k=>k.featured).sort((a,b)=>(b.at||0)-(a.at||0));
+  const fresh=all.filter(k=>k.community&&!k.vintage).sort((a,b)=>b.at-a.at).slice(0,12);
+  const vint=all.filter(k=>k.vintage).sort((a,b)=>(b.at||0)-(a.at||0)||(a.order||0)-(b.order||0));
+  if(feat.length)R.push(`<h2 class="row">⭐ Featured <small>picked by the mods</small></h2><div class="strip">${feat.map(card).join("")}</div>`);
+  R.push(`<h2 class="row">🆕 New from players <small>${fresh.length?"fresh off the Skin Builder and the sketchbooks":"be the first: share one below"}</small></h2>`+(fresh.length?`<div class="strip">${fresh.map(card).join("")}</div>`:`<p class="note"><a href="#share" data-share>📤 Share a skin</a> or <a href="builder/">🛠 build one</a> and it shows up here.</p>`));
+  R.push(`<h2 class="row">🕰 Vintage <small>clan parks from back in the day. Have one on an old hard drive? <a href="#share" data-share="vintage">Share it</a></small></h2><div class="strip">${vint.map(card).join("")}</div>`);
+  $("rows").innerHTML=R.join("");}
+function grid(){
+  const KINDS=[["all","All"],["community","👥 Player-made"],["vintage","🕰 Vintage"],["fun","⛳ Fun modes"],["featured","⭐ Featured"]];
+  $("kinds").innerHTML=KINDS.map(([v,t])=>`<button class="chip" type="button" data-kind="${v}" aria-pressed="${kind===v}">${t}</button>`).join(" ")+(maker?` <button class="chip" type="button" data-maker="" aria-pressed="true">by ${esc(maker)} ✕</button>`:"");
+  const p=+$("park").value, q=$("q").value.trim().toLowerCase(), so=$("sort").value;
+  let L=all.filter(k=>(!p||k.park===p)&&(kind==="all"||k[kind])&&(!maker||k.by===maker)&&(!q||(k.name+" "+k.by+" "+(k.from||"")).toLowerCase().includes(q)));
+  L.sort(so==="used"?(a,b)=>b.uses-a.uses:so==="liked"?(a,b)=>b.likes-a.likes:so==="name"?(a,b)=>a.name.localeCompare(b.name):(a,b)=>(b.at||0)-(a.at||0)||(a.order??1e9)-(b.order??1e9));
+  $("count").textContent=L.length+" of "+all.length;
+  $("grid").innerHTML=L.length?L.map(card).join(""):'<p class="note">Nothing matches. Try another park or clear the search.</p>';}
+function makers(){
+  const m={}; all.forEach(k=>{const n=k.by||"Classic"; m[n]=m[n]||{n,skins:0,uses:0,likes:0}; m[n].skins+=1+(k.alts||[]).length; m[n].uses+=k.uses; m[n].likes+=k.likes;});
+  const L=Object.values(m).sort((a,b)=>b.uses-a.uses||b.likes-a.likes||b.skins-a.skins).slice(0,12);
+  $("makers").innerHTML=L.map((x,i)=>`<button class="mk" type="button" data-maker="${esc(x.n)}"><b>${i+1}</b><div>${esc(x.n)}<span>${x.skins} skin${x.skins>1?"s":""} · 🧢 ${x.uses} using · ❤️ ${x.likes}</span></div></button>`).join("");}
+function draw(){rows();grid();makers();}
+// clicks: open, like, version switch, maker filter, kind filter, share links
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("[data-open],[data-like],[data-ver],[data-maker],[data-kind],[data-share]"); if(!t)return;
+  if(t.dataset.share!==undefined){e.preventDefault(); $("s-vint").checked=t.dataset.share==="vintage"; $("s-vbox").hidden=!$("s-vint").checked; $("share").scrollIntoView({behavior:"smooth"}); return;}
+  if(t.dataset.kind){kind=t.dataset.kind;grid();return;}
+  if(t.dataset.maker!==undefined){maker=t.dataset.maker;kind="all";grid();$("all").scrollIntoView({behavior:"smooth"});return;}
+  if(t.dataset.open){openSkin(t.dataset.open);return;}
+  if(t.dataset.ver){const c=t.closest(".card"), base=all.find(k=>k.id===c.dataset.id), v=[base].concat(base.alts||[]).find(k=>k.id===t.dataset.ver);
+    c.querySelectorAll("[data-ver]").forEach(b=>b.setAttribute("aria-pressed",b===t)); c.querySelector(".pic img").src=v.thumb; c.querySelector(".pic").dataset.open=v.id; return;}
+  if(t.dataset.like){const id=t.dataset.like; if(liked[id])return; liked[id]=1; try{localStorage.setItem(LIKED,JSON.stringify(liked))}catch(_){}
+    const k=all.find(x=>x.id===id); if(k)k.likes++; document.querySelectorAll(`[data-like="${CSS.escape(id)}"]`).forEach(b=>{b.classList.add("on");b.textContent="❤️ "+(k?k.likes:"")});
+    fetch(BOT+"like",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})}).catch(()=>{});}
+});
+function findAny(id){for(const k of all){if(k.id===id)return k;for(const a of k.alts||[])if(a.id===id)return a;}}
+function openSkin(id){const k=findAny(id); if(!k)return; $("lb-img").src=k.full; $("lb-cap").textContent=`${k.name} · ${PARKS[k.park]} · by ${k.by}${k.era?" · "+k.era:""}`;
+  $("lb").dataset.id=id; history.replaceState(null,"","?skin="+encodeURIComponent(id)); $("lb").showModal();}
+$("lb-x").onclick=()=>$("lb").close(); $("lb").addEventListener("close",()=>history.replaceState(null,"",location.pathname));
+$("lb").addEventListener("click",e=>{if(e.target===$("lb"))$("lb").close()});
+$("lb-copy").onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname+"?skin="+encodeURIComponent($("lb").dataset.id));$("lb-copy").textContent="✓ Copied"}catch(_){$("lb-copy").textContent="Link is in the address bar"} setTimeout(()=>$("lb-copy").textContent="🔗 Copy link",2000)};
+["park","sort","q"].forEach(id=>$(id).addEventListener("input",grid));
+$("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
+// load: the gallery list always; the shared skins and counts when the bot answers
+(async()=>{
+  let gal=[],stats={},com=[],botUp=true;
+  try{gal=(await (await fetch("skins.json",{cache:"no-store"})).json()).skins||[]}catch(_){$("grid").innerHTML='<p class="note">Couldn\'t load the gallery. Try again in a minute.</p>';return}
+  try{const [a,b]=await Promise.all([fetch(BOT+"index.json"),fetch(BOT+"stats.json")]); if(!a.ok)throw 0; com=(await a.json()).skins||[]; stats=b.ok?await b.json():{};}catch(_){botUp=false}
+  all=merge(gal,stats,com); draw(); window.__botUp=botUp;
+  if(!botUp){$("s-msg").textContent="Sharing opens very soon. In the meantime, post your skin in the 🏟 Skin Submissions thread on the SmallBall Discord.";}
+  if(openId)openSkin(openId);
+})();
+// ---------- 📤 share ----------
+$("s-park").innerHTML=Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
+let pic=null;   // a canvas at the park's exact size
+const sizeNote=()=>{const [W,H]=SIZE[$("s-park").value]; $("s-size").textContent=`${PARKS[$("s-park").value]} skins are ${W}×${H}. A picture the same shape is resized to fit.`;};
+$("s-park").oninput=()=>{sizeNote(); if($("s-file").files[0])load($("s-file").files[0]); else showPrev();};
+$("s-vint").oninput=()=>{$("s-vbox").hidden=!$("s-vint").checked};
+$("s-ov").oninput=showPrev;
+function showPrev(){const p=$("s-prev"),pk=String($("s-park").value).padStart(2,"0"); if(!pic){p.innerHTML=`<img class="ov" src="builder/stencils/park${pk}.png" alt="">`;return}
+  p.innerHTML=`<img src="${pic.toDataURL("image/jpeg",.8)}" alt="Your skin">`+($("s-ov").checked?`<img class="ov" src="builder/stencils/park${pk}.png" alt="">`:"");}
+function say(t,c){$("s-msg").textContent=t;$("s-msg").className="msg "+(c||"");}
+async function load(f){
+  pic=null; say("");
+  const img=new Image(), u=URL.createObjectURL(f);
+  try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=u})}catch(_){say("That picture didn't open. Try a JPG or PNG.","bad");showPrev();return}
+  const [W,H]=SIZE[$("s-park").value], r=img.width/img.height, R=W/H;
+  if(Math.abs(r-R)/R>0.03){say(`That picture is ${img.width}×${img.height}, a different shape from ${PARKS[$("s-park").value]} (${W}×${H}). Is it for another park? Draw it on the stencil for this park.`,"bad");showPrev();return}
+  pic=document.createElement("canvas"); pic.width=W; pic.height=H; pic.getContext("2d").drawImage(img,0,0,W,H); URL.revokeObjectURL(u);
+  if(!$("s-name").value) $("s-name").value=f.name.replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").slice(0,40);
+  showPrev(); say(img.width===W&&img.height===H?"✓ Right size. Check the lines match, then share.":`Resized from ${img.width}×${img.height} to ${W}×${H}. Check the lines match, then share.`);
+}
+$("s-file").oninput=()=>{const f=$("s-file").files[0]; if(f)load(f)};
+$("s-go").onclick=async()=>{
+  if(!pic)return say("Pick a picture first.","bad");
+  if($("s-name").value.trim().length<2)return say("Give your skin a name.","bad");
+  if($("s-by").value.trim().length<2)return say($("s-vint").checked?"Who made it back then? A name, club or clan (or Unknown).":"Put your name, club or clan under Made by.","bad");
+  if(!$("s-ok").checked)return say("Tick the box about original art first.","bad");
+  let q=.9, data=pic.toDataURL("image/jpeg",q); while(data.length>1.9e6&&q>.5){q-=.1;data=pic.toDataURL("image/jpeg",q)}
+  $("s-go").disabled=true; say("Sharing…");
+  try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("s-park").value,name:$("s-name").value,by:$("s-by").value,image:data,
+      vintage:$("s-vint").checked,era:$("s-era").value,from:$("s-from").value})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||("The gallery said no ("+r.status+")."));
+    say("✓ Shared! It's in the gallery now. Tell the Discord: "+j.url,"good");
+    all.unshift({id:j.id,park:+$("s-park").value,name:$("s-name").value.trim(),by:$("s-by").value.trim(),at:Date.now(),likes:0,uses:0,community:true,vintage:$("s-vint").checked||undefined,era:$("s-era").value,from:$("s-from").value,thumb:data,full:data});
+    draw();
+  }catch(err){say(err.message&&!/fetch/i.test(err.message)?err.message:"Couldn't reach the gallery right now. Try again in a minute.","bad")}
+  $("s-go").disabled=false;
+};
+sizeNote(); showPrev();
 </script>
 </body></html>

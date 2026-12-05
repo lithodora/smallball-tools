@@ -39,3 +39,13 @@ Same rules as Gallery skins: original art only, no real team names, sponsor logo
 Players' own uploaded pictures never leave their browser and are left out of 🔗 share links; community parts are kept in the link (`parts=<id>~<kind>~<along>~<up>~<size>~<mowed>!…`).
 
 When you change `builder.js`, `parks.js` or `palettes.js`, bump the `?v=` on their `<script>` tags in `docs/skins/builder/index.html`. Browsers keep these files for a while, and an old engine with a new page quietly breaks things (picture layers didn't draw on 1.69 night because of this).
+
+## Community skins (shared by players, Dec 5 2026)
+
+Players share skins themselves now, like club logos:
+- **From the website:** the Skin Gallery page (`docs/skins/`) has a 📤 Share a skin form. It checks the picture is the park's shape (and resizes it to the exact size), shows it under the park's stencil lines, and posts it to the bot. It has a 🕰 Vintage option (era + "shared by") for old skins from back in the day.
+- **From the Skin Builder:** 📤 Share to gallery posts the current design.
+- **The bot** (`discord-bot/worker.js`, `/skins/*`) keeps them in the `LOGOS` KV (or a `SKINS` binding): `skin:index` (the list), `skin:img:<id>` (the picture). It checks the size matches the park, allows 4 shares an hour per player, and posts each one to `SKIN_CHANNEL` (or `LOGO_CHANNEL`) with ⭐ Feature and 🗑️ Remove buttons for mods. `/skins/like` and `/skins/use` count ❤️ likes and 🧢 uses (once per player; uses once a month); counts for the curated skins below live in `skin:stats`.
+- **The Club Kit's 🖼 Gallery** shows both lists, with badges, 👥 Player-made / 🕰 Vintage / ⭐ Featured filters and ✨ Use remastered, and pings `/skins/use` when someone picks one.
+
+Curated `skins.json` entries can carry `vintage`, `featured`, `fun` and `remasterOf` (a remaster rides on its original's card). A good community skin can be promoted into `skins.json` (copy the picture from `…/skins/<id>.jpg`).

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.117.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.117.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.117.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.118.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.118.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.118.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,35 +13,11 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- Nothing yet.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+## December 5, 2026 (113) · Club Kit 1.118.0
+- 🏟 **Skin sharing for everyone** (website, live now): the Skin Gallery page is rebuilt with ⭐ Featured, 🆕 New from players and 🕰 Vintage rows, badges, ❤️ likes, 🧢 "using" counts, 🏅 Top skin makers, search and sorting, and remastered skins on their original's card. 📤 **Share a skin** from the Gallery page or the Skin Builder and it goes live right away; tick 🕰 Vintage to share an old skin from back in the day. New in the gallery: **Crowded Bluechip**. (The Discord bot needs Slip's paste before sharing works.)
+- 🏟 **Player-made skins in the Club Kit's Gallery:** badges, Player-made / Vintage / Featured filters, ✨ Use remastered. (Club Kit 1.118.0)
 
 ## December 1, 2026 (112) · Club Kit 1.117.2
 - ⚾ **Ballpark field in the Lineup Builder:** the same field as the Deluxe Trainer's Lineup, with the bench in a dugout. (Club Kit 1.117.2)

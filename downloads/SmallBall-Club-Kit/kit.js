@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.117.2";   // filled in by the build
+  const KIT_VERSION = "1.118.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -677,6 +677,9 @@
       #sbx-skins .gby { font-size: 12px; opacity: .7; grid-column: 1 / -1; margin-top: -2px; }
       #sbx-skins .glink { grid-column: 1 / -1; display: block; font-size: 12.5px; font-weight: 800; color: #fde68a; text-decoration: none; background: #7f1d1d; border: 1px solid #b91c1c; border-radius: 8px; padding: 5px 9px; }
       #sbx-skins .glink:hover { background: #991b1b; }
+      #sbx-skins .gbd { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: #1f2937; border: 1px solid #334155; margin-left: 3px; vertical-align: 2px; }
+      #sbx-skins .gshare { font-size: 12.5px; margin: 0 0 10px; color: #cbd5e1; }
+      #sbx-skins .gshare a { color: #fde68a; font-weight: 700; }
       #sbx-skins .skmsg a { color: #fde68a; font-weight: 800; }
       #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
       html:not(.sbx-m) #sbx-dash { display: none; }
@@ -2152,6 +2155,13 @@
   // A gallery skin can point somewhere (e.g. the event it was made for): { "link": { "label": "…", "url": "https://…" } }.
   const galLink = (k) => (k && k.link && /^https:\/\//.test(String(k.link.url || "")) ? { label: String(k.link.label || "More"), url: String(k.link.url) } : null);
   const galLinkHtml = (k) => { const l = galLink(k); return l ? `<a class="glink" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>` : ""; };
+  // Player-made skins come from the bot (shared on the Skin Gallery page or from the Skin Builder). They sit beside the
+  // gallery's own, with badges: ⭐ Featured, 🕰 Vintage, ⛳ Fun mode, 👥 Player-made, 🆕 New. A remastered gallery skin
+  // rides on its original's row (Use remastered). Picking one tells the bot, so makers see "🧢 N using" on the website.
+  const SKIN_BOT = "https://smallball-bot.bamafan425.workers.dev/skins/";
+  let galKind = "";
+  const galBadges = (k) => [k.featured && "⭐", k.vintage && `🕰${k.era ? " " + esc(k.era) : ""}`, k.fun && "⛳ Fun", k.community && !k.vintage && "👥",
+    k.at && Date.now() - k.at < 14 * 864e5 && "🆕"].filter(Boolean).map((t) => `<span class="gbd">${t}</span>`).join("");
   async function paintGallery(pop) {
     const box = pop.querySelector(".gal"); if (!box) return;
     if (!galList) {
@@ -2159,33 +2169,48 @@
       try {
         const r = await fetch(GALLERY + "skins.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
         if (!r.ok) throw new Error(r.status);
-        galList = ((await r.json()).skins || []).filter((k) => PARKS[k.park]);
+        const raw = ((await r.json()).skins || []).filter((k) => PARKS[k.park]), byId = {};
+        raw.forEach((k) => (byId[k.id] = Object.assign({}, k, { img: GALLERY + encodeURIComponent(k.file), thumb: GALLERY + "thumbs/" + encodeURIComponent(k.file) })));
+        galList = [];
+        raw.forEach((k) => { const g = byId[k.id]; if (k.remasterOf && byId[k.remasterOf]) byId[k.remasterOf].alt = g; else galList.push(g); });
+        try {   // player-made skins (newest first); the gallery still works if the bot doesn't answer
+          const c = await fetch(SKIN_BOT + "index.json", { cache: "no-store" });
+          if (c.ok) ((await c.json()).skins || []).filter((k) => PARKS[k.park] && /^[a-z0-9-]{4,60}$/.test(k.id)).forEach((k) => {
+            const u = SKIN_BOT + k.id + "." + (k.type === "png" ? "png" : "jpg");
+            galList.push(Object.assign({}, k, { community: true, img: u, thumb: u }));
+          });
+        } catch (_) {}
+        galList.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.at || 0) - (a.at || 0));
       } catch (_) { box.innerHTML = `<p class="muted">Couldn't reach the gallery right now. Try again in a minute.</p>`; return; }
     }
     const sk = skinsGet();
     const parks = [...new Set(galList.map((k) => k.park))].sort((a, b) => a - b);
-    const list = galList.filter((k) => !galPark || k.park === galPark);
-    box.innerHTML = `<div class="galbar"><button type="button" data-gp="0" class="${galPark ? "" : "on"}">All parks (${galList.length})</button>${parks.map((p) =>
+    const list = galList.filter((k) => (!galPark || k.park === galPark) && (!galKind || k[galKind]));
+    const nCom = galList.filter((k) => k.community).length, nVin = galList.filter((k) => k.vintage).length;
+    box.innerHTML = `<p class="gshare">Made one, or have an old one from back in the day? <a href="${GALLERY}#share" target="_blank" rel="noopener">📤 Share it on the Skin Gallery ↗</a> · <a href="${GALLERY}builder/" target="_blank" rel="noopener">🛠 Skin Builder ↗</a></p>
+      <div class="galbar"><button type="button" data-gp="0" class="${galPark || galKind ? "" : "on"}">All (${galList.length})</button>${nCom ? `<button type="button" data-gk="community" class="${galKind === "community" ? "on" : ""}">👥 Player-made (${nCom})</button>` : ""}<button type="button" data-gk="vintage" class="${galKind === "vintage" ? "on" : ""}">🕰 Vintage (${nVin})</button><button type="button" data-gk="featured" class="${galKind === "featured" ? "on" : ""}">⭐ Featured</button>${parks.map((p) =>
       `<button type="button" data-gp="${p}" class="${galPark === p ? "on" : ""}">${esc(PARKS[p])}</button>`).join("")}</div>
-      <div class="skins">${list.map((k) => { const mine = sk[k.park], using = mine && mine.gal === k.id;
-        return `<div class="skrow"><div class="thumb"><img src="${GALLERY}thumbs/${encodeURIComponent(k.file)}" alt="" loading="lazy"></div>
-          <span class="nm">${esc(k.name)}</span><span class="sz">${esc(PARKS[k.park])}</span>
-          <span class="gby">by ${esc(k.by || "Classic")}</span>${galLinkHtml(k)}
-          <span class="acts">${using ? `<span class="inuse">✓ In use</span><button type="button" data-unskin="${k.park}">Remove</button>`
-            : `<button type="button" data-gal="${esc(k.id)}">${mine ? "Use this (replaces yours)" : "Use this"}</button>`}</span></div>`; }).join("")}
+      <div class="skins">${list.length ? list.map((k) => { const mine = sk[k.park], using = mine && (mine.gal === k.id || (k.alt && mine.gal === k.alt.id));
+        return `<div class="skrow"><div class="thumb"><img src="${esc(k.thumb)}" alt="" loading="lazy"></div>
+          <span class="nm">${esc(k.name)} ${galBadges(k)}</span><span class="sz">${esc(PARKS[k.park])}</span>
+          <span class="gby">by ${esc(k.by || "Classic")}${k.from ? " · shared by " + esc(k.from) : ""}</span>${galLinkHtml(k)}
+          <span class="acts">${using ? `<span class="inuse">✓ In use${k.alt && mine.gal === k.alt.id ? " (remastered)" : ""}</span><button type="button" data-unskin="${k.park}">Remove</button>`
+            : `<button type="button" data-gal="${esc(k.id)}">${mine ? "Use this (replaces yours)" : "Use this"}</button>${k.alt ? `<button type="button" data-gal="${esc(k.alt.id)}">✨ Use remastered</button>` : ""}`}</span></div>`; }).join("")
+        : `<p class="muted">Nothing here yet.</p>`}
       <p class="muted skmsg"></p></div>`;
     const msg = (t) => { const m = box.querySelector(".skmsg"); if (m) m.textContent = t; };
-    box.querySelectorAll("[data-gp]").forEach((b) => (b.onclick = () => { galPark = Number(b.dataset.gp); paintGallery(pop); }));
+    box.querySelectorAll("[data-gp]").forEach((b) => (b.onclick = () => { galPark = Number(b.dataset.gp); if (!galPark) galKind = ""; paintGallery(pop); }));
+    box.querySelectorAll("[data-gk]").forEach((b) => (b.onclick = () => { galKind = galKind === b.dataset.gk ? "" : b.dataset.gk; galPark = 0; paintGallery(pop); }));
     box.querySelectorAll("button[data-unskin]").forEach((b) => (b.onclick = () => {
       const all = skinsGet(); delete all[b.dataset.unskin];
       try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (_) {}
       paintSkins(pop); paintGallery(pop);
     }));
     box.querySelectorAll("button[data-gal]").forEach((b) => (b.onclick = async () => {
-      const k = galList.find((g) => g.id === b.dataset.gal); if (!k) return;
-      b.disabled = true; b.textContent = "Saving…";
+      const k = galList.flatMap((g) => (g.alt ? [g, g.alt] : [g])).find((g) => g.id === b.dataset.gal); if (!k) return;
+      const label = b.textContent; b.disabled = true; b.textContent = "Saving…";
       try {
-        const blob = await (await fetch(GALLERY + encodeURIComponent(k.file), { cache: "no-store" })).blob();
+        const blob = await (await fetch(k.img, { cache: "no-store" })).blob();
         const url = URL.createObjectURL(blob), img = new Image();
         await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
         const [W, H] = SKIN_SIZE[k.park] || [800, 600];
@@ -2193,12 +2218,13 @@
         c.getContext("2d").drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
         const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
         localStorage.setItem(SKIN_KEY, JSON.stringify(all));
+        fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: k.id }) }).catch(() => {});   // "🧢 N using" for the maker
         paintSkins(pop); await paintGallery(pop);
         msg(`${k.name} is now your ${PARKS[k.park]}. ${/^park(02-the-range|05-the-range|11-jurassic-darts)$/.test(k.id) ? "It's a Fun mode skin, so it shows up in your own exhibition games there (league games, and other people's games you watch, keep the usual park)." : "Open a game there to see it."}`);
         const l = galLink(k), m = box.querySelector(".skmsg");
         if (l && m) { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label + " ↗"; m.append(" ", a); }
       } catch (e) {
-        b.disabled = false; b.textContent = "Use this";
+        b.disabled = false; b.textContent = label;
         msg(e && e.name === "QuotaExceededError" ? "Couldn't save: the browser's storage for this site is full. Remove a skin and try again." : "Couldn't get that skin right now. Try again in a minute.");
       }
     }));
@@ -2487,6 +2513,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.118.0", d: "Dec 5", items: ["🏟 The 🖼 Gallery in 🏟 Skins now has skins shared by players too, with badges (⭐ Featured, 🕰 Vintage, ⛳ Fun mode, 👥 Player-made, 🆕 New), filters for Player-made, Vintage and Featured, and ✨ Use remastered on the classics that have a remaster. Picking one counts toward its maker's \"using\" number on the website. Share yours (or an old one from back in the day) on the Skin Gallery page or from the Skin Builder."], mob: [] },
     { v: "1.117.2", d: "Dec 1", items: ["⚾ The Lineup Builder on your club page now has the real ballpark too (striped outfield, warning track, dirt infield, bases, mound, home plate, foul lines), with the bench in a 🪑 Dugout under it. Computer, phone and iPad."] },
     { v: "1.117.1", d: "Dec 1", items: ["⭐ 5 custom presets in the Lineup Builder: the first presets are your own slots (＋ Custom 1 to 5). Tap an empty one to save your settings there, name it (Coors Field, Small ball park…), 💾 save changes into it any time. Each keeps your sliders, batting-order rule and position weights, and shows in the Deluxe Trainer's Lineup too. 🎚 Position weights now has its own button and opens as a bright yellow card."] },
     { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },

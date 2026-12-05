@@ -11,6 +11,7 @@
 //   TOURNEY_URL         tournament script Web app URL (…/exec)            SECRET
 //   HILL_URL            Hold the Hill script Web app URL (…/exec)         SECRET
 // Binding (Settings → Bindings → KV namespace): CLUBS. Remembers each player's clubs for the pick lists.
+// 🏟 Community skins use the same LOGOS namespace (or a SKINS binding) and post to SKIN_CHANNEL, else LOGO_CHANNEL.
 // 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the channel where new logos are posted (plain text).
 // 🛡️ Clan HQ: uses KV binding CLANS if there is one, else LOGOS. CLAN_CHANNEL (plain text) = where clan applications post.
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
@@ -117,6 +118,7 @@ export default {
     }
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
+    if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -130,6 +132,7 @@ export default {
     if (i.type === 3) {
       const id = i.data.custom_id;
       if (id.indexOf('logo_') === 0) return logoButton(i, env, id);   // 🖼 shared logo approvals
+      if (id.indexOf('skin_') === 0) return skinButton(i, env, id);   // 🏟 community skin Feature / Remove
       if (id.indexOf('clan_') === 0) return clanButton(i, env, id);   // 🛡️ clan applications
       if (id === 'tsignup') {   // your saved clubs as buttons; first time → the box
         const clubs = await myClubs(env, base.user.id);
@@ -610,6 +613,165 @@ async function logoButton(i, env, id) {
   const r = await removeLogo(env, club, at);
   const line = r === 'restored' ? '🗑️ Removed by ' + who + '. The club\'s previous logo is back.' : r === 'removed' ? '🗑️ Removed by ' + who : 'Already replaced or removed.';
   return json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, image: e.image ? { url: e.image.url } : undefined, color: 0x64748b, footer: { text: line } }], components: [] } });
+}
+
+// ── 🏟 Community skins ────────────────────────────────────────────────────────────────────────────────────────
+// Anyone can share a stadium skin from the Skin Gallery page or the Skin Builder. Like shared logos, it goes live
+// right away and the bot posts it to SKIN_CHANNEL (or LOGO_CHANNEL) with 🗑️ Remove and ⭐ Feature buttons for mods.
+// Players can ❤️ like a skin, and the Club Kit counts a use when someone picks one, so makers see their skins land.
+// Storage: KV binding SKINS if there is one, otherwise the LOGOS namespace (keys start with "skin").
+//   GET  /skins/index.json   { skins: [{ id, park, name, by, w, h, at, likes, uses, featured, type }] }
+//   GET  /skins/<id>.jpg     the skin (or .png; same picture, whatever type was shared), cached at Cloudflare's edge
+//   POST /skins/submit       { park, name, by, image: "data:image/jpeg|png;base64,…", vintage?, era?, from? }  → live + a post
+//                            vintage = an old skin from back in the day (era = "2005", "the forum days"…; from = who's sharing it)
+//   POST /skins/like         { id }   one like per player (by network address) per skin
+//   POST /skins/use          { id }   counted at most once a month per player per skin
+//   GET  /skins/remove?key=<SHARED_SECRET>&id=<id>     backup removal
+const SKIN_SIZE = { 2: [800, 600], 3: [671, 561], 4: [700, 600], 5: [800, 600], 6: [800, 600], 7: [800, 600], 8: [800, 600],
+  9: [800, 600], 10: [800, 450], 11: [714, 600], 12: [800, 600], 13: [800, 600] };
+const SKIN_PARKS = { 2: 'League field', 3: 'Training field', 4: 'Homerun stadium', 5: 'World Park', 6: 'Monster Park', 7: 'BrickYard',
+  8: "Alice's Park", 9: 'Field of Dreams', 10: 'Letterbox Park', 11: 'Jurassic Park', 12: 'Ocean Park', 13: 'Centennial Field' };
+const SKIN_MAX = 1500 * 1024, SKIN_PER_HOUR = 4;
+const skinKV = (env) => env.SKINS || env.LOGOS;
+
+// Width × height from a PNG or JPEG header (no decoding needed).
+function imgSize(b) {
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) {
+    const u32 = (o) => ((b[o] << 24) >>> 0) + (b[o + 1] << 16) + (b[o + 2] << 8) + b[o + 3];
+    return { type: 'png', w: u32(16), h: u32(20) };
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let o = 2;
+    while (o + 9 < b.length) {
+      if (b[o] !== 0xff) { o++; continue; }
+      const m = b[o + 1], len = (b[o + 2] << 8) + b[o + 3];
+      if ((m >= 0xc0 && m <= 0xc3) || (m >= 0xc5 && m <= 0xc7) || (m >= 0xc9 && m <= 0xcb) || (m >= 0xcd && m <= 0xcf))
+        return { type: 'jpg', h: (b[o + 5] << 8) + b[o + 6], w: (b[o + 7] << 8) + b[o + 8] };
+      o += 2 + len;
+    }
+  }
+  return null;
+}
+async function skinWho(req) {   // a short, one-way tag for the player's network address (never stored as the address)
+  const ip = req.headers.get('cf-connecting-ip') || 'unknown';
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sbx-skins:' + ip));
+  return [...new Uint8Array(h)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
+}
+const skinClean = (s, n) => String(s || '').replace(/[\r\n`*_~|<>@#[\]()]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+async function skinIndex(env) { try { return JSON.parse((await skinKV(env).get('skin:index')) || '[]'); } catch (e) { return []; } }
+async function skinSave(env, list) { await skinKV(env).put('skin:index', JSON.stringify(list)); }
+
+async function skinRoute(req, env, ctx, url) {
+  const p = url.pathname, kv = skinKV(env);
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...LOGO_CORS, 'content-type': 'application/json' } });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (!kv) return out({ error: 'Skin sharing is not set up yet.' }, 503);
+  if (req.method === 'GET' && p === '/skins/index.json') {
+    const list = await skinIndex(env);
+    return new Response(JSON.stringify({ updated: Date.now(), skins: list }), { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
+  }
+  const m = /^\/skins\/([a-z0-9-]{4,60})\.(jpg|png)$/.exec(p);
+  if (req.method === 'GET' && m) {
+    const cache = typeof caches !== 'undefined' ? caches.default : null, hit = cache && (await cache.match(req));
+    if (hit) return hit;
+    const r = await kv.getWithMetadata('skin:img:' + m[1], 'arrayBuffer');
+    if (!r.value) return new Response('no skin', { status: 404, headers: { ...LOGO_CORS, 'cache-control': 'public, max-age=60' } });
+    const type = (r.metadata && r.metadata.type) === 'png' ? 'image/png' : 'image/jpeg';
+    const res = new Response(r.value, { headers: { ...LOGO_CORS, 'content-type': type, 'cache-control': 'public, max-age=604800' } });
+    if (cache) ctx.waitUntil(cache.put(req, res.clone()));
+    return res;
+  }
+  if (req.method === 'POST' && p === '/skins/submit') {
+    const o = await req.json().catch(() => ({}));
+    const park = Number(o.park), name = skinClean(o.name, 40), by = skinClean(o.by, 30);
+    const vintage = !!o.vintage, era = vintage ? skinClean(o.era, 20) : '', from = vintage ? skinClean(o.from, 30) : '';
+    if (!SKIN_SIZE[park]) return out({ error: 'Which park is this skin for?' }, 400);
+    if (name.length < 2) return out({ error: 'Give your skin a name.' }, 400);
+    if (by.length < 2) return out({ error: vintage ? 'Who made it back then? A name, club or clan (or "Unknown").' : 'Put your name (or club / clan) as the maker.' }, 400);
+    const b64 = String(o.image || '').replace(/^data:image\/(jpeg|png);base64,/, '');
+    if (b64.length > SKIN_MAX * 1.4) return out({ error: 'That picture is too big (1.5 MB at most). Save it as a JPG.' }, 413);
+    let bytes; try { bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)); } catch (e) { return out({ error: 'That picture could not be read.' }, 400); }
+    if (bytes.length > SKIN_MAX) return out({ error: 'That picture is too big (1.5 MB at most). Save it as a JPG.' }, 413);
+    const sz = imgSize(bytes), [W, H] = SKIN_SIZE[park];
+    if (!sz) return out({ error: 'Skins have to be a JPG or PNG picture.' }, 400);
+    if (sz.w !== W || sz.h !== H) return out({ error: `A ${SKIN_PARKS[park]} skin has to be exactly ${W}×${H}. This one is ${sz.w}×${sz.h}.` }, 400);
+    const me = await skinWho(req), rk = 'skin:rl:' + me, n = Number(await kv.get(rk)) || 0;
+    if (n >= SKIN_PER_HOUR) return out({ error: 'That\'s a lot of skins for one hour. Try again later.' }, 429);
+    await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
+    const at = Date.now();
+    const slug = (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skin').slice(0, 28);
+    const id = 'c' + String(park).padStart(2, '0') + '-' + slug + '-' + at.toString(36).slice(-5);
+    await kv.put('skin:img:' + id, bytes.buffer, { metadata: { type: sz.type } });
+    const list = await skinIndex(env);
+    const row = { id, park, name, by, w: W, h: H, at, type: sz.type, likes: 0, uses: 0, featured: false };
+    if (vintage) Object.assign(row, { vintage: true, era, from });
+    list.unshift(row);
+    await skinSave(env, list);
+    const ch = env.SKIN_CHANNEL || env.LOGO_CHANNEL;
+    if (ch && env.BOT_TOKEN) {
+      const fd = new FormData(), file = 'skin.' + sz.type;
+      fd.append('payload_json', JSON.stringify({
+        embeds: [{ title: `${vintage ? '🕰 Vintage skin' : '🏟 New skin'}: ${name} (${SKIN_PARKS[park]})`, url: SITE + 'skins/?skin=' + id, color: vintage ? 0xb45309 : 0x22c55e,
+          description: `By **${by}**${vintage ? (era ? ' · ' + era : '') + (from ? ' · shared by ' + from : '') : ''}. Shared to the Skin Gallery and live now.\n⭐ Feature puts it in the Featured row. If it doesn't belong (not original art, a real team's or sponsor's logo, not fit for the gallery), tap Remove.`,
+          image: { url: 'attachment://' + file } }],
+        components: [{ type: 1, components: [
+          { type: 2, style: 3, label: 'Feature', emoji: { name: '⭐' }, custom_id: `skin_ft:${id}` },
+          { type: 2, style: 4, label: 'Remove', emoji: { name: '🗑️' }, custom_id: `skin_rm:${id}` }] }],
+        attachments: [{ id: 0, filename: file }], allowed_mentions: { parse: [] } }));
+      fd.append('files[0]', new Blob([bytes], { type: sz.type === 'png' ? 'image/png' : 'image/jpeg' }), file);
+      ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.BOT_TOKEN }, body: fd }).catch(() => {}));
+    }
+    return out({ ok: true, id, live: true, url: SITE + 'skins/?skin=' + id });
+  }
+  if (req.method === 'POST' && (p === '/skins/like' || p === '/skins/use')) {
+    const o = await req.json().catch(() => ({})), id = String(o.id || '');
+    if (!/^[a-z0-9-]{4,60}$/.test(id)) return out({ error: 'Which skin?' }, 400);
+    const like = p === '/skins/like', me = await skinWho(req), k = (like ? 'skin:lk:' : 'skin:us:') + id + ':' + me;
+    if (await kv.get(k)) return out({ ok: true, again: true });
+    await kv.put(k, '1', { expirationTtl: like ? 365 * 86400 : 30 * 86400 });
+    // Gallery skins (docs/skins/skins.json) aren't in the community list: their counts live in skin:stats.
+    const list = await skinIndex(env), s = list.find((x) => x.id === id), f = like ? 'likes' : 'uses';
+    if (s) { s[f] = (s[f] || 0) + 1; await skinSave(env, list); return out({ ok: true, [f]: s[f] }); }
+    const st = JSON.parse((await kv.get('skin:stats')) || '{}'); st[id] = st[id] || {}; st[id][f] = (st[id][f] || 0) + 1;
+    await kv.put('skin:stats', JSON.stringify(st)); return out({ ok: true, [f]: st[id][f] });
+  }
+  if (req.method === 'GET' && p === '/skins/stats.json') {   // likes and uses for the curated gallery skins
+    return new Response((await kv.get('skin:stats')) || '{}', { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
+  }
+  if (req.method === 'GET' && p === '/skins/remove') {
+    if (!env.SHARED_SECRET || url.searchParams.get('key') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
+    return out({ ok: true, result: await removeSkin(env, String(url.searchParams.get('id') || '')) });
+  }
+  return out({ error: 'Not found' }, 404);
+}
+async function removeSkin(env, id) {
+  const list = await skinIndex(env), i = list.findIndex((x) => x.id === id);
+  if (i < 0) return 'gone';
+  list.splice(i, 1); await skinSave(env, list); await skinKV(env).delete('skin:img:' + id);
+  return 'removed';
+}
+// 🗑️ / ⭐ on a skin post. Mods only (Manage Messages, Manage Server or Admin).
+async function skinButton(i, env, id) {
+  const say = (t) => json({ type: 4, data: { flags: EPHEMERAL, content: t } });
+  let perms = 0n; try { perms = BigInt((i.member && i.member.permissions) || '0'); } catch (e) { perms = 0n; }
+  if (!(perms & LOGO_MOD_BITS)) return say('Only mods can do that.');
+  if (!skinKV(env)) return say('Skin storage isn\'t connected to the bot yet.');
+  const [act, sid] = id.split(':'), u = (i.member && i.member.user) || {}, name = u.global_name || u.username || 'a mod';
+  const e = ((i.message && i.message.embeds) || [])[0] || {};
+  const keep = (line, color, comps) => json({ type: 7, data: { embeds: [{ title: e.title, url: e.url, description: e.description, image: e.image ? { url: e.image.url } : undefined, color, footer: { text: line } }], components: comps } });
+  if (act === 'skin_rm') {
+    const r = await removeSkin(env, sid);
+    return keep(r === 'removed' ? '🗑️ Removed by ' + name : 'Already removed.', 0x64748b, []);
+  }
+  if (act === 'skin_ft') {
+    const list = await skinIndex(env), s = list.find((x) => x.id === sid);
+    if (!s) return keep('Already removed.', 0x64748b, []);
+    s.featured = !s.featured; await skinSave(env, list);
+    return keep(s.featured ? '⭐ Featured by ' + name : 'Unfeatured by ' + name, s.featured ? 0xf2c94c : 0x22c55e, [{ type: 1, components: [
+      { type: 2, style: s.featured ? 2 : 3, label: s.featured ? 'Unfeature' : 'Feature', emoji: { name: '⭐' }, custom_id: `skin_ft:${sid}` },
+      { type: 2, style: 4, label: 'Remove', emoji: { name: '🗑️' }, custom_id: `skin_rm:${sid}` }] }]);
+  }
+  return say('This button is from an older version. Nothing changed.');
 }
 
 // ── 🛡️ Clan HQ ────────────────────────────────────────────────────────────────────────────────────────────────
