@@ -426,7 +426,7 @@
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }, 500);
@@ -434,7 +434,7 @@
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
     if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
-      try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!b, on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
+      try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (t && typeof t.startAuto === "function") { if (d.on) t.startAuto(); else t.stopAuto(); } else if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!(t && (b || t.startAuto)), on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
     }
     try {
@@ -442,6 +442,17 @@
       if (!t) {} else if (!m) out.msg = "He isn't in the Deluxe Trainer.";
       else if (t.drag) out.msg = "Let go of whoever you're holding first.";
       else if (d.op === "active") { t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true }; }
+      else if (d.op === "auto1") {
+        // 🤖 AutoTrain just him (Slip, Dec 5: "start individuals 1 by 1 auto training while we set lineup of others"). Same as
+        // DT's own startAuto(), for one man: his TP in reps, split over his baseballs (DT's own rounding), then e.auto on.
+        if (d.on) { const cf = t.srv.config || {}, per = Math.max(1e-6, (+cf.fit_per_rep || 1) * Math.max(0, cf.drill_rep_mult == null ? 1 : +cf.drill_rep_mult)), reps = Math.floor(Math.max(0, +t.srv.fitLeft(m.pid) || 0) / per), S = m.sched || {};
+          const ids = ["power", "skill", "contY", "pen", "lane", "gun", "track"], e = ids.reduce((a, id) => a + (+S[id] || 0), 0);
+          if (e <= 0) out.msg = "Give him some baseballs first."; else if (reps <= 0) out.msg = "He's out of TP.";
+          else { const L = {}, it = ids.filter((id) => (+S[id] || 0) > 0).map((id) => ({ id, x: reps * S[id] / e })); let r = 0; for (const o of it) { L[o.id] = Math.floor(o.x); r += L[o.id]; }
+            const a = [...it].sort((o, l) => (L[o.id] === 0 ? -1 : 0) - (L[l.id] === 0 ? -1 : 0) || l.x % 1 - o.x % 1); for (let o = 0; r < reps && a.length; o = (o + 1) % a.length) { L[a[o].id]++; r++; }
+            m.left = L; m.auto = true; if (!t.auto) { t.auto = true; t.autoNext = 0; } try { t.syncAuto(); } catch (_) {} out = { ok: true }; } }
+        else { m.auto = false; if (t.auto && !t.men.some((o) => o.auto)) { t.auto = false; try { t.syncAuto(); } catch (_) {} } out = { ok: true }; }
+      }
       else if (d.op === "sched") {
         // ⚾ TP plan → DT's ClipBoard: his 10 baseballs across DT's stations (the same numbers DT's own dialog sets, saved
         // where DT keeps them: localStorage sb.dt.balls.<pid>). AutoTrain then splits his TP that way.
