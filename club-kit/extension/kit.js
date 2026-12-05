@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.117.0";   // filled in by the build
+  const KIT_VERSION = "1.117.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2487,6 +2487,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.117.1", d: "Dec 1", items: ["⭐ 5 custom presets in the Lineup Builder: the first presets are your own slots (＋ Custom 1 to 5). Tap an empty one to save your settings there, name it (Coors Field, Small ball park…), 💾 save changes into it any time. Each keeps your sliders, batting-order rule and position weights, and shows in the Deluxe Trainer's Lineup too. 🎚 Position weights now has its own button and opens as a bright yellow card."] },
     { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },
     { v: "1.116.2", d: "Dec 1", items: ["📊 Every lineup selector now shows skills as colored number boxes: THR / GLV / RUN on field and bench cards (PIT / GLV / THR for the pitcher) and CON / BAT / POW / SPD in the batting order. In the Lineup Builder on your club page and in the Deluxe Trainer, on computers, phones and iPads."] },
     { v: "1.116.1", d: "Dec 1", items: ["🎯 TP Plan Wizard: all-in presets for every skill (All Power, All Bat Skill, All Contact, All Pitch, All Throw, All Catch, All Run): every man spends all his TP on that one skill."] },
@@ -3917,7 +3918,7 @@
       '<div class="lbn">' + [9, 10, 11].map((i) => '<div class="ls"><b>BENCH</b>' + dtLuChip(D.form.pos[i], null, "p" + i, D.form.pos[i] !== D.live.pos[i]) + "</div>").join("") + "</div>";
     const order = '<ol class="lo">' + D.form.order.map((id, n) => { const pi = D.form.pos.indexOf(id), sel = DLU.sel && DLU.sel.k === "o" + n, p = D.byId.get(id) || {};
       return "<li><b>" + (n + 1) + "</b>" + dtLuChip(id, null, "o" + n, id !== D.live.order[n], pi >= 0 ? DLU_POS[pi] : "") + "</li>"; }).join("") + "</ol>";
-    const presets = LB ? '<select data-lpre title="Which way ⚡ Optimize builds it (your Lineup Builder settings)">' + Object.entries(LB.PRESETS).map(([k, v]) => '<option value="' + k + '"' + (c && c.preset === k ? " selected" : "") + ">" + esc(v.label) + "</option>").join("") + (c && c.preset === "custom" ? '<option value="custom" selected>🎚 My sliders</option>' : "") + "</select>" : "";
+    const presets = LB ? '<select data-lpre title="Which way ⚡ Optimize builds it (your Lineup Builder settings)">' + (LB.userPresets ? LB.userPresets().map((u, i) => u ? '<option value="u' + i + '"' + (c && c.preset === "u" + i ? " selected" : "") + ">⭐ " + esc(u.name) + "</option>" : "").join("") : "") + Object.entries(LB.PRESETS).map(([k, v]) => '<option value="' + k + '"' + (c && c.preset === k ? " selected" : "") + ">" + esc(v.label) + "</option>").join("") + (c && c.preset === "custom" ? '<option value="custom" selected>🎚 My sliders</option>' : "") + "</select>" : "";
     L.innerHTML = '<div class="lh"><b class="t">🧩 Lineup</b>' + (same ? '<span class="st ok">✅ Saved in SmallBall</span>' : '<span class="st no">⚠️ Not saved yet</span>') +
       '<span class="sp"></span>' + presets + '<button type="button" data-lopt' + (D.busy ? " disabled" : "") + '>⚡ Optimize</button>' + (same ? "" : '<button type="button" data-lundo' + (D.busy ? " disabled" : "") + ">↩ Undo</button>") +
       '<button type="button" class="go" data-lsave' + (same || D.busy ? " disabled" : "") + ">" + (D.busy ? "💾 Saving…" : "💾 Save to SmallBall") + '</button><button type="button" data-lux title="Close">✕</button></div>' +
@@ -3939,11 +3940,12 @@
     const ch = t.closest("[data-lk]");
     if (ch && D.form && !D.busy) { const k = ch.dataset.lk; if (!D.sel) D.sel = { k }; else if (D.sel.k === k) D.sel = null; else { dtLuSwap(D.sel.k, k); D.sel = null; D.msg = ""; } dtLuDraw(); return; }
     const LB = window.__sbxLB;
-    if (t.closest("[data-lopt]") && LB && D.form) { const r = LB.optimize({ pos: D.form.pos.slice(), order: D.form.order.slice(), byId: D.byId }, LB.cfg(D.team)); if (r && r.pos) { D.form = { pos: r.pos.map(String), order: r.order.map(String) }; D.msg = "⚡ Optimized your way (" + esc((LB.PRESETS[LB.cfg(D.team).preset] || { label: "my sliders" }).label) + "). Check it, then 💾 Save."; } dtLuDraw(); return; }
+    if (t.closest("[data-lopt]") && LB && D.form) { const r = LB.optimize({ pos: D.form.pos.slice(), order: D.form.order.slice(), byId: D.byId }, LB.cfg(D.team)); if (r && r.pos) { D.form = { pos: r.pos.map(String), order: r.order.map(String) }; D.msg = "⚡ Optimized your way (" + esc((LB.PRESETS[LB.cfg(D.team).preset] || (/^u\d$/.test(LB.cfg(D.team).preset) && LB.userPresets && LB.userPresets()[+LB.cfg(D.team).preset[1]] ? { label: "⭐ " + LB.userPresets()[+LB.cfg(D.team).preset[1]].name } : { label: "my sliders" })).label) + "). Check it, then 💾 Save."; } dtLuDraw(); return; }
     if (t.closest("[data-lundo]")) { D.form = { pos: D.live.pos.slice(), order: D.live.order.slice() }; D.sel = null; D.msg = "↩ Back to your lineup in SmallBall."; dtLuDraw(); return; }
     if (t.closest("[data-lsave]") && LB && !D.busy) { D.busy = true; D.msg = "💾 Saving to SmallBall…"; dtLuDraw(); const r = await dtLuSave(D); D.busy = false; D.msg = r; if (DLU === D) dtLuDraw(); }
   }
-  function dtLuChange(e) { const s = e.target.closest && e.target.closest("[data-lpre]"); if (!s || !DLU) return; const LB = window.__sbxLB; if (!LB || !LB.PRESETS[s.value]) return; const old = LB.cfg(DLU.team), pr = LB.PRESETS[s.value]; LB.saveCfg(DLU.team, Object.assign({}, old, { preset: s.value, w: Object.assign({}, pr.w), order: pr.order })); DLU.msg = "⚡ Optimize will build it " + esc(pr.label) + ": " + esc(pr.tip); dtLuDraw(); }
+  function dtLuChange(e) { const s = e.target.closest && e.target.closest("[data-lpre]"); if (!s || !DLU) return; const LB = window.__sbxLB; if (!LB) return; if (LB.applyPreset) { if (!LB.applyPreset(DLU.team, s.value)) return; } else { if (!LB.PRESETS[s.value]) return; const old = LB.cfg(DLU.team), pr = LB.PRESETS[s.value]; LB.saveCfg(DLU.team, Object.assign({}, old, { preset: s.value, w: Object.assign({}, pr.w), order: pr.order })); }
+    const pr = LB.PRESETS[s.value], u = /^u\d$/.test(s.value) && LB.userPresets ? LB.userPresets()[+s.value[1]] : null; DLU.msg = "⚡ Optimize will build it " + esc(u ? "⭐ " + u.name : pr.label) + (pr ? ": " + esc(pr.tip) : "."); dtLuDraw(); }
   async function dtLuSave(D) {
     const LB = window.__sbxLB, target = { pos: D.form.pos.slice(), order: D.form.order.slice() };
     const fr = document.createElement("iframe"); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;

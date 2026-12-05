@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.117.0
+// @version      1.117.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.117.0";   // filled in by the build
+  const KIT_VERSION = "1.117.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2604,6 +2604,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.117.1", d: "Dec 1", items: ["⭐ 5 custom presets in the Lineup Builder: the first presets are your own slots (＋ Custom 1 to 5). Tap an empty one to save your settings there, name it (Coors Field, Small ball park…), 💾 save changes into it any time. Each keeps your sliders, batting-order rule and position weights, and shows in the Deluxe Trainer's Lineup too. 🎚 Position weights now has its own button and opens as a bright yellow card."] },
     { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },
     { v: "1.116.2", d: "Dec 1", items: ["📊 Every lineup selector now shows skills as colored number boxes: THR / GLV / RUN on field and bench cards (PIT / GLV / THR for the pitcher) and CON / BAT / POW / SPD in the batting order. In the Lineup Builder on your club page and in the Deluxe Trainer, on computers, phones and iPads."] },
     { v: "1.116.1", d: "Dec 1", items: ["🎯 TP Plan Wizard: all-in presets for every skill (All Power, All Bat Skill, All Contact, All Pitch, All Throw, All Catch, All Run): every man spends all his TP on that one skill."] },
@@ -4034,7 +4035,7 @@ const SBX_MOBILE = true;
       '<div class="lbn">' + [9, 10, 11].map((i) => '<div class="ls"><b>BENCH</b>' + dtLuChip(D.form.pos[i], null, "p" + i, D.form.pos[i] !== D.live.pos[i]) + "</div>").join("") + "</div>";
     const order = '<ol class="lo">' + D.form.order.map((id, n) => { const pi = D.form.pos.indexOf(id), sel = DLU.sel && DLU.sel.k === "o" + n, p = D.byId.get(id) || {};
       return "<li><b>" + (n + 1) + "</b>" + dtLuChip(id, null, "o" + n, id !== D.live.order[n], pi >= 0 ? DLU_POS[pi] : "") + "</li>"; }).join("") + "</ol>";
-    const presets = LB ? '<select data-lpre title="Which way ⚡ Optimize builds it (your Lineup Builder settings)">' + Object.entries(LB.PRESETS).map(([k, v]) => '<option value="' + k + '"' + (c && c.preset === k ? " selected" : "") + ">" + esc(v.label) + "</option>").join("") + (c && c.preset === "custom" ? '<option value="custom" selected>🎚 My sliders</option>' : "") + "</select>" : "";
+    const presets = LB ? '<select data-lpre title="Which way ⚡ Optimize builds it (your Lineup Builder settings)">' + (LB.userPresets ? LB.userPresets().map((u, i) => u ? '<option value="u' + i + '"' + (c && c.preset === "u" + i ? " selected" : "") + ">⭐ " + esc(u.name) + "</option>" : "").join("") : "") + Object.entries(LB.PRESETS).map(([k, v]) => '<option value="' + k + '"' + (c && c.preset === k ? " selected" : "") + ">" + esc(v.label) + "</option>").join("") + (c && c.preset === "custom" ? '<option value="custom" selected>🎚 My sliders</option>' : "") + "</select>" : "";
     L.innerHTML = '<div class="lh"><b class="t">🧩 Lineup</b>' + (same ? '<span class="st ok">✅ Saved in SmallBall</span>' : '<span class="st no">⚠️ Not saved yet</span>') +
       '<span class="sp"></span>' + presets + '<button type="button" data-lopt' + (D.busy ? " disabled" : "") + '>⚡ Optimize</button>' + (same ? "" : '<button type="button" data-lundo' + (D.busy ? " disabled" : "") + ">↩ Undo</button>") +
       '<button type="button" class="go" data-lsave' + (same || D.busy ? " disabled" : "") + ">" + (D.busy ? "💾 Saving…" : "💾 Save to SmallBall") + '</button><button type="button" data-lux title="Close">✕</button></div>' +
@@ -4056,11 +4057,12 @@ const SBX_MOBILE = true;
     const ch = t.closest("[data-lk]");
     if (ch && D.form && !D.busy) { const k = ch.dataset.lk; if (!D.sel) D.sel = { k }; else if (D.sel.k === k) D.sel = null; else { dtLuSwap(D.sel.k, k); D.sel = null; D.msg = ""; } dtLuDraw(); return; }
     const LB = window.__sbxLB;
-    if (t.closest("[data-lopt]") && LB && D.form) { const r = LB.optimize({ pos: D.form.pos.slice(), order: D.form.order.slice(), byId: D.byId }, LB.cfg(D.team)); if (r && r.pos) { D.form = { pos: r.pos.map(String), order: r.order.map(String) }; D.msg = "⚡ Optimized your way (" + esc((LB.PRESETS[LB.cfg(D.team).preset] || { label: "my sliders" }).label) + "). Check it, then 💾 Save."; } dtLuDraw(); return; }
+    if (t.closest("[data-lopt]") && LB && D.form) { const r = LB.optimize({ pos: D.form.pos.slice(), order: D.form.order.slice(), byId: D.byId }, LB.cfg(D.team)); if (r && r.pos) { D.form = { pos: r.pos.map(String), order: r.order.map(String) }; D.msg = "⚡ Optimized your way (" + esc((LB.PRESETS[LB.cfg(D.team).preset] || (/^u\d$/.test(LB.cfg(D.team).preset) && LB.userPresets && LB.userPresets()[+LB.cfg(D.team).preset[1]] ? { label: "⭐ " + LB.userPresets()[+LB.cfg(D.team).preset[1]].name } : { label: "my sliders" })).label) + "). Check it, then 💾 Save."; } dtLuDraw(); return; }
     if (t.closest("[data-lundo]")) { D.form = { pos: D.live.pos.slice(), order: D.live.order.slice() }; D.sel = null; D.msg = "↩ Back to your lineup in SmallBall."; dtLuDraw(); return; }
     if (t.closest("[data-lsave]") && LB && !D.busy) { D.busy = true; D.msg = "💾 Saving to SmallBall…"; dtLuDraw(); const r = await dtLuSave(D); D.busy = false; D.msg = r; if (DLU === D) dtLuDraw(); }
   }
-  function dtLuChange(e) { const s = e.target.closest && e.target.closest("[data-lpre]"); if (!s || !DLU) return; const LB = window.__sbxLB; if (!LB || !LB.PRESETS[s.value]) return; const old = LB.cfg(DLU.team), pr = LB.PRESETS[s.value]; LB.saveCfg(DLU.team, Object.assign({}, old, { preset: s.value, w: Object.assign({}, pr.w), order: pr.order })); DLU.msg = "⚡ Optimize will build it " + esc(pr.label) + ": " + esc(pr.tip); dtLuDraw(); }
+  function dtLuChange(e) { const s = e.target.closest && e.target.closest("[data-lpre]"); if (!s || !DLU) return; const LB = window.__sbxLB; if (!LB) return; if (LB.applyPreset) { if (!LB.applyPreset(DLU.team, s.value)) return; } else { if (!LB.PRESETS[s.value]) return; const old = LB.cfg(DLU.team), pr = LB.PRESETS[s.value]; LB.saveCfg(DLU.team, Object.assign({}, old, { preset: s.value, w: Object.assign({}, pr.w), order: pr.order })); }
+    const pr = LB.PRESETS[s.value], u = /^u\d$/.test(s.value) && LB.userPresets ? LB.userPresets()[+s.value[1]] : null; DLU.msg = "⚡ Optimize will build it " + esc(u ? "⭐ " + u.name : pr.label) + (pr ? ": " + esc(pr.tip) : "."); dtLuDraw(); }
   async function dtLuSave(D) {
     const LB = window.__sbxLB, target = { pos: D.form.pos.slice(), order: D.form.order.slice() };
     const fr = document.createElement("iframe"); fr.setAttribute("aria-hidden", "true"); fr.tabIndex = -1;
@@ -13223,6 +13225,19 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   let DOC = document;   // the page the builder reads and fills (the DT lineup points it at a hidden copy of the club page)
   const posSelect = (i) => DOC.querySelector(`#t-lineup select[data-pos="${i}"], select[data-pos="${i}"]`);
   const KEY = "sbx-builder";
+  // ⭐ 5 custom presets (Slip, Dec 5): named slots for different parks and strategies, shared by all your clubs on this
+  // device. Each keeps the sliders, the batting-order rule, Pitcher bats 9th and the 🎚 position weights.
+  const UKEY = "sbx-builder-presets";
+  const uGet = () => { let a = []; try { a = JSON.parse(localStorage.getItem(UKEY) || "[]") || []; } catch (_) {} return [0, 1, 2, 3, 4].map((i) => a[i] || null); };
+  const uSet = (a) => { try { localStorage.setItem(UKEY, JSON.stringify(a)); } catch (_) {} };
+  const uSnap = (c, name) => ({ name, w: { bc: c.w.bc, bs: c.w.bs, bp: c.w.bp, r: c.w.r, d: c.w.d, tp: c.w.tp }, order: c.order, p9: c.p9, pw: JSON.parse(JSON.stringify(c.pw || {})) });
+  const uSame = (u, c) => !!u && JSON.stringify(uSnap(c, u.name)) === JSON.stringify(uSnap({ w: u.w, order: u.order, p9: u.p9, pw: u.pw }, u.name));
+  function applyPreset(team, key) {
+    const old = cfg(team); let n;
+    if (/^u\d$/.test(key)) { const u = uGet()[+key[1]]; if (!u) return null; n = { ...old, preset: key, w: { ...u.w }, order: u.order, p9: u.p9 !== false, pw: JSON.parse(JSON.stringify(u.pw || {})) }; }
+    else if (PRESETS[key]) n = { ...old, preset: key, w: { ...PRESETS[key].w }, order: PRESETS[key].order };
+    else return null; saveCfg(team, n); return n;
+  }
 
   // ---------- settings ----------
   const PRESETS = {
@@ -13461,7 +13476,13 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   #sbx-build .sl { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; }
   #sbx-build .sl label { display: grid; grid-template-columns: 96px 1fr 22px; align-items: center; gap: 8px; font-size: 12.5px; }
   #sbx-build .sl input { width: 100%; accent-color: #facc15; }
-  #sbx-build details.posw { margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.12); }
+  #sbx-build details.posw { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: linear-gradient(180deg, rgba(250,204,21,.14), rgba(250,204,21,.05)); border: 2px solid #facc15; box-shadow: 0 0 0 4px rgba(250,204,21,.12), 0 6px 18px rgba(0,0,0,.3); }
+  #sbx-build details.posw summary { font-size: 16px !important; } #sbx-build details.posw summary em { font-style: normal; font-weight: 600; font-size: 12.5px; color: #eef2ff; opacity: .85; margin-left: 6px; }
+  #sbx-build .bb.pwb { background: rgba(250,204,21,.18); color: #fde68a; box-shadow: inset 0 0 0 1px #facc15; }
+  #sbx-build .presets .plbl { font: 800 10.5px/1 ui-monospace, monospace; letter-spacing: .08em; color: #fde68a; text-transform: uppercase; align-self: center; margin: 0 2px 0 4px; }
+  #sbx-build .presets button.mine { border-color: #facc15; color: #fde68a; } #sbx-build .presets button.mine.on { color: #1b1300; } #sbx-build .presets button.empty { border-style: dashed; opacity: .75; }
+  #sbx-build .ubar { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border-radius: 10px; background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.4); font-size: 12.5px; }
+  #sbx-build .ubar input { font: 700 13px system-ui, sans-serif; border-radius: 8px; border: 1px solid rgba(255,255,255,.3); background: rgba(0,0,0,.25); color: inherit; padding: 5px 8px; width: 170px; } #sbx-build .ubar .ok { color: #86efac; font-weight: 700; } #sbx-build .ubar .chg { color: #fcd34d; font-weight: 700; }
   #sbx-build details.posw summary { cursor: pointer; font: 800 13.5px/1.3 system-ui, sans-serif; color: #fde68a; } #sbx-build details.posw summary span { font-weight: 500; color: #eef2ff; opacity: .7; margin-left: 6px; }
   #sbx-build .posw .pwhint { font-size: 12px; opacity: .8; margin: 6px 0 8px; }
   #sbx-build .posw table { width: 100%; border-collapse: collapse; font-size: 12px; } #sbx-build .posw th { font: 800 11px/1 ui-monospace, monospace; color: #fde68a; text-align: left; padding: 4px; white-space: nowrap; }
@@ -13508,7 +13529,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       return `<tr class="${set ? "set" : ""}"><th>${pos}</th><td>${rng(pos, "g", q.g ?? D0.g, 10, 0.5, "Glove at " + pos)}</td><td>${rng(pos, "a", q.a ?? D0.a, 10, 0.5, "Arm (throwing) at " + pos)}</td><td>${rng(pos, "s", q.s ?? D0.s, 10, 0.5, "Speed / range at " + pos)}</td><td>${rng(pos, "d", q.d ?? c.w.d, 10, 1, "How much defense matters at " + pos + " compared with his bat (the Defense slider is the default)")}</td></tr>`; }).join("");
     const P = pw.P || {};
     const prow = `<tr class="${pw.P ? "set" : ""}"><th>P</th><td colspan="2">${rng("P", "pit", P.pit ?? 10, 10, 1, "How much his Pitching counts for the mound")}<span class="pl">Pitching</span></td><td colspan="2">${rng("P", "bat", P.bat ?? 10, 10, 1, "How much the pitcher's bat counts")}<span class="pl">His bat</span></td></tr>`;
-    return `<details class="posw"${ST.pwOpen ? " open" : ""}><summary>🎚 Weight each position <span>${Object.keys(pw).length ? Object.keys(pw).length + " customized" : "built-in mix"}</span></summary>` +
+    return `<details class="posw"${ST.pwOpen !== false ? " open" : ""}><summary>🎚 Weight each position <em>Set what matters at every spot</em> <span>${Object.keys(pw).length ? Object.keys(pw).length + " customized" : "built-in mix"}</span></summary>` +
       `<div class="pwhint">What matters at each spot when ⚡ Optimize picks who plays where. Glove, Arm and Speed are shares (only how they compare matters); <b>Defense</b> is how much the glove counts there against his bat.</div>` +
       `<table><thead><tr><th></th><th>🧤 Glove</th><th>💪 Arm</th><th>🏃 Speed</th><th>🛡️ Defense</th></tr></thead><tbody>${rows}${prow}</tbody></table>` +
       `<button class="bb" data-pwreset type="button">↺ Back to the built-in mix</button></details>`;
@@ -13573,11 +13594,15 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const field = FIELD.map((i) => `<div class="slot" data-slot="${i}" style="grid-column:${AREA[i][0]};grid-row:${AREA[i][1]}"><b>${POS[i]}</b>${chip(form.pos[i], POS[i], c)}</div>`).join("") +
       `<div class="bench">${[9, 10, 11].map((i) => `<div class="slot" data-slot="${i}"><b>BENCH</b>${chip(form.pos[i], null, c)}</div>`).join("")}</div>`;
     const order = form.order.map((id, k) => `<li data-ord="${k}"><b>${k + 1}</b>${id ? chip(id, null, c, posOf(id)) : '<div class="chip">?</div>'}</li>`).join("");
-    const pre = Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("");
+    const U = uGet(), cur = /^u\d$/.test(c.preset) ? U[+c.preset[1]] : null;
+    const pre = `<span class="plbl">⭐ My presets</span>` + U.map((u, i) => u ? `<button data-preset="u${i}" class="mine${c.preset === "u" + i ? " on" : ""}" title="Your preset: tap to use it">⭐ ${esc(u.name)}</button>` : `<button data-uslot="${i}" class="empty" title="Save your current settings here">＋ Custom ${i + 1}</button>`).join("") +
+      `<span class="plbl">Built in</span>` + Object.entries(PRESETS).map(([k, v]) => `<button data-preset="${k}" class="${c.preset === k ? "on" : ""}" title="${esc(v.tip)}">${v.label}</button>`).join("") +
+      (cur ? `<div class="ubar">⭐ <input data-uname maxlength="24" value="${esc(cur.name)}" title="Rename this preset"><span class="${uSame(cur, c) ? "ok" : "chg"}">${uSame(cur, c) ? "✅ saved" : "changed since saved"}</span><button class="bb go" data-usave>💾 Save my settings into it</button><button class="bb" data-uclear title="Empty this slot">🗑</button></div>` : "");
     const sl = SLIDERS.map(([k, label, tip]) => `<label title="${esc(tip)}"><span>${label}</span><input type="range" min="0" max="10" step="1" data-w="${k}" value="${c.w[k]}"><b>${c.w[k]}</b></label>`).join("");
     el.innerHTML = `<div class="bh"><div class="xb-t"><h3>🧩 Lineup Builder</h3><div class="xb-sub">Drag men between spots, the bench and the batting order (or tap one, then another). It fills SmallBall's form below; nothing is saved until you press <b>Save</b>.</div></div>` +
       `<button class="bb go" data-act="opt" title="Build the lineup and batting order with your settings">⚡ Optimize my way</button>` +
       `<button class="bb" data-act="cust">⚙️ ${ST.open ? "Hide settings" : "My settings"}</button>` +
+      `<button class="bb pwb" data-act="posw" title="Tell ⚡ Optimize what matters at every position">🎚 Position weights</button>` +
       (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + preBar +
       savedRow(c, form) +
       (ST.open ? `<div class="cust"><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
@@ -13641,6 +13666,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     el.querySelectorAll("[data-act]").forEach((b) => (b.onclick = async () => {
       const a = b.dataset.act;
       if (a === "cust") { ST.open = !ST.open; render(); }
+      else if (a === "posw") { ST.open = true; ST.pwOpen = true; render(); setTimeout(() => { const x = el.querySelector("details.posw"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }, 50); }
       else if (a === "pre") { const p = preGet(team); if (p) await change(p, "Back to your lineup from before training."); }
       else if (a === "ssave") { const sb = document.getElementById("lu-save"); if (sb) { msg("💾 Saving to SmallBall…"); sb.click(); } else msg("Couldn't find SmallBall's Save button. Scroll down and press it."); }
       else if (a === "prekeep") { preClose(team); render(); msg("👍 Keeping the lineup as it is."); }
@@ -13651,16 +13677,20 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         await change(t, "Optimized with " + (PRESETS[conf.preset] ? PRESETS[conf.preset].label : "your settings") + ".");
       }
     }));
-    el.querySelectorAll("[data-preset]").forEach((b) => (b.onclick = () => { const k = b.dataset.preset; const old = c(); saveCfg(team, { ...old, preset: k, w: { ...PRESETS[k].w }, order: PRESETS[k].order }); render(); }));
+    el.querySelectorAll("[data-preset]").forEach((b) => (b.onclick = () => { applyPreset(team, b.dataset.preset); render(); }));
+    el.querySelectorAll("[data-uslot]").forEach((b) => (b.onclick = () => { const i = +b.dataset.uslot, U = uGet(), old = c(); U[i] = uSnap(old, "Custom " + (i + 1)); uSet(U); saveCfg(team, { ...old, preset: "u" + i }); render(); }));
+    const ub = el.querySelector("[data-usave]"); if (ub) ub.onclick = () => { const old = c(), i = +old.preset[1], U = uGet(), nm = (el.querySelector("[data-uname]").value || "").trim() || "Custom " + (i + 1); U[i] = uSnap(old, nm); uSet(U); render(); };
+    const un = el.querySelector("[data-uname]"); if (un) un.onchange = () => { const old = c(), i = +old.preset[1], U = uGet(); if (U[i]) { U[i].name = (un.value || "").trim() || "Custom " + (i + 1); uSet(U); render(); } };
+    const uc = el.querySelector("[data-uclear]"); if (uc) uc.onclick = () => { const old = c(), i = +old.preset[1], U = uGet(); U[i] = null; uSet(U); saveCfg(team, { ...old, preset: "custom" }); render(); };
     const pd = el.querySelector("details.posw"); if (pd) pd.ontoggle = () => { ST.pwOpen = pd.open; };
     el.querySelectorAll("[data-pw]").forEach((r) => {
       r.oninput = () => { r.nextElementSibling.textContent = r.value; };
-      r.onchange = () => { const [pos, k] = r.dataset.pw.split(":"), old = c(), pw = { ...(old.pw || {}) }; pw[pos] = { ...(pw[pos] || {}), [k]: Number(r.value) }; saveCfg(team, { ...old, pw, preset: "custom" }); render(); };
+      r.onchange = () => { const [pos, k] = r.dataset.pw.split(":"), old = c(), pw = { ...(old.pw || {}) }; pw[pos] = { ...(pw[pos] || {}), [k]: Number(r.value) }; saveCfg(team, { ...old, pw, preset: /^u\d$/.test(old.preset) ? old.preset : "custom" }); render(); };
     });
     const pr = el.querySelector("[data-pwreset]"); if (pr) pr.onclick = () => { const old = c(); saveCfg(team, { ...old, pw: {} }); render(); };
     el.querySelectorAll("[data-w]").forEach((r) => {
       r.oninput = () => { r.nextElementSibling.textContent = r.value; };
-      r.onchange = () => { const old = c(); old.w[r.dataset.w] = Number(r.value); saveCfg(team, { ...old, preset: "custom" }); render(); };
+      r.onchange = () => { const old = c(); old.w[r.dataset.w] = Number(r.value); saveCfg(team, { ...old, preset: /^u\d$/.test(old.preset) ? old.preset : "custom" }); render(); };
     });
     const o = el.querySelector("[data-order]"); if (o) o.onchange = () => { saveCfg(team, { ...c(), order: o.value }); };
     const p9 = el.querySelector("[data-p9]"); if (p9) p9.onchange = () => { saveCfg(team, { ...c(), p9: p9.checked }); };
@@ -13853,7 +13883,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   window.addEventListener("hashchange", () => setTimeout(mount, 300));
   setTimeout(mount, 500);
   // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
-  window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights,
+  window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights, applyPreset, userPresets: uGet,
     fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
     hot: (team, id) => { try { const h = (((window.__sbxHot || {})[team] || {}).map || {})[id]; return h ? (h.tag === "hot" ? "🔥" : "🧊") : ""; } catch (_) { return ""; } },
     async applyTo(doc, target, byId) { const old = DOC; DOC = doc; try { await apply(target, { byId }); const byName = new Map([...byId.values()].map((p) => [String(p.name).trim(), { id: String(p.player_id) }])); return readForm(byName); } finally { DOC = old; } } };

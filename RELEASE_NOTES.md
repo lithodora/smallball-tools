@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.117.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.117.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.117.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.117.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.117.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.117.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -40,6 +40,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (111) · Club Kit 1.117.1
+- ⭐ **5 custom presets** in the Lineup Builder (name them for your parks and strategies), and 🎚 Position weights stands out with its own button. (Club Kit 1.117.1)
 
 ## December 1, 2026 (110) · Club Kit 1.117.0
 - 🎚 **Weight each position:** tell ⚡ Optimize what matters at every spot (glove, arm, speed, how much defense counts; pitching and bat for the pitcher). (Club Kit 1.117.0)
