@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.118.0
+// @version      1.118.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.118.0";   // filled in by the build
+  const KIT_VERSION = "1.118.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -199,7 +199,7 @@ const SBX_TABLET = true;
   const cgSave = () => { try { localStorage.setItem(CG_KEY, JSON.stringify(CG)); } catch (_) {} };
   CG.bad = CG.run && !CG.ok ? (CG.bad || 0) + 1 : 0;
   if (CG.bad && CG.last) CG.crash = CG.last;   // what the kit noted last before the crash
-  const SAFE = CG.bad >= 2 || /sbxsafe/.test(location.hash + location.search);
+  const SAFE = /sbxsafe/.test(location.hash + location.search);   // automatic safe mode retired Dec 5 (crashes fixed)
   CG.run = Date.now(); CG.ok = false; CG.safe = SAFE; cgSave();
   const cgClean = () => { CG.ok = true; cgSave(); };
   // clean = the page was left or put in the background normally; a crash while you're looking at it leaves it unclean
@@ -2631,6 +2631,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.118.1", d: "Dec 1", items: ["🧹 The 🛟 crash report banner is gone (it kept showing on computers). The iPhone crashes it was hunting are fixed."] },
     { v: "1.118.0", d: "Dec 5", items: ["🏟 The 🖼 Gallery in 🏟 Skins now has skins shared by players too, with badges (⭐ Featured, 🕰 Vintage, ⛳ Fun mode, 👥 Player-made, 🆕 New), filters for Player-made, Vintage and Featured, and ✨ Use remastered on the classics that have a remaster. Picking one counts toward its maker's \"using\" number on the website. Share yours (or an old one from back in the day) on the Skin Gallery page or from the Skin Builder."], mob: [] },
     { v: "1.117.2", d: "Dec 1", items: ["⚾ The Lineup Builder on your club page now has the real ballpark too (striped outfield, warning track, dirt infield, bases, mound, home plate, foul lines), with the bench in a 🪑 Dugout under it. Computer, phone and iPad."] },
     { v: "1.117.1", d: "Dec 1", items: ["⭐ 5 custom presets in the Lineup Builder: the first presets are your own slots (＋ Custom 1 to 5). Tap an empty one to save your settings there, name it (Coors Field, Small ball park…), 💾 save changes into it any time. Each keeps your sliders, batting-order rule and position weights, and shows in the Deluxe Trainer's Lineup too. 🎚 Position weights now has its own button and opens as a bright yellow card."] },
@@ -10281,7 +10282,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   let cgN = 0;
   addEventListener("click", (e) => { try { const t = e.target.closest("button,a,[role=button],select,summary,label") || e.target; CG.act = (t.tagName + (t.id ? "#" + t.id : "") + (t.className && typeof t.className === "string" ? "." + t.className.trim().split(/\s+/).slice(0, 2).join(".") : "") + " " + (t.textContent || "").trim().slice(0, 24)).slice(0, 70); CG.actAt = Date.now(); } catch (_) {} }, true);
   addEventListener("hashchange", () => { cgN = 0; });
-  setInterval(() => { try {
+  if (0) setInterval(() => { try {   // crash recorder retired Dec 5
     if (++cgN > 30 && cgN % 5) return;
     let cv = 0; RL.cache.forEach((A) => { cv += A.frames.length; });
     CG.last = { t: Date.now(), page: location.hash || location.pathname, nodes: document.getElementsByTagName("*").length, imgs: document.images.length, cvs: document.getElementsByTagName("canvas").length,
@@ -10292,9 +10293,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   } catch (_) {} }, 1000);
   // After a crash (the last start was never left cleanly) the banner shows what the kit noted in the minute before,
   // with 📋 Copy report to paste to Slip's helper. Two in a row also turns on safe mode.
-  if (CG.bad) CG.report = { at: Date.now(), bad: CG.bad, safe: SAFE, ua: navigator.userAgent.slice(0, 120), trail: CG.trail || [] };
+  CG.report = undefined; CG.crash = undefined; if (0) CG.report = { at: Date.now(), bad: CG.bad, safe: SAFE, ua: navigator.userAgent.slice(0, 120), trail: CG.trail || [] };
   CG.trail = []; cgSave();
   function mountSafeBanner() {
+    document.getElementById("sbx-safe")?.remove(); if (!SAFE) return;   // the crash report is retired; only a hand-set #sbxsafe shows the note
     let b = document.getElementById("sbx-safe");
     if (!CG.bad || CG.hideReport) { b?.remove(); return; }
     if (b) return;
