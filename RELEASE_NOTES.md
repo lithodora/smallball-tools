@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
-- Website: a sample "front door" home page and six how-to guides, unlisted at /preview/ for Slip to review (no kit change).
+- Website: a sample "front door" home page and six how-to guides, unlisted at /preview/ for Slip to review (no kit change) Second design pass the same day: a live scoreboard as the centerpiece and a color for each part of the ballpark.
 
 
 ## December 1, 2026 (113) · Club Kit 1.118.1
