@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.112.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.112.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.112.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.112.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.112.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.112.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -18,6 +18,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (77) · Club Kit 1.112.2
+- 📱 **Deluxe Trainer on phones, take 2:** one thin top row, your men as a swipe row right above the field, and the 8 Send stations as one row of big thumb buttons right below it. (Club Kit 1.112.2)
 
 ## December 4, 2026 (14) · Club Kit 1.112.1
 - 📅 **Past seasons.** The Season page's League center has a 📅 Season selector: flip back to 📚 Season 484 to see the BigLeague, every ProLeague, the Star Leagues, who went up and down, and the Player leaders as they stood at the close. Every new season gets added when it ends. (Club Kit 1.112.1)

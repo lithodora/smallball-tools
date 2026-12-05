@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.112.1";   // filled in by the build
+  const KIT_VERSION = "1.112.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2363,6 +2363,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.112.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones, take 2: one thin top row (DT's ClipBoard, AutoTrain, Rest All and Positions are already on its field header), your men as a swipe row right above the field, and the 8 Send stations as one row of big thumb buttons right below it."] },
     { v: "1.112.1", d: "Dec 4", items: ["📅 <b>Past seasons in the League center:</b> a 📅 Season row on the Season page lets you flip back to 📚 Season 484 (and every season after it): the BigLeague, every ProLeague, the Star Leagues, who went up and down, and the Player leaders, exactly as they stood when the season closed. ↩ takes you back to the live season."], mob: ["📅 Past seasons in the League center: flip back to 📚 Season 484 to see every league, who went up and down, and the Player leaders as they stood at the close."] },
     { v: "1.112.0", d: "Dec 1", items: ["⚾ <b>TP plan for the Deluxe Trainer</b>: open 📊 Board → ⚾ TP plan. Each man's 10 baseballs show as one colored bar with − / + for every skill, plus one-tap recipes (Even, Hitter, Pitcher, Fielder, Speed, or 📋 My plan). <b>Put in DT</b> fills DT's ClipBoard; <b>▶ Put in DT + Start AutoTrain</b> also starts DT's own AutoTrain. And 😴 <b>Start DT with Rest All</b> (on to start) puts everyone in the rest area when DT opens."] },
     { v: "1.111.3", d: "Dec 1", items: ["🖱️ Deluxe Trainer on a computer: the Send buttons are now a tall bar right beside your men list (Power, Skill, Contact, Pen, Throw, Gun, Track, Rest), so picking a man and sending him is a short move. The right side keeps his skills."] },
@@ -3481,7 +3482,10 @@
     }
     const bb = el.querySelector("[data-dtboard]"); if (bb && bb.getAttribute("aria-pressed") !== String(DTU.board)) bb.setAttribute("aria-pressed", String(DTU.board));
     let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
-    const b = el.querySelector("[data-dtbg]"); if (b.getAttribute("aria-pressed") !== String(bg)) { b.setAttribute("aria-pressed", String(bg)); b.textContent = bg ? "🌙 Background: on" : "🌙 Background"; }
+    const nar = innerWidth <= 640, b = el.querySelector("[data-dtbg]"), bt = nar ? "🌙" : bg ? "🌙 Background: on" : "🌙 Background";
+    if (b.getAttribute("aria-pressed") !== String(bg)) b.setAttribute("aria-pressed", String(bg)); if (b.textContent !== bt) b.textContent = bt;
+    const fb = el.querySelector("[data-dtfin]"), ft = nar ? "✅ Finish" : "✅ Finish training"; if (fb.textContent !== ft) fb.textContent = ft;
+    const ob = el.querySelector("[data-dtboard]"), ot = nar ? "📊" : "📊 Board"; if (ob && ob.textContent !== ot) ob.textContent = ot;
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
     const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
     const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
@@ -3506,8 +3510,10 @@
       #sbx-dtl{left:8px}#sbx-dtr{right:8px}#sbx-dts .body{display:flex;flex-direction:column;gap:5px;padding:5px}#sbx-dts .body button{flex:1;min-height:0!important;padding:2px!important;border-radius:10px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10.5px Inter,sans-serif!important;line-height:1.1}
       #sbx-dts .body button .ic{font-size:20px;line-height:1.1}#sbx-dts .body button i{font-style:normal;font-size:9.5px;opacity:.75}#sbx-dts .body button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dts .body button.full{opacity:.55}#sbx-dts .body button:hover{background:#ffffff2a!important}.sbx-dtrail.stk{left:8px!important;right:8px!important;width:auto!important}
       #sbx-dtl.stk .body{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;padding:6px}#sbx-dtl.stk .body>h5{display:none}#sbx-dtl.stk .mrow{flex:0 0 132px;margin:0;padding:5px 7px!important}#sbx-dtl.stk .mrow .wh{display:none}#sbx-dtl.stk [data-dtx=board]{flex:0 0 110px;font-size:12px!important}
-      @media (max-width:640px){html.dt-open #dt .dt-top{gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
-      #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
+      @media (max-width:640px){html.dt-open #dt #dt-auto,html.dt-open #dt #dt-clip,html.dt-open #dt #dt-pos,html.dt-open #dt #dt-rest,html.dt-open #dt #dt-names,html.dt-open #dt #dt-fs,html.dt-open #dt .dt-srv,html.dt-open #dt .dt-top>b{display:none!important}html.dt-open #dt .dt-top{flex-wrap:nowrap!important;gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt #dt-club{max-width:28vw!important;width:28vw!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{padding:0 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
+      #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .body{padding:4px;overflow:hidden}#sbx-dtr.stk .stn8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+      #sbx-dtr.stk .stn8 button{min-height:58px!important;padding:2px!important;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Inter,sans-serif!important;line-height:1.1}#sbx-dtr.stk .stn8 .ic{font-size:21px}#sbx-dtr.stk .stn8 button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dtr.stk .stn8 button.full{opacity:.45}#sbx-dtr.stk .msg{margin:2px 0 0;font-size:11px}
+      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
       .sbx-dtrail .body{flex:1;min-height:0;overflow:auto;background:rgba(9,18,6,.88);border:1px solid #ffffff22;border-radius:14px;padding:8px}
       .sbx-dtrail:not(.open) .body{display:none}.sbx-dtrail.dock .tab{display:none}.sbx-dtrail:not(.dock){width:auto!important}.sbx-dtrail:not(.dock).open{width:250px!important}
       .sbx-dtrail .tab{align-self:flex-start;min-height:34px!important;font:800 13px Inter,sans-serif!important;padding:0 12px!important;border-radius:17px!important;background:rgba(9,18,6,.9)!important}#sbx-dtr .tab{align-self:flex-end}
@@ -3554,7 +3560,7 @@
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
-      const css = stack ? (k ? "top:auto;bottom:8px;height:" + bg + "px" : "top:8px;bottom:auto;height:" + tg + "px") : "";
+      const css = stack ? (k ? "top:" + Math.round(cr.bottom - sr.top + 6) + "px;bottom:auto;height:" + Math.min(bg, 84) + "px" : "top:" + Math.max(6, Math.round(cr.top - sr.top - 72)) + "px;bottom:auto;height:66px") : "";
       if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
     }
     const vbar = dock && gap >= 206; let V = document.getElementById("sbx-dts");
@@ -3578,7 +3584,11 @@
         V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
           return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "") + (here.length ? " · " + here.join(", ") : " · open")) + '"><span class="ic">' + ic + "</span>" + SH[id] + (here.length && cap < 99 ? "<i>" + here.length + "/" + cap + "</i>" : "") + "</button>"; }).join(""); } }
     const rsig = JSON.stringify([dock, vbar, DTU.openR, act, D.men.map((m) => [m.name, m.w]), fresh]);
-    if (R.dataset.sig !== rsig) { R.dataset.sig = rsig;
+    if (R.dataset.sig !== rsig && R.classList.contains("stk")) { R.dataset.sig = rsig; R.querySelector(".tab").textContent = "";
+      const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
+      R.querySelector(".body").innerHTML = '<div class="stn8">' + DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+        return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm) + '"><span class="ic">' + ic + "</span>" + SH[id] + "</button>"; }).join("") + "</div>" + (fresh ? '<div class="msg">' + esc(fresh) + "</div>" : "");
+    } else if (R.dataset.sig !== rsig) { R.dataset.sig = rsig;
       R.querySelector(".tab").textContent = DTU.openR ? "✕ Send" : "▶ Send";
       const who = (id) => D.men.filter((m) => m.w === id).map((m) => m.name);
       R.querySelector(".body").innerHTML = (vbar ? "" : act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
