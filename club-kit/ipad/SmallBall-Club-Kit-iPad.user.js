@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.111.3
+// @version      1.112.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.111.3";   // filled in by the build
+  const KIT_VERSION = "1.112.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2478,6 +2478,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.112.0", d: "Dec 1", items: ["⚾ <b>TP plan for the Deluxe Trainer</b>: open 📊 Board → ⚾ TP plan. Each man's 10 baseballs show as one colored bar with − / + for every skill, plus one-tap recipes (Even, Hitter, Pitcher, Fielder, Speed, or 📋 My plan). <b>Put in DT</b> fills DT's ClipBoard; <b>▶ Put in DT + Start AutoTrain</b> also starts DT's own AutoTrain. And 😴 <b>Start DT with Rest All</b> (on to start) puts everyone in the rest area when DT opens."] },
     { v: "1.111.3", d: "Dec 1", items: ["🖱️ Deluxe Trainer on a computer: the Send buttons are now a tall bar right beside your men list (Power, Skill, Contact, Pen, Throw, Gun, Track, Rest), so picking a man and sending him is a short move. The right side keeps his skills."] },
     { v: "1.111.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones: DT now sits above the kit's phone header and tab bar (they hid DT's top bar), its top buttons are more compact, and in portrait your men are a swipeable row above the field with ▶ Send below it."] },
     { v: "1.111.1", d: "Dec 1", items: ["🏋️ The <b>Deluxe Trainer</b> gets the Asst. Trainer treatment: the empty bands beside DT's field now hold <b>🧢 Your men</b> (TP bars, where each man is, his gains; sort by club order, TP left or gains; click to pick him) and <b>▶ Send</b> (DT's cages, bullpen, throwing lane, catching gun, track and rest, plus the picked man's skills). <b>📊 Board</b> opens a live Skill board you can sort by any column, and the 🏭 Loss / Gain factory. Narrow screens get ☰ Men and ▶ Send tabs."] },
@@ -3638,7 +3639,7 @@ const SBX_TABLET = true;
       #sbx-dtboard .tabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}#sbx-dtboard .tabs button{min-height:34px!important;font:700 13px Inter,sans-serif!important}#sbx-dtboard .tabs .x{margin-left:auto}
       #sbx-dtboard table.dtsb{border-collapse:collapse;width:100%}#sbx-dtboard .dtsb th,#sbx-dtboard .dtsb td{padding:5px 7px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
       #sbx-dtboard .dtsb thead th{cursor:pointer;color:#ffd23a;font-size:12px;user-select:none}#sbx-dtboard .dtsb thead th.on{text-decoration:underline}#sbx-dtboard .dtsb tbody th{text-align:left}#sbx-dtboard .dtsb tr.act th{color:#ffd23a}
-      #sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
+      #sbx-dtboard .dtsb tbody th,#sbx-dtboard .dtsb tbody td{color:#e8f0e2!important}#sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
     document.head.appendChild(st);
   }
   function dtRail(id) {
@@ -3651,7 +3652,8 @@ const SBX_TABLET = true;
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
     if (t.closest('[data-dtx="tog"]')) { if (rail.id === "sbx-dtl") DTU.openL = !DTU.openL; else DTU.openR = !DTU.openR; rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="sort"]')) { const o = ["order", "tp", "gain"]; DTU.sort = o[(o.indexOf(DTU.sort) + 1) % o.length]; try { localStorage.setItem("sbx-dt-sort", DTU.sort); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
-    if (t.closest('[data-dtx="board"]')) { DTU.board = true; dtBoard(true); dtBar(); return; }
+    if (t.closest('[data-dtx="board"]')) { DTU.board = true; DTU.tab = "plan"; dtBoard(true); dtBar(); return; }
+    if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const pk = t.closest("[data-dtpick]"); if (pk) { await dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
     const sd = t.closest("[data-dtsend]"); if (sd) { const act = (D.men || []).find((m) => m.act); if (!act) { DTU.toast = "Pick a man first (left list)."; DTU.toastAt = Date.now(); dtRails(); return; }
       const r = await dtCmd({ op: "send", pid: act.pid, where: sd.dataset.dtsend }); DTU.toast = r && !r.ok ? r.msg || "Couldn't send him." : ""; DTU.toastAt = Date.now(); const rr = document.getElementById("sbx-dtr"); if (rr) rr.dataset.sig = ""; dtRails(); }
@@ -3674,14 +3676,15 @@ const SBX_TABLET = true;
     else if (V) V.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn()]);
     if (L.dataset.sig !== lsig) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
           return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + esc(m.name) + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
             '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
-        '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Skill board · 🏭 Factory</button>';
+        '<button type="button" class="mrow" data-dtx="board" style="text-align:center">⚾ TP plan · 📊 Board · 🏭 Factory</button>' +
+        '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>";
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
     if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
@@ -3700,6 +3703,47 @@ const SBX_TABLET = true;
         '<div class="msg">' + esc(fresh) + "</div>";
     }
   }
+  // ⚾ TP plan (Slip, Dec 4): "a more intuitive TP planner that then leads to filling out the baseballs in the DT to start
+  // DT's own AutoTrain." DT gives each man 10 baseballs to deal across its 7 stations; AutoTrain splits his TP that way.
+  // Here each man is one row: a colored bar of his 10 balls, − / + per skill, and one-tap recipes (incl. your 📋 Training
+  // plan's focus). "Put in DT" writes them to DT's ClipBoard; "▶ Start AutoTrain" also presses DT's own AutoTrain.
+  const DT_PST = [["pen", "P", 0, "#ef4444"], ["gun", "C", 1, "#f59e0b"], ["lane", "T", 2, "#eab308"], ["track", "R", 3, "#22c55e"], ["skill", "BS", 4, "#3b82f6"], ["power", "BP", 5, "#8b5cf6"], ["contY", "BC", 6, "#ec4899"]];
+  const DT_DEF = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
+  const dtRaOn = () => { try { return localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) { return true; } };
+  const DT_RECIPE = [["even", "⚖️ Even", DT_DEF], ["bat", "🏏 Hitter", { skill: 4, power: 3, contY: 3 }], ["pitch", "⚾ Pitcher", { pen: 6, lane: 2, gun: 2 }], ["field", "🧤 Fielder", { gun: 4, lane: 3, track: 3 }], ["speed", "🏃 Speed", { track: 10 }], ["plan", "📋 My plan", null], ["clear", "✖ Clear", {}]];
+  const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
+  function dtRecipe(k, pid, team) {
+    const r = DT_RECIPE.find((x) => x[0] === k); if (!r) return null;
+    if (r[2]) return Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, r[2]);
+    const f = ((tplanAll()[team] || {})[pid] || {}).focus || [], ids = DT_PST.filter(([, L]) => f.includes(L)).map(([id]) => id); if (!ids.length) return null;
+    const S = { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }; ids.forEach((id, i) => { S[id] = Math.floor(10 / ids.length) + (i < 10 % ids.length ? 1 : 0); }); return S;
+  }
+  function dtPlanHtml(D, team) {
+    const P = DTU.plan || {}, plan = tplanAll()[team] || {};
+    const head = '<div class="note" style="margin:0 0 8px">Each man has <b>10 ⚾</b> to deal across DT\'s stations. AutoTrain spends his TP in the same shares. Tap a recipe, or − / + a skill, then <b>Put in DT</b>.</div>' +
+      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px"><b style="font-size:12px;color:#ffd23a">Everyone:</b>' + DT_RECIPE.map(([k, l]) => '<button type="button" data-plall="' + k + '" style="min-height:30px!important;font-size:12px!important;padding:0 10px!important">' + l + "</button>").join("") + "</div>";
+    const rows = D.men.map((m) => { const S = P[m.pid] || {}, n = dtBalls(S), live = JSON.stringify(m.sched || {}) === JSON.stringify(S), f = (plan[m.pid] || {}).focus || [];
+      const bar = '<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#ffffff14;min-width:120px">' + DT_PST.map(([id, L, , col]) => (S[id] ? '<i title="' + L + " " + S[id] + '/10" style="width:' + S[id] * 10 + "%;background:" + col + '"></i>' : "")).join("") + "</div>";
+      return '<tr><th style="text-align:left">' + esc(m.name) + (f.length ? '<div style="font-size:10.5px;opacity:.65;font-weight:500">📋 ' + esc(f.join(" ")) + "</div>" : "") + "</th><td>" + m.tp + "</td><td>" + bar + '<div style="font-size:10.5px;opacity:.75;margin-top:2px">' + (n < 10 ? '<span style="color:#ffb4b4">' + (10 - n) + " ⚾ to deal</span>" : "all 10 dealt") + (live ? ' · <span style="color:#5dff5d">in DT</span>' : ' · <span style="color:#ffd23a">not in DT yet</span>') + "</div></td>" +
+        DT_PST.map(([id, L, , col]) => '<td style="white-space:nowrap"><button type="button" data-pl="' + m.pid + "|" + id + '|-1" ' + (S[id] ? "" : "disabled") + ' style="min-height:24px!important;padding:0 7px!important;font-size:12px!important">−</button><b style="display:inline-block;width:22px;color:' + (S[id] ? col : "#ffffff55") + '">' + (S[id] || 0) + '</b><button type="button" data-pl="' + m.pid + "|" + id + '|1" ' + (n < 10 ? "" : "disabled") + ' style="min-height:24px!important;padding:0 7px!important;font-size:12px!important">+</button></td>').join("") +
+        '<td><select data-plr="' + m.pid + '" style="min-height:26px!important;font-size:12px!important;padding:0 6px!important"><option value="">Recipe…</option>' + DT_RECIPE.map(([k, l]) => '<option value="' + k + '">' + l + "</option>").join("") + "</select></td></tr>"; }).join("");
+    return head + '<table class="dtsb"><thead><tr><th style="text-align:left">Man</th><th>TP</th><th>His 10 ⚾</th>' + DT_PST.map(([, L, si, col]) => '<th title="' + esc(SKL[si][2]) + '" style="color:' + col + '">' + L + "</th>").join("") + "<th></th></tr></thead><tbody>" + rows + "</tbody></table>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><button type="button" data-plput style="background:#1d4fbf!important;border-color:#1d4fbf!important">⚾ Put in DT</button><button type="button" data-plgo style="background:#16a34a!important;border-color:#16a34a!important">▶ Put in DT + Start AutoTrain</button>' +
+      (D.auto ? '<button type="button" data-plstop>⏹ Stop AutoTrain</button><span style="color:#5dff5d;font-weight:700">AutoTrain is running</span>' : "") + '<span class="note" style="margin:0">' + esc(DTU.pmsg || "") + "</span></div>";
+  }
+  function dtPlanClick(t, el, D) {
+    const P = DTU.plan || (DTU.plan = {}), team = D.team, redo = () => { el.dataset.sig = ""; dtBoard(true); };
+    const pl = t.closest("[data-pl]"); if (pl) { const [pid, id, dv] = pl.dataset.pl.split("|"), S = P[pid] || (P[pid] = {}), n = dtBalls(S), v = (+S[id] || 0) + +dv; if (v >= 0 && (dv < 0 || n < 10)) S[id] = v; DTU.pmsg = ""; redo(); return true; }
+    const al = t.closest("[data-plall]"); if (al) { let miss = 0; for (const m of D.men) { const S = dtRecipe(al.dataset.plall, m.pid, team); if (S) P[m.pid] = S; else miss++; } DTU.pmsg = miss && al.dataset.plall === "plan" ? miss + " men have no 📋 plan focus yet; they kept their balls." : ""; redo(); return true; }
+    if (t.closest("[data-plput]") || t.closest("[data-plgo]")) { const go = !!t.closest("[data-plgo]");
+      (async () => { let ok = 0; for (const m of D.men) { const r = await dtCmd({ op: "sched", pid: m.pid, sched: P[m.pid] || {} }); if (r && r.ok) ok++; }
+        let msg = "⚾ Put " + ok + " men's baseballs in DT's ClipBoard."; if (go) { const r = await dtCmd({ op: "auto", on: true }); msg += r && r.ok ? " ▶ AutoTrain started." : " Couldn't press AutoTrain."; } DTU.pmsg = msg; redo(); })();
+      return true; }
+    if (t.closest("[data-plstop]")) { dtCmd({ op: "auto", on: false }).then(() => { DTU.pmsg = "⏹ AutoTrain stopped."; redo(); }); return true; }
+    return false;
+  }
+  document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-plr]"); if (!s || !s.value) return; const D = dtMen(); if (!D) return; const S = dtRecipe(s.value, s.dataset.plr, D.team);
+    DTU.pmsg = S ? "" : "He has no 📋 plan focus yet."; if (S) (DTU.plan || (DTU.plan = {}))[s.dataset.plr] = S; const el = document.getElementById("sbx-dtboard"); if (el) { el.dataset.sig = ""; dtBoard(true); } }, true);
   function dtBoard(force) {
     const root = document.getElementById("dt"), D = dtMen();
     let el = document.getElementById("sbx-dtboard");
@@ -3713,15 +3757,18 @@ const SBX_TABLET = true;
         const tb = t.closest("[data-dttab]"); if (tb) { DTU.tab = tb.dataset.dttab; el.dataset.sig = ""; dtBoard(true); return; }
         const th = t.closest("[data-dtbs]"); if (th) { const k = th.dataset.dtbs; if (DTU.bs === k) DTU.bd = -DTU.bd; else { DTU.bs = k; DTU.bd = k === "name" ? 1 : -1; } el.dataset.sig = ""; dtBoard(true); return; }
         const pk = t.closest("[data-dtpick]"); if (pk) { dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
+        if (dtPlanClick(t, el, D)) return;
         const lf = t.closest("[data-lfm],[data-lfd]"); if (lf) { try { if (lf.dataset.lfm) localStorage.setItem(LF_MODE, lf.dataset.lfm); else localStorage.setItem(LF_DAYS, lf.dataset.lfd); } catch (_) {} el.dataset.sig = ""; dtBoard(true); }
       });
     }
-    if (DTU.tab === "fact" && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
-    const sig = JSON.stringify([DTU.tab, DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : !!PROF[team]]);
+    if (DTU.tab === "plan") { const P = DTU.plan || (DTU.plan = {}); for (const m of D.men) if (!P[m.pid]) P[m.pid] = Object.assign({}, m.sched || DT_DEF); }
+    if ((DTU.tab === "fact" || DTU.tab === "plan") && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
+    const sig = JSON.stringify([DTU.tab, DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : !!PROF[team], DTU.tab === "plan" ? [DTU.plan, D.auto, D.men.map((m) => [m.pid, m.tp, m.sched])] : 0, DTU.pmsg]);
     if (el.dataset.sig === sig && !force) return; el.dataset.sig = sig;
-    const tabs = '<div class="tabs"><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="fact" aria-pressed="' + (DTU.tab === "fact") + '">🏭 Loss / Gain factory</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
+    const tabs = '<div class="tabs"><button type="button" data-dttab="plan" aria-pressed="' + (DTU.tab === "plan") + '">⚾ TP plan</button><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="fact" aria-pressed="' + (DTU.tab === "fact") + '">🏭 Loss / Gain factory</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
     let body = "";
-    if (DTU.tab === "board") {
+    if (DTU.tab === "plan") body = dtPlanHtml(D, team);
+    else if (DTU.tab === "board") {
       const sum = (a) => (a || []).reduce((x, y) => x + y, 0), top = Math.max(50, ...D.men.flatMap((m) => m.s));
       const val = (m, k) => k === "name" ? String(m.name).toLowerCase() : k === "tp" ? m.tp : k === "gain" ? sum(m.g) : k === "where" ? m.wl : m.s[+k];
       const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
@@ -12773,6 +12820,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       for (const m of men) { const c = t.srv.card(m.pid); if (!c) continue; ok++; base[m.pid] = { tp: Math.round(+t.srv.fitLeft(m.pid) || 0), s: DT_SK.map((k) => Math.round(+c[k] || 0)) }; }
       if (!ok) return;
       DTK.team = t.teamId; DTK.at = Date.now(); DTK.base = base;
+      // 😴 Start DT with Rest All (Slip, Dec 4; on to start, localStorage sbx-dt-restall "0" = off): everyone starts in the
+      // rest area when DT opens a club, so nobody trains until you place him or start AutoTrain. Uses DT's own Rest All.
+      let ra = true; try { ra = localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) {}
+      if (ra) setTimeout(() => { try { const tt = dtNow(); if (tt && !tt.auto && typeof tt.restAll === "function") tt.restAll(); } catch (_) {} }, 400);
       r.dataset.sbxDt = JSON.stringify({ team: DTK.team, at: DTK.at, base });
     }
     let spent = 0, gained = 0;
@@ -13163,18 +13214,28 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
+    if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
+      try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!b, on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
+      document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
+    }
     try {
       const t = dtNow(), m = t && (t.men || []).find((x) => String(x.pid) === String(d.pid));
       if (!t) {} else if (!m) out.msg = "He isn't in the Deluxe Trainer.";
       else if (t.drag) out.msg = "Let go of whoever you're holding first.";
       else if (d.op === "active") { t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true }; }
+      else if (d.op === "sched") {
+        // ⚾ TP plan → DT's ClipBoard: his 10 baseballs across DT's stations (the same numbers DT's own dialog sets, saved
+        // where DT keeps them: localStorage sb.dt.balls.<pid>). AutoTrain then splits his TP that way.
+        const S = {}; let n = 0; for (const id of ["power", "skill", "contY", "pen", "lane", "gun", "track"]) { const v = Math.max(0, Math.min(10 - n, Math.floor(+((d.sched || {})[id]) || 0))); S[id] = v; n += v; }
+        m.sched = S; try { localStorage.setItem("sb.dt.balls." + m.pid, JSON.stringify(S)); } catch (_) {} t.rosNext = 0; out = { ok: true, n };
+      }
       else if (d.op === "send") {
         const w = d.where, held = t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === w);
         if (DT_ST[w] && held.length >= (DT_CAP[w] || 1)) out.msg = held.map((o) => o.name).join(", ") + (held.length > 1 ? " are" : " is") + " there already.";
