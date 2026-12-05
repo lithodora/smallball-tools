@@ -13,6 +13,7 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+- 🏟 **Skin sharing for everyone** (website, live now): the Skin Gallery page is rebuilt with ⭐ Featured, 🆕 New from players and 🕰 Vintage rows, badges, ❤️ likes, 🧢 "using" counts, 🏅 Top skin makers, search and sorting, and remastered skins on their original's card. 📤 **Share a skin** from the Gallery page or the Skin Builder and it goes live right away; tick 🕰 Vintage to share an old skin from back in the day. New in the gallery: **Crowded Bluechip**. (The Discord bot needs Slip's paste before sharing works.)
 
 
 

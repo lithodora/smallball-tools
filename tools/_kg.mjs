@@ -1,0 +1,24 @@
+import { chromium } from "/opt/npm-tools/node_modules/playwright-core/index.mjs";
+import worker from "../discord-bot/worker.js";
+import fs from "fs";
+const m = new Map(); const kv = { async get(k) { const v = m.get(k); return v ? v.v : null; }, async getWithMetadata(k) { const v = m.get(k); return v ? { value: v.v, metadata: v.md } : { value: null }; }, async put(k, v, o) { m.set(k, { v, md: o && o.metadata }); }, async delete(k) { m.delete(k); } };
+const env = { LOGOS: kv }, wctx = { waitUntil() {} };
+// a shared vintage skin in the stand-in bot
+await worker.fetch(new Request("https://x/skins/submit", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ park: 12, name: "Old Harbor", by: "OSBC crew", vintage: true, era: "2004", from: "Slip", image: "data:image/jpeg;base64," + fs.readFileSync("docs/skins/park12-pvt-ocean.jpg").toString("base64") }) }), env, wctx);
+const ext = process.cwd() + "/club-kit/extension", prof = fs.mkdtempSync("/tmp/kg-");
+const ctx = await chromium.launchPersistentContext(prof, { executablePath: "/usr/bin/google-chrome", headless: true, args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, "--no-sandbox"], viewport: { width: 1300, height: 900 } });
+const used = [];
+await ctx.route("https://smallball-bot.bamafan425.workers.dev/**", async (r) => { const q = r.request(); if (q.url().endsWith("/use")) used.push(q.postData());
+  const res = await worker.fetch(new Request(q.url(), { method: q.method(), headers: { "content-type": "application/json" }, body: q.method() === "POST" ? q.postData() : undefined }), env, wctx); await r.fulfill({ status: res.status, headers: Object.fromEntries(res.headers), body: Buffer.from(await res.arrayBuffer()) }); });
+await ctx.route("https://slipnsliders.github.io/smallball-tools/skins/**", async (r) => { const u = new URL(r.request().url()); const f = "docs" + decodeURIComponent(u.pathname.replace("/smallball-tools", "")); if (fs.existsSync(f)) await r.fulfill({ body: fs.readFileSync(f), headers: { "access-control-allow-origin": "*", "content-type": f.endsWith(".json") ? "application/json" : "image/jpeg" } }); else await r.fulfill({ status: 404, body: "" }); });
+await ctx.route("https://play.smallball.com/**", (r) => r.fulfill({ contentType: "text/html", body: "<html><head><title>SmallBall</title></head><body><header class='top'></header><main><h1>Season</h1></main></body></html>" }));
+const p = ctx.pages()[0] || await ctx.newPage(); const errs = []; p.on("pageerror", (e) => errs.push(e.message));
+await p.goto("https://play.smallball.com/#/season"); await p.waitForTimeout(3500);
+await p.click("#sbx-skin-launch"); await p.waitForTimeout(500); await p.click('#sbx-skins [data-skt="gal"]'); await p.waitForTimeout(1500);
+const info = await p.evaluate(() => ({ rows: document.querySelectorAll("#sbx-skins .gal .skrow").length, bar: [...document.querySelectorAll("#sbx-skins .galbar button")].slice(0, 4).map(b => b.textContent), first: document.querySelector("#sbx-skins .skrow .nm").textContent, remasterBtns: document.querySelectorAll("#sbx-skins [data-gal$='-remastered']").length }));
+console.log(JSON.stringify(info));
+await p.locator("#sbx-skins .win").screenshot({ path: "/tmp/kg1.png" });
+await p.click('#sbx-skins [data-gk="vintage"]'); await p.waitForTimeout(300);
+await p.click('#sbx-skins [data-gal^="c12-old-harbor"]'); await p.waitForTimeout(1500);
+console.log("msg:", await p.textContent("#sbx-skins .skmsg"), "| saved:", await p.evaluate(() => Object.values(JSON.parse(localStorage.getItem("sbx-skins") || "{}")).map(s => s.name + ":" + s.gal)), "| use ping:", used);
+console.log("errors:", errs.length ? errs : "none"); await ctx.close();

@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-05",
  "skins": [
   {
    "id": "park02-alkire-field",
@@ -8,7 +8,8 @@
    "by": "Classic",
    "file": "park02-alkire-field.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-bluechip",
@@ -17,7 +18,8 @@
    "by": "Classic",
    "file": "park02-bluechip.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-bluechip-remastered",
@@ -26,7 +28,18 @@
    "by": "Classic · remastered by slipnsliders",
    "file": "park02-bluechip-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park02-bluechip"
+  },
+  {
+   "id": "park02-crowded-bluechip",
+   "park": 2,
+   "name": "Crowded Bluechip",
+   "by": "slipnsliders",
+   "file": "park02-crowded-bluechip.jpg",
+   "w": 800,
+   "h": 600,
+   "featured": true
   },
   {
    "id": "park02-charge-the-court",
@@ -44,7 +57,8 @@
    "by": "SB Devils",
    "file": "park02-devils-world.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-holiday-ladder-park",
@@ -66,7 +80,8 @@
    "by": "Classic",
    "file": "park02-montel.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-montel-remastered",
@@ -75,7 +90,8 @@
    "by": "Classic · remastered by slipnsliders",
    "file": "park02-montel-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park02-montel"
   },
   {
    "id": "park02-oafopia",
@@ -84,7 +100,8 @@
    "by": "Classic",
    "file": "park02-oafopia.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-oafopia-remastered",
@@ -93,7 +110,8 @@
    "by": "Classic · remastered by slipnsliders",
    "file": "park02-oafopia-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park02-oafopia"
   },
   {
    "id": "park02-sb-park",
@@ -102,7 +120,8 @@
    "by": "Classic",
    "file": "park02-sb-park.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-sb-park-remastered",
@@ -111,7 +130,8 @@
    "by": "Classic · remastered by slipnsliders",
    "file": "park02-sb-park-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park02-sb-park"
   },
   {
    "id": "park02-the-range",
@@ -120,7 +140,9 @@
    "by": "Slip",
    "file": "park02-the-range.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "fun": true,
+   "featured": true
   },
   {
    "id": "park02-xst-league-1",
@@ -129,7 +151,8 @@
    "by": "XsT",
    "file": "park02-xst-league-1.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-xst-league-1-remastered",
@@ -138,7 +161,8 @@
    "by": "XsT · remastered by slipnsliders",
    "file": "park02-xst-league-1-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park02-xst-league-1"
   },
   {
    "id": "park02-xst-league-2",
@@ -147,7 +171,8 @@
    "by": "XsT",
    "file": "park02-xst-league-2.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park02-xst-league-2-remastered",
@@ -156,7 +181,8 @@
    "by": "XsT · remastered by slipnsliders",
    "file": "park02-xst-league-2-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park02-xst-league-2"
   },
   {
    "id": "park03-backyard-sandlot",
@@ -174,7 +200,8 @@
    "by": "slipnsliders",
    "file": "park03-training-ground.jpg",
    "w": 671,
-   "h": 561
+   "h": 561,
+   "featured": true
   },
   {
    "id": "park04-divot-downs",
@@ -192,7 +219,8 @@
    "by": "slipnsliders",
    "file": "park05-out-of-this-world.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "featured": true
   },
   {
    "id": "park05-the-range",
@@ -201,7 +229,8 @@
    "by": "Slip",
    "file": "park05-the-range.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "fun": true
   },
   {
    "id": "park06-ksi",
@@ -210,7 +239,8 @@
    "by": "KSI",
    "file": "park06-ksi.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park06-ksi-dome",
@@ -219,7 +249,8 @@
    "by": "KSI",
    "file": "park06-ksi-dome.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park06-paradise-park",
@@ -228,7 +259,8 @@
    "by": "Classic",
    "file": "park06-paradise-park.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park06-smallbrawl",
@@ -237,7 +269,8 @@
    "by": "ISO",
    "file": "park06-smallbrawl.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park07-devils-yard",
@@ -246,7 +279,8 @@
    "by": "SB Devils",
    "file": "park07-devils-yard.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park07-devils-yard-remastered",
@@ -255,7 +289,8 @@
    "by": "SB Devils · remastered by slipnsliders",
    "file": "park07-devils-yard-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park07-devils-yard"
   },
   {
    "id": "park07-pvt-brickyard",
@@ -264,7 +299,8 @@
    "by": "PVT",
    "file": "park07-pvt-brickyard.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park07-xst-yard",
@@ -273,7 +309,8 @@
    "by": "XsT",
    "file": "park07-xst-yard.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park07-xst-yard-remastered",
@@ -282,7 +319,8 @@
    "by": "XsT · remastered by slipnsliders",
    "file": "park07-xst-yard-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park07-xst-yard"
   },
   {
    "id": "park08-devil-alice",
@@ -291,7 +329,8 @@
    "by": "SB Devils",
    "file": "park08-devil-alice.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park08-devil-alice-remastered",
@@ -300,7 +339,8 @@
    "by": "SB Devils · remastered by slipnsliders",
    "file": "park08-devil-alice-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park08-devil-alice"
   },
   {
    "id": "park08-devils-alice",
@@ -309,7 +349,8 @@
    "by": "SB Devils",
    "file": "park08-devils-alice.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park08-devils-alice-remastered",
@@ -318,7 +359,8 @@
    "by": "SB Devils · remastered by slipnsliders",
    "file": "park08-devils-alice-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park08-devils-alice"
   },
   {
    "id": "park08-wonderland-park",
@@ -327,7 +369,8 @@
    "by": "slipnsliders",
    "file": "park08-wonderland-park.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "featured": true
   },
   {
    "id": "park09-field-of-devils",
@@ -336,7 +379,8 @@
    "by": "SB Devils",
    "file": "park09-field-of-devils.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park09-redneck-field",
@@ -345,7 +389,8 @@
    "by": "Classic",
    "file": "park09-redneck-field.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park10-drive-in",
@@ -363,7 +408,8 @@
    "by": "Slip",
    "file": "park11-jurassic-darts.jpg",
    "w": 714,
-   "h": 600
+   "h": 600,
+   "fun": true
   },
   {
    "id": "park11-the-pit",
@@ -372,7 +418,8 @@
    "by": "SB Devils",
    "file": "park11-the-pit.jpg",
    "w": 714,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park12-ice-park",
@@ -381,7 +428,8 @@
    "by": "Elemental",
    "file": "park12-ice-park.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park12-pvt-ocean",
@@ -390,7 +438,8 @@
    "by": "PVT",
    "file": "park12-pvt-ocean.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park12-pvt-ocean-remastered",
@@ -399,7 +448,8 @@
    "by": "PVT · remastered by slipnsliders",
    "file": "park12-pvt-ocean-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park12-pvt-ocean"
   },
   {
    "id": "park12-xst-ocean-1",
@@ -408,7 +458,8 @@
    "by": "XsT · Jon2s Series",
    "file": "park12-xst-ocean-1.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park12-xst-ocean-1-remastered",
@@ -417,7 +468,8 @@
    "by": "XsT · Jon2s Series · remastered by slipnsliders",
    "file": "park12-xst-ocean-1-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park12-xst-ocean-1"
   },
   {
    "id": "park12-xst-ocean-2",
@@ -426,7 +478,8 @@
    "by": "XsT · Jon2s Series",
    "file": "park12-xst-ocean-2.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park12-xst-ocean-2-remastered",
@@ -435,7 +488,8 @@
    "by": "XsT · Jon2s Series · remastered by slipnsliders",
    "file": "park12-xst-ocean-2-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park12-xst-ocean-2"
   },
   {
    "id": "park12-redneck-yacht-club",
@@ -444,7 +498,8 @@
    "by": "slipnsliders",
    "file": "park12-redneck-yacht-club.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "featured": true
   },
   {
    "id": "park13-old-time",
@@ -453,7 +508,8 @@
    "by": "Classic",
    "file": "park13-old-time.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park13-old-time-remastered",
@@ -462,7 +518,8 @@
    "by": "Classic · remastered by slipnsliders",
    "file": "park13-old-time-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park13-old-time"
   },
   {
    "id": "park13-starlight-park",
@@ -471,7 +528,8 @@
    "by": "Defender [TUS]",
    "file": "park13-starlight-park.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "vintage": true
   },
   {
    "id": "park13-starlight-park-remastered",
@@ -480,7 +538,8 @@
    "by": "Defender [TUS] · remastered by slipnsliders",
    "file": "park13-starlight-park-remastered.jpg",
    "w": 800,
-   "h": 600
+   "h": 600,
+   "remasterOf": "park13-starlight-park"
   }
  ]
 }
