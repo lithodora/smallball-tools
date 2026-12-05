@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
+- Website: a sample "front door" home page and six how-to guides, unlisted at /preview/ for Slip to review (no kit change).
 
 
 ## December 1, 2026 (113) · Club Kit 1.118.1
