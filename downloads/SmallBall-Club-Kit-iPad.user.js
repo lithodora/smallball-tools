@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.117.1
+// @version      1.117.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.117.1";   // filled in by the build
+  const KIT_VERSION = "1.117.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2605,6 +2605,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.117.2", d: "Dec 1", items: ["⚾ The Lineup Builder on your club page now has the real ballpark too (striped outfield, warning track, dirt infield, bases, mound, home plate, foul lines), with the bench in a 🪑 Dugout under it. Computer, phone and iPad."] },
     { v: "1.117.1", d: "Dec 1", items: ["⭐ 5 custom presets in the Lineup Builder: the first presets are your own slots (＋ Custom 1 to 5). Tap an empty one to save your settings there, name it (Coors Field, Small ball park…), 💾 save changes into it any time. Each keeps your sliders, batting-order rule and position weights, and shows in the Deluxe Trainer's Lineup too. 🎚 Position weights now has its own button and opens as a bright yellow card."] },
     { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },
     { v: "1.116.2", d: "Dec 1", items: ["📊 Every lineup selector now shows skills as colored number boxes: THR / GLV / RUN on field and bench cards (PIT / GLV / THR for the pitcher) and CON / BAT / POW / SPD in the batting order. In the Lineup Builder on your club page and in the Deluxe Trainer, on computers, phones and iPads."] },
@@ -13558,11 +13559,15 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   #sbx-build .field, #sbx-build .ord { min-width: 0; }
   #sbx-build .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; margin-top: 12px; }
   @media (max-width: 760px) { #sbx-build .cols { grid-template-columns: 1fr; } }
-  #sbx-build .field { position: relative; border-radius: 12px; padding: 10px; background: radial-gradient(ellipse at 50% 120%, #8a5a2b 0 34%, transparent 35%), repeating-linear-gradient(90deg, #2f6b3a 0 26px, #2a6134 26px 52px); display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 6px; }
+  #sbx-build .field { position: relative; border-radius: 12px; padding: 10px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='m' width='14' height='100' patternUnits='userSpaceOnUse'%3E%3Crect width='7' height='100' fill='%232f7d3b'/%3E%3Crect x='7' width='7' height='100' fill='%232a7034'/%3E%3C/pattern%3E%3Cpattern id='n' width='8' height='100' patternUnits='userSpaceOnUse'%3E%3Crect width='4' height='100' fill='%23348a42'/%3E%3Crect x='4' width='4' height='100' fill='%232e7d3b'/%3E%3C/pattern%3E%3C/defs%3E%3Crect width='100' height='100' fill='%231d4f26'/%3E%3Cpath d='M50 99 L-10 41 Q50 -18 110 41 Z' fill='url(%23m)'/%3E%3Cpath d='M-10 41 Q50 -18 110 41' fill='none' stroke='%23a06a38' stroke-width='5'/%3E%3Cpath d='M-12 39 Q50 -21 112 39' fill='none' stroke='%23183f1f' stroke-width='1.6'/%3E%3Cpath d='M50 98 L13 63 Q50 19 87 63 Z' fill='%23b98149'/%3E%3Cpath d='M50 88 L29 64.5 L50 41 L71 64.5 Z' fill='url(%23n)'/%3E%3Cpath d='M50 97 L-10 41 M50 97 L110 41' stroke='%23ffffffd9' stroke-width='.7' fill='none'/%3E%3Cellipse cx='50' cy='65' rx='4.2' ry='3.6' fill='%23c48a4e'/%3E%3Crect x='48.6' y='64.6' width='2.8' height='.8' fill='%23fff'/%3E%3Cellipse cx='50' cy='92' rx='7' ry='5.5' fill='%23c48a4e'/%3E%3Crect x='69' y='62.4' width='4' height='4' fill='%23fff' transform='rotate(45 71 64.4)'/%3E%3Crect x='48' y='39' width='4' height='4' fill='%23fff' transform='rotate(45 50 41)'/%3E%3Crect x='27' y='62.4' width='4' height='4' fill='%23fff' transform='rotate(45 29 64.4)'/%3E%3Cpath d='M48.2 91 L51.8 91 L51.8 92.6 L50 94.2 L48.2 92.6 Z' fill='%23fff'/%3E%3C/svg%3E") center / 100% 100% no-repeat; box-shadow: inset 0 0 0 2px #0e2a14, 0 6px 16px rgba(0,0,0,.45); padding: 12px 10px 18px; min-height: 330px; align-content: space-between; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px 6px; }
+  #sbx-build .fwrap { min-width: 0; } #sbx-build .field .slot { background: rgba(10,24,12,.35); }
   #sbx-build .slot { min-width: 0; border-radius: 10px; padding: 4px; min-height: 64px; background: rgba(0,0,0,.18); border: 2px dashed transparent; }
   #sbx-build .slot > b { display: block; font: 800 11px/1 ui-monospace, monospace; letter-spacing: .08em; color: #fde68a; margin: 1px 0 3px 3px; }
   #sbx-build .slot.hot, #sbx-build .ord li.hot { border-color: #facc15; background: rgba(250,204,21,.18); }
-  #sbx-build .bench { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 4px; padding-top: 8px; border-top: 2px solid rgba(255,255,255,.25); }
+  #sbx-build .bench { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 12px; padding: 10px 8px 8px; border-radius: 12px; background: linear-gradient(180deg, #3b3f46, #24272c); box-shadow: inset 0 3px 0 #555b64, 0 4px 10px rgba(0,0,0,.4); }
+  #sbx-build .bench::before { content: '🪑 DUGOUT'; position: absolute; top: -9px; left: 12px; font: 800 10px/1 ui-monospace, monospace; letter-spacing: .1em; color: #fde68a; background: #24272c; padding: 3px 7px; border-radius: 6px; }
+  #sbx-build .bench .slot { background: rgba(0,0,0,.25); }
+  @media (max-width: 600px) { #sbx-build .field { min-height: 290px; padding: 10px 6px 14px; } }
   #sbx-build .chip { position: relative; overflow: hidden; min-width: 0; display: block; text-align: left; letter-spacing: normal; text-transform: none; background: #f8f5ec; color: #1e1b14; border-radius: 8px; padding: 5px 7px 5px 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   #sbx-build .chip.sel { outline: 3px solid #facc15; }
   #sbx-build .chip .xb-n { display: block; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
@@ -13703,8 +13708,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       ? `<div class="live ok">✅ <b>Saved in SmallBall.</b> This is your club's real lineup and batting order.</div>`
       : `<div class="live no">⚠️ <b>Not saved in SmallBall yet.</b> The form below has changes your club isn't using. <button class="bb go" data-act="ssave" title="Press SmallBall's own Save for you">💾 Save to SmallBall</button></div>`) : "";
     const posOf = (id) => { const i = form.pos.indexOf(id); return i >= 0 ? POS[i] : ""; };
-    const field = FIELD.map((i) => `<div class="slot" data-slot="${i}" style="grid-column:${AREA[i][0]};grid-row:${AREA[i][1]}"><b>${POS[i]}</b>${chip(form.pos[i], POS[i], c)}</div>`).join("") +
-      `<div class="bench">${[9, 10, 11].map((i) => `<div class="slot" data-slot="${i}"><b>BENCH</b>${chip(form.pos[i], null, c)}</div>`).join("")}</div>`;
+    const field = FIELD.map((i) => `<div class="slot" data-slot="${i}" style="grid-column:${AREA[i][0]};grid-row:${AREA[i][1]}"><b>${POS[i]}</b>${chip(form.pos[i], POS[i], c)}</div>`).join(""),
+      bench = `<div class="bench">${[9, 10, 11].map((i) => `<div class="slot" data-slot="${i}"><b>BENCH</b>${chip(form.pos[i], null, c)}</div>`).join("")}</div>`;
     const order = form.order.map((id, k) => `<li data-ord="${k}"><b>${k + 1}</b>${id ? chip(id, null, c, posOf(id)) : '<div class="chip">?</div>'}</li>`).join("");
     const U = uGet(), cur = /^u\d$/.test(c.preset) ? U[+c.preset[1]] : null;
     const pre = `<span class="plbl">⭐ My presets</span>` + U.map((u, i) => u ? `<button data-preset="u${i}" class="mine${c.preset === "u" + i ? " on" : ""}" title="Your preset: tap to use it">⭐ ${esc(u.name)}</button>` : `<button data-uslot="${i}" class="empty" title="Save your current settings here">＋ Custom ${i + 1}</button>`).join("") +
@@ -13722,7 +13727,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
         `<label><input type="checkbox" data-p9${c.p9 ? " checked" : ""}> Pitcher bats 9th</label>` +
         `<label><input type="checkbox" data-oo${c.orderOnly ? " checked" : ""}> Only change the batting order</label>` +
         `<span style="opacity:.75">🔒 on a man = Optimize leaves him where he is.</span></div></div>` : "") +
-      `<div class="cols"><div class="field">${field}</div><ol class="ord">${order}</ol></div>` +
+      `<div class="cols"><div class="fwrap"><div class="field">${field}</div>${bench}</div><ol class="ord">${order}</ol></div>` +
       (ST.why ? `<div class="why">${ST.why}</div>` : "") + `<div class="msg"></div>`;
     wire();
   }
