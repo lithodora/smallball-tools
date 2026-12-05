@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.114.5
+// @version      1.114.6
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.114.5";   // filled in by the build
+  const KIT_VERSION = "1.114.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2538,6 +2538,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.6", d: "Dec 1", items: ["🐛 Finish training: 👍 Keep it as it is now finishes training too (it takes you to your club page; in the Deluxe Trainer it asks first). Before, it just closed the box and left you training."] },
     { v: "1.114.5", d: "Dec 5", items: ["📑 Games page tabs on the computer too: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments, in SmallBall's own switch style, under the Games heading. The tab bar stays in view as you scroll; On the air and your games stay on the right."], mob: ["📑 Games page tabs now on the computer too."] },
     { v: "1.114.4", d: "Dec 1", items: ["💾 Saved baseball plans in the Deluxe Trainer's ⚾ TP plan: name the plan (Game day, Pitchers day…) and 💾 Save. Load puts it back in the table; ⚾ Use puts it straight into DT. Up to 12 per club, kept on this device."] },
     { v: "1.114.3", d: "Dec 1", items: ["🖥 Deluxe Trainer on a computer: each skill's bar and big number now has − ⚾ + right beside it, so you change his baseballs while he trains. Under the card, his station stats for this session: power cage distance, skill and contact cage %, bullpen mph, throwing lane distance, track lap time (last, best, average), and what every station shows right now."] },
@@ -4225,10 +4226,10 @@ const SBX_MOBILE = true;
         (pre ? '<button class="b go" type="button" data-wl="restore" style="padding:12px">↩️ Put back my lineup from before training <span style="font-weight:500">(and save it)</span></button>' : "") +
         '<button class="b" type="button" data-wl="opt" style="padding:12px">⚡ Optimize my lineup <span style="font-weight:500;opacity:.8">(you check it, then Save)</span></button>' +
         '<button class="b" type="button" data-wl="edit" style="padding:12px">🧩 Edit it myself in the Lineup Builder</button>' +
-        '<button class="b" type="button" data-wl="keep" style="padding:12px">👍 Keep it as it is</button></div>';
+        '<button class="b" type="button" data-wl="keep" style="padding:12px">👍 Keep it as it is <span style="font-weight:500;opacity:.8">(and finish training)</span></button></div>';
       box.querySelectorAll("[data-wl]").forEach((b) => (b.onclick = () => {
         const m = b.dataset.wl;
-        if (m === "keep") { try { const all = JSON.parse(localStorage.getItem(PRETRAIN_KEY) || "{}"); if (all[team]) { all[team].open = false; localStorage.setItem(PRETRAIN_KEY, JSON.stringify(all)); } } catch (_) {} ov.remove(); return; }
+        if (m === "keep") { dtEndOk(() => { try { const all = JSON.parse(localStorage.getItem(PRETRAIN_KEY) || "{}"); if (all[team]) { all[team].open = false; localStorage.setItem(PRETRAIN_KEY, JSON.stringify(all)); } } catch (_) {} ov.remove(); location.href = "/#/team/" + team; }); return; }
         go(m);
       }));
     };
