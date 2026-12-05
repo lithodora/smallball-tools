@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.116.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.116.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.116.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.117.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.117.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.117.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -39,6 +39,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (110) · Club Kit 1.117.0
+- 🎚 **Weight each position:** tell ⚡ Optimize what matters at every spot (glove, arm, speed, how much defense counts; pitching and bat for the pitcher). (Club Kit 1.117.0)
 
 ## December 1, 2026 (109) · Club Kit 1.116.2
 - 📊 **Skill boxes on every lineup card:** throw / glove / run on the field, batting numbers in the batting order, in the Lineup Builder and the Deluxe Trainer. (Club Kit 1.116.2)
