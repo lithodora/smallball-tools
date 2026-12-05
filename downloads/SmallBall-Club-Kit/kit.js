@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.114.9";   // filled in by the build
+  const KIT_VERSION = "1.114.10";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -48,6 +48,7 @@
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
+    ["dlgclub", "🧢 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
     ["plscout", "🔭 PL Scout on the Games page: under the ProLeague button, every fixture of the club you're playing as, with each opponent's stars, ProLeague record and form; open one for a scouting report (park, record, last 10, lineup and pitcher)"],
@@ -65,7 +66,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "dlgclub", "plmove", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -908,6 +909,20 @@
       html.sbx-ssec-on #sbx-ssec { position: sticky; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px)); z-index: 2147481980; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; margin: 0 -2px 8px; background: var(--bg, #0c1222); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
       #sbx-ssec::-webkit-scrollbar { display: none; }
       #sbx-ssec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
+      /* 🧢 Play dialog helper */
+      #sbx-dlgc { margin: 6px 0 10px; font-family: "IBM Plex Sans", system-ui, sans-serif; }
+      #sbx-dlgc .lb { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #64748b; margin: 4px 0 6px; }
+      #sbx-dlgc .chx-ch { display: flex; gap: 6px; flex-wrap: wrap; max-height: 112px; overflow-y: auto; }
+      #sbx-dlgc button[data-chas] { display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff; color: #1e293b; font: 600 12.5px/1.1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; white-space: nowrap; touch-action: manipulation; }
+      #sbx-dlgc button[data-chas]:hover { border-color: #1d4ed8; } #sbx-dlgc button[data-chas].on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; cursor: default; }
+      #sbx-dlgc button.same:not(.on) { border-color: #16a34a; } #sbx-dlgc .chx-st { font-size: 11px; font-weight: 700; color: #b45309; } #sbx-dlgc .on .chx-st, #sbx-dlgc .on .chx-ok { color: #fff; }
+      #sbx-dlgc .chx-ok { font-weight: 800; color: #16a34a; } #sbx-dlgc .chx-cd { font-size: 11px; font-weight: 700; color: #b91c1c; } #sbx-dlgc .sbx-logo { width: 16px; height: 16px; object-fit: contain; }
+      #sbx-dlgc .gap { padding: 10px 12px; margin-bottom: 8px; border-radius: 12px; background: #fff7ed; border: 2px solid #f59e0b; color: #7c2d12; font-size: 13.5px; line-height: 1.35; }
+      #sbx-dlgc .ga { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; } #sbx-dlgc .ga span { font-size: 12.5px; color: #9a3412; }
+      #sbx-dlgc .ga button { padding: 7px 14px; border-radius: 999px; border: 0; background: #c2410c; color: #fff; font: 700 13px/1 "IBM Plex Sans", system-ui, sans-serif; cursor: pointer; }
+      #dlg.sbx-gap #dlg-go { pointer-events: none !important; opacity: .3 !important; filter: grayscale(1); }
+      #sbx-dlgtoast { position: fixed; left: 50%; bottom: 84px; transform: translate(-50%, 20px); z-index: 2147483000; padding: 11px 18px; border-radius: 14px; background: #1e293b; color: #fff; font: 600 14px/1.3 "IBM Plex Sans", system-ui, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.45); opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; max-width: calc(100vw - 24px); }
+      #sbx-dlgtoast.on { opacity: 1; transform: translate(-50%, 0); }
       /* ⚔️ Challenge as */
       #sbx-chas { display: flex; align-items: center; gap: 10px; margin: -4px 0 16px; padding: 8px 12px; border-radius: 16px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35); }
       #sbx-chas .chx-lbl { flex: none; font: 700 10.5px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #9aa3b2); }
@@ -2272,7 +2287,7 @@
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2442,6 +2457,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.10", d: "Dec 5", items: ["🧢 Play dialog helper: in SmallBall's Official Game box, your other clubs sit above \"I am human\". Opened it with the wrong club? Tap the right one: the box closes, your club switches, and you press Play again yourself.", "⚠️ Star gap check: before an official game between clubs 3 or more stars apart, the box asks \"Did you mean to play it?\" and Play waits until you say yes (or pick another club). Exhibitions and ProLeague fixtures are left alone."] },
     { v: "1.114.9", d: "Dec 5", items: ["⚔️ Challenge as: on another club's page, a row of your clubs right under SmallBall's matchup. Click one and SmallBall switches who you play as, without leaving the page. ✓ marks your clubs with the same stars, ⏳ shows when a club can play its next official game.", "🧢 Playing as pill: scroll down another club's page and a pill at the top shows who you're playing as; Switch ▾ opens your clubs."] },
     { v: "1.114.8", d: "Dec 1", items: ["🎄 Christmas note: if none of your clubs has the Deluxe Trainer yet, it says sorry (hopefully Santa brings some to the chat when they are purchasable) instead of the Check it out button."] },
     { v: "1.114.7", d: "Dec 1", items: ["🎄 Merry Christmas, SmallBallers! A holiday note (once per device) points you at the Deluxe Trainer and everything the Club Kit now does with it."] },
@@ -7402,6 +7418,50 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       (oppNm ? '<span class="chx-vs">vs ' + esc(oppNm) + "</span>" : "") + '<span class="chx-sw">' + (CHAS.open ? "Close ▴" : "Switch ▾") + "</span></button>" + (CHAS.open ? '<div class="chx-ch">' + chips + "</div>" : "");
     if (pill.dataset.h !== ph) { pill.dataset.h = ph; pill.innerHTML = ph; }
   }
+  // 🧢 Play dialog helper. SmallBall's Official Game box ("I am human") is for one club. The kit adds, above the
+  // "I am human" box: your other clubs (✓ same stars), and before an official game with a big star gap a ⚠️
+  // "Did you mean this one?" check that covers Play until you answer. Picking another club closes SmallBall's box
+  // (its own Not now), switches SmallBall's "Your club" picker and asks you to press Play again yourself: the kit
+  // never ticks "I am human", never presses Play and never opens the box for you. ProLeague fixtures are left alone.
+  const DLG_GAP = 3, DLGC = { key: "", ok: "" };
+  function dlgClubTick() {
+    const d = document.querySelector("#dlg.on"), sheet = d && d.querySelector(".box.cert .sheet"), human = sheet && sheet.querySelector("label.human");
+    let box = document.getElementById("sbx-dlgc");
+    if (!on("dlgclub") || !human) { box?.remove(); document.getElementById("dlg")?.classList.remove("sbx-gap"); if (!d) DLGC.ok = ""; return; }
+    const kind = ((sheet.querySelector(".corner.tr") || {}).textContent || "").replace(/★/g, "").trim().toLowerCase();
+    if (/proleague/.test(kind)) { box?.remove(); d.classList.remove("sbx-gap"); return; }
+    const sides = [...sheet.querySelectorAll("#dlg-vs > div")].filter((x) => !x.classList.contains("at"));
+    const mine = chasStars(sides[0] && sides[0].querySelector(".stars")), opp = chasStars(sides[sides.length - 1] && sides[sides.length - 1].querySelector(".stars"));
+    const myNm = ((sides[0] && sides[0].querySelector("b")) || {}).textContent || "", oppNm = ((sides[sides.length - 1] && sides[sides.length - 1].querySelector("b")) || {}).textContent || "";
+    const official = !/exhibition/.test(kind), gap = mine != null && opp != null ? Math.abs(mine - opp) : 0, sig = myNm + "|" + oppNm + "|" + kind;
+    const warn = official && gap >= DLG_GAP && DLGC.ok !== sig;
+    d.classList.toggle("sbx-gap", warn);
+    const sel = document.getElementById("who-team"); if (!sel) return;
+    if (!box || box.nextElementSibling !== human) {
+      box?.remove(); box = document.createElement("div"); box.id = "sbx-dlgc"; human.insertAdjacentElement("beforebegin", box);
+      box.addEventListener("click", (e) => {
+        if (e.target.closest("[data-dlgok]")) { DLGC.ok = box.dataset.sig || ""; dlgClubTick(); return; }
+        const b = e.target.closest("[data-chas]"); if (!b) return;
+        const id = b.dataset.chas, nm = (b.querySelector("b") || b).textContent;
+        if (sel.value === id) return;
+        const no = document.getElementById("dlg-no"); if (no) no.click(); else d.classList.remove("on");
+        sel.value = id; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true }));
+        dlgToast("🧢 Now playing as <b>" + esc(nm) + "</b>. Press Play again when you're ready.");
+      });
+    }
+    box.dataset.sig = sig;
+    const more = [...sel.options].filter((o) => Number(o.value)).length > 1;
+    const h = (warn ? '<div class="gap"><b>⚠️ ' + gap + " stars apart.</b> " + esc(myNm) + " is " + mine + "★ and " + esc(oppNm) + " is " + opp + "★. This official game counts on your record. Did you mean to play it?" +
+        '<div class="ga"><button type="button" data-dlgok="1">Yes, play this one</button><span>or pick another club below</span></div></div>' : "") +
+      (more ? '<div class="lb">🧢 ' + (warn ? "Your clubs" : "Wrong club? Switch to") + '</div><div class="chx-ch">' + chasChips(sel, opp) + "</div>" : "");
+    if (box.dataset.h !== h) { box.dataset.h = h; box.innerHTML = h; }
+  }
+  function dlgToast(html) {
+    let t = document.getElementById("sbx-dlgtoast"); if (!t) { t = document.createElement("div"); t.id = "sbx-dlgtoast"; document.body.appendChild(t); }
+    t.innerHTML = html; t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 5000);
+    const pb = document.getElementById("mu-play"); if (pb) { pb.classList.add("sbx-flash"); setTimeout(() => pb.classList.remove("sbx-flash"), 3200); }
+  }
+  setInterval(() => { try { dlgClubTick(); } catch (_) {} }, 250);
   addEventListener("scroll", () => { if (document.getElementById("sbx-chas")) { try { mountChallengeAs(); } catch (_) {} } }, { passive: true });
   // Take you to SmallBall's own Passive Training switch (Settings, at the bottom of your club page) and
   // flash it. The kit never flips it for you.
