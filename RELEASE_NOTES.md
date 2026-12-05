@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.10 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.10 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.10 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.11 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.11 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.11 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -31,6 +31,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (95) · Club Kit 1.114.11
+- 🛟 **Fixed: Games page crash on iPhone.** When SmallBall was slow or busy, the season clock and the star list ranks kept asking it again without stopping, until Safari gave up. Now a failed try waits a minute, and a safety net pauses any part of the kit that asks too often. (Club Kit 1.114.11)
 
 ## December 1, 2026 (94) · Club Kit 1.114.10
 - 🧢 **Switch clubs in the Play box:** your other clubs sit above "I am human" in SmallBall's Official Game box; tap one and the box closes on the right club so you can press Play again. ⚠️ **Star gap check:** an official game 3 or more stars apart asks "Did you mean to play it?" before Play works. The kit never ticks "I am human" or presses Play for you. (Club Kit 1.114.10)

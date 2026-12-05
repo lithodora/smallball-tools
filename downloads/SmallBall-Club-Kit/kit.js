@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.114.10";   // filled in by the build
+  const KIT_VERSION = "1.114.11";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -150,7 +150,15 @@
     const mo = new MutationObserver(lq); const watch = () => { mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "style", "data-theme"] }); if (document.body) mo.observe(document.body, { attributes: true, attributeFilter: ["class", "style", "data-theme"] }); };
     watch(); if (!document.body) document.addEventListener("DOMContentLoaded", () => { watch(); lq(); }, { once: true });
     addEventListener("load", lq, { once: true }); try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", lq); } catch (_) {} lq(); }
+  // 🛟 Safety net: if any one address gets asked for more than 12 times in 10 seconds (a part of the kit stuck
+  // retrying, say while SmallBall is down or busy), the kit stops asking it for a minute instead of flooding the
+  // site and the browser (that is what crashed Safari on iPhone).
+  const GJ = {};
   async function getJSON(url, raw) {
+    const now = Date.now(), g = GJ[url] || (GJ[url] = { t: now, n: 0, stop: 0 });
+    if (g.stop > now) throw new Error("slowed");
+    if (now - g.t > 10000) { g.t = now; g.n = 0; }
+    if (++g.n > 12) { g.stop = now + 60000; try { console.warn("[Club Kit] too many asks for " + url + "; pausing it for a minute"); } catch (_) {} throw new Error("slowed"); }
     const r = await fetch(url, { credentials: "include" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     let d = await r.json();
@@ -2457,6 +2465,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.11", d: "Dec 5", items: ["🛟 Fixed: the Games page could crash Safari on iPhone. When SmallBall was slow or busy, two parts of the kit (the season clock and the star list ranks) asked it again and again without stopping. Now a failed try waits a minute, and a safety net stops any part of the kit that asks too often.", "🔭 PL Scout and your Hill & tournament cards no longer swap places on the Games page."] },
     { v: "1.114.10", d: "Dec 5", items: ["🧢 Play dialog helper: in SmallBall's Official Game box, your other clubs sit above \"I am human\". Opened it with the wrong club? Tap the right one: the box closes, your club switches, and you press Play again yourself.", "⚠️ Star gap check: before an official game between clubs 3 or more stars apart, the box asks \"Did you mean to play it?\" and Play waits until you say yes (or pick another club). Exhibitions and ProLeague fixtures are left alone."] },
     { v: "1.114.9", d: "Dec 5", items: ["⚔️ Challenge as: on another club's page, a row of your clubs right under SmallBall's matchup. Click one and SmallBall switches who you play as, without leaving the page. ✓ marks your clubs with the same stars, ⏳ shows when a club can play its next official game.", "🧢 Playing as pill: scroll down another club's page and a pill at the top shows who you're playing as; Switch ▾ opens your clubs."] },
     { v: "1.114.8", d: "Dec 1", items: ["🎄 Christmas note: if none of your clubs has the Deluxe Trainer yet, it says sorry (hopefully Santa brings some to the chat when they are purchasable) instead of the Check it out button."] },
@@ -7522,14 +7531,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // it isn't on it). Clicking the chip opens the Season page on that league's list with the club picked out.
   const STARL = { at: 0, map: null, busy: false };
   function starRanks() {
-    if ((!STARL.map || Date.now() - STARL.at > 600e3) && !STARL.busy) {
-      STARL.busy = true;
+    if ((!STARL.map || Date.now() - STARL.at > 600e3) && !STARL.busy && !(STARL.failUntil > Date.now())) {
+      STARL.busy = true; STARL.failUntil = Date.now() + 60000;   // a failed try waits a minute (it used to retry at once, forever)
       Promise.all(Array.from({ length: 10 }, (_, i) => fetch("/season/stars?star=" + (i + 1), { headers: { Accept: "application/json" }, credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)))
         .then((all) => {
           if (all.every((j) => !j || !Array.isArray(j.rows))) return;
           const m = {};
           all.forEach((j, i) => { if (j && Array.isArray(j.rows)) j.rows.forEach((x, k) => { m[x.team_id] = { t: Number(j.star) || i + 1, r: k + 1, n: j.rows.length }; }); });
-          STARL.map = m; STARL.at = Date.now();
+          STARL.map = m; STARL.at = Date.now(); STARL.failUntil = 0;
         })
         .finally(() => { STARL.busy = false; try { fillStarRanks(); } catch (_) {} });
     }
@@ -7623,10 +7632,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function paintSeason() {
     const el = document.getElementById("sbx-season");
     if (!el || !on("season")) return;
-    if ((!SEASON.data || Date.now() - SEASON.at > 600000) && !SEASON.busy) {
-      SEASON.busy = true;
-      getJSON("/season").then((d) => { SEASON.data = d && d.season; SEASON.at = Date.now(); })
-        .catch(() => {}).finally(() => { SEASON.busy = false; paintSeason(); });
+    if ((!SEASON.data || Date.now() - SEASON.at > 600000) && !SEASON.busy && !(SEASON.failUntil > Date.now())) {
+      SEASON.busy = true; SEASON.failUntil = Date.now() + 60000;   // a failed try waits a minute (it used to retry at once, forever)
+      getJSON("/season").then((d) => { if (d && d.season) { SEASON.data = d.season; SEASON.at = Date.now(); SEASON.failUntil = 0; } })
+        .catch(() => {}).finally(() => { SEASON.busy = false; if (SEASON.data) paintSeason(); });
     }
     const s = SEASON.data;
     if (!s || !s.closes_at) return;
@@ -7650,9 +7659,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const top = document.querySelector("header.top .wrap"), nav = document.querySelector("header.sitenav"), vis = (e) => !!(e && e.getClientRects().length && getComputedStyle(e).display !== "none");
     const H = vis(top) ? top : vis(nav) ? nav : null, FL = !H; let p = document.getElementById("sbx-spill");
     if (!on("season")) { p?.remove(); return; }
-    if ((!SEASON.data || Date.now() - SEASON.at > 600000) && !SEASON.busy) {
-      SEASON.busy = true;
-      getJSON("/season").then((d) => { SEASON.data = d && d.season; SEASON.at = Date.now(); }).catch(() => {}).finally(() => { SEASON.busy = false; });
+    if ((!SEASON.data || Date.now() - SEASON.at > 600000) && !SEASON.busy && !(SEASON.failUntil > Date.now())) {
+      SEASON.busy = true; SEASON.failUntil = Date.now() + 60000;
+      getJSON("/season").then((d) => { if (d && d.season) { SEASON.data = d.season; SEASON.at = Date.now(); SEASON.failUntil = 0; } }).catch(() => {}).finally(() => { SEASON.busy = false; });
     }
     const s = SEASON.data; if (!s || !s.closes_at) { p?.remove(); return; }
     const skew = s.server_time ? Date.parse(s.server_time) - SEASON.at : 0, left = Date.parse(s.closes_at) - (Date.now() + skew);
@@ -9669,7 +9678,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const b = e.target.closest("[data-scall]"); if (b) { SCO.all = !SCO.all; mountScoutGames(); }
       });
     }
-    if (el.previousElementSibling !== acts) acts.after(el);
+    const spot = acts.nextElementSibling && acts.nextElementSibling.id === "sbx-gcards" ? acts.nextElementSibling : acts;   // under the Hill & tournament cards, never swapping with them
+    if (el.previousElementSibling !== spot) spot.after(el);
     const F = scGet("f" + me, "/teams/" + me + "/fixtures", 120000);
     let h;
     if (!F) h = '<div class="gp-label">🔭 PL Scout</div><div class="scg-wait">⏳ Loading your fixtures…</div>';
