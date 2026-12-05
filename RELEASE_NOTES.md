@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.113.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.113.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.113.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.113.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.113.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.113.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -20,6 +20,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (79) · Club Kit 1.113.1
+- ⚾ **Deluxe Trainer baseballs, easier:** tap any ⚾ under his skills for a panel with a slider and big − / + per skill, plus Even, Clear and Start AutoTrain. Bigger men down low on phones. (Club Kit 1.113.1)
 
 ## December 5, 2026 · Club Kit 1.113.0
 - 🔭 **PL Scout.** If one of your clubs is in a ProLeague, the Season page's League center has a 🔭 PL Scout tab: every fixture with the opponent's stars, ProLeague record and last-10 form. Click one to scout them: their park, record, last season, your games against them, stat trends, last 10 games, and their lineup and pitcher. (Club Kit 1.113.0)
