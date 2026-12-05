@@ -3,7 +3,10 @@
 // (presets, sliders, rules, 🔒 locks). It only fills in SmallBall's own lineup form: nothing is saved until you
 // press Save yourself. Your settings are kept per club in this browser. Turn it off in the Club Kit's ⚙ under Features.
 (() => {
-  if (window.top !== window) return;
+  // 🧩 Also runs inside the Deluxe Trainer's Lineup pop-up (a frame of the club page with ?sbxlu=1); off in any other frame.
+  const LUF = window.top !== window && /[?&]sbxlu=1/.test(location.search);
+  if (window.top !== window && !LUF) return;
+  if (window.__sbxBuilderOn) return; window.__sbxBuilderOn = true;
   try { if (JSON.parse(localStorage.getItem("sbx-features") || "{}").builder === false) return; } catch (_) {}
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -532,6 +535,13 @@
 
   // ---------- mount ----------
   let loading = false;
+  // In the DT pop-up: show only the Lineup heading, the builder and SmallBall's lineup form (with its Save), and tell the
+  // trainer when Save is pressed so ✅ Finish training can offer to keep it.
+  function luFrame() {
+    if (!document.getElementById("sbx-luf-css")) { const s = document.createElement("style"); s.id = "sbx-luf-css"; s.textContent = "body>*:not(main){display:none!important}main#view>*{display:none!important}main#view>#sbx-build,main#view>.sbx-luf-h{display:block!important}main#view>#t-lineup{display:grid!important}main#view{padding-top:8px!important}"; document.head.appendChild(s); }
+    const h = ST.el && ST.el.previousElementSibling; if (h && h.tagName === "H2") h.classList.add("sbx-luf-h");
+    const sv = document.getElementById("lu-save"); if (sv && !sv.dataset.sbxLuf) { sv.dataset.sbxLuf = "1"; sv.addEventListener("click", () => { const t = teamId(); try { localStorage.setItem("sbx-dt-lusaved", JSON.stringify({ team: String(t), at: Date.now() })); } catch (_) {} try { parent.postMessage({ sbx: "lu-saved", team: t }, location.origin); } catch (_) {} }); }
+  }
   async function mount() {
     const lu = document.getElementById("t-lineup"), save = document.getElementById("lu-save"), team = teamId();
     const have = document.getElementById("sbx-build");
@@ -555,6 +565,7 @@
       lu.parentElement.insertBefore(ST.el, lu);
       ST.sig = "";
     }
+    if (LUF) luFrame();
     if (busy) return;
     const f = readForm(ST.byName); if (!f) return;
     const sig = JSON.stringify(f);

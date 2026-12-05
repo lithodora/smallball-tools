@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.11 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.11 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.11 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.115.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.115.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.115.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -31,6 +31,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (96) · Club Kit 1.115.0
+- 🧩 **Lineup inside the Deluxe Trainer:** change your lineup with the full Lineup Builder while they train; Finish training offers 💾 Keep the positions from this training session. (Club Kit 1.115.0)
 
 ## December 1, 2026 (95) · Club Kit 1.114.11
 - 🛟 **Fixed: Games page crash on iPhone.** When SmallBall was slow or busy, the season clock and the star list ranks kept asking it again without stopping, until Safari gave up. Now a failed try waits a minute, and a safety net pauses any part of the kit that asks too often. (Club Kit 1.114.11)
