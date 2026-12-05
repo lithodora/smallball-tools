@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -25,6 +25,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (86) · Club Kit 1.114.2
+- 🏁 **End training, on purpose:** DT's Close / ✕ opens the Finish training report, and anything that takes you out of the trainer asks first. (Club Kit 1.114.2)
 
 ## December 1, 2026 (85) · Club Kit 1.114.1
 - 📑 **Games page tabs on phone and iPad:** ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 📺 Live. The Play buttons stay on top and the rest of the page shows one tab at a time, so no more long scrolling. Turn it off in ⚙ Settings if you like the long page. (Club Kit 1.114.1)

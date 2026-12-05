@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.114.1
+// @version      1.114.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.114.1";   // filled in by the build
+  const KIT_VERSION = "1.114.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2535,6 +2535,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.2", d: "Dec 1", items: ["🏁 Deluxe Trainer: Close / ✕ now opens ✅ Finish training (your report and lineup steps). Anything that takes you out of the trainer asks first: 🏁 End training or ⏪ Keep training. The browser's back button, reload or closing the tab asks too."] },
     { v: "1.114.1", d: "Dec 5", items: ["📑 Games page tabs on phone and iPad: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 📺 Live. SmallBall's Play buttons stay on top and the rest shows one tab at a time, so no more endless scrolling. BigLeague shows the opponent list with Play buttons, Exhibition the same list with Exhibition buttons."] },
     { v: "1.114.0", d: "Dec 1", items: ["📈📉 Deluxe Trainer: new Gains and Losses boards that read like a scout's report: big numbers up top (skill gained, TP spent, skill per 100 TP, MVP; or skill lost, leak per day, the week ahead), plain-words tips (best value, under expected, cheapest skill to grow, idle TP, biggest leak, who needs a ⚾ to stop it), then man-by-man and skill-by-skill bars. This session, 24 h, 3 days or 7 days. Phones get 📊 Skill board · 📈 Gains · 📉 Losses as big tabs across the top, plus 🔍 Size back in DT. ⏩ Speed for DT too (Rational to Insane)."] },
     { v: "1.113.5", d: "Dec 5", items: ["🔭 PL Scout moved to the Games page, right under the ProLeague button, in SmallBall's own look: your next fixtures with each opponent's stars, record, rank and last-10 form. Tap Scout ▾ for the full report: ballpark, this season, last season, you vs them, stat trends, last 10 games and their lineup in batting order with the pitcher.", "🧢 Scouting reports now show the real batting order."], mob: [] },
@@ -3700,12 +3701,33 @@ const SBX_TABLET = true;
     if (!dtWas) return; let dir = null; try { dir = sessionStorage.getItem("sbx-dt-direct"); } catch (_) {}
     if (!dir) { dtWas = false; return; }
     if (document.getElementById("sbx-modal")) return;   // the wrap-up is still open: its own buttons take you on
-    dtWas = false; try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {} location.href = "/#/team/" + (dtTeam || dir);
+    dtWas = false; const tm = dtTeam || dir, out = () => { try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {} location.href = "/#/team/" + tm; };
+    if (DTX.ok) out(); else dtEndAsk(out, () => { const b = document.getElementById("pr-dt"); if (b && !b.hidden) b.click(); });
   }, 400);
+  // 🏁 Ending training (Slip, Dec 5: "make close and x go through the finish training report... confirm you wanna end
+  // training for anything that exits you out"). DT's Close / ✕ opens ✅ Finish training. Anything that leaves the trainer
+  // while DT is open asks first: the kit's own buttons with a box, the browser's back / reload / tab close with its own prompt.
+  const DTX = { ok: false, pass: false };
+  const dtOpen = () => document.documentElement.classList.contains("dt-open");
+  function dtEndAsk(yes, no) {
+    document.getElementById("sbx-dtend")?.remove();
+    if (!document.getElementById("sbx-dtend-css")) { const st = document.createElement("style"); st.id = "sbx-dtend-css";
+      st.textContent = "#sbx-dtend{position:fixed;inset:0;z-index:2147483647;background:#000b;display:grid;place-items:center;padding:14px;font:15px/1.45 Inter,system-ui,sans-serif}#sbx-dtend .bx{width:min(420px,100%);background:#0b1208;color:#e8f0e2;border:1px solid #ffd23a88;border-radius:18px;padding:18px 18px 14px;box-shadow:0 20px 60px #000c}#sbx-dtend h3{margin:0 0 8px;font-size:20px}#sbx-dtend p{margin:0 0 14px;opacity:.9}#sbx-dtend .ac{display:flex;gap:8px}#sbx-dtend button{flex:1;min-height:46px;border-radius:12px;border:1px solid #ffffff33;background:#ffffff14;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}#sbx-dtend button.go{background:#dc2626;border-color:#dc2626}";
+      document.head.appendChild(st); }
+    let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
+    const D = dtMen(), el = document.createElement("div"); el.id = "sbx-dtend";
+    el.innerHTML = '<div class="bx"><h3>🏁 End training?</h3><p>Your men stop training and you leave the trainer.' + (sm ? " This session: " + sm.min + " min · " + sm.spent + " TP · +" + sm.gained + " skill." : "") + (D && (D.men || []).some((m) => m.au) ? " 🤖 AutoTrain stops too." : "") + '</p><div class="ac"><button type="button" data-k="no">⏪ Keep training</button><button type="button" data-k="yes" class="go">🏁 End training</button></div></div>';
+    el.addEventListener("click", (e) => { const b = e.target.closest("[data-k]"); if (!b && e.target !== el) return; el.remove(); if (b && b.dataset.k === "yes") { DTX.ok = true; if (yes) yes(); } else if (no) no(); });
+    document.body.appendChild(el);
+  }
+  function dtEndOk(fn) { if (!dtOpen() || DTX.ok) return fn(); dtEndAsk(fn); }
+  document.addEventListener("click", (e) => { const c = e.target && e.target.closest && e.target.closest("#dt-close"); if (!c || !isTrainer()) return;
+    if (DTX.pass || DTX.ok) { DTX.pass = false; return; } e.preventDefault(); e.stopImmediatePropagation(); dtFinish(); }, true);
+  addEventListener("beforeunload", (e) => { if (isTrainer() && dtOpen() && !DTX.ok) { e.preventDefault(); e.returnValue = ""; } });
   async function dtToST() {
     try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {}
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
-    document.getElementById("sbx-modal")?.remove(); const c = document.getElementById("dt-close"); if (c) c.click();
+    document.getElementById("sbx-modal")?.remove(); const c = document.getElementById("dt-close"); if (c) { DTX.pass = true; c.click(); }
   }
   // 🎟 Tickets: read-only list from SmallBall's own inventory. Using and gifting stay in SmallBall's ticket tray in the
   // Standard trainer (tickets are dropped on a man there), so the button hands you over to it.
@@ -4126,7 +4148,7 @@ const SBX_TABLET = true;
       const SP = ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"], bySlot = new Map(roster.map((p) => [Number(p.slot), p]));
       d.field_pos.forEach((slot, k) => { const p = bySlot.get(Number(slot)); if (p && pre.field[SP[k]] && pre.field[SP[k]] !== String(p.player_id)) moved++; });
     }
-    const go = (mode) => { try { sessionStorage.setItem("sbx-lu-fix", JSON.stringify({ team: String(team), restore: mode === "restore", mode, at: Date.now() })); } catch (_) {} location.href = "/#/team/" + team; };
+    const go = (mode) => dtEndOk(() => { try { sessionStorage.setItem("sbx-lu-fix", JSON.stringify({ team: String(team), restore: mode === "restore", mode, at: Date.now() })); } catch (_) {} location.href = "/#/team/" + team; });
     const report = "📋 Training wrap-up · " + (d.name || "") + "\n" + mins + " min · " + spent + " TP spent · +" + gained + " skill" + (best ? "\n⭐ Best jump: " + best.who + " " + best.sk + " +" + best.x : "") + "\n" +
       worked.slice(0, 6).map((m) => "• " + m.p.name + ": " + SKL.map(([, , nm], i) => (m.g[i] ? nm + " +" + m.g[i] : "")).filter(Boolean).join(", ")).filter((x) => !/: $/.test(x)).join("\n");
     const html =
