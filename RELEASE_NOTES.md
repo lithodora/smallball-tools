@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.113.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.113.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.113.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.113.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.113.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.113.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -22,6 +22,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (81) · Club Kit 1.113.3
+- 🏋️ **Train goes straight to the Deluxe Trainer** for clubs that have it; closing DT takes you back to the club page. 🎟 Tickets and 🧢 Standard trainer buttons in DT, and the ⚾ baseball panel on computers too. (Club Kit 1.113.3)
 
 ## December 1, 2026 (80) · Club Kit 1.113.2
 - 🐛 **Deluxe Trainer Finish fix:** ✅ Finish training shows the wrap-up on top of DT instead of behind it. (Club Kit 1.113.2)

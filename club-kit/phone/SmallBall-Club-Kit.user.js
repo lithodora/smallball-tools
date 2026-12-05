@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.113.2
+// @version      1.113.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.113.2";   // filled in by the build
+  const KIT_VERSION = "1.113.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2494,6 +2494,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.113.3", d: "Dec 1", items: ["🏋️ Train goes straight to the Deluxe Trainer for clubs that have it, and closing DT takes you back to the club page (not the Standard trainer). New in DT: 🎟 Tickets (see what you have) and 🧢 Standard trainer (to use or gift tickets). On a computer the picked man's skills now sit top right with the same ⚾ baseball panel as phones. Switch: Train opens DT, at the bottom of the men list."] },
     { v: "1.113.2", d: "Dec 1", items: ["🐛 Deluxe Trainer: ✅ Finish training now shows the wrap-up on top of DT (it was opening behind it)."] },
     { v: "1.113.1", d: "Dec 1", items: ["⚾ Deluxe Trainer baseballs, easier: tap any ⚾ under his skills to open a baseball panel with a slider and big − / + for each skill, plus Even, Clear and Start AutoTrain. Your men down low are bigger too."] },
     { v: "1.113.0", d: "Dec 5", items: ["🔭 <b>PL Scout:</b> when one of your clubs is in a ProLeague, the Season page's League center opens on a new 🔭 PL Scout tab: all your fixtures by round, 🏠 home or ✈️ away, each opponent's ★ stars, ProLeague record and rank, last-10 form, and your result (or 🔴 Live / ⏭ Next up). Click a fixture to scout the club: 🏟️ where it's played, 📊 their ProLeague record, 📚 last season, 🤝 your games against them, 📈 stat trends, 📅 their last 10 games and 🧢 their lineup in batting order with the pitcher."], mob: ["🔭 PL Scout: your ProLeague fixtures in the League center with each opponent's stars, record and form. Tap a fixture to scout them: park, record, last 10, lineup and pitcher."] },
@@ -3606,11 +3607,13 @@ const SBX_MOBILE = true;
     let el = bar;
     if (!el) {
       el = document.createElement("span"); el.id = "sbx-dtbar";
-      el.innerHTML = '<button type="button" data-dtboard aria-pressed="false" title="Club Kit: live Skill board and the Loss / Gain factory">📊 Board</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><span class="k"></span>';
+      el.innerHTML = '<button type="button" data-dtboard aria-pressed="false" title="Club Kit: live Skill board and the Loss / Gain factory">📊 Board</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
         if (e.target.closest("[data-dtboard]")) { DTU.board = !DTU.board; dtBoard(true); dtBar(); return; }
         if (e.target.closest("[data-dtfin]")) dtFinish();
+        if (e.target.closest("[data-dttix]")) dtTickets();
+        if (e.target.closest("[data-dtst]")) dtToST();
       });
       const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest");
       if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el);
@@ -3624,6 +3627,52 @@ const SBX_MOBILE = true;
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
     const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
     const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
+  }
+  // 🏋️ Train → straight into the Deluxe Trainer (Slip, Dec 5: "train straight to DT where teams are DT"). Every kit Train
+  // link is /training?team=N. When that club has Deluxe (SmallBall shows its DT button only then), the kit presses DT as
+  // soon as the trainer has loaded the club. Closing DT then goes back to the club page instead of the Standard trainer.
+  // 🧢 Standard trainer (tickets live there) closes DT and stays in ST. Off switch: the men list's "Train opens DT".
+  const dtDirOn = () => { try { return localStorage.getItem("sbx-dt-direct-off") !== "1"; } catch (_) { return true; } };
+  (function dtDirect() {
+    if (!isTrainer()) return; const m = /[?&]team=(\d+)/.exec(location.search); if (!m || !dtDirOn()) return;
+    try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {}
+    const t0 = Date.now(), iv = setInterval(() => {
+      if (Date.now() - t0 > 15000 || document.documentElement.classList.contains("dt-open")) { clearInterval(iv); return; }
+      const b = document.getElementById("pr-dt"), sel = document.getElementById("pr-team");
+      if (!b || b.hidden || b.disabled || (sel && sel.value && sel.value !== m[1])) return;
+      clearInterval(iv); try { sessionStorage.setItem("sbx-dt-direct", m[1]); } catch (_) {} b.click();
+    }, 250);
+  })();
+  let dtWas = false, dtTeam = null;
+  setInterval(() => {
+    if (!isTrainer()) return;
+    if (document.documentElement.classList.contains("dt-open")) { dtWas = true; const i = dtInfo(); if (i && i.team) dtTeam = i.team; return; }
+    if (!dtWas) return; let dir = null; try { dir = sessionStorage.getItem("sbx-dt-direct"); } catch (_) {}
+    if (!dir) { dtWas = false; return; }
+    if (document.getElementById("sbx-modal")) return;   // the wrap-up is still open: its own buttons take you on
+    dtWas = false; try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {} location.href = "/#/team/" + (dtTeam || dir);
+  }, 400);
+  async function dtToST() {
+    try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {}
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+    document.getElementById("sbx-modal")?.remove(); const c = document.getElementById("dt-close"); if (c) c.click();
+  }
+  // 🎟 Tickets: read-only list from SmallBall's own inventory. Using and gifting stay in SmallBall's ticket tray in the
+  // Standard trainer (tickets are dropped on a man there), so the button hands you over to it.
+  const DT_TIX = { qt: "⚡ Quick train", name_changer: "✏️ Name changer", balance: "⚖️ Balance", abat: "🏏 Aluminum bat", field_balls: "⚾ Field balls", holiday: "🏖 Holiday", park: "🏟 Park", note: "✉️ Note", notebox: "📬 Note box" };
+  async function dtTickets() {
+    const i = dtInfo(), team = i && i.team; if (!team) return;
+    const ov = sbxModal("🎟 Tickets", '<div class="muted">Reading your tickets…</div>', false), box = ov.querySelector(".box");
+    let j = null; try { const r = await fetch("/teams/" + team + "/inventory", { credentials: "same-origin", headers: { "x-account-id": "1" } }); if (r.ok) j = await r.json(); } catch (_) {}
+    const T = (j && j.tickets) || [], g = new Map();
+    T.forEach((t) => { const sk = t.kind === "qt" ? (SKL.find((x) => x[1] === t.arg) || [])[2] || t.arg : t.kind === "park" ? t.park_name : ""; const key = (DT_TIX[t.kind] || "🎟 " + t.kind.replace(/_/g, " ")) + (sk ? " · " + sk : "");
+      const e = g.get(key) || { n: 0, from: new Set() }; e.n++; if (t.gift_from_name) e.from.add(t.gift_from_name); g.set(key, e); });
+    box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>🎟 Tickets</h3>' +
+      (!j ? '<div class="msg">Couldn\'t read the tickets. Try again in a moment.</div>' : !T.length ? '<p class="muted">No tickets on this club right now.</p>' :
+        '<div class="muted" style="margin:-4px 0 8px">' + T.length + " on this club</div>" + [...g].sort((a, b) => b[1].n - a[1].n).map(([k2, e]) => '<div class="row"><b style="flex:1">' + esc(k2) + "</b>" + (e.from.size ? '<span class="muted">🎁 from ' + esc([...e.from].join(", ")) + "</span>" : "") + "<b>×" + e.n + "</b></div>").join("")) +
+      '<p class="muted" style="margin:10px 0 6px">To use or gift a ticket, switch to the Standard trainer: SmallBall\'s ticket tray is there (drop a ticket on a man).</p>' +
+      '<div class="acts"><button class="b go" type="button" data-tixst>🧢 Go to the Standard trainer</button></div>';
+    box.querySelector("[data-tixst]").onclick = () => dtToST();
   }
   // 🏋️ DT rails + board (Slip, Dec 4: "make use of the dead space on the DT screen"). DT keeps its field 4:3, so a wide
   // screen leaves a band each side: the left one picks men (TP bars, where each is, his gains since DT opened), the right
@@ -3645,10 +3694,10 @@ const SBX_MOBILE = true;
       #sbx-dtl{left:8px}#sbx-dtr{right:8px}#sbx-dts .body{display:flex;flex-direction:column;gap:5px;padding:5px}#sbx-dts .body button{flex:1;min-height:0!important;padding:2px!important;border-radius:10px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10.5px Inter,sans-serif!important;line-height:1.1}
       #sbx-dts .body button .ic{font-size:20px;line-height:1.1}#sbx-dts .body button i{font-style:normal;font-size:9.5px;opacity:.75}#sbx-dts .body button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dts .body button.full{opacity:.55}#sbx-dts .body button:hover{background:#ffffff2a!important}.sbx-dtrail.stk{left:8px!important;right:8px!important;width:auto!important}
       #sbx-dtl.stk .body{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;padding:6px}#sbx-dtl.stk .body>h5{display:none}#sbx-dtl.stk .mrow{flex:0 0 156px;margin:0;padding:8px 10px!important;font-size:15.5px!important}#sbx-dtl.stk .mrow .bar{font-size:13px;margin-top:7px}#sbx-dtl.stk .mrow .bar q{height:9px;border-radius:5px}#sbx-dtl.stk .mrow .wh{display:none}#sbx-dtl.stk [data-dtx=board]{flex:0 0 110px;font-size:12px!important}
-      @media (max-width:640px){html.dt-open #dt #dt-auto,html.dt-open #dt #dt-clip,html.dt-open #dt #dt-pos,html.dt-open #dt #dt-rest,html.dt-open #dt #dt-names,html.dt-open #dt #dt-fs,html.dt-open #dt .dt-srv,html.dt-open #dt .dt-top>b{display:none!important}html.dt-open #dt .dt-top{flex-wrap:nowrap!important;gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt #dt-club{max-width:28vw!important;width:28vw!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{padding:0 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
+      @media (max-width:640px){html.dt-open #dt #dt-auto,html.dt-open #dt #dt-clip,html.dt-open #dt #dt-pos,html.dt-open #dt #dt-rest,html.dt-open #dt #dt-names,html.dt-open #dt #dt-fs,html.dt-open #dt .dt-srv,html.dt-open #dt .dt-top>b{display:none!important}html.dt-open #dt .dt-top{flex-wrap:nowrap!important;gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt #dt-club{max-width:28vw!important;width:28vw!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{padding:0 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k,html.dt-open #sbx-dtbar .dtwide{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
       #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .body{padding:4px;overflow:hidden}#sbx-dtr.stk .stn8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
       #sbx-dtr.stk .stn8 button{min-height:58px!important;padding:2px!important;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Inter,sans-serif!important;line-height:1.1}#sbx-dtr.stk .stn8 .ic{font-size:21px}#sbx-dtr.stk .stn8 button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dtr.stk .stn8 button.full{opacity:.45}#sbx-dtr.stk .msg{margin:2px 0 0;font-size:11px}
-      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtk .tab{display:none}#sbx-dtk .body{display:flex;flex-direction:column;gap:5px;padding:7px 8px;overflow:hidden}#sbx-dtk .kh{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}#sbx-dtk .kh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtk .kh .wl{opacity:.8}#sbx-dtk .kh q{flex:1;min-width:40px;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kh q::before,#sbx-dtk .kh q::after{content:none}#sbx-dtk .kh q i{display:block;height:100%;background:#e0a526}#sbx-dtk .kg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kt{min-height:0!important;padding:3px 1px!important;border-radius:10px!important;background:#ffffff0f!important;border:1px solid #ffffff1c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9.5px Inter,sans-serif!important;color:#e8f0e2!important;line-height:1.05}#sbx-dtk .kt{position:relative;overflow:hidden;justify-content:flex-end!important;padding-bottom:4px!important}#sbx-dtk .kt>*{position:relative}#sbx-dtk .kt .gb{position:absolute;left:0;right:0;bottom:0;border-top:3px solid;opacity:.9}#sbx-dtk .kt b{font:900 var(--kf,24px)/1 Inter,sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000}#sbx-dtk .kt small{text-shadow:0 1px 2px #000}#sbx-dtk .kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kb button{min-height:30px!important;padding:0!important;border-radius:15px!important;font:800 13px Inter,sans-serif!important;background:#ffffff12!important;border:1px solid #ffffff26!important;color:#fff!important}#sbx-dtk .kb button.z{opacity:.45}#sbx-dtk .kh button{min-height:26px!important;padding:0 9px!important;border-radius:13px!important;font:800 11.5px Inter,sans-serif!important;flex:none}#sbx-dtk .kh button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh .bt{color:#ffd23a;font-weight:800}#sbx-dtbp{position:absolute;inset:0;z-index:25;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:8px;font:14px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtbp .bx{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#0b1208;border:1px solid #ffd23a66;border-radius:16px;padding:10px 12px;box-shadow:0 18px 50px #000c}#sbx-dtbp .hd{display:flex;align-items:center;gap:8px}#sbx-dtbp .hd b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-dtbp .bt{color:#ffd23a;font-weight:800}#sbx-dtbp .sub{font-size:11.5px;opacity:.65;margin:3px 0 6px}#sbx-dtbp button{min-height:40px!important;border-radius:12px!important;font:800 15px Inter,sans-serif!important;padding:0 12px!important}#sbx-dtbp .dn{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}#sbx-dtbp .r{display:grid;grid-template-columns:86px 42px minmax(0,1fr) 42px 24px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff12}#sbx-dtbp .r .nm{font-weight:700;font-size:13px;white-space:nowrap}#sbx-dtbp .r button{padding:0!important;font-size:22px!important}#sbx-dtbp .r .n{font-size:18px;color:#ffd23a;text-align:right}#sbx-dtbp input[type=range]{width:100%;height:34px;margin:0;accent-color:#ffd23a}#sbx-dtbp .ft{display:flex;gap:6px;margin-top:8px}#sbx-dtbp .ft button{flex:1;font-size:13px!important;padding:0 6px!important}#sbx-dtbp .ft button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh b{flex:1 1 auto;min-width:4em}#sbx-dtk .kh .wl{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}@media (max-width:430px){#sbx-dtk .kh q{display:none}}#sbx-dtk .kt small{font-size:9px;opacity:.75;font-weight:700}#sbx-dtk .kt .up{font-size:10px}#sbx-dtk .kt.on{border-color:#ffd23a!important;background:#ffd23a24!important;box-shadow:0 0 0 1px #ffd23a inset}#sbx-dtk .hint{font-size:10.5px;opacity:.6;text-align:center}#sbx-dtr.stk .body{display:flex;flex-direction:column}#sbx-dtr.stk .stn8{flex:1;min-height:0}#sbx-dtr.stk .stn8 button{font-size:11px!important}#sbx-dtr.stk .stn8 .ic{font-size:24px}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
+      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtk .tab{display:none}#sbx-dtk .body{display:flex;flex-direction:column;gap:5px;padding:7px 8px;overflow:hidden}#sbx-dtk .kh{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}#sbx-dtk .kh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtk .kh .wl{opacity:.8}#sbx-dtk .kh q{flex:1;min-width:40px;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kh q::before,#sbx-dtk .kh q::after{content:none}#sbx-dtk .kh q i{display:block;height:100%;background:#e0a526}#sbx-dtk .kg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kt{min-height:0!important;padding:3px 1px!important;border-radius:10px!important;background:#ffffff0f!important;border:1px solid #ffffff1c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9.5px Inter,sans-serif!important;color:#e8f0e2!important;line-height:1.05}#sbx-dtk .kt{position:relative;overflow:hidden;justify-content:flex-end!important;padding-bottom:4px!important}#sbx-dtk .kt>*{position:relative}#sbx-dtk .kt .gb{position:absolute;left:0;right:0;bottom:0;border-top:3px solid;opacity:.9}#sbx-dtk .kt b{font:900 var(--kf,24px)/1 Inter,sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000}#sbx-dtk .kt small{text-shadow:0 1px 2px #000}#sbx-dtk .kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kb button{min-height:30px!important;padding:0!important;border-radius:15px!important;font:800 13px Inter,sans-serif!important;background:#ffffff12!important;border:1px solid #ffffff26!important;color:#fff!important}#sbx-dtk .kb button.z{opacity:.45}#sbx-dtk .kh button{min-height:26px!important;padding:0 9px!important;border-radius:13px!important;font:800 11.5px Inter,sans-serif!important;flex:none}#sbx-dtk .kh button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh .bt{color:#ffd23a;font-weight:800}#sbx-dtk.dock:not(.stk) .body{overflow:auto}#sbx-dtk .kr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px}#sbx-dtk .kq{display:grid!important;grid-template-columns:62px minmax(0,1fr) 30px 22px;align-items:center;gap:5px;min-height:32px!important;padding:2px 6px!important;border-radius:9px!important;background:#ffffff0d!important;border:1px solid transparent!important;font:700 11.5px Inter,sans-serif!important;color:#e8f0e2!important;text-align:left}#sbx-dtk .kq q{height:9px;border-radius:5px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kq q::before,#sbx-dtk .kq q::after{content:none}#sbx-dtk .kq q i{display:block;height:100%;border-radius:5px}#sbx-dtk .kq b{font:900 19px/1 Inter,sans-serif;text-align:right;text-shadow:0 1px 0 #000}#sbx-dtk .kq .up{font-size:10.5px}#sbx-dtk .kq.on{border-color:#ffd23a!important;background:#ffd23a1f!important}#sbx-dtk .kq:hover{background:#ffffff1c!important}#sbx-dtk .kbn{min-height:32px!important;padding:0!important;border-radius:16px!important;font:800 12.5px Inter,sans-serif!important}#sbx-dtk .kbn.z{opacity:.45}#sbx-dtk .kf{display:flex;gap:6px;align-items:center}#sbx-dtk .kf .bt{color:#ffd23a;font-weight:800;white-space:nowrap;font-size:12px}#sbx-dtk .kf button{flex:1;white-space:nowrap;min-height:28px!important;font:800 11.5px Inter,sans-serif!important;padding:0 6px!important;border-radius:14px!important}#sbx-dtk .kf button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtbp{position:absolute;inset:0;z-index:25;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:8px;font:14px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtbp .bx{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#0b1208;border:1px solid #ffd23a66;border-radius:16px;padding:10px 12px;box-shadow:0 18px 50px #000c}#sbx-dtbp .hd{display:flex;align-items:center;gap:8px}#sbx-dtbp .hd b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-dtbp .bt{color:#ffd23a;font-weight:800}#sbx-dtbp .sub{font-size:11.5px;opacity:.65;margin:3px 0 6px}#sbx-dtbp button{min-height:40px!important;border-radius:12px!important;font:800 15px Inter,sans-serif!important;padding:0 12px!important}#sbx-dtbp .dn{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}#sbx-dtbp .r{display:grid;grid-template-columns:86px 42px minmax(0,1fr) 42px 24px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff12}#sbx-dtbp .r .nm{font-weight:700;font-size:13px;white-space:nowrap}#sbx-dtbp .r button{padding:0!important;font-size:22px!important}#sbx-dtbp .r .n{font-size:18px;color:#ffd23a;text-align:right}#sbx-dtbp input[type=range]{width:100%;height:34px;margin:0;accent-color:#ffd23a}#sbx-dtbp .ft{display:flex;gap:6px;margin-top:8px}#sbx-dtbp .ft button{flex:1;font-size:13px!important;padding:0 6px!important}#sbx-dtbp .ft button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh b{flex:1 1 auto;min-width:4em}#sbx-dtk .kh .wl{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}@media (max-width:430px){#sbx-dtk .kh q{display:none}}#sbx-dtk .kt small{font-size:9px;opacity:.75;font-weight:700}#sbx-dtk .kt .up{font-size:10px}#sbx-dtk .kt.on{border-color:#ffd23a!important;background:#ffd23a24!important;box-shadow:0 0 0 1px #ffd23a inset}#sbx-dtk .hint{font-size:10.5px;opacity:.6;text-align:center}#sbx-dtr.stk .body{display:flex;flex-direction:column}#sbx-dtr.stk .stn8{flex:1;min-height:0}#sbx-dtr.stk .stn8 button{font-size:11px!important}#sbx-dtr.stk .stn8 .ic{font-size:24px}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
       .sbx-dtrail .body{flex:1;min-height:0;overflow:auto;background:rgba(9,18,6,.88);border:1px solid #ffffff22;border-radius:14px;padding:8px}
       .sbx-dtrail:not(.open) .body{display:none}.sbx-dtrail.dock .tab{display:none}.sbx-dtrail:not(.dock){width:auto!important}.sbx-dtrail:not(.dock).open{width:250px!important}
       .sbx-dtrail .tab{align-self:flex-start;min-height:34px!important;font:800 13px Inter,sans-serif!important;padding:0 12px!important;border-radius:17px!important;background:rgba(9,18,6,.9)!important}#sbx-dtr .tab{align-self:flex-end}
@@ -3680,6 +3729,9 @@ const SBX_MOBILE = true;
     if (t.closest('[data-dtx="tog"]')) { if (rail.id === "sbx-dtl") DTU.openL = !DTU.openL; else DTU.openR = !DTU.openR; rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="sort"]')) { const o = ["order", "tp", "gain"]; DTU.sort = o[(o.indexOf(DTU.sort) + 1) % o.length]; try { localStorage.setItem("sbx-dt-sort", DTU.sort); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="board"]')) { DTU.board = true; DTU.tab = "plan"; dtBoard(true); dtBar(); return; }
+    if (t.closest('[data-dtx="tix"]')) { dtTickets(); return; }
+    if (t.closest('[data-dtx="st"]')) { dtToST(); return; }
+    if (t.closest('[data-dtx="dir"]')) { try { localStorage.setItem("sbx-dt-direct-off", dtDirOn() ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bl = t.closest("[data-dtball]"), bx = t.closest('[data-dtx="bclr"]');
     if (bl || bx) { const act = (D.men || []).find((m) => m.act); if (!act) return; const S = Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, act.sched || {});
@@ -3722,6 +3774,15 @@ const SBX_MOBILE = true;
         return '<div class="r"><span class="nm">' + nm + ' <b style="color:' + dtKcol(v) + '">' + v + '</b></span><button type="button" data-bpd="' + id + ':-1">−</button><input type="range" min="0" max="10" step="1" value="' + c + '" data-bpr="' + id + '"><button type="button" data-bpd="' + id + ':1">+</button><b class="n">' + c + "</b></div>"; }).join("") +
       '<div class="ft"><button type="button" data-bpx="even">⚖️ Even</button><button type="button" data-bpx="clear">✖ Clear</button><button type="button" data-bpx="auto" class="' + (D.auto ? "on" : "") + '">' + (D.auto ? "⏸ AutoTrain on" : "▶ Start AutoTrain") + "</button></div></div>";
   }
+  function dtCardDock(act, D, fm, fresh) {
+    const st = DT_STN.find((x) => x[0] === act.w), onSi = st ? st[3] : -1;
+    return '<div class="kh"><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + "</span><span>" + act.tp + " TP</span></div>" +
+      '<div class="kr">' + DT_BPS.map(([id, si, nm]) => { const v = Math.round(act.s[si]), g = act.g && act.g[si], n = +((act.sched || {})[id]) || 0, c = dtKcol(v);
+        return '<button type="button" class="kq' + (si === onSi ? " on" : "") + '" data-dtsend="' + id + '" title="Send him to train ' + esc(SKL[si][2]) + '"><span class="nm">' + nm + '</span><q><i style="width:' + Math.max(3, Math.min(100, v)) + "%;background:" + c + '"></i></q><b style="color:' + c + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "<span></span>") + "</button>" +
+          '<button type="button" class="kbn' + (n ? "" : " z") + '" data-dtball="' + id + '" title="Set his baseballs">⚾' + n + "</button>"; }).join("") + "</div>" +
+      '<div class="kf"><span class="bt">⚾ ' + dtBalls(act.sched) + '/10</span><button type="button" data-dtx="bclr" title="Clear his baseballs">↺ Clear</button><button type="button" data-dtx="auto" class="' + (D.auto ? "on" : "") + '" title="DT\'s own AutoTrain">' + (D.auto ? "⏸ Auto on" : "▶ AutoTrain") + "</button></div>" +
+      (fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : "");
+  }
   function dtRails() {
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
     if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); return; }
@@ -3732,23 +3793,26 @@ const SBX_MOBILE = true;
     // Phone portrait (Slip, Dec 5: lots of black space top and bottom): look at the top, thumbs at the bottom. When the bottom band
     // has room, the Send row and the men row both sit under the field and the top band becomes a big skill card for the picked man.
     const menBot = stack && bg >= 150, sendH = menBot ? Math.max(56, Math.min(104, bg - 96)) : Math.min(bg, 84), cTop = Math.round(cr.top - sr.top), cBot = Math.round(cr.bottom - sr.top);
-    const kH = stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6) : 0;
+    const kH = stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6) : 0, kHd = dock ? Math.min(330, Math.max(200, Math.round((sr.height - 16) * 0.5))) : 0;
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
-      const css = stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:88px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
+      const css = !stack && dock && k ? "top:" + (kHd + 14) + "px" : stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:88px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
       if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
     }
     dtBpRender(stage, D, D.men.find((m) => m.act) || null);
     let K = document.getElementById("sbx-dtk");
     if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(6, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(6, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
+    else if (dock) { K = dtRail("sbx-dtk"); K.classList.add("dock", "open"); K.classList.remove("stk"); const kc = "d" + w + ":" + kHd;
+      if (K.dataset.stk !== kc) { K.dataset.stk = kc; Object.assign(K.style, { left: "auto", right: "8px", top: "8px", bottom: "auto", width: w + "px", height: kHd + "px" }); K.style.setProperty("--kf", w >= 300 ? "26px" : "22px"); } }
     else if (K) { K.remove(); K = null; }
     const vbar = dock && gap >= 206; let V = document.getElementById("sbx-dts");
     if (vbar) { V = dtRail("sbx-dts"); V.classList.add("dock", "open", "vbar"); L.style.width = (w - 62) + "px"; V.style.left = (8 + (w - 62) + 5) + "px"; V.style.width = "54px"; }
     else if (V) V.remove();
+    R.style.display = dock && vbar ? "none" : "";
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn()]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn()]);
     if (L.dataset.sig !== lsig) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -3756,17 +3820,19 @@ const SBX_MOBILE = true;
           return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + esc(m.name) + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
             '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">⚾ TP plan · 📊 Board · 🏭 Factory</button>' +
+        '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
+        '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>";
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
-    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, fm, kH, D.auto]);
+    if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, fm, kH, kHd, D.auto, dock && vbar ? fresh : ""]);
       if (K.dataset.sig !== ksig) { K.dataset.sig = ksig; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = (v) => v >= 80 ? "#5dff5d" : v >= 65 ? "#b6f36b" : v >= 50 ? "#ffd23a" : v >= 35 ? "#ff9f43" : "#ff6b6b";
         const st = act ? DT_STN.find((x) => x[0] === act.w) : null, onSi = st ? st[3] : -1;
-        K.querySelector(".body").innerHTML = !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
+        K.querySelector(".body").innerHTML = dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "") : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">⚾" + dtBalls(act.sched) + "/10</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto\" class=\"" + (D.auto ? "on" : "") + "\" title=\"DT's own AutoTrain\">" + (D.auto ? "⏸ Auto on" : "▶ Auto") + "</button></div>" +
           '<div class="kg">' + SKL.map((x, i) => { const v = Math.round(act.s[i]), stn = DT_STN.find((y) => y[3] === i), g = act.g && act.g[i];
             return '<button type="button" class="kt' + (i === onSi ? " on" : "") + '" data-dtsend="' + stn[0] + '" title="' + esc(x[2] + ": tap to send him to the " + stn[2]) + '"><i class="gb" style="height:' + Math.max(4, Math.min(100, v)) + '%;background:' + kcol(v) + '38;border-color:' + kcol(v) + '"></i><small>' + KN[i] + '</small><b style="color:' + kcol(v) + '">' + v + "</b>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</button>"; }).join("") + "</div>" +
-          '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>"; } }
+          '<div class="kb">' + SKL.map((x, i) => { const id = DT_STN.find((y) => y[3] === i)[0], n = +((act.sched || {})[id]) || 0; return '<button type="button" class="' + (n ? "" : "z") + '" data-dtball="' + id + '" title="Add a baseball: AutoTrain spends more of his TP on ' + esc(x[2]) + '">⚾' + n + "</button>"; }).join("") + "</div>" + (dock && vbar && fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : ""); } }
     if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
       if (V.dataset.sig !== vsig) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
         V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
@@ -3782,7 +3848,7 @@ const SBX_MOBILE = true;
       R.querySelector(".body").innerHTML = (vbar ? "" : act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
         (vbar ? "" : '<div class="stn">' + DT_STN.map(([id, ic, nm, si]) => { const here = who(id), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
           return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "")) + '">' + ic + " " + esc(nm) + "<small>" + (here.length ? esc(here.join(", ")) : si >= 0 ? SKL[si][2] : "") + "</small></button>"; }).join("") + "</div>") +
-        (act ? "<h5>📈 " + esc(act.name) + "</h5>" + '<div class="sk">' + SKL.map(([, , nm], i) => '<span>' + esc(nm) + '</span><q><i style="width:' + Math.max(0, Math.min(100, act.s[i])) + '%"></i></q><b>' + Math.round(act.s[i]) + "</b>" + (act.g && act.g[i] ? '<span class="up">+' + act.g[i] + "</span>" : "<span></span>")).join("") +
+        (act && !dock ? "<h5>📈 " + esc(act.name) + "</h5>" + '<div class="sk">' + SKL.map(([, , nm], i) => '<span>' + esc(nm) + '</span><q><i style="width:' + Math.max(0, Math.min(100, act.s[i])) + '%"></i></q><b>' + Math.round(act.s[i]) + "</b>" + (act.g && act.g[i] ? '<span class="up">+' + act.g[i] + "</span>" : "<span></span>")).join("") +
           '<span>TP</span><q><i style="width:' + Math.round(act.tp / fm * 100) + '%;background:#e0a526"></i></q><b>' + act.tp + "</b><span></span><span>Mood</span><q><i style=\"width:" + Math.min(100, act.mood) + '%;background:#3fb950"></i></q><b>' + act.mood + "</b><span></span></div>" : "") +
         '<div class="msg">' + esc(fresh) + "</div>";
     }
