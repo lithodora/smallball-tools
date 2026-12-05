@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.115.9
+// @version      1.115.10
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.115.9";   // filled in by the build
+  const KIT_VERSION = "1.115.10";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2605,6 +2605,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.115.10", d: "Dec 5", items: ["📱 Fixed the iPhone crashes on the Games page: the phone Games tabs were hiding SmallBall's On the air column, which holds a live game player, and hiding that player crashed Safari. The column now always shows below the tabs, and the 📺 Live tab is gone."] },
     { v: "1.115.9", d: "Dec 5", items: ["🛟 Sharper crash recorder: notes every second for the first 30 seconds of a page (then every 5), plus the last thing you tapped and any slow part of the kit, so a crash report shows what happened right before."] },
     { v: "1.115.8", d: "Dec 5", items: ["📱 Fixed the iPhone crashes: the 🎬 moving players are off on phones (they stay on the computer and iPad). The crash report showed Safari going down within seconds of every page opening, and safe mode (which turns them off) was steady."] },
     { v: "1.115.7", d: "Dec 5", items: ["🛟 Crash recorder: the kit notes every 5 seconds where you are and how much the page holds. If Safari crashes while you are looking at it (any time, not just at the start), the next visit shows a banner with 📋 Copy report, so the cause can be found."] },
@@ -12472,7 +12473,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   // and the long page under them becomes one tab at a time. BigLeague shows the opponent list with only its Play
   // buttons, Exhibition the same list with only its Exhibition buttons. Starts on BigLeague; a tab you pick holds
   // while the page is open. Only hides SmallBall's own parts, never changes them.
-  const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["live", "📺 Live"]];
+  const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"]];
   const GSEC = { k: "big" };
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
@@ -12485,7 +12486,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (c === acts || c.id === "sbx-gsec" || c.id === "g-msg" || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
       tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout") ? "pro" : c.id === "sbx-gcards" ? "tour" : "big");
     });
-    const side = main.querySelector(".gp-side"); if (wide) { if (side && side.dataset.sbxgs) delete side.dataset.sbxgs; } else tag(side, "live");
+    // SmallBall's right column (On the air) holds a live game player in a frame. It is never hidden: hiding that
+    // player on an iPhone crashed Safari (Dec 5). On a phone it simply stays below the tabbed part, as before.
+    const side = main.querySelector(".gp-side"); if (side && side.dataset.sbxgs) delete side.dataset.sbxgs;
     const have = new Set([...main.querySelectorAll("[data-sbxgs]")].flatMap((e) => e.dataset.sbxgs.split(" ")));
     let bar = document.getElementById("sbx-gsec");
     if (!bar || bar.nextElementSibling !== acts) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-gsec"; acts.insertAdjacentElement("beforebegin", bar);
