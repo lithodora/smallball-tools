@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.115.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.115.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.115.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.115.9 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.115.9 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.115.9 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -36,6 +36,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (105) · Club Kit 1.115.9
+- 🛟 **Sharper crash recorder:** notes every second at the start of a page, with the last thing you tapped and any slow part of the kit. (Club Kit 1.115.9)
 
 ## December 1, 2026 (104) · Club Kit 1.115.8
 - 📱 **Fixed the iPhone crashes:** the 🎬 moving players are off on phones (still on for computer and iPad). The crash report showed Safari going down within seconds of a page opening with them on. (Club Kit 1.115.8)
