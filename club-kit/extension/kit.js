@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.117.1";   // filled in by the build
+  const KIT_VERSION = "1.117.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2487,6 +2487,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.117.2", d: "Dec 1", items: ["⚾ The Lineup Builder on your club page now has the real ballpark too (striped outfield, warning track, dirt infield, bases, mound, home plate, foul lines), with the bench in a 🪑 Dugout under it. Computer, phone and iPad."] },
     { v: "1.117.1", d: "Dec 1", items: ["⭐ 5 custom presets in the Lineup Builder: the first presets are your own slots (＋ Custom 1 to 5). Tap an empty one to save your settings there, name it (Coors Field, Small ball park…), 💾 save changes into it any time. Each keeps your sliders, batting-order rule and position weights, and shows in the Deluxe Trainer's Lineup too. 🎚 Position weights now has its own button and opens as a bright yellow card."] },
     { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },
     { v: "1.116.2", d: "Dec 1", items: ["📊 Every lineup selector now shows skills as colored number boxes: THR / GLV / RUN on field and bench cards (PIT / GLV / THR for the pitcher) and CON / BAT / POW / SPD in the batting order. In the Lineup Builder on your club page and in the Deluxe Trainer, on computers, phones and iPads."] },
