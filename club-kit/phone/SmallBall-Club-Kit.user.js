@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.115.4
+// @version      1.115.5
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.115.4";   // filled in by the build
+  const KIT_VERSION = "1.115.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -188,7 +188,22 @@ const SBX_MOBILE = true;
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
-  const on = (f) => (TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
+  // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
+  // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
+  // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
+  // (moving players, big sprites, bobble heads, the SmallCast wings, skins, radio) stay off for that visit and a
+  // banner shows what the kit was doing just before the crash. "#sbxsafe" in the address forces safe mode.
+  const CG_KEY = "sbx-crashguard";
+  const CG = (() => { let o = {}; try { o = JSON.parse(localStorage.getItem(CG_KEY) || "{}") || {}; } catch (_) {} return o; })();
+  const cgSave = () => { try { localStorage.setItem(CG_KEY, JSON.stringify(CG)); } catch (_) {} };
+  CG.bad = CG.run && !CG.ok ? (CG.bad || 0) + 1 : 0;
+  if (CG.bad && CG.last) CG.crash = CG.last;   // what the kit noted last before the crash
+  const SAFE = CG.bad >= 2 || /sbxsafe/.test(location.hash + location.search);
+  CG.run = Date.now(); CG.ok = false; CG.safe = SAFE; cgSave();
+  const cgClean = () => { CG.ok = true; cgSave(); };
+  addEventListener("pagehide", cgClean); setTimeout(() => { CG.bad = 0; cgClean(); }, 45000);
+  const SAFE_OFF = ["plmove", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "cast", "castwings", "kcards", "mcast"];
+  const on = (f) => (SAFE && SAFE_OFF.includes(f) ? false : TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
   const isTrainer = () => location.pathname === "/training" && !/[?&](watch|game)=/.test(location.search);
   if (MOBILE) document.documentElement.classList.add("sbx-m");
@@ -1034,6 +1049,10 @@ const SBX_MOBILE = true;
       html.sbx-ssec-on #sbx-ssec { position: sticky; top: calc(var(--sbx-hdr-h, 0px) + var(--sbx-tbar-h, 0px)); z-index: 2147481980; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px 4px; margin: 0 -2px 8px; background: var(--bg, #0c1222); box-shadow: 0 4px 10px rgba(0,0,0,.25); }
       #sbx-ssec::-webkit-scrollbar { display: none; }
       #sbx-ssec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
+      /* 🛟 safe mode banner */
+      #sbx-safe { position: fixed; left: 8px; right: 8px; bottom: 76px; z-index: 2147483000; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 12px; border-radius: 14px; background: #1e293b; border: 2px solid #f59e0b; color: #fff; font: 500 13.5px/1.35 system-ui, -apple-system, sans-serif; box-shadow: 0 8px 28px rgba(0,0,0,.45); }
+      #sbx-safe small { flex-basis: 100%; font-size: 11.5px; opacity: .8; } #sbx-safe span { display: flex; gap: 8px; margin-left: auto; }
+      #sbx-safe button { padding: 6px 12px; border-radius: 999px; border: 1px solid #f59e0b; background: transparent; color: #fde68a; font: 700 12.5px system-ui, sans-serif; } #sbx-safe button[data-safe="n"] { background: #f59e0b; color: #1e293b; }
       /* 🧢 Play dialog helper */
       #sbx-dlgc { margin: 6px 0 10px; font-family: "IBM Plex Sans", system-ui, sans-serif; }
       #sbx-dlgc .lb { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #64748b; margin: 4px 0 6px; }
@@ -2582,6 +2601,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.115.5", d: "Dec 5", items: ["🛟 Crash guard: if Safari crashes twice in a row, the kit starts in safe mode (moving players and a few heavy extras off for that visit) and shows what it was doing just before the crash. \"Back to normal\" turns it off.", "🎬 Moving players use far less memory: the kit keeps only the moves on screen plus a few spare (10 on a phone) and frees the rest. They had been piling up as you browsed, which can crash Safari on iPhone."] },
     { v: "1.115.4", d: "Dec 1", items: ["📱 Deluxe Trainer lineup on phones: field and bench cards show THR / GLV / RUN (PIT / GLV / THR for the pitcher), and the batting order shows CON / BAT / POW / SPD, as colored numbers right on the card while you rearrange."] },
     { v: "1.115.3", d: "Dec 1", items: ["⚾ The Deluxe Trainer's Lineup field now looks like a ballpark: striped outfield, warning track, dirt infield with bases, mound and home plate, foul lines, and your bench in a dugout under it."] },
     { v: "1.115.2", d: "Dec 1", items: ["🧩 The Deluxe Trainer's Lineup tab now looks like the Lineup Builder: the same navy card, striped field, cream player chips with stats, TP, 🔥/🧊 and a position-fit bar, yellow position tags in the batting order, and a yellow Save."] },
@@ -10052,12 +10072,19 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       for (let k = 0; k < w * h; k++) { const q = pal[R.pix[off + k]]; if (q) im.data.set(q, k * 4); } x.putImageData(im, 0, 0); return { c, hx: f[2], hy: f[3] }; });
     // the box is sized to the man, centred on his feet (a bat sweep or a long throw may run off the edge)
     const hys = F.map((f) => f[3]).sort((x, y) => x - y), up = Math.round(hys[hys.length >> 1] * 1.15), H = up + Math.max(2, b), W = Math.round(H * 1.1);
-    const out = { frames, l: -Math.round(W / 2), t: -up, W, H }; RL.cache.set(key, out); return out;
+    const out = { frames, l: -Math.round(W / 2), t: -up, W, H }; RL.cache.set(key, out); rlTrim(); return out;
+  }
+  // Each move is up to 92 little pictures. Keep the moves in use plus a few spare (fewer on a phone, where Safari
+  // runs out of picture memory) and empty the rest so the memory comes back.
+  function rlTrim() {
+    const cap = MOBILE ? 10 : TABLET ? 20 : 48; if (RL.cache.size <= cap) return;
+    const used = new Set([...RL.set].filter((a) => a.cv.isConnected).map((a) => a.A));
+    for (const [k, A] of RL.cache) { if (RL.cache.size <= cap) break; if (used.has(A)) continue; RL.cache.delete(k); A.frames.forEach((f) => { f.c.width = f.c.height = 0; }); }
   }
   function animLoop(ts) {
     RL.raf = 0; let any = false;
     for (const a of RL.set) {
-      if (!a.cv.isConnected) { RL.set.delete(a); continue; }
+      if (!a.cv.isConnected) { RL.set.delete(a); a.cv.width = a.cv.height = 0; continue; }
       any = true; if (!a.vis || document.hidden) continue;
       const i = Math.floor((ts / 1000) * 24 + a.off) % a.A.frames.length; if (i === a.i) continue; a.i = i;
       const f = a.A.frames[i], x = a.cv.getContext("2d"); x.clearRect(0, 0, a.cv.width, a.cv.height); x.drawImage(f.c, -a.A.l - f.hx, -a.A.t - f.hy);
@@ -10105,6 +10132,24 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       sprEnh(pose, hat, uni, skin).then((u) => { if (!u) return; el.style.backgroundImage = "url(" + u + ")";
         if (alt) { el.addEventListener("mouseenter", () => sprEnh(alt, hat, uni, skin).then((v) => { if (v && el.matches(":hover")) el.style.backgroundImage = "url(" + v + ")"; })); el.addEventListener("mouseleave", () => { el.style.backgroundImage = "url(" + u + ")"; }); } });
     });
+  }
+  // 🛟 Crash guard notes: every 5 seconds, where you are and how much the kit is holding (tiny, one line).
+  setInterval(() => { try {
+    let cv = 0; RL.cache.forEach((A) => { cv += A.frames.length; });
+    CG.last = { t: Date.now(), page: location.hash || location.pathname, nodes: document.getElementsByTagName("*").length, moves: RL.cache.size, frames: cv, anims: RL.set.size, sprites: SPR.size, v: KIT_VERSION };
+    if (!CG.ok || Date.now() - (CG.lastSave || 0) > 30000) { CG.lastSave = Date.now(); cgSave(); }
+  } catch (_) {} }, 5000);
+  function mountSafeBanner() {
+    let b = document.getElementById("sbx-safe");
+    if (!SAFE) { b?.remove(); return; }
+    if (b) return;
+    const c = CG.crash || {}, when = c.t ? new Date(c.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    b = document.createElement("div"); b.id = "sbx-safe";
+    b.innerHTML = "<b>🛟 Club Kit safe mode.</b> Safari crashed twice in a row, so moving players and a few heavy extras are off for this visit." +
+      (c.page ? '<small>Last noted ' + esc(when) + ": " + esc(c.page) + " · " + (+c.nodes || 0) + " page parts · " + (+c.moves || 0) + " moves / " + (+c.frames || 0) + " frames · " + (+c.anims || 0) + " moving · kit " + esc(c.v || "") + "</small>" : "") +
+      '<span><button type="button" data-safe="x">Hide</button><button type="button" data-safe="n">Back to normal</button></span>';
+    b.addEventListener("click", (e) => { const k = (e.target.closest("[data-safe]") || {}).dataset; if (!k) return; if (k.safe === "n") { CG.bad = 0; CG.ok = true; cgSave(); location.hash = location.hash.replace(/sbxsafe/g, ""); location.reload(); } else b.remove(); });
+    document.body.appendChild(b);
   }
   function mountLeagues() {
     const main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
@@ -12917,7 +12962,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(kitSwap);
       safe(logoNudge);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
-      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
