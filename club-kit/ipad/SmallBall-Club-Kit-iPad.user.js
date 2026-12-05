@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.112.0
+// @version      1.112.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.112.0";   // filled in by the build
+  const KIT_VERSION = "1.112.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1845,6 +1845,9 @@ const SBX_TABLET = true;
       #sbx-plstat a.in { border-left-color: #60a5fa; background: rgba(96,165,250,.1); }
       #sbx-plstat .pe { font-size: 13px; opacity: .7; }
       html:not(.sbx-m) #sbx-plstat { max-width: 760px; }
+      #sbx-lc .lc-ssr button.on { box-shadow: 0 0 0 2px #facc15 inset; }
+      #sbx-lc .lc-arch { margin: 2px 0 10px; padding: 8px 12px; border-radius: 10px; background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.45); font-size: 13px; }
+      #sbx-lc .lc-arch button { margin-left: 8px; font: 700 12px system-ui, sans-serif; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(250,204,21,.6); background: transparent; color: inherit; cursor: pointer; }
       #sbx-lc { margin: 0 0 16px; padding: 12px 14px; border-radius: 16px; background: var(--panel, #141c31); border: 1px solid var(--line, #334155); color: var(--ink, #e5e7eb); font: 14px/1.4 system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
       #sbx-lc .lc-h { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 0 0 10px; }
       #sbx-lc .lc-h b { font: 900 18px system-ui, sans-serif; }
@@ -2478,6 +2481,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.112.1", d: "Dec 4", items: ["📅 <b>Past seasons in the League center:</b> a 📅 Season row on the Season page lets you flip back to 📚 Season 484 (and every season after it): the BigLeague, every ProLeague, the Star Leagues, who went up and down, and the Player leaders, exactly as they stood when the season closed. ↩ takes you back to the live season."], mob: ["📅 Past seasons in the League center: flip back to 📚 Season 484 to see every league, who went up and down, and the Player leaders as they stood at the close."] },
     { v: "1.112.0", d: "Dec 1", items: ["⚾ <b>TP plan for the Deluxe Trainer</b>: open 📊 Board → ⚾ TP plan. Each man's 10 baseballs show as one colored bar with − / + for every skill, plus one-tap recipes (Even, Hitter, Pitcher, Fielder, Speed, or 📋 My plan). <b>Put in DT</b> fills DT's ClipBoard; <b>▶ Put in DT + Start AutoTrain</b> also starts DT's own AutoTrain. And 😴 <b>Start DT with Rest All</b> (on to start) puts everyone in the rest area when DT opens."] },
     { v: "1.111.3", d: "Dec 1", items: ["🖱️ Deluxe Trainer on a computer: the Send buttons are now a tall bar right beside your men list (Power, Skill, Contact, Pen, Throw, Gun, Track, Rest), so picking a man and sending him is a short move. The right side keeps his skills."] },
     { v: "1.111.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones: DT now sits above the kit's phone header and tab bar (they hid DT's top bar), its top buttons are more compact, and in portrait your men are a swipeable row above the field with ▶ Send below it."] },
@@ -3157,7 +3161,7 @@ const SBX_TABLET = true;
   const POGC = {};
   function pogCount(team) {
     const P = POGC[team] = POGC[team] || { at: 0, busy: false, map: null, n: 0 };
-    const meta = typeof lcLoad === "function" ? lcLoad("meta") : null, since = meta && meta.season ? Date.parse(meta.season.opened_at) : 0;
+    const meta = typeof lcLoad === "function" ? (LC.ss ? LC.live.meta : lcLoad("meta")) : null, since = meta && meta.season ? Date.parse(meta.season.opened_at) : 0;
     if (!since || P.busy || Date.now() - P.at < 15 * 60000) return P;
     P.busy = true;
     (async () => {
@@ -8925,15 +8929,41 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // heading into the ProLeague), a filter (▲ / ▼ / = / mine) and a finder for any club or owner. Read-only:
   // the same lists SmallBall's Season page reads (/season, /season/standings, /season/stars), cached 5 minutes.
   const LC = { t: {}, at: {}, busy: {}, fail: {}, ui: null, pb: {}, pf: {} };
+  // 📅 Past seasons: the Season snapshot robot saves every league's table, the Star Leagues and the Player leaders
+  // when a season closes (docs/seasons/<n>/). Picking one in the League center swaps in that season's tables; the
+  // live ones stay in LC.live and come back when you pick the current season or leave the Season page.
+  LC.live = LC.t; LC.ss = ""; LC.A = {}; LC.idx = null; LC.idxAt = 0;
+  function lcSeasons() {
+    if (!LC.idxBusy && Date.now() - LC.idxAt > 600000) { LC.idxBusy = 1; liveGet("docs/seasons/index.json").then((d) => { if (d && Array.isArray(d.seasons)) LC.idx = d.seasons; }).catch(() => {}).finally(() => { LC.idxBusy = 0; LC.idxAt = Date.now(); mountLeagues(); }); }
+    return LC.idx || [];
+  }
+  function lcPick(n) {
+    LC.ss = n || "";
+    if (!LC.ss) { LC.t = LC.live; return; }
+    const A = LC.A[n] = LC.A[n] || { t: {}, state: "" };
+    LC.t = A.t;
+    if (A.state) return;
+    A.state = "loading";
+    const f = (x) => liveGet("docs/seasons/" + n + "/" + x).catch(() => null);
+    Promise.all([f("season.json"), f("standings.json"), f("stars.json"), f("leaders.json"), f("index.json")]).then(([meta, st, stars, pl, ix]) => {
+      if (!meta || !st) { A.state = "fail"; return; }
+      const t = A.t; t.meta = meta; t.ix = ix || {};
+      for (const [k, v] of Object.entries(st)) t[k === "0" ? "big" : "p" + k] = v;
+      for (const [k, v] of Object.entries(stars || {})) { t["s" + k] = v; if (v && v.counts && !t.counts) t.counts = v.counts; }
+      if (pl && pl.lists) t.pl = pl;
+      A.state = "ok";
+    }).catch(() => { A.state = "fail"; }).finally(() => mountLeagues());
+  }
   const LC_KEY = "sbx-lc";
   function lcUi() { if (!LC.ui) { let o = {}; try { o = JSON.parse(localStorage.getItem(LC_KEY) || "{}") || {}; } catch (_) {} LC.ui = { sel: o.sel || "", f: o.f || "all", q: "", all: false }; } return LC.ui; }
   function lcSave() { try { localStorage.setItem(LC_KEY, JSON.stringify({ sel: LC.ui.sel, f: LC.ui.f })); } catch (_) {} }
   function lcLoad(k) {
+    if (LC.ss) return LC.t[k];   // a past season: everything comes from its saved copy
     const fresh = LC.at[k] && Date.now() - LC.at[k] < 300000;
     if (fresh || LC.busy[k] || (LC.fail[k] || 0) > Date.now()) return LC.t[k];
     LC.busy[k] = 1;
     const url = k === "meta" ? "/season" : k === "big" ? "/season/standings?league=0" : k[0] === "p" ? "/season/standings?league=" + k.slice(1) : "/season/stars?star=" + k.slice(1);
-    (k === "pl" ? liveGet("docs/players/leaders.json") : getJSON(url)).then((d) => { LC.t[k] = d; LC.at[k] = Date.now(); if (d && d.counts) LC.t.counts = d.counts; })
+    (k === "pl" ? liveGet("docs/players/leaders.json") : getJSON(url)).then((d) => { LC.live[k] = d; LC.at[k] = Date.now(); if (d && d.counts) LC.live.counts = d.counts; })
       .catch(() => { LC.fail[k] = Date.now() + 60000; }).finally(() => { LC.busy[k] = 0; mountLeagues(); });
     return LC.t[k];
   }
@@ -9220,17 +9250,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function mountLeagues() {
     const main = document.querySelector("main"), hero = main && main.querySelector(":scope > .ss-hero");
     let el = document.getElementById("sbx-lc");
-    if (!on("leagues") || !hero || !/^#\/season\b/.test(location.hash)) { el?.remove(); return; }
+    if (!on("leagues") || !hero || !/^#\/season\b/.test(location.hash)) { if (LC.ss) lcPick(""); el?.remove(); return; }
     const U = lcUi(), meta = lcLoad("meta"), L = ((meta || {}).leagues || []).filter((x) => x.teams > 0);
     lcLoad("big"); L.forEach((x) => lcLoad("p" + x.league_id)); if (meta && !LC.t.counts) lcLoad("s10");
     const mine = ownIds();
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-lc";
-      el.innerHTML = '<div class="lc-h"><b>🏆 League center</b><span>Every league, the whole table, and where each club is headed</span><input class="lc-q" type="search" placeholder="🔎 Find any club or owner…" aria-label="Find a club or owner"></div><div class="lc-body"></div>';
+      el.innerHTML = '<div class="lc-h"><b>🏆 League center</b><span>Every league, the whole table, and where each club is headed</span><input class="lc-q" type="search" placeholder="🔎 Find any club or owner…" aria-label="Find a club or owner"></div><div class="lc-ss"></div><div class="lc-body"></div>';
       el.querySelector(".lc-q").addEventListener("input", (e) => { U.q = e.target.value; U.all = false; mountLeagues(); });
       el.addEventListener("click", (e) => {
         const b = e.target.closest("button"); if (!b || !el.contains(b)) return;
-        if (b.dataset.lcs) { U.sel = b.dataset.lcs; U.all = false; U.q = ""; el.querySelector(".lc-q").value = ""; lcSave(); }
+        if (b.dataset.lcss != null) { lcPick(b.dataset.lcss); U.all = false; }
+        else if (b.dataset.lcs) { U.sel = b.dataset.lcs; U.all = false; U.q = ""; el.querySelector(".lc-q").value = ""; lcSave(); }
         else if (b.dataset.lcf) { U.f = b.dataset.lcf; lcSave(); }
         else if (b.dataset.lcp) { U.pc = b.dataset.lcp; U.all = false; try { localStorage.setItem("sbx-lc-pc", U.pc); } catch (_) {} }
         else if (b.dataset.lcall) U.all = true;
@@ -9240,6 +9271,19 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     const after = document.getElementById("sbx-plstat") || document.getElementById("sbx-ssyou") || hero;
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
+    {
+      const live = (LC.live.meta || {}).season || {}, past = lcSeasons().filter((x) => x.season !== live.name);
+      const dt = (s) => { try { return new Date(s).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (_) { return ""; } };
+      let h = "";
+      if (past.length || LC.ss) {
+        const A = LC.ss && LC.A[LC.ss], ent = LC.ss && (LC.idx || []).find((x) => x.n === LC.ss);
+        h = '<div class="lc-row lc-ssr"><i>📅 Season</i><button type="button" data-lcss="" class="' + (!LC.ss ? "on" : "") + '">' + esc(live.name || "This season") + ' <span class="u">now</span></button>' +
+          past.map((x) => '<button type="button" data-lcss="' + esc(x.n) + '" class="' + (LC.ss === x.n ? "on" : "") + '">📚 ' + esc(x.season) + "</button>").join("") + "</div>" +
+          (LC.ss ? '<div class="lc-arch">📚 <b>' + esc((ent || {}).season || "Season " + LC.ss) + "</b> as it ended" + (ent && ent.saved_at ? " · saved " + esc(dt(ent.saved_at)) + (ent.closes_at ? ", " + Math.max(1, Math.round((Date.parse(ent.closes_at) - Date.parse(ent.saved_at)) / 60000)) + " min before the close" : "") : "") +
+            (A && A.state === "fail" ? " · ⚠️ couldn't load this season's tables" : A && A.state !== "ok" ? " · loading…" : "") + '. ▲/▼ show where each club went. <button type="button" data-lcss="">↩ Back to ' + esc(live.name || "this season") + "</button></div>" : "");
+      }
+      const ss = el.querySelector(".lc-ss"); if (ss && ss.dataset.h !== h) { ss.dataset.h = h; ss.innerHTML = h; }
+    }
     if ((MOBILE || TABLET) && el.dataset.sbxss !== "pro stars") el.dataset.sbxss = "pro stars";
     if (!meta) { const b0 = el.querySelector(".lc-body"), w = '<div class="lc-e">Loading the leagues…</div>'; if (b0.innerHTML !== w) b0.innerHTML = w; return; }
     // Start on the league where one of your clubs plays (until you pick one).
@@ -9260,9 +9304,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const seen = new Set(), keys = ["big"].concat(L.map((x) => "p" + x.league_id), Array.from({ length: 10 }, (_, i) => "s" + (i + 1)));
       for (const k of keys) for (const r of ((LC.t[k] || {}).rows || [])) { const id = String(r.team_id); if (seen.has(id)) continue; if (String(r.name || "").toLowerCase().includes(q) || String(r.owner_nick || "").toLowerCase().includes(q) || String(r.code || "").toLowerCase() === q) { seen.add(id); rows.push(r); } }
       title = "Clubs matching “" + esc(U.q.trim()) + "”"; sub = rows.length + " found in the lists the kit has loaded (the BigLeague's top 500, every ProLeague, and the Star Leagues you've opened)";
-    } else if (sel === "q") { rows = qRows; title = "🎯 ProLeague qualifying"; sub = qn + " qualify if the season ended now (winning record at 5★+, top of the BigLeague table) · " + qc + " close but not there yet" + (qRows.length > qn + qc ? " · plus where each of your other clubs stands" : ""); }
+    } else if (sel === "q") { rows = qRows; title = "🎯 ProLeague qualifying"; sub = qn + "" + (LC.ss ? " went into the ProLeague" : " qualify if the season ended now") + " (winning record at 5★+, top of the BigLeague table) · " + qc + " close but not there yet" + (qRows.length > qn + qc ? " · plus where each of your other clubs stands" : ""); }
     else if (sel === "big") { rows = (LC.t.big || {}).rows || []; title = "BigLeague"; sub = "Top " + rows.length + " · open to every club; the best with a winning record at 5★+ go up"; }
-    else if (sel[0] === "p") { const lg = L.find((x) => "p" + x.league_id === sel) || {}; rows = (LC.t[sel] || {}).rows || []; title = (lg.name || "") + " League"; sub = (lg.teams || rows.length) + " clubs" + (lg.rise ? " · top " + lg.rise + " go up" : "") + (lg.fall ? " · bottom " + lg.fall + " drop" : "") + " · if the season ended now"; }
+    else if (sel[0] === "p") { const lg = L.find((x) => "p" + x.league_id === sel) || {}; rows = (LC.t[sel] || {}).rows || []; title = (lg.name || "") + " League"; sub = (lg.teams || rows.length) + " clubs" + (lg.rise ? " · top " + lg.rise + " go up" : "") + (lg.fall ? " · bottom " + lg.fall + " drop" : "") + (LC.ss ? " · how it ended" : " · if the season ended now"); }
     else { isStar = true; rows = (LC.t[sel] || {}).rows || []; title = sel.slice(1) + "★ Star League"; sub = rows.length + " clubs · with each club's ProLeague status"; }
     const ready = q.length >= 2 || LC.t[sel === "big" || sel === "q" ? "big" : sel];
     const st = (r) => (q.length < 2 && r._s) || lcStatus(r.team_id);

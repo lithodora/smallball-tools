@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.112.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.112.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.112.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.112.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.112.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.112.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -18,6 +18,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 4, 2026 (14) · Club Kit 1.112.1
+- 📅 **Past seasons.** The Season page's League center has a 📅 Season selector: flip back to 📚 Season 484 to see the BigLeague, every ProLeague, the Star Leagues, who went up and down, and the Player leaders as they stood at the close. Every new season gets added when it ends. (Club Kit 1.112.1)
 
 ## December 1, 2026 (76) · Club Kit 1.112.0
 - ⚾ **TP plan for the Deluxe Trainer:** 📊 Board → ⚾ TP plan shows each man's 10 DT baseballs as a colored bar with − / + per skill and one-tap recipes (Even, Hitter, Pitcher, Fielder, Speed, 📋 My plan). Put in DT fills DT's ClipBoard, and ▶ Start AutoTrain starts DT's own AutoTrain. 😴 Start DT with Rest All (on to start) puts everyone in the rest area when DT opens. (Club Kit 1.112.0)
