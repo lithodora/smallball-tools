@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.9 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.9 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.9 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -31,6 +31,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (93) · Club Kit 1.114.9
+- ⚔️ **Challenge as:** on another club's page, your clubs sit right under SmallBall's matchup. Click one to play as it without leaving the page (✓ same stars, ⏳ when it can play). Scroll down and a 🧢 **Playing as** pill follows you with a Switch ▾ list. (Club Kit 1.114.9)
 
 ## December 1, 2026 (92) · Club Kit 1.114.8
 - 🎄 **Christmas note:** clubs without the Deluxe Trainer get a friendly sorry instead of the button. (Club Kit 1.114.8)
