@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.112.3
+// @version      1.113.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.112.3";   // filled in by the build
+  const KIT_VERSION = "1.113.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1845,6 +1845,20 @@ const SBX_TABLET = true;
       #sbx-plstat a.in { border-left-color: #60a5fa; background: rgba(96,165,250,.1); }
       #sbx-plstat .pe { font-size: 13px; opacity: .7; }
       html:not(.sbx-m) #sbx-plstat { max-width: 760px; }
+      #sbx-lc .sc-tab tr.sc-row { cursor: pointer; } #sbx-lc .sc-tab tr.sc-row:hover td { background: rgba(127,127,127,.12); } #sbx-lc .sc-tab tr.nx td { box-shadow: inset 0 1px 0 rgba(250,204,21,.6), inset 0 -1px 0 rgba(250,204,21,.6); }
+      #sbx-lc .sc-tab td { vertical-align: middle; } #sbx-lc .sc-o { display: flex; align-items: center; gap: 8px; min-width: 0; } #sbx-lc .sc-o b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-o small { opacity: .7; white-space: nowrap; }
+      #sbx-lc .sc-logo { width: 22px; height: 22px; border-radius: 6px; object-fit: contain; flex: none; } #sbx-lc .sc-logo.nl { display: inline-grid; place-items: center; font: 800 9px system-ui; background: rgba(127,127,127,.25); }
+      #sbx-lc .sc-st { color: #facc15; letter-spacing: -1px; font-size: 12px; white-space: nowrap; } #sbx-lc .sc-st i { font-style: normal; opacity: .22; }
+      #sbx-lc .sc-f { display: inline-flex; gap: 1px; } #sbx-lc .sc-f i, #sbx-lc .sc-l10 i { font: 800 9.5px/14px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 3px; color: #fff; background: #64748b; display: inline-block; } #sbx-lc .sc-f i.W, #sbx-lc .sc-l10 i.W { background: #15803d; } #sbx-lc .sc-f i.L, #sbx-lc .sc-l10 i.L { background: #b91c1c; }
+      #sbx-lc .sc-r { font-weight: 800; } #sbx-lc .sc-r.W { color: #22c55e; } #sbx-lc .sc-r.L { color: #ef4444; } #sbx-lc .sc-next { font-weight: 800; color: #facc15; } #sbx-lc .sc-up { opacity: .6; } #sbx-lc .sc-live { color: #f87171; font-weight: 800; } #sbx-lc .sc-chev { opacity: .5; }
+      #sbx-lc tr.sc-x > td { padding: 0 !important; background: rgba(127,127,127,.06); }
+      #sbx-lc .sc-card { padding: 12px 14px; border-left: 3px solid #facc15; } #sbx-lc .sc-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-bottom: 8px; } #sbx-lc .sc-top b { font-size: 16px; } #sbx-lc .sc-top span { opacity: .75; font-size: 12.5px; } #sbx-lc .sc-top a { margin-left: auto; font-size: 12.5px; }
+      #sbx-lc .sc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; } #sbx-lc .sc-sec { padding: 8px 10px; border-radius: 10px; background: rgba(127,127,127,.1); margin-bottom: 8px; font-size: 13px; } #sbx-lc .sc-sec h5 { margin: 0 0 4px; font: 800 11.5px system-ui; text-transform: uppercase; letter-spacing: .04em; opacity: .75; }
+      #sbx-lc .sc-l10 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 3px 14px; } #sbx-lc .sc-l10 > div { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-l10 small { opacity: .6; }
+      #sbx-lc .sc-tr { display: flex; flex-wrap: wrap; gap: 6px 14px; } #sbx-lc .sc-tr small { opacity: .65; }
+      #sbx-lc .sc-lu { width: 100%; border-collapse: collapse; font-size: 12.5px; } #sbx-lc .sc-lu th, #sbx-lc .sc-lu td { padding: 3px 6px; text-align: right; } #sbx-lc .sc-lu th:nth-child(2), #sbx-lc .sc-lu td:nth-child(2) { text-align: left; } #sbx-lc .sc-lu tr.p td { color: #fbbf24; }
+      #sbx-lc .sc-pit { margin-top: 6px; } #sbx-lc .sc-load { opacity: .7; font-size: 12.5px; }
+      @media (max-width: 640px) { #sbx-lc .sc-tab th:nth-child(6), #sbx-lc .sc-tab td:nth-child(6) { display: none; } #sbx-lc .sc-o small { display: none; } }
       #sbx-lc .lc-ssr button.on { box-shadow: 0 0 0 2px #facc15 inset; }
       #sbx-lc .lc-arch { margin: 2px 0 10px; padding: 8px 12px; border-radius: 10px; background: rgba(250,204,21,.12); border: 1px solid rgba(250,204,21,.45); font-size: 13px; }
       #sbx-lc .lc-arch button { margin-left: 8px; font: 700 12px system-ui, sans-serif; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(250,204,21,.6); background: transparent; color: inherit; cursor: pointer; }
@@ -2481,6 +2495,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.113.0", d: "Dec 5", items: ["🔭 <b>PL Scout:</b> when one of your clubs is in a ProLeague, the Season page's League center opens on a new 🔭 PL Scout tab: all your fixtures by round, 🏠 home or ✈️ away, each opponent's ★ stars, ProLeague record and rank, last-10 form, and your result (or 🔴 Live / ⏭ Next up). Click a fixture to scout the club: 🏟️ where it's played, 📊 their ProLeague record, 📚 last season, 🤝 your games against them, 📈 stat trends, 📅 their last 10 games and 🧢 their lineup in batting order with the pitcher."], mob: ["🔭 PL Scout: your ProLeague fixtures in the League center with each opponent's stars, record and form. Tap a fixture to scout them: park, record, last 10, lineup and pitcher."] },
     { v: "1.112.3", d: "Dec 1", items: ["📱 Deluxe Trainer on phones, take 3: the black space is used. Up top, the picked man's skills as a big bar graph with big colored numbers (tap a skill to send him to train it) and his baseballs right under them (tap ⚾ to add one, ↺ to clear, ▶ Auto for DT's AutoTrain). Down at your thumb: the 8 Send buttons and your men."] },
     { v: "1.112.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones, take 2: one thin top row (DT's ClipBoard, AutoTrain, Rest All and Positions are already on its field header), your men as a swipe row right above the field, and the 8 Send stations as one row of big thumb buttons right below it."] },
     { v: "1.112.1", d: "Dec 4", items: ["📅 <b>Past seasons in the League center:</b> a 📅 Season row on the Season page lets you flip back to 📚 Season 484 (and every season after it): the BigLeague, every ProLeague, the Star Leagues, who went up and down, and the Player leaders, exactly as they stood when the season closed. ↩ takes you back to the live season."], mob: ["📅 Past seasons in the League center: flip back to 📚 Season 484 to see every league, who went up and down, and the Player leaders as they stood at the close."] },
@@ -9127,6 +9142,103 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div class="lc-t">🏅 No-hitters &amp; perfect games<span>since the relaunch · ' + all.length + " in all</span></div>" + sum + body +
       '<div class="lc-k">No-hitter: the other club got no hits. 🏆 Perfect game: no hits, no walks and no errors. Every kind of game counts (exhibitions are marked). Updated ' + esc(when) + ".</div>";
   }
+  // 🔭 PL Scout: your ProLeague fixtures in the League center, with each opponent's stars, ProLeague record and
+  // last-10 form, and a click-open scouting card (their park, record, last 10 games, last season, stat trends,
+  // lineup and pitcher, and your games against them). Read-only: fixtures, profiles and game lists SmallBall
+  // already shows you, cached a few minutes.
+  const SCO = { c: {}, at: {}, busy: {} };
+  function scGet(key, url, ttl, liv) {
+    if (!SCO.busy[key] && Date.now() - (SCO.at[key] || 0) > (ttl || 300000)) {
+      SCO.busy[key] = 1;
+      (liv ? liveGet(url) : getJSON(url)).then((d) => { SCO.c[key] = d; }).catch(() => { if (!SCO.c[key]) SCO.c[key] = { _fail: 1 }; })
+        .finally(() => { SCO.busy[key] = 0; SCO.at[key] = Date.now(); mountLeagues(); });
+    }
+    return SCO.c[key];
+  }
+  // your clubs in a ProLeague right now (from the live ProLeague tables)
+  function scMyPL(L, mine) {
+    const out = [];
+    for (const lg of L) for (const r of ((LC.live["p" + lg.league_id] || {}).rows || [])) if (mine.has(String(r.team_id))) out.push({ id: String(r.team_id), name: r.name, lg });
+    return out;
+  }
+  const scStars = (n) => '<span class="sc-st" title="' + n + ' stars">' + "★".repeat(Math.max(0, Math.min(10, n || 0))) + '<i>' + "★".repeat(Math.max(0, 10 - (n || 0))) + "</i></span>";
+  const scRes = (g, id) => { const h = String(g.home_team_id) === String(id), a = h ? g.home_runs : g.away_runs, b = h ? g.away_runs : g.home_runs; return { w: a > b ? "W" : a < b ? "L" : "T", a, b, h, opp: h ? g.away_name : g.home_name, oid: h ? g.away_team_id : g.home_team_id }; };
+  function scForm(oid) {
+    const G = scGet("g" + oid, "/games/all?club=" + oid, 600000); if (!G || !G.rows) return null;
+    return G.rows.filter((g) => g.finished_at && g.home_runs != null).slice(0, 10).map((g) => scRes(g, oid));
+  }
+  function scCard(fx, me, oid, row, lg) {
+    const P = scGet("p" + oid, "/teams/" + oid + "/profile", 600000), MP = scGet("p" + me, "/teams/" + me + "/profile", 600000);
+    if (!P || P._fail) return '<div class="sc-load">' + (P && P._fail ? "Couldn't load this club right now." : "Scouting " + esc(honClub(row ? row.name : "")) + "…") + "</div>";
+    const home = String(fx.home_team_id) === String(oid), park = home ? P.home_park : MP && MP.home_park;
+    const sec = (t, b) => '<div class="sc-sec"><h5>' + t + "</h5>" + b + "</div>";
+    const form = scForm(oid) || [];
+    const G = (SCO.c["g" + oid] || {}).rows || [];
+    const last10 = form.length ? '<div class="sc-l10">' + G.filter((g) => g.finished_at && g.home_runs != null).slice(0, 10).map((g) => { const r = scRes(g, oid); return '<div><i class="' + r.w + '">' + r.w + "</i><b>" + r.a + "–" + r.b + "</b> " + (r.h ? "vs " : "@ ") + '<a href="#/team/' + esc(String(r.oid)) + '">' + esc(honClub(r.opp)) + '</a> <small>' + (g.kind === "pro" ? "⭐ ProLeague" : g.kind === "big" ? (g.good_match ? "BigLeague · good" : "BigLeague") : "Exhibition") + " · " + honDay(g.finished_at) + "</small></div>"; }).join("") + "</div>" : '<div class="sc-load">No games yet this season.</div>';
+    const h0 = (P.history || [])[0];
+    const lastSeason = h0 ? (h0.league_name ? esc(h0.league_name) + " League" : "BigLeague") + " · #" + h0.rank + (h0.wins != null ? " · " + h0.wins + "–" + h0.losses : "") + (h0.moved === "in" ? " · ▲ came up into the ProLeague" : h0.moved === "up" ? " · ▲ moved up" : h0.moved === "down" ? " · ▼ dropped" : "") : "–";
+    // stat trends from the robot's club files (if this club has some)
+    const sh = +oid % 32, TD = (function () { if (!STR.busy[sh] && Date.now() - (STR.at[sh] || 0) > 600000) { STR.busy[sh] = 1; liveGet("docs/players/teams/" + sh + ".json").then((d) => { if (d && d.clubs) STR.d[sh] = d; }).catch(() => {}).finally(() => { STR.busy[sh] = 0; STR.at[sh] = Date.now(); mountLeagues(); }); } return STR.d[sh]; })();
+    const tc = TD && TD.clubs && TD.clubs[oid];
+    const trends = tc && tc.l10 ? '<div class="sc-tr">' + ST_STATS.filter((x) => ["avg", "ops", "rpg", "ra9", "k9", "epg"].includes(x[0])).map(([k, ic, lab, f, dp]) => '<span title="' + esc(lab) + ' · last 10 games (season ' + stFmt(f(tc.season), dp) + ')">' + ic + " <b>" + stFmt(f(tc.l10), dp) + "</b> <small>" + esc(lab.replace(/ \(.*\)/, "")) + "</small></span>").join("") + "</div>" : '<div class="sc-load">No stat trends for this club yet.</div>';
+    // lineup in batting order, and the pitcher
+    const R = P.roster || [], bo = P.batting_order || [];
+    const bySlot = (i) => R.find((x) => x.slot === i);
+    const order = bo.length ? bo.map((i) => bySlot(i)).filter(Boolean) : R;
+    const avg = (c) => c && c.at_bats ? (c.hits / c.at_bats).toFixed(3).replace(/^0/, "") : "–";
+    const pit = R.find((x) => x.position === "P");
+    const pc = pit && pit.career || {}, era = pc.innings_pitched ? (pc.earned_runs * 9 / pc.innings_pitched).toFixed(2) : "–";
+    const lineup = '<table class="sc-lu"><thead><tr><th>#</th><th>Player</th><th>Pos</th><th>★</th><th>AVG</th><th>HR</th><th>RBI</th></tr></thead><tbody>' + order.map((x, i) => { const c = x.career || {}; return "<tr" + (x.position === "P" ? ' class="p"' : "") + "><td>" + (i + 1) + "</td><td>" + esc(x.name || "") + (x.lefty ? ' <small title="Bats left">L</small>' : "") + "</td><td>" + esc(x.position || "") + "</td><td>" + (x.overall || "–") + "</td><td>" + avg(c) + "</td><td>" + (c.home_runs || 0) + "</td><td>" + (c.rbi || 0) + "</td></tr>"; }).join("") + "</tbody></table>" +
+      (pit ? '<div class="sc-pit">🔥 Pitcher <b>' + esc(pit.name || "") + "</b>" + (pit.lefty ? " (L)" : "") + " · " + (pit.overall || "–") + "★ · " + (pc.innings_pitched || 0) + " IP · ERA " + era + "</div>" : "");
+    // your games against them this season
+    const MG = (scGet("g" + me, "/games/all?club=" + me, 600000) || {}).rows || [];
+    const h2h = MG.filter((g) => g.finished_at && g.home_runs != null && (String(g.home_team_id) === String(oid) || String(g.away_team_id) === String(oid))).map((g) => scRes(g, me));
+    const h2hTxt = h2h.length ? h2h.filter((r) => r.w === "W").length + "–" + h2h.filter((r) => r.w === "L").length + " · " + h2h.slice(0, 5).map((r) => r.w + " " + r.a + "–" + r.b).join(", ") : "Haven't played them this season.";
+    return '<div class="sc-card">' +
+      '<div class="sc-top"><b>' + esc(honClub(P.name)) + "</b> " + scStars(+P.star10 || 0) + ' <span>' + (P.stars || "?") + " stars · " + esc(P.owner_nick || "") + (P.country_name ? " · " + esc(P.country_name) : "") + '</span><a href="#/team/' + esc(String(oid)) + '">Team page ›</a></div>' +
+      '<div class="sc-grid">' +
+      sec("🏟️ Where", (home ? "At <b>their</b> park" : "At <b>your</b> park") + (park ? ": " + esc(park) : "") + (home ? "" : " (you're home)")) +
+      sec("📊 " + esc(lg.name) + " League", row ? "#" + row.rank + " · " + row.wins + "–" + row.losses + " · runs " + (row.runs_for ?? 0) + "–" + (row.runs_against ?? 0) + (row.outlook === "up" ? " · ▲ going up" : row.outlook === "down" ? " · ▼ dropping" : "") : "–") +
+      sec("📚 Last season", lastSeason) +
+      sec("🤝 You vs them", h2hTxt) +
+      "</div>" +
+      sec("📈 Stat trends · last 10", trends) +
+      sec("📅 Last 10 games", last10) +
+      sec("🧢 Lineup (batting order) · career numbers", lineup) +
+      "</div>";
+  }
+  function lcScout(U, mine, L) {
+    const my = scMyPL(L, mine);
+    if (!my.length) return '<div class="lc-e">None of your clubs is in a ProLeague right now.</div>';
+    const cur = my.find((x) => x.id === U.sc) || my[0];
+    const F = scGet("f" + cur.id, "/teams/" + cur.id + "/fixtures", 120000);
+    const T = {}; for (const r of ((LC.live["p" + cur.lg.league_id] || {}).rows || [])) T[String(r.team_id)] = r;
+    const pick = my.length > 1 ? '<div class="lc-f">' + my.map((x) => '<button type="button" data-lcsc="' + x.id + '" class="' + (x.id === cur.id ? "on" : "") + '">' + esc(honClub(x.name)) + " <small>" + esc(x.lg.name) + "</small></button>").join("") + "</div>" : "";
+    if (!F) return pick + '<div class="lc-e">Loading ' + esc(honClub(cur.name)) + "'s fixtures…</div>";
+    if (F._fail || !Array.isArray(F)) return pick + '<div class="lc-e">Couldn\'t load the fixtures right now (you need to be logged in).</div>';
+    const rows = F.slice().sort((a, b) => a.round - b.round || (String(a.home_team_id) === cur.id ? -1 : 1));
+    const next = rows.find((x) => !x.game_id && !x.live);
+    const played = rows.filter((x) => x.game_id && x.home_runs != null);
+    const rec = played.reduce((t, x) => { const r = scRes(x, cur.id); t[r.w]++; return t; }, { W: 0, L: 0, T: 0 });
+    const body = rows.map((x) => {
+      const home = String(x.home_team_id) === cur.id, oid = String(home ? x.away_team_id : x.home_team_id), oname = home ? x.away_name : x.home_name, r = T[oid];
+      const form = scForm(oid), fw = form ? form.filter((g) => g.w === "W").length : null;
+      let st;
+      if (x.live) st = '<a class="sc-live" href="/training?watch=' + esc(String(x.game_id || "")) + '">🔴 Live · watch</a>';
+      else if (x.game_id && x.home_runs != null) { const g = scRes(x, cur.id); st = '<span class="sc-r ' + g.w + '">' + g.w + " " + g.a + "–" + g.b + '</span> <a href="/training?watch=' + esc(String(x.game_id)) + '" title="Watch again">▶</a>'; }
+      else st = x === next ? '<span class="sc-next">⏭ Next up</span>' : '<span class="sc-up">To play</span>';
+      const open = U.sco === String(x.fixture_id);
+      return '<tr class="sc-row' + (open ? " open" : "") + (x === next ? " nx" : "") + '" data-scx="' + x.fixture_id + '"><td>' + x.round + "</td><td title=\"" + (home ? "Home" : "Away") + "\">" + (home ? "🏠" : "✈️") + "</td>" +
+        '<td class="sc-o">' + logoOf(oid, oname) + "<b>" + esc(honClub(oname)) + "</b><small>" + esc((r && r.owner_nick) || "") + "</small></td>" +
+        "<td>" + (r ? scStars(+r.star10 || 0) : "–") + "</td><td>" + (r ? r.wins + "–" + r.losses + " <small>#" + r.rank + "</small>" : "–") + "</td>" +
+        "<td>" + (form ? '<span class="sc-f">' + form.map((g) => '<i class="' + g.w + '">' + g.w + "</i>").join("") + "</span> <small>" + fw + "–" + (form.length - fw) + "</small>" : "…") + "</td><td>" + st + '</td><td class="sc-chev">' + (open ? "▴" : "▾") + "</td></tr>" +
+        (open ? '<tr class="sc-x"><td colspan="8">' + scCard(x, cur.id, oid, r, cur.lg) + "</td></tr>" : "");
+    }).join("");
+    return pick + '<div class="lc-t">🔭 PL Scout · ' + esc(honClub(cur.name)) + "<span>" + esc(cur.lg.name) + " League · " + rows.length + " fixtures · " + rec.W + "–" + rec.L + (rec.T ? "–" + rec.T : "") + " so far" + (next ? " · next: round " + next.round : "") + "</span></div>" +
+      '<div class="lc-tw"><table class="lc-tab sc-tab"><thead><tr><th>Rd</th><th></th><th>Opponent</th><th>★</th><th>' + esc(cur.lg.name) + '</th><th>Last 10</th><th>Result</th><th></th></tr></thead><tbody>' + body + "</tbody></table></div>" +
+      '<div class="lc-k">Click a fixture to scout the club: their park, ProLeague record, last 10 games, last season, stat trends, lineup and pitcher, and your games against them. 🏠 home · ✈️ away.</div>';
+  }
+  const logoOf = (id, n) => { const src = logoSrc(String(id)); return src ? '<img class="sc-logo" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="sc-logo nl">' + esc(honClub(n).replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase()) + "</span>"; };
   const PL_CATS = [["pog", "⭐ Player of the game", "cap"], ["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["avg", "Average", "stance"], ["ops", "OPS", "swing"],
     ["b2", "Doubles", "sprint"], ["b3", "Triples", "slide"], ["bb", "Walks", "loosen"], ["pk", "Strikeouts (P)", "windup"], ["w", "Wins (P)", "stretch"], ["ip", "Innings", "set"], ["ra9", "Runs / 9 (P)", "windup"], ["e", "Sure hands", "scoop"]];
   const PL_ALT = { swing: "stance", stance: "swing", windup: "stretch", stretch: "windup", set: "gun", cap: "clap", sprint: "slide", slide: "sprint", loosen: "breather", scoop: "high" };
@@ -9290,6 +9402,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       el.innerHTML = '<div class="lc-h"><b>🏆 League center</b><span>Every league, the whole table, and where each club is headed</span><input class="lc-q" type="search" placeholder="🔎 Find any club or owner…" aria-label="Find a club or owner"></div><div class="lc-ss"></div><div class="lc-body"></div>';
       el.querySelector(".lc-q").addEventListener("input", (e) => { U.q = e.target.value; U.all = false; mountLeagues(); });
       el.addEventListener("click", (e) => {
+        const tr = !e.target.closest("a, button") && e.target.closest("tr[data-scx]");
+        if (tr) { U.sco = U.sco === tr.dataset.scx ? "" : tr.dataset.scx; mountLeagues(); return; }
         const b = e.target.closest("button"); if (!b || !el.contains(b)) return;
         if (b.dataset.lcss != null) { lcPick(b.dataset.lcss); U.all = false; }
         else if (b.dataset.lcs) { U.sel = b.dataset.lcs; U.all = false; U.q = ""; el.querySelector(".lc-q").value = ""; lcSave(); }
@@ -9297,6 +9411,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         else if (b.dataset.lcp) { U.pc = b.dataset.lcp; U.all = false; try { localStorage.setItem("sbx-lc-pc", U.pc); } catch (_) {} }
         else if (b.dataset.lcall) U.all = true;
         else if (b.dataset.lch) U.hf = b.dataset.lch;
+        else if (b.dataset.lcsc) { U.sc = b.dataset.lcsc; U.sco = ""; }
         mountLeagues();
       });
     }
@@ -9318,13 +9433,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if ((MOBILE || TABLET) && el.dataset.sbxss !== "pro stars") el.dataset.sbxss = "pro stars";
     if (!meta) { const b0 = el.querySelector(".lc-body"), w = '<div class="lc-e">Loading the leagues…</div>'; if (b0.innerHTML !== w) b0.innerHTML = w; return; }
     // Start on the league where one of your clubs plays (until you pick one).
+    if (!U.sel && !LC.ss && scMyPL(L, mine).length) U.sel = "scout";
     if (!U.sel) { const hit = L.find((x) => ((LC.t["p" + x.league_id] || {}).rows || []).some((r) => mine.has(String(r.team_id)))); if (hit) { U.sel = "p" + hit.league_id; } else if (L.length && L.every((x) => LC.t["p" + x.league_id])) U.sel = "big"; }
     const sel = U.sel || "big";
     if (sel[0] === "s") lcLoad(sel);
     const cnt = (k) => { const R = (LC.t[k] || {}).rows || []; return { n: R.length, u: R.filter((r) => r.outlook === "up" || r.outlook === "in").length, d: R.filter((r) => r.outlook === "down").length, me: R.some((r) => mine.has(String(r.team_id))) }; };
     const chip = (k, label, extra, me) => '<button type="button" data-lcs="' + k + '" class="' + (k === sel && !U.q ? "on" : "") + (me ? " mine" : "") + '"' + (me ? ' title="One of your clubs is here"' : "") + ">" + label + (extra ? " <small>" + extra + "</small>" : "") + "</button>";
     const qRows = lcQual(L, mine), qn = qRows.filter((r) => r._s.cls === "in").length, qc = qRows.filter((r) => r._s.cls === "close").length;
-    const proRow = chip("q", "🎯 Qualifying", (LC.t.big ? qn + ' <span class="u">▲</span> · ' + qc + " close" : ""), qRows.some((r) => mine.has(String(r.team_id)))) + chip("big", "BigLeague", (() => { const c = cnt("big"); return c.n ? c.n + (c.u ? ' · <span class="u">▲' + c.u + "</span>" : "") : ""; })(), cnt("big").me) +
+    const scMy = LC.ss ? [] : scMyPL(L, mine);
+    const proRow = (scMy.length ? chip("scout", "🔭 PL Scout", scMy.length > 1 ? scMy.length + " clubs" : esc(scMy[0].lg.name), true) : "") + chip("q", "🎯 Qualifying", (LC.t.big ? qn + ' <span class="u">▲</span> · ' + qc + " close" : ""), qRows.some((r) => mine.has(String(r.team_id)))) + chip("big", "BigLeague", (() => { const c = cnt("big"); return c.n ? c.n + (c.u ? ' · <span class="u">▲' + c.u + "</span>" : "") : ""; })(), cnt("big").me) +
       L.map((x) => { const c = cnt("p" + x.league_id); return chip("p" + x.league_id, x.name, x.teams + (c.u ? ' · <span class="u">▲' + c.u + "</span>" : "") + (c.d ? ' <span class="d">▼' + c.d + "</span>" : ""), c.me); }).join("");
     const counts = LC.t.counts || [];
     const starRow = Array.from({ length: 10 }, (_, i) => { const n = i + 1, c = counts.find((x) => +x.star === n); return chip("s" + n, n + "★", c ? String(c.clubs) : "", cnt("s" + n).me); }).join("");
@@ -9357,6 +9474,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ && r.wins != null ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 5★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
       (total > shown.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
     const PL = lcLoad("pl"), HN = honLoad(), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + (on("nohit") ? chip("hon", "🏅 Honors", HN ? HN.nh.length + " no-hitters" : "", false) : "") + "</div>";
+    if (sel === "scout" && !LC.ss && q.length < 2) {
+      const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcScout(U, mine, L);
+      const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } return;
+    }
     if (sel === "hon" && on("nohit") && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcHonors(U, mine);
       const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } sprHydrate(b0); return;
