@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.114.6
+// @version      1.114.7
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.114.6";   // filled in by the build
+  const KIT_VERSION = "1.114.7";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2539,6 +2539,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.7", d: "Dec 1", items: ["🎄 Merry Christmas, SmallBallers! A holiday note (once per device) points you at the Deluxe Trainer and everything the Club Kit now does with it."] },
     { v: "1.114.6", d: "Dec 1", items: ["🐛 Finish training: 👍 Keep it as it is now finishes training too (it takes you to your club page; in the Deluxe Trainer it asks first). Before, it just closed the box and left you training."] },
     { v: "1.114.5", d: "Dec 5", items: ["📑 Games page tabs on the computer too: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments, in SmallBall's own switch style, under the Games heading. The tab bar stays in view as you scroll; On the air and your games stay on the right."], mob: ["📑 Games page tabs now on the computer too."] },
     { v: "1.114.4", d: "Dec 1", items: ["💾 Saved baseball plans in the Deluxe Trainer's ⚾ TP plan: name the plan (Game day, Pitchers day…) and 💾 Save. Load puts it back in the table; ⚾ Use puts it straight into DT. Up to 12 per club, kept on this device."] },
@@ -9191,6 +9192,35 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sel = document.getElementById("who-team");
     return new Set(sel ? Array.from(sel.options).map((o) => o.value).filter((v) => /^\d+$/.test(v)) : ownCached().map(String));   // not SmallBall's "Make a new team" choice
   }
+  // 🎄 Christmas note (Slip, Dec 5, 2026): once per device, a holiday hello pointing everyone at the Deluxe Trainer in the
+  // Club Kit. Shows until Dec 31, 2026; never on the trainer or while watching a game; waits for any other kit box to close.
+  (function xmasNote() {
+    const KEY = "sbx-xmas-2026"; let seen = false; try { seen = !!localStorage.getItem(KEY); } catch (_) {}
+    if (seen || Date.now() > Date.UTC(2027, 0, 1, 7)) return;
+    let tries = 0;
+    const show = () => {
+      if (location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
+      if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
+      try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
+      const ids = [...ownIds()], team = ids[0];
+      const ov = sbxModal("🎄 Merry Christmas, SmallBallers!", "", false), box = ov.querySelector(".box");
+      box.innerHTML = '<button class="x" type="button" title="Close">✕</button>' +
+        '<div style="text-align:center;font-size:44px;line-height:1;margin:2px 0 6px">🎄⚾🎁</div>' +
+        '<h3 style="text-align:center;margin-bottom:6px">Merry Christmas, SmallBallers!</h3>' +
+        '<p style="text-align:center;margin:0 0 12px">Santa left something under the tree: the <b>Deluxe Trainer</b> now works hand in hand with your Club Kit.</p>' +
+        '<ul style="margin:0 0 12px;padding-left:20px;line-height:1.55">' +
+        "<li>🏋️ <b>Train</b> takes you straight into the Deluxe Trainer</li>" +
+        "<li>📊 Big skill numbers and a ⚾ baseball plan for every man, with 🤖 AutoTrain one man at a time</li>" +
+        "<li>📈 Gains and 📉 Losses boards that show where your TP went and where skill is leaking</li>" +
+        "<li>⏩ Speed, 🌙 training in the background, 💾 saved plans and a ✅ Finish training report</li>" +
+        "<li>📱 Made for phones too</li></ul>" +
+        '<p style="text-align:center;margin:0 0 14px;opacity:.85">Happy holidays from all of us, and have fun out there. 🎅</p>' +
+        '<div class="acts" style="justify-content:center">' + (team ? '<button class="b go" type="button" data-xgo>🏋️ Check out the Deluxe Trainer</button>' : "") + '<button class="b" type="button" data-xno>Later</button></div>';
+      const go = box.querySelector("[data-xgo]"); if (go) go.onclick = () => { ov.remove(); location.href = "/training?team=" + team; };
+      box.querySelector("[data-xno]").onclick = () => ov.remove();
+    };
+    setTimeout(show, 3500);
+  })();
   // 🖼 Logo nudge: now and then, a friendly card asks kit users whose clubs have no shared logo yet to add one and
   // share it (so every Club Kit user sees it), with a walk-through that points at the right button on each step.
   // "Maybe later" waits 3 days; "Don't ask again" stops it. Never on the trainer or while watching a game.
