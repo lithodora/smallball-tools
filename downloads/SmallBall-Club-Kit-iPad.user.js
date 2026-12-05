@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.113.1
+// @version      1.113.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.113.1";   // filled in by the build
+  const KIT_VERSION = "1.113.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2495,6 +2495,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.113.2", d: "Dec 1", items: ["🐛 Deluxe Trainer: ✅ Finish training now shows the wrap-up on top of DT (it was opening behind it)."] },
     { v: "1.113.1", d: "Dec 1", items: ["⚾ Deluxe Trainer baseballs, easier: tap any ⚾ under his skills to open a baseball panel with a slider and big − / + for each skill, plus Even, Clear and Start AutoTrain. Your men down low are bigger too."] },
     { v: "1.113.0", d: "Dec 5", items: ["🔭 <b>PL Scout:</b> when one of your clubs is in a ProLeague, the Season page's League center opens on a new 🔭 PL Scout tab: all your fixtures by round, 🏠 home or ✈️ away, each opponent's ★ stars, ProLeague record and rank, last-10 form, and your result (or 🔴 Live / ⏭ Next up). Click a fixture to scout the club: 🏟️ where it's played, 📊 their ProLeague record, 📚 last season, 🤝 your games against them, 📈 stat trends, 📅 their last 10 games and 🧢 their lineup in batting order with the pitcher."], mob: ["🔭 PL Scout: your ProLeague fixtures in the League center with each opponent's stars, record and form. Tap a fixture to scout them: park, record, last 10, lineup and pitcher."] },
     { v: "1.112.3", d: "Dec 1", items: ["📱 Deluxe Trainer on phones, take 3: the black space is used. Up top, the picked man's skills as a big bar graph with big colored numbers (tap a skill to send him to train it) and his baseballs right under them (tap ⚾ to add one, ↺ to clear, ▶ Auto for DT's AutoTrain). Down at your thumb: the 8 Send buttons and your men."] },
@@ -3599,7 +3600,7 @@ const SBX_TABLET = true;
     const top = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top) { if (bar) bar.remove(); return; }
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
-      st.textContent = "html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
+      st.textContent = "html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
         "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}";
       document.head.appendChild(st); }
