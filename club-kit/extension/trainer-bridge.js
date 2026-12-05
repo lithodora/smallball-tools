@@ -427,12 +427,13 @@
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto }; });
-    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
+    if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
     if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
       try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (t && typeof t.startAuto === "function") { if (d.on) t.startAuto(); else t.stopAuto(); } else if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!(t && (b || t.startAuto)), on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
@@ -1454,5 +1455,22 @@
       (!SP.lv && SP.why ? " Back to Rational: " + SP.why + "." : "") + " Drops back to Rational when the team rests or when you pick someone up or send him.";
     if (b.title !== t) b.title = t;
   }
+  // ⏩ DT speed (Slip, Dec 5: "folks want the speed buttons for DT as well"). The same levels as Trainer Speed, as extra
+  // 1/60 s steps of DT's own clock while its tab is visible. DT pays no rest inside its steps (its only server calls are
+  // card, fitLeft and rep), so faster only spends the TP sooner. Held under DT's 🌙 limit: 8 reps a second, 170 per 30 s.
+  // Back to 1× when DT closes.
+  var DSP = { lv: 0, acc: 0, last: 0, held: 0 };
+  function dtSpFrame(ts) {
+    requestAnimationFrame(dtSpFrame);
+    const w = Math.min(64, ts - (DSP.last || ts)); DSP.last = ts; const t = dtNow();
+    if (!t) { DSP.lv = 0; DSP.acc = 0; return; }
+    if (!DSP.lv || document.visibilityState !== "visible" || typeof t.step !== "function") { DSP.acc = 0; return; }
+    DSP.acc = Math.min(DSP.acc + w * (SP_LV[DSP.lv][0] - 1), 400);
+    const reps = (ms) => { const c = performance.now() - ms; let n = 0; for (let i = DTK.log.length - 1; i >= 0 && DTK.log[i] >= c; i--) n++; return n; };
+    const had = Object.prototype.hasOwnProperty.call(t, "sound"); t.sound = () => {};
+    try { while (DSP.acc >= 1000 / 60) { if (reps(1000) >= 8 || reps(30000) >= 170) { DSP.acc = 0; DSP.held = Date.now(); break; } t.step(1 / 60); DSP.acc -= 1000 / 60; } }
+    catch (_) {} finally { if (!had) delete t.sound; }
+  }
+  requestAnimationFrame(dtSpFrame);
   setInterval(() => { try { const D = trainer(); if (D) { govHook(D); spHook(D.field); } spButton(); } catch (_) {} }, 500);
 })();
