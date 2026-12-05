@@ -1,5 +1,5 @@
 {
- "updated": 1796442386428,
+ "updated": 1796452655464,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -32,10 +32,18 @@
    "signupClose": 1796442300000,
    "start": 1796442600000,
    "clubs": 8,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796452649772,
+   "champ": {
+    "n": "Oafs Red Sox",
+    "o": "oaf",
+    "id": 173967
+   },
+   "runner": {
+    "n": "Terrapin Station -XsT-",
+    "o": "Slip",
+    "id": 8897
+   }
   },
   {
    "slug": "sbtc-slow-pitch-minor-league-2",
