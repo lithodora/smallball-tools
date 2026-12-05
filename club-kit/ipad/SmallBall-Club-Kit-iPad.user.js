@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.115.5
+// @version      1.115.6
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.115.5";   // filled in by the build
+  const KIT_VERSION = "1.115.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -650,7 +650,7 @@ const SBX_TABLET = true;
           const d = g.getImageData(0, 0, W, H).data; let lx = W, ly = H, hx = -1, hy = -1;
           for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 0) { if (x < lx) lx = x; if (x > hx) hx = x; if (y < ly) ly = y; if (y > hy) hy = y; }
           if (hx < 0 || W !== H) return resolve(null);
-          resolve(clearEdgeBackground(g, W, lx, ly, hx - lx + 1, hy - ly + 1) ? c.toDataURL("image/png") : null);
+          const u = clearEdgeBackground(g, W, lx, ly, hx - lx + 1, hy - ly + 1) ? c.toDataURL("image/png") : null; c.width = c.height = 0; resolve(u);
         } catch (_) { resolve(null); }
       };
       img.onerror = () => resolve(null);
@@ -2602,6 +2602,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.115.6", d: "Dec 5", items: ["🎬 Moving players now keep each move on one picture sheet instead of up to 92 separate pictures: about 6 times fewer for Safari to hold (1,775 down to 293 after the same few minutes of browsing in a test). Sprite and logo touch-ups also free their scratch pictures right away."] },
     { v: "1.115.5", d: "Dec 5", items: ["🛟 Crash guard: if Safari crashes twice in a row, the kit starts in safe mode (moving players and a few heavy extras off for that visit) and shows what it was doing just before the crash. \"Back to normal\" turns it off.", "🎬 Moving players use far less memory: the kit keeps only the moves on screen plus a few spare (10 on a phone) and frees the rest. They had been piling up as you browsed, which can crash Safari on iPhone."] },
     { v: "1.115.4", d: "Dec 1", items: ["📱 Deluxe Trainer lineup on phones: field and bench cards show THR / GLV / RUN (PIT / GLV / THR for the pitcher), and the batting order shows CON / BAT / POW / SPD, as colored numbers right on the card while you rearrange."] },
     { v: "1.115.3", d: "Dec 1", items: ["⚾ The Deluxe Trainer's Lineup field now looks like a ballpark: striped outfield, warning track, dirt infield with bases, mound and home plate, foul lines, and your bench in a dugout under it."] },
@@ -10019,7 +10020,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         src = out; w *= 2; h *= 2;
       }
       const c2 = document.createElement("canvas"); c2.width = w; c2.height = h; c2.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(src.buffer), w, h), 0, 0);
-      ok(c2.toDataURL("image/png"));
+      const u = c2.toDataURL("image/png"); c.width = c.height = c2.width = c2.height = 0; ok(u);
     } catch (_) { ok(img.src); } }; img.onerror = () => ok(""); img.src = "/sprite/" + encodeURIComponent(pose) + ".png?hat=" + (+hat || 0) + "&uni=" + (+uni || 0) + "&skin=" + (+skin || 0) + "&z=1"; });
     SPR.set(key, pr); return pr;
   }
@@ -10069,8 +10070,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const F = dirs.get(dir) || dirs.values().next().value; if (!F || !F.length) return null;
     const pal = kitPal(R.pal, +hat || 0, +uni || 0, +skin || 0);
     let l = 1e9, t = 1e9, r = -1e9, b = -1e9; for (const f of F) { l = Math.min(l, -f[2]); t = Math.min(t, -f[3]); r = Math.max(r, f[0] - f[2]); b = Math.max(b, f[1] - f[3]); }
-    const frames = F.map((f) => { const [w, h, , , off] = f, c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"), im = x.createImageData(w, h);
-      for (let k = 0; k < w * h; k++) { const q = pal[R.pix[off + k]]; if (q) im.data.set(q, k * 4); } x.putImageData(im, 0, 0); return { c, hx: f[2], hy: f[3] }; });
+    const cols = Math.min(F.length, 12), fw = Math.max(...F.map((f) => f[0])), fh = Math.max(...F.map((f) => f[1]));
+    const sheet = document.createElement("canvas"); sheet.width = cols * fw; sheet.height = Math.ceil(F.length / cols) * fh; const sx = sheet.getContext("2d");
+    const frames = F.map((f, n) => { const [w, h, , , off] = f, X = (n % cols) * fw, Y = Math.floor(n / cols) * fh, im = sx.createImageData(w, h);
+      for (let k = 0; k < w * h; k++) { const q = pal[R.pix[off + k]]; if (q) im.data.set(q, k * 4); } sx.putImageData(im, X, Y); return { c: sheet, X, Y, w, h, hx: f[2], hy: f[3] }; });
     // the box is sized to the man, centred on his feet (a bat sweep or a long throw may run off the edge)
     const hys = F.map((f) => f[3]).sort((x, y) => x - y), up = Math.round(hys[hys.length >> 1] * 1.15), H = up + Math.max(2, b), W = Math.round(H * 1.1);
     const out = { frames, l: -Math.round(W / 2), t: -up, W, H }; RL.cache.set(key, out); rlTrim(); return out;
@@ -10080,7 +10083,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function rlTrim() {
     const cap = MOBILE ? 10 : TABLET ? 20 : 48; if (RL.cache.size <= cap) return;
     const used = new Set([...RL.set].filter((a) => a.cv.isConnected).map((a) => a.A));
-    for (const [k, A] of RL.cache) { if (RL.cache.size <= cap) break; if (used.has(A)) continue; RL.cache.delete(k); A.frames.forEach((f) => { f.c.width = f.c.height = 0; }); }
+    for (const [k, A] of RL.cache) { if (RL.cache.size <= cap) break; if (used.has(A)) continue; RL.cache.delete(k); if (A.frames[0]) A.frames[0].c.width = A.frames[0].c.height = 0; }
   }
   function animLoop(ts) {
     RL.raf = 0; let any = false;
@@ -10088,7 +10091,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (!a.cv.isConnected) { RL.set.delete(a); a.cv.width = a.cv.height = 0; continue; }
       any = true; if (!a.vis || document.hidden) continue;
       const i = Math.floor((ts / 1000) * 24 + a.off) % a.A.frames.length; if (i === a.i) continue; a.i = i;
-      const f = a.A.frames[i], x = a.cv.getContext("2d"); x.clearRect(0, 0, a.cv.width, a.cv.height); x.drawImage(f.c, -a.A.l - f.hx, -a.A.t - f.hy);
+      const f = a.A.frames[i], x = a.cv.getContext("2d"); x.clearRect(0, 0, a.cv.width, a.cv.height); x.drawImage(f.c, f.X, f.Y, f.w, f.h, -a.A.l - f.hx, -a.A.t - f.hy, f.w, f.h);
     }
     if (any) RL.raf = requestAnimationFrame(animLoop);
   }
