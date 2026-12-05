@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.116.2
+// @version      1.117.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.116.2";   // filled in by the build
+  const KIT_VERSION = "1.117.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2604,6 +2604,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },
     { v: "1.116.2", d: "Dec 1", items: ["📊 Every lineup selector now shows skills as colored number boxes: THR / GLV / RUN on field and bench cards (PIT / GLV / THR for the pitcher) and CON / BAT / POW / SPD in the batting order. In the Lineup Builder on your club page and in the Deluxe Trainer, on computers, phones and iPads."] },
     { v: "1.116.1", d: "Dec 1", items: ["🎯 TP Plan Wizard: all-in presets for every skill (All Power, All Bat Skill, All Contact, All Pitch, All Throw, All Catch, All Run): every man spends all his TP on that one skill."] },
     { v: "1.116.0", d: "Dec 1", items: ["🗓 TP Plan Wizard in the Deluxe Trainer: build day plans in 4 steps (pick a kind of day: Hitting, Pitching, Defense, Speed, Balanced, Fix weak spots or your own mix; spread the 10 baseballs; pick who; pick the weekdays) and save them to your week. Each day, ⚾ Use today's plan fills everyone's baseballs in one tap (or with 🤖 AutoTrain). A red dot on 🗓 Plans means today has a plan you haven't used yet."] },
@@ -13245,7 +13246,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function cfg(team) {
     const c = allCfg()[team] || {};
     const base = PRESETS[c.preset] || PRESETS.balanced;
-    return { preset: c.preset || "balanced", w: { ...base.w, ...(c.w || {}) }, order: c.order || base.order, p9: c.p9 !== false, orderOnly: !!c.orderOnly, locks: c.locks || [], saved: Array.isArray(c.saved) ? c.saved : [] };
+    const pw = c.pw && typeof c.pw === "object" ? c.pw : {};
+    return { preset: c.preset || "balanced", pw, w: { ...base.w, ...(c.w || {}), pw }, order: c.order || base.order, p9: c.p9 !== false, orderOnly: !!c.orderOnly, locks: c.locks || [], saved: Array.isArray(c.saved) ? c.saved : [] };
   }
   function saveCfg(team, c) { const a = allCfg(); a[team] = c; try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (_) {} }
 
@@ -13290,9 +13292,21 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const t = w.bc + w.bs + w.bp + w.r;
     return t ? (w.bc * S(p, "contact_odds") + w.bs * S(p, "swing_skill") + w.bp * S(p, "swing_power") + w.r * spd(p)) / t : 0;
   }
+  // 🎚 Position weights (Slip, Dec 5: "weight each individual position within your optimizer"). For each spot you can set
+  // how much Glove, Arm and Speed count there and how much defense matters there at all; for the pitcher, how much his
+  // Pitching and his Bat count. Untouched spots use the built-in mix below, so nothing changes until you move a slider.
+  const POSW_DEF = { "1B": { g: 8, a: 2, s: 0 }, "2B": { g: 6, a: 2, s: 2 }, SS: { g: 4.5, a: 3.5, s: 2 }, "3B": { g: 5, a: 5, s: 0 }, LF: { g: 4.5, a: 2.5, s: 3 }, CF: { g: 3.5, a: 2, s: 4.5 }, RF: { g: 4, a: 3.5, s: 2.5 }, C: { g: 5.5, a: 4.5, s: 0 } };
+  function defOf(p, n, pw) {
+    if (n === "P") return S(p, "pitch_skill");
+    const q = pw && pw[n]; if (!q || !DEF[n]) return DEF[n] ? DEF[n](p) : 0;
+    const D0 = POSW_DEF[n], g = q.g ?? D0.g, a = q.a ?? D0.a, sp = q.s ?? D0.s, t = g + a + sp;
+    return t ? (g * glove(p) + a * arm(p) + sp * spd(p)) / t : 0;
+  }
   function value(p, posName, w, tpN) {
-    if (posName === "P") return 3 * S(p, "pitch_skill") + 0.3 * offense(p, w) + (w.tp / 5) * tpN(p);
-    return offense(p, w) + (w.d / 5) * DEF[posName](p) + (w.tp / 5) * tpN(p);
+    const pw = w.pw || {};
+    if (posName === "P") { const q = pw.P || {}, pit = q.pit ?? 10, bat = q.bat ?? 10; return 0.3 * pit * S(p, "pitch_skill") + 0.03 * bat * offense(p, w) + (w.tp / 5) * tpN(p); }
+    const dW = pw[posName] && pw[posName].d != null ? pw[posName].d : w.d;
+    return offense(p, w) + (dW / 5) * defOf(p, posName, pw) + (w.tp / 5) * tpN(p);
   }
 
   // Hungarian algorithm (minimize cost) for a square matrix.
@@ -13447,6 +13461,13 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   #sbx-build .sl { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 16px; }
   #sbx-build .sl label { display: grid; grid-template-columns: 96px 1fr 22px; align-items: center; gap: 8px; font-size: 12.5px; }
   #sbx-build .sl input { width: 100%; accent-color: #facc15; }
+  #sbx-build details.posw { margin-top: 12px; padding: 8px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.12); }
+  #sbx-build details.posw summary { cursor: pointer; font: 800 13.5px/1.3 system-ui, sans-serif; color: #fde68a; } #sbx-build details.posw summary span { font-weight: 500; color: #eef2ff; opacity: .7; margin-left: 6px; }
+  #sbx-build .posw .pwhint { font-size: 12px; opacity: .8; margin: 6px 0 8px; }
+  #sbx-build .posw table { width: 100%; border-collapse: collapse; font-size: 12px; } #sbx-build .posw th { font: 800 11px/1 ui-monospace, monospace; color: #fde68a; text-align: left; padding: 4px; white-space: nowrap; }
+  #sbx-build .posw td { padding: 3px 4px; } #sbx-build .posw td label { display: grid; grid-template-columns: 1fr 26px; align-items: center; gap: 4px; } #sbx-build .posw td input { width: 100%; accent-color: #facc15; } #sbx-build .posw td b { font-size: 12px; text-align: right; }
+  #sbx-build .posw tr.set th { color: #facc15; } #sbx-build .posw tr.set th::after { content: ' •'; } #sbx-build .posw .pl { font-size: 10.5px; opacity: .7; } #sbx-build .posw .bb { margin-top: 8px; }
+  @media (max-width: 600px) { #sbx-build .posw thead th { font-size: 9.5px; } #sbx-build .posw td label { grid-template-columns: 1fr; } #sbx-build .posw td b { text-align: center; } }
   #sbx-build .rules { display: flex; gap: 8px 18px; flex-wrap: wrap; margin-top: 10px; font-size: 12.5px; align-items: center; }
   #sbx-build .rules select { font: inherit; border-radius: 6px; padding: 3px 6px; }
   #sbx-build .why { margin-top: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(250,204,21,.1); border: 1px solid rgba(250,204,21,.35); font-size: 12.5px; }
@@ -13481,11 +13502,22 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const F = tag ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
     return '<span class="xm' + (tag ? " xb" : "") + '">' + F.map(([l, f]) => { const v = Math.round(S(p, f)); return '<span><i>' + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>";
   }
+  function posWeights(c) {
+    const pw = c.pw || {}, rng = (pos, k, v, max, step, tip) => `<label title="${esc(tip)}"><input type="range" min="0" max="${max}" step="${step}" data-pw="${pos}:${k}" value="${v}"><b>${v}</b></label>`;
+    const rows = Object.keys(POSW_DEF).map((pos) => { const q = pw[pos] || {}, D0 = POSW_DEF[pos], set = !!pw[pos];
+      return `<tr class="${set ? "set" : ""}"><th>${pos}</th><td>${rng(pos, "g", q.g ?? D0.g, 10, 0.5, "Glove at " + pos)}</td><td>${rng(pos, "a", q.a ?? D0.a, 10, 0.5, "Arm (throwing) at " + pos)}</td><td>${rng(pos, "s", q.s ?? D0.s, 10, 0.5, "Speed / range at " + pos)}</td><td>${rng(pos, "d", q.d ?? c.w.d, 10, 1, "How much defense matters at " + pos + " compared with his bat (the Defense slider is the default)")}</td></tr>`; }).join("");
+    const P = pw.P || {};
+    const prow = `<tr class="${pw.P ? "set" : ""}"><th>P</th><td colspan="2">${rng("P", "pit", P.pit ?? 10, 10, 1, "How much his Pitching counts for the mound")}<span class="pl">Pitching</span></td><td colspan="2">${rng("P", "bat", P.bat ?? 10, 10, 1, "How much the pitcher's bat counts")}<span class="pl">His bat</span></td></tr>`;
+    return `<details class="posw"${ST.pwOpen ? " open" : ""}><summary>🎚 Weight each position <span>${Object.keys(pw).length ? Object.keys(pw).length + " customized" : "built-in mix"}</span></summary>` +
+      `<div class="pwhint">What matters at each spot when ⚡ Optimize picks who plays where. Glove, Arm and Speed are shares (only how they compare matters); <b>Defense</b> is how much the glove counts there against his bat.</div>` +
+      `<table><thead><tr><th></th><th>🧤 Glove</th><th>💪 Arm</th><th>🏃 Speed</th><th>🛡️ Defense</th></tr></thead><tbody>${rows}${prow}</tbody></table>` +
+      `<button class="bb" data-pwreset type="button">↺ Back to the built-in mix</button></details>`;
+  }
   function chip(id, posName, c, tag) {
     const p = ST.byId.get(id);
     if (!p) return '<div class="chip"><span class="xb-n">?</span></div>';
     const lock = c.locks.map(String).includes(String(id));
-    const f = posName && DEF[posName] ? Math.round(DEF[posName](p)) : null;
+    const f = posName && DEF[posName] ? Math.round(defOf(p, posName, c && c.pw)) : null;
     const col = f == null ? "" : f >= 80 ? "#16a34a" : f >= 60 ? "#ca8a04" : "#dc2626";
     return `<div class="chip" data-id="${esc(id)}" title="${esc(p.name)} · Contact ${S(p, "contact_odds")}, Batting ${S(p, "swing_skill")}, Power ${S(p, "swing_power")}, Speed ${spd(p)}, Glove ${glove(p)}, Arm ${arm(p)}, Pitch ${S(p, "pitch_skill")} · TP ${S(p, "tp")}${f != null ? ` · ${posName} fit ${f} (${DEF_WHY[posName]})` : ""}">` +
       `<button class="lk${lock ? " on" : ""}" data-lock="${esc(id)}" title="${lock ? "Locked: Optimize leaves him where he is. Click to unlock." : "Lock him here so Optimize leaves him alone"}">${lock ? "🔒" : "🔓"}</button>` +
@@ -13548,7 +13580,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       `<button class="bb" data-act="cust">⚙️ ${ST.open ? "Hide settings" : "My settings"}</button>` +
       (ST.snapshot ? `<button class="bb" data-act="undo" title="Put the form back the way it was before your changes">↺ Undo my changes</button>` : "") + "</div>" + liveBar + preBar +
       savedRow(c, form) +
-      (ST.open ? `<div class="cust"><div class="presets">${pre}</div><div class="sl">${sl}</div><div class="rules">` +
+      (ST.open ? `<div class="cust"><div class="presets">${pre}</div><div class="sl">${sl}</div>` + posWeights(c) + `<div class="rules">` +
         `<label>Batting order: <select data-order>${Object.entries(ORDERS).map(([k, v]) => `<option value="${k}"${c.order === k ? " selected" : ""}>${v}</option>`).join("")}</select></label>` +
         `<label><input type="checkbox" data-p9${c.p9 ? " checked" : ""}> Pitcher bats 9th</label>` +
         `<label><input type="checkbox" data-oo${c.orderOnly ? " checked" : ""}> Only change the batting order</label>` +
@@ -13620,6 +13652,12 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       }
     }));
     el.querySelectorAll("[data-preset]").forEach((b) => (b.onclick = () => { const k = b.dataset.preset; const old = c(); saveCfg(team, { ...old, preset: k, w: { ...PRESETS[k].w }, order: PRESETS[k].order }); render(); }));
+    const pd = el.querySelector("details.posw"); if (pd) pd.ontoggle = () => { ST.pwOpen = pd.open; };
+    el.querySelectorAll("[data-pw]").forEach((r) => {
+      r.oninput = () => { r.nextElementSibling.textContent = r.value; };
+      r.onchange = () => { const [pos, k] = r.dataset.pw.split(":"), old = c(), pw = { ...(old.pw || {}) }; pw[pos] = { ...(pw[pos] || {}), [k]: Number(r.value) }; saveCfg(team, { ...old, pw, preset: "custom" }); render(); };
+    });
+    const pr = el.querySelector("[data-pwreset]"); if (pr) pr.onclick = () => { const old = c(); saveCfg(team, { ...old, pw: {} }); render(); };
     el.querySelectorAll("[data-w]").forEach((r) => {
       r.oninput = () => { r.nextElementSibling.textContent = r.value; };
       r.onchange = () => { const old = c(); old.w[r.dataset.w] = Number(r.value); saveCfg(team, { ...old, preset: "custom" }); render(); };
@@ -13815,7 +13853,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   window.addEventListener("hashchange", () => setTimeout(mount, 300));
   setTimeout(mount, 500);
   // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
-  window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine,
+  window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine, posWeights,
     fit: (p, n) => (n && DEF[n] ? Math.round(DEF[n](p)) : null), fitWhy: (n) => DEF_WHY[n] || "",
     hot: (team, id) => { try { const h = (((window.__sbxHot || {})[team] || {}).map || {})[id]; return h ? (h.tag === "hot" ? "🔥" : "🧊") : ""; } catch (_) { return ""; } },
     async applyTo(doc, target, byId) { const old = DOC; DOC = doc; try { await apply(target, { byId }); const byName = new Map([...byId.values()].map((p) => [String(p.name).trim(), { id: String(p.player_id) }])); return readForm(byName); } finally { DOC = old; } } };

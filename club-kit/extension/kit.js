@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.116.2";   // filled in by the build
+  const KIT_VERSION = "1.117.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2487,6 +2487,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.117.0", d: "Dec 1", items: ["🎚 Weight each position in the Lineup Builder: under ⚙️ My settings, set how much Glove, Arm and Speed count at every spot and how much defense matters there, plus how much the pitcher's Pitching and bat count. ⚡ Optimize uses it everywhere, including the Deluxe Trainer. Untouched spots keep the built-in mix."] },
     { v: "1.116.2", d: "Dec 1", items: ["📊 Every lineup selector now shows skills as colored number boxes: THR / GLV / RUN on field and bench cards (PIT / GLV / THR for the pitcher) and CON / BAT / POW / SPD in the batting order. In the Lineup Builder on your club page and in the Deluxe Trainer, on computers, phones and iPads."] },
     { v: "1.116.1", d: "Dec 1", items: ["🎯 TP Plan Wizard: all-in presets for every skill (All Power, All Bat Skill, All Contact, All Pitch, All Throw, All Catch, All Run): every man spends all his TP on that one skill."] },
     { v: "1.116.0", d: "Dec 1", items: ["🗓 TP Plan Wizard in the Deluxe Trainer: build day plans in 4 steps (pick a kind of day: Hitting, Pitching, Defense, Speed, Balanced, Fix weak spots or your own mix; spread the 10 baseballs; pick who; pick the weekdays) and save them to your week. Each day, ⚾ Use today's plan fills everyone's baseballs in one tap (or with 🤖 AutoTrain). A red dot on 🗓 Plans means today has a plan you haven't used yet."] },
