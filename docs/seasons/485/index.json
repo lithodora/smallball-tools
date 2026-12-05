@@ -4,7 +4,7 @@
  "season_id": 487,
  "opened_at": "2026-12-05T02:23:21.847Z",
  "closes_at": "2026-12-19T02:23:21.847Z",
- "saved_at": "2026-12-05T02:39:33.324Z",
+ "saved_at": "2026-12-05T08:51:44.921Z",
  "closed": false,
  "leagues": [
   0,
@@ -31,11 +31,12 @@
   9,
   10
  ],
- "has_leaders": false,
+ "has_leaders": true,
  "files": [
   "season.json",
   "standings.json",
-  "stars.json"
+  "stars.json",
+  "leaders.json"
  ],
  "errors": []
 }
