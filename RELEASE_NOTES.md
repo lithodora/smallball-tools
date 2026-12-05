@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -25,6 +25,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (85) · Club Kit 1.114.1
+- 📑 **Games page tabs on phone and iPad:** ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 📺 Live. The Play buttons stay on top and the rest of the page shows one tab at a time, so no more long scrolling. Turn it off in ⚙ Settings if you like the long page. (Club Kit 1.114.1)
 
 ## December 1, 2026 (84) · Club Kit 1.114.0
 - 📈📉 **Deluxe Trainer Gains and Losses boards:** headline numbers, plain-words tips and man-by-man bars to manage your club by. Phones get big Skill board / Gains / Losses tabs and 🔍 Size; ⏩ Speed works in DT too. (Club Kit 1.114.0)
