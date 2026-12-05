@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.115.8
+// @version      1.115.9
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.115.8";   // filled in by the build
+  const KIT_VERSION = "1.115.9";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2605,6 +2605,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.115.9", d: "Dec 5", items: ["🛟 Sharper crash recorder: notes every second for the first 30 seconds of a page (then every 5), plus the last thing you tapped and any slow part of the kit, so a crash report shows what happened right before."] },
     { v: "1.115.8", d: "Dec 5", items: ["📱 Fixed the iPhone crashes: the 🎬 moving players are off on phones (they stay on the computer and iPad). The crash report showed Safari going down within seconds of every page opening, and safe mode (which turns them off) was steady."] },
     { v: "1.115.7", d: "Dec 5", items: ["🛟 Crash recorder: the kit notes every 5 seconds where you are and how much the page holds. If Safari crashes while you are looking at it (any time, not just at the start), the next visit shows a banner with 📋 Copy report, so the cause can be found."] },
     { v: "1.115.6", d: "Dec 5", items: ["🎬 Moving players now keep each move on one picture sheet instead of up to 92 separate pictures: about 6 times fewer for Safari to hold (1,775 down to 293 after the same few minutes of browsing in a test). Sprite and logo touch-ups also free their scratch pictures right away."] },
@@ -10143,13 +10144,18 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
   }
   // 🛟 Crash guard notes: every 5 seconds, where you are and how much the kit is holding (tiny, one line).
+  let cgN = 0;
+  addEventListener("click", (e) => { try { const t = e.target.closest("button,a,[role=button],select,summary,label") || e.target; CG.act = (t.tagName + (t.id ? "#" + t.id : "") + (t.className && typeof t.className === "string" ? "." + t.className.trim().split(/\s+/).slice(0, 2).join(".") : "") + " " + (t.textContent || "").trim().slice(0, 24)).slice(0, 70); CG.actAt = Date.now(); } catch (_) {} }, true);
+  addEventListener("hashchange", () => { cgN = 0; });
   setInterval(() => { try {
+    if (++cgN > 30 && cgN % 5) return;
     let cv = 0; RL.cache.forEach((A) => { cv += A.frames.length; });
     CG.last = { t: Date.now(), page: location.hash || location.pathname, nodes: document.getElementsByTagName("*").length, imgs: document.images.length, cvs: document.getElementsByTagName("canvas").length,
-      moves: RL.cache.size, frames: cv, anims: RL.set.size, sprites: SPR.size, req: CG.fetches, v: KIT_VERSION };
-    CG.fetches = 0; CG.trail = (CG.trail || []).concat([CG.last]).slice(-12);   // the last minute, every 5 seconds
+      moves: RL.cache.size, frames: cv, anims: RL.set.size, sprites: SPR.size, req: CG.fetches, v: KIT_VERSION,
+      act: CG.act && Date.now() - CG.actAt < 6000 ? CG.act : undefined, slow: CG.slow, dlg: !!document.querySelector("#dlg.on"), tab: document.documentElement.getAttribute("data-sbx-gsec") || undefined };
+    CG.fetches = 0; CG.slow = null; CG.trail = (CG.trail || []).concat([CG.last]).slice(-30);   // the last half minute or so
     if (!document.hidden) cgSave();
-  } catch (_) {} }, 5000);
+  } catch (_) {} }, 1000);
   // After a crash (the last start was never left cleanly) the banner shows what the kit noted in the minute before,
   // with 📋 Copy report to paste to Slip's helper. Two in a row also turns on safe mode.
   if (CG.bad) CG.report = { at: Date.now(), bad: CG.bad, safe: SAFE, ua: navigator.userAgent.slice(0, 120), trail: CG.trail || [] };
@@ -12952,7 +12958,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (busy) return;
     busy = true;
     // Each part runs on its own: one failing never stops the others.
-    const safe = (fn) => { try { fn(); } catch (e) { if (!safe.seen) { safe.seen = 1; console.warn("[Club Kit]", e); } } };
+    const safe = (fn) => { const t0 = performance.now(); try { fn(); } catch (e) { if (!safe.seen) { safe.seen = 1; console.warn("[Club Kit]", e); } } const ms = performance.now() - t0; if (ms > 25) { CG.slow = CG.slow || {}; const k = fn.name || "anon"; CG.slow[k] = Math.max(CG.slow[k] || 0, Math.round(ms)); } };
     try {
       safe(mountTabs);
       safe(() => document.documentElement.classList.toggle("sbx-gc", (MOBILE || TABLET) && on("sqcards")));
