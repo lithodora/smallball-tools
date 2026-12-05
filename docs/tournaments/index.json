@@ -1,5 +1,5 @@
 {
- "updated": 1796441092452,
+ "updated": 1796441127296,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -106,24 +106,6 @@
     "o": "",
     "id": 1000000003
    }
-  },
-  {
-   "slug": "black-friday-brawl",
-   "name": "Black Friday Brawl",
-   "url": "https://script.google.com/a/turf2050.com/macros/s/AKfycbxx28rfJ9u3_tPMuNPnkPhzVjsC38gYUggUgO__0HT1VwuNII3y/exec",
-   "form": "https://docs.google.com/forms/d/e/1FAIpQLSdoFKjT3R65kKibeVCAEr_LO37YDHqF61qFMfTOyC95uvXRaQ/viewform",
-   "prizes": "SmallBall Tickets and pictures of dogs",
-   "fmt": "double",
-   "kinds": "BigLeague",
-   "stars": "Any club",
-   "wave": 60,
-   "signupClose": 1795794900000,
-   "start": 1795795200000,
-   "clubs": 0,
-   "status": "signups",
-   "finished": 0,
-   "champ": null,
-   "runner": null
   }
  ]
 }
