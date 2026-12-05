@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.115.6";   // filled in by the build
+  const KIT_VERSION = "1.115.7";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -84,7 +84,10 @@
   const SAFE = CG.bad >= 2 || /sbxsafe/.test(location.hash + location.search);
   CG.run = Date.now(); CG.ok = false; CG.safe = SAFE; cgSave();
   const cgClean = () => { CG.ok = true; cgSave(); };
-  addEventListener("pagehide", cgClean); setTimeout(() => { CG.bad = 0; cgClean(); }, 45000);
+  // clean = the page was left or put in the background normally; a crash while you're looking at it leaves it unclean
+  addEventListener("pagehide", cgClean);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) cgClean(); else { CG.ok = false; cgSave(); } });
+  CG.fetches = 0; try { const of = window.fetch; window.fetch = function () { CG.fetches++; return of.apply(this, arguments); }; } catch (_) {}
   const SAFE_OFF = ["plmove", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "cast", "castwings", "kcards", "mcast"];
   const on = (f) => (SAFE && SAFE_OFF.includes(f) ? false : TABLET && TABLET_OFF.includes(f) ? false : MOBILE && !MOBILE_KEEP.includes(f) ? false : OFF_TO_START.includes(f) ? FEAT[f] === true : FEAT[f] !== false);
   // The trainer is /training on its own; /training?watch=<game> is the game player, where the Asst. Trainer stays out of the way.
@@ -2484,6 +2487,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.115.7", d: "Dec 5", items: ["🛟 Crash recorder: the kit notes every 5 seconds where you are and how much the page holds. If Safari crashes while you are looking at it (any time, not just at the start), the next visit shows a banner with 📋 Copy report, so the cause can be found."] },
     { v: "1.115.6", d: "Dec 5", items: ["🎬 Moving players now keep each move on one picture sheet instead of up to 92 separate pictures: about 6 times fewer for Safari to hold (1,775 down to 293 after the same few minutes of browsing in a test). Sprite and logo touch-ups also free their scratch pictures right away."] },
     { v: "1.115.5", d: "Dec 5", items: ["🛟 Crash guard: if Safari crashes twice in a row, the kit starts in safe mode (moving players and a few heavy extras off for that visit) and shows what it was doing just before the crash. \"Back to normal\" turns it off.", "🎬 Moving players use far less memory: the kit keeps only the moves on screen plus a few spare (10 on a phone) and frees the rest. They had been piling up as you browsed, which can crash Safari on iPhone."] },
     { v: "1.115.4", d: "Dec 1", items: ["📱 Deluxe Trainer lineup on phones: field and bench cards show THR / GLV / RUN (PIT / GLV / THR for the pitcher), and the batting order shows CON / BAT / POW / SPD, as colored numbers right on the card while you rearrange."] },
@@ -10022,19 +10026,30 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 🛟 Crash guard notes: every 5 seconds, where you are and how much the kit is holding (tiny, one line).
   setInterval(() => { try {
     let cv = 0; RL.cache.forEach((A) => { cv += A.frames.length; });
-    CG.last = { t: Date.now(), page: location.hash || location.pathname, nodes: document.getElementsByTagName("*").length, moves: RL.cache.size, frames: cv, anims: RL.set.size, sprites: SPR.size, v: KIT_VERSION };
-    if (!CG.ok || Date.now() - (CG.lastSave || 0) > 30000) { CG.lastSave = Date.now(); cgSave(); }
+    CG.last = { t: Date.now(), page: location.hash || location.pathname, nodes: document.getElementsByTagName("*").length, imgs: document.images.length, cvs: document.getElementsByTagName("canvas").length,
+      moves: RL.cache.size, frames: cv, anims: RL.set.size, sprites: SPR.size, req: CG.fetches, v: KIT_VERSION };
+    CG.fetches = 0; CG.trail = (CG.trail || []).concat([CG.last]).slice(-12);   // the last minute, every 5 seconds
+    if (!document.hidden) cgSave();
   } catch (_) {} }, 5000);
+  // After a crash (the last start was never left cleanly) the banner shows what the kit noted in the minute before,
+  // with 📋 Copy report to paste to Slip's helper. Two in a row also turns on safe mode.
+  if (CG.bad) CG.report = { at: Date.now(), bad: CG.bad, safe: SAFE, ua: navigator.userAgent.slice(0, 120), trail: CG.trail || [] };
+  CG.trail = []; cgSave();
   function mountSafeBanner() {
     let b = document.getElementById("sbx-safe");
-    if (!SAFE) { b?.remove(); return; }
+    if (!CG.bad || CG.hideReport) { b?.remove(); return; }
     if (b) return;
-    const c = CG.crash || {}, when = c.t ? new Date(c.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    const T = (CG.report && CG.report.trail) || [], c = T[T.length - 1] || CG.crash || {}, when = c.t ? new Date(c.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit", second: "2-digit" }) : "";
     b = document.createElement("div"); b.id = "sbx-safe";
-    b.innerHTML = "<b>🛟 Club Kit safe mode.</b> Safari crashed twice in a row, so moving players and a few heavy extras are off for this visit." +
-      (c.page ? '<small>Last noted ' + esc(when) + ": " + esc(c.page) + " · " + (+c.nodes || 0) + " page parts · " + (+c.moves || 0) + " moves / " + (+c.frames || 0) + " frames · " + (+c.anims || 0) + " moving · kit " + esc(c.v || "") + "</small>" : "") +
-      '<span><button type="button" data-safe="x">Hide</button><button type="button" data-safe="n">Back to normal</button></span>';
-    b.addEventListener("click", (e) => { const k = (e.target.closest("[data-safe]") || {}).dataset; if (!k) return; if (k.safe === "n") { CG.bad = 0; CG.ok = true; cgSave(); location.hash = location.hash.replace(/sbxsafe/g, ""); location.reload(); } else b.remove(); });
+    b.innerHTML = (SAFE ? "<b>🛟 Club Kit safe mode.</b> Safari crashed twice in a row, so moving players and a few heavy extras are off for this visit." : "<b>🛟 Safari crashed last time.</b> The kit noted what it was doing; tap 📋 Copy report and paste it to Claude.") +
+      (c.page ? "<small>Last note " + esc(when) + ": " + esc(c.page) + " · " + (+c.nodes || 0) + " page parts · " + (+c.imgs || 0) + " pictures · " + (+c.cvs || 0) + " canvases · " + (+c.frames || 0) + " frames · " + (+c.req || 0) + " requests/5s · kit " + esc(c.v || "") + "</small>" : "") +
+      '<span><button type="button" data-safe="c">📋 Copy report</button><button type="button" data-safe="x">Hide</button>' + (SAFE ? '<button type="button" data-safe="n">Back to normal</button>' : "") + "</span>";
+    b.addEventListener("click", (e) => {
+      const k = (e.target.closest("[data-safe]") || {}).dataset; if (!k) return;
+      if (k.safe === "c") { const t = JSON.stringify(CG.report || {}); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => { e.target.textContent = "✅ Copied"; }).catch(() => { prompt("Copy this report:", t); }); return; }
+      if (k.safe === "n") { CG.bad = 0; CG.ok = true; cgSave(); location.hash = location.hash.replace(/sbxsafe/g, ""); location.reload(); return; }
+      b.remove();
+    });
     document.body.appendChild(b);
   }
   function mountLeagues() {
