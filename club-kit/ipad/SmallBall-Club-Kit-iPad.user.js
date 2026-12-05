@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.111.0
+// @version      1.111.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.111.0";   // filled in by the build
+  const KIT_VERSION = "1.111.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2478,6 +2478,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.111.1", d: "Dec 1", items: ["🏋️ The <b>Deluxe Trainer</b> gets the Asst. Trainer treatment: the empty bands beside DT's field now hold <b>🧢 Your men</b> (TP bars, where each man is, his gains; sort by club order, TP left or gains; click to pick him) and <b>▶ Send</b> (DT's cages, bullpen, throwing lane, catching gun, track and rest, plus the picked man's skills). <b>📊 Board</b> opens a live Skill board you can sort by any column, and the 🏭 Loss / Gain factory. Narrow screens get ☰ Men and ▶ Send tabs."] },
     { v: "1.111.0", d: "Dec 1", items: ["🏋️ Club Kit in the <b>Deluxe Trainer</b>: a small strip in DT's top bar with <b>✅ Finish training</b> (the same wrap-up, gains and lineup steps as the Asst. Trainer), <b>🌙 Background</b> (DT keeps training when you switch tabs) and a live count of time, TP spent and skill gained."] },
     { v: "1.110.4", d: "Dec 4", items: ["🔧 <b>Top menu fixed:</b> with the kit's Forums, SBSN and Clan HQ links, SmallBall's top menu got too long, so words broke onto two lines and the highlighted tab stretched tall. The menu is a little tighter now and stays on one row; on a narrow window it wraps neatly to a second row."], mob: [] },
     { v: "1.110.3", d: "Dec 4", items: ["🏪 A shorter description for the browser stores."], mob: [] },
@@ -3580,20 +3581,143 @@ const SBX_TABLET = true;
     let el = bar;
     if (!el) {
       el = document.createElement("span"); el.id = "sbx-dtbar";
-      el.innerHTML = '<button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><span class="k"></span>';
+      el.innerHTML = '<button type="button" data-dtboard aria-pressed="false" title="Club Kit: live Skill board and the Loss / Gain factory">📊 Board</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><span class="k"></span>';
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
+        if (e.target.closest("[data-dtboard]")) { DTU.board = !DTU.board; dtBoard(true); dtBar(); return; }
         if (e.target.closest("[data-dtfin]")) dtFinish();
       });
       const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest");
       if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el);
     }
+    const bb = el.querySelector("[data-dtboard]"); if (bb && bb.getAttribute("aria-pressed") !== String(DTU.board)) bb.setAttribute("aria-pressed", String(DTU.board));
     let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
     const b = el.querySelector("[data-dtbg]"); if (b.getAttribute("aria-pressed") !== String(bg)) { b.setAttribute("aria-pressed", String(bg)); b.textContent = bg ? "🌙 Background: on" : "🌙 Background"; }
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
     const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
     const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
   }
+  // 🏋️ DT rails + board (Slip, Dec 4: "make use of the dead space on the DT screen"). DT keeps its field 4:3, so a wide
+  // screen leaves a band each side: the left one picks men (TP bars, where each is, his gains since DT opened), the right
+  // one sends the picked man to DT's stations, track or rest and shows his skills. Narrow screens get them as edge tabs.
+  // 📊 Board opens a live Skill board (click a column to sort) and the 🏭 Loss / Gain factory over the field.
+  const DTU = { sort: "order", board: false, tab: "board", bs: "", bd: -1, openL: false, openR: false, toast: "", toastAt: 0 };
+  const DT_STN = [["power", "💥", "Power cage", 5], ["skill", "🎯", "Skill cage", 4], ["contY", "🤝", "Contact cage", 6], ["pen", "⚾", "Bullpen", 0], ["lane", "💪", "Throwing lane", 2], ["gun", "🧤", "Catching gun", 1], ["track", "🏃", "Track", 3], ["rest", "😴", "Rest", -1]];
+  const DT_ICON = { power: "💥", skill: "🎯", contY: "🤝", pen: "⚾", lane: "💪", gun: "🧤", track: "🏃", rest: "😴", dia: "◇", walk: "🚶", idle: "⏸" };
+  try { DTU.sort = localStorage.getItem("sbx-dt-sort") || "order"; } catch (_) {}
+  function dtMen() { try { return JSON.parse(document.documentElement.dataset.sbxDtMen || "null"); } catch (_) { return null; } }
+  function dtCmd(o) { return new Promise((res) => { const id = Math.random().toString(36).slice(2);
+    const h = (e) => { let r; try { r = JSON.parse(e.detail); } catch (_) { return; } if (!r || r.id !== id) return; document.removeEventListener("sbx-dt-reply", h); res(r); };
+    document.addEventListener("sbx-dt-reply", h); document.dispatchEvent(new CustomEvent("sbx-dt-cmd", { detail: JSON.stringify(Object.assign({ id }, o)) }));
+    setTimeout(() => { document.removeEventListener("sbx-dt-reply", h); res(null); }, 2000); }); }
+  function dtCss() {
+    if (document.getElementById("sbx-dtr-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-dtr-css";
+    st.textContent = `.sbx-dtrail{position:absolute;top:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px;font:13px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2;pointer-events:none}
+      #sbx-dtl{left:8px}#sbx-dtr{right:8px}.sbx-dtrail>*{pointer-events:auto}
+      .sbx-dtrail .body{flex:1;min-height:0;overflow:auto;background:rgba(9,18,6,.88);border:1px solid #ffffff22;border-radius:14px;padding:8px}
+      .sbx-dtrail:not(.open) .body{display:none}.sbx-dtrail.dock .tab{display:none}.sbx-dtrail:not(.dock){width:auto!important}.sbx-dtrail:not(.dock).open{width:250px!important}
+      .sbx-dtrail .tab{align-self:flex-start;min-height:34px!important;font:800 13px Inter,sans-serif!important;padding:0 12px!important;border-radius:17px!important;background:rgba(9,18,6,.9)!important}#sbx-dtr .tab{align-self:flex-end}
+      .sbx-dtrail h5{margin:0 0 6px;font:800 11px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#ffd23a;display:flex;align-items:center;gap:6px}
+      .sbx-dtrail h5 button{margin-left:auto;min-height:24px!important;font:700 11px Inter,sans-serif!important;padding:0 9px!important;border-radius:12px!important;text-transform:none;letter-spacing:0}
+      .sbx-dtrail .mrow{display:block;width:100%;text-align:left;min-height:0!important;padding:6px 8px!important;margin:0 0 4px;border-radius:10px!important;background:#ffffff0d!important;border:1px solid transparent!important;font:600 13px Inter,sans-serif!important}
+      .sbx-dtrail .mrow.act{border-color:#ffd23a!important;background:#ffd23a1f!important}.sbx-dtrail .mrow .top{display:flex;gap:6px;align-items:baseline}.sbx-dtrail .mrow .nm{font-weight:800;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+      .sbx-dtrail .mrow .wh{font-size:11px;opacity:.8;white-space:nowrap}.sbx-dtrail .bar{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:11px}.sbx-dtrail .bar q{flex:1;height:6px;border-radius:3px;background:#ffffff1f;overflow:hidden;quotes:none}.sbx-dtrail .bar q::before,.sbx-dtrail .bar q::after{content:none}
+      .sbx-dtrail .bar q i{display:block;height:100%;background:#e0a526;border-radius:3px}.sbx-dtrail .bar q i.full{background:#3fb950}.sbx-dtrail .bar q i.low{background:#d2232a}.sbx-dtrail .up{color:#5dff5d;font-weight:800}
+      .sbx-dtrail .stn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-bottom:8px}.sbx-dtrail .stn button{width:100%;min-height:0!important;padding:6px 7px!important;border-radius:10px!important;text-align:left;font:700 12px Inter,sans-serif!important;line-height:1.2}
+      .sbx-dtrail .stn button small{display:block;font-weight:500;font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbx-dtrail .stn button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}.sbx-dtrail .stn button.full small{color:#ffb4b4}
+      .sbx-dtrail .sk{display:grid;grid-template-columns:76px 1fr 34px 26px;gap:4px 6px;align-items:center;font-size:12px}.sbx-dtrail .sk q{height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}.sbx-dtrail .sk q::before,.sbx-dtrail .sk q::after{content:none}.sbx-dtrail .sk q i{display:block;height:100%;background:#4f86ff}
+      .sbx-dtrail .sk b{text-align:right}.sbx-dtrail .msg{margin-top:6px;color:#ffd23a;font-size:12px;min-height:16px}
+      #sbx-dtboard{position:absolute;inset:56px 16px 16px;z-index:20;background:#070b05;box-shadow:0 20px 60px rgba(0,0,0,.6);border:1px solid #ffffff2a;border-radius:16px;padding:12px 14px;overflow:auto;font:13px/1.35 Inter,system-ui,sans-serif;color:#e8f0e2}
+      #sbx-dtboard .tabs{display:flex;gap:6px;align-items:center;margin-bottom:10px}#sbx-dtboard .tabs button{min-height:34px!important;font:700 13px Inter,sans-serif!important}#sbx-dtboard .tabs .x{margin-left:auto}
+      #sbx-dtboard table.dtsb{border-collapse:collapse;width:100%}#sbx-dtboard .dtsb th,#sbx-dtboard .dtsb td{padding:5px 7px;text-align:center;border-bottom:1px solid #ffffff14;white-space:nowrap}
+      #sbx-dtboard .dtsb thead th{cursor:pointer;color:#ffd23a;font-size:12px;user-select:none}#sbx-dtboard .dtsb thead th.on{text-decoration:underline}#sbx-dtboard .dtsb tbody th{text-align:left}#sbx-dtboard .dtsb tr.act th{color:#ffd23a}
+      #sbx-dtboard .dtsb td sup{color:#5dff5d;font-weight:800;margin-left:2px}#sbx-dtboard .note{opacity:.7;font-size:12px;margin:6px 0 0}#sbx-dtboard .lfwrap{background:#fff;color:#111;border-radius:12px;padding:10px}`;
+    document.head.appendChild(st);
+  }
+  function dtRail(id) {
+    const stage = document.querySelector("#dt .dt-stage"); if (!stage) return null;
+    let x = document.getElementById(id);
+    if (!x) { x = document.createElement("div"); x.id = id; x.className = "sbx-dtrail"; x.innerHTML = '<button type="button" class="tab" data-dtx="tog"></button><div class="body"></div>'; x.addEventListener("click", dtRailClick); stage.appendChild(x); }
+    return x;
+  }
+  async function dtRailClick(e) {
+    const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
+    if (t.closest('[data-dtx="tog"]')) { if (rail.id === "sbx-dtl") DTU.openL = !DTU.openL; else DTU.openR = !DTU.openR; rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="sort"]')) { const o = ["order", "tp", "gain"]; DTU.sort = o[(o.indexOf(DTU.sort) + 1) % o.length]; try { localStorage.setItem("sbx-dt-sort", DTU.sort); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="board"]')) { DTU.board = true; dtBoard(true); dtBar(); return; }
+    const pk = t.closest("[data-dtpick]"); if (pk) { await dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
+    const sd = t.closest("[data-dtsend]"); if (sd) { const act = (D.men || []).find((m) => m.act); if (!act) { DTU.toast = "Pick a man first (left list)."; DTU.toastAt = Date.now(); dtRails(); return; }
+      const r = await dtCmd({ op: "send", pid: act.pid, where: sd.dataset.dtsend }); DTU.toast = r && !r.ok ? r.msg || "Couldn't send him." : ""; DTU.toastAt = Date.now(); const rr = document.getElementById("sbx-dtr"); if (rr) rr.dataset.sig = ""; dtRails(); }
+  }
+  function dtRails() {
+    const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
+    if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); return; }
+    dtCss();
+    const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
+    const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = gap >= 170, w = Math.min(340, gap);
+    for (const [x, open] of [[L, DTU.openL], [R, DTU.openR]]) { x.classList.toggle("dock", dock); x.classList.toggle("open", dock || open); if (dock) x.style.width = w + "px"; }
+    const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
+    const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men]);
+    if (L.dataset.sig !== lsig) { L.dataset.sig = lsig;
+      L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
+      L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
+        men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
+          return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + esc(m.name) + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
+            '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
+        '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Skill board · 🏭 Factory</button>';
+    }
+    const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
+    const rsig = JSON.stringify([dock, DTU.openR, act, D.men.map((m) => [m.name, m.w]), fresh]);
+    if (R.dataset.sig !== rsig) { R.dataset.sig = rsig;
+      R.querySelector(".tab").textContent = DTU.openR ? "✕ Send" : "▶ Send";
+      const who = (id) => D.men.filter((m) => m.w === id).map((m) => m.name);
+      R.querySelector(".body").innerHTML = (act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
+        '<div class="stn">' + DT_STN.map(([id, ic, nm, si]) => { const here = who(id), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+          return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "")) + '">' + ic + " " + esc(nm) + "<small>" + (here.length ? esc(here.join(", ")) : si >= 0 ? SKL[si][2] : "") + "</small></button>"; }).join("") + "</div>" +
+        (act ? "<h5>📈 " + esc(act.name) + "</h5>" + '<div class="sk">' + SKL.map(([, , nm], i) => '<span>' + esc(nm) + '</span><q><i style="width:' + Math.max(0, Math.min(100, act.s[i])) + '%"></i></q><b>' + Math.round(act.s[i]) + "</b>" + (act.g && act.g[i] ? '<span class="up">+' + act.g[i] + "</span>" : "<span></span>")).join("") +
+          '<span>TP</span><q><i style="width:' + Math.round(act.tp / fm * 100) + '%;background:#e0a526"></i></q><b>' + act.tp + "</b><span></span><span>Mood</span><q><i style=\"width:" + Math.min(100, act.mood) + '%;background:#3fb950"></i></q><b>' + act.mood + "</b><span></span></div>" : "") +
+        '<div class="msg">' + esc(fresh) + "</div>";
+    }
+  }
+  function dtBoard(force) {
+    const root = document.getElementById("dt"), D = dtMen();
+    let el = document.getElementById("sbx-dtboard");
+    if (!DTU.board || !root || !D) { if (el) el.remove(); return; }
+    dtCss();
+    const team = D.team;
+    if (!el) { el = document.createElement("div"); el.id = "sbx-dtboard"; root.appendChild(el);
+      el.addEventListener("click", (e) => {
+        const t = e.target;
+        if (t.closest("[data-dtbx]")) { DTU.board = false; dtBoard(true); dtBar(); return; }
+        const tb = t.closest("[data-dttab]"); if (tb) { DTU.tab = tb.dataset.dttab; el.dataset.sig = ""; dtBoard(true); return; }
+        const th = t.closest("[data-dtbs]"); if (th) { const k = th.dataset.dtbs; if (DTU.bs === k) DTU.bd = -DTU.bd; else { DTU.bs = k; DTU.bd = k === "name" ? 1 : -1; } el.dataset.sig = ""; dtBoard(true); return; }
+        const pk = t.closest("[data-dtpick]"); if (pk) { dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
+        const lf = t.closest("[data-lfm],[data-lfd]"); if (lf) { try { if (lf.dataset.lfm) localStorage.setItem(LF_MODE, lf.dataset.lfm); else localStorage.setItem(LF_DAYS, lf.dataset.lfd); } catch (_) {} el.dataset.sig = ""; dtBoard(true); }
+      });
+    }
+    if (DTU.tab === "fact" && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
+    const sig = JSON.stringify([DTU.tab, DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : !!PROF[team]]);
+    if (el.dataset.sig === sig && !force) return; el.dataset.sig = sig;
+    const tabs = '<div class="tabs"><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="fact" aria-pressed="' + (DTU.tab === "fact") + '">🏭 Loss / Gain factory</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
+    let body = "";
+    if (DTU.tab === "board") {
+      const sum = (a) => (a || []).reduce((x, y) => x + y, 0), top = Math.max(50, ...D.men.flatMap((m) => m.s));
+      const val = (m, k) => k === "name" ? String(m.name).toLowerCase() : k === "tp" ? m.tp : k === "gain" ? sum(m.g) : k === "where" ? m.wl : m.s[+k];
+      const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
+      const th = (k, l, ttl) => '<th data-dtbs="' + k + '"' + (DTU.bs === k ? ' class="on"' : "") + (ttl ? ' title="' + esc(ttl) + '"' : "") + ">" + l + (DTU.bs === k ? (DTU.bd > 0 ? " ▲" : " ▼") : "") + "</th>";
+      const cell = (v, g) => { const a = 0.08 + 0.82 * Math.max(0, Math.min(top, v)) / top; return '<td style="background:rgba(37,99,235,' + a.toFixed(2) + ')">' + Math.round(v) + (g ? "<sup>+" + g + "</sup>" : "") + "</td>"; };
+      body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
+        men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td>" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
+        '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened</div>';
+    } else {
+      logCss();
+      body = PROF[team] ? '<div id="sbx-recap" class="lg2 lfwrap">' + lossCard(team) + "</div>" : '<div class="note">Reading your club…</div>';
+    }
+    el.innerHTML = tabs + body;
+  }
+  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
   async function dtFinish() {
     const info = dtInfo(); if (!info || !info.team) return;
     const team = info.team;
@@ -13002,6 +13126,49 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function bgReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = BGOV.log.length - 1; i >= 0 && BGOV.log[i][0] >= t; i--) n += BGOV.log[i][1]; return n; }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
   setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
+  // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
+  // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
+  // active player) or send him to a station, the track or rest, the same way dragging him there does.
+  const DT_ST = { power: [650, 675], skill: [815, 282], contY: [775, 612], pen: [125, 512], lane: [686, 222], gun: [878, 440] }, DT_CAP = { gun: 4 };
+  function dtWhere(m) {
+    if (m.slot && m.slot.st) return [m.slot.st.id, m.slot.st.name];
+    if (m.mode === "run" || m.toTrack) return ["track", "Track"];
+    if (m.mode === "rest") return ["rest", "Rest"];
+    if (m.post) return ["dia", "Diamond"];
+    if (m.mode === "walk") return ["walk", "Walking"];
+    return ["idle", "Waiting"];
+  }
+  let dtMenSig = "";
+  setInterval(() => { try {
+    const t = dtNow(), r = document.documentElement;
+    if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
+    const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
+    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act }; });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
+    if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
+  } catch (_) {} }, 500);
+  document.addEventListener("sbx-dt-cmd", (e) => {
+    let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
+    let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
+    try {
+      const t = dtNow(), m = t && (t.men || []).find((x) => String(x.pid) === String(d.pid));
+      if (!t) {} else if (!m) out.msg = "He isn't in the Deluxe Trainer.";
+      else if (t.drag) out.msg = "Let go of whoever you're holding first.";
+      else if (d.op === "active") { t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true }; }
+      else if (d.op === "send") {
+        const w = d.where, held = t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === w);
+        if (DT_ST[w] && held.length >= (DT_CAP[w] || 1)) out.msg = held.map((o) => o.name).join(", ") + (held.length > 1 ? " are" : " is") + " there already.";
+        else {
+          if (w === "rest") t.goRest(m, null);
+          else if (w === "track") t.toTrack(m);
+          else if (DT_ST[w]) { const [x, y] = DT_ST[w]; t.leave(m); t.walkTo(m, x, y, () => { try { t.dropMan(m); } catch (_) {} }); }
+          t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true };
+        }
+      }
+    } catch (err) { out = { ok: false, msg: String((err && err.message) || err) }; }
+    document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) }));
+  });
   function dtBgTick(now) {
     const t = dtNow(); if (!t) { DTK.bgLast = 0; return false; }
     if (document.visibilityState !== "hidden" || !bgOn() || typeof t.step !== "function") { DTK.bgLast = now; DTK.bgAcc = 0; return true; }

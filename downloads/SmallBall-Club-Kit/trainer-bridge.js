@@ -404,6 +404,49 @@
   function bgReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = BGOV.log.length - 1; i >= 0 && BGOV.log[i][0] >= t; i--) n += BGOV.log[i][1]; return n; }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
   setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
+  // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
+  // since DT opened) on <html data-sbx-dt-men>, and takes 'sbx-dt-cmd' events from the Club Kit: pick a man (DT's own
+  // active player) or send him to a station, the track or rest, the same way dragging him there does.
+  const DT_ST = { power: [650, 675], skill: [815, 282], contY: [775, 612], pen: [125, 512], lane: [686, 222], gun: [878, 440] }, DT_CAP = { gun: 4 };
+  function dtWhere(m) {
+    if (m.slot && m.slot.st) return [m.slot.st.id, m.slot.st.name];
+    if (m.mode === "run" || m.toTrack) return ["track", "Track"];
+    if (m.mode === "rest") return ["rest", "Rest"];
+    if (m.post) return ["dia", "Diamond"];
+    if (m.mode === "walk") return ["walk", "Walking"];
+    return ["idle", "Waiting"];
+  }
+  let dtMenSig = "";
+  setInterval(() => { try {
+    const t = dtNow(), r = document.documentElement;
+    if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
+    const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
+    const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act }; });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
+    if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
+  } catch (_) {} }, 500);
+  document.addEventListener("sbx-dt-cmd", (e) => {
+    let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
+    let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
+    try {
+      const t = dtNow(), m = t && (t.men || []).find((x) => String(x.pid) === String(d.pid));
+      if (!t) {} else if (!m) out.msg = "He isn't in the Deluxe Trainer.";
+      else if (t.drag) out.msg = "Let go of whoever you're holding first.";
+      else if (d.op === "active") { t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true }; }
+      else if (d.op === "send") {
+        const w = d.where, held = t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === w);
+        if (DT_ST[w] && held.length >= (DT_CAP[w] || 1)) out.msg = held.map((o) => o.name).join(", ") + (held.length > 1 ? " are" : " is") + " there already.";
+        else {
+          if (w === "rest") t.goRest(m, null);
+          else if (w === "track") t.toTrack(m);
+          else if (DT_ST[w]) { const [x, y] = DT_ST[w]; t.leave(m); t.walkTo(m, x, y, () => { try { t.dropMan(m); } catch (_) {} }); }
+          t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true };
+        }
+      }
+    } catch (err) { out = { ok: false, msg: String((err && err.message) || err) }; }
+    document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) }));
+  });
   function dtBgTick(now) {
     const t = dtNow(); if (!t) { DTK.bgLast = 0; return false; }
     if (document.visibilityState !== "hidden" || !bgOn() || typeof t.step !== "function") { DTK.bgLast = now; DTK.bgAcc = 0; return true; }
