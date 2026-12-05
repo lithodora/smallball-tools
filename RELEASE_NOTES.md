@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.111.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.111.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.111.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.111.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.111.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.111.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (75) · Club Kit 1.111.3
+- 🖱️ **Send bar beside your men (Deluxe Trainer, computer):** the Send buttons are now a tall bar right next to the men list, so picking a man and sending him is a short move. (Club Kit 1.111.3)
 
 ## December 1, 2026 (74) · Club Kit 1.111.2
 - 📱 **Deluxe Trainer on phones:** DT now sits above the kit's phone header and tab bar, its top buttons are more compact, and in portrait your men are a swipeable row above the field with ▶ Send below it. (Club Kit 1.111.2)
