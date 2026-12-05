@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.116.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.116.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.116.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.116.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.116.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.116.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -37,6 +37,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (108) · Club Kit 1.116.1
+- 🎯 **All-in presets:** the TP Plan Wizard has one for every skill, so every man spends all his TP there. (Club Kit 1.116.1)
 
 ## December 1, 2026 (107) · Club Kit 1.116.0
 - 🗓 **TP Plan Wizard:** in the Deluxe Trainer, build day plans (Hitting day, Pitching day, Fix weak spots…), put them on your weekdays, and use today's plan in one tap. (Club Kit 1.116.0)
