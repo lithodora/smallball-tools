@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.111.2
+// @version      1.111.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.111.2";   // filled in by the build
+  const KIT_VERSION = "1.111.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2478,6 +2478,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.111.3", d: "Dec 1", items: ["🖱️ Deluxe Trainer on a computer: the Send buttons are now a tall bar right beside your men list (Power, Skill, Contact, Pen, Throw, Gun, Track, Rest), so picking a man and sending him is a short move. The right side keeps his skills."] },
     { v: "1.111.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones: DT now sits above the kit's phone header and tab bar (they hid DT's top bar), its top buttons are more compact, and in portrait your men are a swipeable row above the field with ▶ Send below it."] },
     { v: "1.111.1", d: "Dec 1", items: ["🏋️ The <b>Deluxe Trainer</b> gets the Asst. Trainer treatment: the empty bands beside DT's field now hold <b>🧢 Your men</b> (TP bars, where each man is, his gains; sort by club order, TP left or gains; click to pick him) and <b>▶ Send</b> (DT's cages, bullpen, throwing lane, catching gun, track and rest, plus the picked man's skills). <b>📊 Board</b> opens a live Skill board you can sort by any column, and the 🏭 Loss / Gain factory. Narrow screens get ☰ Men and ▶ Send tabs."] },
     { v: "1.111.0", d: "Dec 1", items: ["🏋️ Club Kit in the <b>Deluxe Trainer</b>: a small strip in DT's top bar with <b>✅ Finish training</b> (the same wrap-up, gains and lineup steps as the Asst. Trainer), <b>🌙 Background</b> (DT keeps training when you switch tabs) and a live count of time, TP spent and skill gained."] },
@@ -3615,7 +3616,8 @@ const SBX_TABLET = true;
     if (document.getElementById("sbx-dtr-css")) return;
     const st = document.createElement("style"); st.id = "sbx-dtr-css";
     st.textContent = `.sbx-dtrail{position:absolute;top:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px;font:13px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2;pointer-events:none}
-      #sbx-dtl{left:8px}#sbx-dtr{right:8px}.sbx-dtrail.stk{left:8px!important;right:8px!important;width:auto!important}
+      #sbx-dtl{left:8px}#sbx-dtr{right:8px}#sbx-dts .body{display:flex;flex-direction:column;gap:5px;padding:5px}#sbx-dts .body button{flex:1;min-height:0!important;padding:2px!important;border-radius:10px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10.5px Inter,sans-serif!important;line-height:1.1}
+      #sbx-dts .body button .ic{font-size:20px;line-height:1.1}#sbx-dts .body button i{font-style:normal;font-size:9.5px;opacity:.75}#sbx-dts .body button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dts .body button.full{opacity:.55}#sbx-dts .body button:hover{background:#ffffff2a!important}.sbx-dtrail.stk{left:8px!important;right:8px!important;width:auto!important}
       #sbx-dtl.stk .body{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;padding:6px}#sbx-dtl.stk .body>h5{display:none}#sbx-dtl.stk .mrow{flex:0 0 132px;margin:0;padding:5px 7px!important}#sbx-dtl.stk .mrow .wh{display:none}#sbx-dtl.stk [data-dtx=board]{flex:0 0 110px;font-size:12px!important}
       @media (max-width:640px){html.dt-open #dt .dt-top{gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
       #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
@@ -3667,6 +3669,9 @@ const SBX_TABLET = true;
       const css = stack ? (k ? "top:auto;bottom:8px;height:" + bg + "px" : "top:8px;bottom:auto;height:" + tg + "px") : "";
       if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
     }
+    const vbar = dock && gap >= 206; let V = document.getElementById("sbx-dts");
+    if (vbar) { V = dtRail("sbx-dts"); V.classList.add("dock", "open", "vbar"); L.style.width = (w - 62) + "px"; V.style.left = (8 + (w - 62) + 5) + "px"; V.style.width = "54px"; }
+    else if (V) V.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
     const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men]);
@@ -3679,13 +3684,17 @@ const SBX_TABLET = true;
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Skill board · 🏭 Factory</button>';
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
-    const rsig = JSON.stringify([dock, DTU.openR, act, D.men.map((m) => [m.name, m.w]), fresh]);
+    if (vbar) { const vsig = JSON.stringify([act && act.pid, act && act.w, D.men.map((m) => m.w)]);
+      if (V.dataset.sig !== vsig) { V.dataset.sig = vsig; const SH = { power: "Power", skill: "Skill", contY: "Contact", pen: "Pen", lane: "Throw", gun: "Gun", track: "Track", rest: "Rest" };
+        V.querySelector(".body").innerHTML = DT_STN.map(([id, ic, nm, si]) => { const here = D.men.filter((m) => m.w === id).map((m) => m.name), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+          return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "") + (here.length ? " · " + here.join(", ") : " · open")) + '"><span class="ic">' + ic + "</span>" + SH[id] + (here.length && cap < 99 ? "<i>" + here.length + "/" + cap + "</i>" : "") + "</button>"; }).join(""); } }
+    const rsig = JSON.stringify([dock, vbar, DTU.openR, act, D.men.map((m) => [m.name, m.w]), fresh]);
     if (R.dataset.sig !== rsig) { R.dataset.sig = rsig;
       R.querySelector(".tab").textContent = DTU.openR ? "✕ Send" : "▶ Send";
       const who = (id) => D.men.filter((m) => m.w === id).map((m) => m.name);
-      R.querySelector(".body").innerHTML = (act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
-        '<div class="stn">' + DT_STN.map(([id, ic, nm, si]) => { const here = who(id), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
-          return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "")) + '">' + ic + " " + esc(nm) + "<small>" + (here.length ? esc(here.join(", ")) : si >= 0 ? SKL[si][2] : "") + "</small></button>"; }).join("") + "</div>" +
+      R.querySelector(".body").innerHTML = (vbar ? "" : act ? "<h5>▶ Send " + esc(act.name) + "</h5>" : "<h5>▶ Send · pick a man</h5>") +
+        (vbar ? "" : '<div class="stn">' + DT_STN.map(([id, ic, nm, si]) => { const here = who(id), cap = id === "gun" ? 4 : id === "track" || id === "rest" ? 99 : 1, mine = act && act.w === id, full = !mine && here.length >= cap;
+          return '<button type="button" data-dtsend="' + id + '" class="' + (mine ? "here" : full ? "full" : "") + '" title="' + esc(nm + (si >= 0 ? " · trains " + SKL[si][2] : "")) + '">' + ic + " " + esc(nm) + "<small>" + (here.length ? esc(here.join(", ")) : si >= 0 ? SKL[si][2] : "") + "</small></button>"; }).join("") + "</div>") +
         (act ? "<h5>📈 " + esc(act.name) + "</h5>" + '<div class="sk">' + SKL.map(([, , nm], i) => '<span>' + esc(nm) + '</span><q><i style="width:' + Math.max(0, Math.min(100, act.s[i])) + '%"></i></q><b>' + Math.round(act.s[i]) + "</b>" + (act.g && act.g[i] ? '<span class="up">+' + act.g[i] + "</span>" : "<span></span>")).join("") +
           '<span>TP</span><q><i style="width:' + Math.round(act.tp / fm * 100) + '%;background:#e0a526"></i></q><b>' + act.tp + "</b><span></span><span>Mood</span><q><i style=\"width:" + Math.min(100, act.mood) + '%;background:#3fb950"></i></q><b>' + act.mood + "</b><span></span></div>" : "") +
         '<div class="msg">' + esc(fresh) + "</div>";
