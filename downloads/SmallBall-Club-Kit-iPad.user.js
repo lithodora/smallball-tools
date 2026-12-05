@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.111.1
+// @version      1.111.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.111.1";   // filled in by the build
+  const KIT_VERSION = "1.111.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2478,6 +2478,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.111.2", d: "Dec 1", items: ["📱 Deluxe Trainer on phones: DT now sits above the kit's phone header and tab bar (they hid DT's top bar), its top buttons are more compact, and in portrait your men are a swipeable row above the field with ▶ Send below it."] },
     { v: "1.111.1", d: "Dec 1", items: ["🏋️ The <b>Deluxe Trainer</b> gets the Asst. Trainer treatment: the empty bands beside DT's field now hold <b>🧢 Your men</b> (TP bars, where each man is, his gains; sort by club order, TP left or gains; click to pick him) and <b>▶ Send</b> (DT's cages, bullpen, throwing lane, catching gun, track and rest, plus the picked man's skills). <b>📊 Board</b> opens a live Skill board you can sort by any column, and the 🏭 Loss / Gain factory. Narrow screens get ☰ Men and ▶ Send tabs."] },
     { v: "1.111.0", d: "Dec 1", items: ["🏋️ Club Kit in the <b>Deluxe Trainer</b>: a small strip in DT's top bar with <b>✅ Finish training</b> (the same wrap-up, gains and lineup steps as the Asst. Trainer), <b>🌙 Background</b> (DT keeps training when you switch tabs) and a live count of time, TP spent and skill gained."] },
     { v: "1.110.4", d: "Dec 4", items: ["🔧 <b>Top menu fixed:</b> with the kit's Forums, SBSN and Clan HQ links, SmallBall's top menu got too long, so words broke onto two lines and the highlighted tab stretched tall. The menu is a little tighter now and stays on one row; on a narrow window it wraps neatly to a second row."], mob: [] },
@@ -3574,7 +3575,7 @@ const SBX_TABLET = true;
     const top = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top) { if (bar) bar.remove(); return; }
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
-      st.textContent = "html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
+      st.textContent = "html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
         "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}";
       document.head.appendChild(st); }
@@ -3614,7 +3615,10 @@ const SBX_TABLET = true;
     if (document.getElementById("sbx-dtr-css")) return;
     const st = document.createElement("style"); st.id = "sbx-dtr-css";
     st.textContent = `.sbx-dtrail{position:absolute;top:8px;bottom:8px;z-index:3;display:flex;flex-direction:column;gap:6px;font:13px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2;pointer-events:none}
-      #sbx-dtl{left:8px}#sbx-dtr{right:8px}.sbx-dtrail>*{pointer-events:auto}
+      #sbx-dtl{left:8px}#sbx-dtr{right:8px}.sbx-dtrail.stk{left:8px!important;right:8px!important;width:auto!important}
+      #sbx-dtl.stk .body{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;padding:6px}#sbx-dtl.stk .body>h5{display:none}#sbx-dtl.stk .mrow{flex:0 0 132px;margin:0;padding:5px 7px!important}#sbx-dtl.stk .mrow .wh{display:none}#sbx-dtl.stk [data-dtx=board]{flex:0 0 110px;font-size:12px!important}
+      @media (max-width:640px){html.dt-open #dt .dt-top{gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
+      #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
       .sbx-dtrail .body{flex:1;min-height:0;overflow:auto;background:rgba(9,18,6,.88);border:1px solid #ffffff22;border-radius:14px;padding:8px}
       .sbx-dtrail:not(.open) .body{display:none}.sbx-dtrail.dock .tab{display:none}.sbx-dtrail:not(.dock){width:auto!important}.sbx-dtrail:not(.dock).open{width:250px!important}
       .sbx-dtrail .tab{align-self:flex-start;min-height:34px!important;font:800 13px Inter,sans-serif!important;padding:0 12px!important;border-radius:17px!important;background:rgba(9,18,6,.9)!important}#sbx-dtr .tab{align-self:flex-end}
@@ -3656,7 +3660,13 @@ const SBX_TABLET = true;
     dtCss();
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
     const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = gap >= 170, w = Math.min(340, gap);
-    for (const [x, open] of [[L, DTU.openL], [R, DTU.openR]]) { x.classList.toggle("dock", dock); x.classList.toggle("open", dock || open); if (dock) x.style.width = w + "px"; }
+    const tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(sr.bottom - cr.bottom) - 12, stack = !dock && tg >= 60 && bg >= 60;
+    for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
+      x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
+      if (dock) x.style.width = w + "px";
+      const css = stack ? (k ? "top:auto;bottom:8px;height:" + bg + "px" : "top:8px;bottom:auto;height:" + tg + "px") : "";
+      if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
+    }
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
     const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men]);

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.111.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.111.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.111.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.111.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.111.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.111.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 
+
+
+## December 1, 2026 (74) · Club Kit 1.111.2
+- 📱 **Deluxe Trainer on phones:** DT now sits above the kit's phone header and tab bar, its top buttons are more compact, and in portrait your men are a swipeable row above the field with ▶ Send below it. (Club Kit 1.111.2)
 
 ## December 1, 2026 (73) · Club Kit 1.111.1
 - 🏋️ **Deluxe Trainer rails and board:** the empty bands beside DT's field now hold 🧢 Your men (TP bars, where each man is, his gains, sortable, click to pick) and ▶ Send (DT's stations, track and rest, plus the picked man's skills). 📊 Board opens a live, sortable Skill board and the 🏭 Loss / Gain factory. (Club Kit 1.111.1)
