@@ -13,7 +13,8 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const POS = ["1B", "2B", "SS", "3B", "LF", "CF", "RF", "P", "C", "B1", "B2", "B3"];
   const FIELD = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-  const posSelect = (i) => document.querySelector(`#t-lineup select[data-pos="${i}"], select[data-pos="${i}"]`);
+  let DOC = document;   // the page the builder reads and fills (the DT lineup points it at a hidden copy of the club page)
+  const posSelect = (i) => DOC.querySelector(`#t-lineup select[data-pos="${i}"], select[data-pos="${i}"]`);
   const KEY = "sbx-builder";
 
   // ---------- settings ----------
@@ -45,13 +46,13 @@
   // ---------- reading SmallBall's form ----------
   function teamId() { const m = location.hash.match(/#\/team\/(\d+)/); return m ? Number(m[1]) : null; }
   function setSel(sel, v) {
-    const set = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
+    const W = (sel.ownerDocument && sel.ownerDocument.defaultView) || window, set = Object.getOwnPropertyDescriptor((W.HTMLSelectElement || HTMLSelectElement).prototype, "value")?.set || Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value")?.set;
     if (!set) return;
     set.call(sel, v);
     sel.dispatchEvent(new Event("input", { bubbles: true }));
     sel.dispatchEvent(new Event("change", { bubbles: true }));
   }
-  const orderRows = () => [...document.querySelectorAll("#t-lineup ol.order li")];
+  const orderRows = () => [...DOC.querySelectorAll("#t-lineup ol.order li")];
   function rowName(li) {
     const c = li.cloneNode(true);
     c.querySelectorAll("span,em,button,i,small").forEach((x) => x.remove());
@@ -597,4 +598,7 @@
   document.addEventListener("change", (e) => { if (!busy && e.target && e.target.matches && e.target.matches("select[data-pos]")) { clearTimeout(t); t = setTimeout(mount, 150); } }, true);
   window.addEventListener("hashchange", () => setTimeout(mount, 300));
   setTimeout(mount, 500);
+  // 🧩 For the Deluxe Trainer's Lineup tab (kit.js): the same Optimize, settings and form-filling, on any page's form.
+  window.__sbxLB = { PRESETS, cfg, saveCfg, optimize, serverForm, statLine,
+    async applyTo(doc, target, byId) { const old = DOC; DOC = doc; try { await apply(target, { byId }); const byName = new Map([...byId.values()].map((p) => [String(p.name).trim(), { id: String(p.player_id) }])); return readForm(byName); } finally { DOC = old; } } };
 })();
