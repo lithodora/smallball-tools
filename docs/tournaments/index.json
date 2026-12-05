@@ -1,5 +1,5 @@
 {
- "updated": 1796441127296,
+ "updated": 1796441158979,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -14,6 +14,24 @@
    "signupClose": 1796604900000,
    "start": 1796605200000,
    "clubs": 5,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
+  {
+   "slug": "season-485-opening-day-live-twitch-tourn",
+   "name": "Season 485 Opening Day LIVE Twitch Tournament",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/season-485-opening-day-live-twitch-tourn/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLSdm5KQaZQL1_4dlGZhgrykE01adz93cRuD4vU2icidIyQP7zA/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "double",
+   "kinds": "BigLeague",
+   "stars": "Any club",
+   "wave": 60,
+   "signupClose": 1796442300000,
+   "start": 1796442600000,
+   "clubs": 0,
    "status": "signups",
    "finished": 0,
    "champ": null,
