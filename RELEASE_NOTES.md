@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.115.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.115.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.115.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.115.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.115.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.115.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -34,6 +34,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (99) · Club Kit 1.115.3
+- ⚾ **Deluxe Trainer lineup field:** a real ballpark behind your men, and the bench in a dugout. (Club Kit 1.115.3)
 
 ## December 1, 2026 (98) · Club Kit 1.115.2
 - 🧩 **Deluxe Trainer lineup, Lineup Builder look:** cream chips with stats and position fit, striped field, yellow Save. (Club Kit 1.115.2)
