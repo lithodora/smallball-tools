@@ -15,7 +15,31 @@
     const part = men.filter((m) => want && key(m.name) && (key(m.name).startsWith(want) || want.startsWith(key(m.name))));
     return part.length === 1 ? part[0] : null;
   }
-  function trainer() { const D = window.smallballPractice; return D && D.active && D.field ? D : null; }
+  function trainer() { const D = window.smallballPractice; return D && D.active && D.field && !D.dtPaused ? D : null; }
+  // 🏋️ Deluxe Trainer (SmallBall v0.8.22, Dec 4): window.__sbDt while open (<html class="dt-open">, root #dt). The bridge
+  // notes each man's TP and skills when DT opens and publishes the club, the start and that base on <html data-sbx-dt>,
+  // plus a running total on data-sbx-dt-sum, so the Club Kit's ✅ Finish training can wrap up a DT session.
+  const DTK = { team: 0, at: 0, base: null, sumAt: 0, log: [] };
+  const DT_SK = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
+  function dtNow() { const t = window.__sbDt; return t && t.srv && t.teamId && document.documentElement.classList.contains("dt-open") ? t : null; }
+  setInterval(() => { try {
+    const t = dtNow(), r = document.documentElement;
+    if (!t) { if (r.dataset.sbxDt) { delete r.dataset.sbxDt; delete r.dataset.sbxDtSum; } DTK.team = 0; DTK.base = null; return; }
+    if (!t.__sbxRep && typeof t.rep === "function") { const rp = t.rep; t.rep = function (...a) { DTK.log.push(performance.now()); if (DTK.log.length > 2000) DTK.log.splice(0, 1000); return rp.apply(this, a); }; t.__sbxRep = true; }
+    const men = (t.men || []).filter((m) => m && m.pid != null);
+    if (DTK.team !== t.teamId || !DTK.base) {
+      const base = {}; let ok = 0;
+      for (const m of men) { const c = t.srv.card(m.pid); if (!c) continue; ok++; base[m.pid] = { tp: Math.round(+t.srv.fitLeft(m.pid) || 0), s: DT_SK.map((k) => Math.round(+c[k] || 0)) }; }
+      if (!ok) return;
+      DTK.team = t.teamId; DTK.at = Date.now(); DTK.base = base;
+      r.dataset.sbxDt = JSON.stringify({ team: DTK.team, at: DTK.at, base });
+    }
+    let spent = 0, gained = 0;
+    for (const [pid, b] of Object.entries(DTK.base)) { const c = t.srv.card(Number(pid)) || t.srv.card(pid); if (!c) continue;
+      spent += Math.max(0, b.tp - Math.round(+t.srv.fitLeft(Number(pid)) || 0)); DT_SK.forEach((k, i) => { gained += Math.max(0, Math.round(+c[k] || 0) - b.s[i]); }); }
+    const v = JSON.stringify({ team: DTK.team, spent, gained, min: Math.round((Date.now() - DTK.at) / 60000), bg: Math.round((DTK.bgMs || 0) / 60000) });
+    if (r.dataset.sbxDtSum !== v) r.dataset.sbxDtSum = v;
+  } catch (_) {} }, 1000);
   setInterval(() => { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }, 250);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
   // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
@@ -380,9 +404,20 @@
   function bgReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = BGOV.log.length - 1; i >= 0 && BGOV.log[i][0] >= t; i--) n += BGOV.log[i][1]; return n; }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
   setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
+  function dtBgTick(now) {
+    const t = dtNow(); if (!t) { DTK.bgLast = 0; return false; }
+    if (document.visibilityState !== "hidden" || !bgOn() || typeof t.step !== "function") { DTK.bgLast = now; DTK.bgAcc = 0; return true; }
+    DTK.bgAcc = Math.min((DTK.bgAcc || 0) + Math.max(0, now - (DTK.bgLast || now)), BG_MAX); DTK.bgLast = now;
+    const reps = (ms) => { const c = performance.now() - ms; let n = 0; for (let i = DTK.log.length - 1; i >= 0 && DTK.log[i] >= c; i--) n++; return n; };
+    const had = Object.prototype.hasOwnProperty.call(t, "sound"); t.sound = () => {};
+    try { let n = 0; while (DTK.bgAcc >= 1000 / 60 && n < 4000) { if (reps(1000) >= 8 || reps(30000) >= 170) break; t.step(1 / 60); DTK.bgAcc -= 1000 / 60; DTK.bgMs = (DTK.bgMs || 0) + 1000 / 60; n++; } }
+    catch (_) {} finally { if (!had) delete t.sound; }
+    return true;
+  }
   function bgTick() {
     const now = performance.now(), D = window.smallballPractice;
-    const ready = bgOn() && !(typeof OT !== "undefined" && OT.paused) && D && D.active && D.link && D.field && typeof D.step === "function";
+    if (dtBgTick(now)) return;
+    const ready = bgOn() && !(typeof OT !== "undefined" && OT.paused) && D && D.active && !D.dtPaused && D.link && D.field && typeof D.step === "function";
     if (document.visibilityState !== "hidden" && ready && BG.owed >= BG_STEP) {   // making up the time the page was frozen
       bgGovHook(D);
       const f = D.field, hooks = f.hooks || {}, snd = hooks.sound;

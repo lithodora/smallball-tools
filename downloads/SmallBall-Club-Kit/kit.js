@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.110.4";   // filled in by the build
+  const KIT_VERSION = "1.111.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2360,6 +2360,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.111.0", d: "Dec 1", items: ["🏋️ Club Kit in the <b>Deluxe Trainer</b>: a small strip in DT's top bar with <b>✅ Finish training</b> (the same wrap-up, gains and lineup steps as the Asst. Trainer), <b>🌙 Background</b> (DT keeps training when you switch tabs) and a live count of time, TP spent and skill gained."] },
     { v: "1.110.4", d: "Dec 4", items: ["🔧 <b>Top menu fixed:</b> with the kit's Forums, SBSN and Clan HQ links, SmallBall's top menu got too long, so words broke onto two lines and the highlighted tab stretched tall. The menu is a little tighter now and stays on one row; on a narrow window it wraps neatly to a second row."], mob: [] },
     { v: "1.110.3", d: "Dec 4", items: ["🏪 A shorter description for the browser stores."], mob: [] },
     { v: "1.110.2", d: "Dec 4", items: ["🖼 Sharing a club logo now asks you to confirm it's one you made or have permission to use (no real teams' or brands' logos). Tap 📤 Share once to see the rule, tap again to share."] },
@@ -3446,6 +3447,44 @@
     }).catch(() => {});
   }
   // ✅ Finish training: a wrap-up of the session (what you spent, what grew, who's next), then your lineup.
+  // 🏋️ Club Kit inside SmallBall's Deluxe Trainer (Slip, Dec 4): DT runs full screen over everything, so the kit puts a small
+  // strip in DT's own top bar: ✅ Finish training (the same wrap-up + lineup steps), 🌙 Background, and the session so far.
+  // The kit's own trainer boards and rails step aside while DT is open (they'd sit under it anyway).
+  function dtInfo() { try { return JSON.parse(document.documentElement.dataset.sbxDt || "null"); } catch (_) { return null; } }
+  function dtBar() {
+    const top = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
+    if (!top) { if (bar) bar.remove(); return; }
+    if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
+      st.textContent = "html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
+        "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
+        "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}";
+      document.head.appendChild(st); }
+    let el = bar;
+    if (!el) {
+      el = document.createElement("span"); el.id = "sbx-dtbar";
+      el.innerHTML = '<button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><span class="k"></span>';
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
+        if (e.target.closest("[data-dtfin]")) dtFinish();
+      });
+      const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest");
+      if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el);
+    }
+    let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
+    const b = el.querySelector("[data-dtbg]"); if (b.getAttribute("aria-pressed") !== String(bg)) { b.setAttribute("aria-pressed", String(bg)); b.textContent = bg ? "🌙 Background: on" : "🌙 Background"; }
+    let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
+    const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
+    const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
+  }
+  async function dtFinish() {
+    const info = dtInfo(); if (!info || !info.team) return;
+    const team = info.team;
+    try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+    // the session: from when you opened the trainer for this club (if you did), else from when DT opened
+    if (!AT.sess || String(AT.sess.team) !== String(team)) AT.sess = { team, at: info.at, base: info.base };
+    atWrapUp(AT.sess.team);
+  }
+  setInterval(() => { try { if (document.documentElement.classList.contains("dt-open") || document.getElementById("sbx-dtbar")) dtBar(); } catch (_) {} }, 700);
   async function atWrapUp(team) {
     const ov = sbxModal("✅ Training wrap-up", '<div class="muted">Reading your club…</div>', true);
     let d; try { d = await profileOf(team, 0); } catch (_) { d = PROF[team] && PROF[team].data; }
