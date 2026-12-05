@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.113.5
+// @version      1.114.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.113.5";   // filled in by the build
+  const KIT_VERSION = "1.114.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2522,6 +2522,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.0", d: "Dec 1", items: ["📈📉 Deluxe Trainer: new Gains and Losses boards that read like a scout's report: big numbers up top (skill gained, TP spent, skill per 100 TP, MVP; or skill lost, leak per day, the week ahead), plain-words tips (best value, under expected, cheapest skill to grow, idle TP, biggest leak, who needs a ⚾ to stop it), then man-by-man and skill-by-skill bars. This session, 24 h, 3 days or 7 days. Phones get 📊 Skill board · 📈 Gains · 📉 Losses as big tabs across the top, plus 🔍 Size back in DT. ⏩ Speed for DT too (Rational to Insane)."] },
     { v: "1.113.5", d: "Dec 5", items: ["🔭 PL Scout moved to the Games page, right under the ProLeague button, in SmallBall's own look: your next fixtures with each opponent's stars, record, rank and last-10 form. Tap Scout ▾ for the full report: ballpark, this season, last season, you vs them, stat trends, last 10 games and their lineup in batting order with the pitcher.", "🧢 Scouting reports now show the real batting order."], mob: [] },
     { v: "1.113.4", d: "Dec 1", items: ["🤖 AutoTrain one man at a time in the Deluxe Trainer: set his baseballs, press 💾 Save & AutoTrain him, and he trains on his own while you set up the next man. 🤖 marks who is on it; 🤖 Auto him / Stop him on his skill card; ▶ AutoTrain everyone is still there."] },
     { v: "1.113.3", d: "Dec 1", items: ["🏋️ Train goes straight to the Deluxe Trainer for clubs that have it, and closing DT takes you back to the club page (not the Standard trainer). New in DT: 🎟 Tickets (see what you have) and 🧢 Standard trainer (to use or gift tickets). On a computer the picked man's skills now sit top right with the same ⚾ baseball panel as phones. Switch: Train opens DT, at the bottom of the men list."] },
@@ -3630,17 +3631,19 @@ const SBX_MOBILE = true;
     const top = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top) { if (bar) bar.remove(); return; }
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
-      st.textContent = "html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
+      st.textContent = "#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
         "#sbx-dtbar button[data-dtfin]{background:#16a34a!important;color:#fff!important;border-color:#16a34a!important}#sbx-dtbar button[data-dtbg][aria-pressed=true]{background:#1e3a8a!important;color:#fff!important}";
       document.head.appendChild(st); }
     let el = bar;
     if (!el) {
       el = document.createElement("span"); el.id = "sbx-dtbar";
-      el.innerHTML = '<button type="button" data-dtboard aria-pressed="false" title="Club Kit: live Skill board and the Loss / Gain factory">📊 Board</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
+      el.innerHTML = '<button type="button" data-dtboard="board" class="dtwide" aria-pressed="false" title="Club Kit: every man\'s skills, live (click a column to sort)">📊 Skill board</button><button type="button" data-dtboard="gain" class="dtwide" aria-pressed="false" title="Club Kit: what your TP bought, man by man">📈 Gains</button><button type="button" data-dtboard="loss" class="dtwide" aria-pressed="false" title="Club Kit: where skill is leaking">📉 Losses</button><button type="button" data-dtzoom class="dtnar" title="Make the trainer fit your screen">🔍</button><button type="button" data-dtspeed aria-pressed="false" title="⏩ DT speed: tap for the next speed. Faster only uses your TP sooner; it doesn\'t buy more.">⏩ 1×</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
-        if (e.target.closest("[data-dtboard]")) { DTU.board = !DTU.board; dtBoard(true); dtBar(); return; }
+        const bk = e.target.closest("[data-dtboard]"); if (bk) { dtTab(bk.dataset.dtboard); return; }
+        if (e.target.closest("[data-dtzoom]")) { try { zPop(); } catch (_) {} return; }
+        if (e.target.closest("[data-dtspeed]")) { const D0 = dtMen(); dtCmd({ op: "speed", lv: (((D0 && D0.sp) || 0) + 1) % DT_SPL.length }).then(() => setTimeout(dtBar, 600)); return; }
         if (e.target.closest("[data-dtfin]")) dtFinish();
         if (e.target.closest("[data-dttix]")) dtTickets();
         if (e.target.closest("[data-dtst]")) dtToST();
@@ -3648,12 +3651,15 @@ const SBX_MOBILE = true;
       const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest");
       if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el);
     }
-    const bb = el.querySelector("[data-dtboard]"); if (bb && bb.getAttribute("aria-pressed") !== String(DTU.board)) bb.setAttribute("aria-pressed", String(DTU.board));
+    el.querySelectorAll("[data-dtboard]").forEach((bb) => { const p = String(DTU.board && (DTU.tab === bb.dataset.dtboard || (bb.dataset.dtboard === "loss" && DTU.tab === "fact"))); if (bb.getAttribute("aria-pressed") !== p) bb.setAttribute("aria-pressed", p); });
+    const zb = el.querySelector("[data-dtzoom]"); if (zb) zb.hidden = !(MOBILE && on("trnzoom"));
+    { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" : "");
+      if (sb) { if (sb.textContent !== st) sb.textContent = st; const p = String(!!lv); if (sb.getAttribute("aria-pressed") !== p) sb.setAttribute("aria-pressed", p); } }
     let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
     const nar = innerWidth <= 640, b = el.querySelector("[data-dtbg]"), bt = nar ? "🌙" : bg ? "🌙 Background: on" : "🌙 Background";
     if (b.getAttribute("aria-pressed") !== String(bg)) b.setAttribute("aria-pressed", String(bg)); if (b.textContent !== bt) b.textContent = bt;
     const fb = el.querySelector("[data-dtfin]"), ft = nar ? "✅ Finish" : "✅ Finish training"; if (fb.textContent !== ft) fb.textContent = ft;
-    const ob = el.querySelector("[data-dtboard]"), ot = nar ? "📊" : "📊 Board"; if (ob && ob.textContent !== ot) ob.textContent = ot;
+    
     let sm = null; try { sm = JSON.parse(document.documentElement.dataset.sbxDtSum || "null"); } catch (_) {}
     const t = sm ? "⏱ " + sm.min + "m · " + sm.spent + " TP · +" + sm.gained + " skill" + (sm.bg ? " · 🌙 " + sm.bg + "m away" : "") : "";
     const k = el.querySelector(".k"); if (k.textContent !== t) k.textContent = t;
@@ -3724,10 +3730,10 @@ const SBX_MOBILE = true;
       #sbx-dtl{left:8px}#sbx-dtr{right:8px}#sbx-dts .body{display:flex;flex-direction:column;gap:5px;padding:5px}#sbx-dts .body button{flex:1;min-height:0!important;padding:2px!important;border-radius:10px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10.5px Inter,sans-serif!important;line-height:1.1}
       #sbx-dts .body button .ic{font-size:20px;line-height:1.1}#sbx-dts .body button i{font-style:normal;font-size:9.5px;opacity:.75}#sbx-dts .body button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dts .body button.full{opacity:.55}#sbx-dts .body button:hover{background:#ffffff2a!important}.sbx-dtrail.stk{left:8px!important;right:8px!important;width:auto!important}
       #sbx-dtl.stk .body{display:flex;gap:5px;overflow-x:auto;overflow-y:hidden;align-items:flex-start;padding:6px}#sbx-dtl.stk .body>h5{display:none}#sbx-dtl.stk .mrow{flex:0 0 156px;margin:0;padding:8px 10px!important;font-size:15.5px!important}#sbx-dtl.stk .mrow .bar{font-size:13px;margin-top:7px}#sbx-dtl.stk .mrow .bar q{height:9px;border-radius:5px}#sbx-dtl.stk .mrow .wh{display:none}#sbx-dtl.stk [data-dtx=board]{flex:0 0 110px;font-size:12px!important}
-      @media (max-width:640px){html.dt-open #dt #dt-auto,html.dt-open #dt #dt-clip,html.dt-open #dt #dt-pos,html.dt-open #dt #dt-rest,html.dt-open #dt #dt-names,html.dt-open #dt #dt-fs,html.dt-open #dt .dt-srv,html.dt-open #dt .dt-top>b{display:none!important}html.dt-open #dt .dt-top{flex-wrap:nowrap!important;gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt #dt-club{max-width:28vw!important;width:28vw!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{padding:0 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k,html.dt-open #sbx-dtbar .dtwide{display:none}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
+      @media (max-width:640px){html.dt-open #dt #dt-auto,html.dt-open #dt #dt-clip,html.dt-open #dt #dt-pos,html.dt-open #dt #dt-rest,html.dt-open #dt #dt-names,html.dt-open #dt #dt-fs,html.dt-open #dt .dt-srv,html.dt-open #dt .dt-top>b{display:none!important}html.dt-open #dt .dt-top{flex-wrap:nowrap!important;gap:4px 6px!important;padding:4px 8px!important}html.dt-open #dt #dt-club{max-width:22vw!important;width:22vw!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{padding:0 8px!important}html.dt-open #dt .dt-top button,html.dt-open #dt .dt-top select{min-height:30px!important;font-size:12px!important;padding:0 9px!important}html.dt-open #dt .dt-top b{font-size:16px!important}html.dt-open #dt .dt-alpha,html.dt-open #sbx-dtbar .k,html.dt-open #sbx-dtbar .dtwide{display:none}html.dt-open #sbx-dtbar .dtnar:not([hidden]){display:inline-flex!important}html.dt-open #dt #dt-close{font-size:0!important;min-width:34px}html.dt-open #dt #dt-close::after{content:'✕';font-size:15px}html.dt-open #sbx-dtbar{margin-left:0;padding-left:0;border:0}}
       #sbx-dtr.stk .stn{grid-template-columns:repeat(4,minmax(0,1fr))}#sbx-dtr.stk .body{padding:4px;overflow:hidden}#sbx-dtr.stk .stn8{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
       #sbx-dtr.stk .stn8 button{min-height:58px!important;padding:2px!important;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 10px Inter,sans-serif!important;line-height:1.1}#sbx-dtr.stk .stn8 .ic{font-size:21px}#sbx-dtr.stk .stn8 button.here{background:#1d4fbf!important;border-color:#1d4fbf!important}#sbx-dtr.stk .stn8 button.full{opacity:.45}#sbx-dtr.stk .msg{margin:2px 0 0;font-size:11px}
-      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtk .tab{display:none}#sbx-dtk .body{display:flex;flex-direction:column;gap:5px;padding:7px 8px;overflow:hidden}#sbx-dtk .kh{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}#sbx-dtk .kh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtk .kh .wl{opacity:.8}#sbx-dtk .kh q{flex:1;min-width:40px;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kh q::before,#sbx-dtk .kh q::after{content:none}#sbx-dtk .kh q i{display:block;height:100%;background:#e0a526}#sbx-dtk .kg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kt{min-height:0!important;padding:3px 1px!important;border-radius:10px!important;background:#ffffff0f!important;border:1px solid #ffffff1c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9.5px Inter,sans-serif!important;color:#e8f0e2!important;line-height:1.05}#sbx-dtk .kt{position:relative;overflow:hidden;justify-content:flex-end!important;padding-bottom:4px!important}#sbx-dtk .kt>*{position:relative}#sbx-dtk .kt .gb{position:absolute;left:0;right:0;bottom:0;border-top:3px solid;opacity:.9}#sbx-dtk .kt b{font:900 var(--kf,24px)/1 Inter,sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000}#sbx-dtk .kt small{text-shadow:0 1px 2px #000}#sbx-dtk .kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kb button{min-height:30px!important;padding:0!important;border-radius:15px!important;font:800 13px Inter,sans-serif!important;background:#ffffff12!important;border:1px solid #ffffff26!important;color:#fff!important}#sbx-dtk .kb button.z{opacity:.45}#sbx-dtk .kh button{min-height:26px!important;padding:0 9px!important;border-radius:13px!important;font:800 11.5px Inter,sans-serif!important;flex:none}#sbx-dtk .kh button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh .bt{color:#ffd23a;font-weight:800}#sbx-dtk.dock:not(.stk) .body{overflow:auto}#sbx-dtk .kr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px}#sbx-dtk .kq{display:grid!important;grid-template-columns:62px minmax(0,1fr) 30px 22px;align-items:center;gap:5px;min-height:32px!important;padding:2px 6px!important;border-radius:9px!important;background:#ffffff0d!important;border:1px solid transparent!important;font:700 11.5px Inter,sans-serif!important;color:#e8f0e2!important;text-align:left}#sbx-dtk .kq q{height:9px;border-radius:5px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kq q::before,#sbx-dtk .kq q::after{content:none}#sbx-dtk .kq q i{display:block;height:100%;border-radius:5px}#sbx-dtk .kq b{font:900 19px/1 Inter,sans-serif;text-align:right;text-shadow:0 1px 0 #000}#sbx-dtk .kq .up{font-size:10.5px}#sbx-dtk .kq.on{border-color:#ffd23a!important;background:#ffd23a1f!important}#sbx-dtk .kq:hover{background:#ffffff1c!important}#sbx-dtk .kbn{min-height:32px!important;padding:0!important;border-radius:16px!important;font:800 12.5px Inter,sans-serif!important}#sbx-dtk .kbn.z{opacity:.45}#sbx-dtk .kf{display:flex;gap:6px;align-items:center}#sbx-dtk .kf .bt{color:#ffd23a;font-weight:800;white-space:nowrap;font-size:12px}#sbx-dtk .kf button{flex:1;white-space:nowrap;min-height:28px!important;font:800 11.5px Inter,sans-serif!important;padding:0 6px!important;border-radius:14px!important}#sbx-dtk .kf button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtbp{position:absolute;inset:0;z-index:25;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:8px;font:14px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtbp .bx{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#0b1208;border:1px solid #ffd23a66;border-radius:16px;padding:10px 12px;box-shadow:0 18px 50px #000c}#sbx-dtbp .hd{display:flex;align-items:center;gap:8px}#sbx-dtbp .hd b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-dtbp .bt{color:#ffd23a;font-weight:800}#sbx-dtbp .sub{font-size:11.5px;opacity:.65;margin:3px 0 6px}#sbx-dtbp button{min-height:40px!important;border-radius:12px!important;font:800 15px Inter,sans-serif!important;padding:0 12px!important}#sbx-dtbp .dn{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}#sbx-dtbp .r{display:grid;grid-template-columns:86px 42px minmax(0,1fr) 42px 24px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff12}#sbx-dtbp .r .nm{font-weight:700;font-size:13px;white-space:nowrap}#sbx-dtbp .r button{padding:0!important;font-size:22px!important}#sbx-dtbp .r .n{font-size:18px;color:#ffd23a;text-align:right}#sbx-dtbp input[type=range]{width:100%;height:34px;margin:0;accent-color:#ffd23a}#sbx-dtbp .ft{display:flex;gap:6px;margin-top:8px}#sbx-dtk .kf{flex-wrap:wrap}#sbx-dtk .kf button{min-width:64px}#sbx-dtbp [data-bpx=save]{flex:1.6!important;background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}#sbx-dtbp .ft button{flex:1;font-size:13px!important;padding:0 6px!important}#sbx-dtbp .ft button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh b{flex:1 1 auto;min-width:4em}#sbx-dtk .kh .wl{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}@media (max-width:430px){#sbx-dtk .kh q{display:none}}#sbx-dtk .kt small{font-size:9px;opacity:.75;font-weight:700}#sbx-dtk .kt .up{font-size:10px}#sbx-dtk .kt.on{border-color:#ffd23a!important;background:#ffd23a24!important;box-shadow:0 0 0 1px #ffd23a inset}#sbx-dtk .hint{font-size:10.5px;opacity:.6;text-align:center}#sbx-dtr.stk .body{display:flex;flex-direction:column}#sbx-dtr.stk .stn8{flex:1;min-height:0}#sbx-dtr.stk .stn8 button{font-size:11px!important}#sbx-dtr.stk .stn8 .ic{font-size:24px}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
+      #sbx-dtl.stk .body{background:transparent!important;border:0!important;padding:4px 0!important}#sbx-dtft{position:absolute;top:6px;left:8px;right:8px;z-index:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#sbx-dtft button{min-height:38px!important;border-radius:12px!important;font:800 13.5px Inter,sans-serif!important;padding:0 4px!important;background:#16300c!important;border:1px solid #ffd23a88!important;color:#ffe9a3!important}#sbx-dtft button[aria-pressed=true]{background:#ffd23a!important;color:#111!important}#sbx-dtboard.ftop .tabs [data-dttab=board],#sbx-dtboard.ftop .tabs [data-dttab=gain],#sbx-dtboard.ftop .tabs [data-dttab=loss]{display:none}#sbx-dtk .tab{display:none}#sbx-dtk .body{display:flex;flex-direction:column;gap:5px;padding:7px 8px;overflow:hidden}#sbx-dtk .kh{display:flex;align-items:center;gap:8px;font-size:12px;white-space:nowrap}#sbx-dtk .kh b{font-size:15px;overflow:hidden;text-overflow:ellipsis;min-width:0}#sbx-dtk .kh .wl{opacity:.8}#sbx-dtk .kh q{flex:1;min-width:40px;height:7px;border-radius:4px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kh q::before,#sbx-dtk .kh q::after{content:none}#sbx-dtk .kh q i{display:block;height:100%;background:#e0a526}#sbx-dtk .kg{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kt{min-height:0!important;padding:3px 1px!important;border-radius:10px!important;background:#ffffff0f!important;border:1px solid #ffffff1c!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:700 9.5px Inter,sans-serif!important;color:#e8f0e2!important;line-height:1.05}#sbx-dtk .kt{position:relative;overflow:hidden;justify-content:flex-end!important;padding-bottom:4px!important}#sbx-dtk .kt>*{position:relative}#sbx-dtk .kt .gb{position:absolute;left:0;right:0;bottom:0;border-top:3px solid;opacity:.9}#sbx-dtk .kt b{font:900 var(--kf,24px)/1 Inter,sans-serif;text-shadow:0 2px 0 #000,0 0 10px #000}#sbx-dtk .kt small{text-shadow:0 1px 2px #000}#sbx-dtk .kb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}#sbx-dtk .kb button{min-height:30px!important;padding:0!important;border-radius:15px!important;font:800 13px Inter,sans-serif!important;background:#ffffff12!important;border:1px solid #ffffff26!important;color:#fff!important}#sbx-dtk .kb button.z{opacity:.45}#sbx-dtk .kh button{min-height:26px!important;padding:0 9px!important;border-radius:13px!important;font:800 11.5px Inter,sans-serif!important;flex:none}#sbx-dtk .kh button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh .bt{color:#ffd23a;font-weight:800}#sbx-dtk.dock:not(.stk) .body{overflow:auto}#sbx-dtk .kr{display:grid;grid-template-columns:minmax(0,1fr) 46px;gap:4px}#sbx-dtk .kq{display:grid!important;grid-template-columns:62px minmax(0,1fr) 30px 22px;align-items:center;gap:5px;min-height:32px!important;padding:2px 6px!important;border-radius:9px!important;background:#ffffff0d!important;border:1px solid transparent!important;font:700 11.5px Inter,sans-serif!important;color:#e8f0e2!important;text-align:left}#sbx-dtk .kq q{height:9px;border-radius:5px;background:#ffffff1f;overflow:hidden;quotes:none}#sbx-dtk .kq q::before,#sbx-dtk .kq q::after{content:none}#sbx-dtk .kq q i{display:block;height:100%;border-radius:5px}#sbx-dtk .kq b{font:900 19px/1 Inter,sans-serif;text-align:right;text-shadow:0 1px 0 #000}#sbx-dtk .kq .up{font-size:10.5px}#sbx-dtk .kq.on{border-color:#ffd23a!important;background:#ffd23a1f!important}#sbx-dtk .kq:hover{background:#ffffff1c!important}#sbx-dtk .kbn{min-height:32px!important;padding:0!important;border-radius:16px!important;font:800 12.5px Inter,sans-serif!important}#sbx-dtk .kbn.z{opacity:.45}#sbx-dtk .kf{display:flex;gap:6px;align-items:center}#sbx-dtk .kf .bt{color:#ffd23a;font-weight:800;white-space:nowrap;font-size:12px}#sbx-dtk .kf button{flex:1;white-space:nowrap;min-height:28px!important;font:800 11.5px Inter,sans-serif!important;padding:0 6px!important;border-radius:14px!important}#sbx-dtk .kf button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtbp{position:absolute;inset:0;z-index:25;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:8px;font:14px/1.3 Inter,system-ui,sans-serif;color:#e8f0e2}#sbx-dtbp .bx{width:100%;max-width:460px;max-height:100%;overflow:auto;background:#0b1208;border:1px solid #ffd23a66;border-radius:16px;padding:10px 12px;box-shadow:0 18px 50px #000c}#sbx-dtbp .hd{display:flex;align-items:center;gap:8px}#sbx-dtbp .hd b{font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-dtbp .bt{color:#ffd23a;font-weight:800}#sbx-dtbp .sub{font-size:11.5px;opacity:.65;margin:3px 0 6px}#sbx-dtbp button{min-height:40px!important;border-radius:12px!important;font:800 15px Inter,sans-serif!important;padding:0 12px!important}#sbx-dtbp .dn{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}#sbx-dtbp .r{display:grid;grid-template-columns:86px 42px minmax(0,1fr) 42px 24px;gap:6px;align-items:center;padding:3px 0;border-bottom:1px solid #ffffff12}#sbx-dtbp .r .nm{font-weight:700;font-size:13px;white-space:nowrap}#sbx-dtbp .r button{padding:0!important;font-size:22px!important}#sbx-dtbp .r .n{font-size:18px;color:#ffd23a;text-align:right}#sbx-dtbp input[type=range]{width:100%;height:34px;margin:0;accent-color:#ffd23a}#sbx-dtbp .ft{display:flex;gap:6px;margin-top:8px}#sbx-dtk .kf{flex-wrap:wrap}#sbx-dtk .kf button{min-width:64px}#sbx-dtbp [data-bpx=save]{flex:1.6!important;background:#1f9d55!important;border-color:#1f9d55!important;color:#fff!important}#sbx-dtbp .ft button{flex:1;font-size:13px!important;padding:0 6px!important}#sbx-dtbp .ft button.on{background:#1f9d55!important;border-color:#1f9d55!important}#sbx-dtk .kh b{flex:1 1 auto;min-width:4em}#sbx-dtk .kh .wl{max-width:6.5em;overflow:hidden;text-overflow:ellipsis}@media (max-width:430px){#sbx-dtk .kh q{display:none}}#sbx-dtk .kt small{font-size:9px;opacity:.75;font-weight:700}#sbx-dtk .kt .up{font-size:10px}#sbx-dtk .kt.on{border-color:#ffd23a!important;background:#ffd23a24!important;box-shadow:0 0 0 1px #ffd23a inset}#sbx-dtk .hint{font-size:10.5px;opacity:.6;text-align:center}#sbx-dtr.stk .body{display:flex;flex-direction:column}#sbx-dtr.stk .stn8{flex:1;min-height:0}#sbx-dtr.stk .stn8 button{font-size:11px!important}#sbx-dtr.stk .stn8 .ic{font-size:24px}#sbx-dtr.stk .sk{grid-template-columns:repeat(2,70px 1fr 30px 24px)}.sbx-dtrail>*{pointer-events:auto}
       .sbx-dtrail .body{flex:1;min-height:0;overflow:auto;background:rgba(9,18,6,.88);border:1px solid #ffffff22;border-radius:14px;padding:8px}
       .sbx-dtrail:not(.open) .body{display:none}.sbx-dtrail.dock .tab{display:none}.sbx-dtrail:not(.dock){width:auto!important}.sbx-dtrail:not(.dock).open{width:250px!important}
       .sbx-dtrail .tab{align-self:flex-start;min-height:34px!important;font:800 13px Inter,sans-serif!important;padding:0 12px!important;border-radius:17px!important;background:rgba(9,18,6,.9)!important}#sbx-dtr .tab{align-self:flex-end}
@@ -3815,9 +3821,12 @@ const SBX_MOBILE = true;
       '<div class="kf"><span class="bt">⚾ ' + dtBalls(act.sched) + '/10</span><button type="button" data-dtx="bclr" title="Clear his baseballs">↺ Clear</button><button type="button" data-dtx="auto1" class="' + (act.au ? "on" : "") + '" title="AutoTrain just him while you set up the others">' + (act.au ? "🤖 Stop him" : "🤖 Auto him") + '</button><button type="button" data-dtx="auto" class="' + (D.auto && D.men.every((m) => m.au || !dtBalls(m.sched)) ? "on" : "") + '" title="DT\'s own AutoTrain for everyone with baseballs">' + (D.auto ? "⏹ All" : "▶ All") + "</button></div>" +
       (fresh ? '<div class="hint" style="color:#ffd23a;opacity:1">' + esc(fresh) + "</div>" : "");
   }
+  const DT_SPL = [[1, "Rational"], [1.5, "Silent film comedy"], [2, "Businessman"], [3, "Star Trek"], [5, "Insane"]];
+  function dtTab(k) { if (DTU.board && (DTU.tab === k || (k === "loss" && DTU.tab === "fact"))) DTU.board = false; else { DTU.board = true; DTU.tab = k; } const B = document.getElementById("sbx-dtboard"); if (B) B.dataset.sig = ""; dtBoard(true); dtBar(); dtFtMark(); }
+  function dtFtMark() { const F = document.getElementById("sbx-dtft"); if (F) F.querySelectorAll("[data-dtft]").forEach((b) => { const p = String(DTU.board && (DTU.tab === b.dataset.dtft || (b.dataset.dtft === "loss" && DTU.tab === "fact"))); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }); }
   function dtRails() {
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
-    if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); return; }
+    if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); return; }
     dtCss();
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
     const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = gap >= 170, w = Math.min(340, gap);
@@ -3825,7 +3834,10 @@ const SBX_MOBILE = true;
     // Phone portrait (Slip, Dec 5: lots of black space top and bottom): look at the top, thumbs at the bottom. When the bottom band
     // has room, the Send row and the men row both sit under the field and the top band becomes a big skill card for the picked man.
     const menBot = stack && bg >= 150, sendH = menBot ? Math.max(56, Math.min(104, bg - 96)) : Math.min(bg, 84), cTop = Math.round(cr.top - sr.top), cBot = Math.round(cr.bottom - sr.top);
-    const kH = stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6) : 0, kHd = dock ? Math.min(330, Math.max(200, Math.round((sr.height - 16) * 0.5))) : 0;
+    let F = document.getElementById("sbx-dtft");
+    if (stack) { if (!F) { F = document.createElement("div"); F.id = "sbx-dtft"; F.innerHTML = '<button type="button" data-dtft="board">📊 Skill board</button><button type="button" data-dtft="gain">📈 Gains</button><button type="button" data-dtft="loss">📉 Losses</button>'; F.addEventListener("click", (e) => { const b = e.target.closest("[data-dtft]"); if (b) dtTab(b.dataset.dtft); }); stage.appendChild(F); } dtFtMark(); }
+    else if (F) { F.remove(); F = null; }
+    const kH = stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, kHd = dock ? Math.min(330, Math.max(200, Math.round((sr.height - 16) * 0.5))) : 0;
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
@@ -3834,7 +3846,7 @@ const SBX_MOBILE = true;
     }
     dtBpRender(stage, D, D.men.find((m) => m.act) || null);
     let K = document.getElementById("sbx-dtk");
-    if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(6, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(6, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
+    if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
     else if (dock) { K = dtRail("sbx-dtk"); K.classList.add("dock", "open"); K.classList.remove("stk"); const kc = "d" + w + ":" + kHd;
       if (K.dataset.stk !== kc) { K.dataset.stk = kc; Object.assign(K.style, { left: "auto", right: "8px", top: "8px", bottom: "auto", width: w + "px", height: kHd + "px" }); K.style.setProperty("--kf", w >= 300 ? "26px" : "22px"); } }
     else if (K) { K.remove(); K = null; }
@@ -3926,6 +3938,101 @@ const SBX_MOBILE = true;
   }
   document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-plr]"); if (!s || !s.value) return; const D = dtMen(); if (!D) return; const S = dtRecipe(s.value, s.dataset.plr, D.team);
     DTU.pmsg = S ? "" : "He has no 📋 plan focus yet."; if (S) (DTU.plan || (DTU.plan = {}))[s.dataset.plr] = S; const el = document.getElementById("sbx-dtboard"); if (el) { el.dataset.sig = ""; dtBoard(true); } }, true);
+  // 📈📉 Gains & Losses, the analyst view (Slip, Dec 5: "make loss factory and gains factory display information better.
+  // Like you're a data analyst... we want the info always to make best decisions on managing a SmallBall team").
+  // Same numbers everywhere: skill moved per man and skill (the kit's snapshots, or live since DT opened), TP spent
+  // (the kit's session log, or live), and an expected rate from Slip's own logs (skill per 100 TP by skill level:
+  // under 40 ≈ 33, 40–60 ≈ 22, 60–80 ≈ 18, 80+ ≈ 16) so each man is graded against what his TP should have bought.
+  const FX_RATE = (v) => v < 40 ? 33 : v < 60 ? 22 : v < 80 ? 18 : 16;
+  const FX_COL = ["#ef4444", "#f59e0b", "#eab308", "#22c55e", "#3b82f6", "#8b5cf6", "#ec4899"];
+  const FX_SH = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"];
+  const FX_STN = ["pen", "gun", "lane", "track", "skill", "power", "contY"];
+  function fxSkh(D) {   // keep the skill history going while you train in DT (one snapshot every 3 hours at most)
+    try { const all = tpLogAll(), L = all[D.team] || { sessions: [] }, K = L.skh || (L.skh = []), lk = K[K.length - 1], now = Date.now();
+      if (lk && now - lk.at < 3 * 36e5) return; const sk = {}; D.men.forEach((m) => { sk[m.pid] = m.s.map((v) => Math.round(v)); });
+      K.push({ at: now, sk }); while (K.length > 2 && K[1].at < now - 7 * 864e5) K.shift(); if (K.length > 80) K.splice(0, K.length - 80);
+      all[D.team] = L; localStorage.setItem(TPLOG_KEY, JSON.stringify(all)); } catch (_) {}
+  }
+  function fxData(D, rng) {
+    const z = () => [0, 0, 0, 0, 0, 0, 0], G = {}, L = {}, SP = {}, now = Date.now(); let since = 0, src = "";
+    if (rng === "sess") {
+      const inf = dtInfo(), B = (inf && inf.base) || {}; since = (inf && inf.at) || now; src = "live, since you opened the Deluxe Trainer";
+      D.men.forEach((m) => { const b = B[m.pid]; if (!b) return; SP[m.pid] = Math.max(0, b.tp - m.tp);
+        m.s.forEach((v, j) => { const dl = Math.round(v) - b.s[j]; if (dl > 0) (G[m.pid] || (G[m.pid] = z()))[j] += dl; else if (dl < 0) (L[m.pid] || (L[m.pid] = z()))[j] -= dl; }); });
+    } else {
+      const days = +rng || 3, start = now - days * 864e5, T = tpLogAll()[D.team] || {};
+      const K = (T.skh || []).filter((k) => k && k.sk).sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
+      const pts = K.slice(bi); since = pts.length ? pts[0].at : start; src = "the kit's skill snapshots" + (pts.length < 2 ? " (not enough yet)" : "");
+      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1].sk, b = pts[i].sk;
+        for (const id of Object.keys(b)) { const x = a[id], y = b[id]; if (!x || !y) continue;
+          for (let j = 0; j < 7; j++) { const dl = (+y[j] || 0) - (+x[j] || 0); if (dl > 0) (G[id] || (G[id] = z()))[j] += dl; else if (dl < 0) (L[id] || (L[id] = z()))[j] -= dl; } } }
+      (T.sessions || []).forEach((s) => { if (s.at >= since) for (const [id, v] of Object.entries(s.spent || {})) SP[id] = (SP[id] || 0) + (+v || 0); });
+      if (rng !== "sess") { const inf = dtInfo(), B = (inf && inf.base) || {}; D.men.forEach((m) => { const b = B[m.pid]; if (b && (inf.at || 0) >= since) SP[m.pid] = (SP[m.pid] || 0) + Math.max(0, b.tp - m.tp); }); }
+    }
+    const sum = (a) => (a || []).reduce((x, y) => x + y, 0);
+    const men = D.men.map((m) => { const g = G[m.pid] || z(), l = L[m.pid] || z(), sp = Math.round(SP[m.pid] || 0), lv = m.s.map((v) => Math.round(v));
+      const S = m.sched || {}, wt = FX_STN.map((id) => +S[id] || 0), ws = sum(wt), gs = sum(g);
+      const w = ws ? wt.map((x) => x / ws) : gs ? g.map((x) => x / gs) : lv.map(() => 1 / 7);
+      const xr = w.reduce((a, x, j) => a + x * FX_RATE(lv[j]), 0), xg = sp * xr / 100;
+      return { m, g, l, gs, ls: sum(l), sp, lv, xg, eff: sp >= 5 ? gs / sp * 100 : null, vs: sp >= 5 && xg > 0.5 ? gs / xg : null }; });
+    return { men, since, src, days: rng === "sess" ? Math.max(1 / 24, (now - since) / 864e5) : Math.max(1 / 24, (now - since) / 864e5) };
+  }
+  function fxHtml(D, kind) {
+    const rng = DTU.fr || (kind === "gain" ? "sess" : "3"), X = fxData(D, rng), sum = (a) => a.reduce((x, y) => x + y, 0), M = X.men;
+    const rb = (v, t) => '<button type="button" data-dtfr="' + v + '" aria-pressed="' + (rng === v) + '">' + t + "</button>";
+    const head = '<div class="fx-rg">' + rb("sess", "This session") + rb("1", "24 h") + rb("3", "3 days") + rb("7", "7 days") + "</div>";
+    const kpi = (v, l, c, sub) => '<div class="fx-k"><b style="color:' + (c || "#fde68a") + '">' + v + "</b><span>" + l + "</span>" + (sub ? "<i>" + sub + "</i>" : "") + "</div>";
+    const nm = (m) => '<span class="fx-n" data-dtpick="' + esc(String(m.m.pid)) + '">' + esc(m.m.name) + "</span>";
+    const stack = (arr, mx) => '<span class="fx-bar">' + arr.map((v, j) => v ? '<i style="width:' + (v / mx * 100).toFixed(1) + "%;background:" + FX_COL[j] + '" title="' + FX_SH[j] + " " + v + '"></i>' : "").join("") + "</span>";
+    const lvAvg = (j) => Math.round(sum(M.map((x) => x.lv[j])) / Math.max(1, M.length));
+    const since = new Date(X.since).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    const foot = '<div class="fx-src">From ' + X.src + " · since " + esc(since) + " · tap a name to pick him</div>";
+    const legend = '<div class="fx-lg">' + FX_SH.map((s, j) => '<span><i style="background:' + FX_COL[j] + '"></i>' + s + "</span>").join("") + "</div>";
+    if (kind === "gain") {
+      const G = sum(M.map((x) => x.gs)), T = sum(M.map((x) => x.sp)), XG = sum(M.map((x) => x.xg)), eff = T >= 5 ? (G / T * 100) : null, vs = XG > 0.5 ? G / XG : null;
+      const rows = M.filter((x) => x.gs || x.sp).sort((a, b) => b.gs - a.gs || b.sp - a.sp), mx = Math.max(1, ...rows.map((x) => x.gs));
+      const graded = rows.filter((x) => x.vs != null), best = graded.slice().sort((a, b) => b.vs - a.vs)[0], worst = graded.slice().sort((a, b) => a.vs - b.vs)[0];
+      const cheap = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, a: lvAvg(j) })).sort((a, b) => a.a - b.a), lo = cheap[0], hi = cheap[6];
+      const idle = M.filter((x) => !x.sp && x.m.tp >= 30).sort((a, b) => b.m.tp - a.m.tp);
+      const tips = [];
+      if (best && best.vs >= 1.1) tips.push("💎 <b>Best value:</b> " + esc(best.m.name) + " turned TP into skill at <b>" + best.vs.toFixed(1) + "×</b> the expected rate. Keep his baseballs where they are.");
+      if (worst && worst.vs <= 0.8 && worst !== best) tips.push("🔎 <b>Under expected:</b> " + esc(worst.m.name) + " at <b>" + worst.vs.toFixed(1) + "×</b>. Check his mood (" + worst.m.mood + ") and whether his baseballs sit on skills that are already high.");
+      tips.push("💰 <b>Cheapest skill to grow:</b> " + FX_SH[lo.j] + " (club average " + lo.a + ", ~" + FX_RATE(lo.a) + " per 100 TP). Dearest: " + FX_SH[hi.j] + " (average " + hi.a + ", ~" + FX_RATE(hi.a) + ").");
+      if (idle.length) tips.push("💤 <b>TP sitting idle:</b> " + idle.slice(0, 4).map((x) => esc(x.m.name) + " (" + x.m.tp + ")").join(", ") + ". That TP buys skill only when he trains.");
+      const bySk = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, g: sum(M.map((x) => x.g[j])), a: lvAvg(j) })), smx = Math.max(1, ...bySk.map((x) => x.g));
+      return head + '<div class="fx-kpis">' + kpi("+" + G, "skill gained", "#5dff5d") + kpi(T, "TP spent") + kpi(eff == null ? "–" : eff.toFixed(1), "skill per 100 TP", null, vs == null ? "" : (vs >= 1 ? "▲ " : "▼ ") + vs.toFixed(2) + "× expected") +
+        kpi(best ? esc(best.m.name) : rows[0] ? esc(rows[0].m.name) : "–", best ? "MVP · " + best.vs.toFixed(1) + "× expected" : "most gained", "#93c5fd") + "</div>" +
+        '<div class="fx-tips">' + tips.map((t) => "<div>" + t + "</div>").join("") + "</div>" +
+        "<h4>Man by man <small>gained · TP spent · per 100 TP · vs expected</small></h4>" + legend +
+        (rows.length ? '<div class="fx-rows">' + rows.map((x) => '<div class="fx-r">' + nm(x) + stack(x.g, mx) + '<b class="up">+' + x.gs + "</b><span>" + x.sp + " TP</span><span>" + (x.eff == null ? "–" : x.eff.toFixed(0)) + '</span><span class="' + (x.vs == null ? "" : x.vs >= 1.1 ? "up" : x.vs <= 0.8 ? "dn" : "") + '">' + (x.vs == null ? "–" : x.vs.toFixed(1) + "×") + "</span></div>").join("") + "</div>" : '<div class="fx-empty">No gains in this range yet.</div>') +
+        "<h4>By skill <small>gained · club average level · cost</small></h4>" + '<div class="fx-rows">' + bySk.map((x) => '<div class="fx-r fx-s"><span class="fx-n" style="color:' + FX_COL[x.j] + '">' + FX_SH[x.j] + '</span><span class="fx-bar"><i style="width:' + (x.g / smx * 100).toFixed(1) + "%;background:" + FX_COL[x.j] + '"></i></span><b class="up">' + (x.g ? "+" + x.g : "0") + "</b><span>avg " + x.a + "</span><span>~" + FX_RATE(x.a) + "/100</span></div>").join("") + "</div>" + foot;
+    }
+    const Ls = sum(M.map((x) => x.ls)), Gs = sum(M.map((x) => x.gs)), per = Ls / X.days, rows = M.filter((x) => x.ls).sort((a, b) => b.ls - a.ls), mx = Math.max(1, ...rows.map((x) => x.ls));
+    const bySk = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, l: sum(M.map((x) => x.l[j])), n: M.filter((x) => x.l[j]).length })), smx = Math.max(1, ...bySk.map((x) => x.l)), top = bySk.slice().sort((a, b) => b.l - a.l)[0];
+    const tips = [];
+    if (!Ls) tips.push("🎉 <b>No leaks</b> in this range." + (rng === "sess" ? " Losses show up over hours and days: try 3 days." : ""));
+    else {
+      tips.push("🩸 <b>Leak rate:</b> −" + per.toFixed(1) + " skill a day. At this pace that's about <b>−" + Math.round(per * 7) + "</b> over the next week.");
+      if (top.l) tips.push("🎯 <b>Biggest leak:</b> " + FX_SH[top.j] + " −" + top.l + " across " + top.n + " m" + (top.n === 1 ? "an" : "en") + ".");
+      const fix = rows.map((x) => { const j = x.l.indexOf(Math.max(...x.l)), S = x.m.sched || {}; return { x, j, has: (+S[FX_STN[j]] || 0) > 0 }; }).filter((f) => !f.has).slice(0, 4);
+      if (fix.length) tips.push("🧰 <b>Stop the bleeding:</b> " + fix.map((f) => esc(f.x.m.name) + " → " + FX_SH[f.j]).join(", ") + ". None of them has a ⚾ on that skill.");
+      tips.push("⚖️ <b>Net:</b> +" + Gs + " gained, −" + Ls + " lost = <b class=\"" + (Gs - Ls >= 0 ? "up" : "dn") + "\">" + (Gs - Ls >= 0 ? "+" : "−") + Math.abs(Gs - Ls) + "</b>.");
+    }
+    return head + '<div class="fx-kpis">' + kpi("−" + Ls, "skill lost", "#ff6b6b") + kpi("−" + per.toFixed(1), "per day", "#ff9f43") + kpi("−" + Math.round(per * 7), "next 7 days at this pace", "#ff9f43") + kpi(rows.length, "men leaking", "#93c5fd") + "</div>" +
+      '<div class="fx-tips">' + tips.map((t) => "<div>" + t + "</div>").join("") + "</div>" +
+      "<h4>Man by man <small>lost · worst skill · net</small></h4>" + legend +
+      (rows.length ? '<div class="fx-rows">' + rows.map((x) => { const j = x.l.indexOf(Math.max(...x.l)), n = x.gs - x.ls; return '<div class="fx-r fx-s">' + nm(x) + stack(x.l, mx) + '<b class="dn">−' + x.ls + '</b><span style="color:' + FX_COL[j] + '">' + FX_SH[j] + '</span><span class="' + (n >= 0 ? "up" : "dn") + '">' + (n >= 0 ? "+" : "−") + Math.abs(n) + "</span></div>"; }).join("") + "</div>" : '<div class="fx-empty">Nobody lost skill in this range.</div>') +
+      "<h4>By skill <small>lost · men affected</small></h4>" + '<div class="fx-rows">' + bySk.map((x) => '<div class="fx-r fx-s"><span class="fx-n" style="color:' + FX_COL[x.j] + '">' + FX_SH[x.j] + '</span><span class="fx-bar"><i style="width:' + (x.l / smx * 100).toFixed(1) + "%;background:" + FX_COL[x.j] + '"></i></span><b class="dn">' + (x.l ? "−" + x.l : "0") + "</b><span>" + x.n + " men</span><span></span></div>").join("") + "</div>" + foot;
+  }
+  const FX_CSS = "#sbx-dtboard .fx-rg{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}#sbx-dtboard .fx-rg button{min-height:32px!important;font:700 12.5px Inter,sans-serif!important;padding:0 11px!important;border-radius:16px!important}#sbx-dtboard .fx-rg button[aria-pressed=true],#sbx-dtboard .tabs button[aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}" +
+    "#sbx-dtboard .fx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}#sbx-dtboard .fx-k{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}#sbx-dtboard .fx-k b{font:900 26px/1.05 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-dtboard .fx-k span{font-size:12px;opacity:.75}#sbx-dtboard .fx-k i{font-style:normal;font-size:12px;font-weight:800;color:#93c5fd}" +
+    "#sbx-dtboard .fx-tips{display:grid;gap:6px;margin-bottom:12px}#sbx-dtboard .fx-tips>div{background:#1e3a8a33;border-left:3px solid #60a5fa;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.4}" +
+    "#sbx-dtboard h4{margin:12px 0 6px;font:800 13px Inter,sans-serif;color:#ffd23a;text-transform:uppercase;letter-spacing:.05em}#sbx-dtboard h4 small{text-transform:none;letter-spacing:0;font-weight:600;color:#e8f0e2;opacity:.6;margin-left:6px}" +
+    "#sbx-dtboard .fx-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;opacity:.85;margin-bottom:6px}#sbx-dtboard .fx-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}" +
+    "#sbx-dtboard .fx-rows{display:grid;gap:4px}#sbx-dtboard .fx-r{display:grid;justify-content:start;grid-template-columns:minmax(70px,140px) minmax(60px,440px) 50px 64px 50px 50px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;border-bottom:1px solid #ffffff0f}#sbx-dtboard .fx-r.fx-s{grid-template-columns:minmax(70px,140px) minmax(60px,440px) 50px 64px 64px}" +
+    "#sbx-dtboard .fx-r>span,#sbx-dtboard .fx-r>b{text-align:right;white-space:nowrap}#sbx-dtboard .fx-n{text-align:left!important;font-weight:800;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#sbx-dtboard .fx-bar{display:flex;height:14px;border-radius:7px;background:#ffffff12;overflow:hidden}#sbx-dtboard .fx-bar i{display:block;height:100%}" +
+    "#sbx-dtboard .up{color:#5dff5d}#sbx-dtboard .dn{color:#ff6b6b}#sbx-dtboard .fx-empty{opacity:.7;padding:10px 0}#sbx-dtboard .fx-src{opacity:.55;font-size:11.5px;margin-top:10px}" +
+    "@media (max-width:640px){#sbx-dtboard .fx-r{justify-content:stretch;grid-template-columns:78px minmax(40px,1fr) 36px 50px 34px 34px;gap:5px;font-size:11.5px}#sbx-dtboard .fx-r.fx-s{grid-template-columns:78px minmax(40px,1fr) 36px 50px 50px}#sbx-dtboard .fx-k b{font-size:21px}#sbx-dtboard .fx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}";
   function dtBoard(force) {
     const root = document.getElementById("dt"), D = dtMen();
     let el = document.getElementById("sbx-dtboard");
@@ -3936,6 +4043,7 @@ const SBX_MOBILE = true;
       el.addEventListener("click", (e) => {
         const t = e.target;
         if (t.closest("[data-dtbx]")) { DTU.board = false; dtBoard(true); dtBar(); return; }
+        const fr = t.closest("[data-dtfr]"); if (fr) { DTU.fr = fr.dataset.dtfr; el.dataset.sig = ""; dtBoard(true); return; }
         const tb = t.closest("[data-dttab]"); if (tb) { DTU.tab = tb.dataset.dttab; el.dataset.sig = ""; dtBoard(true); return; }
         const th = t.closest("[data-dtbs]"); if (th) { const k = th.dataset.dtbs; if (DTU.bs === k) DTU.bd = -DTU.bd; else { DTU.bs = k; DTU.bd = k === "name" ? 1 : -1; } el.dataset.sig = ""; dtBoard(true); return; }
         const pk = t.closest("[data-dtpick]"); if (pk) { dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
@@ -3945,9 +4053,9 @@ const SBX_MOBILE = true;
     }
     if (DTU.tab === "plan") { const P = DTU.plan || (DTU.plan = {}); for (const m of D.men) if (!P[m.pid]) P[m.pid] = Object.assign({}, m.sched || DT_DEF); }
     if ((DTU.tab === "fact" || DTU.tab === "plan") && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
-    const sig = JSON.stringify([DTU.tab, DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : !!PROF[team], DTU.tab === "plan" ? [DTU.plan, D.auto, D.men.map((m) => [m.pid, m.tp, m.sched])] : 0, DTU.pmsg]);
+    const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" || DTU.tab === "gain" || DTU.tab === "loss" ? D.men : !!PROF[team], DTU.tab === "plan" ? [DTU.plan, D.auto, D.men.map((m) => [m.pid, m.tp, m.sched])] : 0, DTU.pmsg]);
     if (el.dataset.sig === sig && !force) return; el.dataset.sig = sig;
-    const tabs = '<div class="tabs"><button type="button" data-dttab="plan" aria-pressed="' + (DTU.tab === "plan") + '">⚾ TP plan</button><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="fact" aria-pressed="' + (DTU.tab === "fact") + '">🏭 Loss / Gain factory</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
+    const tabs = '<div class="tabs"><button type="button" data-dttab="plan" aria-pressed="' + (DTU.tab === "plan") + '">⚾ TP plan</button><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="gain" aria-pressed="' + (DTU.tab === "gain") + '">📈 Gains</button><button type="button" data-dttab="loss" aria-pressed="' + (DTU.tab === "loss" || DTU.tab === "fact") + '">📉 Losses</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
     let body = "";
     if (DTU.tab === "plan") body = dtPlanHtml(D, team);
     else if (DTU.tab === "board") {
@@ -3959,12 +4067,14 @@ const SBX_MOBILE = true;
       body = '<table class="dtsb"><thead><tr>' + th("name", "Man") + th("where", "Where") + SKL.map(([k, , nm], i) => th(String(i), k, nm)).join("") + th("tp", "TP") + th("gain", "Gained", "Skill gained since DT opened") + "</tr></thead><tbody>" +
         men.map((m) => '<tr class="' + (m.act ? "act" : "") + '"><th data-dtpick="' + esc(String(m.pid)) + '" style="cursor:pointer">' + esc(m.name) + "</th><td>" + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</td>" + SKL.map((_, i) => cell(m.s[i], m.g && m.g[i])).join("") + "<td>" + m.tp + "</td><td>" + (sum(m.g) ? '<b style="color:#5dff5d">+' + sum(m.g) + "</b>" : "") + "</td></tr>").join("") +
         '</tbody></table><div class="note">Live from the Deluxe Trainer · click a column to sort · click a name to pick him · <b style="color:#5dff5d">+</b> = gained since DT opened</div>';
-    } else {
-      logCss();
-      body = PROF[team] ? '<div id="sbx-recap" class="lg2 lfwrap">' + lossCard(team) + "</div>" : '<div class="note">Reading your club…</div>';
-    }
+    } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
+    if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
+    const ft = document.getElementById("sbx-dtft"); el.classList.toggle("ftop", !!ft);
+    if (ft) { const rr = root.getBoundingClientRect(); Object.assign(el.style, { top: Math.round(ft.getBoundingClientRect().bottom - rr.top + 6) + "px", left: "6px", right: "6px", bottom: "6px" }); } else { const tq = root.querySelector(".dt-top"), rr = root.getBoundingClientRect(), tt = tq ? Math.round(tq.getBoundingClientRect().bottom - rr.top + 8) + "px" : ""; if (el.style.top !== tt) Object.assign(el.style, { top: tt, left: "", right: "", bottom: "" }); }
     el.innerHTML = tabs + body;
   }
+  let fxAt = 0;
+  setInterval(() => { try { if (document.getElementById("dt") && Date.now() - fxAt > 60e3) { const D0 = dtMen(); if (D0 && D0.men && D0.men.length) { fxAt = Date.now(); fxSkh(D0); } } } catch (_) {} }, 5000);
   setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
   async function dtFinish() {
     const info = dtInfo(); if (!info || !info.team) return;
@@ -13525,12 +13635,13 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
       return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null, au: !!m.auto }; });
-    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
+    const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, sp: DSP.lv, held: Date.now() - DSP.held < 4000, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
+    if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
     if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
       try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (t && typeof t.startAuto === "function") { if (d.on) t.startAuto(); else t.stopAuto(); } else if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!(t && (b || t.startAuto)), on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
@@ -14552,5 +14663,22 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       (!SP.lv && SP.why ? " Back to Rational: " + SP.why + "." : "") + " Drops back to Rational when the team rests or when you pick someone up or send him.";
     if (b.title !== t) b.title = t;
   }
+  // ⏩ DT speed (Slip, Dec 5: "folks want the speed buttons for DT as well"). The same levels as Trainer Speed, as extra
+  // 1/60 s steps of DT's own clock while its tab is visible. DT pays no rest inside its steps (its only server calls are
+  // card, fitLeft and rep), so faster only spends the TP sooner. Held under DT's 🌙 limit: 8 reps a second, 170 per 30 s.
+  // Back to 1× when DT closes.
+  var DSP = { lv: 0, acc: 0, last: 0, held: 0 };
+  function dtSpFrame(ts) {
+    requestAnimationFrame(dtSpFrame);
+    const w = Math.min(64, ts - (DSP.last || ts)); DSP.last = ts; const t = dtNow();
+    if (!t) { DSP.lv = 0; DSP.acc = 0; return; }
+    if (!DSP.lv || document.visibilityState !== "visible" || typeof t.step !== "function") { DSP.acc = 0; return; }
+    DSP.acc = Math.min(DSP.acc + w * (SP_LV[DSP.lv][0] - 1), 400);
+    const reps = (ms) => { const c = performance.now() - ms; let n = 0; for (let i = DTK.log.length - 1; i >= 0 && DTK.log[i] >= c; i--) n++; return n; };
+    const had = Object.prototype.hasOwnProperty.call(t, "sound"); t.sound = () => {};
+    try { while (DSP.acc >= 1000 / 60) { if (reps(1000) >= 8 || reps(30000) >= 170) { DSP.acc = 0; DSP.held = Date.now(); break; } t.step(1 / 60); DSP.acc -= 1000 / 60; } }
+    catch (_) {} finally { if (!had) delete t.sound; }
+  }
+  requestAnimationFrame(dtSpFrame);
   setInterval(() => { try { const D = trainer(); if (D) { govHook(D); spHook(D.field); } spButton(); } catch (_) {} }, 500);
 })();
