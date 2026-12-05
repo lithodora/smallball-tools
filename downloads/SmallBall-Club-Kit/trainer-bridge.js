@@ -32,6 +32,10 @@
       for (const m of men) { const c = t.srv.card(m.pid); if (!c) continue; ok++; base[m.pid] = { tp: Math.round(+t.srv.fitLeft(m.pid) || 0), s: DT_SK.map((k) => Math.round(+c[k] || 0)) }; }
       if (!ok) return;
       DTK.team = t.teamId; DTK.at = Date.now(); DTK.base = base;
+      // 😴 Start DT with Rest All (Slip, Dec 4; on to start, localStorage sbx-dt-restall "0" = off): everyone starts in the
+      // rest area when DT opens a club, so nobody trains until you place him or start AutoTrain. Uses DT's own Rest All.
+      let ra = true; try { ra = localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) {}
+      if (ra) setTimeout(() => { try { const tt = dtNow(); if (tt && !tt.auto && typeof tt.restAll === "function") tt.restAll(); } catch (_) {} }, 400);
       r.dataset.sbxDt = JSON.stringify({ team: DTK.team, at: DTK.at, base });
     }
     let spent = 0, gained = 0;
@@ -422,18 +426,28 @@
     if (!t) { if (r.dataset.sbxDtMen) delete r.dataset.sbxDtMen; dtMenSig = ""; return; }
     const fm = (t.srv.fitMax && t.srv.fitMax()) || 100, act = t.men[t.active];
     const men = (t.men || []).filter((m) => m && m.pid != null).map((m) => { const c = t.srv.card(m.pid) || {}, b = DTK.base && DTK.base[m.pid], s = DT_SK.map((k) => Math.round((+c[k] || 0) * 10) / 10), w = dtWhere(m);
-      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act }; });
+      return { pid: m.pid, name: m.name, s, g: b ? s.map((v, j) => Math.max(0, Math.round(v) - b.s[j])) : null, tp: Math.max(0, Math.round(+t.srv.fitLeft(m.pid) || 0)), mood: Math.round(+c.mood || 0), w: w[0], wl: w[1], act: m === act, sched: m.sched || null }; });
     const v = JSON.stringify({ team: t.teamId, fm, auto: !!t.auto, men });
     if (v !== dtMenSig) { dtMenSig = v; r.dataset.sbxDtMen = v; }
   } catch (_) {} }, 500);
   document.addEventListener("sbx-dt-cmd", (e) => {
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
+    if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
+      try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!b, on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
+      document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
+    }
     try {
       const t = dtNow(), m = t && (t.men || []).find((x) => String(x.pid) === String(d.pid));
       if (!t) {} else if (!m) out.msg = "He isn't in the Deluxe Trainer.";
       else if (t.drag) out.msg = "Let go of whoever you're holding first.";
       else if (d.op === "active") { t.active = t.men.indexOf(m); t.rosNext = 0; out = { ok: true }; }
+      else if (d.op === "sched") {
+        // ⚾ TP plan → DT's ClipBoard: his 10 baseballs across DT's stations (the same numbers DT's own dialog sets, saved
+        // where DT keeps them: localStorage sb.dt.balls.<pid>). AutoTrain then splits his TP that way.
+        const S = {}; let n = 0; for (const id of ["power", "skill", "contY", "pen", "lane", "gun", "track"]) { const v = Math.max(0, Math.min(10 - n, Math.floor(+((d.sched || {})[id]) || 0))); S[id] = v; n += v; }
+        m.sched = S; try { localStorage.setItem("sb.dt.balls." + m.pid, JSON.stringify(S)); } catch (_) {} t.rosNext = 0; out = { ok: true, n };
+      }
       else if (d.op === "send") {
         const w = d.where, held = t.men.filter((o) => o !== m && o.slot && o.slot.st && o.slot.st.id === w);
         if (DT_ST[w] && held.length >= (DT_CAP[w] || 1)) out.msg = held.map((o) => o.name).join(", ") + (held.length > 1 ? " are" : " is") + " there already.";

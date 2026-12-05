@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.111.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.111.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.111.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.112.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.112.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.112.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -17,6 +17,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+
+## December 1, 2026 (76) · Club Kit 1.112.0
+- ⚾ **TP plan for the Deluxe Trainer:** 📊 Board → ⚾ TP plan shows each man's 10 DT baseballs as a colored bar with − / + per skill and one-tap recipes (Even, Hitter, Pitcher, Fielder, Speed, 📋 My plan). Put in DT fills DT's ClipBoard, and ▶ Start AutoTrain starts DT's own AutoTrain. 😴 Start DT with Rest All (on to start) puts everyone in the rest area when DT opens. (Club Kit 1.112.0)
 
 ## December 1, 2026 (75) · Club Kit 1.111.3
 - 🖱️ **Send bar beside your men (Deluxe Trainer, computer):** the Send buttons are now a tall bar right next to the men list, so picking a man and sending him is a short move. (Club Kit 1.111.3)
