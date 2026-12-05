@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.114.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.114.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.114.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -28,6 +28,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 
 
+
+## December 1, 2026 (89) · Club Kit 1.114.5
+- 📑 **Games page tabs on the computer too:** ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments, one at a time, with On the air and your games still on the right. Turn it off in ⚙ Settings if you like the long page. (Club Kit 1.114.5)
 
 ## December 1, 2026 (88) · Club Kit 1.114.4
 - 💾 **Saved baseball plans:** in the Deluxe Trainer's TP plan, save named plans per club and load or use them with one tap. (Club Kit 1.114.4)

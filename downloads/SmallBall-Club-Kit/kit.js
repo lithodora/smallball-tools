@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.114.4";   // filled in by the build
+  const KIT_VERSION = "1.114.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -48,7 +48,7 @@
     ["plmove", "🎬 Moving players: SmallBall's own in-game animations in each club's colours on the Player leaders board, your Squad, player cards and pop-ups (off = still sprites)"],
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
-    ["gamestabs", "📑 Games page tabs on phone and iPad: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments · 📺 Live, one at a time instead of one long page"],
+    ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
     ["plscout", "🔭 PL Scout on the Games page: under the ProLeague button, every fixture of the club you're playing as, with each opponent's stars, ProLeague record and form; open one for a scouting report (park, record, last 10, lineup and pitcher)"],
     ["nohit", "🚫 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
@@ -914,6 +914,10 @@
       #sbx-gsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
       #sbx-gsec button small { margin-left: 5px; font-weight: 700; opacity: .8; }
       html.sbx-t #sbx-gsec button { min-height: 44px; padding: 11px 16px; font-size: 15px; }
+      html.sbx-gsec-on.sbx-gsec-wide #sbx-gsec { position: sticky; top: 8px; z-index: 30; display: flex; width: max-content; max-width: 100%; gap: 2px; padding: 3px; margin: 0 0 14px; border: 1.4px solid var(--line, #4f5563); border-radius: 999px; background: var(--panel, #2e3644); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35); }
+      html.sbx-gsec-wide #sbx-gsec button { border: 0; background: transparent; color: var(--muted, #b8bcc4); border-radius: 999px; padding: 8px 18px; font: 600 14px "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif; transition: background .12s, color .12s; }
+      html.sbx-gsec-wide #sbx-gsec button:hover { color: var(--ink, #fff); background: color-mix(in srgb, var(--blue, #7cb2e6) 18%, transparent); }
+      html.sbx-gsec-wide #sbx-gsec button.on { background: var(--blue, #7cb2e6); color: #fff; }
       html[data-sbx-gsec="big"] main [data-sbxgs]:not([data-sbxgs~="big"]), html[data-sbx-gsec="pro"] main [data-sbxgs]:not([data-sbxgs~="pro"]), html[data-sbx-gsec="ex"] main [data-sbxgs]:not([data-sbxgs~="ex"]),
       html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]) { display: none !important; }
       html[data-sbx-gsec="big"] main .gp-find [data-ex], html[data-sbx-gsec="ex"] main .gp-find [data-play] { display: none !important; }
@@ -2417,6 +2421,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.114.5", d: "Dec 5", items: ["📑 Games page tabs on the computer too: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments, in SmallBall's own switch style, under the Games heading. The tab bar stays in view as you scroll; On the air and your games stay on the right."], mob: ["📑 Games page tabs now on the computer too."] },
     { v: "1.114.4", d: "Dec 1", items: ["💾 Saved baseball plans in the Deluxe Trainer's ⚾ TP plan: name the plan (Game day, Pitchers day…) and 💾 Save. Load puts it back in the table; ⚾ Use puts it straight into DT. Up to 12 per club, kept on this device."] },
     { v: "1.114.3", d: "Dec 1", items: ["🖥 Deluxe Trainer on a computer: each skill's bar and big number now has − ⚾ + right beside it, so you change his baseballs while he trains. Under the card, his station stats for this session: power cage distance, skill and contact cage %, bullpen mph, throwing lane distance, track lap time (last, best, average), and what every station shows right now."] },
     { v: "1.114.2", d: "Dec 1", items: ["🏁 Deluxe Trainer: Close / ✕ now opens ✅ Finish training (your report and lineup steps). Anything that takes you out of the trainer asks first: 🏁 End training or ⏪ Keep training. The browser's back button, reload or closing the tab asks too."] },
@@ -11994,14 +11999,16 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const GSEC = { k: "big" };
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
-    if (!(MOBILE || TABLET) || !on("gamestabs") || !acts || !/^#\/games\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-gsec")) H.removeAttribute("data-sbx-gsec"); H.classList.remove("sbx-gsec-on"); document.getElementById("sbx-gsec")?.remove(); return; }
-    H.classList.add("sbx-gsec-on");
+    if (!on("gamestabs") || !acts || !/^#\/games\b/.test(location.hash)) { if (H.hasAttribute("data-sbx-gsec")) H.removeAttribute("data-sbx-gsec"); H.classList.remove("sbx-gsec-on", "sbx-gsec-wide"); document.getElementById("sbx-gsec")?.remove(); return; }
+    // on a computer the right column (On the air, your games) stays put, so no 📺 Live tab there
+    const wide = !(MOBILE || TABLET);
+    H.classList.add("sbx-gsec-on"); H.classList.toggle("sbx-gsec-wide", wide);
     const tag = (el, k) => { if (el && el.dataset.sbxgs !== k) el.dataset.sbxgs = k; };
     [...acts.parentElement.children].forEach((c) => {
       if (c === acts || c.id === "sbx-gsec" || c.id === "g-msg" || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
       tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout") ? "pro" : c.id === "sbx-gcards" ? "tour" : "big");
     });
-    const side = main.querySelector(".gp-side"); tag(side, "live");
+    const side = main.querySelector(".gp-side"); if (wide) { if (side && side.dataset.sbxgs) delete side.dataset.sbxgs; } else tag(side, "live");
     const have = new Set([...main.querySelectorAll("[data-sbxgs]")].flatMap((e) => e.dataset.sbxgs.split(" ")));
     let bar = document.getElementById("sbx-gsec");
     if (!bar || bar.nextElementSibling !== acts) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-gsec"; acts.insertAdjacentElement("beforebegin", bar);
@@ -12504,7 +12511,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(kitSwap);
       safe(logoNudge);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
-      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountStatTrends); safe(mountScoutGames); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
@@ -12512,8 +12519,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("livebar")) safe(mountLiveCtl);
       safe(mountSquad);
       safe(phoneTables);
-      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(gamesSections); safe(mountTbar); safe(dlgClose); }
-      if (TABLET) { safe(teamSections); safe(seasonSections); safe(gamesSections); safe(mountTbar); safe(dlgClose); }
+      if (MOBILE) { safe(hideMobileNote); safe(mountMenu); safe(mountTrnHead); safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
+      if (TABLET) { safe(teamSections); safe(seasonSections); safe(mountTbar); safe(dlgClose); }
       if (on("notes")) safe(mountNotes);
       safe(paintTitle);
       if (on("charge")) safe(mountCharge);
