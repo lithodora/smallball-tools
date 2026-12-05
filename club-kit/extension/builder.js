@@ -219,7 +219,11 @@
   #sbx-build .chip { position: relative; overflow: hidden; min-width: 0; display: block; text-align: left; letter-spacing: normal; text-transform: none; background: #f8f5ec; color: #1e1b14; border-radius: 8px; padding: 5px 7px 5px 8px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
   #sbx-build .chip.sel { outline: 3px solid #facc15; }
   #sbx-build .chip .xb-n { display: block; font-weight: 800; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-right: 18px; }
-  #sbx-build .chip .xb-s { display: block; font-size: 10.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sbx-build .chip .xb-s { display: none; font-size: 10.5px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sbx-build .chip .xm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:3px} #sbx-build .chip .xm.xb{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;margin:0} #sbx-build .chip .xm>span{display:flex;flex-direction:column;align-items:center;background:#ece7d8;border-radius:5px;padding:1px 0 2px} #sbx-build .chip .xm i{font:800 8px/1.2 ui-monospace,monospace;font-style:normal;color:#6b6453;letter-spacing:.04em} #sbx-build .chip .xm b{font:900 13px/1 system-ui,sans-serif}
+  #sbx-build .ord li .chip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(150px, 190px); align-items: center; column-gap: 8px; padding-right: 24px; }
+  #sbx-build .ord li .chip .xb-n { padding-right: 0; }
+  @media (max-width: 600px) { #sbx-build .ord li .chip { grid-template-columns: 1fr; row-gap: 3px; } #sbx-build .chip .xm b { font-size: 12px; } #sbx-build .chip .xm i { font-size: 7px; } }
   #sbx-build .chip .fit { height: 3px; border-radius: 2px; margin-top: 3px; background: #e5e7eb; overflow: hidden; }
   #sbx-build .chip .fit i { display: block; height: 100%; }
   #sbx-build .chip .lk { position: absolute; top: 3px; right: 4px; border: 0; background: none; cursor: pointer; font-size: 12px; padding: 0; opacity: .35; }
@@ -265,6 +269,12 @@
   }
   // 🔥🧊 from the Club Kit's hot & cold tags (last 10 games vs career), when it has them
   function hotMark(id) { try { const x = ((window.__sbxHot || {})[ST.team] || {}).map || {}, h = x[id]; return h ? `<span title="${esc(h.tip)}">${h.tag === "hot" ? "🔥" : "🧊"}</span> ` : ""; } catch (_) { return ""; } }
+  // Skill boxes (Slip, Dec 5: "make all the lineup selectors look like the mobile lineup selector"): field and bench show
+  // THR / GLV / RUN (the pitcher PIT / GLV / THR), the batting order CON / BAT / POW / SPD, colored by level.
+  function statGrid(p, posName, tag) {
+    const F = tag ? [["CON", "contact_odds"], ["BAT", "swing_skill"], ["POW", "swing_power"], ["SPD", "run_speed"]] : posName === "P" ? [["PIT", "pitch_skill"], ["GLV", "catch_skill"], ["THR", "pass_power"]] : [["THR", "pass_power"], ["GLV", "catch_skill"], ["RUN", "run_speed"]];
+    return '<span class="xm' + (tag ? " xb" : "") + '">' + F.map(([l, f]) => { const v = Math.round(S(p, f)); return '<span><i>' + l + '</i><b style="color:' + (v >= 80 ? "#15803d" : v >= 60 ? "#a16207" : "#b91c1c") + '">' + v + "</b></span>"; }).join("") + "</span>";
+  }
   function chip(id, posName, c, tag) {
     const p = ST.byId.get(id);
     if (!p) return '<div class="chip"><span class="xb-n">?</span></div>';
@@ -273,7 +283,7 @@
     const col = f == null ? "" : f >= 80 ? "#16a34a" : f >= 60 ? "#ca8a04" : "#dc2626";
     return `<div class="chip" data-id="${esc(id)}" title="${esc(p.name)} · Contact ${S(p, "contact_odds")}, Batting ${S(p, "swing_skill")}, Power ${S(p, "swing_power")}, Speed ${spd(p)}, Glove ${glove(p)}, Arm ${arm(p)}, Pitch ${S(p, "pitch_skill")} · TP ${S(p, "tp")}${f != null ? ` · ${posName} fit ${f} (${DEF_WHY[posName]})` : ""}">` +
       `<button class="lk${lock ? " on" : ""}" data-lock="${esc(id)}" title="${lock ? "Locked: Optimize leaves him where he is. Click to unlock." : "Lock him here so Optimize leaves him alone"}">${lock ? "🔒" : "🔓"}</button>` +
-      `<span class="xb-n">${tag ? `<span class="pos">${esc(tag)}</span> ` : ""}${hotMark(id)}${esc(p.name)}</span><span class="xb-s">${esc(statLine(p, posName))}${S(p, "tp") ? ` · TP ${Math.round(S(p, "tp") * 10) / 10}` : ""}</span>` +
+      `<span class="xb-n">${tag ? `<span class="pos">${esc(tag)}</span> ` : ""}${hotMark(id)}${esc(p.name)}</span><span class="xb-s">${esc(statLine(p, posName))}${S(p, "tp") ? ` · TP ${Math.round(S(p, "tp") * 10) / 10}` : ""}</span>` + statGrid(p, posName, tag) +
       (f != null ? `<div class="fit"><i style="width:${f}%;background:${col}"></i></div>` : "") + "</div>";
   }
 
