@@ -3,12 +3,13 @@
 <title>Edit your clan · SmallBall Clan HQ</title>
 <meta name="description" content="Leaders and organizers edit their clan page on SmallBall Clan HQ."><meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261205a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b">
 </head>
 <body><div class="seam"></div>
-<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall Club Kit</a></div>
-<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../../club-kit/">Club Kit</a><a href="../../hold-the-hill/">Hold the Hill</a><a href="../../tournaments/">Tournaments</a><a href="../../lore/">SmallBall Lore</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../"><span aria-hidden="true">⚾</span> SmallBall Club Kit</a>
+<nav class="menu" aria-label="Main"><a href="../../guides/club-kit.html">Get the kit</a><a href="../../hill/">The Hill</a><a href="../../tournaments/">Tournaments</a><a class="on" href="../../clans/">Clans</a><a href="../../#watch">SBSN</a><a href="../../#community">Community</a><a href="../../guides/">Guides</a></nav></header>
+<nav class="hqbar" aria-label="Clan HQ"><a href="../../clans/" class="hq-name">🛡️ Clan HQ</a><a href="../../clans/me/" class="">🪪 My Clan</a><a href="../../clans/apply/" class="">✨ Start or claim</a><a href="../../clans/feedback/" class="">💬 Feedback</a><a href="../../clans/edit/" class="on" aria-current="page">🔑 Leaders</a></nav></div>
 <main class="wrap">
 <section class="hq"><h1>Edit <span>your clan</span></h1>
 <p>Sign in with your clan's leader or organizer key. Your changes show on your clan page as soon as you save.</p></section>
@@ -63,8 +64,9 @@
 <div class="sticky"><button class="btn go" type="submit">💾 Save</button><a class="btn line sm" id="view" target="_blank" rel="noopener">View page ↗</a><button type="button" class="btn line sm" id="out">Sign out</button><span id="eout" style="flex:1 1 220px"></span></div>
 </form>
 </main>
-<footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../../">⚾ SmallBall ToolKits</a></div></footer>
-<script src="../../clans/clans.js?v=20261205a"></script>
+<footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
+Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../clans/clans.js?v=20261205b"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };

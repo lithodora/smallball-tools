@@ -14,6 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🪪 In a clan? SmallBall's top menu says **My Clan** with your clan's emblem (it was 🛡️ Clan HQ) and opens your clan account in one click. Not in one yet: it still says 🛡️ Clan HQ. (Club Kit 1.120.2)
+- 🛡️ Clan HQ now wears the same look as the rest of the website (home page and guides), with its own bar: Clan HQ · My Clan · Start or claim · Feedback · Leaders.
+
 ## December 5, 2026 (late) · Club Kit 1.120.1
 
 - 🛡️ Clan HQ grows up: a 🪪 **My Clan** page (your clan, rank, which clubs show, clanmates, leave), opened from the Club Kit (⚙ → 🛡️ Clan → 🪪 My Clan). Members who join with the kit are **✓ Club Kit Verified** on rosters and team-page tags. The Clan HQ home page gets Join / Start / Reclaim / My Clan paths, live counts, a recruiting filter and search, and answers to common questions. A new 💬 **feedback page** goes straight to Slip. (Club Kit 1.120.1; the bot needs a paste.)

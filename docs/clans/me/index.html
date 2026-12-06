@@ -4,25 +4,27 @@
 <meta name="description" content="Your SmallBall clan: your rank, which clubs show, your Club Kit verified badge.">
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%AA%AA%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261205a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b">
 </head>
 <body><div class="seam"></div>
-<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall Club Kit</a></div>
-<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../../club-kit/">Club Kit</a><a href="../../hold-the-hill/">Hold the Hill</a><a href="../../tournaments/">Tournaments</a><a href="../feedback/">💬 Feedback</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../"><span aria-hidden="true">⚾</span> SmallBall Club Kit</a>
+<nav class="menu" aria-label="Main"><a href="../../guides/club-kit.html">Get the kit</a><a href="../../hill/">The Hill</a><a href="../../tournaments/">Tournaments</a><a class="on" href="../../clans/">Clans</a><a href="../../#watch">SBSN</a><a href="../../#community">Community</a><a href="../../guides/">Guides</a></nav></header>
+<nav class="hqbar" aria-label="Clan HQ"><a href="../../clans/" class="hq-name">🛡️ Clan HQ</a><a href="../../clans/me/" class="on" aria-current="page">🪪 My Clan</a><a href="../../clans/apply/" class="">✨ Start or claim</a><a href="../../clans/feedback/" class="">💬 Feedback</a><a href="../../clans/edit/" class="">🔑 Leaders</a></nav></div>
 <main class="wrap">
 <section class="hq"><h1>🪪 My <span>Clan</span></h1></section>
 <div id="me"><p class="empty">Loading…</p></div>
 </main>
-<footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../">🛡️ Clan HQ</a> · <a href="../feedback/">💬 Feedback</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a></div></footer>
-<script src="../../clans/clans.js?v=20261205a"></script>
+<footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
+Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../clans/clans.js?v=20261205b"></script>
 <script>
 // The Club Kit opens this page as me/#s=<clan>&o=<owner>&t=<member token>. The token stays on this device only
 // (it's in the part of the address browsers never send), and the address bar is cleaned right away.
 const KEYN = 'sbclan-me', mount = document.getElementById('me');
 const keep = { get() { try { return JSON.parse(localStorage.getItem(KEYN) || 'null'); } catch (e) { return null; } }, set(v) { try { v ? localStorage.setItem(KEYN, JSON.stringify(v)) : localStorage.removeItem(KEYN); } catch (e) { } } };
 const h = new URLSearchParams(location.hash.slice(1));
-if (h.get('t') && h.get('o') && h.get('s')) { keep.set({ s: h.get('s'), o: h.get('o'), t: h.get('t') }); history.replaceState(null, '', location.pathname + location.search); }
+if (h.get('t') && h.get('s')) { keep.set({ s: h.get('s'), o: h.get('o') || '', t: h.get('t') }); history.replaceState(null, '', location.pathname + location.search); }
 let ME = keep.get();
 const call = (extra) => postJ('me', Object.assign({ slug: ME.s, owner: ME.o, mt: ME.t }, extra || {}));
 const when = (t) => (t ? new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '');
@@ -85,7 +87,7 @@ function sure(btn, label, go) { btn.addEventListener('click', () => { if (btn.da
 
 (async () => {
   if (!ME) return signedOut();
-  try { await draw(await call()); }
+  try { const r = await call(); if (!ME.o && r.me.owner) { ME.o = r.me.owner; keep.set(ME); } await draw(r); }
   catch (e) { if (/roster|isn't current|not on/i.test(e.message)) { keep.set(null); ME = null; } signedOut(e.message); }
 })();
 </script>

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.120.1
+// @version      1.120.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.120.1";   // filled in by the build
+  const KIT_VERSION = "1.120.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2649,6 +2649,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.120.2", d: "Dec 5", items: ["🪪 In a clan? SmallBall's top menu now says <b>My Clan</b> with your clan's emblem (it was 🛡️ Clan HQ) and opens your clan account straight away. Not in one yet: it still says 🛡️ Clan HQ. Switch: 🏠 Club pages → 🛡️ Clans."] },
     { v: "1.120.1", d: "Dec 5", items: ["🪪 <b>My Clan:</b> ⚙ → 🛡️ Clan has a 🪪 My Clan button that opens your clan account on Clan HQ (your rank, which clubs show, clanmates, leave). Joining with the kit makes you a <b>✓ Club Kit Verified</b> clan member, and verified members' tags on team pages carry a ✓."] },
     { v: "1.120.0", d: "Dec 5", items: ["🎺 <b>SmallBall SFX pack</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio → tick <b>SmallBall SFX pack</b> and reload the game. It swaps the game's sounds for a wooden bat, a leather mitt pop, a ballpark organ and a real recorded crowd: a murmur that drifts, cheers that grow with the play (a homer gets the big one), a roar for a star batter, groans, boos, rhythm claps when the organ calls for them, the beer man now and then, and an \"ooh\" on a long fly that turns into a cheer or a groan. Crowd recordings from freesound.org. Off by default; untick it to go back to the game's own sound."], mob: [] },
     { v: "1.119.1", d: "Dec 5", items: ["🏪 A slim \"Add to Chrome\" pill at the bottom of the page until you move to the Chrome Web Store version (✕ hides it for 12 hours), and the invite card comes back after a day instead of three."], mob: [] },
@@ -9440,9 +9441,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!r.ok || o.error) { const e = new Error(o.error || "HTTP " + r.status); e.gone = !!o.gone; throw e; }
     return o;
   }
+  const clanMeUrl = (st) => CLAN_HQ + "me/#s=" + encodeURIComponent(st.slug) + (st.owner ? "&o=" + encodeURIComponent(st.owner) : "") + "&t=" + encodeURIComponent(st.mt || "");
   async function clanSync(st, mine) {
     const o = await clanPost("sync", { slug: st.slug, owner: mine.owner, mt: st.mt, nick: mine.nick, clubs: mine.clubs, ex: st.ex || [] });
-    clanSet(Object.assign(st, { tag: o.tag, name: o.name, c1: o.c1, c2: o.c2, at: Date.now() }));
+    clanSet(Object.assign(st, { tag: o.tag, name: o.name, c1: o.c1, c2: o.c2, owner: mine.owner, at: Date.now() }));
     return o;
   }
   function clanSec() {
@@ -9455,7 +9457,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tick = '<div class="s-row" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px">' + mine.clubs.map((c) => '<label><input type="checkbox" data-cc="' + esc(c.id) + '"' + (ex.has(c.id) ? "" : " checked") + "> " + esc(c.name || "Club") + ' <span class="muted">' + esc(c.id) + (c.retired ? " · retired" : "") + "</span></label>").join("") + "</div>";
     const chip = st ? '<b style="display:inline-block;padding:2px 8px;border-radius:6px;border:2px solid ' + esc(st.c2 || "#facc15") + ";background:" + esc(st.c1 || "#17213a") + ";color:" + esc(st.c2 || "#facc15") + '">' + esc(st.tag) + "</b>" : "";
     box.innerHTML = (st
-      ? '<div class="s-row">' + chip + " <b>" + esc(st.name || st.tag) + '</b><a class="s-btn" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(st.slug) + '" target="_blank" rel="noopener" style="text-decoration:none">Clan page ↗</a><a class="s-btn" data-cl="me" href="' + CLAN_HQ + "me/#s=" + encodeURIComponent(st.slug) + "&o=" + encodeURIComponent(mine.owner) + "&t=" + encodeURIComponent(st.mt || "") + '" target="_blank" rel="noopener" style="text-decoration:none">🪪 My Clan ↗</a><span class="muted">' + (st.at ? "Clubs sent " + new Date(st.at).toLocaleDateString() : "") + "</span></div>" +
+      ? '<div class="s-row">' + chip + " <b>" + esc(st.name || st.tag) + '</b><a class="s-btn" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(st.slug) + '" target="_blank" rel="noopener" style="text-decoration:none">Clan page ↗</a><a class="s-btn" data-cl="me" href="' + esc(clanMeUrl(Object.assign({ owner: mine.owner }, st))) + '" target="_blank" rel="noopener" style="text-decoration:none">🪪 My Clan ↗</a><span class="muted">' + (st.at ? "Clubs sent " + new Date(st.at).toLocaleDateString() : "") + "</span></div>" +
         '<p style="margin:8px 0;color:#86efac;font-weight:600">✓ Club Kit Verified clan member</p>' +
         "<p class=\"muted\" style=\"margin:8px 0\">Ticked clubs show on your clan page. New clubs you get join it by themselves (about once a day); 💾 Save adds them right away. 🪪 My Clan opens your clan account on Clan HQ.</p>" + tick +
         '<div class="s-row"><button type="button" class="s-btn" data-cl="save">💾 Save my club choices</button><button type="button" class="s-btn" data-cl="leave">👋 Leave ' + esc(st.tag) + '</button><span data-cm></span></div>'
@@ -9470,7 +9472,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           const code = (box.querySelector("[data-ccode]").value || "").trim();
           if (!code) throw new Error("Paste your clan's invite code first.");
           const o = await clanPost("join", { code, owner: mine.owner, nick: mine.nick, clubs: mine.clubs, ex: exNow() });
-          clanSet({ slug: o.slug, tag: o.tag, name: o.name, c1: o.c1, c2: o.c2, mt: o.mt, ex: exNow(), at: Date.now() });
+          clanSet({ slug: o.slug, tag: o.tag, name: o.name, c1: o.c1, c2: o.c2, mt: o.mt, owner: mine.owner, ex: exNow(), at: Date.now() });
           return clanPaint(box);
         }
         if (act === "save") { const cur = clanGet(); cur.ex = exNow(); const o = await clanSync(cur, mine); say("✅ Saved: " + o.clubs + " club" + (o.clubs === 1 ? "" : "s") + " on your clan page.", true); }
@@ -9545,12 +9547,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (after) after.after(a); else if (ex) nav.insertBefore(a, ex); else nav.appendChild(a);
   }
   function mountClanLink() {
-    const nav = document.getElementById("nav");
-    if (!nav || nav.querySelector("#sbx-clanhq")) return;
-    const a = document.createElement("a");
-    a.id = "sbx-clanhq"; a.href = CLAN_HQ; a.target = "_blank"; a.rel = "noopener"; a.textContent = "🛡️ Clan HQ";
-    a.title = "Clan HQ: SmallBall's clans, old and new (added by the Club Kit)"; a.style.cssText = "opacity:.6";
-    const ex = nav.querySelector("#sbx-explorer"); ex ? nav.insertBefore(a, ex) : nav.appendChild(a);
+    const nav = document.getElementById("nav"); if (!nav) return;
+    const st = clanGet(), mem = !!(st && st.slug && st.mt), key = mem ? "m:" + st.slug + ":" + (st.owner || "") : "hq";
+    let a = nav.querySelector("#sbx-clanhq");
+    if (a && a.dataset.k === key) return;
+    if (!a) { a = document.createElement("a"); a.id = "sbx-clanhq"; a.target = "_blank"; a.rel = "noopener"; const ex = nav.querySelector("#sbx-explorer"); ex ? nav.insertBefore(a, ex) : nav.appendChild(a); }
+    a.dataset.k = key; a.textContent = "";
+    if (mem) {
+      a.href = clanMeUrl(st); a.title = "My Clan: your [" + st.tag + "] spot on Clan HQ (added by the Club Kit)";
+      a.style.cssText = "display:inline-flex;align-items:center;gap:6px;white-space:nowrap";
+      const img = document.createElement("img"), c1 = st.c1 || "#17213a", c2 = st.c2 || "#facc15";
+      img.alt = ""; img.src = CLAN_API + encodeURIComponent(st.slug) + ".png";
+      img.style.cssText = "width:20px;height:20px;border-radius:50%;object-fit:cover;border:2px solid " + c2 + ";background:" + c1 + ";flex:none";
+      img.onerror = () => { const b = document.createElement("span"); b.textContent = String(st.tag || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 3) || "🛡️";
+        b.style.cssText = "display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:10px;font:800 10px/1 system-ui,sans-serif;border:2px solid " + c2 + ";background:" + c1 + ";color:" + c2; img.replaceWith(b); };
+      a.append(img, "My Clan");
+    } else { a.href = CLAN_HQ; a.title = "Clan HQ: SmallBall's clans, old and new (added by the Club Kit)"; a.style.cssText = "opacity:.6"; a.append("🛡️ Clan HQ"); }
   }
   async function mountClanTag() {
     const m = /^#\/team\/(\d+)/.exec(location.hash), h1 = document.querySelector("main .teamhead h1");
