@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.122.0
+// @version      1.122.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.122.0";   // filled in by the build
+  const KIT_VERSION = "1.122.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2649,6 +2649,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.122.1", d: "Dec 6", items: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓). Hover a tag to see if the member is Club Kit Verified."], mob: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓)."] },
     { v: "1.122.0", d: "Dec 6", items: ["📺 <b>SBSN live alert, right when the show starts:</b> when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu and one pop-up with a link to the channel, within about two minutes. Once per show, and it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live."] },
     { v: "1.121.4", d: "Dec 5", items: ["🪪 <b>My Clan</b> in the top menu always shows your clan's tag letters in its colors (even when the clan has an emblem picture)."] },
     { v: "1.121.3", d: "Dec 5", items: ["📋 Fix: the Training plan on your club page now has its proper look (it showed as plain buttons unless the Deluxe Trainer had been opened first)."] },
@@ -9643,7 +9644,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const h = document.querySelector("main .teamhead h1"); if (!h || h.querySelector(".sbx-clantag") || !location.hash.startsWith("#/team/" + m[1])) return;
     const [slug, tag, c1, c2, ver] = hit, a = document.createElement("a");
     a.className = "sbx-clantag"; a.dataset.team = m[1]; a.href = CLAN_HQ + "clan/?c=" + encodeURIComponent(slug); a.target = "_blank"; a.rel = "noopener";
-    a.textContent = tag + (ver ? " ✓" : ""); a.title = ver ? "Club Kit Verified member of [" + tag + "] on Clan HQ" : "This club's owner is in [" + tag + "] on Clan HQ (not verified yet)";
+    a.textContent = tag; a.title = ver ? "Club Kit Verified member of [" + tag + "] on Clan HQ" : "This club's owner is in [" + tag + "] on Clan HQ (not verified yet)";
     a.style.cssText = "display:inline-block;margin-left:10px;padding:2px 8px;border-radius:6px;font:800 15px/1.2 system-ui,sans-serif;letter-spacing:.03em;text-decoration:none;vertical-align:middle;text-transform:none;border:2px solid " + (c2 || "#facc15") + ";background:" + (c1 || "#17213a") + ";color:" + (c2 || "#facc15");
     h.appendChild(a);
   }
