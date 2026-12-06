@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.123.2
+// @version      1.123.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.2";   // filled in by the build
+  const KIT_VERSION = "1.123.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2658,6 +2658,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.3", d: "Dec 6", items: ["⛳ <b>Scramble scorecards on Scale D:</b> from the next Sunday Scramble, the 18-hole cards on tournament pages show golf scores: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 blanked while the other team scored 3+)."] },
     { v: "1.123.2", d: "Dec 6", items: ["🏭 <b>Loss Factory in the 📜 Training log, redone:</b> the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red lost, green gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains &amp; Loss Factory."] },
     { v: "1.123.1", d: "Dec 6", items: ["🔭 <b>PL Scout now sits right where you press Play:</b> in SmallBall's own ProLeague fixtures list on the Games page. Under each opponent's name you see their ★ stars, ProLeague record and rank, and last-10 form; a 🔭 Scout button next to Play opens the full report (ballpark, this season, last season, you vs them, stat trends, last 10 games, lineup and pitcher) right under that fixture. The next fixture you can start has its Play button ringed in gold. No more scrolling back and forth."], mob: ["🔭 PL Scout is now inside the ProLeague fixtures list, right where you tap Play: each opponent's record and rank under their name, and a 🔭 Scout button next to Play for the full report."] },
     { v: "1.123.0", d: "Dec 6", items: ["📈📉 <b>Gains Factory and Loss Factory, cleaned up</b> (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, vs expected as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. Fixes: the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP counted), the leak per day no longer guesses a week from a few minutes of 'This session', no more \u201c−0\u201d, and the boards stop redrawing every time a man walks to a station."] },
@@ -11950,9 +11951,12 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     let h = '<div class="tp-m' + (my ? " mine" : "") + (!w && (m.live || m.g) ? " live" : "") + '">' + side(m.a, m.byeA, "a") + side(m.z, m.byeZ, "z") +
       '<div class="tp-f"><span>' + esc(String(m.l || "").replace(/^(Winners|Losers) round of \d+ · |^.*?· /, "")) + "</span><span>" + st + "</span></div>";
     if (scr && m.mp && m.mp.a) {
+      // ⛳ Scale D scorecards (sd: each hole's score to par in sa/sb): ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey, ⧈ double bogey (💧 water ball)
+      const sd = !!(m.mp.sd && m.mp.sa && m.mp.sb);
+      const cellD = (s) => { const k = s == null ? "" : s <= -3 ? "tp-b3" : s === -2 ? "tp-b2" : s === -1 ? "tp-b1" : s === 0 ? "tp-par" : "tp-bog"; return '<td class="' + k + '">' + (s == null ? "·" : s <= -3 ? "●" : s === -2 ? "◎" : s === -1 ? "◯" : s === 0 ? "–" : s === 1 ? "□" : "⧈") + "</td>"; };
       const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
-      const row = (x, arr, bg) => "<tr><td class=\"nm\">" + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
-      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a") + row(m.z, m.mp.b, m.mp.bogey === "b") + "</table></div>";
+      const row = (x, arr, bg, sarr) => "<tr><td class=\"nm\">" + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + (sd ? sarr.map(cellD) : arr.map((v) => cell(v, bg))).join("") + "</tr>";
+      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a", m.mp.sa) + row(m.z, m.mp.b, m.mp.bogey === "b", m.mp.sb) + "</table></div>";
     }
     return h + "</div>";
   }
@@ -12122,9 +12126,12 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       : live ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : m.open ? cdn(tpIso(m.dl)) : '<span class="tl-tag f">' + (m.a && m.z ? "waiting" : "TBD") + "</span>";
     let h = '<div class="tl-m' + (my ? " mine" : "") + (live ? " live" : "") + (just ? " just" : "") + '" id="tl-m-' + esc(m.id) + '">' + side(m.a, m.byeA) + side(m.z, m.byeZ) + (TL.sp[slug] && m.a && m.z && !m.byeA && !m.byeZ ? tlGames(m) : "") + '<div class="tl-f"><span>' + esc(tlShort(m.l)) + "</span>" + st + "</div>" + (my ? tlPills(m) : "");
     if (scr && m.mp && m.mp.a) {
+      // ⛳ Scale D scorecards (sd: each hole's score to par in sa/sb): ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey, ⧈ double bogey (💧 water ball)
+      const sd = !!(m.mp.sd && m.mp.sa && m.mp.sb);
+      const cellD = (s) => { const k = s == null ? "" : s <= -3 ? "tp-b3" : s === -2 ? "tp-b2" : s === -1 ? "tp-b1" : s === 0 ? "tp-par" : "tp-bog"; return '<td class="' + k + '">' + (s == null ? "·" : s <= -3 ? "●" : s === -2 ? "◎" : s === -1 ? "◯" : s === 0 ? "–" : s === 1 ? "□" : "⧈") + "</td>"; };
       const cell = (v, bg) => { const k = v == null ? "" : v >= 3 ? "tp-b3" : v === 2 ? "tp-b2" : v === 1 ? "tp-b1" : bg ? "tp-bog" : "tp-par"; return '<td class="' + k + '">' + (v == null ? "·" : v === 0 ? (bg ? "□" : "–") : v >= 3 ? "●" : v === 2 ? "◎" : "◯") + "</td>"; };
-      const row = (x, arr, bg) => '<tr><td class="nm">' + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + arr.map((v) => cell(v, bg)).join("") + "</tr>";
-      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a") + row(m.z, m.mp.b, m.mp.bogey === "b") + "</table></div>";
+      const row = (x, arr, bg, sarr) => '<tr><td class="nm">' + esc(String((x && x.n) || "").replace(/^Team /, "").slice(0, 14)) + "</td>" + (sd ? sarr.map(cellD) : arr.map((v) => cell(v, bg))).join("") + "</tr>";
+      h += '<div class="tp-card18" style="padding:4px 9px 8px"><table>' + row(m.a, m.mp.a, m.mp.bogey === "a", m.mp.sa) + row(m.z, m.mp.b, m.mp.bogey === "b", m.mp.sb) + "</table></div>";
     }
     return h + "</div>";
   }
