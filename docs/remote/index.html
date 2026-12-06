@@ -76,6 +76,7 @@
   #toast.bad { background: #ffb3b3; }
   @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
   a { color: #9cc4ff; }
+  body.embed .bar { display: none; }
 </style>
 </head>
 <body>
@@ -93,16 +94,20 @@
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
   const K = { cid: "sbsn-rem-cid", tok: "sbsn-rem-tok", me: "sbsn-rem-me", chan: "sbsn-rem-chan", bid: "sbsn-rem-bid", st: "sbsn-rem-state", gid: "sbsn-rem-gid", txt: "sbsn-rem-txt", tab: "sbsn-rem-tab" };
+  // 🎛 Inside the SBSN Live Companion's Mod tab (?embed=1): use the companion's Twitch sign-in (same site, same Twitch app)
+  // and leave the remote's own sign-in alone; the companion already has the stream and chat, so those tabs go.
+  const EMBED = /[?&]embed=1\b/.test(location.search);
+  if (EMBED) Object.assign(K, { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", chan: "sbsn-cmp-chan", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state" });
   const SITE = new URL("../", location.href).href;   // https://slipnsliders.github.io/smallball-tools/
   const HERE = location.origin + location.pathname;
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const $ = (id) => document.getElementById(id);
-  let TW = { cid: LS.get(K.cid, ""), tok: LS.get(K.tok, ""), me: null, chan: LS.get(K.chan, "smallballsportsnetwork"), bid: LS.get(K.bid, "") };
+  let TW = { cid: LS.get(K.cid, "") || (EMBED ? "o8ll2lcxu30hz14fawpvz5tgsm9257" : ""), tok: LS.get(K.tok, ""), me: null, chan: LS.get(K.chan, "smallballsportsnetwork"), bid: LS.get(K.bid, "") };
   try { TW.me = JSON.parse(LS.get(K.me, "null")); } catch (_) { TW.me = null; }
   const LOG = [];
 
   // ---------- coming back from the Twitch sign-in: the token arrives after # ----------
-  if (/access_token=/.test(location.hash) || /error=/.test(location.hash) || /error=/.test(location.search)) {
+  if (!EMBED && /access_token=/.test(location.hash) || /error=/.test(location.hash) || /error=/.test(location.search)) {
     const h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), want = LS.get(K.st, "");
     LS.set(K.st, "");
     history.replaceState(null, "", HERE);   // take the token out of the address bar right away
@@ -197,7 +202,8 @@
     setup: () => setupHtml()
   };
   const TABS = [["watch", "👀 Watch"], ["show", "📺 Show"], ["games", "🎟 Games"], ["tour", "🏆 Tournaments"], ["scr", "⛳ Scramble"], ["pro", "⭐ ProLeague"], ["dl", "🎰 Dingers"], ["chat", "💬 Chat"], ["setup", "⚙ Twitch"]];
-  let TAB = LS.get(K.tab, "show"); if (!P[TAB]) TAB = "show";
+  if (EMBED) { for (let i = TABS.length - 1; i >= 0; i--) if (["watch", "chat", "setup"].includes(TABS[i][0])) TABS.splice(i, 1); document.body.classList.add("embed"); }
+  let TAB = LS.get(K.tab, "show"); if (!P[TAB] || (EMBED && !TABS.some((t) => t[0] === TAB))) TAB = "show";
 
   function setupHtml() {
     const on = !!(TW.tok && TW.me);

@@ -222,6 +222,11 @@
   #split .chatlog { flex: 1 1 auto; overflow-y: auto; margin-bottom: 6px; font-size: 14px; }
   #split .say input { min-height: 40px; padding: 6px 10px; } #split .say button { min-height: 40px; }
   .bar .ib.on { background: var(--cream); color: var(--navy); }
+  .bar .ib.sp { display: flex; align-items: center; gap: 5px; margin: 6px 4px; padding: 0 9px; border: 1.5px solid var(--amber); border-radius: 999px; color: var(--amber); font-size: 16px; }
+  @media (max-width: 440px) { .bar .twin .w { display: none; } }
+  .bar .ib.sp b { white-space: nowrap; font: 700 11px/1.05 Inter, sans-serif; text-align: left; text-transform: uppercase; letter-spacing: .02em; }
+  .bar .ib.sp.on { background: var(--amber); color: var(--navy); }
+  main.modm { padding: 0; overflow: hidden; display: flex; } main.modm iframe { flex: 1 1 auto; width: 100%; min-height: 420px; border: 0; background: var(--navy); }
   @media (max-width: 899px) { #app.split main { flex-basis: 58%; } }
 
   /* toast + first-run walkthrough */
@@ -256,7 +261,7 @@
   <div class="side" id="side">
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
-      <div class="bar"><span class="net">SBSN</span><span class="vc" id="vc" hidden></span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib" data-act="split" id="splitbtn" title="Split: chat under the bets" aria-label="Split the panel: chat under the bets" aria-pressed="false">⇅</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <div class="bar"><span class="net">SBSN</span><span class="vc" id="vc" hidden></span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
@@ -275,7 +280,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -294,7 +299,7 @@
     const h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), want = LS.get(K.st, "");
     LS.set(K.st, "");
     history.replaceState(null, "", HERE + (MINI ? "?mini=1" : ""));   // token out of the address bar right away
-    if (h.get("access_token") && want && h.get("state") === want) { TW.tok = h.get("access_token"); LS.set(K.tok, TW.tok); LS.set(K.sc, /user:read:follows/.test(decodeURIComponent(h.get("scope") || "")) ? "2" : ""); TW.me = null; LS.set(K.me, ""); }
+    if (h.get("access_token") && want && h.get("state") === want) { TW.tok = h.get("access_token"); LS.set(K.tok, TW.tok); LS.set(K.sc, /user:read:follows/.test(decodeURIComponent(h.get("scope") || "")) ? "2" : ""); LS.set(K.ms, /user:read:moderated_channels/.test(decodeURIComponent(h.get("scope") || "")) ? "1" : ""); TW.me = null; LS.set(K.me, ""); }
     else if (h.get("error")) setTimeout(() => toast("Twitch sign-in didn't finish: " + (h.get("error_description") || h.get("error")), true), 300);
   }
 
@@ -316,7 +321,7 @@
     if (PIPW) { toast("Bring the companion back first (📌), then sign in", true); return; }
     const st = Math.random().toString(36).slice(2) + Date.now().toString(36); LS.set(K.st, st);
     location.href = "https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=" + encodeURIComponent(TW.cid) +
-      "&redirect_uri=" + encodeURIComponent(HERE) + "&scope=" + encodeURIComponent("user:write:chat user:read:follows") + "&state=" + st;
+      "&redirect_uri=" + encodeURIComponent(HERE) + "&scope=" + encodeURIComponent("user:write:chat user:read:follows user:read:moderated_channels") + "&state=" + st;
   }
   function signOut(quiet) {
     const t = TW.tok;
@@ -326,7 +331,7 @@
   const live = () => !!(TW.tok && TW.me);
   function who() {
     $("who").innerHTML = live() ? `<span><span class="dot on"></span><b>${esc(TW.me.name || TW.me.login)}</b></span>`
-      : TW.tok ? "Connecting…" : `<span><span class="dot"></span>${TW.cid ? "" : "Copy mode"}</span>${TW.cid ? '<button class="twin" data-act="in">Sign in with Twitch</button>' : ""}`;
+      : TW.tok ? "Connecting…" : `<span><span class="dot"></span>${TW.cid ? "" : "Copy mode"}</span>${TW.cid ? '<button class="twin" data-act="in">Sign in<span class="w"> with Twitch</span></button>' : ""}`;
   }
 
   // ---------- one tap = one chat message ----------
@@ -429,7 +434,7 @@
   // ---------- ❓ help + Twitch sign-in ----------
   const GUIDE = new URL("guide/", location.href).href;
   function helpHtml() {
-    const sign = live() ? `<p>Signed in as <b>${esc(TW.me.name || TW.me.login)}</b>. Your taps post in SBSN chat as you.</p><button data-act="out">Sign out of Twitch</button>`
+    const sign = live() ? `<p>Signed in as <b>${esc(TW.me.name || TW.me.login)}</b>. Your taps post in SBSN chat as you.</p>${isMod() ? "<p>🎛 You're a mod: the Mod tab runs the show from here.</p>" : LS.get(K.ms, "") !== "1" ? '<p class="note">SBSN mod? Sign out and back in once to get the 🎛 Mod tab.</p>' : ""}<button data-act="out">Sign out of Twitch</button>`
       : TW.cid ? `<p>Sign in once and every tap posts to chat for you. This page can only send chat messages and check whether you follow SBSN; it can't see your password, your other follows or subs.</p><button class="tw" data-act="in">Sign in with Twitch</button>`
       : `<p>Twitch sign-in is coming soon. For now each tap copies the command; paste it in chat.</p>`;
     return `<section><h2>🟣 Twitch</h2>${sign}</section>
@@ -547,7 +552,7 @@
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
 
   // ---------- 🔴 viewers watching + 💜 follow nudge (both need the viewer's Twitch sign-in) ----------
-  const TWX = { live: null, vc: 0, fol: null, t: 0, ft: 0 };
+  const TWX = { live: null, vc: 0, fol: null, t: 0, ft: 0, mt: 0 };
   async function twGet(path) {   // like helix(), but a missing permission never signs anyone out
     const r = await fetch("https://api.twitch.tv/helix" + path, { headers: { "Client-Id": TW.cid, "Authorization": "Bearer " + TW.tok } });
     if (!r.ok) throw new Error(String(r.status)); return r.json();
@@ -559,6 +564,14 @@
       if (LS.get(K.sc, "") === "2" && Date.now() - TWX.ft > 600000) {   // follow check, every 10 minutes at most
         TWX.ft = Date.now();
         try { const j = await twGet(`/channels/followed?user_id=${TW.me.id}&broadcaster_id=${TW.bid}`); TWX.fol = !!(j.data && j.data.length); } catch (_) {}
+      }
+      if (TW.me.id !== TW.bid && LS.get(K.ms, "") === "1" && Date.now() - TWX.mt > 600000) {   // mod check, every 10 minutes at most
+        TWX.mt = Date.now();
+        try {
+          let cur = "", found = false;
+          for (let i = 0; i < 5 && !found; i++) { const j = await twGet(`/moderation/channels?user_id=${TW.me.id}&first=100${cur ? "&after=" + cur : ""}`); found = (j.data || []).some((c) => c.broadcaster_id === TW.bid); cur = j.pagination && j.pagination.cursor; if (!cur) break; }
+          const was = isMod(); LS.set(K.mod, found ? TW.me.id : ""); if (was !== isMod()) paint();
+        } catch (_) {}
       }
       twxPaint();
     }
@@ -586,7 +599,7 @@
     if (which === "hill") { const b = await jget("hill/board.json"); if (b) DATA.hill = b; DATA.hillAt = Date.now(); }
     else {
       const ix = await jget("tournaments/index.json");
-      if (ix) { DATA.tours = (ix.list || []).filter((t) => t.status === "live" || t.status === "signups").sort((a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)).slice(0, 6);
+      if (ix) { DATA.tours = (ix.list || []).filter((t) => t.status === "live" || t.status === "signups").sort((a, b) => (a.status === "signups" ? 0 : 1) - (b.status === "signups" ? 0 : 1) || (Number(a.signupClose || a.start) || 9e15) - (Number(b.signupClose || b.start) || 9e15)).slice(0, 6);   // open sign-ups first (closing soonest on top), then live ones
         await Promise.all(DATA.tours.filter((t) => t.status === "live").map(async (t) => { const b = await jget(`t/${encodeURIComponent(t.slug)}/bracket.json`); if (b) DATA.br[t.slug] = b; })); }
       else if (!DATA.tours) DATA.tours = [];
       DATA.tourAt = Date.now();
@@ -612,8 +625,8 @@
       <div class="links"><a href="${esc(SITE)}hill/" target="_blank" rel="noopener">The full Hill page ↗</a><a href="${esc(SITE)}guides/hill.html" target="_blank" rel="noopener">How the Hill works ↗</a></div>`;
   }
   function tourHtml() {
-    if (!DATA.tours) return `<section><h2>🏆 SBTC tournaments</h2><div class="empty">Loading…</div></section>`;
-    if (!DATA.tours.length) return `<section><h2>🏆 SBTC tournaments</h2><div class="empty">No tournament is open or live right now.</div><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div></section>`;
+    if (!DATA.tours) return `<section><h2>🏆 Tournaments</h2><div class="empty">Loading…</div></section>`;
+    if (!DATA.tours.length) return `<section><h2>🏆 Tournaments</h2><div class="empty">No tournament is open or live right now.</div><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div></section>`;
     const nm = (x) => one(x && x.n);
     const cards = DATA.tours.map((t) => {
       const b = DATA.br[t.slug], ms = b ? (b.matches || []).filter((m) => !m.bye && (nm(m.a) || nm(m.z))) : [];
@@ -687,11 +700,16 @@
   }
 
   // ---------- paint + taps ----------
-  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 SBTC"], ["help", "❓"]];
-  let TAB = LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB)) TAB = "bet";
+  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tournaments"], ["help", "❓"]];
+  // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
+  const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
+  const tabs = () => isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
+  let TAB = LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
   function paint() {
-    $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
+    if (TAB === "mod" && !isMod()) TAB = "bet";
+    $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
+    $("main").classList.toggle("modm", TAB === "mod");
+    $("main").innerHTML = TAB === "mod" ? `<iframe id="modf" title="SBSN remote: run the show" src="${SITE}remote/?embed=1"></iframe>` : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
     $("strip").innerHTML = stripHtml() + folHtml();
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
