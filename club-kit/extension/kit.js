@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.119.1";   // filled in by the build
+  const KIT_VERSION = "1.120.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2457,7 +2457,7 @@
     const radio = !MOBILE && !TABLET && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
     // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
     const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
-    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
+    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience sfx pack bat mitt organ cheer")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: the 🎺 SFX pack, game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
     const clanS = !q || match("clan hq invite code tag xst") ? clanSec() : "";
     const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
@@ -2532,6 +2532,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.120.0", d: "Dec 5", items: ["🎺 <b>SmallBall SFX pack</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio → tick <b>SmallBall SFX pack</b> and reload the game. It swaps the game's sounds for a wooden bat, a leather mitt pop, a ballpark organ and a real recorded crowd: a murmur that drifts, cheers that grow with the play (a homer gets the big one), a roar for a star batter, groans, boos, rhythm claps when the organ calls for them, the beer man now and then, and an \"ooh\" on a long fly that turns into a cheer or a groan. Crowd recordings from freesound.org. Off by default; untick it to go back to the game's own sound."], mob: [] },
     { v: "1.119.1", d: "Dec 5", items: ["🏪 A slim \"Add to Chrome\" pill at the bottom of the page until you move to the Chrome Web Store version (✕ hides it for 12 hours), and the invite card comes back after a day instead of three."], mob: [] },
     { v: "1.119.0", d: "Dec 5", items: ["🏪 The Club Kit is in the Chrome Web Store. The download edition invites you over now and then; once the store version is added it hands over your logos, clubs and notes and offers to remove the old copy, so nothing shows twice."], mob: [] },
     { v: "1.118.1", d: "Dec 1", items: ["🧹 The 🛟 crash report banner is gone (it kept showing on computers). The iPhone crashes it was hunting are fixed."] },

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.119.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.119.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.119.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.120.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.120.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.120.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,9 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 5, 2026 (night) · Club Kit 1.120.0
+- 🎺 **SmallBall SFX pack** (Lithodora): ⚙ → 🔊 SmallBall Audio → tick SmallBall SFX pack and reload the game. A wooden bat, a leather mitt, a ballpark organ, and a real recorded crowd in place of the game's whoosh (murmur, cheers sized to the play, a star batter's roar, groans, boos, rhythm claps, the beer man, and a long fly's "ooh" that turns into a cheer or a groan). Recordings from freesound.org (CC0 and CC BY 4.0, credits in the kit's sfx/CREDITS.md). Off by default; computer editions. (Club Kit 1.120.0)
 
 ## December 5, 2026 (evening) · Club Kit 1.119.1
 
