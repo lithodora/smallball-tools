@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📺 **SBSN menu:** clicking SBSN in the site menu now opens a list: About SBSN, 🎰 Live Companion, Watch on Twitch, How to bet Dingers, Watching guide and Write for the booth (every page, home page and guides included).
+
 - 🔗 **Short links:** smallball.club/sbsnlive/ is the SBSN Companion (the earlier /sbsn/ forwards there) and smallball.club/sbsnremote/ forwards to the SBSN Phone Remote.
 
 - 🎰 **SBSN Companion** (website only, `docs/sbsnlive/`, smallball.club/sbsnlive/, with a how-to guide at `docs/sbsnlive/guide/`): the viewer's side of the SBSN stream. Watch the stream, read and send chat, and bet Dingers in three taps: the pick's number, an amount (Small, Medium and Large presets each viewer sets, ½, or − / +), then the green button, which sends `!bet <pick> <amount>` to chat. Also 💰 My Dingers, 📋 Open bets, ↩ Take my bet back, 🌭 Hawt dog and ⛰️ Hill link. A first-run walkthrough explains it. On a computer, 📌 pops it out to float over twitch.tv (Chrome/Edge; a small window in Firefox). Twitch sign-in posts as the viewer once the Client ID is set; until then a tap copies the command. Play money only.
