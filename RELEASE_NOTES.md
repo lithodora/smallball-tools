@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🎛 **SBSN Companion: Mod tab, Chat + Bets button, Tournaments first by sign-ups.** Signed in as the SBSN channel or one of its mods, a 🎛 Mod tab carries the phone remote's controls (the standalone remote at /remote/ still works). The split button is now a labeled gold **⇅ Chat + Bets** toggle. The SBTC tab is now **🏆 Tournaments** and lists tournaments with open sign-ups first.
+- 🎛 **SBSN Companion: Mod tab, Chat + Bets button, Tournaments first by sign-ups.** Signed in as the SBSN channel or one of its mods, a 🎛 Mod tab carries the phone remote's controls (the standalone remote at /remote/ still works). Chat + Bets (chat under the bets) is now on by default; the labeled gold **⇅ Chat + Bets** button turns it off, and each viewer's choice is remembered. The SBTC tab is now **🏆 Tournaments** and lists tournaments with open sign-ups first.
 
 - 🎟️ **SBSN Companion: request a game.** Type a game number or paste a SmallBall link and tap Request (sends `!game N`). While SBSN is on the air it also lists the games you can ask for and what's up next, with your club's games first once you type your club name. The list needs private kit 1.69.5.457.
 

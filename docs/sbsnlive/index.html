@@ -720,7 +720,7 @@
     who();
   }
   // ⇅ Split: the chat sits under whatever tab is open (bets, game, Hill…), each half with its own scroll.
-  let SPLIT = LS.get(K.split, "") === "1";
+  let SPLIT = LS.get(K.split, "1") !== "0";   // Chat + Bets is on unless this viewer turned it off
   function splitSet() {
     const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on);
     const b = $("splitbtn"); b.setAttribute("aria-pressed", SPLIT); b.classList.toggle("on", SPLIT);
@@ -763,7 +763,7 @@
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
-    if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : ""); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
+    if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : "0"); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
     if (a === "req") { const id = gidOf(REQ.id); if (!id) { toast("Type a game number", true); return; } send("!game " + id).then((ok) => { if (ok) { REQ.id = ""; const i = $("gidx"); if (i) i.value = ""; const g = $("reqgo"); if (g) g.disabled = true; } }); return; }
     if (a === "goreq") { go("game"); const r = $("req"); if (r) r.scrollIntoView({ block: "start" }); const i = $("gidx"); if (i) i.focus({ preventScroll: true }); return; }
