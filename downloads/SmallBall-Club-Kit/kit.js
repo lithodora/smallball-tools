@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.124.0";   // filled in by the build
+  const KIT_VERSION = "1.124.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -130,10 +130,14 @@
   // plus the reader's own clock in brackets when they aren't on Eastern: "Sun 8:00 PM ET (6:00 PM MST)".
   // o = the toLocaleString options for the date part (weekday/month/day); the clock part is always added.
   // Personal logs (trainer sessions, saved plans, chat) stay in the reader's own time.
-  const ET_TZ = "America/New_York";
+  const ET_TZ = "America/New_York", TZ_KEY = "sbx-tz";
+  // ⚙ → Options → 🕐 Times (Slip, Dec 6): "" = Eastern (the default), "auto" = this device's own zone, or a zone name.
+  const TZ_LIST = [["", "Eastern (ET), the default"], ["auto", "Automatic: this device's time"], ["America/Chicago", "Central"], ["America/Denver", "Mountain"], ["America/Phoenix", "Arizona"], ["America/Los_Angeles", "Pacific"], ["America/Anchorage", "Alaska"], ["Pacific/Honolulu", "Hawaii"], ["America/Halifax", "Atlantic"], ["Europe/London", "UK"], ["Europe/Berlin", "Central Europe"], ["Australia/Sydney", "Sydney"], ["UTC", "UTC"]];
+  const tzPick = () => { try { const v = localStorage.getItem(TZ_KEY) || ""; return v === "auto" || TZ_LIST.some((x) => x[0] === v) ? v : ""; } catch (_) { return ""; } };
   function etWhen(ms, o, noLocal) {
     const d = new Date(typeof ms === "string" ? Date.parse(ms) : ms); if (!ms || isNaN(d)) return "";
-    const clk = { hour: "numeric", minute: "2-digit" }, day = Object.assign({}, o || {});
+    const clk = { hour: "numeric", minute: "2-digit" }, day = Object.assign({}, o || {}), pick = tzPick();
+    if (pick) { try { return d.toLocaleString([], Object.assign({}, day, clk, pick === "auto" ? {} : { timeZone: pick }, { timeZoneName: "short" })); } catch (_) {} }
     let et, here, etDay, hereDay;
     try { et = d.toLocaleString([], Object.assign({}, day, clk, { timeZone: ET_TZ })); etDay = d.toLocaleDateString("en-CA", { timeZone: ET_TZ }); } catch (_) { return d.toLocaleString([], Object.assign({}, day, clk, { timeZoneName: "short" })); }
     here = d.toLocaleString([], Object.assign({}, day, clk)); hereDay = d.toLocaleDateString("en-CA");
@@ -2514,8 +2518,9 @@
     }).join("");
     // Options that already exist elsewhere in the kit, gathered here
     const ao = alertOpt(), atm = atMode(), ats = atSide();
-    const opts = match("alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
+    const opts = match("time zone eastern times clock alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
+      '<div class="s-row"><b style="min-width:140px">🕐 Times</b><label>Show tournament, Hill and SBSN times in <select data-tz>' + TZ_LIST.map(([v, l]) => '<option value="' + v + '"' + (tzPick() === v ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select></label><span class="muted">Eastern shows your own time beside it when you aren\'t on Eastern.</span></div>' +
       '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (as many as you like), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
@@ -2557,6 +2562,7 @@
     }));
     el.querySelectorAll("[data-pal]").forEach((b) => (b.onclick = () => { const p = palGet(); p.preset = b.dataset.pal; if (p.preset === "custom" && !p.c) p.c = Object.assign({}, PALETTES.midnight); palSet(p); paintSettings(); }));
     el.querySelectorAll("[data-palc]").forEach((i) => (i.oninput = () => { const p = palGet(); p.c = Object.assign({}, PALETTES.midnight, p.c || {}); p.c[i.dataset.palc] = i.value; p.preset = "custom"; palSet(p); }));
+    const tzs = el.querySelector("[data-tz]"); if (tzs) tzs.onchange = () => { try { if (tzs.value) localStorage.setItem(TZ_KEY, tzs.value); else localStorage.removeItem(TZ_KEY); } catch (_) {} };
     const sm = el.querySelector("[data-atm]"); if (sm) sm.onchange = () => { try { localStorage.setItem(AT_MODE, sm.value); } catch (_) {} };
     const sr = el.querySelector("[data-atr]"); if (sr) sr.onchange = () => { try { localStorage.setItem(AT_REST1, sr.checked ? "1" : "0"); } catch (_) {} };
     const sn = el.querySelector("[data-atn]"); if (sn) sn.onchange = () => { try { localStorage.setItem(AT_SIDE, JSON.stringify(Object.assign(atSide(), { n: sn.checked }))); } catch (_) {} };
@@ -2598,6 +2604,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.124.1", d: "Dec 6", items: ["🕐 <b>Pick your time zone</b>: ⚙ → Options → 🕐 Times. Eastern stays the default (with your own time beside it); choose Automatic for this device's clock, or Central, Mountain, Pacific and more."] },
     { v: "1.124.0", d: "Dec 6", items: ["🕐 <b>Eastern time first</b>: tournament, Hill, Bell, SBSN, box score and season-change times now read in Eastern, like <b>Sun 8:00 PM ET</b>, with your own time in brackets when you aren't on Eastern (like 6:00 PM MST). Your own training and chat times stay in your clock."] },
     { v: "1.123.8", d: "Dec 6", items: ["🐞 Fixed: the 🔭 Scout report showed every club as 9★ (the star badge counted the grey stars wrong). It now shows the same ★ as the fixtures row, and the confusing \"47 stars\" line is gone."] },
     { v: "1.123.7", d: "Dec 6", items: ["⛳ <b>Scramble scorecard notes</b> match tonight's scoring: 0 runs is a bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross."] },

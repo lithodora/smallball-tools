@@ -72,7 +72,9 @@
   const mine = new Date(at).toLocaleString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), sameTz = new Date(at).toLocaleString([], { hour: "numeric", minute: "2-digit" }) === new Date(at).toLocaleString([], { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
   // "tentative": true in live.json puts a question mark on the time: the show might start early.
   const yours = sameTz ? "" : "  ·  " + mine + " your time";
-  $("when").textContent = L.tentative ? et + "?" + yours + "  ·  We might go live early!" : et + yours;
+  let pick = ""; try { pick = localStorage.getItem("sbx-tz") || ""; } catch (_) {}
+  if (pick) { try { const t = new Date(at).toLocaleString([], Object.assign({ weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }, pick === "auto" ? {} : { timeZone: pick })); $("when").textContent = L.tentative ? t + "?  ·  We might go live early!" : t; } catch (_) { pick = ""; } }
+  if (!pick) $("when").textContent = L.tentative ? et + "?" + yours + "  ·  We might go live early!" : et + yours;
   const tick = () => {
     const ms = at - Date.now();
     if (ms <= 0) { document.body.classList.toggle("on", ms > -4 * 3600000); $("k").textContent = ms > -4 * 3600000 ? "Live on SBSN" : "That broadcast has ended"; if (ms <= -4 * 3600000) { $("clock").style.display = "none"; } return; }
@@ -82,5 +84,5 @@
   tick(); setInterval(tick, 1000);
 })();
 </script>
-</body>
+<script src="../assets/tz.js?v=1"></script></body>
 </html>

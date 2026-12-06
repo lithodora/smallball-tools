@@ -326,7 +326,7 @@ function declare(){
 (function(){var C={'Georgia':'#BA0C2F','Texas':'#BF5700','Miami':'#F47321','Wake Forest':'#9E7E38','Texas Tech':'#CC0000','Utah':'#CC0000','Indiana':'#990000','UCLA':'#2D68C4','Notre Dame':'#0C2340','Tennessee':'#FF8200','BYU':'#002E5D','Iowa':'#FFCD00','Boise State':'#0033A0'};
  var srcs=['https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/playoff/cfb.json?t='+Date.now(),'cfb.json'];
  function e(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
- function tm(ms){if(!ms)return 'TBA';var d=new Date(ms),o={weekday:'short',hour:'numeric',minute:'2-digit'};try{var et=d.toLocaleString([],Object.assign({timeZone:'America/New_York'},o)),me=d.toLocaleString([],o);return et+' ET'+(et===me?'':' ('+d.toLocaleString([],{hour:'numeric',minute:'2-digit',timeZoneName:'short'})+')')}catch(x){return d.toLocaleString([],Object.assign({timeZoneName:'short'},o))}}
+ function tm(ms){if(!ms)return 'TBA';var d=new Date(ms),o={weekday:'short',hour:'numeric',minute:'2-digit'};var P='';try{P=localStorage.getItem('sbx-tz')||''}catch(x){}if(P){try{return d.toLocaleString([],Object.assign({timeZoneName:'short'},o,P==='auto'?{}:{timeZone:P}))}catch(x){}}try{var et=d.toLocaleString([],Object.assign({timeZone:'America/New_York'},o)),me=d.toLocaleString([],o);return et+' ET'+(et===me?'':' ('+d.toLocaleString([],{hour:'numeric',minute:'2-digit',timeZoneName:'short'})+')')}catch(x){return d.toLocaleString([],Object.assign({timeZoneName:'short'},o))}}
  function side(g,s,k){var n=s.clubs.length,fin=g.status==='final',won=fin&&g.w===k;
   var h='<div'+(won?' class="win"':'')+'><i class="dot" style="background:'+(C[s.school]||'#999')+'"></i>'+(won?'🏆 ':'')+e(s.school)+(fin?'<span class="sc">'+(k==='a'?g.ta:g.tb)+'</span>':'<span class="cnt'+(n>=4?' full':'')+'">'+n+'/4</span>')+'</div>';
   if(!fin&&n)h+='<div class="sqd">'+s.clubs.map(function(c){return '<span>'+(c.fan?'🙋 ':'🎒 ')+e(c.n)+(c.st!==''?' '+e(c.st)+'★':'')+' · '+e(c.o)+'</span>'}).join('')+'</div>';
@@ -341,4 +341,4 @@ function declare(){
  load(0);setInterval(function(){srcs[0]=srcs[0].replace(/t=\d+/,'t='+Date.now());load(0)},90000)})();
 draw();
 </script>
-</body></html>
+<script src="../assets/tz.js?v=1"></script></body></html>
