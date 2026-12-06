@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌧 **SBSN Companion: hot dog shower.** The 🎛 Mod tab has a 🌧 Hot dog shower button and a 💰 Hot dog pot button at the top of every page (the Dingers page can also pay the pot out). Viewers get a 🌧 Hot dog shower button on the Bet tab (sends `!shower`, 25 Dingers). Needs private kit 1.69.5.461 on the stream machine.
+
 - ⭐ **SBSN Companion: ProLeague tab.** While SBSN is on the air, the ⭐ Pro tab lists the ProLeague games (live first, then just finished) with a one-tap Request button. Needs private kit 1.69.5.460; the Mod tab's Pro section uses the same list.
 
 - 📌 **Featured listings in the menu, with logos** (needs the bot paste): on /featured/admin/, tick "Show in the site menu" and a featured tournament or league appears in the Tournaments or User Leagues drop-down (up to 5 each) with its logo. Logos come from an upload (submit, edit or admin page), a logo link, or the bot finds one (the Discord server's icon from the invite, or the website's picture); otherwise the listing shows its initials.
