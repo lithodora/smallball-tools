@@ -186,6 +186,13 @@
   .ace .crown { font-size: 30px; }
   .ace b { display: block; font: 500 20px/1.15 Oswald, sans-serif; color: var(--amber); }
   .ace small { display: block; font-size: 13px; color: var(--mut); }
+  .req .row + .row { margin-top: 6px; }
+  .rql { list-style: none; margin: 10px 0 0; padding: 0; }
+  .rql li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+  .rql li:first-child { border-top: 0; } .rql li.my { background: #1b2a1b; border-radius: 8px; padding: 7px 6px; }
+  .rql .nm { flex: 1 1 auto; min-width: 0; } .rql .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .rql .nm small { display: block; font-size: 13px; color: var(--mut); }
+  .rql button { flex: none; min-width: 74px; padding: 6px 8px; line-height: 1.1; } .rql button small { display: block; font-size: 11px; color: var(--mut); }
+  .upq { margin: 4px 0 0; padding-left: 1.4em; } .upq li { padding: 3px 0; } .upq small { color: var(--mut); }
   .lb { list-style: none; margin: 0; padding: 0; }
   .lb li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
   .lb li:first-child { border-top: 0; }
@@ -268,7 +275,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -375,6 +382,7 @@
         <button data-c="!odds">📋 Open bets<small>The lines and odds</small></button>
         <button data-c="!unbet">↩ Take my bet back<small>While the line is open</small></button>
         <button data-c="!hawtdog">🌭 Buy a Hawt dog<small>Spend Dingers on a dog</small></button>
+        <button data-act="goreq">🎟️ Request a game<small>Put your game on SBSN</small></button>
       </div>
       <details><summary>⛰️ Play on Hold the Hill? Send your winnings there</summary>
         <p class="hint">Type your SmallBall club or owner name once. SBSN links it and your Dinger winnings go to your Hill wallet.</p>
@@ -490,11 +498,31 @@
     const open = B.lines.filter((L) => L.st === "open"), lk = B.lines.filter((L) => L.st !== "open");
     return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2><p class="hint">Tap your pick, then pick an amount below.</p>${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>` + feedHtml(B);
   }
+  // ---------- 🎟️ request a game: "!game 12345" in chat; the list is On Air's own "Pick the next game" (from the live feed) ----------
+  const REQ = { id: "" };
+  const gidOf = (v) => { const m = String(v || "").match(/(\d{3,9})/); return m ? m[1] : ""; };
+  const clubOf = () => LS.get(K.club, "") || LS.get(K.hill, "");
+  function reqList() {
+    const R = liveOn() && LIVE.s.req;
+    if (!R) return `<p class="note">While SBSN is on the air, the games you can ask for show here.</p>`;
+    const club = clubOf().trim().toLowerCase(), mine = (g) => !!club && ((g.a || "").toLowerCase().includes(club) || (g.h || "").toLowerCase().includes(club));
+    const P = (R.pick || []).slice().sort((x, y) => mine(y) - mine(x));
+    const why = (g) => g.live ? "🔴 Live now" : g.why === "classic" ? "🔥 Instant Classic" : g.why === "hill" || g.why === "farm" ? "⛰️ Hill replay" : g.why === "tour" ? "🏆 Tournament replay" : "Replay";
+    const rows = P.map((g) => `<li class="${mine(g) ? "my" : ""}"><span class="nm"><b>${esc(g.a)} at ${esc(g.h)}</b><small>${why(g)}${g.sa && g.sh ? ` · ★${esc(g.sa)} at ★${esc(g.sh)}` : ""}${g.star ? " · ⭐" : ""}${mine(g) ? " · Your club" : ""}</small></span><button data-c="!game ${Number(g.id)}">#${Number(g.id)}<small>Request</small></button></li>`).join("");
+    const none = club && P.length && !P.some(mine) ? `<p class="note">No game for “${esc(clubOf())}” on the list right now. Got its game number? Type it above.</p>` : "";
+    const q = (R.q || []).length ? `<h3>Up next on SBSN</h3><ol class="upq">${R.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol>` : "";
+    return none + (rows ? `<ul class="rql">${rows}</ul>` : `<p class="note">Nothing on the pick list right now. Type a game number above.</p>`) + q;
+  }
+  const reqHtml = () => `<section class="req" id="req"><h2>🎟️ Request a game</h2>
+      <p class="hint">Want a game on SBSN? Type its game number (or paste its SmallBall link) and tap Request. Subscribers and VIPs go ahead in the line.</p>
+      <div class="row"><input id="gidx" autocomplete="off" maxlength="160" placeholder="Game number or link" aria-label="Game number or link" value="${esc(REQ.id)}"><button id="reqgo" data-act="req" ${gidOf(REQ.id) ? "" : "disabled"}>Request</button></div>
+      <div class="row"><input id="clubx" autocomplete="off" maxlength="40" placeholder="Your club name: puts your games first" aria-label="Your club name" value="${esc(clubOf())}"></div>
+      <div id="reqlist">${reqList()}</div></section>`;
   function gameHtml() {
-    if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>`;
+    if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>${reqHtml()}`;
     const S = LIVE.s, g = S.game;
     const cardNote = S.card === "brb" ? "☕ Be right back" : S.card === "soon" ? "⏳ Starting soon" : S.card === "recap" ? "🎬 Recap on the air" : "";
-    if (!g) return `<section><h2>📺 ${esc(S.title || "SBSN")}</h2><div class="empty">${cardNote || "Between games. The next one is coming up."}</div></section>${topHtml()}`;
+    if (!g) return `<section><h2>📺 ${esc(S.title || "SBSN")}</h2><div class="empty">${cardNote || "Between games. The next one is coming up."}</div></section>${reqHtml()}${topHtml()}`;
     const n = Math.max(9, (g.a && g.a.line.length) || 0, (g.h && g.h.line.length) || 0), cols = Array.from({ length: n }, (_, i) => i + 1);
     const row = (nm, x) => `<tr><th>${esc(nm)}</th>${cols.map((i) => `<td>${x && x.line[i - 1] != null ? x.line[i - 1] : ""}</td>`).join("")}<td class="t">${x ? x.r : ""}</td><td class="t">${x ? x.h : ""}</td><td class="t">${x ? x.e : ""}</td></tr>`;
     const bat = (nm, x) => x && (x.p || []).length ? `<h3>${esc(nm)}</h3><table class="box"><tr><th></th><th>AB</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr>${x.p.map((p) => `<tr><th>${esc(p.n)}</th><td>${p.ab}</td><td>${p.h}</td><td>${p.hr}</td><td>${p.rbi}</td><td>${p.bb}</td><td>${p.k}</td></tr>`).join("")}</table>` : "";
@@ -504,12 +532,16 @@
         <div class="sbi">${inn}${!g.over && g.inning ? ` · ${"●".repeat(Math.min(3, g.outs || 0))}${"○".repeat(Math.max(0, 3 - (g.outs || 0)))} ${g.outs || 0} out` : ""}</div></section>
       ${g.a || g.h ? `<section><h2>Line score</h2><div class="scroll"><table class="ls"><tr><th></th>${cols.map((i) => `<td>${i}</td>`).join("")}<td class="t">R</td><td class="t">H</td><td class="t">E</td></tr>${row(g.away, g.a)}${row(g.home, g.h)}</table></div></section>` : ""}
       ${liveCards()}
-      ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${topHtml()}`;
+      ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${reqHtml()}${topHtml()}`;
   }
   function topHtml() { const t = liveOn() && LIVE.s.bets && LIVE.s.bets.top; return t && t.length ? `<section><h2>🏆 Dinger leaders</h2><ul class="lb">${t.map((x, i) => `<li><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul></section>` : ""; }
   function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
     const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml();
-    if (TAB === "game") { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
+    if (TAB === "game") {
+      const f = (PIPW ? PIPW.document : document).activeElement;
+      if (f && (f.id === "gidx" || f.id === "clubx")) { const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); }   // typing: only the list
+      else { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
+    }
     else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); }
   }
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
@@ -715,11 +747,15 @@
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
     if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : ""); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
+    if (a === "req") { const id = gidOf(REQ.id); if (!id) { toast("Type a game number", true); return; } send("!game " + id).then((ok) => { if (ok) { REQ.id = ""; const i = $("gidx"); if (i) i.value = ""; const g = $("reqgo"); if (g) g.disabled = true; } }); return; }
+    if (a === "goreq") { go("game"); const r = $("req"); if (r) r.scrollIntoView({ block: "start" }); const i = $("gidx"); if (i) i.focus({ preventScroll: true }); return; }
     if (a === "hill") { const v = ($("hill").value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type your club or owner name", true); return; } LS.set(K.hill, v); send("!hill " + v); return; }
   }
   function onInput(e) {
     const t = e.target;
     if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
+    if (t.id === "gidx") { REQ.id = t.value; const g = $("reqgo"); if (g) g.disabled = !gidOf(REQ.id); return; }
+    if (t.id === "clubx") { LS.set(K.club, t.value.replace(/\s+/g, " ").trim()); const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); return; }
     if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
     if (t.id === "amtx") { t.value = t.value.replace(/\D/g, ""); SLIP.amt = t.value.replace(/^0+/, ""); if (SLIP.amt) LS.set(K.amt, SLIP.amt); slipPaint(); }
     if (t.dataset.pre) {   // editing a preset: save it as you type, and use it for this bet
@@ -736,6 +772,7 @@
   }
   function onKey(e) {
     if (e.key === "Escape" && !$("tour").hidden) tourEnd();
+    if (e.key === "Enter" && e.target.id === "gidx" && gidOf(REQ.id)) $("reqgo").click();
     if (e.key === "Enter" && (e.target.id === "pickx" || e.target.id === "amtx") && slipCmd()) $("go").click();
   }
   // Listeners sit on the panel itself, so they keep working when it moves into the pop-out window.
