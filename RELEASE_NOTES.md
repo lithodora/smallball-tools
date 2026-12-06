@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.119.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.119.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.119.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.119.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.119.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.119.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 5, 2026 (evening) · Club Kit 1.119.1
 
 - 🏪 **Moving to the Chrome Web Store:** the download version now shows a slim "Add to Chrome" pill at the bottom of the page until you move (✕ hides it for 12 hours), and the invite card comes back after a day instead of three. (Club Kit 1.119.1)
 
