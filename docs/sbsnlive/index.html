@@ -170,6 +170,14 @@
   .pk .pn { font-size: 16px; overflow-wrap: anywhere; } .pk .pn small { display: block; font: 400 12px/1.2 Inter, sans-serif; color: var(--green); margin-top: 2px; }
   .pk.on { background: var(--amber); color: #111; border-color: var(--amber); } .pk.on .num { background: #111; color: var(--amber); } .pk.on .pn small { color: #3a2c00; }
   .pk:disabled { cursor: default; }
+  .pk.mine { box-shadow: 0 0 0 2px var(--green) inset; } .pk.mine .pn small { color: var(--green); font-weight: 600; }
+  .ftabs { display: flex; gap: 6px; margin-bottom: 6px; } .ftabs button { flex: 1; min-height: 40px; border-radius: 20px; background: #161616; border-color: #3a3a3a; font-size: 15px; text-align: center; }
+  .ftabs button.on { background: var(--cream); color: #111; border-color: var(--cream); }
+  .feed .lb li { border-top-color: #2a2a2a; } .feed .lb li.me { background: #1b2a1b; }
+  .feed .amt { flex: none; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); min-width: 2.5em; text-align: right; }
+  .fp { color: var(--mut); font-weight: 400; font-size: 13px; }
+  .tag { flex: none; font-size: 11.5px; padding: 3px 7px; border-radius: 10px; white-space: nowrap; }
+  .tag.with { background: #1f5c37; } .tag.vs { background: #6b1420; } .tag.you { background: var(--amber); color: #111; }
 
   /* ⛰️ Hill + 🏆 SBTC tabs */
   h2 small { font: 500 13px/1 Inter, sans-serif; color: var(--mut); letter-spacing: 0; margin-left: 6px; }
@@ -191,6 +199,23 @@
   .links a.cta { background: var(--green); color: #062b14; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
   .spoil { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--mut); cursor: pointer; }
   .spoil input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--amber); }
+
+  /* 🔴 viewer count + 💜 follow nudge */
+  .bar .vc { font: 600 12px/1 Inter, sans-serif; color: var(--mut); padding: 0 4px 0 10px; white-space: nowrap; }
+  .bar .vc.on { color: #ff6b6b; }
+  .folnudge { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: #2a1456; border-bottom: 1px solid #9146ff; font-size: 13.5px; }
+  .folnudge span { flex: 1 1 auto; } .folnudge b { color: #fff; }
+  .folnudge .fbtn { flex: none; background: #9146ff; color: #fff; text-decoration: none; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
+  .folnudge .fx { flex: none; min-height: 32px; padding: 0 8px; background: none; border: 0; color: var(--mut); }
+
+  /* ⇅ split panel: the open tab on top, chat underneath */
+  #app.split main { flex: 1 1 55%; min-height: 0; padding-bottom: 12px; }
+  #split { flex: 1 1 45%; min-height: 0; display: flex; flex-direction: column; border-top: 3px solid var(--red); background: var(--navy2); padding: 6px 10px 8px; }
+  #split[hidden] { display: none !important; }
+  #split .chatlog { flex: 1 1 auto; overflow-y: auto; margin-bottom: 6px; font-size: 14px; }
+  #split .say input { min-height: 40px; padding: 6px 10px; } #split .say button { min-height: 40px; }
+  .bar .ib.on { background: var(--cream); color: var(--navy); }
+  @media (max-width: 899px) { #app.split main { flex-basis: 58%; } }
 
   /* toast + first-run walkthrough */
   #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(200%); background: var(--cream); color: var(--navy); padding: 10px 14px; border-radius: 10px; font-weight: 600; width: max-content; max-width: 92%; transition: transform .2s; z-index: 9; font-size: 15px; }
@@ -224,10 +249,11 @@
   <div class="side" id="side">
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
-      <div class="bar"><span class="net">SBSN</span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <div class="bar"><span class="net">SBSN</span><span class="vc" id="vc" hidden></span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib" data-act="split" id="splitbtn" title="Split: chat under the bets" aria-label="Split the panel: chat under the bets" aria-pressed="false">⇅</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
+      <div id="split" hidden><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="submit">Send</button></form></div>
       <div id="toast" role="status" aria-live="polite"></div>
       <div id="tour" hidden></div>
     </div>
@@ -242,7 +268,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -261,7 +287,7 @@
     const h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), want = LS.get(K.st, "");
     LS.set(K.st, "");
     history.replaceState(null, "", HERE + (MINI ? "?mini=1" : ""));   // token out of the address bar right away
-    if (h.get("access_token") && want && h.get("state") === want) { TW.tok = h.get("access_token"); LS.set(K.tok, TW.tok); TW.me = null; LS.set(K.me, ""); }
+    if (h.get("access_token") && want && h.get("state") === want) { TW.tok = h.get("access_token"); LS.set(K.tok, TW.tok); LS.set(K.sc, /user:read:follows/.test(decodeURIComponent(h.get("scope") || "")) ? "2" : ""); TW.me = null; LS.set(K.me, ""); }
     else if (h.get("error")) setTimeout(() => toast("Twitch sign-in didn't finish: " + (h.get("error_description") || h.get("error")), true), 300);
   }
 
@@ -283,7 +309,7 @@
     if (PIPW) { toast("Bring the companion back first (📌), then sign in", true); return; }
     const st = Math.random().toString(36).slice(2) + Date.now().toString(36); LS.set(K.st, st);
     location.href = "https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=" + encodeURIComponent(TW.cid) +
-      "&redirect_uri=" + encodeURIComponent(HERE) + "&scope=" + encodeURIComponent("user:write:chat") + "&state=" + st;
+      "&redirect_uri=" + encodeURIComponent(HERE) + "&scope=" + encodeURIComponent("user:write:chat user:read:follows") + "&state=" + st;
   }
   function signOut(quiet) {
     const t = TW.tok;
@@ -371,7 +397,9 @@
   // ---------- 💬 chat: read with Twitch's anonymous chat socket; send with the sign-in ----------
   const CHAT = { ws: null, msgs: [], st: "Connecting…", t: 0 };
   const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${esc(m.t)}</li>`).join("") : '<li class="empty">No messages yet. Say hi!</li>';
-  function chatPaint() { const l = $("chlog"); if (!l) return; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; const s = $("chst"); if (s) s.textContent = CHAT.st; }
+  function chatPaint() {
+    for (const id of ["chlog", "chlog2"]) { const l = $(id); if (!l || (id === "chlog2" && $("split").hidden)) continue; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; }
+    const s = $("chst"); if (s) s.textContent = CHAT.st; }
   function chatOpen() {
     if (CHAT.ws && CHAT.ws.readyState <= 1) return;
     const ws = CHAT.ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443"); CHAT.st = "Connecting…";
@@ -381,8 +409,8 @@
       const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
       const tg = Object.fromEntries((m[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
       CHAT.msgs.push({ n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
-      if (ch && TAB === "chat") chatPaint(); };
-    ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat") chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
+      if (ch && (TAB === "chat" || SPLIT)) chatPaint(); };
+    ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat" || SPLIT) chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
   }
   // Not signed in: a purple band on top of Bet and Chat, so new viewers see the one step that makes taps send.
@@ -394,7 +422,7 @@
   const GUIDE = new URL("guide/", location.href).href;
   function helpHtml() {
     const sign = live() ? `<p>Signed in as <b>${esc(TW.me.name || TW.me.login)}</b>. Your taps post in SBSN chat as you.</p><button data-act="out">Sign out of Twitch</button>`
-      : TW.cid ? `<p>Sign in once and every tap posts to chat for you. This page can only send chat messages; it can't see your password, follows or subs.</p><button class="tw" data-act="in">Sign in with Twitch</button>`
+      : TW.cid ? `<p>Sign in once and every tap posts to chat for you. This page can only send chat messages and check whether you follow SBSN; it can't see your password, your other follows or subs.</p><button class="tw" data-act="in">Sign in with Twitch</button>`
       : `<p>Twitch sign-in is coming soon. For now each tap copies the command; paste it in chat.</p>`;
     return `<section><h2>🟣 Twitch</h2>${sign}</section>
       <section><h2>❓ How it works</h2>
@@ -429,16 +457,38 @@
     const inn = g.over ? "Final" : g.inning ? (g.top ? "▲ " : "▼ ") + ord(g.inning) : esc(g.inn || "");
     return `<button class="strip" data-go="game" aria-label="Score: open the game view"><span class="tm">${esc(g.away)}</span><b>${esc(g.a ? g.a.r : g.sa)}</b><span class="dash">–</span><b>${esc(g.h ? g.h.r : g.sh)}</b><span class="tm">${esc(g.home)}</span><span class="inn">${inn}${!g.over && g.inning ? " · " + (g.outs || 0) + " out" : ""}</span></button>`;
   }
+  // Who "you" are in the bet feed: your Twitch sign-in, or the name you typed (kept on this device).
+  const meLogin = () => (TW.me && TW.me.login) || String(LS.get(K.twn, "")).toLowerCase().replace(/^@/, "").trim();
+  const myBet = (L) => { const me = meLogin(); return me ? (L.bets || []).find((b) => b.u === me) : null; };
+  const pickName = (L, p) => ((L.picks || []).find((x) => x.p === p) || {}).name || "#" + p;
+  function feedHtml(B) {
+    const me = meLogin(), mode = LS.get(K.feed, "all") === "mine" ? "mine" : "all";
+    const tabs = `<div class="ftabs"><button class="${mode === "mine" ? "on" : ""}" data-feed="mine">🙋 My bets</button><button class="${mode === "all" ? "on" : ""}" data-feed="all">👥 Everyone</button></div>`;
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return !t ? "" : m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " h ago"; };
+    let rows = "";
+    if (mode === "mine") {
+      if (!me) rows = `<li class="empty">Sign in with Twitch, or type your Twitch name, to see your bets.<div class="row" style="margin-top:6px"><input id="twn" autocomplete="off" maxlength="25" placeholder="Your Twitch name"><button data-act="twn">Save</button></div></li>`;
+      else rows = B.lines.map((L) => { const b = myBet(L); return b ? `<li><span class="nm"><b>${esc(pickName(L, b.p))} <span class="fp">#${b.p}</span></b><small>${esc(L.title || "Dinger line")} · ${L.st === "open" ? "open" : "🔒 locked"}</small></span><span class="amt">${Number(b.amt).toLocaleString()}</span></li>` : ""; }).join("") || '<li class="empty">No bets yet on the open lines. Pick one above!</li>';
+    } else {
+      const all = []; B.lines.forEach((L) => { const mine = myBet(L); (L.bets || []).forEach((b) => all.push({ L, b, mine })); });
+      all.sort((x, y) => (y.b.at || 0) - (x.b.at || 0));
+      rows = all.slice(0, 40).map(({ L, b, mine }) => {
+        const you = me && b.u === me, tag = you ? '<span class="tag you">You</span>' : mine ? (mine.p === b.p ? '<span class="tag with">🤝 With you</span>' : '<span class="tag vs">⚔️ Against you</span>') : "";
+        return `<li class="${you ? "me" : ""}"><span class="nm"><b>${esc(b.n)}</b><small>${esc(pickName(L, b.p))} #${b.p} · ${esc(L.title || "")}${b.at ? " · " + ago(b.at) : ""}</small></span>${tag}<span class="amt">${Number(b.amt).toLocaleString()}</span></li>`;
+      }).join("") || '<li class="empty">No bets yet. Be the first!</li>';
+    }
+    return `<section class="slip feed"><h2>📋 Bet feed</h2>${tabs}<ul class="lb">${rows}</ul>${me ? `<p class="note">You: <b>${esc(me)}</b>${TW.me ? "" : ' · <a href="#" data-act="twnclear">change</a>'}</p>` : ""}</section>`;
+  }
   function liveCards() {
     const B = liveOn() && LIVE.s.bets; if (!B || !B.on || !(B.lines || []).length) return "";
     const card = (L) => {
-      const locked = L.st !== "open", pot = L.pot || 0;
-      const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""}" data-pick="${x.p}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${esc(x.odds || share || "")}</small></span></button>`; };
+      const locked = L.st !== "open", pot = L.pot || 0, mb = myBet(L);
+      const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; const mine = mb && mb.p === x.p; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""}" data-pick="${x.p}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(x.odds || share || "")}</small></span></button>`; };
       const when = locked ? "🔒 Locked · waiting on the result" : L.lock ? `Open · locks in <span data-lock="${L.lock}">${esc(left(L.lock))}</span>` : L.inn ? `Open · locks when the ${ord(L.inn)} starts` : "Open";
       return `<div class="line ${locked ? "lk" : ""}"><div class="lt">${esc(L.title || "Dinger line")}<small>${when}${pot ? " · " + pot.toLocaleString() + " Dingers bet" : ""}</small></div><div class="pks">${(L.picks || []).map(pk).join("")}</div></div>`;
     };
     const open = B.lines.filter((L) => L.st === "open"), lk = B.lines.filter((L) => L.st !== "open");
-    return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2><p class="hint">Tap your pick, then pick an amount below.</p>${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>`;
+    return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2><p class="hint">Tap your pick, then pick an amount below.</p>${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>` + feedHtml(B);
   }
   function gameHtml() {
     if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>`;
@@ -458,11 +508,37 @@
   }
   function topHtml() { const t = liveOn() && LIVE.s.bets && LIVE.s.bets.top; return t && t.length ? `<section><h2>🏆 Dinger leaders</h2><ul class="lb">${t.map((x, i) => `<li><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul></section>` : ""; }
   function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
-    const st = $("strip"); if (st) st.innerHTML = stripHtml();
+    const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml();
     if (TAB === "game") { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
     else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); }
   }
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
+
+  // ---------- 🔴 viewers watching + 💜 follow nudge (both need the viewer's Twitch sign-in) ----------
+  const TWX = { live: null, vc: 0, fol: null, t: 0, ft: 0 };
+  async function twGet(path) {   // like helix(), but a missing permission never signs anyone out
+    const r = await fetch("https://api.twitch.tv/helix" + path, { headers: { "Client-Id": TW.cid, "Authorization": "Bearer " + TW.tok } });
+    if (!r.ok) throw new Error(String(r.status)); return r.json();
+  }
+  async function twxLoad() {
+    clearTimeout(TWX.t);
+    if (live() && TW.bid) {
+      try { const j = await twGet("/streams?user_id=" + TW.bid); const st = j.data && j.data[0]; TWX.live = !!st; TWX.vc = st ? st.viewer_count || 0 : 0; } catch (_) {}
+      if (LS.get(K.sc, "") === "2" && Date.now() - TWX.ft > 600000) {   // follow check, every 10 minutes at most
+        TWX.ft = Date.now();
+        try { const j = await twGet(`/channels/followed?user_id=${TW.me.id}&broadcaster_id=${TW.bid}`); TWX.fol = !!(j.data && j.data.length); } catch (_) {}
+      }
+      twxPaint();
+    }
+    TWX.t = setTimeout(twxLoad, document.hidden ? 180000 : 60000);
+  }
+  function twxPaint() {
+    const v = $("vc"); if (v) { v.hidden = TWX.live === null; v.className = "vc" + (TWX.live ? " on" : ""); v.textContent = TWX.live ? "● " + TWX.vc.toLocaleString() + " watching" : "Offline"; }
+    const n = $("folnudge"); if (n) n.outerHTML = folHtml();
+  }
+  const folHtml = () => live() && TWX.fol === false && Date.now() - Number(LS.get(K.fol, "0")) > 7 * 864e5
+    ? `<div class="folnudge" id="folnudge"><span>💜 <b>Follow SBSN?</b> You'll know when we go live, and it helps the channel grow.</span><a class="fbtn" href="https://www.twitch.tv/${CHANNEL}" target="_blank" rel="noopener" data-act="folgo">Follow</a><button class="fx" data-act="folno" aria-label="Not now">✕</button></div>`
+    : '<div id="folnudge" hidden></div>';
 
   // ---------- ⛰️ Hold the Hill + 🏆 SBTC: the same files the website already publishes ----------
   const SITE = new URL("../", location.href).href;   // smallball.club/ or slipnsliders.github.io/smallball-tools/
@@ -584,7 +660,8 @@
   function paint() {
     $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
     $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
-    $("strip").innerHTML = stripHtml();
+    $("strip").innerHTML = stripHtml() + folHtml();
+    splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
     $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
     $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
@@ -592,9 +669,20 @@
     if (TAB === "chat") { const l = $("chlog"); if (l) l.scrollTop = l.scrollHeight; }
     who();
   }
+  // ⇅ Split: the chat sits under whatever tab is open (bets, game, Hill…), each half with its own scroll.
+  let SPLIT = LS.get(K.split, "") === "1";
+  function splitSet() {
+    const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on);
+    const b = $("splitbtn"); b.setAttribute("aria-pressed", SPLIT); b.classList.toggle("on", SPLIT);
+    const i = $("sayin2"); if (i) i.placeholder = live() ? "Say something" : "Type, then Copy (sign in to send)";
+    const sb = sp.querySelector("button"); if (sb) sb.textContent = live() ? "Send" : "Copy";
+    if (on) { chatPaint(); const l = $("chlog2"); l.scrollTop = l.scrollHeight; }
+  }
   function go(tab) { TAB = tab; LS.set(K.tab, tab); paint(); $("main").scrollTop = 0; }
   function onClick(e) {
     const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+    if (e.target.closest('[data-act="folgo"]')) { TWX.ft = 0; clearTimeout(TWX.t); TWX.t = setTimeout(twxLoad, 30000); }
+    const tc = e.target.closest('[data-act="twnclear"]'); if (tc) { e.preventDefault(); LS.set(K.twn, ""); livePaint(); return; }
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.tab) { go(b.dataset.tab); return; }
     if (b.dataset.pick) {
@@ -611,6 +699,8 @@
     if (b.dataset.c) { send(b.dataset.c); return; }
     if (b.id === "go") { const c = slipCmd(); if (!c) return; b.disabled = true; send(c).then((ok) => { if (ok && live()) toast("✅ Bet sent: #" + SLIP.pick + " · " + SLIP.amt + ". Watch the Dinger box!"); slipPaint(); }); return; }
     const a = b.dataset.act;
+    if (b.dataset.feed) { LS.set(K.feed, b.dataset.feed); livePaint(); return; }
+    if (a === "twn") { const v = ($("twn").value || "").replace(/^@/, "").trim().toLowerCase(); if (!/^\w{3,25}$/.test(v)) { toast("That doesn't look like a Twitch name", true); return; } LS.set(K.twn, v); livePaint(); return; }
     if (a === "preedit") { SLIP.edit = true; paint(); const f = APP.querySelector("[data-pre]"); if (f) f.focus(); return; }
     if (a === "predone") { SLIP.edit = false; paint(); toast("Presets saved on this device"); return; }
     if (a === "in") { signIn(); return; }
@@ -622,6 +712,8 @@
     if (a === "pop" || a === "popback") { popOut(); return; }
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }
+    if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
+    if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : ""); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
     if (a === "hill") { const v = ($("hill").value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type your club or owner name", true); return; } LS.set(K.hill, v); send("!hill " + v); return; }
   }
@@ -638,8 +730,8 @@
       slipPaint(); }
   }
   function onSubmit(e) {
-    if (e.target.id !== "sayf") return; e.preventDefault();
-    const i = $("sayin"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return;
+    if (e.target.id !== "sayf" && e.target.id !== "sayf2") return; e.preventDefault();
+    const i = $(e.target.id === "sayf" ? "sayin" : "sayin2"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return;
     send(v, true).then((ok) => { if (ok) i.value = ""; });
   }
   function onKey(e) {
@@ -655,7 +747,8 @@
   streamSet(!MINI && LS.get(K.stream, "") !== "off");
   paint(); chatOpen();
   if (!LS.get(K.tour, "")) tourShow(0);
-  if (TW.tok && TW.cid && !TW.me) twReady().then(paint).catch((e) => toast("⚠️ " + e.message, true));
+  if (TW.tok && TW.cid && !TW.me) twReady().then(() => { paint(); twxLoad(); }).catch((e) => toast("⚠️ " + e.message, true));
+  else if (TW.tok && TW.cid) twReady().then(twxLoad).catch(() => {});
 }
 </script>
 </body>

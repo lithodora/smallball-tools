@@ -14,6 +14,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📋 **SBSN Companion bet feed:** under the open lines, 🙋 My bets and 👥 Everyone show who bet what, each marked 🤝 With you or ⚔️ Against you, and your own pick is checked on the line card. Needs private kit 1.69.5.456 (sends the bets with the live feed).
+
+- ⇅ **SBSN Companion split panel:** one tap keeps a small live chat box under the Bet, Game, Hill and SBTC tabs, on phone and computer.
+
+- 💜 **SBSN Companion viewer count and follow reminder:** signed-in viewers see how many people are watching in the top bar, and a small Follow reminder if they don't follow SBSN yet (✕ hides it for a week). Viewers signed in before this need to sign in again for the follow check.
+
 - 📺 **SBSN Companion: live game view.** A score strip under the tabs, a 📺 Game tab (big score bar, line score, box score, Dinger leaders) and the open Dinger lines as tap-to-bet cards on the Bet tab, all live from the broadcast. Needs the new SBSN live relay (`sbsn-live/worker.js`, a small Cloudflare Worker with a Durable Object, pasted by Slip) and private kit 1.69.5.455 with 📱 Live companion feed switched on; without them the companion works as before.
 
 - 📱 **SBSN Companion on phones:** upright, the stream stays pinned on top and the companion scrolls underneath it; sideways, the stream fills the screen and a gold 🎰 Bet button slides the companion in from the side.
