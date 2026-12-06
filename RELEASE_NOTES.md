@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.124.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.124.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.15 |
@@ -65,6 +65,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔗 **Short links:** smallball.club/sbsnlive/ is the SBSN Companion (the earlier /sbsn/ forwards there) and smallball.club/sbsnremote/ forwards to the SBSN Phone Remote.
 
 - 🎰 **SBSN Companion** (website only, `docs/sbsnlive/`, smallball.club/sbsnlive/, with a how-to guide at `docs/sbsnlive/guide/`): the viewer's side of the SBSN stream. Watch the stream, read and send chat, and bet Dingers in three taps: the pick's number, an amount (Small, Medium and Large presets each viewer sets, ½, or − / +), then the green button, which sends `!bet <pick> <amount>` to chat. Also 💰 My Dingers, 📋 Open bets, ↩ Take my bet back, 🌭 Hawt dog and ⛰️ Hill link. A first-run walkthrough explains it. On a computer, 📌 pops it out to float over twitch.tv (Chrome/Edge; a small window in Firefox). Twitch sign-in posts as the viewer once the Client ID is set; until then a tap copies the command. Play money only.
+
+## December 6, 2026 (late afternoon) · Club Kit 1.124.0
+
+- 🕐 **Eastern time first.** Every shared time now reads in Eastern: tournament sign-ups, starts and play-by deadlines, Hill rest and Bell times, the SBSN start chip, box score unlock times and when the season changes. If you aren't on Eastern, your own time shows in brackets, like **Sun 8:00 PM ET (6:00 PM MST)**. Your own training sessions, saved plans and chat stay in your own clock.
+- 🌐 **Website too:** the home page, Tournaments, the Live Hold the Hill Leaderboard and Hall, the SBSN Companion, the SBSN Live countdown and the 🏈 Playoff page show Eastern first the same way. The forum post helper writes times in ET.
 
 ## December 6, 2026 (evening) · Club Kit 1.123.8
 

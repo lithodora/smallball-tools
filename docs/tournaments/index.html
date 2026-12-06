@@ -54,7 +54,9 @@ footer a{margin:0 8px;color:var(--ink)}
 var REPO='slipnsliders/smallball-tools',PATH='docs/tournaments/index.json';
 var SRC=['https://api.github.com/repos/'+REPO+'/contents/'+PATH+'?ref=main','https://raw.githubusercontent.com/'+REPO+'/main/'+PATH,'index.json'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function when(ms){return ms?new Date(ms).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):''}
+/* 🕐 Shared times read Eastern first, with your own time in brackets when you aren't on Eastern. */
+function etWhen(ms,o,noLocal){var d=new Date(ms);if(!ms||isNaN(d))return'';var J=function(){var r={};for(var i=0;i<arguments.length;i++)for(var k in arguments[i])r[k]=arguments[i][k];return r},c={hour:'numeric',minute:'2-digit'},et,h,ed,hd;try{et=d.toLocaleString([],J(o||{},c,{timeZone:'America/New_York'}));ed=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return d.toLocaleString([],J(o||{},c,{timeZoneName:'short'}))}h=d.toLocaleString([],J(o||{},c));hd=d.toLocaleDateString('en-CA');if(noLocal||h===et)return et+' ET';return et+' ET ('+d.toLocaleString([],J(hd===ed?{}:{weekday:'short'},c,{timeZoneName:'short'}))+')'}
+function when(ms){return ms?etWhen(ms,{weekday:'short',month:'short',day:'numeric'}):''}
 function day(ms){return ms?new Date(ms).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}):''}
 function left(ms){var d=ms-Date.now();if(d<=0)return'now';var h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);return h>=48?Math.round(h/24)+' days':h?h+'h '+m+'m':m+'m'}
 function fetchFirst(urls,i,ok,fail){i=i||0;if(i>=urls.length)return fail&&fail();var u=urls[i]+(i?(urls[i].indexOf('?')<0?'?':'&')+'t='+Date.now():'');

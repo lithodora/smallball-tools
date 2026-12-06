@@ -90,11 +90,11 @@
   function when(ms) {
     if (!ms) return "to be announced";
     try {
-      return new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(ms)) + " Mountain time";
+      return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(ms)) + " ET";
     } catch (e) { return new Date(ms).toUTCString(); }
   }
   function day(ms) {
-    try { return new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", month: "short", day: "numeric" }).format(new Date(ms)); } catch (e) { return ""; }
+    try { return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", month: "short", day: "numeric" }).format(new Date(ms)); } catch (e) { return ""; }
   }
   // Keep names from turning into forum formatting (a club called N*S, a tag like _BC_).
   function safe(s) { return String(s == null ? "" : s).replace(/([\\*_`~\[\]<>|#])/g, "\\$1").trim(); }

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.123.8
+// @version      1.124.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.8";   // filled in by the build
+  const KIT_VERSION = "1.124.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -243,6 +243,21 @@ const SBX_MOBILE = true;
   const goodToggle = () => `<label class="sbx-good" title="Count only good matches (same star rating) in the dashboard, summaries, stadium records, Pitching and Compare"><input type="checkbox" ${goodOnly() ? "checked" : ""}> Good matches only</label>`;
   const keepGame = (g) => !goodOnly() || g.good_match === true;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // 🕐 Shared times (tournaments, the Hill, SBSN, season close) read Eastern first (Slip, Dec 6): "Sun 8:00 PM ET",
+  // plus the reader's own clock in brackets when they aren't on Eastern: "Sun 8:00 PM ET (6:00 PM MST)".
+  // o = the toLocaleString options for the date part (weekday/month/day); the clock part is always added.
+  // Personal logs (trainer sessions, saved plans, chat) stay in the reader's own time.
+  const ET_TZ = "America/New_York";
+  function etWhen(ms, o, noLocal) {
+    const d = new Date(typeof ms === "string" ? Date.parse(ms) : ms); if (!ms || isNaN(d)) return "";
+    const clk = { hour: "numeric", minute: "2-digit" }, day = Object.assign({}, o || {});
+    let et, here, etDay, hereDay;
+    try { et = d.toLocaleString([], Object.assign({}, day, clk, { timeZone: ET_TZ })); etDay = d.toLocaleDateString("en-CA", { timeZone: ET_TZ }); } catch (_) { return d.toLocaleString([], Object.assign({}, day, clk, { timeZoneName: "short" })); }
+    here = d.toLocaleString([], Object.assign({}, day, clk)); hereDay = d.toLocaleDateString("en-CA");
+    if (noLocal || here === et) return et + " ET";
+    const loc = d.toLocaleString([], Object.assign(hereDay === etDay ? {} : { weekday: "short" }, clk, { timeZoneName: "short" }));
+    return et + " ET (" + loc + ")";
+  }
   // 🎨 Site colors: recolor all of SmallBall (background, panels, text, links) by setting its own color variables.
   // Presets or your own four colors; saved on this device, on every page, computer and phone alike.
   const PAL_KEY = "sbx-palette";
@@ -2700,6 +2715,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.124.0", d: "Dec 6", items: ["🕐 <b>Eastern time first</b>: tournament, Hill, Bell, SBSN, box score and season-change times now read in Eastern, like <b>Sun 8:00 PM ET</b>, with your own time in brackets when you aren't on Eastern (like 6:00 PM MST). Your own training and chat times stay in your clock."] },
     { v: "1.123.8", d: "Dec 6", items: ["🐞 Fixed: the 🔭 Scout report showed every club as 9★ (the star badge counted the grey stars wrong). It now shows the same ★ as the fixtures row, and the confusing \"47 stars\" line is gone."] },
     { v: "1.123.7", d: "Dec 6", items: ["⛳ <b>Scramble scorecard notes</b> match tonight's scoring: 0 runs is a bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross."] },
     { v: "1.123.6", d: "Dec 6", items: ["📐 <b>ProLeague fixtures table, made to fit:</b> fixed columns so the header lines up with every row and nothing runs under the On the air column; one row height; long club names end in … with the full name on hover; one logo spot (no doubles) and one gold ★ badge per club; Play, Watch, Box and Report always in view. Opening a 🔭 Scout report no longer shifts the columns."], mob: ["📐 ProLeague fixtures table tidied for phones: names, ★ badge and 🔭 Scout on one line, streak and records under it, and Watch / Box / Report stacked neatly beside the result."] },
@@ -6045,7 +6061,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     for (const L of G.live.slice(0, 3)) out.push(`<div class="tcard" style="${tStyle(L.tag)}"><div class="tc-k"><span class="tc-dot"></span>${L.g === gid ? "YOU'RE WATCHING" : "ON AIR NOW"} · ${L.tag.icon} ${esc(L.tag.name)}</div>` +
       `<div class="tc-m">${tName(L.tag.a)} <i>vs</i> ${tName(L.tag.z)}</div><div class="tc-f"><span>${esc(L.tag.lbl)}</span>${L.g === gid ? "" : `<a class="tc-go" href="/training?watch=${L.g}" target="_blank" rel="noopener">📺 Watch</a>`}</div></div>`);
     for (const N of G.next.slice(0, Math.max(0, 3 - out.length))) out.push(`<a class="tcard next" style="${tStyle(N.tag)}" href="${esc(N.tag.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener"><div class="tc-k">⏳ UP NEXT · ${N.tag.icon} ${esc(N.tag.name)}</div>` +
-      `<div class="tc-m">${tName(N.tag.a)} <i>vs</i> ${tName(N.tag.z)}</div><div class="tc-f"><span>${esc(N.tag.lbl)}${N.dl ? " · play by " + esc(new Date(N.dl).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })) : ""}</span><span class="tc-go">🗂️ Bracket</span></div></a>`);
+      `<div class="tc-m">${tName(N.tag.a)} <i>vs</i> ${tName(N.tag.z)}</div><div class="tc-f"><span>${esc(N.tag.lbl)}${N.dl ? " · play by " + esc(etWhen(N.dl, { weekday: "short" })) : ""}</span><span class="tc-go">🗂️ Bracket</span></div></a>`);
     return out.length ? `<div class="tcards">${out.join("")}</div>` : "";
   }
   // 📰 Scores that matter to you: not every game in SmallBall, only finals (30+ minutes old, no spoilers) involving
@@ -6130,7 +6146,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const L = (LG.tour || []).filter((t) => t.status !== "done").sort((a, b) => (a.status === "live" ? -1 : 0) - (b.status === "live" ? -1 : 0) || (a.start || 9e15) - (b.start || 9e15));
     if (!LG.at) return '<h4>🏆 Tournaments</h4><div class="muted">Loading…</div>';
     if (!L.length) return `<h4>🏆 Tournaments</h4><div class="tr-none">No tournaments open right now.<br><a href="${SBTC_DISCORD}" target="_blank" rel="noopener">💬 The next one is announced in the SBTC Discord ↗</a></div>`;
-    const when = (ms) => ms ? new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+    const when = (ms) => ms ? etWhen(ms, { weekday: "short" }) : "";
     const mine = ownIds();
     return `<h4>🏆 Tournaments <span class="tr-c">${L.length} open</span></h4>` + L.map((t) => {
       const B = CLW.br[t.slug], D = B && B.D, scr = /scramble|stroke/.test((D && D.fmt) || t.fmt || ""), col = tourColor(t.slug, scr);
@@ -6164,7 +6180,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 📣 SBTC spots, one at a time: Hold the Hill, the Farm, every tournament that's open or live, the Playoff, the kit.
   function adList() {
     const H = LIVE.H, ace = H && H.ace, B = H && H.bell, end = H && H.seasonEnd ? Date.parse(H.seasonEnd) : 0, days = end > Date.now() ? Math.ceil((end - Date.now()) / 864e5) : 0;
-    const when = (ms) => ms ? new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : "";
+    const when = (ms) => ms ? etWhen(ms, { weekday: "short" }) : "";
     const ads = [{ c: "ad-hill", url: SBX_SITE + "hill/", t: "⛰️ HOLD THE HILL", l: B && B.open ? "🔔 <b>The Bell is ringing:</b> anyone can charge the Ace right now!" : ace ? `♠ <b>${esc(ace.name)}</b> holds the mound. Think you can take it?` : "The mound is open. Climb the ladder and take it.",
       s: `King of the hill for SmallBall clubs · win Brawl Bucks, bet the book, buy items${days ? ` · season ends in ${days} day${days === 1 ? "" : "s"}` : ""}`, b: "📊 HtH Leaderboard", b2: ["💬 /join in Discord", SBTC_DISCORD] }];
     if (H && H.farm && H.farm.ladder) ads.push({ c: "ad-farm", url: SBX_SITE + "hill/#farm", t: "🌱 THE FARM HILL", l: "Young clubs (6★ and under) get their own ladder. No cooldowns, no waiting: charge anyone above you.", s: "Bring your rookies · same Brawl Bucks wallet as the Hill", b: "🌱 Farm ladder", b2: ["💬 /join in Discord", SBTC_DISCORD] });
@@ -7461,10 +7477,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const ov = bs_boxWin(`<div class="hd"><b>📰 Box score</b><button type="button" class="x" aria-label="Close">✕</button></div><p class="sub">Loading…</p>`);
     try {
       const g = await bs_boxGame(gid), until = Date.parse(g.live_until || "") || 0;
-      if (until > srvNow()) { ov.querySelector(".sub").textContent = `Still on the air. The box score is ready at ${new Date(until - SKEW).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}.`; return; }
+      if (until > srvNow()) { ov.querySelector(".sub").textContent = `Still on the air. The box score is ready at ${etWhen(until - SKEW)}.`; return; }
       const d = await bs_boxData(gid);
       bs_boxWin(`<div class="hd"><b>📰 ${esc(d.A.name)} ${d.A.runs}, ${esc(d.H.name)} ${d.H.runs}</b>${back ? `<button type="button" class="mini" data-boxback="${back}">← List</button>` : ""}<button type="button" class="mini" data-boxcopy="${gid}">Copy for Discord</button><button type="button" class="x" aria-label="Close">✕</button></div>
-        <p class="sub">Final · ${esc(bs_KINDN[d.kind] || d.kind || "")}${d.park ? ` · ${esc(d.park)}` : ""} · ${new Date(d.g.finished_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" })} · game ${gid}</p>${bs_boxHTML(d)}`);
+        <p class="sub">Final · ${esc(bs_KINDN[d.kind] || d.kind || "")}${d.park ? ` · ${esc(d.park)}` : ""} · ${esc(etWhen(d.g.finished_at, { month: "short", day: "numeric" }))} · game ${gid}</p>${bs_boxHTML(d)}`);
     } catch (e) { const s = document.querySelector("#sbx-box .sub"); if (s) s.textContent = "Couldn't load that box score (" + e.message + ")."; }
   }
   async function bs_boxList(team) {
@@ -7478,9 +7494,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         let until = CD_UNTIL[r.game_id];
         if (until == null) { if (now - Date.parse(r.finished_at) > 3600e3) until = 0; else { try { until = Date.parse((await bs_boxGame(r.game_id)).live_until || "") || 0; } catch (_) { until = 0; } } CD_UNTIL[r.game_id] = until; }
         const vs = r.home_team_id === team ? `vs ${bs_bname(r.away_name)}` : `at ${bs_bname(r.home_name)}`;
-        const when = new Date(r.finished_at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+        const when = etWhen(r.finished_at, { month: "short", day: "numeric" });
         items.push(until > now
-          ? `<div class="row wait"><span class="t">${esc(vs)}</span><span class="m">${esc(bs_KINDN[r.kind] || r.kind)} · on the air · box score at ${new Date(until - SKEW).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span></div>`
+          ? `<div class="row wait"><span class="t">${esc(vs)}</span><span class="m">${esc(bs_KINDN[r.kind] || r.kind)} · on the air · box score at ${esc(etWhen(until - SKEW))}</span></div>`
           : `<div class="row"><span class="t">${st.unread[r.game_id] ? "🆕 " : ""}${esc(vs)}</span><span class="m">${esc(bs_KINDN[r.kind] || r.kind)} · ${esc(when)}</span><button type="button" class="mini" data-boxg="${r.game_id}" data-from="${team}">Box score</button></div>`);
       }
       const nm = bs_bname(((rows[0] || {}).home_team_id === team ? (rows[0] || {}).home_name : (rows[0] || {}).away_name) || "Club " + team);
@@ -7551,7 +7567,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       }
       const b = cell.querySelector(".sbx-bxl"), u = CD_UNTIL[gid], locked = u != null && u > now;
       const txt = locked ? "🔒 Box score" : "📰 Box score";
-      if (b && b.textContent !== txt) { b.textContent = txt; b.title = locked ? `Box score unlocks when this game's report airs (${new Date(u - SKEW).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })})` : `Box score for game ${gid}`; }
+      if (b && b.textContent !== txt) { b.textContent = txt; b.title = locked ? `Box score unlocks when this game's report airs (${etWhen(u - SKEW)})` : `Box score for game ${gid}`; }
     }
   }
   setInterval(bs_listTick, 1000);
@@ -8206,7 +8222,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (left <= 0) txt = `${esc(s.name || "Season")} closing`;
     else {
       const d = Math.floor(left / 864e5), h = Math.floor(left % 864e5 / 3600e3), m = Math.floor(left % 3600e3 / 60e3);
-      const end = new Date(Date.parse(s.closes_at)).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+      const end = etWhen(Date.parse(s.closes_at), { weekday: "short", month: "short", day: "numeric" });
       txt = `${esc(s.name || "Season")} ends in <b>${d ? d + "d " : ""}${h}h${d ? "" : " " + m + "m"}</b> <span class="end">· ${end}</span>`;
     }
     if (el.innerHTML !== txt) el.innerHTML = txt;
@@ -8241,7 +8257,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const html = "⏳ " + (MOBILE ? "" : esc(s.name || "Season") + " · ") + "<b>" + t + "</b>" + (MOBILE || left <= 0 ? "" : " left");
     if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
     if (p.dataset.lvl !== lvl) { p.dataset.lvl = lvl; p.classList.remove("warm", "hot"); if (lvl) p.classList.add(lvl); }
-    p.title = (s.name || "Season") + " changes " + new Date(Date.parse(s.closes_at)).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    p.title = (s.name || "Season") + " changes " + etWhen(Date.parse(s.closes_at), { weekday: "short", month: "short", day: "numeric" });
   }
 
   // 🆕 Newest club. SmallBall's Team Explorer lists new clubs by founding day (a date, no time). New clubs reuse old,
@@ -9690,7 +9706,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!st || !nav) { if (a) a.remove(); return; }
     const tw = /^https:\/\/(www\.)?twitch\.tv\/\w+\/?$/.test(st.d.twitch || "") ? st.d.twitch : SBSN_PAGE;
     const name = String(st.d.title || "").slice(0, 80);
-    const txt = st.live ? "🔴 SBSN LIVE" : "📺 SBSN " + new Date(st.s).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+    const txt = st.live ? "🔴 SBSN LIVE" : "📺 SBSN " + etWhen(st.s, {}, true);
     const href = st.live ? tw : SBSN_PAGE, sig = txt + "|" + href + "|" + name;
     if (!a) { a = document.createElement("a"); a.id = "sbx-sbsn"; a.target = "_blank"; a.rel = "noopener"; }
     if (a.parentNode !== nav) { const after = nav.querySelector("#sbx-forums") || nav.querySelector("#sbx-clanhq"), ex = nav.querySelector("#sbx-explorer"); if (after) after.after(a); else if (ex) nav.insertBefore(a, ex); else nav.appendChild(a); }
@@ -11449,7 +11465,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     return null;
   }
-  const liveWhen = (ms) => (ms ? new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short" }) : "");
+  const liveWhen = (ms) => (ms ? etWhen(ms, { weekday: "short" }) : "");
   const liveStart = (me, opp) => "https://play.smallball.com/?sbx_as=" + me + "#/team/" + opp;
   function liveItems(D, t, mine) {
     const out = [], url = t.url || "", scr = D.fmt === "scramble", has = (id) => mine.has(String(id));
@@ -11586,7 +11602,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       } else if (me.rest && Date.parse(me.rest) > Date.now()) {
         // 🩹 Lost a charge at the Ace: no charging anyone until the recovery is over
         mini.s = "🩹 Recovering · charge again" + cdn(me.rest);
-        lines.push({ t: "🩹 <b>Recovering</b> from your last charge at the Ace: you can charge again at <b>" + new Date(me.rest).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b>" + cdn(me.rest) + "." });
+        lines.push({ t: "🩹 <b>Recovering</b> from your last charge at the Ace: you can charge again at <b>" + esc(etWhen(me.rest)) + "</b>" + cdn(me.rest) + "." });
       } else {
         const tg = [];
         const openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0;
@@ -11678,8 +11694,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 @media (max-width:760px){#sbx-hpage .hp-btn{padding:10px 13px;font-size:14px}#sbx-hpage .hp-tabs button{font-size:13px}}`;
     document.head.appendChild(st);
   }
-  const hpWhen = (iso) => { const t = Date.parse(iso || ""); if (!t) return ""; const d = new Date(t), today = new Date().toDateString() === d.toDateString();
-    return today ? d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }); };
+  const hpWhen = (iso) => { const t = Date.parse(iso || ""); if (!t) return ""; const today = new Date().toDateString() === new Date(t).toDateString();
+    return etWhen(t, today ? {} : { weekday: "short" }); };
   const hpOdds = (o) => (o == null || o === "" ? "" : (Number(o) > 0 ? "+" : "−") + Math.abs(Number(o)));
   function hpSpot(V, me, mine) {
     const r = Number(me.rank), all = (V.ace ? [V.ace] : []).concat(V.ladder), reach = V.isFarm ? 999 : Number(V.reach) || 3;
