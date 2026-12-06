@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛳ **Sunday Scramble scores on Scale D** (SmallBallTournament.gs 3.11, from the next Scramble): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. 💧 **Water ball:** blanked on a hole while the other team scores 3 or more = double bogey (+2). Same rules in every matchup. Stroke play drops the 3-run cap. Tonight's Scramble keeps its rules.
+
 ## December 6, 2026 (Sunday) · Club Kit 1.123.3
 
 - ⛳ **Scramble scorecards get ready for Scale D:** from the next Sunday Scramble, the 18-hole cards on the Club Kit's tournament pages show each hole's golf score: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 water ball: blanked while the other team scored 3+). Tonight's Scramble looks the same as before.
