@@ -7,12 +7,14 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.7 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.14 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.15 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⛳ **Sunday Scramble is pure single elimination** (SmallBallTournament.gs 3.15, from tonight's Scramble #2): win and you move on, lose and you're out. No consolation bracket. Stroke play (team and each club) is every team's first match.
 
 ## December 6, 2026 (Sunday morning) · Club Kit 1.123.7 · SmallBallTournament.gs 3.14
 
