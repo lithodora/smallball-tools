@@ -29,7 +29,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 💛 **Support in every menu + a banner on the home page** (website, live now): pages with their own menu (home, guides, forums, Clan HQ) now show **Support** too, and the home page has a Support banner just under the menu.
 
 - 💛 **Support page, back in the menu** (website, live now): a plainer Support page. Some of this costs time and money, so a PayPal donation or a ticket gifted to the Prize Vault is greatly appreciated; or just join a tournament and play. **Support** is back in the top menu on every page.
-- ⛳ **Sunday Scramble scores on Scale D** (SmallBallTournament.gs 3.11–3.12, starting with tonight's Scramble #2): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. 💧 **Water ball:** blanked on a hole while the other team scores 3 or more = double bogey (+2). Same rules in every matchup. Stroke play drops the 3-run cap and keeps its handicaps; match play has no strokes.
+- ⛳ **Sunday Scramble scores on Scale D** (SmallBallTournament.gs 3.11–3.13, starting with tonight's Scramble #2): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. Same rules in every matchup. Stroke play drops the 3-run cap and keeps its handicaps; match play has no strokes.
 
 ## December 6, 2026 (Sunday) · Club Kit 1.123.3
 
