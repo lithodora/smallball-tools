@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.121.2";   // filled in by the build
+  const KIT_VERSION = "1.121.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2532,6 +2532,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.121.3", d: "Dec 5", items: ["📋 Fix: the Training plan on your club page now has its proper look (it showed as plain buttons unless the Deluxe Trainer had been opened first)."] },
     { v: "1.121.2", d: "Dec 5", items: ["📱 Fix: the slimmer Training plan now shows on every phone, including the kit running as a browser extension on a phone."] },
     { v: "1.121.1", d: "Dec 5", items: ["📱 Training plan on phones is now just the plan builder: build a day, pick a week preset, and ⚾ take today's plan to the field. The old per-man cards stay on computers."] },
     { v: "1.121.0", d: "Dec 1", items: ["📋 Training plan on your club page is now the plan builder: build day plans, fill your week with 📅 week presets (Game week, Hitter's week, Glove week, Fix-it week, Even week), and ⚾ take today's plan to the field. The Deluxe Trainer opens with it loaded; the Standard trainer gets the same skills as each man's 🎯 focus. Same plans as 🗓 Plans in the trainer."] },
@@ -4090,7 +4091,7 @@
     location.href = "/training?team=" + encodeURIComponent(team);
   }
   function pwMountTeam(team) {
-    const P = document.getElementById("sbx-dtpw"); if (!P) return; PWM = "team";
+    const P = document.getElementById("sbx-dtpw"); if (!P) return; PWM = "team"; dtCss();
     if (!PW || PW.team !== String(team)) PW = Object.assign(pwDraft(pwTeamMen(String(team))), { team: String(team) });
     P.addEventListener("click", dtPwClick); P.addEventListener("input", (e) => { const n = e.target.closest("[data-pwname]"); if (n && PW) PW.name = n.value.slice(0, 28); }); dtPwDraw();
   }
