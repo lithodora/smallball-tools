@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1B33">
+<meta name="description" content="Watch SBSN, chat, and bet your Dingers with one tap. Play money only.">
+<title>SBSN Companion · Watch, chat and bet Dingers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎰</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+  /* 🎰 SBSN Companion: the viewer's side of the SBSN stream. Watch the stream, read and send chat, and bet
+     Dingers with a tap. A bet is just a chat command (!bet 3 25) that On Air reads, so nothing new is needed on
+     the stream computer. Signed in with Twitch, a tap posts it to chat as you; not signed in, a tap copies it.
+     On a computer, 📌 Pop out keeps the bet slip floating over twitch.tv (Document Picture-in-Picture in
+     Chrome/Edge; a small window in Firefox). The Twitch sign-in stays in this browser only. Play money only. */
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  :root { --navy: #0E1B33; --navy2: #16284a; --red: #C8102E; --cream: #F4EBD9; --mut: #b9c3d6; --line: #2b3f66;
+          --board: #0b0b0b; --amber: #f0b400; --green: #3fd27a; --ok: #3fb56b; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--navy); color: var(--cream); font: 16px/1.45 Inter, system-ui, sans-serif; overflow-x: clip; }
+  a { color: #9cc4ff; }
+  button { font: 500 16px/1.15 Oswald, sans-serif; color: var(--cream); background: var(--navy); border: 1px solid var(--line); border-radius: 9px; min-height: 44px; padding: 6px 10px; cursor: pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  input { width: 100%; font: 16px Inter, sans-serif; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--navy); color: var(--cream); min-height: 44px; }
+
+  /* ---------- page layout: stream left, companion right (stacked on phones) ---------- */
+  .wrap { display: flex; flex-direction: column; min-height: 100%; }
+  .stage { position: sticky; top: 0; z-index: 4; background: #000; }
+  .stage .vid { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 45vh; margin: 0 auto; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .stage .off { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: var(--navy2); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--mut); }
+  .side { flex: 1 1 auto; display: flex; flex-direction: column; }
+  @media (min-width: 900px) {
+    .wrap { flex-direction: row; height: 100vh; }
+    .stage { position: static; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+    .stage .vid { max-height: none; max-width: calc((100vh - 0px) * 16 / 9); }
+    .side { flex: 0 0 390px; height: 100vh; border-left: 1px solid var(--line); }
+    .side #app { height: 100%; }
+    body.nostream .stage { flex: 0 0 auto; }
+    body.nostream .side { flex: 1 1 auto; max-width: 560px; margin: 0 auto; border-left: 0; }
+  }
+  body.mini .stage { display: none; }
+  .popped { padding: 30px 20px; text-align: center; color: var(--mut); }
+
+  /* ---------- the companion panel (this element moves into the pop-out window) ---------- */
+  #app { display: flex; flex-direction: column; min-height: 0; background: var(--navy); position: relative; }
+  body.pip, body.mini { height: 100%; }
+  body.pip #app, body.mini #app { height: 100vh; }
+  .bar { display: flex; align-items: stretch; background: var(--navy); border-bottom: 4px solid var(--red); font: 400 24px/1 'Bebas Neue', Impact, sans-serif; flex: none; }
+  .bar > span { display: flex; align-items: center; padding: 8px 12px; }
+  .bar .net { background: var(--red); letter-spacing: .1em; }
+  .bar .who { margin-left: auto; font: 500 13px/1.25 Inter, sans-serif; color: var(--mut); justify-content: flex-end; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 6px; }
+  .bar .who b { color: var(--cream); }
+  .bar .ib { min-height: 0; border: 0; background: transparent; font-size: 18px; padding: 0 10px; border-radius: 0; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #777; margin-right: 6px; vertical-align: middle; }
+  .dot.on { background: var(--ok); }
+  nav { display: flex; gap: 6px; padding: 8px 10px; background: var(--navy2); border-bottom: 1px solid var(--line); flex: none; }
+  nav button { flex: 1; min-height: 40px; border-radius: 20px; background: transparent; font-size: 15px; padding: 4px 8px; }
+  nav button.on { background: var(--cream); color: var(--navy); border-color: var(--cream); }
+  main { flex: 1 1 auto; overflow-y: auto; padding: 10px 10px 80px; }
+  section { background: var(--navy2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  h2 { font: 400 24px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .04em; margin: 0 0 6px; }
+  .hint { margin: 2px 0 8px; font-size: 14px; color: var(--mut); }
+  .note { font-size: 13px; color: var(--mut); margin: 8px 0 0; }
+
+  /* the bet slip: sportsbook look (black board, amber headers, green money) */
+  .slip { background: var(--board); border-color: #333; }
+  .slip h2 { color: var(--amber); }
+  .step { font: 600 13px/1.2 Inter, sans-serif; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; margin: 10px 0 6px; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chips button { min-height: 48px; font-size: 20px; text-align: center; background: #161616; border-color: #3a3a3a; }
+  .chips button.on { background: var(--amber); color: #111; border-color: var(--amber); }
+  .chips input { min-height: 48px; text-align: center; background: #161616; border-color: #3a3a3a; font-size: 17px; }
+  .chips input.on { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber) inset; }
+  .chips button.pre { font-size: 22px; line-height: 1; padding: 4px 4px 6px; }
+  .chips button.pre small { display: block; font: 600 11px/1.3 Inter, sans-serif; color: #a8a8a8; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .chips button.pre.on small { color: #3a2c00; }
+  .amtrow { display: grid; grid-template-columns: 56px 1fr 56px; gap: 6px; margin-top: 6px; }
+  .amtrow button { font-size: 26px; text-align: center; background: #161616; border-color: #3a3a3a; min-height: 48px; padding: 0; }
+  .amtrow input { min-height: 48px; text-align: center; font: 600 22px/1 Inter, sans-serif; background: #161616; border-color: var(--amber); }
+  .pedit { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 6px; align-items: end; margin-top: 6px; padding: 8px; border: 1px dashed var(--amber); border-radius: 9px; }
+  .pedit label { font-size: 12px; color: var(--amber); }
+  .pedit input { text-align: center; background: #161616; border-color: #3a3a3a; }
+  .pedit button { background: var(--amber); color: #111; border-color: var(--amber); }
+  .lnk { min-height: 0; border: 0; background: none; padding: 0 0 0 8px; color: #9cc4ff; font: 500 13px/1 Inter, sans-serif; text-transform: none; letter-spacing: 0; text-decoration: underline; }
+  .go { display: block; width: 100%; margin-top: 12px; min-height: 58px; font-size: 22px; background: var(--green); color: #062b14; border-color: var(--green); text-align: center; }
+  .go:disabled { background: #2a2a2a; color: #888; border-color: #2a2a2a; cursor: default; }
+  .quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+  .quick button { font-size: 15px; text-align: left; background: #161616; border-color: #3a3a3a; }
+  .quick small, .keys small { display: block; font: 400 12px/1.3 Inter, sans-serif; color: #9a9a9a; margin-top: 2px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-size: 14px; color: var(--mut); min-height: 32px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .row input { flex: 1 1 140px; }
+  .mine { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .mine li { padding: 5px 0; border-top: 1px solid #222; display: flex; gap: 8px; }
+  .mine li:first-child { border-top: 0; }
+  .mine .t { color: #8a8a8a; flex: none; }
+  .mine .bad { color: #ff9a9a; }
+  .chatlog { list-style: none; margin: 0 0 10px; padding: 0; font-size: 15px; }
+  .chatlog li { padding: 3px 0; border-top: 1px solid #22355a; overflow-wrap: anywhere; }
+  .chatlog li:first-child { border-top: 0; }
+  .chatlog li.me { background: #1d3358; }
+  .chatlog b { margin-right: 6px; }
+  .chatwrap { display: flex; flex-direction: column; height: 100%; }
+  .chatwrap .chatlog { flex: 1 1 auto; overflow-y: auto; }
+  .say { display: flex; gap: 8px; flex: none; } .say button { flex: none; min-width: 76px; background: var(--red); border-color: var(--red); }
+  .empty { color: var(--mut); font-size: 14px; padding: 6px 0; }
+  .btn-hot { background: var(--red); border-color: var(--red); }
+  .tw { background: #9146ff; border-color: #9146ff; font-size: 18px; min-height: 50px; padding: 8px 16px; }
+
+  /* toast + first-run walkthrough */
+  #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(200%); background: var(--cream); color: var(--navy); padding: 10px 14px; border-radius: 10px; font-weight: 600; width: max-content; max-width: 92%; transition: transform .2s; z-index: 9; font-size: 15px; }
+  #toast.on { transform: translateX(-50%) translateY(0); }
+  #toast.bad { background: #ffb3b3; }
+  #tour { position: fixed; inset: 0; background: rgba(5, 10, 20, .86); z-index: 8; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  #tour .card { background: var(--navy2); border: 2px solid var(--amber); border-radius: 14px; padding: 16px; max-width: 360px; width: 100%; }
+  #tour .big { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+  #tour h2 { color: var(--amber); }
+  #tour p { margin: 6px 0; font-size: 15px; }
+  #tour .dots { display: flex; gap: 6px; justify-content: center; margin: 10px 0 4px; }
+  #tour .dots i { width: 8px; height: 8px; border-radius: 50%; background: #445; }
+  #tour .dots i.on { background: var(--amber); }
+  #tour .nav2 { display: flex; gap: 8px; margin-top: 10px; }
+  #tour .nav2 button { flex: 1; text-align: center; }
+  #tour .nav2 .nx { background: var(--amber); color: #111; border-color: var(--amber); }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+  @media (min-width: 900px) {   /* keep the toast and walkthrough over the companion column, not the stream */
+    body:not(.nostream) .side #toast { left: calc(100% - 195px); }
+    body:not(.nostream) .side #tour { left: auto; width: 390px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="vid" id="vid"></div>
+    <div class="off" id="stoff" hidden><span>📺 Stream hidden (watching on twitch.tv?)</span><button data-act="streamon">Show the stream</button></div>
+  </div>
+  <div class="side" id="side">
+    <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
+    <div id="app">
+      <div class="bar"><span class="net">SBSN</span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <nav id="tabs"></nav>
+      <main id="main"></main>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="tour" hidden></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+  // Twitch app Client ID for "Sign in with Twitch" (public, not a secret). Its OAuth Redirect URLs must include
+  // this page's address. Until it is filled in, the page works in copy mode (or with ?cid=… for testing).
+  const CLIENT_ID = "";
+  const CHANNEL = "smallballsportsnetwork";
+
+  const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
+               set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre" };
+  const HERE = location.origin + location.pathname;
+  const Q = new URLSearchParams(location.search);
+  if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
+  const MINI = Q.get("mini") === "1";
+  if (MINI) document.body.classList.add("mini");
+  const APP = document.getElementById("app");
+  const $ = (id) => APP.querySelector("#" + id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TW = { cid: CLIENT_ID || LS.get(K.cid, ""), tok: LS.get(K.tok, ""), me: null, bid: LS.get(K.bid, "") };
+  try { TW.me = JSON.parse(LS.get(K.me, "null")); } catch (_) { TW.me = null; }
+  let PIPW = null;                       // the Document Picture-in-Picture window, while popped out
+  const win = () => PIPW || window;
+
+  // ---------- back from the Twitch sign-in: the token arrives after # ----------
+  if (/access_token=|error=/.test(location.hash) || /error=/.test(location.search)) {
+    const h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), want = LS.get(K.st, "");
+    LS.set(K.st, "");
+    history.replaceState(null, "", HERE + (MINI ? "?mini=1" : ""));   // token out of the address bar right away
+    if (h.get("access_token") && want && h.get("state") === want) { TW.tok = h.get("access_token"); LS.set(K.tok, TW.tok); TW.me = null; LS.set(K.me, ""); }
+    else if (h.get("error")) setTimeout(() => toast("Twitch sign-in didn't finish: " + (h.get("error_description") || h.get("error")), true), 300);
+  }
+
+  async function helix(path, opt) {
+    const r = await fetch("https://api.twitch.tv/helix" + path, Object.assign({}, opt, { headers: { "Client-Id": TW.cid, "Authorization": "Bearer " + TW.tok, "Content-Type": "application/json" } }));
+    if (r.status === 401) { signOut(true); throw new Error("Your Twitch sign-in ran out. Sign in again (❓ tab)."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || ("Twitch said " + r.status));
+    return j;
+  }
+  async function twReady() {
+    if (!TW.tok || !TW.cid) return false;
+    if (!TW.me) { const j = await helix("/users"); const u = j.data && j.data[0]; if (!u) throw new Error("Twitch didn't say who you are"); TW.me = { id: u.id, login: u.login, name: u.display_name || u.login }; LS.set(K.me, JSON.stringify(TW.me)); }
+    if (!TW.bid) { const j = await helix("/users?login=" + CHANNEL); const u = j.data && j.data[0]; if (!u) throw new Error("Couldn't find the SBSN channel"); TW.bid = u.id; LS.set(K.bid, TW.bid); }
+    who(); return true;
+  }
+  function signIn() {
+    if (!TW.cid) { toast("Twitch sign-in isn't switched on yet. Taps copy for now.", true); return; }
+    if (PIPW) { toast("Bring the companion back first (📌), then sign in", true); return; }
+    const st = Math.random().toString(36).slice(2) + Date.now().toString(36); LS.set(K.st, st);
+    location.href = "https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=" + encodeURIComponent(TW.cid) +
+      "&redirect_uri=" + encodeURIComponent(HERE) + "&scope=" + encodeURIComponent("user:write:chat") + "&state=" + st;
+  }
+  function signOut(quiet) {
+    const t = TW.tok;
+    if (t && TW.cid && !quiet) fetch("https://id.twitch.tv/oauth2/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "client_id=" + encodeURIComponent(TW.cid) + "&token=" + encodeURIComponent(t) }).catch(() => {});
+    TW.tok = ""; TW.me = null; LS.set(K.tok, ""); LS.set(K.me, ""); who(); paint();
+  }
+  const live = () => !!(TW.tok && TW.me);
+  function who() {
+    $("who").innerHTML = live() ? `<span><span class="dot on"></span><b>${esc(TW.me.name || TW.me.login)}</b></span>`
+      : TW.tok ? "Connecting…" : `<span><span class="dot"></span>${TW.cid ? '<a href="#" data-go="help">Sign in</a>' : "Copy mode"}</span>`;
+  }
+
+  // ---------- one tap = one chat message ----------
+  let tT = 0;
+  function toast(m, bad) { const t = $("toast"); t.textContent = m; t.className = "on" + (bad ? " bad" : ""); clearTimeout(tT); tT = setTimeout(() => (t.className = bad ? "bad" : ""), bad ? 5000 : 2800); }
+  let MINE = []; try { MINE = JSON.parse(LS.get(K.mine, "[]")) || []; } catch (_) { MINE = []; }
+  function remember(c, ok, why) {
+    MINE.unshift({ c, ok, why: why || "", at: Date.now() }); MINE = MINE.filter((x) => Date.now() - x.at < 12 * 3600000).slice(0, 12);
+    LS.set(K.mine, JSON.stringify(MINE)); const l = $("mine"); if (l) l.innerHTML = mineHtml();
+  }
+  const mineHtml = () => MINE.length ? MINE.map((x) => `<li><span class="t">${esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</span><span class="${x.ok ? "" : "bad"}">${esc(x.c)}${x.ok ? "" : " · " + esc(x.why || "not sent")}</span></li>`).join("") : '<li class="empty">Nothing yet tonight.</li>';
+  let busy = false;
+  async function send(c, quiet) {
+    if (busy) return false;
+    if (TW.tok && TW.cid) {
+      busy = true;
+      try {
+        await twReady();
+        const j = await helix("/chat/messages", { method: "POST", body: JSON.stringify({ broadcaster_id: TW.bid, sender_id: TW.me.id, message: c }) });
+        const d = j.data && j.data[0];
+        if (d && d.is_sent) { if (!quiet) toast("✅ Sent: " + c); remember(c, true); return true; }
+        const why = (d && d.drop_reason && d.drop_reason.message) || "Twitch didn't post it"; toast("⚠️ " + why, true); remember(c, false, why); return false;
+      } catch (e) { toast("⚠️ " + e.message, true); remember(c, false, e.message); who(); return false; }
+      finally { busy = false; }
+    }
+    try { await win().navigator.clipboard.writeText(c); toast("📋 Copied " + c + " · paste it in chat"); remember(c, true, ""); return true; }
+    catch (_) { toast("Type this in chat: " + c, true); return false; }
+  }
+
+  // ---------- 🎰 the bet slip ----------
+  // Small / Medium / Large presets: each viewer sets their own (kept in this browser)
+  const PRE_DEF = { s: 10, m: 25, l: 50 }, PRE_N = { s: "Small", m: "Medium", l: "Large" };
+  let PRE = PRE_DEF; try { PRE = Object.assign({}, PRE_DEF, JSON.parse(LS.get(K.pre, "{}")) || {}); } catch (_) {}
+  const SLIP = { pick: "", amt: LS.get(K.amt, String(PRE.m)), edit: false };
+  const preOf = (a) => Object.keys(PRE_N).find((k) => String(PRE[k]) === a) || "";
+  function slipCmd() { const p = SLIP.pick, a = SLIP.amt; return p && a ? `!bet ${p} ${a}` : ""; }
+  function goLabel() { const p = SLIP.pick, a = SLIP.amt; if (!p) return "Pick a number"; if (!a) return "Pick an amount"; return `Bet ${a === "half" ? "half my Dingers" : a + " Dingers"} on #${p}`; }
+  function betHtml() {
+    const picks = [1, 2, 3, 4, 5, 6, 7].map((n) => `<button data-pick="${n}" class="${SLIP.pick === String(n) ? "on" : ""}" aria-pressed="${SLIP.pick === String(n)}">${n}</button>`).join("");
+    const other = SLIP.pick && !/^[1-7]$/.test(SLIP.pick) ? SLIP.pick : "";
+    const amts = Object.keys(PRE_N).map((k) => `<button class="pre" data-amt="${PRE[k]}" data-pk="${k}"><small>${PRE_N[k]}</small>${PRE[k]}</button>`).join("") + `<button class="pre" data-amt="half"><small>Half</small>½</button>`;
+    const edit = SLIP.edit ? `<div class="pedit">${Object.keys(PRE_N).map((k) => `<label>${PRE_N[k]}<input data-pre="${k}" inputmode="numeric" maxlength="6" value="${PRE[k]}"></label>`).join("")}<button data-act="predone">Done</button></div>` : "";
+    return `<section class="slip"><h2>🎰 Bet your Dingers</h2>
+      <div class="step">1 · Your pick: the number beside it on the stream</div>
+      <div class="chips">${picks}<input id="pickx" class="${other ? "on" : ""}" inputmode="numeric" maxlength="3" placeholder="11…" aria-label="Another pick number" value="${esc(other)}"></div>
+      <div class="step">2 · How many Dingers <button class="lnk" data-act="preedit">${SLIP.edit ? "" : "✏️ Change presets"}</button></div>
+      <div class="chips">${amts}</div>${edit}
+      <div class="amtrow"><button data-step="-1" aria-label="Less">−</button><input id="amtx" inputmode="numeric" maxlength="6" aria-label="Dingers to bet" value="${esc(SLIP.amt === "half" ? "" : SLIP.amt)}" placeholder="${SLIP.amt === "half" ? "half" : "amount"}"><button data-step="1" aria-label="More">+</button></div>
+      <button class="go" id="go" ${slipCmd() ? "" : "disabled"}>${esc(goLabel())}</button>
+      <p class="note" id="gonote">${slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100."}</p>
+      <div class="quick">
+        <button data-c="!dingers">💰 My Dingers<small>Your balance, on stream</small></button>
+        <button data-c="!odds">📋 Open bets<small>The lines and odds</small></button>
+        <button data-c="!unbet">↩ Take my bet back<small>While the line is open</small></button>
+        <button data-c="!hawtdog">🌭 Buy a Hawt dog<small>Spend Dingers on a dog</small></button>
+      </div>
+      <details><summary>⛰️ Play on Hold the Hill? Send your winnings there</summary>
+        <p class="hint">Type your SmallBall club or owner name once. SBSN links it and your Dinger winnings go to your Hill wallet.</p>
+        <div class="row"><input id="hill" autocomplete="off" maxlength="40" placeholder="Your club or owner name" value="${esc(LS.get(K.hill, ""))}"><button data-act="hill">Link</button></div></details>
+    </section>
+    <section><h2>Your taps tonight</h2><ul class="mine" id="mine">${mineHtml()}</ul>
+      <p class="note">Your balance and payouts show on the stream (or tap 💰 My Dingers). Dingers are play money: free, just for fun, never worth real money.</p></section>`;
+  }
+  function slipPaint() {   // refresh the slip without losing focus in its boxes
+    APP.querySelectorAll("[data-pick]").forEach((b) => { const on = b.dataset.pick === SLIP.pick; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const pk = SLIP.amt === "half" ? "" : preOf(SLIP.amt);
+    APP.querySelectorAll("[data-amt]").forEach((b) => { const on = b.dataset.amt === "half" ? SLIP.amt === "half" : b.dataset.pk === pk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const px = $("pickx"), ax = $("amtx");
+    if (px) px.classList.toggle("on", !!SLIP.pick && !/^[1-7]$/.test(SLIP.pick));
+    if (ax && document.activeElement !== ax && (PIPW ? PIPW.document.activeElement !== ax : true)) { ax.value = SLIP.amt === "half" ? "" : SLIP.amt; ax.placeholder = SLIP.amt === "half" ? "half" : "amount"; }
+    const g = $("go"); if (g) { g.disabled = !slipCmd(); g.textContent = goLabel(); }
+    const n = $("gonote"); if (n) n.innerHTML = slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100.";
+  }
+
+  // ---------- 💬 chat: read with Twitch's anonymous chat socket; send with the sign-in ----------
+  const CHAT = { ws: null, msgs: [], st: "Connecting…", t: 0 };
+  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${esc(m.t)}</li>`).join("") : '<li class="empty">No messages yet. Say hi!</li>';
+  function chatPaint() { const l = $("chlog"); if (!l) return; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; const s = $("chst"); if (s) s.textContent = CHAT.st; }
+  function chatOpen() {
+    if (CHAT.ws && CHAT.ws.readyState <= 1) return;
+    const ws = CHAT.ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443"); CHAT.st = "Connecting…";
+    ws.onopen = () => { ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands"); ws.send("PASS SCHMOOPIIE"); ws.send("NICK justinfan" + (10000 + Math.floor(Math.random() * 80000))); ws.send("JOIN #" + CHANNEL); CHAT.st = "Live chat · #" + CHANNEL; chatPaint(); };
+    ws.onmessage = (e) => { let ch = false; for (const line of String(e.data).split("\r\n")) { if (!line) continue;
+      if (line.startsWith("PING")) { try { ws.send("PONG :tmi.twitch.tv"); } catch (_) {} continue; }
+      const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
+      const tg = Object.fromEntries((m[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
+      CHAT.msgs.push({ n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
+      if (ch && TAB === "chat") chatPaint(); };
+    ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat") chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+  }
+  const chatHtml = () => `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
+    <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
+
+  // ---------- ❓ help + Twitch sign-in ----------
+  const GUIDE = new URL("guide/", location.href).href;
+  function helpHtml() {
+    const sign = live() ? `<p>Signed in as <b>${esc(TW.me.name || TW.me.login)}</b>. Your taps post in SBSN chat as you.</p><button data-act="out">Sign out of Twitch</button>`
+      : TW.cid ? `<p>Sign in once and every tap posts to chat for you. This page can only send chat messages; it can't see your password, follows or subs.</p><button class="tw" data-act="in">Sign in with Twitch</button>`
+      : `<p>Twitch sign-in is coming soon. For now each tap copies the command; paste it in chat.</p>`;
+    return `<section><h2>🟣 Twitch</h2>${sign}</section>
+      <section><h2>❓ How it works</h2>
+        <p class="hint">Watch for a line on the stream's Dinger box. Each pick has a number. Tap that number, tap an amount, then the green button. That's it.</p>
+        <div class="row"><button data-act="tour">▶ Show me again</button><a href="${esc(GUIDE)}" target="_blank" rel="noopener"><button tabindex="-1">📖 Full guide</button></a></div></section>
+      <section><h2>📌 Keep it handy</h2>
+        <p class="hint"><b>Computer:</b> tap 📌 at the top. It pops out into a small window that floats over twitch.tv${"documentPictureInPicture" in window ? "" : " (in Chrome or Edge it stays on top; in Firefox it's a small separate window)"}.<br><b>Phone:</b> add this page to your Home Screen (Share → Add to Home Screen).</p></section>
+      <p class="note">Dingers are SBSN play money: free, for fun, never bought or cashed out. Your Twitch sign-in stays in this browser only; signing out cancels it.</p>`;
+  }
+
+  // ---------- 🎓 first-run walkthrough ----------
+  const STEPS = [
+    ["🎰", "Welcome to the SBSN Companion", "Watch SBSN, chat, and bet <b>Dingers</b> on the games, all from here. Dingers are free play money: everyone starts with <b>100</b>."],
+    ["🟣", "Sign in with Twitch", "Sign in once and your taps post in chat as you. Not signed in? Each tap copies the command, and you paste it in chat."],
+    ["🔢", "Betting is three taps", "When a line opens, the stream's Dinger box shows a number beside each pick. Tap <b>that number</b>, pick <b>Small, Medium or Large</b> (or − / + for any amount), then the big <b>green button</b>. Winners split the losers' Dingers. Set your own Small, Medium and Large with ✏️."],
+    ["📌", "Keep it handy", "On a computer, tap <b>📌</b> to pop the companion out so it floats over twitch.tv. On a phone, add this page to your Home Screen."]
+  ];
+  let TS = 0;
+  function tourShow(i) {
+    TS = Math.max(0, Math.min(STEPS.length - 1, i)); const s = STEPS[TS], t = $("tour"), last = TS === STEPS.length - 1;
+    t.hidden = false;
+    t.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="tourh"><div class="big">${s[0]}</div><h2 id="tourh">${esc(s[1])}</h2><p>${s[2]}</p>
+      ${TS === 1 && TW.cid && !live() ? '<button class="tw" data-act="in" style="width:100%;margin-top:6px">Sign in with Twitch</button>' : ""}
+      <div class="dots">${STEPS.map((_, k) => `<i class="${k === TS ? "on" : ""}"></i>`).join("")}</div>
+      <div class="nav2">${TS ? '<button data-act="tback">Back</button>' : '<button data-act="tskip">Skip</button>'}<button class="nx" data-act="${last ? "tdone" : "tnext"}">${last ? "Let's go" : "Next"}</button></div></div>`;
+    const nx = t.querySelector(".nx"); if (nx) nx.focus();
+  }
+  function tourEnd() { $("tour").hidden = true; LS.set(K.tour, "1"); }
+
+  // ---------- 📺 the stream ----------
+  function streamSet(on) {
+    LS.set(K.stream, on ? "" : "off");
+    document.body.classList.toggle("nostream", !on);
+    const v = document.getElementById("vid"), off = document.getElementById("stoff");
+    if (on && !v.firstChild) {
+      const parents = [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean).map((p) => "&parent=" + encodeURIComponent(p)).join("");
+      const f = document.createElement("iframe");
+      f.src = "https://player.twitch.tv/?channel=" + CHANNEL + parents + "&autoplay=true&muted=false";
+      f.allowFullscreen = true; f.title = "SBSN live on Twitch"; f.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
+      v.append(f);
+    }
+    if (!on) v.textContent = "";
+    v.hidden = !on; off.hidden = on;
+  }
+
+  // ---------- 📌 pop out (Document Picture-in-Picture; a small window where that isn't supported) ----------
+  async function popOut() {
+    if (MINI) return;
+    if (PIPW) { PIPW.close(); return; }
+    if ("documentPictureInPicture" in window) {
+      try {
+        const w = await window.documentPictureInPicture.requestWindow({ width: 380, height: 640 });
+        document.querySelectorAll('style, link[rel="stylesheet"]').forEach((n) => w.document.head.append(n.cloneNode(true)));
+        w.document.title = "SBSN Companion";
+        w.document.body.classList.add("pip");
+        w.document.body.append(APP); PIPW = w;
+        document.getElementById("popped").hidden = false;
+        w.addEventListener("pagehide", () => { document.getElementById("side").append(APP); document.getElementById("popped").hidden = true; PIPW = null; paint(); });
+        paint(); return;
+      } catch (_) { /* fall through to a small window */ }
+    }
+    const w = window.open(HERE + "?mini=1", "sbsn-companion", "popup=yes,width=390,height=680");
+    if (!w) toast("Your browser blocked the pop-out. Allow pop-ups for this page.", true);
+  }
+
+  // ---------- paint + taps ----------
+  const TABS = [["bet", "🎰 Bet"], ["chat", "💬 Chat"], ["help", "❓ Help"]];
+  let TAB = LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB)) TAB = "bet";
+  function paint() {
+    $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
+    $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "chat" ? chatHtml() : helpHtml();
+    $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
+    $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
+    $("sttog").hidden = MINI || !!PIPW;
+    if (TAB === "chat") { const l = $("chlog"); if (l) l.scrollTop = l.scrollHeight; }
+    who();
+  }
+  function go(tab) { TAB = tab; LS.set(K.tab, tab); paint(); }
+  function onClick(e) {
+    const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.tab) { go(b.dataset.tab); return; }
+    if (b.dataset.pick) { SLIP.pick = SLIP.pick === b.dataset.pick ? "" : b.dataset.pick; const px = $("pickx"); if (px) px.value = ""; slipPaint(); return; }
+    if (b.dataset.amt) { SLIP.amt = b.dataset.amt; LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (b.dataset.step) {   // − / +: steps of 5 (1 under 10), from the amount showing
+      const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0, d = Number(b.dataset.step), st = cur + d < 10 || (cur <= 10 && d < 0) ? 1 : 5;
+      SLIP.amt = String(Math.max(1, Math.min(999999, (d > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st)))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (b.dataset.c) { send(b.dataset.c); return; }
+    if (b.id === "go") { const c = slipCmd(); if (!c) return; b.disabled = true; send(c).then((ok) => { if (ok && live()) toast("✅ Bet sent: #" + SLIP.pick + " · " + SLIP.amt + ". Watch the Dinger box!"); slipPaint(); }); return; }
+    const a = b.dataset.act;
+    if (a === "preedit") { SLIP.edit = true; paint(); const f = APP.querySelector("[data-pre]"); if (f) f.focus(); return; }
+    if (a === "predone") { SLIP.edit = false; paint(); toast("Presets saved on this device"); return; }
+    if (a === "in") { signIn(); return; }
+    if (a === "out") { signOut(false); toast("Signed out"); return; }
+    if (a === "tour") { tourShow(0); return; }
+    if (a === "tnext") { tourShow(TS + 1); return; }
+    if (a === "tback") { tourShow(TS - 1); return; }
+    if (a === "tskip" || a === "tdone") { tourEnd(); return; }
+    if (a === "pop" || a === "popback") { popOut(); return; }
+    if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
+    if (a === "streamon") { streamSet(true); return; }
+    if (a === "hill") { const v = ($("hill").value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type your club or owner name", true); return; } LS.set(K.hill, v); send("!hill " + v); return; }
+  }
+  function onInput(e) {
+    const t = e.target;
+    if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
+    if (t.id === "amtx") { t.value = t.value.replace(/\D/g, ""); SLIP.amt = t.value.replace(/^0+/, ""); if (SLIP.amt) LS.set(K.amt, SLIP.amt); slipPaint(); }
+    if (t.dataset.pre) {   // editing a preset: save it as you type, and use it for this bet
+      t.value = t.value.replace(/\D/g, ""); const n = Number(t.value.replace(/^0+/, "")); if (!n) return;
+      const was = String(PRE[t.dataset.pre]); PRE[t.dataset.pre] = n; LS.set(K.pre, JSON.stringify(PRE));
+      const btn = APP.querySelector(`[data-pk="${t.dataset.pre}"]`); if (btn) { btn.dataset.amt = String(n); btn.lastChild.textContent = String(n); }
+      if (SLIP.amt === was || !SLIP.amt) { SLIP.amt = String(n); LS.set(K.amt, SLIP.amt); }
+      slipPaint(); }
+  }
+  function onSubmit(e) {
+    if (e.target.id !== "sayf") return; e.preventDefault();
+    const i = $("sayin"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return;
+    send(v, true).then((ok) => { if (ok) i.value = ""; });
+  }
+  function onKey(e) {
+    if (e.key === "Escape" && !$("tour").hidden) tourEnd();
+    if (e.key === "Enter" && (e.target.id === "pickx" || e.target.id === "amtx") && slipCmd()) $("go").click();
+  }
+  // Listeners sit on the panel itself, so they keep working when it moves into the pop-out window.
+  APP.addEventListener("click", onClick); APP.addEventListener("input", onInput); APP.addEventListener("submit", onSubmit); APP.addEventListener("keydown", onKey);
+  document.getElementById("stage").addEventListener("click", onClick); document.getElementById("popped").addEventListener("click", onClick);
+
+  streamSet(!MINI && LS.get(K.stream, "") !== "off");
+  paint(); chatOpen();
+  if (!LS.get(K.tour, "")) tourShow(0);
+  if (TW.tok && TW.cid && !TW.me) twReady().then(paint).catch((e) => toast("⚠️ " + e.message, true));
+}
+</script>
+</body>
+</html>
