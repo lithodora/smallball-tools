@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📌 **Featured listings in the menu, with logos** (needs the bot paste): on /featured/admin/, tick "Show in the site menu" and a featured tournament or league appears in the Tournaments or User Leagues drop-down (up to 5 each) with its logo. Logos come from an upload (submit, edit or admin page), a logo link, or the bot finds one (the Discord server's icon from the invite, or the website's picture); otherwise the listing shows its initials.
+
+- 🏠 **Club Kit is now Club Home** in the site's top menu.
+
 - ⚡ **SBSN Companion: Quick Bet.** With a line open, one tap on a pick bets your amount right away (with Undo); 🔥 Popular right now shows the picks with the most Dingers; the custom bet box gets a slider and +10 / +50 / +100 / +1,000 buttons for big amounts. Quick Bet can be turned off to pick first and fine-tune.
 
 - 🎛 **SBSN Companion: Mod tab rebuilt, tidier panel.** The Mod tab is now built into the companion in its own style (Show, Games, Tourneys, Scramble, Pro, Dingers, Switches; risky keys need a second tap), and the old phone remote (/remote/, /sbsnremote/) now opens it. The tabs wrap onto a second row instead of running off the edge, the viewer count sits above your name, and the Tournaments tab is now 🏆 Tourneys so it fits.

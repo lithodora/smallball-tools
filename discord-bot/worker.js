@@ -1350,11 +1350,13 @@ const featUrl = (s, n) => { const t = clanTxt(s, n || 300); return /^https:\/\/[
 const featDate = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '');
 function featFields(o) {
   return { name: clanTxt(o.name, 60), org: clanTxt(o.org, 40), link: featUrl(o.link), discord: featUrl(o.discord), when: clanTxt(o.when, 80),
-    starts: featDate(o.starts), ends: featDate(o.ends), stars: clanTxt(o.stars, 30), entry: clanTxt(o.entry, 80), about: clanTxt(o.about, 600, true) };
+    starts: featDate(o.starts), ends: featDate(o.ends), stars: clanTxt(o.stars, 30), entry: clanTxt(o.entry, 80), about: clanTxt(o.about, 600, true), logo: featUrl(o.logo) };
 }
-const featPublic = (l) => ({ id: l.id, kind: l.kind, name: l.name, org: l.org, link: l.link, discord: l.discord, when: l.when, starts: l.starts, ends: l.ends,
-  stars: l.stars, entry: l.entry, about: l.about, exp: l.exp, since: l.live || l.at });
-const featOwner = (l) => Object.assign(featPublic(l), { state: l.state, opts: l.opts, change: l.change || null, reports: (l.reports || []).length, hid: l.hid || '', contact: l.contact });
+// The picture shown for a listing: an uploaded one (kept by the bot), else the link they gave, else one the bot found.
+const featPic = (l, origin) => (l.img ? origin + '/featured/' + l.id + '.png?v=' + l.img : l.logo || l.logoAuto || '');
+const featPublic = (l, origin) => ({ id: l.id, kind: l.kind, name: l.name, org: l.org, link: l.link, discord: l.discord, when: l.when, starts: l.starts, ends: l.ends,
+  stars: l.stars, entry: l.entry, about: l.about, exp: l.exp, since: l.live || l.at, nav: !!l.nav, pic: featPic(l, origin || '') });
+const featOwner = (l, origin) => Object.assign(featPublic(l, origin), { logo: l.logo || '', logoAuto: l.logoAuto || '', img: l.img || 0, state: l.state, opts: l.opts, change: l.change || null, reports: (l.reports || []).length, hid: l.hid || '', contact: l.contact });
 async function featAll(env) { try { return JSON.parse((await clanKV(env).get('feat:list')) || '[]'); } catch (e) { return []; } }
 async function featSave(env, all) {
   const now = Date.now();
@@ -1378,12 +1380,25 @@ async function featRoute(req, env, ctx, url) {
   if (!clanKV(env)) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const now = Date.now();
   if (req.method === 'GET' && p === '/featured/list.json') {
-    const live = (await featAll(env)).filter((l) => l.state === 'live' && (!l.exp || l.exp > now)).map(featPublic);
+    const live = (await featAll(env)).filter((l) => l.state === 'live' && (!l.exp || l.exp > now)).map((l) => featPublic(l, url.origin));
     return out({ tournament: live.filter((l) => l.kind === 'tournament'), league: live.filter((l) => l.kind === 'league') }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  const im = /^\/featured\/(F[a-z0-9]{4,20})\.png$/.exec(p);
+  if (req.method === 'GET' && im) {
+    const buf = await clanKV(env).get('featimg:' + im[1], 'arrayBuffer');
+    return buf ? new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no picture', { status: 404, headers: LOGO_CORS });
   }
   if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
   const o = await req.json().catch(() => ({}));
   const all = await featAll(env), l = all.find((x) => x.id === String(o.id || ''));
+  // An uploaded picture (the page makes a 256×256 PNG). null takes it off. Returns an error text or ''.
+  const setImg = async (x, data) => {
+    if (data === null) { await clanKV(env).delete('featimg:' + x.id); x.img = 0; return ''; }
+    if (!data) return '';
+    let bytes; try { bytes = Uint8Array.from(atob(String(data).replace(/^data:image\/png;base64,/, '')), (c) => c.charCodeAt(0)); } catch (e) { return 'That picture could not be read.'; }
+    if (bytes.length > LOGO_MAX || !isPng256(bytes)) return 'The picture must be a 256×256 PNG under 200 KB (the page makes one for you).';
+    await clanKV(env).put('featimg:' + x.id, bytes.buffer); x.img = Date.now(); return '';
+  };
 
   if (p === '/featured/submit') {
     const kind = o.kind === 'league' ? 'league' : 'tournament', fl = featFields(o), contact = clanTxt(o.contact, 40);
@@ -1394,6 +1409,8 @@ async function featRoute(req, env, ctx, url) {
     if (!(await clanLimit(env, req, 'feat', 3))) return out({ error: 'That\'s a lot for one hour. Try again later.' }, 429);
     const key = newClanKey('SB'), n = Object.assign({ id: 'F' + now.toString(36) + Math.random().toString(36).slice(2, 6), kind, state: 'pending', at: now, contact,
       h: await sha(key), opts: featOpts({}), reports: [] }, fl);
+    const ie = await setImg(n, o.image); if (ie) return out({ error: ie }, 400);
+    if (!n.img && !n.logo) n.logoAuto = await featFindLogo(n);
     all.push(n); await featSave(env, all);
     featPing(env, ctx, kind === 'league' ? '🌐 New league to feature' : '🌐 New tournament to feature', n);
     return out({ ok: true, id: n.id, key });
@@ -1409,6 +1426,10 @@ async function featRoute(req, env, ctx, url) {
       const fl = featFields(Object.assign({}, l, o.fields || {}));
       if (!fl.name || (!fl.link && !fl.discord)) return out({ error: 'It needs a name and a link.' }, 400);
       if (o.fields && o.fields.contact) l.contact = clanTxt(o.fields.contact, 40) || l.contact;
+      if (o.image !== undefined) {
+        if (l.state !== 'pending' && l.opts.edits !== 'live') return out({ error: 'Slip checks changes to this listing, so a new picture has to go through him: send it to him on Discord, or paste a link to it in the logo box.' }, 400);
+        const ie = await setImg(l, o.image); if (ie) return out({ error: ie }, 400);
+      }
       if (l.state === 'pending' || l.opts.edits === 'live') { Object.assign(l, fl); delete l.change; l.upd = now; }
       else { l.change = Object.assign(fl, { at: now }); featPing(env, ctx, '✏️ Edit waiting for you', Object.assign({}, l, fl), 0xd4af37); }
     }
@@ -1420,7 +1441,7 @@ async function featRoute(req, env, ctx, url) {
     }
     if (p === '/featured/remove') { l.state = 'removed'; l.done = now; }
     if (p !== '/featured/mine') await featSave(env, all);
-    return out({ ok: true, listing: featOwner(l) });
+    return out({ ok: true, listing: featOwner(l, url.origin) });
   }
 
   if (p === '/featured/report') {
@@ -1438,12 +1459,15 @@ async function featRoute(req, env, ctx, url) {
 
   if (p === '/featured/admin') {
     if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
-    if (o.do === 'list') return out({ ok: true, now, listings: all.slice().reverse().map((x) => Object.assign(featOwner(x), { why: x.why || '' })) });
+    if (o.do === 'list') return out({ ok: true, now, listings: all.slice().reverse().map((x) => Object.assign(featOwner(x, url.origin), { why: x.why || '' })) });
     if (!l) return out({ error: 'No listing by that number.' }, 404);
     if (o.exp != null) { const e = Number(o.exp); if (!(e > now)) return out({ error: 'Pick an expiration date in the future.' }, 400); l.exp = e; }
     if (o.opts) l.opts = featOpts(o.opts);
     if (o.fields) Object.assign(l, featFields(Object.assign({}, l, o.fields)));
-    if (o.do === 'approve' || o.do === 'show') {
+    if (o.nav != null) l.nav = !!o.nav;
+    if (o.image !== undefined) { const ie = await setImg(l, o.image); if (ie) return out({ error: ie }, 400); }
+    if (o.do === 'findlogo' || (o.do === 'approve' && !l.img && !l.logo && !l.logoAuto)) l.logoAuto = await featFindLogo(l);
+    if (o.do === 'findlogo') { /* saved below */ } else if (o.do === 'approve' || o.do === 'show') {
       if (!l.exp || l.exp <= now) return out({ error: 'Set an expiration date first.' }, 400);
       l.state = 'live'; l.live = l.live || now; l.hid = ''; if (o.do === 'show') l.reports = [];
     } else if (o.do === 'reject') { l.state = 'rejected'; l.done = now; }
@@ -1454,7 +1478,39 @@ async function featRoute(req, env, ctx, url) {
     else if (o.do === 'clearreports') { l.reports = []; l.why = ''; }
     else if (o.do !== 'save') return out({ error: 'Unknown admin action.' }, 400);
     await featSave(env, all);
-    return out({ ok: true, listing: featOwner(l) });
+    return out({ ok: true, listing: featOwner(l, url.origin) });
   }
   return out({ error: 'Not found' }, 404);
+}
+
+// Find a picture for a listing that didn't bring one: the Discord server's icon (from its invite), else the
+// page's og:image / apple-touch-icon / icon. Only https pictures. '' when nothing turns up.
+async function featFindLogo(l) {
+  const inv = /^https:\/\/(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([\w-]{2,40})/i;
+  for (const u of [l.discord, l.link]) {
+    const m = inv.exec(u || ''); if (!m) continue;
+    try {
+      const r = await fetch(API + '/invites/' + m[1], { signal: AbortSignal.timeout(3000) });
+      const j = r.ok ? await r.json() : null;
+      if (j && j.guild && j.guild.icon) return 'https://cdn.discordapp.com/icons/' + j.guild.id + '/' + j.guild.icon + '.png?size=128';
+    } catch (e) { /* try the next one */ }
+  }
+  for (const u of [l.link]) {
+    if (!u || inv.test(u)) continue;
+    try {
+      const r = await fetch(u, { headers: { accept: 'text/html', 'user-agent': 'SmallBallClubBot/1.0' }, redirect: 'follow', signal: AbortSignal.timeout(3500) });
+      if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) continue;
+      const html = (await r.text()).slice(0, 300000), base = r.url || u;
+      const tags = html.match(/<(meta|link)\b[^>]*>/gi) || [];
+      const attr = (t, a) => { const m = new RegExp('\\b' + a + '\\s*=\\s*["\']([^"\']*)["\']', 'i').exec(t); return m ? m[1] : ''; };
+      const pick = (test, a) => { for (const t of tags) if (test(t)) { const v = attr(t, a); if (v) return v; } return ''; };
+      const found = pick((t) => /^<meta/i.test(t) && /^(og:image|og:image:url|twitter:image)$/i.test(attr(t, 'property') || attr(t, 'name')), 'content')
+        || pick((t) => /^<link/i.test(t) && /apple-touch-icon/i.test(attr(t, 'rel')), 'href')
+        || pick((t) => /^<link/i.test(t) && /(^|\s)icon(\s|$)/i.test(attr(t, 'rel')), 'href');
+      if (!found) continue;
+      const abs = new URL(found.replace(/&amp;/g, '&'), base).href;
+      if (/^https:\/\//i.test(abs) && abs.length <= 400) return abs;
+    } catch (e) { /* no picture */ }
+  }
+  return '';
 }

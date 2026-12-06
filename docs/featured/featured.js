@@ -27,13 +27,39 @@ const ymd = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return
 // End of the chosen day, on this computer's clock.
 const endOfDay = (s) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3], 23, 59, 0).getTime() : 0; };
 const toYmd = (ms) => { const d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-const FIELDS = ['name', 'org', 'link', 'discord', 'when', 'starts', 'ends', 'stars', 'entry', 'about'];
+const FIELDS = ['name', 'org', 'link', 'discord', 'when', 'starts', 'ends', 'stars', 'entry', 'about', 'logo'];
+// A listing's logo: its picture if it has one, else its initials. A picture that won't load falls back to initials too.
+function initials(name) {
+  const w = String(name || '').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean);
+  return (w.length > 1 ? w.slice(0, 3).map((x) => x[0]).join('') : (w[0] || '?').slice(0, 3)).toUpperCase();
+}
+function logoBox(l, src) {
+  const box = el('div', { class: 'flogo', 'aria-hidden': 'true' }), pic = src === undefined ? l.pic : src;
+  const mono = () => { box.replaceChildren(initials(l.name)); box.classList.add('mono'); };
+  if (pic) { const im = el('img', { src: pic, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy' }); im.addEventListener('error', mono); box.append(im); } else mono();
+  return box;
+}
+// Turn a picture file into a 256×256 PNG (the whole logo fits inside, nothing cut off). Calls back with a data URL.
+function makePic(file, done, fail) {
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+    const k = Math.min(256 / img.width, 256 / img.height), w = Math.round(img.width * k), h = Math.round(img.height * k);
+    cv.getContext('2d').drawImage(img, (256 - w) / 2, (256 - h) / 2, w, h);
+    URL.revokeObjectURL(url);
+    const d = cv.toDataURL('image/png');
+    if (d.length > 270000) return fail('That picture is too detailed to save. Try a simpler one.');
+    done(d);
+  };
+  img.onerror = () => fail('That file isn\'t a picture this browser can read.');
+  img.src = url;
+}
 
 // One listing card (public page, the owner's preview and the admin page all use it).
 function card(l, extra) {
   const dates = [l.starts && 'Starts ' + ymd(l.starts), l.ends && 'Ends ' + ymd(l.ends)].filter(Boolean).join(' · ');
   return el('article', { class: 'fcard', id: 'l-' + l.id }, [
-    el('div', { class: 'ftop' }, [el('span', { class: 'pill ' + (l.kind === 'league' ? 'lg' : 'tn'), text: l.kind === 'league' ? 'League' : 'Tournament' }),
+    el('div', { class: 'ftop' }, [logoBox(l), el('span', { class: 'pill ' + (l.kind === 'league' ? 'lg' : 'tn'), text: l.kind === 'league' ? 'League' : 'Tournament' }),
       l.stars ? el('span', { class: 'pill st', text: l.stars }) : '']),
     el('h3', { text: l.name }),
     l.org ? el('p', { class: 'org', text: 'Run by ' + l.org }) : '',
@@ -47,4 +73,4 @@ function card(l, extra) {
 }
 
 // The site's drop-down menus.
-(function () { if (window.SBMenus) return; const s = document.createElement('script'); s.src = new URL('../assets/menus.js?v=20261206', FSITE).href; document.head.appendChild(s); })();
+(function () { if (window.SBMenus) return; const s = document.createElement('script'); s.src = new URL('../assets/menus.js?v=20261206f', FSITE).href; document.head.appendChild(s); })();

@@ -7,7 +7,7 @@
 (function () {
   if (window.SBMenus) return;
   var MENUS = {
-    'club-kit/': { label: 'Club Kit', groups: [[null, [
+    'club-kit/': { label: 'Club Home', groups: [[null, [
       ['🧰', 'Get the Club Kit', 'Free add-on for play.smallball.com', 'club-kit/'],
       ['📲', 'Install guide', 'Other browsers, phones and iPads', 'guides/club-kit.html'],
       ['⬆️', 'Update on phone or iPad', 'Get the newest version', 'update/'],
@@ -75,12 +75,40 @@
       p + '.ddm a:hover,' + p + '.ddm a:focus-visible,' + p + '.ddm a[aria-current]{background:#15264a;color:#f4ebd9}' +
       p + '.ddm a[aria-current]{box-shadow:inset 3px 0 0 #f2b705}' +
       p + '.ddm .ic{font-size:18px;line-height:1.1;flex:none}' +
+      p + '.ddm .ic img{width:22px;height:22px;border-radius:5px;object-fit:contain;background:#fff;display:block}' +
+      p + '.ddm .ic .mono{display:grid;place-items:center;width:22px;height:22px;border-radius:5px;background:#2a3c66;color:#f4ebd9;font:700 9px/1 Barlow,system-ui,sans-serif}' +
       p + '.ddm small{display:block;font:400 13px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd;margin-top:3px}' +
       p + '.ddh{font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f2b705;padding:10px 10px 4px}' +
       p + '.ddh:not(:first-child){border-top:1px solid #2a3c66;margin-top:4px;padding-top:12px}';
   }
 
-  var all = [];
+  var all = [], spots = [];
+  // 🌐 Featured listings Slip put in the menu (📌 on the featured admin page): they go at the top of the
+  // "Outside SBTC" / "Other leagues" part, with their logo. Read from the bot once per 5 minutes per tab.
+  var BOT = 'https://smallball-bot.bamafan425.workers.dev', FEAT_SPOT = { tournament: ['tournaments/', 'Outside SBTC'], league: ['hill/', 'Other leagues'] }, feat = null;
+  function getFeat(cb) {
+    if (feat) return cb(feat);
+    try { var c = JSON.parse(sessionStorage.getItem('sbm-feat') || 'null'); if (c && Date.now() - c.at < 300000) { feat = c.d; return cb(feat); } } catch (e) { }
+    if (!window.fetch) return;
+    fetch(BOT + '/featured/list.json').then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d) return; feat = d; try { sessionStorage.setItem('sbm-feat', JSON.stringify({ at: Date.now(), d: d })); } catch (e) { } cb(d);
+    }).catch(function () { });
+  }
+  function addFeat(d) {
+    spots.forEach(function (sp) {
+      if (sp.done) return; sp.done = true;
+      var ls = (d[sp.kind] || []).filter(function (l) { return l.nav; }).slice(0, 5), doc = sp.doc, before = sp.head.nextSibling;
+      ls.forEach(function (l) {
+        var x = doc.createElement('a'); x.href = sp.root + 'featured/?k=' + l.kind + '#l-' + l.id;
+        var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true');
+        var mono = function () { var m = doc.createElement('span'); m.className = 'mono'; m.textContent = String(l.name || '?').replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).filter(Boolean).slice(0, 3).map(function (w) { return w[0]; }).join('').toUpperCase().slice(0, 3); i.replaceChildren(m); };
+        if (l.pic && /^https:/.test(l.pic)) { var im = doc.createElement('img'); im.src = l.pic; im.alt = ''; im.referrerPolicy = 'no-referrer'; im.loading = 'lazy'; im.onerror = mono; i.appendChild(im); } else mono();
+        var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(l.name));
+        var s = doc.createElement('small'); s.textContent = [l.when, l.stars].filter(Boolean).join(' · ') || (l.org ? 'Run by ' + l.org : ''); t.appendChild(s);
+        x.appendChild(i); x.appendChild(t); sp.m.insertBefore(x, before);
+      });
+    });
+  }
   function closeAll(except) { all.forEach(function (f) { if (f !== except) f(false); }); }
   var bound = false;
   function bindOnce() {
@@ -111,7 +139,10 @@
       var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true; m.setAttribute('role', 'group'); m.setAttribute('aria-label', M.label);
       var hit = false;
       M.groups.forEach(function (g) {
-        if (g[0]) { var h = doc.createElement('div'); h.className = 'ddh'; h.textContent = g[0]; m.appendChild(h); }
+        if (g[0]) {
+          var h = doc.createElement('div'); h.className = 'ddh'; h.textContent = g[0]; m.appendChild(h);
+          Object.keys(FEAT_SPOT).forEach(function (k) { if (FEAT_SPOT[k][0] === key && FEAT_SPOT[k][1] === g[0]) spots.push({ kind: k, m: m, head: h, doc: doc, root: root }); });
+        }
         g[1].forEach(function (it) {
           var x = doc.createElement('a'), ext = /^https?:/.test(it[3]);
           x.href = ext ? it[3] : root + it[3]; if (ext) { x.target = '_blank'; x.rel = 'noopener'; }
@@ -138,6 +169,7 @@
       all.push(show);
       b.addEventListener('click', function (e) { e.stopPropagation(); show(m.hidden); });
     });
+    if (spots.length) getFeat(addFeat);
   }
 
   // Pages with their own menu: find the site root from the Club Kit link, then build.
