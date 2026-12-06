@@ -119,6 +119,7 @@ export default {
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
+    if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
@@ -1335,4 +1336,125 @@ async function clanButton(i, env, id) {
   await fetch(`${API}/channels/${i.channel_id}/messages/${i.message.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN },
     body: JSON.stringify({ embeds: [Object.assign({}, e, { color: act === 'clan_ok' ? 0x16a34a : 0x64748b, footer: { text: (act === 'clan_ok' ? '✅ Approved by ' : '✖️ Rejected by ') + who } })], components: [] }) }).catch(() => {});
   return say(act === 'clan_ok' ? '✅ **[' + r.app.tag + ']** is open: <' + CLAN_SITE + 'clan/?c=' + r.app.slug + '>\n' + clanKeyNote(r.app, r.key, r.invite, r.discord && r.discord.note) : '✖️ Rejected [' + r.app.tag + '].');
+}
+
+// 🌐 Featured listings: tournaments and leagues run outside SBTC/the Hill, submitted on the website
+// (docs/featured/submit/), approved by Slip on docs/featured/admin/ with an expiration date and self-moderation
+// options. The person who submits gets an edit key (shown once, stored as a hash) to update, renew or take it down.
+// Stored in the same KV as Clan HQ under 'feat:list'.
+const FEAT_SITE = SITE + 'featured/';
+const FEAT_DAY = 86400000;
+const featOpts = (o) => ({ edits: o && o.edits === 'review' ? 'review' : 'live', reports: Math.max(0, Math.min(20, Math.round(Number(o && o.reports != null ? o.reports : 3)) || 0)),
+  renew: Math.max(0, Math.min(90, Math.round(Number(o && o.renew != null ? o.renew : 30)) || 0)) });
+const featUrl = (s, n) => { const t = clanTxt(s, n || 300); return /^https:\/\/[^\s<>"']+\.[^\s<>"']+$/i.test(t) ? t : ''; };
+const featDate = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '');
+function featFields(o) {
+  return { name: clanTxt(o.name, 60), org: clanTxt(o.org, 40), link: featUrl(o.link), discord: featUrl(o.discord), when: clanTxt(o.when, 80),
+    starts: featDate(o.starts), ends: featDate(o.ends), stars: clanTxt(o.stars, 30), entry: clanTxt(o.entry, 80), about: clanTxt(o.about, 600, true) };
+}
+const featPublic = (l) => ({ id: l.id, kind: l.kind, name: l.name, org: l.org, link: l.link, discord: l.discord, when: l.when, starts: l.starts, ends: l.ends,
+  stars: l.stars, entry: l.entry, about: l.about, exp: l.exp, since: l.live || l.at });
+const featOwner = (l) => Object.assign(featPublic(l), { state: l.state, opts: l.opts, change: l.change || null, reports: (l.reports || []).length, hid: l.hid || '', contact: l.contact });
+async function featAll(env) { try { return JSON.parse((await clanKV(env).get('feat:list')) || '[]'); } catch (e) { return []; } }
+async function featSave(env, all) {
+  const now = Date.now();
+  all = all.filter((l) => !((l.state === 'removed' || l.state === 'rejected') && now - (l.done || l.at) > 30 * FEAT_DAY) && !(l.exp && now - l.exp > 60 * FEAT_DAY));
+  await clanKV(env).put('feat:list', JSON.stringify(all.slice(-300)));
+}
+function featPing(env, ctx, title, l, color) {
+  const ch = env.CLAN_CHANNEL || env.LOGO_CHANNEL;
+  if (!ch || !env.BOT_TOKEN) return;
+  const f = (n, v) => (v ? { name: n, value: String(v).slice(0, 1024), inline: n.length < 10 } : null);
+  ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+    embeds: [{ title: title + ': ' + l.name, url: FEAT_SITE + 'admin/', color: color || 0x2f6bf0,
+      fields: [f('Kind', l.kind === 'league' ? 'League' : 'Tournament'), f('Run by', l.org), f('Contact', l.contact), f('When', l.when), f('Stars', l.stars), f('Link', l.link), f('About', l.about)].filter(Boolean),
+      footer: { text: 'Approve or change it on the Featured admin page.' } }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+}
+
+async function featRoute(req, env, ctx, url) {
+  const p = url.pathname, H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (!clanKV(env)) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const now = Date.now();
+  if (req.method === 'GET' && p === '/featured/list.json') {
+    const live = (await featAll(env)).filter((l) => l.state === 'live' && (!l.exp || l.exp > now)).map(featPublic);
+    return out({ tournament: live.filter((l) => l.kind === 'tournament'), league: live.filter((l) => l.kind === 'league') }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
+  const o = await req.json().catch(() => ({}));
+  const all = await featAll(env), l = all.find((x) => x.id === String(o.id || ''));
+
+  if (p === '/featured/submit') {
+    const kind = o.kind === 'league' ? 'league' : 'tournament', fl = featFields(o), contact = clanTxt(o.contact, 40);
+    if (!fl.name) return out({ error: 'Give it a name.' }, 400);
+    if (!fl.link && !fl.discord) return out({ error: 'Add a link (https://…) where people can sign up or learn more.' }, 400);
+    if (!contact) return out({ error: 'Add your Discord username so Slip can reach you.' }, 400);
+    if (all.some((x) => x.state === 'pending' && x.name.toLowerCase() === fl.name.toLowerCase())) return out({ error: 'That one is already waiting for Slip.' }, 409);
+    if (!(await clanLimit(env, req, 'feat', 3))) return out({ error: 'That\'s a lot for one hour. Try again later.' }, 429);
+    const key = newClanKey('SB'), n = Object.assign({ id: 'F' + now.toString(36) + Math.random().toString(36).slice(2, 6), kind, state: 'pending', at: now, contact,
+      h: await sha(key), opts: featOpts({}), reports: [] }, fl);
+    all.push(n); await featSave(env, all);
+    featPing(env, ctx, kind === 'league' ? '🌐 New league to feature' : '🌐 New tournament to feature', n);
+    return out({ ok: true, id: n.id, key });
+  }
+
+  // The owner's own listing: sign in with the edit key.
+  if (p === '/featured/mine' || p === '/featured/edit' || p === '/featured/renew' || p === '/featured/remove') {
+    if (!l || l.state === 'removed' || !o.key || (await sha(String(o.key).trim().toUpperCase())) !== l.h) {
+      await clanLimit(env, req, 'featkey', 30);
+      return out({ error: 'That listing number and key don\'t match.' }, 403);
+    }
+    if (p === '/featured/edit') {
+      const fl = featFields(Object.assign({}, l, o.fields || {}));
+      if (!fl.name || (!fl.link && !fl.discord)) return out({ error: 'It needs a name and a link.' }, 400);
+      if (o.fields && o.fields.contact) l.contact = clanTxt(o.fields.contact, 40) || l.contact;
+      if (l.state === 'pending' || l.opts.edits === 'live') { Object.assign(l, fl); delete l.change; l.upd = now; }
+      else { l.change = Object.assign(fl, { at: now }); featPing(env, ctx, '✏️ Edit waiting for you', Object.assign({}, l, fl), 0xd4af37); }
+    }
+    if (p === '/featured/renew') {
+      if (l.state !== 'live') return out({ error: 'Only a live listing can be renewed.' }, 400);
+      if (!l.opts.renew) return out({ error: 'Slip set this one so it can\'t be renewed. Ask him in Discord.' }, 400);
+      if (l.exp && l.exp - now > 7 * FEAT_DAY) return out({ error: 'You can renew in the last week before it runs out.' }, 400);
+      l.exp = Math.max(l.exp || 0, now + l.opts.renew * FEAT_DAY); l.upd = now;
+    }
+    if (p === '/featured/remove') { l.state = 'removed'; l.done = now; }
+    if (p !== '/featured/mine') await featSave(env, all);
+    return out({ ok: true, listing: featOwner(l) });
+  }
+
+  if (p === '/featured/report') {
+    if (!l || l.state !== 'live') return out({ ok: true });
+    if (!(await clanLimit(env, req, 'featrep', 5))) return out({ error: 'Thanks, we\'ve got your reports.' }, 429);
+    const who = (await sha('r' + (req.headers.get('cf-connecting-ip') || 'x') + l.id)).slice(0, 16);
+    l.reports = l.reports || [];
+    if (l.reports.indexOf(who) < 0) {
+      l.reports.push(who); l.why = clanTxt(o.why, 200) || l.why;
+      if (l.opts.reports && l.reports.length >= l.opts.reports) { l.state = 'hidden'; l.hid = 'reports'; featPing(env, ctx, '🚩 Hidden after reports', l, 0xc8102e); }
+      await featSave(env, all);
+    }
+    return out({ ok: true });
+  }
+
+  if (p === '/featured/admin') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    if (o.do === 'list') return out({ ok: true, now, listings: all.slice().reverse().map((x) => Object.assign(featOwner(x), { why: x.why || '' })) });
+    if (!l) return out({ error: 'No listing by that number.' }, 404);
+    if (o.exp != null) { const e = Number(o.exp); if (!(e > now)) return out({ error: 'Pick an expiration date in the future.' }, 400); l.exp = e; }
+    if (o.opts) l.opts = featOpts(o.opts);
+    if (o.fields) Object.assign(l, featFields(Object.assign({}, l, o.fields)));
+    if (o.do === 'approve' || o.do === 'show') {
+      if (!l.exp || l.exp <= now) return out({ error: 'Set an expiration date first.' }, 400);
+      l.state = 'live'; l.live = l.live || now; l.hid = ''; if (o.do === 'show') l.reports = [];
+    } else if (o.do === 'reject') { l.state = 'rejected'; l.done = now; }
+    else if (o.do === 'hide') { l.state = 'hidden'; l.hid = 'admin'; }
+    else if (o.do === 'remove') { l.state = 'removed'; l.done = now; }
+    else if (o.do === 'takechange') { if (l.change) { const c = l.change; delete c.at; Object.assign(l, c); delete l.change; l.upd = now; } }
+    else if (o.do === 'dropchange') delete l.change;
+    else if (o.do === 'clearreports') { l.reports = []; l.why = ''; }
+    else if (o.do !== 'save') return out({ error: 'Unknown admin action.' }, 400);
+    await featSave(env, all);
+    return out({ ok: true, listing: featOwner(l) });
+  }
+  return out({ error: 'Not found' }, 404);
 }

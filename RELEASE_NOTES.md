@@ -14,6 +14,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧭 **Drop-down menus everywhere:** every item in the site's top menu now opens a short list. Hill is now **User Leagues** (Hold the Hill, the Farm Hill, and other leagues) and SBTC is now **Tournaments** (SBTC tournaments, Prize Vault, Tournament Kit, and tournaments outside SBTC). One list for the whole site lives in `docs/assets/menus.js`.
+
+- 🌐 **Featured tournaments and leagues** (needs the bot paste): anyone can send in a tournament or league run outside SBTC/the Hill at smallball.club/featured/submit/. Slip approves it on /featured/admin/ with an expiration date, picks whether the owner's edits go live or wait for his OK, how many player reports hide it automatically, and whether the owner can renew it. The owner gets an edit key to change, renew or take it down (/featured/edit/). Live ones show at smallball.club/featured/.
+
 - 🟣 **SBSN Companion: sign-in up front.** Not signed in, viewers see a purple Sign in with Twitch button in the top bar and a purple band on the Bet and Chat tabs; the green button reads "Copy bet" until they sign in.
 
 - 🟣 **SBSN Companion: Sign in with Twitch is on.** Signed-in viewers' bet taps and chat lines post in SBSN chat as them.
