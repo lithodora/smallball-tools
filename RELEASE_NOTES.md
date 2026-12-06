@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 💛 **Support page, back in the menu** (website, live now): a plainer Support page. Some of this costs time and money, so a PayPal donation or a ticket gifted to the Prize Vault is greatly appreciated; or just join a tournament and play. **Support** is back in the top menu on every page.
+
 ## December 5, 2026 (later) · Club Kit 1.121.4
 
 - 🪪 **My Clan** in SmallBall's top menu always shows your clan's tag letters in the clan's colors, even when the clan has an emblem picture.
