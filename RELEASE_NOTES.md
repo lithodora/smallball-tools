@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛳ **Sunday Scramble scores on Scale D** (SmallBallTournament.gs 3.11, from the next Scramble): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. 💧 **Water ball:** blanked on a hole while the other team scores 3 or more = double bogey (+2). Same rules in every matchup. Stroke play drops the 3-run cap. Tonight's Scramble keeps its rules.
+
 ## December 6, 2026 (late night) · Club Kit 1.123.2
 
 - 🏭 **Loss Factory in the 📜 Training log, redone:** the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red = lost, green = gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains & Loss Factory.
