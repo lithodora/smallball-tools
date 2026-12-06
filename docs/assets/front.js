@@ -81,7 +81,7 @@
     }).catch(function () {});
 
     get('club-kit/').then(function (r) { return r.text(); }).then(function (h) {
-      var m = /Download v(\d+\.\d+\.\d+)/.exec(h); if (m) set('sb-kit', 'Version ' + m[1], null);
+      var m = /Download v(\d+\.\d+\.\d+)/.exec(h), v = document.getElementById('kit-ver'); if (m && v) v.textContent = 'Version ' + m[1] + ', free';
     }).catch(function () {});
   }
 
