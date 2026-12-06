@@ -1,4 +1,4 @@
-/* Front door preview: fills the scoreboard from files the site already publishes, and runs the guide tabs.
+/* Front door: fills the scoreboard from files the site already publishes, and runs the guide tabs.
    Read-only. If a file can't be read, the words already on the page stay. */
 (function () {
   var root = document.documentElement.getAttribute('data-root') || '../';

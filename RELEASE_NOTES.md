@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
-- Website: a sample "front door" home page and six how-to guides, unlisted at /preview/ for Slip to review (no kit change) Second design pass the same day: a live scoreboard as the centerpiece and a color for each part of the ballpark.
+- 🚪 **New home page** (website, live now): the site is now the **SmallBall Club Kit**, with one front door. A live scoreboard shows the Ace, this week's tournaments, clans and SBSN; step-by-step **guides** live at `/guides/`; and "Everything in the ballpark" lists every page. The Live Hold the Hill Leaderboard, Tournament Central, the Prize Vault and the broadcast pages carry the same top menu. Old `/preview/` links forward to the new pages. (No kit change.)
 
 
 ## December 1, 2026 (113) · Club Kit 1.118.1
