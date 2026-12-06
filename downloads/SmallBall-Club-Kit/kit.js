@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.1";   // filled in by the build
+  const KIT_VERSION = "1.123.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2540,6 +2540,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.2", d: "Dec 6", items: ["🏭 <b>Loss Factory in the 📜 Training log, redone:</b> the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red lost, green gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains &amp; Loss Factory."] },
     { v: "1.123.1", d: "Dec 6", items: ["🔭 <b>PL Scout now sits right where you press Play:</b> in SmallBall's own ProLeague fixtures list on the Games page. Under each opponent's name you see their ★ stars, ProLeague record and rank, and last-10 form; a 🔭 Scout button next to Play opens the full report (ballpark, this season, last season, you vs them, stat trends, last 10 games, lineup and pitcher) right under that fixture. The next fixture you can start has its Play button ringed in gold. No more scrolling back and forth."], mob: ["🔭 PL Scout is now inside the ProLeague fixtures list, right where you tap Play: each opponent's record and rank under their name, and a 🔭 Scout button next to Play for the full report."] },
     { v: "1.123.0", d: "Dec 6", items: ["📈📉 <b>Gains Factory and Loss Factory, cleaned up</b> (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, vs expected as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. Fixes: the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP counted), the leak per day no longer guesses a week from a few minutes of 'This session', no more \u201c−0\u201d, and the boards stop redrawing every time a man walks to a station."] },
     { v: "1.122.1", d: "Dec 6", items: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓). Hover a tag to see if the member is Club Kit Verified."], mob: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓)."] },
@@ -8686,7 +8687,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       #sbx-recap.lg2 .trd .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:7px;vertical-align:0}
       #sbx-recap.lg2 .trd .up{color:#16a34a;font-weight:800}#sbx-recap.lg2 .trd .dn{color:#dc2626;font-weight:800}
       #sbx-recap.lg2 .trd.lf .rg{margin-left:0}#sbx-recap.lg2 .trd.lf .rg:first-of-type{margin-left:auto}
-      #sbx-recap.lg2 .lft{border-collapse:collapse;width:100%;font:600 13px system-ui,sans-serif}#sbx-recap.lg2 .lft th,#sbx-recap.lg2 .lft td{padding:4px 6px;text-align:center;border-bottom:1px solid rgba(127,127,127,.15);white-space:nowrap}#sbx-recap.lg2 .lft tbody th{text-align:left}#sbx-recap.lg2 .lft tr.sum th,#sbx-recap.lg2 .lft tr.sum td{border-top:2px solid rgba(127,127,127,.35);font-weight:800}
+      #sbx-recap.lg2 .trd.lf .th{gap:8px}#sbx-recap.lg2 .trd.lf .lfti{display:flex;flex-direction:column;gap:2px;margin-right:auto;min-width:0}#sbx-recap.lg2 .trd.lf .lfti .k{font-size:12.5px;opacity:.75}
+      #sbx-recap.lg2 .lfks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:4px 0 12px}#sbx-recap.lg2 .lfk{position:relative;border-radius:10px;padding:8px 12px 8px 14px;background:rgba(127,127,127,.1);overflow:hidden;min-width:0}#sbx-recap.lg2 .lfk::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lfc)}
+      #sbx-recap.lg2 .lfk b{display:block;font:900 22px/1.15 system-ui,sans-serif;color:var(--lfc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}#sbx-recap.lg2 .lfk span{font-size:12px;opacity:.75}
+      #sbx-recap.lg2 .lfk.d{--lfc:#dc2626}#sbx-recap.lg2 .lfk.u{--lfc:#16a34a}#sbx-recap.lg2 .lfk.o{--lfc:#ea580c}#sbx-recap.lg2 .lfk.b{--lfc:#2563eb}html:not(.sbx-lt) #sbx-recap.lg2 .lfk.d{--lfc:#ff6b6b}html:not(.sbx-lt) #sbx-recap.lg2 .lfk.u{--lfc:#4ade80}html:not(.sbx-lt) #sbx-recap.lg2 .lfk.o{--lfc:#ff9f43}html:not(.sbx-lt) #sbx-recap.lg2 .lfk.b{--lfc:#93c5fd}
+      #sbx-recap.lg2 .lft{border-collapse:separate;border-spacing:3px;width:100%;font:700 13px system-ui,sans-serif;font-variant-numeric:tabular-nums}#sbx-recap.lg2 .lft th,#sbx-recap.lg2 .lft td{padding:5px 4px;text-align:center;white-space:nowrap;border:0;border-radius:6px}
+      #sbx-recap.lg2 .lft thead th{font-size:11.5px;letter-spacing:.04em;opacity:.7;padding-bottom:2px}#sbx-recap.lg2 .lft th.lfnm{text-align:left;width:190px;max-width:220px;overflow:hidden;text-overflow:ellipsis;padding-left:8px}#sbx-recap.lg2 .lft td:not(.lftot),#sbx-recap.lg2 .lft thead th:not(.lfnm):not(.lftot){width:54px}
+      #sbx-recap.lg2 .lft tbody tr:hover th.lfnm{background:rgba(127,127,127,.14)}#sbx-recap.lg2 .lft td.h0{opacity:.35;font-weight:500}#sbx-recap.lg2 .lft td.hd{background:rgba(220,38,38,var(--a));color:#b91c1c}#sbx-recap.lg2 .lft td.hu{background:rgba(22,163,74,var(--a));color:#15803d}#sbx-recap.lg2 .lft td.hn{background:rgba(127,127,127,.15)}
+      html:not(.sbx-lt) #sbx-recap.lg2 .lft td.hd{color:#ffd0d0}html:not(.sbx-lt) #sbx-recap.lg2 .lft .lfw b.dn{color:#ff6b6b}html:not(.sbx-lt) #sbx-recap.lg2 .lft .lfw b.up{color:#4ade80}html:not(.sbx-lt) #sbx-recap.lg2 .lft td.hu{color:#d1fadf}#sbx-recap.lg2 .lft td small{display:block;font-size:9.5px;font-weight:600;opacity:.8}
+      #sbx-recap.lg2 .lft .lftot{text-align:left;min-width:120px}#sbx-recap.lg2 .lft .lfw{display:flex;align-items:center;gap:8px}#sbx-recap.lg2 .lfbar{flex:1;height:10px;border-radius:5px;background:rgba(127,127,127,.15);overflow:hidden}#sbx-recap.lg2 .lfbar i{display:block;height:100%;border-radius:5px;background:#dc2626}#sbx-recap.lg2 .lfbar i.u{background:#16a34a}#sbx-recap.lg2 .lft .lfw b{min-width:38px;text-align:right}
+      #sbx-recap.lg2 .lft tfoot th,#sbx-recap.lg2 .lft tfoot td{border-top:2px solid rgba(127,127,127,.35);font-weight:900;padding-top:7px}#sbx-recap.lg2 .lft tfoot th.lfnm{text-transform:uppercase;letter-spacing:.05em;font-size:12px}
+      @media(max-width:640px){#sbx-recap.lg2 .lft th.lfnm{width:96px;max-width:110px}#sbx-recap.lg2 .lft td:not(.lftot),#sbx-recap.lg2 .lft thead th:not(.lfnm):not(.lftot){width:34px}#sbx-recap.lg2 .lft{font-size:11.5px;border-spacing:2px}#sbx-recap.lg2 .lft .lftot{min-width:64px}#sbx-recap.lg2 .lfbar{display:none}#sbx-recap.lg2 .lfks{grid-template-columns:repeat(2,minmax(0,1fr))}}
       #sbx-recap.lg2 .sb-card{margin:0 0 16px}
       #sbx-recap.lg2 .trd .ft{font-size:11.5px;opacity:.65;margin-top:6px}
       @media(max-width:640px){#sbx-recap.lg2 .trd .hm{display:none}#sbx-recap.lg2 .trd td.sp{width:80px}#sbx-recap.lg2 .trd .rg{margin-left:0}}
@@ -8870,12 +8881,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const d = PROF[team] && PROF[team].data, roster = (d && d.roster) || [], name = {};
     roster.forEach((m) => { name[m.player_id] = String(m.name).replace(/\*+$/, ""); });
     const btn = (attr, v, t, on) => '<button type="button" ' + attr + '="' + v + '"' + (on ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + ">" + t + "</button>";
-    const head = '<div class="th"><b>🏭 Loss Factory</b><span class="k">' + (mode === "gain" ? "Where your men gained skill" : mode === "both" ? "Skill gained and lost, man by man" : "Where your men are losing skill (SmallBall's forgetting, when they aren't trained)") + "</span>" +
+    const title = mode === "gain" ? "🏭 Gains Factory" : mode === "both" ? "🏭 Gains &amp; Loss Factory" : "🏭 Loss Factory";
+    const head = '<div class="th"><div class="lfti"><b>' + title + '</b><span class="k">' + (mode === "gain" ? "Where your men gained skill" : mode === "both" ? "Skill gained and lost, man by man" : "Where your men are losing skill (SmallBall's forgetting, when they aren't trained)") + "</span></div>" +
       '<span class="rg" role="group" aria-label="Mode">' + btn("data-lfm", "loss", "📉 Losses", mode === "loss") + btn("data-lfm", "gain", "📈 Gains", mode === "gain") + btn("data-lfm", "both", "↕ Both", mode === "both") + "</span>" +
       '<span class="rg" role="group" aria-label="Range">' + btn("data-lfd", "1", "24 h", days === 1) + btn("data-lfd", "3", "3 days", days === 3) + btn("data-lfd", "7", "7 days", days === 7) + "</span></div>";
     let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
     const pts = K.slice(bi);
-    if (pts.length < 2) return '<div class="trd lf">' + head + '<div class="empty">Not enough history yet. The kit notes each man\'s skills every few hours when you visit this club; check back in a day.</div></div>';
+    if (pts.length < 2) return '<div class="trd lf ' + mode + '">' + head + '<div class="empty">Not enough history yet. The kit notes each man\'s skills every few hours when you visit this club; check back in a day.</div></div>';
     const G = {}, L = {};
     for (let i = 1; i < pts.length; i++) {
       const a = pts[i - 1].sk, b = pts[i].sk;
@@ -8885,23 +8897,32 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const ids = [...new Set([...Object.keys(G), ...Object.keys(L)])].filter((id) => name[id] != null || roster.length === 0);
     const z = [0, 0, 0, 0, 0, 0, 0], sum = (A) => A.reduce((x, y) => x + y, 0);
     const tot = (M) => z.map((_, j) => ids.reduce((a, id) => a + ((M[id] || z)[j]), 0));
-    const TG = tot(G), TL = tot(L);
+    const TG = tot(G), TL = tot(L), sG = sum(TG), sL = sum(TL), net = sG - sL;
+    const val = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j]; return mode === "gain" ? g : mode === "loss" ? -l : g - l; };
     const key = (id) => mode === "gain" ? sum(G[id] || z) : mode === "both" ? sum(G[id] || z) - sum(L[id] || z) : sum(L[id] || z);
     const men = ids.filter((id) => mode === "gain" ? sum(G[id] || z) : mode === "loss" ? sum(L[id] || z) : sum(G[id] || z) + sum(L[id] || z)).sort((a, b) => mode === "both" ? key(a) - key(b) : key(b) - key(a));
-    const cell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j];
-      const gs = g ? '<span class="up">+' + g + "</span>" : "", ls = l ? '<span class="dn">−' + l + "</span>" : "";
-      return "<td>" + (mode === "gain" ? gs : mode === "loss" ? ls : [gs, ls].filter(Boolean).join(" ")) + "</td>"; };
-    const totCell = (id) => { const g = sum(G[id] || z), l = sum(L[id] || z), n = g - l;
-      return "<td><b>" + (mode === "gain" ? '<span class="up">+' + g + "</span>" : mode === "loss" ? '<span class="dn">−' + l + "</span>" : '<span class="' + (n >= 0 ? "up" : "dn") + '">' + (n >= 0 ? "+" : "−") + Math.abs(n) + "</span>") + "</b></td>"; };
-    const club = z.map((_, j) => { const g = TG[j], l = TL[j]; return "<td>" + (mode === "gain" ? (g ? '<span class="up">+' + g + "</span>" : "") : mode === "loss" ? (l ? '<span class="dn">−' + l + "</span>" : "") : [g ? '<span class="up">+' + g + "</span>" : "", l ? '<span class="dn">−' + l + "</span>" : ""].filter(Boolean).join(" ")) + "</td>"; }).join("");
-    const worst = z.map((_, j) => j).sort((a, b) => TL[b] - TL[a])[0];
+    const sg = (n) => (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n);
+    // heat: each cell is shaded by its size against the biggest cell in the table (red = lost, green = gained)
+    const cmx = Math.max(1, ...men.flatMap((id) => z.map((_, j) => Math.abs(val(id, j))))), tmx = Math.max(1, ...men.map((id) => Math.abs(mode === "both" ? key(id) : key(id))));
+    const heat = (n, mx, title) => { if (!n) return '<td class="h0"' + (title ? ' title="' + esc(title) + ': no change"' : "") + ">·</td>"; const a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / mx)).toFixed(2);
+      return '<td class="' + (n > 0 ? "hu" : "hd") + '" style="--a:' + a + '"' + (title ? ' title="' + esc(title) + " " + sg(n) + '"' : "") + ">" + sg(n) + "</td>"; };
+    const bothCell = (id, j) => { const g = (G[id] || z)[j], l = (L[id] || z)[j]; if (!g && !l) return '<td class="h0">·</td>'; const n = g - l, a = (0.12 + 0.55 * Math.min(1, Math.abs(n) / cmx)).toFixed(2);
+      return '<td class="' + (n > 0 ? "hu" : n < 0 ? "hd" : "hn") + '" style="--a:' + a + '" title="' + SKL[j][2] + ": +" + g + " gained · −" + l + ' lost">' + sg(n) + "</td>"; };
+    const totCell = (n, mx) => '<td class="lftot"><div class="lfw"><span class="lfbar"><i class="' + (n >= 0 ? "u" : "d") + '" style="width:' + Math.max(2, Math.min(100, Math.abs(n) / mx * 100)).toFixed(1) + '%"></i></span><b class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '">' + sg(n) + "</b></div></td>";
+    const manTot = (id) => mode === "gain" ? sum(G[id] || z) : mode === "loss" ? -sum(L[id] || z) : key(id);
+    const clubV = z.map((_, j) => mode === "gain" ? TG[j] : mode === "loss" ? -TL[j] : TG[j] - TL[j]), clubMx = Math.max(1, ...clubV.map(Math.abs)), clubT = mode === "gain" ? sG : mode === "loss" ? -sL : net;
+    const worst = z.map((_, j) => j).sort((a, b) => TL[b] - TL[a])[0], best = z.map((_, j) => j).sort((a, b) => TG[b] - TG[a])[0];
+    const spanD = Math.max(1 / 24, (pts[pts.length - 1].at - pts[0].at) / 864e5), perDay = spanD >= 0.5 ? sL / spanD : null;
     const since = new Date(pts[0].at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric" });
-    const note = mode === "gain" ? "+" + sum(TG) + " skill gained across the club" : mode === "loss" ? (sum(TL) ? "−" + sum(TL) + " skill lost across the club; most in " + esc(SKL[worst][2]) : "No skill lost in this range.") : "+" + sum(TG) + " gained · −" + sum(TL) + " lost · net " + (sum(TG) - sum(TL) >= 0 ? "+" : "−") + Math.abs(sum(TG) - sum(TL));
-    const table = men.length ? '<div class="sbx-pitch-scroll"><table class="lft"><thead><tr><th>Man</th>' + SKL.map(([k, , nm]) => '<th title="' + esc(nm) + '">' + k + "</th>").join("") + "<th>Total</th></tr></thead><tbody>" +
-      men.map((id) => "<tr><th>" + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => cell(id, j)).join("") + totCell(id) + "</tr>").join("") +
-      '<tr class="sum"><th>Club</th>' + club + totCell("__none__").replace(/<b>.*<\/b>/, "<b>" + (mode === "gain" ? '<span class="up">+' + sum(TG) + "</span>" : mode === "loss" ? '<span class="dn">−' + sum(TL) + "</span>" : (sum(TG) - sum(TL) >= 0 ? '<span class="up">+' : '<span class="dn">−') + Math.abs(sum(TG) - sum(TL)) + "</span>") + "</b>") + "</tr></tbody></table></div>"
+    const tile = (v, l, c) => '<div class="lfk ' + c + '"><b>' + v + "</b><span>" + l + "</span></div>";
+    const tiles = '<div class="lfks">' + (mode === "gain" ? tile("+" + sG, "skill gained", "u") + tile(sG ? esc(SKL[best][2]) : "–", sG ? "most gained (+" + TG[best] + ")" : "most gained", "b") + tile(men.length + " / " + ids.length, "men who gained", "b")
+      : mode === "both" ? tile("+" + sG, "skill gained", "u") + tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(sg(net), "net", net >= 0 ? "u" : "d") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o")
+      : tile(sL ? "−" + sL : "0", "skill lost", "d") + tile(perDay == null ? "–" : perDay ? "−" + perDay.toFixed(1) : "0", "lost per day", "o") + tile(sL ? esc(SKL[worst][2]) : "–", sL ? "biggest leak (−" + TL[worst] + ")" : "biggest leak", "o") + tile(men.length + " / " + ids.length, "men leaking", "b")) + "</div>";
+    const table = men.length ? '<div class="sbx-pitch-scroll"><table class="lft"><thead><tr><th class="lfnm">Man</th>' + SKL.map(([k, , nm]) => '<th title="' + esc(nm) + '">' + k + "</th>").join("") + '<th class="lftot">' + (mode === "both" ? "Net" : "Total") + "</th></tr></thead><tbody>" +
+      men.map((id) => '<tr><th class="lfnm" title="' + esc(name[id] || "#" + id) + '">' + esc(name[id] || "#" + id) + "</th>" + z.map((_, j) => mode === "both" ? bothCell(id, j) : heat(val(id, j), cmx, SKL[j][2])).join("") + totCell(manTot(id), tmx) + "</tr>").join("") +
+      '</tbody><tfoot><tr class="lfclub"><th class="lfnm">Club</th>' + clubV.map((n, j) => heat(n, clubMx, SKL[j][2])).join("") + '<td class="lftot"><div class="lfw"><span class="lfbar" style="visibility:hidden"></span><b class="' + (clubT > 0 ? "up" : clubT < 0 ? "dn" : "") + '">' + sg(clubT) + "</b></div></td></tr></tfoot></table></div>"
       : '<div class="empty">' + (mode === "loss" ? "Nobody lost skill in this range. 🎉" : mode === "gain" ? "No gains logged in this range." : "No change logged in this range.") + "</div>";
-    return '<div class="trd lf">' + head + '<div class="k" style="margin:0 0 8px">' + note + " · since " + esc(since) + " (from the kit's snapshots each time you visit)</div>" + table + "</div>";
+    return '<div class="trd lf ' + mode + '">' + head + tiles + table + '<div class="ft">Since ' + esc(since) + " · from the kit's snapshots of each man, taken every few hours when you visit this club or train in the Deluxe Trainer · darker = bigger change · hover a cell for details</div></div>";
   }
   function skillBoard(team) {
     const d = PROF[team] && PROF[team].data; if (!d || !Array.isArray(d.roster)) return "";

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (late night) · Club Kit 1.123.2
+
+- 🏭 **Loss Factory in the 📜 Training log, redone:** the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red = lost, green = gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains & Loss Factory.
 
 ## December 6, 2026 (late night) · Club Kit 1.123.1
 
