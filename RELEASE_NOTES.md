@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🟣 **SBSN Companion: sign-in up front.** Not signed in, viewers see a purple Sign in with Twitch button in the top bar and a purple band on the Bet and Chat tabs; the green button reads "Copy bet" until they sign in.
+
 - 🟣 **SBSN Companion: Sign in with Twitch is on.** Signed-in viewers' bet taps and chat lines post in SBSN chat as them.
 
 - ⛰️🏆 **SBSN Companion: Hill and SBTC tabs.** The Hill tab shows the Ace, charges on deck, the ladder and the Farm; the SBTC tab shows live and sign-up tournaments with games on now, up next, Sign up and the bracket. Results stay hidden behind "Show results" so the stream isn't spoiled.
