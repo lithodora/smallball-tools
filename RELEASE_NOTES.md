@@ -14,7 +14,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🎯 **SBSN Companion: bet from the bracket.** In 🏆 Tourneys, a live tournament's bracket shows every team still in it with its "Who wins it all?" bet number and odds: tap a team to bet on it to win the tournament. Matches the stream has a bet on show **Bet this match** with their two numbers. Your bets are ringed in green; winners stay hidden until Show results. The Bet tab's winner card links to it. (Chat also takes `!bet Rockets 50` by team name with private 1.69.5.468.)
+- 🎯 **SBSN Companion: bet from the bracket.** In 🏆 Tourneys, a live tournament's bracket shows every team still in it with its "Who wins it all?" bet number and odds: tap a team to bet on it to win the tournament. Matches the stream has a bet on show **Bet this match** with their two numbers. Your bets are ringed in green; winners stay hidden until Show results. The Bet tab's winner card links to it. (Chat also takes `!bet Rockets 50` by team name with private 1.69.5.469.)
+
+- 🔦 **SBSN Companion Mod tab: Center Stage panels.** Two more Center Stage buttons: !stage panels (the box score and bets beside the game) and !stage bare (just the game).
 
 - 💬 **SBSN Companion: chat history and a !dingers reminder.** When SBSN is live, chat opens with the last dozen lines (faded) instead of an empty box, and deleted messages or timed-out viewers drop out. New viewers see a gold "New here? Type !dingers to get started" reminder on Bet and in chat until they send it or tap ✕. On a computer, the divider between the stream and the panel now has a visible grip you can drag.
 
