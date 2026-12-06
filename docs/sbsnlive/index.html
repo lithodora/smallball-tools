@@ -100,6 +100,14 @@
   .chips button.pre { font-size: 22px; line-height: 1; padding: 4px 4px 6px; }
   .chips button.pre small { display: block; font: 600 11px/1.3 Inter, sans-serif; color: #a8a8a8; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
   .chips button.pre.on small { color: #3a2c00; }
+  .qbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+  .qbar .qt { min-height: 36px; padding: 3px 12px; border-radius: 18px; font-size: 14px; background: #161616; border-color: #3a3a3a; }
+  .qbar .qt.on { background: var(--amber); color: #111; border-color: var(--amber); font-weight: 700; }
+  .qbar .pre { min-height: 36px; padding: 2px 10px; font-size: 15px; } .qbar .pre small { display: none; }
+  .pop .pk { width: 100%; margin-top: 6px; } .pop .pk small { display: block; }
+  .plus { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; } .plus button { min-height: 40px; font-size: 15px; background: #161616; border-color: #3a3a3a; text-align: center; }
+  #amtr { width: 100%; margin: 10px 0 2px; accent-color: var(--amber); height: 28px; }
+  #toast button { margin-left: 10px; min-height: 30px; padding: 2px 12px; font-size: 14px; background: var(--navy); color: var(--cream); border-color: var(--navy); }
   .amtrow { display: grid; grid-template-columns: 56px 1fr 56px; gap: 6px; margin-top: 6px; }
   .amtrow button { font-size: 26px; text-align: center; background: #161616; border-color: #3a3a3a; min-height: 48px; padding: 0; }
   .amtrow input { min-height: 48px; text-align: center; font: 600 22px/1 Inter, sans-serif; background: #161616; border-color: var(--amber); }
@@ -289,7 +297,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -383,12 +391,14 @@
     const other = SLIP.pick && !/^[1-7]$/.test(SLIP.pick) ? SLIP.pick : "";
     const amts = Object.keys(PRE_N).map((k) => `<button class="pre" data-amt="${PRE[k]}" data-pk="${k}"><small>${PRE_N[k]}</small>${PRE[k]}</button>`).join("") + `<button class="pre" data-amt="half"><small>Half</small>½</button>`;
     const edit = SLIP.edit ? `<div class="pedit">${Object.keys(PRE_N).map((k) => `<label>${PRE_N[k]}<input data-pre="${k}" inputmode="numeric" maxlength="6" value="${PRE[k]}"></label>`).join("")}<button data-act="predone">Done</button></div>` : "";
-    return signBand("Your bets go straight into chat with one tap.") + `<div id="livecards">${liveCards()}</div><section class="slip"><h2>🎰 Bet your Dingers</h2>
+    return signBand("Your bets go straight into chat with one tap.") + `<div id="livecards">${liveCards()}</div><section class="slip"><h2>${liveOn() && LIVE.s.bets && LIVE.s.bets.on && (LIVE.s.bets.lines || []).some((L) => L.st === "open") ? "🔧 Custom bet" : "🎰 Bet your Dingers"}</h2>
       <div class="step">1 · Your pick: the number beside it on the stream</div>
       <div class="chips">${picks}<input id="pickx" class="${other ? "on" : ""}" inputmode="numeric" maxlength="3" placeholder="11…" aria-label="Another pick number" value="${esc(other)}"></div>
       <div class="step">2 · How many Dingers <button class="lnk" data-act="preedit">${SLIP.edit ? "" : "✏️ Change presets"}</button></div>
       <div class="chips">${amts}</div>${edit}
       <div class="amtrow"><button data-step="-1" aria-label="Less">−</button><input id="amtx" inputmode="numeric" maxlength="6" aria-label="Dingers to bet" value="${esc(SLIP.amt === "half" ? "" : SLIP.amt)}" placeholder="${SLIP.amt === "half" ? "half" : "amount"}"><button data-step="1" aria-label="More">+</button></div>
+      <input type="range" id="amtr" min="0" max="${AMT_STEPS.length - 1}" step="1" value="${stepIdx(SLIP.amt === "half" ? 0 : SLIP.amt)}" aria-label="Slide for more or fewer Dingers">
+      <div class="plus"><button data-plus="10">+10</button><button data-plus="50">+50</button><button data-plus="100">+100</button><button data-plus="1000">+1,000</button></div>
       <button class="go" id="go" ${slipCmd() ? "" : "disabled"}>${esc(goLabel())}</button>
       <p class="note" id="gonote">${slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100."}</p>
       <div class="quick">
@@ -412,6 +422,8 @@
     const px = $("pickx"), ax = $("amtx");
     if (px) px.classList.toggle("on", !!SLIP.pick && !/^[1-7]$/.test(SLIP.pick));
     if (ax && document.activeElement !== ax && (PIPW ? PIPW.document.activeElement !== ax : true)) { ax.value = SLIP.amt === "half" ? "" : SLIP.amt; ax.placeholder = SLIP.amt === "half" ? "half" : "amount"; }
+    const r = $("amtr"); if (r && document.activeElement !== r && (PIPW ? PIPW.document.activeElement !== r : true)) r.value = stepIdx(SLIP.amt === "half" ? 0 : SLIP.amt);
+    const qa = $("qamt"); if (qa) qa.textContent = amtWord();
     const g = $("go"); if (g) { g.disabled = !slipCmd(); g.textContent = goLabel(); }
     const n = $("gonote"); if (n) n.innerHTML = slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100.";
   }
@@ -501,16 +513,39 @@
     }
     return `<section class="slip feed"><h2>📋 Bet feed</h2>${tabs}<ul class="lb">${rows}</ul>${me ? `<p class="note">You: <b>${esc(me)}</b>${TW.me ? "" : ' · <a href="#" data-act="twnclear">change</a>'}</p>` : ""}</section>`;
   }
+  // ---------- ⚡ Quick Bet: one tap on a pick bets your amount right away (with Undo); off = tap a pick, then fine-tune below ----------
+  let QUICK = LS.get(K.quick, "1") !== "0";
+  const AMT_STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 50000, 100000];
+  const stepIdx = (a) => { const n = Number(a) || 0; let i = 0; while (i < AMT_STEPS.length - 1 && AMT_STEPS[i + 1] <= n) i++; return i; };
+  const amtWord = () => SLIP.amt === "half" ? "half your Dingers" : (SLIP.amt || PRE.m) + " Dingers";
+  function quickBet(p, name) {
+    const a = SLIP.amt || String(PRE.m), c = `!bet ${p} ${a}`;
+    send(c, true).then((ok) => {
+      if (!ok || !live()) return;
+      const t = $("toast"); t.innerHTML = `✅ ${esc(a === "half" ? "Half your Dingers" : a + " Dingers")} on ${esc(name || "#" + p)}<button data-act="undo">Undo</button>`; t.className = "on";
+      clearTimeout(tT); tT = setTimeout(() => (t.className = ""), 7000);
+    });
+  }
+  function popHtml(B) {   // 🔥 the picks with the most Dingers on them right now (open lines only)
+    const all = [];
+    for (const L of B.lines.filter((L) => L.st === "open")) for (const x of L.picks || []) { const n = (L.bets || []).filter((b) => b.p === x.p).length; if ((x.amt || 0) > 0 || n) all.push({ L, x, n }); }
+    const top = all.sort((a, b) => (b.x.amt || 0) - (a.x.amt || 0) || b.n - a.n).slice(0, 3);
+    if (!top.length) return "";
+    return `<div class="pop"><div class="step">🔥 Popular right now</div>${top.map(({ L, x, n }) => `<button class="pk" data-pick="${x.p}" data-pn="${esc(x.name || "")}"><span class="num">${x.p}</span><span class="nm"><b>${esc(x.name || "#" + x.p)}</b><small>${esc(L.title || "")}${n ? ` · ${n} bettor${n === 1 ? "" : "s"}` : ""} · ${(x.amt || 0).toLocaleString()} Dingers${x.odds ? " · " + esc(x.odds) : ""}</small></span></button>`).join("")}</div>`;
+  }
   function liveCards() {
     const B = liveOn() && LIVE.s.bets; if (!B || !B.on || !(B.lines || []).length) return "";
     const card = (L) => {
       const locked = L.st !== "open", pot = L.pot || 0, mb = myBet(L);
-      const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; const mine = mb && mb.p === x.p; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""}" data-pick="${x.p}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(x.odds || share || "")}</small></span></button>`; };
+      const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; const mine = mb && mb.p === x.p; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""}" data-pick="${x.p}" data-pn="${esc(x.name || "")}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(x.odds || share || "")}</small></span></button>`; };
       const when = locked ? "🔒 Locked · waiting on the result" : L.lock ? `Open · locks in <span data-lock="${L.lock}">${esc(left(L.lock))}</span>` : L.inn ? `Open · locks when the ${ord(L.inn)} starts` : "Open";
       return `<div class="line ${locked ? "lk" : ""}"><div class="lt">${esc(L.title || "Dinger line")}<small>${when}${pot ? " · " + pot.toLocaleString() + " Dingers bet" : ""}</small></div><div class="pks">${(L.picks || []).map(pk).join("")}</div></div>`;
     };
     const open = B.lines.filter((L) => L.st === "open"), lk = B.lines.filter((L) => L.st !== "open");
-    return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2><p class="hint">Tap your pick, then pick an amount below.</p>${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>` + feedHtml(B);
+    const qamts = Object.keys(PRE_N).map((k) => `<button class="pre ${SLIP.amt === String(PRE[k]) ? "on" : ""}" data-amt="${PRE[k]}" data-pk="${k}">${PRE[k]}</button>`).join("") + `<button class="pre ${SLIP.amt === "half" ? "on" : ""}" data-amt="half">½</button>`;
+    const qbar = open.length ? `<div class="qbar"><button class="qt ${QUICK ? "on" : ""}" data-act="quick" aria-pressed="${QUICK}">⚡ Quick Bet ${QUICK ? "on" : "off"}</button>${QUICK ? qamts : ""}</div>` : "";
+    const hint = QUICK ? `One tap bets <b id="qamt">${esc(amtWord())}</b> on that pick${live() ? "" : " (copies it while you're signed out)"}. Change the amount with the buttons above, or turn Quick Bet off to fine-tune.` : "Tap your pick, then set the amount below.";
+    return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2>${qbar}<p class="hint">${hint}</p>${popHtml(B)}${open.length && popHtml(B) ? '<div class="step">All open lines</div>' : ""}${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>` + feedHtml(B);
   }
   // ---------- 🎟️ request a game: "!game 12345" in chat; the list is On Air's own "Pick the next game" (from the live feed) ----------
   const REQ = { id: "" };
@@ -800,6 +835,7 @@
     const tc = e.target.closest('[data-act="twnclear"]'); if (tc) { e.preventDefault(); LS.set(K.twn, ""); livePaint(); return; }
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.tab) { go(b.dataset.tab); return; }
+    if (b.dataset.pick && b.classList.contains("pk") && QUICK && !b.disabled) { quickBet(b.dataset.pick, b.dataset.pn); return; }
     if (b.dataset.pick) {
       SLIP.pick = SLIP.pick === b.dataset.pick ? "" : b.dataset.pick;
       if (b.classList.contains("pk") && TAB !== "bet") { go("bet"); }
@@ -830,6 +866,9 @@
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
     if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : "0"); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
+    if (b.dataset.plus) { const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0; SLIP.amt = String(Math.min(999999, cur + Number(b.dataset.plus))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (a === "quick") { QUICK = !QUICK; LS.set(K.quick, QUICK ? "1" : "0"); livePaint(); toast(QUICK ? "⚡ Quick Bet on: one tap bets" : "Quick Bet off: tap a pick, then fine-tune"); return; }
+    if (a === "undo") { send("!unbet").then((ok) => { if (ok) toast("↩ Bet taken back"); }); return; }
     if (b.dataset.msub) { MSUB = b.dataset.msub; LS.set(K.msub, MSUB); paint(); $("main").scrollTop = 0; return; }
     if (b.dataset.msel) { MT.sel = b.dataset.msel; paint(); return; }
     if (a === "mfin") { MT.fin = !MT.fin; paint(); return; }
@@ -847,6 +886,7 @@
   function onInput(e) {
     const t = e.target;
     if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
+    if (t.id === "amtr") { SLIP.amt = String(AMT_STEPS[Number(t.value)] || 1); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (t.id === "mgid") { LS.set(K.mgid, t.value); return; }
     if (t.id === "mtxt") { LS.set(K.mtxt, t.value); return; }
     if (t.id === "gidx") { REQ.id = t.value; const g = $("reqgo"); if (g) g.disabled = !gidOf(REQ.id); return; }
