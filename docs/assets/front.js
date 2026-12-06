@@ -18,39 +18,12 @@
   function one(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
 
-  /* SBSN menu: a click on SBSN opens a short list (About, Live Companion, Twitch, and the rest). */
-  function sbsnMenu(doc, a, root) {
-    var items = [['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
-      ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
-      ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
-      ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
-      ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html'],
-      ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']];
-    var dd = doc.createElement('span'); dd.className = 'dd';
-    var b = doc.createElement('button'); b.type = 'button'; b.className = 'ddb' + (a.className ? ' ' + a.className : '');
-    if (a.getAttribute('aria-current')) b.setAttribute('aria-current', 'page');
-    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-haspopup', 'true');
-    while (a.firstChild) b.appendChild(a.firstChild);
-    var car = doc.createElement('span'); car.className = 'car'; car.setAttribute('aria-hidden', 'true'); car.textContent = '▾'; b.appendChild(car);
-    var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true;
-    items.forEach(function (it) {
-      var x = doc.createElement('a'), ext = /^https?:/.test(it[3]);
-      x.href = ext ? it[3] : root + it[3]; if (ext) { x.target = '_blank'; x.rel = 'noopener'; }
-      var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = it[0];
-      var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(it[1]));
-      var s = doc.createElement('small'); s.textContent = it[2]; t.appendChild(s);
-      x.appendChild(i); x.appendChild(t); m.appendChild(x);
-    });
-    dd.appendChild(b); dd.appendChild(m); a.parentNode.replaceChild(dd, a);
-    function show(on) {
-      m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); dd.classList.toggle('open', on);
-      if (on) { m.style.left = '0'; m.style.right = 'auto'; var r = m.getBoundingClientRect(); if (r.right > window.innerWidth - 8) { m.style.left = 'auto'; m.style.right = '0'; } }
-    }
-    b.addEventListener('click', function (e) { e.stopPropagation(); show(m.hidden); });
-    document.addEventListener('click', function (e) { if (!m.hidden && e.composedPath().indexOf(dd) < 0) show(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { show(false); b.focus(); } });
-  }
-  (function () { var sa = document.querySelector('.menu a .sbsn'); if (sa) sbsnMenu(document, sa.parentNode, (sa.parentNode.getAttribute('href') || '').replace(/live\/?$/, '')); })();
+  /* The drop-down menus live in menus.js (one list for the whole site). */
+  (function () {
+    if (window.SBMenus || !document.querySelector('nav.menu')) return;
+    var me = document.querySelector('script[src*="assets/front.js"]'), ms = document.createElement('script');
+    ms.src = (me ? me.src.replace(/assets\/front\.js.*$/, '') : '') + 'assets/menus.js?v=20261206'; document.head.appendChild(ms);
+  })();
 
   if (document.getElementById('sb-hill')) {
     /* The Hill: the Ace on the board, the top of the ladder in the Compete band */

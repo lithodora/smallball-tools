@@ -127,3 +127,9 @@ async function allTime(c) {
   det.append(...list.map((n) => el('div', { class: 'mem' }, [el('div', { style: { flex: '1' } }, [el('b', { text: n })]), roles[n] ? el('span', { class: 'rank Leader', text: roles[n] }) : null, live[n] ? el('span', { class: 'rank Member', style: 'margin-left:6px', text: 'Still playing' }) : null])));
   return det;
 }
+
+// The site's drop-down menus (one list for the whole site) live in assets/menus.js.
+(function () {
+  if (window.SBMenus || !document.querySelector('nav.menu')) return;
+  const ms = document.createElement('script'); ms.src = new URL('../assets/menus.js?v=20261206', HQ).href; document.head.appendChild(ms);
+})();

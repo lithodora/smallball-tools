@@ -12,39 +12,7 @@
   var me = document.currentScript, root = me ? me.src.replace(/assets\/sitebar\.js.*$/, '') : '/';
   var here = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
 
-  /* SBSN menu: a click on SBSN opens a short list (About, Live Companion, Twitch, and the rest). */
-  function sbsnMenu(doc, a, root) {
-    var items = [['📺', 'About SBSN', 'Next broadcast and what\'s on', 'live/'],
-      ['🎰', 'Live Companion', 'Watch, chat and bet Dingers in one place', 'sbsnlive/'],
-      ['🟣', 'Watch on Twitch', 'twitch.tv/smallballsportsnetwork', 'https://www.twitch.tv/smallballsportsnetwork'],
-      ['🎓', 'How to bet Dingers', 'Three taps, play money only', 'sbsnlive/guide/'],
-      ['📖', 'Watching guide', 'Chat commands, requests and more', 'guides/sbsn.html'],
-      ['🎙️', 'Write for the booth', 'Send lines for Mack and Dewey', 'booth/']];
-    var dd = doc.createElement('span'); dd.className = 'dd';
-    var b = doc.createElement('button'); b.type = 'button'; b.className = 'ddb' + (a.className ? ' ' + a.className : '');
-    if (a.getAttribute('aria-current')) b.setAttribute('aria-current', 'page');
-    b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-haspopup', 'true');
-    while (a.firstChild) b.appendChild(a.firstChild);
-    var car = doc.createElement('span'); car.className = 'car'; car.setAttribute('aria-hidden', 'true'); car.textContent = '▾'; b.appendChild(car);
-    var m = doc.createElement('div'); m.className = 'ddm'; m.hidden = true;
-    items.forEach(function (it) {
-      var x = doc.createElement('a'), ext = /^https?:/.test(it[3]);
-      x.href = ext ? it[3] : root + it[3]; if (ext) { x.target = '_blank'; x.rel = 'noopener'; }
-      var i = doc.createElement('span'); i.className = 'ic'; i.setAttribute('aria-hidden', 'true'); i.textContent = it[0];
-      var t = doc.createElement('span'); t.className = 'tx'; t.appendChild(doc.createTextNode(it[1]));
-      var s = doc.createElement('small'); s.textContent = it[2]; t.appendChild(s);
-      x.appendChild(i); x.appendChild(t); m.appendChild(x);
-    });
-    dd.appendChild(b); dd.appendChild(m); a.parentNode.replaceChild(dd, a);
-    function show(on) {
-      m.hidden = !on; b.setAttribute('aria-expanded', on ? 'true' : 'false'); dd.classList.toggle('open', on);
-      if (on) { m.style.left = '0'; m.style.right = 'auto'; var r = m.getBoundingClientRect(); if (r.right > window.innerWidth - 8) { m.style.left = 'auto'; m.style.right = '0'; } }
-    }
-    b.addEventListener('click', function (e) { e.stopPropagation(); show(m.hidden); });
-    document.addEventListener('click', function (e) { if (!m.hidden && e.composedPath().indexOf(dd) < 0) show(false); });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) { show(false); b.focus(); } });
-  }
-  var items = [['Club Kit', 'club-kit/'], ['Hill', 'hill/'], ['SBTC', 'tournaments/'], ['Clan HQ', 'clans/'],
+  var items = [['Club Kit', 'club-kit/'], ['User Leagues', 'hill/'], ['Tournaments', 'tournaments/'], ['Clan HQ', 'clans/'],
     ['SBSN', 'live/'], ['Forums', 'forums/'], ['Guides', 'guides/'], ['Support', 'support/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
   var also = { 'tournaments/': ['t/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/'], 'hill/': ['hold-the-hill/'], 'live/': ['booth/', 'sbsnlive/', 'sbsn/'],
@@ -88,7 +56,11 @@
   var g = document.createElement('a'); g.className = 'sb'; g.href = 'https://play.smallball.com/'; g.setAttribute('aria-label', 'Play SmallBall at play.smallball.com');
   var g1 = document.createElement('span'); g1.className = 'sm'; g1.textContent = 'Small'; var g2 = document.createElement('span'); g2.className = 'bl'; g2.textContent = 'Ball';
   g.appendChild(g1); g.appendChild(g2); nav.appendChild(g);
-  var sa = nav.querySelector('a .sbsn'); if (sa) sbsnMenu(document, sa.parentNode, root);
+  // The drop-down menus (one list for the whole site) live in menus.js.
+  function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
+  if (window.SBMenus) menus(); else {
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261206'; ms.onload = menus; document.head.appendChild(ms);
+  }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
 })();
