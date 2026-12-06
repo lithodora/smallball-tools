@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌟 **Hold the Hill 3.76 · Farm promotion:** a Farm club that grows to 7★ is promoted to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 moves up to Farm Dog. Owners can have a second (or third) club on Hold the Hill this way if that club joined the Farm at 4★ or under. Owners with more than one Hill club say which club is charging (the "Charging with" club ID), just like on the Farm.
+
 
 
 
