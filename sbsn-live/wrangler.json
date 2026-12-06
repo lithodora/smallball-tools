@@ -1,0 +1,9 @@
+{
+  "name": "sbsn-live",
+  "main": "worker.js",
+  "compatibility_date": "2025-10-08",
+  "workers_dev": true,
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["SbsnLive"] }],
+  "durable_objects": { "bindings": [{ "name": "LIVE", "class_name": "SbsnLive" }] },
+  "observability": { "enabled": true }
+}

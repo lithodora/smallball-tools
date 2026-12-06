@@ -13,8 +13,10 @@ const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods
 const MAX = 64 * 1024;          // a snapshot is a few KB; anything bigger is refused
 const STALE = 120 * 1000;       // no update for 2 minutes = off the air
 
-export class SbsnLive {
-  constructor(state) { this.state = state; this.v = null; this.at = 0; }
+import { DurableObject } from 'cloudflare:workers';
+
+export class SbsnLive extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; }
   async fetch(req) {
     if (req.method === 'POST') { this.v = await req.text(); this.at = Date.now(); return new Response('ok'); }
     const fresh = this.v && Date.now() - this.at < STALE;
