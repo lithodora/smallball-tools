@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🔦 **SBSN Companion Mod tab: Center Stage.** The 📺 Show section has 🔦 Center Stage buttons (!stage lights, !stage golf, !stage off) and ⛳ Scramble has the golf course one, for On Air's new Center Stage mode.
+
 - 📡 **SBSN Companion Mod tab: Games you can air.** The 🎟 Games section lists the same live and featured games as the Producer Desk (live first, ⭐ standouts, replays filling in), each with ▶ Now / ⬆ Next / ＋ Add.
 
 - ⛰️ **SBSN Companion Mod tab: Hill games.** A ⛰️ Hill section shows the charges on deck and the last day and a half of Hill and Farm games, each with ▶ Now / ⬆ Next / ＋ Add (names in A–Z order so the winner isn't given away).
