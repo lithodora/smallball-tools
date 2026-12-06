@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.120.0
+// @version      1.120.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.120.0";   // filled in by the build
+  const KIT_VERSION = "1.120.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2649,6 +2649,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.120.1", d: "Dec 5", items: ["🪪 <b>My Clan:</b> ⚙ → 🛡️ Clan has a 🪪 My Clan button that opens your clan account on Clan HQ (your rank, which clubs show, clanmates, leave). Joining with the kit makes you a <b>✓ Club Kit Verified</b> clan member, and verified members' tags on team pages carry a ✓."] },
     { v: "1.120.0", d: "Dec 5", items: ["🎺 <b>SmallBall SFX pack</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio → tick <b>SmallBall SFX pack</b> and reload the game. It swaps the game's sounds for a wooden bat, a leather mitt pop, a ballpark organ and a real recorded crowd: a murmur that drifts, cheers that grow with the play (a homer gets the big one), a roar for a star batter, groans, boos, rhythm claps when the organ calls for them, the beer man now and then, and an \"ooh\" on a long fly that turns into a cheer or a groan. Crowd recordings from freesound.org. Off by default; untick it to go back to the game's own sound."], mob: [] },
     { v: "1.119.1", d: "Dec 5", items: ["🏪 A slim \"Add to Chrome\" pill at the bottom of the page until you move to the Chrome Web Store version (✕ hides it for 12 hours), and the invite card comes back after a day instead of three."], mob: [] },
     { v: "1.119.0", d: "Dec 5", items: ["🏪 The Club Kit is in the Chrome Web Store. The download edition invites you over now and then; once the store version is added it hands over your logos, clubs and notes and offers to remove the old copy, so nothing shows twice."], mob: [] },
@@ -9454,15 +9455,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tick = '<div class="s-row" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 14px">' + mine.clubs.map((c) => '<label><input type="checkbox" data-cc="' + esc(c.id) + '"' + (ex.has(c.id) ? "" : " checked") + "> " + esc(c.name || "Club") + ' <span class="muted">' + esc(c.id) + (c.retired ? " · retired" : "") + "</span></label>").join("") + "</div>";
     const chip = st ? '<b style="display:inline-block;padding:2px 8px;border-radius:6px;border:2px solid ' + esc(st.c2 || "#facc15") + ";background:" + esc(st.c1 || "#17213a") + ";color:" + esc(st.c2 || "#facc15") + '">' + esc(st.tag) + "</b>" : "";
     box.innerHTML = (st
-      ? '<div class="s-row">' + chip + " <b>" + esc(st.name || st.tag) + '</b><a class="s-btn" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(st.slug) + '" target="_blank" rel="noopener" style="text-decoration:none">Clan page ↗</a><span class="muted">' + (st.at ? "Clubs sent " + new Date(st.at).toLocaleDateString() : "") + "</span></div>" +
-        "<p class=\"muted\" style=\"margin:8px 0\">Ticked clubs show on your clan page. New clubs you get join it by themselves (about once a day).</p>" + tick +
+      ? '<div class="s-row">' + chip + " <b>" + esc(st.name || st.tag) + '</b><a class="s-btn" href="' + CLAN_HQ + "clan/?c=" + encodeURIComponent(st.slug) + '" target="_blank" rel="noopener" style="text-decoration:none">Clan page ↗</a><a class="s-btn" data-cl="me" href="' + CLAN_HQ + "me/#s=" + encodeURIComponent(st.slug) + "&o=" + encodeURIComponent(mine.owner) + "&t=" + encodeURIComponent(st.mt || "") + '" target="_blank" rel="noopener" style="text-decoration:none">🪪 My Clan ↗</a><span class="muted">' + (st.at ? "Clubs sent " + new Date(st.at).toLocaleDateString() : "") + "</span></div>" +
+        '<p style="margin:8px 0;color:#86efac;font-weight:600">✓ Club Kit Verified clan member</p>' +
+        "<p class=\"muted\" style=\"margin:8px 0\">Ticked clubs show on your clan page. New clubs you get join it by themselves (about once a day); 💾 Save adds them right away. 🪪 My Clan opens your clan account on Clan HQ.</p>" + tick +
         '<div class="s-row"><button type="button" class="s-btn" data-cl="save">💾 Save my club choices</button><button type="button" class="s-btn" data-cl="leave">👋 Leave ' + esc(st.tag) + '</button><span data-cm></span></div>'
       : '<div class="s-row"><label>Invite code <input type="text" data-ccode placeholder="like XsT-7KQ2A" maxlength="20" style="width:170px"></label><button type="button" class="s-btn" data-cl="join">🛡️ Join</button><a class="s-btn" href="' + CLAN_HQ + 'apply/" target="_blank" rel="noopener" style="text-decoration:none">➕ Start a new clan ↗</a><span data-cm></span></div>' +
         '<p class="muted" style="margin:8px 0">These clubs join with you (owner ' + esc(mine.owner) + "). Untick any you want left out:</p>" + tick);
     const say = (t, ok) => { const m = box.querySelector("[data-cm]"); if (m) { m.textContent = t; m.style.color = ok ? "#86efac" : "#fca5a5"; } };
     const exNow = () => [...box.querySelectorAll("[data-cc]")].filter((x) => !x.checked).map((x) => x.dataset.cc);
     box.querySelectorAll("[data-cl]").forEach((b) => (b.onclick = async () => {
-      const act = b.dataset.cl; b.disabled = true;
+      const act = b.dataset.cl; if (act === "me") return; b.disabled = true;
       try {
         if (act === "join") {
           const code = (box.querySelector("[data-ccode]").value || "").trim();
@@ -9562,9 +9564,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const own = CLAN_PROF[m[1]]; if (!own) return;
     const hit = (await clanOwners())[own]; if (!hit) return;
     const h = document.querySelector("main .teamhead h1"); if (!h || h.querySelector(".sbx-clantag") || !location.hash.startsWith("#/team/" + m[1])) return;
-    const [slug, tag, c1, c2] = hit, a = document.createElement("a");
+    const [slug, tag, c1, c2, ver] = hit, a = document.createElement("a");
     a.className = "sbx-clantag"; a.dataset.team = m[1]; a.href = CLAN_HQ + "clan/?c=" + encodeURIComponent(slug); a.target = "_blank"; a.rel = "noopener";
-    a.textContent = tag; a.title = "This club's owner is in [" + tag + "] on Clan HQ";
+    a.textContent = tag + (ver ? " ✓" : ""); a.title = ver ? "Club Kit Verified member of [" + tag + "] on Clan HQ" : "This club's owner is in [" + tag + "] on Clan HQ (not verified yet)";
     a.style.cssText = "display:inline-block;margin-left:10px;padding:2px 8px;border-radius:6px;font:800 15px/1.2 system-ui,sans-serif;letter-spacing:.03em;text-decoration:none;vertical-align:middle;text-transform:none;border:2px solid " + (c2 || "#facc15") + ";background:" + (c1 || "#17213a") + ";color:" + (c2 || "#facc15");
     h.appendChild(a);
   }
