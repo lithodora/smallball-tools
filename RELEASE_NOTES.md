@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.121.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.121.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -15,6 +15,31 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 💛 **Support page, back in the menu** (website, live now): a plainer Support page. Some of this costs time and money, so a PayPal donation or a ticket gifted to the Prize Vault is greatly appreciated; or just join a tournament and play. **Support** is back in the top menu on every page.
+
+## December 6, 2026 (Sunday) · Club Kit 1.123.3
+
+- ⛳ **Scramble scorecards get ready for Scale D:** from the next Sunday Scramble, the 18-hole cards on the Club Kit's tournament pages show each hole's golf score: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 water ball: blanked while the other team scored 3+). Tonight's Scramble looks the same as before.
+
+## December 6, 2026 (late night) · Club Kit 1.123.2
+
+- 🏭 **Loss Factory in the 📜 Training log, redone:** the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red = lost, green = gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains & Loss Factory.
+
+## December 6, 2026 (late night) · Club Kit 1.123.1
+
+- 🔭 **PL Scout is now right where you press Play.** On the Games page, SmallBall's ProLeague fixtures list shows each opponent's ★ stars, ProLeague record and rank, and last-10 form under their name. A 🔭 **Scout** button next to Play opens the full report (ballpark, this season, last season, you vs them, stat trends, last 10 games, lineup and pitcher) right under that fixture. Your next fixture's Play button is ringed in gold.
+
+## December 6, 2026 (night) · Club Kit 1.123.0
+
+- 📈📉 **Gains Factory and Loss Factory, cleaned up** (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, and "vs expected" as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. The Loss Factory's By skill list also shows each skill's share of everything lost.
+- 🐞 **Fixes:** the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP was counted, so "per 100 TP" read too low); the leak per day no longer guesses a whole week from a few minutes of "This session"; no more "−0" when nothing was lost; and the boards no longer redraw every time a man walks to a station.
+
+## December 6, 2026 (later) · Club Kit 1.122.1
+
+- 🛡️ **Clan tags on team pages** are just the clean tag letters now, without the ✓. (On a computer, hover the tag to see if the member is Club Kit Verified.)
+
+## December 6, 2026 · Club Kit 1.122.0
+
+- 📺 **SBSN live alert, right when the show starts:** when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu plus one pop-up with a link to the channel, within about two minutes. Once per show; it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live. (Works once the bot update is in.)
 
 ## December 5, 2026 (later) · Club Kit 1.121.4
 
