@@ -276,3 +276,8 @@ h1 .sbsn,h2 .sbsn,h3 .sbsn{font-size:1.18em;background:var(--red);color:#fff;pad
 .fineprint{margin:16px 0 0;font-size:13px;color:#9cc7ad!important;border-top:1px solid #1f6b48;padding-top:10px}
 
 .p-watch .part h2,.p-watch h2{border-left:0;padding-left:0}
+
+/* the last menu item: SmallBall itself, in its classic red-then-blue */
+.menu a.sb{background:#fff;font-weight:800;letter-spacing:.01em;margin-left:4px;border-radius:6px;box-shadow:inset 0 -3px 0 #1d4ed8}
+.menu a.sb .sm{color:#c8102e}.menu a.sb .bl{color:#1d4ed8}
+.menu a.sb:hover{background:#f4ebd9}

@@ -180,3 +180,8 @@ legend{font:400 19px var(--slab);padding:0 6px;color:var(--gold)}
 .sbsn{font-family:var(--cond);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.01em;display:inline-block;padding:0 .12em;line-height:1}
 h1 .sbsn,h2 .sbsn,h3 .sbsn{font-size:1.18em;background:var(--red);color:#fff;padding:.06em .28em .04em .2em;transform:skewX(-8deg);border-radius:2px}
 .menu .sbsn,.who .sbsn{font-size:1.12em}
+
+/* the last menu item: SmallBall itself, in its classic red-then-blue */
+.menu a.sb{background:#fff;font-weight:800;letter-spacing:.01em;margin-left:4px;border-radius:6px;box-shadow:inset 0 -3px 0 #1d4ed8}
+.menu a.sb .sm{color:#c8102e}.menu a.sb .bl{color:#1d4ed8}
+.menu a.sb:hover{background:#f4ebd9}

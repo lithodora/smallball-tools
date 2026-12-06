@@ -33,7 +33,8 @@
     'nav{display:flex;flex-wrap:wrap;gap:4px 6px}' +
     '.kit{color:#fff;background:#c8102e}.kit:hover{background:#e01636;color:#fff}' +
     '.on{color:#0e1b33;background:#f4ebd9}.on:hover{color:#0e1b33;background:#fff}' +
-    '.sbsn{font:italic 900 1.12em/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}';
+    '.sbsn{font:italic 900 1.12em/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}' +
+    '.sb{background:#fff;font-weight:800;letter-spacing:.01em;margin-left:4px;border-radius:6px;box-shadow:inset 0 -3px 0 #1d4ed8}.sb:hover{background:#f4ebd9}.sm{color:#c8102e}.bl{color:#1d4ed8}';
   var seam = document.createElement('div'); seam.className = 'seam';
   var bg = document.createElement('div'); bg.className = 'bg';
   var bar = document.createElement('div'); bar.className = 'bar';
@@ -49,6 +50,10 @@
     if (mine) { a.className = (a.className ? a.className + ' ' : '') + 'on'; a.setAttribute('aria-current', 'page'); }
     nav.appendChild(a);
   });
+  // Last: SmallBall itself, in its classic red-then-blue
+  var g = document.createElement('a'); g.className = 'sb'; g.href = 'https://play.smallball.com/'; g.setAttribute('aria-label', 'Play SmallBall at play.smallball.com');
+  var g1 = document.createElement('span'); g1.className = 'sm'; g1.textContent = 'Small'; var g2 = document.createElement('span'); g2.className = 'bl'; g2.textContent = 'Ball';
+  g.appendChild(g1); g.appendChild(g2); nav.appendChild(g);
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
 })();
