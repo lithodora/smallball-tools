@@ -38,6 +38,7 @@ const fixture = `<!doctype html><html><head><title>SmallBall</title></head><body
     anticipate(on) { if (on && !this.S.anticOn) this.chorus(); this.S.anticOn = on; }
     boo(t = 1) { this.S.boo += 0.35 * t; this.voice(); }
     rhythmClaps() { this.calls.push("game-rhythm"); }
+    rebuild() { try { this.ctx.close(); } catch (_) {} this.ctx = null; this.build(); this.ctx.resume(); }
   }
   const eng = new Engine(); window.__fx = eng;
   window.addEventListener("pointerdown", () => { if (!eng.ctx) eng.build(); eng.ctx.resume(); }, { capture: true });
@@ -119,6 +120,16 @@ const peak = (p, tap, ms = 600) => p.evaluate(async ([tap, ms]) => { const a = w
   ok(/long fly · ooh: ooh_to_/.test(L) && /long fly · groan: ooh_to_groan/.test(L) && /long fly · cheer: ooh_to_cheer/.test(L), "Long fly: the ooh turns into a groan (out) or a cheer (homer)", L);
   ok(/boo: boos\.mp3/.test(L), "Boos", L);
   ok(/rhythm: clap_rythm\.mp3/.test(L) && !log.calls.includes("game-rhythm"), "Rhythm claps from the recording, once while playing", log);
+  // the player closes its sound and builds it again: the pack follows onto the new graph
+  const rb = await p.evaluate(async () => {
+    const f = window.__fx, X0 = window.__sbxSfxEngines[0].__sbx; f.rebuild();
+    for (let i = 0; i < 40 && !(f.__sbx !== X0 && f.__sbx.pack); i++) await new Promise((r) => setTimeout(r, 100));
+    f.calls = []; f.voice(); f.organNote(0, 60, 0.3);
+    return { fresh: f.__sbx !== X0, ctxOk: f.__sbx.ctx === f.ctx, pack: !!f.__sbx.pack, calls: f.calls.join(","), fad: f.__sbx.faders.length };
+  });
+  ok(rb.fresh && rb.ctxOk && rb.pack && rb.fad === 8 && rb.calls === "", "Rebuild: the pack and faders move to the new graph", rb);
+  await p.waitForTimeout(800);
+  ok((await peak(p, "tapNear", 800)) > 0.005, "Rebuild: the murmur plays on the new graph");
   // turning it off works at once
   await p.evaluate(() => { const a = JSON.parse(localStorage.getItem("sbx-audio")); a.sfx = false; localStorage.setItem("sbx-audio", JSON.stringify(a)); document.dispatchEvent(new CustomEvent("sbx-audio-set", { detail: JSON.stringify(a) })); });
   await p.waitForTimeout(1500);
@@ -134,6 +145,9 @@ const peak = (p, tap, ms = 600) => p.evaluate(async ([tap, ms]) => { const a = w
   const ga = await p.evaluate(() => JSON.parse(document.documentElement.dataset.sbxAudio || "null"));
   ok(ga && ga.hooked, "With Custom mix: game-audio.js still hooked", ga);
   ok((await peak(p, "tapNear", 800)) > 0.005, "With Custom mix: the murmur plays");
+  const lv = async (crowd) => { await p.evaluate((c) => { const a = JSON.parse(localStorage.getItem("sbx-audio")); a.crowd = c; localStorage.setItem("sbx-audio", JSON.stringify(a)); document.dispatchEvent(new CustomEvent("sbx-audio-set", { detail: JSON.stringify(a) })); }, crowd); await p.waitForTimeout(700); return p.evaluate(() => +window.__fx.__sbx.crowd.gain.value.toFixed(3)); };
+  const g0 = await lv(0), g100 = await lv(100);
+  ok(g0 < 0.01 && g100 > 0.95, "With Custom mix: 🌬️ Crowd ambience sets the recorded crowd's level", { g0, g100 });
   await p.close();
 }
 // 4. The setting in ⚙ → 🔊 SmallBall Audio

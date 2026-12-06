@@ -29,12 +29,14 @@ naming in `extension/sfx/README.md`).
   the recordings play), `react`/`newBatter`/`anticipate`/`boo` (read `S.cheer`/`S.groan`/`S.boo`/`S.anticOn`
   before and after, and play the matching clip), `rhythmClaps` (the recorded clap-along). The game's beds and
   cheer hiss get a fader each (closed while the recordings play). Any error falls back to the game's own method.
-  Turning the setting off works live; on needs a reload.
+  Turning the setting off works live; on needs a reload. The recordings go through one gain into `near` that
+  follows 🌬️ Crowd ambience in Custom mix. After the first catch the engine's own `white` becomes an accessor,
+  so a rebuild (close + new context + `build()`) sets everything up again on the new graph.
 - A page script can't read extension files, so `extension/audio.js` fetches `sfx/*.mp3` (listed in
   `web_accessible_resources`) and hands the bytes over with `window.postMessage({ sbxSfxPack: 1, files })`;
   `game-sfx.js` asks again with `sbx-sfx-ask` if it missed them, and reports in `<html data-sbx-sfx>` +
   `sbx-sfx-status`.
-- Test: `node tools/game-sfx-test.mjs` (stand-in engine with the player's method names; 24 checks).
+- Test: `node tools/game-sfx-test.mjs` (stand-in engine with the player's method names; 27 checks).
 
 ### SmallBall Audio: the game player's own sound (1.76.0)
 
