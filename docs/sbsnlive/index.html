@@ -134,6 +134,11 @@
   .chatlog li { padding: 3px 0; border-top: 1px solid #22355a; overflow-wrap: anywhere; }
   .chatlog li:first-child { border-top: 0; }
   .chatlog li.me { background: #1d3358; }
+  .chatlog li.old { opacity: .6; }
+  .chatlog li.tip { background: #3a2a06; border: 1px dashed #ffc93c; border-radius: 8px; padding: 5px 8px; margin-top: 4px; color: #ffe39a; }
+  .startband { display: flex; gap: 10px; align-items: center; background: #3a2a06; border: 2px solid #ffc93c; border-radius: 12px; padding: 9px 10px; margin-bottom: 10px; }
+  .startband .sbt { flex: 1; min-width: 0; } .startband b { display: block; } .startband small { color: #ffe39a; }
+  .startband button { flex: 0 0 auto; } .startband .x { background: none; border: 0; color: #ffe39a; font-size: 18px; padding: 4px; }
   .chatlog b { margin-right: 6px; }
   .chatwrap { display: flex; flex-direction: column; height: 100%; }
   .chatwrap .chatlog { flex: 1 1 auto; overflow-y: auto; }
@@ -234,8 +239,10 @@
   #splith i { width: 46px; height: 5px; border-radius: 3px; background: #5a6780; } #splith:hover i, #splith.drag i, #splith:focus-visible i { background: var(--amber); }
   #sideh { display: none; }
   body.dragging iframe { pointer-events: none; } body.dragging { cursor: col-resize; user-select: none; }
-  @media (min-width: 900px) { .side { position: relative; } body:not(.nostream):not(.mini):not(.pip) #sideh { display: block; position: absolute; left: -5px; top: 0; bottom: 0; width: 10px; cursor: col-resize; z-index: 6; touch-action: none; }
-    #sideh:hover, #sideh.drag, #sideh:focus-visible { background: linear-gradient(90deg, transparent 3px, var(--amber) 3px, var(--amber) 6px, transparent 6px); } }
+  @media (min-width: 900px) { .side { position: relative; } body:not(.nostream):not(.mini):not(.pip) #sideh { display: block; position: absolute; left: -8px; top: 0; bottom: 0; width: 16px; cursor: col-resize; z-index: 6; touch-action: none; background: linear-gradient(90deg, transparent 7px, #2a3a5c 7px, #2a3a5c 9px, transparent 9px); }
+    #sideh i { position: absolute; left: 5px; top: 50%; width: 6px; height: 56px; margin-top: -28px; border-radius: 3px; background: #5a6780; box-shadow: 0 0 0 2px #0b1830; }
+    #sideh:hover i, #sideh.drag i, #sideh:focus-visible i { background: var(--amber); }
+    #sideh:hover, #sideh.drag, #sideh:focus-visible { background: linear-gradient(90deg, transparent 6px, var(--amber) 6px, var(--amber) 10px, transparent 10px); } }
   #split[hidden] { display: none !important; }
   #split .chatlog { flex: 1 1 auto; overflow-y: auto; margin-bottom: 6px; font-size: 14px; }
   #split .say input { min-height: 40px; padding: 6px 10px; } #split .say button { min-height: 40px; }
@@ -281,7 +288,7 @@
     <button class="fab" id="fab" data-act="sheet" aria-expanded="false">🎰 Bet</button>
     <div class="off" id="stoff" hidden><span>📺 Stream hidden (watching on twitch.tv?)</span><button data-act="streamon">Show the stream</button></div>
   </div>
-  <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"></div>
+  <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"><i></i></div>
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
       <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
@@ -303,7 +310,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -367,6 +374,10 @@
   }
   const mineHtml = () => MINE.length ? MINE.map((x) => `<li><span class="t">${esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</span><span class="${x.ok ? "" : "bad"}">${esc(x.c)}${x.ok ? "" : " · " + esc(x.why || "not sent")}</span></li>`).join("") : '<li class="empty">Nothing yet tonight.</li>';
   let busy = false;
+  // 👋 New viewers: a reminder to type !dingers (it starts their 100 free Dingers) until they do it or hide it
+  const started = () => LS.get(K.go, "") === "1";
+  function markStarted() { if (started()) return; LS.set(K.go, "1"); document.querySelectorAll(".startband, .chatlog li.tip").forEach((x) => x.remove()); chatPaint(); }
+  const startBand = () => started() ? "" : `<div class="startband"><span aria-hidden="true">👋</span><span class="sbt"><b>New here? Type !dingers to get started</b><small>Everyone gets 100 free Dingers to bet on the game.</small></span><button data-c="!dingers">💰 !dingers</button><button class="x" data-act="startx" aria-label="Hide this reminder" title="Hide">✕</button></div>`;
   async function send(c, quiet) {
     if (busy) return false;
     if (TW.tok && TW.cid) {
@@ -375,12 +386,12 @@
         await twReady();
         const j = await helix("/chat/messages", { method: "POST", body: JSON.stringify({ broadcaster_id: TW.bid, sender_id: TW.me.id, message: c }) });
         const d = j.data && j.data[0];
-        if (d && d.is_sent) { if (!quiet) toast("✅ Sent: " + c); remember(c, true); return true; }
+        if (d && d.is_sent) { if (/^!dingers\b/i.test(c)) markStarted(); if (!quiet) toast("✅ Sent: " + c); remember(c, true); return true; }
         const why = (d && d.drop_reason && d.drop_reason.message) || "Twitch didn't post it"; toast("⚠️ " + why, true); remember(c, false, why); return false;
       } catch (e) { toast("⚠️ " + e.message, true); remember(c, false, e.message); who(); return false; }
       finally { busy = false; }
     }
-    try { await win().navigator.clipboard.writeText(c); toast("📋 Copied " + c + " · paste it in chat" + (TW.cid ? ", or sign in with Twitch to send in one tap" : "")); remember(c, true, ""); return true; }
+    try { await win().navigator.clipboard.writeText(c); toast("📋 Copied " + c + " · paste it in chat" + (TW.cid ? ", or sign in with Twitch to send in one tap" : "")); remember(c, true, ""); if (/^!dingers\b/i.test(c)) markStarted(); return true; }
     catch (_) { toast("Type this in chat: " + c, true); return false; }
   }
 
@@ -397,7 +408,7 @@
     const other = SLIP.pick && !/^[1-7]$/.test(SLIP.pick) ? SLIP.pick : "";
     const amts = Object.keys(PRE_N).map((k) => `<button class="pre" data-amt="${PRE[k]}" data-pk="${k}"><small>${PRE_N[k]}</small>${PRE[k]}</button>`).join("") + `<button class="pre" data-amt="half"><small>Half</small>½</button>`;
     const edit = SLIP.edit ? `<div class="pedit">${Object.keys(PRE_N).map((k) => `<label>${PRE_N[k]}<input data-pre="${k}" inputmode="numeric" maxlength="6" value="${PRE[k]}"></label>`).join("")}<button data-act="predone">Done</button></div>` : "";
-    return signBand("Your bets go straight into chat with one tap.") + `<div id="livecards">${liveCards()}</div><section class="slip"><h2>${liveOn() && LIVE.s.bets && LIVE.s.bets.on && (LIVE.s.bets.lines || []).some((L) => L.st === "open") ? "🔧 Custom bet" : "🎰 Bet your Dingers"}</h2>
+    return signBand("Your bets go straight into chat with one tap.") + startBand() + `<div id="livecards">${liveCards()}</div><section class="slip"><h2>${liveOn() && LIVE.s.bets && LIVE.s.bets.on && (LIVE.s.bets.lines || []).some((L) => L.st === "open") ? "🔧 Custom bet" : "🎰 Bet your Dingers"}</h2>
       <div class="step">1 · Your pick: the number beside it on the stream</div>
       <div class="chips">${picks}<input id="pickx" class="${other ? "on" : ""}" inputmode="numeric" maxlength="3" placeholder="11…" aria-label="Another pick number" value="${esc(other)}"></div>
       <div class="step">2 · How many Dingers <button class="lnk" data-act="preedit">${SLIP.edit ? "" : "✏️ Change presets"}</button></div>
@@ -436,8 +447,14 @@
   }
 
   // ---------- 💬 chat: read with Twitch's anonymous chat socket; send with the sign-in ----------
-  const CHAT = { ws: null, msgs: [], st: "Connecting…", t: 0 };
-  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${esc(m.t)}</li>`).join("") : '<li class="empty">No messages yet. Say hi!</li>';
+  const CHAT = { ws: null, msgs: [], st: "Connecting…", t: 0, seeded: false };
+  function chatSeed() {   // 💬 Twitch sends no history, so the first live feed fills in the last lines On Air saw (once)
+    if (CHAT.seeded || !liveOn() || !Array.isArray(LIVE.s.chat)) return; CHAT.seeded = true;
+    const have = new Set(CHAT.msgs.map((x) => x.id).filter(Boolean));
+    const old = LIVE.s.chat.filter((x) => x && x.t && !(x.id && have.has(x.id))).map((x) => ({ id: x.id || "", n: String(x.n || "").slice(0, 25), col: x.c || "", me: !!(TW.me && String(x.n || "").toLowerCase() === TW.me.login), t: String(x.t).slice(0, 500), old: true }));
+    if (!old.length) return; CHAT.msgs = old.concat(CHAT.msgs).slice(-120); chatPaint();
+  }
+  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${esc(m.t)}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
   function chatPaint() {
     for (const id of ["chlog", "chlog2"]) { const l = $(id); if (!l || (id === "chlog2" && $("split").hidden)) continue; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; }
     const s = $("chst"); if (s) s.textContent = CHAT.st; }
@@ -447,16 +464,21 @@
     ws.onopen = () => { ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands"); ws.send("PASS SCHMOOPIIE"); ws.send("NICK justinfan" + (10000 + Math.floor(Math.random() * 80000))); ws.send("JOIN #" + CHANNEL); CHAT.st = "Live chat · #" + CHANNEL; chatPaint(); };
     ws.onmessage = (e) => { let ch = false; for (const line of String(e.data).split("\r\n")) { if (!line) continue;
       if (line.startsWith("PING")) { try { ws.send("PONG :tmi.twitch.tv"); } catch (_) {} continue; }
+      const del = line.match(/^(?:@(\S+) )?:tmi\.twitch\.tv (CLEARMSG|CLEARCHAT) #\S+(?: :(.*))?$/);   // a mod deleted a message or timed someone out
+      if (del) { const dt = Object.fromEntries((del[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
+        const before = CHAT.msgs.length; CHAT.msgs = del[2] === "CLEARMSG" ? CHAT.msgs.filter((x) => !x.id || x.id !== dt["target-msg-id"]) : del[3] ? CHAT.msgs.filter((x) => (x.u || String(x.n).toLowerCase()) !== del[3].trim().toLowerCase()) : [];
+        if (CHAT.msgs.length !== before) ch = true; continue; }
       const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
       const tg = Object.fromEntries((m[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
-      CHAT.msgs.push({ n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
+      if (TW.me && m[2] === TW.me.login && /^!(dingers|bet)\b/i.test(m[3])) markStarted();   // typed it on twitch.tv: counts too
+      CHAT.msgs.push({ id: tg.id || "", u: m[2].toLowerCase(), n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
       if (ch && (TAB === "chat" || SPLIT)) chatPaint(); };
     ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat" || SPLIT) chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
   }
   // Not signed in: a purple band on top of Bet and Chat, so new viewers see the one step that makes taps send.
   const signBand = (why) => live() || !TW.cid || TW.tok ? "" : `<div class="signband"><span class="tlogo" aria-hidden="true">🟣</span><span class="sbt"><b>Sign in with Twitch</b><small>${esc(why)} Takes 10 seconds.</small></span><button class="tw" data-act="in">Sign in</button></div>`;
-  const chatHtml = () => signBand("Chat with SBSN right from here.") + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
+  const chatHtml = () => signBand("Chat with SBSN right from here.") + startBand() + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
     <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
 
   // ---------- ❓ help + Twitch sign-in ----------
@@ -486,7 +508,7 @@
       const r = await fetch(RELAY + "?t=" + Math.floor(Date.now() / 2000), { cache: "no-store", credentials: "omit" });
       if (!r.ok) throw 0; const j = await r.json(); LIVE.fails = 0;
       const was = JSON.stringify(LIVE.s); LIVE.s = j && typeof j === "object" ? j : null; LIVE.at = Date.now();
-      if (JSON.stringify(LIVE.s) !== was) livePaint();
+      if (JSON.stringify(LIVE.s) !== was) livePaint(); chatSeed();
     } catch (_) { LIVE.fails++; }
     const wait = document.hidden ? 30000 : LIVE.fails ? Math.min(120000, 10000 * LIVE.fails) : liveOn() ? 3000 : 15000;
     LIVE.t = setTimeout(liveLoad, wait);
@@ -913,6 +935,7 @@
     if (b.dataset.feed) { LS.set(K.feed, b.dataset.feed); livePaint(); return; }
     if (a === "twn") { const v = ($("twn").value || "").replace(/^@/, "").trim().toLowerCase(); if (!/^\w{3,25}$/.test(v)) { toast("That doesn't look like a Twitch name", true); return; } LS.set(K.twn, v); livePaint(); return; }
     if (a === "preedit") { SLIP.edit = true; paint(); const f = APP.querySelector("[data-pre]"); if (f) f.focus(); return; }
+    if (a === "startx") { markStarted(); return; }
     if (a === "predone") { SLIP.edit = false; paint(); toast("Presets saved on this device"); return; }
     if (a === "in") { signIn(); return; }
     if (a === "out") { signOut(false); toast("Signed out"); return; }

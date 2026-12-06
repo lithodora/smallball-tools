@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 💬 **SBSN Companion: chat history and a !dingers reminder.** When SBSN is live, chat opens with the last dozen lines (faded) instead of an empty box, and deleted messages or timed-out viewers drop out. New viewers see a gold "New here? Type !dingers to get started" reminder on Bet and in chat until they send it or tap ✕. On a computer, the divider between the stream and the panel now has a visible grip you can drag.
+
 - 🔦 **SBSN Companion Mod tab: Center Stage.** The 📺 Show section has 🔦 Center Stage buttons (!stage lights, !stage golf, !stage off) and ⛳ Scramble has the golf course one, for On Air's new Center Stage mode.
 
 - 📡 **SBSN Companion Mod tab: Games you can air.** The 🎟 Games section lists the same live and featured games as the Producer Desk (live first, ⭐ standouts, replays filling in), each with ▶ Now / ⬆ Next / ＋ Add.
