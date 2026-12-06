@@ -20,7 +20,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🐞 **Fixed: the 🔭 Scout report showed every club as 9★.** It now shows the same ★ rating as the club's row in the ProLeague fixtures, and the confusing "47 stars" line is gone.
 
-- 🎛️ **SBSN Phone Remote** (website only, `docs/remote/`, not linked from the menus): run the On Air show from a phone while another computer streams. Each key is a booth chat command (Show, Games, 🏆 Tournaments, ⛳ Scramble, ⭐ ProLeague, 🎰 Dingers). After a one-time Twitch sign-in a tap posts it to the channel's chat; otherwise it copies it. Desk controls too (📻 Radio restart, ⛳ Scramble intro, ⚙ On Air switches, skins, off air), with private kit 1.69.5.452. 💬 Chat tab: the live Twitch chat and a box to type your own message.
+- 🎛️ **SBSN Phone Remote** (website only, `docs/remote/`, not linked from the menus): run the On Air show from a phone while another computer streams. Each key is a booth chat command (Show, Games, 🏆 Tournaments, ⛳ Scramble, ⭐ ProLeague, 🎰 Dingers). After a one-time Twitch sign-in a tap posts it to the channel's chat; otherwise it copies it. Desk controls too (📻 Radio restart, ⛳ Scramble intro, ⚙ On Air switches, skins, off air), with private kit 1.69.5.452. 💬 Chat tab: the live Twitch chat and a box to type your own message. 👀 Watch tab: the stream as viewers see it, a bet pad and the chat.
 - ⛳ **Sunday Scramble is pure single elimination** (SmallBallTournament.gs 3.15, from tonight's Scramble #2): win and you move on, lose and you're out. No consolation bracket. Stroke play (team and each club) is every team's first match.
 
 ## December 6, 2026 (Sunday morning) · Club Kit 1.123.7 · SmallBallTournament.gs 3.14

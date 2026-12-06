@@ -61,6 +61,11 @@
   .setup code { background: var(--navy); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
   .log { font-size: 13px; color: var(--mut); margin: 0; padding-left: 1.1em; }
   .log .bad { color: #ff9a9a; }
+  .player { position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+  .player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .betpad { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+  .betpad button { min-height: 44px; text-align: center; }
+  .chatlog.short { max-height: 32vh; }
   .chatlog { list-style: none; margin: 0 0 10px; padding: 0; max-height: 55vh; overflow-y: auto; font-size: 15px; }
   .chatlog li { padding: 4px 0; border-top: 1px solid #22355a; overflow-wrap: anywhere; }
   .chatlog li:first-child { border-top: 0; }
@@ -76,7 +81,7 @@
 <body>
 <div class="bar"><span class="net">SBSN</span><span>Remote</span><span class="who" id="who"><span><span class="dot" id="dot"></span><span id="whoTxt">Copy mode</span></span></span></div>
 <nav id="tabs"></nav>
-<div class="inputs">
+<div class="inputs" id="inputs">
   <div><label for="gid">Game #</label><input id="gid" inputmode="numeric" autocomplete="off" placeholder="12345"></div>
   <div><label for="txt">Words (say, speak, title, ticker)</label><input id="txt" autocomplete="off" placeholder="Welcome to the Scramble!"></div>
 </div>
@@ -180,11 +185,18 @@
     pro: () => proHtml(),
     dl: () => `<section><h2>🎰 Run the line</h2>${keys([["!dl on", "Betting on", { hot: 1 }], ["!dl off", "Betting off", { sure: 1 }], ["!dl openc all", "Open lines for coming games"], ["!dl lock", "Lock the open line"], ["!dl cancel", "Cancel the line", { sure: 1 }], ["!dl loop on", "Keep it going"], ["!dl loop off", "Stop the loop"], ["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl show", "Corner bet box on"], ["!dl hide", "Corner bet box off"], ["!dl feed on", "Bet feed on"], ["!dl feed off", "Bet feed off"], ["!dl wing on", "Leaderboard wing on"], ["!dl wing off", "Leaderboard wing off"], ["!dl howto", "How to bet show"]])}</section>
       <section><h2>🎙 The booth</h2><p class="hint">Penny Ante and Big Dog Dugan.</p>${keys([["!dl desk", "Desk segment now", { hot: 1 }], ["!dl desk nugget", "A nugget"], ["!dl desk scandal", "A scandal bit"], ["!dl rain", "Hot dog rain"]])}</section>`,
+    watch: () => `<section><div class="player"><iframe id="tvp" title="SBSN on Twitch" allowfullscreen allow="autoplay; fullscreen" src="https://player.twitch.tv/?channel=${encodeURIComponent(TW.chan)}&parent=${encodeURIComponent(location.hostname)}&muted=true"></iframe></div>
+      <p class="hint">What viewers see, a few seconds behind. Tap the player for sound. The public viewer page is <a href="../sbsn/">/sbsn/</a>.</p>
+      <h3>🎰 Bet your Dingers</h3>
+      <form class="betpad" id="betf"><div><label for="bln">Line #</label><input id="bln" inputmode="numeric" autocomplete="off" placeholder="1" value="${esc(LS.get("sbsn-rem-bln", ""))}"></div><div><label for="bamt">Dingers</label><input id="bamt" inputmode="numeric" autocomplete="off" placeholder="20" value="${esc(LS.get("sbsn-rem-bamt", ""))}"></div><button class="hot" type="submit">Bet</button></form>
+      ${keys([["!dingers", "My Dingers"], ["!odds", "Open lines"], ["!unbet", "Take my bets back"], ["!hawtdog", "Buy a Hawt dog"]])}</section>
+      <section><h2>💬 Chat</h2><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog short" id="chlog">${chatRows()}</ul>
+      <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${TW.tok && TW.me ? "Say something in chat" : "Type, then Copy"}" aria-label="Chat message"><button class="hot sm" type="submit">${TW.tok && TW.me ? "Send" : "Copy"}</button></form></section>`,
     chat: () => `<section><h2>💬 Twitch chat</h2><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
       <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${TW.tok && TW.me ? "Say something in chat" : "Type, then Copy (sign in on ⚙ Twitch to send)"}" aria-label="Chat message"><button class="hot sm" type="submit">${TW.tok && TW.me ? "Send" : "Copy"}</button></form></section>`,
     setup: () => setupHtml()
   };
-  const TABS = [["show", "📺 Show"], ["games", "🎟 Games"], ["tour", "🏆 Tournaments"], ["scr", "⛳ Scramble"], ["pro", "⭐ ProLeague"], ["dl", "🎰 Dingers"], ["chat", "💬 Chat"], ["setup", "⚙ Twitch"]];
+  const TABS = [["watch", "👀 Watch"], ["show", "📺 Show"], ["games", "🎟 Games"], ["tour", "🏆 Tournaments"], ["scr", "⛳ Scramble"], ["pro", "⭐ ProLeague"], ["dl", "🎰 Dingers"], ["chat", "💬 Chat"], ["setup", "⚙ Twitch"]];
   let TAB = LS.get(K.tab, "show"); if (!P[TAB]) TAB = "show";
 
   function setupHtml() {
@@ -274,19 +286,24 @@
       const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
       const tg = Object.fromEntries((m[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
       CHAT.msgs.push({ n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 80) CHAT.msgs.shift(); ch = true; }
-      if (ch && TAB === "chat") chatPaint(); };
-    ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat") chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(() => { if (TAB === "chat" && !document.hidden) chatOpen(); }, 5000); };
+      if (ch && (TAB === "chat" || TAB === "watch")) chatPaint(); };
+    ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat" || TAB === "watch") chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(() => { if ((TAB === "chat" || TAB === "watch") && !document.hidden) chatOpen(); }, 5000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
   }
+  document.addEventListener("submit", (e) => { if (e.target.id !== "betf") return; e.preventDefault();
+    const n = ($("bln").value.match(/\d{1,3}/) || [])[0], a = ($("bamt").value.match(/\d{1,7}/) || [])[0];
+    if (!n || !a) { toast("Type the line number and how many Dingers", true); return; }
+    LS.set("sbsn-rem-bln", n); LS.set("sbsn-rem-bamt", a); run("!bet " + n + " " + a); });
   document.addEventListener("submit", (e) => { if (e.target.id !== "sayf") return; e.preventDefault(); const i = $("sayin"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return; run(v); i.value = ""; });
 
   // ---------- paint + clicks ----------
   function paint() {
     $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
+    $("inputs").hidden = TAB === "watch" || TAB === "chat" || TAB === "setup";
     $("main").innerHTML = P[TAB]();
     if (TAB === "tour" || TAB === "scr") tourLoad(false);
     if (TAB === "pro") proLoad(false);
-    if (TAB === "chat") { chatOpen(); const l = $("chlog"); if (l) l.scrollTop = l.scrollHeight; }
+    if (TAB === "chat" || TAB === "watch") { chatOpen(); const l = $("chlog"); if (l) l.scrollTop = l.scrollHeight; }
   }
   document.addEventListener("click", (e) => {
     const go = e.target.closest("[data-go]"); if (go) { e.preventDefault(); TAB = go.dataset.go; LS.set(K.tab, TAB); paint(); return; }
