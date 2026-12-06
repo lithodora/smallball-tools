@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛰️🏆 **SBSN Companion: Hill and SBTC tabs.** The Hill tab shows the Ace, charges on deck, the ladder and the Farm; the SBTC tab shows live and sign-up tournaments with games on now, up next, Sign up and the bracket. Results stay hidden behind "Show results" so the stream isn't spoiled.
+
 - 📺 **SBSN menu:** clicking SBSN in the site menu now opens a list: About SBSN, 🎰 Live Companion, Watch on Twitch, How to bet Dingers, Watching guide and Write for the booth (every page, home page and guides included).
 
 - 🔗 **Short links:** smallball.club/sbsnlive/ is the SBSN Companion (the earlier /sbsn/ forwards there) and smallball.club/sbsnremote/ forwards to the SBSN Phone Remote.

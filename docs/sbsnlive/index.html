@@ -58,7 +58,7 @@
   .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #777; margin-right: 6px; vertical-align: middle; }
   .dot.on { background: var(--ok); }
   nav { display: flex; gap: 6px; padding: 8px 10px; background: var(--navy2); border-bottom: 1px solid var(--line); flex: none; }
-  nav button { flex: 1; min-height: 40px; border-radius: 20px; background: transparent; font-size: 15px; padding: 4px 8px; }
+  nav button { flex: 1 1 auto; min-height: 40px; border-radius: 20px; background: transparent; font-size: 14px; padding: 4px 6px; white-space: nowrap; }
   nav button.on { background: var(--cream); color: var(--navy); border-color: var(--cream); }
   main { flex: 1 1 auto; overflow-y: auto; padding: 10px 10px 80px; }
   section { background: var(--navy2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
@@ -111,6 +111,27 @@
   .empty { color: var(--mut); font-size: 14px; padding: 6px 0; }
   .btn-hot { background: var(--red); border-color: var(--red); }
   .tw { background: #9146ff; border-color: #9146ff; font-size: 18px; min-height: 50px; padding: 8px 16px; }
+
+  /* ⛰️ Hill + 🏆 SBTC tabs */
+  h2 small { font: 500 13px/1 Inter, sans-serif; color: var(--mut); letter-spacing: 0; margin-left: 6px; }
+  h3 { font: 500 16px/1.2 Oswald, sans-serif; margin: 12px 0 4px; color: var(--mut); }
+  .ace { display: flex; gap: 10px; align-items: center; background: #0b1428; border: 1px solid #f0b40066; border-radius: 10px; padding: 10px; }
+  .ace .crown { font-size: 30px; }
+  .ace b { display: block; font: 500 20px/1.15 Oswald, sans-serif; color: var(--amber); }
+  .ace small { display: block; font-size: 13px; color: var(--mut); }
+  .lb { list-style: none; margin: 0; padding: 0; }
+  .lb li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+  .lb li:first-child { border-top: 0; }
+  .lb .rk { flex: none; min-width: 2.2em; font-weight: 600; color: var(--mut); }
+  .lb .nm { flex: 1 1 auto; } .lb .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .lb .nm small { display: block; font-size: 13px; color: var(--mut); }
+  .lb .rc { flex: none; font-variant-numeric: tabular-nums; color: var(--mut); }
+  .chip { flex: none; display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); white-space: nowrap; }
+  .chip.hot { background: var(--red); } .chip.ok { background: #1f5c37; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  .th { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .th h2 { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 2px 12px; font-size: 14px; }
+  .links a.cta { background: var(--green); color: #062b14; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  .spoil { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--mut); cursor: pointer; }
+  .spoil input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--amber); }
 
   /* toast + first-run walkthrough */
   #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(200%); background: var(--cream); color: var(--navy); padding: 10px 14px; border-radius: 10px; font-weight: 600; width: max-content; max-width: 92%; transition: transform .2s; z-index: 9; font-size: 15px; }
@@ -321,9 +342,68 @@
       <p class="note">Dingers are SBSN play money: free, for fun, never bought or cashed out. Your Twitch sign-in stays in this browser only; signing out cancels it.</p>`;
   }
 
+  // ---------- ⛰️ Hold the Hill + 🏆 SBTC: the same files the website already publishes ----------
+  const SITE = new URL("../", location.href).href;   // smallball.club/ or slipnsliders.github.io/smallball-tools/
+  const jget = (p) => fetch(SITE + p + (p.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const DATA = { hill: null, hillAt: 0, tours: null, br: {}, tourAt: 0, busy: {}, spoil: false };
+  const one = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  const wl = (x) => x && (x.w != null) ? `${x.w}–${x.l}` : "";
+  const when = (ms) => new Date(ms).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+  function left(ms) { const m = Math.round((ms - Date.now()) / 60000); if (m <= 0) return "now"; if (m < 60) return m + " min"; const h = Math.floor(m / 60); return h < 48 ? h + " h " + (m % 60) + " min" : Math.round(h / 24) + " days"; }
+  async function load(which, force) {
+    const at = which === "hill" ? DATA.hillAt : DATA.tourAt;
+    if (DATA.busy[which] || (!force && Date.now() - at < 30000)) return; DATA.busy[which] = true;
+    if (which === "hill") { const b = await jget("hill/board.json"); if (b) DATA.hill = b; DATA.hillAt = Date.now(); }
+    else {
+      const ix = await jget("tournaments/index.json");
+      if (ix) { DATA.tours = (ix.list || []).filter((t) => t.status === "live" || t.status === "signups").sort((a, b) => (a.status === "live" ? 0 : 1) - (b.status === "live" ? 0 : 1)).slice(0, 6);
+        await Promise.all(DATA.tours.filter((t) => t.status === "live").map(async (t) => { const b = await jget(`t/${encodeURIComponent(t.slug)}/bracket.json`); if (b) DATA.br[t.slug] = b; })); }
+      else if (!DATA.tours) DATA.tours = [];
+      DATA.tourAt = Date.now();
+    }
+    DATA.busy[which] = false; if (TAB === which) paint();
+  }
+  const spoilBtn = () => `<label class="spoil"><input type="checkbox" data-act="spoil" ${DATA.spoil ? "checked" : ""}> Show results (may spoil games still to air)</label>`;
+  const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.club))}</b><small>${esc(one(x.name))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
+  function hillHtml() {
+    const b = DATA.hill;
+    if (!b) return `<section><h2>⛰️ Hold the Hill</h2><div class="empty">${DATA.hillAt ? "Couldn't load the Hill right now." : "Loading…"}</div></section>`;
+    const a = b.ace || {}, ch = (b.charges || []).filter((c) => !/reported|done|expired|cancel/i.test(c.status || "")), f = b.farm || {};
+    const charge = (c) => `<li><span class="rk">${c.type === "Title" ? "👑" : "🥊"}</span><span class="nm"><b>${esc(one(c.ch))} → ${esc(one(c.df))}</b><small>${esc(c.type || "")} charge · ${esc(one(c.status) || "waiting")}${c.deadline ? " · play within " + esc(left(Date.parse(c.deadline))) : ""}</small></span></li>`;
+    const res = (m) => `<li><span class="rk">${m.type === "Title" ? "👑" : "⚾"}</span><span class="nm"><b>${esc(one(m.w))} ${m.wr != null ? esc(m.wr + "–" + m.lr) : "beat"} ${esc(one(m.l))}</b><small>${esc(one(m.outcome))}</small></span></li>`;
+    return `<section class="hillc"><h2>⛰️ Hold the Hill${b.seasonName ? ` <small>${esc(b.seasonName)}</small>` : ""}</h2>
+        <div class="ace"><span class="crown">👑</span><span><small>The Ace</small><b>${esc(one(a.club) || "Open")}</b><small>${esc(one(a.name))}${a.w != null ? " · " + esc(wl(a)) : ""}${a.defenses ? " · " + a.defenses + (a.defenses === 1 ? " defense" : " defenses") : ""}</small></span></div>
+        <h3>On deck</h3>${ch.length ? `<ul class="lb">${ch.map(charge).join("")}</ul>` : '<div class="empty">No charges waiting. Be the first!</div>'}
+        <h3>The ladder</h3><ul class="lb">${(b.ladder || []).slice(0, 10).map((x) => rowHtml("#" + x.rank, x)).join("") || '<li class="empty">Nobody on the ladder yet.</li>'}</ul>
+        ${b.seasonEnd ? `<p class="note">Season ends in ${esc(left(Date.parse(b.seasonEnd)))}.</p>` : ""}</section>
+      ${f.ace || (f.ladder || []).length ? `<section class="hillc"><h2>🌱 The Farm <small>6★ and under</small></h2>${f.ace ? `<div class="ace"><span class="crown">🐕</span><span><small>The Farm Dog</small><b>${esc(one(f.ace.club))}</b><small>${esc(one(f.ace.name))} · ${esc(wl(f.ace))}</small></span></div>` : ""}
+        <ul class="lb">${(f.ladder || []).slice(0, 5).map((x) => rowHtml("#" + x.rank, x)).join("")}</ul></section>` : ""}
+      <section><h2>Latest results</h2>${spoilBtn()}${DATA.spoil ? `<ul class="lb">${(b.matches || []).slice(0, 6).map(res).join("") || '<li class="empty">No games yet.</li>'}</ul>` : ""}</section>
+      <div class="links"><a href="${esc(SITE)}hill/" target="_blank" rel="noopener">The full Hill page ↗</a><a href="${esc(SITE)}guides/hill.html" target="_blank" rel="noopener">How the Hill works ↗</a></div>`;
+  }
+  function tourHtml() {
+    if (!DATA.tours) return `<section><h2>🏆 SBTC tournaments</h2><div class="empty">Loading…</div></section>`;
+    if (!DATA.tours.length) return `<section><h2>🏆 SBTC tournaments</h2><div class="empty">No tournament is open or live right now.</div><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div></section>`;
+    const nm = (x) => one(x && x.n);
+    const cards = DATA.tours.map((t) => {
+      const b = DATA.br[t.slug], ms = b ? (b.matches || []).filter((m) => !m.bye && (nm(m.a) || nm(m.z))) : [];
+      const live = ms.filter((m) => m.live), open = ms.filter((m) => !m.w && !m.live && m.open), done = ms.filter((m) => m.w).slice(-6).reverse();
+      const mrow = (m, tag) => `<li><span class="nm"><b>${esc(nm(m.a) || "TBD")} vs ${esc(nm(m.z) || "TBD")}</b><small>${esc(one(m.l || ""))}</small></span>${tag}</li>`;
+      const head = t.status === "live" ? '<span class="chip hot">🔴 Live</span>' : `<span class="chip">Sign-ups open</span>`;
+      const meta = t.status === "signups" ? `${t.clubs || 0} signed up${t.signupClose ? " · sign-ups close " + esc(when(t.signupClose)) : ""}${t.start ? " · starts " + esc(when(t.start)) : ""}` : `${(b && (b.entrants || []).length) || t.clubs || 0} teams${t.kinds ? " · " + esc(t.kinds) : ""}`;
+      return `<section class="tour"><div class="th"><h2>${esc(t.name)}</h2>${head}</div><p class="hint">${meta}${t.prizes ? `<br>🏅 ${esc(t.prizes)}` : ""}</p>
+        ${t.status === "live" ? `${live.length ? `<h3>On now</h3><ul class="lb">${live.map((m) => mrow(m, '<span class="chip hot">live</span>')).join("")}</ul>` : ""}
+          ${open.length ? `<h3>Up next</h3><ul class="lb">${open.slice(0, 8).map((m) => mrow(m, '<span class="chip">open</span>')).join("")}</ul>` : ""}
+          ${!live.length && !open.length ? '<div class="empty">Waiting on the next round.</div>' : ""}
+          ${DATA.spoil && done.length ? `<h3>Results</h3><ul class="lb">${done.map((m) => mrow(m, `<span class="chip ok">🏆 ${esc(nm(m.a && String(m.w) === String(m.a.id) ? m.a : m.z) || "done")}${Array.isArray(m.sc) ? " " + esc(Math.max(...m.sc) + "–" + Math.min(...m.sc)) : ""}</span>`)).join("")}</ul>` : ""}` : ""}
+        <div class="links">${t.status === "signups" && t.form ? `<a class="cta" href="${esc(t.form)}" target="_blank" rel="noopener">Sign up ↗</a>` : ""}<a href="${esc(t.url || SITE + "t/" + t.slug + "/")}" target="_blank" rel="noopener">Bracket ↗</a></div></section>`;
+    }).join("");
+    return cards + `<section>${spoilBtn()}</section><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div>`;
+  }
+
   // ---------- 🎓 first-run walkthrough ----------
   const STEPS = [
-    ["🎰", "Welcome to the SBSN Companion", "Watch SBSN, chat, and bet <b>Dingers</b> on the games, all from here. Dingers are free play money: everyone starts with <b>100</b>."],
+    ["🎰", "Welcome to the SBSN Companion", "Watch SBSN, chat, bet <b>Dingers</b>, and keep up with the ⛰️ Hill and 🏆 SBTC tournaments, all from here. Dingers are free play money: everyone starts with <b>100</b>."],
     ["🟣", "Sign in with Twitch", "Sign in once and your taps post in chat as you. Not signed in? Each tap copies the command, and you paste it in chat."],
     ["🔢", "Betting is three taps", "When a line opens, the stream's Dinger box shows a number beside each pick. Tap <b>that number</b>, pick <b>Small, Medium or Large</b> (or − / + for any amount), then the big <b>green button</b>. Winners split the losers' Dingers. Set your own Small, Medium and Large with ✏️."],
     ["📌", "Keep it handy", "On a computer, tap <b>📌</b> to pop the companion out so it floats over twitch.tv. On a phone, add this page to your Home Screen."]
@@ -377,11 +457,12 @@
   }
 
   // ---------- paint + taps ----------
-  const TABS = [["bet", "🎰 Bet"], ["chat", "💬 Chat"], ["help", "❓ Help"]];
+  const TABS = [["bet", "🎰 Bet"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 SBTC"], ["help", "❓"]];
   let TAB = LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB)) TAB = "bet";
   function paint() {
     $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "chat" ? chatHtml() : helpHtml();
+    $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
+    if (TAB === "hill" || TAB === "tour") load(TAB, false);
     $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
     $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
     $("sttog").hidden = MINI || !!PIPW;
@@ -416,6 +497,7 @@
   }
   function onInput(e) {
     const t = e.target;
+    if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
     if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
     if (t.id === "amtx") { t.value = t.value.replace(/\D/g, ""); SLIP.amt = t.value.replace(/^0+/, ""); if (SLIP.amt) LS.set(K.amt, SLIP.amt); slipPaint(); }
     if (t.dataset.pre) {   // editing a preset: save it as you type, and use it for this bet
@@ -438,6 +520,7 @@
   APP.addEventListener("click", onClick); APP.addEventListener("input", onInput); APP.addEventListener("submit", onSubmit); APP.addEventListener("keydown", onKey);
   document.getElementById("stage").addEventListener("click", onClick); document.getElementById("popped").addEventListener("click", onClick);
 
+  setInterval(() => { if (!document.hidden && (TAB === "hill" || TAB === "tour")) load(TAB, false); }, 30000);
   streamSet(!MINI && LS.get(K.stream, "") !== "off");
   paint(); chatOpen();
   if (!LS.get(K.tour, "")) tourShow(0);
