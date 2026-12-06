@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎛️ **SBSN Phone Remote** (website only, `docs/remote/`, not linked from the menus): run the On Air show from a phone while another computer streams. Each key is a booth chat command (Show, Games, 🏆 Tournaments, ⛳ Scramble, ⭐ ProLeague, 🎰 Dingers). After a one-time Twitch sign-in a tap posts it to the channel's chat; otherwise it copies it.
 - ⛳ **Sunday Scramble is pure single elimination** (SmallBallTournament.gs 3.15, from tonight's Scramble #2): win and you move on, lose and you're out. No consolation bracket. Stroke play (team and each club) is every team's first match.
 
 ## December 6, 2026 (Sunday morning) · Club Kit 1.123.7 · SmallBallTournament.gs 3.14
