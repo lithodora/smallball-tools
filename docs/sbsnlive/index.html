@@ -142,7 +142,12 @@
   .chatlog b { margin-right: 6px; }
   .chatwrap { display: flex; flex-direction: column; height: 100%; }
   .chatwrap .chatlog { flex: 1 1 auto; overflow-y: auto; }
-  .say { display: flex; gap: 8px; flex: none; } .say button { flex: none; min-width: 76px; background: var(--red); border-color: var(--red); }
+  .say { display: flex; gap: 8px; flex: none; position: relative; }
+  #app .say .emo { flex: none; min-width: 0; width: 44px; padding: 0; background: #1d2c4a; border-color: #34507f; font-size: 20px; }
+  .emopop { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 20; background: #0f1d38; border: 1px solid #34507f; border-radius: 12px; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; box-shadow: 0 6px 20px #0008; }
+  .say .emopop button, #split .say .emopop button { overflow: hidden; min-height: 38px; min-width: 0; padding: 0; background: none; border: 0; font-size: 22px; border-radius: 8px; }
+  .emopop button:hover { background: #1d3358; } .emopop img, .chatlog img.em { width: 28px; height: 28px; vertical-align: middle; }
+  .emopop small { grid-column: 1 / -1; color: #9fb0cc; font-size: 11px; } .chatlog img.em { margin: -4px 1px; } .say > button[type=submit] { flex: none; min-width: 76px; background: var(--red); border-color: var(--red); }
   .empty { color: var(--mut); font-size: 14px; padding: 6px 0; }
   .btn-hot { background: var(--red); border-color: var(--red); }
   .bar .twin { margin: 6px 0; min-height: 0; padding: 5px 10px; font: 600 13px/1.1 Inter, sans-serif; background: #9146ff; border-color: #9146ff; color: #fff; border-radius: 16px; white-space: nowrap; }
@@ -309,7 +314,7 @@
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
-      <div id="split" hidden><div id="splith" role="separator" aria-orientation="horizontal" aria-label="Drag to make chat bigger or smaller" title="Drag to resize" tabindex="0"><i></i></div><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="submit">Send</button></form></div>
+      <div id="split" hidden><div id="splith" role="separator" aria-orientation="horizontal" aria-label="Drag to make chat bigger or smaller" title="Drag to resize" tabindex="0"><i></i></div><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin2" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">Send</button></form></div>
       <div id="toast" role="status" aria-live="polite"></div>
       <div id="tour" hidden></div>
     </div>
@@ -468,7 +473,20 @@
     const old = LIVE.s.chat.filter((x) => x && x.t && !(x.id && have.has(x.id))).map((x) => ({ id: x.id || "", n: String(x.n || "").slice(0, 25), col: x.c || "", me: !!(TW.me && String(x.n || "").toLowerCase() === TW.me.login), t: String(x.t).slice(0, 500), old: true }));
     if (!old.length) return; CHAT.msgs = old.concat(CHAT.msgs).slice(-120); chatPaint();
   }
-  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${esc(m.t)}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
+  // 😀 Twitch emotes in chat: the "emotes" tag gives id:start-end (code points); shown as Twitch's emote pictures
+  const emUrl = (id) => "https://static-cdn.jtvnw.net/emoticons/v2/" + id + "/default/dark/1.0";
+  function emParse(tag) { const out = []; for (const part of String(tag || "").split("/")) { const [id, pos] = part.split(":"); if (!/^[\w-]+$/.test(id || "") || !pos) continue; for (const r of pos.split(",")) { const [a, b] = r.split("-").map(Number); if (b >= a) out.push([id, a, b]); } } return out.sort((x, y) => x[1] - y[1]).slice(0, 60); }
+  function emHtml(t, ems) { if (!ems || !ems.length) return esc(t); const cp = Array.from(t); let h = "", at = 0;
+    for (const [id, a, b] of ems) { if (a < at || b >= cp.length) continue; h += esc(cp.slice(at, a).join("")); const nm = cp.slice(a, b + 1).join(""); h += `<img class="em" src="${emUrl(id)}" alt="${esc(nm)}" title="${esc(nm)}" loading="lazy">`; at = b + 1; }
+    return h + esc(cp.slice(at).join("")); }
+  const EMOJI = ["😂", "🔥", "⚾", "💣", "🌭", "💰", "🎉", "👏", "😭", "😤", "🙏", "👀", "💯", "🤯", "😎", "🫡", "❤️", "🏆", "⛳", "🐐", "🧢", "🥶", "😬", "🤝"];
+  const EMOTES = [["Kappa", "25"], ["LUL", "425618"], ["SeemsGood", "64138"], ["Kreygasm", "41"], ["BibleThump", "86"], ["NotLikeThis", "58765"], ["HeyGuys", "30259"], ["VoHiYo", "81274"], ["<3", "9"]];
+  const emoPop = (f) => `<div class="emopop" id="emopop" data-for="${f}">${EMOJI.map((x) => `<button type="button" data-emo="${x}" aria-label="${x}">${x}</button>`).join("")}<small>Twitch emotes</small>${EMOTES.map(([n, id]) => `<button type="button" data-emo="${esc(n)}" data-word="1" aria-label="${esc(n)}" title="${esc(n)}"><img src="${emUrl(id)}" alt="${esc(n)}" loading="lazy"></button>`).join("")}</div>`;
+  function emoClose() { document.querySelectorAll(".emopop").forEach((x) => x.remove()); document.querySelectorAll(".emo[aria-expanded=true]").forEach((x) => x.setAttribute("aria-expanded", "false")); }
+  function emoInsert(f, v, word) { const i = $(f); if (!i) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart, z = i.selectionEnd == null ? a : i.selectionEnd;
+    let ins = v; if (word) { if (a > 0 && !/\s$/.test(i.value.slice(0, a))) ins = " " + ins; ins += " "; }
+    i.value = (i.value.slice(0, a) + ins + i.value.slice(z)).slice(0, 480); const c = Math.min(480, a + ins.length); try { i.focus(); i.setSelectionRange(c, c); } catch (_) {} }
+  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${emHtml(m.t, m.e)}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
   function chatPaint() {
     for (const id of ["chlog", "chlog2"]) { const l = $(id); if (!l || (id === "chlog2" && $("split").hidden)) continue; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; }
     const s = $("chst"); if (s) s.textContent = CHAT.st; }
@@ -485,7 +503,7 @@
       const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
       const tg = Object.fromEntries((m[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
       if (TW.me && m[2] === TW.me.login && /^!(dingers|bet)\b/i.test(m[3])) markStarted();   // typed it on twitch.tv: counts too
-      CHAT.msgs.push({ id: tg.id || "", u: m[2].toLowerCase(), n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
+      CHAT.msgs.push({ id: tg.id || "", e: emParse(tg.emotes), u: m[2].toLowerCase(), n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
       if (ch && (TAB === "chat" || SPLIT)) chatPaint(); };
     ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat" || SPLIT) chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
@@ -493,7 +511,7 @@
   // Not signed in: a purple band on top of Bet and Chat, so new viewers see the one step that makes taps send.
   const signBand = (why) => live() || !TW.cid || TW.tok ? "" : `<div class="signband"><span class="tlogo" aria-hidden="true">🟣</span><span class="sbt"><b>Sign in with Twitch</b><small>${esc(why)} Takes 10 seconds.</small></span><button class="tw" data-act="in">Sign in</button></div>`;
   const chatHtml = () => signBand("Chat with SBSN right from here.") + startBand() + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
-    <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
+    <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
 
   // ---------- ❓ help + Twitch sign-in ----------
   const GUIDE = new URL("guide/", location.href).href;
@@ -976,7 +994,7 @@
     const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on); sphApply();
     const b = $("splitbtn"); b.setAttribute("aria-pressed", SPLIT); b.classList.toggle("on", SPLIT);
     const i = $("sayin2"); if (i) i.placeholder = live() ? "Say something" : "Type, then Copy (sign in to send)";
-    const sb = sp.querySelector("button"); if (sb) sb.textContent = live() ? "Send" : "Copy";
+    const sb = sp.querySelector("button[type=submit]"); if (sb) sb.textContent = live() ? "Send" : "Copy";
     if (on) { chatPaint(); const l = $("chlog2"); l.scrollTop = l.scrollHeight; }
   }
   function go(tab) { TAB = tab; LS.set(K.tab, tab); paint(); $("main").scrollTop = 0; }
@@ -984,7 +1002,9 @@
     const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     if (e.target.closest('[data-act="folgo"]')) { TWX.ft = 0; clearTimeout(TWX.t); TWX.t = setTimeout(twxLoad, 30000); }
     const tc = e.target.closest('[data-act="twnclear"]'); if (tc) { e.preventDefault(); LS.set(K.twn, ""); livePaint(); return; }
-    const b = e.target.closest("button"); if (!b) return;
+    const b = e.target.closest("button"); if (!b || !b.closest(".emopop,.emo")) emoClose(); if (!b) return;
+    if (b.dataset.emo) { const p = b.closest(".emopop"); if (p) emoInsert(p.dataset.for, b.dataset.emo, !!b.dataset.word); return; }
+    if (b.dataset.act === "emo") { const open = b.getAttribute("aria-expanded") === "true"; emoClose(); if (!open) { b.insertAdjacentHTML("beforebegin", emoPop(b.dataset.for)); b.setAttribute("aria-expanded", "true"); } return; }
     if (b.dataset.tab) { go(b.dataset.tab); return; }
     if (b.dataset.pick && b.classList.contains("pk") && QUICK && !b.disabled) { quickBet(b.dataset.pick, b.dataset.pn); return; }
     if (b.dataset.pick) {
@@ -1053,7 +1073,7 @@
       if (SLIP.amt === was || !SLIP.amt) { SLIP.amt = String(n); LS.set(K.amt, SLIP.amt); }
       slipPaint(); }
   }
-  function onSubmit(e) {
+  function onSubmit(e) { emoClose();
     if (e.target.id !== "sayf" && e.target.id !== "sayf2") return; e.preventDefault();
     const i = $(e.target.id === "sayf" ? "sayin" : "sayin2"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return;
     send(v, true).then((ok) => { if (ok) i.value = ""; });
