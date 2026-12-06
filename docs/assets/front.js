@@ -81,7 +81,9 @@
     }).catch(function () {});
 
     get('club-kit/').then(function (r) { return r.text(); }).then(function (h) {
-      var m = /Download v(\d+\.\d+\.\d+)/.exec(h), v = document.getElementById('kit-ver'); if (m && v) v.textContent = 'Version ' + m[1] + ', free';
+      var best = '', v = document.getElementById('kit-ver'), re = /Download v(\d+)\.(\d+)\.(\d+)/g, m;
+      while ((m = re.exec(h))) { var x = [m[1], m[2], m[3]].map(Number), b = best ? best.split('.').map(Number) : [0, 0, 0]; if (x[0] > b[0] || (x[0] === b[0] && (x[1] > b[1] || (x[1] === b[1] && x[2] > b[2])))) best = x.join('.'); }
+      if (best && v) v.textContent = 'Version ' + best + ', free';
     }).catch(function () {});
   }
 

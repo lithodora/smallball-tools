@@ -220,3 +220,7 @@ kbd,code{font:700 .93em/1 var(--cond);letter-spacing:.02em;background:var(--deep
 .dir ul{list-style:none;margin:0;padding:0}
 .dir a{display:block;padding:8px 0;text-decoration:none;color:var(--dim);border-bottom:1px solid var(--line)}
 .dir a:hover{color:var(--chalk)}
+.alt-path{margin-top:clamp(24px,3vw,36px);padding:clamp(16px,2vw,24px);border-radius:10px;background:var(--navy2)}
+.alt-path>h2{font-size:clamp(22px,2.2vw,28px);margin-bottom:4px}
+.alt-path .steps>li::before{width:44px;height:44px;font-size:26px}
+.alt-path .steps>li{grid-template-columns:52px minmax(0,1fr);padding-block:16px}
