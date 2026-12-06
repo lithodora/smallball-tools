@@ -9,7 +9,7 @@ html.t-park{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#a
 html.t-park body{background:#0e1b33;background-image:none;font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px}
 html.t-park .bb,html.t-park h1,html.t-park .sec h2,html.t-park .rules summary h2{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;letter-spacing:.005em;text-shadow:none}
 /* the header: like a guide page, a plain title with the SBTC green rule under it */
-html.t-park header{max-width:1120px;margin:14px auto 10px;padding:6px max(5vw,18px) 18px;border:0;border-radius:0;background:none;box-shadow:none;border-bottom:6px solid #4ea66f}
+html.t-park header{width:calc(100% - 2*max(5vw,18px));max-width:1000px;margin:14px auto 10px;padding:6px 0 18px;border:0;border-radius:0;background:none;box-shadow:none;border-bottom:6px solid #4ea66f}
 html.t-park header::before,html.t-park header::after{display:none}
 html.t-park h1{font-size:clamp(30px,4vw,52px);line-height:1.04}
 html.t-park h1 small{font:700 13px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.06em;color:#aab5cd;text-transform:none}
