@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏪 **Moving to the Chrome Web Store:** the download version now shows a slim "Add to Chrome" pill at the bottom of the page until you move (✕ hides it for 12 hours), and the invite card comes back after a day instead of three. (Club Kit 1.119.1)
+
 ## December 5, 2026 · Club Kit 1.119.0
 
 - 🏪 **The Club Kit is in the Chrome Web Store** ([Add to Chrome](https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee)). Same kit, installed and kept up to date by Chrome: no Developer mode, nothing to unzip. If you use the download version, it invites you over now and then; once the store version is added, the old copy hands over your logos, clubs and notes and offers to remove itself, so nothing shows up twice. Works in Chrome, Edge, Brave and Opera. (Club Kit 1.119.0)
