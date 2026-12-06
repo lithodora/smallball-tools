@@ -140,6 +140,37 @@
   .signband .tw { flex: none; min-height: 46px; font-size: 17px; padding: 6px 16px; color: #fff; }
   .tw { background: #9146ff; border-color: #9146ff; font-size: 18px; min-height: 50px; padding: 8px 16px; }
 
+  /* 📺 live: score strip, game view, bet line cards */
+  nav { overflow-x: auto; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
+  nav button { flex: 1 0 auto; }
+  .strip { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 0; padding: 7px 12px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: #000; font: 500 16px/1.1 Oswald, sans-serif; text-align: left; }
+  .strip .tm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; max-width: 30%; color: var(--mut); }
+  .strip b { font: 400 24px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); }
+  .strip .dash { color: var(--mut); }
+  .strip .inn { margin-left: auto; flex: none; font: 500 13px/1 Inter, sans-serif; color: var(--cream); background: var(--red); padding: 4px 8px; border-radius: 10px; }
+  .sb { background: #000; border-color: #333; }
+  .sbtt { font: 600 12px/1.2 Inter, sans-serif; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .sbr { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+  .sbr .tm { font: 500 22px/1.15 Oswald, sans-serif; overflow-wrap: anywhere; }
+  .sbr b { font: 400 46px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); }
+  .sbi { margin-top: 6px; font: 500 16px/1.2 Inter, sans-serif; color: var(--cream); }
+  .scroll { overflow-x: auto; }
+  table.ls, table.box { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+  table.ls td, table.ls th, table.box td, table.box th { padding: 5px 4px; text-align: center; border-top: 1px solid var(--line); }
+  table.ls th, table.box th { text-align: left; font-weight: 600; white-space: nowrap; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  table.ls .t { font-weight: 700; color: var(--amber); }
+  .lines h2 small { color: #9a9a9a; }
+  .line { border-top: 1px solid #2a2a2a; padding: 10px 0 4px; }
+  .line:first-of-type { border-top: 0; }
+  .line.lk { opacity: .55; }
+  .lt { font: 500 17px/1.2 Oswald, sans-serif; margin-bottom: 6px; } .lt small { display: block; font: 400 12.5px/1.3 Inter, sans-serif; color: #a8a8a8; margin-top: 2px; }
+  .pks { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+  .pk { display: flex; gap: 10px; align-items: center; text-align: left; background: #161616; border-color: #3a3a3a; min-height: 54px; }
+  .pk .num { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--amber); color: #111; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; }
+  .pk .pn { font-size: 16px; overflow-wrap: anywhere; } .pk .pn small { display: block; font: 400 12px/1.2 Inter, sans-serif; color: var(--green); margin-top: 2px; }
+  .pk.on { background: var(--amber); color: #111; border-color: var(--amber); } .pk.on .num { background: #111; color: var(--amber); } .pk.on .pn small { color: #3a2c00; }
+  .pk:disabled { cursor: default; }
+
   /* ⛰️ Hill + 🏆 SBTC tabs */
   h2 small { font: 500 13px/1 Inter, sans-serif; color: var(--mut); letter-spacing: 0; margin-left: 6px; }
   h3 { font: 500 16px/1.2 Oswald, sans-serif; margin: 12px 0 4px; color: var(--mut); }
@@ -195,6 +226,7 @@
     <div id="app">
       <div class="bar"><span class="net">SBSN</span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
+      <div id="strip"></div>
       <main id="main"></main>
       <div id="toast" role="status" aria-live="polite"></div>
       <div id="tour" hidden></div>
@@ -304,7 +336,7 @@
     const other = SLIP.pick && !/^[1-7]$/.test(SLIP.pick) ? SLIP.pick : "";
     const amts = Object.keys(PRE_N).map((k) => `<button class="pre" data-amt="${PRE[k]}" data-pk="${k}"><small>${PRE_N[k]}</small>${PRE[k]}</button>`).join("") + `<button class="pre" data-amt="half"><small>Half</small>½</button>`;
     const edit = SLIP.edit ? `<div class="pedit">${Object.keys(PRE_N).map((k) => `<label>${PRE_N[k]}<input data-pre="${k}" inputmode="numeric" maxlength="6" value="${PRE[k]}"></label>`).join("")}<button data-act="predone">Done</button></div>` : "";
-    return signBand("Your bets go straight into chat with one tap.") + `<section class="slip"><h2>🎰 Bet your Dingers</h2>
+    return signBand("Your bets go straight into chat with one tap.") + `<div id="livecards">${liveCards()}</div><section class="slip"><h2>🎰 Bet your Dingers</h2>
       <div class="step">1 · Your pick: the number beside it on the stream</div>
       <div class="chips">${picks}<input id="pickx" class="${other ? "on" : ""}" inputmode="numeric" maxlength="3" placeholder="11…" aria-label="Another pick number" value="${esc(other)}"></div>
       <div class="step">2 · How many Dingers <button class="lnk" data-act="preedit">${SLIP.edit ? "" : "✏️ Change presets"}</button></div>
@@ -372,6 +404,65 @@
         <p class="hint"><b>Computer:</b> tap 📌 at the top. It pops out into a small window that floats over twitch.tv${"documentPictureInPicture" in window ? "" : " (in Chrome or Edge it stays on top; in Firefox it's a small separate window)"}.<br><b>Phone:</b> add this page to your Home Screen (Share → Add to Home Screen).</p></section>
       <p class="note">Dingers are SBSN play money: free, for fun, never bought or cashed out. Your Twitch sign-in stays in this browser only; signing out cancels it.</p>`;
   }
+
+  // ---------- 📺 the live feed: what On Air is showing right now (score, box score, open Dinger lines) ----------
+  // On Air sends it to the SBSN live relay only while Slip has its 📱 Live companion feed switched on. When there's
+  // nothing (relay not set up, feed off, off the air) the companion simply works as before.
+  const RELAY = "https://sbsn-live.bamafan425.workers.dev/state";
+  const LIVE = { s: null, at: 0, ok: false, fails: 0, t: 0 };
+  const liveOn = () => !!(LIVE.s && LIVE.s.live && LIVE.s.at && Date.now() - LIVE.s.at < 120000);
+  async function liveLoad() {
+    clearTimeout(LIVE.t);
+    try {
+      const r = await fetch(RELAY + "?t=" + Math.floor(Date.now() / 2000), { cache: "no-store", credentials: "omit" });
+      if (!r.ok) throw 0; const j = await r.json(); LIVE.fails = 0;
+      const was = JSON.stringify(LIVE.s); LIVE.s = j && typeof j === "object" ? j : null; LIVE.at = Date.now();
+      if (JSON.stringify(LIVE.s) !== was) livePaint();
+    } catch (_) { LIVE.fails++; }
+    const wait = document.hidden ? 30000 : LIVE.fails ? Math.min(120000, 10000 * LIVE.fails) : liveOn() ? 3000 : 15000;
+    LIVE.t = setTimeout(liveLoad, wait);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) liveLoad(); });
+  const ord = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+  function stripHtml() {
+    const g = liveOn() && LIVE.s.game; if (!g) return "";
+    const inn = g.over ? "Final" : g.inning ? (g.top ? "▲ " : "▼ ") + ord(g.inning) : esc(g.inn || "");
+    return `<button class="strip" data-go="game" aria-label="Score: open the game view"><span class="tm">${esc(g.away)}</span><b>${esc(g.a ? g.a.r : g.sa)}</b><span class="dash">–</span><b>${esc(g.h ? g.h.r : g.sh)}</b><span class="tm">${esc(g.home)}</span><span class="inn">${inn}${!g.over && g.inning ? " · " + (g.outs || 0) + " out" : ""}</span></button>`;
+  }
+  function liveCards() {
+    const B = liveOn() && LIVE.s.bets; if (!B || !B.on || !(B.lines || []).length) return "";
+    const card = (L) => {
+      const locked = L.st !== "open", pot = L.pot || 0;
+      const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""}" data-pick="${x.p}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${esc(x.odds || share || "")}</small></span></button>`; };
+      const when = locked ? "🔒 Locked · waiting on the result" : L.lock ? `Open · locks in <span data-lock="${L.lock}">${esc(left(L.lock))}</span>` : L.inn ? `Open · locks when the ${ord(L.inn)} starts` : "Open";
+      return `<div class="line ${locked ? "lk" : ""}"><div class="lt">${esc(L.title || "Dinger line")}<small>${when}${pot ? " · " + pot.toLocaleString() + " Dingers bet" : ""}</small></div><div class="pks">${(L.picks || []).map(pk).join("")}</div></div>`;
+    };
+    const open = B.lines.filter((L) => L.st === "open"), lk = B.lines.filter((L) => L.st !== "open");
+    return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2><p class="hint">Tap your pick, then pick an amount below.</p>${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>`;
+  }
+  function gameHtml() {
+    if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>`;
+    const S = LIVE.s, g = S.game;
+    const cardNote = S.card === "brb" ? "☕ Be right back" : S.card === "soon" ? "⏳ Starting soon" : S.card === "recap" ? "🎬 Recap on the air" : "";
+    if (!g) return `<section><h2>📺 ${esc(S.title || "SBSN")}</h2><div class="empty">${cardNote || "Between games. The next one is coming up."}</div></section>${topHtml()}`;
+    const n = Math.max(9, (g.a && g.a.line.length) || 0, (g.h && g.h.line.length) || 0), cols = Array.from({ length: n }, (_, i) => i + 1);
+    const row = (nm, x) => `<tr><th>${esc(nm)}</th>${cols.map((i) => `<td>${x && x.line[i - 1] != null ? x.line[i - 1] : ""}</td>`).join("")}<td class="t">${x ? x.r : ""}</td><td class="t">${x ? x.h : ""}</td><td class="t">${x ? x.e : ""}</td></tr>`;
+    const bat = (nm, x) => x && (x.p || []).length ? `<h3>${esc(nm)}</h3><table class="box"><tr><th></th><th>AB</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr>${x.p.map((p) => `<tr><th>${esc(p.n)}</th><td>${p.ab}</td><td>${p.h}</td><td>${p.hr}</td><td>${p.rbi}</td><td>${p.bb}</td><td>${p.k}</td></tr>`).join("")}</table>` : "";
+    const inn = g.over ? "Final" : g.inning ? (g.top ? "Top " : "Bottom ") + ord(g.inning) : esc(g.inn || "");
+    return `<section class="sb"><div class="sbtt">${esc(g.tag || S.title || "SBSN")}${cardNote ? " · " + cardNote : ""}</div>
+        <div class="sbr"><span class="tm">${esc(g.away)}</span><b>${esc(g.a ? g.a.r : g.sa)}</b></div><div class="sbr"><span class="tm">${esc(g.home)}</span><b>${esc(g.h ? g.h.r : g.sh)}</b></div>
+        <div class="sbi">${inn}${!g.over && g.inning ? ` · ${"●".repeat(Math.min(3, g.outs || 0))}${"○".repeat(Math.max(0, 3 - (g.outs || 0)))} ${g.outs || 0} out` : ""}</div></section>
+      ${g.a || g.h ? `<section><h2>Line score</h2><div class="scroll"><table class="ls"><tr><th></th>${cols.map((i) => `<td>${i}</td>`).join("")}<td class="t">R</td><td class="t">H</td><td class="t">E</td></tr>${row(g.away, g.a)}${row(g.home, g.h)}</table></div></section>` : ""}
+      ${liveCards()}
+      ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${topHtml()}`;
+  }
+  function topHtml() { const t = liveOn() && LIVE.s.bets && LIVE.s.bets.top; return t && t.length ? `<section><h2>🏆 Dinger leaders</h2><ul class="lb">${t.map((x, i) => `<li><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul></section>` : ""; }
+  function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
+    const st = $("strip"); if (st) st.innerHTML = stripHtml();
+    if (TAB === "game") { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
+    else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); }
+  }
+  setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
 
   // ---------- ⛰️ Hold the Hill + 🏆 SBTC: the same files the website already publishes ----------
   const SITE = new URL("../", location.href).href;   // smallball.club/ or slipnsliders.github.io/smallball-tools/
@@ -488,11 +579,12 @@
   }
 
   // ---------- paint + taps ----------
-  const TABS = [["bet", "🎰 Bet"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 SBTC"], ["help", "❓"]];
+  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 SBTC"], ["help", "❓"]];
   let TAB = LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB)) TAB = "bet";
   function paint() {
     $("tabs").innerHTML = TABS.map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
+    $("main").innerHTML = TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
+    $("strip").innerHTML = stripHtml();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
     $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
     $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
@@ -500,12 +592,18 @@
     if (TAB === "chat") { const l = $("chlog"); if (l) l.scrollTop = l.scrollHeight; }
     who();
   }
-  function go(tab) { TAB = tab; LS.set(K.tab, tab); paint(); }
+  function go(tab) { TAB = tab; LS.set(K.tab, tab); paint(); $("main").scrollTop = 0; }
   function onClick(e) {
     const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     const b = e.target.closest("button"); if (!b) return;
     if (b.dataset.tab) { go(b.dataset.tab); return; }
-    if (b.dataset.pick) { SLIP.pick = SLIP.pick === b.dataset.pick ? "" : b.dataset.pick; const px = $("pickx"); if (px) px.value = ""; slipPaint(); return; }
+    if (b.dataset.pick) {
+      SLIP.pick = SLIP.pick === b.dataset.pick ? "" : b.dataset.pick;
+      if (b.classList.contains("pk") && TAB !== "bet") { go("bet"); }
+      const px = $("pickx"); if (px) px.value = /^[1-7]$/.test(SLIP.pick) ? "" : SLIP.pick;
+      slipPaint(); APP.querySelectorAll(".pk").forEach((x) => x.classList.toggle("on", x.dataset.pick === SLIP.pick));
+      if (b.classList.contains("pk") && SLIP.pick) { const g = $("go"); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      return; }
     if (b.dataset.amt) { SLIP.amt = b.dataset.amt; LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (b.dataset.step) {   // − / +: steps of 5 (1 under 10), from the amount showing
       const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0, d = Number(b.dataset.step), st = cur + d < 10 || (cur <= 10 && d < 0) ? 1 : 5;
@@ -553,6 +651,7 @@
   document.getElementById("stage").addEventListener("click", onClick); document.getElementById("popped").addEventListener("click", onClick);
 
   setInterval(() => { if (!document.hidden && (TAB === "hill" || TAB === "tour")) load(TAB, false); }, 30000);
+  liveLoad();
   streamSet(!MINI && LS.get(K.stream, "") !== "off");
   paint(); chatOpen();
   if (!LS.get(K.tour, "")) tourShow(0);
