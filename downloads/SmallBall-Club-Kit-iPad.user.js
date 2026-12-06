@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.123.0
+// @version      1.123.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.0";   // filled in by the build
+  const KIT_VERSION = "1.123.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -169,7 +169,7 @@ const SBX_TABLET = true;
     ["dlgclub", "🧢 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
-    ["plscout", "🔭 PL Scout on the Games page: under the ProLeague button, every fixture of the club you're playing as, with each opponent's stars, ProLeague record and form; open one for a scouting report (park, record, last 10, lineup and pitcher)"],
+    ["plscout", "🔭 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔭 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["nohit", "🚫 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
@@ -1932,31 +1932,39 @@ const SBX_TABLET = true;
       #sbx-plstat .pe { font-size: 13px; opacity: .7; }
       html:not(.sbx-m) #sbx-plstat { max-width: 760px; }
       #sbx-plscout { container: plscout / inline-size; margin: 18px 0 22px; }
-      #sbx-plscout .scg-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 10px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px 20px; margin-bottom: 10px; }
       #sbx-plscout h2 { margin: 2px 0 0; font: 400 30px/1 Impact, Anton, Haettenschweiler, "Arial Narrow Bold", sans-serif; letter-spacing: .01em; color: var(--ink, #e6e9ef); }
-      #sbx-plscout .scg-sum { display: flex; gap: 8px; flex-wrap: wrap; } #sbx-plscout .scg-sum span { display: flex; flex-direction: column; align-items: center; padding: 6px 14px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); min-width: 74px; }
-      #sbx-plscout .scg-sum b { font: 400 24px/1 Impact, Anton, sans-serif; color: var(--blue, #7cb2e6); } #sbx-plscout .scg-sum small { font-size: 10.5px; color: var(--muted, #9aa3b2); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-top: 2px; } #sbx-plscout .scg-sum .lv b { color: #ef4444; }
-      #sbx-plscout .scg-list { display: flex; flex-direction: column; gap: 8px; }
-      #sbx-plscout .scg-fx { display: grid; grid-template-columns: 62px minmax(0, 1fr) 92px 152px 96px; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35); cursor: pointer; transition: transform .12s, border-color .12s; }
-      #sbx-plscout .scg-fx:hover { transform: translateY(-1px); border-color: var(--blue, #7cb2e6); } #sbx-plscout .scg-fx.open { border-color: var(--gold, #f0a500); border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
-      #sbx-plscout .scg-fx.nx { box-shadow: 0 0 0 2px var(--gold, #f0a500), 0 2px 10px rgba(0,0,0,.35); }
-      #sbx-plscout .scg-rd { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 10px; background: var(--ground, rgba(0,0,0,.18)); } #sbx-plscout .scg-rd b { font: 400 22px/1 Impact, Anton, sans-serif; color: var(--ink, #e6e9ef); } #sbx-plscout .scg-rd small { font-size: 10.5px; font-weight: 700; color: var(--muted, #9aa3b2); white-space: nowrap; } #sbx-plscout .scg-rd small.h { color: var(--gold, #f0a500); }
-      #sbx-plscout .scg-opp { display: flex; align-items: center; gap: 10px; min-width: 0; } #sbx-plscout .scg-opp > span { display: flex; flex-direction: column; min-width: 0; } #sbx-plscout .scg-opp b { font: 400 19px/1.1 Impact, Anton, sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-plscout .scg-st { display: flex; align-items: center; gap: 8px; margin-top: 3px; min-width: 0; } #sbx-plscout .scg-st small { font-size: 12px; color: var(--muted, #9aa3b2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      #sbx-plscout .sc-logo { width: 34px; height: 34px; border-radius: 9px; object-fit: contain; flex: none; } #sbx-plscout .sc-logo.nl { display: inline-grid; place-items: center; font: 400 14px Impact, sans-serif; background: rgba(127,127,127,.22); }
-      #sbx-plscout .sbx-sc-stars { font-size: 13px; white-space: nowrap; } #sbx-plscout .sbx-sc-stars i { font-style: normal; } #sbx-plscout .sbx-sc-stars i.off { color: color-mix(in srgb, var(--ink, #e6e9ef) 18%, transparent); } #sbx-plscout .scg-rec { display: flex; flex-direction: column; } #sbx-plscout .scg-rec b { font-size: 15px; } #sbx-plscout .scg-rec small { font-size: 11.5px; color: var(--muted, #9aa3b2); }
-      #sbx-plscout .scg-form { display: inline-flex; gap: 2px; } #sbx-plscout .scg-form i, #sbx-plscout .scg-g i { font: 800 9.5px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 3px; color: #fff; background: #64748b; display: inline-block; } #sbx-plscout .scg-form i.W, #sbx-plscout .scg-g.W i { background: #15803d; } #sbx-plscout .scg-form i.L, #sbx-plscout .scg-g.L i { background: #b91c1c; }
-      #sbx-plscout .scg-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } #sbx-plscout .scg-r a, #sbx-plscout .scg-r > span { font-weight: 800; font-size: 13.5px; text-decoration: none; white-space: nowrap; } #sbx-plscout .scg-res.W { color: #4ade80; } #sbx-plscout .scg-res.L { color: #f87171; } #sbx-plscout .scg-res.T { color: var(--muted, #9aa3b2); }
-      #sbx-plscout .scg-next { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #e03131; color: #fff !important; font-size: 12px !important; } #sbx-plscout .scg-tbp { color: var(--muted, #9aa3b2); font-weight: 600 !important; } #sbx-plscout .scg-live { color: #f87171 !important; }
-      #sbx-plscout .scg-r .scg-chev { font-size: 11.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; }
-      #sbx-plscout .scg-more { margin-top: 10px; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--panel, #2e3644); color: var(--ink, #e6e9ef); font-weight: 700; cursor: pointer; }
-      #sbx-plscout .scg-rep { margin: -9px 0 4px; padding: 16px 16px 12px; border-radius: 0 0 16px 16px; background: var(--ground, #232a36); border: 1px solid var(--gold, #f0a500); border-top: 0; }
-      #sbx-plscout .scg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; } #sbx-plscout .scg-head h3 { margin: 0 0 4px; font: 400 26px/1 Impact, Anton, sans-serif; } #sbx-plscout .scg-meta { display: block; font-size: 12.5px; color: var(--muted, #9aa3b2); margin-top: 4px; } #sbx-plscout .scg-tp { font-weight: 700; font-size: 13px; white-space: nowrap; }
-      #sbx-plscout .scg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-bottom: 12px; } #sbx-plscout .scg-fact { padding: 10px 12px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); } #sbx-plscout .scg-fact b { display: block; font: 400 18px/1.15 Impact, Anton, sans-serif; margin-top: 4px; } #sbx-plscout .scg-fact small { display: block; font-size: 12px; color: var(--muted, #9aa3b2); margin-top: 2px; }
-      #sbx-plscout .scg-lab { margin: 12px 0 6px; } #sbx-plscout .scg-trend { display: flex; flex-wrap: wrap; gap: 6px; } #sbx-plscout .scg-trend span { display: flex; align-items: baseline; gap: 5px; padding: 6px 10px; border-radius: 10px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); } #sbx-plscout .scg-trend b { font: 400 18px/1 Impact, Anton, sans-serif; } #sbx-plscout .scg-trend small { font-size: 11px; color: var(--muted, #9aa3b2); }
-      #sbx-plscout .scg-l10 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; } #sbx-plscout .scg-g { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 8px; text-decoration: none; color: inherit; font-size: 13px; } #sbx-plscout .scg-g:hover { background: var(--panel, #2e3644); } #sbx-plscout .scg-g span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-plscout .scg-g small { color: var(--muted, #9aa3b2); font-size: 11px; }
-      #sbx-plscout .scg-lu { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; } #sbx-plscout .scg-man { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 4px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); } #sbx-plscout .scg-man.p { border-color: var(--gold, #f0a500); }
-      #sbx-plscout .scg-man .pl-spr { width: 44px; height: 44px; flex: none; } #sbx-plscout .scg-man b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; } #sbx-plscout .scg-man small { display: block; font-size: 11.5px; color: var(--muted, #9aa3b2); } #sbx-plscout .scg-man small.ln { color: var(--ink, #e6e9ef); opacity: .85; }
-      #sbx-plscout .scg-note, #sbx-plscout .scg-wait { font-size: 12px; color: var(--muted, #9aa3b2); margin-top: 8px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-sum { display: flex; gap: 8px; flex-wrap: wrap; } :is(#sbx-plscout, #sbx-fxrep) .scg-sum span { display: flex; flex-direction: column; align-items: center; padding: 6px 14px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); min-width: 74px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-sum b { font: 400 24px/1 Impact, Anton, sans-serif; color: var(--blue, #7cb2e6); } :is(#sbx-plscout, #sbx-fxrep) .scg-sum small { font-size: 10.5px; color: var(--muted, #9aa3b2); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; margin-top: 2px; } :is(#sbx-plscout, #sbx-fxrep) .scg-sum .lv b { color: #ef4444; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-list { display: flex; flex-direction: column; gap: 8px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-fx { display: grid; grid-template-columns: 62px minmax(0, 1fr) 92px 152px 96px; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 16px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 2px 10px rgba(0,0,0,.35); cursor: pointer; transition: transform .12s, border-color .12s; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-fx:hover { transform: translateY(-1px); border-color: var(--blue, #7cb2e6); } :is(#sbx-plscout, #sbx-fxrep) .scg-fx.open { border-color: var(--gold, #f0a500); border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-fx.nx { box-shadow: 0 0 0 2px var(--gold, #f0a500), 0 2px 10px rgba(0,0,0,.35); }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-rd { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; border-radius: 10px; background: var(--ground, rgba(0,0,0,.18)); } :is(#sbx-plscout, #sbx-fxrep) .scg-rd b { font: 400 22px/1 Impact, Anton, sans-serif; color: var(--ink, #e6e9ef); } :is(#sbx-plscout, #sbx-fxrep) .scg-rd small { font-size: 10.5px; font-weight: 700; color: var(--muted, #9aa3b2); white-space: nowrap; } :is(#sbx-plscout, #sbx-fxrep) .scg-rd small.h { color: var(--gold, #f0a500); }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-opp { display: flex; align-items: center; gap: 10px; min-width: 0; } :is(#sbx-plscout, #sbx-fxrep) .scg-opp > span { display: flex; flex-direction: column; min-width: 0; } :is(#sbx-plscout, #sbx-fxrep) .scg-opp b { font: 400 19px/1.1 Impact, Anton, sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } :is(#sbx-plscout, #sbx-fxrep) .scg-st { display: flex; align-items: center; gap: 8px; margin-top: 3px; min-width: 0; } :is(#sbx-plscout, #sbx-fxrep) .scg-st small { font-size: 12px; color: var(--muted, #9aa3b2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      :is(#sbx-plscout, #sbx-fxrep) .sc-logo { width: 34px; height: 34px; border-radius: 9px; object-fit: contain; flex: none; } :is(#sbx-plscout, #sbx-fxrep) .sc-logo.nl { display: inline-grid; place-items: center; font: 400 14px Impact, sans-serif; background: rgba(127,127,127,.22); }
+      :is(#sbx-plscout, #sbx-fxrep) .sbx-sc-stars { font-size: 13px; white-space: nowrap; } :is(#sbx-plscout, #sbx-fxrep) .sbx-sc-stars i { font-style: normal; } :is(#sbx-plscout, #sbx-fxrep) .sbx-sc-stars i.off { color: color-mix(in srgb, var(--ink, #e6e9ef) 18%, transparent); } :is(#sbx-plscout, #sbx-fxrep) .scg-rec { display: flex; flex-direction: column; } :is(#sbx-plscout, #sbx-fxrep) .scg-rec b { font-size: 15px; } :is(#sbx-plscout, #sbx-fxrep) .scg-rec small { font-size: 11.5px; color: var(--muted, #9aa3b2); }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-form { display: inline-flex; gap: 2px; } :is(#sbx-plscout, #sbx-fxrep) .scg-form i, :is(#sbx-plscout, #sbx-fxrep) .scg-g i { font: 800 9.5px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 3px; color: #fff; background: #64748b; display: inline-block; } :is(#sbx-plscout, #sbx-fxrep) .scg-form i.W, :is(#sbx-plscout, #sbx-fxrep) .scg-g.W i { background: #15803d; } :is(#sbx-plscout, #sbx-fxrep) .scg-form i.L, :is(#sbx-plscout, #sbx-fxrep) .scg-g.L i { background: #b91c1c; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; } :is(#sbx-plscout, #sbx-fxrep) .scg-r a, :is(#sbx-plscout, #sbx-fxrep) .scg-r > span { font-weight: 800; font-size: 13.5px; text-decoration: none; white-space: nowrap; } :is(#sbx-plscout, #sbx-fxrep) .scg-res.W { color: #4ade80; } :is(#sbx-plscout, #sbx-fxrep) .scg-res.L { color: #f87171; } :is(#sbx-plscout, #sbx-fxrep) .scg-res.T { color: var(--muted, #9aa3b2); }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-next { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #e03131; color: #fff !important; font-size: 12px !important; } :is(#sbx-plscout, #sbx-fxrep) .scg-tbp { color: var(--muted, #9aa3b2); font-weight: 600 !important; } :is(#sbx-plscout, #sbx-fxrep) .scg-live { color: #f87171 !important; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-r .scg-chev { font-size: 11.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-more { margin-top: 10px; padding: 7px 16px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.2)); background: var(--panel, #2e3644); color: var(--ink, #e6e9ef); font-weight: 700; cursor: pointer; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-rep { margin: -9px 0 4px; padding: 16px 16px 12px; border-radius: 0 0 16px 16px; background: var(--ground, #232a36); border: 1px solid var(--gold, #f0a500); border-top: 0; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 12px; } :is(#sbx-plscout, #sbx-fxrep) .scg-head h3 { margin: 0 0 4px; font: 400 26px/1 Impact, Anton, sans-serif; } :is(#sbx-plscout, #sbx-fxrep) .scg-meta { display: block; font-size: 12.5px; color: var(--muted, #9aa3b2); margin-top: 4px; } :is(#sbx-plscout, #sbx-fxrep) .scg-tp { font-weight: 700; font-size: 13px; white-space: nowrap; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-bottom: 12px; } :is(#sbx-plscout, #sbx-fxrep) .scg-fact { padding: 10px 12px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); } :is(#sbx-plscout, #sbx-fxrep) .scg-fact b { display: block; font: 400 18px/1.15 Impact, Anton, sans-serif; margin-top: 4px; } :is(#sbx-plscout, #sbx-fxrep) .scg-fact small { display: block; font-size: 12px; color: var(--muted, #9aa3b2); margin-top: 2px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-lab { margin: 12px 0 6px; } :is(#sbx-plscout, #sbx-fxrep) .scg-trend { display: flex; flex-wrap: wrap; gap: 6px; } :is(#sbx-plscout, #sbx-fxrep) .scg-trend span { display: flex; align-items: baseline; gap: 5px; padding: 6px 10px; border-radius: 10px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); } :is(#sbx-plscout, #sbx-fxrep) .scg-trend b { font: 400 18px/1 Impact, Anton, sans-serif; } :is(#sbx-plscout, #sbx-fxrep) .scg-trend small { font-size: 11px; color: var(--muted, #9aa3b2); }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-l10 { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 4px 10px; } :is(#sbx-plscout, #sbx-fxrep) .scg-g { display: flex; align-items: center; gap: 7px; padding: 4px 8px; border-radius: 8px; text-decoration: none; color: inherit; font-size: 13px; } :is(#sbx-plscout, #sbx-fxrep) .scg-g:hover { background: var(--panel, #2e3644); } :is(#sbx-plscout, #sbx-fxrep) .scg-g span { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } :is(#sbx-plscout, #sbx-fxrep) .scg-g small { color: var(--muted, #9aa3b2); font-size: 11px; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-lu { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px; } :is(#sbx-plscout, #sbx-fxrep) .scg-man { display: flex; align-items: center; gap: 8px; padding: 6px 10px 6px 4px; border-radius: 12px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.14)); } :is(#sbx-plscout, #sbx-fxrep) .scg-man.p { border-color: var(--gold, #f0a500); }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-man .pl-spr { width: 44px; height: 44px; flex: none; } :is(#sbx-plscout, #sbx-fxrep) .scg-man b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; } :is(#sbx-plscout, #sbx-fxrep) .scg-man small { display: block; font-size: 11.5px; color: var(--muted, #9aa3b2); } :is(#sbx-plscout, #sbx-fxrep) .scg-man small.ln { color: var(--ink, #e6e9ef); opacity: .85; }
+      :is(#sbx-plscout, #sbx-fxrep) .scg-note, :is(#sbx-plscout, #sbx-fxrep) .scg-wait { font-size: 12px; color: var(--muted, #9aa3b2); margin-top: 8px; }
+      #sbx-plscout .scg-top { margin-bottom: 0; }
+      main .gp-fix .sbx-fxs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 3px; font-size: 11.5px; color: var(--muted, #9aa3b2); font-weight: 600; }
+      main .gp-fix .sbx-fxs .sbx-sc-stars { font-size: 11px; } main .gp-fix .sbx-fxs .sbx-sc-stars i { font-style: normal; } main .gp-fix .sbx-fxs .sbx-sc-stars i.off { color: color-mix(in srgb, var(--ink, #e6e9ef) 18%, transparent); }
+      main .gp-fix .sbx-fxs .scg-form { display: inline-flex; gap: 2px; } main .gp-fix .sbx-fxs .scg-form i { font: 800 9.5px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 3px; color: #fff; background: #64748b; display: inline-block; } main .gp-fix .sbx-fxs .scg-form i.W { background: #15803d; } main .gp-fix .sbx-fxs .scg-form i.L { background: #b91c1c; }
+      main .gp-fix button.sbx-fxsc { margin-left: 6px; white-space: nowrap; } main .gp-fix tr.sbx-fxopen > td { border-bottom-color: transparent !important; } main .gp-fix tr.sbx-fxopen button.sbx-fxsc { outline: 2px solid var(--gold, #f0a500); }
+      main .gp-fix tr.sbx-fxnx [data-play] { box-shadow: 0 0 0 2px var(--gold, #f0a500); }
+      #sbx-fxrep { padding: 4px 6px 14px !important; white-space: normal !important; text-align: left !important; } #sbx-fxrep .scg-rep { margin: 0; border-top: 1px solid var(--gold, #f0a500); border-radius: 14px; }
+      html.sbx-m main .gp-fix .sbx-fxs .scg-form, html.sbx-m main .gp-fix .sbx-fxs .sbx-sc-stars { display: none; }
       @container plscout (max-width: 640px) { #sbx-plscout .scg-fx { grid-template-columns: 54px minmax(0, 1fr) auto; } #sbx-plscout .scg-rec, #sbx-plscout .scg-form { display: none; } }
       #sbx-lc .sc-tab tr.sc-row { cursor: pointer; } #sbx-lc .sc-tab tr.sc-row:hover td { background: rgba(127,127,127,.12); } #sbx-lc .sc-tab tr.nx td { box-shadow: inset 0 1px 0 rgba(250,204,21,.6), inset 0 -1px 0 rgba(250,204,21,.6); }
       #sbx-lc .sc-tab td { vertical-align: middle; } #sbx-lc .sc-o { display: flex; align-items: center; gap: 8px; min-width: 0; } #sbx-lc .sc-o b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-o small { opacity: .7; white-space: nowrap; }
@@ -2650,6 +2658,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.1", d: "Dec 6", items: ["🔭 <b>PL Scout now sits right where you press Play:</b> in SmallBall's own ProLeague fixtures list on the Games page. Under each opponent's name you see their ★ stars, ProLeague record and rank, and last-10 form; a 🔭 Scout button next to Play opens the full report (ballpark, this season, last season, you vs them, stat trends, last 10 games, lineup and pitcher) right under that fixture. The next fixture you can start has its Play button ringed in gold. No more scrolling back and forth."], mob: ["🔭 PL Scout is now inside the ProLeague fixtures list, right where you tap Play: each opponent's record and rank under their name, and a 🔭 Scout button next to Play for the full report."] },
     { v: "1.123.0", d: "Dec 6", items: ["📈📉 <b>Gains Factory and Loss Factory, cleaned up</b> (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, vs expected as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. Fixes: the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP counted), the leak per day no longer guesses a week from a few minutes of 'This session', no more \u201c−0\u201d, and the boards stop redrawing every time a man walks to a station."] },
     { v: "1.122.1", d: "Dec 6", items: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓). Hover a tag to see if the member is Club Kit Verified."], mob: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓)."] },
     { v: "1.122.0", d: "Dec 6", items: ["📺 <b>SBSN live alert, right when the show starts:</b> when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu and one pop-up with a link to the channel, within about two minutes. Once per show, and it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live."] },
@@ -10266,26 +10275,33 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div class="gp-label scg-lab">🧢 Lineup in batting order' + (pit ? " · pitcher in gold" : "") + "</div>" + '<div class="scg-lu">' + order.map((x, i) => man(x, i + 1)).join("") + (pit && !order.includes(pit) ? man(pit, 0) : "") + "</div>" +
       '<div class="scg-note">Player numbers are career totals, as SmallBall shows them.</div></div>';
   }
+  // 🔭 PL Scout lives in SmallBall's own ProLeague fixtures table, where the Play buttons are: each fixture shows the
+  // opponent's stars, ProLeague record and last-10 form under their name, and a 🔭 Scout button next to Play opens the
+  // full report right under that row. A small summary card sits just above the table. Only adds to the table; the
+  // Play buttons stay SmallBall's own.
+  function scUnfix() {
+    document.querySelectorAll("main .gp-fix .sbx-fxs, main .gp-fix .sbx-fxsc, main .gp-fix tr.sbx-fxrep").forEach((e) => e.remove());
+    document.querySelectorAll("main .gp-fix tr.sbx-fxopen, main .gp-fix tr.sbx-fxnx").forEach((e) => e.classList.remove("sbx-fxopen", "sbx-fxnx"));
+  }
   function mountScoutGames() {
-    const acts = document.querySelector("main .gp-acts"), who = document.getElementById("who-team");
+    const acts = document.querySelector("main .gp-acts"), who = document.getElementById("who-team"), fxc = document.querySelector("main .gp-fix");
     let el = document.getElementById("sbx-plscout");
-    if (!on("plscout") || !/^#\/games\b/.test(location.hash) || !acts || !who || !acts.querySelector(".gp-act.pro")) { el?.remove(); return; }
+    if (!on("plscout") || !/^#\/games\b/.test(location.hash) || !acts || !who || !fxc || !acts.querySelector(".gp-act.pro")) { el?.remove(); if (fxc) scUnfix(); return; }
     const me = String(who.value || "");
-    if (!me) { el?.remove(); return; }
-    if (!el) {
-      el = document.createElement("section"); el.id = "sbx-plscout";
-      el.addEventListener("click", (e) => {
-        const row = !e.target.closest("a") && e.target.closest("[data-scx]");
-        if (row) { e.preventDefault(); SCO.open = SCO.open === row.dataset.scx ? "" : row.dataset.scx; mountScoutGames(); return; }
-        const b = e.target.closest("[data-scall]"); if (b) { SCO.all = !SCO.all; mountScoutGames(); }
+    if (!me) { el?.remove(); scUnfix(); return; }
+    if (!el) { el = document.createElement("section"); el.id = "sbx-plscout"; }
+    if (el.nextElementSibling !== fxc) fxc.before(el);
+    if (!fxc.dataset.sbxsc) {
+      fxc.dataset.sbxsc = "1";
+      fxc.addEventListener("click", (e) => {
+        const b = e.target.closest("button.sbx-fxsc"); if (!b) return;
+        e.preventDefault(); SCO.open = SCO.open === b.dataset.scx ? "" : b.dataset.scx; mountScoutGames();
       });
     }
-    const spot = acts.nextElementSibling && acts.nextElementSibling.id === "sbx-gcards" ? acts.nextElementSibling : acts;   // under the Hill & tournament cards, never swapping with them
-    if (el.previousElementSibling !== spot) spot.after(el);
     const F = scGet("f" + me, "/teams/" + me + "/fixtures", 120000);
     let h;
-    if (!F) h = '<div class="gp-label">🔭 PL Scout</div><div class="scg-wait">⏳ Loading your fixtures…</div>';
-    else if (F._fail || !Array.isArray(F) || !F.length) h = "";
+    if (!F) h = '<div class="gp-label">🔭 PL Scout</div><div class="scg-wait">⏳ Loading your opponents…</div>';
+    else if (F._fail || !Array.isArray(F) || !F.length) { h = ""; scUnfix(); }
     else {
       const lg = F[0].league_id, lgName = F[0].league_name || "ProLeague";
       const ST = scGet("st" + lg, "/season/standings?league=" + lg, 300000), T = {}; for (const r of ((ST || {}).rows || [])) T[String(r.team_id)] = r;
@@ -10293,34 +10309,37 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const rows = F.slice().sort((a, b) => a.round - b.round || (String(a.home_team_id) === me ? -1 : 1));
       const next = rows.find((x) => !x.game_id && !x.live);
       const done = rows.filter((x) => x.game_id && x.home_runs != null), live = rows.filter((x) => x.live);
-      // show what's left to play first (and anything live); the played ones fold away under "Show played"
-      const ahead = rows.filter((x) => !(x.game_id && x.home_runs != null)), lastDone = done[done.length - 1];
-      // by default: the last result plus the next 4 to play (and any one you've opened); the button shows all 20
-      const pick = new Set([lastDone, ...ahead.slice(0, 4)].filter(Boolean).map((x) => String(x.fixture_id)));
-      const show = SCO.all ? rows : rows.filter((x) => pick.has(String(x.fixture_id)) || String(x.fixture_id) === SCO.open);
-      const fxRow = (x) => {
-        const home = String(x.home_team_id) === me, oid = String(home ? x.away_team_id : x.home_team_id), oname = home ? x.away_name : x.home_name, r = T[oid];
-        const form = scForm(oid), open = SCO.open === String(x.fixture_id);
-        let res;
-        if (x.live) res = '<a class="scg-live" href="/training?watch=' + esc(String(x.game_id || "")) + '">● LIVE · Watch</a>';
-        else if (x.game_id && x.home_runs != null) { const g = scRes(x, me); res = '<a class="scg-res ' + g.w + '" href="/training?watch=' + esc(String(x.game_id)) + '" title="Watch again">' + g.w + " " + g.a + "–" + g.b + " ▶</a>"; }
-        else res = x === next ? '<span class="scg-next">Next up</span>' : '<span class="scg-tbp">To play</span>';
-        return '<div class="scg-fx' + (open ? " open" : "") + (x === next ? " nx" : "") + '" data-scx="' + x.fixture_id + '" role="button" tabindex="0" aria-expanded="' + open + '">' +
-          '<span class="scg-rd"><b>R' + x.round + '</b><small class="' + (home ? "h" : "a") + '">' + (home ? "🏠 Home" : "✈️ Away") + "</small></span>" +
-          '<span class="scg-opp">' + logoOf(oid, oname) + '<span><b title="' + esc(honClub(oname)) + '">' + esc(honClub(oname)) + '</b><span class="scg-st">' + (r ? scSrow(+r.star10 || 0) : "") + "<small>" + esc((r && r.owner_nick) || "") + "</small></span></span></span>" +
-          '<span class="scg-rec">' + (r ? "<b>" + r.wins + "–" + r.losses + "</b><small>#" + r.rank + " in " + esc(lgName) + "</small>" : "") + "</span>" +
-          '<span class="scg-form">' + (form ? form.map((g) => '<i class="' + g.w + '">' + g.w + "</i>").join("") : "") + "</span>" +
-          '<span class="scg-r">' + res + '<span class="scg-chev">' + (open ? "Close ▴" : "Scout ▾") + "</span></span></div>" +
-          (open ? scReport(x, me, oid, r, lgName) : "");
-      };
       const rec = done.reduce((t, x) => { const r = scRes(x, me); t[r.w]++; return t; }, { W: 0, L: 0, T: 0 });
-      h = '<div class="scg-top"><div><div class="gp-label">🔭 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2></div>' +
+      h = '<div class="scg-top"><div><div class="gp-label">🔭 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Each fixture below shows who you face. Tap 🔭 Scout next to Play for the full report.</div></div>' +
         '<div class="scg-sum"><span><b>' + rec.W + "–" + rec.L + "</b><small>Fixtures so far</small></span>" + (mine ? "<span><b>#" + mine.rank + "</b><small>of " + ((ST.rows || []).length) + " in " + esc(lgName) + "</small></span>" : "") +
-        "<span><b>" + (rows.length - done.length) + "</b><small>Left to play</small></span>" + (live.length ? '<span class="lv"><b>' + live.length + "</b><small>Live now</small></span>" : "") + "</div></div>" +
-        '<div class="scg-list">' + show.map(fxRow).join("") + "</div>" +
-        (show.length < rows.length || SCO.all ? '<button type="button" class="scg-more" data-scall="1">' + (SCO.all ? "▴ Show fewer" : "▾ Show all " + rows.length + " fixtures") + "</button>" : "");
+        "<span><b>" + (rows.length - done.length) + "</b><small>Left to play</small></span>" + (live.length ? '<span class="lv"><b>' + live.length + "</b><small>Live now</small></span>" : "") + "</div></div>";
+      const byKey = {}; for (const x of rows) byKey[x.round + "|" + x.away_team_id + "|" + x.home_team_id] = x;
+      const tid = (td) => { const m = td && (td.querySelector('a[href*="#/team/"]') || { getAttribute: () => "" }).getAttribute("href").match(/#\/team\/(\d+)/); return m ? m[1] : ""; };
+      for (const tr of fxc.querySelectorAll("tbody tr:not(.sbx-fxrep)")) {
+        const c = tr.cells; if (!c || c.length < 4) continue;
+        const away = tid(c[1]), home = tid(c[2]), x = byKey[String(c[0].textContent).trim() + "|" + away + "|" + home];
+        if (!x || (away !== me && home !== me)) continue;
+        const oid = away === me ? home : away, ocell = away === me ? c[2] : c[1], r = T[oid], form = scForm(oid), fid = String(x.fixture_id), open = SCO.open === fid;
+        const mini = (r ? scSrow(+r.star10 || 0) + "<span>" + r.wins + "–" + r.losses + " · #" + r.rank + "</span>" : "") + (form ? '<span class="scg-form" title="Their last ' + form.length + ' games">' + form.map((g) => '<i class="' + g.w + '">' + g.w + "</i>").join("") + "</span>" : "");
+        let fs = ocell.querySelector(".sbx-fxs");
+        if (mini) { if (!fs) { fs = document.createElement("div"); fs.className = "sbx-fxs"; ocell.appendChild(fs); } if (fs.dataset.h !== mini) { fs.dataset.h = mini; fs.innerHTML = mini; } } else fs?.remove();
+        const act = c[c.length - 1];
+        let bt = act.querySelector("button.sbx-fxsc");
+        if (!bt) { bt = document.createElement("button"); bt.type = "button"; bt.className = "btn small sbx-fxsc"; act.appendChild(bt); }
+        bt.dataset.scx = fid; const lab = open ? "🔭 Close ▴" : "🔭 Scout ▾"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
+        bt.title = "Scouting report on " + honClub(home === oid ? x.home_name : x.away_name);
+        tr.classList.toggle("sbx-fxopen", open); tr.classList.toggle("sbx-fxnx", x === next);
+        let rt = tr.nextElementSibling && tr.nextElementSibling.classList.contains("sbx-fxrep") ? tr.nextElementSibling : null;
+        if (open) {
+          if (!rt) { rt = document.createElement("tr"); rt.className = "sbx-fxrep"; rt.innerHTML = '<td id="sbx-fxrep"></td>'; tr.after(rt); }
+          const td = rt.cells[0]; td.colSpan = c.length;
+          const rh = scReport(x, me, oid, r, lgName); if (td.dataset.h !== rh) { td.dataset.h = rh; td.innerHTML = rh; sprHydrate(td); }
+        } else rt?.remove();
+      }
+      // a report left open on a row that's gone (club switched, table redrawn)
+      fxc.querySelectorAll("tr.sbx-fxrep").forEach((t) => { const p = t.previousElementSibling; if (!p || !p.classList.contains("sbx-fxopen")) t.remove(); });
     }
-    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; sprHydrate(el); }
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; }
     el.hidden = !h;
   }
   const logoOf = (id, n) => { const src = logoSrc(String(id)); return src ? '<img class="sc-logo" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="sc-logo nl">' + esc(honClub(n).replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase()) + "</span>"; };
