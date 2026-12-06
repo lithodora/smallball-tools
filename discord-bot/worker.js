@@ -1104,17 +1104,19 @@ async function clanRoute(req, env, ctx, url) {
   // 🪪 My Clan (website): the member token the Club Kit got when they joined proves it's them. View your spot,
   // pick which of your clubs show, or leave. New clubs still come in through the kit (it reads SmallBall signed in).
   if (p === '/clans/me') {
-    const owner = String(o.owner || '').replace(/\D/g, '').slice(0, 9);
-    const c = await getClan(env, clanSlug(o.slug)), mem = c && owner && (c.members || []).find((x) => x.owner === owner);
-    if (!c || c.status !== 'open' || !mem) return out({ error: 'You\'re not on this clan\'s roster any more.', gone: true }, 404);
     if (!(await clanLimit(env, req, 'me', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
-    if (!mem.mt || mem.mt !== (await sha(String(o.mt || '')))) return out({ error: 'This link isn\'t current. Open My Clan from the Club Kit again (⚙ → 🛡️ Clan).', gone: true }, 403);
+    const c = await getClan(env, clanSlug(o.slug)), th = o.mt ? await sha(String(o.mt)) : '';
+    // the owner number is optional: the kit's menu link may not know it yet, and the member token alone finds the spot
+    const owner = String(o.owner || '').replace(/\D/g, '').slice(0, 9);
+    const mem = c && th && (c.members || []).find((x) => (owner ? x.owner === owner : true) && x.mt === th);
+    if (!c || c.status !== 'open') return out({ error: 'You\'re not on this clan\'s roster any more.', gone: true }, 404);
+    if (!mem) return out({ error: owner && !(c.members || []).some((x) => x.owner === owner) ? 'You\'re not on this clan\'s roster any more.' : 'This link isn\'t current. Open My Clan from the Club Kit again (⚙ → 🛡️ Clan).', gone: true }, 403);
     if (o.do === 'leave') { c.members = c.members.filter((x) => x !== mem); await putClan(env, c); return out({ ok: true, left: true }); }
     if (o.do === 'clubs') { mem.ex = clanIds(o.ex).filter((id) => (mem.all || []).some((cl) => cl.id === id)); linkMember(mem, mem, mem.hid); await putClan(env, c); }
     const pub = publicClan(c);
     return out({ ok: true, clan: { slug: c.slug, tag: c.tag, name: c.name, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style, emblem: c.emblem || 0, featured: c.featured || '', recruiting: !!c.recruiting,
       discord: c.discord || '', members: pub.members.length, ver: pub.members.filter((x) => x.linked).length, roster: pub.members.map((x) => ({ name: x.name, rank: x.rank, v: x.linked ? 1 : 0 })) },
-      me: { name: mem.name, rank: mem.rank, owner, linked: mem.linked || 0, all: mem.all || [], ex: mem.ex || [], hid: mem.hid || [], shown: (mem.clubs || []).length, lead: mem.rank === 'Leader' || mem.rank === 'Co-leader' } });
+      me: { name: mem.name, rank: mem.rank, owner: mem.owner, linked: mem.linked || 0, all: mem.all || [], ex: mem.ex || [], hid: mem.hid || [], shown: (mem.clubs || []).length, lead: mem.rank === 'Leader' || mem.rank === 'Co-leader' } });
   }
   // 💬 Feedback about Clan HQ: kept for the admin page and posted to the clan channel.
   if (p === '/clans/feedback') {

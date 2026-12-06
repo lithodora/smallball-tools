@@ -118,7 +118,7 @@ async function allTime(c) {
   rows.forEach((r) => { const v1 = r.length > 2, n = String((v1 ? r[2] : r[0]) || ''), on = v1 ? !r[5] : !!r[1]; if (!n) return; names[n] = 1; if (on) live[n] = 1; });
   const list = Object.keys(names).sort((a, b) => (live[b] ? 1 : 0) - (live[a] ? 1 : 0) || a.localeCompare(b));
   if (!list.length) return null;
-  const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:800 20px/1.2 "Barlow Condensed",sans-serif;text-transform:uppercase;color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + plural(list.length, 'owner') })]);
+  const det = el('details', { class: 'box' }, [el('summary', { style: 'cursor:pointer;font:400 20px/1.2 var(--slab);color:var(--c2,var(--gold))', text: '📜 All-time roster · ' + plural(list.length, 'owner') })]);
   det.append(el('p', { class: 'note', style: 'margin:8px 0', text: 'Every SmallBall owner who has carried the ' + c.tag + ' tag' + (HERITAGE.at ? ', as of ' + HERITAGE.at : '') + '.' }));
   // Hand-added notes and roles (heritage.json: notes { TAG: text }, roles { TAG: { name: role } }).
   const note = ((HERITAGE.notes || {})[key]) || '', roles = ((HERITAGE.roles || {})[key]) || {};

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.120.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.120.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.120.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.120.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.120.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.120.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,11 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 5, 2026 (late night) · Club Kit 1.120.2
+
+- 🪪 In a clan? SmallBall's top menu says **My Clan** with your clan's emblem (it was 🛡️ Clan HQ) and opens your clan account in one click. Not in one yet: it still says 🛡️ Clan HQ. (Club Kit 1.120.2)
+- 🛡️ Clan HQ now wears the same look as the rest of the website (home page and guides), with its own bar: Clan HQ · My Clan · Start or claim · Feedback · Leaders.
 
 ## December 5, 2026 (late) · Club Kit 1.120.1
 
