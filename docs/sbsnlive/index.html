@@ -67,6 +67,14 @@
   @media (prefers-reduced-motion: reduce) { .side { transition: none !important; } }
   /* 📱 phone, upright: drag the bar under the video to trade video size for panel room */
   #vidh { display: none; }
+  /* ⛶ phones: "just the video" hides the companion and lets the stream fill the screen; one tap brings it back */
+  #vobtn, .vback { display: none; }
+  @media (max-width: 899px) { body:not(.nostream):not(.mini) #vobtn { display: inline-flex; } }
+  body.vidonly .side, body.vidonly #vidh, body.vidonly .fab { display: none !important; }
+  body.vidonly .wrap { height: 100vh; height: 100dvh; }
+  body.vidonly .stage { flex: 1 1 auto; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; }
+  body.vidonly .stage .vid { max-height: 100dvh !important; width: min(100vw, 100dvh * 16 / 9); }
+  body.vidonly .vback { display: block; position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 30; min-height: 40px; padding: 6px 14px; border-radius: 20px; background: rgba(11,20,40,.85); border-color: var(--amber); color: var(--cream); font-size: 15px; }
   @media (max-width: 899px) and (orientation: portrait) {
     body:not(.mini):not(.nostream) #vidh { display: flex; height: 18px; align-items: center; justify-content: center; background: #0b1428; border-bottom: 1px solid var(--line); cursor: row-resize; touch-action: none; user-select: none; }
     #vidh i { width: 56px; height: 5px; border-radius: 3px; background: #5a6780; } #vidh:hover i, #vidh.drag i, #vidh:focus-visible i { background: var(--amber); }
@@ -309,14 +317,14 @@
 <body>
 <div class="wrap">
   <div class="stage" id="stage">
-    <div class="vid" id="vid"></div><div id="vidh" role="separator" aria-orientation="horizontal" aria-label="Drag to make the video bigger or smaller" title="Drag to resize the video" tabindex="0"><i></i></div>
+    <div class="vid" id="vid"></div><button class="vback" id="vback" data-act="vidonly">💬 Chat &amp; bets</button><div id="vidh" role="separator" aria-orientation="horizontal" aria-label="Drag to make the video bigger or smaller" title="Drag to resize the video" tabindex="0"><i></i></div>
     <button class="fab" id="fab" data-act="sheet" aria-expanded="false">🎰 Bet</button>
     <div class="off" id="stoff" hidden><span>📺 Stream hidden (watching on twitch.tv?)</span><button data-act="streamon">Show the stream</button></div>
   </div>
   <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"><i></i></div>
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
-      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
@@ -1048,6 +1056,7 @@
     if (a === "tback") { tourShow(TS - 1); return; }
     if (a === "tskip" || a === "tdone") { tourEnd(); return; }
     if (a === "pop" || a === "popback") { popOut(); return; }
+    if (a === "vidonly") { document.body.classList.toggle("vidonly"); return; }
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }

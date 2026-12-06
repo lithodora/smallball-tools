@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛶ **SBSN Companion on phones: just the video.** A ⛶ button in the top bar hides chat and bets so the stream fills the screen; 💬 Chat & bets brings them back.
+
 - 📱 **SBSN Companion on phones: more room.** Chat starts a little taller, and a bar under the video drags up to shrink the video and give the panel more space (or back down for full size). Your size is remembered.
 
 - 😀 **SBSN Companion: emojis and emotes in chat.** A 😀 button beside Send opens a quick pick of emojis and Twitch emotes, and Twitch emotes in chat now show as pictures instead of words.
