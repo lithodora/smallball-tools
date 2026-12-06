@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.122.1";   // filled in by the build
+  const KIT_VERSION = "1.123.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2532,6 +2532,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.0", d: "Dec 6", items: ["📈📉 <b>Gains Factory and Loss Factory, cleaned up</b> (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, vs expected as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. Fixes: the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP counted), the leak per day no longer guesses a week from a few minutes of 'This session', no more \u201c−0\u201d, and the boards stop redrawing every time a man walks to a station."] },
     { v: "1.122.1", d: "Dec 6", items: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓). Hover a tag to see if the member is Club Kit Verified."], mob: ["🛡️ Clan tags on team pages are just the clean tag letters now (no ✓)."] },
     { v: "1.122.0", d: "Dec 6", items: ["📺 <b>SBSN live alert, right when the show starts:</b> when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu and one pop-up with a link to the channel, within about two minutes. Once per show, and it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live."] },
     { v: "1.121.4", d: "Dec 5", items: ["🪪 <b>My Clan</b> in the top menu always shows your clan's tag letters in its colors (even when the clan has an emblem picture)."] },
@@ -4333,7 +4334,7 @@
       all[D.team] = L; localStorage.setItem(TPLOG_KEY, JSON.stringify(all)); } catch (_) {}
   }
   function fxData(D, rng) {
-    const z = () => [0, 0, 0, 0, 0, 0, 0], G = {}, L = {}, SP = {}, now = Date.now(); let since = 0, src = "";
+    const z = () => [0, 0, 0, 0, 0, 0, 0], G = {}, L = {}, SP = {}, now = Date.now(); let since = 0, src = "", thin = false;
     if (rng === "sess") {
       const inf = dtInfo(), B = (inf && inf.base) || {}; since = (inf && inf.at) || now; src = "live, since you opened the Deluxe Trainer";
       D.men.forEach((m) => { const b = B[m.pid]; if (!b) return; SP[m.pid] = Math.max(0, b.tp - m.tp);
@@ -4341,7 +4342,8 @@
     } else {
       const days = +rng || 3, start = now - days * 864e5, T = tpLogAll()[D.team] || {};
       const K = (T.skh || []).filter((k) => k && k.sk).sort((a, b) => a.at - b.at); let bi = 0; for (let i = 0; i < K.length; i++) { if (K[i].at <= start) bi = i; else break; }
-      const pts = K.slice(bi); since = pts.length ? pts[0].at : start; src = "the kit's skill snapshots" + (pts.length < 2 ? " (not enough yet)" : "");
+      const pts = K.slice(bi); if (pts.length && now - pts[pts.length - 1].at > 6e4) { const sk = {}; D.men.forEach((m) => { sk[m.pid] = m.s.map((v) => Math.round(v)); }); pts.push({ at: now, sk }); }
+      since = pts.length ? pts[0].at : start; thin = pts.length < 2 || since > start + 0.25 * days * 864e5; src = "the kit's skill snapshots, up to the trainer right now";
       for (let i = 1; i < pts.length; i++) { const a = pts[i - 1].sk, b = pts[i].sk;
         for (const id of Object.keys(b)) { const x = a[id], y = b[id]; if (!x || !y) continue;
           for (let j = 0; j < 7; j++) { const dl = (+y[j] || 0) - (+x[j] || 0); if (dl > 0) (G[id] || (G[id] = z()))[j] += dl; else if (dl < 0) (L[id] || (L[id] = z()))[j] -= dl; } } }
@@ -4354,21 +4356,28 @@
       const w = ws ? wt.map((x) => x / ws) : gs ? g.map((x) => x / gs) : lv.map(() => 1 / 7);
       const xr = w.reduce((a, x, j) => a + x * FX_RATE(lv[j]), 0), xg = sp * xr / 100;
       return { m, g, l, gs, ls: sum(l), sp, lv, xg, eff: sp >= 5 ? gs / sp * 100 : null, vs: sp >= 5 && xg > 0.5 ? gs / xg : null }; });
-    return { men, since, src, days: rng === "sess" ? Math.max(1 / 24, (now - since) / 864e5) : Math.max(1 / 24, (now - since) / 864e5) };
+    return { men, since, src, thin, days: Math.max(1 / 24, (now - since) / 864e5) };
   }
   function fxHtml(D, kind) {
-    const rng = DTU.fr || (kind === "gain" ? "sess" : "3"), X = fxData(D, rng), sum = (a) => a.reduce((x, y) => x + y, 0), M = X.men;
+    const rng = DTU.fr || (kind === "gain" ? "sess" : "3"), X = fxData(D, rng), sum = (a) => a.reduce((x, y) => x + y, 0), M = X.men, gain = kind === "gain";
+    const RNG = { sess: "this session", "1": "last 24 hours", "3": "last 3 days", "7": "last 7 days" };
     const rb = (v, t) => '<button type="button" data-dtfr="' + v + '" aria-pressed="' + (rng === v) + '">' + t + "</button>";
-    const head = '<div class="fx-rg">' + rb("sess", "This session") + rb("1", "24 h") + rb("3", "3 days") + rb("7", "7 days") + "</div>";
-    const kpi = (v, l, c, sub) => '<div class="fx-k"><b style="color:' + (c || "#fde68a") + '">' + v + "</b><span>" + l + "</span>" + (sub ? "<i>" + sub + "</i>" : "") + "</div>";
-    const nm = (m) => '<span class="fx-n" data-dtpick="' + esc(String(m.m.pid)) + '">' + esc(m.m.name) + "</span>";
-    const stack = (arr, mx) => '<span class="fx-bar">' + arr.map((v, j) => v ? '<i style="width:' + (v / mx * 100).toFixed(1) + "%;background:" + FX_COL[j] + '" title="' + FX_SH[j] + " " + v + '"></i>' : "").join("") + "</span>";
+    const head = '<div class="fx-hd ' + (gain ? "g" : "l") + '"><div class="fx-tt"><b>' + (gain ? "📈 Gains Factory" : "📉 Loss Factory") + "</b><span>" + (gain ? "What your TP bought" : "Where skill is leaking") + " · " + RNG[rng] + "</span></div>" +
+      '<div class="fx-rg" role="group" aria-label="Range">' + rb("sess", "This session") + rb("1", "24 h") + rb("3", "3 days") + rb("7", "7 days") + "</div></div>";
+    const kpi = (v, l, c, sub, sc) => '<div class="fx-k ' + (c || "y") + '"><b>' + v + "</b><span>" + l + "</span>" + (sub ? '<i class="' + (sc || "") + '">' + sub + "</i>" : "") + "</div>";
+    const nm = (x) => '<span class="fx-n' + (x.m.act ? " act" : "") + '" data-dtpick="' + esc(String(x.m.pid)) + '" title="' + esc(x.m.name) + ' · click to pick him">' + esc(x.m.name) + "</span>";
+    const stack = (arr, mx) => '<span class="fx-bar">' + arr.map((v, j) => v ? '<i style="width:' + (v / mx * 100).toFixed(1) + "%;background:" + FX_COL[j] + '" title="' + FX_SH[j] + " " + (gain ? "+" : "−") + v + '"></i>' : "").join("") + "</span>";
+    const grade = (v) => v == null ? '<span class="fx-gr">–</span>' : '<span class="fx-gr ' + (v >= 1.1 ? "up" : v <= 0.8 ? "dn" : "ok") + '">' + v.toFixed(1) + "×</span>";
+    const sgn = (n) => '<span class="' + (n > 0 ? "up" : n < 0 ? "dn" : "") + '">' + (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n) + "</span>";
     const lvAvg = (j) => Math.round(sum(M.map((x) => x.lv[j])) / Math.max(1, M.length));
     const since = new Date(X.since).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-    const foot = '<div class="fx-src">From ' + X.src + " · since " + esc(since) + " · tap a name to pick him</div>";
+    const foot = '<div class="fx-src">From ' + X.src + " · since " + esc(since) + " · click a name to pick him in the trainer</div>";
     const legend = '<div class="fx-lg">' + FX_SH.map((s, j) => '<span><i style="background:' + FX_COL[j] + '"></i>' + s + "</span>").join("") + "</div>";
-    if (kind === "gain") {
-      const G = sum(M.map((x) => x.gs)), T = sum(M.map((x) => x.sp)), XG = sum(M.map((x) => x.xg)), eff = T >= 5 ? (G / T * 100) : null, vs = XG > 0.5 ? G / XG : null;
+    const card = (area, title, sub, body) => '<section class="fx-c fx-a' + area + '"><h4>' + title + (sub ? " <small>" + sub + "</small>" : "") + "</h4>" + body + "</section>";
+    const tipsC = (tips) => card("tips", "🧠 Analyst notes", "", '<div class="fx-tips">' + tips.map((t) => "<div>" + t + "</div>").join("") + "</div>");
+    const thin = X.thin ? '<div class="fx-thin">📸 The kit has only a little history for this range so far (it notes every man\'s skills every few hours while you train or visit the club). The numbers fill in over the next day or two.</div>' : "";
+    if (gain) {
+      const G = sum(M.map((x) => x.gs)), T = sum(M.map((x) => x.sp)), XG = sum(M.map((x) => x.xg)), eff = T >= 5 ? (G / T * 100) : null, vs = XG > 0.5 && T >= 5 ? G / XG : null;
       const rows = M.filter((x) => x.gs || x.sp).sort((a, b) => b.gs - a.gs || b.sp - a.sp), mx = Math.max(1, ...rows.map((x) => x.gs));
       const graded = rows.filter((x) => x.vs != null), best = graded.slice().sort((a, b) => b.vs - a.vs)[0], worst = graded.slice().sort((a, b) => a.vs - b.vs)[0];
       const cheap = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, a: lvAvg(j) })).sort((a, b) => a.a - b.a), lo = cheap[0], hi = cheap[6];
@@ -4379,39 +4388,55 @@
       tips.push("💰 <b>Cheapest skill to grow:</b> " + FX_SH[lo.j] + " (club average " + lo.a + ", ~" + FX_RATE(lo.a) + " per 100 TP). Dearest: " + FX_SH[hi.j] + " (average " + hi.a + ", ~" + FX_RATE(hi.a) + ").");
       if (idle.length) tips.push("💤 <b>TP sitting idle:</b> " + idle.slice(0, 4).map((x) => esc(x.m.name) + " (" + x.m.tp + ")").join(", ") + ". That TP buys skill only when he trains.");
       const bySk = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, g: sum(M.map((x) => x.g[j])), a: lvAvg(j) })), smx = Math.max(1, ...bySk.map((x) => x.g));
-      return head + '<div class="fx-kpis">' + kpi("+" + G, "skill gained", "#5dff5d") + kpi(T, "TP spent") + kpi(eff == null ? "–" : eff.toFixed(1), "skill per 100 TP", null, vs == null ? "" : (vs >= 1 ? "▲ " : "▼ ") + vs.toFixed(2) + "× expected") +
-        kpi(best ? esc(best.m.name) : rows[0] ? esc(rows[0].m.name) : "–", best ? "MVP · " + best.vs.toFixed(1) + "× expected" : "most gained", "#93c5fd") + "</div>" +
-        '<div class="fx-tips">' + tips.map((t) => "<div>" + t + "</div>").join("") + "</div>" +
-        "<h4>Man by man <small>gained · TP spent · per 100 TP · vs expected</small></h4>" + legend +
-        (rows.length ? '<div class="fx-rows">' + rows.map((x) => '<div class="fx-r">' + nm(x) + stack(x.g, mx) + '<b class="up">+' + x.gs + "</b><span>" + x.sp + " TP</span><span>" + (x.eff == null ? "–" : x.eff.toFixed(0)) + '</span><span class="' + (x.vs == null ? "" : x.vs >= 1.1 ? "up" : x.vs <= 0.8 ? "dn" : "") + '">' + (x.vs == null ? "–" : x.vs.toFixed(1) + "×") + "</span></div>").join("") + "</div>" : '<div class="fx-empty">No gains in this range yet.</div>') +
-        "<h4>By skill <small>gained · club average level · cost</small></h4>" + '<div class="fx-rows">' + bySk.map((x) => '<div class="fx-r fx-s"><span class="fx-n" style="color:' + FX_COL[x.j] + '">' + FX_SH[x.j] + '</span><span class="fx-bar"><i style="width:' + (x.g / smx * 100).toFixed(1) + "%;background:" + FX_COL[x.j] + '"></i></span><b class="up">' + (x.g ? "+" + x.g : "0") + "</b><span>avg " + x.a + "</span><span>~" + FX_RATE(x.a) + "/100</span></div>").join("") + "</div>" + foot;
+      const mvp = best || rows[0];
+      const men = rows.length ? '<div class="fx-rows"><div class="fx-r fx-h"><span>Man</span><span>Skill gained</span><span>Gained</span><span>TP spent</span><span title="Skill gained for every 100 TP spent">Per 100</span><span title="Skill gained against what his TP should have bought at his skill levels">vs exp.</span></div>' +
+        rows.map((x) => '<div class="fx-r' + (x.m.act ? " act" : "") + '">' + nm(x) + stack(x.g, mx) + '<b class="up">+' + x.gs + "</b><span>" + x.sp + "</span><span>" + (x.eff == null ? "–" : x.eff.toFixed(0)) + "</span>" + grade(x.vs) + "</div>").join("") + "</div>" : '<div class="fx-empty">No gains in this range yet.</div>';
+      const skills = '<div class="fx-rows"><div class="fx-r fx-s fx-h"><span>Skill</span><span></span><span>Gained</span><span>Club avg</span><span title="About how much skill 100 TP buys at that level">Per 100 TP</span></div>' +
+        bySk.map((x) => '<div class="fx-r fx-s"><span class="fx-sn"><i style="background:' + FX_COL[x.j] + '"></i>' + FX_SH[x.j] + '</span><span class="fx-bar"><i style="width:' + (x.g / smx * 100).toFixed(1) + "%;background:" + FX_COL[x.j] + '"></i></span><b class="' + (x.g ? "up" : "") + '">' + (x.g ? "+" + x.g : "0") + "</b><span>" + x.a + "</span><span>~" + FX_RATE(x.a) + "</span></div>").join("") + "</div>";
+      return head + thin + '<div class="fx-kpis">' + kpi("+" + G, "skill gained", "g") + kpi(T, "TP spent", "y") + kpi(eff == null ? "–" : eff.toFixed(1), "skill per 100 TP", "y", vs == null ? "" : (vs >= 1 ? "▲ " : "▼ ") + vs.toFixed(2) + "× expected", vs == null ? "" : vs >= 1 ? "up" : "dn") +
+        kpi(mvp ? esc(mvp.m.name) : "–", best ? "MVP · " + best.vs.toFixed(1) + "× expected" : "most gained", "b") + "</div>" +
+        '<div class="fx-cols">' + card("men", "Man by man", "most gained first", legend + men) + tipsC(tips) + card("sk", "By skill", "", skills) + "</div>" + foot;
     }
-    const Ls = sum(M.map((x) => x.ls)), Gs = sum(M.map((x) => x.gs)), per = Ls / X.days, rows = M.filter((x) => x.ls).sort((a, b) => b.ls - a.ls), mx = Math.max(1, ...rows.map((x) => x.ls));
+    const Ls = sum(M.map((x) => x.ls)), Gs = sum(M.map((x) => x.gs)), longEnough = X.days >= 0.5, per = longEnough ? Ls / X.days : null, rows = M.filter((x) => x.ls).sort((a, b) => b.ls - a.ls), mx = Math.max(1, ...rows.map((x) => x.ls));
     const bySk = [0, 1, 2, 3, 4, 5, 6].map((j) => ({ j, l: sum(M.map((x) => x.l[j])), n: M.filter((x) => x.l[j]).length })), smx = Math.max(1, ...bySk.map((x) => x.l)), top = bySk.slice().sort((a, b) => b.l - a.l)[0];
     const tips = [];
-    if (!Ls) tips.push("🎉 <b>No leaks</b> in this range." + (rng === "sess" ? " Losses show up over hours and days: try 3 days." : ""));
+    if (!Ls) tips.push("🎉 <b>No leaks</b> in this range." + (rng === "sess" || rng === "1" ? " Losses show up over hours and days: try 3 days." : ""));
     else {
-      tips.push("🩸 <b>Leak rate:</b> −" + per.toFixed(1) + " skill a day. At this pace that's about <b>−" + Math.round(per * 7) + "</b> over the next week.");
+      if (per != null) tips.push("🩸 <b>Leak rate:</b> −" + per.toFixed(1) + " skill a day. At this pace that's about <b>−" + Math.round(per * 7) + "</b> over the next week.");
+      else tips.push("⏱ <b>Short range:</b> losses build over hours and days, so the daily leak rate shows from 24 h up.");
       if (top.l) tips.push("🎯 <b>Biggest leak:</b> " + FX_SH[top.j] + " −" + top.l + " across " + top.n + " m" + (top.n === 1 ? "an" : "en") + ".");
       const fix = rows.map((x) => { const j = x.l.indexOf(Math.max(...x.l)), S = x.m.sched || {}; return { x, j, has: (+S[FX_STN[j]] || 0) > 0 }; }).filter((f) => !f.has).slice(0, 4);
       if (fix.length) tips.push("🧰 <b>Stop the bleeding:</b> " + fix.map((f) => esc(f.x.m.name) + " → " + FX_SH[f.j]).join(", ") + ". None of them has a ⚾ on that skill.");
-      tips.push("⚖️ <b>Net:</b> +" + Gs + " gained, −" + Ls + " lost = <b class=\"" + (Gs - Ls >= 0 ? "up" : "dn") + "\">" + (Gs - Ls >= 0 ? "+" : "−") + Math.abs(Gs - Ls) + "</b>.");
+      tips.push("⚖️ <b>Net:</b> +" + Gs + " gained, −" + Ls + " lost = <b>" + sgn(Gs - Ls) + "</b>.");
     }
-    return head + '<div class="fx-kpis">' + kpi("−" + Ls, "skill lost", "#ff6b6b") + kpi("−" + per.toFixed(1), "per day", "#ff9f43") + kpi("−" + Math.round(per * 7), "next 7 days at this pace", "#ff9f43") + kpi(rows.length, "men leaking", "#93c5fd") + "</div>" +
-      '<div class="fx-tips">' + tips.map((t) => "<div>" + t + "</div>").join("") + "</div>" +
-      "<h4>Man by man <small>lost · worst skill · net</small></h4>" + legend +
-      (rows.length ? '<div class="fx-rows">' + rows.map((x) => { const j = x.l.indexOf(Math.max(...x.l)), n = x.gs - x.ls; return '<div class="fx-r fx-s">' + nm(x) + stack(x.l, mx) + '<b class="dn">−' + x.ls + '</b><span style="color:' + FX_COL[j] + '">' + FX_SH[j] + '</span><span class="' + (n >= 0 ? "up" : "dn") + '">' + (n >= 0 ? "+" : "−") + Math.abs(n) + "</span></div>"; }).join("") + "</div>" : '<div class="fx-empty">Nobody lost skill in this range.</div>') +
-      "<h4>By skill <small>lost · men affected</small></h4>" + '<div class="fx-rows">' + bySk.map((x) => '<div class="fx-r fx-s"><span class="fx-n" style="color:' + FX_COL[x.j] + '">' + FX_SH[x.j] + '</span><span class="fx-bar"><i style="width:' + (x.l / smx * 100).toFixed(1) + "%;background:" + FX_COL[x.j] + '"></i></span><b class="dn">' + (x.l ? "−" + x.l : "0") + "</b><span>" + x.n + " men</span><span></span></div>").join("") + "</div>" + foot;
+    const men = rows.length ? '<div class="fx-rows"><div class="fx-r fx-l fx-h"><span>Man</span><span>Skill lost</span><span>Lost</span><span>Worst skill</span><span title="Skill gained minus skill lost in this range">Net</span></div>' +
+      rows.map((x) => { const j = x.l.indexOf(Math.max(...x.l)); return '<div class="fx-r fx-l' + (x.m.act ? " act" : "") + '">' + nm(x) + stack(x.l, mx) + '<b class="dn">−' + x.ls + '</b><span class="fx-sn"><i style="background:' + FX_COL[j] + '"></i>' + FX_SH[j] + "</span>" + sgn(x.gs - x.ls) + "</div>"; }).join("") + "</div>" : '<div class="fx-empty">Nobody lost skill in this range. 🎉</div>';
+    const skills = '<div class="fx-rows"><div class="fx-r fx-s fx-h"><span>Skill</span><span></span><span>Lost</span><span>Men</span><span title="This skill&#39;s share of all skill lost">Share</span></div>' +
+      bySk.map((x) => '<div class="fx-r fx-s"><span class="fx-sn"><i style="background:' + FX_COL[x.j] + '"></i>' + FX_SH[x.j] + '</span><span class="fx-bar"><i style="width:' + (x.l / smx * 100).toFixed(1) + "%;background:" + FX_COL[x.j] + '"></i></span><b class="' + (x.l ? "dn" : "") + '">' + (x.l ? "−" + x.l : "0") + "</b><span>" + x.n + "</span><span>" + (Ls ? Math.round(x.l / Ls * 100) + "%" : "–") + "</span></div>").join("") + "</div>";
+    return head + thin + '<div class="fx-kpis">' + kpi(Ls ? "−" + Ls : "0", "skill lost", "r") + kpi(per == null ? "–" : per ? "−" + per.toFixed(1) : "0", "per day", "o", per == null ? "shows from 24 h up" : "") + kpi(per == null ? "–" : per ? "−" + Math.round(per * 7) : "0", "next 7 days at this pace", "o") + kpi(rows.length + " / " + M.length, "men leaking", "b") + "</div>" +
+      '<div class="fx-cols">' + card("men", "Man by man", "most lost first", legend + men) + tipsC(tips) + card("sk", "By skill", "", skills) + "</div>" + foot;
   }
-  const FX_CSS = "#sbx-dtboard .fx-rg{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 10px}#sbx-dtboard .fx-rg button{min-height:32px!important;font:700 12.5px Inter,sans-serif!important;padding:0 11px!important;border-radius:16px!important}#sbx-dtboard .fx-rg button[aria-pressed=true],#sbx-dtboard .tabs button[aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}" +
-    "#sbx-dtboard .fx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:10px}#sbx-dtboard .fx-k{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;min-width:0}#sbx-dtboard .fx-k b{font:900 26px/1.05 Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-dtboard .fx-k span{font-size:12px;opacity:.75}#sbx-dtboard .fx-k i{font-style:normal;font-size:12px;font-weight:800;color:#93c5fd}" +
-    "#sbx-dtboard .fx-tips{display:grid;gap:6px;margin-bottom:12px}#sbx-dtboard .fx-tips>div{background:#1e3a8a33;border-left:3px solid #60a5fa;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.4}" +
+  const FX_CSS = "#sbx-dtboard .tabs button,#sbx-dtboard .fx-rg button{background:#ffffff0f!important;color:#e8f0e2!important;border:1px solid #ffffff2e!important;border-radius:999px!important;padding:0 13px!important;cursor:pointer;box-shadow:none!important}#sbx-dtboard .tabs button:hover,#sbx-dtboard .fx-rg button:hover{background:#ffffff22!important}#sbx-dtboard .tabs .x{min-width:34px;padding:0!important}" +
+    "#sbx-dtboard .fx-rg{display:flex;gap:5px;flex-wrap:wrap}#sbx-dtboard .fx-rg button{min-height:30px!important;font:700 12.5px Inter,sans-serif!important}#sbx-dtboard .fx-rg button[aria-pressed=true],#sbx-dtboard .tabs button[aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}" +
+    "#sbx-dtboard .fx-hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:linear-gradient(90deg,#14532d66,#ffffff05);border:1px solid #22c55e33}#sbx-dtboard .fx-hd.l{background:linear-gradient(90deg,#7f1d1d66,#ffffff05);border-color:#ef444433}#sbx-dtboard .fx-tt{display:flex;flex-direction:column;gap:1px;margin-right:auto;min-width:0}#sbx-dtboard .fx-tt b{font:900 19px/1.15 Inter,sans-serif;color:#fff}#sbx-dtboard .fx-tt span{font-size:12.5px;opacity:.75}" +
+    "#sbx-dtboard .fx-thin{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:#ffd23a14;border:1px dashed #ffd23a55;font-size:12.5px}" +
+    "#sbx-dtboard .fx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}#sbx-dtboard .fx-k{position:relative;background:#ffffff0a;border:1px solid #ffffff17;border-radius:14px;padding:10px 12px 10px 15px;display:flex;flex-direction:column;gap:2px;min-width:0;overflow:hidden}#sbx-dtboard .fx-k::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--fxc)}" +
+    "#sbx-dtboard .fx-k b{font:900 26px/1.1 Inter,sans-serif;color:var(--fxc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}#sbx-dtboard .fx-k span{font-size:12px;opacity:.75}#sbx-dtboard .fx-k i{font-style:normal;font-size:12px;font-weight:800;color:#93c5fd}#sbx-dtboard .fx-k i.up{color:#5dff5d}#sbx-dtboard .fx-k i.dn{color:#ff8a8a}" +
+    "#sbx-dtboard .fx-k.g{--fxc:#5dff5d}#sbx-dtboard .fx-k.y{--fxc:#fde68a}#sbx-dtboard .fx-k.r{--fxc:#ff6b6b}#sbx-dtboard .fx-k.o{--fxc:#ff9f43}#sbx-dtboard .fx-k.b{--fxc:#93c5fd}" +
+    "#sbx-dtboard .fx-cols{display:grid;gap:12px;grid-template-areas:'tips' 'men' 'sk'}#sbx-dtboard .fx-amen{grid-area:men}#sbx-dtboard .fx-atips{grid-area:tips}#sbx-dtboard .fx-ask{grid-area:sk}" +
+    "#sbx-dtboard .fx-c{background:#ffffff06;border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;min-width:0}#sbx-dtboard .fx-c>h4{margin:0 0 8px}" +
+    "#sbx-dtboard div.fx-tips{display:grid;gap:6px}#sbx-dtboard div.fx-tips>div{background:#1e3a8a33;border-left:3px solid #60a5fa;border-radius:8px;padding:7px 10px;font-size:13px;line-height:1.45}" +
     "#sbx-dtboard h4{margin:12px 0 6px;font:800 13px Inter,sans-serif;color:#ffd23a;text-transform:uppercase;letter-spacing:.05em}#sbx-dtboard h4 small{text-transform:none;letter-spacing:0;font-weight:600;color:#e8f0e2;opacity:.6;margin-left:6px}" +
-    "#sbx-dtboard .fx-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;opacity:.85;margin-bottom:6px}#sbx-dtboard .fx-lg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;vertical-align:-1px}" +
-    "#sbx-dtboard .fx-rows{display:grid;gap:4px}#sbx-dtboard .fx-r{display:grid;justify-content:start;grid-template-columns:minmax(70px,140px) minmax(60px,440px) 50px 64px 50px 50px;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;border-bottom:1px solid #ffffff0f}#sbx-dtboard .fx-r.fx-s{grid-template-columns:minmax(70px,140px) minmax(60px,440px) 50px 64px 64px}" +
-    "#sbx-dtboard .fx-r>span,#sbx-dtboard .fx-r>b{text-align:right;white-space:nowrap}#sbx-dtboard .fx-n{text-align:left!important;font-weight:800;overflow:hidden;text-overflow:ellipsis;cursor:pointer}#sbx-dtboard .fx-bar{display:flex;height:14px;border-radius:7px;background:#ffffff12;overflow:hidden}#sbx-dtboard .fx-bar i{display:block;height:100%}" +
+    "#sbx-dtboard .fx-lg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;opacity:.85;margin-bottom:6px}#sbx-dtboard .fx-lg i,#sbx-dtboard .fx-sn i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:0}" +
+    "#sbx-dtboard .fx-rows{display:grid;gap:0}#sbx-dtboard .fx-r{display:grid;grid-template-columns:minmax(80px,170px) minmax(60px,1fr) 52px 64px 56px 60px;gap:10px;align-items:center;font-size:12.5px;padding:5px 6px;border-bottom:1px solid #ffffff0f;border-radius:6px;font-variant-numeric:tabular-nums}#sbx-dtboard .fx-r.fx-s,#sbx-dtboard .fx-r.fx-l{grid-template-columns:minmax(80px,170px) minmax(60px,1fr) 52px 84px 56px}" +
+    "#sbx-dtboard .fx-r:not(.fx-h):hover{background:#ffffff0c}#sbx-dtboard .fx-r.act{background:#ffd23a14}#sbx-dtboard .fx-r.fx-h{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;opacity:.6;border-bottom-color:#ffffff24;padding-top:0}#sbx-dtboard .fx-r.fx-h>span{cursor:default}" +
+    "#sbx-dtboard .fx-r>span,#sbx-dtboard .fx-r>b{text-align:right;white-space:nowrap}#sbx-dtboard .fx-r>span:first-child{text-align:left}#sbx-dtboard .fx-r.fx-h>span:nth-child(2){text-align:left}#sbx-dtboard .fx-n,#sbx-dtboard .fx-sn{text-align:left!important;font-weight:800;overflow:hidden;text-overflow:ellipsis}#sbx-dtboard .fx-n{cursor:pointer}#sbx-dtboard .fx-n:hover{color:#ffd23a;text-decoration:underline}#sbx-dtboard .fx-n.act{color:#ffd23a}" +
+    "#sbx-dtboard .fx-bar{display:flex;height:12px;border-radius:6px;background:#ffffff12;overflow:hidden}#sbx-dtboard .fx-bar i{display:block;height:100%;box-shadow:inset -1px 0 0 #0006}" +
+    "#sbx-dtboard .fx-gr{justify-self:end;min-width:40px;text-align:center!important;padding:1px 7px;border-radius:999px;font-weight:800;background:#ffffff10}#sbx-dtboard .fx-gr.up{background:#16a34a33;color:#5dff5d}#sbx-dtboard .fx-gr.dn{background:#dc262633;color:#ff8a8a}" +
     "#sbx-dtboard .up{color:#5dff5d}#sbx-dtboard .dn{color:#ff6b6b}#sbx-dtboard .fx-empty{opacity:.7;padding:10px 0}#sbx-dtboard .fx-src{opacity:.55;font-size:11.5px;margin-top:10px}" +
-    "@media (max-width:640px){#sbx-dtboard .fx-r{justify-content:stretch;grid-template-columns:78px minmax(40px,1fr) 36px 50px 34px 34px;gap:5px;font-size:11.5px}#sbx-dtboard .fx-r.fx-s{grid-template-columns:78px minmax(40px,1fr) 36px 50px 50px}#sbx-dtboard .fx-k b{font-size:21px}#sbx-dtboard .fx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}";
+    "@media (min-width:1100px){#sbx-dtboard .fx-cols{grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);grid-template-rows:auto 1fr;grid-template-areas:'men tips' 'men sk';align-items:start}#sbx-dtboard .fx-ask .fx-r{grid-template-columns:82px minmax(40px,1fr) 48px 60px 66px;gap:8px}}" +
+    "@media (max-width:640px){#sbx-dtboard .fx-r{grid-template-columns:78px minmax(40px,1fr) 36px 46px 34px 40px;gap:5px;font-size:11.5px;padding:4px 2px}#sbx-dtboard .fx-r.fx-s,#sbx-dtboard .fx-r.fx-l{grid-template-columns:78px minmax(40px,1fr) 36px 66px 40px}#sbx-dtboard .fx-r.fx-h{font-size:8.5px;letter-spacing:0}#sbx-dtboard .fx-r.fx-h>span:nth-child(2){visibility:hidden}#sbx-dtboard .fx-gr{min-width:0;padding:1px 4px}#sbx-dtboard .tabs{gap:3px;flex-wrap:wrap}#sbx-dtboard .tabs button{padding:0 6px!important;font-size:11.5px!important;white-space:nowrap}#sbx-dtboard .tabs .x{min-width:30px}#sbx-dtboard .fx-k b{font-size:21px}#sbx-dtboard .fx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}#sbx-dtboard .fx-hd{padding:8px 10px}#sbx-dtboard .fx-tt b{font-size:16px}#sbx-dtboard .fx-c{padding:8px}}";
+
   function dtBoard(force) {
     const root = document.getElementById("dt"), D = dtMen();
     let el = document.getElementById("sbx-dtboard");
@@ -4432,7 +4457,7 @@
     }
     if (DTU.tab === "plan") { const P = DTU.plan || (DTU.plan = {}); for (const m of D.men) if (!P[m.pid]) P[m.pid] = Object.assign({}, m.sched || DT_DEF); }
     if ((DTU.tab === "fact" || DTU.tab === "plan") && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
-    const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" || DTU.tab === "gain" || DTU.tab === "loss" ? D.men : !!PROF[team], DTU.tab === "plan" ? [DTU.plan, D.auto, D.men.map((m) => [m.pid, m.tp, m.sched])] : 0, DTU.pmsg]);
+    const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : DTU.tab === "gain" || DTU.tab === "loss" ? [D.men.map((m) => [m.pid, m.s.map((v) => Math.round(v)), m.tp, m.sched, m.act]), Math.floor(Date.now() / 6e4)] : !!PROF[team], DTU.tab === "plan" ? [DTU.plan, D.auto, D.men.map((m) => [m.pid, m.tp, m.sched])] : 0, DTU.pmsg]);
     if (!force && document.activeElement && document.activeElement.matches && document.activeElement.matches("#sbx-dtboard input[data-plname]")) return;   // don't wipe a plan name while it's being typed
     if (el.dataset.sig === sig && !force) return; el.dataset.sig = sig;
     const tabs = '<div class="tabs"><button type="button" data-dttab="plan" aria-pressed="' + (DTU.tab === "plan") + '">⚾ TP plan</button><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="gain" aria-pressed="' + (DTU.tab === "gain") + '">📈 Gains</button><button type="button" data-dttab="loss" aria-pressed="' + (DTU.tab === "loss" || DTU.tab === "fact") + '">📉 Losses</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
