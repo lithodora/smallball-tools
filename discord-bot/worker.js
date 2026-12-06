@@ -119,6 +119,7 @@ export default {
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
+    if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -840,6 +841,33 @@ const CLAN_SEED = [
   { tag: "KCMB", name: "KCMB", since: '', c1: "#0f172a", c2: "#7dd3fc", about: "Found by searching every club name on SmallBall: 4 clubs from 4 owners carried the KCMB tag. Retired clubs date from 2003. Dormant today.", history: [] },
 ];
 const clanKV = (env) => env.CLANS || env.LOGOS;
+
+// 🔴 SBSN live alert. Slip presses 🔴 Tell the Club Kits on the private kit's Producer Desk; every Club Kit reads
+// GET /live every couple of minutes and shows its red LIVE link and one pop-up per show. Stored in the clan KV
+// (key "sbsnlive"). A switch-on lasts 8 hours at most, so a forgotten one runs out by itself.
+//   GET  /live                          { live: true|false|null, id, title, at }   (null = nobody has pressed anything lately)
+//   POST /live  { key: SHARED_SECRET, do: 'on'|'off', title }
+async function liveRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('sbsnlive', fresh ? undefined : { cacheTtl: 60 })) || 'null'); } catch (e) { v = null; }
+    if (!v || !(v.until > Date.now())) return { live: null };
+    return { live: !!v.live, id: String(v.id || ''), title: String(v.title || ''), at: v.at || 0 }; };
+  if (req.method === 'GET') return out(await read(false), 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'live', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  if (o.do === 'on' || o.do === 'off') {
+    const now = Date.now(), on = o.do === 'on';
+    const v = { live: on, id: on ? now.toString(36) : '', title: on ? String(o.title || '').replace(/[<>]/g, '').slice(0, 80) : '', at: now, until: now + (on ? 8 : 3) * 3600e3 };
+    await kv.put('sbsnlive', JSON.stringify(v), { expirationTtl: 9 * 3600 });
+    return out(Object.assign({ ok: true }, await read(true)));
+  }
+  if (o.do === 'check') return out(Object.assign({ ok: true }, await read(true)));
+  return out({ error: 'Unknown action.' }, 400);
+}
 const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 const clanTxt = (s, n, multi) => {
   let t = String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '');

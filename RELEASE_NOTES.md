@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.121.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.121.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.122.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.122.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.122.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 · Club Kit 1.122.0
+
+- 📺 **SBSN live alert, right when the show starts:** when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu plus one pop-up with a link to the channel, within about two minutes. Once per show; it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live. (Works once the bot update is in.)
 
 ## December 5, 2026 (later) · Club Kit 1.121.4
 
