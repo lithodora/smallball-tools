@@ -79,6 +79,28 @@ reviewers Slip's own login.
    updates (for example once a day) instead of one per release.
 3. Later: upload automatically from GitHub Actions with each store's API (needs API keys as repo secrets).
 
-## Moving download-edition players over
-Once the store pages are live, the download edition's pop-up and banner should point players to the store page
-and tell them to remove the Developer-mode copy (two copies would double every button).
+## Live listings
+- **Chrome Web Store** (approved Dec 5, 2026; also used by Edge, Brave and Opera):
+  https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee (ID `fkhbfckgfhmlakmdmciohkggjiibijee`)
+- Edge Add-ons, Firefox Add-ons: not yet.
+
+## Store updates (Slip)
+Batch them: a store update every day or two, plus right away for a real bug fix. Claude builds the zip from the latest
+release (`python3 scripts/build-store.py`); Slip uploads it: Developer Dashboard → the item → **Package** → **Upload new
+package** → **Submit for review** (update the Privacy practices tab first if a permission changed). Chrome updates
+installs by itself a few hours after approval. Later: upload from GitHub Actions with the Chrome Web Store API.
+
+## Moving download-edition players over (Club Kit 1.119.0, `storeMove()` in kit.js)
+- **Store edition** writes `localStorage sbx-store-ed` = `{v, at}` on each page (SmallBall's page storage, shared by
+  both copies) and imports a hand-over from `localStorage sbx-migrate` into its own `chrome.storage.local` (keys
+  `sbxLogos` merged with any logo it already has, `sbxClubs`, `sbxNotes`, `sbxAlertCfg` only where empty; once per
+  hand-over, `sbxMigratedAt`), then removes `sbx-migrate`.
+- **Download edition**: if `sbx-store-ed` was written in the last 15 minutes, the store copy is installed too: it
+  hands over once (`sbxHandedAt`) and shows "You're on the store version · Remove the old copy" (again at the click),
+  which asks the background (`alerts-bg.js`, `sbx-uninstall-self`) for `chrome.management.uninstallSelf` with
+  Chrome's own confirm box. "Not now" = until the tab closes (two copies double every button). Otherwise an invite
+  card ("Add to Chrome ›", Maybe later = 3 days, Don't ask again; `localStorage sbx-store-move`), not in Firefox,
+  not on the trainer or a game, not while the tour is open.
+- Every other kit setting lives in SmallBall's page storage, so it carries over without a hand-over.
+- The Club Kit page leads with **Add to Chrome**; the zip is the "Manual install (Developer mode)" path (Firefox
+  until it's on Firefox Add-ons, and Slip's own testing).
