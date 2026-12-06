@@ -141,8 +141,12 @@
   .tw { background: #9146ff; border-color: #9146ff; font-size: 18px; min-height: 50px; padding: 8px 16px; }
 
   /* 📺 live: score strip, game view, bet line cards */
-  nav { overflow-x: auto; scrollbar-width: none; } nav::-webkit-scrollbar { display: none; }
-  nav button { flex: 1 0 auto; }
+  nav { flex-wrap: wrap; }   /* tabs wrap onto a second row instead of running off the edge */
+  nav button { flex: 1 1 auto; min-height: 36px; padding: 3px 8px; font-size: 13.5px; }
+  nav button[data-tab="help"] { flex: 0 0 auto; }
+  .bar > .meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 4px 6px 4px 10px; }
+  .bar .meta .vc { padding: 0; } .bar .meta .who { margin-left: 0; padding: 0; max-width: 100%; justify-content: flex-start; text-align: left; }
+  .bar .ib { flex: none; }
   .strip { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 0; padding: 7px 12px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: #000; font: 500 16px/1.1 Oswald, sans-serif; text-align: left; }
   .strip .tm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; max-width: 30%; color: var(--mut); }
   .strip b { font: 400 24px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); }
@@ -226,7 +230,12 @@
   @media (max-width: 440px) { .bar .twin .w { display: none; } }
   .bar .ib.sp b { white-space: nowrap; font: 700 11px/1.05 Inter, sans-serif; text-align: left; text-transform: uppercase; letter-spacing: .02em; }
   .bar .ib.sp.on { background: var(--amber); color: var(--navy); }
-  main.modm { padding: 0; overflow: hidden; display: flex; } main.modm iframe { flex: 1 1 auto; width: 100%; min-height: 420px; border: 0; background: var(--navy); }
+  .msub { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-bottom: 10px; } .msub button { white-space: nowrap; min-height: 36px; border-radius: 18px; background: #161616; border-color: #3a3a3a; font-size: 14px; padding: 3px 10px; }
+  .msub button.on { background: var(--cream); color: #111; border-color: var(--cream); }
+  .quick button.hot { border-color: var(--red); background: #2a1014; } .quick button.armed { background: var(--red); color: #fff; } .quick button.armed small { color: #fff; }
+  .oas { list-style: none; margin: 8px 0 0; padding: 0; } .oas li { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); } .oas li:first-child { border-top: 0; }
+  .oas li span { flex: 1 1 auto; } .oas button, .mg button { flex: none; min-height: 34px; padding: 3px 10px; font-size: 14px; }
+  .mg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; } .mg .id { flex: 1 1 auto; color: var(--mut); font-size: 14px; }
   @media (max-width: 899px) { #app.split main { flex-basis: 58%; } }
 
   /* toast + first-run walkthrough */
@@ -261,7 +270,7 @@
   <div class="side" id="side">
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
-      <div class="bar"><span class="net">SBSN</span><span class="vc" id="vc" hidden></span><span class="who" id="who"></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
@@ -280,7 +289,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -604,7 +613,7 @@
       else if (!DATA.tours) DATA.tours = [];
       DATA.tourAt = Date.now();
     }
-    DATA.busy[which] = false; if (TAB === which) paint();
+    DATA.busy[which] = false; if (TAB === which || (TAB === "mod" && which === "tour" && (MSUB === "tour" || MSUB === "scr"))) paint();
   }
   const spoilBtn = () => `<label class="spoil"><input type="checkbox" data-act="spoil" ${DATA.spoil ? "checked" : ""}> Show results (may spoil games still to air)</label>`;
   const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.club))}</b><small>${esc(one(x.name))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
@@ -700,19 +709,75 @@
   }
 
   // ---------- paint + taps ----------
-  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tournaments"], ["help", "❓"]];
+  // ---------- 🎛 Mod tab: the booth remote (every key is a chat command On Air obeys from the channel and its mods) ----------
+  const MSUBS = [["show", "📺 Show"], ["games", "🎟 Games"], ["tour", "🏆 Tourneys"], ["scr", "⛳ Scramble"], ["pro", "⭐ Pro"], ["dl", "🎰 Dingers"], ["oa", "⚙ Switches"]];
+  let MSUB = LS.get(K.msub, "show"); if (!MSUBS.some((t) => t[0] === MSUB)) MSUB = "show";
+  const mkey = (c, d, o) => `<button class="${o && o.hot ? "hot" : ""}" data-mc="${esc(c)}"${o && o.sure ? ' data-sure="1"' : ""}>${esc(c)}<small>${esc(d)}</small></button>`;
+  const mkeys = (arr) => `<div class="quick">${arr.map((k) => mkey(k[0], k[1], k[2])).join("")}</div>`;
+  const mgame = (g) => `<button class="hot" data-mc="!gamenow ${g}">▶ Now</button><button data-mc="!nextgame ${g}">⬆ Next</button><button data-mc="!game ${g}">＋ Add</button>`;
+  const OA = [["caps", "Captions"], ["hill", "Hill Watch"], ["direct", "Auto-director"], ["auto", "Auto-pilot"], ["alerts", "Pop-ups"], ["chatbox", "Chat box"], ["desk", "Wings"], ["crowd", "Crowd sounds"], ["support", "Support slides"], ["clip", "Clip moments"], ["nochat", "Hide SmallBall chat"], ["nocur", "Hide the mouse"], ["pub", "📱 Live companion feed"]];
+  const MT = { fin: false, sel: "" };
+  const gidBox = `<div class="row"><input id="mgid" inputmode="numeric" autocomplete="off" maxlength="160" placeholder="Game number or link" aria-label="Game number" value="${esc(LS.get(K.mgid, ""))}"></div>`;
+  const txtBox = `<div class="row"><input id="mtxt" autocomplete="off" maxlength="300" placeholder="Words for !say, !speak, !title, !ticker" aria-label="Words" value="${esc(LS.get(K.mtxt, ""))}"></div>`;
+  function mfill(c) {
+    if (c.includes("#")) { const n = gidOf(LS.get(K.mgid, "")); if (!n) { toast("Type a game number first", true); const i = $("mgid"); if (i) i.focus(); return ""; } c = c.replace("#", n); }
+    if (c.includes("…")) { const w = LS.get(K.mtxt, "").replace(/\s+/g, " ").trim(); if (!w) { toast("Type the words first", true); const i = $("mtxt"); if (i) i.focus(); return ""; } c = c.replace("…", w); }
+    return c;
+  }
+  const tIds = (m) => { const out = [], add = (v) => { const n = Number(String(v == null ? "" : v).trim()); if (Number.isInteger(n) && n >= 1000 && n < 1e9 && !out.includes(n)) out.push(n); }; add(m.g); add(m.found); if (Array.isArray(m.games)) for (const x of m.games) add(x && typeof x === "object" ? (x.g ?? x.id ?? x.game) : x); return out; };
+  function mTourHtml(scr) {
+    const isScr = (t) => t.fmt === "scramble" || /scramble/i.test(t.name || t.slug || "");
+    if (!DATA.tours) return `<section><h2>${scr ? "⛳ Scramble games" : "🏆 Tournament games"}</h2><div class="empty">Loading…</div></section>`;
+    const list = DATA.tours.filter((t) => t.status === "live" && (!scr || isScr(t)));
+    const sel = list.find((t) => t.slug === MT.sel) || list[0], nm = (x) => one(x && x.n);
+    const pick = list.length > 1 ? `<div class="msub">${list.map((t) => `<button class="${t === sel ? "on" : ""}" data-msel="${esc(t.slug)}">${esc(t.name)}</button>`).join("")}</div>` : "";
+    const b = sel && DATA.br[sel.slug], ms = b ? (b.matches || []).filter((m) => !m.bye && (MT.fin || !m.w) && (nm(m.a) || nm(m.z))) : [];
+    const rows = ms.map((m) => { const ids = tIds(m);
+      return `<li><span class="nm"><b>${esc(nm(m.a) || "TBD")} vs ${esc(nm(m.z) || "TBD")}</b><small>${esc(one(m.l || ""))}${m.w ? " · finished" : m.live ? " · 🔴 live" : m.open ? " · open" : ""}</small>
+        ${ids.map((g, i) => `<div class="mg"><span class="id">${ids.length > 1 ? "Game " + (i + 1) + " · " : ""}#${g}</span>${mgame(g)}</div>`).join("") || `<div class="mg"><span class="id">${m.open ? "Waiting for the game" : "Not open yet"}</span></div>`}</span></li>`; }).join("");
+    return `<section><h2>${scr ? "⛳ Scramble games" : "🏆 Tournament games"}</h2>${list.length ? pick + `<ul class="lb">${rows || '<li><span class="nm">No matches being played yet.</span></li>'}</ul>` : `<div class="empty">No ${scr ? "Scramble" : "tournament"} is live right now.</div>`}
+      <div class="mg"><button class="${MT.fin ? "on" : ""}" data-act="mfin">${MT.fin ? "Hide" : "Show"} finished matches</button><button data-act="mtref">↻ Refresh</button></div></section>`;
+  }
+  const PRO = { rows: [], at: 0, busy: false, err: "" };
+  async function proLoad(force) {
+    if (PRO.busy || (!force && Date.now() - PRO.at < 60000)) return; PRO.busy = true;
+    try {
+      const r = await fetch("https://play.smallball.com/games/all", { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json(), now = Date.now();
+      PRO.rows = ((j && j.rows) || []).filter((x) => x && x.kind === "pro" && Number(x.game_id)).map((x) => ({ id: Number(x.game_id), vs: `${x.away_name || "Away"} at ${x.home_name || "Home"}`, at: Date.parse(x.finished_at || "") || 0, until: Date.parse(x.live_until || "") || 0, gm: x.good_match === true }))
+        .filter((x) => !x.at || now - x.at < 12 * 3600000).sort((a, b) => b.id - a.id).slice(0, 40);
+      PRO.err = "";
+    } catch (_) { PRO.err = "SmallBall doesn't let this page read its game list. Find the game number on SmallBall and use 🎟 Games, or the desk's ⭐ ProLeague page."; }
+    PRO.at = Date.now(); PRO.busy = false; if (TAB === "mod" && MSUB === "pro") paint();
+  }
+  function modHtml() {
+    const subs = `<div class="msub">${MSUBS.map(([k, n]) => `<button class="${k === MSUB ? "on" : ""}" data-msub="${k}">${n}</button>`).join("")}</div>`;
+    const body = MSUB === "show" ? `<section><h2>📺 Show</h2>${mkeys([["!brb", "Be right back card", { hot: 1 }], ["!back", "Clear the card"], ["!soon", "Starting soon card"], ["!countdown", "Season countdown"], ["!next", "Next game now"], ["!prev", "Back to the last game"], ["!stay", "Call off a cut-away"], ["!wings", "Swap the wings"], ["!recap", "Recap"], ["!radio", "Restart the Radio"], ["!offair", "Go off the air", { sure: 1 }]])}</section>
+        <section><h2>🗣 On screen</h2>${txtBox}${mkeys([["!say …", "Booth pop-up", { hot: 1 }], ["!speak …", "Read it aloud"], ["!hush", "Stop the reading"], ["!title …", "Show title"], ["!ticker …", "Extra ticker line"], ["!ticker", "Clear the ticker line"]])}</section>
+        <section><h2>💬 Chat box and cut-aways</h2>${mkeys([["!chat twitch", "Twitch chat only"], ["!chat sb", "SmallBall chat only"], ["!chat both", "Take turns"], ["!cut off", "No cut-aways"], ["!cut title", "Hill title shots only"], ["!cut all", "Any Hill or tourney game"], ["!skin show 1", "Stadium skins on"], ["!skin show 0", "Stadium skins off"]])}</section>`
+      : MSUB === "games" ? `<section><h2>🎟 Any game</h2>${gidBox}${mkeys([["!gamenow #", "Cut to it now", { hot: 1 }], ["!nextgame #", "First in line"], ["!game #", "Add to the line-up"], ["!remove #", "Take it off"], ["!clear", "Clear viewer requests", { sure: 1 }]])}</section>${LIVE.s && LIVE.s.req && LIVE.s.req.q && LIVE.s.req.q.length ? `<section><h2>Up next</h2><ol class="upq">${LIVE.s.req.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol></section>` : ""}`
+      : MSUB === "tour" ? mTourHtml(false)
+      : MSUB === "scr" ? `<section><h2>⛳ Scramble</h2>${mkeys([["!scramble", "Play the intro", { hot: 1 }], ["!scramble prep", "Make missing voice lines"], ["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl mvgame on", "Who wins each game: on"], ["!dl mvgame off", "Who wins each game: off"], ["!dl fut on", "Who wins it all: on"], ["!dl fut off", "Who wins it all: off"], ["!dl mv on", "Bets on wall games: on"], ["!dl mv off", "Bets on wall games: off"]])}<p class="note">Only on the Producer Desk: ⚡ Fill the wall, 🪟 and 📋.</p></section>${mTourHtml(true)}`
+      : MSUB === "pro" ? `<section><h2>⭐ ProLeague</h2>${!PRO.at ? '<div class="empty">Loading…</div>' : PRO.err ? `<div class="empty">${esc(PRO.err)}</div>` : PRO.rows.length ? `<ul class="lb">${PRO.rows.map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>#${g.id}${g.until > Date.now() ? " · 🔴 live" : ""}</small><div class="mg">${mgame(g.id)}</div></span></li>`).join("")}</ul>` : '<div class="empty">No ProLeague games in the last 12 hours.</div>'}<div class="mg"><button data-act="mpref">↻ Refresh</button></div></section>`
+      : MSUB === "dl" ? `<section><h2>🎰 Run the line</h2>${mkeys([["!dl on", "Betting on", { hot: 1 }], ["!dl off", "Betting off", { sure: 1 }], ["!dl openc all", "Lines for coming games"], ["!dl lock", "Lock the open line"], ["!dl cancel", "Cancel the line", { sure: 1 }], ["!dl loop on", "Keep it going"], ["!dl loop off", "Stop the loop"], ["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl show", "Corner bet box on"], ["!dl hide", "Corner bet box off"], ["!dl feed on", "Bet feed on"], ["!dl feed off", "Bet feed off"], ["!dl wing on", "Leaderboard wing on"], ["!dl wing off", "Leaderboard wing off"], ["!dl howto", "How to bet show"]])}</section>
+        <section><h2>🎙 The booth</h2>${mkeys([["!dl desk", "Desk segment now", { hot: 1 }], ["!dl desk nugget", "A nugget"], ["!dl desk scandal", "A scandal bit"], ["!dl rain", "Hot dog rain"]])}</section>`
+      : `<section><h2>⚙ On Air switches</h2><ul class="oas">${OA.map(([k, d]) => `<li><span>${esc(d)}</span><button data-mc="!onair ${k} on">On</button><button data-mc="!onair ${k} off">Off</button></li>`).join("")}</ul><p class="note">The desk shows which way each is set; here, tap the one you want.</p></section>`;
+    return subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
+  }
+  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["help", "❓"]];
   // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
   const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
   const tabs = () => isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
-  let TAB = LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
+  let TAB = /[?&]tab=mod\b/.test(location.search) ? "mod" : LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
   function paint() {
     if (TAB === "mod" && !isMod()) TAB = "bet";
     $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").classList.toggle("modm", TAB === "mod");
-    $("main").innerHTML = TAB === "mod" ? `<iframe id="modf" title="SBSN remote: run the show" src="${SITE}remote/?embed=1"></iframe>` : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
+    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
     $("strip").innerHTML = stripHtml() + folHtml();
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
+    if (TAB === "mod" && (MSUB === "tour" || MSUB === "scr")) load("tour", false);
+    if (TAB === "mod" && MSUB === "pro") proLoad(false);
     $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
     $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
     $("sttog").hidden = MINI || !!PIPW;
@@ -765,6 +830,16 @@
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
     if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : "0"); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
+    if (b.dataset.msub) { MSUB = b.dataset.msub; LS.set(K.msub, MSUB); paint(); $("main").scrollTop = 0; return; }
+    if (b.dataset.msel) { MT.sel = b.dataset.msel; paint(); return; }
+    if (a === "mfin") { MT.fin = !MT.fin; paint(); return; }
+    if (a === "mtref") { load("tour", true); toast("Refreshing…"); return; }
+    if (a === "mpref") { proLoad(true); toast("Refreshing…"); return; }
+    if (b.dataset.mc) {
+      const c = mfill(b.dataset.mc); if (!c) return;
+      if (b.dataset.sure && !b.classList.contains("armed")) { b.classList.add("armed"); const sm = b.querySelector("small"), was = sm ? sm.textContent : ""; if (sm) sm.textContent = "Tap again to send"; setTimeout(() => { b.classList.remove("armed"); if (sm) sm.textContent = was; }, 3000); return; }
+      b.classList.remove("armed"); send(c); return;
+    }
     if (a === "req") { const id = gidOf(REQ.id); if (!id) { toast("Type a game number", true); return; } send("!game " + id).then((ok) => { if (ok) { REQ.id = ""; const i = $("gidx"); if (i) i.value = ""; const g = $("reqgo"); if (g) g.disabled = true; } }); return; }
     if (a === "goreq") { go("game"); const r = $("req"); if (r) r.scrollIntoView({ block: "start" }); const i = $("gidx"); if (i) i.focus({ preventScroll: true }); return; }
     if (a === "hill") { const v = ($("hill").value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type your club or owner name", true); return; } LS.set(K.hill, v); send("!hill " + v); return; }
@@ -772,6 +847,8 @@
   function onInput(e) {
     const t = e.target;
     if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
+    if (t.id === "mgid") { LS.set(K.mgid, t.value); return; }
+    if (t.id === "mtxt") { LS.set(K.mtxt, t.value); return; }
     if (t.id === "gidx") { REQ.id = t.value; const g = $("reqgo"); if (g) g.disabled = !gidOf(REQ.id); return; }
     if (t.id === "clubx") { LS.set(K.club, t.value.replace(/\s+/g, " ").trim()); const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); return; }
     if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
