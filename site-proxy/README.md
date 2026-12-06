@@ -7,6 +7,7 @@ old address, and none of them has to change the day the new address goes live.
 
 - `smallball.club/hill/` shows `slipnsliders.github.io/smallball-tools/hill/`, and so on for every page and file.
 - `www.smallball.club` forwards to `smallball.club`.
+- `smallball.club/forum-feed/latest.json` (also `categories.json`, `top.json`) reads the forum's public topic lists for the Forums page, cached for a minute.
 - Read-only (GET and HEAD). No secrets, no storage, nothing to configure.
 - Cloudflare's free plan allows 100,000 requests a day. Kits keep reading the old address, so only people
   visiting the site count.
