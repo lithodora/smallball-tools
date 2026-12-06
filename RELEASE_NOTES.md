@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📺 **SBSN Companion: live game view.** A score strip under the tabs, a 📺 Game tab (big score bar, line score, box score, Dinger leaders) and the open Dinger lines as tap-to-bet cards on the Bet tab, all live from the broadcast. Needs the new SBSN live relay (`sbsn-live/worker.js`, a small Cloudflare Worker with a Durable Object, pasted by Slip) and private kit 1.69.5.455 with 📱 Live companion feed switched on; without them the companion works as before.
+
 - 📱 **SBSN Companion on phones:** upright, the stream stays pinned on top and the companion scrolls underneath it; sideways, the stream fills the screen and a gold 🎰 Bet button slides the companion in from the side.
 
 - 🧭 **Drop-down menus everywhere:** every item in the site's top menu now opens a short list. Hill is now **User Leagues** (Hold the Hill, the Farm Hill, and other leagues) and SBTC is now **Tournaments** (SBTC tournaments, Prize Vault, Tournament Kit, and tournaments outside SBTC). One list for the whole site lives in `docs/assets/menus.js`.
