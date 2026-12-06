@@ -2,17 +2,22 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.6 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.6 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.6 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.7 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.7 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.7 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.14 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (Sunday morning) · Club Kit 1.123.7 · SmallBallTournament.gs 3.14
+
+- ⛳ **New Sunday Scramble scoring** (SmallBallTournament.gs 3.11–3.14, starting with tonight's Scramble #2): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. Same rules in every matchup. Stroke play drops the 3-run cap and keeps its handicaps; match play has no strokes.
+- ⛳ **Club Kit:** the 1.123.3 scorecard note now matches tonight's scoring (no water ball).
 
 ## December 6, 2026 (later afternoon) · Club Kit 1.123.6
 
@@ -29,11 +34,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 💛 **Support in every menu + a banner on the home page** (website, live now): pages with their own menu (home, guides, forums, Clan HQ) now show **Support** too, and the home page has a Support banner just under the menu.
 
 - 💛 **Support page, back in the menu** (website, live now): a plainer Support page. Some of this costs time and money, so a PayPal donation or a ticket gifted to the Prize Vault is greatly appreciated; or just join a tournament and play. **Support** is back in the top menu on every page.
-- ⛳ **Sunday Scramble scores on Scale D** (SmallBallTournament.gs 3.11–3.13, starting with tonight's Scramble #2): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. Same rules in every matchup. Stroke play drops the 3-run cap and keeps its handicaps; match play has no strokes.
 
 ## December 6, 2026 (Sunday) · Club Kit 1.123.3
 
-- ⛳ **Scramble scorecards get ready for Scale D:** from the next Sunday Scramble, the 18-hole cards on the Club Kit's tournament pages show each hole's golf score: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 water ball: blanked while the other team scored 3+). Tonight's Scramble looks the same as before.
+- ⛳ **Scramble scorecards get ready for the new scoring:** the 18-hole cards on the Club Kit's tournament pages show each hole's golf score: ◯ birdie, ◎ eagle, ● albatross, – par and □ bogey (a blank hole).
 
 ## December 6, 2026 (late night) · Club Kit 1.123.2
 
