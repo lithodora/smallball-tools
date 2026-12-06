@@ -3,7 +3,7 @@
 :root{color-scheme:dark;--navy:#0e1b33;--navy2:#15264a;--deep:#091224;--chalk:#f4ebd9;--dim:#aab5cd;--red:#c8102e;--red2:#e01636;
   --gold:#f2b705;--line:#2a3c66;--clan:#8fa7ff;--green:#16a34a;
   --bg:var(--navy);--panel:var(--navy2);--edge:var(--line);--ink:var(--chalk);--muted:var(--dim);--blue:var(--clan);
-  --slab:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--cond:"Barlow Condensed",Anton,"Arial Narrow",sans-serif;--body:Barlow,Inter,system-ui,sans-serif}
+  --slab:"Alfa Slab One","Archivo Black",Rockwell,"Roboto Slab",serif;--cond:"Barlow Condensed",Anton,"Arial Narrow",sans-serif;--body:Barlow,Inter,system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--navy);color:var(--chalk);font:17px/1.55 var(--body);overflow-x:clip}
@@ -11,7 +11,7 @@ img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-underline-offset:3px}
 a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
 .wrap{max-width:1120px;margin:0 auto;padding-inline:max(5vw,18px)}
-h1,h2,h3{font-family:var(--slab);font-weight:900;font-style:italic;text-transform:uppercase;margin:0 0 12px;line-height:1.04;letter-spacing:-.01em;text-wrap:balance}
+h1,h2,h3{font-family:var(--slab);font-weight:400;margin:0 0 12px;line-height:1.04;letter-spacing:.005em;text-wrap:balance}
 h1{font-size:clamp(36px,4.6vw,64px)}
 h2{font-size:clamp(26px,3vw,40px)}
 h3{font-size:21px;margin-bottom:8px}
@@ -22,9 +22,9 @@ code{background:var(--deep);border:1px solid var(--line);border-radius:6px;paddi
 .seam::before{top:2px}.seam::after{bottom:2px;transform:scaleX(-1)}
 /* site header and menu (same as the home page and guides) */
 header.top{display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap;padding-block:16px}
-header.top .brand{display:flex;align-items:center;gap:9px;text-decoration:none;font:italic 900 24px/1 var(--slab);letter-spacing:-.01em}
-header.top .brand .mark{display:inline-grid;place-items:center;background:var(--red);color:#fff;font:italic 900 17px/1 var(--slab);padding:6px 10px 6px 8px;transform:skewX(-12deg);border-radius:2px}
-.menu{display:flex;flex-wrap:wrap;gap:4px 4px;font:italic 800 17px/1 var(--cond);text-transform:uppercase;letter-spacing:.02em}
+header.top .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 22px/1 var(--slab);letter-spacing:.005em}
+header.top .brand .mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--chalk);color:var(--red);font:400 14px/1 var(--slab);box-shadow:inset 0 0 0 3px var(--chalk),inset 0 0 0 5px var(--red)}
+.menu{display:flex;flex-wrap:wrap;gap:4px 6px;font:600 16px/1 var(--body)}
 .menu a{text-decoration:none;color:var(--dim);padding:9px 11px;border-radius:999px}
 .menu a:hover{color:var(--chalk);background:var(--navy2)}
 .menu a.on,.menu a[aria-current]{color:var(--navy);background:var(--chalk)}
@@ -35,7 +35,7 @@ header.top .brand .mark{display:inline-grid;place-items:center;background:var(--
 .hqbar a{text-decoration:none;font:700 15px/1 var(--body);color:var(--dim);padding:9px 12px;border-radius:8px;display:inline-flex;align-items:center;gap:7px}
 .hqbar a:hover{color:var(--chalk);background:var(--navy2)}
 .hqbar a.on{color:var(--navy);background:var(--clan)}
-.hqbar .hq-name{font:italic 800 17px/1 var(--slab);text-transform:uppercase;color:var(--chalk);padding-right:14px;margin-right:4px;border-right:2px solid var(--line)}
+.hqbar .hq-name{font:400 17px/1 var(--slab);color:var(--chalk);padding-right:14px;margin-right:4px;border-right:2px solid var(--line)}
 .hqbar .hq-name:hover{background:none}
 /* buttons */
 .btn{display:inline-flex;align-items:center;gap:9px;font:700 16px/1 var(--body);padding:13px 19px;border-radius:10px;text-decoration:none;border:2px solid currentColor;color:var(--chalk);background:transparent;white-space:nowrap}
@@ -140,7 +140,7 @@ button.btn{cursor:pointer;font-family:Barlow,sans-serif}
 .x{flex:0 0 auto!important;background:transparent;border:2px solid #7f1d1d;color:#fca5a5;border-radius:10px;padding:8px 12px;cursor:pointer;font:700 14px Barlow,sans-serif}
 .add{background:transparent;border:2px dashed var(--edge);color:var(--ink);border-radius:10px;padding:10px;cursor:pointer;font:700 15px Barlow,sans-serif}
 fieldset{border:1px solid var(--edge);border-radius:14px;padding:16px 18px;display:grid;gap:12px;margin:0}
-legend{font:italic 800 19px var(--slab);text-transform:uppercase;padding:0 6px;color:var(--gold)}
+legend{font:400 19px var(--slab);padding:0 6px;color:var(--gold)}
 .sticky{position:sticky;bottom:0;background:rgba(14,27,51,.96);padding:12px 0;border-top:1px solid var(--edge);display:flex;gap:10px;align-items:center;flex-wrap:wrap;z-index:5}
 .app{border:1px solid var(--edge);border-radius:12px;padding:14px 16px;background:var(--panel);display:grid;gap:6px;margin-bottom:12px}
 .app dl{display:grid;grid-template-columns:120px 1fr;gap:4px 10px;margin:0;font-size:15px}.app dt{color:var(--muted)}.app dd{margin:0;white-space:pre-wrap}
@@ -161,7 +161,7 @@ legend{font:italic 800 19px var(--slab);text-transform:uppercase;padding:0 6px;c
 .path.join{border-color:var(--gold)}
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
 .stat{background:var(--deep);border:1px solid var(--edge);border-radius:12px;padding:10px 16px;min-width:120px}
-.stat b{display:block;font:italic 800 30px/1 var(--slab);text-transform:uppercase;color:var(--gold)}.stat span{color:var(--muted);font-size:14px}
+.stat b{display:block;font:400 30px/1 var(--slab);color:var(--gold)}.stat span{color:var(--muted);font-size:14px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px}
 .filters button{font:700 14px Barlow,sans-serif;padding:8px 14px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--gold);color:#1a1400;border-color:var(--gold)}
@@ -175,3 +175,8 @@ legend{font:italic 800 19px var(--slab);text-transform:uppercase;padding:0 6px;c
 .clubpick label input{width:20px;height:20px}
 .clubpick label small{margin-left:auto;color:var(--muted);font-weight:500}
 .okline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* SBSN is the only thing in broadcast type: heavy italic condensed capitals, like a sports network's bug */
+.sbsn{font-family:var(--cond);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.01em;display:inline-block;padding:0 .12em;line-height:1}
+h1 .sbsn,h2 .sbsn,h3 .sbsn{font-size:1.18em;background:var(--red);color:#fff;padding:.06em .28em .04em .2em;transform:skewX(-8deg);border-radius:2px}
+.menu .sbsn,.who .sbsn{font-size:1.12em}
