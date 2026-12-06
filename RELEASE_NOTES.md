@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (afternoon) · Club Kit 1.123.4
+
+- 🔭 **ProLeague fixtures table, rebuilt to be easy to read.** Each fixture is one tidy row: the opponent (vs or @, logo, name and a gold ★ badge like the rest of the kit), their current streak (W4, L3), their BigLeague record, their ProLeague record and place, and your result. Watch, Box score and Report are small links, Play stays SmallBall's red button, and 🔭 Scout sits next to the opponent's name. The last-10 pills are gone, and the table fits beside the On the air column.
 
 - 💛 **Support in every menu + a banner on the home page** (website, live now): pages with their own menu (home, guides, forums, Clan HQ) now show **Support** too, and the home page has a Support banner just under the menu.
 

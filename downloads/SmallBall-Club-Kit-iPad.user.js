@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.123.3
+// @version      1.123.4
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.3";   // filled in by the build
+  const KIT_VERSION = "1.123.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1958,13 +1958,40 @@ const SBX_TABLET = true;
       :is(#sbx-plscout, #sbx-fxrep) .scg-man .pl-spr { width: 44px; height: 44px; flex: none; } :is(#sbx-plscout, #sbx-fxrep) .scg-man b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; } :is(#sbx-plscout, #sbx-fxrep) .scg-man small { display: block; font-size: 11.5px; color: var(--muted, #9aa3b2); } :is(#sbx-plscout, #sbx-fxrep) .scg-man small.ln { color: var(--ink, #e6e9ef); opacity: .85; }
       :is(#sbx-plscout, #sbx-fxrep) .scg-note, :is(#sbx-plscout, #sbx-fxrep) .scg-wait { font-size: 12px; color: var(--muted, #9aa3b2); margin-top: 8px; }
       #sbx-plscout .scg-top { margin-bottom: 0; }
-      main .gp-fix .sbx-fxs { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; margin-top: 3px; font-size: 11.5px; color: var(--muted, #9aa3b2); font-weight: 600; }
-      main .gp-fix .sbx-fxs .sbx-sc-stars { font-size: 11px; } main .gp-fix .sbx-fxs .sbx-sc-stars i { font-style: normal; } main .gp-fix .sbx-fxs .sbx-sc-stars i.off { color: color-mix(in srgb, var(--ink, #e6e9ef) 18%, transparent); }
-      main .gp-fix .sbx-fxs .scg-form { display: inline-flex; gap: 2px; } main .gp-fix .sbx-fxs .scg-form i { font: 800 9.5px/15px system-ui; font-style: normal; width: 13px; text-align: center; border-radius: 3px; color: #fff; background: #64748b; display: inline-block; } main .gp-fix .sbx-fxs .scg-form i.W { background: #15803d; } main .gp-fix .sbx-fxs .scg-form i.L { background: #b91c1c; }
-      main .gp-fix button.sbx-fxsc { margin-left: 6px; white-space: nowrap; } main .gp-fix tr.sbx-fxopen > td { border-bottom-color: transparent !important; } main .gp-fix tr.sbx-fxopen button.sbx-fxsc { outline: 2px solid var(--gold, #f0a500); }
+      main .gp-fix table.sbx-fxt { width: 100%; table-layout: auto; border-collapse: collapse; }
+      main .gp-fix table.sbx-fxt :is(th, td).sbx-fxhide { display: none !important; }
+      main .gp-fix table.sbx-fxt :is(th, td) { padding: 7px 6px !important; vertical-align: middle; white-space: nowrap; }
+      main .gp-fix table.sbx-fxt th { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9aa3b2); text-align: left; }
+      main .gp-fix table.sbx-fxt :is(th, td).sbx-fxn { text-align: center; }
+      main .gp-fix .sbx-fxo { white-space: normal !important; min-width: 0; width: 100%; }
+      main .gp-fix .sbx-fxo > .sbx-fxl1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
+      main .gp-fix .sbx-fxo .sc-logo { width: 26px; height: 26px; border-radius: 7px; object-fit: contain; flex: none; } main .gp-fix .sbx-fxo .sc-logo.nl { display: inline-grid; place-items: center; font: 400 11px Impact, sans-serif; background: rgba(127,127,127,.22); }
+      main .gp-fix .sbx-fxo .ha { flex: none; font-size: 11px; font-weight: 700; color: var(--muted, #9aa3b2); width: 18px; text-align: center; }
+      main .gp-fix .sbx-fxo a.nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 145px; }
+      main .gp-fix .sbx-fxstar { display: inline-flex; align-items: center; flex: none; padding: .08em .42em; border-radius: .45em; background: #facc15; color: #422006; border: 1px solid #a16207; font: 900 12px/1.2 system-ui, sans-serif; white-space: nowrap; }
+      main .gp-fix .sbx-fxo .sbx-srank { flex: none; font-size: 11px; }
+      main .gp-fix .sbx-fxk { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 6px; font: 800 12px/1.3 system-ui, sans-serif; text-align: center; color: #fff; background: #64748b; }
+      main .gp-fix .sbx-fxk.W { background: #15803d; } main .gp-fix .sbx-fxk.L { background: #b91c1c; }
+      main .gp-fix .sbx-fxr b { font-weight: 700; } main .gp-fix .sbx-fxr small { margin-left: 4px; font-size: 11px; color: var(--muted, #9aa3b2); }
+      main .gp-fix .sbx-fxq { color: var(--muted, #9aa3b2); }
+      main .gp-fix td.sbx-fxres { font-weight: 800; } main .gp-fix td.sbx-fxres.W { color: #4ade80; } main .gp-fix td.sbx-fxres.L { color: #f87171; }
+      html.sbx-lt main .gp-fix td.sbx-fxres.W { color: #15803d; } html.sbx-lt main .gp-fix td.sbx-fxres.L { color: #b91c1c; }
+      main .gp-fix td.sbx-fxact { text-align: right; }
+      main .gp-fix td.sbx-fxact .sbx-gid, main .gp-fix td.sbx-fxres > .muted { display: none !important; }
+      main .gp-fix .sbx-fxo button.sbx-fxsc { all: unset; cursor: pointer; margin-left: auto; padding-left: 10px; flex: none; font-size: 12.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; } main .gp-fix .sbx-fxo button.sbx-fxsc:hover { text-decoration: underline; }
+      main .gp-fix td.sbx-fxact .sbx-bxcell { display: inline; }
+      main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]) { all: unset; cursor: pointer; margin-left: 10px; font-size: 12.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; text-decoration: none; }
+      main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]):hover { text-decoration: underline; }
+      main .gp-fix td.sbx-fxact [data-play] { padding: 4px 14px !important; min-height: 0 !important; font-size: 12px !important; }
+      main .gp-fix td.sbx-fxact .muted { font-size: 11.5px; }
+      main .gp-fix tr.sbx-fxopen > td { border-bottom-color: transparent !important; } main .gp-fix tr.sbx-fxopen button.sbx-fxsc { color: var(--gold, #f0a500) !important; }
       main .gp-fix tr.sbx-fxnx [data-play] { box-shadow: 0 0 0 2px var(--gold, #f0a500); }
+      main .gp-fix .sbx-fxsub { display: none; }
       #sbx-fxrep { padding: 4px 6px 14px !important; white-space: normal !important; text-align: left !important; } #sbx-fxrep .scg-rep { margin: 0; border-top: 1px solid var(--gold, #f0a500); border-radius: 14px; }
-      html.sbx-m main .gp-fix .sbx-fxs .scg-form, html.sbx-m main .gp-fix .sbx-fxs .sbx-sc-stars { display: none; }
+      html.sbx-m main .gp-fix table.sbx-fxt :is(th, td).sbx-fxm { display: none !important; }
+      html.sbx-m main .gp-fix .sbx-fxsub { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 3px 0 0 26px; font-size: 11.5px; color: var(--muted, #9aa3b2); }
+      html.sbx-m main .gp-fix table.sbx-fxt :is(th, td) { padding: 6px 4px !important; } html.sbx-m main .gp-fix .sbx-fxo .sc-logo { display: none; } html.sbx-m main .gp-fix .sbx-fxo a.nm { max-width: 112px; } html.sbx-m main .gp-fix table.sbx-fxt tr:not(.sbx-fxrep) > :first-child { display: none !important; } html.sbx-m main .gp-fix .sbx-fxo .ha { display: none; } html.sbx-m main .gp-fix .sbx-fxsub { margin-left: 0; } html.sbx-m main .gp-fix .sbx-fxo button.sbx-fxsc { padding-left: 6px; font-size: 11.5px; } html.sbx-m main .gp-fix table.sbx-fxt th.sbx-fxhd-res { display: none; }
+      html.sbx-m main .gp-fix td.sbx-fxact { white-space: normal; min-width: 0; } html.sbx-m main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]) { display: block; margin: 2px 0 2px auto; width: max-content; }
       @container plscout (max-width: 640px) { #sbx-plscout .scg-fx { grid-template-columns: 54px minmax(0, 1fr) auto; } #sbx-plscout .scg-rec, #sbx-plscout .scg-form { display: none; } }
       #sbx-lc .sc-tab tr.sc-row { cursor: pointer; } #sbx-lc .sc-tab tr.sc-row:hover td { background: rgba(127,127,127,.12); } #sbx-lc .sc-tab tr.nx td { box-shadow: inset 0 1px 0 rgba(250,204,21,.6), inset 0 -1px 0 rgba(250,204,21,.6); }
       #sbx-lc .sc-tab td { vertical-align: middle; } #sbx-lc .sc-o { display: flex; align-items: center; gap: 8px; min-width: 0; } #sbx-lc .sc-o b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-o small { opacity: .7; white-space: nowrap; }
@@ -2658,6 +2685,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.4", d: "Dec 6", items: ["🔭 <b>ProLeague fixtures table, rebuilt:</b> one row per fixture with the opponent (vs or @, logo, name and a gold <b>★ badge</b>), their current <b>streak</b> (W4, L3), their <b>BigLeague record</b> and their <b>ProLeague record and place</b>, then your result. Watch, Box score and Report are small links, Play stays SmallBall's red button, and 🔭 Scout sits next to the opponent's name. No more last-10 pills, and the table fits beside the On the air column."], mob: ["🔭 ProLeague fixtures table, tidied up: the opponent with a gold ★ badge, their streak, BigLeague and ProLeague records on one line, small Watch / Box score / Report links, and 🔭 Scout next to the name."] },
     { v: "1.123.3", d: "Dec 6", items: ["⛳ <b>Scramble scorecards on Scale D:</b> from the next Sunday Scramble, the 18-hole cards on tournament pages show golf scores: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 blanked while the other team scored 3+)."] },
     { v: "1.123.2", d: "Dec 6", items: ["🏭 <b>Loss Factory in the 📜 Training log, redone:</b> the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red lost, green gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains &amp; Loss Factory."] },
     { v: "1.123.1", d: "Dec 6", items: ["🔭 <b>PL Scout now sits right where you press Play:</b> in SmallBall's own ProLeague fixtures list on the Games page. Under each opponent's name you see their ★ stars, ProLeague record and rank, and last-10 form; a 🔭 Scout button next to Play opens the full report (ballpark, this season, last season, you vs them, stat trends, last 10 games, lineup and pitcher) right under that fixture. The next fixture you can start has its Play button ringed in gold. No more scrolling back and forth."], mob: ["🔭 PL Scout is now inside the ProLeague fixtures list, right where you tap Play: each opponent's record and rank under their name, and a 🔭 Scout button next to Play for the full report."] },
@@ -10302,8 +10330,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // full report right under that row. A small summary card sits just above the table. Only adds to the table; the
   // Play buttons stay SmallBall's own.
   function scUnfix() {
-    document.querySelectorAll("main .gp-fix .sbx-fxs, main .gp-fix .sbx-fxsc, main .gp-fix tr.sbx-fxrep").forEach((e) => e.remove());
-    document.querySelectorAll("main .gp-fix tr.sbx-fxopen, main .gp-fix tr.sbx-fxnx").forEach((e) => e.classList.remove("sbx-fxopen", "sbx-fxnx"));
+    document.querySelectorAll("main .gp-fix :is(.sbx-fxc, .sbx-fxsc, tr.sbx-fxrep)").forEach((e) => e.remove());
+    document.querySelectorAll("main .gp-fix td.sbx-fxres").forEach((e) => e.classList.remove("W", "L", "T"));
+    document.querySelectorAll("main .gp-fix :is(.sbx-fxhide, .sbx-fxres, .sbx-fxact, .sbx-fxopen, .sbx-fxnx, .sbx-fxt)").forEach((e) => e.classList.remove("sbx-fxhide", "sbx-fxres", "sbx-fxact", "sbx-fxopen", "sbx-fxnx", "sbx-fxt"));
+  }
+  // the opponent's current run of results (BigLeague and ProLeague games), newest first: "W4", "L3"
+  function scStreak(oid) {
+    const G = scGet("g" + oid, "/games/all?club=" + oid, 600000); if (!G || !G.rows) return null;
+    const R = G.rows.filter((g) => g.finished_at && g.home_runs != null && (g.kind === "pro" || g.kind === "big")).map((g) => scRes(g, oid).w);
+    if (!R.length) return { w: "", n: 0 };
+    let n = 0; while (n < R.length && R[n] === R[0]) n++;
+    return { w: R[0], n };
   }
   function mountScoutGames() {
     const acts = document.querySelector("main .gp-acts"), who = document.getElementById("who-team"), fxc = document.querySelector("main .gp-fix");
@@ -10332,29 +10369,54 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const next = rows.find((x) => !x.game_id && !x.live);
       const done = rows.filter((x) => x.game_id && x.home_runs != null), live = rows.filter((x) => x.live);
       const rec = done.reduce((t, x) => { const r = scRes(x, me); t[r.w]++; return t; }, { W: 0, L: 0, T: 0 });
-      h = '<div class="scg-top"><div><div class="gp-label">🔭 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Each fixture below shows who you face. Tap 🔭 Scout next to Play for the full report.</div></div>' +
+      h = '<div class="scg-top"><div><div class="gp-label">🔭 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Stars, streak and records for each opponent are in the fixtures below. 🔭 Scout opens the full report.</div></div>' +
         '<div class="scg-sum"><span><b>' + rec.W + "–" + rec.L + "</b><small>Fixtures so far</small></span>" + (mine ? "<span><b>#" + mine.rank + "</b><small>of " + ((ST.rows || []).length) + " in " + esc(lgName) + "</small></span>" : "") +
         "<span><b>" + (rows.length - done.length) + "</b><small>Left to play</small></span>" + (live.length ? '<span class="lv"><b>' + live.length + "</b><small>Live now</small></span>" : "") + "</div></div>";
       const byKey = {}; for (const x of rows) byKey[x.round + "|" + x.away_team_id + "|" + x.home_team_id] = x;
       const tid = (td) => { const m = td && (td.querySelector('a[href*="#/team/"]') || { getAttribute: () => "" }).getAttribute("href").match(/#\/team\/(\d+)/); return m ? m[1] : ""; };
+      const tbl = fxc.querySelector("table"), hr = tbl && tbl.tHead && tbl.tHead.rows[0];
+      if (tbl && hr && hr.cells.length >= 5) {
+        tbl.classList.add("sbx-fxt");
+        // header: Rd · Opponent · Streak · BL · PL · Result · (actions); SmallBall's Away and Home columns are hidden, not removed
+        let oh = hr.querySelector("th.sbx-fxc");
+        if (!oh) {
+          const ths = [...hr.cells]; ths[1].classList.add("sbx-fxhide"); ths[2].classList.add("sbx-fxhide");
+          ths[0].insertAdjacentHTML("afterend", '<th class="sbx-fxc">Opponent</th><th class="sbx-fxc sbx-fxn sbx-fxm" title="Their current run of BigLeague and ProLeague results">Streak</th><th class="sbx-fxc sbx-fxm" title="Their BigLeague record">BL</th><th class="sbx-fxc sbx-fxm" title="Their ProLeague record and place">PL</th>');
+        }
+      }
       for (const tr of fxc.querySelectorAll("tbody tr:not(.sbx-fxrep)")) {
-        const c = tr.cells; if (!c || c.length < 4) continue;
+        const c = [...tr.cells].filter((td) => !td.classList.contains("sbx-fxc")); if (c.length < 5) continue;
         const away = tid(c[1]), home = tid(c[2]), x = byKey[String(c[0].textContent).trim() + "|" + away + "|" + home];
         if (!x || (away !== me && home !== me)) continue;
-        const oid = away === me ? home : away, ocell = away === me ? c[2] : c[1], r = T[oid], form = scForm(oid), fid = String(x.fixture_id), open = SCO.open === fid;
-        const mini = (r ? scSrow(+r.star10 || 0) + "<span>" + r.wins + "–" + r.losses + " · #" + r.rank + "</span>" : "") + (form ? '<span class="scg-form" title="Their last ' + form.length + ' games">' + form.map((g) => '<i class="' + g.w + '">' + g.w + "</i>").join("") + "</span>" : "");
-        let fs = ocell.querySelector(".sbx-fxs");
-        if (mini) { if (!fs) { fs = document.createElement("div"); fs.className = "sbx-fxs"; ocell.appendChild(fs); } if (fs.dataset.h !== mini) { fs.dataset.h = mini; fs.innerHTML = mini; } } else fs?.remove();
-        const act = c[c.length - 1];
-        let bt = act.querySelector("button.sbx-fxsc");
-        if (!bt) { bt = document.createElement("button"); bt.type = "button"; bt.className = "btn small sbx-fxsc"; act.appendChild(bt); }
-        bt.dataset.scx = fid; const lab = open ? "🔭 Close ▴" : "🔭 Scout ▾"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
-        bt.title = "Scouting report on " + honClub(home === oid ? x.home_name : x.away_name);
+        const oid = away === me ? home : away, oname = honClub(home === oid ? x.home_name : x.away_name), r = T[oid], fid = String(x.fixture_id), open = SCO.open === fid;
+        const P = scGet("p" + oid, "/teams/" + oid + "/profile", 600000), stk = scStreak(oid);
+        const st = r && r.star10 != null ? +r.star10 : P && !P._fail && P.star10 != null ? +P.star10 : null;
+        const bl = P && !P._fail ? (P.record || []).find((q) => +q.league_id === 0) : null;
+        const q = '<span class="sbx-fxq">…</span>';
+        const stkH = stk ? (stk.n ? '<span class="sbx-fxk ' + stk.w + '" title="' + stk.n + " " + (stk.w === "W" ? "win" : stk.w === "L" ? "loss" : "tie") + (stk.n > 1 ? (stk.w === "L" ? "es" : "s") : "") + ' in a row">' + stk.w + stk.n + "</span>" : '<span class="sbx-fxq">–</span>') : q;
+        const blH = P ? (bl ? '<span class="sbx-fxr"><b>' + (+bl.wins || 0) + "–" + (+bl.losses || 0) + "</b></span>" : '<span class="sbx-fxq">–</span>') : q;
+        const plH = r ? '<span class="sbx-fxr"><b>' + r.wins + "–" + r.losses + "</b><small>#" + r.rank + "</small></span>" : q;
+        const oppH = '<div class="sbx-fxl1"><span class="ha" title="' + (away === me ? "Away: at their park" : "Home: at your park") + '">' + (away === me ? "@" : "vs") + "</span>" + logoOf(oid, oname) +
+          '<a class="nm" href="#/team/' + esc(oid) + '" title="' + esc(oname) + '">' + esc(oname) + "</a>" + (st != null ? '<span class="sbx-fxstar" title="' + st + '-star club">' + st + "★</span>" : "") + (on("srank") && st != null && (starRanks() || {})[oid] ? starChip(oid, st) : "") + "</div>" +
+          '<div class="sbx-fxsub"><span>🔥 ' + stkH + "</span><span>BL " + blH + "</span><span>PL " + plH + "</span></div>";
+        const cells = [["sbx-fxo", oppH], ["sbx-fxn sbx-fxm", stkH], ["sbx-fxm", blH], ["sbx-fxm", plH]];
+        let mine4 = [...tr.querySelectorAll(":scope > td.sbx-fxc")];
+        if (mine4.length !== 4) { mine4.forEach((t) => t.remove()); c[0].insertAdjacentHTML("afterend", cells.map(([k]) => '<td class="sbx-fxc ' + k + '"></td>').join("")); mine4 = [...tr.querySelectorAll(":scope > td.sbx-fxc")]; }
+        mine4.forEach((td, i) => { if (td.dataset.h !== cells[i][1]) { td.dataset.h = cells[i][1]; td.innerHTML = cells[i][1]; } });
+        c[1].classList.add("sbx-fxhide"); c[2].classList.add("sbx-fxhide");
+        const res = c[3], act = c[4], g = x.game_id && x.home_runs != null ? scRes(x, me) : null;
+        res.classList.add("sbx-fxres"); ["W", "L", "T"].forEach((k) => res.classList.toggle(k, !!g && g.w === k));
+        act.classList.add("sbx-fxact"); act.querySelector("button.sbx-fxsc")?.remove();
+        const l1 = mine4[0].querySelector(".sbx-fxl1");
+        let bt = l1.querySelector("button.sbx-fxsc");
+        if (!bt) { bt = document.createElement("button"); bt.type = "button"; bt.className = "sbx-fxsc"; l1.appendChild(bt); }
+        bt.dataset.scx = fid; const lab = open ? "🔭 Close ▴" : "🔭 Scout"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
+        bt.title = "Scouting report on " + oname;
         tr.classList.toggle("sbx-fxopen", open); tr.classList.toggle("sbx-fxnx", x === next);
         let rt = tr.nextElementSibling && tr.nextElementSibling.classList.contains("sbx-fxrep") ? tr.nextElementSibling : null;
         if (open) {
           if (!rt) { rt = document.createElement("tr"); rt.className = "sbx-fxrep"; rt.innerHTML = '<td id="sbx-fxrep"></td>'; tr.after(rt); }
-          const td = rt.cells[0]; td.colSpan = c.length;
+          const td = rt.cells[0]; td.colSpan = tr.cells.length;
           const rh = scReport(x, me, oid, r, lgName); if (td.dataset.h !== rh) { td.dataset.h = rh; td.innerHTML = rh; sprHydrate(td); }
         } else rt?.remove();
       }
