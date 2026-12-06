@@ -4,7 +4,7 @@
 <meta name="description" content="Leaders and organizers edit their clan page on SmallBall Clan HQ."><meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261202a">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261205a">
 </head>
 <body><div class="seam"></div>
 <div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall Club Kit</a></div>
@@ -64,7 +64,7 @@
 </form>
 </main>
 <footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../../">⚾ SmallBall ToolKits</a></div></footer>
-<script src="../../clans/clans.js?v=20261203a"></script>
+<script src="../../clans/clans.js?v=20261205a"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } } };
@@ -74,9 +74,10 @@ const inp = (k, v, ph, extra) => el('input', Object.assign({ 'data-k': k, value:
 const ROW = {
   members: (m) => [inp('name', m.name, 'Name', { maxlength: 30 }), inp('owner', m.owner, 'Owner ID', { maxlength: 9, inputmode: 'numeric', readonly: m.pick ? true : null, title: m.pick ? 'Linked from the Club Kit' : null }),
     el('select', { 'data-k': 'rank', 'aria-label': 'Rank' }, RANKS.map((r) => el('option', { value: r, text: r, selected: r === (m.rank || 'Member') }))),
-    m.pick ? el('div', { 'data-pick': '1', style: 'flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px' }, [el('span', { class: 'note', style: 'flex-basis:100%', text: '🔗 Joined from the Club Kit. Ticked clubs show on your page.' })].concat(
+    m.pick ? el('div', { 'data-pick': '1', style: 'flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px' }, [el('span', { class: 'note', style: 'flex-basis:100%', text: '✓ Club Kit Verified: joined from the Club Kit, so the owner number and clubs are theirs. Ticked clubs show on your page.' })].concat(
       m.pick.map((c) => el('label', { style: 'display:flex;gap:6px;align-items:center;font-weight:500' }, [el('input', { type: 'checkbox', 'data-club': c.id, checked: (m.hid || []).indexOf(c.id) < 0, style: 'width:auto' }), (c.name || 'Club') + ' · ' + c.id]))))
-    : inp('clubs', (m.clubs || []).map((c) => (c.id + ' ' + (c.name || '')).trim()).join('; '), 'Clubs: 1008 Teton Sliders; 5555 Rams', { maxlength: 400, style: 'flex-basis:100%' })],
+    : el('div', { style: 'flex-basis:100%;display:grid;gap:6px' }, [inp('clubs', (m.clubs || []).map((c) => (c.id + ' ' + (c.name || '')).trim()).join('; '), 'Clubs: 1008 Teton Sliders; 5555 Rams', { maxlength: 400 }),
+      el('span', { class: 'note', text: 'Not verified yet: a typed owner number isn\'t checked, and a typo hides their tag badge. Send them the invite code to join with the Club Kit and get ✓ Club Kit Verified.' })])],
   sections: (s) => [inp('title', s.title, 'Title', { maxlength: 60 }), el('textarea', { 'data-k': 'text', maxlength: 1500, placeholder: 'Text', 'aria-label': 'Text', style: 'flex-basis:100%' }, [s.text || ''])],
   history: (h) => [inp('when', h.when, 'When (like Apr 2006)', { maxlength: 20, style: 'flex:0 1 160px' }), inp('text', h.text, 'What happened', { maxlength: 300 })],
   links: (l) => [inp('label', l.label, 'Label', { maxlength: 30 }), inp('url', l.url, 'https://…', { maxlength: 200, inputmode: 'url' })],

@@ -5,7 +5,7 @@
 <meta property="og:title" content="SmallBall Clan HQ"><meta property="og:description" content="SmallBall clans, old and new: clan pages, rosters and the forum-era clans waiting to be reclaimed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../clans/clans.css?v=20261202a">
+<link rel="stylesheet" href="../assets/site.css"><link rel="stylesheet" href="../clans/clans.css?v=20261205a">
 </head>
 <body><div class="seam"></div>
 <div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../">← Home</a><a class="brand" href="../">⚾ SmallBall Club Kit</a></div>
@@ -13,32 +13,60 @@
 <main class="wrap">
 <section class="hq">
 <h1>Clan <span>HQ</span></h1>
-<p>The clans of SmallBall, old and new. Every clan here has its own page, roster and colors, run by its own leaders. The forum-era clans are still on the wall, waiting for their old crews to come back and reopen them.</p>
-<div class="cta" style="margin-top:22px"><a class="btn go" href="apply/">🛡️ Start a clan</a><a class="btn line" href="edit/">🔑 Leader sign-in</a></div>
+<p>The clans of SmallBall, old and new. Every clan has its own page, roster and colors, run by its own leaders. Browse them all here; the <a href="../club-kit/">Club Kit</a> is how you get in.</p>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="paths">
+<div class="path join"><h3>🛡️ Join a clan</h3><p>Pick a clan below and ask its leader for the invite code. Paste it in the Club Kit (⚙ Settings → 🛡️ Clan) and all your clubs join, marked ✓ Club Kit Verified.</p><a class="btn sm gold" href="#h-open">See the clans ↓</a></div>
+<div class="path"><h3>✨ Start a clan</h3><p>Pick a tag, tell us who's in it, and Slip sends you a leader key to build your page and invite owners.</p><a class="btn sm go" href="apply/">Start a clan</a></div>
+<div class="path"><h3>🏛️ Reclaim an old one</h3><p>Ran or played in a forum-era clan? Its spot is waiting on the wall. Claim it and bring the crew back.</p><a class="btn sm line" href="#h-her">Old clans ↓</a></div>
+<div class="path"><h3>🪪 My Clan</h3><p>Already in? Check your clan, which of your clubs show and your verified badge. Open it from the Club Kit: ⚙ → 🛡️ Clan → 🪪 My Clan.</p><a class="btn sm line" href="me/">Open My Clan</a></div>
+</div>
 </section>
 <section class="sec" aria-labelledby="h-open"><h2 id="h-open">The clans</h2>
+<div class="filters" role="group" aria-label="Show"><button type="button" data-f="all" aria-pressed="true">All open</button><button type="button" data-f="rec" aria-pressed="false">🔎 Recruiting</button><input type="search" id="q" placeholder="Find a clan or tag" aria-label="Find a clan or tag"></div>
 <div class="cgrid" id="open"><p class="empty">Loading clans…</p></div></section>
 <section class="sec" aria-labelledby="h-her"><h2 id="h-her">🏛️ Heritage clans</h2>
-<p class="sub">These clans carried their tags across SmallBall from 2003 on, some for hundreds of clubs. Were you in one? Claim it, and once Slip checks it against the old forum archive you get a leader key to reopen it.</p>
+<p class="sub">These clans carried their tags across SmallBall from 2003 on, some for hundreds of clubs. Were you in one? Claim it, and once Slip checks it you get a leader key to reopen it.</p>
 <div class="cgrid" id="her"></div></section>
 <section class="sec" aria-labelledby="h-how"><h2 id="h-how">How it works</h2>
 <div class="grid">
 <div class="card"><h3>1 · Apply</h3><p>Start a new clan, or claim an old one. Tell us your tag, your name and your Discord.</p></div>
 <div class="card"><h3>2 · Get your key</h3><p>Slip reviews it and sends the leader a key. It works like a password for your clan's page.</p></div>
-<div class="card"><h3>3 · Build your page</h3><p>Sign in to add members and their clubs, pick colors, upload an emblem, write your story and make keys for co-organizers.</p></div>
-<div class="card"><h3>4 · Invite owners</h3><p>Make an invite code on your edit page. Owners paste it in the Club Kit (⚙ Settings → 🛡️ Clan) and all their clubs join your page by themselves; they can leave any club out. The same code opens your clan's private channel in the SBTC Discord (<code>/clan</code>).</p></div>
+<div class="card"><h3>3 · Build your page</h3><p>Sign in to pick colors, upload an emblem, write your story, set ranks and make keys for co-organizers.</p></div>
+<div class="card"><h3>4 · Invite owners</h3><p>Make an invite code on your edit page. Owners paste it in the Club Kit and their clubs join by themselves. The same code opens your clan's private channel in the SBTC Discord (<code>/clan</code>).</p></div>
 </div></section>
+<section class="sec faq" aria-labelledby="h-faq"><h2 id="h-faq">Questions</h2>
+<details><summary>What does ✓ Club Kit Verified mean?</summary><p>The member joined with the Club Kit. The kit reads their own SmallBall owner page while they're signed in, so the clubs and owner number are really theirs. Members a leader typed in by hand show "not verified yet" until they join with the kit and the invite code.</p></details>
+<details><summary>How do my clan's tag badges show on team pages?</summary><p>Once you're on the roster with your owner number, Club Kit users see your clan's [tag] badge next to your clubs' names on SmallBall. Joining with the kit fills in the right number for you. A new badge can take up to 6 hours to show for people who looked recently.</p></details>
+<details><summary>How do I add a new club to my clan?</summary><p>Nothing to do: the Club Kit checks your clubs once a day and adds new ones. To add it right away: ⚙ Settings → 🛡️ Clan → 💾 Save. To leave a club out, untick it there or on My Clan.</p></details>
+<details><summary>Can I be in two clans?</summary><p>One clan per owner. Leave your clan first (on My Clan or in the kit), then join the new one with its code.</p></details>
+<details><summary>I don't use the Club Kit. Can I still be in a clan?</summary><p>Yes. A leader can add you to the roster by hand, and everyone can read every clan page here. The kit is what verifies you and adds your clubs automatically.</p></details>
+<details><summary>How do I get into my clan's Discord channel?</summary><p>In the SBTC Discord, type <code>/clan code:</code> and your clan's invite code. You'll get your clan's role and its private channel. <code>/clan do:Leave</code> takes you out.</p></details>
+<details><summary>I'm a leader. How do I fix a member's owner number or rank?</summary><p>Sign in on the <a href="edit/">edit page</a> with your leader key. Members who joined with the kit are locked to their real number; hand-typed ones you can fix there.</p></details>
+</section>
+<section class="sec"><div class="fbband"><p><b>What should Clan HQ do next?</b> Ideas, problems, something about your clan: Slip reads it all.</p><a class="btn gold" href="feedback/">💬 Send feedback</a></div></section>
 </main>
-<footer><div class="wrap">Clan HQ is fan-made and unofficial. Clan pages are written by each clan's leaders. · <a href="../">⚾ SmallBall ToolKits</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a> · <a href="https://smallball.discourse.group/">🗣️ SmallBall forums</a></div></footer>
-<script src="../clans/clans.js?v=20261203a"></script>
+<footer><div class="wrap">Clan HQ is fan-made and unofficial. Clan pages are written by each clan's leaders. · <a href="../">⚾ SmallBall Club Kit</a> · <a href="feedback/">💬 Feedback</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a> · <a href="https://smallball.discourse.group/">🗣️ SmallBall forums</a></div></footer>
+<script src="../clans/clans.js?v=20261205a"></script>
 <script>
 (async () => {
-  const open = document.getElementById('open'), her = document.getElementById('her');
+  const open = document.getElementById('open'), her = document.getElementById('her'), stats = document.getElementById('stats');
+  let OPEN = [], F = 'all';
+  const draw = () => {
+    const q = document.getElementById('q').value.trim().toLowerCase();
+    const list = OPEN.filter((c) => (F !== 'rec' || c.recruiting) && (!q || (c.tag + ' ' + c.name + ' ' + (c.motto || '')).toLowerCase().includes(q)));
+    open.replaceChildren(...(list.length ? list.map(clanCard) : [el('p', { class: 'empty', text: OPEN.length ? 'No clan matches that.' : 'No clans yet. Be the first.' })]));
+  };
+  document.querySelectorAll('.filters button').forEach((b) => b.addEventListener('click', () => { F = b.dataset.f; document.querySelectorAll('.filters button').forEach((x) => x.setAttribute('aria-pressed', x === b)); draw(); }));
+  document.getElementById('q').addEventListener('input', draw);
   try {
     const idx = Object.values(await getJ('index.json'));
-    const o = idx.filter((c) => c.status === 'open').sort((a, b) => (!!b.featured - !!a.featured) || (b.members - a.members) || a.tag.localeCompare(b.tag));
+    OPEN = idx.filter((c) => c.status === 'open').sort((a, b) => (!!b.featured - !!a.featured) || (b.members - a.members) || a.tag.localeCompare(b.tag));
     const h = idx.filter((c) => c.status === 'heritage').sort((a, b) => String(a.since || '9999').localeCompare(String(b.since || '9999')) || a.tag.localeCompare(b.tag));
-    open.replaceChildren(...(o.length ? o.map(clanCard) : [el('p', { class: 'empty', text: 'No clans yet. Be the first.' })]));
+    const sum = (k) => OPEN.reduce((n, c) => n + (c[k] || 0), 0);
+    const st = (n, t) => el('div', { class: 'stat' }, [el('b', { text: String(n) }), el('span', { text: t })]);
+    stats.replaceChildren(st(OPEN.length, 'open clans'), st(sum('members'), 'members'), st(sum('ver'), '✓ Club Kit verified'), st(OPEN.filter((c) => c.recruiting).length, 'recruiting'), st(h.length, 'old clans to reclaim'));
+    draw();
     her.replaceChildren(...(h.length ? h.map(clanCard) : [el('p', { class: 'empty', text: 'Every old clan has been reclaimed.' })]));
   } catch (e) { open.replaceChildren(el('p', { class: 'empty', text: 'Couldn\'t load the clans right now (' + e.message + '). Try again in a minute.' })); }
 })();

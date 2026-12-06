@@ -39,6 +39,10 @@ function paras(text) { return String(text || '').split(/\n{2,}/).filter(Boolean)
 function msg(where, text, ok) { where.replaceChildren(text ? el('div', { class: 'msg ' + (ok ? 'ok' : 'err'), role: ok ? 'status' : 'alert', text }) : ''); }
 const sinceLine = (c) => (c.since ? 'Since ' + c.since : c.status === 'heritage' ? 'Classic era' : 'Founded ' + new Date(c.created || Date.now()).getFullYear());
 const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+// ✓ Club Kit Verified: the member joined with the Club Kit, which read their own signed-in SmallBall owner page.
+const verBadge = (on, short) => (on ? el('span', { class: 'ver', title: 'Joined with the Club Kit, which checked their SmallBall account', text: short ? '✓' : '✓ Club Kit Verified' })
+  : el('span', { class: 'unver', title: 'Added by a leader by hand. Joining with the Club Kit and the invite code verifies it.', text: 'not verified yet' }));
+const KIT_PAGE = new URL('../club-kit/', HQ).href;
 
 // A clan's card for the HQ directory.
 function clanCard(c) {
@@ -51,7 +55,7 @@ function clanCard(c) {
     c.motto ? el('p', { text: c.motto }) : null,
     el('div', { class: 'meta' }, her
       ? [el('span', { class: 'since', text: sinceLine(c) }), el('span', { class: 'claim', text: '🏛️ Claim this clan →' })]
-      : [c.since ? el('span', { class: 'since', text: sinceLine(c) }) : null, el('span', { class: 'pill', text: c.members + ' member' + (c.members === 1 ? '' : 's') }), c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null]),
+      : [c.since ? el('span', { class: 'since', text: sinceLine(c) }) : null, el('span', { class: 'pill', text: c.members + ' member' + (c.members === 1 ? '' : 's') }), c.ver ? el('span', { class: 'pill ver', text: '✓ ' + c.ver + ' verified' }) : null, c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null]),
   ]));
   return a;
 }
@@ -72,6 +76,7 @@ async function renderClan(c, mount, bust) {
     el('div', { class: 'top' }, [emblem(c, bust), el('div', {}, [el('h1', { text: c.name || c.tag }), c.motto ? el('p', { class: 'motto', text: c.motto }) : null])]),
     el('div', { class: 'row' }, [tagChip(c), el('span', { class: 'since', text: sinceLine(c) }),
       her ? el('span', { class: 'pill soon', text: 'Waiting to be claimed' }) : el('span', { class: 'pill', text: plural((c.members || []).length, 'member') }),
+      !her && (c.members || []).some((m) => m.linked) ? el('span', { class: 'pill ver', text: '✓ ' + c.members.filter((m) => m.linked).length + ' verified' }) : null,
       c.recruiting ? el('span', { class: 'pill new', text: 'Recruiting' }) : null,
       c.discord ? el('a', { class: 'btn sm go', href: c.discord, target: '_blank', rel: 'noopener', text: '💬 Clan Discord' }) : null,
       her ? el('a', { class: 'btn sm gold', href: HQ + 'apply/?claim=' + c.slug, text: '🏛️ Claim ' + c.tag }) : null]),
@@ -85,8 +90,15 @@ async function renderClan(c, mount, bust) {
     const order = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
     const mem = (c.members || []).slice().sort((a, b) => order.indexOf(a.rank) - order.indexOf(b.rank));
     side.append(el('div', { class: 'box' }, [el('h3', { text: 'Roster' })].concat(mem.length ? mem.map((m) => el('div', { class: 'mem' }, [
-      el('div', { style: { flex: '1' } }, [el('b', { text: m.name })]),
+      el('div', { style: { flex: '1' } }, [el('b', { text: m.name }), verBadge(!!m.linked)]),
       el('span', { class: 'rank ' + m.rank, text: m.rank })])) : [el('p', { class: 'empty', text: 'No members listed yet.' })])));
+    side.append(el('div', { class: 'box' }, [el('h3', {}, ['🛡️ Join ', tagChip(c)]),
+      c.recruiting ? el('p', { text: c.tag + ' is recruiting' + (c.recruitNote ? ' (see above).' : '.') }) : null,
+      el('ol', { class: 'steps' }, [
+        el('li', {}, ['Get the ', el('a', { href: KIT_PAGE, text: 'Club Kit' }), ' (free, read-only on SmallBall).']),
+        el('li', { text: 'Ask the ' + c.tag + ' leader for the invite code' + (c.discord ? ' (their Discord is above).' : ', in the SBTC Discord.') }),
+        el('li', { text: 'In the kit: ⚙ Settings → 🛡️ Clan → paste the code → 💾 Save. Your clubs join and you get ✓ Club Kit Verified.' })]),
+      el('p', { class: 'note' }, [el('a', { href: HQ + 'me/', text: '🪪 Already in? Open My Clan' })])]));
   } else {
     side.append(el('div', { class: 'box' }, [el('h3', { text: 'Were you there?' }), el('p', { text: 'If you ran or played in ' + c.tag + ' back in the day, claim it to reopen it. Slip checks claims against the old forum archive, then you get a leader key to rebuild the page and roster.' }),
       el('a', { class: 'btn sm gold', href: HQ + 'apply/?claim=' + c.slug, text: '🏛️ Claim ' + c.tag })]));

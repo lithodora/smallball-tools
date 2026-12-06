@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feedback · SmallBall Clan HQ</title>
+<meta name="description" content="Tell Slip what Clan HQ should do next: ideas, problems, anything about your clan.">
+<meta property="og:title" content="Clan HQ feedback"><meta property="og:description" content="Tell Slip what Clan HQ should do next.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261205a">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall Club Kit</a></div>
+<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../me/">🪪 My Clan</a><a href="../../club-kit/">Club Kit</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<main class="wrap">
+<section class="hq"><h1>💬 Clan HQ <span>feedback</span></h1>
+<p>Clans are growing fast. What should Clan HQ do next? Ideas, something that didn't work, or anything about your clan: it goes straight to Slip.</p></section>
+<section class="sec" style="padding-top:18px">
+<form class="form" id="fb" novalidate>
+<label>What's it about?
+<select name="kind"><option value="idea">💡 An idea for clans</option><option value="problem">🛠️ Something didn't work</option><option value="clan">🛡️ About my clan</option><option value="other">💬 Something else</option></select></label>
+<label>Tell us <small>The more detail the better. Up to 1,500 characters.</small>
+<textarea name="text" maxlength="1500" required style="min-height:160px"></textarea></label>
+<div class="two">
+<label>Your name <small>Optional. Your SmallBall name helps.</small><input name="name" maxlength="30" autocomplete="nickname"></label>
+<label>Discord name <small>Optional, if you want an answer.</small><input name="contact" maxlength="40"></label>
+<label>Your clan <small>Optional.</small><input name="clan" maxlength="20"></label>
+</div>
+<input name="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+<div id="out"></div>
+<div><button class="btn gold" type="submit">📨 Send to Slip</button></div>
+</form>
+<div class="faq" style="margin-top:34px;max-width:760px">
+<h2>Popular asks so far</h2>
+<details><summary>Clan wars</summary><p>Clan vs clan matches are on the list. Tell us how you'd want them to work: best of 5? every club plays every club? a ladder?</p></details>
+<details><summary>Clan tags in more places</summary><p>Tags on standings, the Hold the Hill leaderboard, tournament brackets and SBSN broadcasts are being planned.</p></details>
+</div>
+</section>
+</main>
+<footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../">🛡️ Clan HQ</a> · <a href="https://discord.gg/DH6KxXHgR">Discord</a></div></footer>
+<script src="../../clans/clans.js?v=20261205a"></script>
+<script>
+const f = document.getElementById('fb'), q = new URLSearchParams(location.search);
+if (q.get('clan')) f.elements.clan.value = q.get('clan').slice(0, 20);
+try { const me = JSON.parse(localStorage.getItem('sbclan-me') || 'null'); if (me && !f.elements.clan.value) f.elements.clan.value = me.s; } catch (e) { }
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const d = Object.fromEntries(new FormData(f)), btn = f.querySelector('button[type=submit]');
+  if (d.text.trim().length < 4) { msg(document.getElementById('out'), 'Write a few words first.'); return; }
+  btn.disabled = true;
+  try { await postJ('feedback', Object.assign(d, { page: document.referrer ? new URL(document.referrer).pathname.slice(-60) : '' })); f.reset(); msg(document.getElementById('out'), '✅ Sent. Thank you! Slip reads every one.', true); }
+  catch (err) { msg(document.getElementById('out'), err.message); }
+  btn.disabled = false;
+});
+</script>
+</body></html>

@@ -788,6 +788,7 @@ async function skinButton(i, env, id) {
 //   POST /clans/keys              organizer keys                  POST /clans/admin        admin (SHARED_SECRET)
 //   POST /clans/invite            make / change / turn off the invite code (leaders)
 //   POST /clans/join · sync · leave   from the Club Kit (invite code + the owner's own clubs)   GET /clans/owners.json
+//   POST /clans/me   My Clan on the website (member token from the kit)   POST /clans/feedback   Clan HQ feedback
 const CLAN_ADMIN_BITS = 0x8n | 0x20n;   // Administrator or Manage Server may approve clans
 const CLAN_RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
 const CLAN_SITE = SITE + 'clans/';
@@ -905,7 +906,7 @@ function cleanClan(o, old) {
   };
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
-  members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
+  members: c.status === 'open' ? (c.members || []).length : 0, ver: c.status === 'open' ? (c.members || []).filter((m) => m.linked).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
 const CLAN_SEED_V = '5';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
@@ -941,6 +942,15 @@ async function putClan(env, c) {
   await kv.put('clan:' + c.slug, JSON.stringify(c)); idx[c.slug] = clanSummary(c);
   await kv.put('clans:index', JSON.stringify(idx));
   await clanOwnersSet(env, c.slug, c.status === 'open' ? (c.members || []).map((m) => m.owner).filter(Boolean) : []);
+  await clanVerSet(env, c.slug, c.status === 'open' ? (c.members || []).filter((m) => m.linked && m.owner).map((m) => m.owner) : []);
+}
+// ✓ Club Kit verified owners (joined with the kit, which read their own signed-in SmallBall owner page): owner ID → clan slug.
+async function clanVer(env) { try { return JSON.parse((await clanKV(env).get('clanver')) || '{}'); } catch (e) { return {}; } }
+async function clanVerSet(env, slug, owners) {
+  const map = await clanVer(env); let ch = false;
+  Object.keys(map).forEach((k) => { if (map[k] === slug && owners.indexOf(k) < 0) { delete map[k]; ch = true; } });
+  owners.forEach((k) => { if (map[k] !== slug) { map[k] = slug; ch = true; } });
+  if (ch) await clanKV(env).put('clanver', JSON.stringify(map));
 }
 // owner ID → clan slug, for "one clan per owner" and the Club Kit's tags.
 async function clanOwners(env) { try { return JSON.parse((await clanKV(env).get('clanowners')) || '{}'); } catch (e) { return {}; } }
@@ -1016,8 +1026,8 @@ async function clanRoute(req, env, ctx, url) {
   if (req.method === 'GET' && p === '/clans/index.json') return out(await clanIndex(env), 200, { 'cache-control': 'public, max-age=30' });
   let m = /^\/clans\/([a-z0-9]{1,12})\.json$/.exec(p);
   if (req.method === 'GET' && p === '/clans/owners.json') {   // { owner ID: [slug, tag] } for the Club Kit
-    const map = await clanOwners(env), idx = await clanIndex(env), o2 = {};
-    Object.keys(map).forEach((k) => { const c = idx[map[k]]; if (c && c.status === 'open') o2[k] = [c.slug, c.tag, c.c1, c.c2]; });
+    const map = await clanOwners(env), ver = await clanVer(env), idx = await clanIndex(env), o2 = {};
+    Object.keys(map).forEach((k) => { const c = idx[map[k]]; if (c && c.status === 'open') o2[k] = [c.slug, c.tag, c.c1, c.c2, ver[k] === map[k] ? 1 : 0]; });
     return out(o2, 200, { 'cache-control': 'public, max-age=300' });
   }
   if (req.method === 'GET' && m) { await clanIndex(env); const c = await getClan(env, m[1]); return c ? out(publicClan(c), 200, { 'cache-control': 'public, max-age=30' }) : out({ error: 'No clan by that name.' }, 404); }
@@ -1091,6 +1101,42 @@ async function clanRoute(req, env, ctx, url) {
     return out({ ok: true, slug: c.slug, tag: c.tag, name: c.name, c1: c.c1, c2: c.c2, clubs: mem.clubs.length });
   }
 
+  // 🪪 My Clan (website): the member token the Club Kit got when they joined proves it's them. View your spot,
+  // pick which of your clubs show, or leave. New clubs still come in through the kit (it reads SmallBall signed in).
+  if (p === '/clans/me') {
+    const owner = String(o.owner || '').replace(/\D/g, '').slice(0, 9);
+    const c = await getClan(env, clanSlug(o.slug)), mem = c && owner && (c.members || []).find((x) => x.owner === owner);
+    if (!c || c.status !== 'open' || !mem) return out({ error: 'You\'re not on this clan\'s roster any more.', gone: true }, 404);
+    if (!(await clanLimit(env, req, 'me', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+    if (!mem.mt || mem.mt !== (await sha(String(o.mt || '')))) return out({ error: 'This link isn\'t current. Open My Clan from the Club Kit again (⚙ → 🛡️ Clan).', gone: true }, 403);
+    if (o.do === 'leave') { c.members = c.members.filter((x) => x !== mem); await putClan(env, c); return out({ ok: true, left: true }); }
+    if (o.do === 'clubs') { mem.ex = clanIds(o.ex).filter((id) => (mem.all || []).some((cl) => cl.id === id)); linkMember(mem, mem, mem.hid); await putClan(env, c); }
+    const pub = publicClan(c);
+    return out({ ok: true, clan: { slug: c.slug, tag: c.tag, name: c.name, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style, emblem: c.emblem || 0, featured: c.featured || '', recruiting: !!c.recruiting,
+      discord: c.discord || '', members: pub.members.length, ver: pub.members.filter((x) => x.linked).length, roster: pub.members.map((x) => ({ name: x.name, rank: x.rank, v: x.linked ? 1 : 0 })) },
+      me: { name: mem.name, rank: mem.rank, owner, linked: mem.linked || 0, all: mem.all || [], ex: mem.ex || [], hid: mem.hid || [], shown: (mem.clubs || []).length, lead: mem.rank === 'Leader' || mem.rank === 'Co-leader' } });
+  }
+  // 💬 Feedback about Clan HQ: kept for the admin page and posted to the clan channel.
+  if (p === '/clans/feedback') {
+    const text = clanTxt(o.text, 1500, true);
+    if (!text || text.length < 4) return out({ error: 'Write a few words first.' }, 400);
+    if (String(o.hp || '')) return out({ ok: true });   // a form robot filled the hidden box
+    if (!(await clanLimit(env, req, 'feedback', 6))) return out({ error: 'That\'s a lot of feedback for one hour. Thank you! Try again later.' }, 429);
+    const kinds = { idea: '💡 Idea', problem: '🛠️ Problem', clan: '🛡️ About my clan', other: '💬 Other' };
+    const f = { id: 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), kind: kinds[o.kind] ? o.kind : 'other', text,
+      name: clanTxt(o.name, 30), contact: clanTxt(o.contact, 40), clan: clanTxt(o.clan, 20), page: clanTxt(o.page, 60), done: 0 };
+    const kv = clanKV(env); let all = []; try { all = JSON.parse((await kv.get('clanfeedback')) || '[]'); } catch (e) { all = []; }
+    all.push(f); await kv.put('clanfeedback', JSON.stringify(all.slice(-300)));
+    const ch = env.CLAN_CHANNEL || env.LOGO_CHANNEL;
+    if (ch && env.BOT_TOKEN) {
+      const fld = (n, v) => (v ? { name: n, value: String(v).slice(0, 1024), inline: true } : null);
+      ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+        embeds: [{ title: kinds[f.kind] + ' · Clan HQ feedback', description: text.slice(0, 3900), color: 0x8b5cf6, url: CLAN_SITE + 'admin/',
+          fields: [fld('From', f.name), fld('Discord', f.contact), fld('Clan', f.clan), fld('Page', f.page)].filter(Boolean) }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+    }
+    return out({ ok: true });
+  }
+
   const slug = clanSlug(o.slug);
   if (p === '/clans/check' || p === '/clans/edit' || p === '/clans/keys' || p === '/clans/invite') {
     if (!(await clanLimit(env, req, 'try', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
@@ -1134,6 +1180,11 @@ async function clanRoute(req, env, ctx, url) {
       return out({ error: 'Wrong admin key.' }, 403);
     }
     if (o.do === 'list') return out({ ok: true, apps: (await clanApps(env)).slice().reverse(), clans: await clanIndex(env) });
+    if (o.do === 'feedback' || o.do === 'fbdone') {
+      const kv = clanKV(env); let all = []; try { all = JSON.parse((await kv.get('clanfeedback')) || '[]'); } catch (e) { all = []; }
+      if (o.do === 'fbdone') { const f = all.find((x) => x.id === String(o.id || '')); if (f) { f.done = f.done ? 0 : Date.now(); await kv.put('clanfeedback', JSON.stringify(all)); } }
+      return out({ ok: true, feedback: all.slice().reverse() });
+    }
     if (o.do === 'approve' || o.do === 'reject') return out(await decideApp(env, String(o.id || ''), o.do === 'approve', 'admin page'));
     const c = slug ? await getClan(env, slug) : null;
     if (o.do === 'newkey') {   // hand a clan to someone (also opens a heritage spot)
