@@ -65,6 +65,12 @@
     body.sheet:not(.mini):not(.nostream) .fab { right: calc(min(380px, 60vw) + 12px); }
   }
   @media (prefers-reduced-motion: reduce) { .side { transition: none !important; } }
+  /* 📱 phone, upright: drag the bar under the video to trade video size for panel room */
+  #vidh { display: none; }
+  @media (max-width: 899px) and (orientation: portrait) {
+    body:not(.mini):not(.nostream) #vidh { display: flex; height: 18px; align-items: center; justify-content: center; background: #0b1428; border-bottom: 1px solid var(--line); cursor: row-resize; touch-action: none; user-select: none; }
+    #vidh i { width: 56px; height: 5px; border-radius: 3px; background: #5a6780; } #vidh:hover i, #vidh.drag i, #vidh:focus-visible i { background: var(--amber); }
+  }
   .popped { padding: 30px 20px; text-align: center; color: var(--mut); }
 
   /* ---------- the companion panel (this element moves into the pop-out window) ---------- */
@@ -303,7 +309,7 @@
 <body>
 <div class="wrap">
   <div class="stage" id="stage">
-    <div class="vid" id="vid"></div>
+    <div class="vid" id="vid"></div><div id="vidh" role="separator" aria-orientation="horizontal" aria-label="Drag to make the video bigger or smaller" title="Drag to resize the video" tabindex="0"><i></i></div>
     <button class="fab" id="fab" data-act="sheet" aria-expanded="false">🎰 Bet</button>
     <div class="off" id="stoff" hidden><span>📺 Stream hidden (watching on twitch.tv?)</span><button data-act="streamon">Show the stream</button></div>
   </div>
@@ -329,7 +335,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -975,7 +981,8 @@
   }
   // ⇅ Split: the chat sits under whatever tab is open (bets, game, Hill…), each half with its own scroll.
   // ⇕ drag the line between the bets and chat (mouse, touch or arrow keys); ⇔ on computers, drag the panel's left edge
-  let SPH = Math.min(80, Math.max(15, Number(LS.get(K.sph, "45")) || 45));
+  const PHONE = () => matchMedia("(max-width: 899px)").matches;
+  let SPH = Math.min(80, Math.max(15, Number(LS.get(K.sph, PHONE() ? "58" : "45")) || 45));   // phones start with a taller chat
   function sphApply() { const m = $("main"), sp = $("split"); if (!m || !sp) return; const on = APP.classList.contains("split"); m.style.flex = on ? `1 1 ${100 - SPH}%` : ""; sp.style.flex = on ? `1 1 ${SPH}%` : ""; }
   function dragOn(h, move, done) {
     h.addEventListener("pointerdown", (e) => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("drag"); document.body.classList.add("dragging");   // the stream's iframe would swallow the drag
@@ -984,6 +991,14 @@
   }
   dragOn($("splith"), (e) => { const m = $("main").getBoundingClientRect(), a = APP.getBoundingClientRect(), tot = a.bottom - m.top; if (tot < 50) return; SPH = Math.min(80, Math.max(15, Math.round((a.bottom - e.clientY) * 100 / tot))); sphApply(); }, () => LS.set(K.sph, String(SPH)));
   $("splith").addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); SPH = Math.min(80, Math.max(15, SPH + (e.key === "ArrowUp" ? 5 : -5))); sphApply(); LS.set(K.sph, String(SPH)); });
+  // 📱 the video's height on an upright phone, as % of the screen (15–70); the stream keeps its shape with black sides when smaller
+  let VH = Number(LS.get(K.vh, "0")) || 0; if (VH) VH = Math.min(70, Math.max(15, VH));
+  const VID = document.getElementById("vid"), VIDH = document.getElementById("vidh");
+  function vhApply() { VID.style.maxHeight = VH && matchMedia("(max-width: 899px) and (orientation: portrait)").matches ? VH + "vh" : ""; }
+  dragOn(VIDH, (e) => { const top = VID.getBoundingClientRect().top; VH = Math.min(70, Math.max(15, Math.round((e.clientY - top) * 100 / innerHeight))); vhApply(); }, () => LS.set(K.vh, String(VH)));
+  VIDH.addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); VH = Math.min(70, Math.max(15, (VH || Math.round(VID.getBoundingClientRect().height * 100 / innerHeight)) + (e.key === "ArrowDown" ? 5 : -5))); vhApply(); LS.set(K.vh, String(VH)); });
+  VIDH.addEventListener("dblclick", () => { VH = 0; LS.set(K.vh, ""); vhApply(); });
+  vhApply(); addEventListener("resize", vhApply);
   const SIDE = document.getElementById("side");
   function sideApply(w) { if (!matchMedia("(min-width: 900px)").matches || !w) { SIDE.style.flexBasis = ""; return; } SIDE.style.flexBasis = Math.min(Math.max(300, w), Math.max(300, Math.min(900, innerWidth * 0.7))) + "px"; }
   dragOn(document.getElementById("sideh"), (e) => sideApply(Math.round(innerWidth - e.clientX)), () => LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")));

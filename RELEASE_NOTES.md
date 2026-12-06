@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **SBSN Companion on phones: more room.** Chat starts a little taller, and a bar under the video drags up to shrink the video and give the panel more space (or back down for full size). Your size is remembered.
+
 - 😀 **SBSN Companion: emojis and emotes in chat.** A 😀 button beside Send opens a quick pick of emojis and Twitch emotes, and Twitch emotes in chat now show as pictures instead of words.
 
 - 🎯 **SBSN Companion: bet from the bracket.** In 🏆 Tourneys, a live tournament's bracket shows every team still in it with its "Who wins it all?" bet number and odds: tap a team to bet on it to win the tournament. Matches the stream has a bet on show **Bet this match** with their two numbers. Your bets are ringed in green; winners stay hidden until Show results. The Bet tab's winner card links to it. (Chat also takes `!bet Rockets 50` by team name with private 1.69.5.469.)
