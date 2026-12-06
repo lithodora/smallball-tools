@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.5";   // filled in by the build
+  const KIT_VERSION = "1.123.6";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1840,40 +1840,56 @@
       :is(#sbx-plscout, #sbx-fxrep) .scg-man .pl-spr { width: 44px; height: 44px; flex: none; } :is(#sbx-plscout, #sbx-fxrep) .scg-man b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; } :is(#sbx-plscout, #sbx-fxrep) .scg-man small { display: block; font-size: 11.5px; color: var(--muted, #9aa3b2); } :is(#sbx-plscout, #sbx-fxrep) .scg-man small.ln { color: var(--ink, #e6e9ef); opacity: .85; }
       :is(#sbx-plscout, #sbx-fxrep) .scg-note, :is(#sbx-plscout, #sbx-fxrep) .scg-wait { font-size: 12px; color: var(--muted, #9aa3b2); margin-top: 8px; }
       #sbx-plscout .scg-top { margin-bottom: 0; }
-      main .gp-fix table.sbx-fxt { width: 100%; table-layout: auto; border-collapse: collapse; }
+      /* 🔭 ProLeague fixtures table: fixed columns so the header and every row line up and nothing runs past the card */
+      main .gp-fix table.sbx-fxt { width: 100% !important; max-width: 100%; table-layout: fixed !important; border-collapse: collapse; }
       main .gp-fix table.sbx-fxt :is(th, td).sbx-fxhide { display: none !important; }
-      main .gp-fix table.sbx-fxt :is(th, td) { padding: 7px 6px !important; vertical-align: middle; white-space: nowrap; }
-      main .gp-fix table.sbx-fxt th { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted, #9aa3b2); text-align: left; }
-      main .gp-fix table.sbx-fxt :is(th, td).sbx-fxn { text-align: center; }
-      main .gp-fix .sbx-fxo { white-space: normal !important; min-width: 0; width: 100%; }
-      main .gp-fix .sbx-fxo > .sbx-fxl1 { display: flex; align-items: center; gap: 6px; min-width: 0; }
-      main .gp-fix .sbx-fxo .sc-logo { width: 26px; height: 26px; border-radius: 7px; object-fit: contain; flex: none; } main .gp-fix .sbx-fxo .sc-logo.nl { display: inline-grid; place-items: center; font: 400 11px Impact, sans-serif; background: rgba(127,127,127,.22); }
-      main .gp-fix .sbx-fxo .ha { flex: none; font-size: 11px; font-weight: 700; color: var(--muted, #9aa3b2); width: 18px; text-align: center; }
-      main .gp-fix .sbx-fxo a.nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; max-width: 145px; }
-      main .gp-fix .sbx-fxstar { display: inline-flex; align-items: center; flex: none; padding: .08em .42em; border-radius: .45em; background: #facc15; color: #422006; border: 1px solid #a16207; font: 900 12px/1.2 system-ui, sans-serif; white-space: nowrap; }
-      main .gp-fix .sbx-fxo .sbx-srank { flex: none; font-size: 11px; }
-      main .gp-fix .sbx-fxk { display: inline-block; min-width: 30px; padding: 2px 6px; border-radius: 6px; font: 800 12px/1.3 system-ui, sans-serif; text-align: center; color: #fff; background: #64748b; }
-      main .gp-fix .sbx-fxk.W { background: #15803d; } main .gp-fix .sbx-fxk.L { background: #b91c1c; }
-      main .gp-fix .sbx-fxr b { font-weight: 700; } main .gp-fix .sbx-fxr small { margin-left: 4px; font-size: 11px; color: var(--muted, #9aa3b2); }
+      main .gp-fix table.sbx-fxt tr:not(.sbx-fxrep) > :is(th, td) { padding: 0 5px !important; height: 44px; box-sizing: border-box; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
+      main .gp-fix table.sbx-fxt thead th { height: 30px !important; font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted, #9aa3b2); }
+      main .gp-fix table.sbx-fxt :is(th, td):first-child { width: 30px; text-align: center !important; padding-left: 8px !important; }
+      main .gp-fix table.sbx-fxt .sbx-fxw-k { width: 60px; text-align: center !important; }
+      main .gp-fix table.sbx-fxt .sbx-fxw-bl { width: 46px; }
+      main .gp-fix table.sbx-fxt .sbx-fxw-pl { width: 72px; }
+      main .gp-fix table.sbx-fxt .sbx-fxw-res { width: 60px; text-align: center !important; }
+      main .gp-fix table.sbx-fxt .sbx-fxw-act { width: 150px; text-align: right !important; padding-right: 10px !important; }
+      main .gp-fix .sbx-fxl1 { display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; }
+      main .gp-fix .sbx-fxha { flex: none; width: 18px; font-size: 11px; font-weight: 700; color: var(--muted, #9aa3b2); text-align: center; }
+      main .gp-fix .sbx-fxlogo { flex: none; width: 24px; height: 24px; border-radius: 6px; object-fit: contain; display: block; }
+      main .gp-fix span.sbx-fxlogo { background: transparent; }
+      main .gp-fix .sbx-fxl1 a.sbx-fxnm { all: unset; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; font-weight: 700; font-size: 14px; color: var(--blue, #7cb2e6); }
+      main .gp-fix .sbx-fxl1 a.sbx-fxnm:hover { text-decoration: underline; }
+      main .gp-fix .sbx-fxl1 a.sbx-fxnm img { display: none !important; }
+      main .gp-fix .sbx-fxstar { flex: none; display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 6px; background: #facc15; color: #422006; border: 1px solid #a16207; font: 900 11.5px/1.25 system-ui, sans-serif; }
+      main .gp-fix .sbx-fxl1 button.sbx-fxsc { all: unset; flex: none; margin-left: auto; padding: 4px 2px 4px 8px; cursor: pointer; font-size: 12px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; }
+      main .gp-fix .sbx-fxl1 button.sbx-fxsc:hover { text-decoration: underline; }
+      main .gp-fix tr.sbx-fxopen .sbx-fxl1 button.sbx-fxsc { color: var(--gold, #f0a500); }
+      main .gp-fix .sbx-fxk { display: inline-block; min-width: 30px; padding: 2px 5px; border-radius: 6px; font: 800 11.5px/1.3 system-ui, sans-serif; text-align: center; color: #fff; background: #64748b; }
+      main .gp-fix .sbx-fxk.sbx-W { background: #15803d; } main .gp-fix .sbx-fxk.sbx-L { background: #b91c1c; }
+      main .gp-fix .sbx-fxr { font-weight: 700; font-size: 13.5px; } main .gp-fix .sbx-fxr small { margin-left: 4px; font-size: 11px; font-weight: 600; color: var(--muted, #9aa3b2); }
       main .gp-fix .sbx-fxq { color: var(--muted, #9aa3b2); }
-      main .gp-fix td.sbx-fxres { font-weight: 800; } main .gp-fix td.sbx-fxres.W { color: #4ade80; } main .gp-fix td.sbx-fxres.L { color: #f87171; }
-      html.sbx-lt main .gp-fix td.sbx-fxres.W { color: #15803d; } html.sbx-lt main .gp-fix td.sbx-fxres.L { color: #b91c1c; }
-      main .gp-fix td.sbx-fxact { text-align: right; }
-      main .gp-fix td.sbx-fxact .sbx-gid, main .gp-fix td.sbx-fxres > .muted { display: none !important; }
-      main .gp-fix .sbx-fxo button.sbx-fxsc { all: unset; cursor: pointer; margin-left: auto; padding-left: 10px; flex: none; font-size: 12.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; } main .gp-fix .sbx-fxo button.sbx-fxsc:hover { text-decoration: underline; }
+      main .gp-fix td.sbx-fxres { font-weight: 800; font-size: 13.5px; } main .gp-fix td.sbx-fxres > .muted { display: none !important; }
+      main .gp-fix td.sbx-fxres.sbx-W { color: #4ade80; } main .gp-fix td.sbx-fxres.sbx-L { color: #f87171; }
+      html.sbx-lt main .gp-fix td.sbx-fxres.sbx-W { color: #15803d; } html.sbx-lt main .gp-fix td.sbx-fxres.sbx-L { color: #b91c1c; }
+      main .gp-fix td.sbx-fxact .sbx-gid { display: none !important; }
       main .gp-fix td.sbx-fxact .sbx-bxcell { display: inline; }
-      main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]) { all: unset; cursor: pointer; margin-left: 10px; font-size: 12.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; text-decoration: none; }
+      main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]) { all: unset; cursor: pointer; margin-left: 9px; font-size: 12.5px; font-weight: 700; color: var(--blue, #7cb2e6); white-space: nowrap; }
       main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]):hover { text-decoration: underline; }
-      main .gp-fix td.sbx-fxact [data-play] { padding: 4px 14px !important; min-height: 0 !important; font-size: 12px !important; }
+      main .gp-fix td.sbx-fxact button.sbx-bxl { font-size: 0 !important; } main .gp-fix td.sbx-fxact button.sbx-bxl::after { content: "Box"; font-size: 12.5px; }
+      main .gp-fix td.sbx-fxact [data-play] { margin: 0 !important; padding: 5px 16px !important; min-height: 0 !important; line-height: 1.2 !important; font-size: 12px !important; }
       main .gp-fix td.sbx-fxact .muted { font-size: 11.5px; }
-      main .gp-fix tr.sbx-fxopen > td { border-bottom-color: transparent !important; } main .gp-fix tr.sbx-fxopen button.sbx-fxsc { color: var(--gold, #f0a500) !important; }
+      main .gp-fix tr.sbx-fxopen > td { border-bottom-color: transparent !important; }
       main .gp-fix tr.sbx-fxnx [data-play] { box-shadow: 0 0 0 2px var(--gold, #f0a500); }
       main .gp-fix .sbx-fxsub { display: none; }
-      #sbx-fxrep { padding: 4px 6px 14px !important; white-space: normal !important; text-align: left !important; } #sbx-fxrep .scg-rep { margin: 0; border-top: 1px solid var(--gold, #f0a500); border-radius: 14px; }
-      html.sbx-m main .gp-fix table.sbx-fxt :is(th, td).sbx-fxm { display: none !important; }
-      html.sbx-m main .gp-fix .sbx-fxsub { display: flex; flex-wrap: wrap; gap: 2px 8px; margin: 3px 0 0 26px; font-size: 11.5px; color: var(--muted, #9aa3b2); }
-      html.sbx-m main .gp-fix table.sbx-fxt :is(th, td) { padding: 6px 4px !important; } html.sbx-m main .gp-fix .sbx-fxo .sc-logo { display: none; } html.sbx-m main .gp-fix .sbx-fxo a.nm { max-width: 112px; } html.sbx-m main .gp-fix table.sbx-fxt tr:not(.sbx-fxrep) > :first-child { display: none !important; } html.sbx-m main .gp-fix .sbx-fxo .ha { display: none; } html.sbx-m main .gp-fix .sbx-fxsub { margin-left: 0; } html.sbx-m main .gp-fix .sbx-fxo button.sbx-fxsc { padding-left: 6px; font-size: 11.5px; } html.sbx-m main .gp-fix table.sbx-fxt th.sbx-fxhd-res { display: none; }
-      html.sbx-m main .gp-fix td.sbx-fxact { white-space: normal; min-width: 0; } html.sbx-m main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]) { display: block; margin: 2px 0 2px auto; width: max-content; }
+      #sbx-fxrep { padding: 4px 6px 14px !important; white-space: normal !important; text-align: left !important; overflow: visible !important; } #sbx-fxrep .scg-rep { margin: 0; border-top: 1px solid var(--gold, #f0a500); border-radius: 14px; }
+      html.sbx-m main .gp-fix table.sbx-fxt :is(th, td).sbx-fxm, html.sbx-m main .gp-fix table.sbx-fxt tr:not(.sbx-fxrep) > :first-child { display: none !important; }
+      html.sbx-m main .gp-fix table.sbx-fxt tr:not(.sbx-fxrep) > td { height: 56px; padding: 4px 4px !important; }
+      html.sbx-m main .gp-fix td.sbx-fxo { white-space: normal; }
+      html.sbx-m main .gp-fix .sbx-fxl1 { height: auto; } html.sbx-m main .gp-fix .sbx-fxha { display: none; }
+      html.sbx-m main .gp-fix .sbx-fxsub { display: flex; gap: 8px; margin-top: 4px; font-size: 11.5px; color: var(--muted, #9aa3b2); white-space: nowrap; overflow: hidden; }
+      html.sbx-m main .gp-fix .sbx-fxsub .sbx-fxr { font-size: 11.5px; }
+      html.sbx-m main .gp-fix table.sbx-fxt .sbx-fxw-res { width: 54px; } html.sbx-m main .gp-fix table.sbx-fxt .sbx-fxw-act { width: 70px; padding-right: 6px !important; white-space: normal; line-height: 1.5; }
+      html.sbx-m main .gp-fix td.sbx-fxact :is(a.btn, button.btn):not([data-play]) { display: block; margin: 0 0 0 auto; width: max-content; }
+      html.sbx-m main .gp-fix td.sbx-fxact [data-play] { padding: 5px 10px !important; }
+      html.sbx-m main .gp-fix .sbx-fxlogo { display: none; } html.sbx-m main .gp-fix td.sbx-fxact .sbx-bxcell { display: block; } html.sbx-m main .gp-fix table.sbx-fxt thead th { font-size: 9.5px; letter-spacing: .02em; }
       @container plscout (max-width: 640px) { #sbx-plscout .scg-fx { grid-template-columns: 54px minmax(0, 1fr) auto; } #sbx-plscout .scg-rec, #sbx-plscout .scg-form { display: none; } }
       #sbx-lc .sc-tab tr.sc-row { cursor: pointer; } #sbx-lc .sc-tab tr.sc-row:hover td { background: rgba(127,127,127,.12); } #sbx-lc .sc-tab tr.nx td { box-shadow: inset 0 1px 0 rgba(250,204,21,.6), inset 0 -1px 0 rgba(250,204,21,.6); }
       #sbx-lc .sc-tab td { vertical-align: middle; } #sbx-lc .sc-o { display: flex; align-items: center; gap: 8px; min-width: 0; } #sbx-lc .sc-o b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-lc .sc-o small { opacity: .7; white-space: nowrap; }
@@ -2567,6 +2583,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.6", d: "Dec 6", items: ["📐 <b>ProLeague fixtures table, made to fit:</b> fixed columns so the header lines up with every row and nothing runs under the On the air column; one row height; long club names end in … with the full name on hover; one logo spot (no doubles) and one gold ★ badge per club; Play, Watch, Box and Report always in view. Opening a 🔭 Scout report no longer shifts the columns."], mob: ["📐 ProLeague fixtures table tidied for phones: names, ★ badge and 🔭 Scout on one line, streak and records under it, and Watch / Box / Report stacked neatly beside the result."] },
     { v: "1.123.5", d: "Dec 6", items: ["⏸ <b>Fixed: men standing still when you open the trainer.</b> One trainer per club let a trainer tab hidden in the background (not training, since the browser freezes hidden tabs) keep its claim on the club for hours, so every new trainer for that club opened paused. A hidden tab now gives the club up unless 🌙 Train in Background is on, and when you go back to it, it pauses with Train here instead."], mob: ["⏸ <b>Fixed: men standing still when you open the trainer.</b> A trainer tab left in the background no longer keeps the club paused in a new tab."] },
     { v: "1.123.4", d: "Dec 6", items: ["🔭 <b>ProLeague fixtures table, rebuilt:</b> one row per fixture with the opponent (vs or @, logo, name and a gold <b>★ badge</b>), their current <b>streak</b> (W4, L3), their <b>BigLeague record</b> and their <b>ProLeague record and place</b>, then your result. Watch, Box score and Report are small links, Play stays SmallBall's red button, and 🔭 Scout sits next to the opponent's name. No more last-10 pills, and the table fits beside the On the air column."], mob: ["🔭 ProLeague fixtures table, tidied up: the opponent with a gold ★ badge, their streak, BigLeague and ProLeague records on one line, small Watch / Box score / Report links, and 🔭 Scout next to the name."] },
     { v: "1.123.3", d: "Dec 6", items: ["⛳ <b>Scramble scorecards on Scale D:</b> from the next Sunday Scramble, the 18-hole cards on tournament pages show golf scores: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 blanked while the other team scored 3+)."] },
@@ -10214,8 +10231,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Play buttons stay SmallBall's own.
   function scUnfix() {
     document.querySelectorAll("main .gp-fix :is(.sbx-fxc, .sbx-fxsc, tr.sbx-fxrep)").forEach((e) => e.remove());
-    document.querySelectorAll("main .gp-fix td.sbx-fxres").forEach((e) => e.classList.remove("W", "L", "T"));
-    document.querySelectorAll("main .gp-fix :is(.sbx-fxhide, .sbx-fxres, .sbx-fxact, .sbx-fxopen, .sbx-fxnx, .sbx-fxt)").forEach((e) => e.classList.remove("sbx-fxhide", "sbx-fxres", "sbx-fxact", "sbx-fxopen", "sbx-fxnx", "sbx-fxt"));
+    const K = ["sbx-fxhide", "sbx-fxres", "sbx-fxact", "sbx-fxopen", "sbx-fxnx", "sbx-fxt", "sbx-fxw-res", "sbx-fxw-act", "sbx-W", "sbx-L", "sbx-T"];
+    document.querySelectorAll("main .gp-fix :is(" + K.map((k) => "." + k).join(",") + ")").forEach((e) => e.classList.remove(...K));
   }
   // the opponent's current run of results (BigLeague and ProLeague games), newest first: "W4", "L3"
   function scStreak(oid) {
@@ -10261,11 +10278,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (tbl && hr && hr.cells.length >= 5) {
         tbl.classList.add("sbx-fxt");
         // header: Rd · Opponent · Streak · BL · PL · Result · (actions); SmallBall's Away and Home columns are hidden, not removed
-        let oh = hr.querySelector("th.sbx-fxc");
-        if (!oh) {
+        if (!hr.querySelector("th.sbx-fxc")) {
           const ths = [...hr.cells]; ths[1].classList.add("sbx-fxhide"); ths[2].classList.add("sbx-fxhide");
-          ths[0].insertAdjacentHTML("afterend", '<th class="sbx-fxc">Opponent</th><th class="sbx-fxc sbx-fxn sbx-fxm" title="Their current run of BigLeague and ProLeague results">Streak</th><th class="sbx-fxc sbx-fxm" title="Their BigLeague record">BL</th><th class="sbx-fxc sbx-fxm" title="Their ProLeague record and place">PL</th>');
+          ths[0].insertAdjacentHTML("afterend", '<th class="sbx-fxc">Opponent</th><th class="sbx-fxc sbx-fxw-k sbx-fxm" title="Their current run of BigLeague and ProLeague results">Streak</th><th class="sbx-fxc sbx-fxw-bl sbx-fxm" title="Their BigLeague record">BL</th><th class="sbx-fxc sbx-fxw-pl sbx-fxm" title="Their ProLeague record and place">PL</th>');
         }
+        const ths = [...hr.cells].filter((t) => !t.classList.contains("sbx-fxc"));
+        if (ths[3]) ths[3].classList.add("sbx-fxw-res"); if (ths[4]) ths[4].classList.add("sbx-fxw-act");
       }
       for (const tr of fxc.querySelectorAll("tbody tr:not(.sbx-fxrep)")) {
         const c = [...tr.cells].filter((td) => !td.classList.contains("sbx-fxc")); if (c.length < 5) continue;
@@ -10275,31 +10293,34 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const P = scGet("p" + oid, "/teams/" + oid + "/profile", 600000), stk = scStreak(oid);
         const st = r && r.star10 != null ? +r.star10 : P && !P._fail && P.star10 != null ? +P.star10 : null;
         const bl = P && !P._fail ? (P.record || []).find((q) => +q.league_id === 0) : null;
-        const q = '<span class="sbx-fxq">…</span>';
-        const stkH = stk ? (stk.n ? '<span class="sbx-fxk ' + stk.w + '" title="' + stk.n + " " + (stk.w === "W" ? "win" : stk.w === "L" ? "loss" : "tie") + (stk.n > 1 ? (stk.w === "L" ? "es" : "s") : "") + ' in a row">' + stk.w + stk.n + "</span>" : '<span class="sbx-fxq">–</span>') : q;
-        const blH = P ? (bl ? '<span class="sbx-fxr"><b>' + (+bl.wins || 0) + "–" + (+bl.losses || 0) + "</b></span>" : '<span class="sbx-fxq">–</span>') : q;
-        const plH = r ? '<span class="sbx-fxr"><b>' + r.wins + "–" + r.losses + "</b><small>#" + r.rank + "</small></span>" : q;
-        const oppH = '<div class="sbx-fxl1"><span class="ha" title="' + (away === me ? "Away: at their park" : "Home: at your park") + '">' + (away === me ? "@" : "vs") + "</span>" + logoOf(oid, oname) +
-          '<a class="nm" href="#/team/' + esc(oid) + '" title="' + esc(oname) + '">' + esc(oname) + "</a>" + (st != null ? '<span class="sbx-fxstar" title="' + st + '-star club">' + st + "★</span>" : "") + (on("srank") && st != null && (starRanks() || {})[oid] ? starChip(oid, st) : "") + "</div>" +
-          '<div class="sbx-fxsub"><span>🔥 ' + stkH + "</span><span>BL " + blH + "</span><span>PL " + plH + "</span></div>";
-        const cells = [["sbx-fxo", oppH], ["sbx-fxn sbx-fxm", stkH], ["sbx-fxm", blH], ["sbx-fxm", plH]];
+        const q = '<span class="sbx-fxq">…</span>', dash = '<span class="sbx-fxq">–</span>';
+        const stkH = stk ? (stk.n ? '<span class="sbx-fxk sbx-' + stk.w + '" title="' + stk.n + " " + (stk.w === "W" ? "win" : stk.w === "L" ? "loss" : "tie") + (stk.n > 1 ? (stk.w === "L" ? "es" : "s") : "") + ' in a row">' + stk.w + stk.n + "</span>" : dash) : q;
+        const blH = P ? (bl ? '<span class="sbx-fxr">' + (+bl.wins || 0) + "–" + (+bl.losses || 0) + "</span>" : dash) : q;
+        const plH = r ? '<span class="sbx-fxr">' + r.wins + "–" + r.losses + "<small>#" + r.rank + "</small></span>" : q;
+        const lsrc = logoSrc(String(oid));
+        const oppH = '<div class="sbx-fxl1"><span class="sbx-fxha" title="' + (away === me ? "Away: at their park" : "Home: at your park") + '">' + (away === me ? "@" : "vs") + "</span>" +
+          (lsrc ? '<img class="sbx-fxlogo" src="' + esc(lsrc) + '" alt="" loading="lazy">' : '<span class="sbx-fxlogo"></span>') +
+          '<a class="sbx-fxnm" href="#/team/' + esc(oid) + '" data-sbxl="' + logoVer + '" title="' + esc(oname) + '">' + esc(oname) + "</a>" + (st != null ? '<span class="sbx-fxstar" title="' + st + '-star club">' + st + "★</span>" : "") + "</div>" +
+          '<div class="sbx-fxsub"><span>' + stkH + "</span><span>BL " + blH + "</span><span>PL " + plH + "</span></div>";
+        const cells = [["sbx-fxo", oppH], ["sbx-fxw-k sbx-fxm", stkH], ["sbx-fxw-bl sbx-fxm", blH], ["sbx-fxw-pl sbx-fxm", plH]];
         let mine4 = [...tr.querySelectorAll(":scope > td.sbx-fxc")];
         if (mine4.length !== 4) { mine4.forEach((t) => t.remove()); c[0].insertAdjacentHTML("afterend", cells.map(([k]) => '<td class="sbx-fxc ' + k + '"></td>').join("")); mine4 = [...tr.querySelectorAll(":scope > td.sbx-fxc")]; }
         mine4.forEach((td, i) => { if (td.dataset.h !== cells[i][1]) { td.dataset.h = cells[i][1]; td.innerHTML = cells[i][1]; } });
+        mine4[0].querySelectorAll("a.sbx-fxnm img").forEach((im) => im.remove());
         c[1].classList.add("sbx-fxhide"); c[2].classList.add("sbx-fxhide");
         const res = c[3], act = c[4], g = x.game_id && x.home_runs != null ? scRes(x, me) : null;
-        res.classList.add("sbx-fxres"); ["W", "L", "T"].forEach((k) => res.classList.toggle(k, !!g && g.w === k));
-        act.classList.add("sbx-fxact"); act.querySelector("button.sbx-fxsc")?.remove();
+        res.classList.add("sbx-fxres", "sbx-fxw-res"); ["W", "L", "T"].forEach((k) => res.classList.toggle("sbx-" + k, !!g && g.w === k));
+        act.classList.add("sbx-fxact", "sbx-fxw-act"); act.querySelector("button.sbx-fxsc")?.remove();
         const l1 = mine4[0].querySelector(".sbx-fxl1");
         let bt = l1.querySelector("button.sbx-fxsc");
         if (!bt) { bt = document.createElement("button"); bt.type = "button"; bt.className = "sbx-fxsc"; l1.appendChild(bt); }
-        bt.dataset.scx = fid; const lab = open ? "🔭 Close ▴" : "🔭 Scout"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
+        bt.dataset.scx = fid; const lab = open ? "🔭 Close" : "🔭 Scout"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
         bt.title = "Scouting report on " + oname;
         tr.classList.toggle("sbx-fxopen", open); tr.classList.toggle("sbx-fxnx", x === next);
         let rt = tr.nextElementSibling && tr.nextElementSibling.classList.contains("sbx-fxrep") ? tr.nextElementSibling : null;
         if (open) {
           if (!rt) { rt = document.createElement("tr"); rt.className = "sbx-fxrep"; rt.innerHTML = '<td id="sbx-fxrep"></td>'; tr.after(rt); }
-          const td = rt.cells[0]; td.colSpan = tr.cells.length;
+          const td = rt.cells[0], span = [...tr.cells].filter((k) => getComputedStyle(k).display !== "none").length; if (td.colSpan !== span) td.colSpan = span;   // visible columns only, or the fixed layout gains phantom columns
           const rh = scReport(x, me, oid, r, lgName); if (td.dataset.h !== rh) { td.dataset.h = rh; td.innerHTML = rh; sprHydrate(td); }
         } else rt?.remove();
       }
