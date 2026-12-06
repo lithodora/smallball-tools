@@ -792,7 +792,7 @@
   // field freezes, nothing is sent) and offers "Train here instead", which hands training over and pauses the other.
   // When the training tab closes, a paused tab takes over by itself. Different clubs in different tabs are untouched.
   // Tabs check in every second over a BroadcastChannel, driven by a worker timer so hidden tabs keep checking in.
-  const OT = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), since: Date.now(), paused: false, peers: new Map(), ch: null, w: null, club: 0, wrapped: null };
+  const OT = { id: Math.random().toString(36).slice(2) + Date.now().toString(36), since: Date.now(), paused: false, live: true, peers: new Map(), ch: null, w: null, club: 0, wrapped: null };
   const otOn = () => { try { return localStorage.getItem("sbx-onetab") !== "0"; } catch (_) { return true; } };
   const otClub = (D) => { const n = Number(D && (D.teamId || 0)); if (n) return n; try { return Number(new URLSearchParams(location.search).get("team") || 0) || 0; } catch (_) { return 0; } };
   function otWrap(D) {
@@ -800,7 +800,7 @@
     const step = D.step; OT.wrapped = D;
     D.step = function (ms) { if (OT.paused) return; return step.call(this, ms); };   // SmallBall's frame loop and Train in Background both come through here
   }
-  function otSend(t) { try { OT.ch && OT.ch.postMessage(Object.assign({ id: OT.id, club: OT.club, since: OT.since, owner: !OT.paused, at: Date.now() }, t || {})); } catch (_) {} }
+  function otSend(t) { try { OT.ch && OT.ch.postMessage(Object.assign({ id: OT.id, club: OT.club, since: OT.since, owner: !OT.paused && OT.live, at: Date.now() }, t || {})); } catch (_) {} }
   function otOwnerElsewhere() {
     const now = Date.now();
     for (const [id, p] of OT.peers) {
@@ -834,6 +834,11 @@
     const club = otClub(D);
     if (club !== OT.club) { OT.club = club; OT.since = Date.now(); }   // a club switch in this tab counts as opening it now
     if (!otOn() || !club) { if (OT.paused) { OT.paused = false; otPaint(); } otSend({ t: "hb" }); return; }
+    // A hidden tab that isn't really training (the browser freezes it; 🌙 Train in Background off) gives up its claim,
+    // so a new trainer for the club isn't left paused behind it for hours (Slip, Dec 6: "none of my men are moving").
+    // Back in view it counts as opened now: if another tab took the club meanwhile, this one pauses with Train here instead.
+    OT.live = document.visibilityState === "visible" || bgOn();
+    if (!OT.live) OT.since = Date.now();
     const other = otOwnerElsewhere();
     if (!OT.paused && other) OT.paused = true;          // someone had this club first: step aside
     else if (OT.paused && !other) OT.paused = false;    // nobody is training it any more: take over
