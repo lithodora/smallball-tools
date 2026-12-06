@@ -12,7 +12,7 @@
   var me = document.currentScript, root = me ? me.src.replace(/assets\/sitebar\.js.*$/, '') : '/';
   var here = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
 
-  var items = [['Club Kit', 'club-kit/'], ['User Leagues', 'hill/'], ['Tournaments', 'tournaments/'], ['Clan HQ', 'clans/'],
+  var items = [['Club Home', 'club-kit/'], ['User Leagues', 'hill/'], ['Tournaments', 'tournaments/'], ['Clan HQ', 'clans/'],
     ['SBSN', 'live/'], ['Forums', 'forums/'], ['Guides', 'guides/'], ['Support', 'support/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
   var also = { 'tournaments/': ['t/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/'], 'hill/': ['hold-the-hill/'], 'live/': ['booth/', 'sbsnlive/', 'sbsn/'],
@@ -59,7 +59,7 @@
   // The drop-down menus (one list for the whole site) live in menus.js.
   function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
   if (window.SBMenus) menus(); else {
-    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261206'; ms.onload = menus; document.head.appendChild(ms);
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261206f'; ms.onload = menus; document.head.appendChild(ms);
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);

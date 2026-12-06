@@ -5,11 +5,11 @@
 <meta property="og:title" content="Manage your listing · SmallBall.Club"><meta property="og:description" content="Change, renew or take down your featured tournament or league.">
 <meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206f">
 </head>
 <body><div class="seam"></div>
 <div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
-<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Kit</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
 <main class="wrap">
 <section class="hq"><h1>Manage <span>your listing</span></h1>
 <p>Sign in with the listing number and edit key you got when you sent it in.</p></section>
@@ -32,6 +32,10 @@
 </div>
 <label>Entry and prizes <small>e.g. "Free · winner gets 3 tickets".</small><input name="entry" maxlength="80"></label>
 <label>About it <small>Format, rules, who it's for. Up to 600 characters.</small><textarea name="about" maxlength="600"></textarea></label>
+<fieldset><legend>Logo <small style="font-weight:400;color:var(--dim)">Optional. Upload a picture or paste a link to one. Leave both empty and we'll try your Discord server's icon or your site's logo.</small></legend>
+<div class="picrow"><div id="picprev"></div><label>Upload a picture <input type="file" id="picfile" accept="image/*"></label><button type="button" class="btn sm line" id="picrm" hidden>Remove picture</button></div>
+<label>Or a link to it <input name="logo" type="url" maxlength="300" placeholder="https://…/logo.png"></label>
+<div id="picout"></div></fieldset>
 <label>Your Discord username <small>Not shown on the site.</small><input name="contact" maxlength="40"></label>
 <div id="out"></div>
 <div class="cta"><button class="btn go" type="submit">Save changes</button><button class="btn line" type="button" id="renew">🔁 Renew</button><button class="btn red" type="button" id="remove">Take it down</button></div>
@@ -39,8 +43,19 @@
 </main>
 <footer><div class="wrap"><div class="cols"><a href="../../featured/?k=tournament">Other tournaments</a><a href="../../featured/?k=league">Other leagues</a><a href="../../featured/submit/">Submit a listing</a><a href="../../featured/edit/">Manage your listing</a><a href="../../tournaments/">SBTC tournaments</a><a href="../../hill/">Hold the Hill</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="../../privacy/">Privacy</a></div>
 Listings are written by the people who run them; Slip checks each one before it goes up. Fan-made and unofficial; not affiliated with or endorsed by SmallBall.</div></footer>
-<script src="../../featured/featured.js?v=20261206"></script>
+<script src="../../featured/featured.js?v=20261206f"></script>
 <script>
+let PIC;
+function picPreview(cur) {
+  const f = document.querySelector('form#f'), link = /^https:\/\//i.test(f.logo.value.trim()) ? f.logo.value.trim() : '';
+  const up = cur && cur.indexOf('/featured/') > 0 ? cur : '';
+  $('#picprev').replaceChildren(logoBox({ name: f.name.value || '?' }, PIC || (PIC === null ? link : (up || link || cur || ''))));
+  $('#picrm').hidden = !(PIC || (PIC !== null && up));
+}
+$('#picfile').addEventListener('change', (e) => { const file = e.target.files[0]; if (!file) return; msg($('#picout'), ''); makePic(file, (d) => { PIC = d; picPreview(); }, (t) => msg($('#picout'), t)); });
+$('#picrm').addEventListener('click', () => { PIC = null; $('#picfile').value = ''; picPreview(); });
+document.querySelector('form#f').logo.addEventListener('input', () => picPreview(window.CURPIC));
+document.querySelector('form#f').name.addEventListener('input', () => picPreview(window.CURPIC));
 const L = $('#login'), F = $('#f'), q = new URLSearchParams(location.search);
 let ID = '', KEY = '';
 if (q.get('id')) { L.id.value = q.get('id'); try { L.key.value = localStorage.getItem('sbfeat:' + q.get('id')) || ''; } catch (x) { } }
@@ -58,6 +73,7 @@ function show(l) {
     l.state === 'live' && !exp ? el('p', {}, [el('a', { href: FSITE + '?k=' + l.kind + '#l-' + l.id, text: 'See it on the site' })]) : '']));
   const src = l.change || l;
   FIELDS.forEach((n) => { F[n].value = src[n] || ''; }); F.contact.value = l.contact || '';
+  PIC = undefined; $('#picfile').value = ''; window.CURPIC = l.pic || ''; picPreview(window.CURPIC);
   $('#renew').hidden = l.state !== 'live' || !l.opts.renew || (l.exp && l.exp - Date.now() > 7 * 86400000);
   F.querySelectorAll('input,textarea,button').forEach((x) => { x.disabled = l.state === 'removed' || l.state === 'rejected'; });
 }
@@ -68,7 +84,7 @@ L.addEventListener('submit', async (e) => {
 });
 F.addEventListener('submit', async (e) => {
   e.preventDefault(); const fields = { contact: F.contact.value }; FIELDS.forEach((n) => { fields[n] = F[n].value; });
-  try { const l = await call('edit', { fields }); show(l); msg($('#out'), l.change ? 'Saved. Slip will OK the changes.' : 'Saved.', true); } catch (err) { msg($('#out'), err.message); }
+  try { const l = await call('edit', { fields, image: PIC }); show(l); msg($('#out'), l.change ? 'Saved. Slip will OK the changes.' : 'Saved.', true); } catch (err) { msg($('#out'), err.message); }
 });
 $('#renew').addEventListener('click', async () => { try { const l = await call('renew'); show(l); msg($('#out'), 'Renewed until ' + day(l.exp) + '.', true); } catch (err) { msg($('#out'), err.message); } });
 $('#remove').addEventListener('click', async () => {

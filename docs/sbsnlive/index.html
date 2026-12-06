@@ -593,6 +593,7 @@
       else { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
     }
     else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); }
+    else if (TAB === "pro") { const c = $("prolist"); if (c) c.innerHTML = proList(); }
   }
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
 
@@ -786,6 +787,18 @@
     } catch (_) { PRO.err = "SmallBall doesn't let this page read its game list. Find the game number on SmallBall and use 🎟 Games, or the desk's ⭐ ProLeague page."; }
     PRO.at = Date.now(); PRO.busy = false; if (TAB === "mod" && MSUB === "pro") paint();
   }
+  // ---------- ⭐ ProLeague: the pro games On Air reads for the desk, sent in the live feed (the page can't read SmallBall itself) ----------
+  const livePro = () => (liveOn() && Array.isArray(LIVE.s.pro) ? LIVE.s.pro : null);
+  function proList() {
+    const P = livePro();
+    if (!P) return `<div class="empty">${liveOn() ? "The ProLeague list shows here once the booth's kit sends it." : "While SBSN is on the air, the ProLeague games being played show here."}</div>`;
+    if (!P.length) return '<div class="empty">No ProLeague games right now.</div>';
+    const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + " min ago" : Math.floor(m / 60) + " h ago"; };
+    return `<ul class="rql">${P.map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>${g.live ? "🔴 Live now" : g.at ? "Final · " + esc(ago(g.at)) : "ProLeague"}${g.lg ? " · " + esc(g.lg) : ""}</small></span><button data-c="!game ${Number(g.id)}">#${Number(g.id)}<small>Request</small></button></li>`).join("")}</ul>`;
+  }
+  const proTabHtml = () => `<section><h2>⭐ ProLeague</h2><p class="hint">SmallBall's ProLeague games right now. Tap <b>Request</b> to ask SBSN to put one on the stream. Subscribers and VIPs go ahead in the line.</p>
+      <div id="prolist">${proList()}</div>
+      <p class="note">Got a different game? <button class="lnk" data-act="goreq">🎟️ Request it by number</button></p></section>`;
   function modHtml() {
     const subs = `<div class="msub">${MSUBS.map(([k, n]) => `<button class="${k === MSUB ? "on" : ""}" data-msub="${k}">${n}</button>`).join("")}</div>`;
     const body = MSUB === "show" ? `<section><h2>📺 Show</h2>${mkeys([["!brb", "Be right back card", { hot: 1 }], ["!back", "Clear the card"], ["!soon", "Starting soon card"], ["!countdown", "Season countdown"], ["!next", "Next game now"], ["!prev", "Back to the last game"], ["!stay", "Call off a cut-away"], ["!wings", "Swap the wings"], ["!recap", "Recap"], ["!radio", "Restart the Radio"], ["!offair", "Go off the air", { sure: 1 }]])}</section>
@@ -794,6 +807,7 @@
       : MSUB === "games" ? `<section><h2>🎟 Any game</h2>${gidBox}${mkeys([["!gamenow #", "Cut to it now", { hot: 1 }], ["!nextgame #", "First in line"], ["!game #", "Add to the line-up"], ["!remove #", "Take it off"], ["!clear", "Clear viewer requests", { sure: 1 }]])}</section>${LIVE.s && LIVE.s.req && LIVE.s.req.q && LIVE.s.req.q.length ? `<section><h2>Up next</h2><ol class="upq">${LIVE.s.req.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol></section>` : ""}`
       : MSUB === "tour" ? mTourHtml(false)
       : MSUB === "scr" ? `<section><h2>⛳ Scramble</h2>${mkeys([["!scramble", "Play the intro", { hot: 1 }], ["!scramble prep", "Make missing voice lines"], ["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl mvgame on", "Who wins each game: on"], ["!dl mvgame off", "Who wins each game: off"], ["!dl fut on", "Who wins it all: on"], ["!dl fut off", "Who wins it all: off"], ["!dl mv on", "Bets on wall games: on"], ["!dl mv off", "Bets on wall games: off"]])}<p class="note">Only on the Producer Desk: ⚡ Fill the wall, 🪟 and 📋.</p></section>${mTourHtml(true)}`
+      : MSUB === "pro" && livePro() ? `<section><h2>⭐ ProLeague</h2>${livePro().length ? `<ul class="lb">${livePro().map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>#${Number(g.id)}${g.live ? " · 🔴 live" : ""}${g.lg ? " · " + esc(g.lg) : ""}</small><div class="mg">${mgame(Number(g.id))}</div></span></li>`).join("")}</ul>` : '<div class="empty">No ProLeague games right now.</div>'}</section>`
       : MSUB === "pro" ? `<section><h2>⭐ ProLeague</h2>${!PRO.at ? '<div class="empty">Loading…</div>' : PRO.err ? `<div class="empty">${esc(PRO.err)}</div>` : PRO.rows.length ? `<ul class="lb">${PRO.rows.map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>#${g.id}${g.until > Date.now() ? " · 🔴 live" : ""}</small><div class="mg">${mgame(g.id)}</div></span></li>`).join("")}</ul>` : '<div class="empty">No ProLeague games in the last 12 hours.</div>'}<div class="mg"><button data-act="mpref">↻ Refresh</button></div></section>`
       : MSUB === "dl" ? `<section><h2>🎰 Run the line</h2>${mkeys([["!dl on", "Betting on", { hot: 1 }], ["!dl off", "Betting off", { sure: 1 }], ["!dl openc all", "Lines for coming games"], ["!dl lock", "Lock the open line"], ["!dl cancel", "Cancel the line", { sure: 1 }], ["!dl loop on", "Keep it going"], ["!dl loop off", "Stop the loop"], ["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl show", "Corner bet box on"], ["!dl hide", "Corner bet box off"], ["!dl feed on", "Bet feed on"], ["!dl feed off", "Bet feed off"], ["!dl wing on", "Leaderboard wing on"], ["!dl wing off", "Leaderboard wing off"], ["!dl howto", "How to bet show"]])}</section>
         <section><h2>🎙 The booth</h2>${mkeys([["!dl desk", "Desk segment now", { hot: 1 }], ["!dl desk nugget", "A nugget"], ["!dl desk scandal", "A scandal bit"], ["!dl rain", "Hot dog shower (free)"], ["!dl pot", "Show the hot dog pot"], ["!dl pot pay", "Pay the hot dog pot now", { sure: 1 }]])}</section>`
@@ -801,7 +815,7 @@
     const fast = `<div class="quick"><button class="hot" data-mc="!dl rain">🌧 Hot dog shower<small>Make it rain now (free)</small></button><button data-mc="!dl pot">💰 Hot dog pot<small>Show it on the stream</small></button></div>`;   // 🌧 one tap from every Mod page
     return fast + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
   }
-  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["help", "❓"]];
+  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["pro", "⭐ Pro"], ["help", "❓"]];
   // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
   const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
   const tabs = () => isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
@@ -809,12 +823,12 @@
   function paint() {
     if (TAB === "mod" && !isMod()) TAB = "bet";
     $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : helpHtml();
+    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : helpHtml();
     $("strip").innerHTML = stripHtml() + folHtml();
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
     if (TAB === "mod" && (MSUB === "tour" || MSUB === "scr")) load("tour", false);
-    if (TAB === "mod" && MSUB === "pro") proLoad(false);
+    if (TAB === "mod" && MSUB === "pro" && !livePro()) proLoad(false);
     $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
     $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
     $("sttog").hidden = MINI || !!PIPW;
