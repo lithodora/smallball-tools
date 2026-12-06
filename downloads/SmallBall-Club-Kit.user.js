@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.121.3
+// @version      1.121.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.121.3";   // filled in by the build
+  const KIT_VERSION = "1.121.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2649,6 +2649,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.121.4", d: "Dec 5", items: ["🪪 <b>My Clan</b> in the top menu always shows your clan's tag letters in its colors (even when the clan has an emblem picture)."] },
     { v: "1.121.3", d: "Dec 5", items: ["📋 Fix: the Training plan on your club page now has its proper look (it showed as plain buttons unless the Deluxe Trainer had been opened first)."] },
     { v: "1.121.2", d: "Dec 5", items: ["📱 Fix: the slimmer Training plan now shows on every phone, including the kit running as a browser extension on a phone."] },
     { v: "1.121.1", d: "Dec 5", items: ["📱 Training plan on phones is now just the plan builder: build a day, pick a week preset, and ⚾ take today's plan to the field. The old per-man cards stay on computers."] },
@@ -9603,7 +9604,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   function mountClanLink() {
     const nav = document.getElementById("nav"); if (!nav) return;
-    const st = clanGet(), mem = !!(st && st.slug && st.mt), key = mem ? "m:" + st.slug + ":" + (st.owner || "") : "hq";
+    const st = clanGet(), mem = !!(st && st.slug && st.mt), key = mem ? "t:" + st.slug + ":" + (st.owner || "") : "hq";
     let a = nav.querySelector("#sbx-clanhq");
     if (a && a.dataset.k === key) return;
     if (!a) { a = document.createElement("a"); a.id = "sbx-clanhq"; a.target = "_blank"; a.rel = "noopener"; const ex = nav.querySelector("#sbx-explorer"); ex ? nav.insertBefore(a, ex) : nav.appendChild(a); }
@@ -9611,12 +9612,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (mem) {
       a.href = clanMeUrl(st); a.title = "My Clan: your [" + st.tag + "] spot on Clan HQ (added by the Club Kit)";
       a.style.cssText = "display:inline-flex;align-items:center;gap:6px;white-space:nowrap";
-      const img = document.createElement("img"), c1 = st.c1 || "#17213a", c2 = st.c2 || "#facc15";
-      img.alt = ""; img.src = CLAN_API + encodeURIComponent(st.slug) + ".png";
-      img.style.cssText = "width:20px;height:20px;border-radius:50%;object-fit:cover;border:2px solid " + c2 + ";background:" + c1 + ";flex:none";
-      img.onerror = () => { const b = document.createElement("span"); b.textContent = String(st.tag || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 3) || "🛡️";
-        b.style.cssText = "display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 3px;border-radius:10px;font:800 10px/1 system-ui,sans-serif;border:2px solid " + c2 + ";background:" + c1 + ";color:" + c2; img.replaceWith(b); };
-      a.append(img, "My Clan");
+      // Slip: always the clan's tag letters in its colors here, even when the clan has an emblem picture
+      const b = document.createElement("span"), c1 = st.c1 || "#17213a", c2 = st.c2 || "#facc15";
+      b.textContent = String(st.tag || "").replace(/[^A-Za-z0-9]/g, "").slice(0, 4) || "🛡️";
+      b.style.cssText = "display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 4px;border-radius:10px;font:800 10px/1 system-ui,sans-serif;border:2px solid " + c2 + ";background:" + c1 + ";color:" + c2 + ";flex:none";
+      a.append(b, "My Clan");
     } else { a.href = CLAN_HQ; a.title = "Clan HQ: SmallBall's clans, old and new (added by the Club Kit)"; a.style.cssText = "opacity:.6"; a.append("🛡️ Clan HQ"); }
   }
   async function mountClanTag() {
