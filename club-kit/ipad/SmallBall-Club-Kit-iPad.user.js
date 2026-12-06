@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.118.1
+// @version      1.119.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.118.1";   // filled in by the build
+  const KIT_VERSION = "1.119.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2556,7 +2556,7 @@ const SBX_TABLET = true;
     const radio = !MOBILE && !TABLET && (!q || match("smallball radio booth voices enhanced kokoro standard announcer guest mack dewey gpu graphics setup preview test volume mute programming league news training scores hill tournaments standings station ready cache storage diagnostics panel position")) ? '<section id="ss-radio"><h3>📻 SmallBall Radio</h3><p>Voices, programming and the booth. Saves as you change it.</p><div data-sbx-radio>' + (on("radio") ? '<p class="muted">Loading the booth…</p>' : '<div class="s-row">SmallBall Radio is switched off. Turn on <b>📻 SmallBall Radio</b> under 📻 Extras, then Save and reload.</div>') + "</div></section>" : "";
     // 🔊 SmallBall Audio: the game player's own sound; audio.js paints it (only where that script runs)
     const hasAudio = !MOBILE && document.documentElement.dataset.sbxAudioUi === "1";
-    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
+    const audio = hasAudio && (!q || match("smallball audio sound game volume crowd noise whoosh wind mute mix duck radio ambience sfx pack bat mitt organ cheer")) ? '<section id="ss-audio"><h3>🔊 SmallBall Audio</h3><p>The game player\'s own sound: the 🎺 SFX pack, game volume, the crowd ambience, and lowering the game while the Radio talks. Saves as you change it.</p><div data-sbx-audio><p class="muted">Loading…</p></div></section>' : "";
     const clanS = !q || match("clan hq invite code tag xst") ? clanSec() : "";
     const nav = [["clubs", "⭐ Your clubs"], ["clan", "🛡️ Clan"]].concat(SET_GROUPS.map(([id, t]) => [id, t]), MOBILE ? [] : [["radio", "📻 SmallBall Radio"]], hasAudio ? [["audio", "🔊 SmallBall Audio"]] : [], [["colors", "🎨 Colors"], ["options", "🎛️ Options"], ["kit", "🧰 Kit"]]);
     const n = ST.pend ? Object.keys(ST.pend).length : 0;
@@ -2631,6 +2631,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.119.0", d: "Dec 5", items: ["🎺 <b>SmallBall SFX pack</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio → tick <b>SmallBall SFX pack</b> and reload the game. It swaps the game's sounds for a wooden bat, a leather mitt pop, a ballpark organ and a real recorded crowd: a murmur that drifts, cheers that grow with the play (a homer gets the big one), a roar for a star batter, groans, boos, rhythm claps when the organ calls for them, the beer man now and then, and an \"ooh\" on a long fly that turns into a cheer or a groan. Crowd recordings from freesound.org. Off by default; untick it to go back to the game's own sound."], mob: [] },
     { v: "1.118.1", d: "Dec 1", items: ["🧹 The 🛟 crash report banner is gone (it kept showing on computers). The iPhone crashes it was hunting are fixed."] },
     { v: "1.118.0", d: "Dec 5", items: ["🏟 The 🖼 Gallery in 🏟 Skins now has skins shared by players too, with badges (⭐ Featured, 🕰 Vintage, ⛳ Fun mode, 👥 Player-made, 🆕 New), filters for Player-made, Vintage and Featured, and ✨ Use remastered on the classics that have a remaster. Picking one counts toward its maker's \"using\" number on the website. Share yours (or an old one from back in the day) on the Skin Gallery page or from the Skin Builder."], mob: [] },
     { v: "1.117.2", d: "Dec 1", items: ["⚾ The Lineup Builder on your club page now has the real ballpark too (striped outfield, warning track, dirt infield, bases, mound, home plate, foul lines), with the bench in a 🪑 Dugout under it. Computer, phone and iPad."] },
