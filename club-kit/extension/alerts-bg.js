@@ -85,3 +85,10 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
 
 // ⬆️ Self-updates live in updater.js. Chrome runs one background file, so it's pulled in here; Firefox lists both.
 try { if (typeof importScripts === "function") importScripts("updater.js"); } catch (e) { }
+
+// 🏪 Moving to the Chrome Web Store: the old (download) copy removes itself when the player says so. Chrome shows its own
+// "Remove SmallBall Club Kit?" box, so nothing goes without a confirm. (No permission needed for uninstallSelf.)
+chrome.runtime.onMessage.addListener((m) => {
+  if (!m || m.t !== "sbx-uninstall-self") return;
+  try { const p = chrome.management.uninstallSelf({ showConfirmDialog: true }); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+});
