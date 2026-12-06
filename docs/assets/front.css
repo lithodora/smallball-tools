@@ -1,4 +1,4 @@
-/* SmallBall Club Kit: front door preview (home page + guides). Dec 2026, second design pass.
+/* SmallBall Club Kit: front door (home page + guides). Dec 2026.
    One idea carries the page: the outfield scoreboard. Everything else stays quiet around it.
    Palette (SBSN's own): night navy, chalk, stitch red, board green, pennant gold. */
 :root{color-scheme:dark;--navy:#0e1b33;--navy2:#15264a;--deep:#091224;--chalk:#f4ebd9;--dim:#aab5cd;--red:#c8102e;--red2:#e01636;
@@ -234,3 +234,13 @@ kbd,code{font:700 .93em/1 var(--cond);letter-spacing:.02em;background:var(--deep
 .next{background:var(--chalk);color:var(--navy);border-radius:10px;padding:22px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-top:26px}
 .next b{font:400 clamp(20px,2.2vw,26px)/1.1 var(--slab)}
 .next span{display:block;font:600 14.5px/1.2 var(--body);color:#44506b;margin-bottom:5px}
+
+/* ---------- Home: every page on the site ---------- */
+.dir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,40px)}
+@media(max-width:900px){.dir{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.dir{grid-template-columns:1fr}}
+.dir h3{font-size:21px;padding-bottom:10px;border-bottom:3px solid var(--chalk);margin-bottom:6px}
+.dir div:nth-child(1) h3{border-color:var(--red)}.dir div:nth-child(2) h3{border-color:var(--gold)}.dir div:nth-child(3) h3{border-color:var(--blue)}.dir div:nth-child(4) h3{border-color:#ff6b7f}
+.dir ul{list-style:none;margin:0;padding:0}
+.dir a{display:block;padding:8px 0;text-decoration:none;color:var(--dim);border-bottom:1px solid var(--line)}
+.dir a:hover{color:var(--chalk)}
