@@ -14,7 +14,8 @@ Firefox 128+). The code is `../game-sfx.js` (page side) and `../audio.js` (the s
 | Crowd | These recordings instead of the game's noise crowd (the steady whoosh, the whispered murmur, the white-noise cheer hiss, its claps and reaction bursts). |
 
 Stays the game's own: chants, sung lines, whistles, drums, the umpire, the pitch and swing, the stadium echo.
-🔊 Game volume, 🔇 Mute and the Radio's ducking still apply to everything, pack included.
+🔊 Game volume, 🔇 Mute and the Radio's ducking still apply to everything, pack included, and in Custom mix
+🌬️ Crowd ambience sets the recorded crowd's level.
 
 The game still decides every moment: the kit reads the game's own crowd state just before and after each of its
 crowd moments and plays the matching clip.

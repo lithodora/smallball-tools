@@ -22,7 +22,10 @@
 (() => {
   if (window.top !== window || window.__sbxSfx) return; window.__sbxSfx = true;
   const KEY = "sbx-audio";
-  const on = () => { try { return !!(JSON.parse(localStorage.getItem(KEY) || "{}") || {}).sfx; } catch (_) { return false; } };
+  const settings = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) { return {}; } };
+  const on = () => !!settings().sfx;
+  // 🌬️ Crowd ambience (Custom mix only) sets the recorded crowd's level, as it does the game's own crowd
+  const crowdLevel = () => { const a = settings(); if (a.mode !== "custom") return 1; const p = Math.max(0, Math.min(100, a.crowd == null ? 15 : +a.crowd || 0)); return Math.pow(p / 100, 2); };
   let ON = on();
   if (!ON) return;                                            // off as the page loaded: nothing is installed
 
@@ -322,12 +325,18 @@
       this.S.clapUntil = e; this.S.busyUntil = Math.max(this.S.busyUntil || 0, e + 1); this.S.interest = Math.min(1, (this.S.interest || 0) + 0.04);
     };
     queueMicrotask(() => setup(eng));                          // the graph is complete once this synchronous build() returns
+    // The player can close its sound and build it again (a new context, a new graph): watch its `white` for that.
+    let w = eng.white;
+    try { Object.defineProperty(eng, "white", { configurable: true, enumerable: true, get() { return w; }, set(v) { w = v; if (v && eng.__sbx) queueMicrotask(() => setup(eng)); } }); } catch (e) { err("rebuild watch", e); }
     try { if (localStorage.getItem("sbx-audio-debug") === "1") window.__sbxSfxEngines = engines; } catch (_) {}
   }
   // The game's continuous noise crowd (beds and cheer hiss) gets a fader of its own, closed while the recordings play.
   function setup(eng) {
     try {
-      const c = eng.ctx, X = (eng.__sbx = { faders: [], pack: null });
+      const old = eng.__sbx;
+      if (old) { if (old.ctx === eng.ctx) return; clearInterval(old.timer); if (old.pack) try { old.pack.stop(); } catch (_) {} }   // a rebuild: let the old graph go
+      const c = eng.ctx, X = (eng.__sbx = { ctx: c, faders: [], pack: null, crowd: c.createGain() });
+      X.crowd.gain.value = crowdLevel(); X.crowd.connect(eng.near);
       const fader = (from, to) => { const g = c.createGain(); g.gain.value = 1; from.disconnect(); from.connect(g).connect(to); X.faders.push(g); };
       for (const b of eng.bedding || []) try { fader(b.g, eng.far); } catch (e) { err("bedding", e); }
       for (const b of eng.bed || []) try { fader(b.bp, b.g); } catch (e) { err("bed", e); }
@@ -344,8 +353,8 @@
     Promise.all(FILES.map((f) => c.decodeAudioData(f.bytes.slice(0)).then((buf) => ({ name: f.name, buf }), (e) => { err("decode " + f.name, e); return null; })))
       .then((list) => {
         X.loading = false; list = list.filter(Boolean); status.decoded = list.length;
-        if (!list.length || eng.ctx !== c) return publish();
-        X.pack = crowdPack(eng, list, eng.near); status.unused = X.pack.unused; publish();
+        if (!list.length || eng.ctx !== c || eng.__sbx !== X) return publish();
+        X.pack = crowdPack(eng, list, X.crowd); status.unused = X.pack.unused; publish();
         apply(eng);
       });
   }
@@ -353,6 +362,7 @@
     const X = eng.__sbx; if (!X) return;
     const t = eng.ctx.currentTime, v = packOf(eng) ? 0 : 1;
     for (const g of X.faders) { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, 0.4); }
+    X.crowd.gain.cancelScheduledValues(t); X.crowd.gain.setTargetAtTime(crowdLevel(), t, 0.1);
   }
   function drive(eng) {
     const pk = packOf(eng); if (!pk) return;
@@ -360,7 +370,7 @@
     pk.update(crowd ? S : { cheer: 0, groan: 0, E: 0 }, crowd ? S.size || 0 : 0);
   }
   // turning the setting off works at once (back to the game's own sounds); turning it on needs a reload
-  const reread = () => { const was = ON; ON = on(); if (was !== ON) engines.forEach((e) => { if (!ON && e.__sbx && e.__sbx.pack) { e.__sbx.pack.stop(); e.__sbx.pack = null; } if (ON) start(e); apply(e); }); status.on = ON; publish(); };
+  const reread = () => { const was = ON; ON = on(); engines.forEach((e) => { if (was !== ON) { if (!ON && e.__sbx && e.__sbx.pack) { e.__sbx.pack.stop(); e.__sbx.pack = null; } if (ON) start(e); } apply(e); }); status.on = ON; publish(); };
   document.addEventListener("sbx-audio-set", () => setTimeout(reread, 0));
   window.addEventListener("storage", (e) => { if (e.key === KEY) reread(); });
   status.on = ON; publish();
