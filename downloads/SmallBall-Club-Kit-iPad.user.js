@@ -2058,6 +2058,10 @@ const SBX_TABLET = true;
       #sbx-storecard .sc-go { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; border-radius: 12px; padding: 12px 14px; margin: 6px 0 4px; background: #facc15; color: #1b1300; font: 800 15px system-ui, sans-serif; cursor: pointer; }
       #sbx-storecard .sc-go:hover { filter: brightness(1.06); }
       #sbx-storecard .sc-small { font-size: 12.5px; opacity: .75; margin: 6px 0 0; }
+      #sbx-storebar { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 2147483400; display: flex; align-items: center; gap: 10px; max-width: calc(100vw - 24px); background: #0f172a; color: #e5e7eb; border: 1px solid #facc15; border-radius: 999px; padding: 6px 6px 6px 14px; font: 600 13.5px system-ui, sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.45); white-space: nowrap; }
+      #sbx-storebar span { overflow: hidden; text-overflow: ellipsis; }
+      #sbx-storebar a { background: #facc15; color: #1b1300; text-decoration: none; font-weight: 800; border-radius: 999px; padding: 6px 12px; }
+      #sbx-storebar button { border: 0; background: #1e293b; color: #94a3b8; width: 26px; height: 26px; border-radius: 999px; cursor: pointer; flex: none; }
       #sbx-storenote { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2147483500; background: #0f172a; color: #e5e7eb; border: 1px solid #22c55e; border-radius: 999px; padding: 10px 18px; font: 600 14px system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
       #sbx-lwalk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2147483400; width: min(400px, calc(100vw - 20px)); background: #0b1220; color: #f1f5f9; border: 1px solid #facc15; border-radius: 14px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5); font: 13.5px/1.4 system-ui, -apple-system, sans-serif; }
       #sbx-lwalk .lw-n { font: 800 11px system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
@@ -2647,6 +2651,7 @@ const SBX_TABLET = true;
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
     { v: "1.120.0", d: "Dec 5", items: ["🎺 <b>SmallBall SFX pack</b> (on your computer): ⚙ Club Kit settings → 🔊 SmallBall Audio → tick <b>SmallBall SFX pack</b> and reload the game. It swaps the game's sounds for a wooden bat, a leather mitt pop, a ballpark organ and a real recorded crowd: a murmur that drifts, cheers that grow with the play (a homer gets the big one), a roar for a star batter, groans, boos, rhythm claps when the organ calls for them, the beer man now and then, and an \"ooh\" on a long fly that turns into a cheer or a groan. Crowd recordings from freesound.org. Off by default; untick it to go back to the game's own sound."], mob: [] },
+    { v: "1.119.1", d: "Dec 5", items: ["🏪 A slim \"Add to Chrome\" pill at the bottom of the page until you move to the Chrome Web Store version (✕ hides it for 12 hours), and the invite card comes back after a day instead of three."], mob: [] },
     { v: "1.119.0", d: "Dec 5", items: ["🏪 The Club Kit is in the Chrome Web Store. The download edition invites you over now and then; once the store version is added it hands over your logos, clubs and notes and offers to remove the old copy, so nothing shows twice."], mob: [] },
     { v: "1.118.1", d: "Dec 1", items: ["🧹 The 🛟 crash report banner is gone (it kept showing on computers). The iPhone crashes it was hunting are fixed."] },
     { v: "1.118.0", d: "Dec 5", items: ["🏟 The 🖼 Gallery in 🏟 Skins now has skins shared by players too, with badges (⭐ Featured, 🕰 Vintage, ⛳ Fun mode, 👥 Player-made, 🆕 New), filters for Player-made, Vintage and Featured, and ✨ Use remastered on the classics that have a remaster. Picking one counts toward its maker's \"using\" number on the website. Share yours (or an old one from back in the day) on the Skin Gallery page or from the Skin Builder."], mob: [] },
@@ -9722,6 +9727,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (kitEd !== "download") return;
     const mark = lsJ(STORE_MARK), storeHere = mark && Date.now() - (mark.at || 0) < 15 * 60000;
     if (storeHere) {   // the store copy is installed too: hand over (once), then ask to remove this copy
+      document.getElementById("sbx-storebar")?.remove();
       if (!storeMove.handed) { storeMove.handed = 1; chrome.storage.local.get(["sbxHandedAt"], (r) => { if (!r || !r.sbxHandedAt) handOver(); }); }
       let skip = false; try { skip = sessionStorage.getItem(MOVE_KEY + "-later") === "1"; } catch (_) {}
       if (skip || document.getElementById("sbx-storecard")) return;
@@ -9739,8 +9745,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       document.body.appendChild(el);
       return;
     }
-    // Not installed yet: an invite now and then (Chrome, Edge, Brave, Opera; not Firefox until it's on Firefox Add-ons)
-    if (/Firefox\//.test(navigator.userAgent) || isTrainer() || /[?&](watch|game)=/.test(location.search) || document.getElementById("sbx-storecard") || document.getElementById("sbx-lnudge") || document.getElementById("sbx-tour")) { if (document.getElementById("sbx-tour")) setTimeout(() => { try { storeMove(); } catch (_) {} }, 8000); return; }
+    // Not installed yet: a slim pill on every page (✕ = 12 hours) and the big invite card now and then
+    // (Chrome, Edge, Brave, Opera; not Firefox until it's on Firefox Add-ons)
+    if (/Firefox\//.test(navigator.userAgent)) return;
+    const st0 = lsJ(MOVE_KEY) || {};
+    if (!st0.never && !(st0.bar && Date.now() < st0.bar) && !document.getElementById("sbx-storebar") && !isTrainer() && !/[?&](watch|game)=/.test(location.search)) {
+      const b = document.createElement("div"); b.id = "sbx-storebar";
+      b.innerHTML = '<span>🏪 The Club Kit is in the Chrome Web Store</span><a href="' + STORE_URL + '" target="_blank" rel="noopener" data-sb="go">Add to Chrome ›</a><button type="button" data-sb="x" title="Hide for 12 hours">✕</button>';
+      b.addEventListener("click", (e) => { const a = e.target.closest("[data-sb]"); if (!a) return; if (a.dataset.sb === "go") { handOver(); return; } try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(lsJ(MOVE_KEY) || {}, { bar: Date.now() + 12 * 36e5 }))); } catch (_) {} b.remove(); });
+      document.body.appendChild(b);
+    }
+    if (isTrainer() || /[?&](watch|game)=/.test(location.search) || document.getElementById("sbx-storecard") || document.getElementById("sbx-lnudge") || document.getElementById("sbx-tour")) { if (document.getElementById("sbx-tour")) setTimeout(() => { try { storeMove(); } catch (_) {} }, 8000); return; }
     const st = lsJ(MOVE_KEY) || {}, now = Date.now();
     if (st.never || (st.snooze && now < st.snooze)) return;
     if (!storeMove.t0) { storeMove.t0 = now; setTimeout(() => { try { storeMove(); } catch (_) {} }, 6500); return; }
@@ -9755,8 +9770,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.addEventListener("click", (e) => {
       const a = e.target.closest("[data-sc]");
       if (a && a.dataset.sc === "go") { handOver(); setTimeout(() => el.remove(), 300); return; }
-      if (a && a.dataset.sc === "never") { try { localStorage.setItem(MOVE_KEY, JSON.stringify({ never: true })); } catch (_) {} el.remove(); return; }
-      if (a || e.target === el) { try { localStorage.setItem(MOVE_KEY, JSON.stringify({ snooze: Date.now() + 3 * 864e5 })); } catch (_) {} el.remove(); }
+      if (a && a.dataset.sc === "never") { try { localStorage.setItem(MOVE_KEY, JSON.stringify({ never: true })); } catch (_) {} el.remove(); document.getElementById("sbx-storebar")?.remove(); return; }
+      if (a || e.target === el) { try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(lsJ(MOVE_KEY) || {}, { snooze: Date.now() + 864e5 }))); } catch (_) {} el.remove(); }
     });
     document.body.appendChild(el);
   }
