@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.121.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.121.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.121.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.121.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 5, 2026 (later) · Club Kit 1.121.4
+
+- 🪪 **My Clan** in SmallBall's top menu always shows your clan's tag letters in the clan's colors, even when the clan has an emblem picture.
 
 - 🌟 **Hold the Hill 3.76 · Farm promotion:** a Farm club that grows to 7★ is promoted to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 moves up to Farm Dog. Owners can have a second (or third) club on Hold the Hill this way if that club joined the Farm at 4★ or under. Owners with more than one Hill club say which club is charging (the "Charging with" club ID), just like on the Farm.
 
