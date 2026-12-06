@@ -1,0 +1,47 @@
+/* SmallBall.Club look for SBTC bracket pages (t/<name>/). The tournament script writes each page; this file
+   only restyles it, so the look can change here without touching the script. html.t-park = the ballpark bracket,
+   html.t-golf = the Sunday Sandlot Scramble (it keeps its golf-course look; only the shared type and header). */
+
+/* ----- Ballpark bracket ----- */
+html.t-park{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--red:#c8102e;--gold:#f2b705;--green:#4ea66f;
+  --k-panel:#15264a;--k-field:#0e1b33;--k-edge:#2a3c66;--k-line:#2a3c66;--k-ink:#f4ebd9;--k-muted:#aab5cd;--k-accent:#f2b705;--k-go:#c8102e;--k-ok:#4ea66f;
+  --k-link:#f4ebd9;--k-bar:rgba(9,18,36,.92);--k-barink:#f4ebd9;--k-barmuted:#aab5cd;--k-chip:#0e1b33;--k-chipink:#f4ebd9;--k-chipedge:#2a3c66}
+html.t-park body{background:#0e1b33;background-image:none;font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px}
+html.t-park .bb,html.t-park h1,html.t-park .sec h2,html.t-park .rules summary h2{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400;letter-spacing:.005em;text-shadow:none}
+/* the header: like a guide page, a plain title with the SBTC green rule under it */
+html.t-park header{max-width:1120px;margin:14px auto 10px;padding:6px max(5vw,18px) 18px;border:0;border-radius:0;background:none;box-shadow:none;border-bottom:6px solid #4ea66f}
+html.t-park header::before,html.t-park header::after{display:none}
+html.t-park h1{font-size:clamp(30px,4vw,52px);line-height:1.04}
+html.t-park h1 small{font:700 13px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.06em;color:#aab5cd;text-transform:none}
+html.t-park .home{color:#aab5cd;font:600 15px/1 Barlow,system-ui,sans-serif}
+html.t-park .k-bar{border-bottom:1px solid #2a3c66}
+html.t-park .k-bar b{font-family:"Alfa Slab One",Rockwell,Georgia,serif;font-weight:400}
+html.t-park .now{border-radius:10px;box-shadow:none}
+html.t-park .nowh,html.t-park .mh{font-family:Barlow,system-ui,sans-serif}
+html.t-park .stats b{font:800 30px/1 "Barlow Condensed","Arial Narrow",sans-serif}
+/* the bracket sections: flat navy panels, one accent color each */
+html.t-park .sec{max-width:1240px;margin-left:auto;margin-right:auto}
+html.t-park .sec h2{color:#f4ebd9;font-size:clamp(22px,2.4vw,30px);border-bottom:0;padding-bottom:0}
+html.t-park .sec.wb,html.t-park .sec.lb,html.t-park .sec.gf{border-radius:10px;border:1px solid #2a3c66;background:#15264a}
+html.t-park .sec.wb{box-shadow:inset 6px 0 0 #4ea66f}html.t-park .sec.lb{box-shadow:inset 6px 0 0 #c8102e}
+html.t-park .sec.gf{box-shadow:inset 6px 0 0 #f2b705;background:#1a2a4f}
+html.t-park .col h3{background:#0e1b33;border-color:#2a3c66;color:#aab5cd;font-family:Barlow,system-ui,sans-serif}
+html.t-park .m{background:#0e1b33;border-color:#2a3c66;box-shadow:none;border-radius:8px}
+html.t-park .m .lab{background:#091224;color:#aab5cd;border-radius:8px 8px 0 0}
+html.t-park .m .s .n{font-family:Barlow,system-ui,sans-serif;font-weight:600}
+html.t-park .m .s .sc,html.t-park .ids b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;color:#f2b705;background:#091224;border-color:#2a3c66}
+html.t-park .m .s.w{background:rgba(78,166,111,.16);box-shadow:inset 3px 0 0 #4ea66f}
+html.t-park .m .s.w .sd{border-color:#4ea66f;color:#4ea66f}html.t-park .m .s.w .sc{color:#c9f2d6;border-color:#2d6a4f}
+html.t-park .m.live{border-color:#f2b705}
+html.t-park .m.open .lab{background:#c8102e;color:#fff}html.t-park .m.live .lab{background:#f2b705;color:#1b1400}
+html.t-park .champ{max-width:1240px;margin-left:auto;margin-right:auto;background:#1a2a4f;box-shadow:inset 0 0 0 2px #f2b705;font-family:"Alfa Slab One",Rockwell,Georgia,serif}
+html.t-park .btn{font-family:Barlow,system-ui,sans-serif;font-weight:700;background:#15264a;border-color:#2a3c66}
+html.t-park .btn.go{background:#c8102e;border-color:#c8102e}
+html.t-park .rules,html.t-park .rcard,html.t-park .pv,html.t-park .ids a{background:#15264a;border-color:#2a3c66;box-shadow:none}
+html.t-park .rcard h3{color:#f2b705;font-family:Barlow,system-ui,sans-serif;font-weight:700}
+html.t-park .when span{background:#0e1b33;border-color:#2a3c66}
+html.t-park table{font-family:Barlow,system-ui,sans-serif}
+html.t-park footer{max-width:1240px;margin:0 auto}
+
+/* ----- Scramble (golf look kept) ----- */
+html.t-golf .k-bar{top:0}
