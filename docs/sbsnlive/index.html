@@ -110,6 +110,12 @@
   .say { display: flex; gap: 8px; flex: none; } .say button { flex: none; min-width: 76px; background: var(--red); border-color: var(--red); }
   .empty { color: var(--mut); font-size: 14px; padding: 6px 0; }
   .btn-hot { background: var(--red); border-color: var(--red); }
+  .bar .twin { margin: 6px 0; min-height: 0; padding: 5px 10px; font: 600 13px/1.1 Inter, sans-serif; background: #9146ff; border-color: #9146ff; color: #fff; border-radius: 16px; white-space: nowrap; }
+  .signband { display: flex; gap: 10px; align-items: center; background: #2a1456; border: 2px solid #9146ff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .signband .tlogo { font-size: 26px; flex: none; }
+  .signband .sbt { flex: 1 1 auto; } .signband b { display: block; font: 500 18px/1.15 Oswald, sans-serif; }
+  .signband small { display: block; font-size: 13px; color: #d9ccff; margin-top: 2px; }
+  .signband .tw { flex: none; min-height: 46px; font-size: 17px; padding: 6px 16px; color: #fff; }
   .tw { background: #9146ff; border-color: #9146ff; font-size: 18px; min-height: 50px; padding: 8px 16px; }
 
   /* ⛰️ Hill + 🏆 SBTC tabs */
@@ -232,7 +238,7 @@
   const live = () => !!(TW.tok && TW.me);
   function who() {
     $("who").innerHTML = live() ? `<span><span class="dot on"></span><b>${esc(TW.me.name || TW.me.login)}</b></span>`
-      : TW.tok ? "Connecting…" : `<span><span class="dot"></span>${TW.cid ? '<a href="#" data-go="help">Sign in</a>' : "Copy mode"}</span>`;
+      : TW.tok ? "Connecting…" : `<span><span class="dot"></span>${TW.cid ? "" : "Copy mode"}</span>${TW.cid ? '<button class="twin" data-act="in">Sign in with Twitch</button>' : ""}`;
   }
 
   // ---------- one tap = one chat message ----------
@@ -258,7 +264,7 @@
       } catch (e) { toast("⚠️ " + e.message, true); remember(c, false, e.message); who(); return false; }
       finally { busy = false; }
     }
-    try { await win().navigator.clipboard.writeText(c); toast("📋 Copied " + c + " · paste it in chat"); remember(c, true, ""); return true; }
+    try { await win().navigator.clipboard.writeText(c); toast("📋 Copied " + c + " · paste it in chat" + (TW.cid ? ", or sign in with Twitch to send in one tap" : "")); remember(c, true, ""); return true; }
     catch (_) { toast("Type this in chat: " + c, true); return false; }
   }
 
@@ -269,13 +275,13 @@
   const SLIP = { pick: "", amt: LS.get(K.amt, String(PRE.m)), edit: false };
   const preOf = (a) => Object.keys(PRE_N).find((k) => String(PRE[k]) === a) || "";
   function slipCmd() { const p = SLIP.pick, a = SLIP.amt; return p && a ? `!bet ${p} ${a}` : ""; }
-  function goLabel() { const p = SLIP.pick, a = SLIP.amt; if (!p) return "Pick a number"; if (!a) return "Pick an amount"; return `Bet ${a === "half" ? "half my Dingers" : a + " Dingers"} on #${p}`; }
+  function goLabel() { const p = SLIP.pick, a = SLIP.amt; if (!p) return "Pick a number"; if (!a) return "Pick an amount"; return `${live() ? "Bet" : "Copy bet:"} ${a === "half" ? "half my Dingers" : a + " Dingers"} on #${p}`; }
   function betHtml() {
     const picks = [1, 2, 3, 4, 5, 6, 7].map((n) => `<button data-pick="${n}" class="${SLIP.pick === String(n) ? "on" : ""}" aria-pressed="${SLIP.pick === String(n)}">${n}</button>`).join("");
     const other = SLIP.pick && !/^[1-7]$/.test(SLIP.pick) ? SLIP.pick : "";
     const amts = Object.keys(PRE_N).map((k) => `<button class="pre" data-amt="${PRE[k]}" data-pk="${k}"><small>${PRE_N[k]}</small>${PRE[k]}</button>`).join("") + `<button class="pre" data-amt="half"><small>Half</small>½</button>`;
     const edit = SLIP.edit ? `<div class="pedit">${Object.keys(PRE_N).map((k) => `<label>${PRE_N[k]}<input data-pre="${k}" inputmode="numeric" maxlength="6" value="${PRE[k]}"></label>`).join("")}<button data-act="predone">Done</button></div>` : "";
-    return `<section class="slip"><h2>🎰 Bet your Dingers</h2>
+    return signBand("Your bets go straight into chat with one tap.") + `<section class="slip"><h2>🎰 Bet your Dingers</h2>
       <div class="step">1 · Your pick: the number beside it on the stream</div>
       <div class="chips">${picks}<input id="pickx" class="${other ? "on" : ""}" inputmode="numeric" maxlength="3" placeholder="11…" aria-label="Another pick number" value="${esc(other)}"></div>
       <div class="step">2 · How many Dingers <button class="lnk" data-act="preedit">${SLIP.edit ? "" : "✏️ Change presets"}</button></div>
@@ -324,7 +330,9 @@
     ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat") chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
     ws.onerror = () => { try { ws.close(); } catch (_) {} };
   }
-  const chatHtml = () => `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
+  // Not signed in: a purple band on top of Bet and Chat, so new viewers see the one step that makes taps send.
+  const signBand = (why) => live() || !TW.cid || TW.tok ? "" : `<div class="signband"><span class="tlogo" aria-hidden="true">🟣</span><span class="sbt"><b>Sign in with Twitch</b><small>${esc(why)} Takes 10 seconds.</small></span><button class="tw" data-act="in">Sign in</button></div>`;
+  const chatHtml = () => signBand("Chat with SBSN right from here.") + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
     <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
 
   // ---------- ❓ help + Twitch sign-in ----------
