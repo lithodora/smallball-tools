@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (Sunday afternoon) · Club Kit 1.123.5
+
+- ⏸ **Fixed: men standing still when you open the trainer.** The One trainer per club guard let a trainer tab sitting in the background (frozen by the browser, so not really training) keep its claim on the club for hours, and every new trainer you opened for that club stayed paused. A hidden tab now gives the club up unless 🌙 Train in Background is on; when you go back to that old tab, it pauses with **Train here instead**.
 
 ## December 6, 2026 (afternoon) · Club Kit 1.123.4
 

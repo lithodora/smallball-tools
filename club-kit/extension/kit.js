@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.4";   // filled in by the build
+  const KIT_VERSION = "1.123.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2567,6 +2567,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.5", d: "Dec 6", items: ["⏸ <b>Fixed: men standing still when you open the trainer.</b> One trainer per club let a trainer tab hidden in the background (not training, since the browser freezes hidden tabs) keep its claim on the club for hours, so every new trainer for that club opened paused. A hidden tab now gives the club up unless 🌙 Train in Background is on, and when you go back to it, it pauses with Train here instead."], mob: ["⏸ <b>Fixed: men standing still when you open the trainer.</b> A trainer tab left in the background no longer keeps the club paused in a new tab."] },
     { v: "1.123.4", d: "Dec 6", items: ["🔭 <b>ProLeague fixtures table, rebuilt:</b> one row per fixture with the opponent (vs or @, logo, name and a gold <b>★ badge</b>), their current <b>streak</b> (W4, L3), their <b>BigLeague record</b> and their <b>ProLeague record and place</b>, then your result. Watch, Box score and Report are small links, Play stays SmallBall's red button, and 🔭 Scout sits next to the opponent's name. No more last-10 pills, and the table fits beside the On the air column."], mob: ["🔭 ProLeague fixtures table, tidied up: the opponent with a gold ★ badge, their streak, BigLeague and ProLeague records on one line, small Watch / Box score / Report links, and 🔭 Scout next to the name."] },
     { v: "1.123.3", d: "Dec 6", items: ["⛳ <b>Scramble scorecards on Scale D:</b> from the next Sunday Scramble, the 18-hole cards on tournament pages show golf scores: ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey (a blank hole) and ⧈ double bogey (💧 blanked while the other team scored 3+)."] },
     { v: "1.123.2", d: "Dec 6", items: ["🏭 <b>Loss Factory in the 📜 Training log, redone:</b> the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red lost, green gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains &amp; Loss Factory."] },
