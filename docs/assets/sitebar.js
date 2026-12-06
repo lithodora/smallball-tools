@@ -12,7 +12,7 @@
   var me = document.currentScript, root = me ? me.src.replace(/assets\/sitebar\.js.*$/, '') : '/';
   var here = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
   var items = [['Club Kit', 'club-kit/'], ['Hill', 'hill/'], ['SBTC', 'tournaments/'], ['Clan HQ', 'clans/'],
-    ['SBSN', 'live/'], ['Forums', 'forums/'], ['Guides', 'guides/']];
+    ['SBSN', 'live/'], ['Forums', 'forums/'], ['Guides', 'guides/'], ['Support', 'support/']];
   // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
   var also = { 'tournaments/': ['t/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/'], 'hill/': ['hold-the-hill/'], 'live/': ['booth/'],
     'club-kit/': ['update/', 'skins/', 'logos/', 'fun/', 'broadcast-kit/'] };
