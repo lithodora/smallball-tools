@@ -11,7 +11,7 @@ A release is when players get new downloads. Between releases, `main` has the ne
 6. **Set the tag:** put the release's name in the one-line file `RELEASE_TAG`, e.g. `v2026.12.01`.
 7. **Pull request** the release branch into `main` and merge it. The website and download links update within a minute or two (GitHub Pages), and because `RELEASE_TAG` changed, the **Release** workflow tags that merge and publishes a GitHub Release with every file in `downloads/` and the notes from `RELEASE_NOTES.md`. (Pushing a `v*` tag by hand also works.)
 8. **Check** that the release appeared under Releases on GitHub, then **announce** in the Discord with a link to the website.
-9. **Store editions** (once the kit is listed): `python3 scripts/build-store.py` makes the Chrome Web Store / Edge Add-ons zip and the Firefox Add-ons zip in `dist-store/`. Upload them to each store; every upload is reviewed, so batch store updates. Details: `docs/STORE.md`.
+9. **Store editions** (once the kit is listed): `python3 scripts/build-store.py` makes the Chrome Web Store / Edge Add-ons zip and the Firefox Add-ons zip in `dist-store/`. Upload the Chrome zip to the Chrome Web Store; for Firefox Add-ons run Actions → **Firefox Add-ons** (it builds and sends the Firefox zip itself). Every upload is reviewed, so batch store updates. Details: `docs/STORE.md`.
 
 ## Good to know
 - The phone and iPad scripts update themselves from `downloads/` on `main`, so they reach players as soon as step 6 is merged.

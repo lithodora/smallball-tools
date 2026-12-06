@@ -1,0 +1,12 @@
+{
+  "name": { "en-US": "SmallBall Club Kit" },
+  "summary": { "en-US": "Fan-made add-on for play.smallball.com: club dashboard, stats, lineup and trainer tools, SmallBall Radio and more." },
+  "description": { "en-US": "Unofficial, fan-made add-on for SmallBall Baseball (play.smallball.com). Not affiliated with or endorsed by SmallBall.\n\n• Club dashboard, quick club tabs and star tracking\n• Squad stats, Player of the game, box score tools and Team trends\n• Lineup Builder (fills SmallBall's form; you press Save)\n• Trainer helpers such as Don't Chase Balls and Fit to my screen, all off until you turn them on\n• SmallBall Radio: Mack and Dewey call your games and practice\n• Hold the Hill and SmallBall Tournament Central cards\n• Stadium skins and club logos\n\nIt never plays games, buys anything or saves anything for you. Settings stay in your browser.\n\nWebsite: https://slipnsliders.github.io/smallball-tools/club-kit/" },
+  "categories": ["games-entertainment"],
+  "homepage": { "en-US": "https://slipnsliders.github.io/smallball-tools/club-kit/" },
+  "version": {
+    "license": "all-rights-reserved",
+    "compatibility": ["firefox"],
+    "approval_notes": "The add-on only does anything on play.smallball.com, which needs a SmallBall account (free: sign up at play.smallball.com, then open a club page, the Squad, a game and the trainer).\n\nMinified code: only kokoro/vendor/kokoro.bundle.js (kokoro-js 1.2.1 + @huggingface/transformers 4.3.2 + phonemizer 1.2.1, bundled with esbuild from a pinned lockfile) and the unmodified onnxruntime-web dist files next to it. The uploaded source archive has the build folder and SOURCE-README.txt: cd kokoro/build && npm ci && npm run build rebuilds them byte for byte (sha256 in kokoro/vendor/SOURCES.txt). Everything else is hand-written, unminified JavaScript.\n\nNo remote code: the voice model's weights (data) are downloaded from huggingface.co and run locally; env.wasmPaths points ONNX Runtime at the bundled files, so its CDN fallback is never used. The Function-constructor warnings are inside those two third-party files.\n\nPrivacy policy: https://slipnsliders.github.io/smallball-tools/privacy/"
+  }
+}

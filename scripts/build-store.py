@@ -3,6 +3,10 @@
 
     python3 scripts/build-store.py            -> dist-store/SmallBall-Club-Kit-chrome-<ver>.zip
                                                  dist-store/SmallBall-Club-Kit-firefox-<ver>.zip
+                                                 dist-store/SmallBall-Club-Kit-firefox-source-<ver>.zip
+
+The source zip is for Firefox Add-ons' reviewers: Mozilla asks for the source of minified code (the Kokoro bundle),
+and the Firefox Add-ons workflow (.github/workflows/firefox-addons.yml) uploads it with each version.
 
 Why a separate edition: the download edition updates itself by saving .js files into Downloads (updater.js),
 which antivirus software (Windows Defender) can flag as a trojan "dropper", and which store rules don't allow.
@@ -69,7 +73,48 @@ def build(target):
     return work
 
 
+SOURCE_README = """SmallBall Club Kit: source code for Firefox Add-ons review
+==========================================================
+
+This archive is club-kit/extension/ from https://github.com/slipnsliders/smallball-tools as it was for
+version {ver}. All of it is hand-written, unminified JavaScript except these generated third-party files:
+
+  kokoro/vendor/kokoro.bundle.js                 kokoro-js 1.2.1 + @huggingface/transformers 4.3.2 +
+                                                 phonemizer 1.2.1, bundled and minified with esbuild 0.28.2
+  kokoro/vendor/ort-wasm-simd-threaded.asyncify.*  onnxruntime-web, copied unmodified from its npm dist/
+
+To rebuild them (Node.js 20 or newer, npm, any OS):
+
+  cd kokoro/build
+  npm ci
+  npm run build
+
+That writes all three files into kokoro/vendor/ again. They match byte for byte; the SHA-256 of each is in
+kokoro/vendor/SOURCES.txt (check with: sha256sum ../vendor/kokoro.bundle.js ../vendor/ort-wasm-*).
+
+The submitted add-on is this folder with three changes (scripts/build-store.py in the repository):
+  - updater.js left out, and its importScripts line removed from alerts-bg.js
+  - "downloads", "downloads.ui" and "offscreen" left out of the permissions
+  - manifest.json: background.service_worker and minimum_chrome_version left out (Chrome-only keys)
+"""
+
+
+def build_source(ver):
+    zpath = os.path.join(OUT, "SmallBall-Club-Kit-firefox-source-%s.zip" % ver)
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("SOURCE-README.txt", SOURCE_README.format(ver=ver))
+        for dp, dns, fs in os.walk(SRC):
+            dns[:] = sorted(d for d in dns if d != "node_modules")
+            for f in sorted(fs):
+                if f in SKIP_NAMES:
+                    continue
+                full = os.path.join(dp, f)
+                z.write(full, os.path.relpath(full, SRC))
+    print("  firefox source: %s (%d KB)" % (os.path.relpath(zpath, ROOT), os.path.getsize(zpath) // 1024))
+
+
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for t in ("chrome", "firefox"):
         build(t)
+    build_source(json.load(open(os.path.join(SRC, "manifest.json"), encoding="utf-8"))["version"])
