@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.124.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.124.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.124.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.124.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.15 |
@@ -65,6 +65,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔗 **Short links:** smallball.club/sbsnlive/ is the SBSN Companion (the earlier /sbsn/ forwards there) and smallball.club/sbsnremote/ forwards to the SBSN Phone Remote.
 
 - 🎰 **SBSN Companion** (website only, `docs/sbsnlive/`, smallball.club/sbsnlive/, with a how-to guide at `docs/sbsnlive/guide/`): the viewer's side of the SBSN stream. Watch the stream, read and send chat, and bet Dingers in three taps: the pick's number, an amount (Small, Medium and Large presets each viewer sets, ½, or − / +), then the green button, which sends `!bet <pick> <amount>` to chat. Also 💰 My Dingers, 📋 Open bets, ↩ Take my bet back, 🌭 Hawt dog and ⛰️ Hill link. A first-run walkthrough explains it. On a computer, 📌 pops it out to float over twitch.tv (Chrome/Edge; a small window in Firefox). Twitch sign-in posts as the viewer once the Client ID is set; until then a tap copies the command. Play money only.
+
+## December 6, 2026 (early evening) · Club Kit 1.124.1
+
+- 🕐 **Pick your time zone.** In the Club Kit: ⚙ → Options → 🕐 Times. Eastern stays the default, with your own time beside it; pick **Automatic** to see everything in your device's own clock, or choose Central, Mountain, Pacific, Alaska, Hawaii, the UK and more.
+- 🌐 **On the website too:** the home page, Tournaments, the Live Hold the Hill Leaderboard, the 🏈 Playoff page and the SBSN Live countdown have a **🕐 Times shown in** picker at the bottom. It's saved on your device (the SBSN Companion follows it too).
 
 ## December 6, 2026 (late afternoon) · Club Kit 1.124.0
 
