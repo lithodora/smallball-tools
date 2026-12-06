@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.121.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.121.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.121.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.121.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.121.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -15,7 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 
-## December 1, 2026 (114) · Club Kit 1.121.0
+
+## December 5, 2026 (114) · Club Kit 1.121.1
+- 📱 **Training plan on phones:** just the plan builder now, with a big ⚾ Take today's plan to the field button.## December 1, 2026 (114) · Club Kit 1.121.0
 - 📋 **Training plan, rebuilt:** build day plans and your week on the club page, use a 📅 week preset, and take today's plan to the field. The Deluxe Trainer loads it for you. (Club Kit 1.121.0)
 
 ## December 5, 2026 (late night) · Club Kit 1.120.2
