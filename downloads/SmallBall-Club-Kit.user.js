@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.121.4
+// @version      1.122.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.121.4";   // filled in by the build
+  const KIT_VERSION = "1.122.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2649,6 +2649,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.122.0", d: "Dec 6", items: ["📺 <b>SBSN live alert, right when the show starts:</b> when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu and one pop-up with a link to the channel, within about two minutes. Once per show, and it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live."] },
     { v: "1.121.4", d: "Dec 5", items: ["🪪 <b>My Clan</b> in the top menu always shows your clan's tag letters in its colors (even when the clan has an emblem picture)."] },
     { v: "1.121.3", d: "Dec 5", items: ["📋 Fix: the Training plan on your club page now has its proper look (it showed as plain buttons unless the Deluxe Trainer had been opened first)."] },
     { v: "1.121.2", d: "Dec 5", items: ["📱 Fix: the slimmer Training plan now shows on every phone, including the kit running as a browser extension on a phone."] },
@@ -7096,7 +7097,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     t.innerHTML = "<b>" + esc(e.ico + " " + e.title) + "</b><div style=\"opacity:.9;margin-top:2px\">" + esc(e.text) + "</div>";
     t.onclick = () => { if (e.url) window.open(e.url, "_blank", "noopener"); t.remove(); };
     wrap.appendChild(t);
-    setTimeout(() => t.remove(), 12000);
+    setTimeout(() => t.remove(), e.ms || 12000);
   }
   async function alertsRun() {
     if (!on("alerts")) return;
@@ -9559,19 +9560,26 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // turns into a red LIVE button while the show is on, and one pop-up per show says it's live. A show runs from
   // "start" for three hours unless "end" says otherwise; "live": true forces it on (an early start), false off.
   // Only a link: nothing is embedded, and nothing on SmallBall changes.
-  const SBSN_PAGE = "https://slipnsliders.github.io/smallball-tools/live/", SBSN_SEEN = "sbx-sbsn-seen";
-  const SBSN = { d: null, at: 0, busy: false };
+  // 🔴 The Producer Desk's "Tell the Club Kits" button: the bot's GET /live (read on the same two-minute beat) says
+  // live true (on now, whatever the show file says), false (off now) or null (nothing pressed lately: the file decides).
+  // Only ever links to the SBSN Twitch channel below; the bot only sends a show title.
+  const SBSN_PAGE = "https://slipnsliders.github.io/smallball-tools/live/", SBSN_SEEN = "sbx-sbsn-seen", SBSN_TW = "https://www.twitch.tv/SmallBallSportsNetwork";
+  const SBSN_BOT = "https://smallball-bot.bamafan425.workers.dev/live";
+  const SBSN = { d: null, b: null, at: 0, busy: false };
   function sbsnState() {
-    const d = SBSN.d; if (!d || typeof d !== "object") return null;
+    const b = SBSN.b && typeof SBSN.b === "object" ? SBSN.b : null, d0 = SBSN.d && typeof SBSN.d === "object" ? SBSN.d : null;
+    if (b && b.live === true) return { live: true, d: Object.assign({ twitch: SBSN_TW }, d0 || {}, b.title ? { title: b.title } : {}), s: 0, key: "desk:" + b.id };
+    const d = d0; if (!d) return null;
     const s = Date.parse(d.start || ""), now = Date.now(), ok = isFinite(s), e = Date.parse(d.end || "") || s + 3 * 3600e3;
-    if (d.live === true || (d.live !== false && ok && now >= s && now < e)) return { live: true, d, s: ok ? s : 0 };
+    if (!(b && b.live === false) && (d.live === true || (d.live !== false && ok && now >= s && now < e))) return { live: true, d, s: ok ? s : 0 };
     if (ok && now < s && s - now < 24 * 3600e3) return { live: false, d, s };
     return null;
   }
   function mountSbsn() {
     if (Date.now() - SBSN.at > 120000 && !SBSN.busy) {
       SBSN.busy = true;
-      liveGet("docs/live/live.json").then((d) => { if (d) SBSN.d = d; }).catch(() => {}).then(() => { SBSN.at = Date.now(); SBSN.busy = false; });
+      const bot = fetch(SBSN_BOT, { credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((b) => { SBSN.b = b && "live" in b ? b : null; }).catch(() => {});
+      Promise.all([liveGet("docs/live/live.json").then((d) => { if (d) SBSN.d = d; }).catch(() => {}), bot]).then(() => { SBSN.at = Date.now(); SBSN.busy = false; if (on("sbsn")) mountSbsn(); });
     }
     const nav = document.getElementById("nav"), st = sbsnState(); let a = document.getElementById("sbx-sbsn");
     if (!st || !nav) { if (a) a.remove(); return; }
@@ -9587,8 +9595,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none" : "white-space:nowrap;opacity:.6";
     }
     if (st.live) {
-      const key = String(st.d.start || "live"); let seen = ""; try { seen = localStorage.getItem(SBSN_SEEN) || ""; } catch (_) {}
-      if (seen !== key) { try { localStorage.setItem(SBSN_SEEN, key); } catch (_) {} toast({ ico: "📺", title: "SBSN is live" + (name ? ": " + name : ""), text: "The SmallBall Sports Network is on the air on Twitch. Click to watch.", url: tw, hot: true }); }
+      // One pop-up per show: a new show key, and none in the 3 hours after the last one (so the desk's button and the
+      // show file can't both pop up for the same night).
+      const key = st.key || String(st.d.start || "live"); let seen = "", seenAt = 0; try { seen = localStorage.getItem(SBSN_SEEN) || ""; seenAt = +localStorage.getItem(SBSN_SEEN + "-at") || 0; } catch (_) {}
+      if (seen !== key && Date.now() - seenAt > 3 * 3600e3) { try { localStorage.setItem(SBSN_SEEN, key); localStorage.setItem(SBSN_SEEN + "-at", String(Date.now())); } catch (_) {} toast({ ico: "📺", title: "SBSN is live" + (name ? ": " + name : ""), text: "The SmallBall Sports Network is on the air on Twitch. Click to watch.", url: tw, hot: true, ms: 45000 }); }
     }
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
