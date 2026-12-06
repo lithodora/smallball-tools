@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.7 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.7 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.7 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.8 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.8 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.8 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.15 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (evening) · Club Kit 1.123.8
+
+- 🐞 **Fixed: the 🔭 Scout report showed every club as 9★.** It now shows the same ★ rating as the club's row in the ProLeague fixtures, and the confusing "47 stars" line is gone.
 
 - 🎛️ **SBSN Phone Remote** (website only, `docs/remote/`, not linked from the menus): run the On Air show from a phone while another computer streams. Each key is a booth chat command (Show, Games, 🏆 Tournaments, ⛳ Scramble, ⭐ ProLeague, 🎰 Dingers). After a one-time Twitch sign-in a tap posts it to the channel's chat; otherwise it copies it.
 - ⛳ **Sunday Scramble is pure single elimination** (SmallBallTournament.gs 3.15, from tonight's Scramble #2): win and you move on, lose and you're out. No consolation bracket. Stroke play (team and each club) is every team's first match.

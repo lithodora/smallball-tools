@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.123.7";   // filled in by the build
+  const KIT_VERSION = "1.123.8";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2583,6 +2583,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.123.8", d: "Dec 6", items: ["🐞 Fixed: the 🔭 Scout report showed every club as 9★ (the star badge counted the grey stars wrong). It now shows the same ★ as the fixtures row, and the confusing \"47 stars\" line is gone."] },
     { v: "1.123.7", d: "Dec 6", items: ["⛳ <b>Scramble scorecard notes</b> match tonight's scoring: 0 runs is a bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross."] },
     { v: "1.123.6", d: "Dec 6", items: ["📐 <b>ProLeague fixtures table, made to fit:</b> fixed columns so the header lines up with every row and nothing runs under the On the air column; one row height; long club names end in … with the full name on hover; one logo spot (no doubles) and one gold ★ badge per club; Play, Watch, Box and Report always in view. Opening a 🔭 Scout report no longer shifts the columns."], mob: ["📐 ProLeague fixtures table tidied for phones: names, ★ badge and 🔭 Scout on one line, streak and records under it, and Watch / Box / Report stacked neatly beside the result."] },
     { v: "1.123.5", d: "Dec 6", items: ["⏸ <b>Fixed: men standing still when you open the trainer.</b> One trainer per club let a trainer tab hidden in the background (not training, since the browser freezes hidden tabs) keep its claim on the club for hours, so every new trainer for that club opened paused. A hidden tab now gives the club up unless 🌙 Train in Background is on, and when you go back to it, it pauses with Train here instead."], mob: ["⏸ <b>Fixed: men standing still when you open the trainer.</b> A trainer tab left in the background no longer keeps the club paused in a new tab."] },
@@ -10220,7 +10221,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const pit = (fp.length && R.find((x) => x.slot === +fp[0])) || R.find((x) => x.position === "P"), avg = (c) => c && c.at_bats ? (c.hits / c.at_bats).toFixed(3).replace(/^0/, "") : "–";
     const man = (x, n) => { const c = x.career || {}, isP = x.position === "P"; return '<div class="scg-man' + (isP ? " p" : "") + '"><span class="pl-spr" data-spr="' + esc((x.pose || "stance") + "|" + (P.hat || 0) + "|" + (P.uni || 0) + "|" + (x.skin || 0)) + '"></span><div><b>' + (n ? n + ". " : "") + esc(x.name || "") + "</b><small>" + esc(x.position || "") + (x.lefty ? " · L" : "") + " · " + (x.overall || "–") + '★</small><small class="ln">' + (isP && c.innings_pitched ? c.innings_pitched + " IP · ERA " + (c.earned_runs * 9 / c.innings_pitched).toFixed(2) : avg(c) + " · " + (c.home_runs || 0) + " HR · " + (c.rbi || 0) + " RBI") + "</small></div></div>"; };
     return '<div class="scg-rep">' +
-      '<div class="scg-head"><div><h3>' + esc(honClub(P.name)) + "</h3>" + scSrow(+P.star10 || 0) + '<span class="scg-meta">' + (P.stars || "?") + " stars · owner " + esc(P.owner_nick || "?") + (P.country_name ? " · " + esc(P.country_name) : "") + '</span></div><a class="scg-tp" href="#/team/' + esc(String(oid)) + '">Team page ›</a></div>' +
+      '<div class="scg-head"><div><h3>' + esc(honClub(P.name)) + "</h3>" + ((row && row.star10 != null ? row.star10 : P.star10) != null ? '<span class="sbx-fxstar" title="' + (+(row && row.star10 != null ? row.star10 : P.star10)) + '-star club">' + (+(row && row.star10 != null ? row.star10 : P.star10)) + "★</span>" : "") + '<span class="scg-meta">owner ' + esc(P.owner_nick || "?") + (P.country_name ? " · " + esc(P.country_name) : "") + '</span></div><a class="scg-tp" href="#/team/' + esc(String(oid)) + '">Team page ›</a></div>' +
       facts + (trends ? '<div class="gp-label scg-lab">📈 Stat trends · last 10 games</div>' + trends : "") +
       '<div class="gp-label scg-lab">📅 Last 10 games</div>' + l10 +
       '<div class="gp-label scg-lab">🧢 Lineup in batting order' + (pit ? " · pitcher in gold" : "") + "</div>" + '<div class="scg-lu">' + order.map((x, i) => man(x, i + 1)).join("") + (pit && !order.includes(pit) ? man(pit, 0) : "") + "</div>" +
