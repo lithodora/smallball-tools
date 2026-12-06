@@ -1,9 +1,11 @@
-/* smallball.club front door (Cloudflare Worker).
+/* SmallBall.Club front door (Cloudflare Worker).
    Serves the GitHub Pages site (slipnsliders.github.io/smallball-tools/) at the root of our own domain.
    The old github.io address keeps working exactly as before, so no installed kit breaks.
+   Also /forum-feed/latest.json (and categories, top): the forum's public topic lists for the Forums page.
    Read-only: GET and HEAD only. No secrets, no storage. Paste into Cloudflare: see site-proxy/README.md. */
 const ORIGIN = 'https://slipnsliders.github.io';
 const BASE = '/smallball-tools';
+const FORUM = 'https://smallball.discourse.group';
 
 export default {
   async fetch(request) {
@@ -16,6 +18,14 @@ export default {
 
     // A link written the old way (/smallball-tools/hill/) still lands on the right page.
     let path = url.pathname;
+
+    // 🗣️ Forums page: the forum's public topic lists, read through our own address (the forum doesn't allow
+    // other sites to read them directly). Only these public, read-only lists; cached for a minute.
+    const feed = /^\/forum-feed\/(latest|categories|top)\.json$/.exec(path);
+    if (feed) {
+      const r = await fetch(FORUM + '/' + feed[1] + '.json', { headers: { accept: 'application/json' }, cf: { cacheTtl: 60, cacheEverything: true } });
+      return new Response(r.body, { status: r.status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=60', 'access-control-allow-origin': '*' } });
+    }
     if (path === BASE || path.startsWith(BASE + '/')) return Response.redirect(url.origin + (path.slice(BASE.length) || '/') + url.search, 301);
 
     const headers = new Headers();
