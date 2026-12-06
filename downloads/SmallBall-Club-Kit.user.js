@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.118.1
+// @version      1.119.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.118.1";   // filled in by the build
+  const KIT_VERSION = "1.119.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2043,6 +2043,21 @@ const SBX_MOBILE = true;
       #sbx-lnudge .ln-list em { flex: none; font-style: normal; color: #60a5fa; font-size: 12.5px; }
       #sbx-lnudge .ln-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
       #sbx-lnudge .ln-foot button { border: 0; background: none; color: #94a3b8; cursor: pointer; font: 600 13px system-ui, sans-serif; padding: 6px 2px; }
+      #sbx-storecard { position: fixed; inset: 0; z-index: 2147483500; background: rgba(2,6,23,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+      #sbx-storecard .ln-card { position: relative; width: min(420px, 100%); background: #0f172a; color: #e5e7eb; border: 1px solid #334155; border-radius: 18px; padding: 18px 16px 14px; box-shadow: 0 20px 50px rgba(0,0,0,.55); font: 14px/1.45 system-ui, -apple-system, sans-serif; }
+      #sbx-storecard .ln-x { position: absolute; top: 10px; right: 10px; border: 0; background: #1e293b; color: inherit; width: 30px; height: 30px; border-radius: 999px; cursor: pointer; }
+      #sbx-storecard .ln-art { font-size: 34px; line-height: 1; }
+      #sbx-storecard .ln-h { display: block; font: 800 24px/1.1 "Big Shoulders Display", Anton, Impact, sans-serif; letter-spacing: .5px; text-transform: uppercase; color: #facc15; margin: 6px 0 6px; }
+      #sbx-storecard p { margin: 0 0 10px; opacity: .9; }
+      #sbx-storecard .ln-list button { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; border: 1px solid #334155; background: #111a2e; color: inherit; border-radius: 12px; padding: 10px 12px; margin: 0 0 6px; cursor: pointer; font: 700 14px system-ui, sans-serif; text-align: left; }
+      #sbx-storecard .ln-list span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #sbx-storecard .ln-list em { flex: none; font-style: normal; color: #60a5fa; font-size: 12.5px; }
+      #sbx-storecard .ln-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; }
+      #sbx-storecard .ln-foot button { border: 0; background: none; color: #94a3b8; cursor: pointer; font: 600 13px system-ui, sans-serif; padding: 6px 2px; }
+      #sbx-storecard .sc-go { display: block; width: 100%; text-align: center; text-decoration: none; border: 0; border-radius: 12px; padding: 12px 14px; margin: 6px 0 4px; background: #facc15; color: #1b1300; font: 800 15px system-ui, sans-serif; cursor: pointer; }
+      #sbx-storecard .sc-go:hover { filter: brightness(1.06); }
+      #sbx-storecard .sc-small { font-size: 12.5px; opacity: .75; margin: 6px 0 0; }
+      #sbx-storenote { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 2147483500; background: #0f172a; color: #e5e7eb; border: 1px solid #22c55e; border-radius: 999px; padding: 10px 18px; font: 600 14px system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
       #sbx-lwalk { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom, 0px)); z-index: 2147483400; width: min(400px, calc(100vw - 20px)); background: #0b1220; color: #f1f5f9; border: 1px solid #facc15; border-radius: 14px; padding: 10px 12px; box-shadow: 0 12px 30px rgba(0,0,0,.5); font: 13.5px/1.4 system-ui, -apple-system, sans-serif; }
       #sbx-lwalk .lw-n { font: 800 11px system-ui, sans-serif; letter-spacing: .8px; text-transform: uppercase; color: #facc15; margin-bottom: 3px; }
       #sbx-lwalk .lw-tip { margin-top: 6px; padding: 6px 8px; border-radius: 8px; background: rgba(250,204,21,.1); font-size: 12px; line-height: 1.35; }
@@ -2630,6 +2645,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.119.0", d: "Dec 5", items: ["🏪 The Club Kit is in the Chrome Web Store. The download edition invites you over now and then; once the store version is added it hands over your logos, clubs and notes and offers to remove the old copy, so nothing shows twice."], mob: [] },
     { v: "1.118.1", d: "Dec 1", items: ["🧹 The 🛟 crash report banner is gone (it kept showing on computers). The iPhone crashes it was hunting are fixed."] },
     { v: "1.118.0", d: "Dec 5", items: ["🏟 The 🖼 Gallery in 🏟 Skins now has skins shared by players too, with badges (⭐ Featured, 🕰 Vintage, ⛳ Fun mode, 👥 Player-made, 🆕 New), filters for Player-made, Vintage and Featured, and ✨ Use remastered on the classics that have a remaster. Picking one counts toward its maker's \"using\" number on the website. Share yours (or an old one from back in the day) on the Skin Gallery page or from the Skin Builder."], mob: [] },
     { v: "1.117.2", d: "Dec 1", items: ["⚾ The Lineup Builder on your club page now has the real ballpark too (striped outfield, warning track, dirt infield, bases, mound, home plate, foul lines), with the bench in a 🪑 Dugout under it. Computer, phone and iPad."] },
@@ -9673,6 +9689,75 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
     document.body.appendChild(el);
   }
+  // 🏪 Moving to the Chrome Web Store (Dec 5). The download edition (Developer mode, updater.js) invites players to the
+  // store edition, hands over what it keeps inside the extension (logos, picked clubs, notes, alert settings), and once
+  // the store copy is installed asks to remove itself, since two copies would show every button twice. The store
+  // edition leaves a mark on each page and takes in the hand-over. Both editions share SmallBall's page storage, which
+  // is where every other kit setting lives, so those carry over by themselves. Phones and iPads aren't involved.
+  const STORE_URL = "https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee";
+  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxClubs", "sbxNotes", "sbxAlertCfg"];
+  const kitEd = (() => { if (TABLET || MOBILE) return "mobile"; try { return (chrome.runtime.getManifest().permissions || []).includes("downloads") ? "download" : "store"; } catch (_) { return "mobile"; } })();
+  const lsJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
+  const handOver = (cb) => { try { chrome.storage.local.get(MIG_KEYS, (r) => { try { localStorage.setItem(MIG_KEY, JSON.stringify({ at: Date.now(), data: r || {} })); } catch (_) {} chrome.storage.local.set({ sbxHandedAt: Date.now() }); if (cb) cb(); }); } catch (_) { if (cb) cb(); } };
+  function storeNote(t) { document.getElementById("sbx-storenote")?.remove(); const n = document.createElement("div"); n.id = "sbx-storenote"; n.textContent = t; document.body.appendChild(n); setTimeout(() => n.remove(), 7000); }
+  function storeMove() {
+    if (kitEd === "store") {
+      if (!storeMove.marked) { storeMove.marked = 1; try { localStorage.setItem(STORE_MARK, JSON.stringify({ v: KIT_VERSION, at: Date.now() })); } catch (_) {} }
+      const dump = lsJ(MIG_KEY); if (!dump || !dump.data || storeMove.importing) return;
+      storeMove.importing = 1;
+      chrome.storage.local.get(MIG_KEYS.concat("sbxMigratedAt"), (cur) => {
+        if ((cur.sbxMigratedAt || 0) >= (dump.at || 0)) { storeMove.importing = 0; return; }
+        const put = { sbxMigratedAt: dump.at || Date.now() }; let n = 0;
+        for (const k of MIG_KEYS) {
+          const v = dump.data[k]; if (v == null) continue;
+          if (k === "sbxLogos" && typeof v === "object") { put[k] = Object.assign({}, v, cur[k] || {}); n++; }   // a logo already set in this copy wins
+          else if (cur[k] == null || (Array.isArray(cur[k]) && !cur[k].length) || (typeof cur[k] === "object" && !Object.keys(cur[k]).length)) { put[k] = v; n++; }
+        }
+        chrome.storage.local.set(put, () => { try { localStorage.removeItem(MIG_KEY); } catch (_) {} storeMove.importing = 0; if (n) storeNote("✅ Your logos, clubs and notes came over from your old Club Kit."); });
+      });
+      return;
+    }
+    if (kitEd !== "download") return;
+    const mark = lsJ(STORE_MARK), storeHere = mark && Date.now() - (mark.at || 0) < 15 * 60000;
+    if (storeHere) {   // the store copy is installed too: hand over (once), then ask to remove this copy
+      if (!storeMove.handed) { storeMove.handed = 1; chrome.storage.local.get(["sbxHandedAt"], (r) => { if (!r || !r.sbxHandedAt) handOver(); }); }
+      let skip = false; try { skip = sessionStorage.getItem(MOVE_KEY + "-later") === "1"; } catch (_) {}
+      if (skip || document.getElementById("sbx-storecard")) return;
+      const el = document.createElement("div"); el.id = "sbx-storecard";
+      el.innerHTML = '<div class="ln-card"><button type="button" class="ln-x" data-sc="later" title="Not now">✕</button><div class="ln-art">✅</div>' +
+        '<b class="ln-h">You\'re on the store version</b><p>The Chrome Web Store Club Kit is installed. Remove this old copy so nothing shows up twice. Your logos, clubs and notes have been handed over to the new one.</p>' +
+        '<button type="button" class="sc-go" data-sc="remove">Remove the old copy</button>' +
+        '<p class="sc-small">Chrome asks you to confirm. Or open chrome://extensions and remove the SmallBall Club Kit marked "Unpacked".</p>' +
+        '<div class="ln-foot"><button type="button" data-sc="later">Not now</button></div></div>';
+      el.addEventListener("click", (e) => {
+        const a = e.target.closest("[data-sc]");
+        if (a && a.dataset.sc === "remove") { a.disabled = true; a.textContent = "Handing over…"; handOver(() => { try { chrome.runtime.sendMessage({ t: "sbx-uninstall-self" }); } catch (_) {} a.textContent = "Confirm in Chrome's box"; }); return; }
+        if (a || e.target === el) { try { sessionStorage.setItem(MOVE_KEY + "-later", "1"); } catch (_) {} el.remove(); }
+      });
+      document.body.appendChild(el);
+      return;
+    }
+    // Not installed yet: an invite now and then (Chrome, Edge, Brave, Opera; not Firefox until it's on Firefox Add-ons)
+    if (/Firefox\//.test(navigator.userAgent) || isTrainer() || /[?&](watch|game)=/.test(location.search) || document.getElementById("sbx-storecard") || document.getElementById("sbx-lnudge") || document.getElementById("sbx-tour")) { if (document.getElementById("sbx-tour")) setTimeout(() => { try { storeMove(); } catch (_) {} }, 8000); return; }
+    const st = lsJ(MOVE_KEY) || {}, now = Date.now();
+    if (st.never || (st.snooze && now < st.snooze)) return;
+    if (!storeMove.t0) { storeMove.t0 = now; setTimeout(() => { try { storeMove(); } catch (_) {} }, 6500); return; }
+    if (now - storeMove.t0 < 6000) return;   // let the page settle first
+    try { localStorage.setItem(MOVE_KEY, JSON.stringify(Object.assign(st, { snooze: now + 864e5 }))); } catch (_) {}
+    const el = document.createElement("div"); el.id = "sbx-storecard";
+    el.innerHTML = '<div class="ln-card"><button type="button" class="ln-x" data-sc="later" title="Close">✕</button><div class="ln-art">🏪</div>' +
+      '<b class="ln-h">The Club Kit is in the Chrome Web Store</b><p>Same kit, installed and kept up to date by Chrome. No Developer mode, and nothing saved into your Downloads folder (some antivirus programs flag that). Your settings, logos, clubs and notes come with you.</p>' +
+      '<a class="sc-go" href="' + STORE_URL + '" target="_blank" rel="noopener" data-sc="go">Add to Chrome ›</a>' +
+      '<p class="sc-small">After it\'s added, come back to SmallBall: this old copy hands everything over and offers to remove itself. Works in Chrome, Edge, Brave and Opera.</p>' +
+      '<div class="ln-foot"><button type="button" data-sc="later">Maybe later</button><button type="button" data-sc="never">Don\'t ask again</button></div></div>';
+    el.addEventListener("click", (e) => {
+      const a = e.target.closest("[data-sc]");
+      if (a && a.dataset.sc === "go") { handOver(); setTimeout(() => el.remove(), 300); return; }
+      if (a && a.dataset.sc === "never") { try { localStorage.setItem(MOVE_KEY, JSON.stringify({ never: true })); } catch (_) {} el.remove(); return; }
+      if (a || e.target === el) { try { localStorage.setItem(MOVE_KEY, JSON.stringify({ snooze: Date.now() + 3 * 864e5 })); } catch (_) {} el.remove(); }
+    });
+    document.body.appendChild(el);
+  }
   // The walk-through: a tip bubble pointing at "Add logo", then at "📤 Share with everyone", then a thank-you.
   function logoWalk() {
     const id = walkGet(); let tip = document.getElementById("sbx-lwalk");
@@ -13124,6 +13209,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("logoshare")) safe(decorateLinks);
       safe(kitSwap);
       safe(logoNudge);
+      safe(storeMove);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
       safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
