@@ -229,7 +229,13 @@
 
   /* ⇅ split panel: the open tab on top, chat underneath */
   #app.split main { flex: 1 1 55%; min-height: 0; padding-bottom: 12px; }
-  #split { flex: 1 1 45%; min-height: 0; display: flex; flex-direction: column; border-top: 3px solid var(--red); background: var(--navy2); padding: 6px 10px 8px; }
+  #split { flex: 1 1 45%; min-height: 0; display: flex; flex-direction: column; border-top: 3px solid var(--red); background: var(--navy2); padding: 0 10px 8px; }
+  #splith { flex: none; height: 16px; margin: 0 -10px 2px; display: flex; align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; }
+  #splith i { width: 46px; height: 5px; border-radius: 3px; background: #5a6780; } #splith:hover i, #splith.drag i, #splith:focus-visible i { background: var(--amber); }
+  #sideh { display: none; }
+  body.dragging iframe { pointer-events: none; } body.dragging { cursor: col-resize; user-select: none; }
+  @media (min-width: 900px) { .side { position: relative; } body:not(.nostream):not(.mini):not(.pip) #sideh { display: block; position: absolute; left: -5px; top: 0; bottom: 0; width: 10px; cursor: col-resize; z-index: 6; touch-action: none; }
+    #sideh:hover, #sideh.drag, #sideh:focus-visible { background: linear-gradient(90deg, transparent 3px, var(--amber) 3px, var(--amber) 6px, transparent 6px); } }
   #split[hidden] { display: none !important; }
   #split .chatlog { flex: 1 1 auto; overflow-y: auto; margin-bottom: 6px; font-size: 14px; }
   #split .say input { min-height: 40px; padding: 6px 10px; } #split .say button { min-height: 40px; }
@@ -275,14 +281,14 @@
     <button class="fab" id="fab" data-act="sheet" aria-expanded="false">🎰 Bet</button>
     <div class="off" id="stoff" hidden><span>📺 Stream hidden (watching on twitch.tv?)</span><button data-act="streamon">Show the stream</button></div>
   </div>
-  <div class="side" id="side">
+  <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"></div>
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
       <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
-      <div id="split" hidden><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="submit">Send</button></form></div>
+      <div id="split" hidden><div id="splith" role="separator" aria-orientation="horizontal" aria-label="Drag to make chat bigger or smaller" title="Drag to resize" tabindex="0"><i></i></div><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="submit">Send</button></form></div>
       <div id="toast" role="status" aria-live="polite"></div>
       <div id="tour" hidden></div>
     </div>
@@ -297,7 +303,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", mod: "sbsn-cmp-mod" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -836,9 +842,24 @@
     who();
   }
   // ⇅ Split: the chat sits under whatever tab is open (bets, game, Hill…), each half with its own scroll.
+  // ⇕ drag the line between the bets and chat (mouse, touch or arrow keys); ⇔ on computers, drag the panel's left edge
+  let SPH = Math.min(80, Math.max(15, Number(LS.get(K.sph, "45")) || 45));
+  function sphApply() { const m = $("main"), sp = $("split"); if (!m || !sp) return; const on = APP.classList.contains("split"); m.style.flex = on ? `1 1 ${100 - SPH}%` : ""; sp.style.flex = on ? `1 1 ${SPH}%` : ""; }
+  function dragOn(h, move, done) {
+    h.addEventListener("pointerdown", (e) => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("drag"); document.body.classList.add("dragging");   // the stream's iframe would swallow the drag
+      const mv = (ev) => move(ev), up = () => { h.classList.remove("drag"); document.body.classList.remove("dragging"); h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); done(); };
+      h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
+  }
+  dragOn($("splith"), (e) => { const m = $("main").getBoundingClientRect(), a = APP.getBoundingClientRect(), tot = a.bottom - m.top; if (tot < 50) return; SPH = Math.min(80, Math.max(15, Math.round((a.bottom - e.clientY) * 100 / tot))); sphApply(); }, () => LS.set(K.sph, String(SPH)));
+  $("splith").addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); SPH = Math.min(80, Math.max(15, SPH + (e.key === "ArrowUp" ? 5 : -5))); sphApply(); LS.set(K.sph, String(SPH)); });
+  const SIDE = document.getElementById("side");
+  function sideApply(w) { if (!matchMedia("(min-width: 900px)").matches || !w) { SIDE.style.flexBasis = ""; return; } SIDE.style.flexBasis = Math.min(Math.max(300, w), Math.max(300, Math.min(900, innerWidth * 0.7))) + "px"; }
+  dragOn(document.getElementById("sideh"), (e) => sideApply(Math.round(innerWidth - e.clientX)), () => LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")));
+  document.getElementById("sideh").addEventListener("keydown", (e) => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); sideApply((parseInt(SIDE.style.flexBasis, 10) || SIDE.getBoundingClientRect().width) + (e.key === "ArrowLeft" ? 30 : -30)); LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")); });
+  sideApply(Number(LS.get(K.sw, "0"))); addEventListener("resize", () => sideApply(Number(LS.get(K.sw, "0"))));
   let SPLIT = LS.get(K.split, "1") !== "0";   // Chat + Bets is on unless this viewer turned it off
   function splitSet() {
-    const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on);
+    const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on); sphApply();
     const b = $("splitbtn"); b.setAttribute("aria-pressed", SPLIT); b.classList.toggle("on", SPLIT);
     const i = $("sayin2"); if (i) i.placeholder = live() ? "Say something" : "Type, then Copy (sign in to send)";
     const sb = sp.querySelector("button"); if (sb) sb.textContent = live() ? "Send" : "Copy";

@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ↕ **SBSN Companion: adjustable Chat + Bets.** Drag the bar between the bets and the chat (mouse, touch or arrow keys) to size them; on computers, drag the panel's left edge to make it wider. Both are remembered.
+
 - 🌧 **SBSN Companion: hot dog shower.** The 🎛 Mod tab has a 🌧 Hot dog shower button and a 💰 Hot dog pot button at the top of every page (the Dingers page can also pay the pot out). Viewers get a 🌧 Hot dog shower button on the Bet tab (sends `!shower`, 25 Dingers). Needs private kit 1.69.5.461 on the stream machine.
 
 - ⭐ **SBSN Companion: ProLeague tab.** While SBSN is on the air, the ⭐ Pro tab lists the ProLeague games (live first, then just finished) with a one-tap Request button. Needs private kit 1.69.5.460; the Mod tab's Pro section uses the same list.
