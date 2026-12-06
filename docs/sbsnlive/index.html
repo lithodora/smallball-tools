@@ -219,6 +219,20 @@
   .chip { flex: none; display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); white-space: nowrap; }
   .chip.hot { background: var(--red); } .chip.ok { background: #1f5c37; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
   .th { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .th h2 { margin: 0; }
+  /* 🏆 the bracket you can bet from: each team is a tap target with its "Who wins it all?" number */
+  .bkt { margin-top: 8px; } .bkt h3 { display: flex; align-items: center; gap: 8px; }
+  .bkt .fh { background: var(--board); border: 1px solid #333; border-radius: 10px; padding: 8px 10px; margin: 6px 0 10px; }
+  .bkt .fh b { color: var(--amber); }
+  .bm { background: var(--board); border: 1px solid #333; border-radius: 10px; padding: 8px; margin: 0 0 8px; }
+  .bm.live { border-color: var(--red); } .bm.open { border-color: var(--amber); }
+  .bmh { display: flex; gap: 6px; align-items: center; justify-content: space-between; font: 600 12.5px/1.3 Inter, sans-serif; color: #a8a8a8; margin-bottom: 6px; }
+  .bm .pks { grid-template-columns: 1fr 1fr; }
+  .bt { display: flex; gap: 10px; align-items: center; min-height: 54px; padding: 6px 10px; border: 1px dashed #333; border-radius: 9px; color: #a8a8a8; }
+  .bt .pn { overflow-wrap: anywhere; } .bt small { display: block; font-size: 12px; }
+  .bt.won, .pk.won { box-shadow: 0 0 0 2px var(--ok) inset; } .bt.out { opacity: .45; text-decoration: line-through; }
+  .pk .sd { flex: none; font: 600 11px/1 Inter, sans-serif; color: #a8a8a8; }
+  .bml { margin-top: 6px; } .bml .step { margin: 4px 0; }
+  .bkt details summary { cursor: pointer; color: var(--mut); font-size: 14px; padding: 6px 0; min-height: 32px; }
   .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 2px 12px; font-size: 14px; }
   .links a.cta { background: var(--green); color: #062b14; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
   .spoil { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--mut); cursor: pointer; }
@@ -568,7 +582,7 @@
       const locked = L.st !== "open", pot = L.pot || 0, mb = myBet(L);
       const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; const mine = mb && mb.p === x.p; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""}" data-pick="${x.p}" data-pn="${esc(x.name || "")}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(x.odds || share || "")}</small></span></button>`; };
       const when = locked ? "🔒 Locked · waiting on the result" : L.lock ? `Open · locks in <span data-lock="${L.lock}">${esc(left(L.lock))}</span>` : L.inn ? `Open · locks when the ${ord(L.inn)} starts` : "Open";
-      return `<div class="line ${locked ? "lk" : ""}"><div class="lt">${esc(L.title || "Dinger line")}<small>${when}${pot ? " · " + pot.toLocaleString() + " Dingers bet" : ""}</small></div><div class="pks">${(L.picks || []).map(pk).join("")}</div></div>`;
+      return `<div class="line ${locked ? "lk" : ""}"><div class="lt">${esc(L.title || "Dinger line")}<small>${when}${pot ? " · " + pot.toLocaleString() + " Dingers bet" : ""}</small></div>${L.kind === "fut" && !locked ? '<button class="lnk" data-go="tour">🏆 Pick your team on the bracket →</button>' : ""}<div class="pks">${(L.picks || []).map(pk).join("")}</div></div>`;
     };
     const open = B.lines.filter((L) => L.st === "open"), lk = B.lines.filter((L) => L.st !== "open");
     const qamts = Object.keys(PRE_N).map((k) => `<button class="pre ${SLIP.amt === String(PRE[k]) ? "on" : ""}" data-amt="${PRE[k]}" data-pk="${k}">${PRE[k]}</button>`).join("") + `<button class="pre ${SLIP.amt === "half" ? "on" : ""}" data-amt="half">½</button>`;
@@ -622,6 +636,7 @@
     }
     else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); }
     else if (TAB === "pro") { const c = $("prolist"); if (c) c.innerHTML = proList(); }
+    else if (TAB === "tour") { tbPaint(); load("tour", false); }
   }
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
 
@@ -680,7 +695,8 @@
       else if (!DATA.tours) DATA.tours = [];
       DATA.tourAt = Date.now();
     }
-    DATA.busy[which] = false; if (TAB === which || (TAB === "mod" && ((which === "tour" && (MSUB === "tour" || MSUB === "scr")) || (which === "hill" && MSUB === "hill")))) paint();
+    DATA.busy[which] = false; if (TAB === which && TAB === "tour" && $("main")) { const m = $("main"), y = m.scrollTop, op = [...m.querySelectorAll("[data-tb] details")].filter((d) => d.open).map((d) => d.closest("[data-tb]").dataset.tb); paint(); m.scrollTop = y; op.forEach((k) => { const d = m.querySelector(`[data-tb="${CSS.escape(k)}"] details`); if (d) d.open = true; }); }
+    else if (TAB === which || (TAB === "mod" && ((which === "tour" && (MSUB === "tour" || MSUB === "scr")) || (which === "hill" && MSUB === "hill")))) paint();
   }
   const spoilBtn = () => `<label class="spoil"><input type="checkbox" data-act="spoil" ${DATA.spoil ? "checked" : ""}> Show results (may spoil games still to air)</label>`;
   const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.club))}</b><small>${esc(one(x.name))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
@@ -700,6 +716,57 @@
       <section><h2>Latest results</h2>${spoilBtn()}${DATA.spoil ? `<ul class="lb">${(b.matches || []).slice(0, 6).map(res).join("") || '<li class="empty">No games yet.</li>'}</ul>` : ""}</section>
       <div class="links"><a href="${esc(SITE)}hill/" target="_blank" rel="noopener">The full Hill page ↗</a><a href="${esc(SITE)}guides/hill.html" target="_blank" rel="noopener">How the Hill works ↗</a></div>`;
   }
+  // ---------- 🏆 Bet from the bracket (Dec 6): look at a live tournament's bracket and tap a team ----------
+  // Every team still in it shows its "Who wins it all?" number and odds from the stream's open winner bet (On Air opens it on
+  // the Scramble, or any tournament with !dl futopen), and each match with an open Dinger line shows that line's two numbers.
+  // A tap bets right away with ⚡ Quick Bet (with Undo), or fills the slip on the Bet tab. Winners show only with "Show results".
+  const tclean = (s) => one(s).replace(/\s*-[^-\s][^-]*-\s*$/, "");   // the stream drops a trailing -TAG- from club names
+  const nkey = (s) => tclean(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
+  function futFor(t) {
+    const B = liveOn() && LIVE.s.bets; if (!B || !B.on) return null;
+    const fs = (B.lines || []).filter((L) => L.kind === "fut");
+    return fs.find((L) => L.slug && L.slug === t.slug) || fs.find((L) => !L.slug && nkey(L.title).includes(nkey(t.name))) || null;
+  }
+  const futPick = (F, sd) => (F && sd ? (F.picks || []).find((x) => (x.id != null && String(x.id) === String(sd.id)) || (x.id == null && nkey(x.name) === nkey(sd.n))) : null);
+  function lineFor(m) {   // an open match bet (tournament line or one the booth made) between these two sides
+    const B = liveOn() && LIVE.s.bets; if (!B || !B.on || !m.a || !m.z) return null;
+    const want = [nkey(m.a.n), nkey(m.z.n)].sort().join("|");
+    return (B.lines || []).find((L) => L.kind !== "fut" && L.kind !== "inn" && (L.picks || []).length === 2 && L.picks.map((x) => nkey(x.name)).sort().join("|") === want) || null;
+  }
+  function pickBtn(L, x, label, sub, extra) {
+    const mb = myBet(L), mine = mb && mb.p === x.p;
+    return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""} ${extra || ""}" data-pick="${x.p}" data-pn="${esc(x.name || "")}${L.kind === "fut" ? " to win it all" : ""}" ${L.st !== "open" ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(label)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(sub)}</small></span></button>`;
+  }
+  function bkHtml(t, b) {
+    const F = futFor(t), W = (b.matches || []).filter((m) => (!m.b || m.b === "W") && (m.a || m.z));
+    if (!W.length) return "";
+    const spoil = DATA.spoil, seed = (sd) => (sd && sd.s ? "#" + sd.s + " seed" : "");
+    const side = (m, sd) => {
+      if (!sd) return `<div class="bt"><span class="pn">${m.bye || m.byeA || m.byeZ ? "Bye" : "TBD"}</span></div>`;
+      const won = spoil && m.w != null && m.w !== "" && String(m.w) === String(sd.id), lost = spoil && m.w != null && m.w !== "" && !m.bye && !won;
+      const x = F && F.st === "open" && !lost ? futPick(F, sd) : null;
+      if (x) return pickBtn(F, x, tclean(sd.n), (x.odds ? x.odds + " to win it all" : "to win it all") + (sd.s ? " · " + seed(sd) : ""), won ? "won" : "");
+      return `<div class="bt ${won ? "won" : lost ? "out" : ""}"><span class="pn">${esc(tclean(sd.n))}<small>${won ? "✓ Won" + (Array.isArray(m.sc) ? " " + esc(Math.max(...m.sc) + "–" + Math.min(...m.sc)) : "") : esc(seed(sd))}</small></span></div>`;
+    };
+    const match = (m) => {
+      const ml = !m.w && lineFor(m), done = m.w != null && m.w !== "";
+      const tag = m.live ? '<span class="chip hot">live</span>' : !done && m.open ? '<span class="chip">open</span>' : done && spoil ? '<span class="chip ok">final</span>' : "";
+      const mlr = ml ? `<div class="bml"><div class="step">🎰 Bet this match</div><div class="pks">${ml.picks.map((x) => pickBtn(ml, x, x.name, x.odds || (ml.st === "open" ? "this match" : "🔒 locked"))).join("")}</div></div>` : "";
+      return `<div class="bm ${m.live ? "live" : !done && m.open ? "open" : ""}"><div class="bmh"><span>${esc(one(m.l || "").split(" · ").slice(1).join(" · ") || one(m.l || ""))}</span>${tag}</div><div class="pks">${side(m, m.a)}${m.bye && !m.z ? "" : side(m, m.z)}</div>${mlr}</div>`;
+    };
+    const R = {}; for (const m of W) (R[Number(m.r) || 1] = R[Number(m.r) || 1] || []).push(m);
+    const rs = Object.keys(R).map(Number).sort((x, y) => x - y);
+    const cur = rs.find((r) => R[r].some((m) => (m.w == null || m.w === "") && !m.bye)) || rs[rs.length - 1];
+    const rname = (r) => { const l = one((R[r][0] || {}).l || ""); return l.split(" · ")[0] || "Round " + r; };
+    const mb = F && myBet(F), mx = mb && (F.picks || []).find((x) => x.p === mb.p);
+    const head = F && F.st === "open"
+      ? `<div class="fh">🎯 <b>Tap a team</b> to bet your Dingers on it to win it all${QUICK ? ` (⚡ Quick Bet: ${esc(amtWord())})` : ""}. Pays when the champion is crowned.${mb ? `<br>✔ Your title bet: <b>${Number(mb.amt).toLocaleString()}</b> on ${esc(mx ? mx.name : "#" + mb.p)}. A new one replaces it.` : ""}</div>`
+      : liveOn() ? `<p class="note">No "Who wins it all?" bet is open for this one right now. Match bets show on a match when the stream opens them.</p>`
+      : `<p class="note">While SBSN is on the air with this tournament, every team gets a bet number right here. Tap one to bet.</p>`;
+    const early = rs.filter((r) => r < cur), late = rs.filter((r) => r >= cur);
+    return `<div class="bkt"><h3>🏆 Bracket</h3>${head}${late.map((r) => `<div class="step">${esc(rname(r))}</div>${R[r].map(match).join("")}`).join("")}${early.length ? `<details><summary>Earlier rounds</summary>${early.map((r) => `<div class="step">${esc(rname(r))}</div>${R[r].map(match).join("")}`).join("")}</details>` : ""}</div>`;
+  }
+  function tbPaint() { APP.querySelectorAll("[data-tb]").forEach((e) => { const t = (DATA.tours || []).find((x) => x.slug === e.dataset.tb), b = t && DATA.br[t.slug]; if (b) { const d = e.querySelector("details"), o = d && d.open; e.innerHTML = bkHtml(t, b); const d2 = e.querySelector("details"); if (d2 && o) d2.open = true; } }); }
   function tourHtml() {
     if (!DATA.tours) return `<section><h2>🏆 Tournaments</h2><div class="empty">Loading…</div></section>`;
     if (!DATA.tours.length) return `<section><h2>🏆 Tournaments</h2><div class="empty">No tournament is open or live right now.</div><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div></section>`;
@@ -711,9 +778,9 @@
       const head = t.status === "live" ? '<span class="chip hot">🔴 Live</span>' : `<span class="chip">Sign-ups open</span>`;
       const meta = t.status === "signups" ? `${t.clubs || 0} signed up${t.signupClose ? " · sign-ups close " + esc(when(t.signupClose)) : ""}${t.start ? " · starts " + esc(when(t.start)) : ""}` : `${(b && (b.entrants || []).length) || t.clubs || 0} teams${t.kinds ? " · " + esc(t.kinds) : ""}`;
       return `<section class="tour"><div class="th"><h2>${esc(t.name)}</h2>${head}</div><p class="hint">${meta}${t.prizes ? `<br>🏅 ${esc(t.prizes)}` : ""}</p>
-        ${t.status === "live" ? `${live.length ? `<h3>On now</h3><ul class="lb">${live.map((m) => mrow(m, '<span class="chip hot">live</span>')).join("")}</ul>` : ""}
+        ${t.status === "live" ? `${b && bkHtml(t, b) ? `<div data-tb="${esc(t.slug)}">${bkHtml(t, b)}</div>` : `${live.length ? `<h3>On now</h3><ul class="lb">${live.map((m) => mrow(m, '<span class="chip hot">live</span>')).join("")}</ul>` : ""}
           ${open.length ? `<h3>Up next</h3><ul class="lb">${open.slice(0, 8).map((m) => mrow(m, '<span class="chip">open</span>')).join("")}</ul>` : ""}
-          ${!live.length && !open.length ? '<div class="empty">Waiting on the next round.</div>' : ""}
+          ${!live.length && !open.length ? '<div class="empty">Waiting on the next round.</div>' : ""}`}
           ${DATA.spoil && done.length ? `<h3>Results</h3><ul class="lb">${done.map((m) => mrow(m, `<span class="chip ok">🏆 ${esc(nm(m.a && String(m.w) === String(m.a.id) ? m.a : m.z) || "done")}${Array.isArray(m.sc) ? " " + esc(Math.max(...m.sc) + "–" + Math.min(...m.sc)) : ""}</span>`)).join("")}</ul>` : ""}` : ""}
         <div class="links">${t.status === "signups" && t.form ? `<a class="cta" href="${esc(t.form)}" target="_blank" rel="noopener">Sign up ↗</a>` : ""}<a href="${esc(t.url || SITE + "t/" + t.slug + "/")}" target="_blank" rel="noopener">Bracket ↗</a></div></section>`;
     }).join("");
