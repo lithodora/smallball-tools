@@ -656,7 +656,7 @@
       else if (!DATA.tours) DATA.tours = [];
       DATA.tourAt = Date.now();
     }
-    DATA.busy[which] = false; if (TAB === which || (TAB === "mod" && which === "tour" && (MSUB === "tour" || MSUB === "scr"))) paint();
+    DATA.busy[which] = false; if (TAB === which || (TAB === "mod" && ((which === "tour" && (MSUB === "tour" || MSUB === "scr")) || (which === "hill" && MSUB === "hill")))) paint();
   }
   const spoilBtn = () => `<label class="spoil"><input type="checkbox" data-act="spoil" ${DATA.spoil ? "checked" : ""}> Show results (may spoil games still to air)</label>`;
   const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.club))}</b><small>${esc(one(x.name))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
@@ -753,7 +753,7 @@
 
   // ---------- paint + taps ----------
   // ---------- 🎛 Mod tab: the booth remote (every key is a chat command On Air obeys from the channel and its mods) ----------
-  const MSUBS = [["show", "📺 Show"], ["games", "🎟 Games"], ["tour", "🏆 Tourneys"], ["scr", "⛳ Scramble"], ["pro", "⭐ Pro"], ["dl", "🎰 Dingers"], ["oa", "⚙ Switches"]];
+  const MSUBS = [["show", "📺 Show"], ["games", "🎟 Games"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["scr", "⛳ Scramble"], ["pro", "⭐ Pro"], ["dl", "🎰 Dingers"], ["oa", "⚙ Switches"]];
   let MSUB = LS.get(K.msub, "show"); if (!MSUBS.some((t) => t[0] === MSUB)) MSUB = "show";
   const mkey = (c, d, o) => `<button class="${o && o.hot ? "hot" : ""}" data-mc="${esc(c)}"${o && o.sure ? ' data-sure="1"' : ""}>${esc(c)}<small>${esc(d)}</small></button>`;
   const mkeys = (arr) => `<div class="quick">${arr.map((k) => mkey(k[0], k[1], k[2])).join("")}</div>`;
@@ -805,12 +805,26 @@
   const proTabHtml = () => `<section><h2>⭐ ProLeague</h2><p class="hint">SmallBall's ProLeague games right now. Tap <b>Request</b> to ask SBSN to put one on the stream. Subscribers and VIPs go ahead in the line.</p>
       <div id="prolist">${proList()}</div>
       <p class="note">Got a different game? <button class="lnk" data-act="goreq">🎟️ Request it by number</button></p></section>`;
+  function mHillHtml() {   // ⛰️ Hill games from the public board: charges on deck (no game # until it's played) and recent Hill games
+    const B = DATA.hill; if (!B) return '<section><h2>⛰️ Hill games</h2><div class="empty">Loading…</div></section>';
+    const open = (c) => !/reported|done|expired|cancel/i.test(c.status || "");
+    const deck = [].concat((B.charges || []).filter(open).map((c) => [c, ""]), ((B.farm && B.farm.charges) || []).filter(open).map((c) => [c, "🌱 "]));
+    const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(t)) / 60000)); return m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago"; };
+    const recent = [].concat((B.matches || []).map((m) => [m, ""]), ((B.farm && B.farm.matches) || []).map((m) => [m, "🌱 "]))
+      .filter(([m]) => Number(m.game) && Date.now() - Date.parse(m.date || 0) < 36 * 3600e3).sort((a, b) => Date.parse(b[0].date) - Date.parse(a[0].date)).slice(0, 14);
+    const pair = (m) => [one(m.w), one(m.l)].sort((a, b) => a.localeCompare(b)).join(" vs ");   // no winner first: no spoilers on a stream screen
+    return `<section><h2>⛰️ On deck</h2>${deck.length ? `<ul class="lb">${deck.map(([c, f]) => `<li><span class="nm"><b>${f}${esc(one(c.ch))} → ${esc(one(c.df))}</b><small>${esc(c.type || "Charge")} · ${esc(c.status || "")} · no game number until it's started</small></span></li>`).join("")}</ul>` : '<div class="empty">No charges waiting.</div>'}
+        <p class="note">Once a charge's game starts, put it on from 🎟 Games with its number, or the auto-director picks it up.</p></section>
+      <section><h2>⛰️ Recent Hill games</h2>${recent.length ? `<ul class="lb">${recent.map(([m, f]) => `<li><span class="nm"><b>${f}${esc(pair(m))}</b><small>${esc(m.type || "Hill")} · #${Number(m.game)} · ${esc(ago(m.date))}</small><div class="mg">${mgame(Number(m.game))}</div></span></li>`).join("")}</ul>` : '<div class="empty">No Hill games in the last day and a half.</div>'}
+        <div class="mg"><button data-act="mhref">↻ Refresh</button></div></section>`;
+  }
   function modHtml() {
     const subs = `<div class="msub">${MSUBS.map(([k, n]) => `<button class="${k === MSUB ? "on" : ""}" data-msub="${k}">${n}</button>`).join("")}</div>`;
     const body = MSUB === "show" ? `<section><h2>📺 Show</h2>${mkeys([["!brb", "Be right back card", { hot: 1 }], ["!back", "Clear the card"], ["!soon", "Starting soon card"], ["!countdown", "Season countdown"], ["!next", "Next game now"], ["!prev", "Back to the last game"], ["!stay", "Call off a cut-away"], ["!wings", "Swap the wings"], ["!recap", "Recap"], ["!radio", "Restart the Radio"], ["!offair", "Go off the air", { sure: 1 }]])}</section>
         <section><h2>🗣 On screen</h2>${txtBox}${mkeys([["!say …", "Booth pop-up", { hot: 1 }], ["!speak …", "Read it aloud"], ["!hush", "Stop the reading"], ["!title …", "Show title"], ["!ticker …", "Extra ticker line"], ["!ticker", "Clear the ticker line"]])}</section>
         <section><h2>💬 Chat box and cut-aways</h2>${mkeys([["!chat twitch", "Twitch chat only"], ["!chat sb", "SmallBall chat only"], ["!chat both", "Take turns"], ["!cut off", "No cut-aways"], ["!cut title", "Hill title shots only"], ["!cut all", "Any Hill or tourney game"], ["!skin show 1", "Stadium skins on"], ["!skin show 0", "Stadium skins off"]])}</section>`
       : MSUB === "games" ? `<section><h2>🎟 Any game</h2>${gidBox}${mkeys([["!gamenow #", "Cut to it now", { hot: 1 }], ["!nextgame #", "First in line"], ["!game #", "Add to the line-up"], ["!remove #", "Take it off"], ["!clear", "Clear viewer requests", { sure: 1 }]])}</section>${LIVE.s && LIVE.s.req && LIVE.s.req.q && LIVE.s.req.q.length ? `<section><h2>Up next</h2><ol class="upq">${LIVE.s.req.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol></section>` : ""}`
+      : MSUB === "hill" ? mHillHtml()
       : MSUB === "tour" ? mTourHtml(false)
       : MSUB === "scr" ? `<section><h2>⛳ Scramble</h2>${mkeys([["!scramble", "Play the intro", { hot: 1 }], ["!scramble prep", "Make missing voice lines"], ["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl mvgame on", "Who wins each game: on"], ["!dl mvgame off", "Who wins each game: off"], ["!dl fut on", "Who wins it all: on"], ["!dl fut off", "Who wins it all: off"], ["!dl mv on", "Bets on wall games: on"], ["!dl mv off", "Bets on wall games: off"]])}<p class="note">Only on the Producer Desk: ⚡ Fill the wall, 🪟 and 📋.</p></section>${mTourHtml(true)}`
       : MSUB === "pro" && livePro() ? `<section><h2>⭐ ProLeague</h2>${livePro().length ? `<ul class="lb">${livePro().map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>#${Number(g.id)}${g.live ? " · 🔴 live" : ""}${g.lg ? " · " + esc(g.lg) : ""}</small><div class="mg">${mgame(Number(g.id))}</div></span></li>`).join("")}</ul>` : '<div class="empty">No ProLeague games right now.</div>'}</section>`
@@ -834,6 +848,7 @@
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
     if (TAB === "mod" && (MSUB === "tour" || MSUB === "scr")) load("tour", false);
+    if (TAB === "mod" && MSUB === "hill") load("hill", false);
     if (TAB === "mod" && MSUB === "pro" && !livePro()) proLoad(false);
     $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
     $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
@@ -909,6 +924,7 @@
     if (b.dataset.msub) { MSUB = b.dataset.msub; LS.set(K.msub, MSUB); paint(); $("main").scrollTop = 0; return; }
     if (b.dataset.msel) { MT.sel = b.dataset.msel; paint(); return; }
     if (a === "mfin") { MT.fin = !MT.fin; paint(); return; }
+    if (a === "mhref") { load("hill", true); toast("Refreshing…"); return; }
     if (a === "mtref") { load("tour", true); toast("Refreshing…"); return; }
     if (a === "mpref") { proLoad(true); toast("Refreshing…"); return; }
     if (b.dataset.mc) {

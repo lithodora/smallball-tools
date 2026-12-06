@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛰️ **SBSN Companion Mod tab: Hill games.** A ⛰️ Hill section shows the charges on deck and the last day and a half of Hill and Farm games, each with ▶ Now / ⬆ Next / ＋ Add (names in A–Z order so the winner isn't given away).
+
 - ↕ **SBSN Companion: adjustable Chat + Bets.** Drag the bar between the bets and the chat (mouse, touch or arrow keys) to size them; on computers, drag the panel's left edge to make it wider. Both are remembered.
 
 - 🌧 **SBSN Companion: hot dog shower.** The 🎛 Mod tab has a 🌧 Hot dog shower button and a 💰 Hot dog pot button at the top of every page (the Dingers page can also pay the pot out). Viewers get a 🌧 Hot dog shower button on the Bet tab (sends `!shower`, 25 Dingers). Needs private kit 1.69.5.461 on the stream machine.
