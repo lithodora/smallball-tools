@@ -110,6 +110,20 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   your browser. If a SmallBall update changes how its crowd is made, the settings page says so and the kit
   leaves the game's sound completely alone until the kit is updated.
 
+🎺 SMALLBALL SFX PACK (new in 1.120.0, computer editions)
+  New sounds for the game player. Open ⚙ Club Kit settings → 🔊 SmallBall Audio, tick SmallBall SFX pack,
+  then reload the game page. Untick it to go straight back to the game's own sound.
+  - A wooden bat, a leather mitt pop (mixed with the game's own), and a ballpark organ with key click and
+    a spinning-speaker wobble.
+  - A real recorded crowd in place of the game's windy whoosh: a murmur that drifts, cheers that grow with
+    the play (a home run gets the big one), a roar for a star batter, groans, boos, rhythm claps when the
+    organ calls for them, the beer and programs man now and then, and an "ooh" on a long fly ball that turns
+    into a cheer or a groan when it comes down.
+  The game still decides every moment; the pack only changes how it sounds. Game volume, Mute and lowering
+  the game for the Radio all still work. It works with Original or Custom mix.
+  The crowd recordings come from freesound.org under Creative Commons licences (CC0 and CC BY 4.0). The
+  credits are in the sfx folder (sfx/CREDITS.md). The sounds are in the kit, so nothing is downloaded.
+
 🎙️ ENHANCED RADIO VOICES: STEP BY STEP (computer editions)
   Enhanced voices give Mack, Dewey, Synthia Small and the three guests natural, human-sounding voices instead of your
   browser's built-in ones. They're free, need no account and nothing to install, and they're made right on
