@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.5 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.5 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.5 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (later afternoon) · Club Kit 1.123.6
+
+- 📐 **ProLeague fixtures table, made to fit.** The columns are fixed now, so the header lines up with every row and nothing runs under the On the air column. Every row is the same height, long club names end in … (hover for the full name), each club has one logo spot and one gold ★ badge, and Play, Watch, Box and Report are always in view. Opening a 🔭 Scout report no longer shifts the columns.
 
 ## December 6, 2026 (Sunday afternoon) · Club Kit 1.123.5
 
