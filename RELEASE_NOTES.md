@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 - Nothing yet.
 - 🚪 **New home page** (website, live now): the site is now the **SmallBall Club Kit**, with one front door. A live scoreboard shows the Ace, this week's tournaments, clans and SBSN; step-by-step **guides** live at `/guides/`; and "Everything in the ballpark" lists every page. The Live Hold the Hill Leaderboard, Tournament Central, the Prize Vault and the broadcast pages carry the same top menu. Old `/preview/` links forward to the new pages. (No kit change.)
+- 🌐 **smallball.club** (not live yet): `site-proxy/worker.js`, a small Cloudflare Worker that will show the site at our own address while the old github.io address keeps working. Slip pastes it into Cloudflare once the domain is bought (steps in `site-proxy/README.md`).
 
 
 ## December 1, 2026 (113) · Club Kit 1.118.1
