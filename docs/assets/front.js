@@ -22,7 +22,7 @@
   (function () {
     if (window.SBMenus || !document.querySelector('nav.menu')) return;
     var me = document.querySelector('script[src*="assets/front.js"]'), ms = document.createElement('script');
-    ms.src = (me ? me.src.replace(/assets\/front\.js.*$/, '') : '') + 'assets/menus.js?v=20261206'; document.head.appendChild(ms);
+    ms.src = (me ? me.src.replace(/assets\/front\.js.*$/, '') : '') + 'assets/menus.js?v=20261206f'; document.head.appendChild(ms);
   })();
 
   if (document.getElementById('sb-hill')) {
