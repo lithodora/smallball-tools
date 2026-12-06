@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.122.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.122.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.122.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.123.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.123.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.123.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
@@ -13,6 +13,11 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 6, 2026 (night) · Club Kit 1.123.0
+
+- 📈📉 **Gains Factory and Loss Factory, cleaned up** (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, and "vs expected" as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. The Loss Factory's By skill list also shows each skill's share of everything lost.
+- 🐞 **Fixes:** the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP was counted, so "per 100 TP" read too low); the leak per day no longer guesses a whole week from a few minutes of "This session"; no more "−0" when nothing was lost; and the boards no longer redraw every time a man walks to a station.
 
 ## December 6, 2026 (later) · Club Kit 1.122.1
 
