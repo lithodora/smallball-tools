@@ -2,6 +2,7 @@
 # the season page and the Player leaders board) in docs/seasons/<season number>/, so a season's final tables
 # are still there after it closes. Checks every 20 minutes but only saves when the last copy is over 6 hours
 # old or the season closes within 3 hours. Needs the repo secret SB_COOKIE (the Player leaders robot's).
+# Also keeps docs/seasons/peaks.json (scripts/star-peaks.mjs): every club's best-ever stars, never lowered.
 # Read-only on SmallBall. Commits only docs/seasons/, as "Season snapshot update", and only when it changed.
 name: Season snapshot
 
@@ -38,6 +39,8 @@ jobs:
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
           node scripts/season-snapshot.mjs $FORCE
+      - name: Update the star peaks (each club's best-ever stars, for the kit's 9★/10★ badges)
+        run: node scripts/star-peaks.mjs
       - name: Commit the snapshot
         run: |
           git add docs/seasons/ 2>/dev/null || true
