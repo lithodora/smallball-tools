@@ -171,6 +171,11 @@
   .chatlog li:first-child { border-top: 0; }
   .chatlog li.me { background: #1d3358; }
   .chatlog li.old { opacity: .6; }
+  .chatlog li.at { background: #4a1d2c; box-shadow: inset 3px 0 0 #ff6b6b; padding-left: 6px; }
+  .chatlog i.atw { font-style: normal; font-weight: 700; color: #ffd27a; }
+  .chatlog b[data-atn], .here span[data-atn] { cursor: pointer; }
+  .atsug { display: flex; gap: 5px; flex-wrap: wrap; padding: 4px 0; flex: 0 0 auto; }
+  .atsug button { min-height: 32px; padding: 3px 10px; border-radius: 14px; border: 1px solid #ffc93c; background: #1d3358; color: #ffe39a; font: inherit; font-size: 13px; }
   .chatlog li.tip { background: #3a2a06; border: 1px dashed #ffc93c; border-radius: 8px; padding: 5px 8px; margin-top: 4px; color: #ffe39a; }
   .startband { display: flex; gap: 10px; align-items: center; background: #3a2a06; border: 2px solid #ffc93c; border-radius: 12px; padding: 9px 10px; margin-bottom: 10px; }
   .startband .sbt { flex: 1; min-width: 0; } .startband b { display: block; } .startband small { color: #ffe39a; }
@@ -533,7 +538,21 @@
     const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), lum = 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
     if (lum >= 130) return c; const t = Math.min(0.75, (130 - lum) / 130 + 0.25);
     return "#" + v.map((x) => Math.round(x + (255 - x) * t).toString(16).padStart(2, "0")).join(""); }
-  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}"><b style="color:${nameCol(m.col)}">${esc(m.n)}</b>${emHtml(m.t, m.e)}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
+  // @ mentions: a line that names you is highlighted, @names stand out, tap a name to mention it, type @ for suggestions (Tab picks the first)
+  const atMe = (m) => { const me = meLogin(); return !!me && !m.me && new RegExp("(^|[^\\w])@?" + me.replace(/\W/g, "") + "(?!\\w)", "i").test(m.t); };
+  const atHtml = (h) => h.replace(/(^|[\s(])@(\w{2,25})/g, '$1<i class="atw">@$2</i>');
+  function atNames() { const me = meLogin(), seen = new Set(), out = [];
+    const add = (n) => { const k = String(n || "").toLowerCase(); if (!k || k === me || seen.has(k) || !/^\w+$/.test(n)) return; seen.add(k); out.push(n); };
+    CHAT.msgs.slice().reverse().forEach((m) => add(m.n)); ((LIVE.s && LIVE.s.here && LIVE.s.here.list) || []).forEach((x) => add(x.n)); return out; }
+  function atClose() { document.querySelectorAll(".atsug").forEach((x) => x.remove()); }
+  function atSug(i) { atClose(); const a = i.selectionStart == null ? i.value.length : i.selectionStart, m = /(^|\s)@(\w*)$/.exec(i.value.slice(0, a)); if (!m) return;
+    const q = m[2].toLowerCase(), hits = atNames().filter((n) => n.toLowerCase().startsWith(q)).slice(0, 6); if (!hits.length) return;
+    i.form.insertAdjacentHTML("beforebegin", `<div class="atsug" data-for="${i.id}">${hits.map((n) => `<button type="button" data-atpick="${esc(n)}">@${esc(n)}</button>`).join("")}</div>`); }
+  function atPut(id, n) { const i = $(id); if (!i) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart, pre = i.value.slice(0, a), m = /(^|\s)@\w*$/.exec(pre);
+    const head = m ? pre.slice(0, m.index + m[1].length) : pre + (pre && !/\s$/.test(pre) ? " " : ""), ins = "@" + n + " ";
+    i.value = (head + ins + i.value.slice(a)).slice(0, 480); const c = Math.min(480, head.length + ins.length); atClose(); try { i.focus(); i.setSelectionRange(c, c); } catch (_) {} }
+  const atInput = () => { const v = (x) => { const i = $(x); return i && i.offsetParent ? x : ""; }; return v("sayin") || v("sayin2") || "sayin2"; };
+  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}${atMe(m) ? " at" : ""}"><b style="color:${nameCol(m.col)}" data-atn="${esc(m.n)}" title="Tap to mention">${esc(m.n)}</b>${atHtml(emHtml(m.t, m.e))}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
   function chatPaint() {
     for (const id of ["chlog", "chlog2"]) { const l = $(id); if (!l || (id === "chlog2" && $("split").hidden)) continue; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; }
     const s = $("chst"); if (s) s.textContent = CHAT.st; }
@@ -560,7 +579,7 @@
   function hereHtml() {   // 👥 who's here: from On Air (signed-in viewers who joined or chatted) + a lurker count from the viewer count
     const h = LIVE.s && liveOn() && LIVE.s.here; if (!h || !h.list) return "";
     const me = (meLogin() || "").toLowerCase(), lurk = TWX.live ? Math.max(0, TWX.vc - h.n) : 0;
-    return `<b>👥 ${h.n} here</b>` + h.list.map((x) => `<span class="${x.c ? "c" : ""}${x.n.toLowerCase() === me ? " me" : ""}">${esc(x.n)}</span>`).join("") + (h.n > h.list.length ? `<i>+${h.n - h.list.length} more</i>` : "") + (lurk ? `<i>· +${lurk.toLocaleString()} lurking</i>` : "");
+    return `<b>👥 ${h.n} here</b>` + h.list.map((x) => `<span class="${x.c ? "c" : ""}${x.n.toLowerCase() === me ? " me" : ""}" data-atn="${esc(x.n)}">${esc(x.n)}</span>`).join("") + (h.n > h.list.length ? `<i>+${h.n - h.list.length} more</i>` : "") + (lurk ? `<i>· +${lurk.toLocaleString()} lurking</i>` : "");
   }
   function herePaint() { const t = hereHtml(); ["here1", "here2"].forEach((i) => { const e = $(i); if (e && e.innerHTML !== t) e.innerHTML = t; }); }
   const chatHtml = () => signBand("Chat with SBSN right from here.") + startBand() + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><div class="here" id="here1" title="Signed-in Twitch viewers in chat. Bright = chatted in the last 30 minutes. Viewers who aren't signed in only show up as a lurker count.">${hereHtml()}</div><ul class="chatlog" id="chlog">${chatRows()}</ul>
@@ -1136,6 +1155,8 @@
   function onClick(e) {
     const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); return; }
     if (e.target.closest('[data-act="folgo"]')) { TWX.ft = 0; clearTimeout(TWX.t); TWX.t = setTimeout(twxLoad, 30000); }
+    const an = e.target.closest("[data-atpick],[data-atn]"); if (an) { if (an.dataset.atpick) { const w = an.closest(".atsug"); atPut(w ? w.dataset.for : atInput(), an.dataset.atpick); } else if (an.dataset.atn.toLowerCase() !== meLogin()) atPut(atInput(), an.dataset.atn); return; }
+    if (!e.target.closest(".say")) atClose();
     const tc = e.target.closest('[data-act="twnclear"]'); if (tc) { e.preventDefault(); LS.set(K.twn, ""); livePaint(); return; }
     const b = e.target.closest("button"); if (!b || !b.closest(".emopop,.emo")) emoClose(); if (!b) return;
     if (b.dataset.emo) { const p = b.closest(".emopop"); if (p) emoInsert(p.dataset.for, b.dataset.emo, !!b.dataset.word); return; }
@@ -1201,6 +1222,7 @@
   }
   function onInput(e) {
     const t = e.target;
+    if (t.id === "sayin" || t.id === "sayin2") { atSug(t); return; }
     if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
     if (t.id === "amtr") { SLIP.amt = String(AMT_STEPS[Number(t.value)] || 1); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (t.id === "mgid") { LS.set(K.mgid, t.value); return; }
@@ -1216,12 +1238,14 @@
       if (SLIP.amt === was || !SLIP.amt) { SLIP.amt = String(n); LS.set(K.amt, SLIP.amt); }
       slipPaint(); }
   }
-  function onSubmit(e) { emoClose();
+  function onSubmit(e) { emoClose(); atClose();
     if (e.target.id !== "sayf" && e.target.id !== "sayf2") return; e.preventDefault();
     const i = $(e.target.id === "sayf" ? "sayin" : "sayin2"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return;
     send(v, true).then((ok) => { if (ok) i.value = ""; });
   }
   function onKey(e) {
+    if (e.key === "Tab" && (e.target.id === "sayin" || e.target.id === "sayin2")) { const b = document.querySelector('.atsug[data-for="' + e.target.id + '"] button'); if (b) { e.preventDefault(); atPut(e.target.id, b.dataset.atpick); return; } }
+    if (e.key === "Escape") atClose();
     if (e.key === "Escape" && !$("tour").hidden) tourEnd();
     if (e.key === "Enter" && e.target.id === "gidx" && gidOf(REQ.id)) $("reqgo").click();
     if (e.key === "Enter" && (e.target.id === "pickx" || e.target.id === "amtx") && slipCmd()) $("go").click();
