@@ -247,7 +247,7 @@
   .rql .nm { flex: 1 1 auto; min-width: 0; } .rql .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .rql .nm small { display: block; font-size: 13px; color: var(--mut); }
   .rql button { flex: none; min-width: 74px; padding: 6px 8px; line-height: 1.1; } .rql button small { display: block; font-size: 11px; color: var(--mut); }
   .upq { margin: 4px 0 0; padding-left: 1.4em; } .upq li { padding: 3px 0; } .upq small { color: var(--mut); }
-  .lb { list-style: none; margin: 0; padding: 0; }
+  .lb { list-style: none; margin: 0; padding: 0; } .lb li.me { background: #1d3358; border-radius: 8px; padding-left: 6px; }
   .lb li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
   .lb li:first-child { border-top: 0; }
   .lb .rk { flex: none; min-width: 2.2em; font-weight: 600; color: var(--mut); }
@@ -481,6 +481,7 @@
         <p class="hint">Type your SmallBall club or owner name once. SBSN links it and your Dinger winnings go to your Hill wallet.</p>
         <div class="row"><input id="hill" autocomplete="off" maxlength="40" placeholder="Your club or owner name" value="${esc(LS.get(K.hill, ""))}"><button data-act="hill">Link</button></div></details>
     </section>
+    <div id="lbbet">${topHtml()}</div>
     <section><h2>Your taps tonight</h2><ul class="mine" id="mine">${mineHtml()}</ul>
       <p class="note">Your balance and payouts show on the stream (or tap 💰 My Dingers). Dingers are play money: free, just for fun, never worth real money.</p></section>`;
   }
@@ -681,7 +682,7 @@
       ${liveCards()}
       ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${reqHtml()}${topHtml()}`;
   }
-  function topHtml() { const t = liveOn() && LIVE.s.bets && LIVE.s.bets.top; return t && t.length ? `<section><h2>🏆 Dinger leaders</h2><ul class="lb">${t.map((x, i) => `<li><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul></section>` : ""; }
+  function topHtml() { const t = liveOn() && LIVE.s.bets && LIVE.s.bets.top; return t && t.length ? `<section><h2>🏆 Dinger leaders</h2><ul class="lb">${t.map((x, i) => `<li class="${meLogin() && String(x.n).toLowerCase() === meLogin() ? "me" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul></section>` : ""; }
   function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
     const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml();
     if (TAB === "game") {
@@ -689,7 +690,7 @@
       if (f && (f.id === "gidx" || f.id === "clubx")) { const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); }   // typing: only the list
       else { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
     }
-    else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); }
+    else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); const l = $("lbbet"); if (l) l.innerHTML = topHtml(); }
     else if (TAB === "pro") { const c = $("prolist"); if (c) c.innerHTML = proList(); }
     else if (TAB === "tour") { tbPaint(); load("tour", false); }
   }
