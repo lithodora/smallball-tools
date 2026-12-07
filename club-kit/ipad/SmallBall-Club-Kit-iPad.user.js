@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.124.1
+// @version      1.125.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.124.1";   // filled in by the build
+  const KIT_VERSION = "1.125.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -802,7 +802,7 @@ const SBX_TABLET = true;
       #sbx-skins .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
       #sbx-skins .none { font-size: 12px; opacity: .55; }
       #sbx-skins .nm { font-weight: 800; } #sbx-skins .sz { font-size: 12px; opacity: .6; justify-self: end; }
-      #sbx-skins .acts { grid-column: 1 / -1; display: flex; gap: 6px; }
+      #sbx-skins .acts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
       #sbx-skins .pick, #sbx-skins .acts button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 5px 11px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; cursor: pointer; white-space: nowrap; }
       #sbx-skins .skmsg { grid-column: 1 / -1; margin: 0; }
       #sbx-skins .sktabs { display: flex; gap: 6px; margin: 2px 0 12px; }
@@ -2323,7 +2323,7 @@ const SBX_TABLET = true;
     const ids = Object.keys(PARKS).map(Number).filter((id) => id >= 2 && id <= 13);
     box.innerHTML = ids.map((id) => { const k = sk[id], [W, H] = SKIN_SIZE[id] || [800, 600];
       return `<div class="skrow"><div class="thumb">${k ? `<img src="${k.src}" alt="">` : `<span class="none">The site's own picture</span>`}</div><span class="nm">${esc(PARKS[id])}</span><span class="sz">${W}×${H}${k ? " · yours" : ""}</span>
-        <span class="acts"><label class="pick">${k ? "Replace" : "Choose image"}<input type="file" accept="image/*" data-skin="${id}" hidden></label>${k ? `<button type="button" data-unskin="${id}">Remove</button>` : ""}</span></div>`; }).join("") +
+        <span class="acts"><label class="pick">${k ? "Replace" : "Choose image"}<input type="file" accept="image/*" data-skin="${id}" hidden></label>${k ? `<button type="button" data-unskin="${id}">Remove</button>` : ""}<button type="button" data-orig="${id}" title="Open SmallBall's own picture of this park in the Skin Builder and add to it">🛠 Edit original</button><button type="button" data-origdl="${id}" title="Download SmallBall's own picture of this park, at its exact size">⬇ Original</button></span></div>`; }).join("") +
       `<p class="muted skmsg"></p>`;
     const msg = (t) => { const m = box.querySelector(".skmsg"); if (m) m.textContent = t; };
     box.querySelectorAll("input[data-skin]").forEach((inp) => (inp.onchange = () => {
@@ -2345,6 +2345,32 @@ const SBX_TABLET = true;
         img.src = rd.result;
       };
       rd.readAsDataURL(f);
+    }));
+    // 🛠 Edit original / ⬇ Original: SmallBall's own park picture as a starting template. It's read from the
+    // game in this browser (a plain picture download, nothing changes on SmallBall) and never stored on our site.
+    const origPic = async (id) => {
+      const r = await fetch(location.origin + "/parks/" + id + "/art.jpg", { credentials: "same-origin" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const url = URL.createObjectURL(await r.blob()), img = new Image();
+      try { await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }); } finally { URL.revokeObjectURL(url); }
+      const [W, H] = SKIN_SIZE[id] || [800, 600], c = document.createElement("canvas"); c.width = W; c.height = H;
+      c.getContext("2d").drawImage(img, 0, 0, W, H);
+      return c.toDataURL("image/jpeg", 0.92);
+    };
+    const origName = (id) => `park${String(id).padStart(2, "0")}-${String(PARKS[id]).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}-original.jpg`;
+    box.querySelectorAll("button[data-orig]").forEach((b) => (b.onclick = async () => {
+      const id = Number(b.dataset.orig), w = window.open("", "_blank");   // open now so the pop-up blocker allows it
+      try {
+        const data = await origPic(id);
+        const to = GALLERY + "builder/?park=" + id + "#sbx-orig=" + encodeURIComponent(id + "," + data);
+        if (w) w.location.href = to; else window.open(to, "_blank");
+        msg(`SmallBall's own ${PARKS[id]} is open in the Skin Builder. Add to it, download it, then Choose image here to use it.`);
+      } catch (_) { if (w) w.close(); msg(`Couldn't get SmallBall's own picture of ${PARKS[id]} right now. Try again in a minute.`); }
+    }));
+    box.querySelectorAll("button[data-origdl]").forEach((b) => (b.onclick = async () => {
+      const id = Number(b.dataset.origdl);
+      try { const a = document.createElement("a"); a.href = await origPic(id); a.download = origName(id); document.body.appendChild(a); a.click(); a.remove(); msg(`Downloaded ${origName(id)}: SmallBall's own ${PARKS[id]} at its exact size. Paint on it, then Choose image to use it.`); }
+      catch (_) { msg(`Couldn't get SmallBall's own picture of ${PARKS[id]} right now. Try again in a minute.`); }
     }));
     box.querySelectorAll("button[data-unskin]").forEach((b) => (b.onclick = () => {
       const all = skinsGet(); delete all[b.dataset.unskin];
@@ -2722,6 +2748,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.125.0", d: "Dec 6", mob: [], items: ["🏟 <b>Start from SmallBall's own parks</b>: in 🏟 Skins every park has 🛠 <b>Edit original</b> (opens the park's own picture in the Skin Builder, where you can add your pictures, a field logo, a plane banner, night lights and more) and ⬇ <b>Original</b> (downloads it at the exact size to paint on)."] },
     { v: "1.124.1", d: "Dec 6", items: ["🕐 <b>Pick your time zone</b>: ⚙ → Options → 🕐 Times. Eastern stays the default (with your own time beside it); choose Automatic for this device's clock, or Central, Mountain, Pacific and more."] },
     { v: "1.124.0", d: "Dec 6", items: ["🕐 <b>Eastern time first</b>: tournament, Hill, Bell, SBSN, box score and season-change times now read in Eastern, like <b>Sun 8:00 PM ET</b>, with your own time in brackets when you aren't on Eastern (like 6:00 PM MST). Your own training and chat times stay in your clock."] },
     { v: "1.123.8", d: "Dec 6", items: ["🐞 Fixed: the 🔭 Scout report showed every club as 9★ (the star badge counted the grey stars wrong). It now shows the same ★ as the fixtures row, and the confusing \"47 stars\" line is gone."] },
