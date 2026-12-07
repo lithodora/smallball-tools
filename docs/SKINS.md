@@ -26,7 +26,7 @@ every player within a few minutes, with no kit release. The public page `docs/sk
 
 ## Starting from SmallBall's own park
 
-The Club Kit's 🏟 Skins window has 🛠 **Edit original** and ⬇ **Original** on every park. Both read `/parks/<n>/art.jpg` from SmallBall in the player's own browser (a plain GET, same as the game) and fit it to the park's paint size. Edit original opens the Skin Builder at `builder/?park=<n>#sbx-orig=<n>,<data URL>` (URI-encoded); the builder takes the picture from the address, clears the address, and draws only the add-ons on top (`recipe.base` in `builder.js`). The builder's **Picture** choice can also start from a picture the player uploads. SmallBall's art is never stored in this repo, the Gallery or the Stencil Pack.
+The Club Kit's 🏟 Skins window has 🛠 **Edit original** and ⬇ **Original** on every park. Both read `/parks/<n>/art.jpg` from SmallBall in the player's own browser (a plain GET, same as the game) and fit it to the park's paint size. Edit original opens the Skin Builder at `builder/?park=<n>#sbx-orig=<n>,<data URL>` (URI-encoded); the builder takes the picture from the address, clears the address, and draws only the add-ons on top (`recipe.base` in `builder.js`). The builder's **Picture** choice can also start from a picture the player uploads. The Skin Maker Stencil Pack zip also carries each park's own picture (`parkNN-name-original.jpg`, at the paint size, Slip's call on Dec 6): run **Actions → Stencil Pack park pictures** to refresh them; it pushes the branch `stencil-pack-art-update` for a pull request (`scripts/stencil-pack-art.py`).
 
 ## Skin Builder community parts
 

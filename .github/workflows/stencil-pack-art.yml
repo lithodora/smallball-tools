@@ -1,0 +1,47 @@
+# 🏟 Stencil Pack park pictures: run by hand (Actions → Stencil Pack park pictures → Run workflow).
+# Reads each park's own picture from SmallBall (/parks/<n>/art.jpg, read-only, like the game player does),
+# adds them to downloads/SmallBall-Skin-Maker-Stencils.zip with scripts/stencil-pack-art.py, and pushes the
+# result to the branch stencil-pack-art-update for a pull request. Never touches main directly.
+name: Stencil Pack park pictures
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the park pictures
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          mkdir -p /tmp/art
+          C="$(printf '%s' "$SB_COOKIE" | sed 's/^[Cc]ookie:[[:space:]]*//')"
+          for n in 2 3 4 5 6 7 8 9 10 11 12 13; do
+            ok=0
+            for i in 1 2 3; do
+              if curl -fsS -A "SmallBall-Tools stencil pack (github.com/slipnsliders/smallball-tools)" ${C:+-H "Cookie: $C"} \
+                   -o /tmp/art/art$n.jpg "https://play.smallball.com/parks/$n/art.jpg"; then ok=1; break; fi
+              sleep 3
+            done
+            [ "$ok" = 1 ] || { echo "Couldn't read park $n"; exit 1; }
+            file /tmp/art/art$n.jpg
+            sleep 1
+          done
+      - name: Add them to the Stencil Pack
+        run: |
+          pip install --quiet pillow
+          python3 scripts/stencil-pack-art.py /tmp/art
+      - name: Push the branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B stencil-pack-art-update
+          git add downloads/SmallBall-Skin-Maker-Stencils.zip
+          git commit -m "Stencil Pack: add SmallBall's own park pictures"
+          git push -f origin stencil-pack-art-update
