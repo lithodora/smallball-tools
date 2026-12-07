@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.132.0";   // filled in by the build
+  const KIT_VERSION = "1.132.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2692,6 +2692,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.132.1", d: "Dec 7", items: [], mob: ["🔘 <b>Chips fit your phone:</b> when there are more chips than fit across (say, at the top with LIVE, Chat, Hill, Farm and Tournaments), the row scrolls sideways: swipe it. A fade shows there's more."] },
     { v: "1.132.0", d: "Dec 7", items: ["🔘 <b>Pick your chips:</b> ⚙ → 🔘 Chips chooses which round buttons show (💬 Chat, 🥊 Hill, 🌱 Farm, 🏆 Tournaments) and where the row sits (bottom right, top right or top left).", "📺 <b>SBSN LIVE stays put:</b> the big LIVE pop-up comes back on each visit while the show is live, until you press <b>Hide for this show</b> or ▶ Watch (✕ only closes it for now). The red LIVE chip can only be hidden for the show that's on; it's back next time SBSN goes live."], mob: ["🔴 <b>LIVE chip fixed:</b> it said “LI” on phones; now it's a full red 🔴 LIVE.", "🔘 <b>Pick your chips:</b> ⚙ → 🔘 Chips chooses which round buttons show (💬 Chat, 🥊 Hill, 🌱 Farm, 🏆 Tournaments) and where the row sits (bottom right or left, top right or left).", "📺 <b>SBSN LIVE stays put:</b> the LIVE pop-up comes back on each visit while the show is live, until you tap <b>Hide for this show</b> or ▶ Watch."] },
     { v: "1.131.1", d: "Dec 7", items: ["🏅 Peak badges touch-up: on the computer they sit under the Training plan / Training log / Play a game buttons. The best-ever number stays still in chunky retro type while its star spins, and the ProLeague logos are bigger with the white corners trimmed."], mob: ["🏅 Peak badges touch-up: the best-ever number stays still in chunky retro type while its star spins, and the ProLeague logos are bigger with the white corners trimmed."] },
     { v: "1.131.0", d: "Dec 7", items: ["📺 <b>SBSN live, impossible to miss:</b> when the SmallBall Sports Network goes live on Twitch, a big purple <b>LIVE</b> pop-up drops in at the top of the page with the show's name and a <b>▶ Watch on Twitch</b> button (Not now closes it). A pulsing red <b>🔴 SBSN LIVE</b> chip sits beside Chat and Tournaments at the bottom for as long as the show is on, and the menu link glows. The pop-up comes once a show (at most once every 12 hours); never in the trainer or game player. Switch: ⚙ → 📻 Extras → 📺 SBSN live."], mob: ["📺 <b>SBSN live, impossible to miss:</b> when the SmallBall Sports Network goes live on Twitch, a big purple <b>LIVE</b> pop-up drops in at the top with <b>▶ Watch on Twitch</b> (Not now closes it), and a pulsing red <b>LIVE</b> chip sits in the bottom row for as long as the show is on. Once a show, never in the trainer. Switch: ⚙ → 📻 Extras → 📺 SBSN live."] },
@@ -13031,7 +13032,12 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       st.textContent = "html.sbx-chips-l #sbx-live{left:12px!important;right:auto!important}html.sbx-chips-l #sbx-live>div:last-child{justify-content:flex-start!important}" +
         "html.sbx-chips-t #sbx-live{top:76px!important;bottom:auto!important;flex-direction:column-reverse!important}" +
         "html.sbx-appbar.sbx-chips-l #sbx-live{left:8px!important;right:8px!important}html.sbx-appbar.sbx-chips-l #sbx-live>div:last-child>:first-child{margin-left:0!important}" +
-        "html.sbx-appbar.sbx-chips-t #sbx-live{top:calc(var(--sbx-hdr-h,52px) + var(--sbx-tbar-h,0px) + 8px)!important;bottom:auto!important}";
+        "html.sbx-appbar.sbx-chips-t #sbx-live{top:calc(var(--sbx-hdr-h,52px) + var(--sbx-tbar-h,0px) + 8px)!important;bottom:auto!important}" +
+        // 📱 more chips than fit: the row scrolls sideways (swipe it), with a fade on the side that has more
+        "html.sbx-appbar #sbx-live>div:last-child{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}" +
+        "html.sbx-appbar #sbx-live>div:last-child.sbx-more{pointer-events:auto!important;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}" +
+        "html.sbx-appbar #sbx-live>div:last-child.sbx-more.sbx-end{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}" +
+        "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live{padding:6px 10px!important}";
       (document.head || document.documentElement).appendChild(st);
     }
     let p = chipsCfg().pos; if (p === "bl" && !MOBILE && !TABLET) p = "br";
@@ -13129,6 +13135,9 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       el.querySelectorAll("[data-min]").forEach((b) => { if (b.tagName === "DIV") { b.style.padding = "10px 12px"; b.style.minHeight = "44px"; } });
     }
     if (MOBILE) appBar(el);
+    { const rw = el.lastElementChild; if (rw) { const more = () => { const m = rw.scrollWidth > rw.clientWidth + 2; rw.classList.toggle("sbx-more", m); rw.classList.toggle("sbx-end", m && rw.scrollLeft + rw.clientWidth >= rw.scrollWidth - 4); };
+      more(); if (!rw.dataset.sw) { rw.dataset.sw = "1"; rw.addEventListener("scroll", more, { passive: true }); } }
+      if (!window.__sbxChipRz) { window.__sbxChipRz = 1; addEventListener("resize", () => { const r = document.querySelector("#sbx-live > div:last-child"); if (r) r.dispatchEvent(new Event("scroll")); }, { passive: true }); } }
     paintCdn(); liveLift();
   }
   // 📱 App layout v2 (phones): a team bar at the bottom (your club, then ▶ Play · 🏋️ Train · 📋 Plan · 🧢 Lineup · 📜 Log),
