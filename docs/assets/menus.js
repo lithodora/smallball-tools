@@ -18,6 +18,7 @@
     'hill/': { label: 'User Leagues', groups: [
       ['Our leagues', [
         ['⛰️', 'Hold the Hill', 'Live leaderboard, the Bell and the sportsbook', 'hill/'],
+        ['⚾', 'MLB Lockout League', 'Rep your city: 30 cities, 3-day series', 'league/'],
         ['🌱', 'The Farm Hill', 'The ladder for clubs 6★ and under', 'hill/#farm'],
         ['🎓', 'How to hold the Hill', 'Join, charge and earn Brawl Bucks', 'guides/hill.html']]],
       ['Other leagues', [
