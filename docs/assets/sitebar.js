@@ -63,4 +63,5 @@
   }
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
+  var lp = document.createElement('script'); lp.src = root + 'assets/league-promo.js?v=1'; lp.defer = true; document.head.appendChild(lp);   // ⚾ league banner (only while announced)
 })();
