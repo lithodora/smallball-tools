@@ -385,7 +385,7 @@ var TOUR=[
  {c:'Games',t:'⚾ A match is four games',h:function(){
   return '<p>Each of your clubs plays <b>both</b> clubs on the other team. '+(D.scale==='D'?'BigLeague or exhibition games, either counts.':'BigLeague games (and from next week, exhibitions too).')+'</p>'+
   '<div class="pair">Front nine: A1 v B1 · A2 v B2<br>Back nine:&nbsp; A1 v B2 · A2 v B1</div>'+
-  '<p>Who tees off (starts the game from its club) goes by round: <b>round 1 the top team starts all four games, round 2 the bottom team</b>, and so on, back and forth. Each match card says which team is up. Tee times and one-click start links post in Discord when your match opens.</p>'}},
+  '<p>Who tees off (starts the game from its club): <b>the top team starts both front-nine games, the bottom team both back-nine games</b>, so every club starts one game. Each match card says who. Tee times and one-click start links post in Discord when your match opens.</p>'}},
  {c:'Innings',t:'⛳ Innings, not wins',h:function(){
   return '<div class="callout">Winning or losing the ballgame doesn’t matter. <b>Innings do.</b></div>'+
   '<p>Every inning is a <b>hole</b>. Innings 1–9 of your front-nine games are holes 1–9; innings 1–9 of your back-nine games are holes 10–18.</p>'+
@@ -443,7 +443,7 @@ function canMU(m){return m&&m.a&&m.z&&m.a.clubs&&m.z.clubs&&!m.bye}
 function muData(m){
   var A=m.a,B=m.z,G={};(m.games||[]).forEach(function(g,i){G[PAIRS[i].k]=g});
   var ps=PAIRS.map(function(p){var ca=A.clubs[p.a],cb=B.clubs[p.b],g=G[p.k];
-    return{nine:p.nine,a:ca,b:cb,teeA:g&&g.ta!=null?!!g.ta:(m.r||1)%2===1,st:g?(g.aired?'Played':g.g?'Game found, airing':'Not played yet'):''}});
+    return{nine:p.nine,a:ca,b:cb,teeA:g&&g.ta!=null?!!g.ta:p.tee==='A',st:g?(g.aired?'Played':g.g?'Game found, airing':'Not played yet'):''}});
   var n=m.nas,st=m.w?(m.how==='no-show'?'Walkover':'Final'+(m.how?' ('+m.how+')':'')):m.open?'All four games by':'Tee times when both teams are set';
   return{A:A,B:B,ps:ps,n:n,head:st,when:m.open&&!m.w?t(m.dl):'',w:m.w}}
 function sc18(m){
@@ -465,7 +465,7 @@ function openM(id){
    '<div class="mc" id="mc"><div class="top"><div><div class="k">⛳ '+esc(D.name||'Scramble')+'</div><h3>'+esc(m.l)+'</h3></div><div class="t">'+esc(d.head)+(d.when?'<b>'+esc(d.when)+'</b>':'')+'</div></div>'+
    '<div class="vs"><div class="team"><h4>'+(A.s?'<span class="seed">'+A.s+'</span>':'')+esc(A.n)+(d.w===A.id?' ⛳':'')+'</h4>'+club(A.clubs[0],'A1')+club(A.clubs[1],'A2')+'</div><div class="mid">vs</div>'+
    '<div class="team r"><h4>'+(d.w===B.id?'⛳ ':'')+esc(B.n)+(B.s?' <span class="seed">'+B.s+'</span>':'')+'</h4>'+club(B.clubs[0],'B1',1)+club(B.clubs[1],'B2',1)+'</div></div>'+
-   (function(){if(m.w)return '';var gs=d.ps,allA=gs.every(function(p){return p.teeA}),allB=gs.every(function(p){return !p.teeA});if(!allA&&!allB)return '';return '<div class="teeb">🚩 Round '+(m.r||1)+': <b>'+esc((allA?A:B).n)+'</b> tees off all four games</div>'})()+
+   (function(){if(m.w)return '';function who(nine){var gs=d.ps.filter(function(p){return p.nine===nine});return gs.every(function(p){return p.teeA})?A:gs.every(function(p){return !p.teeA})?B:null}var f=who('Front'),k=who('Back');if(!f||!k)return '';return '<div class="teeb">🚩 Front 9: <b>'+esc(f.n)+'</b> tees off · Back 9: <b>'+esc(k.n)+'</b> tees off</div>'})()+
    '<div class="course"><div class="nine"><h5>Front nine</h5>'+d.ps.filter(function(p){return p.nine==='Front'}).map(pair).join('')+'</div><div class="nine"><h5>Back nine</h5>'+d.ps.filter(function(p){return p.nine==='Back'}).map(pair).join('')+'</div></div>'+
    (m.mp?sc18(m):'<div class="score">'+sc('Front 9',n&&n.f)+sc('Back 9',n&&n.k)+sc('Overall',n&&n.t)+sc('Points',n&&[hf(n.p[0]),hf(n.p[1])],'p')+'</div>')+
    '<div class="foot"><span>'+(m.mp?(SDm(m.mp)?'Each hole: your team’s better inning · lower score wins · 0 bogey, 1–2 par, 3–5 birdie, 6–9 eagle, 10+ albatross':'Each hole: your team’s better inning · more runs wins the hole · birdie 1 run, eagle 2, albatross 3+'):'Front 9 &amp; Back 9: better of your two games · Overall: every run · 2 points wins')+'</span><span>'+esc(location.host+location.pathname)+'</span></div></div><div id="shotbox"></div>';
