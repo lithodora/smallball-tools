@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 SBSN Live companion, 🎛 Mod tab: buttons for mystery bets, the extras bet and welcome pop-ups on and off.
+
 - 🧼 **SBSN Companion on phones: clean video.** No more Twitch pop-up (title, Follow, Subscribe) covering the game. The video starts muted; tap 🔇 Tap for sound. ⚙ switches to Twitch's own player if you prefer it. If the video stalls or gets paused (phone asleep, switching apps), it starts again by itself; if the phone won't play it with sound, it keeps playing muted.
 
 - 🏆 **SBSN Companion: Dinger leaders on the Bet tab.** The top Dinger balances now show on the Bet tab too (not just at the bottom of Game), with your own name highlighted.
