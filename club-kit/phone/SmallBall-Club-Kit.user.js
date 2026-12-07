@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.129.0
+// @version      1.129.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.129.0";   // filled in by the build
+  const KIT_VERSION = "1.129.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -516,12 +516,23 @@ const SBX_MOBILE = true;
     const tr = location.pathname === "/explorer" && k.closest("tr[data-id]");
     return tr ? tr.dataset.id || "" : "";
   };
+  // ⚔️ SmallBall's "Your club vs Scouting" matchup on another club's page: each side's badge belongs to its own
+  // club. The scouted side ("them") has no link to itself, so the usual look-for-a-nearby-link step would find
+  // your club's link on the other side and put your logo on both. Use the side's own link, else the page's club
+  // (them) or the club you're playing as (you).
+  const kitMuId = (k) => {
+    const side = k.closest("main .matchup .side"); if (!side) return "";
+    const a = side.querySelector('a[href*="#/team/"]'), m = a && /#\/team\/(\d+)/.exec(a.getAttribute("href") || "");
+    if (m) return m[1];
+    if (side.classList.contains("them")) return (location.hash.match(/^#\/team\/(\d+)/) || [])[1] || "";
+    return String(tbarTeam() || "");
+  };
   function kitSwap() {
     if (!on("logos") && !on("logoshare")) return;
     const pageId = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
     const sel = "main span.kit" + (location.pathname === "/explorer" && on("kitlogos") ? ", #drawer span.kit" : "");
     document.querySelectorAll(sel).forEach((k) => {
-      const rid = kitRowId(k), mark = logoVer + ":" + rid;
+      const rid = kitRowId(k) || kitMuId(k), mark = logoVer + ":" + rid;
       if (k.dataset.sbxk === mark) return;
       k.dataset.sbxk = mark;
       if (k.closest('[id^="sbx"]')) return;
@@ -2783,6 +2794,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.129.1", d: "Dec 7", items: ["🖼 Fixed: on another club's page, the <b>Your club vs Scouting</b> box showed your logo on their side too. Each side shows its own club's logo again (or their team colors if they have none)."] },
     { v: "1.129.0", d: "Dec 7", items: ["🌙 <b>2005 Night</b>: the 2005 look with the lights down. Deep navy pages, the same red stripe, lavender menu bar and red-striped tables, easy on the eyes after dark. Click <b>🌙 Night</b> at the top of any team page (☀️ Day turns it back), or pick 🌙 2005 Night in ⚙ → 🎨 Site colors."] },
     { v: "1.128.3", d: "Dec 7", items: ["📼 2005 Classic on the iPad's team bar too: the club, Train and Play buttons and the ☰ menu wear the 2005 colors."], mob: ["📼 <b>2005 Classic comes to phones.</b> SmallBall's 2005 look is now the phone look too: white pages with the red stripe, lavender team bar, red-striped stat tables, and a navy ☰ Menu with lavender buttons. The layout stays the same. Want your old colors? Tap 📼 Today's look at the top of a team page, or pick any look in ⚙ → 🎨 Site colors."] },
     { v: "1.128.2", d: "Dec 7", mob: [], items: ["📼 2005 Classic touch-ups: the PLAYING AS card's last-10 record and the ? help buttons in section bars are readable again."] },
