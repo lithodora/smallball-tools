@@ -254,6 +254,11 @@
   .rql li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
   .rql li:first-child { border-top: 0; } .rql li.my { background: #1b2a1b; border-radius: 8px; padding: 7px 6px; }
   .rql .nm { flex: 1 1 auto; min-width: 0; } .rql .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .rql .nm small { display: block; font-size: 13px; color: var(--mut); }
+  .fan .row + .row { margin-top: 6px; } .fan input { flex: 1 1 160px; min-width: 0; }
+  .fanchips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; } .fanchips button { min-height: 34px; padding: 4px 10px; border-radius: 17px; font-size: 14px; }
+  .ser { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; } .ser.done { opacity: .75; } .ser.mine { border-color: #e2b340; }
+  .ser .sr { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; } .ser .sr b { overflow-wrap: anywhere; } .ser .sr span { font-size: 22px; font-weight: 700; }
+  .ser small, .chin small, .chin > b { display: block; } .ser small, .chin small { color: var(--mut); font-size: 13px; } .chin { background: #2a2410; border: 1px solid #e2b340; border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
   .rql button { flex: none; min-width: 74px; padding: 6px 8px; line-height: 1.1; } .rql button small { display: block; font-size: 11px; color: var(--mut); }
   .upq { margin: 4px 0 0; padding-left: 1.4em; } .upq li { padding: 3px 0; } .upq small { color: var(--mut); }
   .lb { list-style: none; margin: 0; padding: 0; } .lb li.me { background: #1d3358; border-radius: 8px; padding-left: 6px; }
@@ -699,7 +704,57 @@
       <p class="hint">Want a game on SBSN? Type its game number (or paste its SmallBall link) and tap Request. Subscribers and VIPs go ahead in the line.</p>
       <div class="row"><input id="gidx" autocomplete="off" maxlength="160" placeholder="Game number or link" aria-label="Game number or link" value="${esc(REQ.id)}"><button id="reqgo" data-act="req" ${gidOf(REQ.id) ? "" : "disabled"}>Request</button></div>
       <div class="row"><input id="clubx" autocomplete="off" maxlength="40" placeholder="Your club name: puts your games first" aria-label="Your club name" value="${esc(clubOf())}"></div>
-      <div id="reqlist">${reqList()}</div></section>`;
+      <div id="reqlist">${reqList()}</div>
+      <p class="note">Want your club's games on SBSN without asking each time? <button class="lnk" data-go="play">📺 Put your club on the watch list</button></p></section>`;
+  // ---------- ⚔️ Play: put your club on SBSN's watch list (!myclub), challenge another viewer to a series (!challenge @name 3) ----------
+  // On Air keeps the list and the series and sends them in the live feed (LIVE.s.fans); scores count only games that have aired.
+  const FANF = { club: "", opp: "", n: 3, stake: "" };
+  const fanClubId = (v) => { const t = String(v || ""), m = t.match(/(?:teams?|club)[\/=](\d{3,9})/i) || t.match(/^\s*#?(\d{3,9})\s*$/); return m ? m[1] : ""; };
+  const fansOf = () => (liveOn() && LIVE.s.fans) || null;
+  function fanMineHtml() {
+    const F = fansOf(), me = meLogin();
+    if (!F) return `<p class="note">While SBSN is on the air, your clubs and the watch list show here.</p>`;
+    const mine = F.clubs.filter((c) => me && c.by === me), rest = F.clubs.filter((c) => !(me && c.by === me));
+    const li = (c, my) => `<li class="${my ? "my" : ""}"><span class="nm"><b>${esc(c.n)}</b><small>#${Number(c.id)} · ${my ? "Yours" : "Added by " + esc(c.bn)}</small></span>${my ? `<button data-c="!unwatch ${Number(c.id)}">✕<small>Remove</small></button>` : ""}</li>`;
+    return (mine.length ? `<ul class="rql">${mine.map((c) => li(c, true)).join("")}</ul>` : me ? `<p class="note">None of your clubs are on the list yet.</p>` : `<p class="note">Sign in with Twitch (❓ tab) so this page knows which clubs are yours.</p>`)
+      + (rest.length ? `<details><summary>On the watch list: ${F.clubs.length} ${F.clubs.length === 1 ? "club" : "clubs"}</summary><ul class="rql">${rest.map((c) => li(c, false)).join("")}</ul></details>` : "");
+  }
+  function fanChHtml() {
+    const F = fansOf(), me = meLogin(); if (!F) return "";
+    const inc = F.ch.filter((x) => me && x.t === me), out = F.ch.filter((x) => me && x.f === me);
+    return inc.map((x) => `<div class="chin"><b>⚔️ ${esc(x.fn)} challenges you: best of ${Number(x.n)}</b><small>${x.stake ? `💰 ${Number(x.stake * 2).toLocaleString()} Dinger pot: you each put up ${Number(x.stake).toLocaleString()} when you accept · ` : ""}With ${esc(x.fc)} · ${Math.ceil(x.left / 60)} min to answer</small><div class="row" style="margin-top:6px"><button class="hot" data-c="!accept @${esc(x.f)}">✅ Accept</button><button data-c="!decline">Pass</button></div></div>`).join("")
+      + out.map((x) => `<p class="note">⏳ Waiting for ${esc(x.tn)} to accept your best of ${Number(x.n)} (${Math.ceil(x.left / 60)} min left).</p>`).join("");
+  }
+  function fanSerHtml() {
+    const F = fansOf(), me = meLogin(); if (!F || !F.sr.length) return F ? `<p class="note">No series going right now. Be the first!</p>` : "";
+    return F.sr.map((s) => { const my = me && (s.a.u === me || s.b.u === me), need = Math.floor(s.n / 2) + 1, up = s.played - s.aired;
+      return `<div class="ser${s.done ? " done" : ""}${my ? " mine" : ""}"><div class="sr"><b>${s.done && s.win === "a" ? "🏆 " : ""}${esc(s.a.n)}<small>${esc(s.a.c)}</small></b><span>${Number(s.a.w)}</span></div>
+        <div class="sr"><b>${s.done && s.win === "b" ? "🏆 " : ""}${esc(s.b.n)}<small>${esc(s.b.c)}</small></b><span>${Number(s.b.w)}</span></div>
+        <small>Best of ${Number(s.n)} · first to ${need}${s.pot ? ` · 💰 ${Number(s.pot).toLocaleString()} Dinger pot` : ""}${s.done ? (s.win ? " · Final" : " · Called off") : up > 0 ? ` · ${up} played, coming up on SBSN` : " · Next game: play it in SmallBall"}</small>
+        ${my && !s.done ? `<div class="row" style="margin-top:6px"><button data-c="!series">📺 Score on stream</button><button data-c="!forfeit" data-sure="1">🏳 Forfeit</button></div>` : ""}</div>`; }).join("");
+  }
+  function fanOppChips() {
+    const me = meLogin(), F = fansOf(), seen = new Set(), out = [];
+    const add = (n) => { const k = String(n || "").toLowerCase(); if (!k || k === me || seen.has(k) || !/^\w+$/.test(n)) return; seen.add(k); out.push(n); };
+    if (F) F.clubs.forEach((c) => add(c.bn)); ((LIVE.s && LIVE.s.here && LIVE.s.here.list) || []).forEach((x) => add(x.n));
+    return out.slice(0, 12).map((n) => `<button data-fopp="${esc(n)}">@${esc(n)}</button>`).join("");
+  }
+  function fanPaint() { for (const [id, f] of [["fanmine", fanMineHtml], ["fanch", fanChHtml], ["fanser", fanSerHtml], ["fanchips", fanOppChips]]) { const el = $(id); if (el) el.innerHTML = f(); } }
+  const playHtml = () => `<section class="req fan"><h2>📺 Your club on SBSN</h2>
+      <p class="hint">SBSN runs around the clock. Put your SmallBall club on the watch list and your new games join the line-up between the big ones. Your club's number is in its page link: play.smallball.com/teams/<b>12345</b>. Two clubs each.</p>
+      <div class="row"><input id="fclub" autocomplete="off" maxlength="160" placeholder="Club number or link" aria-label="Club number or link" value="${esc(FANF.club)}"><button id="fanaddb" data-act="fanadd" ${fanClubId(FANF.club) ? "" : "disabled"}>📺 Add</button></div>
+      <div id="fanmine">${fanMineHtml()}</div></section>
+    <section class="fan"><h2>⚔️ Head-to-head</h2>
+      <p class="hint">Challenge another viewer to a best of 1, 3 or 5. Once they accept, play each other in SmallBall (either club's page → Exhibition or Official Game). Every game between your two clubs airs on SBSN with the series score.</p>
+      <div id="fanch">${fanChHtml()}</div>
+      <div class="row"><input id="fopp" autocomplete="off" maxlength="26" placeholder="Their Twitch name" aria-label="Their Twitch name" value="${esc(FANF.opp)}"></div>
+      <div class="fanchips" id="fanchips">${fanOppChips()}</div>
+      <div class="ftabs" style="margin-top:8px">${[1, 3, 5].map((n) => `<button class="${FANF.n === n ? "on" : ""}" data-fn="${n}">${n === 1 ? "1 game" : "Best of " + n}</button>`).join("")}</div>
+      <div class="row" style="margin-top:6px"><input id="fstake" inputmode="numeric" autocomplete="off" maxlength="7" placeholder="Dingers each (optional): winner takes the pot" aria-label="Dingers each, winner takes the pot" value="${esc(FANF.stake)}"></div>
+      <button class="hot" id="fanchb" data-act="fanch" ${FANF.opp.trim() ? "" : "disabled"} style="width:100%">⚔️ Challenge</button>
+      <p class="note">💰 Put Dingers on it: you both put up the same amount when they accept, and the series winner takes the pot. Called off or no games in 2 days: both get theirs back.</p>
+      <p class="note">In chat: <b>!myclub 12345</b> · <b>!challenge @name 3 50</b> (best of 3, 50 Dingers each) · <b>!accept</b> · <b>!series</b> · <b>!forfeit</b></p></section>
+    <section><h2>🏆 Series</h2><div id="fanser">${fanSerHtml()}</div></section>`;
   function gameHtml() {
     if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>${reqHtml()}`;
     const S = LIVE.s, g = S.game;
@@ -732,6 +787,7 @@
     }
     else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); const l = $("lbbet"); if (l) l.innerHTML = topHtml(); }
     else if (TAB === "pro") { const c = $("prolist"); if (c) c.innerHTML = proList(); }
+    else if (TAB === "play") fanPaint();
     else if (TAB === "tour") { tbPaint(); load("tour", false); }
   }
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
@@ -1074,7 +1130,7 @@
         <section><h2>🗣 On screen</h2>${txtBox}${mkeys([["!say …", "Booth pop-up", { hot: 1 }], ["!speak …", "Read it aloud"], ["!hush", "Stop the reading"], ["!title …", "Show title"], ["!ticker …", "Extra ticker line"], ["!ticker", "Clear the ticker line"]])}</section>
         <section><h2>💬 Chat box and cut-aways</h2>${mkeys([["!chat twitch", "Twitch chat only"], ["!chat sb", "SmallBall chat only"], ["!chat both", "Take turns"], ["!cut off", "No cut-aways"], ["!cut title", "Hill title shots only"], ["!cut all", "Any Hill or tourney game"], ["!skin show 1", "Stadium skins on"], ["!skin show 0", "Stadium skins off"]])}</section>
         <section><h2>🔦 Center Stage</h2>${mkeys([["!stage lights", "Just the game, under the lights", { hot: 1 }], ["!stage golf", "Just the game, on a golf course"], ["!stage panels", "With the score + bets"], ["!stage bare", "Just the game"], ["!stage off", "Back to the full show"]])}<p class="note">For finals and special games: the wings, ticker, bet boxes and pop-ups step aside. Intros and cards still play over it; betting keeps working in chat.</p></section>`
-      : MSUB === "games" ? `${mPickHtml()}<section><h2>🎟 Any game</h2>${gidBox}${mkeys([["!gamenow #", "Cut to it now", { hot: 1 }], ["!nextgame #", "First in line"], ["!game #", "Add to the line-up"], ["!remove #", "Take it off"], ["!clear", "Clear viewer requests", { sure: 1 }]])}</section>${LIVE.s && LIVE.s.req && LIVE.s.req.q && LIVE.s.req.q.length ? `<section><h2>Up next</h2><ol class="upq">${LIVE.s.req.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol></section>` : ""}`
+      : MSUB === "games" ? `${mPickHtml()}<section><h2>🎟 Any game</h2>${gidBox}${mkeys([["!gamenow #", "Cut to it now", { hot: 1 }], ["!nextgame #", "First in line"], ["!game #", "Add to the line-up"], ["!remove #", "Take it off"], ["!unwatch #", "Take a viewer club off the watch list", { sure: 1 }], ["!clear", "Clear viewer requests", { sure: 1 }]])}</section>${LIVE.s && LIVE.s.req && LIVE.s.req.q && LIVE.s.req.q.length ? `<section><h2>Up next</h2><ol class="upq">${LIVE.s.req.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol></section>` : ""}`
       : MSUB === "hill" ? mHillHtml()
       : MSUB === "tour" ? mTourHtml(false)
       : MSUB === "scr" ? `<p class="note">⛳ The Scramble intro is on 📺 Show; its bets (inning lines, who wins each game, who wins it all) on 🎰 Dingers. Only on the Producer Desk: ⚡ Fill the wall, 🪟 and 📋.</p>${mTourHtml(true)}`
@@ -1088,7 +1144,7 @@
     const fast = `<div class="quick"><button class="hot" data-mc="!dl rain">🌧 Hot dog shower<small>Make it rain now (free)</small></button><button data-mc="!dl pot">💰 Hot dog pot<small>Show it on the stream</small></button></div>`;   // 🌧 one tap from every Mod page
     return fast + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
   }
-  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["pro", "⭐ Pro"], ["help", "❓"]];
+  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["play", "⚔️ Play"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["pro", "⭐ Pro"], ["help", "❓"]];
   // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
   const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
   const tabs = () => isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
@@ -1096,7 +1152,7 @@
   function paint() {
     if (TAB === "mod" && !isMod()) TAB = "bet";
     $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : helpHtml();
+    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : TAB === "play" ? playHtml() : helpHtml();
     $("strip").innerHTML = stripHtml() + folHtml();
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
@@ -1176,6 +1232,9 @@
       const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0, d = Number(b.dataset.step), st = cur + d < 10 || (cur <= 10 && d < 0) ? 1 : 5;
       SLIP.amt = String(Math.max(1, Math.min(999999, (d > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st)))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (b.dataset.lbm) { LS.set(K.lbm, b.dataset.lbm); document.querySelectorAll("#lbbet, #lbgame").forEach((x) => (x.innerHTML = topHtml())); if (TAB === "game") livePaint(); return; }
+    if (b.dataset.fn) { FANF.n = Number(b.dataset.fn) || 3; b.parentNode.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b)); return; }
+    if (b.dataset.fopp) { FANF.opp = b.dataset.fopp; const i = $("fopp"); if (i) i.value = FANF.opp; const g = $("fanchb"); if (g) g.disabled = false; return; }
+    if (b.dataset.c && b.dataset.sure && !b.classList.contains("armed")) { b.classList.add("armed"); const t0 = b.textContent; b.textContent = "Tap again to confirm"; setTimeout(() => { b.classList.remove("armed"); b.textContent = t0; }, 3000); return; }
     if (b.dataset.c) { send(b.dataset.c); return; }
     if (b.id === "go") { const c = slipCmd(); if (!c) return; b.disabled = true; send(c).then((ok) => { if (ok && live()) toast("✅ Bet sent: #" + SLIP.pick + " · " + SLIP.amt + ". Watch the Dinger box!"); slipPaint(); }); return; }
     const a = b.dataset.act;
@@ -1218,6 +1277,8 @@
       b.classList.remove("armed"); send(c); return;
     }
     if (a === "req") { const id = gidOf(REQ.id); if (!id) { toast("Type a game number", true); return; } send("!game " + id).then((ok) => { if (ok) { REQ.id = ""; const i = $("gidx"); if (i) i.value = ""; const g = $("reqgo"); if (g) g.disabled = true; } }); return; }
+    if (a === "fanadd") { const id = fanClubId(FANF.club); if (!id) { toast("Type your club number", true); return; } send("!myclub " + id).then((ok) => { if (ok) { FANF.club = ""; const i = $("fclub"); if (i) i.value = ""; const g = $("fanaddb"); if (g) g.disabled = true; } }); return; }
+    if (a === "fanch") { const o = FANF.opp.replace(/^@/, "").trim(); if (!/^\w{2,25}$/.test(o)) { toast("Type their Twitch name", true); return; } const st = Number(String(FANF.stake).replace(/\D/g, "")) || 0; send(`!challenge @${o} ${FANF.n}${st ? " " + st : ""}`).then((ok) => { if (ok) { FANF.opp = ""; FANF.stake = ""; const k = $("fstake"); if (k) k.value = ""; const i = $("fopp"); if (i) i.value = ""; const g = $("fanchb"); if (g) g.disabled = true; } }); return; }
     if (a === "goreq") { go("game"); const r = $("req"); if (r) r.scrollIntoView({ block: "start" }); const i = $("gidx"); if (i) i.focus({ preventScroll: true }); return; }
     if (a === "hill") { const v = ($("hill").value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type your club or owner name", true); return; } LS.set(K.hill, v); send("!hill " + v); return; }
   }
@@ -1228,6 +1289,9 @@
     if (t.id === "amtr") { SLIP.amt = String(AMT_STEPS[Number(t.value)] || 1); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (t.id === "mgid") { LS.set(K.mgid, t.value); return; }
     if (t.id === "mtxt") { LS.set(K.mtxt, t.value); return; }
+    if (t.id === "fclub") { FANF.club = t.value; const g = $("fanaddb"); if (g) g.disabled = !fanClubId(FANF.club); return; }
+    if (t.id === "fstake") { t.value = t.value.replace(/\D/g, ""); FANF.stake = t.value; return; }
+    if (t.id === "fopp") { FANF.opp = t.value; const g = $("fanchb"); if (g) g.disabled = !t.value.trim(); return; }
     if (t.id === "gidx") { REQ.id = t.value; const g = $("reqgo"); if (g) g.disabled = !gidOf(REQ.id); return; }
     if (t.id === "clubx") { LS.set(K.club, t.value.replace(/\s+/g, " ").trim()); const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); return; }
     if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
@@ -1249,6 +1313,8 @@
     if (e.key === "Escape") atClose();
     if (e.key === "Escape" && !$("tour").hidden) tourEnd();
     if (e.key === "Enter" && e.target.id === "gidx" && gidOf(REQ.id)) $("reqgo").click();
+    if (e.key === "Enter" && e.target.id === "fclub" && fanClubId(FANF.club)) $("fanaddb").click();
+    if (e.key === "Enter" && e.target.id === "fopp" && FANF.opp.trim()) $("fanchb").click();
     if (e.key === "Enter" && (e.target.id === "pickx" || e.target.id === "amtx") && slipCmd()) $("go").click();
   }
   // Listeners sit on the panel itself, so they keep working when it moves into the pop-out window.
