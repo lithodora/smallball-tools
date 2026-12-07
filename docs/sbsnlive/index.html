@@ -68,7 +68,13 @@
   /* 📱 phone, upright: drag the bar under the video to trade video size for panel room */
   #vidh { display: none; }
   /* ⛶ phones: "just the video" hides the companion and lets the stream fill the screen; one tap brings it back */
-  #vobtn, .vback, #navbtn { display: none; }
+  #vobtn, .vback, #navbtn, #fzbtn { display: none; }
+  @media (max-width: 899px) { body:not(.nostream):not(.mini) #fzbtn { display: inline-flex; align-items: center; padding: 0 7px; } }
+  body.fieldzoom #fzbtn { color: var(--amber); }
+  /* ⚾ field zoom: crop the stream to the SmallBall field in the middle of On Air's layout (the feed can send its own box) */
+  body.fieldzoom .stage .vid { overflow: hidden; aspect-ratio: var(--fz-ar, 1.58); max-height: none !important; width: min(100vw, 100dvh * var(--fz-ar, 1.58)) !important; margin: 0 auto; }
+  body.fieldzoom #vidh { display: none !important; }
+  body.fieldzoom .stage iframe { inset: auto; left: var(--fz-l, -45.4%); top: var(--fz-t, -11.9%); width: var(--fz-w, 190.5%); height: var(--fz-h, 169.2%); }
   /* 📱 phones: more room for chat. No score strip (the Game tab has it), one compact row of tabs that scrolls sideways, ☰ hides the tabs */
   @media (max-width: 899px) {
     #strip { display: none; }
@@ -336,7 +342,7 @@
   <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"><i></i></div>
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
-      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="navmin" id="navbtn" title="Hide or show the tab buttons" aria-label="Hide or show the tab buttons">☰</button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="navmin" id="navbtn" title="Hide or show the tab buttons" aria-label="Hide or show the tab buttons">☰</button><button class="ib" data-act="fieldzoom" id="fzbtn" title="Zoom in on the SmallBall field" aria-label="Zoom in on the SmallBall field" aria-pressed="false">⚾</button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
@@ -355,7 +361,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -571,7 +577,7 @@
       const r = await fetch(RELAY + "?t=" + Math.floor(Date.now() / 2000), { cache: "no-store", credentials: "omit" });
       if (!r.ok) throw 0; const j = await r.json(); LIVE.fails = 0;
       const was = JSON.stringify(LIVE.s); LIVE.s = j && typeof j === "object" ? j : null; LIVE.at = Date.now();
-      if (JSON.stringify(LIVE.s) !== was) livePaint(); chatSeed();
+      if (JSON.stringify(LIVE.s) !== was) { livePaint(); fzApply(); } chatSeed();
     } catch (_) { LIVE.fails++; }
     const wait = document.hidden ? 30000 : LIVE.fails ? Math.min(120000, 10000 * LIVE.fails) : liveOn() ? 3000 : 15000;
     LIVE.t = setTimeout(liveLoad, wait);
@@ -1023,6 +1029,16 @@
   dragOn(VIDH, (e) => { const top = VID.getBoundingClientRect().top; VH = Math.min(70, Math.max(15, Math.round((e.clientY - top) * 100 / innerHeight))); vhApply(); }, () => LS.set(K.vh, String(VH)));
   VIDH.addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); VH = Math.min(70, Math.max(15, (VH || Math.round(VID.getBoundingClientRect().height * 100 / innerHeight)) + (e.key === "ArrowDown" ? 5 : -5))); vhApply(); LS.set(K.vh, String(VH)); });
   VIDH.addEventListener("dblclick", () => { VH = 0; LS.set(K.vh, ""); vhApply(); });
+  // ⚾ the field's box in the stream, as fractions of the frame (x, y, w, h). On Air may send its own as LIVE.s.field.
+  const FZ_DEF = { x: 0.243, y: 0.072, w: 0.516, h: 0.587 };
+  function fzApply() {
+    const f = liveOn() && LIVE.s.field && [LIVE.s.field.x, LIVE.s.field.y, LIVE.s.field.w, LIVE.s.field.h].every((n) => typeof n === "number" && n >= 0 && n <= 1) && LIVE.s.field.w > 0.1 && LIVE.s.field.h > 0.1 ? LIVE.s.field : FZ_DEF;
+    const st = document.body.style;
+    st.setProperty("--fz-ar", String((f.w * 16) / (f.h * 9))); st.setProperty("--fz-w", 100 / f.w + "%"); st.setProperty("--fz-h", 100 / f.h + "%");
+    st.setProperty("--fz-l", -(f.x / f.w) * 100 + "%"); st.setProperty("--fz-t", -(f.y / f.h) * 100 + "%");
+  }
+  if (LS.get(K.fz, "") === "1" && matchMedia("(max-width: 899px)").matches) { document.body.classList.add("fieldzoom"); const fb = document.getElementById("fzbtn"); if (fb) fb.setAttribute("aria-pressed", "true"); }
+  fzApply();
   vhApply(); addEventListener("resize", vhApply); if (LS.get(K.navmin, "") === "1") document.body.classList.add("navmin");
   const SIDE = document.getElementById("side");
   function sideApply(w) { if (!matchMedia("(min-width: 900px)").matches || !w) { SIDE.style.flexBasis = ""; return; } SIDE.style.flexBasis = Math.min(Math.max(300, w), Math.max(300, Math.min(900, innerWidth * 0.7))) + "px"; }
@@ -1074,6 +1090,7 @@
     if (a === "tskip" || a === "tdone") { tourEnd(); return; }
     if (a === "pop" || a === "popback") { popOut(); return; }
     if (a === "navmin") { const on = document.body.classList.toggle("navmin"); LS.set(K.navmin, on ? "1" : ""); return; }
+    if (a === "fieldzoom") { const on = document.body.classList.toggle("fieldzoom"); LS.set(K.fz, on ? "1" : ""); b.setAttribute("aria-pressed", on); fzApply(); return; }
     if (a === "vidonly") { document.body.classList.toggle("vidonly"); return; }
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }

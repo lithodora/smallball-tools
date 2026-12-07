@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⚾ **SBSN Companion on phones: field zoom.** A ⚾ button crops the stream to just the SmallBall field so the game is bigger on a phone; tap again for the full broadcast. Works with ⛶ just-the-video too.
+
 - 📱 **SBSN Companion on phones: more chat.** The score strip is gone on phones (it's on the Game tab), the tabs fit on one swipeable row, ☰ hides them completely, and dark Twitch name colors are brightened so they're readable.
 
 - ⛶ **SBSN Companion on phones: just the video.** A ⛶ button in the top bar hides chat and bets so the stream fills the screen; 💬 Chat & bets brings them back.
