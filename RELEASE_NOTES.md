@@ -7,13 +7,14 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.133.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.21 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.77 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛳ Bracket page: club IDs are bigger and each club sits on its own line, and every Scramble game not played yet has a big ▶ Play button that opens SmallBall ready for the club that tees off. Games already going have a 📺 Watch button.
 - 🏆 **Join tournaments from Twitch chat.** Type `!join 12345` (your club ID) in SBSN chat to sign up, or `!leave` to drop out; add a word from the name when more than one is open (`!join 12345 scramble`). The SBSN Companion's Tourneys tab has a 🏆 Join from chat button.
 
 ## December 7, 2026 (Companion) · Club Kit 1.133.0
