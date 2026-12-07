@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.131.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.131.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.131.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.131.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.131.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.131.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - 🎬 **SBSN Live Companion: Up next** (website only). The ⚔️ Play tab and the Game tab show SBSN's line-up in order, with 🙋 on viewer games (they now go first, with a tournament, Hill or ProLeague game after every 3). Mods get ⬆ First, ▶ Now and ✕ Remove on each game in Mod → Games. Needs private On Air 1.69.5.501.
 - 📺 **SBSN Live Companion: ⚔️ Play tab** (website only). Put your SmallBall club on the 24/7 SBSN watch list so its new games air, and challenge another viewer to a 1, 3 or 5 game series, with an optional Dinger pot (winner takes it). Series scores count only games that have aired. Needs the private On Air update.
+
+## December 7, 2026 (evening) · Club Kit 1.131.1
+
+- 🏅 **Peak badges touch-up:** on the computer they now sit under the Training plan / Training log / Play a game buttons. The best-ever 9 or 10 stays still in chunky retro type while its star spins, so it's easy to read, and the ProLeague logos are bigger with the white corners trimmed.
 
 ## December 7, 2026 (SBSN) · Club Kit 1.131.0
 
