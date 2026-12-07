@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🧢 **Easier to spot: Change club on the Games page** (Club Kit 1.128.1): the PLAYING AS card now has a blue ⇄ Change club ▼ button on its right, a blue edge and a bigger ▼ after the club's name.
 
 ## December 7, 2026 (late morning) · Club Kit 1.128.0
 
