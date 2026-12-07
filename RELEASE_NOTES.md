@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.128.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.128.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.128.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.129.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.129.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.129.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 7, 2026 (afternoon) · Club Kit 1.129.0
+
+- 🌙 **2005 Night**: the 2005 look with the lights down. Deep navy pages with the same red stripe, lavender menu bar, red-striped stat tables and beveled buttons. Tap **🌙 Night** at the top of any team page (**☀️ Day** turns the lights back on), or pick **🌙 2005 Night** in ⚙ → 🎨 Site colors. Computer, iPad and phone.
 
 ## December 7, 2026 (afternoon) · Club Kit 1.128.3
 
