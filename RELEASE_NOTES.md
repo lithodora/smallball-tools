@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.126.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.126.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.126.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.127.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.127.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.127.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -14,8 +14,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🧢 **Switch clubs from the Games page** (Club Kit 1.127.0): SmallBall's PLAYING AS card now has a ⇄ Switch club tag and a ▼ after the club's name. Click it and your clubs drop down; pick one and SmallBall switches who you play as, the same as the club chips at the top. Works on computer, phone and iPad.
 - Nothing yet.
+
+## December 7, 2026 (afternoon) · Club Kit 1.127.0
+
+- 🧢 **Switch clubs from the Games page**: SmallBall's PLAYING AS card now has a ⇄ Switch club tag and a ▼ after the club's name. Click it and your clubs drop down; pick one and SmallBall switches who you play as, the same as the club chips at the top. Works on computer, phone and iPad.
 
 ## December 7, 2026 · Club Kit 1.126.0
 
