@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.130.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.130.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.130.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.131.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.131.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.131.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 7, 2026 (SBSN) · Club Kit 1.131.0
+
+- 📺 **SBSN live, impossible to miss.** When the SmallBall Sports Network goes live on Twitch, a big purple **LIVE** pop-up drops in at the top of the page with the show's name and a **▶ Watch on Twitch** button (**Not now** closes it). A pulsing red **🔴 SBSN LIVE** chip sits at the bottom beside Chat and Tournaments for as long as the show is on, and the SBSN link in the top menu glows. The pop-up comes once a show (at most once every 12 hours) and never in the trainer or game player. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live.
 
 ## December 7, 2026 (evening) · Club Kit 1.130.0
 

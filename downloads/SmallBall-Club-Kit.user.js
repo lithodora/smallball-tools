@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.130.0
+// @version      1.131.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.130.0";   // filled in by the build
+  const KIT_VERSION = "1.131.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2803,6 +2803,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.131.0", d: "Dec 7", items: ["📺 <b>SBSN live, impossible to miss:</b> when the SmallBall Sports Network goes live on Twitch, a big purple <b>LIVE</b> pop-up drops in at the top of the page with the show's name and a <b>▶ Watch on Twitch</b> button (Not now closes it). A pulsing red <b>🔴 SBSN LIVE</b> chip sits beside Chat and Tournaments at the bottom for as long as the show is on, and the menu link glows. The pop-up comes once a show (at most once every 12 hours); never in the trainer or game player. Switch: ⚙ → 📻 Extras → 📺 SBSN live."], mob: ["📺 <b>SBSN live, impossible to miss:</b> when the SmallBall Sports Network goes live on Twitch, a big purple <b>LIVE</b> pop-up drops in at the top with <b>▶ Watch on Twitch</b> (Not now closes it), and a pulsing red <b>LIVE</b> chip sits in the bottom row for as long as the show is on. Once a show, never in the trainer. Switch: ⚙ → 📻 Extras → 📺 SBSN live."] },
     { v: "1.130.0", d: "Dec 7", items: ["🏅 <b>Peak badges are back, like 2005:</b> under a club's name on its team page, a spinning <b>9★ or 10★</b> for the best star rating the club has ever reached, and the ProLeague logo of the <b>highest ProLeague</b> it has reached, each with a label. SmallBall keeps the top league itself; SmallBall.Club keeps each club's best stars since Season 484. Switch: 🏅 Peak badges in ⚙ → Club pages."] },
     { v: "1.129.1", d: "Dec 7", items: ["🖼 Fixed: on another club's page, the <b>Your club vs Scouting</b> box showed your logo on their side too. Each side shows its own club's logo again (or their team colors if they have none)."] },
     { v: "1.129.0", d: "Dec 7", items: ["🌙 <b>2005 Night</b>: the 2005 look with the lights down. Deep navy pages, the same red stripe, lavender menu bar and red-striped tables, easy on the eyes after dark. Click <b>🌙 Night</b> at the top of any team page (☀️ Day turns it back), or pick 🌙 2005 Night in ⚙ → 🎨 Site colors."] },
@@ -9841,7 +9842,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Only ever links to the SBSN Twitch channel below; the bot only sends a show title.
   const SBSN_PAGE = "https://slipnsliders.github.io/smallball-tools/live/", SBSN_SEEN = "sbx-sbsn-seen", SBSN_TW = "https://www.twitch.tv/SmallBallSportsNetwork";
   const SBSN_BOT = "https://smallball-bot.bamafan425.workers.dev/live";
-  const SBSN = { d: null, b: null, at: 0, busy: false };
+  const SBSN = { d: null, b: null, at: 0, busy: false, live: false };
   function sbsnState() {
     const b = SBSN.b && typeof SBSN.b === "object" ? SBSN.b : null, d0 = SBSN.d && typeof SBSN.d === "object" ? SBSN.d : null;
     if (b && b.live === true) return { live: true, d: Object.assign({ twitch: SBSN_TW }, d0 || {}, b.title ? { title: b.title } : {}), s: 0, key: "desk:" + b.id };
@@ -9868,14 +9869,56 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (a.dataset.sig !== sig) {
       a.dataset.sig = sig; a.textContent = txt; a.href = href;
       a.title = st.live ? "SBSN is live on Twitch" + (name ? ": " + name : "") + ". Click to watch (added by the Club Kit)" : "The SmallBall Sports Network goes live at this time" + (name ? ": " + name : "") + ". Click for the countdown (added by the Club Kit)";
-      a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none" : "white-space:nowrap;opacity:.6";
+      a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none;animation:sbxSbsnGlow 1.6s ease-in-out infinite" : "white-space:nowrap;opacity:.6";
     }
+    sbsnCss();
+    const was = SBSN.live; SBSN.live = !!st.live;
+    if (was !== SBSN.live) { try { if (on("live")) mountLive(); } catch (_) {} }
     if (st.live) {
-      // One pop-up per show: a new show key, and none in the 3 hours after the last one (so the desk's button and the
-      // show file can't both pop up for the same night).
+      // One pop-up per show: a new show key, and none in the 12 hours after the last one (so the desk's button and the
+      // show file can't both pop up for the same night, and a show that runs all day only pops up once a day).
+      // Never on /training (the trainer and the game player, where On Air itself runs): the chip waits for the next page.
+      if (location.pathname.indexOf("/training") === 0) return;
       const key = st.key || String(st.d.start || "live"); let seen = "", seenAt = 0; try { seen = localStorage.getItem(SBSN_SEEN) || ""; seenAt = +localStorage.getItem(SBSN_SEEN + "-at") || 0; } catch (_) {}
-      if (seen !== key && Date.now() - seenAt > 3 * 3600e3) { try { localStorage.setItem(SBSN_SEEN, key); localStorage.setItem(SBSN_SEEN + "-at", String(Date.now())); } catch (_) {} toast({ ico: "📺", title: "SBSN is live" + (name ? ": " + name : ""), text: "The SmallBall Sports Network is on the air on Twitch. Click to watch.", url: tw, hot: true, ms: 45000 }); }
-    }
+      if (seen !== key && Date.now() - seenAt > 12 * 3600e3) { try { localStorage.setItem(SBSN_SEEN, key); localStorage.setItem(SBSN_SEEN + "-at", String(Date.now())); } catch (_) {} sbsnPop(tw, name); }
+    } else { const pop = document.getElementById("sbx-sbsn-pop"); if (pop) pop.remove(); }
+  }
+  // 📺 The live pop-up: a big Twitch-purple card at the top of the page with a pulsing LIVE badge, the show's title and
+  // ▶ Watch on Twitch. It stays until you press Watch or Not now (only once a show). Only a link; nothing plays here.
+  function sbsnCss() {
+    if (document.getElementById("sbx-sbsn-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-sbsn-css";
+    st.textContent = "@keyframes sbxSbsnGlow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}@keyframes sbxSbsnDot{0%,100%{opacity:1}50%{opacity:.25}}@keyframes sbxSbsnIn{from{transform:translate(-50%,-24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}" +
+      "#sbx-sbsn-pop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,0);z-index:2147483600;width:min(520px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 55%,#1e1038 100%);color:#fff;border-radius:18px;padding:16px 18px 16px 18px;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 2px #a78bfa,0 0 0 6px rgba(220,38,38,.55);font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;animation:sbxSbsnIn .35s ease-out;letter-spacing:normal;text-transform:none}" +
+      "#sbx-sbsn-pop *{font-family:inherit;letter-spacing:normal;text-transform:none;box-sizing:border-box}" +
+      "#sbx-sbsn-pop .sp-top{display:flex;align-items:center;gap:10px}#sbx-sbsn-pop .sp-live{flex:none;display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;font:900 13px/1 system-ui,sans-serif;letter-spacing:.08em;border-radius:6px;padding:6px 9px;animation:sbxSbsnGlow 1.6s ease-in-out infinite}" +
+      "#sbx-sbsn-pop .sp-live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite}#sbx-sbsn-pop .sp-net{font:900 20px/1.15 system-ui,sans-serif;color:#fff}" +
+      "#sbx-sbsn-pop .sp-x{all:unset;margin-left:auto;cursor:pointer;color:#ddd6fe;font-size:20px;line-height:1;padding:2px 6px}#sbx-sbsn-pop .sp-t{margin-top:8px;font-weight:800;font-size:16px;color:#fde68a}#sbx-sbsn-pop .sp-s{margin-top:4px;color:#ede9fe;font-size:14px}" +
+      "#sbx-sbsn-pop .sp-b{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}#sbx-sbsn-pop .sp-go{flex:1;min-width:170px;text-align:center;background:#facc15;color:#1b1300!important;text-decoration:none!important;font:900 16px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px}#sbx-sbsn-pop .sp-go:hover{filter:brightness(1.08)}" +
+      "#sbx-sbsn-pop .sp-no{all:unset;cursor:pointer;text-align:center;color:#ede9fe;font:700 14px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px;border:1px solid rgba(237,233,254,.45)}" +
+      "html.sbx-focus #sbx-sbsn-pop{display:none!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function sbsnPop(tw, name) {
+    sbsnCss(); let el = document.getElementById("sbx-sbsn-pop"); if (el) el.remove();
+    el = document.createElement("div"); el.id = "sbx-sbsn-pop"; el.setAttribute("role", "alert");
+    el.innerHTML = '<div class="sp-top"><span class="sp-live"><i></i>LIVE</span><span class="sp-net">📺 SBSN is on Twitch now</span><button type="button" class="sp-x" title="Close">✕</button></div>' +
+      (name ? '<div class="sp-t">' + esc(name) + "</div>" : "") +
+      '<div class="sp-s">The SmallBall Sports Network: live games, the booth on the call, the Hill and tournaments.</div>' +
+      '<div class="sp-b"><a class="sp-go" target="_blank" rel="noopener" href="' + esc(tw) + '">▶ Watch on Twitch</a><button type="button" class="sp-no">Not now</button></div>';
+    const shut = () => el.remove();
+    el.querySelector(".sp-go").addEventListener("click", () => setTimeout(shut, 50));
+    el.querySelectorAll(".sp-x,.sp-no").forEach((b) => b.addEventListener("click", shut));
+    document.body.appendChild(el);
+  }
+  // 🔴 While the show is live, a red LIVE chip sits at the front of the bottom chips (Hill · Farm · Tournaments),
+  // so it's there on every page and on phones too, even after the pop-up is closed.
+  function sbsnChip(pill, mob) {
+    if (!on("sbsn") || !SBSN.live) return "";
+    const st = sbsnState(); if (!st || !st.live) return "";
+    const tw = /^https:\/\/(www\.)?twitch\.tv\/\w+\/?$/.test(st.d.twitch || "") ? st.d.twitch : SBSN_TW;
+    sbsnCss();
+    return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live on Twitch. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
   // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
@@ -13078,7 +13121,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const news = (g) => !go[g] && by[g].length && seen[g] !== sig[g];
     const items = LIVE.items.filter((x) => go[cardGroup(x)]);
     const cmin = cardMin();
-    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-");
+    const key = JSON.stringify(items) + JSON.stringify(go) + su + mob + JSON.stringify(opn) + JSON.stringify(cmin) + ["hill", "farm", "tour"].map((g) => by[g].length + (news(g) ? "!" : "")).join("/") + "|cc" + (CC_ON() ? (CC.open ? "o" : CC.first ? "" : ccUnread()) : "-") + "|sb" + (on("sbsn") && SBSN.live ? 1 : 0);
     if (el && el.isConnected && el.dataset.key === key) return;
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-live";
@@ -13134,7 +13177,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     // 🏆 the tournament cards open with a way to Tournament Central's home page (every open and played tournament)
     const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 Tournament Central · all tournaments ▸</a>' : "";
     const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + ccChip(pill, badge, mob) + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + sbsnChip(pill, mob) + ccChip(pill, badge, mob) + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + tourChip + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
