@@ -299,6 +299,11 @@
     #sideh:hover i, #sideh.drag i, #sideh:focus-visible i { background: var(--amber); }
     #sideh:hover, #sideh.drag, #sideh:focus-visible { background: linear-gradient(90deg, transparent 6px, var(--amber) 6px, var(--amber) 10px, transparent 10px); } }
   #split[hidden] { display: none !important; }
+  .here { display: flex; gap: 5px; align-items: center; overflow-x: auto; white-space: nowrap; font-size: 12px; padding: 2px 0 6px; scrollbar-width: none; flex: 0 0 auto; }
+  .here > * { flex: 0 0 auto; } .here::-webkit-scrollbar { display: none; }
+  .here:empty { display: none; }
+  .here b { color: var(--amber); font-weight: 700; } .here span { padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.07); opacity: .8; }
+  .here span.c { background: rgba(255,183,3,.18); opacity: 1; } .here span.me { outline: 1px solid var(--amber); } .here i { font-style: normal; opacity: .65; }
   #split .chatlog { flex: 1 1 auto; overflow-y: auto; margin-bottom: 6px; font-size: 14px; }
   #split .say input { min-height: 40px; padding: 6px 10px; } #split .say button { min-height: 40px; }
   .bar .ib.on { background: var(--cream); color: var(--navy); }
@@ -350,7 +355,7 @@
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
-      <div id="split" hidden><div id="splith" role="separator" aria-orientation="horizontal" aria-label="Drag to make chat bigger or smaller" title="Drag to resize" tabindex="0"><i></i></div><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin2" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">Send</button></form></div>
+      <div id="split" hidden><div id="splith" role="separator" aria-orientation="horizontal" aria-label="Drag to make chat bigger or smaller" title="Drag to resize" tabindex="0"><i></i></div><div class="here" id="here2"></div><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin2" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">Send</button></form></div>
       <div id="toast" role="status" aria-live="polite"></div>
       <div id="tour" hidden></div>
     </div>
@@ -552,7 +557,13 @@
   }
   // Not signed in: a purple band on top of Bet and Chat, so new viewers see the one step that makes taps send.
   const signBand = (why) => live() || !TW.cid || TW.tok ? "" : `<div class="signband"><span class="tlogo" aria-hidden="true">🟣</span><span class="sbt"><b>Sign in with Twitch</b><small>${esc(why)} Takes 10 seconds.</small></span><button class="tw" data-act="in">Sign in</button></div>`;
-  const chatHtml = () => signBand("Chat with SBSN right from here.") + startBand() + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><ul class="chatlog" id="chlog">${chatRows()}</ul>
+  function hereHtml() {   // 👥 who's here: from On Air (signed-in viewers who joined or chatted) + a lurker count from the viewer count
+    const h = LIVE.s && liveOn() && LIVE.s.here; if (!h || !h.list) return "";
+    const me = (meLogin() || "").toLowerCase(), lurk = TWX.live ? Math.max(0, TWX.vc - h.n) : 0;
+    return `<b>👥 ${h.n} here</b>` + h.list.map((x) => `<span class="${x.c ? "c" : ""}${x.n.toLowerCase() === me ? " me" : ""}">${esc(x.n)}</span>`).join("") + (h.n > h.list.length ? `<i>+${h.n - h.list.length} more</i>` : "") + (lurk ? `<i>· +${lurk.toLocaleString()} lurking</i>` : "");
+  }
+  function herePaint() { const t = hereHtml(); ["here1", "here2"].forEach((i) => { const e = $(i); if (e && e.innerHTML !== t) e.innerHTML = t; }); }
+  const chatHtml = () => signBand("Chat with SBSN right from here.") + startBand() + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><div class="here" id="here1" title="Signed-in Twitch viewers in chat. Bright = chatted in the last 30 minutes. Viewers who aren't signed in only show up as a lurker count.">${hereHtml()}</div><ul class="chatlog" id="chlog">${chatRows()}</ul>
     <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
 
   // ---------- ❓ help + Twitch sign-in ----------
@@ -694,7 +705,7 @@
     return `<section><h2>🏆 Dinger leaders</h2>${tabs}<ul class="lb">${t.map((x, i) => `<li class="${meLogin() && String(x.n).toLowerCase() === meLogin() ? "me" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${mode === "today" ? "+" + Number(x.w || 0).toLocaleString() : Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul>${mode === "today" ? '<p class="note">Dingers won today, since midnight Eastern.</p>' : ""}</section>`;
   }
   function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
-    const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml();
+    const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml(); herePaint();
     if (TAB === "game") {
       const f = (PIPW ? PIPW.document : document).activeElement;
       if (f && (f.id === "gidx" || f.id === "clubx")) { const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); }   // typing: only the list
