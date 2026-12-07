@@ -2,18 +2,23 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.125.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.125.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.125.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.126.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.126.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.126.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.19 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.77 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 7, 2026 · Club Kit 1.126.0
+
+- 📼 **2005 look on team pages (computer and iPad).** A 📼 **2005 look** button sits at the top right of every club's page. Click it and the page dresses up in SmallBall's 2005 colors: white page, the lavender menu bar, the lavender ID bar, red-striped stat tables and plain Arial. Click 📼 **Today's look** to go back. Your choice is remembered, and it only applies on team pages. Only the look changes; nothing on SmallBall is touched. Don't want the button? ⚙ → 🏠 Club pages → 📼 2005 look.
 - 🕐 **Eastern time in the Hill and tournament messages** (HoldTheHill.gs 3.77, SmallBallTournament.gs 3.20): rest and rematch times, the season opening, the sportsbook header and tournament sign-up and deadline lines now say ET. Bracket and Scramble pages show Eastern with your own time (or the zone you picked) beside it. The Hill's daily reset, the Bell windows and the times entered in the sheets stay on Mountain.
 
 - 📱 SBSN Live Companion (website): the 🎛 Mod tab's 📺 Show page has a new 🌐 Cutaways group: Around the ProLeagues (every ProLeague's top 10 plus the 8, 9 and 10-star Star Lists), just the Star Lists, an ad break for the Club Kit and SmallBall.Club, and Auto cutaways on or off.

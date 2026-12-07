@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.125.0
+// @version      1.126.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.125.0";   // filled in by the build
+  const KIT_VERSION = "1.126.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -172,7 +172,7 @@ const SBX_TABLET = true;
     ["plscout", "🔭 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔭 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["nohit", "🚫 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "📼 2005 look: a 📼 button on team pages that dresses the page in SmallBall's 2005 colors (white page, lavender bars, red-striped stat tables). Click it again for today's look"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: a Clan HQ link in the top menu, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -2576,7 +2576,7 @@ const SBX_TABLET = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2748,6 +2748,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.126.0", d: "Dec 7", mob: [], items: ["📼 <b>2005 look on team pages</b>: a 📼 2005 look button at the top right of any club's page dresses it in SmallBall's 2005 colors (white page, lavender bars, red-striped stat tables). Click 📼 Today's look to go back; your choice is remembered. Only the look changes. Switch: 🏠 Club pages → 📼 2005 look."] },
     { v: "1.125.0", d: "Dec 6", mob: [], items: ["🏟 <b>Start from SmallBall's own parks</b>: in 🏟 Skins every park has 🛠 <b>Edit original</b> (opens the park's own picture in the Skin Builder, where you can add your pictures, a field logo, a plane banner, night lights and more) and ⬇ <b>Original</b> (downloads it at the exact size to paint on)."] },
     { v: "1.124.1", d: "Dec 6", items: ["🕐 <b>Pick your time zone</b>: ⚙ → Options → 🕐 Times. Eastern stays the default (with your own time beside it); choose Automatic for this device's clock, or Central, Mountain, Pacific and more."] },
     { v: "1.124.0", d: "Dec 6", items: ["🕐 <b>Eastern time first</b>: tournament, Hill, Bell, SBSN, box score and season-change times now read in Eastern, like <b>Sun 8:00 PM ET</b>, with your own time in brackets when you aren't on Eastern (like 6:00 PM MST). Your own training and chat times stay in your clock."] },
@@ -13601,6 +13602,71 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     }
     return { team: String(S.team), name: String(c.data.name || ""), at: S.at, spent, gains, left: Math.round(left), dry: dry.slice(0, 9) };
   }
+  // 📼 2005 look (switch "vintage"): a 📼 button on team pages that dresses the page in SmallBall's 2005 colors
+  // (white page, lavender bars, red-striped stat tables, Arial). Style only: nothing on SmallBall is changed.
+  // The choice is remembered (sbx-vintage) and only applies on #/team/ pages.
+  const VIN_KEY = "sbx-vintage";
+  const VIN_CSS = `html.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#eef0f8 !important; --line:#b4b8de !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#eef0f8 !important; --bar:#dfe2f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#2b3990 !important; --navy-2:#3b49a8 !important; --navy-ink:#fff !important; --f-display:"Arial Black",Arial,Helvetica,sans-serif !important; --f-word:"Arial Black",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --r:6px !important; color-scheme: light; }
+html.sbx-vin, html.sbx-vin body { background: #fff !important; color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin body { background: linear-gradient(#cc0000 0 10px, #fff 10px) no-repeat !important; }
+html.sbx-vin header.top { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+html.sbx-vin header.top .since, html.sbx-vin header.top .ver { color: #666 !important; }
+html.sbx-vin nav#nav.main { background: linear-gradient(#a3a6cf, #7f83b9) !important; border-bottom: 6px solid #2b3990 !important; border-radius: 0 !important; padding: 2px 6px !important; box-shadow: none !important; }
+html.sbx-vin nav#nav.main > a { color: #fff !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; }
+html.sbx-vin nav#nav.main > a.on, html.sbx-vin nav#nav.main > a:hover { color: #ffad4d !important; }
+html.sbx-vin main.wrap { background: #fff !important; color: #111 !important; }
+html.sbx-vin main.wrap a { color: #2233cc; }
+html.sbx-vin .teamhead { background: linear-gradient(#fff, #e9ebf7 70%, #d9dcf0) !important; border: 1px solid #8f94c8 !important; border-radius: 10px 10px 0 0 !important; box-shadow: none !important; color: #000 !important; }
+html.sbx-vin .teamhead h1 { font: normal 900 28px/1.15 Arial, Helvetica, sans-serif !important; transform: none !important; color: #000 !important; letter-spacing: 0 !important; text-transform: none !important; text-shadow: none !important; }
+html.sbx-vin .teamhead .facts { background: #b5b9e2 !important; border: 1px solid #8f94c8 !important; border-radius: 3px !important; padding: 4px 8px !important; }
+html.sbx-vin .teamhead .fact { background: transparent !important; border: 0 !important; box-shadow: none !important; color: #1a2266 !important; font: 12px Arial, Helvetica, sans-serif !important; }
+html.sbx-vin .teamhead .fact b, html.sbx-vin .teamhead .fact a { color: #1a2266 !important; font-weight: bold !important; }
+html.sbx-vin .teamhead .tnum { color: #cc0000 !important; font: bold 15px Arial, Helvetica, sans-serif !important; }
+html.sbx-vin .teamhead .tnum::before { content: "ID#: "; }
+html.sbx-vin .teamhead .record b { color: #990000 !important; font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin .teamhead .record span { color: #333 !important; }
+html.sbx-vin main.wrap h2 { background: repeating-linear-gradient(#fff 0 2px, #dfe1f2 2px 4px) !important; color: #000 !important; font: bold 15px Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; clip-path: none !important; text-shadow: none !important; }
+html.sbx-vin main.wrap h2::before, html.sbx-vin main.wrap h2::after { display: none !important; }
+html.sbx-vin main.wrap table.t { background: #fff !important; border-collapse: collapse !important; font: 12px Arial, Helvetica, sans-serif !important; color: #111 !important; border: 0 !important; }
+html.sbx-vin main.wrap table.t th { background: linear-gradient(#e2343e, #a3101b) !important; color: #fff !important; font: bold 12px Arial, Helvetica, sans-serif !important; letter-spacing: .5px !important; text-transform: none !important; border: 0 !important; }
+html.sbx-vin main.wrap table.t tbody tr td { background: #fff !important; color: #111 !important; border: 0 !important; }
+html.sbx-vin main.wrap table.t tbody tr:nth-child(even) td { background: #efefef !important; }
+html.sbx-vin main.wrap table.t tbody tr:hover td { background: #fff3c4 !important; }
+html.sbx-vin main.wrap table.t td a, html.sbx-vin main.wrap table.t td.name, html.sbx-vin main.wrap table.squad td:nth-child(4) { color: #990000 !important; font-weight: bold !important; }
+html.sbx-vin main.wrap .scroll { border: 1px solid #8f94c8 !important; border-top: 0 !important; border-radius: 0 !important; background: #fff !important; }
+html.sbx-vin main.wrap details, html.sbx-vin main.wrap .park, html.sbx-vin main.wrap .roll-body, html.sbx-vin main.wrap .matchup, html.sbx-vin main.wrap #sbx-chas { background: #fff !important; color: #111 !important; border-color: #8f94c8 !important; box-shadow: none !important; }
+html.sbx-vin main.wrap .matchup { background: linear-gradient(#a3a6cf, #7f83b9) !important; }
+html.sbx-vin main.wrap .matchup .mu-nm, html.sbx-vin main.wrap .matchup .mu-nm a, html.sbx-vin main.wrap .matchup .lbl, html.sbx-vin main.wrap .matchup .mu-num, html.sbx-vin main.wrap .matchup .vs { color: #fff !important; font-family: Arial, Helvetica, sans-serif !important; font-style: normal !important; }
+html.sbx-vin main.wrap a.btn, html.sbx-vin main.wrap button.btn, html.sbx-vin .teamhead button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 3px !important; box-shadow: none !important; font: bold 11px Arial, Helvetica, sans-serif !important; letter-spacing: .5px !important; text-shadow: none !important; }
+html.sbx-vin main.wrap a.btn.red, html.sbx-vin main.wrap button.btn.play { background: linear-gradient(#e2343e, #a3101b) !important; color: #fff !important; border-color: #7a0b12 !important; }
+html.sbx-vin main.wrap a.btn:hover, html.sbx-vin main.wrap button.btn:hover { color: #cc0000 !important; }
+html.sbx-vin main.wrap a.btn.red:hover, html.sbx-vin main.wrap button.btn.play:hover { color: #ffad4d !important; }
+html.sbx-vin .teamhead #sbx-plqh { background: #fff !important; border: 1px solid #8f94c8 !important; color: #1a2266 !important; box-shadow: none !important; }
+html.sbx-vin .teamhead #sbx-plqh b { color: #990000 !important; }
+#sbx-vinbtn { position: absolute; top: -11px; right: 16px; z-index: 3; font: 600 11px/1 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line, #888); background: var(--panel-2, #eee); color: var(--ink-2, #333); cursor: pointer; }
+#sbx-vinbtn:hover { border-color: var(--blue, #36c); }
+main .teamhead:has(> #sbx-vinbtn) { position: relative; }
+html.sbx-vin #sbx-vinbtn { font: bold 11px/1 Arial, Helvetica, sans-serif !important; background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 3px !important; opacity: 1; }`;
+  const vinWant = () => { try { return localStorage.getItem(VIN_KEY) === "1"; } catch (_) { return false; } };
+  function vinApply() {
+    const H = document.documentElement, ok = on("vintage"), team = /^#\/team\/\d+/.test(location.hash);
+    const th = ok && team ? document.querySelector("main .teamhead") : null, use = !!th && vinWant();
+    if (ok && !document.getElementById("sbx-vin-css")) { const st = document.createElement("style"); st.id = "sbx-vin-css"; st.textContent = VIN_CSS; (document.head || H).appendChild(st); }
+    if (H.classList.contains("sbx-vin") !== use) H.classList.toggle("sbx-vin", use);
+    let b = document.getElementById("sbx-vinbtn");
+    if (!th) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.type = "button"; b.id = "sbx-vinbtn";
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(VIN_KEY, vinWant() ? "0" : "1"); } catch (_) {} vinApply(); });
+    }
+    if (b.parentElement !== th) th.appendChild(b);
+    const lbl = use ? "📼 Today's look" : "📼 2005 look", tip = use ? "Back to today's SmallBall look" : "Show this page in SmallBall's 2005 look (only the look changes)";
+    if (b.textContent !== lbl) { b.textContent = lbl; b.title = tip; b.setAttribute("aria-pressed", String(use)); }
+  }
+  { let q = 0; const vq = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { vinApply(); } catch (_) {} }); };
+    addEventListener("hashchange", vq); addEventListener("storage", (e) => { if (e.key === VIN_KEY || e.key === "sbx-features") vq(); });
+    const start = () => { try { new MutationObserver(vq).observe(document.body, { childList: true, subtree: true }); } catch (_) {} vq(); };
+    if (document.body) start(); else document.addEventListener("DOMContentLoaded", start, { once: true }); }
   if (!MOBILE) {
     document.addEventListener("sbx-open-settings", (e) => { try { openSettings(String(e.detail || "")); } catch (_) {} });
     document.addEventListener("sbx-news-req", (e) => {
