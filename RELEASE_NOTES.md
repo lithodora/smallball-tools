@@ -7,12 +7,14 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.16 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.17 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⛳ Sunday Scramble: who tees off now goes by round. Round 1 the top team starts all four games, round 2 the bottom team, and so on. Each match post and the bracket page's matchup card show a 🚩 banner with the team that's up.
 
 - ⛳ Sunday Scramble: the sign-up post and bracket page now say who starts each game the way it really works: every club tees off once, the top team on the front nine and the bottom team on the back nine.
 - 📱 SBSN Live companion, 🎛 Mod tab: buttons for mystery bets, the extras bet and welcome pop-ups on and off.
