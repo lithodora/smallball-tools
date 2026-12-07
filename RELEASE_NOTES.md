@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🏆 **Join tournaments from Twitch chat.** Type `!join 12345` (your club ID) in SBSN chat to sign up, or `!leave` to drop out; add a word from the name when more than one is open (`!join 12345 scramble`). The SBSN Companion's Tourneys tab has a 🏆 Join from chat button.
 
 ## December 7, 2026 (Companion) · Club Kit 1.133.0
 

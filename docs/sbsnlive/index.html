@@ -380,7 +380,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", lbm: "sbsn-cmp-lbmode", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", lbm: "sbsn-cmp-lbmode", cid2: "sbsn-cmp-clubid", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -928,10 +928,12 @@
     return `<div class="bkt"><h3>🏆 Bracket</h3>${head}${late.map((r) => `<div class="step">${esc(rname(r))}</div>${R[r].map(match).join("")}`).join("")}${early.length ? `<details><summary>Earlier rounds</summary>${early.map((r) => `<div class="step">${esc(rname(r))}</div>${R[r].map(match).join("")}`).join("")}</details>` : ""}</div>`;
   }
   function tbPaint() { APP.querySelectorAll("[data-tb]").forEach((e) => { const t = (DATA.tours || []).find((x) => x.slug === e.dataset.tb), b = t && DATA.br[t.slug]; if (b) { const d = e.querySelector("details"), o = d && d.open; e.innerHTML = bkHtml(t, b); const d2 = e.querySelector("details"); if (d2 && o) d2.open = true; } }); }
+  // 🏆 !join's tournament word: the most telling word of its name ("Sunday Sandlot Scramble" → scramble)
+  const tjWord = (n) => { const w = String(n || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((x) => x.length > 3 && !/^(the|sunday|monday|friday|night|weekly|tournament|league|season)$/.test(x)); return w.sort((a, b) => b.length - a.length)[0] || ""; };
   function tourHtml() {
     if (!DATA.tours) return `<section><h2>🏆 Tournaments</h2><div class="empty">Loading…</div></section>`;
     if (!DATA.tours.length) return `<section><h2>🏆 Tournaments</h2><div class="empty">No tournament is open or live right now.</div><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div></section>`;
-    const nm = (x) => one(x && x.n);
+    const nm = (x) => one(x && x.n), sig = live();
     const cards = DATA.tours.map((t) => {
       const b = DATA.br[t.slug], ms = b ? (b.matches || []).filter((m) => !m.bye && (nm(m.a) || nm(m.z))) : [];
       const live = ms.filter((m) => m.live), open = ms.filter((m) => !m.w && !m.live && m.open), done = ms.filter((m) => m.w).slice(-6).reverse();
@@ -943,6 +945,7 @@
           ${open.length ? `<h3>Up next</h3><ul class="lb">${open.slice(0, 8).map((m) => mrow(m, '<span class="chip">open</span>')).join("")}</ul>` : ""}
           ${!live.length && !open.length ? '<div class="empty">Waiting on the next round.</div>' : ""}`}
           ${DATA.spoil && done.length ? `<h3>Results</h3><ul class="lb">${done.map((m) => mrow(m, `<span class="chip ok">🏆 ${esc(nm(m.a && String(m.w) === String(m.a.id) ? m.a : m.z) || "done")}${Array.isArray(m.sc) ? " " + esc(Math.max(...m.sc) + "–" + Math.min(...m.sc)) : ""}</span>`)).join("")}</ul>` : ""}` : ""}
+        ${t.status === "signups" ? `<div class="row tj"><input data-tjc inputmode="numeric" maxlength="9" placeholder="Your club ID" aria-label="Your SmallBall club ID" value="${esc(LS.get(K.cid2, ""))}"><button class="cta" data-tj="${esc(tjWord(t.name))}">🏆 Join from chat</button></div><p class="note">Sends <b>!join</b> with your club ID in SBSN chat${sig ? " as you" : " (copied while you're signed out)"}. The answer pops up on the stream.</p>` : ""}
         <div class="links">${t.status === "signups" && t.form ? `<a class="cta" href="${esc(t.form)}" target="_blank" rel="noopener">Sign up ↗</a>` : ""}<a href="${esc(t.url || SITE + "t/" + t.slug + "/")}" target="_blank" rel="noopener">Bracket ↗</a></div></section>`;
     }).join("");
     return cards + `<section>${spoilBtn()}</section><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div>`;
@@ -1245,6 +1248,7 @@
     if (b.dataset.fopp) { FANF.opp = b.dataset.fopp; const i = $("fopp"); if (i) i.value = FANF.opp; const g = $("fanchb"); if (g) g.disabled = false; return; }
     if (b.dataset.c && b.dataset.sure && !b.classList.contains("armed")) { b.classList.add("armed"); const t0 = b.textContent; b.textContent = "Tap again to confirm"; setTimeout(() => { b.classList.remove("armed"); b.textContent = t0; }, 3000); return; }
     if (b.dataset.c) { send(b.dataset.c); return; }
+    if (b.dataset.tj !== undefined) { const i = b.closest(".tj").querySelector("[data-tjc]"), id = (i.value || "").replace(/\D/g, ""); if (!/^\d{2,9}$/.test(id)) { toast("Type your club ID first (the number on your SmallBall club page)", true); i.focus(); return; } LS.set(K.cid2, id); send(("!join " + id + " " + b.dataset.tj).trim()); return; }
     if (b.id === "go") { const c = slipCmd(); if (!c) return; b.disabled = true; send(c).then((ok) => { if (ok && live()) toast("✅ Bet sent: #" + SLIP.pick + " · " + SLIP.amt + ". Watch the Dinger box!"); slipPaint(); }); return; }
     const a = b.dataset.act;
     if (b.dataset.feed) { LS.set(K.feed, b.dataset.feed); livePaint(); return; }

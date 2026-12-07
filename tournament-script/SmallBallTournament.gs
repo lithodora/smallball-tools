@@ -803,6 +803,7 @@ function doPost(e) {
   const out = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   const secret = norm_(botProps_().getProperty('BOT_SECRET'));
   if (!secret || norm_(p.secret) !== secret) return out({ ok: false, content: '🔒 Not allowed.' });
+  if (p.via === 'twitch') return out(twitchRun_(p));   // 📺 !join / !leave from SBSN's Twitch chat (On Air sends them)
   let content = '';
   try { content = botRun_(p); }
   catch (err) { content = err.userFacing ? '❌ ' + err.message : '❌ Something went wrong on our end. The commish has been flagged.'; if (!err.userFacing) try { log_('bot', 'Bot error', String(err.stack || err)); } catch (x) { } }
@@ -838,7 +839,11 @@ function botSlot_(p, me, mode) {
   const all = slots_(), open = (sl) => withSlot_(sl, () => { const C = cfg_(), cl = when_(C.SIGNUP_CLOSE, C); return !stateGet_() && !(cl && Date.now() >= cl); });
   const cid = norm_(p.channel_id), want = lc_(p.tournament);
   // A named tournament wins (a club ID typed into that box doesn't count as a name).
-  if (want && !/^\d{3,9}$/.test(want)) { const hit = all.find((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hit !== undefined) return hit; }
+  if (want && !/^\d{3,9}$/.test(want)) { if (p.via === 'twitch') { const hs = all.filter(open).filter((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hs.length === 1) return hs[0]; if (hs.length > 1) return botPick_(hs, p, me, mode); }
+    const hit = all.find((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hit !== undefined) return hit; }
+  // 📺 From Twitch chat: the tournament SBSN has on the air, if it's taking sign-ups.
+  const onair = lc_(p.onair);
+  if (onair && onair.length >= 3) { const hit = all.filter(open).filter((sl) => withSlot_(sl, () => { const n = lc_(cfg_().TOURNEY_NAME); return n && (n.indexOf(onair) >= 0 || onair.indexOf(n) >= 0); })); if (hit.length === 1) return hit[0]; if (hit.length > 1) return botPick_(hit, p, me, mode); }
   if (cid) {
     const hits = all.filter((sl) => withSlot_(sl, () => botChannel_(cfg_()) === cid));
     if (hits.length === 1) return hits[0];
@@ -846,6 +851,7 @@ function botSlot_(p, me, mode) {
   }
   const op = all.filter(open);
   if (op.length === 1) return op[0];
+  if (p.via === 'twitch') { const on = op.map((sl) => withSlot_(sl, () => norm_(cfg_().TOURNEY_NAME))); fail_(on.length ? on.length + ' tournaments are open: ' + on.join(', ') + '. Add a word from its name, like !join 12345 ' + (lc_(on[0]).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(the|sunday|monday|friday|night|weekly|tournament|league|season)$/.test(w)).sort((a, b) => b.length - a.length)[0] || '') : 'No tournament is taking sign-ups right now.'); }
   const names = all.map((sl) => withSlot_(sl, () => norm_(cfg_().TOURNEY_NAME)));
   fail_(op.length ? 'More than one tournament is taking sign-ups. Use this in that tournament\'s channel, or add `tournament:` (' + names.join(', ') + ').' : 'No tournament is taking sign-ups right now.');
 }
@@ -896,6 +902,7 @@ function botChannel_(C) {
 }
 // Your owner key: the Google account already tied to your Discord ID (Roster, then the Hill), else discord:<id>.
 function botKey_(uid, C) {
+  if (/^\d{1,12}$/.test(uid)) return 'twitch:' + uid;   // 📺 a Twitch account (Discord IDs are 15+ digits)
   try { const r = readTable_(SHEETS.ROSTER, ROSTER_COLS).rows.find((x) => norm_(x.DiscordID).replace(/[^\d]/g, '') === uid && norm_(x.Email)); if (r) return lc_(r.Email); } catch (e) { }
   if (norm_(C.HILL_SHEET_ID)) try {
     const sh = SpreadsheetApp.openById(norm_(C.HILL_SHEET_ID)).getSheetByName('Players');
@@ -903,6 +910,40 @@ function botKey_(uid, C) {
       if (ie >= 0 && id >= 0) { const row = v.slice(1).find((x) => norm_(x[id]).replace(/[^\d]/g, '') === uid && norm_(x[ie])); if (row) return lc_(row[ie]); } }
   } catch (e) { }
   return 'discord:' + uid;
+}
+// 📺 Twitch chat sign-ups: On Air (holding this script's link code) sends { via: 'twitch', action: 'signup' | 'withdraw',
+// twitch: { id, login, name }, club_id, tournament, onair }. A Twitch account is keyed twitch:<id>, its usual club is
+// remembered in the Clubs tab like a Discord one (Twitch IDs are short, so they never clash with Discord IDs), and the
+// answer comes back as plain text for the stream.
+function twitchRun_(p) {
+  const tw = p.twitch || {}, id = norm_(tw.id).replace(/[^\d]/g, '');
+  const plain = (t) => String(t || '').replace(/<t:(\d+):\w>/g, (m, n) => fmtT_(Number(n) * 1000, cfg_())).replace(/\n-# [^\n]*/g, '').replace(/\*\*|`|__/g, '')
+    .replace(/Press the 🏆 Sign me up button( and pick one)?/g, 'Type !join').replace(/\/signup club_id:/g, '!join ').replace(/\/withdraw club_id:/g, '!leave ').replace(/\/withdraw/g, '!leave').replace(/\/signup/g, '!join').replace(/\s*\n+\s*/g, ' · ').trim().slice(0, 420);
+  try {
+    if (!/^\d{1,12}$/.test(id)) fail_('Twitch didn\'t say who you are.');
+    const me = { uid: id, name: norm_(tw.name || tw.login).slice(0, 40) + ' (Twitch)' }, q = Object.assign({}, p, { user: null, channel_id: '' });
+    q.club_id = norm_(p.club_id).replace(/[^\d]/g, ''); q.tournament = norm_(p.tournament).slice(0, 40);
+    if (p.action === 'signup') {
+      if (!q.club_id) { const saved = myClubs_(id);
+        if (!saved.length) fail_('Add your club ID (the number on your SmallBall club page), like !join 12345');
+        if (saved.length > 1) fail_('Which club? ' + saved.map((r) => '!join ' + norm_(r.ClubID) + ' (' + norm_(r.Club) + ')').join(' or ')); }
+      return { ok: true, content: plain(botSignup_(q, me)) };
+    }
+    if (p.action === 'withdraw') return { ok: true, content: plain(botWithdraw_(q, me)) };
+    fail_('Unknown command.');
+  } catch (err) {
+    if (!err.userFacing) try { log_('twitch', 'Twitch sign-up error', String(err.stack || err)); } catch (e) { }
+    return { ok: false, content: plain(err.userFacing ? '❌ ' + err.message : '❌ Something went wrong on our end.') };
+  }
+}
+// 📺 Menu: the link code On Air needs for !join (this script's address + its shared secret). Paste it in the Producer Desk.
+function adminTwitchLinkCode() {
+  withUi_(() => {
+    const pr = botProps_(); let s = pr.getProperty('BOT_SECRET');
+    if (!s) { s = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); pr.setProperty('BOT_SECRET', s); }
+    const url = ScriptApp.getService().getUrl(); if (!url) return 'Deploy this script as a web app first.';
+    return '📺 Twitch sign-up link code (keep it private):\n\n' + url + '#' + s + '\n\nPaste it in the Producer Desk → Dinger Desk → 🔗 Hill links → 🏆 Twitch sign-ups.';
+  });
 }
 // A club's name from its public game list (so a club ID alone is enough).
 function botClubName_(clubId) {
@@ -917,7 +958,7 @@ function botSignup_(p, me) {
       const C = cfg_(), key = botKey_(me.uid, C);
       // A club ID typed into the wrong box (club name / tournament) still counts as the club ID.
       ['club_name', 'tournament'].forEach((k) => { if (!norm_(p.club_id) && /^\d{3,9}$/.test(norm_(p[k]))) { p.club_id = norm_(p[k]); p[k] = ''; } });
-      const sub = { email: key, discord: me.name, discordId: me.uid, owner: '', club: norm_(p.club_name).slice(0, 60), clubId: norm_(p.club_id).replace(/[^\d]/g, ''), stars: norm_(p.stars), partner: norm_(p.partner) };
+      const sub = { email: key, discord: me.name, discordId: /^\d{15,21}$/.test(me.uid) ? me.uid : '', owner: '', club: norm_(p.club_name).slice(0, 60), clubId: norm_(p.club_id).replace(/[^\d]/g, ''), stars: norm_(p.stars), partner: norm_(p.partner) };
       const saved = myClubs_(me.uid);
       if (!sub.clubId && saved.length === 1) sub.clubId = norm_(saved[0].ClubID);
       if (!sub.clubId && saved.length > 1) fail_('Which club? ' + saved.map((r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '`').join(' · ') + '\nPress the `🏆 Sign me up` button and pick one, or `/signup club_id:` and pick from the list.');
@@ -2139,6 +2180,7 @@ function onOpen() {
     .addItem('🔑 Connect SmallBall box scores (Scramble)', 'adminConnectSmallBall')
     .addItem('🤖 Discord bot keys (token + shared secret)', 'adminBotKeys')
     .addItem('🏆 Post the Sign me up button (bot)', 'adminBotPostButton')
+    .addItem('📺 Twitch sign-up link code (!join)', 'adminTwitchLinkCode')
     .addItem('🪪 Post the My SBTC Account panel (bot)', 'adminBotPostJoin')
     .addItem('🔁 Repeat this tournament weekly (on/off)', 'adminRepeatWeekly')
     .addItem('🏈 CFB Playoff: set up games (warm-up)', 'adminCfbSetup')
