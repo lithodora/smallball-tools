@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🕐 **Eastern time in the Hill and tournament messages** (HoldTheHill.gs 3.77, SmallBallTournament.gs 3.20): rest and rematch times, the season opening, the sportsbook header and tournament sign-up and deadline lines now say ET. Bracket and Scramble pages show Eastern with your own time (or the zone you picked) beside it. The Hill's daily reset, the Bell windows and the times entered in the sheets stay on Mountain.
+
 - 📱 SBSN Live Companion (website): the 🎛 Mod tab's 📺 Show page has a new 🌐 Cutaways group: Around the ProLeagues (every ProLeague's top 10 plus the 8, 9 and 10-star Star Lists), just the Star Lists, an ad break for the Club Kit and SmallBall.Club, and Auto cutaways on or off.
 - 📱 SBSN Live Companion (website): the Mod tab's 🌐 Cutaways group also cues the Hill Report, Bubble Watch, Tournaments this week, Leaders + History Makers, Trivia with Chet and The Hot Corner.
 - 📱 SBSN Live Companion (website): the 🎛 Mod tab (channel and mods only) is regrouped to match the Producer Desk: 📺 Show has the openers (SBSN open, Starting soon, Tournament and Scramble intros, How to bet), station IDs and 🎙 Hear from (one line from Synthia, Chet, Brock, Gary, Mack, Dewey, the announcer, Whitney or Divot); 🎰 Dingers has every betting switch in one place; ⛳ Scramble is just its games.
