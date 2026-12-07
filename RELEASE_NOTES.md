@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⚾ **Lockout League: American League and National League** (Tournament Central 3.24, website). Teams sit in the AL and NL with their real divisions, and any star level can rep a team.
 - ⚾ **Lockout League: real team names** (Discord, website, Tournament Central 3.23). `/league` and the league page now say the real team (New York Yankees, Chicago Cubs…) with a team-color badge of our own (no team logos). Broadcasts will keep using city names. Needs the bot paste.
 - ⚾ **SmallBall MLB Lockout League: pick your city** (Discord, website, Tournament Central 3.22). Type `/league` in Discord, pick the big-league city you root for (team nicknames find it) and one of your clubs. One owner, one club, one city; the first rep is the city's captain; up to 8 reps a city. The new [league page](https://slipnsliders.github.io/smallball-tools/league/) shows all 30 cities by circuit and division with their reps and the countdown to Opening Day (Tue Dec 15, 12 PM ET). Needs the Dec 7 bot paste and `/sync`. Series, standings and notifications come next.
 - 🗳 **SBSN Live Companion: Blowout! button** (website only). Vote to change the game from the Game tab or the ⚔️ Play tab (same as typing !blowout), with the vote count. One vote does it in a quiet chat. Needs private On Air 1.69.5.508.
