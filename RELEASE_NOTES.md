@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.131.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.131.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.131.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.132.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.132.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.132.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -14,6 +14,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 7, 2026 (chips) · Club Kit 1.132.0
+
+- 🔴 **Phones: the LIVE chip is fixed.** It showed as “LI”; now it's a full red 🔴 LIVE.
+- 🔘 **Pick your chips.** ⚙ → 🔘 Chips: choose which round buttons show at the bottom (💬 Chat, 🥊 Hill, 🌱 Farm, 🏆 Tournaments) and where the row sits (bottom right, top right or top left; bottom left too on phone and iPad).
+- 📺 **SBSN LIVE stays put.** While SBSN is live, the LIVE pop-up comes back on each visit until you press **Hide for this show** (or ▶ Watch); ✕ only closes it for now. The red LIVE chip can only be hidden for the show that's on.
 - 🎬 **SBSN Live Companion: Up next** (website only). The ⚔️ Play tab and the Game tab show SBSN's line-up in order, with 🙋 on viewer games (they now go first, with a tournament, Hill or ProLeague game after every 3). Mods get ⬆ First, ▶ Now and ✕ Remove on each game in Mod → Games. Needs private On Air 1.69.5.501.
 - 📺 **SBSN Live Companion: ⚔️ Play tab** (website only). Put your SmallBall club on the 24/7 SBSN watch list so its new games air, and challenge another viewer to a 1, 3 or 5 game series, with an optional Dinger pot (winner takes it). Series scores count only games that have aired. Needs the private On Air update.
 
