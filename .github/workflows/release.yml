@@ -34,4 +34,15 @@ jobs:
           V=$(python3 -c "import json;print(json.load(open('club-kit/extension/manifest.json'))['version'])")
           FILES=$( { find downloads -maxdepth 1 -type f ! -name '*-v[0-9]*'; find downloads -maxdepth 1 -type f -name "*-v$V.*"; } | sort -u )
           echo "Uploading $(echo "$FILES" | wc -l) files for Club Kit $V"
-          echo "$FILES" | tr '\n' '\0' | xargs -0 gh release create "$TAG" --target "$GITHUB_SHA" --title "SmallBall Tools · $TAG" --notes-file RELEASE_NOTES.md --latest
+          # GitHub caps a release's notes at 125,000 characters and RELEASE_NOTES.md is longer than that now, so the
+          # release gets the version table plus the newest dated section, with a link to the full notes.
+          python3 - <<'PY'
+          s = open("RELEASE_NOTES.md", encoding="utf-8").read()
+          top = s.split("\n## Unreleased")[0].rstrip()
+          i = s.find("\n## ", s.find("\n## Unreleased") + 1)
+          j = s.find("\n## ", i + 1)
+          newest = s[i:j if j > 0 else len(s)].strip() if i > 0 else ""
+          out = top + "\n\n" + newest + "\n\nEvery release: https://github.com/slipnsliders/smallball-tools/blob/main/RELEASE_NOTES.md\n"
+          open("/tmp/release-notes.md", "w", encoding="utf-8").write(out[:120000])
+          PY
+          echo "$FILES" | tr '\n' '\0' | xargs -0 gh release create "$TAG" --target "$GITHUB_SHA" --title "SmallBall Tools · $TAG" --notes-file /tmp/release-notes.md --latest
