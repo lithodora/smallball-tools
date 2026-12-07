@@ -33,6 +33,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:1
 .div h4{margin:0 0 6px;font:700 14px/1 Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .city{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:10px 12px;margin:0 0 8px}
 .city.on{border-color:#3d5a99}
+.claim{display:inline-block;margin-top:8px;font-weight:800;font-size:13px;color:#fff;background:#c8102e;border-radius:999px;padding:5px 12px;text-decoration:none}.claim.full{background:#15264a;color:#aab5cd}
 .city .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .city .nm{font:800 17px/1.2 Barlow,system-ui,sans-serif;display:flex;align-items:center;gap:8px;min-width:0}
 .bdg{flex:none;display:inline-grid;place-items:center;width:38px;height:26px;border-radius:7px;border:2px solid;font:900 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.02em}
@@ -73,7 +74,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <section class="now" id="now">
   <h3>Pick your team <em id="cd"></em></h3>
   <ol class="steps">
-    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): pick the <b>team you root for</b> and <b>one of your clubs</b>. One owner, one club, one team. Link Discord and turn on series alerts from your team page.</li>
+    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): tap <b>Claim</b> on a team below and pick <b>one of your clubs</b> for it. Rep up to <b>3 teams</b>, a different club on each. Link Discord and turn on series alerts from your team page.</li>
     <li><b id="od">Opening Day</b>: the first series are drawn from every team with at least one rep. A team joins the rotation the moment it gets its first rep.</li>
     <li>Each day of a series, <b>start</b> BigLeague games against the other team's clubs: <b>up to 3 a day per club, one per opposing club</b>. The team with the better win % on the games it started wins the day.</li>
   </ol>
@@ -91,7 +92,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 
 <details open id="rules"><summary>How it works</summary>
 <ul>
-  <li><b>Teams.</b> Each big-league team is repped by a crew of SmallBall owners. The first rep is the team's captain 🧢. Up to <span id="cap">8</span> reps per city.</li>
+  <li><b>Teams.</b> Each big-league team is repped by a crew of SmallBall owners. An owner can rep up to 3 teams, with a different club on each (games between one owner's own clubs don't count). The first rep is the team's captain 🧢. Up to <span id="cap">8</span> reps per city.</li>
   <li><b>Any stars.</b> A club of any star level can rep a team. Part of building a strong team is helping your teammates: share lineups, scout the other side, cover each other's matchups.</li>
   <li><b>Series.</b> Back-to-back 3-day windows, each opening at 12:00 PM ET. Each day (noon to noon ET) is one game, so a series is 3 games.</li>
   <li><b>Your games are the ones you start.</b> Each rep's club counts its first 3 BigLeague games it <b>starts</b> each day against the other team's clubs, once per opposing club. Getting challenged never uses up your games, so nobody can burn your day before you wake up. Exhibitions don't count.</li>
@@ -152,7 +153,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
         CITIES.filter(function (c) { return c[1] === k && c[2] === dv; }).forEach(function (c) {
           var x = by[c[0]] || { n: 0, reps: [] }, n = x.n || 0; reps += n; if (n) active++;
           html += '<div class="city' + (n ? ' on' : '') + '"><div class="top"><span class="nm">' + badge(c[0]) + '<span>' + esc(TEAMS[c[0]] ? TEAMS[c[0]][0] : c[0]) + '</span></span><span class="ct' + (n ? '' : ' open') + '">' + (n ? n + '/' + cap + ' reps' : 'open') + '</span></div>' +
-            (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small>· ' + esc(r.name) + '</small></li>'; }).join('') + '</ul>' : '') + '</div>';
+            (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small>· ' + esc(r.name) + '</small></li>'; }).join('') + '</ul>' : '') +
+            (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '➕ Claim a spot' : '⚾ Claim this team') + '</a>' : '<span class="claim full">Full</span>') + '</div>';
         });
         html += '</div>';
       });

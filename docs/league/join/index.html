@@ -25,6 +25,7 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18
 code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2px 7px;color:#ffe08a;font-size:1.05em}
 .tog{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:600}.tog input{width:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.rep{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:10px 0}.rep button{margin:0;padding:7px 12px;font-size:13px}
 </style><script src="../../assets/sitebar.js" defer></script></head>
 <body>
 <div class="wrap">
@@ -37,7 +38,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   <label for="club">Your club's ID <small>(the number on your SmallBall club page)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
   <label for="email">Your email <small>(for your code and series alerts; never shown)</small></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
   <button class="go" id="b-start">📧 Email me a code</button>
-  <p class="muted">One owner, one club, one team. Any star level is welcome. Rather use Discord? Type <code>/league</code> there.</p>
+  <p class="muted">Rep up to 3 teams, a different club on each (claim more from your team page). Any star level is welcome. Rather use Discord? Type <code>/league</code> there.</p>
   <div class="err" id="e-start"></div>
 </div>
 
@@ -57,7 +58,13 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 </div>
 
 <div id="v-me" hidden>
-  <div class="card"><h2 id="me-team"></h2><p id="me-line"></p></div>
+  <div class="card"><h2 id="me-team"></h2><p id="me-line"></p><div id="me-list"></div></div>
+  <div class="card" id="me-add"><h2>➕ Claim another team</h2>
+    <label for="team2">Team</label><select id="team2"></select>
+    <label for="club2">Which club reps it <small>(a different club for each team)</small></label><input id="club2" inputmode="numeric" placeholder="like 465942">
+    <button class="go" id="b-add">⚾ Claim it</button> <span class="ok" id="ok-add"></span>
+    <div class="err" id="e-add"></div>
+  </div>
   <div class="card" id="me-dc"></div>
   <div class="card"><h2>Alerts</h2>
     <label class="tog"><input type="checkbox" id="t-email"> 📧 Email me when my series opens</label>
@@ -67,8 +74,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   </div>
   <div class="card"><h2>More</h2>
     <p><a href="../">👉 Your games today, the series and standings</a></p>
-    <div class="row"><button class="sec" id="b-out">Sign out on this device</button><button class="sec" id="b-leave">👋 Step down from my team</button></div>
-    <div class="err" id="e-leave"></div>
+    <div class="row"><button class="sec" id="b-out">Sign out on this device</button></div>
   </div>
 </div>
 <p class="fine muted" style="margin-top:22px">Fan-run SmallBall community league, not affiliated with or endorsed by Major League Baseball. Your email is only used for league codes and alerts, and every alert has an unsubscribe link.</p>
@@ -87,7 +93,9 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var ME = null; try { ME = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { }
   var pendingEmail = '';
-  $('team').innerHTML = '<option value="">Pick your team…</option>' + TEAMS.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('');
+  var OPTS = TEAMS.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('');
+  $('team').innerHTML = '<option value="">Pick your team…</option>' + OPTS; $('team2').innerHTML = '<option value="">Pick a team…</option>' + OPTS;
+  var teamName = function (city) { var t = TEAMS.filter(function (x) { return x[0] === city; })[0]; return t ? t[1] : city; };
   function api(body, btn, errEl) {
     if (btn) btn.disabled = true; if (errEl) errEl.textContent = '';
     return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
@@ -106,31 +114,53 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   $('b-login').onclick = function () { var e = $('email2').value.trim(); api({ do: 'login', email: e }, this, $('e-login')).then(function (o) { if (o) askCode(e.toLowerCase()); }); };
   $('b-back').onclick = function () { start(); };
   $('b-code').onclick = function () { api({ do: 'verify', email: pendingEmail, code: $('code').value.replace(/\D/g, '') }, this, $('e-code')).then(function (o) { if (o) signedIn(o); }); };
-  function signedIn(o) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } paintMe(o.rep); }
-  function paintMe(r) {
-    show(['v-me']); $('title').textContent = 'Your team';
-    $('me-team').textContent = '⚾ ' + r.team + (r.cap ? ' · 🧢 captain' : '');
-    $('me-line').innerHTML = 'You rep the <b>' + esc(r.team) + '</b> with <b>' + esc(r.club) + '</b>' + (r.stars !== '' ? ' (' + esc(r.stars) + '★)' : '') + '. Signed in as ' + esc(ME.e) + '.';
+  function signedIn(o) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } paintMe(o.rep, o.reps, o.max); }
+  function paintMe(r, all, max) {
+    all = all || [r]; max = max || 3;
+    show(['v-me']); $('title').textContent = all.length > 1 ? 'Your teams' : 'Your team';
+    $('me-team').textContent = all.length > 1 ? '⚾ You rep ' + all.length + ' teams' : '⚾ ' + r.team + (r.cap ? ' · 🧢 captain' : '');
+    $('me-line').innerHTML = 'Signed in as ' + esc(ME.e) + '. Rep up to ' + max + ' teams, a different club on each.';
+    $('me-list').innerHTML = all.map(function (x) {
+      return '<div class="rep"><span><b>' + esc(x.team) + '</b>' + (x.cap ? ' 🧢' : '') + '<br><small class="muted">' + esc(x.club) + (x.stars !== '' ? ' · ' + esc(x.stars) + '★' : '') + '</small></span><button class="sec" data-leave="' + esc(x.city) + '">👋 Step down</button></div>';
+    }).join('') + '<div class="err" id="e-leave"></div>';
+    $('me-add').hidden = all.length >= max;
+    if (WANT && !all.some(function (x) { return x.city === WANT; })) { $('team2').value = WANT; WANT = ''; }
     $('me-dc').innerHTML = r.discord ? '<h2>💬 Discord</h2><p class="ok">✓ Linked. You\'ll get pinged in the league channel.</p>'
-      : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
+      : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account for all your teams. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
     $('t-email').checked = !!r.emailOn; $('t-dc').checked = !!r.discordOn;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-leave]'), function (btn) {
+      var arm = 0;
+      btn.onclick = function () {
+        if (Date.now() - arm > 5000) { arm = Date.now(); btn.textContent = 'Tap again to step down'; return; }
+        api({ do: 'leave', email: ME.e, k: ME.k, city: btn.getAttribute('data-leave') }, btn, $('e-leave')).then(function (o) {
+          if (!o) return;
+          if (o.none) { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); $('e-start').textContent = 'You stepped down. You can sign up again any time.'; }
+          else paintMe(o.rep, o.reps, o.max);
+        });
+      };
+    });
   }
-  $('b-prefs').onclick = function () { $('ok-prefs').textContent = ''; api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-email').checked, discordOn: $('t-dc').checked }, this, $('e-prefs')).then(function (o) { if (o) { paintMe(o.rep); $('ok-prefs').textContent = '✓ Saved'; } }); };
-  $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); };
-  var leaveArm = 0;
-  $('b-leave').onclick = function () {
-    if (Date.now() - leaveArm > 5000) { leaveArm = Date.now(); this.textContent = 'Tap again to step down'; return; }
-    api({ do: 'leave', email: ME.e, k: ME.k }, this, $('e-leave')).then(function (o) { if (o) { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); $('e-start').textContent = 'You stepped down. You can sign up again any time.'; } });
+  $('b-add').onclick = function () {
+    $('ok-add').textContent = '';
+    var team = $('team2').value, club = $('club2').value.replace(/\D/g, '');
+    if (!team) { $('e-add').textContent = 'Pick a team.'; return; }
+    if (!club) { $('e-add').textContent = 'Type the club\'s ID.'; return; }
+    api({ do: 'add', email: ME.e, k: ME.k, city: team, club: club }, this, $('e-add')).then(function (o) { if (o) { $('club2').value = ''; $('team2').value = ''; paintMe(o.rep, o.reps, o.max); $('ok-add').textContent = '✓ You now rep the ' + teamName(team); } });
   };
+  $('b-prefs').onclick = function () { $('ok-prefs').textContent = ''; api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-email').checked, discordOn: $('t-dc').checked }, this, $('e-prefs')).then(function (o) { if (o) { paintMe(o.rep, o.reps, o.max); $('ok-prefs').textContent = '✓ Saved'; } }); };
+  $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); };
   function start() { show(['v-start', 'v-login']); $('title').textContent = 'Rep your team'; }
   // Links from emails: #e=<email>&k=<key>[&unsub=1]; from Discord /league email: #verify=<email>
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  var WANT = h.team || '';
+  if (WANT && !ME) $('team').value = WANT;
   if (h.e && h.k) { history.replaceState(null, '', location.pathname); ME = { e: h.e, k: h.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } }
+  if (h.team && !h.e) history.replaceState(null, '', location.pathname);
   if (h.verify) { history.replaceState(null, '', location.pathname); askCode(h.verify.toLowerCase()); return; }
   if (ME) {
     show(['v-me']); $('me-team').textContent = 'Loading…';
     api({ do: h.unsub ? 'unsub' : 'me', email: ME.e, k: ME.k }, null, $('e-prefs')).then(function (o) {
-      if (o) { paintMe(o.rep); if (h.unsub) $('ok-prefs').textContent = '✓ Emails turned off'; }
+      if (o) { paintMe(o.rep, o.reps, o.max); if (h.unsub) $('ok-prefs').textContent = '✓ Emails turned off'; }
       else { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); }
     });
   } else start();

@@ -58,10 +58,10 @@ const COMMANDS = [
     { type: STR, name: 'school', description: 'The school (open games only). Leave blank to see your squad', required: false, max_length: 40, autocomplete: true },
     { type: STR, name: 'club', description: 'Which of your clubs (pick, or type a club ID)', required: false, max_length: 12, autocomplete: true },
     { type: 5, name: 'leave', description: 'True = take that club off its squad', required: false }] },
-  { name: 'league', description: '⚾ SmallBall MLB Lockout League: rep your big-league team with one of your clubs, or see yours', options: [
+  { name: 'league', description: '⚾ SmallBall MLB Lockout League: rep up to 3 big-league teams (a club on each), or see yours', options: [
     { type: STR, name: 'city', description: 'The team you root for (start typing). Blank shows yours', required: false, max_length: 40, autocomplete: true },
     { type: STR, name: 'club', description: 'Which of your clubs reps it (pick, or type a club ID)', required: false, max_length: 12, autocomplete: true },
-    { type: 5, name: 'leave', description: 'True = step down from your team', required: false },
+    { type: 5, name: 'leave', description: 'True = step down (add city: if you rep more than one team)', required: false },
     { type: STR, name: 'link', description: 'Signed up on the website? Your link code (like LG-7KQ2A9) ties this Discord account on', required: false, max_length: 12 },
     { type: STR, name: 'email', description: 'Get series emails: your email address (we send a code to confirm it)', required: false, max_length: 120 }] },
   { name: 'bracket', description: '🏆 Link to the live bracket (lists them all if more than one is running)' },
@@ -345,7 +345,7 @@ async function leagueWeb(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { headers: LOGO_CORS });
   if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only' }), { status: 405, headers: H });
   let b = {}; try { b = await req.json(); } catch (e) { }
-  if (!(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
+  if (['start', 'login', 'verify'].indexOf(String(b.do)) >= 0 && !(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
   const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
   const o = await call(env, 'tourney', Object.assign(pick, { via: 'web' }));
   return new Response(JSON.stringify(o || { ok: false, error: 'The league didn\'t answer. Try again in a minute.' }), { headers: H });
