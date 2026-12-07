@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧢 **Switch clubs from the Games page** (Club Kit 1.127.0): SmallBall's PLAYING AS card now has a ⇄ Switch club tag and a ▼ after the club's name. Click it and your clubs drop down; pick one and SmallBall switches who you play as, the same as the club chips at the top. Works on computer, phone and iPad.
 - Nothing yet.
 
 ## December 7, 2026 · Club Kit 1.126.0
