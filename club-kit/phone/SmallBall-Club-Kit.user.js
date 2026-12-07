@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.128.3
+// @version      1.129.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.128.3";   // filled in by the build
+  const KIT_VERSION = "1.129.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -268,19 +268,21 @@ const SBX_MOBILE = true;
   const PAL_KEY = "sbx-palette";
   // Easy on the eyes: soft, low-glare backgrounds (no pure white text on pure black except Pitch black), calm accents,
   // and every pair checked for contrast (text ≥ 10:1, links ≥ 5:1 on panels).
-  const PALETTES = { classic: null, smallball: null, dugout: { bg: "#232a36", panel: "#2e3644", ink: "#e6e9ef", accent: "#7cb2e6" }, navygold: { bg: "#1e2533", panel: "#283043", ink: "#e8e6df", accent: "#dcbb62" }, harbor: { bg: "#1f2b30", panel: "#29383e", ink: "#e2ecef", accent: "#66c6c6" }, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
+  const PALETTES = { classic: null, classicnight: null, smallball: null, dugout: { bg: "#232a36", panel: "#2e3644", ink: "#e6e9ef", accent: "#7cb2e6" }, navygold: { bg: "#1e2533", panel: "#283043", ink: "#e8e6df", accent: "#dcbb62" }, harbor: { bg: "#1f2b30", panel: "#29383e", ink: "#e2ecef", accent: "#66c6c6" }, midnight: { bg: "#10151d", panel: "#1a212c", ink: "#dde3ea", accent: "#7fb4f5" }, dim: { bg: "#1d1d1f", panel: "#2a2a2d", ink: "#e7e3da", accent: "#e2b45e" },
     nord: { bg: "#2e3440", panel: "#3b4252", ink: "#e5e9f0", accent: "#88c0d0" }, ballpark: { bg: "#0f1a14", panel: "#172820", ink: "#e2ece4", accent: "#e3c15a" },
     solar: { bg: "#002b36", panel: "#073642", ink: "#e4ddc8", accent: "#5cb8e6" }, campfire: { bg: "#282828", panel: "#353230", ink: "#ebdbb2", accent: "#fabd2f" },
     black: { bg: "#000000", panel: "#121214", ink: "#e8e8e8", accent: "#8ab4f8" }, sepia: { bg: "#f1e7d0", panel: "#fbf5e6", ink: "#3a3024", accent: "#8a4f0f" },
     paper: { bg: "#eceff3", panel: "#ffffff", ink: "#1e293b", accent: "#1d5fd6" } };
-  const PAL_NAMES = { classic: "📼 2005 Classic", smallball: "SmallBall", dugout: "Dugout", navygold: "Navy & gold", harbor: "Harbor", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
+  const PAL_NAMES = { classic: "📼 2005 Classic", classicnight: "🌙 2005 Night", smallball: "SmallBall", dugout: "Dugout", navygold: "Navy & gold", harbor: "Harbor", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
   const PAL_OLD = { crimson: "dim", sunset: "campfire", ocean: "solar" };   // retired looks move to the nearest new one
   const palGet = () => { try { const p = JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; if (PAL_OLD[p.preset]) p.preset = PAL_OLD[p.preset]; return p; } catch (_) { return {}; } };
   const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
   // 📼 2005 Classic (the default look since 1.128.0): SmallBall's 2005 colors on every page, from the kit's VIN_CSS
   // (see vinApply). It sets no color variables of its own here: vinApply does the rest. Computer and iPad; phones skip it.
+  // 🌙 2005 Night (preset "classicnight") is the same look with the lights down: VIN_CSS with its colors swapped for dark ones.
+  function palCl(k) { return k === "classic" || k === "classicnight"; }
   function palApply() {
-    const H = document.documentElement, cl = palGet().preset === "classic";
+    const H = document.documentElement, cl = palCl(palGet().preset);
     if (!cl && H.dataset.sbxVinTheme) { const t = H.dataset.sbxVinTheme; delete H.dataset.sbxVinTheme; if (t === "-") H.removeAttribute("data-theme"); else H.setAttribute("data-theme", t); }
     palApply0();
     if (cl && location.pathname !== "/training") H.setAttribute("data-sbx-pal", "classic");
@@ -300,7 +302,7 @@ const SBX_MOBILE = true;
     const v = { "--bg": c.bg, "--ground": c.bg, "--chalk": c.ink, "--muted": mix(c.ink, c.panel, 60), "--chip": mix(c.panel, c.ink, 90), "--bar": mix(c.panel, c.ink, 84), "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
     keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
   }
-  try { if (!localStorage.getItem("sbx-pal-2005")) { const p = palGet(); if (p.preset !== "classic") { p.prev = p.preset || "smallball"; p.preset = "classic"; localStorage.setItem(PAL_KEY, JSON.stringify(p)); } localStorage.setItem("sbx-pal-2005", "1"); } } catch (_) {}
+  try { if (!localStorage.getItem("sbx-pal-2005")) { const p = palGet(); if (!palCl(p.preset)) { p.prev = p.preset || "smallball"; p.preset = "classic"; localStorage.setItem(PAL_KEY, JSON.stringify(p)); } localStorage.setItem("sbx-pal-2005", "1"); } } catch (_) {}
   palApply();
   window.addEventListener("storage", (e) => { if (e.key === PAL_KEY) palApply(); });
   // ☀️ Light look: SmallBall's light look and the light site colors (Paper, Sepia) turn the page's text dark. The kit
@@ -2676,7 +2678,7 @@ const SBX_MOBILE = true;
   function colorsSec() {
     const pal = palGet(), cur = pal.preset || "smallball", pc = Object.assign({}, PALETTES.midnight, pal.c || {});
     if (ST.q && !/colou?r|palette|theme|background|dark|light/i.test(ST.q)) return "";
-    const sw = (k) => { const c = k === "custom" ? pc : PALETTES[k]; const bg = k === "classic" ? "linear-gradient(135deg,#fff 0 40%,#9a9ecb 40% 70%,#cc0000 70%)" : c ? "linear-gradient(135deg," + c.bg + " 0 45%," + c.panel + " 45% 75%," + c.accent + " 75%)" : "linear-gradient(135deg,#0c1222 0 45%,#141c31 45% 75%,#7aa2ff 75%)";
+    const sw = (k) => { const c = k === "custom" ? pc : PALETTES[k]; const bg = k === "classic" ? "linear-gradient(135deg,#fff 0 40%,#9a9ecb 40% 70%,#cc0000 70%)" : k === "classicnight" ? "linear-gradient(135deg,#12163a 0 40%,#4b5096 40% 70%,#cc0000 70%)" : c ? "linear-gradient(135deg," + c.bg + " 0 45%," + c.panel + " 45% 75%," + c.accent + " 75%)" : "linear-gradient(135deg,#0c1222 0 45%,#141c31 45% 75%,#7aa2ff 75%)";
       return '<button type="button" data-pal="' + k + '" class="s-sw' + (cur === k ? " on" : "") + '" title="' + esc(PAL_NAMES[k]) + '"><i style="background:' + bg + '"></i><span>' + esc(PAL_NAMES[k]) + "</span></button>"; };
     return '<section id="ss-colors"><h3>🎨 Site colors</h3><p>Recolor all of SmallBall: background, panels, text and links. Saves as you pick, on this device (computer and phone each keep their own).</p>' +
       '<div class="s-pal">' + Object.keys(PALETTES).concat("custom").map(sw).join("") + "</div>" +
@@ -2781,6 +2783,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.129.0", d: "Dec 7", items: ["🌙 <b>2005 Night</b>: the 2005 look with the lights down. Deep navy pages, the same red stripe, lavender menu bar and red-striped tables, easy on the eyes after dark. Click <b>🌙 Night</b> at the top of any team page (☀️ Day turns it back), or pick 🌙 2005 Night in ⚙ → 🎨 Site colors."] },
     { v: "1.128.3", d: "Dec 7", items: ["📼 2005 Classic on the iPad's team bar too: the club, Train and Play buttons and the ☰ menu wear the 2005 colors."], mob: ["📼 <b>2005 Classic comes to phones.</b> SmallBall's 2005 look is now the phone look too: white pages with the red stripe, lavender team bar, red-striped stat tables, and a navy ☰ Menu with lavender buttons. The layout stays the same. Want your old colors? Tap 📼 Today's look at the top of a team page, or pick any look in ⚙ → 🎨 Site colors."] },
     { v: "1.128.2", d: "Dec 7", mob: [], items: ["📼 2005 Classic touch-ups: the PLAYING AS card's last-10 record and the ? help buttons in section bars are readable again."] },
     { v: "1.128.1", d: "Dec 7", items: ["🧢 The Games page's PLAYING AS card is easier to spot as a club switcher: a blue <b>⇄ Change club ▼</b> button on the right of the card (it takes the place of the small Switch club tag), a blue edge and a bigger ▼ after the club's name."], mob: ["🧢 The PLAYING AS card on the Games page now has a ⇄ Change club button."] },
@@ -13752,10 +13755,11 @@ html.sbx-vin main.wrap input:not([type=checkbox]):not([type=radio]):not([type=ra
 html.sbx-vin footer.sb-foot { position: relative; isolation: isolate; background: transparent !important; color: #1a2266 !important; border: 0 !important; margin-top: 24px; }
 html.sbx-vin footer.sb-foot::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax; background: linear-gradient(#e6e8f6, #fff); border-top: 6px solid #2b3990; pointer-events: none; }
 html.sbx-vin footer.sb-foot a { color: #1a2266 !important; }
-#sbx-vinbtn { position: absolute; top: -11px; right: 16px; z-index: 3; font: 600 11px/1 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line, #888); background: var(--panel-2, #eee); color: var(--ink-2, #333); cursor: pointer; }
-#sbx-vinbtn:hover { border-color: var(--blue, #36c); }
-main .teamhead:has(> #sbx-vinbtn) { position: relative; }
-html.sbx-vin #sbx-vinbtn { font: bold 11px/1 Arial, Helvetica, sans-serif !important; background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 3px !important; }
+#sbx-vinwrap { position: absolute; top: -11px; right: 16px; z-index: 3; display: flex; gap: 6px; }
+#sbx-vinbtn, #sbx-vinnight { font: 600 11px/1 system-ui, sans-serif; padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line, #888); background: var(--panel-2, #eee); color: var(--ink-2, #333); cursor: pointer; }
+#sbx-vinbtn:hover, #sbx-vinnight:hover { border-color: var(--blue, #36c); }
+main .teamhead:has(> #sbx-vinwrap) { position: relative; }
+html.sbx-vin #sbx-vinbtn, html.sbx-vin #sbx-vinnight { font: bold 11px/1 Arial, Helvetica, sans-serif !important; background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 3px !important; }
 html.sbx-vin main.wrap thead th { opacity: 1 !important; }
 html.sbx-vin .stars .off { color: #b3b7d3 !important; }
 html.sbx-vin .chx-cd { color: #cc0000 !important; }
@@ -13793,24 +13797,47 @@ html.sbx-vin.sbx-m.sbx-menu-on header.top { background: #fff !important; border-
 html.sbx-vin #sbx-pcards .pc-card { background: linear-gradient(#eef0f8, #fff 40px) !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
 html.sbx-vin #sbx-pc-bar button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
 html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990) !important; color: #fff !important; }`;
-  const vinUse = () => location.pathname !== "/training" && palGet().preset === "classic";
+  // 🌙 2005 Night: every color in VIN_CSS swapped for its night shade (text colors by one table, fills and borders by
+  // the other), so the night look follows any change to the day look by itself.
+  const VIN_NIGHT = (() => {
+    const T = { "#111": "#e6e8f5", "#000": "#f2f3fa", "#333": "#d0d3ea", "#666": "#a9acc8", "#555": "#a9acc8", "#1a2266": "#c9ccf0", "#2233cc": "#9fb0ff", "#990000": "#ff8f8f", "#cc0000": "#ff6b6b", "#7a5200": "#f0c060", "#14632d": "#7fdc98", "#1d7a35": "#7fdc98", "#b3b7d3": "#4a4f80" };
+    const B = { "#fff": "#12163a", "#eef0f8": "#1b2050", "#efefef": "#171b44", "#e6e8f6": "#252b66", "#e3e5f3": "#272d60", "#c9cce6": "#3a4180", "#dfe1f2": "#1b2050", "#dfe2f3": "#1e2354", "#b5b9e2": "#2e3577", "#f4f5fb": "#1c2150", "#fff3c4": "#3d3720", "#fde8e8": "#4a1a22", "#fff6dc": "#3d3720", "#e6f5ea": "#173a24", "#a3a6cf": "#4b5096", "#7f83b9": "#30366f", "#8f94c8": "#4a5096", "#b4b8de": "#3d437f", "#6c70a8": "#5a60a8" };
+    return VIN_CSS.replace(/(^|[{;]\s*)([\w-]+)(\s*:\s*)([^;}]*)/g, (m, a, prop, c, val) => {
+      if (prop === "color-scheme") return a + prop + c + "dark";
+      const M = prop === "color" || /^--(ink|chalk|muted|blue$)/.test(prop) ? T : B;
+      return a + prop + c + val.replace(/#[0-9a-f]{3,6}\b/gi, (h) => M[h.toLowerCase()] || h);
+    });
+  })();
+  const vinUse = () => location.pathname !== "/training" && palCl(palGet().preset);
   function vinApply() {
     const H = document.documentElement, use = vinUse();
     const th = on("vintage") && /^#\/team\/\d+/.test(location.hash) ? document.querySelector("main .teamhead") : null;
-    if ((use || th) && !document.getElementById("sbx-vin-css")) { const st = document.createElement("style"); st.id = "sbx-vin-css"; st.textContent = VIN_CSS; (document.head || H).appendChild(st); }
+    const night = use && palGet().preset === "classicnight";
+    let st = document.getElementById("sbx-vin-css");
+    if ((use || th) && !st) { st = document.createElement("style"); st.id = "sbx-vin-css"; (document.head || H).appendChild(st); }
+    if (st && st.dataset.n !== String(night)) { st.dataset.n = String(night); st.textContent = night ? VIN_NIGHT : VIN_CSS; }
     if (H.classList.contains("sbx-vin") !== use) H.classList.toggle("sbx-vin", use);
+    if (H.classList.contains("sbx-vin-n") !== night) H.classList.toggle("sbx-vin-n", night);
     if (use) {
       if (!H.dataset.sbxVinTheme) H.dataset.sbxVinTheme = H.getAttribute("data-theme") || "-";
-      if (H.getAttribute("data-theme") !== "light") H.setAttribute("data-theme", "light");
+      const want = night ? "dark" : "light";
+      if (H.getAttribute("data-theme") !== want) H.setAttribute("data-theme", want);
       if (H.getAttribute("data-sbx-pal") !== "classic") H.setAttribute("data-sbx-pal", "classic");
     }
-    let b = document.getElementById("sbx-vinbtn");
-    if (!th) { if (b) b.remove(); return; }
-    if (!b) {
+    let w = document.getElementById("sbx-vinwrap"), b = document.getElementById("sbx-vinbtn"), nb = document.getElementById("sbx-vinnight");
+    if (!th) { if (w) w.remove(); return; }
+    if (!w) {
+      w = document.createElement("span"); w.id = "sbx-vinwrap";
+      nb = document.createElement("button"); nb.type = "button"; nb.id = "sbx-vinnight";
+      nb.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const p = palGet(); p.preset = p.preset === "classicnight" ? "classic" : "classicnight"; palSet(p); });
       b = document.createElement("button"); b.type = "button"; b.id = "sbx-vinbtn";
-      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const p = palGet(); if (p.preset === "classic") p.preset = p.prev && p.prev !== "classic" ? p.prev : "smallball"; else { p.prev = p.preset || "smallball"; p.preset = "classic"; } palSet(p); });
+      b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const p = palGet(); if (palCl(p.preset)) p.preset = p.prev && !palCl(p.prev) ? p.prev : "smallball"; else { p.prev = p.preset || "smallball"; p.preset = "classic"; } palSet(p); });
+      w.append(nb, b);
     }
-    if (b.parentElement !== th) th.appendChild(b);
+    if (w.parentElement !== th) th.appendChild(w);
+    if (nb.hidden !== !use) nb.hidden = !use;
+    const nl = night ? "☀️ Day" : "🌙 Night";
+    if (nb.textContent !== nl) { nb.textContent = nl; nb.title = night ? "2005 look with the lights on" : "2005 look with the lights down (🌙 2005 Night)"; nb.setAttribute("aria-pressed", String(night)); }
     const lbl = use ? "📼 Today's look" : "📼 2005 look", tip = use ? "Back to the site colors you had before (🎨 Site colors has them all)" : "SmallBall's 2005 look (only the look changes)";
     if (b.textContent !== lbl) { b.textContent = lbl; b.title = tip; b.setAttribute("aria-pressed", String(use)); }
   }
