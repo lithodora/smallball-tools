@@ -61,7 +61,9 @@ const COMMANDS = [
   { name: 'league', description: '⚾ SmallBall MLB Lockout League: rep your big-league team with one of your clubs, or see yours', options: [
     { type: STR, name: 'city', description: 'The team you root for (start typing). Blank shows yours', required: false, max_length: 40, autocomplete: true },
     { type: STR, name: 'club', description: 'Which of your clubs reps it (pick, or type a club ID)', required: false, max_length: 12, autocomplete: true },
-    { type: 5, name: 'leave', description: 'True = step down from your city', required: false }] },
+    { type: 5, name: 'leave', description: 'True = step down from your team', required: false },
+    { type: STR, name: 'link', description: 'Signed up on the website? Your link code (like LG-7KQ2A9) ties this Discord account on', required: false, max_length: 12 },
+    { type: STR, name: 'email', description: 'Get series emails: your email address (we send a code to confirm it)', required: false, max_length: 120 }] },
   { name: 'bracket', description: '🏆 Link to the live bracket (lists them all if more than one is running)' },
   { name: 'challenges', description: '⚔️ Who\'s in a Hill or Farm challenge right now, with the clock on each' },
   { name: 'name', description: '🏷️ Your SBTC display name (defaults to your SmallBall owner name)', options: [
@@ -126,6 +128,7 @@ export default {
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
+    if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
@@ -333,6 +336,19 @@ async function forward(env, where, payload) {
   const o = await call(env, where, Object.assign({}, payload, { no_reply: true }));
   const content = (o && o.content) || '❌ The ' + (where === 'hill' ? 'Hill' : 'tournament') + ' didn\'t answer. Try again in a minute.';
   await patch(payload, content, (o && o.components) || []);
+}
+
+// ⚾ Lockout League website sign-up: the page posts here, we add the shared secret and pass it to the tournament
+// script (via: 'web'). Limited to 20 requests an hour per address so nobody can spam code emails.
+async function leagueWeb(req, env) {
+  const H = Object.assign({ 'content-type': 'application/json' }, LOGO_CORS);
+  if (req.method === 'OPTIONS') return new Response(null, { headers: LOGO_CORS });
+  if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only' }), { status: 405, headers: H });
+  let b = {}; try { b = await req.json(); } catch (e) { }
+  if (!(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
+  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
+  const o = await call(env, 'tourney', Object.assign(pick, { via: 'web' }));
+  return new Response(JSON.stringify(o || { ok: false, error: 'The league didn\'t answer. Try again in a minute.' }), { headers: H });
 }
 
 // Pick lists while typing (/charge opponent, /bet pick), from the public HtH Leaderboard data.

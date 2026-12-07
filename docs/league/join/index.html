@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Join the SmallBall MLB Lockout League</title>
+<meta property="og:title" content="⚾ Join the SmallBall MLB Lockout League">
+<meta property="og:description" content="Rep your team with your SmallBall club. Sign up with your email, link Discord, get told when your series opens.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+a{color:var(--gold)}
+.kick{font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:6px 0 6px}
+h1{margin:0 0 14px;font:800 clamp(26px,6vw,36px)/1.1 Barlow,system-ui,sans-serif}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font:800 20px/1.2 Barlow,system-ui,sans-serif}
+label{display:block;font-weight:700;margin:10px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
+input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:800}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;margin-top:14px}
+.go{background:var(--red);color:#fff}.sec{background:#15264a;color:var(--ink);border:1px solid var(--edge)}
+.err{color:#ff8a8a;margin:10px 0 0;font-weight:700}.ok{color:var(--ok);font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2px 7px;color:#ffe08a;font-size:1.05em}
+.tog{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:600}.tog input{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+</style><script src="../../assets/sitebar.js" defer></script></head>
+<body>
+<div class="wrap">
+<p class="kick"><a href="../" style="color:inherit;text-decoration:none">⚾ SmallBall MLB Lockout League</a></p>
+<h1 id="title">Rep your team</h1>
+
+<div class="card" id="v-start">
+  <h2>Sign up with your email</h2>
+  <label for="team">Your team</label><select id="team"></select>
+  <label for="club">Your club's ID <small>(the number on your SmallBall club page)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
+  <label for="email">Your email <small>(for your code and series alerts; never shown)</small></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+  <button class="go" id="b-start">📧 Email me a code</button>
+  <p class="muted">One owner, one club, one team. Any star level is welcome. Rather use Discord? Type <code>/league</code> there.</p>
+  <div class="err" id="e-start"></div>
+</div>
+
+<div class="card" id="v-login">
+  <h2>Already a rep?</h2>
+  <label for="email2">Your email</label><input id="email2" type="email" autocomplete="email">
+  <button class="sec" id="b-login">Email me a sign-in code</button>
+  <div class="err" id="e-login"></div>
+</div>
+
+<div class="card" id="v-code" hidden>
+  <h2>Check your email</h2>
+  <p>We sent a 6-digit code to <b id="code-to"></b>. It works for 30 minutes.</p>
+  <input class="code" id="code" inputmode="numeric" maxlength="6" placeholder="000000">
+  <div class="row"><button class="go" id="b-code">✅ Confirm</button><button class="sec" id="b-back">Back</button></div>
+  <div class="err" id="e-code"></div>
+</div>
+
+<div id="v-me" hidden>
+  <div class="card"><h2 id="me-team"></h2><p id="me-line"></p></div>
+  <div class="card" id="me-dc"></div>
+  <div class="card"><h2>Alerts</h2>
+    <label class="tog"><input type="checkbox" id="t-email"> 📧 Email me when my series opens</label>
+    <label class="tog"><input type="checkbox" id="t-dc"> 💬 Ping me in Discord when my series opens</label>
+    <button class="go" id="b-prefs">Save</button> <span class="ok" id="ok-prefs"></span>
+    <div class="err" id="e-prefs"></div>
+  </div>
+  <div class="card"><h2>More</h2>
+    <p><a href="../">👉 Your games today, the series and standings</a></p>
+    <div class="row"><button class="sec" id="b-out">Sign out on this device</button><button class="sec" id="b-leave">👋 Step down from my team</button></div>
+    <div class="err" id="e-leave"></div>
+  </div>
+</div>
+<p class="fine muted" style="margin-top:22px">Fan-run SmallBall community league, not affiliated with or endorsed by Major League Baseball. Your email is only used for league codes and alerts, and every alert has an unsubscribe link.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
+  var TEAMS = [['Baltimore','Baltimore Orioles'],['Boston','Boston Red Sox'],['The Bronx','New York Yankees'],['Tampa Bay','Tampa Bay Rays'],['Toronto','Toronto Blue Jays'],
+    ['Chicago South Side','Chicago White Sox'],['Cleveland','Cleveland Guardians'],['Detroit','Detroit Tigers'],['Kansas City','Kansas City Royals'],['Twin Cities','Minnesota Twins'],
+    ['Anaheim','Los Angeles Angels'],['Arlington','Texas Rangers'],['Houston','Houston Astros'],['Sacramento','Athletics'],['Seattle','Seattle Mariners'],
+    ['Atlanta','Atlanta Braves'],['Miami','Miami Marlins'],['Philadelphia','Philadelphia Phillies'],['Queens','New York Mets'],['Washington','Washington Nationals'],
+    ['Chicago North Side','Chicago Cubs'],['Cincinnati','Cincinnati Reds'],['Milwaukee','Milwaukee Brewers'],['Pittsburgh','Pittsburgh Pirates'],['St. Louis','St. Louis Cardinals'],
+    ['Denver','Colorado Rockies'],['Los Angeles','Los Angeles Dodgers'],['Phoenix','Arizona Diamondbacks'],['San Diego','San Diego Padres'],['San Francisco','San Francisco Giants']];
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var ME = null; try { ME = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { }
+  var pendingEmail = '';
+  $('team').innerHTML = '<option value="">Pick your team…</option>' + TEAMS.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('');
+  function api(body, btn, errEl) {
+    if (btn) btn.disabled = true; if (errEl) errEl.textContent = '';
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'Couldn\'t reach the league. Try again in a minute.' }; })
+      .then(function (o) { if (btn) btn.disabled = false; if (!o || !o.ok) { if (errEl) errEl.textContent = (o && o.error) || 'Something went wrong.'; return null; } return o; });
+  }
+  function show(v) { ['v-start', 'v-login', 'v-code', 'v-me'].forEach(function (id) { $(id).hidden = v.indexOf(id) < 0; }); }
+  function askCode(email) { pendingEmail = email; $('code-to').textContent = email; $('code').value = ''; show(['v-code']); $('title').textContent = 'Enter your code'; setTimeout(function () { $('code').focus(); }, 50); }
+  $('b-start').onclick = function () {
+    var e = $('email').value.trim(), team = $('team').value, club = $('club').value.replace(/\D/g, '');
+    if (!team) { $('e-start').textContent = 'Pick your team.'; return; }
+    if (!club) { $('e-start').textContent = 'Type your club\'s ID.'; return; }
+    api({ do: 'start', email: e, city: team, club: club }, this, $('e-start')).then(function (o) { if (o) askCode(e.toLowerCase()); });
+  };
+  $('b-login').onclick = function () { var e = $('email2').value.trim(); api({ do: 'login', email: e }, this, $('e-login')).then(function (o) { if (o) askCode(e.toLowerCase()); }); };
+  $('b-back').onclick = function () { start(); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pendingEmail, code: $('code').value.replace(/\D/g, '') }, this, $('e-code')).then(function (o) { if (o) signedIn(o); }); };
+  function signedIn(o) { ME = { e: o.email, k: o.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } paintMe(o.rep); }
+  function paintMe(r) {
+    show(['v-me']); $('title').textContent = 'Your team';
+    $('me-team').textContent = '⚾ ' + r.team + (r.cap ? ' · 🧢 captain' : '');
+    $('me-line').innerHTML = 'You rep the <b>' + esc(r.team) + '</b> with <b>' + esc(r.club) + '</b>' + (r.stars !== '' ? ' (' + esc(r.stars) + '★)' : '') + '. Signed in as ' + esc(ME.e) + '.';
+    $('me-dc').innerHTML = r.discord ? '<h2>💬 Discord</h2><p class="ok">✓ Linked. You\'ll get pinged in the league channel.</p>'
+      : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
+    $('t-email').checked = !!r.emailOn; $('t-dc').checked = !!r.discordOn;
+  }
+  $('b-prefs').onclick = function () { $('ok-prefs').textContent = ''; api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-email').checked, discordOn: $('t-dc').checked }, this, $('e-prefs')).then(function (o) { if (o) { paintMe(o.rep); $('ok-prefs').textContent = '✓ Saved'; } }); };
+  $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); };
+  var leaveArm = 0;
+  $('b-leave').onclick = function () {
+    if (Date.now() - leaveArm > 5000) { leaveArm = Date.now(); this.textContent = 'Tap again to step down'; return; }
+    api({ do: 'leave', email: ME.e, k: ME.k }, this, $('e-leave')).then(function (o) { if (o) { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); $('e-start').textContent = 'You stepped down. You can sign up again any time.'; } });
+  };
+  function start() { show(['v-start', 'v-login']); $('title').textContent = 'Rep your team'; }
+  // Links from emails: #e=<email>&k=<key>[&unsub=1]; from Discord /league email: #verify=<email>
+  var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  if (h.e && h.k) { history.replaceState(null, '', location.pathname); ME = { e: h.e, k: h.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } }
+  if (h.verify) { history.replaceState(null, '', location.pathname); askCode(h.verify.toLowerCase()); return; }
+  if (ME) {
+    show(['v-me']); $('me-team').textContent = 'Loading…';
+    api({ do: h.unsub ? 'unsub' : 'me', email: ME.e, k: ME.k }, null, $('e-prefs')).then(function (o) {
+      if (o) { paintMe(o.rep); if (h.unsub) $('ok-prefs').textContent = '✓ Emails turned off'; }
+      else { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); }
+    });
+  } else start();
+})();
+</script>
+</body></html>

@@ -68,16 +68,16 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <div class="wrap">
 <p class="kick">Lockout season · team vs team</p>
 <h1>⚾ SmallBall MLB Lockout League</h1>
-<div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">3-day series</span><span class="chip">Every day is a game</span><span class="chip">3 challenges per club a day</span></div>
+<div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">3-day series</span><span class="chip">Every day is a game</span><span class="chip">3 games per club a day</span></div>
 
 <section class="now" id="now">
   <h3>Pick your team <em id="cd"></em></h3>
   <ol class="steps">
-    <li>In our Discord, type <code>/league</code>, pick the <b>team you root for</b>, and pick <b>one of your clubs</b>. One owner, one club, one team.</li>
+    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): pick the <b>team you root for</b> and <b>one of your clubs</b>. One owner, one club, one team. Link Discord and turn on series alerts from your team page.</li>
     <li><b id="od">Opening Day</b>: the first series are drawn from every team with at least one rep. A team joins the rotation the moment it gets its first rep.</li>
-    <li>Each day of a series, challenge the other team's clubs in SmallBall: <b>up to 3 games per club a day, one per opposing club</b>. The team with the better win % that day wins the game.</li>
+    <li>Each day of a series, <b>start</b> BigLeague games against the other team's clubs: <b>up to 3 a day per club, one per opposing club</b>. The team with the better win % on the games it started wins the day.</li>
   </ol>
-  <a class="btn" href="https://discord.gg/DH6KxXHgR">💬 Open Discord and type /league</a>
+  <a class="btn" href="join/">📧 Sign up with email</a> <a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 Or type /league in Discord</a>
   <div class="stats" id="stats"></div>
 </section>
 
@@ -94,14 +94,16 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   <li><b>Teams.</b> Each big-league team is repped by a crew of SmallBall owners. The first rep is the team's captain 🧢. Up to <span id="cap">8</span> reps per city.</li>
   <li><b>Any stars.</b> A club of any star level can rep a team. Part of building a strong team is helping your teammates: share lineups, scout the other side, cover each other's matchups.</li>
   <li><b>Series.</b> Back-to-back 3-day windows, each opening at 12:00 PM ET. Each day (noon to noon ET) is one game, so a series is 3 games.</li>
-  <li><b>Challenges.</b> Any rep's club can challenge any club of the opposing city. Each pair of clubs meets at most once a day, and a club plays at most 3 games a day (games it starts and games it's challenged into both count).</li>
-  <li><b>Winning a day.</b> All of a city's wins that day are pooled. Better win % takes the game. A tie goes to run difference, then to whoever won the last game. A day with no games is a rainout.</li>
-  <li><b>Fair for small and big cities.</b> A small city's clubs cap out at 3 games each, so a big city can't play more games than the small city can answer.</li>
+  <li><b>Your games are the ones you start.</b> Each rep's club counts its first 3 BigLeague games it <b>starts</b> each day against the other team's clubs, once per opposing club. Getting challenged never uses up your games, so nobody can burn your day before you wake up. Exhibitions don't count.</li>
+  <li><b>Winning a day.</b> Each team's score is the win % of the games its own clubs started, with one free win and one free loss to start, so a lone 1-0 (.667) doesn't beat a 5-1 (.750). A team that started games beats one that started none. Ties go to more games started, then run difference, then the last game. A day with no games is a rainout.</li>
+  <li><b>Fair for small and big teams.</b> Win %, not total wins, so a 2-rep team can beat an 8-rep team.</li>
+  <li><b>Pick on someone your size.</b> A win by a club <span id="gap">3</span>★ or more above the club it challenged counts as half a win. Beating a bigger club counts in full.</li>
+  <li><b>Rosters lock at the draw.</b> The draw (12 hours before a series) locks each team's reps and stars for that series. Join or switch after that and you play from the next series.</li>
   <li><b>Standings.</b> Every game day is a W or an L, so cities build a real-looking record: games back, division leaders, the works.</li>
   <li><b>Teamwork.</b> Teammates with challenges left take the matchups a busy teammate can't. Recruit friends: bigger cities rest easier.</li>
   <li><b>Results find themselves.</b> Finished SmallBall games between two paired cities' clubs count on their own. Nothing to report.</li>
 </ul>
-<p>Coming next: opt-in series emails. If the big leagues come back, the league follows the real schedule.</p>
+<p>Series emails: turn them on from <a href="join/">your team page</a>. If the big leagues come back, the league follows the real schedule.</p>
 </details>
 
 <p class="fine">The SmallBall MLB Lockout League is a fan-run SmallBall community league. It is not affiliated with or endorsed by Major League Baseball or any of its clubs, and team names are used only to say which team each crew roots for. The badges are our own (team colors and letters), not team logos.</p>
@@ -141,7 +143,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   tick(); setInterval(tick, 30000);
   function draw(D) {
     var by = {}; ((D && D.cities) || []).forEach(function (c) { by[c.city] = c; });
-    var cap = (D && D.cap) || 8; $('cap').textContent = cap;
+    var cap = (D && D.cap) || 8; $('cap').textContent = cap; if (D && D.gap) $('gap').textContent = D.gap;
     var reps = 0, active = 0, html = '';
     ['J', 'S'].forEach(function (k) {
       html += '<div class="circ"><h3>' + CIRC[k] + '</h3><div class="divs">';
@@ -178,7 +180,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       (s.days || []).forEach(function (d) { if (d.done && d.w === 'h') hw++; if (d.done && d.w === 'a') aw++; });
       var isMe = mine && (mine.c.city === s.home || mine.c.city === s.away);
       var days = [0, 1, 2].map(function (i) { var d = (s.days || [])[i] || {}; var live = s.status === 'open' && i === di;
-        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.a || 0) + '-' + (d.h || 0) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' : '') + '</div>'; }).join('');
+        var pc = function (p, g) { return g ? (p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p)).slice(-3)) : '–'; };
+        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' : '') + '</div>'; }).join('');
       return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + '</span></div>' +
         '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div><div class="days">' + days + '</div></div>';
     }).join('');
@@ -195,13 +198,15 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     if (!s) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> are off this series. Next draw: 12 hours before the next window opens.</p>'; return; }
     var home = s.home === m.c.city, opp = nm(D, home ? s.away : s.home), di = dayIdx(s), d = (s.days || [])[di] || { used: {}, pairs: [] };
     if (s.status === 'drawn' || di < 0) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> play the <b>' + esc(opp.team) + '</b> from ' + esc(etWhen(s.start)) + '. Come back then for your Play buttons.</p>'; return; }
+    if (s.rost && (s.rost.h.concat(s.rost.a)).indexOf(String(ME)) < 0) { box.innerHTML = '<p>Rosters for this series locked at the draw, so you play from the <b>next</b> series. Help your teammates scout in the meantime.</p>'; return; }
     var used = d.used || {}, pairs = d.pairs || [], cap = D.perDay || 3, mineUsed = used[ME] || 0, left = Math.max(0, cap - mineUsed);
+    var lockedOpp = s.rost ? (home ? s.rost.a : s.rost.h) : null;
     var ends = s.start + (di + 1) * DAY;
-    box.innerHTML = '<p><b>Game ' + (di + 1) + '</b> vs the <b>' + esc(opp.team) + '</b> · today ends ' + esc(etWhen(ends)) + ' · you have <b>' + left + ' of ' + cap + '</b> games left today.</p>' +
-      opp.reps.map(function (r) {
-        var pk = home ? ME + '-' + r.id : r.id + '-' + ME, played = pairs.indexOf(pk) >= 0, full = (used[r.id] || 0) >= cap;
-        var act = played ? '<span class="done">✅ played today</span>' : full ? '<span class="full">done for today</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
-        return '<div class="opp"><span>' + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small style="color:var(--muted)">· ' + esc(r.name) + ' · ' + (used[r.id] || 0) + '/' + cap + ' today</small></span>' + act + '</div>';
+    box.innerHTML = '<p><b>Game ' + (di + 1) + '</b> vs the <b>' + esc(opp.team) + '</b> · today ends ' + esc(etWhen(ends)) + ' · you have <b>' + left + ' of ' + cap + '</b> games left to start today. Only games you start count for your team.</p>' +
+      opp.reps.filter(function (r) { return !lockedOpp || lockedOpp.indexOf(String(r.id)) >= 0; }).map(function (r) {
+        var played = pairs.indexOf(ME + '-' + r.id) >= 0;
+        var act = played ? '<span class="done">✅ played today</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
+        return '<div class="opp"><span>' + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small style="color:var(--muted)">· ' + esc(r.name) + '</small></span>' + act + '</div>';
       }).join('');
   }
   function nick(full) { return full.replace(/^(Baltimore|Boston|New York|Tampa Bay|Toronto|Chicago|Cleveland|Detroit|Kansas City|Minnesota|Los Angeles|Texas|Houston|Seattle|Atlanta|Miami|Philadelphia|Washington|Cincinnati|Milwaukee|Pittsburgh|St\. Louis|Colorado|Arizona|San Diego|San Francisco) /, ''); }
