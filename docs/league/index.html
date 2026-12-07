@@ -46,6 +46,23 @@ details{background:var(--panel);border:1px solid var(--edge);border-radius:14px;
 summary{cursor:pointer;font:800 18px/1.2 Barlow,system-ui,sans-serif}
 details li{margin:0 0 6px}
 .fine{font-size:13px;color:var(--muted);margin-top:22px}
+.pick{display:block;margin:0 0 10px}.pick select{font:inherit;padding:6px 8px;border-radius:8px;background:#15264a;color:var(--ink);border:1px solid var(--edge)}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.ser{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px}
+.ser.me{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok)}
+.ser .row{display:flex;align-items:center;gap:8px;justify-content:space-between;font-weight:800;margin:2px 0}
+.ser .row span.t{display:flex;align-items:center;gap:8px}
+.ser .big{font:900 22px/1 Barlow,system-ui,sans-serif}
+.days{display:flex;gap:6px;margin-top:8px}
+.day{flex:1;background:#15264a;border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
+.day b{display:block;color:var(--ink);font-size:15px}
+.day.live{outline:2px solid var(--gold)}
+.opp{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:8px 10px;margin:0 0 6px}
+.opp .go{background:var(--red);color:#fff;text-decoration:none;font-weight:800;padding:7px 14px;border-radius:999px;white-space:nowrap}
+.opp .done{color:var(--ok);font-weight:700;white-space:nowrap}.opp .full{color:var(--muted);white-space:nowrap}
+table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
+table.st th,table.st td{padding:6px 8px;text-align:right;border-top:1px solid #22345c}table.st th{color:var(--muted);font-weight:700;border-top:0}
+table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowrap}
 </style><script src="../assets/sitebar.js" defer></script></head>
 <body>
 <div class="wrap">
@@ -64,6 +81,11 @@ details li{margin:0 0 6px}
   <div class="stats" id="stats"></div>
 </section>
 
+<section id="mine-wrap" hidden><h2>👉 Your games today</h2>
+  <label class="pick">Your club: <select id="pick"></select></label>
+  <div id="mine"></div></section>
+<section id="series-wrap" hidden><h2 id="series-h">This series</h2><div id="series" class="sgrid"></div></section>
+<section id="stand-wrap" hidden><h2>Standings</h2><div id="stand" class="divs"></div></section>
 <h2>The 30 teams</h2>
 <div id="cities"><p class="fine">Loading the teams…</p></div>
 
@@ -79,7 +101,7 @@ details li{margin:0 0 6px}
   <li><b>Teamwork.</b> Teammates with challenges left take the matchups a busy teammate can't. Recruit friends: bigger cities rest easier.</li>
   <li><b>Results find themselves.</b> Finished SmallBall games between two paired cities' clubs count on their own. Nothing to report.</li>
 </ul>
-<p>Coming next: series emails and Discord pings (opt-in), city pages and standings. If the big leagues come back, the league follows the real schedule.</p>
+<p>Coming next: opt-in series emails. If the big leagues come back, the league follows the real schedule.</p>
 </details>
 
 <p class="fine">The SmallBall MLB Lockout League is a fan-run SmallBall community league. It is not affiliated with or endorsed by Major League Baseball or any of its clubs, and team names are used only to say which team each crew roots for. The badges are our own (team colors and letters), not team logos.</p>
@@ -137,8 +159,68 @@ details li{margin:0 0 6px}
     $('cities').innerHTML = html;
     $('stats').innerHTML = '<div class="stat"><b>' + reps + '</b><span>reps</span></div><div class="stat"><b>' + active + '/30</b><span>teams in the rotation</span></div>';
   }
+  // 📅 Series, your games, standings.
+  var DAY = 864e5, ME = ''; try { ME = localStorage.getItem('sblg_club') || ''; } catch (e) { }
+  var q = /[?&]club=(\d+)/.exec(location.search); if (q) ME = q[1];
+  function teamOf(D, club) { var hit = null; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { if (String(r.id) === String(club)) hit = { c: c, r: r }; }); }); return hit; }
+  function nm(D, city) { var c = (D.cities || []).filter(function (x) { return x.city === city; })[0]; return c ? c : { city: city, team: city, reps: [] }; }
+  function dayIdx(s) { return Math.floor((Date.now() - s.start) / DAY); }
+  function series(D) {
+    var cur = (D.series || []).filter(function (s) { return s.status === 'open'; });
+    var next = (D.series || []).filter(function (s) { return s.status === 'drawn'; });
+    var show = cur.length ? cur : next;
+    if (!show.length) return;
+    $('series-wrap').hidden = false;
+    $('series-h').textContent = (cur.length ? 'Series ' + (show[0].w + 1) + ' · live' : 'Series ' + (show[0].w + 1) + ' · starts ' + etWhen(show[0].start));
+    var mine = ME && teamOf(D, ME);
+    $('series').innerHTML = show.map(function (s) {
+      var H = nm(D, s.home), A = nm(D, s.away), di = dayIdx(s), hw = 0, aw = 0;
+      (s.days || []).forEach(function (d) { if (d.done && d.w === 'h') hw++; if (d.done && d.w === 'a') aw++; });
+      var isMe = mine && (mine.c.city === s.home || mine.c.city === s.away);
+      var days = [0, 1, 2].map(function (i) { var d = (s.days || [])[i] || {}; var live = s.status === 'open' && i === di;
+        return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.a || 0) + '-' + (d.h || 0) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' : '') + '</div>'; }).join('');
+      return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + '</span></div>' +
+        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div><div class="days">' + days + '</div></div>';
+    }).join('');
+  }
+  function mineBox(D) {
+    var all = []; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { all.push({ c: c, r: r }); }); });
+    if (!all.length) return;
+    $('mine-wrap').hidden = false;
+    var sel = $('pick'); sel.innerHTML = '<option value="">Pick your club…</option>' + all.map(function (x) { return '<option value="' + esc(x.r.id) + '"' + (String(x.r.id) === String(ME) ? ' selected' : '') + '>' + esc(x.r.club) + ' · ' + esc(x.c.team) + '</option>'; }).join('');
+    sel.onchange = function () { ME = sel.value; try { localStorage.setItem('sblg_club', ME); } catch (e) { } paint(D); };
+    var m = ME && teamOf(D, ME), box = $('mine');
+    if (!m) { box.innerHTML = '<p class="fine">Pick your club to see who to play and when.</p>'; return; }
+    var s = (D.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === m.c.city || x.away === m.c.city); })[0];
+    if (!s) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> are off this series. Next draw: 12 hours before the next window opens.</p>'; return; }
+    var home = s.home === m.c.city, opp = nm(D, home ? s.away : s.home), di = dayIdx(s), d = (s.days || [])[di] || { used: {}, pairs: [] };
+    if (s.status === 'drawn' || di < 0) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> play the <b>' + esc(opp.team) + '</b> from ' + esc(etWhen(s.start)) + '. Come back then for your Play buttons.</p>'; return; }
+    var used = d.used || {}, pairs = d.pairs || [], cap = D.perDay || 3, mineUsed = used[ME] || 0, left = Math.max(0, cap - mineUsed);
+    var ends = s.start + (di + 1) * DAY;
+    box.innerHTML = '<p><b>Game ' + (di + 1) + '</b> vs the <b>' + esc(opp.team) + '</b> · today ends ' + esc(etWhen(ends)) + ' · you have <b>' + left + ' of ' + cap + '</b> games left today.</p>' +
+      opp.reps.map(function (r) {
+        var pk = home ? ME + '-' + r.id : r.id + '-' + ME, played = pairs.indexOf(pk) >= 0, full = (used[r.id] || 0) >= cap;
+        var act = played ? '<span class="done">✅ played today</span>' : full ? '<span class="full">done for today</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
+        return '<div class="opp"><span>' + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small style="color:var(--muted)">· ' + esc(r.name) + ' · ' + (used[r.id] || 0) + '/' + cap + ' today</small></span>' + act + '</div>';
+      }).join('');
+  }
+  function nick(full) { return full.replace(/^(Baltimore|Boston|New York|Tampa Bay|Toronto|Chicago|Cleveland|Detroit|Kansas City|Minnesota|Los Angeles|Texas|Houston|Seattle|Atlanta|Miami|Philadelphia|Washington|Cincinnati|Milwaukee|Pittsburgh|St\. Louis|Colorado|Arizona|San Diego|San Francisco) /, ''); }
+  function standings(D) {
+    var S = D.standings; if (!S || !(D.series || []).length && !(D.past || []).length) return;
+    $('stand-wrap').hidden = false;
+    var html = '';
+    ['J', 'S'].forEach(function (k) { ['East', 'Central', 'West'].forEach(function (dv) {
+      var L = CITIES.filter(function (c) { return c[1] === k && c[2] === dv; }).map(function (c) { var x = S[c[0]] || { w: 0, l: 0 }; return { c: c[0], w: x.w, l: x.l, sw: x.sw || 0, sl: x.sl || 0, rd: x.rd || 0 }; })
+        .sort(function (a, b) { return (b.w - b.l) - (a.w - a.l) || b.rd - a.rd; });
+      var top = L[0], gb = function (x) { var g = ((top.w - x.w) + (x.l - top.l)) / 2; return g ? g.toFixed(1).replace('.0', '') : '–'; };
+      html += '<div><h4 style="margin:12px 0 6px;color:var(--muted);font-size:13px;letter-spacing:.08em;text-transform:uppercase">' + CIRC[k] + ' ' + dv + '</h4><table class="st"><tr><th>Team</th><th>W</th><th>L</th><th>GB</th><th>Series</th></tr>' +
+        L.map(function (x) { var t = TEAMS[x.c]; return '<tr><td>' + badge(x.c) + ' ' + esc(t ? nick(t[0]) : x.c) + '</td><td>' + x.w + '</td><td>' + x.l + '</td><td>' + gb(x) + '</td><td>' + x.sw + '-' + x.sl + '</td></tr>'; }).join('') + '</table></div>';
+    }); });
+    $('stand').innerHTML = html;
+  }
+  function paint(D) { draw(D); if (!D) return; mineBox(D); series(D); standings(D); }
   draw(null);
-  fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) draw(d); }).catch(function () { });
+  fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { });
 })();
 </script>
 <script src="../assets/tz.js?v=1"></script>
