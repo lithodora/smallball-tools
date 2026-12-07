@@ -93,10 +93,15 @@ source zip reviewers need for the minified Kokoro bundle (`SmallBall-Club-Kit-fi
 3. In this repo: Settings → Secrets and variables → Actions → New repository secret: `AMO_JWT_ISSUER` = the
    JWT issuer (`user:…`), `AMO_JWT_SECRET` = the JWT secret. (Adding secrets needs admin access to the repo.)
 
-**Sending a version:** Actions → **Firefox Add-ons** → Run workflow → channel **listed**. The first run creates the
-listing (ID `smallball-club-kit@slipnsliders`, name, summary, description, category, license from
-`scripts/amo-metadata.json`, which is sent with every version, so edit the listing text there). Mozilla reviews each
-listed version (minutes to a few days); Firefox updates everyone after approval. Batch these like the Chrome uploads.
+**Sending a version: automatic.** Once a day (3:23 AM Pacific) the workflow takes the Club Kit from the latest release
+(`RELEASE_TAG`), asks Firefox Add-ons whether it already has that version (`scripts/amo-has-version.mjs`), and sends it
+as listed if not. So nothing needs doing per release, and many releases in one day become one submission. Until the
+secrets are set, the daily run just notes that and sends nothing. To send right away: Actions → **Firefox Add-ons** →
+Run workflow → channel **listed**. The first version (1.130.0) was submitted by hand on the AMO website on
+Dec 7, 2026, which created the listing. Every version the workflow sends also carries the listing's name, summary,
+description, category and license from `scripts/amo-metadata.json`, so edit the listing text there (edits on the AMO
+website get overwritten). Mozilla reviews each listed version (minutes to a few days); Firefox updates everyone after
+approval.
 Channel **unlisted** only signs a file (the run's Artifacts) for testing; a version number can only be used once on
 AMO, so don't sign a version unlisted that should also go listed.
 
@@ -106,7 +111,8 @@ Club Kit page, and turn on the store invite for Firefox in `storeMove()` (kit.js
 ## Live listings
 - **Chrome Web Store** (approved Dec 5, 2026; also used by Edge, Brave and Opera):
   https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee (ID `fkhbfckgfhmlakmdmciohkggjiibijee`)
-- Edge Add-ons: not yet. Firefox Add-ons: workflow ready, waiting for the AMO keys (see above).
+- **Firefox Add-ons:** https://addons.mozilla.org/firefox/addon/smallball-club-kit/ (ID `smallball-club-kit@slipnsliders`;
+  1.130.0 submitted Dec 7, 2026, in review). Edge Add-ons: not yet.
 
 ## Store updates (Slip)
 Batch them: a store update every day or two, plus right away for a real bug fix. Claude builds the zip from the latest
