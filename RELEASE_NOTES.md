@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.18 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.19 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
