@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.127.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.127.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.127.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.128.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.128.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.128.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -15,6 +15,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 7, 2026 (late morning) · Club Kit 1.128.0
+
+- 📼 **2005 Classic is the new Club Kit look (computer and iPad).** Every SmallBall page now wears SmallBall's 2005 colors: a white page with the red stripe on top, the lavender menu bar, panels with a lavender top edge, red-striped stat tables, beveled buttons and plain Arial. The layout stays the same as today. The trainer and the game player keep their own look.
+  - Everyone is switched to it once with this update. Want your old colors back? Click **📼 Today's look** at the top of any team page (it remembers the colors you had), or pick any look in ⚙ → 🎨 Site colors, where **📼 2005 Classic** is the first swatch.
+  - Only the look changes; nothing on SmallBall is touched. Phones keep today's look for now.
 
 ## December 7, 2026 (afternoon) · Club Kit 1.127.0
 
