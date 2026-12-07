@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.128.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.128.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.128.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.128.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.128.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.128.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 7, 2026 (midday) · Club Kit 1.128.2
+
+- 📼 2005 Classic touch-ups: the last-10 record on the Games page's PLAYING AS card and the ? help buttons in section bars were white on white. Both are readable now.
 
 ## December 7, 2026 (midday) · Club Kit 1.128.1
 
