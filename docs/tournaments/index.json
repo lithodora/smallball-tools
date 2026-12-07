@@ -1,5 +1,5 @@
 {
- "updated": 1796604696845,
+ "updated": 1796614495229,
  "list": [
   {
    "slug": "sunday-sandlot-scramble-2",
@@ -76,10 +76,18 @@
    "signupClose": 1796163000000,
    "start": 1796163300000,
    "clubs": 8,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796614476574,
+   "champ": {
+    "n": "X-Men",
+    "o": "N*S",
+    "id": 55244
+   },
+   "runner": {
+    "n": "iMMORTAL HOSTiLiANS_BC_ -TkO-",
+    "o": "Jwizz",
+    "id": 189660
+   }
   },
   {
    "slug": "sbtc-slow-pitch-minor-league",
