@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.129.1
+// @version      1.130.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.129.1";   // filled in by the build
+  const KIT_VERSION = "1.130.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -173,7 +173,7 @@ const SBX_TABLET = true;
     ["plscout", "🔭 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔭 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["nohit", "🚫 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "📼 2005 look button on team pages: one click between the 📼 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "📼 2005 look button on team pages: one click between the 📼 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: a Clan HQ link in the top menu, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -185,7 +185,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["vintage", "sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["vintage", "peaks", "sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1014,6 +1014,15 @@ const SBX_TABLET = true;
       span.sbx-hon { display: inline-flex; align-items: center; margin-left: .35em; padding: 0 .4em; height: 1.45em; border-radius: .45em; font-size: .8em; font-weight: 800; white-space: nowrap; vertical-align: middle; border: 1px solid #64748b; background: #1e293b; color: #e2e8f0; cursor: help; }
       span.sbx-hon.pg { border-color: #eab308; background: #3a2f0b; color: #fde68a; }
       html.sbx-lt span.sbx-hon { background: #f1f5f9; color: #1e293b; } html.sbx-lt span.sbx-hon.pg { background: #fef9c3; color: #713f12; }
+      #sbx-peaks { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 8px 0 2px; }
+      #sbx-peaks .pk { display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 64px; padding: 5px 8px 4px; border: 1px solid var(--line, #8f94c8); border-radius: 6px; background: var(--panel-2, #eef0f8); color: var(--ink, #111); text-decoration: none; }
+      #sbx-peaks .pk i { font: 700 10px/1.1 Arial, Helvetica, sans-serif; font-style: normal; letter-spacing: .3px; text-transform: uppercase; color: var(--ink-2, #333); white-space: nowrap; }
+      #sbx-peaks .pk-s { display: inline-block; font: italic 900 24px/1 Arial, Helvetica, sans-serif; letter-spacing: -1px; animation: sbx-pk-spin 3.2s linear infinite; transform-style: preserve-3d; }
+      #sbx-peaks .pk-s b { color: #1e5bd8; text-shadow: 1px 1px 0 #0b2a75; } #sbx-peaks .pk.s9 .pk-s b { color: #cc0000; text-shadow: 1px 1px 0 #6b0000; }
+      #sbx-peaks .pk-s u { text-decoration: none; color: #f5b400; text-shadow: 0 0 1px #000, 1px 1px 0 #1a1a1a; font-style: normal; }
+      #sbx-peaks .pk img { height: 24px; width: auto; display: block; }
+      @keyframes sbx-pk-spin { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
+      @media (prefers-reduced-motion: reduce) { #sbx-peaks .pk-s { animation: none; } }
       #sbx-honh { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; } #sbx-honh span.sbx-hon { margin: 0; font-size: 14px; height: auto; padding: 3px 10px; border-radius: 999px; }
       #sbx-lc .pl-list.hn-list .pl-r { grid-template-columns: 30px 64px minmax(0, 1.15fr) 72px minmax(0, 1fr); }
       #sbx-lc .pl-list.hn-list .pl-r .pl-k { font-size: 20px; opacity: 1; }
@@ -2623,7 +2632,7 @@ const SBX_TABLET = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "peaks", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2795,6 +2804,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.130.0", d: "Dec 7", items: ["🏅 <b>Peak badges are back, like 2005:</b> under a club's name on its team page, a spinning <b>9★ or 10★</b> for the best star rating the club has ever reached, and the ProLeague logo of the <b>highest ProLeague</b> it has reached, each with a label. SmallBall keeps the top league itself; SmallBall.Club keeps each club's best stars since Season 484. Switch: 🏅 Peak badges in ⚙ → Club pages."] },
     { v: "1.129.1", d: "Dec 7", items: ["🖼 Fixed: on another club's page, the <b>Your club vs Scouting</b> box showed your logo on their side too. Each side shows its own club's logo again (or their team colors if they have none)."] },
     { v: "1.129.0", d: "Dec 7", items: ["🌙 <b>2005 Night</b>: the 2005 look with the lights down. Deep navy pages, the same red stripe, lavender menu bar and red-striped tables, easy on the eyes after dark. Click <b>🌙 Night</b> at the top of any team page (☀️ Day turns it back), or pick 🌙 2005 Night in ⚙ → 🎨 Site colors."] },
     { v: "1.128.3", d: "Dec 7", items: ["📼 2005 Classic on the iPad's team bar too: the club, Train and Play buttons and the ☰ menu wear the 2005 colors."], mob: ["📼 <b>2005 Classic comes to phones.</b> SmallBall's 2005 look is now the phone look too: white pages with the red stripe, lavender team bar, red-striped stat tables, and a navy ☰ Menu with lavender buttons. The layout stays the same. Want your old colors? Tap 📼 Today's look at the top of a team page, or pick any look in ⚙ → 🎨 Site colors."] },
@@ -10347,6 +10357,48 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (el.previousElementSibling !== h1) h1.insertAdjacentElement("afterend", el);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
+  // 🏅 Peak badges (switch "peaks"), as on 2005 team pages: a spinning 9★ / 10★ for the club's best-ever stars and
+  // the highest ProLeague it has reached, each with a label. SmallBall keeps the top league itself (profile
+  // top_league); the best stars come from docs/seasons/peaks.json (scripts/star-peaks.mjs, never lowered) and the
+  // highest this device has seen (sbx-peaks), since SmallBall only shows today's stars. Read-only.
+  const PEAKS = { d: null, at: 0, busy: 0 }, PKP = {};
+  function pkLoad() {
+    if (!PEAKS.busy && Date.now() - PEAKS.at > 1800000) { PEAKS.busy = 1; liveGet("docs/seasons/peaks.json").then((d) => { if (d && d.clubs) PEAKS.d = d; }).catch(() => {}).finally(() => { PEAKS.busy = 0; PEAKS.at = Date.now(); }); }
+    return PEAKS.d;
+  }
+  function pkProf(id) {
+    const c = PKP[id] || (PKP[id] = { p: null, at: 0, busy: 0 });
+    if (!c.busy && Date.now() - c.at > 600000) {
+      c.busy = 1;
+      getJSON("/teams/" + id + "/profile", true).then((p) => {
+        c.p = p;
+        const st = Number(p && p.star10) || 0;
+        if (st >= 9) try { const L = JSON.parse(localStorage.getItem("sbx-peaks") || "{}"); if (!(L[id] >= st)) { L[id] = st; localStorage.setItem("sbx-peaks", JSON.stringify(L)); } } catch (_) {}
+      }).catch(() => {}).finally(() => { c.busy = 0; c.at = Date.now(); });
+    }
+    return c.p;
+  }
+  function mountPeakHead() {
+    const h1 = document.querySelector("main > .teamhead h1"), id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
+    let el = document.getElementById("sbx-peaks");
+    let html = "";
+    if (h1 && id && on("peaks")) {
+      const D = pkLoad(), P = pkProf(id), f = D && D.clubs && D.clubs[id];
+      let L = 0; try { L = Number(JSON.parse(localStorage.getItem("sbx-peaks") || "{}")[id]) || 0; } catch (_) {}
+      const now = Number(P && P.star10) || 0, best = Math.max(f ? Number(f[0]) || 0 : 0, L, now);
+      if (best >= 9) {
+        const when = f && f[0] >= best && f[1] ? " It first got there in " + f[1] + "." : now >= best ? " It's there right now." : "";
+        html += '<span class="pk s' + best + '" title="This club\'s best-ever star rating: ' + best + '★.' + esc(when) + ' (SmallBall shows only today\'s stars; SmallBall.Club has kept each club\'s best since Season 484.)"><span class="pk-s"><b>' + best + "</b><u>★</u></span><i>Best ever " + best + "★</i></span>";
+      }
+      const tl = Number(P && P.top_league) || 0;
+      if (tl >= 1 && tl <= 20) html += '<a class="pk pl" href="#/season" title="The highest ProLeague this club has ever reached (SmallBall\'s own record): ProLeague ' + tl + (P.top_league_name ? " (" + esc(P.top_league_name) + ")" : "") + '"><img src="/img/lg/' + tl + '.jpg" alt=""><i>Reached ProLeague ' + tl + "</i></a>";
+    }
+    if (!html) { el?.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "sbx-peaks"; }
+    const after = document.getElementById("sbx-honh") || h1;
+    if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
   // 🏅 Honors in the League center: every no-hitter and perfect game, newest first, with the pitcher (moving, in his
   // club's colours), both clubs and their owners.
   function lcHonors(U, mine) {
@@ -13627,7 +13679,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(logoNudge);
       safe(storeMove);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
-      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);

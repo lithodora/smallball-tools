@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.129.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.129.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.129.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.130.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.130.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.130.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 7, 2026 (evening) · Club Kit 1.130.0
+
+- 🏅 **Peak badges are back, like 2005.** Under a club's name on its team page: a spinning **9★ or 10★** badge for the best star rating the club has ever reached (labelled "Best ever 10★"), and the ProLeague logo of the **highest ProLeague** it has reached (labelled "Reached ProLeague 2"). SmallBall keeps the top league itself, back to the old days. SmallBall only shows today's stars, so SmallBall.Club keeps every club's best from Season 484 on. Turn them off in ⚙ → Club pages → 🏅 Peak badges.
 
 ## December 7, 2026 (evening) · Club Kit 1.129.1
 
