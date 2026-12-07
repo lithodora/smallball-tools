@@ -365,7 +365,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", lbm: "sbsn-cmp-lbmode", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -686,7 +686,13 @@
       ${liveCards()}
       ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${reqHtml()}${topHtml()}`;
   }
-  function topHtml() { const t = liveOn() && LIVE.s.bets && LIVE.s.bets.top; return t && t.length ? `<section><h2>🏆 Dinger leaders</h2><ul class="lb">${t.map((x, i) => `<li class="${meLogin() && String(x.n).toLowerCase() === meLogin() ? "me" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul></section>` : ""; }
+  function topHtml() {   // 🏆 Dinger leaders: 📅 Today (won since midnight ET) or 🏆 All-time (balances)
+    const B = liveOn() && LIVE.s.bets; if (!B) return "";
+    const td = Array.isArray(B.today) ? B.today : [], all = B.top || []; if (!td.length && !all.length) return "";
+    const mode = td.length && LS.get(K.lbm, "all") === "today" ? "today" : "all", t = mode === "today" ? td : all;
+    const tabs = td.length ? `<div class="ftabs"><button class="${mode === "today" ? "on" : ""}" data-lbm="today">📅 Today</button><button class="${mode === "all" ? "on" : ""}" data-lbm="all">🏆 All-time</button></div>` : "";
+    return `<section><h2>🏆 Dinger leaders</h2>${tabs}<ul class="lb">${t.map((x, i) => `<li class="${meLogin() && String(x.n).toLowerCase() === meLogin() ? "me" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${mode === "today" ? "+" + Number(x.w || 0).toLocaleString() : Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul>${mode === "today" ? '<p class="note">Dingers won today, since midnight Eastern.</p>' : ""}</section>`;
+  }
   function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
     const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml();
     if (TAB === "game") {
@@ -1132,6 +1138,7 @@
     if (b.dataset.step) {   // − / +: steps of 5 (1 under 10), from the amount showing
       const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0, d = Number(b.dataset.step), st = cur + d < 10 || (cur <= 10 && d < 0) ? 1 : 5;
       SLIP.amt = String(Math.max(1, Math.min(999999, (d > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st)))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (b.dataset.lbm) { LS.set(K.lbm, b.dataset.lbm); document.querySelectorAll("#lbbet, #lbgame").forEach((x) => (x.innerHTML = topHtml())); if (TAB === "game") livePaint(); return; }
     if (b.dataset.c) { send(b.dataset.c); return; }
     if (b.id === "go") { const c = slipCmd(); if (!c) return; b.disabled = true; send(c).then((ok) => { if (ok && live()) toast("✅ Bet sent: #" + SLIP.pick + " · " + SLIP.amt + ". Watch the Dinger box!"); slipPaint(); }); return; }
     const a = b.dataset.act;

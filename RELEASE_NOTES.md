@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📅 **SBSN Companion: today's Dinger winners.** The Dinger leaders now switch between 📅 Today (Dingers won since midnight Eastern) and 🏆 All-time. Type `!today` in SBSN chat to see today's top three on the stream.
+
 - ⛳ Sunday Scramble: each match post and the bracket page's matchup card show a 🚩 line saying who tees off: the top team starts both front-nine games, the bottom team both back-nine games.
 
 - ⛳ Sunday Scramble: the sign-up post and bracket page now say who starts each game the way it really works: every club tees off once, the top team on the front nine and the bottom team on the back nine.
