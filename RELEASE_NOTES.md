@@ -7,13 +7,14 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.15 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.16 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⛳ Sunday Scramble: the sign-up post and bracket page now say who starts each game the way it really works: every club tees off once, the top team on the front nine and the bottom team on the back nine.
 - 📱 SBSN Live companion, 🎛 Mod tab: buttons for mystery bets, the extras bet and welcome pop-ups on and off.
 
 - 🧼 **SBSN Companion on phones: clean video.** No more Twitch pop-up (title, Follow, Subscribe) covering the game. The video starts muted; tap 🔇 Tap for sound. ⚙ switches to Twitch's own player if you prefer it. If the video stalls or gets paused (phone asleep, switching apps), it starts again by itself; if the phone won't play it with sound, it keeps playing muted.
