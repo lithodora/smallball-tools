@@ -1,7 +1,10 @@
 # Sends the Club Kit to Firefox Add-ons (addons.mozilla.org, "AMO") so Firefox players get a signed kit that
-# stays installed after a restart and updates itself. Started by hand: Actions → Firefox Add-ons → Run workflow.
+# stays installed after a restart and updates itself.
+# Runs by itself once a day: if the latest release (RELEASE_TAG) has a Club Kit version Firefox Add-ons doesn't
+# have yet, it sends that version as listed; otherwise it does nothing. Nobody has to do anything per release.
+# Can also be started by hand: Actions → Firefox Add-ons → Run workflow.
 #  - listed (the normal one): a new version of the public listing. Mozilla reviews it (minutes to a few days)
-#    and Firefox updates everyone who has it. Batch these (every day or two), like the Chrome Web Store.
+#    and Firefox updates everyone who has it.
 #  - unlisted: only a signed .xpi, kept as this run's download ("Artifacts" at the bottom of the run page).
 #    For testing. A version number can only be used once on AMO, so an unlisted 1.2.3 blocks a listed 1.2.3.
 # Needs two repo secrets from https://addons.mozilla.org/developers/addon/api/key/ :
@@ -11,6 +14,8 @@
 # Details: docs/STORE.md.
 name: Firefox Add-ons
 on:
+  schedule:
+    - cron: '23 11 * * *'   # daily, 3:23 AM Pacific (11:23 UTC)
   workflow_dispatch:
     inputs:
       channel:
@@ -27,8 +32,19 @@ jobs:
   sign:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      CHANNEL: ${{ inputs.channel || 'listed' }}
+      AMO_ID: smallball-club-kit@slipnsliders
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Use the kit from the latest release, not unreleased code on main
+        run: |
+          TAG="$(tr -d ' \r\n' < RELEASE_TAG)"
+          git checkout -q "$TAG" -- club-kit/extension   # (the scripts stay as they are on main)
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "Release $TAG"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -38,22 +54,37 @@ jobs:
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then   # not set up yet: the daily run stays quiet instead of failing
+              echo "::notice::Firefox Add-ons keys aren't set up yet, so nothing was sent."; echo "SKIP=yes" >> "$GITHUB_ENV"; exit 0
+            fi
             echo "::error::Add the repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET first (Settings → Secrets and variables → Actions). Keys: https://addons.mozilla.org/developers/addon/api/key/"
             exit 1
           fi
+      - name: Is this version already on Firefox Add-ons?
+        if: env.SKIP != 'yes'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('club-kit/extension/manifest.json'))['version'])")
+          HAS=$(node scripts/amo-has-version.mjs "$AMO_ID" "$V")
+          echo "SKIP=$HAS" >> "$GITHUB_ENV"
+          if [ "$HAS" = yes ]; then echo "Club Kit $V ($TAG) is already on Firefox Add-ons; nothing to send." | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - name: Build the Firefox edition
+        if: env.SKIP != 'yes'
         run: |
           python3 scripts/build-store.py
           V=$(python3 -c "import json;print(json.load(open('dist-store/firefox/manifest.json'))['version'])")
           echo "V=$V" >> "$GITHUB_ENV"
-          echo "Club Kit $V, channel ${{ inputs.channel }}"
+          echo "Club Kit $V, channel $CHANNEL"
       - name: Check it the way Firefox Add-ons will
+        if: env.SKIP != 'yes'
         run: npx --yes web-ext@10.9.0 lint --source-dir dist-store/firefox --output text
       - name: Send it to Firefox Add-ons
+        if: env.SKIP != 'yes'
         env:
           WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
           WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
-          CHANNEL: ${{ inputs.channel }}
         run: |
           # listed: don't wait for Mozilla's review (it can take days); unlisted: wait for the signed file (usually minutes)
           if [ "$CHANNEL" = "listed" ]; then WAIT=0; else WAIT=1200000; fi
@@ -69,7 +100,7 @@ jobs:
             echo "Mozilla reviews it next; Firefox updates players after it's approved. Status: https://addons.mozilla.org/developers/addons" >> "$GITHUB_STEP_SUMMARY"
           fi
       - name: Keep the signed file (unlisted)
-        if: inputs.channel == 'unlisted'
+        if: env.SKIP != 'yes' && env.CHANNEL == 'unlisted'
         uses: actions/upload-artifact@v4
         with:
           name: SmallBall-Club-Kit-firefox-${{ env.V }}-signed
