@@ -1,5 +1,5 @@
 {
- "updated": 1796615552283,
+ "updated": 1796615755374,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament-2",
@@ -32,10 +32,18 @@
    "signupClose": 1796604900000,
    "start": 1796605200000,
    "clubs": 12,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796615744765,
+   "champ": {
+    "n": "Team rgbartley & mick",
+    "o": "",
+    "id": 1000000002
+   },
+   "runner": {
+    "n": "Team Slip & adub",
+    "o": "",
+    "id": 1000000005
+   }
   },
   {
    "slug": "season-485-opening-day-live-twitch-tourn",
