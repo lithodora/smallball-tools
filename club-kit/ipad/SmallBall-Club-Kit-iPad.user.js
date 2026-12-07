@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.128.0
+// @version      1.128.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.128.0";   // filled in by the build
+  const KIT_VERSION = "1.128.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1123,11 +1123,17 @@ const SBX_TABLET = true;
       #sbx-chpill .chx-vs { color: var(--muted, #9aa3b2); overflow: hidden; text-overflow: ellipsis; } #sbx-chpill .chx-sw { margin-left: auto; padding-left: 10px; font-size: 12px; font-weight: 700; color: var(--blue, #7cb2e6); }
       #sbx-chpill .chx-ch { padding: 6px 8px 8px; max-height: 50vh; overflow-y: auto; }
       /* 🧢 Games page: SmallBall's PLAYING AS card opens your clubs */
-      main .gp-me.sbx-gms { cursor: pointer; position: relative; transition: box-shadow .15s, border-color .15s; }
+      main .gp-me.sbx-gms { cursor: pointer; position: relative; transition: box-shadow .15s, border-color .15s, transform .15s; border-color: color-mix(in srgb, var(--blue, #7cb2e6) 60%, transparent) !important; }
+      main .gp-me.sbx-gms:hover { transform: translateY(-1px); }
+      main .gp-me .sbx-gms-b { flex: none; align-self: center; display: inline-flex; align-items: center; gap: 7px; margin-left: 14px; padding: 9px 14px; border-radius: 12px; background: var(--blue, #7cb2e6); color: #fff; font: 800 13px/1.1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .02em; white-space: nowrap; box-shadow: 0 2px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25); }
+      main .gp-me .sbx-gms-b i { font-style: normal; font-size: 11px; transition: transform .15s; }
+      main .gp-me.sbx-gms:hover .sbx-gms-b { filter: brightness(1.1); }
+      main .gp-me.sbx-gms[aria-expanded="true"] .sbx-gms-b i { transform: rotate(180deg); }
+      html.sbx-m main .gp-me .sbx-gms-b { padding: 7px 10px; font-size: 12px; margin-left: 8px; }
       main .gp-me.sbx-gms:hover, main .gp-me.sbx-gms:focus-visible, main .gp-me.sbx-gms[aria-expanded="true"] { border-color: var(--blue, #7cb2e6) !important; box-shadow: 0 0 0 2px var(--blue, #7cb2e6), 0 2px 10px rgba(0,0,0,.35) !important; outline: none; }
       main .gp-me .sbx-gms-h { display: inline-flex; align-items: center; gap: 3px; margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line, rgba(255,255,255,.25)); color: var(--blue, #7cb2e6); font: 700 10px/1.5 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; vertical-align: middle; white-space: nowrap; }
       main .gp-me.sbx-gms:hover .sbx-gms-h, main .gp-me.sbx-gms[aria-expanded="true"] .sbx-gms-h { background: var(--blue, #7cb2e6); border-color: var(--blue, #7cb2e6); color: #fff; }
-      main .gp-me.sbx-gms .sbx-gms-n::after { content: "▼"; display: inline-block; margin-left: 7px; font-size: .55em; color: var(--blue, #7cb2e6); vertical-align: middle; transition: transform .15s; }
+      main .gp-me.sbx-gms .sbx-gms-n::after { content: "▼"; display: inline-block; margin-left: 8px; font-size: .7em; color: var(--blue, #7cb2e6); vertical-align: middle; transition: transform .15s; }
       main .gp-me.sbx-gms[aria-expanded="true"] .sbx-gms-n::after { transform: rotate(180deg); }
       #sbx-gmsel { position: fixed; z-index: 2147482000; width: max-content; min-width: 260px; max-width: min(420px, calc(100vw - 16px)); max-height: 60vh; overflow-y: auto; padding: 6px; border-radius: 16px; background: var(--panel, #2e3644); border: 1px solid var(--line, rgba(255,255,255,.2)); box-shadow: 0 10px 30px rgba(0,0,0,.5); }
       #sbx-gmsel .gms-l { font: 700 10.5px/1 "IBM Plex Sans", system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted, #9aa3b2); padding: 6px 8px 8px; }
@@ -2776,6 +2782,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.128.1", d: "Dec 7", items: ["🧢 The Games page's PLAYING AS card is easier to spot as a club switcher: a blue <b>⇄ Change club ▼</b> button on the right of the card (it takes the place of the small Switch club tag), a blue edge and a bigger ▼ after the club's name."], mob: ["🧢 The PLAYING AS card on the Games page now has a ⇄ Change club button."] },
     { v: "1.128.0", d: "Dec 7", mob: [], items: ["📼 <b>2005 Classic is the new Club Kit look</b>: every SmallBall page (not the trainer or game player) now wears SmallBall's 2005 colors: white page, red stripe, lavender menu bar, panels with a lavender top, red-striped stat tables, beveled buttons and plain Arial. Same layout as today. Want your old colors back? The 📼 Today's look button on any team page, or ⚙ → 🎨 Site colors (2005 Classic is the first swatch)."] },
     { v: "1.127.0", d: "Dec 7", items: ["🧢 <b>Switch clubs from the Games page:</b> SmallBall's <b>PLAYING AS</b> card (your club, stars and last 10) is now a club switcher. It has a ⇄ <b>Switch club</b> tag and a ▼ after the name; click it and your clubs drop down (⏳ shows when each can play its next official game). Pick one and SmallBall switches who you play as, the same as the club chips at the top. Switch: ⚙ → 🧢 Playing as switch."], mob: ["🧢 Switch clubs from the Games page: tap SmallBall's PLAYING AS card and pick another of your clubs."] },
     { v: "1.126.0", d: "Dec 7", mob: [], items: ["📼 <b>2005 look on team pages</b>: a 📼 2005 look button at the top right of any club's page dresses it in SmallBall's 2005 colors (white page, lavender bars, red-striped stat tables). Click 📼 Today's look to go back; your choice is remembered. Only the look changes. Switch: 🏠 Club pages → 📼 2005 look."] },
@@ -8090,7 +8097,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let pop = document.getElementById("sbx-gmsel");
     if (!on("gmsel") || !me || !many) {
       pop?.remove(); GMS.open = false;
-      document.querySelectorAll("main .gp-me.sbx-gms").forEach((c) => { c.classList.remove("sbx-gms"); c.removeAttribute("role"); c.removeAttribute("tabindex"); c.removeAttribute("aria-expanded"); c.querySelectorAll(".sbx-gms-h").forEach((x) => x.remove()); c.querySelectorAll(".sbx-gms-n").forEach((x) => x.classList.remove("sbx-gms-n")); });
+      document.querySelectorAll("main .gp-me.sbx-gms").forEach((c) => { c.classList.remove("sbx-gms"); c.removeAttribute("role"); c.removeAttribute("tabindex"); c.removeAttribute("aria-expanded"); c.querySelectorAll(".sbx-gms-h, .sbx-gms-b").forEach((x) => x.remove()); c.querySelectorAll(".sbx-gms-n").forEach((x) => x.classList.remove("sbx-gms-n")); });
       return;
     }
     if (!GMS.wired) {
@@ -8112,11 +8119,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!me.classList.contains("sbx-gms")) { me.classList.add("sbx-gms"); me.setAttribute("role", "button"); me.setAttribute("tabindex", "0"); me.title = "Switch club: pick which of your clubs you play as"; }
     if (me.getAttribute("aria-expanded") !== String(GMS.open)) me.setAttribute("aria-expanded", String(GMS.open));
     // the hint goes after SmallBall's "PLAYING AS" words; the ▾ after the club's name
-    if (!me.querySelector(".sbx-gms-h")) {
-      const lab = [...me.querySelectorAll("*")].find((x) => !x.children.length && /^\s*playing as\s*$/i.test(x.textContent));
-      const h = document.createElement("span"); h.className = "sbx-gms-h"; h.textContent = "⇄ Switch club";
-      if (lab) lab.appendChild(h); else me.prepend(h);
-    }
+    if (!me.querySelector(".sbx-gms-b")) { const b = document.createElement("span"); b.className = "sbx-gms-b"; b.innerHTML = "⇄ Change club <i>▼</i>"; me.appendChild(b); }
     if (!me.querySelector(".sbx-gms-n")) {
       const nmEl = [...me.querySelectorAll("b, strong, h2, h3")].find((x) => !x.closest(".gp-rec") && x.textContent.trim().length > 1 && !/★/.test(x.textContent));
       if (nmEl) nmEl.classList.add("sbx-gms-n");
