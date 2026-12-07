@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.124.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.124.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.124.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.125.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.125.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.125.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.19 |
@@ -14,6 +14,15 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 6, 2026 (late night) · Club Kit 1.125.0
+
+- 🏟 **Start from SmallBall's own parks.** In the Club Kit's 🏟 Skins window (computer), every park now has two new buttons:
+  - 🛠 **Edit original** opens that park's own SmallBall picture in the 🛠 Skin Builder. Add your own pictures, community parts, a field logo, a plane banner or blimp, night lights, extras and weather on top, then download it and use it with **Choose image**.
+  - ⬇ **Original** downloads the park's own picture at its exact size, ready to paint on in any drawing app.
+  - The Skin Builder also has a new **Picture** choice under Start from: draw a fresh park (as before), SmallBall's own park, or a picture of your own (an old skin, say) to add things to.
+  - The kit reads the park picture from SmallBall in your own browser, the same picture the game shows you. Nothing is changed on SmallBall, and SmallBall's art isn't copied onto our site or into the Stencil Pack.
 - 📅 **SBSN Companion: today's Dinger winners.** The Dinger leaders now switch between 📅 Today (Dingers won since midnight Eastern) and 🏆 All-time. Type `!today` in SBSN chat to see today's top three on the stream.
 
 - ⛳ Sunday Scramble: each match post and the bracket page's matchup card show a 🚩 line saying who tees off: the top team starts both front-nine games, the bottom team both back-nine games.

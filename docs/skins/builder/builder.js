@@ -708,7 +708,40 @@
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
   }
 
+  // your own wall pictures, laid along the wall line of a picture you're editing (no wall of our own under them)
+  function drawWallSigns(ctx, G, R) {
+    const L = layersOf(R, "sign"); if (!L.length) return;
+    const wall = G.P.wall, n = wall.length, Wd = Math.max(60, n * 2), Hd = 64;
+    const c = canvas(Wd * 2, Hd * 2), x = c.getContext("2d"); x.scale(2, 2);
+    L.forEach((l) => {
+      const h = Hd * (0.35 + 0.55 * l.size), w = h * l.img.width / l.img.height, cx = Math.max(w / 2, Math.min(Wd - w / 2, l.along * Wd));
+      x.drawImage(l.img, cx - w / 2, (Hd - h) / 2 + Hd * 0.04, w, h);
+    });
+    for (let i = 0; i < n - 1; i++) {
+      const [px, b, t] = wall[i], x2 = wall[i + 1][0];
+      ctx.drawImage(c, (i / (n - 1)) * c.width, 0, Math.max(1, c.width / n), c.height, px, t, (x2 - px) + 0.6, b - t);
+    }
+  }
+
   // ---------- recipe → skin ----------
+  // recipe.base (a loaded picture, e.g. SmallBall's own park art): start from that picture instead of drawing
+  // a fresh park, and put only the add-ons on top (pictures, parts, field logo, sky extras, lights, weather).
+  function renderOnBase(recipe, P, G, R, rnd) {
+    const big = canvas(P.w * SS, P.h * SS), ctx = big.getContext("2d");
+    ctx.scale(SS, SS);
+    ctx.drawImage(recipe.base, 0, 0, P.w, P.h);
+    drawSkyExtras(ctx, G, R, rnd);
+    drawScenery(ctx, G, R);
+    drawSkyLayers(ctx, G, R);
+    drawFieldLogo(ctx, G, R);
+    drawFieldLayers(ctx, G, R);
+    drawWallSigns(ctx, G, R);
+    drawTowers(ctx, G, R);
+    drawExtras(ctx, G, R, rnd);
+    drawNight(ctx, G, R);
+    drawWeather(ctx, G, R, rnd);
+    return big;
+  }
   function render(recipe) {
     const P = root.SB_PARKS[recipe.park];
     if (!P) throw new Error("unknown park " + recipe.park);
@@ -720,6 +753,11 @@
       towers: "auto", seats: "team", weather: "clear", plane: "",
       grass: "#4a9a3e", cap: "auto", eye: "none", board: "team", signFont: "block", diamond: "classic", lines: "white", logo: "", logoAt: "cf", logoStyle: "paint" }, recipe, { pal });
     const rnd = rng(recipe.seed || 7);
+    if (recipe.base && recipe.base.width) {
+      const out = canvas(P.w, P.h), o = out.getContext("2d");
+      o.imageSmoothingQuality = "high"; o.drawImage(renderOnBase(recipe, P, G, R, rnd), 0, 0, P.w, P.h);
+      return out;
+    }
     const big = canvas(P.w * SS, P.h * SS), ctx = big.getContext("2d");
     ctx.scale(SS, SS);
     drawSky(ctx, G, R, rnd);
@@ -744,5 +782,5 @@
     return out;
   }
 
-  root.SkinBuilder = { render, version: "0.5" };
+  root.SkinBuilder = { render, version: "0.6" };
 })(typeof window !== "undefined" ? window : self);
