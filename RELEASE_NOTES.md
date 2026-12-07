@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📱 SBSN Live Companion (website): the 🎛 Mod tab (channel and mods only) is regrouped to match the Producer Desk: 📺 Show has the openers (SBSN open, Starting soon, Tournament and Scramble intros, How to bet), station IDs and 🎙 Hear from (one line from Synthia, Chet, Brock, Gary, Mack, Dewey, the announcer, Whitney or Divot); 🎰 Dingers has every betting switch in one place; ⛳ Scramble is just its games.
 
 ## December 6, 2026 (late night) · Club Kit 1.125.0
 
