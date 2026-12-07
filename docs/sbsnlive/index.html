@@ -888,7 +888,17 @@
   }
   // 🧼 phones: a clean video with no Twitch pop-up (title, Follow, Subscribe) over the game. Twitch's own controls are hidden,
   // so the page shows its own ▶ / 🔇 buttons. If sound can't be turned on that way, it switches back to Twitch's player.
-  const VP = { p: null, paused: true, muted: true, t: 0 };
+  const VP = { p: null, paused: true, muted: true, t: 0, try: 0, n: 0 };
+  // ▶ Keep it playing: the stream stalls or gets paused (phone sleeps, switching apps, a hiccup), so the clean player
+  // starts it again by itself. If the phone won't play it with sound, it plays muted rather than sit frozen.
+  function vResume(why) {
+    const p = VP.p; if (!p || document.hidden || document.body.classList.contains("nostream")) return;
+    try { if (!p.isPaused()) { VP.n = 0; return; } } catch (_) { return; }
+    const now = Date.now(); if (now - VP.try < 3000) return; VP.try = now; VP.n++;
+    try { if (VP.n > 2 && !p.getMuted()) { p.setMuted(true); VP.muted = true; } p.play(); } catch (_) {}
+    vctlPaint();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { VP.n = 0; setTimeout(() => vResume("back"), 600); } });
   const cleanOn = () => matchMedia("(max-width: 899px)").matches && LS.get(K.clean, "") !== "0";
   function vctlPaint() {
     const pl = document.getElementById("vplay"), mu = document.getElementById("vmute"); if (!pl || !mu) return;
@@ -907,9 +917,11 @@
         const T = window.Twitch;
         const p = VP.p = new T.Player(host, { channel: CHANNEL, parent: [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean), width: "100%", height: "100%", autoplay: true, muted: true, controls: false });
         const st = () => { try { VP.paused = p.isPaused(); VP.muted = p.getMuted(); } catch (_) {} vctlPaint(); };
-        [T.Player.PLAY, T.Player.PLAYING, T.Player.PAUSE, T.Player.READY].forEach((ev) => p.addEventListener(ev, st));
-        p.addEventListener(T.Player.PLAYBACK_BLOCKED, () => { VP.paused = true; vctlPaint(); });
-        clearInterval(VP.t); VP.t = setInterval(st, 2000); vctlPaint();
+        [T.Player.PLAY, T.Player.PLAYING, T.Player.READY].forEach((ev) => p.addEventListener(ev, st));
+        p.addEventListener(T.Player.PAUSE, () => { st(); setTimeout(() => vResume("pause"), 1200); });
+        p.addEventListener(T.Player.PLAYBACK_BLOCKED, () => { VP.paused = true; try { if (!p.getMuted()) { p.setMuted(true); VP.muted = true; setTimeout(() => { try { p.play(); } catch (_) {} }, 300); } } catch (_) {} vctlPaint(); });
+        if (T.Player.ONLINE) p.addEventListener(T.Player.ONLINE, () => setTimeout(() => vResume("online"), 1500));
+        clearInterval(VP.t); VP.t = setInterval(() => { st(); if (VP.paused) vResume("watch"); }, 3000); vctlPaint();
       } catch (_) { plainSwap("", true); }
     };
     if (window.Twitch && window.Twitch.Player) return go();
@@ -920,7 +932,7 @@
     try { if (VP.muted) { p.setMuted(false); if (!(p.getVolume() > 0.05)) p.setVolume(0.8); } else p.setMuted(true); if (p.isPaused()) p.play(); } catch (_) {}
     if (!VP.muted) { VP.muted = true; vctlPaint(); return; }
     VP.muted = false; vctlPaint();
-    setTimeout(() => { try { if (VP.p === p && (p.getMuted() || p.isPaused())) plainSwap("📺 Switched to Twitch's own player: tap its speaker for sound"); } catch (_) {} }, 1500);
+    setTimeout(() => { try { if (VP.p === p && (p.getMuted() || p.isPaused())) { p.setMuted(true); VP.muted = true; p.play(); vctlPaint(); toast("🔇 This phone blocked the sound here. Tap ⚙ for Twitch's own player and its speaker.", true); } } catch (_) {} }, 1500);
   }
 
   // ---------- 📌 pop out (Document Picture-in-Picture; a small window where that isn't supported) ----------
@@ -1140,7 +1152,7 @@
     if (a === "vidonly") { document.body.classList.toggle("vidonly"); return; }
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }
-    if (a === "vplay") { try { VP.p && VP.p.play(); } catch (_) {} return; }
+    if (a === "vplay") { VP.n = 0; try { VP.p && VP.p.play(); } catch (_) {} return; }
     if (a === "vmute") { vSound(); return; }
     if (a === "vtw") { plainSwap("📺 Twitch's own player is back. Tap 🧼 in the corner for the clean video."); return; }
     if (a === "vclean") { LS.set(K.clean, ""); const v = document.getElementById("vid"); v.textContent = ""; cleanBuild(v); return; }
