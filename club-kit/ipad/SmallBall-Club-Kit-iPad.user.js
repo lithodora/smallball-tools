@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.128.1
+// @version      1.128.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.128.1";   // filled in by the build
+  const KIT_VERSION = "1.128.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2782,6 +2782,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.128.2", d: "Dec 7", mob: [], items: ["📼 2005 Classic touch-ups: the PLAYING AS card's last-10 record and the ? help buttons in section bars are readable again."] },
     { v: "1.128.1", d: "Dec 7", items: ["🧢 The Games page's PLAYING AS card is easier to spot as a club switcher: a blue <b>⇄ Change club ▼</b> button on the right of the card (it takes the place of the small Switch club tag), a blue edge and a bigger ▼ after the club's name."], mob: ["🧢 The PLAYING AS card on the Games page now has a ⇄ Change club button."] },
     { v: "1.128.0", d: "Dec 7", mob: [], items: ["📼 <b>2005 Classic is the new Club Kit look</b>: every SmallBall page (not the trainer or game player) now wears SmallBall's 2005 colors: white page, red stripe, lavender menu bar, panels with a lavender top, red-striped stat tables, beveled buttons and plain Arial. Same layout as today. Want your old colors back? The 📼 Today's look button on any team page, or ⚙ → 🎨 Site colors (2005 Classic is the first swatch)."] },
     { v: "1.127.0", d: "Dec 7", items: ["🧢 <b>Switch clubs from the Games page:</b> SmallBall's <b>PLAYING AS</b> card (your club, stars and last 10) is now a club switcher. It has a ⇄ <b>Switch club</b> tag and a ▼ after the name; click it and your clubs drop down (⏳ shows when each can play its next official game). Pick one and SmallBall switches who you play as, the same as the club chips at the top. Switch: ⚙ → 🧢 Playing as switch."], mob: ["🧢 Switch clubs from the Games page: tap SmallBall's PLAYING AS card and pick another of your clubs."] },
@@ -13764,7 +13765,9 @@ html.sbx-vin main.wrap .roll-btn * { color: #1a2266 !important; }
 html.sbx-vin .hh-tabs button.on { color: #990000 !important; }
 html.sbx-vin .hh-chip.y, html.sbx-vin .hh-chip.y b { color: #7a5200 !important; }
 html.sbx-vin .hh-chip.g, html.sbx-vin .hh-chip.g b { color: #14632d !important; }
-html.sbx-vin main.wrap h2 { max-width: none !important; width: auto !important; align-self: stretch; }`;
+html.sbx-vin main.wrap h2 { max-width: none !important; width: auto !important; align-self: stretch; }
+html.sbx-vin .gp-me .gp-rec b { color: #990000 !important; }
+html.sbx-vin main.wrap .tip { background: #7f83b9 !important; color: #fff !important; border-color: #6c70a8 !important; }`;
   const vinUse = () => !MOBILE && location.pathname !== "/training" && palGet().preset === "classic";
   function vinApply() {
     const H = document.documentElement, use = vinUse();
