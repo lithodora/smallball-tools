@@ -75,14 +75,38 @@ reviewers Slip's own login.
 ## Releases from now on
 1. Release as usual (`RELEASING.md`): GitHub release, phone/iPad, website.
 2. `python3 scripts/build-store.py`, then upload the Chrome zip to the Chrome Web Store and Edge Add-ons
-   (same zip) and the Firefox zip to Firefox Add-ons (Lithodora). Each upload is reviewed, so batch store
+   (same zip). Firefox Add-ons: run the **Firefox Add-ons** workflow (above). Each upload is reviewed, so batch store
    updates (for example once a day) instead of one per release.
 3. Later: upload automatically from GitHub Actions with each store's API (needs API keys as repo secrets).
+
+## Firefox Add-ons (AMO): sent from GitHub Actions
+Firefox only keeps signed add-ons after a restart, so the Firefox kit goes through Firefox Add-ons
+(addons.mozilla.org). The **Firefox Add-ons** workflow (`.github/workflows/firefox-addons.yml`) builds the Firefox zip
+with `build-store.py`, checks it with Mozilla's `web-ext lint`, and sends it with `web-ext sign`, together with the
+source zip reviewers need for the minified Kokoro bundle (`SmallBall-Club-Kit-firefox-source-<ver>.zip`; its
+`SOURCE-README.txt` gives the rebuild steps, which reproduce the bundle byte for byte).
+
+**One-time setup (a person, not Claude):**
+1. Sign in at https://addons.mozilla.org/developers/ with the Firefox account that will own the listing, and accept
+   the developer agreement.
+2. https://addons.mozilla.org/developers/addon/api/key/ → **Generate new credentials**.
+3. In this repo: Settings → Secrets and variables → Actions → New repository secret: `AMO_JWT_ISSUER` = the
+   JWT issuer (`user:…`), `AMO_JWT_SECRET` = the JWT secret. (Adding secrets needs admin access to the repo.)
+
+**Sending a version:** Actions → **Firefox Add-ons** → Run workflow → channel **listed**. The first run creates the
+listing (ID `smallball-club-kit@slipnsliders`, name, summary, description, category, license from
+`scripts/amo-metadata.json`, which is sent with every version, so edit the listing text there). Mozilla reviews each
+listed version (minutes to a few days); Firefox updates everyone after approval. Batch these like the Chrome uploads.
+Channel **unlisted** only signs a file (the run's Artifacts) for testing; a version number can only be used once on
+AMO, so don't sign a version unlisted that should also go listed.
+
+**After the first approval:** put the listing link under Live listings below, add an "Add to Firefox" button on the
+Club Kit page, and turn on the store invite for Firefox in `storeMove()` (kit.js; it skips Firefox today).
 
 ## Live listings
 - **Chrome Web Store** (approved Dec 5, 2026; also used by Edge, Brave and Opera):
   https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee (ID `fkhbfckgfhmlakmdmciohkggjiibijee`)
-- Edge Add-ons, Firefox Add-ons: not yet.
+- Edge Add-ons: not yet. Firefox Add-ons: workflow ready, waiting for the AMO keys (see above).
 
 ## Store updates (Slip)
 Batch them: a store update every day or two, plus right away for a real bug fix. Claude builds the zip from the latest

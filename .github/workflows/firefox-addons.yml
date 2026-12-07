@@ -1,0 +1,77 @@
+# Sends the Club Kit to Firefox Add-ons (addons.mozilla.org, "AMO") so Firefox players get a signed kit that
+# stays installed after a restart and updates itself. Started by hand: Actions → Firefox Add-ons → Run workflow.
+#  - listed (the normal one): a new version of the public listing. Mozilla reviews it (minutes to a few days)
+#    and Firefox updates everyone who has it. Batch these (every day or two), like the Chrome Web Store.
+#  - unlisted: only a signed .xpi, kept as this run's download ("Artifacts" at the bottom of the run page).
+#    For testing. A version number can only be used once on AMO, so an unlisted 1.2.3 blocks a listed 1.2.3.
+# Needs two repo secrets from https://addons.mozilla.org/developers/addon/api/key/ :
+#   AMO_JWT_ISSUER (the "JWT issuer", like user:12345:67) and AMO_JWT_SECRET (the "JWT secret").
+# The listing text, category and license come from scripts/amo-metadata.json and are sent with every version,
+# so edit them there (changes made on the AMO website are overwritten by the next run).
+# Details: docs/STORE.md.
+name: Firefox Add-ons
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: "listed = public on Firefox Add-ons (reviewed). unlisted = signed file only, for testing."
+        type: choice
+        options: [listed, unlisted]
+        default: listed
+permissions:
+  contents: read
+concurrency:
+  group: firefox-addons
+  cancel-in-progress: false
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the AMO keys are set
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
+            echo "::error::Add the repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET first (Settings → Secrets and variables → Actions). Keys: https://addons.mozilla.org/developers/addon/api/key/"
+            exit 1
+          fi
+      - name: Build the Firefox edition
+        run: |
+          python3 scripts/build-store.py
+          V=$(python3 -c "import json;print(json.load(open('dist-store/firefox/manifest.json'))['version'])")
+          echo "V=$V" >> "$GITHUB_ENV"
+          echo "Club Kit $V, channel ${{ inputs.channel }}"
+      - name: Check it the way Firefox Add-ons will
+        run: npx --yes web-ext@10.9.0 lint --source-dir dist-store/firefox --output text
+      - name: Send it to Firefox Add-ons
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+          CHANNEL: ${{ inputs.channel }}
+        run: |
+          # listed: don't wait for Mozilla's review (it can take days); unlisted: wait for the signed file (usually minutes)
+          if [ "$CHANNEL" = "listed" ]; then WAIT=0; else WAIT=1200000; fi
+          npx --yes web-ext@10.9.0 sign \
+            --source-dir dist-store/firefox \
+            --artifacts-dir dist-store/signed \
+            --channel "$CHANNEL" \
+            --amo-metadata scripts/amo-metadata.json \
+            --upload-source-code "dist-store/SmallBall-Club-Kit-firefox-source-$V.zip" \
+            --approval-timeout "$WAIT"
+          if [ "$CHANNEL" = "listed" ]; then
+            echo "### Club Kit $V sent to Firefox Add-ons" >> "$GITHUB_STEP_SUMMARY"
+            echo "Mozilla reviews it next; Firefox updates players after it's approved. Status: https://addons.mozilla.org/developers/addons" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Keep the signed file (unlisted)
+        if: inputs.channel == 'unlisted'
+        uses: actions/upload-artifact@v4
+        with:
+          name: SmallBall-Club-Kit-firefox-${{ env.V }}-signed
+          path: dist-store/signed/*.xpi
+          if-no-files-found: error
