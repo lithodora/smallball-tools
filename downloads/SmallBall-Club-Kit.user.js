@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.128.2
+// @version      1.128.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.128.2";   // filled in by the build
+  const KIT_VERSION = "1.128.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -184,7 +184,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["vintage", "sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -280,7 +280,7 @@ const SBX_MOBILE = true;
   // 📼 2005 Classic (the default look since 1.128.0): SmallBall's 2005 colors on every page, from the kit's VIN_CSS
   // (see vinApply). It sets no color variables of its own here: vinApply does the rest. Computer and iPad; phones skip it.
   function palApply() {
-    const H = document.documentElement, cl = !MOBILE && palGet().preset === "classic";
+    const H = document.documentElement, cl = palGet().preset === "classic";
     if (!cl && H.dataset.sbxVinTheme) { const t = H.dataset.sbxVinTheme; delete H.dataset.sbxVinTheme; if (t === "-") H.removeAttribute("data-theme"); else H.setAttribute("data-theme", t); }
     palApply0();
     if (cl && location.pathname !== "/training") H.setAttribute("data-sbx-pal", "classic");
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
     const v = { "--bg": c.bg, "--ground": c.bg, "--chalk": c.ink, "--muted": mix(c.ink, c.panel, 60), "--chip": mix(c.panel, c.ink, 90), "--bar": mix(c.panel, c.ink, 84), "--panel": c.panel, "--panel-2": mix(c.panel, c.ink, 90), "--line": mix(c.panel, c.ink, 78), "--ink": c.ink, "--ink-2": mix(c.ink, c.panel, 75), "--ink-3": mix(c.ink, c.panel, 55), "--blue": c.accent, "--blue-dark": mix(c.accent, "#000", (() => { const a = String(c.accent).replace("#", ""); return a.length >= 6 && (0.299 * parseInt(a.slice(0, 2), 16) + 0.587 * parseInt(a.slice(2, 4), 16) + 0.114 * parseInt(a.slice(4, 6), 16)) / 255 > 0.6 ? 52 : 72; })()) };
     keys.forEach((k) => r.setProperty(k, v[k])); document.documentElement.setAttribute("data-sbx-pal", p.preset);
   }
-  if (!MOBILE) try { if (!localStorage.getItem("sbx-pal-2005")) { const p = palGet(); if (p.preset !== "classic") { p.prev = p.preset || "smallball"; p.preset = "classic"; localStorage.setItem(PAL_KEY, JSON.stringify(p)); } localStorage.setItem("sbx-pal-2005", "1"); } } catch (_) {}
+  try { if (!localStorage.getItem("sbx-pal-2005")) { const p = palGet(); if (p.preset !== "classic") { p.prev = p.preset || "smallball"; p.preset = "classic"; localStorage.setItem(PAL_KEY, JSON.stringify(p)); } localStorage.setItem("sbx-pal-2005", "1"); } } catch (_) {}
   palApply();
   window.addEventListener("storage", (e) => { if (e.key === PAL_KEY) palApply(); });
   // ☀️ Light look: SmallBall's light look and the light site colors (Paper, Sepia) turn the page's text dark. The kit
@@ -2679,7 +2679,7 @@ const SBX_MOBILE = true;
     const sw = (k) => { const c = k === "custom" ? pc : PALETTES[k]; const bg = k === "classic" ? "linear-gradient(135deg,#fff 0 40%,#9a9ecb 40% 70%,#cc0000 70%)" : c ? "linear-gradient(135deg," + c.bg + " 0 45%," + c.panel + " 45% 75%," + c.accent + " 75%)" : "linear-gradient(135deg,#0c1222 0 45%,#141c31 45% 75%,#7aa2ff 75%)";
       return '<button type="button" data-pal="' + k + '" class="s-sw' + (cur === k ? " on" : "") + '" title="' + esc(PAL_NAMES[k]) + '"><i style="background:' + bg + '"></i><span>' + esc(PAL_NAMES[k]) + "</span></button>"; };
     return '<section id="ss-colors"><h3>🎨 Site colors</h3><p>Recolor all of SmallBall: background, panels, text and links. Saves as you pick, on this device (computer and phone each keep their own).</p>' +
-      '<div class="s-pal">' + Object.keys(PALETTES).concat("custom").filter((k) => !(MOBILE && k === "classic")).map(sw).join("") + "</div>" +
+      '<div class="s-pal">' + Object.keys(PALETTES).concat("custom").map(sw).join("") + "</div>" +
       (cur === "custom" ? '<div class="s-row s-palc">' + [["bg", "Background"], ["panel", "Panels"], ["ink", "Text"], ["accent", "Links & buttons"]].map(([k, l]) => '<label><input type="color" data-palc="' + k + '" value="' + esc(pc[k]) + '"> ' + l + "</label>").join("") + "</div>" : "") + "</section>";
   }
   function paintSettings() {
@@ -2781,6 +2781,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.128.3", d: "Dec 7", items: ["📼 2005 Classic on the iPad's team bar too: the club, Train and Play buttons and the ☰ menu wear the 2005 colors."], mob: ["📼 <b>2005 Classic comes to phones.</b> SmallBall's 2005 look is now the phone look too: white pages with the red stripe, lavender team bar, red-striped stat tables, and a navy ☰ Menu with lavender buttons. The layout stays the same. Want your old colors? Tap 📼 Today's look at the top of a team page, or pick any look in ⚙ → 🎨 Site colors."] },
     { v: "1.128.2", d: "Dec 7", mob: [], items: ["📼 2005 Classic touch-ups: the PLAYING AS card's last-10 record and the ? help buttons in section bars are readable again."] },
     { v: "1.128.1", d: "Dec 7", items: ["🧢 The Games page's PLAYING AS card is easier to spot as a club switcher: a blue <b>⇄ Change club ▼</b> button on the right of the card (it takes the place of the small Switch club tag), a blue edge and a bigger ▼ after the club's name."], mob: ["🧢 The PLAYING AS card on the Games page now has a ⇄ Change club button."] },
     { v: "1.128.0", d: "Dec 7", mob: [], items: ["📼 <b>2005 Classic is the new Club Kit look</b>: every SmallBall page (not the trainer or game player) now wears SmallBall's 2005 colors: white page, red stripe, lavender menu bar, panels with a lavender top, red-striped stat tables, beveled buttons and plain Arial. Same layout as today. Want your old colors back? The 📼 Today's look button on any team page, or ⚙ → 🎨 Site colors (2005 Classic is the first swatch)."] },
@@ -13766,11 +13767,36 @@ html.sbx-vin .hh-chip.y, html.sbx-vin .hh-chip.y b { color: #7a5200 !important; 
 html.sbx-vin .hh-chip.g, html.sbx-vin .hh-chip.g b { color: #14632d !important; }
 html.sbx-vin main.wrap h2 { max-width: none !important; width: auto !important; align-self: stretch; }
 html.sbx-vin .gp-me .gp-rec b { color: #990000 !important; }
-html.sbx-vin main.wrap .tip { background: #7f83b9 !important; color: #fff !important; border-color: #6c70a8 !important; }`;
-  const vinUse = () => !MOBILE && location.pathname !== "/training" && palGet().preset === "classic";
+html.sbx-vin main.wrap .tip { background: #7f83b9 !important; color: #fff !important; border-color: #6c70a8 !important; }
+/* Phone and iPad bars: the team bar, ☰ menu and club picker in 2005 colors (the layout stays the same) */
+html.sbx-vin #sbx-tbar { background: linear-gradient(#a3a6cf, #7f83b9) !important; border-bottom: 4px solid #2b3990 !important; box-shadow: 0 2px 6px rgba(26,34,102,.25) !important; }
+html.sbx-vin #sbx-tbar > * { color: #fff !important; text-shadow: 0 1px 0 rgba(30,34,90,.35); font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin #sbx-tbar .on { color: #ffad4d !important; background: rgba(255,255,255,.14) !important; }
+html.sbx-vin #sbx-tbar .club { background: linear-gradient(#fff, #e3e5f3) !important; border: 1px solid #6c70a8 !important; box-shadow: none !important; text-shadow: none; }
+html.sbx-vin #sbx-tbar .club, html.sbx-vin #sbx-tbar .club .cid { color: #1a2266 !important; font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin #sbx-tbar .club .tl, html.sbx-vin #sbx-tbar .club .cid i { color: #cc0000 !important; }
+html.sbx-vin #sbx-tbar [data-tb="train"] { background: linear-gradient(#3b49a8, #2b3990) !important; border: 1px solid #1a2266 !important; box-shadow: none !important; }
+html.sbx-vin #sbx-tbar [data-tb="play"] { background: linear-gradient(#e2343e, #a3101b) !important; border: 1px solid #7a0b12 !important; box-shadow: none !important; }
+html.sbx-vin #sbx-menubtn { background: linear-gradient(#3b49a8, #2b3990) !important; border: 1px solid #1a2266 !important; border-radius: 6px !important; box-shadow: none !important; font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin #sbx-menu { background: rgba(26,34,102,.35) !important; }
+html.sbx-vin #sbx-menu .mp { background: #fff !important; color: #111 !important; border: 1px solid #8f94c8 !important; border-top: 6px solid #2b3990 !important; border-radius: 8px !important; box-shadow: 0 12px 30px rgba(26,34,102,.35) !important; font-family: Arial, Helvetica, sans-serif !important; }
+html.sbx-vin #sbx-menu .mh button, html.sbx-vin #sbx-menu .ms button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
+html.sbx-vin #sbx-menu .mg button { background: linear-gradient(#fff, #e6e8f6) !important; color: #1a2266 !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
+html.sbx-vin #sbx-menu .mg button.on { border-color: #cc0000 !important; background: #fde8e8 !important; color: #990000 !important; }
+html.sbx-vin #sbx-tclubs { background: #fff !important; color: #111 !important; border: 1px solid #8f94c8 !important; border-top: 4px solid #2b3990 !important; box-shadow: 0 12px 30px rgba(26,34,102,.3) !important; }
+html.sbx-vin #sbx-tclubs button { color: #1a2266 !important; }
+html.sbx-vin #sbx-tclubs button.on { background: #eef0f8 !important; border-color: #8f94c8 !important; }
+html.sbx-vin #sbx-tclubs i, html.sbx-vin #sbx-tclubs .e { color: #555 !important; }
+html.sbx-vin.sbx-appbar #sbx-live > div:last-child > * { background: linear-gradient(#fff, #e3e5f3) !important; color: #1a2266 !important; border: 1px solid #8f94c8 !important; }
+html.sbx-vin.sbx-appbar #sbx-live .sbx-tab.on { background: #fde8e8 !important; border-color: #cc0000 !important; color: #990000 !important; }
+html.sbx-vin.sbx-m.sbx-menu-on header.top { background: #fff !important; border-top: 6px solid #cc0000 !important; box-shadow: 0 2px 0 #2b3990, 0 6px 12px rgba(26,34,102,.15) !important; }
+html.sbx-vin #sbx-pcards .pc-card { background: linear-gradient(#eef0f8, #fff 40px) !important; border: 1px solid #8f94c8 !important; border-radius: 6px !important; }
+html.sbx-vin #sbx-pc-bar button { background: linear-gradient(#fff, #c9cce6) !important; color: #1a2266 !important; border: 1px solid #6c70a8 !important; border-radius: 4px !important; }
+html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed="true"] { background: linear-gradient(#3b49a8, #2b3990) !important; color: #fff !important; }`;
+  const vinUse = () => location.pathname !== "/training" && palGet().preset === "classic";
   function vinApply() {
     const H = document.documentElement, use = vinUse();
-    const th = !MOBILE && on("vintage") && /^#\/team\/\d+/.test(location.hash) ? document.querySelector("main .teamhead") : null;
+    const th = on("vintage") && /^#\/team\/\d+/.test(location.hash) ? document.querySelector("main .teamhead") : null;
     if ((use || th) && !document.getElementById("sbx-vin-css")) { const st = document.createElement("style"); st.id = "sbx-vin-css"; st.textContent = VIN_CSS; (document.head || H).appendChild(st); }
     if (H.classList.contains("sbx-vin") !== use) H.classList.toggle("sbx-vin", use);
     if (use) {

@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.128.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.128.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.128.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.128.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.128.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.128.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 7, 2026 (afternoon) · Club Kit 1.128.3
+
+- 📼 **2005 Classic comes to phones.** The phone edition now wears SmallBall's 2005 look too: white pages with the red stripe on top, a lavender team bar with a navy Train button and a red Play button, a navy ☰ Menu that opens on white with lavender buttons, red-striped stat tables and plain Arial. The phone layout stays the same. Everyone on a phone is switched to it once; tap **📼 Today's look** at the top of a team page, or pick any look in ⚙ → 🎨 Site colors, to go back.
+- The iPad's team bar and menu get the same 2005 colors.
 
 ## December 7, 2026 (midday) · Club Kit 1.128.2
 
