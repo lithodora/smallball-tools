@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎬 **SBSN Live Companion: Up next** (website only). The ⚔️ Play tab and the Game tab show SBSN's line-up in order, with 🙋 on viewer games (they now go first, with a tournament, Hill or ProLeague game after every 3). Mods get ⬆ First, ▶ Now and ✕ Remove on each game in Mod → Games. Needs private On Air 1.69.5.501.
 - 📺 **SBSN Live Companion: ⚔️ Play tab** (website only). Put your SmallBall club on the 24/7 SBSN watch list so its new games air, and challenge another viewer to a 1, 3 or 5 game series, with an optional Dinger pot (winner takes it). Series scores count only games that have aired. Needs the private On Air update.
 
 ## December 7, 2026 (SBSN) · Club Kit 1.131.0
