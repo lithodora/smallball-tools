@@ -69,6 +69,10 @@
   #vidh { display: none; }
   /* ⛶ phones: "just the video" hides the companion and lets the stream fill the screen; one tap brings it back */
   #vobtn, .vback, #navbtn, #fzbtn { display: none; }
+  .vctl { position: absolute; left: 8px; bottom: 8px; z-index: 5; display: flex; gap: 6px; }
+  .vctl button { min-height: 34px; padding: 4px 10px; border-radius: 17px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.25); font-size: 14px; color: #fff; }
+  .vctl button[hidden] { display: none; } .vctl #vmute.on, .vctl #vtw { opacity: .55; } .vctl #vplay { background: var(--red); border-color: var(--red); }
+  body.fieldzoom .vctl { bottom: 6px; } .vctl.tr { left: auto; bottom: auto; top: 8px; right: 8px; } .vctl.tr button { opacity: .6; }
   @media (max-width: 899px) { body:not(.nostream):not(.mini) #fzbtn { display: inline-flex; align-items: center; padding: 0 7px; } }
   body.fieldzoom #fzbtn { color: var(--amber); }
   /* ⚾ field zoom: crop the stream to the SmallBall field in the middle of On Air's layout (the feed can send its own box) */
@@ -361,7 +365,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -869,13 +873,54 @@
     const v = document.getElementById("vid"), off = document.getElementById("stoff");
     if (on && !v.firstChild) {
       const parents = [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean).map((p) => "&parent=" + encodeURIComponent(p)).join("");
-      const f = document.createElement("iframe");
-      f.src = "https://player.twitch.tv/?channel=" + CHANNEL + parents + "&autoplay=true&muted=false";
-      f.allowFullscreen = true; f.title = "SBSN live on Twitch"; f.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
-      v.append(f);
+      if (cleanOn()) cleanBuild(v); else plainBuild(v, parents);
     }
     if (!on) v.textContent = "";
     v.hidden = !on; off.hidden = on;
+  }
+
+  function plainBuild(v, parents) {
+    const f = document.createElement("iframe");
+    f.src = "https://player.twitch.tv/?channel=" + CHANNEL + parents + "&autoplay=true&muted=false";
+    f.allowFullscreen = true; f.title = "SBSN live on Twitch"; f.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
+    v.append(f);
+    if (matchMedia("(max-width: 899px)").matches) v.insertAdjacentHTML("beforeend", '<div class="vctl tr"><button data-act="vclean" title="Clean video: hide Twitch\'s pop-up" aria-label="Clean video: hide Twitch\'s pop-up">🧼</button></div>');
+  }
+  // 🧼 phones: a clean video with no Twitch pop-up (title, Follow, Subscribe) over the game. Twitch's own controls are hidden,
+  // so the page shows its own ▶ / 🔇 buttons. If sound can't be turned on that way, it switches back to Twitch's player.
+  const VP = { p: null, paused: true, muted: true, t: 0 };
+  const cleanOn = () => matchMedia("(max-width: 899px)").matches && LS.get(K.clean, "") !== "0";
+  function vctlPaint() {
+    const pl = document.getElementById("vplay"), mu = document.getElementById("vmute"); if (!pl || !mu) return;
+    pl.hidden = !VP.paused; mu.textContent = VP.muted ? "🔇 Tap for sound" : "🔊"; mu.classList.toggle("on", !VP.muted);
+  }
+  function plainSwap(why, once) {
+    if (!once) LS.set(K.clean, "0"); clearInterval(VP.t); VP.p = null; const v = document.getElementById("vid"); v.textContent = "";
+    plainBuild(v, [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean).map((p) => "&parent=" + encodeURIComponent(p)).join(""));
+    if (why) toast(why);
+  }
+  function cleanBuild(v) {
+    const host = document.createElement("div"); host.id = "twp"; host.style.cssText = "position:absolute;inset:0"; v.append(host);
+    v.insertAdjacentHTML("beforeend", '<div class="vctl" id="vctl"><button id="vplay" data-act="vplay" aria-label="Play">▶</button><button id="vmute" data-act="vmute">🔇 Tap for sound</button><button id="vtw" data-act="vtw" title="Use Twitch\'s own player controls" aria-label="Use Twitch\'s own player controls">⚙</button></div>');
+    const go = () => {
+      try {
+        const T = window.Twitch;
+        const p = VP.p = new T.Player(host, { channel: CHANNEL, parent: [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean), width: "100%", height: "100%", autoplay: true, muted: true, controls: false });
+        const st = () => { try { VP.paused = p.isPaused(); VP.muted = p.getMuted(); } catch (_) {} vctlPaint(); };
+        [T.Player.PLAY, T.Player.PLAYING, T.Player.PAUSE, T.Player.READY].forEach((ev) => p.addEventListener(ev, st));
+        p.addEventListener(T.Player.PLAYBACK_BLOCKED, () => { VP.paused = true; vctlPaint(); });
+        clearInterval(VP.t); VP.t = setInterval(st, 2000); vctlPaint();
+      } catch (_) { plainSwap("", true); }
+    };
+    if (window.Twitch && window.Twitch.Player) return go();
+    const sc = document.createElement("script"); sc.src = "https://player.twitch.tv/js/embed/v1.js"; sc.onload = go; sc.onerror = () => plainSwap("", true); document.head.append(sc);
+  }
+  function vSound() {
+    const p = VP.p; if (!p) return;
+    try { if (VP.muted) { p.setMuted(false); if (!(p.getVolume() > 0.05)) p.setVolume(0.8); } else p.setMuted(true); if (p.isPaused()) p.play(); } catch (_) {}
+    if (!VP.muted) { VP.muted = true; vctlPaint(); return; }
+    VP.muted = false; vctlPaint();
+    setTimeout(() => { try { if (VP.p === p && (p.getMuted() || p.isPaused())) plainSwap("📺 Switched to Twitch's own player: tap its speaker for sound"); } catch (_) {} }, 1500);
   }
 
   // ---------- 📌 pop out (Document Picture-in-Picture; a small window where that isn't supported) ----------
@@ -1095,6 +1140,10 @@
     if (a === "vidonly") { document.body.classList.toggle("vidonly"); return; }
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }
+    if (a === "vplay") { try { VP.p && VP.p.play(); } catch (_) {} return; }
+    if (a === "vmute") { vSound(); return; }
+    if (a === "vtw") { plainSwap("📺 Twitch's own player is back. Tap 🧼 in the corner for the clean video."); return; }
+    if (a === "vclean") { LS.set(K.clean, ""); const v = document.getElementById("vid"); v.textContent = ""; cleanBuild(v); return; }
     if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
     if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : "0"); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
     if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
