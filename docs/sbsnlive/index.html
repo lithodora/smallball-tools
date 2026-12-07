@@ -68,8 +68,20 @@
   /* 📱 phone, upright: drag the bar under the video to trade video size for panel room */
   #vidh { display: none; }
   /* ⛶ phones: "just the video" hides the companion and lets the stream fill the screen; one tap brings it back */
-  #vobtn, .vback { display: none; }
-  @media (max-width: 899px) { body:not(.nostream):not(.mini) #vobtn { display: inline-flex; } }
+  #vobtn, .vback, #navbtn { display: none; }
+  /* 📱 phones: more room for chat. No score strip (the Game tab has it), one compact row of tabs that scrolls sideways, ☰ hides the tabs */
+  @media (max-width: 899px) {
+    #strip { display: none; }
+    #navbtn { display: inline-flex; align-items: center; padding: 0 7px; }
+    #app #tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px 8px; gap: 5px; }
+    #app #tabs::-webkit-scrollbar { display: none; }
+    #app #tabs button { flex: 0 0 auto; min-height: 32px; padding: 2px 10px; font-size: 13px; }
+    body.navmin #app #tabs { display: none; }
+    body.navmin #navbtn { color: var(--amber); }
+    #main .chatwrap { padding: 6px 8px; border-radius: 0; border-left: 0; border-right: 0; }
+    #main .chatwrap #chst { margin: 0 0 4px; font-size: 12px; }
+  }
+  @media (max-width: 899px) { body:not(.nostream):not(.mini) #vobtn { display: inline-flex; align-items: center; padding: 0 7px; } }
   body.vidonly .side, body.vidonly #vidh, body.vidonly .fab { display: none !important; }
   body.vidonly .wrap { height: 100vh; height: 100dvh; }
   body.vidonly .stage { flex: 1 1 auto; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; }
@@ -324,7 +336,7 @@
   <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"><i></i></div>
     <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
     <div id="app">
-      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="navmin" id="navbtn" title="Hide or show the tab buttons" aria-label="Hide or show the tab buttons">☰</button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
       <nav id="tabs"></nav>
       <div id="strip"></div>
       <main id="main"></main>
@@ -343,7 +355,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -500,7 +512,12 @@
   function emoInsert(f, v, word) { const i = $(f); if (!i) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart, z = i.selectionEnd == null ? a : i.selectionEnd;
     let ins = v; if (word) { if (a > 0 && !/\s$/.test(i.value.slice(0, a))) ins = " " + ins; ins += " "; }
     i.value = (i.value.slice(0, a) + ins + i.value.slice(z)).slice(0, 480); const c = Math.min(480, a + ins.length); try { i.focus(); i.setSelectionRange(c, c); } catch (_) {} }
-  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}"><b style="color:${/^#[0-9a-f]{6}$/i.test(m.col) ? m.col : "#9cc4ff"}">${esc(m.n)}</b>${emHtml(m.t, m.e)}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
+  function nameCol(c) {   // Twitch colors like pure blue are unreadable on navy: lift dark ones toward white
+    if (!/^#[0-9a-f]{6}$/i.test(c || "")) return "#9cc4ff";
+    const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), lum = 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
+    if (lum >= 130) return c; const t = Math.min(0.75, (130 - lum) / 130 + 0.25);
+    return "#" + v.map((x) => Math.round(x + (255 - x) * t).toString(16).padStart(2, "0")).join(""); }
+  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}"><b style="color:${nameCol(m.col)}">${esc(m.n)}</b>${emHtml(m.t, m.e)}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
   function chatPaint() {
     for (const id of ["chlog", "chlog2"]) { const l = $(id); if (!l || (id === "chlog2" && $("split").hidden)) continue; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; }
     const s = $("chst"); if (s) s.textContent = CHAT.st; }
@@ -1006,7 +1023,7 @@
   dragOn(VIDH, (e) => { const top = VID.getBoundingClientRect().top; VH = Math.min(70, Math.max(15, Math.round((e.clientY - top) * 100 / innerHeight))); vhApply(); }, () => LS.set(K.vh, String(VH)));
   VIDH.addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); VH = Math.min(70, Math.max(15, (VH || Math.round(VID.getBoundingClientRect().height * 100 / innerHeight)) + (e.key === "ArrowDown" ? 5 : -5))); vhApply(); LS.set(K.vh, String(VH)); });
   VIDH.addEventListener("dblclick", () => { VH = 0; LS.set(K.vh, ""); vhApply(); });
-  vhApply(); addEventListener("resize", vhApply);
+  vhApply(); addEventListener("resize", vhApply); if (LS.get(K.navmin, "") === "1") document.body.classList.add("navmin");
   const SIDE = document.getElementById("side");
   function sideApply(w) { if (!matchMedia("(min-width: 900px)").matches || !w) { SIDE.style.flexBasis = ""; return; } SIDE.style.flexBasis = Math.min(Math.max(300, w), Math.max(300, Math.min(900, innerWidth * 0.7))) + "px"; }
   dragOn(document.getElementById("sideh"), (e) => sideApply(Math.round(innerWidth - e.clientX)), () => LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")));
@@ -1056,6 +1073,7 @@
     if (a === "tback") { tourShow(TS - 1); return; }
     if (a === "tskip" || a === "tdone") { tourEnd(); return; }
     if (a === "pop" || a === "popback") { popOut(); return; }
+    if (a === "navmin") { const on = document.body.classList.toggle("navmin"); LS.set(K.navmin, on ? "1" : ""); return; }
     if (a === "vidonly") { document.body.classList.toggle("vidonly"); return; }
     if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
     if (a === "streamon") { streamSet(true); return; }
