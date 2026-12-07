@@ -1,0 +1,558 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBTC Weekly Slow Pitch Tournament · live bracket</title>
+<meta property="og:title" content="SBTC Weekly Slow Pitch Tournament · live bracket"><meta property="og:description" content="A SmallBall double-elimination tournament. Sign up, see the bracket, follow every result.">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;600&display=swap" rel="stylesheet">
+<link id="fav" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0E1B33;--panel:#15274a;--edge:#2b4170;--ink:#F4EBD9;--muted:#9fb0cf;--red:#C8102E;--gold:#ffd166;--green:#34d399}
+*{box-sizing:border-box}body{margin:0;background:var(--bg) repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 14px);color:var(--ink);font:15px/1.4 Oswald,system-ui,sans-serif}
+.bb{font-family:"Bebas Neue",Oswald,sans-serif;letter-spacing:.04em}
+header{padding:18px 22px 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+h1{margin:0;font-size:46px;line-height:.95}h1 small{display:block;font-size:17px;color:var(--gold);letter-spacing:.12em}
+.meta{color:var(--muted);font-size:14px;text-align:right}.meta b{color:var(--ink)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;justify-content:flex-end}
+.btn{background:var(--panel);border:1px solid var(--edge);color:var(--ink);border-radius:999px;padding:7px 14px;font:600 13px Oswald,sans-serif;cursor:pointer;text-decoration:none}
+.btn.go{background:var(--red);border-color:var(--red)}
+.champ{margin:8px 22px;padding:14px 18px;border-radius:12px;background:linear-gradient(90deg,rgba(200,16,46,.5),rgba(255,209,102,.2));box-shadow:0 0 0 2px var(--gold) inset;font-size:22px}
+.sec{padding:6px 22px 18px}.sec h2{margin:10px 0 8px;font-size:28px;color:var(--gold)}
+.cols{display:flex;gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{display:flex;flex-direction:column;justify-content:space-around;gap:10px;min-width:210px}
+.col h3{margin:0 0 2px;font:600 12px Oswald,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.m{background:var(--panel);border:1px solid var(--edge);border-radius:10px;overflow:hidden}
+.m.bye{opacity:.5}.m.open{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}.m.live{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.m .lab{font-size:11px;color:var(--muted);padding:4px 9px 2px;display:flex;justify-content:space-between;gap:8px}
+.m .s{display:grid;grid-template-columns:24px 1fr auto;gap:6px;align-items:center;padding:5px 9px;border-top:1px solid rgba(255,255,255,.05)}
+.cid{color:var(--gold);font-weight:700;text-decoration:none;border-bottom:1px dotted var(--gold)}.cid:hover{color:#fff}
+.ids{display:flex;flex-wrap:wrap;gap:8px}.ids a{display:inline-flex;align-items:baseline;gap:8px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:7px 12px;color:var(--ink);text-decoration:none}.ids a:hover{border-color:var(--gold)}.ids b{font:600 18px Oswald,sans-serif;color:var(--gold);letter-spacing:.03em}.ids i{font-style:normal;color:var(--muted);font-size:12px}.ids em{font-style:normal;color:var(--muted);font-size:12px;min-width:18px}
+.m .s .sd{font-size:12px;color:var(--muted);text-align:right}.m .s .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.m .s .n small{color:var(--muted);margin-left:5px}
+.m .s.w{background:rgba(52,211,153,.12)}.m .s.w .n{font-weight:600}.m .s.l .n{opacity:.5;text-decoration:line-through}
+.m .s .sc{font-weight:600;min-width:16px;text-align:right}.m .tbd{color:var(--muted);font-style:italic}
+.m .ft{font-size:11px;padding:3px 9px 5px;color:var(--gold)}.m .ft a{color:var(--gold)}
+.pv{background:var(--panel);border:1px dashed var(--gold);border-radius:12px;padding:12px 16px;font-size:16px}.pv span{color:var(--muted);font-size:14px}.pv .btn{margin-left:8px}
+.m .s.openspot .n{color:#6f84ab}
+.ents{display:flex;flex-wrap:wrap;gap:8px}.ents span{background:var(--panel);border:1px solid var(--edge);border-radius:999px;padding:5px 12px}
+.empty{color:var(--muted);padding:20px 22px}
+.rules{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:4px 18px 14px}
+.rules summary{cursor:pointer;list-style:none;padding:12px 0 6px}.rules summary::-webkit-details-marker{display:none}
+.rules summary h2{display:inline;margin:0}.rules summary span{color:var(--muted);font-size:13px;margin-left:8px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:6px}
+.rcard{background:rgba(255,255,255,.03);border:1px solid var(--edge);border-radius:10px;padding:10px 14px}
+.rcard h3{margin:0 0 6px;font:600 15px Oswald,sans-serif;color:var(--gold);letter-spacing:.04em}
+.rcard ul{margin:0;padding-left:18px}.rcard li{margin:3px 0;font-size:14px}.rcard b{color:var(--ink)}
+.when{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 2px}.when span{background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.4);border-radius:999px;padding:4px 12px;font-size:13px}
+footer{color:var(--muted);font-size:12px;padding:14px 22px 26px}
+/* ── Ballpark look: textures, scoreboard scores, colour-coded brackets ── */
+body{background-color:#0b1730;background-image:
+  radial-gradient(1200px 600px at 50% -10%,rgba(255,209,102,.10),transparent 60%),
+  radial-gradient(900px 500px at 110% 110%,rgba(200,16,46,.14),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.018) 0 2px,transparent 2px 44px),
+  repeating-linear-gradient(135deg,rgba(255,255,255,.022) 0 1px,transparent 1px 12px);background-attachment:fixed}
+.home{display:inline-block;color:var(--gold);font:600 13px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;margin:0 0 8px;opacity:.9}.home:hover{opacity:1;text-decoration:underline}
+header{margin:14px 16px 6px;padding:16px 20px;border-radius:16px;background:linear-gradient(180deg,#13254a,#0d1b38);border:1px solid #2b4170;box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.06);position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:6px;border-radius:12px;pointer-events:none;border:2px dashed rgba(200,16,46,.55)}
+header::after{content:"⚾";position:absolute;right:-18px;bottom:-34px;font-size:120px;opacity:.06;transform:rotate(-18deg)}
+h1{font-size:52px;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.sec h2{display:inline-block;font-size:30px;padding-bottom:2px;border-bottom:3px solid var(--red)}
+.sec.wb,.sec.lb,.sec.gf{margin:10px 16px;padding:12px 16px 16px;border-radius:16px;border:1px solid #2b4170;background:linear-gradient(180deg,rgba(21,39,74,.85),rgba(11,23,48,.85))}
+.sec.wb{box-shadow:inset 4px 0 0 var(--gold)}.sec.lb{box-shadow:inset 4px 0 0 var(--red)}
+.sec.gf{box-shadow:inset 4px 0 0 var(--gold),0 0 40px rgba(255,209,102,.12);background:linear-gradient(180deg,rgba(60,44,10,.55),rgba(11,23,48,.9))}
+.sec.lb h2{border-bottom-color:var(--gold)}
+.cols{gap:28px;padding:4px 2px 10px}
+.col{min-width:238px;gap:10px;justify-content:flex-start}.ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:14px}
+.col h3{align-self:flex-start;background:rgba(255,209,102,.12);border:1px solid rgba(255,209,102,.35);color:var(--gold);border-radius:999px;padding:3px 10px;font-size:11px}
+.m{position:relative;overflow:visible;border-radius:12px;border:1px solid #31497a;background:
+  linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 40%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.015) 0 1px,transparent 1px 3px),#142649;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.col:not(:last-child) .m::after{content:"";position:absolute;right:-29px;top:50%;width:28px;border-top:2px solid rgba(159,176,207,.35)}
+.col:not(:first-child) .m::before{content:"";position:absolute;left:-29px;top:50%;width:14px;border-top:2px solid rgba(159,176,207,.35)}
+.m .lab{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px 4px;border-bottom:1px solid rgba(255,255,255,.06);border-radius:12px 12px 0 0;background:rgba(0,0,0,.18)}
+.m .s{grid-template-columns:26px 1fr 34px;padding:7px 10px;border-top:1px solid rgba(255,255,255,.06)}
+.m .s:nth-child(odd){background:rgba(255,255,255,.02)}
+.m .s .sd{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0b1730;border:1px solid #3a5488;color:var(--muted);font-size:11px;text-align:center}
+.m .s .n{white-space:normal;overflow:visible;font-size:15px;line-height:1.15}
+.m .s .n small{display:block;margin:2px 0 0;font-size:11.5px}
+.m .s .sc{display:inline-grid;place-items:center;min-width:30px;height:26px;border-radius:6px;background:#06101f;border:1px solid #233a66;color:#ffe9a8;font:600 17px "Bebas Neue",Oswald,sans-serif;letter-spacing:.04em;box-shadow:inset 0 1px 6px rgba(0,0,0,.6)}
+.m .s .sc:empty{background:transparent;border-color:transparent;box-shadow:none}
+.m .s.w{background:linear-gradient(90deg,rgba(52,211,153,.22),rgba(52,211,153,.04));box-shadow:inset 3px 0 0 var(--green)}
+.m .s.w .sd{border-color:var(--green);color:var(--green)}.m .s.w .sc{color:#b9ffe0;border-color:#1e6b52}
+.m .s.l .n{opacity:.45;text-decoration:none}.m .s.l .sc{opacity:.6}
+.m.open{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 18px rgba(200,16,46,.35)}
+.m.open .lab{background:linear-gradient(90deg,rgba(200,16,46,.55),rgba(200,16,46,.15));color:#fff}
+.m.live{border-color:var(--gold);animation:live 2s ease-in-out infinite}
+.m.live .lab{background:linear-gradient(90deg,rgba(255,209,102,.45),rgba(255,209,102,.1));color:#fff}
+@keyframes live{0%,100%{box-shadow:0 0 0 1px var(--gold),0 0 8px rgba(255,209,102,.25)}50%{box-shadow:0 0 0 1px var(--gold),0 0 22px rgba(255,209,102,.55)}}
+.m.bye{opacity:.35;filter:saturate(.4)}
+.m .ft{font-size:11.5px;padding:6px 10px 8px;border-top:1px dashed rgba(255,209,102,.25)}
+.ids a{border-radius:12px;background:linear-gradient(180deg,#183058,#122444);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.ids b{font:600 20px "Bebas Neue",Oswald,sans-serif;background:#06101f;border:1px solid #233a66;border-radius:6px;padding:0 7px;color:#ffe9a8}
+.pv{background:linear-gradient(90deg,rgba(255,209,102,.10),rgba(21,39,74,.6));border-radius:14px}
+.rules{background:linear-gradient(180deg,rgba(21,39,74,.9),rgba(11,23,48,.9));border-radius:16px}
+.rcard{background:rgba(6,16,31,.45);border-radius:12px}
+
+/* ── Readability pass: clear sans for small text, bigger sizes, brighter secondary text, plain card faces ── */
+:root{--muted:#c3cfe6}
+body{font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.m{background:#15294f}
+.m .s:nth-child(odd){background:transparent}
+.m .lab{font:700 11.5px system-ui,sans-serif;letter-spacing:.05em;color:#dbe4f5}
+.m .s{padding:8px 10px}
+.m .s .n{font:600 15.5px/1.2 system-ui,sans-serif;color:#fff}
+.m .s .n small{font:500 12.5px system-ui,sans-serif;color:var(--muted)}
+.m .s .n small .cid{font-weight:700}
+.m .s .sd{font:700 11.5px system-ui,sans-serif;color:#dbe4f5;width:24px;height:24px}
+.m .s.l .n{opacity:.62}.m .s.l .n small{opacity:.9}
+.m .tbd{color:#9fb0cf;font-weight:500}
+.m .ft{font:600 12.5px system-ui,sans-serif}
+.ids a.ko{opacity:.55;background:#0f1a30}.ids a.ko span,.ids a.ko b{text-decoration:line-through;text-decoration-color:rgba(200,16,46,.85);text-decoration-thickness:2px}.ids a.ko:hover{opacity:.9}
+.ids em.rk{display:inline-block;background:#2a0f17;border:1px solid rgba(200,16,46,.6);color:#ffb3c0;border-radius:999px;padding:1px 8px;font:700 12px system-ui,sans-serif;text-decoration:none}.ids em.rk small{opacity:.75;font-weight:600}
+.ids a.champ1{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.ids a.champ1 em.rk{background:#3a2a05;border-color:var(--gold);color:var(--gold)}
+.m.done{opacity:.6;filter:saturate(.6);transition:opacity .2s,filter .2s}.m.done:hover{opacity:1;filter:none}
+.col.past .m.done{opacity:.38}.col.past .m.done:hover{opacity:1}.col.past h3{opacity:.5}
+.cols .col.past{min-width:126px!important;max-width:150px;flex:0 0 auto}.cols .col.past .ms{gap:4px}
+.col.past h3{font-size:9.5px!important;padding:2px 7px!important}
+.col.past .m .lab,.col.past .m .ft,.col.past .m .s .sd,.col.past .m .s .n small,.col.past .byes span,.col.past .byes br{display:none!important}
+.col.past .m .s{grid-template-columns:1fr 20px!important;gap:4px;padding:2px 6px!important}
+.col.past .m .s .n{font-size:11px!important;line-height:1.25!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis}
+.col.past .m .s .sc{height:16px!important;min-width:18px!important;font-size:12px!important;border-radius:4px}
+.col.past .byes{font-size:10.5px;padding:4px 6px;max-width:150px}
+.cols.shrunk .col:not(.past):not(.fold){flex:1 1 0}
+.cols.shrunk.big .col:not(.past) .m .s .n{font-size:15px;white-space:normal;overflow:visible}
+.sec.gf.hot{position:relative;overflow:hidden;border:2px solid var(--gold);padding:16px 18px 22px;animation:gfGlow 2.2s ease-in-out infinite alternate}
+@keyframes gfGlow{from{box-shadow:inset 4px 0 0 var(--gold),0 0 18px rgba(255,209,102,.25)}to{box-shadow:inset 4px 0 0 var(--gold),0 0 46px rgba(255,209,102,.6)}}
+.sec.gf.hot::after{content:"";position:absolute;top:0;bottom:0;left:-40%;width:30%;background:linear-gradient(100deg,transparent,rgba(255,236,170,.16),transparent);animation:gfSheen 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes gfSheen{0%{left:-40%}60%,100%{left:120%}}
+.sec.gf.hot h2{font-size:36px;text-shadow:0 0 18px rgba(255,209,102,.55);text-align:center}.sec.gf.hot h2::after{margin-left:auto;margin-right:auto}
+.sec.gf.hot .cols{justify-content:center;overflow:visible}.sec.gf.hot .col{min-width:min(420px,90vw)}
+.sec.gf.hot .m{border:2px solid var(--gold);box-shadow:0 0 22px rgba(255,209,102,.35)}.sec.gf.hot .m .s .n{font-size:20px}.sec.gf.hot .m .s .sc{font-size:22px;height:32px;min-width:38px}
+@media(prefers-reduced-motion:reduce){.sec.gf.hot,.sec.gf.hot::after{animation:none}}.cols.shrunk.big .col:not(.past) .m .s{padding:6px 9px}
+table.lb{border-collapse:collapse;width:100%;max-width:820px;font:14px system-ui,sans-serif}table.lb th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:6px 8px;border-bottom:1px solid #31497a}table.lb td{padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.06)}table.lb td i{color:var(--muted);font-style:normal;font-size:12px}table.lb td:nth-child(n+4){text-align:right}table.lb th:nth-child(n+4){text-align:right}
+.cols.big{gap:22px}.cols.big .col{min-width:205px}.cols.big .ms{gap:8px}
+.cols.big .m .lab{padding:3px 8px;font-size:10px}
+.cols.big .m .s{padding:4px 8px;grid-template-columns:22px 1fr 30px}
+.cols.big .m .s .n{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cols.big .m .s .n small{display:inline;margin-left:6px;font-size:11px}
+.cols.big .m .s .sd{width:20px;height:20px;font-size:10px}.cols.big .m .s .sc{height:22px;min-width:26px;font-size:15px}
+.cols.big .m .ft{font-size:11px;padding:4px 8px 6px}
+.cols.big .col:not(:last-child) .m::after{right:-23px;width:22px}.cols.big .col:not(:first-child) .m::before{left:-23px;width:11px}
+.col.fold+.col .m::before{display:none}
+.byes{font:500 12px system-ui,sans-serif;color:var(--muted);background:rgba(255,255,255,.03);border:1px dashed #31497a;border-radius:10px;padding:7px 9px;margin:0 0 8px;max-width:260px}.byes b{color:var(--gold)}
+.byes span{display:inline-block;background:#0b1730;border:1px solid #31497a;border-radius:999px;padding:1px 8px;margin:4px 4px 0 0;color:#dbe4f5;font-weight:600}
+.col h3{font:800 11.5px system-ui,sans-serif;letter-spacing:.07em}
+.ids a span{font:600 15px system-ui,sans-serif}.ids i{font-size:12.5px}.ids em{font:700 12.5px system-ui,sans-serif}
+.meta{font-size:14.5px}
+.pv{font-size:16px}.pv span{font-size:14.5px}
+.rcard li{font-size:15px;line-height:1.45}.rcard h3{font:700 16px system-ui,sans-serif}
+.when span{font-size:14px}
+.btn{font:700 13.5px system-ui,sans-serif}
+@media(max-width:640px){h1{font-size:40px}.col{min-width:216px}.sec.wb,.sec.lb,.sec.gf{margin:8px 8px;padding:10px}}
+
+/* ===== SBTC page kit (shared by every tournament page; themed with --k-* colors) ===== */
+html{scroll-behavior:smooth;scroll-padding-top:58px}
+.k-bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:2px;overflow-x:auto;white-space:nowrap;padding:8px 12px;margin:0 0 4px;background:var(--k-bar);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--k-edge);font:700 13px/1 system-ui,-apple-system,sans-serif;scrollbar-width:none}
+.k-bar::-webkit-scrollbar{display:none}
+.k-bar b{color:var(--k-barink);margin-right:8px;max-width:38vw;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.k-bar a{color:var(--k-barmuted);text-decoration:none;padding:7px 11px;border-radius:999px}.k-bar a:hover{background:rgba(127,127,127,.18);color:var(--k-barink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{border-radius:999px;padding:4px 11px;font:700 12.5px/1.2 system-ui,sans-serif;background:var(--k-chip);color:var(--k-chipink);border:1px solid var(--k-chipedge)}
+.now{position:relative;margin:12px auto;max-width:900px;padding:16px 18px 18px;border-radius:16px;background:var(--k-panel);color:var(--k-ink);border:1px solid var(--k-edge);border-top:5px solid var(--k-state,var(--k-accent));box-shadow:0 10px 26px rgba(0,0,0,.25);font:15.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.now.su{--k-state:var(--k-ok)}.now.live{--k-state:var(--k-go)}.now.fin{--k-state:var(--k-accent)}
+.nowh{display:flex;align-items:flex-start;gap:10px;font:800 20px/1.25 system-ui,sans-serif}.nowh>span:last-child{flex:1}
+.nowh em{font-style:normal;font:700 14px/1 system-ui,sans-serif;white-space:nowrap;display:inline-block;vertical-align:3px;margin-left:4px;padding:5px 10px;border-radius:999px;background:var(--k-field);color:var(--k-accent);border:1px solid var(--k-edge)}
+.dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;margin-top:6px;background:var(--k-state,var(--k-accent));box-shadow:0 0 0 4px rgba(127,127,127,.18)}.now.live .dot{animation:k-blink 1.4s ease-in-out infinite}
+@keyframes k-blink{50%{opacity:.3}}
+.nt{margin:16px 0 4px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--k-accent)}
+.steps{margin:0 0 14px;padding:0;list-style:none;counter-reset:k}.steps li{counter-increment:k;position:relative;padding:10px 0 10px 42px;border-top:1px solid var(--k-line)}.steps li:first-child{border-top:0}
+.steps li::before{content:counter(k);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;background:var(--k-go);color:#fff;font:800 14px/28px system-ui,sans-serif;text-align:center}
+.now a:not(.k-btn),.k-sub a{color:var(--k-link)}
+.now code{background:var(--k-field);border:1px solid var(--k-edge);border-radius:6px;padding:1px 6px;font:700 14px ui-monospace,Menlo,monospace;color:var(--k-code)}
+.k-sub{color:var(--k-muted);font-size:14px;margin:4px 0 0}
+.k-btn{display:inline-block;background:var(--k-go);color:#fff!important;text-decoration:none;border-radius:999px;padding:11px 20px;font:800 15.5px/1 system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.25);margin:4px 8px 4px 0}.k-btn.alt{background:transparent;color:var(--k-ink)!important;border:1px solid var(--k-edge);box-shadow:none}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 2px}.stats div{background:var(--k-field);border:1px solid var(--k-edge);border-radius:12px;padding:10px 6px;text-align:center}
+.stats b{display:block;font:800 28px/1 system-ui,sans-serif;color:var(--k-ink)}.stats b small{font-size:16px;color:var(--k-muted);font-weight:700}.stats span{display:block;margin-top:4px;font:700 12px/1.2 system-ui,sans-serif;color:var(--k-muted)}
+.you{margin-top:14px;padding-top:14px;border-top:1px dashed var(--k-line)}
+.find{display:block}.find span{display:block;margin-bottom:6px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--k-accent)}
+.find select{width:100%;font:700 16px system-ui,sans-serif;color:var(--k-ink);background:var(--k-field);border:1px solid var(--k-edge);border-radius:10px;padding:11px 12px}
+.mine{margin-top:10px;background:var(--k-field);border:2px solid var(--k-ok);border-radius:14px;padding:12px 14px}.mine p{margin:6px 0}
+.mh{font:800 18px/1.25 system-ui,sans-serif}.mh i{font-style:normal;color:var(--k-muted);font-weight:700;font-size:13px;margin-left:4px}.mh a{font:700 13px system-ui,sans-serif;margin-left:6px}
+.mlab{color:var(--k-muted)}.mlab b{color:var(--k-ink)}.do{font-size:16px}
+.legs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.legs>div{background:var(--k-panel);border:1px solid var(--k-edge);border-radius:10px;padding:8px 10px;font-size:14px}.legs.one{grid-template-columns:1fr}
+.legs span{display:block;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--k-accent);margin-bottom:3px}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}.lg{font:700 12.5px/1 system-ui,sans-serif;border-radius:999px;padding:6px 10px;background:var(--k-field);color:var(--k-ink);border:1px solid var(--k-edge)}.lg.o{border-color:var(--k-go)}.lg.l{border-color:var(--k-accent)}
+.k-me{outline:3px solid var(--k-ok)!important;outline-offset:3px}
+@media(max-width:700px){.now{margin:10px 8px;padding:14px 14px 16px}.nowh{font-size:18.5px}#vault-pill{font-size:0!important;gap:0!important;padding:12px!important;left:auto!important;right:12px!important}#vault-pill::before{content:"🏦";font-size:20px}}
+
+/* ── Ballpark theme for the SBTC page kit, and v2.54 layout refinements ── */
+:root{--k-panel:#13264b;--k-field:#0a1630;--k-edge:#2e4675;--k-line:rgba(255,255,255,.09);--k-ink:#f6f0e2;--k-muted:#b9c6df;--k-accent:#ffd166;--k-go:#d4163a;--k-ok:#34d399;--k-link:#ffd166;--k-code:#ffe9a8;
+  --k-bar:rgba(10,22,48,.88);--k-barink:#fff;--k-barmuted:#c3cfe6;--k-chip:rgba(255,255,255,.07);--k-chipink:#e6edf9;--k-chipedge:#3a5488}
+body{padding-bottom:84px}
+header{display:block;margin:10px auto 4px;max-width:900px;padding:14px 18px 16px}header::before{opacity:.45}
+@media(max-width:700px){header{margin:8px 8px 4px}header::after{display:none}}
+h1{font-size:44px;line-height:.98}h1 small{font-size:12px;letter-spacing:.18em;margin-bottom:6px;opacity:.9}
+.hbtn{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.sec h2{font-size:28px}
+.todo{margin:10px 16px;padding:12px 16px 16px;border-radius:16px;border:1px solid #2b4170;background:linear-gradient(180deg,rgba(21,39,74,.85),rgba(11,23,48,.85));box-shadow:inset 4px 0 0 var(--red)}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}.tl .m::before,.tl .m::after{display:none!important}
+.m.me{outline:3px solid var(--k-ok);outline-offset:2px}.m.me .lab::after{content:"⭐ YOURS";color:var(--k-ok);margin-left:auto}
+.m .lab{display:flex}
+.swipe{display:none;font:600 12.5px system-ui,sans-serif;color:var(--muted);margin:-2px 0 8px}
+.cols{scroll-snap-type:x proximity;padding-right:24px}.col{scroll-snap-align:start}
+details.pvb{margin:10px 16px}details.pvb>summary{cursor:pointer;list-style:none;font:700 16px system-ui,sans-serif;background:var(--panel);border:1px dashed var(--gold);border-radius:14px;padding:12px 16px}details.pvb>summary::-webkit-details-marker{display:none}details.pvb>summary span{color:var(--muted);font-weight:500;font-size:14px}
+details.pvb[open]>summary{margin-bottom:8px}details.pvb .sec.wb,details.pvb .sec.lb,details.pvb .sec.gf{margin:10px 0}
+.rules summary h2{font-size:26px}
+@media(max-width:700px){.k-bar b{display:none}}
+.lgbar{display:flex;gap:6px;max-width:900px;margin:10px auto 0;padding:5px;border-radius:16px;background:var(--k-field);border:1px solid var(--k-edge)}
+.lgbar button{flex:1;cursor:pointer;border:0;border-radius:12px;padding:10px 8px;background:transparent;color:var(--k-muted);font:800 15.5px/1.2 system-ui,sans-serif}
+.lgbar button small{display:block;font:600 12px system-ui,sans-serif;margin-top:3px;opacity:.85}
+.lgbar button.on{background:var(--k-accent);color:#1b1300;box-shadow:0 4px 12px rgba(0,0,0,.3)}
+@media(max-width:700px){.lgbar{margin:8px 8px 0}}
+.rules summary span{display:block;margin:4px 0 0}
+@media(max-width:700px){h1{font-size:32px}.sec h2{font-size:24px}.rules summary h2{font-size:22px}.swipe{display:block}.todo{margin:8px;padding:12px}details.pvb{margin:8px}
+  .ids{flex-direction:column}.ids a{justify-content:space-between}}
+/* ===== Now bar, views, round pills, folds, airing pulse, just in, Start pills, star chips (same family as the Club Kit's tournament page) ===== */
+.nb{position:sticky;top:46px;z-index:15;display:flex;gap:6px;flex-wrap:wrap;padding:9px 22px;background:var(--bg)}
+.nb button,.nb a{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font:700 13px Oswald,system-ui,sans-serif;background:var(--panel);border:1px solid var(--edge);color:var(--ink);cursor:pointer;white-space:nowrap;text-decoration:none}
+.nb .me{background:var(--gold);color:#1b1300;border-color:var(--gold)}.nb .lv{border-color:var(--red);color:#fecaca}.nb a.go{background:var(--green);color:#04210f;border-color:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.25)}
+.dt{width:8px;height:8px;border-radius:50%;background:var(--red);animation:pls 1.4s infinite}.dt.off{animation:none;background:#64748b}
+@keyframes pls{0%{box-shadow:0 0 0 0 rgba(200,16,46,.75)}70%{box-shadow:0 0 0 7px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+.vw{display:flex;gap:6px;padding:4px 22px 10px}.vw button{flex:1;max-width:220px;padding:9px 0;border-radius:10px;font:700 14px Oswald,system-ui,sans-serif;background:var(--panel);border:1px solid var(--edge);color:var(--muted);cursor:pointer}
+.vw button.on{background:var(--red);border-color:var(--red);color:#fff}
+.vw button.odt{flex:0 0 auto;padding:9px 12px}.vw button.odt.on{background:var(--gold,#ffd166);border-color:var(--gold,#ffd166);color:#1b1300}
+.odds{margin-top:8px;padding:8px;border-radius:10px;background:rgba(255,209,102,.07);border:1px dashed rgba(255,209,102,.45);font:600 13px system-ui,sans-serif}
+.odds .orow{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:5px}.col .odds .orow{grid-template-columns:1fr}
+@media(max-width:700px){.odds{font-size:14px;padding:8px 7px}.odds .orow{grid-template-columns:1fr}.odds .ob{padding:9px 10px;white-space:normal}.odds .ok{font-size:12.5px}}.odds .ok{grid-column:1/-1;font-size:12px;color:var(--muted);letter-spacing:.02em}
+.odds .ob{display:flex;justify-content:space-between;gap:6px;padding:6px 8px;border-radius:8px;background:var(--panel);border:1px solid var(--edge);color:var(--ink,#fff);text-decoration:none;white-space:nowrap;overflow:hidden}
+.odds a.ob:hover{border-color:var(--gold,#ffd166)}.odds .ob b{color:#ffd166}.odds .otip{font-size:11.5px;opacity:.7;font-weight:500}.odds .on2{font-size:12.5px;opacity:.8}
+.rp{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}.rp button{padding:5px 11px;border-radius:999px;font:700 12px Oswald,system-ui,sans-serif;background:var(--panel);border:1px solid var(--edge);color:var(--muted);cursor:pointer}
+.rp button.on{background:var(--gold);color:#1b1300;border-color:var(--gold)}.rp button small{opacity:.75}
+.cols .col.fc,.cols.shrunk .col.fc,.cols.big .col.fc{min-width:44px!important;width:44px!important;max-width:44px!important;flex:0 0 44px!important;justify-content:flex-start;padding:0!important;background:none!important;border:0!important}.col.fc button{writing-mode:vertical-rl;transform:rotate(180deg);padding:12px 7px;border-radius:10px;background:transparent;border:1px dashed var(--edge);color:var(--muted);font:700 12px Oswald,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.col.fc button b{color:var(--ink)}
+.tg{display:inline-flex;align-items:center;gap:5px;font:700 10.5px system-ui,sans-serif;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--ink);letter-spacing:.03em}
+.tg.l{background:#7f1d1d;color:#fecaca}.tg.j{background:#14532d;color:#bbf7d0}
+.m.just{border-color:var(--green);box-shadow:0 0 0 3px rgba(52,211,153,.2),0 0 18px rgba(52,211,153,.3)}
+.m.me{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.pls{display:flex;flex-wrap:wrap;gap:6px;padding:6px 9px 8px;background:rgba(255,209,102,.07);border-top:1px solid rgba(255,209,102,.25)}
+.pl{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:var(--gold);color:#1b1300!important;text-decoration:none;font:700 12.5px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.pl.wait{background:transparent;color:var(--muted)!important;border:1px dashed var(--edge);box-shadow:none}
+.stc{display:inline-block;margin-left:5px;padding:0 6px;border-radius:999px;background:rgba(255,209,102,.16);color:var(--gold);font:700 10.5px system-ui,sans-serif;vertical-align:1px}
+.path{margin:0 22px 12px;background:var(--panel);border:2px solid var(--gold);border-radius:14px;padding:12px 14px}
+.path h3{margin:0 0 8px;font:700 13px Oswald,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.path div{display:flex;gap:10px;margin:4px 0;font-size:14px}.path i{font-style:normal;font-weight:700;min-width:58px}.path .g{color:var(--green)}.path .r{color:#f87171}
+.runs{display:flex;flex-wrap:wrap;gap:12px;padding:0 22px 12px}.runs .m{width:240px}
+.vempty{margin:0 22px 14px;padding:14px;border:1px dashed var(--edge);border-radius:12px;color:var(--muted)}
+@media(max-width:640px){.nb{padding:8px 12px;top:44px;flex-wrap:nowrap;overflow-x:auto}.rp{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.rp button,.nb button,.nb a{flex:none}.vw{padding:4px 12px 10px}.path{margin:0 12px 12px}.runs{padding:0 12px 12px}.runs .m{width:100%}.vempty{margin:0 12px 14px}}
+</style></head><body><div id="app"></div>
+<script>
+var D={"name":"SBTC Weekly Slow Pitch Tournament"};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function t(ms){return new Date(ms).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
+function side(c,bye,m,isA){
+  if(bye)return '<div class="s"><span class="sd"></span><span class="n tbd">bye</span><span></span></div>';
+  if(!c)return '<div class="s"><span class="sd"></span><span class="n tbd">TBD</span><span></span></div>';
+  if(c.open)return '<div class="s openspot"><span class="sd">'+c.s+'</span><span class="n tbd">Open spot</span><span></span></div>';
+  var cls=m.w?(m.w===c.id?' w':' l'):'',sc=m.sc&&m.w?(m.w===c.id?m.sc[0]:m.sc[1]):'';
+  return '<div class="s'+cls+'"><span class="sd">'+(c.s||'')+'</span><span class="n">'+esc(c.n)+'<small>'+(c.id>0?'<a class="cid" href="https://play.smallball.com/#/team/'+esc(c.id)+'" target="_blank" title="Open on SmallBall">ID '+esc(c.id)+'</a> · ':'')+esc(c.o||'')+'</small>'+(c.st!==''&&c.st!=null?'<span class="stc">'+esc(c.st)+'★</span>':'')+'</span><span class="sc">'+sc+'</span></div>';
+}
+// ✨ Just in: a result this browser hadn't seen yet glows for 10 minutes (the first visit just takes stock).
+var JS=(function(){try{return JSON.parse(sessionStorage.getItem('sbtc_ji_'+(D.name||''))||'null')}catch(e){return null}})();
+function justIn(m){if(!m.w||m.bye||m.v)return false;var now=Date.now(),first=!JS;if(first)JS={};if(!(m.id in JS))JS[m.id]=JS.__seeded?now:0;return JS[m.id]&&now-JS[m.id]<600000}
+function jsSave(){if(!JS)return;JS.__seeded=1;try{sessionStorage.setItem('sbtc_ji_'+(D.name||''),JSON.stringify(JS))}catch(e){}}
+// ▶ Start pills for an open match (yours first); slow pitch: one per club, each club starts its own game.
+function startPills(m){
+  if(!m.open||m.w||!m.a||!m.z||!(m.a.id>0)||!(m.z.id>0))return '';
+  var lk=function(x,y){return 'https://play.smallball.com/?sbx_as='+x.id+'#/team/'+y.id},P=[];
+  if(D.pace==='slowpitch'){[[m.a,m.z,'A'],[m.z,m.a,'B']].forEach(function(q){var L=(m.sp||{})[q[2]];
+      P.push(L?'<span class="pl wait">'+esc(q[0].n)+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(q[0].n)+' starts</a>')});}
+  else if(!m.live){P.push('<a class="pl" target="_blank" href="'+esc(lk(m.a,m.z))+'">▶ Start as '+esc(m.a.n)+'</a>');P.push('<a class="pl" target="_blank" href="'+esc(lk(m.z,m.a))+'">▶ Start as '+esc(m.z.n)+'</a>');}
+  if(ME&&has(m,ME))P.sort(function(a,b){return (b.indexOf('sbx_as='+ME+'#')>=0?1:0)-(a.indexOf('sbx_as='+ME+'#')>=0?1:0)});
+  return P.length?'<div class="pls">'+P.join('')+'</div>':'';
+}
+function box(m,full){
+  var st=m.v?'':m.bye?'':m.w?(m.how==='no-show'?'No-show: higher seed on':m.how==='organizer'?'Settled by the organizer':m.how==='tie'?'Tie: higher seed on':''):m.live?'📡 Game found · result once it airs':m.flag?'Waiting on the organizer':m.open?(m.dl?'🔴 Open · play by '+t(m.dl):'🔴 Open · play when you can'):'';
+  var pills=startPills(m),ji=justIn(m);
+  if(pills){st=m.live?'📡 Game found · result once it airs':(m.dl?'🔴 '+(D.pace==='slowpitch'?'Round closes ':'Play by ')+t(m.dl):'🔴 Open · play when you can');}
+  else if(D.pace==='slowpitch'&&m.open&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl2=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">start</a>'};st=(m.dl?'🔴 Round closes '+t(m.dl):'🔴 Open')+'<br>'+esc(m.a.n)+'’s game: '+legTxt(m,true)+(m.sp&&m.sp.A?'':' · '+sl2(m.a,m.z))+'<br>'+esc(m.z.n)+'’s game: '+legTxt(m,false)+(m.sp&&m.sp.B?'':' · '+sl2(m.z,m.a));}
+  else if(m.open&&!m.live&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">'+esc(x.n)+'</a>'};st+='<br>▶ Start it from either side: '+sl(m.a,m.z)+' · '+sl(m.z,m.a);}
+  var ft=m.g?(st?st+' · ':'')+'<a href="https://play.smallball.com/training?watch='+esc(m.g)+'" target="_blank">📺 game '+esc(m.g)+'</a>':st;
+  var tag=ji?'<span class="tg j">✨ JUST IN</span>':m.live&&!m.w?'<span class="tg l"><i class="dt"></i>AIRING</span>':'';
+  return '<div id="m-'+esc(m.id)+'" class="m'+(ME&&has(m,ME)?' me':'')+(m.w&&!m.bye?' done':'')+(m.live?' live':m.open?' open':'')+(ji?' just':'')+(m.byeA||m.byeZ?' bye':'')+'"><div class="lab"><span>'+esc(full?(m.l||m.id):(((m.l||m.id).split(' · ')[1])||m.l||m.id))+'</span>'+tag+'</div>'+side(m.a,m.byeA,m,true)+side(m.z,m.byeZ,m,false)+(ft?'<div class="ft">'+ft+'</div>':'')+pills+(ODDS?oddsStrip(m):'')+'</div>';
+}
+var OPEN={};
+function cols(list,name,key){
+  var rs={};list.forEach(function(m){(rs[m.r]=rs[m.r]||[]).push(m)});
+  var RK=Object.keys(rs).sort(function(a,b){return a-b}),cur=RK.filter(function(r){return rs[r].some(function(m){return !m.w&&!m.v&&!m.bye})})[0],last=RK[RK.length-1];
+  var pill=key&&RK.length>1?'<div class="rp">'+RK.map(function(r){var ms=rs[r].filter(function(m){return !m.v&&!m.bye});if(!ms.length)return '';
+    return '<button type="button" data-rp="'+key+r+'"'+(r===cur?' class="on"':'')+'>'+esc(name(r,ms))+' <small>'+ms.filter(function(m){return m.w}).length+'/'+ms.length+'</small></button>'}).join('')+'</div>':'';
+  var big=list.length>=15,anyPast=false;
+  var inner=Object.keys(rs).sort(function(a,b){return a-b}).map(function(r){
+    var byes=[],wait=[],ms=rs[r].filter(function(m){
+      if(D.lbHold&&m.b==='L'&&+r===1){[m.a,m.z].forEach(function(c){if(c&&c.id>0)wait.push(c)});return false}
+      if(m.v||(m.bye&&m.byeA&&m.byeZ)||(m.b==='L'&&(m.byeA||m.byeZ)))return false;
+      var oa=m.byeA||(m.a&&m.a.open),oz=m.byeZ||(m.z&&m.z.open);
+      if(m.b==='W'&&+r===1&&(oa||oz)){var c=oa?m.z:m.a;if(c&&!c.open)byes.push(c);return false}
+      return true});
+    if(wait.length)return '<div class="col fold"><h3>'+esc(name(r,rs[r]))+'</h3><div class="byes"><b>'+wait.length+' dropped so far</b>: paired up by stars (low with low) once the last play-in game is done<br>'+wait.map(function(c){return '<span>'+esc(c.n)+(c.st!==''&&c.st!=null?' · '+esc(c.st)+'★':'')+'</span>'}).join('')+'</div></div>';
+    if(!ms.length&&!byes.length)return'';
+    var bl=byes.length?'<div class="byes"><b>'+byes.length+' bye'+(byes.length===1?'':'s')+'</b> straight to the next round'+(D.matches?'':' (until more clubs sign up)')+(ms.length?'; the lowest-star clubs play in':'')+'<br>'+byes.sort(function(a,b){return (a.s||99)-(b.s||99)}).map(function(c){return '<span>'+(c.s?'#'+esc(c.s)+' ':'')+esc(c.n)+'</span>'}).join('')+'</div>':'';
+    var past=ms.length&&ms.every(function(m){return m.w});if(past)anyPast=true;
+    if(key&&past&&r!==cur&&r!==last&&!OPEN[key+r]&&!bl)return '<div class="col fc" id="r-'+key+r+'"><button type="button" data-ro="'+key+r+'" title="Show this round">▸ <b>'+esc(name(r,ms))+'</b> · '+ms.length+'/'+ms.length+' done</button></div>';
+    return '<div'+(key?' id="r-'+key+r+'"':'')+' class="col'+(byes.length?' fold':'')+(past?' past':'')+'"><h3>'+(byes.length&&ms.length?'Play-in games':esc(name(r,ms.length?ms:rs[r])))+'</h3>'+bl+'<div class="ms">'+ms.map(function(m){return box(m)}).join('')+'</div></div>'}).join('');
+  return pill+'<div class="cols'+(big?' big':'')+(anyPast?' shrunk':'')+'">'+inner+'</div>';
+}
+// 🎰 Odds mode: the Hill sportsbook's lines on each match card (off to start, remembered in this browser).
+var ODDS=(function(){try{return localStorage.getItem('sbtc_odds')==='1'}catch(e){return false}})(),TBL=null,BLK=null,ODT=0;
+var SLUG=(location.pathname.match(/\/t\/([^\/]+)/)||[])[1]||'';
+function loadOdds(){fetch('../../hill/board.json?t='+Date.now()).then(function(r){return r.json()}).then(function(H){TBL={};(H.tourLines||[]).forEach(function(L){if(L.slug===SLUG)(TBL[L.mid]=TBL[L.mid]||[]).push(L)});BLK=H.betLink||null;render()}).catch(function(){TBL={};render()})}
+function setOdds(on){ODDS=on;try{localStorage.setItem('sbtc_odds',on?'1':'0')}catch(e){}clearInterval(ODT);if(on){loadOdds();ODT=setInterval(loadOdds,120000)}render()}
+function oddsStrip(m){
+  if(m.w||m.v||m.bye)return '';
+  if(!TBL)return '<div class="odds"><span class="on2">🎰 loading odds…</span></div>';
+  var Ls=TBL[m.id];if(!Ls||!Ls.length)return m.open&&m.a&&m.z?'<div class="odds"><span class="on2">🎰 Betting closed for now (a game is in progress)</span></div>':'';
+  var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o)},bl=function(x){var u=BLK?BLK.url+'?usp=pp_url&'+BLK.action+'='+encodeURIComponent(BLK.actionVal)+'&'+BLK.bet+'='+encodeURIComponent(x.lab):'';var nm=esc(x.n.length>26?x.n.slice(0,25)+'…':x.n);return u?'<a class="ob" target="_blank" rel="noopener" href="'+esc(u)+'" title="Bet this on the Master Form">'+nm+' <b>'+fo(x.odds)+'</b></a>':'<span class="ob">'+nm+' <b>'+fo(x.odds)+'</b></span>'};
+  return '<div class="odds">'+Ls.map(function(L){return '<div class="orow"><span class="ok">'+(L.mk==='TLEG'?'🎯 '+esc(L.starter.length>16?L.starter.slice(0,15)+'…':L.starter)+'’s game':'🏆 Match'+(L.note?' · '+esc(L.note):''))+'</span>'+bl(L.side.a)+bl(L.side.z)+'</div>'}).join('')+'<div class="otip">Brawl Bucks from your Hill wallet · tap to bet, or <code>/bet</code> in Discord · bet on yourself = extra juice, never against yourself</div></div>';
+}
+if(ODDS){loadOdds();ODT=setInterval(loadOdds,120000)}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-odds]'):null;if(b)setOdds(!ODDS)});
+// ⭐ Mine / 🔴 Live / 🗂️ Full bracket
+var VIEW=(function(){try{return sessionStorage.getItem('sbtc_view')||''}catch(e){return ''}})();
+function viewOf(){if(VIEW)return VIEW;return ME&&!D.done&&D.matches&&D.matches.some(function(m){return has(m,ME)&&!m.w&&!m.v&&!m.bye})?'mine':'full'}
+function setView(v){VIEW=v;try{sessionStorage.setItem('sbtc_view',v)}catch(e){}render();var el=document.getElementById('vw');if(el)el.scrollIntoView({block:'start'})}
+function nowBar(){
+  var R=D.matches.filter(function(m){return !m.v&&!m.bye}),lv=R.filter(function(m){return m.live&&!m.w}),op=R.filter(function(m){return m.open&&!m.live&&!m.w}),dn=R.filter(function(m){return m.w}).length;
+  var my=ME&&R.filter(function(m){return has(m,ME)&&!m.w&&(m.open||m.live)})[0],go='';
+  if(my&&my.open&&!my.live&&my.a&&my.z){var isA=my.a.id===ME,opp=isA?my.z:my.a,L=(my.sp||{})[isA?'A':'B'];if(!(D.pace==='slowpitch'&&L))go='<a class="go" target="_blank" href="https://play.smallball.com/?sbx_as='+ME+'#/team/'+esc(opp.id)+'">▶ Play now vs '+esc(opp.n)+'</a>'}
+  return '<div class="nb">'+go+(my?'<button type="button" class="me" data-jump="m-'+esc(my.id)+'">⏱ Your match'+(my.dl&&!my.live?' · '+cnt(my.dl):my.live?' · airing':'')+'</button>':'')+
+    '<button type="button" class="lv" data-v="live"><i class="dt'+(lv.length?'':' off')+'"></i>'+lv.length+' airing</button><button type="button" data-v="live">⏱ '+op.length+' open</button>'+
+    '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(D.champ.n)+'</button>':'')+'</div>'+
+    '<div class="vw" id="vw">'+[['mine','⭐ My games'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+(D.done||D.fmt==='scramble'?'':'<button type="button" class="odt'+(ODDS?' on':'')+'" data-odds="1" title="Show the Hill sportsbook odds on every match">🎰 Odds '+(ODDS?'on':'off')+'</button>')+'</div>';
+}
+// Where your open match's winner and loser go next ("WR1M2:L" style links in the bracket data).
+function nextOf(m,take){var k=m.id+':'+take,nx=D.matches.filter(function(x){return (x.fa===k||x.fz===k)&&!x.v})[0];if(!nx)return '';
+  var oth=nx.fa===k?nx.z:nx.a,ok=nx.fa===k?nx.fz:nx.fa,opp='';
+  if(oth&&oth.id>0)opp='<b>'+esc(oth.n)+'</b>';else if(ok){var q=ok.split(':'),src=D.matches.filter(function(x){return x.id===q[0]})[0];if(src&&src.a&&src.z&&src.a.id>0&&src.z.id>0)opp='<b>'+esc(src.a.n)+'</b> or <b>'+esc(src.z.n)+'</b>'+(q[1]==='L'?' (the loser)':'');else if(src)opp=(q[1]==='L'?'the loser of ':'the winner of ')+esc(src.l||src.id)}
+  return esc(rnd(nx)||nx.l||nx.id)+(opp?' vs '+opp:'')}
+function mineView(){
+  if(!ME)return '<div class="vempty">Pick your club in the box above and this tab shows your match, where a win or a loss takes you, and your run so far.</div>';
+  var M=D.matches.filter(function(m){return has(m,ME)&&!m.v&&!m.bye}),cur=M.filter(function(m){return !m.w&&(m.open||m.live||m.flag)})[0]||M.filter(function(m){return !m.w})[0],h='';
+  var links=D.matches.some(function(x){return x.fa||x.fz});
+  if(cur&&!links)h+='<div class="runs">'+box(cur,true)+'</div>';
+  else if(cur){var wn=nextOf(cur,'W'),ls=nextOf(cur,'L');h+='<div class="path"><h3>Your path · '+esc(rnd(cur)||'next match')+'</h3>'+(wn?'<div><i class="g">Win →</i><span>'+wn+'</span></div>':(D.matches.some(function(x){return x.fa||x.fz})?'<div><i class="g">Win →</i><span>'+(cur.b==='F'?'👑 champion':'you move on')+'</span></div>':''))+(D.matches.some(function(x){return x.fa||x.fz})?'<div><i class="r">Lose →</i><span>'+(ls||'you’re out')+'</span></div>':'')+'</div>'+'<div class="runs">'+box(cur,true)+'</div>';}
+  else h+='<div class="vempty">'+(D.done?'The tournament is over.':'No match of yours is open right now. It shows up here the moment your next one is set.')+'</div>';
+  var run=M.filter(function(m){return m.w});if(run.length)h+='<div class="sec" style="padding-bottom:0"><h2 class="bb">Your run · '+run.length+' played</h2></div><div class="runs">'+run.map(function(m){return box(m,true)}).join('')+'</div>';
+  return h;
+}
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('[data-v],[data-ro],[data-rp],[data-jump]'):null;if(!b)return;
+  if(b.dataset.v){setView(b.dataset.v);return}
+  if(b.dataset.ro){OPEN[b.dataset.ro]=1;render();var c=document.getElementById('r-'+b.dataset.ro);if(c)c.scrollIntoView({inline:'center',block:'nearest'});return}
+  if(b.dataset.rp){var k=b.dataset.rp;if(!document.querySelector('#r-'+k+' .m'))OPEN[k]=1;if(viewOf()!=='full'){VIEW='full'}render();var el=document.getElementById('r-'+k);if(el)el.scrollIntoView({inline:'start',block:'nearest',behavior:'smooth'});return}
+  if(b.dataset.jump){if(viewOf()==='live'||!document.getElementById(b.dataset.jump)){VIEW='mine';render()}var j=document.getElementById(b.dataset.jump);if(j)j.scrollIntoView({block:'center',behavior:'smooth'})}});
+// Bring the rounds still being played into view: each bracket row scrolls to its first unfinished round.
+function focusLive(){
+  var cs=document.querySelectorAll('.cols');for(var i=0;i<cs.length;i++){var c=cs[i];if(c.scrollWidth<=c.clientWidth+4)continue;
+    var live=c.querySelector('.col:not(.past)');if(live)c.scrollLeft=Math.max(0,c.scrollLeft+live.getBoundingClientRect().left-c.getBoundingClientRect().left-160)}
+}
+// ===== SBTC page kit: helpers every tournament page shares =====
+function cnt(ms){var s=Math.max(0,ms-Date.now())/1000,d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+'d '+h+'h':h?h+'h '+m+'m':Math.max(1,m)+' min'}
+var ME=(function(){var q=/[?&]club=(\d+)/.exec(location.search);if(q)return +q[1];try{return +(localStorage.getItem('sbtc_club')||0)}catch(e){return 0}})();
+function pick(v){try{v?localStorage.setItem('sbtc_club',v):localStorage.removeItem('sbtc_club')}catch(e){}ME=+v||0;render();var b=document.getElementById('now');if(b&&ME)b.scrollIntoView({block:'start',behavior:'smooth'})}
+function picker(L,label){L=(L||[]).filter(function(c){return c&&c.id>0}).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n))});if(!L.length)return '';
+  return '<label class="find"><span>'+(label||'Your club')+'</span><select onchange="pick(this.value)"><option value="">Pick your club to see your next step…</option>'+L.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===ME?' selected':'')+'>'+esc(c.n)+(c.o?' · '+esc(c.o):'')+'</option>'}).join('')+'</select></label>'}
+function steps(a){return '<ol class="steps">'+a.filter(Boolean).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'}
+function chipRow(a){return '<div class="chips">'+a.filter(Boolean).map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'}
+function stats(a){return '<div class="stats">'+a.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'}
+function nowHead(txt){return '<div class="nowh"><span class="dot"></span><span>'+txt+'</span></div>'}
+function kbar(name,links){return '<nav class="k-bar"><b>'+esc(name||'')+'</b>'+links.filter(Boolean).map(function(l){return '<a href="#'+l[0]+'">'+l[1]+'</a>'}).join('')+'</nav>'}
+function playBtn(me,opp,txt){return '<a class="k-btn" href="https://play.smallball.com/?sbx_as='+esc(me.id)+'#/team/'+esc(opp.id)+'" target="_blank">▶ '+txt+'</a>'}
+function changeLink(){return '<a href="#" onclick="pick(0);return false">change</a>'}
+function signupBtn(){return D.chat?'<a class="k-btn" href="'+esc(D.chat)+'" target="_blank">💬 Sign up in Discord</a>':D.form?'<a class="k-btn" href="'+esc(D.form)+'" target="_blank">📝 Sign up</a>':''}
+function chatLink(txt){return D.chat?'<a href="'+esc(D.chat)+'" target="_blank">'+txt+'</a>':txt}
+function rnd(m){return ((m&&m.l)||'').split(' · ')[0]}
+
+function fmtOf(){return D.fmt||(D.preview&&D.preview.fmt)||'double'}
+function paceChip(){return D.pace==='slowpitch'?'🐢 Slow Pitch':D.noClock?'⚡ Quick Draw':'⏱ '+(D.waveMin||60)+'-min windows'}
+function allClubs(){return (D.matches?(D.seeds||[]):(D.entrants||[])).filter(function(c){return c&&c.id>0})}
+function has(m,id){return !!id&&((m.a&&m.a.id===id)||(m.z&&m.z.id===id))}
+function legTxt(m,isA){var L=m.sp||{},x=isA?L.A:L.B;return !x?'⏳ Not played yet':x.aired?'✅ Final · '+x.ra+'–'+x.rb:'📡 Played · score posts once it airs'}
+function mine(){
+  if(!ME)return '';var me=allClubs().filter(function(c){return c.id===ME})[0];
+  if(!me)return '<div class="mine"><b>That club isn’t in this one.</b> '+(D.matches?'':'Sign it up with <code>/signup</code> in Discord.')+' '+changeLink()+'</div>';
+  var h='<div class="mine"><div class="mh">'+esc(me.n)+(me.s?'<i>#'+esc(me.s)+' seed</i>':'')+changeLink()+'</div>';
+  if(!D.matches)return h+'<p>✅ <b>You’re in.</b> The bracket draws '+(D.signupClose?t(D.signupClose):'when sign-ups close')+'. Watch Discord for your tag when Round 1 opens'+(D.start?' ('+t(D.start)+')':'')+'.</p></div>';
+  if(D.champ&&D.champ.id===ME)return h+'<p>👑 <b>Champion!</b> You won the '+esc(D.name)+'.</p></div>';
+  var M=D.matches.filter(function(m){return has(m,ME)&&!m.v&&!m.bye&&!m.w});
+  var now=M.filter(function(m){return m.open||m.live||m.flag})[0];
+  if(now){var isA=now.a&&now.a.id===ME,opp=isA?now.z:now.a;
+    h+='<p class="mlab">'+esc(rnd(now)||'Your match')+' · vs <b>'+esc(opp.n)+'</b>'+(opp.o?' ('+esc(opp.o)+')':'')+'</p>';
+    if(now.flag)return h+'<p>🧑‍⚖️ <b>Waiting on the organizer</b> to settle this one.</p></div>';
+    if(D.pace==='slowpitch'){var mineG=(now.sp||{})[isA?'A':'B'];
+      h+='<div class="legs"><div><span>Your game</span>'+legTxt(now,isA)+'</div><div><span>Their game</span>'+legTxt(now,!isA)+'</div></div>';
+      h+=!mineG?'<p class="do">👉 <b>Your move:</b> start your one BigLeague game against them. Total runs over both games wins.</p>'+playBtn(me,opp,'Start your game'):'<p class="do">✅ <b>You’ve played your game.</b> Now it’s on them. The match is decided once both games air.</p>';
+      return h+(now.dl?'<p class="k-sub">Round closes '+t(now.dl)+' · '+cnt(now.dl)+' left. Skip your game and you’re out.</p>':'')+'</div>';}
+    if(now.live)return h+'<p class="do">📡 <b>Your game was found.</b> The result posts once it airs (no spoilers).</p>'+(now.g?'<a class="k-btn alt" href="https://play.smallball.com/training?watch='+esc(now.g)+'" target="_blank">📺 Watch game '+esc(now.g)+'</a>':'')+'</div>';
+    return h+'<p class="do">👉 <b>Your move: play them now.</b> Either club can start the game. Sort out who in Discord, then hit Play (not Exhibition).</p>'+playBtn(me,opp,'Start the game')+(now.dl?'<p class="k-sub">Play by '+t(now.dl)+' · '+cnt(now.dl)+' left.</p>':'')+'</div>';}
+  var out=(D.out||[]).filter(function(r){return r.id===ME})[0];
+  if(out)return h+'<p>🥊 <b>You’re out.</b> Finished #'+out.place+' of '+allClubs().length+' · went out in the '+esc(out.how)+' · '+out.w+'-'+out.l+'.</p>'+(D.done?'':'<p class="k-sub">Stick around and cheer: results post in Discord as they air.</p>')+'</div>';
+  if(M[0])return h+'<p>⏳ <b>Waiting for your next opponent</b> ('+esc(rnd(M[0]))+'). You get tagged in Discord the moment it opens'+(D.pace==='slowpitch'?' (with 24 hours from then)':'')+'.</p></div>';
+  return h+'<p>Nothing to play right now. Check back soon.</p></div>';
+}
+function leagueBar(){var L=D.leagues;if(!L||L.length<2)return '';
+  return '<div class="lgbar" role="tablist">'+L.map(function(x){return '<button data-s="'+esc(x.slug)+'" onclick="league(this.dataset.s)" class="'+(x.n===D.name?'on':'')+'">'+(x.minor?'🌱 Minor League':'⚾ Major League')+'<small>'+esc(x.stars)+(x.clubs!=null?' · '+x.clubs+' in':'')+'</small></button>'}).join('')+'</div>'}
+function league(sl){if(typeof SRC==='undefined')return;
+  SRC=SRC.map(function(u){var i=u.indexOf('docs/t/');if(i>=0){var j=u.indexOf('/bracket.json',i);return u.slice(0,i)+'docs/t/'+sl+u.slice(j)}return '../'+sl+'/bracket.json'});
+  last='';try{history.replaceState(null,'','#league='+sl)}catch(e){}load();}
+function bothNote(){var L=D.leagues;if(!L||L.length<2)return '';var maj=L.filter(function(x){return !x.minor})[0];
+  return '<div class="k-sub">⚾🌱 Two leagues share this channel, and <b>6★-and-under clubs can play in both</b>. <code>/signup</code> puts them in the Minor League first'+(maj?'; add <code>tournament:'+esc(maj.n)+'</code> to enter the Major League too':'')+'.</div>'}
+setTimeout(function(){var m=/league=([a-z0-9-]+)/i.exec(location.hash);if(m&&typeof SRC!=='undefined'&&SRC[0].indexOf('/'+m[1]+'/')<0)league(m[1])},0);
+function nowPanel(){
+  if(!D.matches){var cl=D.signupClose,open=!cl||cl>Date.now();
+    return '<section class="now su" id="now">'+nowHead(open?'Sign-ups are open'+(cl?' <em>closes in '+cnt(cl)+'</em>':''):'Sign-ups are closed · the bracket is drawing')+
+      '<div class="nt">How to get in</div>'+steps([
+      '<b>Sign up in Discord.</b> Type <code>/signup</code> in '+chatLink('the tournament channel')+', or tap <b>🏆 Sign me up</b> on the tournament post.'+(D.form?'<div class="k-sub">No Discord handy? <a href="'+esc(D.form)+'" target="_blank">Use the sign-up form</a>.</div>':''),
+      '<b>The bracket draws</b> when sign-ups close'+(cl?', <b>'+t(cl)+'</b>':'')+'.',
+      '<b>Round 1 opens</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. You get tagged in Discord with a Start link. '+(D.pace==='slowpitch'?'Each club starts <b>one game</b> against its opponent, and <b>total runs over both games</b> wins. Each round lasts 24 hours.':D.noClock?'<b>No clock:</b> play as soon as you’re both on. Either club can start the game.':'You have '+(D.waveMin||60)+' minutes to play.')])+
+      bothNote()+signupBtn()+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';}
+  var R=D.matches.filter(function(m){return !m.v&&!m.bye}),done=R.filter(function(m){return m.w}).length;
+  if(D.done)return '<section class="now fin" id="now">'+nowHead('Finished'+(D.champ?' · 👑 <b>'+esc(D.champ.n)+'</b> wins it':''))+(D.prizes?'<p class="k-sub">🎁 '+esc(D.prizes)+'</p>':'')+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';
+  var op=R.filter(function(m){return m.open&&!m.live&&!m.w}),lv=R.filter(function(m){return m.live&&!m.w}),rds=[];
+  op.concat(lv).forEach(function(m){var r=rnd(m);if(r&&rds.indexOf(r)<0)rds.push(r)});
+  return '<section class="now live" id="now">'+nowHead('Live'+(rds.length?' · '+esc(rds.slice(0,2).join(' & ')):''))+
+    stats([[op.length,'to play'],[lv.length,'game'+(lv.length===1?'':'s')+' found'],[done+'<small>/'+R.length+'</small>','matches done']])+
+    '<div class="you">'+picker(allClubs())+(ME?mine():'<p class="k-sub">Pick your club and this box tells you exactly what to do next.</p>')+'</div></section>';
+}
+function todo(){
+  if(!D.matches||D.done)return '';var L=D.matches.filter(function(m){return !m.v&&!m.bye&&!m.w&&(m.open||m.live||m.flag)});if(!L.length)return '';
+  L.sort(function(a,b){return (has(b,ME)?1:0)-(has(a,ME)?1:0)||(a.live?1:0)-(b.live?1:0)});
+  return '<div class="sec todo" id="field"><h2 class="bb">⚾ On the field now</h2><div class="legend"><span class="lg o">🔴 Waiting to be played</span><span class="lg l">📡 Game found · result after it airs</span></div><div class="tl">'+L.map(function(m){return box(m,true)}).join('')+'</div></div>';
+}
+function rules(){
+  var w=D.waveMin||60,open=!D.matches;
+  function li(a){return '<ul>'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul>'}
+  function card(t,a){return '<div class="rcard"><h3>'+t+'</h3>'+li(a)+'</div>'}
+  var h='<div class="sec" id="rules"><details class="rules" open><summary><h2 class="bb">📜 Rules &amp; how it works</h2><span>tap to show or hide</span></summary>';
+  h+='<div class="when">'+(D.signupClose?'<span>📝 Sign-ups close <b>'+t(D.signupClose)+'</b></span>':'')+(D.start?'<span>⚾ Wave 1 opens <b>'+t(D.start)+'</b></span>':'')+(D.pace==='slowpitch'?'<span>🐢 <b>Slow Pitch</b>: 24-hour rounds, each score posts as it airs</span>':D.noClock?'<span>⏱ <b>No clock</b>: play each match as soon as you can</span>':'<span>⏱ Each match: <b>'+w+' minutes to play</b></span>')+'<span>📺 Results: <b>'+(D.delay!=null?'~'+D.delay+' min':'soon')+' after the game</b></span></div>';
+  h+='<div class="rgrid">';
+  h+=card('✍️ Signing up',['<b>In Discord:</b> type <code>/signup</code> in the tournament channel, or tap its <b>🏆 Sign me up</b> button. New? <code>/join</code> saves your clubs once. No Discord handy? The form works too.',(Number(D.perOwner) > 1 ? 'Up to ' + D.perOwner + ' clubs per owner.' : 'One club per owner.') + ' <b>BigLeague</b> games · ' + esc(D.stars||'any star level') + '.',(D.seeding==='random'?'Seeded by a <b>random draw</b>, reshuffled with every sign-up: similar stars meet first, and one owner’s clubs are kept apart.':D.seeding==='stars'?'Seeded by <b>stars</b>, most first.':'Seeded by <b>sign-up order</b>: first in is the #1 seed.'),'Wrong club? <code>/withdraw</code>, then <code>/signup</code> with the right club ID before sign-ups close. After the draw, your club is locked in.']);
+  if(D.pace==='slowpitch'){
+  h+=card('🐢 Slow Pitch rounds',['Every match gets <b>24 hours</b>. Round 1 opens'+(D.start?' '+t(D.start):' at the start')+'. After that, <b>your next match opens the moment your opponent is known</b>, and its 24 hours start then.','Play whenever you like inside the round. Nobody has to be online at the same time.','You get tagged in Discord when your match opens, with a Start link for your game.']);
+  h+=card('⚾ Two games, total runs',['<b>Each club starts ONE BigLeague game</b> against its opponent: you start one, they start one.','<b>Total runs over the two games wins.</b> A 9–2 win and a 3–5 loss is 12–7: you move on.','<b>Skip your game and you’re out</b>, whatever the score of the other one.','Tied on total runs: <b>road runs</b> (runs in the game you started), then the higher seed.']);
+  h+=card('📺 Scores as they happen',['Each game’s score posts in Discord <b>as soon as it airs</b>, with who leads on total runs.','A match is decided <b>the moment both games are in</b>. No waiting for the round to end.','When the round closes, anyone who didn’t play is settled and the next round opens.']);
+  h+=card('⚖️ Good to know',['<b>Double elimination:</b> one loss drops you to the losers bracket; two and you’re out.','Exhibitions and pro games don’t count, and warm-up games against your opponent don’t either: only the first game each club starts.','Problem with a result? Ping the organizer; results can be fixed by hand.']);
+  } else if(D.noClock){
+  h+=card('⏱ When you play',['<b>Wave 1</b> opens every first-round match at once'+(D.start?' ('+t(D.start)+')':'')+'.','After that, <b>your next match opens the moment both clubs are known</b>. You get tagged in the tournament channel.','<b>No clock.</b> SmallBall can make a club wait out its open challenges before it starts a game, so there’s no time limit: play as soon as you can.','Someone missing for a bit? We give grace. If a match really stalls, the organizer decides.']);
+  h+=card('🥊 Playing your game',['<b>Either club can start the game</b>: sort out in chat who starts it. The ping has a Start link for each side; tap yours, then hit Play (not Exhibition).','Play <b>one BigLeague game</b> against your opponent. Exhibitions and pro games don’t count.','<b>The first game you two finish after the match opens is the one that counts.</b> No warm-up games against your opponent.','No reporting: the bracket finds the game on SmallBall by itself.']);
+  h+=card('⚖️ When things go sideways',['<b>A tie:</b> play it again.','<b>A stalled match:</b> the organizer decides.','<b>Double elimination:</b> one loss drops you to the losers bracket; two and you’re out.','<b>Grand final:</b> if the losers-bracket champ wins, one more game decides it.']);
+  h+=card('🤝 Expectations',['Stick around while you’re still alive. Your next match can open any time.','Be quick to answer your opponent in chat so the bracket keeps moving.','Results post once each game has aired, so watch live without spoilers, and don’t post scores early.','Problem with a result? Ping the organizer in the tournament channel; results can be fixed by hand.']);
+  } else {
+  h+=card('⏱ Your match window',['<b>Wave 1</b> opens every first-round match at once'+(D.start?' ('+t(D.start)+')':'')+'.','After that, <b>your next match opens the moment both clubs are known</b> (once the earlier results have aired). You get tagged in the tournament channel.','You have <b>'+w+' minutes</b> from the ping to play.','<b>Play early in your window:</b> the sooner your result airs, the sooner your next match opens. Stick around while you’re still alive.']);
+  h+=card('🥊 Playing your game',['<b>The lower seed starts the game</b>: tap the Start-the-game link in the ping, check YOUR CLUB at the top of SmallBall, then hit Play (not Exhibition). Nothing for the higher seed to accept.','Play <b>one BigLeague game</b> against your opponent. Exhibitions and pro games don’t count.','<b>The first game you two finish inside the window is the one that counts.</b> No warm-up games against your opponent.','No reporting: the bracket finds the game on SmallBall by itself.']);
+  h+=card('⚖️ When things go sideways',['<b>No game in time:</b> the higher seed moves on. Lower seeds, it’s on you to make it happen.','<b>A tie:</b> play it again. The match gets 30 more minutes.','<b>Double elimination:</b> one loss drops you to the losers bracket; two and you’re out.','<b>Grand final:</b> if the losers-bracket champ wins, one more game decides it.']);
+  h+=card('🤝 Expectations',['Be around from Wave 1 until you’re out. Your next match can open any time, not just on the hour.','Higher seeds: keep your lineup ready; the game can start any time in your window. Lower seeds: don’t wait for the clock to run out.','Results post once each game has aired, so watch live without spoilers, and don’t post scores early.','Problem with a result? Ping the organizer in the tournament channel; results can be fixed by hand.']);
+  }
+  h+='</div>'+(D.prizes?'<p style="margin:12px 2px 0">🎁 <b>Prizes:</b> '+esc(D.prizes)+'</p>':'')+'</details></div>';
+  return h;
+}
+var FAV_SP='data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%90%A2%3C/text%3E%3C/svg%3E';
+function render(){var fv=document.getElementById('fav');if(fv&&D&&D.pace==='slowpitch'&&fv.getAttribute('href')!==FAV_SP)fv.setAttribute('href',FAV_SP);
+  var HOME=/github.io$/.test(location.host)?location.pathname.split('/').slice(0,2).join('/')+'/tournaments/':'https://slipnsliders.github.io/smallball-tools/tournaments/';
+  var h=kbar(D.name,D.matches?[['now','Now'],!D.done&&['field','On the field'],['bracket','Bracket'],D.out&&D.out.length&&['standings',D.done?'Standings':'Knocked out'],['clubs','Clubs'],['rules','Rules']]:[['now','How to join'],['clubs','Who’s in'],['rules','Rules'],['bracket','Preview']]);
+  h+=leagueBar();
+  h+='<header><a class="home" href="'+HOME+'" target="_top">← 🏆 All tournaments</a><h1 class="bb"><small>SMALLBALL TOURNAMENT</small>'+esc(D.name||'Tournament')+'</h1>';
+  h+=chipRow([paceChip(),fmtOf()==='single'?'Single elimination':'Double elimination',D.stars?esc(D.stars):'',D.weekly?'🔁 Every week':'',allClubs().length+' club'+(allClubs().length===1?'':'s'),D.prizes?'🎁 '+(D.prizes.length<=40?esc(D.prizes):'Prizes: see the rules'):'']);
+  h+=D.matches?'<div class="hbtn">'+(D.chat?'<a class="btn" href="'+esc(D.chat)+'" target="_blank">💬 Discord channel</a>':'')+'<button class="btn" onclick="png()">📷 Save as image</button></div>':'';
+  h+='</header>';
+  if(D.champ&&0)h+='<div class="champ bb">👑 '+esc(D.champ.n)+' wins the '+esc(D.name)+'!'+(D.prizes?' <span style="font-size:15px;font-family:Oswald">🎁 '+esc(D.prizes)+'</span>':'')+'</div>';
+  var IDL=D.matches?(D.seeds||[]):(D.entrants||[]);
+  var idsH='<div class="sec" id="clubs"><h2 class="bb">'+(D.matches?'🆔 Club IDs':'Signed up · '+IDL.length)+'</h2><div style="color:var(--muted);font-size:13px;margin:-4px 0 8px">Tap a club to open it on SmallBall.</div>'+(IDL.length?'<div class="ids">'+(function(){var KO={},N=IDL.length;(D.out||[]).forEach(function(r){KO[r.id]=r});
+      var L=IDL.slice().sort(function(a,b){var x=KO[a.id],y=KO[b.id];return (x?(x.place===1?-1:1):0)-(y?(y.place===1?-1:1):0)||(x&&y?x.place-y.place:0)});
+      return L.map(function(e){var k=KO[e.id],ch=k&&k.place===1;return '<a class="'+(k&&!ch?'ko':ch?'champ1':'')+'" href="https://play.smallball.com/#/team/'+esc(e.id)+'" target="_blank" title="'+(k?(ch?'Champion':'Out in the '+esc(k.how))+' · finished #'+k.place+' of '+N:'Still alive')+'">'+(k?'<em class="rk">'+(ch?'👑':'🥊')+' #'+k.place+'<small>/'+N+'</small></em>':(e.s?'<em>#'+esc(e.s)+'</em>':''))+'<span>'+esc(e.n)+' <i>'+esc(e.o||'')+(e.st!==''&&e.st!=null?' · '+esc(e.st)+'★':'')+'</i></span><b>'+esc(e.id)+'</b></a>'}).join('')})()+'</div>':'<div class="empty">Nobody yet. Be the first!</div>')+'</div>';
+  h+=nowPanel();
+  var V=D.matches?viewOf():'full';
+  if(D.matches)h+=nowBar();
+  if(D.matches&&V==='mine')h+=mineView();
+  if(D.matches&&V==='live')h+=(todo()||'<div class="vempty">Nothing airing or open right now. The next round opens soon.</div>');
+  if(!D.matches)h+=idsH;   // live bracket: the club IDs sit below it
+  if(!D.matches&&D.preview){
+    var P=D.preview,sd={signup:'sign-up order (the sooner you sign up, the higher your seed)',stars:'stars, most first',random:'a random draw, reshuffled with every new sign-up (similar stars meet first, one owner’s clubs kept apart)'}[P.seeding]||'sign-up order';
+    h+=rules();
+    var PW=P.matches.filter(function(m){return m.b==='W'}),PL=P.matches.filter(function(m){return m.b==='L'}),PF=P.matches.filter(function(m){return m.b==='F'});
+    h+='<details class="pvb" id="bracket"'+(P.filled>=4?' open':'')+'><summary>👀 Bracket preview <span>· '+P.filled+' of '+P.size+' spots filled · the real one draws when sign-ups close · tap to '+(P.filled>=4?'hide':'show')+'</span></summary>';
+    h+='<div class="sec wb"><h2 class="bb">'+(P.fmt==='double'?'🏆 Winners bracket':'🏆 Bracket')+'</h2>'+cols(PW,function(r,ms){return ms[0].l.split(' · ')[0]})+'</div>';
+    if(PL.length)h+='<div class="sec lb"><h2 class="bb">🥊 Losers bracket</h2><div class="byes" style="max-width:none;font-size:13px">One loss drops you here (two and you’re out), so it fills in as the winners bracket plays and feeds the grand final. It shows up in full once the bracket is drawn.</div></div>';
+    if(PF.length)h+='<div class="sec gf"><h2 class="bb">👑 Grand final</h2><div class="cols">'+PF.map(function(m){return '<div class="col">'+box(m)+'</div>'}).join('')+'</div></div>';
+    h+='</details>';
+  }
+  if(!D.matches){
+    // (the sign-up list now sits at the top, with club IDs)
+  } else if(V==='full'){
+    var W=D.matches.filter(function(m){return m.b==='W'}),L=D.matches.filter(function(m){return m.b==='L'}),F=D.matches.filter(function(m){return m.b==='F'&&!m.v});
+    var wr=Math.max.apply(null,W.map(function(m){return m.r})),lr=Math.max.apply(null,L.map(function(m){return m.r}).concat([0]));
+    // 👑 As soon as one grand finalist is known, the grand final goes to the top of the bracket, and it shines.
+    var gfOn=F.some(function(m){return (m.a&&m.a.id>0)||(m.z&&m.z.id>0)});
+    var gfH=F.length?'<div class="sec gf'+(gfOn?' hot':'')+'"><h2 class="bb">👑 Grand final</h2><div class="cols">'+F.map(function(m){return '<div class="col">'+box(m)+'</div>'}).join('')+'</div></div>':'';
+    if(gfOn)h+=gfH;
+    h+='<div class="sec wb" id="bracket"><h2 class="bb">'+(D.fmt==='double'?'🏆 Winners bracket':'🏆 Bracket')+'</h2><div class="swipe">👉 Swipe sideways for every round</div>'+cols(W,function(r,ms){return ms[0].l.split(' · ')[0]},'W')+'</div>';
+    if(L.length)h+='<div class="sec lb"><h2 class="bb">🥊 Losers bracket</h2><div class="swipe">👉 Swipe sideways for every round</div>'+cols(L,function(r,ms){return ms[0].l.split(' · ')[0]},'L')+'</div>';
+    if(!gfOn)h+=gfH;
+  }
+  if(D.out&&D.out.length&&(!D.matches||V==='full')){var med=function(p){return p===1?'🥇':p===2?'🥈':p===3?'🥉':''};
+    h+='<div class="sec" id="standings"><h2 class="bb">🏁 '+(D.done?'Final standings':'Knocked out')+' <span style="font:500 13px system-ui;color:var(--muted)">by how far each club got · same round: most total runs</span></h2><table class="lb"><tr><th>#</th><th>Club</th><th>Went out in</th><th>W-L</th><th>Runs</th></tr>'+D.out.map(function(r){return '<tr><td>'+med(r.place)+r.place+'</td><td><b>'+esc(r.n)+'</b> <i>'+esc(r.o||'')+(r.st!==''&&r.st!=null?' · '+esc(r.st)+'★':'')+'</i></td><td>'+esc(r.how)+'</td><td>'+r.w+'-'+r.l+'</td><td>'+r.r+'</td></tr>'}).join('')+'</table></div>';}
+  if(D.matches)h+=idsH;
+  if(D.matches)h+=rules();
+  h+='<footer>Updated '+t(D.updated||Date.now())+' · refreshes on its own · results show once each game has aired (no spoilers) · read-only on SmallBall</footer>';
+  document.getElementById('app').innerHTML=h;jsSave();
+  try{focusLive()}catch(e){}
+}
+// A picture of the whole bracket, drawn on a canvas (no outside services).
+function png(){
+  var secs=[],W=D.matches.filter(function(m){return m.b==='W'}),L=D.matches.filter(function(m){return m.b==='L'}),F=D.matches.filter(function(m){return m.b==='F'&&!m.v});
+  function group(list){var rs={};list.filter(function(m){return !m.v&&!(m.bye&&m.byeA&&m.byeZ)&&!(m.b==='L'&&(m.byeA||m.byeZ))}).forEach(function(m){(rs[m.r]=rs[m.r]||[]).push(m)});return Object.keys(rs).sort(function(a,b){return a-b}).map(function(r){return rs[r]})}
+  secs.push([D.fmt==='double'?'WINNERS BRACKET':'BRACKET',group(W)]);if(L.length)secs.push(['LOSERS BRACKET',group(L)]);if(F.length)secs.push(['GRAND FINAL',[F]]);
+  var BW=230,BH=64,GX=24,GY=12,PAD=28,y=110,maxCols=0,heights=[];
+  secs.forEach(function(s){maxCols=Math.max(maxCols,s[1].length);var most=Math.max.apply(null,s[1].map(function(c){return c.length}));heights.push(40+most*(BH+GY))});
+  var cw=PAD*2+maxCols*(BW+GX),ch=y+heights.reduce(function(a,b){return a+b},0)+(D.champ?60:0)+30;
+  var c=document.createElement('canvas'),k=2;c.width=cw*k;c.height=ch*k;var x=c.getContext('2d');x.scale(k,k);
+  x.fillStyle='#0E1B33';x.fillRect(0,0,cw,ch);
+  x.fillStyle='#ffd166';x.font='600 14px Oswald, sans-serif';x.fillText('SMALLBALL TOURNAMENT',PAD,40);
+  x.fillStyle='#F4EBD9';x.font='40px "Bebas Neue", Oswald, sans-serif';x.fillText(D.name||'Tournament',PAD,80);
+  x.fillStyle='#9fb0cf';x.font='13px Oswald, sans-serif';x.fillText((D.done?'Final':'Live')+' · '+new Date().toLocaleString([],{timeZoneName:'short'}),cw-PAD-260,80);
+  if(D.champ){x.fillStyle='#C8102E';x.fillRect(PAD,y-6,cw-PAD*2,44);x.fillStyle='#ffd166';x.font='28px "Bebas Neue", Oswald, sans-serif';x.fillText('👑 '+D.champ.n+' wins!',PAD+14,y+26);y+=60}
+  secs.forEach(function(s,si){
+    x.fillStyle='#ffd166';x.font='24px "Bebas Neue", Oswald, sans-serif';x.fillText(s[0],PAD,y+22);
+    var top=y+36,colsH=heights[si]-40;
+    s[1].forEach(function(col,ci){
+      var cx=PAD+ci*(BW+GX),step=colsH/col.length;
+      col.forEach(function(m,mi){
+        var by=top+mi*step+(step-BH)/2;
+        x.fillStyle='#15274a';x.strokeStyle=m.open?'#C8102E':m.live?'#ffd166':'#2b4170';x.lineWidth=1.5;
+        x.beginPath();x.rect(cx,by,BW,BH);x.fill();x.stroke();
+        x.fillStyle='#9fb0cf';x.font='10px Oswald, sans-serif';x.fillText((m.l||m.id).slice(0,40),cx+8,by+12);
+        [[m.a,m.byeA,0],[m.z,m.byeZ,1]].forEach(function(p){
+          var cc=p[0],ry=by+18+p[2]*22,won=m.w&&cc&&m.w===cc.id;
+          if(won){x.fillStyle='rgba(52,211,153,.18)';x.fillRect(cx+1,ry,BW-2,22)}
+          x.fillStyle=cc?(m.w&&!won?'#7b8aa8':'#F4EBD9'):'#7b8aa8';x.font=(won?'600 ':'')+'13px Oswald, sans-serif';
+          x.fillText(p[1]?'bye':cc?((cc.s?cc.s+'  ':'')+cc.n).slice(0,28):'TBD',cx+8,ry+16);
+          if(m.sc&&m.w&&cc){x.textAlign='right';x.fillText(String(m.w===cc.id?m.sc[0]:m.sc[1]),cx+BW-8,ry+16);x.textAlign='left'}
+        });
+      });
+    });
+    y+=heights[si];
+  });
+  x.fillStyle='#9fb0cf';x.font='11px Oswald, sans-serif';x.fillText('Results show once each game has aired · read-only on SmallBall',PAD,ch-12);
+  var url=c.toDataURL('image/png');
+  try{var a=document.createElement('a');a.download=(D.name||'bracket').replace(/[^a-z0-9]+/gi,'-')+'.png';a.href=url;document.body.appendChild(a);a.click();a.remove();}catch(e){}
+  var o=document.getElementById('shot')||document.createElement('div');o.id='shot';
+  o.style.cssText='position:fixed;inset:0;background:rgba(5,10,20,.92);z-index:9;overflow:auto;padding:18px;text-align:center';
+  o.innerHTML='<p style="margin:0 0 10px">📷 Here\u2019s the bracket. If it didn\u2019t download, right-click it (or long-press on a phone) and save it, then post it in Discord. <button class="btn" onclick="this.closest(\'#shot\').remove()">Close</button></p><img style="max-width:100%;border-radius:8px" src="'+url+'">';
+  document.body.appendChild(o);
+}
+var SRC=["https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/t/sbtc-weekly-slow-pitch-tournament-2/bracket.json?ref=main","https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/t/sbtc-weekly-slow-pitch-tournament-2/bracket.json","bracket.json"],last='';
+function load(i){
+  i=i||0;if(i>=SRC.length)return;
+  var u=SRC[i]+(i?(SRC[i].indexOf('?')<0?'?':'&')+'t='+Date.now():'');
+  fetch(u,{cache:'no-store',headers:i===0?{Accept:'application/vnd.github.raw+json'}:{}})
+    .then(function(r){if(!r.ok)throw r.status;return r.text()})
+    .then(function(txt){var d=JSON.parse(txt);if(txt!==last&&!document.getElementById('shot')){var op=document.querySelector('details.rules');last=txt;D=d;render();var np=document.querySelector('details.rules');if(op&&np)np.open=op.open;}})
+    .catch(function(){load(i+1)});
+}
+render();load();
+setInterval(function(){if(!document.hidden)load()},90000);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)load()});
+</script><a id="vault-pill" href="https://slipnsliders.github.io/smallball-tools/vault/" target="_blank" rel="noopener" style="position:fixed;left:14px;bottom:14px;z-index:50;display:flex;align-items:center;gap:8px;text-decoration:none;font:800 14px/1 system-ui,sans-serif;color:#1b1300;background:linear-gradient(135deg,#fde68a,#f59e0b);border-radius:999px;padding:11px 16px;box-shadow:0 8px 24px rgba(0,0,0,.45)">🏦 Prize Vault · 🎁 Donate a ticket</a></body></html>
