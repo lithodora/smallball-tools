@@ -254,6 +254,7 @@
   .rql li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
   .rql li:first-child { border-top: 0; } .rql li.my { background: #1b2a1b; border-radius: 8px; padding: 7px 6px; }
   .rql .nm { flex: 1 1 auto; min-width: 0; } .rql .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .rql .nm small { display: block; font-size: 13px; color: var(--mut); }
+  .bvote button { width: 100%; margin: 8px 0 4px; text-align: center; } .bvote small { display: block; font-size: 12px; color: var(--mut); }
   .fan .row + .row { margin-top: 6px; } .fan input { flex: 1 1 160px; min-width: 0; }
   .fanchips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; } .fanchips button { min-height: 34px; padding: 4px 10px; border-radius: 17px; font-size: 14px; }
   .ser { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; } .ser.done { opacity: .75; } .ser.mine { border-color: #e2b340; }
@@ -691,6 +692,11 @@
   const clubOf = () => LS.get(K.club, "") || LS.get(K.hill, "");
   // 🎬 Up next: On Air's line-up, in order. 🙋 = a viewer's game (requests, series, watch-list clubs), which go first;
   // after a few viewer games in a row a tournament, Hill or ProLeague game gets its turn (On Air sends vrun/vmix).
+  // 🗳 !blowout: vote to change the game (On Air counts the votes; 1 is enough in a quiet chat)
+  function voteHtml() {
+    const V = liveOn() && LIVE.s.vote; if (!V) return "";
+    return `<div class="bvote"><button data-c="!blowout" ${V.open ? "" : "disabled"}>🗳 Blowout! Change the game<small>${V.open ? (V.n ? `${Number(V.n)} of ${Number(V.need)} votes so far` : `${Number(V.need) === 1 ? "One vote does it" : Number(V.need) + " votes change it"}`) : "No vote right now: " + esc(V.why || "")}</small></button></div>`;
+  }
   function upNextHtml(mod, sub) {
     const R = liveOn() && LIVE.s.req, Q = (R && R.q) || [];
     const rule = R && R.vmix ? `<p class="note">🙋 Viewer games go first. After ${Number(R.vmix)} in a row, one tournament, Hill or ProLeague game gets its turn${R.vrun ? ` (${Math.min(Number(R.vrun), Number(R.vmix))} of ${Number(R.vmix)} so far)` : ""}.</p>` : "";
@@ -747,7 +753,7 @@
     if (F) F.clubs.forEach((c) => add(c.bn)); ((LIVE.s && LIVE.s.here && LIVE.s.here.list) || []).forEach((x) => add(x.n));
     return out.slice(0, 12).map((n) => `<button data-fopp="${esc(n)}">@${esc(n)}</button>`).join("");
   }
-  function fanPaint() { for (const [id, f] of [["fanmine", fanMineHtml], ["fanch", fanChHtml], ["fanser", fanSerHtml], ["fanchips", fanOppChips], ["fanq", () => upNextHtml(false, false)]]) { const el = $(id); if (el) el.innerHTML = f(); } }
+  function fanPaint() { for (const [id, f] of [["fanmine", fanMineHtml], ["fanch", fanChHtml], ["fanser", fanSerHtml], ["fanchips", fanOppChips], ["fanq", () => upNextHtml(false, false)], ["fanvote", voteHtml]]) { const el = $(id); if (el) el.innerHTML = f(); } }
   const playHtml = () => `<section class="req fan"><h2>📺 Your club on SBSN</h2>
       <p class="hint">SBSN runs around the clock. Put your SmallBall club on the watch list and your new games join the line-up between the big ones. Your club's number is in its page link: play.smallball.com/teams/<b>12345</b>. Two clubs each.</p>
       <div class="row"><input id="fclub" autocomplete="off" maxlength="160" placeholder="Club number or link" aria-label="Club number or link" value="${esc(FANF.club)}"><button id="fanaddb" data-act="fanadd" ${fanClubId(FANF.club) ? "" : "disabled"}>📺 Add</button></div>
@@ -763,7 +769,7 @@
       <p class="note">💰 Put Dingers on it: you both put up the same amount when they accept, and the series winner takes the pot. Called off or no games in 2 days: both get theirs back.</p>
       <p class="note">In chat: <b>!myclub 12345</b> · <b>!challenge @name 3 50</b> (best of 3, 50 Dingers each) · <b>!accept</b> · <b>!series</b> · <b>!forfeit</b></p></section>
     <section><h2>🏆 Series</h2><div id="fanser">${fanSerHtml()}</div></section>
-    <section><h2>🎬 Up next on SBSN</h2><div id="fanq">${upNextHtml(false, false)}</div></section>`;
+    <section><h2>🎬 Up next on SBSN</h2><div id="fanvote">${voteHtml()}</div><div id="fanq">${upNextHtml(false, false)}</div></section>`;
   function gameHtml() {
     if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>${reqHtml()}`;
     const S = LIVE.s, g = S.game;
@@ -776,6 +782,7 @@
     return `<section class="sb"><div class="sbtt">${esc(g.tag || S.title || "SBSN")}${cardNote ? " · " + cardNote : ""}</div>
         <div class="sbr"><span class="tm">${esc(g.away)}</span><b>${esc(g.a ? g.a.r : g.sa)}</b></div><div class="sbr"><span class="tm">${esc(g.home)}</span><b>${esc(g.h ? g.h.r : g.sh)}</b></div>
         <div class="sbi">${inn}${!g.over && g.inning ? ` · ${"●".repeat(Math.min(3, g.outs || 0))}${"○".repeat(Math.max(0, 3 - (g.outs || 0)))} ${g.outs || 0} out` : ""}</div></section>
+      ${voteHtml() ? `<section>${voteHtml()}</section>` : ""}
       ${g.a || g.h ? `<section><h2>Line score</h2><div class="scroll"><table class="ls"><tr><th></th>${cols.map((i) => `<td>${i}</td>`).join("")}<td class="t">R</td><td class="t">H</td><td class="t">E</td></tr>${row(g.away, g.a)}${row(g.home, g.h)}</table></div></section>` : ""}
       ${liveCards()}
       ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${reqHtml()}${topHtml()}`;

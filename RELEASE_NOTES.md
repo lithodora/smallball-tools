@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🗳 **SBSN Live Companion: Blowout! button** (website only). Vote to change the game from the Game tab or the ⚔️ Play tab (same as typing !blowout), with the vote count. One vote does it in a quiet chat. Needs private On Air 1.69.5.508.
 - ⛳ Bracket page: club IDs are bigger and each club sits on its own line, and every Scramble game not played yet has a big ▶ Play button that opens SmallBall ready for the club that tees off. Games already going have a 📺 Watch button.
 - 🏆 **Join tournaments from Twitch chat.** Type `!join 12345` (your club ID) in SBSN chat to sign up, or `!leave` to drop out; add a word from the name when more than one is open (`!join 12345 scramble`). The SBSN Companion's Tourneys tab has a 🏆 Join from chat button.
 
