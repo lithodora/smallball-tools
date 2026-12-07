@@ -1,30 +1,66 @@
-/* SmallBall Club Kit: the site bar. One line on a page adds the same top menu everywhere:
+/* SmallBall.Club: the site bar. One line puts the same header on any page:
    <script src="../assets/sitebar.js" defer></script>
-   It draws inside its own box (shadow DOM), so it can't change the page's look and the page can't change its. */
+   It looks exactly like the header on the home page and guides (stitched seam, SB ball, SmallBall.Club, the menu),
+   and draws inside its own box (shadow DOM), so it can't change the page's look and the page can't change its. */
 (function () {
-  if (document.getElementById('sbk-bar')) return;
+  if (document.getElementById('sbk-bar') || document.querySelector('header.top .brand')) return;
+  if (!document.querySelector('link[href*="Alfa+Slab"]')) {
+    var fl = document.createElement('link'); fl.rel = 'stylesheet';
+    fl.href = 'https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@1,900&family=Barlow:wght@600&display=swap';
+    document.head.appendChild(fl);
+  }
   var me = document.currentScript, root = me ? me.src.replace(/assets\/sitebar\.js.*$/, '') : '/';
   var here = location.href.replace(/[#?].*$/, '').replace(/index\.html$/, '');
-  var items = [['Get the kit', 'guides/club-kit.html'], ['The Hill', 'hill/'], ['Tournaments', 'tournaments/'], ['Clans', 'clans/'],
-    ['SBSN', 'live/'], ['Guides', 'guides/']];
+
+  var items = [['Club Home', 'club-kit/'], ['User Leagues', 'hill/'], ['Tournaments', 'tournaments/'], ['Clan HQ', 'clans/'],
+    ['SBSN', 'live/'], ['Forums', 'forums/'], ['Guides', 'guides/'], ['Support', 'support/']];
+  // Pages that belong to a menu item without living under it (bracket pages are SBTC, and so on).
+  var also = { 'tournaments/': ['t/', 'tournament-kit/', 'vault/', 'playoff/', 'brawl/'], 'hill/': ['hold-the-hill/'], 'live/': ['booth/', 'sbsnlive/', 'sbsn/'],
+    'club-kit/': ['update/', 'skins/', 'logos/', 'fun/', 'broadcast-kit/'] };
+  var slab = '"Alfa Slab One",Rockwell,Georgia,serif', body = 'Barlow,system-ui,-apple-system,"Segoe UI",sans-serif';
   var host = document.createElement('div'); host.id = 'sbk-bar';
   var sh = host.attachShadow ? host.attachShadow({ mode: 'open' }) : host;
   var css = document.createElement('style');
-  css.textContent = ':host{all:initial;display:block}' +
-    '.bar{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;background:#0e1b33;color:#f4ebd9;padding:9px max(4vw,14px);border-bottom:4px solid #c8102e;font:600 15px/1 Barlow,system-ui,sans-serif}' +
-    'a{color:#aab5cd;text-decoration:none;padding:8px 10px;border-radius:999px;white-space:nowrap}' +
-    'a:hover{color:#f4ebd9;background:#15264a}a:focus-visible{outline:3px solid #f2b705;outline-offset:2px}' +
-    '.brand{color:#f4ebd9;font:400 18px/1 "Alfa Slab One",Rockwell,Georgia,serif;padding-left:0;margin-right:auto}.brand:hover{background:none}' +
-    'nav{display:flex;flex-wrap:wrap;gap:2px 4px}' +
-    '.kit{color:#fff;background:#c8102e}.kit:hover{background:#e01636;color:#fff}.on{color:#0e1b33;background:#f4ebd9}.on:hover{color:#0e1b33;background:#fff}';
+  css.textContent = ':host{all:initial;display:block;position:relative;z-index:40}' +
+    '.seam{height:14px;background:#f4ebd9;position:relative}' +
+    '.seam::before,.seam::after{content:"";position:absolute;left:0;right:0;height:3px;background:repeating-linear-gradient(100deg,#c8102e 0 9px,transparent 9px 22px)}' +
+    '.seam::before{top:2px}.seam::after{bottom:2px;transform:scaleX(-1)}' +
+    '.bg{background:#0e1b33}' +
+    '.bar{box-sizing:border-box;max-width:1120px;margin:0 auto;padding:16px max(5vw,18px);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 22px;color:#f4ebd9;font:600 16px/1 ' + body + '}' +
+    'a{color:#aab5cd;text-decoration:none;padding:9px 11px;border-radius:999px;white-space:nowrap}' +
+    'a:hover{color:#f4ebd9;background:#15264a}a:focus-visible{outline:3px solid #f2b705;outline-offset:3px}' +
+    '.brand{display:flex;align-items:center;gap:10px;color:#f4ebd9;font:400 22px/1 ' + slab + ';padding:0}.brand:hover{background:none}' +
+    '.mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f4ebd9;color:#c8102e;font:400 14px/1 ' + slab + ';box-shadow:inset 0 0 0 3px #f4ebd9,inset 0 0 0 5px #c8102e}' +
+    'nav{display:flex;flex-wrap:wrap;gap:4px 6px}' +
+    '.kit{color:#fff;background:#c8102e}.kit:hover{background:#e01636;color:#fff}' +
+    '.on{color:#0e1b33;background:#f4ebd9}.on:hover{color:#0e1b33;background:#fff}' +
+    '.sbsn{font:italic 900 1.12em/1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;letter-spacing:.01em}' +
+    '.dd{position:relative;display:inline-flex}.ddb{font:inherit;color:#aab5cd;background:none;border:0;padding:9px 11px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;line-height:1}.ddb:hover,.dd.open .ddb{color:#f4ebd9;background:#15264a}.ddb.on,.ddb[aria-current]{color:#0e1b33;background:#f4ebd9}.ddb:focus-visible{outline:3px solid #f2b705;outline-offset:3px}.car{font-size:.75em;opacity:.8}.ddm{position:absolute;top:calc(100% + 6px);left:0;z-index:60;min-width:260px;max-width:min(320px,92vw);background:#0e1b33;border:1px solid #2a3c66;border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)}.ddm a{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border-radius:8px;color:#f4ebd9;text-decoration:none;white-space:normal;line-height:1.2}.ddm a:hover,.ddm a:focus-visible{background:#15264a;color:#f4ebd9}.ddm .ic{font-size:18px;line-height:1.1;flex:none}.ddm small{display:block;font:400 13px/1.3 Barlow,system-ui,sans-serif;color:#aab5cd;margin-top:3px}' +
+    '.sb{background:#fff;font-weight:800;letter-spacing:.01em;margin-left:4px;border-radius:6px;box-shadow:inset 0 -3px 0 #1d4ed8}.sb:hover{background:#f4ebd9}.sm{color:#c8102e}.bl{color:#1d4ed8}';
+  var seam = document.createElement('div'); seam.className = 'seam';
+  var bg = document.createElement('div'); bg.className = 'bg';
   var bar = document.createElement('div'); bar.className = 'bar';
-  var b = document.createElement('a'); b.className = 'brand'; b.href = root; b.textContent = '⚾ SmallBall Club Kit'; bar.appendChild(b);
-  var nav = document.createElement('nav'); nav.setAttribute('aria-label', 'SmallBall Club Kit');
+  var b = document.createElement('a'); b.className = 'brand'; b.href = root; b.setAttribute('aria-label', 'SmallBall.Club home');
+  var mk = document.createElement('span'); mk.className = 'mark'; mk.textContent = 'SB'; mk.setAttribute('aria-hidden', 'true');
+  b.appendChild(mk); b.appendChild(document.createTextNode('SmallBall.Club')); bar.appendChild(b);
+  var nav = document.createElement('nav'); nav.setAttribute('aria-label', 'Main');
   items.forEach(function (it, i) {
-    var a = document.createElement('a'); a.href = root + it[1]; a.textContent = it[0];
-    if (i === 0) a.className = 'kit'; else if (here.indexOf(root + it[1]) === 0) a.className = 'on';
+    var a = document.createElement('a'); a.href = root + it[1];
+    if (it[0] === 'SBSN') { var sp = document.createElement('span'); sp.className = 'sbsn'; sp.textContent = 'SBSN'; a.appendChild(sp); } else a.textContent = it[0];
+    var mine = here.indexOf(root + it[1]) === 0 || (also[it[1]] || []).some(function (p) { return here.indexOf(root + p) === 0; });
+    if (i === 0) a.className = 'kit';
+    if (mine) { a.className = (a.className ? a.className + ' ' : '') + 'on'; a.setAttribute('aria-current', 'page'); }
     nav.appendChild(a);
   });
-  bar.appendChild(nav); sh.appendChild(css); sh.appendChild(bar);
+  // Last: SmallBall itself, in its classic red-then-blue
+  var g = document.createElement('a'); g.className = 'sb'; g.href = 'https://play.smallball.com/'; g.setAttribute('aria-label', 'Play SmallBall at play.smallball.com');
+  var g1 = document.createElement('span'); g1.className = 'sm'; g1.textContent = 'Small'; var g2 = document.createElement('span'); g2.className = 'bl'; g2.textContent = 'Ball';
+  g.appendChild(g1); g.appendChild(g2); nav.appendChild(g);
+  // The drop-down menus (one list for the whole site) live in menus.js.
+  function menus() { if (window.SBMenus) window.SBMenus.build(document, nav, new URL(root, location.href).href, sh); }
+  if (window.SBMenus) menus(); else {
+    var ms = document.createElement('script'); ms.src = root + 'assets/menus.js?v=20261206f'; ms.onload = menus; document.head.appendChild(ms);
+  }
+  bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
 })();

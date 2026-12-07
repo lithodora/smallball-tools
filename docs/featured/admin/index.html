@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Featured listings admin · SmallBall.Club</title>
+<meta name="description" content="Approve and manage featured tournaments and leagues.">
+<meta property="og:title" content="Featured listings admin · SmallBall.Club"><meta property="og:description" content="Approve and manage featured tournaments and leagues.">
+<meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206f">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
+<main class="wrap">
+<section class="hq"><h1>Featured <span>admin</span></h1>
+<p>Approve tournaments and leagues people send in, pick how long each stays up, and set how it looks after itself. For Slip.</p></section>
+<form class="form" id="login" novalidate>
+<label>Admin key <small>The bot's shared secret (the same one as the Clan HQ admin page). Kept only until you close this tab.</small><input type="password" id="akey" autocomplete="off"></label>
+<div id="lout"></div><div><button class="btn go" type="submit">Sign in</button></div></form>
+<div id="app" hidden>
+<div class="filters"><button type="button" class="btn sm line" id="reload">↻ Refresh</button><span class="note" id="counts"></span></div>
+<div id="out"></div>
+<div id="lists"></div>
+<details class="box"><summary><b>How the self-moderation options work</b></summary>
+<p><b>Expiration date:</b> the listing comes down by itself at the end of that day.</p>
+<p><b>Owner edits:</b> "go live right away" lets the owner fix their own listing; "wait for my OK" holds each change here until you take it.</p>
+<p><b>Hide after reports:</b> players can press 🚩 Report on a listing. After this many different people report it, it hides itself until you look. "Off" never hides it (you still see the reports here).</p>
+<p><b>Owner can renew:</b> in the last week before it runs out, the owner can press Renew to keep it up this many more days. "No" means only you can extend it.</p>
+<p><b>Show in the site menu:</b> puts it in the Tournaments or User Leagues drop-down on every page, with its logo (up to 5 of each). Press Save (or Approve) after ticking it.</p>
+<p><b>Logos:</b> an upload wins, then a logo link, then one the bot finds (their Discord server's icon or their website's picture). With none, the listing shows its initials.</p>
+<p>Owners can always take their own listing down.</p></details>
+</div>
+</main>
+<footer><div class="wrap"><div class="cols"><a href="../../featured/?k=tournament">Other tournaments</a><a href="../../featured/?k=league">Other leagues</a><a href="../../featured/submit/">Submit a listing</a><a href="../../featured/edit/">Manage your listing</a><a href="../../tournaments/">SBTC tournaments</a><a href="../../hill/">Hold the Hill</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="../../privacy/">Privacy</a></div>
+Listings are written by the people who run them; Slip checks each one before it goes up. Fan-made and unofficial; not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../featured/featured.js?v=20261206f"></script>
+<script>
+let AK = '', ALL = [];
+const admin = (o) => postJ('admin', Object.assign({ key: AK }, o));
+const sel = (name, val, opts) => el('select', { name }, opts.map(([v, t]) => el('option', { value: v, text: t, selected: String(v) === String(val) })));
+const STATES = { pending: 'Waiting', live: 'Live', hidden: 'Hidden', rejected: 'Rejected', removed: 'Taken down', expired: 'Ran out' };
+function stateOf(l) { return l.state === 'live' && l.exp && l.exp < Date.now() ? 'expired' : l.state; }
+function defExp(l) {
+  if (l.exp && l.exp > Date.now()) return toYmd(l.exp);
+  const e = endOfDay(l.ends); return toYmd(e > Date.now() ? e + 86400000 : Date.now() + 30 * 86400000);
+}
+function panel(l) {
+  const st = stateOf(l), box = el('div', { class: 'adm' });
+  const exp = el('input', { type: 'date', value: defExp(l), min: toYmd(Date.now() + 86400000) });
+  const edits = sel('edits', l.opts.edits, [['live', 'Go live right away'], ['review', 'Wait for my OK']]);
+  const reps = sel('reports', l.opts.reports, [[0, 'Off'], [1, '1 report'], [2, '2 reports'], [3, '3 reports'], [5, '5 reports']]);
+  const renew = sel('renew', l.opts.renew, [[0, 'No'], [7, '7 more days'], [14, '14 more days'], [30, '30 more days'], [60, '60 more days']]);
+  const out = el('div');
+  const navc = el('input', { type: 'checkbox', checked: !!l.nav });
+  const navLbl = el('label', { class: 'navchk' }, [navc, '📌 Show in the site menu (' + (l.kind === 'league' ? 'User Leagues' : 'Tournaments') + ' ▾)']);
+  const pf = el('input', { type: 'file', accept: 'image/*' });
+  pf.addEventListener('change', () => { const file = pf.files[0]; if (!file) return; makePic(file, async (d) => { try { await admin({ do: 'save', id: l.id, image: d }); await load(); } catch (err) { msg(out, err.message); } }, (t) => msg(out, t)); });
+  const picBtn = (t, o) => { const b = el('button', { type: 'button', class: 'btn sm line', text: t }); b.addEventListener('click', async () => { b.disabled = true; try { const r = await admin(Object.assign({ id: l.id }, o)); if (o.do === 'findlogo' && !r.listing.pic) msg(out, 'No logo found on their Discord or website. Upload one or paste a link under Fix the wording.'); else await load(); } catch (err) { msg(out, err.message); } b.disabled = false; }); return b; };
+  const picRow = el('div', { class: 'picrow' }, [logoBox(l), el('label', {}, ['Upload a logo', pf]), l.img ? picBtn('Remove upload', { do: 'save', image: null }) : '', !l.img && !l.logo ? picBtn('🔎 Find their logo', { do: 'findlogo' }) : '']);
+  const fieldsBox = el('details', {}, [el('summary', { text: '✏️ Fix the wording' }), el('div', { class: 'form', style: 'margin-top:10px' },
+    FIELDS.map((n) => el('label', {}, [n[0].toUpperCase() + n.slice(1), n === 'about' ? el('textarea', { name: n, maxlength: 600 }, l[n] || '') : el('input', { name: n, value: l[n] || '', type: n === 'starts' || n === 'ends' ? 'date' : 'text' })])))]);
+  const go = async (what, b) => {
+    const o = { do: what, id: l.id, nav: navc.checked, exp: endOfDay(exp.value) || undefined, opts: { edits: edits.value, reports: +reps.value, renew: +renew.value } };
+    if (what === 'reject' || what === 'remove' || what === 'hide' || what === 'dropchange' || what === 'clearreports') delete o.exp;
+    if (fieldsBox.open) { o.fields = {}; FIELDS.forEach((n) => { o.fields[n] = fieldsBox.querySelector('[name=' + n + ']').value; }); }
+    if ((what === 'remove' || what === 'reject') && !confirm((what === 'remove' ? 'Take down ' : 'Reject ') + l.name + '?')) return;
+    if (b) b.disabled = true;
+    try { await admin(o); await load(); } catch (err) { msg(out, err.message); if (b) b.disabled = false; }
+  };
+  const btn = (t, what, cls) => { const b = el('button', { type: 'button', class: 'btn sm ' + (cls || 'line'), text: t }); b.addEventListener('click', () => go(what, b)); return b; };
+  box.append(
+    el('p', { class: 'note' }, ['Sent ', day(l.since), ' by ', el('b', { text: l.contact || '?' }), l.reports ? ' · 🚩 ' + l.reports + ' report' + (l.reports > 1 ? 's' : '') + (l.why ? ': "' + l.why + '"' : '') : '']),
+    el('div', { class: 'row' }, [el('label', {}, ['Listed until', exp]), el('label', {}, ['Owner edits', edits]), el('label', {}, ['Hide after', reps]), el('label', {}, ['Owner can renew', renew])]),
+    navLbl, picRow);
+  if (l.change) {
+    const diff = FIELDS.filter((n) => (l.change[n] || '') !== (l[n] || '')).map((n) => el('div', {}, [el('b', { text: n + ': ' }), (l.change[n] || '(blank)')]));
+    box.append(el('div', { class: 'chg' }, [el('p', {}, [el('b', { text: 'Owner\'s changes waiting:' })]), ...(diff.length ? diff : [el('div', { text: 'No real change.' })]),
+      el('div', { class: 'cta', style: 'margin-top:8px' }, [btn('✅ Take changes', 'takechange', 'go'), btn('✖ Drop changes', 'dropchange')])]));
+  }
+  box.append(fieldsBox);
+  const acts = el('div', { class: 'cta' });
+  if (st === 'pending') acts.append(btn('✅ Approve', 'approve', 'go'), btn('✖ Reject', 'reject', 'red'));
+  if (st === 'live') acts.append(btn('💾 Save', 'save', 'gold'), btn('🙈 Hide', 'hide'), btn('🗑 Take down', 'remove', 'red'));
+  if (st === 'hidden' || st === 'expired') acts.append(btn(st === 'hidden' ? '👁 Show again' : '🔁 Put back up', 'show', 'go'), btn('🗑 Take down', 'remove', 'red'));
+  if (st === 'rejected' || st === 'removed') acts.append(btn('↩ Approve after all', 'approve'));
+  if (l.reports && st === 'live') acts.append(btn('🧹 Clear reports', 'clearreports'));
+  box.append(acts, out);
+  return box;
+}
+const GROUPS = [['pending', '📥 Waiting for you'], ['attn', '⚠️ Needs a look (changes or reports)'], ['live', '✅ Live'], ['hidden', '🙈 Hidden'], ['expired', '⌛ Ran out'], ['done', '🗂 Rejected or taken down']];
+function groupOf(l) {
+  const st = stateOf(l);
+  if (st === 'live' && (l.change || l.reports)) return 'attn';
+  return st === 'rejected' || st === 'removed' ? 'done' : st;
+}
+function render() {
+  const lists = $('#lists'); lists.replaceChildren();
+  const n = {}; ALL.forEach((l) => { const g = groupOf(l); n[g] = (n[g] || 0) + 1; });
+  $('#counts').textContent = (n.pending || 0) + ' waiting · ' + ((n.live || 0) + (n.attn || 0)) + ' live';
+  GROUPS.forEach(([g, title]) => {
+    const ls = ALL.filter((l) => groupOf(l) === g); if (!ls.length) return;
+    const sec = el(g === 'done' ? 'details' : 'section', { class: 'ksec' }, [el(g === 'done' ? 'summary' : 'h2', { text: title + ' (' + ls.length + ')' })]);
+    const grid = el('div', { class: 'flist' }, ls.map((l) => card(l, el('div', {}, [el('span', { class: 'state ' + stateOf(l), text: STATES[stateOf(l)] }), panel(l)]))));
+    sec.append(grid); lists.append(sec);
+  });
+  if (!ALL.length) lists.append(el('p', { class: 'empty', text: 'Nothing has been sent in yet.' }));
+}
+async function load() { const r = await admin({ do: 'list' }); ALL = r.listings || []; render(); try { sessionStorage.removeItem('sbm-feat'); } catch (x) { } }
+$('#login').addEventListener('submit', async (e) => {
+  e.preventDefault(); AK = $('#akey').value.trim();
+  try { await load(); $('#login').hidden = true; $('#app').hidden = false; try { sessionStorage.setItem('sbfeat-admin', AK); } catch (x) { } } catch (err) { msg($('#lout'), err.message); }
+});
+$('#reload').addEventListener('click', () => load().catch((err) => msg($('#out'), err.message)));
+try { const k = sessionStorage.getItem('sbfeat-admin') || sessionStorage.getItem('sbclan-admin'); if (k) { $('#akey').value = k; $('#login').requestSubmit(); } } catch (x) { }
+</script>
+</body></html>

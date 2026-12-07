@@ -1,58 +1,62 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8F%86%3C/text%3E%3C/svg%3E">
-<title>SmallBall Tournaments</title>
-<meta property="og:title" content="SmallBall Tournaments"><meta property="og:description" content="What's coming up, what's live, and every past champion. Sign up in two minutes.">
-<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<title>SBTC: Tournament Central · SmallBall.Club</title>
+<meta property="og:title" content="SBTC: Tournament Central"><meta property="og:description" content="What's coming up, what's live, and every past champion. Sign up in two minutes.">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0E1B33;--panel:#15274a;--edge:#2b4170;--ink:#F4EBD9;--muted:#c3cfe6;--red:#C8102E;--gold:#ffd166;--green:#34d399}
+/* SBTC: Tournament Central, in the SmallBall.Club look (navy, chalk, stitch red, SBTC green, gold) */
+:root{color-scheme:dark;--bg:#0e1b33;--panel:#15264a;--deep:#091224;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--red:#c8102e;--gold:#f2b705;--green:#4ea66f;
+  --slab:"Alfa Slab One",Rockwell,Georgia,serif;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--body:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg) repeating-linear-gradient(135deg,rgba(255,255,255,.02) 0 1px,transparent 1px 14px);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-a{color:var(--gold)}
-.wrap{max-width:860px;margin:0 auto;padding:22px 16px 40px}
-header{text-align:center;padding:10px 0 18px;border-bottom:3px solid var(--red);margin-bottom:22px}
-h1{font:400 clamp(40px,8vw,64px)/1 'Bebas Neue',Impact,sans-serif;letter-spacing:2px;margin:0}
-header p{color:var(--muted);margin:6px 0 0}
-h2{font:400 28px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1.5px;margin:26px 0 12px;display:flex;align-items:center;gap:10px}
-h2 .n{font:600 13px system-ui;background:var(--edge);color:var(--ink);border-radius:999px;padding:2px 9px;letter-spacing:0}
-.card{background:linear-gradient(180deg,#1a2f59,var(--panel));border:1px solid var(--edge);border-radius:14px;padding:16px 18px;margin-bottom:14px;position:relative;overflow:hidden}
-.card.live{border-color:var(--red);box-shadow:0 0 0 1px var(--red),0 0 24px rgba(200,16,46,.25)}
-.card .tag{position:absolute;top:14px;right:14px;font:700 12px system-ui;letter-spacing:.5px;text-transform:uppercase;border-radius:999px;padding:3px 10px}
-.tag.live{background:var(--red);color:#fff;animation:pulse 1.8s infinite}.tag.open{background:var(--green);color:#06261a}.tag.soon{background:var(--edge)}
-@keyframes pulse{50%{opacity:.6}}
-.card h3{font:400 30px/1.05 'Bebas Neue',Impact,sans-serif;letter-spacing:1px;margin:0 90px 6px 0}
-.meta{color:var(--muted);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 10px}
-.big{font-size:16px;margin:8px 0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+a{color:var(--ink);text-underline-offset:3px}
+a:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(14px,3vw,34px) max(5vw,18px) 48px}
+header{padding:0 0 clamp(20px,3vw,30px);border-bottom:6px solid var(--green);margin-bottom:24px}
+h1{font:400 clamp(32px,4.2vw,56px)/1.04 var(--slab);margin:0 0 12px}
+header p{color:var(--muted);margin:0;font-size:clamp(17px,1.4vw,20px);max-width:58ch}
+h2{font:400 clamp(22px,2.4vw,30px)/1.1 var(--slab);margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+h2 .n{font:700 14px/1 var(--body);background:var(--panel);color:var(--ink);border-radius:999px;padding:5px 10px}
+.card{background:var(--panel);border-radius:10px;padding:18px 20px;margin-bottom:14px;position:relative;border-left:6px solid var(--edge)}
+.card.live{border-left-color:var(--red)}
+.card .tag{position:absolute;top:16px;right:16px;font:700 13px/1 var(--body);border-radius:999px;padding:6px 10px}
+.tag.live{background:var(--red);color:#fff}.tag.open{background:var(--gold);color:#1b1400}.tag.soon{background:var(--deep);color:var(--muted)}
+.card h3{font:400 clamp(20px,2vw,26px)/1.15 var(--slab);margin:0 130px 8px 0}
+.meta{color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:4px 14px;margin:2px 0 10px}
+.big{font-size:16.5px;margin:6px 0}
 .big b{color:var(--gold)}
-.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.btn{display:inline-block;text-decoration:none;font:700 14px system-ui;border-radius:9px;padding:9px 16px;border:1px solid var(--edge);color:var(--ink);background:#0f1f3d}
-.btn.go{background:var(--gold);color:#1b1300;border-color:var(--gold)}
-.btn:hover{filter:brightness(1.1)}
-.next{margin-top:10px;padding:10px 12px;background:#0f1f3d;border-radius:10px;border:1px dashed var(--edge);font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:700 15px/1 var(--body);border-radius:8px;padding:11px 16px;border:2px solid var(--ink);color:var(--ink)}
+.btn:hover{background:rgba(244,235,217,.1)}
+.btn.go{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 3px 0 #7d0a1c}.btn.go:hover{background:#e01636}
+.next{margin-top:12px;padding:10px 12px;background:var(--deep);border-radius:8px;font-size:15px;color:var(--muted)}.next b{color:var(--ink)}
 .cid{color:var(--gold);font-variant-numeric:tabular-nums;text-decoration:none}
-table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
-th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--edge);vertical-align:top}
-th{font:600 12px system-ui;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:#10203f}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--edge);vertical-align:top}
+th{font:700 13px/1 var(--body);color:var(--muted);background:var(--deep)}
 tr:last-child td{border-bottom:0}
 td small{color:var(--muted)}
-.empty{color:var(--muted);background:var(--panel);border:1px dashed var(--edge);border-radius:12px;padding:16px;text-align:center}
-footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}
-footer a{margin:0 8px}
-.vault{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:linear-gradient(135deg,#3b2a05,#6b4806);border:2px solid var(--gold);border-radius:16px;padding:14px 18px;margin-bottom:8px;box-shadow:0 0 28px rgba(255,209,102,.22)}
-.vault:hover{filter:brightness(1.12)}.vault .vi{font-size:42px;line-height:1}.vault .vt{flex:1}.vault .vt b{display:block;font:400 30px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:1px;color:var(--gold)}.vault .vt small{color:var(--muted);font-size:14px}
-.vault .vb{background:var(--gold);color:#1b1300;font:800 15px system-ui;border-radius:999px;padding:10px 16px;white-space:nowrap}
-@media(max-width:560px){.vault{flex-wrap:wrap}.vault .vb{width:100%;text-align:center}}
-@media(max-width:560px){.card h3{margin-right:0;margin-top:22px}th:nth-child(3),td:nth-child(3){display:none}}
+td a{font-weight:600}
+.empty{color:var(--muted);background:var(--panel);border-radius:10px;padding:18px;text-align:center}
+footer{margin-top:40px;padding-top:20px;border-top:2px dashed var(--edge);color:var(--muted);font-size:15px}
+footer a{margin:0 8px;color:var(--ink)}
+.vault{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink);background:var(--panel);border-left:6px solid var(--gold);border-radius:10px;padding:14px 18px;margin-bottom:8px}
+.vault:hover{background:#1b3160}.vault .vi{font-size:36px;line-height:1}.vault .vt{flex:1}.vault .vt b{display:block;font:400 22px/1.1 var(--slab);color:var(--ink);margin-bottom:3px}.vault .vt small{color:var(--muted);font-size:15px}
+.vault .vb{background:var(--gold);color:#1b1400;font:700 15px/1 var(--body);border-radius:8px;padding:11px 16px;white-space:nowrap}
+@media(max-width:560px){.vault{flex-wrap:wrap}.vault .vb{width:100%;text-align:center}.card h3{margin-right:0;margin-top:26px}th:nth-child(3),td:nth-child(3){display:none}}
 </style><script src="../assets/sitebar.js" defer></script></head><body><div class="wrap">
-<header><h1>🏆 SmallBall Tournaments</h1><p>What's coming up, what's live, and every champion so far.</p></header>
+<header><h1>SBTC: Tournament Central</h1><p>SmallBall Tournament Central runs a bracket every week, live or at your own pace. What's coming up, what's live, and every champion so far. New here? <a href="../guides/tournaments.html">How to enter</a>.</p></header>
 <a class="vault" href="../vault/"><span class="vi">🏦</span><span class="vt"><b>The Prize Vault</b><small>Donated tickets for our winners. See what's up for grabs, or gift one yourself.</small></span><span class="vb">🎁 Donate a ticket</span></a>
 <div id="app"><p class="empty">Loading…</p></div>
-<footer><a href="../vault/">🏦 Prize Vault</a>·<a href="../">⚾ SmallBall Club Kit</a>·<a href="../hill/">⛰️ Hold the Hill board</a>·<a href="https://discord.gg/TyuPzcR5mR">💬 Tournament Discord</a></footer>
+<footer><a href="../hill/">Live Hold the Hill Leaderboard</a>·<a href="../vault/">Prize Vault</a>·<a href="../guides/tournaments.html">How to enter</a>·<a href="https://discord.gg/TyuPzcR5mR">Tournament Discord</a>·<a href="../">SmallBall.Club</a></footer>
 </div>
 <script>
 var REPO='slipnsliders/smallball-tools',PATH='docs/tournaments/index.json';
 var SRC=['https://api.github.com/repos/'+REPO+'/contents/'+PATH+'?ref=main','https://raw.githubusercontent.com/'+REPO+'/main/'+PATH,'index.json'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function when(ms){return ms?new Date(ms).toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}):''}
+/* 🕐 Shared times read Eastern first, with your own time in brackets when you aren't on Eastern. */
+function etWhen(ms,o,noLocal){var d=new Date(ms);if(!ms||isNaN(d))return'';var J=function(){var r={};for(var i=0;i<arguments.length;i++)for(var k in arguments[i])r[k]=arguments[i][k];return r},c={hour:'numeric',minute:'2-digit'},et,h,ed,hd;var P='';try{P=localStorage.getItem('sbx-tz')||''}catch(e){}if(P){try{return d.toLocaleString([],J(o||{},c,P==='auto'?{}:{timeZone:P},{timeZoneName:'short'}))}catch(e){}}try{et=d.toLocaleString([],J(o||{},c,{timeZone:'America/New_York'}));ed=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return d.toLocaleString([],J(o||{},c,{timeZoneName:'short'}))}h=d.toLocaleString([],J(o||{},c));hd=d.toLocaleDateString('en-CA');if(noLocal||h===et)return et+' ET';return et+' ET ('+d.toLocaleString([],J(hd===ed?{}:{weekday:'short'},c,{timeZoneName:'short'}))+')'}
+function when(ms){return ms?etWhen(ms,{weekday:'short',month:'short',day:'numeric'}):''}
 function day(ms){return ms?new Date(ms).toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'}):''}
 function left(ms){var d=ms-Date.now();if(d<=0)return'now';var h=Math.floor(d/36e5),m=Math.floor(d%36e5/6e4);return h>=48?Math.round(h/24)+' days':h?h+'h '+m+'m':m+'m'}
 function fetchFirst(urls,i,ok,fail){i=i||0;if(i>=urls.length)return fail&&fail();var u=urls[i]+(i?(urls[i].indexOf('?')<0?'?':'&')+'t='+Date.now():'');
@@ -79,7 +83,7 @@ function render(){
   var up=L.filter(function(t){return t.status!=='done'}).sort(function(a,b){return(a.status==='live'?0:1)-(b.status==='live'?0:1)||(a.start||0)-(b.start||0)});
   var past=L.filter(function(t){return t.status==='done'}).sort(function(a,b){return(b.finished||b.start||0)-(a.finished||a.start||0)});
   var h='<h2>Live &amp; coming up <span class="n">'+up.length+'</span></h2>'+(up.length?up.map(card).join(''):'<p class="empty">Nothing scheduled right now. The next one is announced in Discord.</p>');
-  h+='<h2>🏆 Hall of champions <span class="n">'+past.length+'</span></h2>';
+  h+='<h2>Hall of champions <span class="n">'+past.length+'</span></h2>';
   h+=past.length?'<table><tr><th>Tournament</th><th>Champion</th><th>Runner-up</th></tr>'+past.map(function(t){
     var c=t.champ,r=t.runner;return'<tr><td><a href="'+esc(t.url)+'">'+esc(t.name)+'</a><br><small>'+day(t.finished||t.start)+' · '+(t.clubs||0)+' clubs</small></td><td>'+(c?'👑 <b>'+esc(c.n)+'</b>'+(c.o?'<br><small>'+esc(c.o)+' · <a class="cid" href="https://play.smallball.com/#/team/'+c.id+'">ID '+c.id+'</a></small>':''):'?')+'</td><td>'+(r?esc(r.n)+(r.o?'<br><small>'+esc(r.o)+'</small>':''):'')+'</td></tr>'}).join('')+'</table>'
     :'<p class="empty">The first champion gets crowned soon.</p>';
@@ -88,4 +92,4 @@ function load(){fetchFirst(SRC,0,function(d){L=(d&&d.list)||[];render();
   L.forEach(function(t){if(t.status!=='done')fetchFirst(bracketSrc(t),0,function(b){freshen(t,b);render()})})},
   function(){document.getElementById('app').innerHTML='<p class="empty">Couldn\'t load the list. Try again in a minute.</p>'})}
 load();setInterval(function(){if(!document.hidden)load()},120000);
-</script></body></html>
+</script><script src="../assets/tz.js?v=1"></script></body></html>

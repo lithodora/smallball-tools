@@ -1,0 +1,30 @@
+# 📱 SBSN live relay
+
+`worker.js` is a small Cloudflare Worker with one Durable Object. On Air (private kit) sends it a snapshot of the
+broadcast every few seconds (score bar, line score, box score, open Dinger lines); the SBSN Companion at
+**smallball.club/sbsnlive/** reads it and draws them natively, so phone viewers don't have to read the overlay.
+
+- `GET /state`: the latest snapshot (cached 2 seconds per Cloudflare location), or `{"live":false}` after 2 quiet minutes.
+- `POST /state` `{ key, state }`: only with the `SBSN_KEY` secret.
+- Memory only, no storage. Free plan: Durable Objects (SQLite-backed) are included; one call per update and at most one
+  read per Cloudflare location every 2 seconds.
+
+## Putting it live (Slip, once, about 5 minutes, no code)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/slipnsliders/smallball-tools/tree/main/sbsn-live)
+
+1. Click the **Deploy to Cloudflare** button above (it opens
+   https://deploy.workers.cloudflare.com/?url=https://github.com/slipnsliders/smallball-tools/tree/main/sbsn-live ).
+2. Sign in to Cloudflare and, if asked, connect GitHub (it makes a small copy of this folder in your GitHub account).
+3. Keep the name **`sbsn-live`** (the address has to be `sbsn-live.bamafan425.workers.dev`, because On Air and the
+   companion use that name). If it asks for **SBSN_KEY**, paste the same admin key you pasted in the Producer Desk's
+   🔴 Tell the Club Kits box. Click **Create and deploy** and wait for the green check (a minute or two).
+4. If it didn't ask for SBSN_KEY: the Worker's **Settings** → **Variables and Secrets** → **Add** → type **Secret**, name
+   `SBSN_KEY`, value = that admin key → **Deploy**.
+5. Open https://sbsn-live.bamafan425.workers.dev/state : it should say `{"live":false,...}`.
+6. On the Producer Desk, switch on **📱 Live companion feed** (or type `!onair pub on` in chat). Within a few seconds
+   the companion's 📺 Game tab shows the score.
+
+Why a button and not the dashboard: the Cloudflare dashboard can't create a Durable Object on its own; the button sets
+it up from `wrangler.json` here (Durable Object `SbsnLive`, binding `LIVE`, free-plan SQLite class).
+
+Updating later: the button made a copy of this folder in Slip's GitHub; change `worker.js` there and Cloudflare redeploys it by itself (or delete the Worker and press the button again).

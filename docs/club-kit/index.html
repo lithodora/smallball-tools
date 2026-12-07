@@ -82,17 +82,17 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
 @media(max-width:600px){.tiers{grid-template-columns:repeat(6,minmax(0,1fr))}.btn{padding:13px 18px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head>
+<script src="../assets/sitebar.js" defer></script></head>
 <body>
-<div class="seam" aria-hidden="true"></div>
 <div class="wrap">
   <nav>
-    <div class="brand"><a href="../" style="text-decoration:none;font:600 15px Barlow,sans-serif;color:var(--muted);text-transform:none;margin-right:6px" title="All SmallBall ToolKits">← All ToolKits</a><span class="stars" id="navstars" aria-hidden="true"></span>SmallBall Club Kit</div>
+    <div class="brand"><span class="stars" id="navstars" aria-hidden="true"></span>SmallBall Club Kit</div>
     <a class="btn line" id="nav-download" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">🏪 Add to Chrome</a>
   </nav>
-  <aside class="release" aria-label="New in version 1.119.1">
-    <div class="rtop"><span class="tag">New today</span><h2>Version 1.119.1 is out</h2><a class="btn go" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download v1.119.1</a></div>
+  <aside class="release" aria-label="New in version 1.120.0">
+    <div class="rtop"><span class="tag">New today</span><h2>Version 1.120.0 is out</h2><a class="btn go" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download v1.120.0</a></div>
     <ul>
+      <li>🎺 <b>SmallBall SFX pack</b> (thanks, Lithodora): a wooden bat, a leather mitt, a ballpark organ and a real recorded crowd for the game player. ⚙ → 🔊 SmallBall Audio, tick it and reload the game.</li>
       <li>🏟 <b>Skin Gallery</b>: player-made and vintage skins, badges and ✨ remastered versions. Share your own on the website.</li>
       <li><b>📱 Fixed the Games page crash on iPhone.</b></li>
       <li><b>📱 Fixed the iPhone crashes:</b> moving players are off on phones.</li>
@@ -100,6 +100,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
       <li>🛟 Fixed the Games page crash on iPhone.</li>
       <li><b>🧢 Switch clubs in the Play box</b>, and a <b>⚠️ star gap check</b> before big mismatches.</li>
       <li><b>⚔️ Challenge as</b>: switch which of your clubs plays right from another club's page, plus a 🧢 Playing as pill.</li>
+      <li><b>🧢 Playing as switch</b>: on the Games page, click SmallBall's PLAYING AS card to switch to another of your clubs.</li>
       <li><b>📑 Games page tabs</b> on the computer too: BigLeague, ProLeague, Exhibition and Tournaments, one at a time.</li>
       <li><b>📑 Games page tabs</b> on phone and iPad: BigLeague, ProLeague, Exhibition, Tournaments and Live, one at a time.</li>
       <li><b>Deluxe Trainer baseballs</b>: a slider and − / + per skill to set AutoTrain.</li>
@@ -125,7 +126,12 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
       <li>⭐ <b>5 custom presets</b> and an easy-to-find 🎚 Position weights.</li>
       <li>⚾ <b>Lineup Builder</b>: a real ballpark field and a dugout bench.</li>
       <li>🧹 The crash report banner is gone.</li>
-      <li><b>New: 🔭 PL Scout</b> on the Games page, under the ProLeague button: your fixtures, and a full scouting report for every opponent.</li>
+      <li>📋 <b>Training plan</b>: build your week on the club page and take it to the field.</li>
+      <li>📱 <b>Training plan on phones</b>: just the plan builder.</li>
+      <li>📱 <b>Training plan on phones</b>: slimmer view fixed for every phone.</li>
+      <li>📱 <b>Training plan on phones</b>: proper look fixed.</li>
+      <li><b>New: 🎺 SmallBall SFX pack</b> (thanks, Lithodora): a wooden bat, a leather mitt, a ballpark organ and a real recorded crowd for the game player. ⚙ → 🔊 SmallBall Audio. Crowd recordings from <a href="https://freesound.org">freesound.org</a> under Creative Commons.</li>
+      <li><b>🔭 PL Scout</b> right in the ProLeague fixtures list on the Games page: each opponent's stars, record and form next to the Play button, and a 🔭 Scout button for the full report.</li>
       <li><b>Deluxe Trainer on phones</b>: thin top row, men above, thumb buttons below.</li>
       <li><b>Deluxe Trainer on phones</b>: big skill graph and baseballs on top, Send buttons and men at your thumb.</li>
       <li><b>New: 📅 past seasons</b> in the League center: Season 484's final tables and leaders.</li>
@@ -305,23 +311,64 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
   <section class="hero">
     <div>
       <h1><span class="w">SmallBall</span><span>Club Kit</span></h1>
-      <p class="lede">A free make-over for play.smallball.com. Your clubs, your stars and your records, on every page.</p>
+      <p class="lede">SmallBall the way you remember it. The Club Kit brings back the 2005 look, from the red stripe and lavender menu bar to the red-striped stat tables, and puts today's conveniences on every page: your clubs, your stars and your records.</p>
       <div class="cta">
         <a class="btn go" id="hero-download" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">🏪 Add to Chrome: free</a>
         <a class="btn line" href="#get">How to install</a>
       </div>
       <p class="note">Chrome, Edge or Brave · 110 KB · read-only</p>
     </div>
-    <figure class="shot" style="margin:0"><img src="img/01-dashboard-and-tabs.jpg?v=4" alt="The club dashboard on the SmallBall season page: quick tabs for three clubs and a card for each with star rating, Junior status, TP bar and records. Teton Sliders shows a custom club logo." width="1096" height="636"></figure>
+    <figure class="shot" style="margin:0"><img src="img/20-2005-team.jpg?v=1" alt="A SmallBall team page in the Club Kit's 2005 look: the red stripe on top, the lavender menu bar, quick tabs for six clubs and the team header with an ID# bar, record and Play a game button" width="1112" height="651"></figure>
   </section>
 </div>
+
+<section class="band" id="look">
+  <div class="wrap feat">
+    <div class="txt">
+      <h2>📼 The 2005 look is back</h2>
+      <p>Remember SmallBall in 2005? The white pages with the red stripe on top, the lavender menu bar, red-striped stat tables and those beveled buttons. The Club Kit puts that look on every page of today's SmallBall, on your computer, iPad and phone.</p>
+      <p>Only the look is old. Everything the kit adds stays modern: one-click club switching, star lists, training reports, Hold the Hill cards, box scores and SmallBall Radio.</p>
+      <p><b>🌙 2005 Night</b> is the same look with the lights down, for late games. Switch with <b>🌙 Night</b> / <b>☀️ Day</b> at the top of any team page. Miss today's colors? <b>📼 Today's look</b> takes you back, and ⚙ → 🎨 Site colors has every look.</p>
+    </div>
+    <div style="display:grid;gap:18px">
+      <div class="shot"><img src="img/22-2005-squad.jpg?v=1" alt="The squad in the 2005 look: a striped THE SQUAD bar and a red-headed table with each man's stars, mood and training points" width="1112" height="651" loading="lazy"></div>
+      <div class="shot"><img src="img/23-2005-night-squad.jpg?v=1" alt="The same squad in 2005 Night: deep navy page, the same red table header and lavender trim" width="1112" height="651" loading="lazy"></div>
+    </div>
+  </div>
+</section>
 
 <section class="band alt" id="new">
   <div class="wrap">
     <h2>What's new</h2>
-    <p class="lede" style="margin-bottom:18px;max-width:760px">The latest releases, newest first. Grab 1.119.1 from the button up top or the steps below.</p>
+    <p class="lede" style="margin-bottom:18px;max-width:760px">The latest releases, newest first. Grab 1.120.0 from the button up top or the steps below.</p>
     <div class="card" style="padding:6px 22px">
       <ul class="log">
+        <li><b>1.130.0</b><span>🏅 Peak badges: best-ever 9★/10★ and highest ProLeague on team pages.</span></li>
+        <li><b>1.129.1</b><span>🖼 Fixed: your logo no longer shows on the other club's side of the Scouting box.</span></li>
+        <li><b>1.129.0</b><span>🌙 2005 Night: the 2005 look with the lights down.</span></li>
+        <li><b>1.128.3</b><span>📼 2005 Classic comes to phones (and the iPad team bar).</span></li>
+        <li><b>1.128.2</b><span>📼 2005 Classic touch-ups (last-10 record, ? buttons).</span></li>
+        <li><b>1.128.1</b><span>🧢 A clear ⇄ Change club button on the Games page's PLAYING AS card.</span></li>
+        <li><b>1.128.0</b><span>📼 2005 Classic is the new look: SmallBall's 2005 colors on every page (old colors one click away).</span></li>
+        <li><b>1.127.0</b><span>🧢 Switch clubs from the Games page: click the PLAYING AS card and pick a club.</span></li>
+        <li><b>1.126.0</b><span>📼 A 2005 look button on team pages: SmallBall's old colors, one click on and off.</span></li>
+        <li><b>1.125.0</b><span>🏟 Skins: 🛠 Edit original and ⬇ Original start a skin from SmallBall's own park picture.</span></li>
+        <li><b>1.124.1</b><span>🕐 Pick your own time zone (or Automatic) in ⚙ Options.</span></li>
+        <li><b>1.124.0</b><span>🕐 Tournament, Hill and SBSN times read Eastern first, with your time beside it.</span></li>
+        <li><b>1.123.8</b><span>🐞 Scout report shows the right ★.</span></li>
+        <li><b>1.123.6</b><span>📐 ProLeague fixtures table: lined-up columns that fit.</span></li>
+        <li><b>1.123.7</b><span>⛳ Scramble scorecard note matches tonight's scoring.</span></li>
+        <li><b>1.123.5</b><span>⏸ Fixed: men standing still in a new trainer when an old trainer tab sat in the background.</span></li>
+        <li><b>1.123.4</b><span>🔭 ProLeague fixtures table: ★ badge, streak, BL and PL records, small links.</span></li>
+        <li><b>1.123.1</b><span>🔭 PL Scout inside the ProLeague fixtures, right next to Play.</span></li>
+        <li><b>1.123.3</b><span>⛳ Scramble scorecards ready for the new scoring (bogeys for blank holes).</span></li>
+        <li><b>1.123.2</b><span>🏭 Training log Loss Factory: aligned Club row, shaded cells, total bars.</span></li>
+        <li><b>1.123.0</b><span>📈📉 Gains Factory and Loss Factory: cleaner look and truer numbers.</span></li>
+        <li><b>1.121.3</b><span>📋 Training plan look fix.</span></li>
+        <li><b>1.121.2</b><span>📱 Phone Training plan fix.</span></li>
+        <li><b>1.121.1</b><span>📱 Phone Training plan: just the builder.</span></li>
+        <li><b>1.121.0</b><span>📋 Training plan: your week, to the field.</span></li>
+        <li><b>1.120.0</b><span>🎺 SmallBall SFX pack: wood bat, mitt, organ, recorded crowd (Lithodora).</span></li>
         <li><b>1.119.1</b><span>🏪 A slim Add to Chrome pill until you move to the Chrome Web Store version.</span></li>
         <li><b>1.119.0</b><span>🏪 The Club Kit is in the Chrome Web Store: Add to Chrome, and your old copy hands everything over.</span></li>
         <li><b>1.118.1</b><span>🧹 Crash report banner removed.</span></li>
@@ -844,7 +891,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><div><b><a href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">Open the Club Kit in the Chrome Web Store</a></b><span>Press <b>Add to Chrome</b> (in Edge or Opera, allow extensions from other stores when it asks). Then refresh play.smallball.com.</span></div></li>
         <li><div><b>That's it</b><span>Chrome keeps it up to date by itself. No Developer mode, nothing to unzip.</span></div></li>
       </ol>
-      <p style="margin:8px 0 0;color:var(--muted);font-size:14px"><b>Already using the download version?</b> Add the store version, then open SmallBall: your old copy hands over your logos, clubs and notes and offers to remove itself, so nothing shows up twice. Your other settings carry over by themselves.</p>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:14px"><b>Already using the download version?</b> Add the store version, then open SmallBall: your old copy hands over your logos, clubs and notes and offers to remove itself, so nothing shows up twice. Your other settings carry over by themselves. <a href="../guides/store.html">Step by step, including older kits</a>.</p>
       <h3 style="margin-top:18px">🧰 Manual install (Developer mode)</h3>
       <ol class="steps">
         <li><div><b><a href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download the zip</a></b><span>Or DM slipnsliders on Discord for the latest version.</span></div></li>

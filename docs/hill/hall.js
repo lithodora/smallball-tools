@@ -14,7 +14,9 @@
   function link(id) { return id ? ' · <a class="cid" href="https://play.smallball.com/#/team/' + esc(id) + '" target="_blank" rel="noopener">ID ' + esc(id) + '</a>' : ''; }
   function ndays(a, b) { return Math.max(0, Math.floor(((b ? new Date(b) : new Date()) - new Date(a)) / 864e5)); }
   function cd(ms) { if (ms <= 0) return '0:00:00'; var d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60; return (d ? d + 'd ' : '') + h + ':' + (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s; }
-  function when(s) { return new Date(s).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }); }
+  /* 🕐 Shared times read Eastern first, with your own time in brackets when you aren't on Eastern. */
+  function etWhen(ms,o,noLocal){var d=new Date(ms);if(!ms||isNaN(d))return'';var J=function(){var r={};for(var i=0;i<arguments.length;i++)for(var k in arguments[i])r[k]=arguments[i][k];return r},c={hour:'numeric',minute:'2-digit'},et,h,ed,hd;var P='';try{P=localStorage.getItem('sbx-tz')||''}catch(e){}if(P){try{return d.toLocaleString([],J(o||{},c,P==='auto'?{}:{timeZone:P},{timeZoneName:'short'}))}catch(e){}}try{et=d.toLocaleString([],J(o||{},c,{timeZone:'America/New_York'}));ed=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return d.toLocaleString([],J(o||{},c,{timeZoneName:'short'}))}h=d.toLocaleString([],J(o||{},c));hd=d.toLocaleDateString('en-CA');if(noLocal||h===et)return et+' ET';return et+' ET ('+d.toLocaleString([],J(hd===ed?{}:{weekday:'short'},c,{timeZoneName:'short'}))+')'}
+  function when(s) { return etWhen(Date.parse(s), { month: 'short', day: 'numeric' }); }
 
   var CSS = ''
     + '.hof{--g1:#ffe08a;--g2:#d4a017;--g3:#8a6410;position:relative}'
@@ -229,7 +231,7 @@
       if (!until || until <= now) { if (el) el.remove(); return; }
       if (!el) { el = document.createElement('span'); el.className = 'rest-clk'; (st.querySelector('.who') || st).appendChild(el); }
       var left = until - now, h = Math.floor(left / 36e5), mm = Math.floor(left % 36e5 / 6e4), ss = Math.floor(left % 6e4 / 1e3);
-      var txt = '🩹 Recovering · <b>' + (h ? h + ':' + (mm < 10 ? '0' : '') : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + '</b><span class="rc-at"> · charges again ' + new Date(until).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '</span>';
+      var txt = '🩹 Recovering · <b>' + (h ? h + ':' + (mm < 10 ? '0' : '') : '') + mm + ':' + (ss < 10 ? '0' : '') + ss + '</b><span class="rc-at"> · charges again ' + etWhen(until) + '</span>';
       if (el.dataset.h !== txt) { el.innerHTML = txt; el.dataset.h = txt; }
     });
   }

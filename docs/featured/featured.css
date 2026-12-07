@@ -1,0 +1,36 @@
+/* 🌐 Featured tournaments and leagues (on top of clans/clans.css: same site look). */
+.hq{border-bottom-color:var(--gold)}.hq h1 span{color:var(--gold)}
+.flist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px;margin-bottom:26px}
+.fcard{background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.fcard h3{margin:4px 0 2px}
+.fcard p{margin:0}
+.fcard .org{color:var(--gold);font-weight:700}
+.fcard .when,.fcard .entry{color:var(--dim);font-size:15.5px}
+.fcard .about{color:var(--chalk);font-size:15.5px;margin-top:4px}.fcard .about p{margin:0 0 .6em}
+.fcard .cta{margin:8px 0 0;gap:8px}
+.ftop{display:flex;gap:6px;flex-wrap:wrap}
+.pill.lg{background:rgba(22,163,74,.22);color:#86efac}.pill.tn{background:rgba(242,183,5,.18);color:var(--gold)}.pill.st{background:var(--line)}
+.ffoot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-top:auto;padding-top:10px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--dim)}
+.ffoot button{font:600 13.5px Barlow,sans-serif;background:none;border:0;color:var(--dim);cursor:pointer;text-decoration:underline;padding:0}
+.ffoot button:hover{color:var(--chalk)}
+.ksec h2{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}.ksec h2 a{font:600 16px Barlow,sans-serif;color:var(--gold)}
+.state{font:700 12.5px/1 var(--body);text-transform:uppercase;letter-spacing:.04em;padding:6px 9px;border-radius:999px}
+.state.pending{background:rgba(143,167,255,.18);color:var(--clan)}.state.live{background:rgba(22,163,74,.22);color:#86efac}
+.state.hidden,.state.rejected,.state.removed,.state.expired{background:rgba(200,16,46,.18);color:#fca5a5}
+.adm{display:grid;gap:12px;background:var(--deep);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:8px}
+.adm .row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.adm label{display:grid;gap:4px;font-weight:600;font-size:14.5px}
+.adm label small{font-weight:400;color:var(--dim)}
+.adm input,.adm select{font:15px Barlow,sans-serif;padding:8px 10px;border-radius:8px;border:2px solid var(--line);background:var(--navy);color:var(--chalk)}
+.chg{border:2px dashed var(--gold);border-radius:10px;padding:10px 12px;font-size:14.5px}
+.chg b{color:var(--gold)}
+.tabs{margin-bottom:22px}
+[hidden]{display:none!important}
+.flogo{width:44px;height:44px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:none;margin-right:4px}
+.flogo img{width:100%;height:100%;object-fit:contain}
+.flogo.mono{background:var(--line);color:var(--chalk);font:400 15px/1 var(--slab)}
+.ftop{align-items:center}
+.picrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.picrow .flogo{width:64px;height:64px}
+.navchk{display:flex!important;gap:8px;align-items:center;font-weight:700}
+.navchk input{width:auto}

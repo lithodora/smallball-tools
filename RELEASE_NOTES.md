@@ -2,17 +2,239 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.119.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.119.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.119.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.130.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.130.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.130.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.09 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.75 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.20 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.77 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- Nothing yet.
+
+## December 7, 2026 (evening) · Club Kit 1.130.0
+
+- 🏅 **Peak badges are back, like 2005.** Under a club's name on its team page: a spinning **9★ or 10★** badge for the best star rating the club has ever reached (labelled "Best ever 10★"), and the ProLeague logo of the **highest ProLeague** it has reached (labelled "Reached ProLeague 2"). SmallBall keeps the top league itself, back to the old days. SmallBall only shows today's stars, so SmallBall.Club keeps every club's best from Season 484 on. Turn them off in ⚙ → Club pages → 🏅 Peak badges.
+
+## December 7, 2026 (evening) · Club Kit 1.129.1
+
+- 🖼 **Fixed:** on another club's page, the **Your club vs Scouting** box showed your own logo on their side too. Each side shows its own club's logo again (or their team colors if they have none). Computer, iPad and phone.
+
+## December 7, 2026 (afternoon) · Club Kit 1.129.0
+
+- 🌙 **2005 Night**: the 2005 look with the lights down. Deep navy pages with the same red stripe, lavender menu bar, red-striped stat tables and beveled buttons. Tap **🌙 Night** at the top of any team page (**☀️ Day** turns the lights back on), or pick **🌙 2005 Night** in ⚙ → 🎨 Site colors. Computer, iPad and phone.
+
+## December 7, 2026 (afternoon) · Club Kit 1.128.3
+
+- 📼 **2005 Classic comes to phones.** The phone edition now wears SmallBall's 2005 look too: white pages with the red stripe on top, a lavender team bar with a navy Train button and a red Play button, a navy ☰ Menu that opens on white with lavender buttons, red-striped stat tables and plain Arial. The phone layout stays the same. Everyone on a phone is switched to it once; tap **📼 Today's look** at the top of a team page, or pick any look in ⚙ → 🎨 Site colors, to go back.
+- The iPad's team bar and menu get the same 2005 colors.
+
+## December 7, 2026 (midday) · Club Kit 1.128.2
+
+- 📼 2005 Classic touch-ups: the last-10 record on the Games page's PLAYING AS card and the ? help buttons in section bars were white on white. Both are readable now.
+
+## December 7, 2026 (midday) · Club Kit 1.128.1
+
+- 🧢 **Easier to spot: Change club on the Games page**: the PLAYING AS card now has a blue ⇄ Change club ▼ button on its right, a blue edge and a bigger ▼ after the club's name.
+
+## December 7, 2026 (late morning) · Club Kit 1.128.0
+
+- 📼 **2005 Classic is the new Club Kit look (computer and iPad).** Every SmallBall page now wears SmallBall's 2005 colors: a white page with the red stripe on top, the lavender menu bar, panels with a lavender top edge, red-striped stat tables, beveled buttons and plain Arial. The layout stays the same as today. The trainer and the game player keep their own look.
+  - Everyone is switched to it once with this update. Want your old colors back? Click **📼 Today's look** at the top of any team page (it remembers the colors you had), or pick any look in ⚙ → 🎨 Site colors, where **📼 2005 Classic** is the first swatch.
+  - Only the look changes; nothing on SmallBall is touched. Phones keep today's look for now.
+
+## December 7, 2026 (afternoon) · Club Kit 1.127.0
+
+- 🧢 **Switch clubs from the Games page**: SmallBall's PLAYING AS card now has a ⇄ Switch club tag and a ▼ after the club's name. Click it and your clubs drop down; pick one and SmallBall switches who you play as, the same as the club chips at the top. Works on computer, phone and iPad.
+
+## December 7, 2026 · Club Kit 1.126.0
+
+- 📼 **2005 look on team pages (computer and iPad).** A 📼 **2005 look** button sits at the top right of every club's page. Click it and the page dresses up in SmallBall's 2005 colors: white page, the lavender menu bar, the lavender ID bar, red-striped stat tables and plain Arial. Click 📼 **Today's look** to go back. Your choice is remembered, and it only applies on team pages. Only the look changes; nothing on SmallBall is touched. Don't want the button? ⚙ → 🏠 Club pages → 📼 2005 look.
+- 🕐 **Eastern time in the Hill and tournament messages** (HoldTheHill.gs 3.77, SmallBallTournament.gs 3.20): rest and rematch times, the season opening, the sportsbook header and tournament sign-up and deadline lines now say ET. Bracket and Scramble pages show Eastern with your own time (or the zone you picked) beside it. The Hill's daily reset, the Bell windows and the times entered in the sheets stay on Mountain.
+
+- 📱 SBSN Live Companion (website): the 🎛 Mod tab's 📺 Show page has a new 🌐 Cutaways group: Around the ProLeagues (every ProLeague's top 10 plus the 8, 9 and 10-star Star Lists), just the Star Lists, an ad break for the Club Kit and SmallBall.Club, and Auto cutaways on or off.
+- 📱 SBSN Live Companion (website): the Mod tab's 🌐 Cutaways group also cues the Hill Report, Bubble Watch, Tournaments this week, Leaders + History Makers, Trivia with Chet and The Hot Corner.
+- 📱 SBSN Live Companion (website): the 🎛 Mod tab (channel and mods only) is regrouped to match the Producer Desk: 📺 Show has the openers (SBSN open, Starting soon, Tournament and Scramble intros, How to bet), station IDs and 🎙 Hear from (one line from Synthia, Chet, Brock, Gary, Mack, Dewey, the announcer, Whitney or Divot); 🎰 Dingers has every betting switch in one place; ⛳ Scramble is just its games.
+- 🖼 **Skin Maker Stencil Pack: SmallBall's own parks.** The free Stencil Pack zip now has a copy of each park's own SmallBall picture (`parkNN-name-original.jpg`) at the park's exact size, next to its guide and overlay, to paint on or start from.
+
+## December 6, 2026 (late night) · Club Kit 1.125.0
+
+- 🏟 **Start from SmallBall's own parks.** In the Club Kit's 🏟 Skins window (computer), every park now has two new buttons:
+  - 🛠 **Edit original** opens that park's own SmallBall picture in the 🛠 Skin Builder. Add your own pictures, community parts, a field logo, a plane banner or blimp, night lights, extras and weather on top, then download it and use it with **Choose image**.
+  - ⬇ **Original** downloads the park's own picture at its exact size, ready to paint on in any drawing app.
+  - The Skin Builder also has a new **Picture** choice under Start from: draw a fresh park (as before), SmallBall's own park, or a picture of your own (an old skin, say) to add things to.
+  - The kit reads the park picture from SmallBall in your own browser, the same picture the game shows you. Nothing is changed on SmallBall, and SmallBall's art isn't copied onto our site or into the Stencil Pack.
+- 📅 **SBSN Companion: today's Dinger winners.** The Dinger leaders now switch between 📅 Today (Dingers won since midnight Eastern) and 🏆 All-time. Type `!today` in SBSN chat to see today's top three on the stream.
+
+- ⛳ Sunday Scramble: each match post and the bracket page's matchup card show a 🚩 line saying who tees off: the top team starts both front-nine games, the bottom team both back-nine games.
+
+- ⛳ Sunday Scramble: the sign-up post and bracket page now say who starts each game the way it really works: every club tees off once, the top team on the front nine and the bottom team on the back nine.
+- 📱 SBSN Live companion, 🎛 Mod tab: buttons for mystery bets, the extras bet and welcome pop-ups on and off.
+
+- 🧼 **SBSN Companion on phones: clean video.** No more Twitch pop-up (title, Follow, Subscribe) covering the game. The video starts muted; tap 🔇 Tap for sound. ⚙ switches to Twitch's own player if you prefer it. If the video stalls or gets paused (phone asleep, switching apps), it starts again by itself; if the phone won't play it with sound, it keeps playing muted.
+
+- 🏆 **SBSN Companion: Dinger leaders on the Bet tab.** The top Dinger balances now show on the Bet tab too (not just at the bottom of Game), with your own name highlighted.
+
+- ⚾ **SBSN Companion on phones: field zoom.** A ⚾ button crops the stream to just the SmallBall field so the game is bigger on a phone; tap again for the full broadcast. Works with ⛶ just-the-video too.
+
+- 📱 **SBSN Companion on phones: more chat.** The score strip is gone on phones (it's on the Game tab), the tabs fit on one swipeable row, ☰ hides them completely, and dark Twitch name colors are brightened so they're readable.
+
+- ⛶ **SBSN Companion on phones: just the video.** A ⛶ button in the top bar hides chat and bets so the stream fills the screen; 💬 Chat & bets brings them back.
+
+- 📱 **SBSN Companion on phones: more room.** Chat starts a little taller, and a bar under the video drags up to shrink the video and give the panel more space (or back down for full size). Your size is remembered.
+
+- 😀 **SBSN Companion: emojis and emotes in chat.** A 😀 button beside Send opens a quick pick of emojis and Twitch emotes, and Twitch emotes in chat now show as pictures instead of words.
+
+- 🎯 **SBSN Companion: bet from the bracket.** In 🏆 Tourneys, a live tournament's bracket shows every team still in it with its "Who wins it all?" bet number and odds: tap a team to bet on it to win the tournament. Matches the stream has a bet on show **Bet this match** with their two numbers. Your bets are ringed in green; winners stay hidden until Show results. The Bet tab's winner card links to it. (Chat also takes `!bet Rockets 50` by team name with private 1.69.5.469.)
+
+- 🔦 **SBSN Companion Mod tab: Center Stage panels.** Two more Center Stage buttons: !stage panels (the box score and bets beside the game) and !stage bare (just the game).
+
+- 💬 **SBSN Companion: chat history and a !dingers reminder.** When SBSN is live, chat opens with the last dozen lines (faded) instead of an empty box, and deleted messages or timed-out viewers drop out. New viewers see a gold "New here? Type !dingers to get started" reminder on Bet and in chat until they send it or tap ✕. On a computer, the divider between the stream and the panel now has a visible grip you can drag.
+
+- 🔦 **SBSN Companion Mod tab: Center Stage.** The 📺 Show section has 🔦 Center Stage buttons (!stage lights, !stage golf, !stage off) and ⛳ Scramble has the golf course one, for On Air's new Center Stage mode.
+
+- 📡 **SBSN Companion Mod tab: Games you can air.** The 🎟 Games section lists the same live and featured games as the Producer Desk (live first, ⭐ standouts, replays filling in), each with ▶ Now / ⬆ Next / ＋ Add.
+
+- ⛰️ **SBSN Companion Mod tab: Hill games.** A ⛰️ Hill section shows the charges on deck and the last day and a half of Hill and Farm games, each with ▶ Now / ⬆ Next / ＋ Add (names in A–Z order so the winner isn't given away).
+
+- ↕ **SBSN Companion: adjustable Chat + Bets.** Drag the bar between the bets and the chat (mouse, touch or arrow keys) to size them; on computers, drag the panel's left edge to make it wider. Both are remembered.
+
+- 🌧 **SBSN Companion: hot dog shower.** The 🎛 Mod tab has a 🌧 Hot dog shower button and a 💰 Hot dog pot button at the top of every page (the Dingers page can also pay the pot out). Viewers get a 🌧 Hot dog shower button on the Bet tab (sends `!shower`, 25 Dingers). Needs private kit 1.69.5.461 on the stream machine.
+
+- ⭐ **SBSN Companion: ProLeague tab.** While SBSN is on the air, the ⭐ Pro tab lists the ProLeague games (live first, then just finished) with a one-tap Request button. Needs private kit 1.69.5.460; the Mod tab's Pro section uses the same list.
+
+- 📌 **Featured listings in the menu, with logos** (needs the bot paste): on /featured/admin/, tick "Show in the site menu" and a featured tournament or league appears in the Tournaments or User Leagues drop-down (up to 5 each) with its logo. Logos come from an upload (submit, edit or admin page), a logo link, or the bot finds one (the Discord server's icon from the invite, or the website's picture); otherwise the listing shows its initials.
+
+- 🏠 **Club Kit is now Club Home** in the site's top menu.
+
+- ⚡ **SBSN Companion: Quick Bet.** With a line open, one tap on a pick bets your amount right away (with Undo); 🔥 Popular right now shows the picks with the most Dingers; the custom bet box gets a slider and +10 / +50 / +100 / +1,000 buttons for big amounts. Quick Bet can be turned off to pick first and fine-tune.
+
+- 🎛 **SBSN Companion: Mod tab rebuilt, tidier panel.** The Mod tab is now built into the companion in its own style (Show, Games, Tourneys, Scramble, Pro, Dingers, Switches; risky keys need a second tap), and the old phone remote (/remote/, /sbsnremote/) now opens it. The tabs wrap onto a second row instead of running off the edge, the viewer count sits above your name, and the Tournaments tab is now 🏆 Tourneys so it fits.
+
+- 🎛 **SBSN Companion: Mod tab, Chat + Bets button, Tournaments first by sign-ups.** Signed in as the SBSN channel or one of its mods, a 🎛 Mod tab carries the phone remote's controls (the standalone remote at /remote/ still works). Chat + Bets (chat under the bets) is now on by default; the labeled gold **⇅ Chat + Bets** button turns it off, and each viewer's choice is remembered. The SBTC tab is now **🏆 Tournaments** and lists tournaments with open sign-ups first.
+
+- 🎟️ **SBSN Companion: request a game.** Type a game number or paste a SmallBall link and tap Request (sends `!game N`). While SBSN is on the air it also lists the games you can ask for and what's up next, with your club's games first once you type your club name. The list needs private kit 1.69.5.457.
+
+- 📋 **SBSN Companion bet feed:** under the open lines, 🙋 My bets and 👥 Everyone show who bet what, each marked 🤝 With you or ⚔️ Against you, and your own pick is checked on the line card. Needs private kit 1.69.5.456 (sends the bets with the live feed).
+
+- ⇅ **SBSN Companion split panel:** one tap keeps a small live chat box under the Bet, Game, Hill and SBTC tabs, on phone and computer.
+
+- 💜 **SBSN Companion viewer count and follow reminder:** signed-in viewers see how many people are watching in the top bar, and a small Follow reminder if they don't follow SBSN yet (✕ hides it for a week). Viewers signed in before this need to sign in again for the follow check.
+
+- 📺 **SBSN Companion: live game view.** A score strip under the tabs, a 📺 Game tab (big score bar, line score, box score, Dinger leaders) and the open Dinger lines as tap-to-bet cards on the Bet tab, all live from the broadcast. Needs the new SBSN live relay (`sbsn-live/worker.js`, a small Cloudflare Worker with a Durable Object, pasted by Slip) and private kit 1.69.5.455 with 📱 Live companion feed switched on; without them the companion works as before.
+
+- 📱 **SBSN Companion on phones:** upright, the stream stays pinned on top and the companion scrolls underneath it; sideways, the stream fills the screen and a gold 🎰 Bet button slides the companion in from the side.
+
+- 🧭 **Drop-down menus everywhere:** every item in the site's top menu now opens a short list. Hill is now **User Leagues** (Hold the Hill, the Farm Hill, and other leagues) and SBTC is now **Tournaments** (SBTC tournaments, Prize Vault, Tournament Kit, and tournaments outside SBTC). One list for the whole site lives in `docs/assets/menus.js`.
+
+- 🌐 **Featured tournaments and leagues** (needs the bot paste): anyone can send in a tournament or league run outside SBTC/the Hill at smallball.club/featured/submit/. Slip approves it on /featured/admin/ with an expiration date, picks whether the owner's edits go live or wait for his OK, how many player reports hide it automatically, and whether the owner can renew it. The owner gets an edit key to change, renew or take it down (/featured/edit/). Live ones show at smallball.club/featured/.
+
+- 🟣 **SBSN Companion: sign-in up front.** Not signed in, viewers see a purple Sign in with Twitch button in the top bar and a purple band on the Bet and Chat tabs; the green button reads "Copy bet" until they sign in.
+
+- 🟣 **SBSN Companion: Sign in with Twitch is on.** Signed-in viewers' bet taps and chat lines post in SBSN chat as them.
+
+- ⛰️🏆 **SBSN Companion: Hill and SBTC tabs.** The Hill tab shows the Ace, charges on deck, the ladder and the Farm; the SBTC tab shows live and sign-up tournaments with games on now, up next, Sign up and the bracket. Results stay hidden behind "Show results" so the stream isn't spoiled.
+
+- 📺 **SBSN menu:** clicking SBSN in the site menu now opens a list: About SBSN, 🎰 Live Companion, Watch on Twitch, How to bet Dingers, Watching guide and Write for the booth (every page, home page and guides included).
+
+- 🔗 **Short links:** smallball.club/sbsnlive/ is the SBSN Companion (the earlier /sbsn/ forwards there) and smallball.club/sbsnremote/ forwards to the SBSN Phone Remote.
+
+- 🎰 **SBSN Companion** (website only, `docs/sbsnlive/`, smallball.club/sbsnlive/, with a how-to guide at `docs/sbsnlive/guide/`): the viewer's side of the SBSN stream. Watch the stream, read and send chat, and bet Dingers in three taps: the pick's number, an amount (Small, Medium and Large presets each viewer sets, ½, or − / +), then the green button, which sends `!bet <pick> <amount>` to chat. Also 💰 My Dingers, 📋 Open bets, ↩ Take my bet back, 🌭 Hawt dog and ⛰️ Hill link. A first-run walkthrough explains it. On a computer, 📌 pops it out to float over twitch.tv (Chrome/Edge; a small window in Firefox). Twitch sign-in posts as the viewer once the Client ID is set; until then a tap copies the command. Play money only.
+
+## December 6, 2026 (early evening) · Club Kit 1.124.1
+
+- 🕐 **Pick your time zone.** In the Club Kit: ⚙ → Options → 🕐 Times. Eastern stays the default, with your own time beside it; pick **Automatic** to see everything in your device's own clock, or choose Central, Mountain, Pacific, Alaska, Hawaii, the UK and more.
+- 🌐 **On the website too:** the home page, Tournaments, the Live Hold the Hill Leaderboard, the 🏈 Playoff page and the SBSN Live countdown have a **🕐 Times shown in** picker at the bottom. It's saved on your device (the SBSN Companion follows it too).
+
+## December 6, 2026 (late afternoon) · Club Kit 1.124.0
+
+- 🕐 **Eastern time first.** Every shared time now reads in Eastern: tournament sign-ups, starts and play-by deadlines, Hill rest and Bell times, the SBSN start chip, box score unlock times and when the season changes. If you aren't on Eastern, your own time shows in brackets, like **Sun 8:00 PM ET (6:00 PM MST)**. Your own training sessions, saved plans and chat stay in your own clock.
+- 🌐 **Website too:** the home page, Tournaments, the Live Hold the Hill Leaderboard and Hall, the SBSN Companion, the SBSN Live countdown and the 🏈 Playoff page show Eastern first the same way. The forum post helper writes times in ET.
+
+## December 6, 2026 (evening) · Club Kit 1.123.8
+
+- 🐞 **Fixed: the 🔭 Scout report showed every club as 9★.** It now shows the same ★ rating as the club's row in the ProLeague fixtures, and the confusing "47 stars" line is gone.
+
+- 🎛️ **SBSN Phone Remote** (website only, `docs/remote/`, not linked from the menus): run the On Air show from a phone while another computer streams. Each key is a booth chat command (Show, Games, 🏆 Tournaments, ⛳ Scramble, ⭐ ProLeague, 🎰 Dingers). After a one-time Twitch sign-in a tap posts it to the channel's chat; otherwise it copies it. Desk controls too (📻 Radio restart, ⛳ Scramble intro, ⚙ On Air switches, skins, off air), with private kit 1.69.5.452. 💬 Chat tab: the live Twitch chat and a box to type your own message. 👀 Watch tab: the stream as viewers see it, a bet pad and the chat.
+- ⛳ **Sunday Scramble is pure single elimination** (SmallBallTournament.gs 3.15, from tonight's Scramble #2): win and you move on, lose and you're out. No consolation bracket. Stroke play (team and each club) is every team's first match.
+
+## December 6, 2026 (Sunday morning) · Club Kit 1.123.7 · SmallBallTournament.gs 3.14
+
+- ⛳ **New Sunday Scramble scoring** (SmallBallTournament.gs 3.11–3.14, starting with tonight's Scramble #2): every hole is a golf score from its runs. 0 runs = bogey (+1), 1–2 = par, 3–5 = birdie, 6–9 = eagle, 10+ = albatross, and the lower score wins the hole. Same rules in every matchup. Stroke play drops the 3-run cap and keeps its handicaps; match play has no strokes.
+- ⛳ **Club Kit:** the 1.123.3 scorecard note now matches tonight's scoring (no water ball).
+
+## December 6, 2026 (later afternoon) · Club Kit 1.123.6
+
+- 📐 **ProLeague fixtures table, made to fit.** The columns are fixed now, so the header lines up with every row and nothing runs under the On the air column. Every row is the same height, long club names end in … (hover for the full name), each club has one logo spot and one gold ★ badge, and Play, Watch, Box and Report are always in view. Opening a 🔭 Scout report no longer shifts the columns.
+
+## December 6, 2026 (Sunday afternoon) · Club Kit 1.123.5
+
+- ⏸ **Fixed: men standing still when you open the trainer.** The One trainer per club guard let a trainer tab sitting in the background (frozen by the browser, so not really training) keep its claim on the club for hours, and every new trainer you opened for that club stayed paused. A hidden tab now gives the club up unless 🌙 Train in Background is on; when you go back to that old tab, it pauses with **Train here instead**.
+
+## December 6, 2026 (afternoon) · Club Kit 1.123.4
+
+- 🔭 **ProLeague fixtures table, rebuilt to be easy to read.** Each fixture is one tidy row: the opponent (vs or @, logo, name and a gold ★ badge like the rest of the kit), their current streak (W4, L3), their BigLeague record, their ProLeague record and place, and your result. Watch, Box score and Report are small links, Play stays SmallBall's red button, and 🔭 Scout sits next to the opponent's name. The last-10 pills are gone, and the table fits beside the On the air column.
+
+- 💛 **Support in every menu + a banner on the home page** (website, live now): pages with their own menu (home, guides, forums, Clan HQ) now show **Support** too, and the home page has a Support banner just under the menu.
+
+- 💛 **Support page, back in the menu** (website, live now): a plainer Support page. Some of this costs time and money, so a PayPal donation or a ticket gifted to the Prize Vault is greatly appreciated; or just join a tournament and play. **Support** is back in the top menu on every page.
+
+## December 6, 2026 (Sunday) · Club Kit 1.123.3
+
+- ⛳ **Scramble scorecards get ready for the new scoring:** the 18-hole cards on the Club Kit's tournament pages show each hole's golf score: ◯ birdie, ◎ eagle, ● albatross, – par and □ bogey (a blank hole).
+
+## December 6, 2026 (late night) · Club Kit 1.123.2
+
+- 🏭 **Loss Factory in the 📜 Training log, redone:** the Club row lines up under its columns again (it had been squashed into little boxes under the names), each cell is shaded by how big the change is (red = lost, green = gained), every man gets a total bar, and score tiles sit on top (skill lost, lost per day, biggest leak, men leaking). Gains and Both get matching titles: Gains Factory, Gains & Loss Factory.
+
+## December 6, 2026 (late night) · Club Kit 1.123.1
+
+- 🔭 **PL Scout is now right where you press Play.** On the Games page, SmallBall's ProLeague fixtures list shows each opponent's ★ stars, ProLeague record and rank, and last-10 form under their name. A 🔭 **Scout** button next to Play opens the full report (ballpark, this season, last season, you vs them, stat trends, last 10 games, lineup and pitcher) right under that fixture. Your next fixture's Play button is ringed in gold.
+
+## December 6, 2026 (night) · Club Kit 1.123.0
+
+- 📈📉 **Gains Factory and Loss Factory, cleaned up** (Deluxe Trainer → 📈 Gains / 📉 Losses): a title bar with the range buttons beside it, colored score tiles, labeled columns (Gained, TP spent, Per 100, and "vs expected" as a green or red chip), and on a computer the man-by-man list on the left with the analyst notes and By skill on the right. The Loss Factory's By skill list also shows each skill's share of everything lost.
+- 🐞 **Fixes:** the 24 h / 3 days / 7 days numbers now run right up to the trainer as it is now (skill gained in the last few hours was missing while its TP was counted, so "per 100 TP" read too low); the leak per day no longer guesses a whole week from a few minutes of "This session"; no more "−0" when nothing was lost; and the boards no longer redraw every time a man walks to a station.
+
+## December 6, 2026 (later) · Club Kit 1.122.1
+
+- 🛡️ **Clan tags on team pages** are just the clean tag letters now, without the ✓. (On a computer, hover the tag to see if the member is Club Kit Verified.)
+
+## December 6, 2026 · Club Kit 1.122.0
+
+- 📺 **SBSN live alert, right when the show starts:** when the SmallBall Sports Network goes live on Twitch, Slip presses one button and your Club Kit shows the red 🔴 SBSN LIVE link in SmallBall's top menu plus one pop-up with a link to the channel, within about two minutes. Once per show; it goes away by itself. Switch it off in ⚙ → 📻 Extras → 📺 SBSN live. (Works once the bot update is in.)
+
+## December 5, 2026 (later) · Club Kit 1.121.4
+
+- 🪪 **My Clan** in SmallBall's top menu always shows your clan's tag letters in the clan's colors, even when the clan has an emblem picture.
+
+- 🌟 **Hold the Hill 3.76 · Farm promotion:** a Farm club that grows to 7★ is promoted to the bottom of Hold the Hill the next time it holds the Farm mound, and Farm #1 moves up to Farm Dog. Owners can have a second (or third) club on Hold the Hill this way if that club joined the Farm at 4★ or under. Owners with more than one Hill club say which club is charging (the "Charging with" club ID), just like on the Farm.
+
+
+
+
+
+## December 5, 2026 (116) · Club Kit 1.121.3
+- 📋 **Training plan look, fixed:** the club-page plan builder shows with its proper look on phone and computer.## December 5, 2026 (115) · Club Kit 1.121.2
+- 📱 **Training plan on phones, fixed:** the slimmer plan builder now shows on every phone-sized screen.## December 5, 2026 (114) · Club Kit 1.121.1
+- 📱 **Training plan on phones:** just the plan builder now, with a big ⚾ Take today's plan to the field button.## December 1, 2026 (114) · Club Kit 1.121.0
+- 📋 **Training plan, rebuilt:** build day plans and your week on the club page, use a 📅 week preset, and take today's plan to the field. The Deluxe Trainer loads it for you. (Club Kit 1.121.0)
+
+## December 5, 2026 (late night) · Club Kit 1.120.2
+
+- 🪪 In a clan? SmallBall's top menu says **My Clan** with your clan's emblem (it was 🛡️ Clan HQ) and opens your clan account in one click. Not in one yet: it still says 🛡️ Clan HQ. (Club Kit 1.120.2)
+- 🛡️ Clan HQ now wears the same look as the rest of the website (home page and guides), with its own bar: Clan HQ · My Clan · Start or claim · Feedback · Leaders.
+
+## December 5, 2026 (late) · Club Kit 1.120.1
+
+- 🛡️ Clan HQ grows up: a 🪪 **My Clan** page (your clan, rank, which clubs show, clanmates, leave), opened from the Club Kit (⚙ → 🛡️ Clan → 🪪 My Clan). Members who join with the kit are **✓ Club Kit Verified** on rosters and team-page tags. The Clan HQ home page gets Join / Start / Reclaim / My Clan paths, live counts, a recruiting filter and search, and answers to common questions. A new 💬 **feedback page** goes straight to Slip. (Club Kit 1.120.1; the bot needs a paste.)
+
+## December 5, 2026 (night) · Club Kit 1.120.0
+- 🎺 **SmallBall SFX pack** (Lithodora): ⚙ → 🔊 SmallBall Audio → tick SmallBall SFX pack and reload the game. A wooden bat, a leather mitt, a ballpark organ, and a real recorded crowd in place of the game's whoosh (murmur, cheers sized to the play, a star batter's roar, groans, boos, rhythm claps, the beer man, and a long fly's "ooh" that turns into a cheer or a groan). Recordings from freesound.org (CC0 and CC BY 4.0, credits in the kit's sfx/CREDITS.md). Off by default; computer editions. (Club Kit 1.120.0)
 
 ## December 5, 2026 (evening) · Club Kit 1.119.1
 
@@ -24,6 +246,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - Nothing yet.
 - 🚪 **New home page** (website, live now): the site is now the **SmallBall Club Kit**, with one front door. A live scoreboard shows the Ace, this week's tournaments, clans and SBSN; step-by-step **guides** live at `/guides/`; and "Everything in the ballpark" lists every page. The Live Hold the Hill Leaderboard, Tournament Central, the Prize Vault and the broadcast pages carry the same top menu. Old `/preview/` links forward to the new pages. (No kit change.)
 - 🎰 **Home page, smoothed out** (website, live now): "Come for the Club Kit. Stay for the rest." The kit leads, the scoreboard and the sections after it are smaller and calmer, and Watch SBSN and its guide now explain **the Dinger Line** (bet Dingers in Twitch chat before the first pitch).
+- 🏪 **Getting the kit** (website, live now): the home page leads with **Add to Chrome**; the install guide covers Chrome, Brave, Vivaldi, Chromebooks, Edge (allow other stores), Opera, Firefox (manual until Firefox Add-ons) and Safari; a new **Move to the store version** guide (`/guides/store.html`) walks download-edition players over, with a backup route for kits older than 1.119.0.
+- 🏠 **SmallBall.Club** (website, live now): the site's name is now SmallBall.Club everywhere (top bar, menus, footers, page titles). One menu on every page: Club Kit · Hill · SBTC · Clan HQ · SBSN · Forums · Guides. Headlines in a heavy italic broadcast style. New **Forums** page (`/forums/`) with the latest topics, every category and New topic buttons; the live list needs the updated `site-proxy/worker.js` pasted into Cloudflare.
+- 🎰 **SmallBet on the site** (website, live now): the Dinger Line box on the home page and the SBSN guide now cover mystery-game bets and Hawt dogs, and the guide meets the Dinger Desk (Penny Ante, Big Dog Dugan) and SmallBet, the make-believe sportsbook that presents it. Headlines are back in the slab type; the broadcast italic is used only for **SBSN**.
+- 🧭 **One header everywhere** (website, live now): every page now has the same SmallBall.Club header and menu (the older pages, Lore, Support, skins, the Hill and SBTC pages, and the bracket pages). **SBTC: Tournament Central** and the **Prize Vault** are in the site look, and the bracket pages (`/t/`) are restyled through a new shared sheet, `assets/bracket.css` (the Scramble keeps its golf-course look). New tournament pages pick this up once the tournament script change is merged.
+- ⚾ **SmallBall in the menu** (website, live now): the last item in the menu on every page goes straight to play.smallball.com, written in SmallBall's classic red-then-blue. The footer links it too.
 - 🌐 **smallball.club** (not live yet): `site-proxy/worker.js`, a small Cloudflare Worker that will show the site at our own address while the old github.io address keeps working. Slip pastes it into Cloudflare once the domain is bought (steps in `site-proxy/README.md`).
 
 

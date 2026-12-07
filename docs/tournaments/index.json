@@ -1,6 +1,24 @@
 {
- "updated": 1796452655464,
+ "updated": 1796618891439,
  "list": [
+  {
+   "slug": "sbtc-weekly-slow-pitch-tournament-2",
+   "name": "SBTC Weekly Slow Pitch Tournament",
+   "url": "https://slipnsliders.github.io/smallball-tools/t/sbtc-weekly-slow-pitch-tournament-2/",
+   "form": "https://docs.google.com/forms/d/e/1FAIpQLSevvvmVUZXHYUGFYuzgxBVPy7JFgXey23LT4TynoU7n2HfrHw/viewform",
+   "prizes": "SmallBall Tickets and pictures of dogs",
+   "fmt": "double",
+   "kinds": "BigLeague",
+   "stars": "7–10★ clubs",
+   "wave": 60,
+   "signupClose": 1796787900000,
+   "start": 1796788200000,
+   "clubs": 7,
+   "status": "signups",
+   "finished": 0,
+   "champ": null,
+   "runner": null
+  },
   {
    "slug": "sunday-sandlot-scramble-2",
    "name": "Sunday Sandlot Scramble #2",
@@ -13,11 +31,19 @@
    "wave": 60,
    "signupClose": 1796604900000,
    "start": 1796605200000,
-   "clubs": 5,
-   "status": "signups",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "clubs": 12,
+   "status": "done",
+   "finished": 1796615744765,
+   "champ": {
+    "n": "Team rgbartley & mick",
+    "o": "",
+    "id": 1000000002
+   },
+   "runner": {
+    "n": "Team Slip & adub",
+    "o": "",
+    "id": 1000000005
+   }
   },
   {
    "slug": "season-485-opening-day-live-twitch-tourn",
@@ -76,10 +102,18 @@
    "signupClose": 1796163000000,
    "start": 1796163300000,
    "clubs": 8,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796614476574,
+   "champ": {
+    "n": "X-Men",
+    "o": "N*S",
+    "id": 55244
+   },
+   "runner": {
+    "n": "iMMORTAL HOSTiLiANS_BC_ -TkO-",
+    "o": "Jwizz",
+    "id": 189660
+   }
   },
   {
    "slug": "sbtc-slow-pitch-minor-league",

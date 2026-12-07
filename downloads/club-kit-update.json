@@ -1,5 +1,5 @@
 {
-"version": "1.119.1",
+"version": "1.130.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -8,8 +8,8 @@
 },
 {
 "p": "README.txt",
-"h": "ff507f2ba2cf9b362db669ceb735760f596d08fc144ecfcebe41d13799892ff2",
-"s": 38388
+"h": "33348f4573febd2cc61e7218dea83e225e35f59b5220ff263f221f025bfefc65",
+"s": 39545
 },
 {
 "p": "alert-icon.png",
@@ -23,8 +23,8 @@
 },
 {
 "p": "audio.js",
-"h": "1392d8db7d9bd1fa2ece4bb4009065760e26bdf123ae3cc1970b78ae8206c6e2",
-"s": 12119
+"h": "fbd7e69a6111395fd50215b707c9b74f9c713d39ad3f3c193df8184f9983b2c5",
+"s": 15256
 },
 {
 "p": "bigplayers.js",
@@ -52,6 +52,11 @@
 "s": 22142
 },
 {
+"p": "game-sfx.js",
+"h": "ff59e01e13e3e4a05279e90163f694d5a7fd19dbf9b3febffb1beb3ee8fd942e",
+"s": 28639
+},
+{
 "p": "icons/icon-128.png",
 "h": "d6d0a4ac4c088879e16ebf0745bd2ca1156e46ae10f0b47be4c2713294feaf46",
 "s": 5288
@@ -73,8 +78,8 @@
 },
 {
 "p": "kit.js",
-"h": "d67b86786fb832eef0e8406e2f89157029776168990f22922e8da9b181c6ada2",
-"s": 1529009
+"h": "111ea8b5a0f81e047c40172db582cfdc74405d39b795f75241bca84de99aaaaa",
+"s": 1618915
 },
 {
 "p": "kokoro/README.md",
@@ -143,8 +148,8 @@
 },
 {
 "p": "manifest.json",
-"h": "e04fb9e70f1cfa81e2dabaf0d1d56d8b56c92be6ba84047ff739ebb272d1d125",
-"s": 3070
+"h": "c6620d5d2fffc8b5089e23726ef3272280660312c1307a6740c6f2b56ad1d243",
+"s": 3276
 },
 {
 "p": "po3-content.js",
@@ -252,14 +257,109 @@
 "s": 6799
 },
 {
+"p": "sfx/CREDITS.md",
+"h": "f9e04ac0c4dd2176d97ab9c088194bd65ef300ff7ead7018f0f415a61ecb5e14",
+"s": 2696
+},
+{
+"p": "sfx/README.md",
+"h": "2a150dc761379dbe819168011f13e3078e3ae19a04ee52874276cbdcac29a68f",
+"s": 3326
+},
+{
+"p": "sfx/boos.mp3",
+"h": "3e5173da6ba0e6cc3a049799303a98cf83e1e7487f1d7fd0717bb901b54b6030",
+"s": 204288
+},
+{
+"p": "sfx/cheers.mp3",
+"h": "925643879ac5ce981626ad238297678e3303a1c44e41c486314f78c0a8ff9383",
+"s": 109824
+},
+{
+"p": "sfx/clap_rythm.mp3",
+"h": "5716b7467aa71e944321419f05632e1b503602e0f829af669fc4021301e68e67",
+"s": 161959
+},
+{
+"p": "sfx/cold-beer-programs-here.mp3",
+"h": "5823d9cde772041779667ce390fee96515ee587b0f964f486cc178e9cf00738d",
+"s": 491520
+},
+{
+"p": "sfx/favorite.mp3",
+"h": "8864ca44043dcfb57a6ed729b63db3a848062c740fda521a93d170526eeed8a2",
+"s": 117504
+},
+{
+"p": "sfx/groan.mp3",
+"h": "dbf60cb584d715956c9c46309577b41caa63fd8c0539c072843b31bd3216896f",
+"s": 51456
+},
+{
+"p": "sfx/groan_small.mp3",
+"h": "9ccf40b451c739f104404ce1569b140c320b4c0e42c65f388f91c8c37796bfc6",
+"s": 33017
+},
+{
+"p": "sfx/huge_cheer.mp3",
+"h": "08fd7fb79e0d046c9fc2d14ed4fae8837ffa6bc74d4dcb510f5e5d1fb26be4e9",
+"s": 224861
+},
+{
+"p": "sfx/mild_encouraging_cheers.mp3",
+"h": "c4996de81fdd57bfbd3ae8c76d32ca8c8f641aca56c3f5081229789a94ad2cd8",
+"s": 323328
+},
+{
+"p": "sfx/mild_encouraging_cheers_claps.mp3",
+"h": "dbfb234fca693bf5f8e5a280d400c011eed2b14352ba2b4be4b6c18d094e6e6e",
+"s": 239616
+},
+{
+"p": "sfx/milder_encouraging_cheers.mp3",
+"h": "461c9ce508e93f0afa7fe8cbaed621885710265c4015b8d031404cd5c9b0f4df",
+"s": 212736
+},
+{
+"p": "sfx/murmur.mp3",
+"h": "a14e919ee3175bb666cd9d9f99b63ebc616616cce6cbb6778cd8ccfdfaca9bc2",
+"s": 209664
+},
+{
+"p": "sfx/murmur2.mp3",
+"h": "8a1984f8e4794463138ea9e03905ce7c1f6785089eeae7165066bc351cb1ad3a",
+"s": 242304
+},
+{
+"p": "sfx/murmur3.mp3",
+"h": "1a06ceabb4ab54cc227fd21854dc16361d27ff1252a1b1b217198a34436536ec",
+"s": 153600
+},
+{
+"p": "sfx/murmur4.mp3",
+"h": "d54d3ee2f46b50a17e40dad5ee67d3391d7132c40185942be73e549932f1492d",
+"s": 129024
+},
+{
+"p": "sfx/ooh_to_cheer.mp3",
+"h": "29a19d8fd8d01741da52a71dca68ac1b04b2c4230c88b9fb77f9d548ca600492",
+"s": 238464
+},
+{
+"p": "sfx/ooh_to_groan.mp3",
+"h": "99794d5ab32970fcf40bea3c7c456eff9c3e4a08405684a27318363b9b7e11fa",
+"s": 95616
+},
+{
 "p": "skins.js",
 "h": "f18c4fd71b5bea6ec2f88c0b41659772d1651b9af71f655468a3881cd05eafb6",
 "s": 2605
 },
 {
 "p": "trainer-bridge.js",
-"h": "5e501990868fd8c2ca69e67969fa77efe0ef0c50bd6fa0d0422dd30d1630e444",
-"s": 131655
+"h": "927ab627cb8563072459ca826fe8d418acf144cfad47bdd5e76871a055b339bd",
+"s": 132150
 },
 {
 "p": "updater.js",

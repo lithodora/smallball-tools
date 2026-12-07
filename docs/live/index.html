@@ -55,7 +55,7 @@
   <div class="when" id="nolink" hidden>The link is in the SBTC Discord.</div>
 </main>
 <footer>
-  <a href="../hill/">⛰️ Hold the Hill</a><a href="../tournaments/">🏆 Tournaments</a><a href="../club-kit/">🧩 Club Kit</a><a href="../vault/">🏦 Prize Vault</a><a href="../">🛠️ SmallBall ToolKits</a>
+  <a href="../hill/">⛰️ Hold the Hill</a><a href="../tournaments/">🏆 Tournaments</a><a href="../club-kit/">🧩 Club Kit</a><a href="../vault/">🏦 Prize Vault</a><a href="../">SmallBall.Club</a>
 </footer>
 <script>
 (async () => {
@@ -67,10 +67,14 @@
   const tw = /^https:\/\/(www\.)?twitch\.tv\/[A-Za-z0-9_]+\/?$/.test(L.twitch || "") ? L.twitch : "";
   if (tw) { $("watch").href = tw; $("watch").hidden = false; } else $("nolink").hidden = false;
   if (!at) { $("clock").style.display = "none"; $("k").textContent = "SBSN"; return; }
-  const local = new Date(at).toLocaleString([], { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" });
-  const mt = new Date(at).toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" });
+  // 🕐 Eastern first (Slip, Dec 6), with the viewer's own time beside it when they aren't on Eastern.
+  const et = new Date(at).toLocaleString([], { weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/New_York" }) + " ET";
+  const mine = new Date(at).toLocaleString([], { hour: "numeric", minute: "2-digit", timeZoneName: "short" }), sameTz = new Date(at).toLocaleString([], { hour: "numeric", minute: "2-digit" }) === new Date(at).toLocaleString([], { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
   // "tentative": true in live.json puts a question mark on the time: the show might start early.
-  $("when").textContent = L.tentative ? local + "?  ·  " + mt + " Mountain?  ·  We might go live early!" : local + "  ·  " + mt + " Mountain";
+  const yours = sameTz ? "" : "  ·  " + mine + " your time";
+  let pick = ""; try { pick = localStorage.getItem("sbx-tz") || ""; } catch (_) {}
+  if (pick) { try { const t = new Date(at).toLocaleString([], Object.assign({ weekday: "long", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }, pick === "auto" ? {} : { timeZone: pick })); $("when").textContent = L.tentative ? t + "?  ·  We might go live early!" : t; } catch (_) { pick = ""; } }
+  if (!pick) $("when").textContent = L.tentative ? et + "?" + yours + "  ·  We might go live early!" : et + yours;
   const tick = () => {
     const ms = at - Date.now();
     if (ms <= 0) { document.body.classList.toggle("on", ms > -4 * 3600000); $("k").textContent = ms > -4 * 3600000 ? "Live on SBSN" : "That broadcast has ended"; if (ms <= -4 * 3600000) { $("clock").style.display = "none"; } return; }
@@ -80,5 +84,5 @@
   tick(); setInterval(tick, 1000);
 })();
 </script>
-</body>
+<script src="../assets/tz.js?v=1"></script></body>
 </html>

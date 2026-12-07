@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manage your listing · SmallBall.Club</title>
+<meta name="description" content="Change, renew or take down your featured tournament or league.">
+<meta property="og:title" content="Manage your listing · SmallBall.Club"><meta property="og:description" content="Change, renew or take down your featured tournament or league.">
+<meta name="robots" content="noindex"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206f">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
+<main class="wrap">
+<section class="hq"><h1>Manage <span>your listing</span></h1>
+<p>Sign in with the listing number and edit key you got when you sent it in.</p></section>
+<form class="form" id="login" novalidate><div class="two">
+<label>Listing number <input name="id" maxlength="20" autocomplete="off"></label>
+<label>Edit key <input name="key" type="password" maxlength="40" autocomplete="off"></label></div>
+<div id="lout"></div><div><button class="btn go" type="submit">Sign in</button></div></form>
+<div id="me" hidden>
+<div id="status"></div>
+<form class="form" id="f" novalidate>
+<div class="two">
+<label>Name <small>What it's called.</small><input name="name" maxlength="60" required></label>
+<label>Run by <small>You, your group or your clan.</small><input name="org" maxlength="40"></label>
+<label>Link <small>Where people sign up or learn more (https://…).</small><input name="link" type="url" maxlength="300" placeholder="https://"></label>
+<label>Discord invite <small>Optional.</small><input name="discord" type="url" maxlength="300" placeholder="https://discord.gg/…"></label>
+<label>When <small>e.g. "Saturdays 8 PM ET" or "Season runs 6 weeks".</small><input name="when" maxlength="80"></label>
+<label>Star range <small>e.g. "6★ and under" or "Any club".</small><input name="stars" maxlength="30"></label>
+<label>Starts <small>Optional.</small><input name="starts" type="date"></label>
+<label>Ends <small>Optional. Helps Slip pick when it comes down.</small><input name="ends" type="date"></label>
+</div>
+<label>Entry and prizes <small>e.g. "Free · winner gets 3 tickets".</small><input name="entry" maxlength="80"></label>
+<label>About it <small>Format, rules, who it's for. Up to 600 characters.</small><textarea name="about" maxlength="600"></textarea></label>
+<fieldset><legend>Logo <small style="font-weight:400;color:var(--dim)">Optional. Upload a picture or paste a link to one. Leave both empty and we'll try your Discord server's icon or your site's logo.</small></legend>
+<div class="picrow"><div id="picprev"></div><label>Upload a picture <input type="file" id="picfile" accept="image/*"></label><button type="button" class="btn sm line" id="picrm" hidden>Remove picture</button></div>
+<label>Or a link to it <input name="logo" type="url" maxlength="300" placeholder="https://…/logo.png"></label>
+<div id="picout"></div></fieldset>
+<label>Your Discord username <small>Not shown on the site.</small><input name="contact" maxlength="40"></label>
+<div id="out"></div>
+<div class="cta"><button class="btn go" type="submit">Save changes</button><button class="btn line" type="button" id="renew">🔁 Renew</button><button class="btn red" type="button" id="remove">Take it down</button></div>
+</form></div>
+</main>
+<footer><div class="wrap"><div class="cols"><a href="../../featured/?k=tournament">Other tournaments</a><a href="../../featured/?k=league">Other leagues</a><a href="../../featured/submit/">Submit a listing</a><a href="../../featured/edit/">Manage your listing</a><a href="../../tournaments/">SBTC tournaments</a><a href="../../hill/">Hold the Hill</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="../../privacy/">Privacy</a></div>
+Listings are written by the people who run them; Slip checks each one before it goes up. Fan-made and unofficial; not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../featured/featured.js?v=20261206f"></script>
+<script>
+let PIC;
+function picPreview(cur) {
+  const f = document.querySelector('form#f'), link = /^https:\/\//i.test(f.logo.value.trim()) ? f.logo.value.trim() : '';
+  const up = cur && cur.indexOf('/featured/') > 0 ? cur : '';
+  $('#picprev').replaceChildren(logoBox({ name: f.name.value || '?' }, PIC || (PIC === null ? link : (up || link || cur || ''))));
+  $('#picrm').hidden = !(PIC || (PIC !== null && up));
+}
+$('#picfile').addEventListener('change', (e) => { const file = e.target.files[0]; if (!file) return; msg($('#picout'), ''); makePic(file, (d) => { PIC = d; picPreview(); }, (t) => msg($('#picout'), t)); });
+$('#picrm').addEventListener('click', () => { PIC = null; $('#picfile').value = ''; picPreview(); });
+document.querySelector('form#f').logo.addEventListener('input', () => picPreview(window.CURPIC));
+document.querySelector('form#f').name.addEventListener('input', () => picPreview(window.CURPIC));
+const L = $('#login'), F = $('#f'), q = new URLSearchParams(location.search);
+let ID = '', KEY = '';
+if (q.get('id')) { L.id.value = q.get('id'); try { L.key.value = localStorage.getItem('sbfeat:' + q.get('id')) || ''; } catch (x) { } }
+const STATES = { pending: 'Waiting for Slip', live: 'Live', hidden: 'Hidden', rejected: 'Not approved', removed: 'Taken down' };
+function show(l) {
+  L.hidden = true; $('#me').hidden = false;
+  const exp = l.exp && l.exp < Date.now(), st = exp && l.state === 'live' ? 'expired' : l.state;
+  const lines = [];
+  if (l.state === 'pending') lines.push('Slip hasn\'t looked at it yet. Changes you save now go straight in.');
+  if (l.state === 'live') lines.push((exp ? 'It ran out on ' : 'Listed until ') + day(l.exp) + '. ' + (l.opts.edits === 'review' ? 'Changes you save wait for Slip\'s OK.' : 'Changes you save show up right away.'));
+  if (l.state === 'live') lines.push(l.opts.renew ? 'In the last week before it runs out, Renew keeps it up for ' + l.opts.renew + ' more days.' : 'Slip set this one so it can\'t be renewed. Ask him in Discord if it needs longer.');
+  if (l.state === 'hidden') lines.push(l.hid === 'reports' ? 'Players reported it, so it\'s hidden until Slip takes a look.' : 'Slip has hidden it for now. Ask him in Discord.');
+  if (l.change) lines.push('You have changes waiting for Slip\'s OK.');
+  $('#status').replaceChildren(el('div', { class: 'box' }, [el('p', {}, [el('span', { class: 'state ' + st, text: exp && l.state === 'live' ? 'Ran out' : STATES[l.state] || l.state }), ' ', el('b', { text: l.name })]), ...lines.map((t) => el('p', { text: t })),
+    l.state === 'live' && !exp ? el('p', {}, [el('a', { href: FSITE + '?k=' + l.kind + '#l-' + l.id, text: 'See it on the site' })]) : '']));
+  const src = l.change || l;
+  FIELDS.forEach((n) => { F[n].value = src[n] || ''; }); F.contact.value = l.contact || '';
+  PIC = undefined; $('#picfile').value = ''; window.CURPIC = l.pic || ''; picPreview(window.CURPIC);
+  $('#renew').hidden = l.state !== 'live' || !l.opts.renew || (l.exp && l.exp - Date.now() > 7 * 86400000);
+  F.querySelectorAll('input,textarea,button').forEach((x) => { x.disabled = l.state === 'removed' || l.state === 'rejected'; });
+}
+async function call(path, extra) { return (await postJ(path, Object.assign({ id: ID, key: KEY }, extra || {}))).listing; }
+L.addEventListener('submit', async (e) => {
+  e.preventDefault(); ID = L.id.value.trim(); KEY = L.key.value.trim();
+  try { show(await call('mine')); try { localStorage.setItem('sbfeat:' + ID, KEY); } catch (x) { } } catch (err) { msg($('#lout'), err.message); }
+});
+F.addEventListener('submit', async (e) => {
+  e.preventDefault(); const fields = { contact: F.contact.value }; FIELDS.forEach((n) => { fields[n] = F[n].value; });
+  try { const l = await call('edit', { fields, image: PIC }); show(l); msg($('#out'), l.change ? 'Saved. Slip will OK the changes.' : 'Saved.', true); } catch (err) { msg($('#out'), err.message); }
+});
+$('#renew').addEventListener('click', async () => { try { const l = await call('renew'); show(l); msg($('#out'), 'Renewed until ' + day(l.exp) + '.', true); } catch (err) { msg($('#out'), err.message); } });
+$('#remove').addEventListener('click', async () => {
+  if (!confirm('Take your listing down for good?')) return;
+  try { show(await call('remove')); msg($('#out'), 'Taken down. Thanks for letting us know.', true); } catch (err) { msg($('#out'), err.message); }
+});
+if (L.id.value && L.key.value) L.requestSubmit();
+</script>
+</body></html>

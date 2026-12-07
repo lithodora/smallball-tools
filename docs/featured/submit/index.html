@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Get your tournament or league featured · SmallBall.Club</title>
+<meta name="description" content="Running a SmallBall tournament or league? Send it in and Slip will feature it on SmallBall.Club.">
+<meta property="og:title" content="Get your tournament or league featured · SmallBall.Club"><meta property="og:description" content="Running a SmallBall tournament or league? Send it in and Slip will feature it on SmallBall.Club.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%90%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206f">
+</head>
+<body><div class="seam"></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
+<main class="wrap">
+<section class="hq"><h1>Get it <span>featured</span></h1>
+<p>Running a tournament or league in SmallBall? Tell us about it. Slip checks every one, picks how long it stays up, and it goes on the <a href="../">Around SmallBall</a> page and in the site menu.</p></section>
+<form class="form" id="f" novalidate>
+<fieldset><legend>What is it?</legend>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="radio" name="kind" value="tournament" checked style="width:auto"> 🏆 A tournament</label>
+<label style="display:flex;gap:10px;align-items:center;font-weight:600"><input type="radio" name="kind" value="league" style="width:auto"> ⛰️ A league</label>
+</fieldset>
+<div class="two">
+<label>Name <small>What it's called.</small><input name="name" maxlength="60" required></label>
+<label>Run by <small>You, your group or your clan.</small><input name="org" maxlength="40"></label>
+<label>Link <small>Where people sign up or learn more (https://…).</small><input name="link" type="url" maxlength="300" placeholder="https://"></label>
+<label>Discord invite <small>Optional.</small><input name="discord" type="url" maxlength="300" placeholder="https://discord.gg/…"></label>
+<label>When <small>e.g. "Saturdays 8 PM ET" or "Season runs 6 weeks".</small><input name="when" maxlength="80"></label>
+<label>Star range <small>e.g. "6★ and under" or "Any club".</small><input name="stars" maxlength="30"></label>
+<label>Starts <small>Optional.</small><input name="starts" type="date"></label>
+<label>Ends <small>Optional. Helps Slip pick when it comes down.</small><input name="ends" type="date"></label>
+</div>
+<label>Entry and prizes <small>e.g. "Free · winner gets 3 tickets".</small><input name="entry" maxlength="80"></label>
+<label>About it <small>Format, rules, who it's for. Up to 600 characters.</small><textarea name="about" maxlength="600"></textarea></label>
+<fieldset><legend>Logo <small style="font-weight:400;color:var(--dim)">Optional. Upload a picture or paste a link to one. Leave both empty and we'll try your Discord server's icon or your site's logo.</small></legend>
+<div class="picrow"><div id="picprev"></div><label>Upload a picture <input type="file" id="picfile" accept="image/*"></label><button type="button" class="btn sm line" id="picrm" hidden>Remove picture</button></div>
+<label>Or a link to it <input name="logo" type="url" maxlength="300" placeholder="https://…/logo.png"></label>
+<div id="picout"></div></fieldset>
+<label>Your Discord username <small>So Slip can reach you. Not shown on the site.</small><input name="contact" maxlength="40" required></label>
+<div id="out"></div>
+<div><button class="btn go" type="submit">Send it to Slip</button></div>
+<p class="note">After you send it you get an edit key. Keep it: it lets you change, renew or take down your listing yourself.</p>
+</form>
+<div id="done" hidden></div>
+</main>
+<footer><div class="wrap"><div class="cols"><a href="../../featured/?k=tournament">Other tournaments</a><a href="../../featured/?k=league">Other leagues</a><a href="../../featured/submit/">Submit a listing</a><a href="../../featured/edit/">Manage your listing</a><a href="../../tournaments/">SBTC tournaments</a><a href="../../hill/">Hold the Hill</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="../../privacy/">Privacy</a></div>
+Listings are written by the people who run them; Slip checks each one before it goes up. Fan-made and unofficial; not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../featured/featured.js?v=20261206f"></script>
+<script>
+let PIC;
+function picPreview(cur) {
+  const f = document.querySelector('form#f'), link = /^https:\/\//i.test(f.logo.value.trim()) ? f.logo.value.trim() : '';
+  const up = cur && cur.indexOf('/featured/') > 0 ? cur : '';
+  $('#picprev').replaceChildren(logoBox({ name: f.name.value || '?' }, PIC || (PIC === null ? link : (up || link || cur || ''))));
+  $('#picrm').hidden = !(PIC || (PIC !== null && up));
+}
+$('#picfile').addEventListener('change', (e) => { const file = e.target.files[0]; if (!file) return; msg($('#picout'), ''); makePic(file, (d) => { PIC = d; picPreview(); }, (t) => msg($('#picout'), t)); });
+$('#picrm').addEventListener('click', () => { PIC = null; $('#picfile').value = ''; picPreview(); });
+document.querySelector('form#f').logo.addEventListener('input', () => picPreview(window.CURPIC));
+document.querySelector('form#f').name.addEventListener('input', () => picPreview(window.CURPIC));
+const f = $('#f'), k = new URLSearchParams(location.search).get('k');
+picPreview();
+if (k === 'league') f.kind.value = 'league';
+f.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const o = { kind: f.kind.value, contact: f.contact.value, image: PIC || undefined };
+  FIELDS.forEach((n) => { o[n] = f[n].value; });
+  if (!o.name.trim()) return msg($('#out'), 'Give it a name.');
+  if (!/^https:\/\//i.test(o.link.trim()) && !/^https:\/\//i.test(o.discord.trim())) return msg($('#out'), 'Add a link that starts with https:// so people can sign up.');
+  if (!o.contact.trim()) return msg($('#out'), 'Add your Discord username so Slip can reach you.');
+  const b = f.querySelector('button[type=submit]'); b.disabled = true; msg($('#out'), '');
+  try {
+    const r = await postJ('submit', o), link = FSITE + 'edit/?id=' + r.id;
+    f.hidden = true;
+    $('#done').hidden = false;
+    $('#done').replaceChildren(el('div', { class: 'box' }, [
+      el('h3', { text: 'Sent! Slip will take a look.' }),
+      el('p', { text: 'Here is your edit key. It is shown only now, so copy it somewhere safe. It works like a password: with it you can change your listing, renew it when it runs out, or take it down.' }),
+      el('div', { class: 'keybox', text: r.key }),
+      el('p', { class: 'note', style: 'margin-top:10px', text: 'Listing number: ' + r.id }),
+      el('div', { class: 'cta', style: 'margin-top:12px' }, [
+        el('button', { type: 'button', class: 'btn sm gold', text: '📋 Copy key and link', onclick: (ev) => { navigator.clipboard.writeText('Listing ' + r.id + '\nEdit key: ' + r.key + '\n' + link).then(() => { ev.target.textContent = 'Copied'; }, () => {}); } }),
+        el('a', { class: 'btn sm line', href: link, text: 'Manage your listing' })])]));
+    try { localStorage.setItem('sbfeat:' + r.id, r.key); } catch (x) { }
+  } catch (err) { msg($('#out'), err.message); b.disabled = false; }
+});
+</script>
+</body></html>

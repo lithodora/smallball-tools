@@ -11,11 +11,19 @@
     if (small != null) a.querySelector('.nx').textContent = small;
     a.classList.toggle('hot', !!hot);
   }
-  function when(ms) {
-    return new Date(ms).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-  }
+  /* 🕐 Shared times read Eastern first, with your own time in brackets when you aren't on Eastern. */
+  function etWhen(ms,o,noLocal){var d=new Date(ms);if(!ms||isNaN(d))return'';var J=function(){var r={};for(var i=0;i<arguments.length;i++)for(var k in arguments[i])r[k]=arguments[i][k];return r},c={hour:'numeric',minute:'2-digit'},et,h,ed,hd;var P='';try{P=localStorage.getItem('sbx-tz')||''}catch(e){}if(P){try{return d.toLocaleString([],J(o||{},c,P==='auto'?{}:{timeZone:P},{timeZoneName:'short'}))}catch(e){}}try{et=d.toLocaleString([],J(o||{},c,{timeZone:'America/New_York'}));ed=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return d.toLocaleString([],J(o||{},c,{timeZoneName:'short'}))}h=d.toLocaleString([],J(o||{},c));hd=d.toLocaleDateString('en-CA');if(noLocal||h===et)return et+' ET';return et+' ET ('+d.toLocaleString([],J(hd===ed?{}:{weekday:'short'},c,{timeZoneName:'short'}))+')'}
+  function when(ms) { return etWhen(ms, { weekday: 'short' }); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function one(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+
+
+  /* The drop-down menus live in menus.js (one list for the whole site). */
+  (function () {
+    if (window.SBMenus || !document.querySelector('nav.menu')) return;
+    var me = document.querySelector('script[src*="assets/front.js"]'), ms = document.createElement('script');
+    ms.src = (me ? me.src.replace(/assets\/front\.js.*$/, '') : '') + 'assets/menus.js?v=20261206f'; document.head.appendChild(ms);
+  })();
 
   if (document.getElementById('sb-hill')) {
     /* The Hill: the Ace on the board, the top of the ladder in the Compete band */
@@ -81,7 +89,9 @@
     }).catch(function () {});
 
     get('club-kit/').then(function (r) { return r.text(); }).then(function (h) {
-      var m = /Download v(\d+\.\d+\.\d+)/.exec(h), v = document.getElementById('kit-ver'); if (m && v) v.textContent = 'Version ' + m[1] + ', free';
+      var best = '', v = document.getElementById('kit-ver'), re = /Download v(\d+)\.(\d+)\.(\d+)/g, m;
+      while ((m = re.exec(h))) { var x = [m[1], m[2], m[3]].map(Number), b = best ? best.split('.').map(Number) : [0, 0, 0]; if (x[0] > b[0] || (x[0] === b[0] && (x[1] > b[1] || (x[1] === b[1] && x[2] > b[2])))) best = x.join('.'); }
+      if (best && v) v.textContent = 'Version ' + best + ', free';
     }).catch(function () {});
   }
 

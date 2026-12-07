@@ -3,12 +3,13 @@
 <title>Clan HQ admin</title>
 <meta name="description" content="Clan HQ admin."><meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9B%A1%EF%B8%8F%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/site.css"><link rel="stylesheet" href="../../clans/clans.css?v=20261202a">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b">
 </head>
 <body><div class="seam"></div>
-<div class="wrap"><nav><div style="display:flex;align-items:center;gap:10px"><a class="back" href="../../clans/">← Clan HQ</a><a class="brand" href="../../">⚾ SmallBall Club Kit</a></div>
-<div class="navlinks"><a href="../../clans/">🛡️ Clan HQ</a><a href="../../club-kit/">Club Kit</a><a href="../../hold-the-hill/">Hold the Hill</a><a href="../../tournaments/">Tournaments</a><a href="../../lore/">SmallBall Lore</a><a href="https://discord.gg/DH6KxXHgR">Discord</a></div></nav></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a aria-current="page" href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header>
+<nav class="hqbar" aria-label="Clan HQ"><a href="../../clans/" class="hq-name">🛡️ Clan HQ</a><a href="../../clans/me/" class="">🪪 My Clan</a><a href="../../clans/apply/" class="">✨ Start or claim</a><a href="../../clans/feedback/" class="">💬 Feedback</a><a href="../../clans/edit/" class="">🔑 Leaders</a></nav></div>
 <main class="wrap">
 <section class="hq"><h1>Clan HQ <span>admin</span></h1>
 <p>Approve clans, hand out leader keys and manage the heritage spots. For Slip and server admins.</p></section>
@@ -18,6 +19,7 @@
 </form>
 <div id="panel" hidden>
 <section class="sec" style="padding-top:10px"><h2>Applications</h2><div id="result"></div><div id="apps"></div></section>
+<section class="sec"><h2>💬 Feedback</h2><p class="sub">From the <a href="../feedback/">feedback page</a>. Each one also posts in the clan Discord channel.</p><div id="fbk"></div></section>
 <section class="sec"><h2>Clans</h2><div id="clans"></div></section>
 <section class="sec"><h2>Add a heritage spot</h2><p class="sub">An old clan someone remembers that isn't on the wall yet.</p>
 <form class="form" id="her" novalidate>
@@ -27,8 +29,9 @@
 <div id="hout"></div><div><button class="btn line" type="submit">Add spot</button></div></form></section>
 </div>
 </main>
-<footer><div class="wrap">Clan HQ is fan-made and unofficial. · <a href="../../">⚾ SmallBall ToolKits</a></div></footer>
-<script src="../../clans/clans.js?v=20261203a"></script>
+<footer><div class="wrap"><div class="cols"><a href="../../guides/club-kit.html">Get the Club Kit</a><a href="../../hill/">Live Hold the Hill Leaderboard</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../clans/me/">My Clan</a><a href="../../clans/feedback/">Clan feedback</a><a href="https://www.twitch.tv/SmallBallSportsNetwork">SBSN on Twitch</a><a href="../../guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="https://smallball.discourse.group/">Forums</a><a href="../../lore/">Lore</a><a href="../../privacy/">Privacy</a></div>
+Clan HQ is fan-made and unofficial; each clan's page is written by its own leaders. Not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../clans/clans.js?v=20261206f"></script>
 <script>
 const $ = (s) => document.querySelector(s);
 let AK = ''; try { AK = sessionStorage.getItem('sbclan-admin') || ''; } catch (e) { }
@@ -55,13 +58,23 @@ async function load() {
       el('button', { type: 'button', class: 'btn sm go', text: '✅ Approve', onclick: async (e) => { e.target.disabled = true; try { const r = await admin({ do: 'approve', id: a.id }); await load(); keyResult(r.app, r.key, r); } catch (err) { alert(err.message); e.target.disabled = false; } } }),
       sure(el('button', { type: 'button', class: 'btn sm red', text: '✖️ Reject' }), '✖️ Reject', async () => { try { await admin({ do: 'reject', id: a.id }); load(); } catch (err) { alert(err.message); } })])])) : [el('p', { class: 'empty', text: 'Nothing waiting.' })]),
     done.length ? el('details', { style: 'margin-top:10px' }, [el('summary', { text: 'Recently decided (' + done.length + ')' })].concat(done.map((a) => el('p', { class: 'note', text: (a.state === 'approved' ? '✅ ' : '✖️ ') + '[' + a.tag + '] ' + a.leader + ' · ' + (a.by || '') + ' · ' + new Date(a.done || a.at).toLocaleDateString() })))) : '');
+  try {
+    const fb = (await admin({ do: 'feedback' })).feedback, todo = fb.filter((f) => !f.done), old = fb.filter((f) => f.done).slice(0, 20);
+    const card = (f) => el('div', { class: 'app', style: f.done ? 'opacity:.6' : '' }, [
+      el('h3', { text: ({ idea: '💡 Idea', problem: '🛠️ Problem', clan: '🛡️ About a clan', other: '💬 Other' })[f.kind] || '💬' }),
+      el('p', { style: 'white-space:pre-wrap;margin:0', text: f.text }),
+      el('p', { class: 'note', style: 'margin:0', text: [f.name, f.contact && 'Discord ' + f.contact, f.clan && 'clan ' + f.clan, new Date(f.at).toLocaleString()].filter(Boolean).join(' · ') }),
+      el('div', {}, [el('button', { type: 'button', class: 'btn sm line', text: f.done ? '↩️ Mark not done' : '✅ Done', onclick: async () => { await admin({ do: 'fbdone', id: f.id }); load(); } })])]);
+    $('#fbk').replaceChildren(...(todo.length ? todo.map(card) : [el('p', { class: 'empty', text: 'Nothing new.' })]),
+      old.length ? el('details', { style: 'margin-top:10px' }, [el('summary', { text: 'Done (' + old.length + ')' })].concat(old.map(card))) : '');
+  } catch (e) { $('#fbk').replaceChildren(el('p', { class: 'empty', text: 'Feedback needs the newest bot pasted (' + e.message + ').' })); }
   const list = Object.values(o.clans).sort((a, b) => (a.status > b.status ? -1 : a.status < b.status ? 1 : a.tag.localeCompare(b.tag)));
   $('#clans').replaceChildren(...list.map((c) => {
     const lead = el('input', { placeholder: c.status === 'heritage' ? 'New leader\'s name' : 'Leader\'s name (optional)', maxlength: 30, style: 'flex:1 1 160px' });
     const own = el('input', { placeholder: 'Owner ID', maxlength: 9, inputmode: 'numeric', style: 'flex:0 1 110px' });
     const feat = el('input', { value: c.featured || '', placeholder: 'Badge (blank = none)', maxlength: 30, style: 'flex:1 1 160px' });
     const row = el('div', { class: 'app' }, [
-      el('h3', {}, [tagChip(c), ' ', c.name !== c.tag ? c.name : '', el('span', { class: 'pill' + (c.status === 'open' ? ' new' : ' soon'), style: 'margin-left:8px', text: c.status === 'open' ? c.members + ' members' : 'heritage' })]),
+      el('h3', {}, [tagChip(c), ' ', c.name !== c.tag ? c.name : '', el('span', { class: 'pill' + (c.status === 'open' ? ' new' : ' soon'), style: 'margin-left:8px', text: c.status === 'open' ? c.members + ' members' + (c.ver != null ? ' · ✓ ' + c.ver + ' verified' : '') : 'heritage' })]),
       el('div', { class: 'line', style: 'display:flex;gap:8px;flex-wrap:wrap' }, [lead, own,
         el('button', { type: 'button', class: 'btn sm line', text: c.status === 'heritage' ? '🔑 Open with this leader' : '🔑 New leader key', onclick: async () => {
           try { const r = await admin({ do: 'newkey', slug: c.slug, leader: lead.value, owner: own.value }); await load(); keyResult({ tag: c.tag, slug: c.slug, leader: lead.value }, r.key, r); } catch (err) { alert(err.message); } } })]),

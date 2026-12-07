@@ -1,0 +1,7 @@
+{
+  "name": "sbsn-live",
+  "private": true,
+  "description": "SBSN live relay: On Air posts the broadcast state, the SBSN Companion reads it",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

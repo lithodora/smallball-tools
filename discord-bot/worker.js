@@ -119,6 +119,8 @@ export default {
     if (url.pathname === '/logos' || url.pathname.indexOf('/logos/') === 0) return logoRoute(req, env, ctx, url);   // 🖼 shared club logos
     if (url.pathname === '/clans' || url.pathname.indexOf('/clans/') === 0) return clanRoute(req, env, ctx, url);   // 🛡️ Clan HQ
     if (url.pathname === '/skins' || url.pathname.indexOf('/skins/') === 0) return skinRoute(req, env, ctx, url);   // 🏟 community skins
+    if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
+    if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -788,6 +790,7 @@ async function skinButton(i, env, id) {
 //   POST /clans/keys              organizer keys                  POST /clans/admin        admin (SHARED_SECRET)
 //   POST /clans/invite            make / change / turn off the invite code (leaders)
 //   POST /clans/join · sync · leave   from the Club Kit (invite code + the owner's own clubs)   GET /clans/owners.json
+//   POST /clans/me   My Clan on the website (member token from the kit)   POST /clans/feedback   Clan HQ feedback
 const CLAN_ADMIN_BITS = 0x8n | 0x20n;   // Administrator or Manage Server may approve clans
 const CLAN_RANKS = ['Leader', 'Co-leader', 'Captain', 'Member', 'Recruit'];
 const CLAN_SITE = SITE + 'clans/';
@@ -839,6 +842,33 @@ const CLAN_SEED = [
   { tag: "KCMB", name: "KCMB", since: '', c1: "#0f172a", c2: "#7dd3fc", about: "Found by searching every club name on SmallBall: 4 clubs from 4 owners carried the KCMB tag. Retired clubs date from 2003. Dormant today.", history: [] },
 ];
 const clanKV = (env) => env.CLANS || env.LOGOS;
+
+// 🔴 SBSN live alert. Slip presses 🔴 Tell the Club Kits on the private kit's Producer Desk; every Club Kit reads
+// GET /live every couple of minutes and shows its red LIVE link and one pop-up per show. Stored in the clan KV
+// (key "sbsnlive"). A switch-on lasts 8 hours at most, so a forgotten one runs out by itself.
+//   GET  /live                          { live: true|false|null, id, title, at }   (null = nobody has pressed anything lately)
+//   POST /live  { key: SHARED_SECRET, do: 'on'|'off', title }
+async function liveRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('sbsnlive', fresh ? undefined : { cacheTtl: 60 })) || 'null'); } catch (e) { v = null; }
+    if (!v || !(v.until > Date.now())) return { live: null };
+    return { live: !!v.live, id: String(v.id || ''), title: String(v.title || ''), at: v.at || 0 }; };
+  if (req.method === 'GET') return out(await read(false), 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'live', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  if (o.do === 'on' || o.do === 'off') {
+    const now = Date.now(), on = o.do === 'on';
+    const v = { live: on, id: on ? now.toString(36) : '', title: on ? String(o.title || '').replace(/[<>]/g, '').slice(0, 80) : '', at: now, until: now + (on ? 8 : 3) * 3600e3 };
+    await kv.put('sbsnlive', JSON.stringify(v), { expirationTtl: 9 * 3600 });
+    return out(Object.assign({ ok: true }, await read(true)));
+  }
+  if (o.do === 'check') return out(Object.assign({ ok: true }, await read(true)));
+  return out({ error: 'Unknown action.' }, 400);
+}
 const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 const clanTxt = (s, n, multi) => {
   let t = String(s == null ? '' : s).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, '');
@@ -905,7 +935,7 @@ function cleanClan(o, old) {
   };
 }
 const clanSummary = (c) => ({ slug: c.slug, tag: c.tag, name: c.name, status: c.status, since: c.since, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style || 'stripes',
-  members: c.status === 'open' ? (c.members || []).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
+  members: c.status === 'open' ? (c.members || []).length : 0, ver: c.status === 'open' ? (c.members || []).filter((m) => m.linked).length : 0, emblem: c.emblem || 0, dch: c.dc && c.dc.channel ? 1 : 0, featured: c.featured || '', recruiting: !!c.recruiting, updated: c.updated });
 const CLAN_SEED_V = '5';   // bump to add or refresh heritage spots on the live Worker (open clans are never touched)
 async function clanIndex(env) {
   const kv = clanKV(env), raw = await kv.get('clans:index');
@@ -941,6 +971,15 @@ async function putClan(env, c) {
   await kv.put('clan:' + c.slug, JSON.stringify(c)); idx[c.slug] = clanSummary(c);
   await kv.put('clans:index', JSON.stringify(idx));
   await clanOwnersSet(env, c.slug, c.status === 'open' ? (c.members || []).map((m) => m.owner).filter(Boolean) : []);
+  await clanVerSet(env, c.slug, c.status === 'open' ? (c.members || []).filter((m) => m.linked && m.owner).map((m) => m.owner) : []);
+}
+// ✓ Club Kit verified owners (joined with the kit, which read their own signed-in SmallBall owner page): owner ID → clan slug.
+async function clanVer(env) { try { return JSON.parse((await clanKV(env).get('clanver')) || '{}'); } catch (e) { return {}; } }
+async function clanVerSet(env, slug, owners) {
+  const map = await clanVer(env); let ch = false;
+  Object.keys(map).forEach((k) => { if (map[k] === slug && owners.indexOf(k) < 0) { delete map[k]; ch = true; } });
+  owners.forEach((k) => { if (map[k] !== slug) { map[k] = slug; ch = true; } });
+  if (ch) await clanKV(env).put('clanver', JSON.stringify(map));
 }
 // owner ID → clan slug, for "one clan per owner" and the Club Kit's tags.
 async function clanOwners(env) { try { return JSON.parse((await clanKV(env).get('clanowners')) || '{}'); } catch (e) { return {}; } }
@@ -1016,8 +1055,8 @@ async function clanRoute(req, env, ctx, url) {
   if (req.method === 'GET' && p === '/clans/index.json') return out(await clanIndex(env), 200, { 'cache-control': 'public, max-age=30' });
   let m = /^\/clans\/([a-z0-9]{1,12})\.json$/.exec(p);
   if (req.method === 'GET' && p === '/clans/owners.json') {   // { owner ID: [slug, tag] } for the Club Kit
-    const map = await clanOwners(env), idx = await clanIndex(env), o2 = {};
-    Object.keys(map).forEach((k) => { const c = idx[map[k]]; if (c && c.status === 'open') o2[k] = [c.slug, c.tag, c.c1, c.c2]; });
+    const map = await clanOwners(env), ver = await clanVer(env), idx = await clanIndex(env), o2 = {};
+    Object.keys(map).forEach((k) => { const c = idx[map[k]]; if (c && c.status === 'open') o2[k] = [c.slug, c.tag, c.c1, c.c2, ver[k] === map[k] ? 1 : 0]; });
     return out(o2, 200, { 'cache-control': 'public, max-age=300' });
   }
   if (req.method === 'GET' && m) { await clanIndex(env); const c = await getClan(env, m[1]); return c ? out(publicClan(c), 200, { 'cache-control': 'public, max-age=30' }) : out({ error: 'No clan by that name.' }, 404); }
@@ -1091,6 +1130,44 @@ async function clanRoute(req, env, ctx, url) {
     return out({ ok: true, slug: c.slug, tag: c.tag, name: c.name, c1: c.c1, c2: c.c2, clubs: mem.clubs.length });
   }
 
+  // 🪪 My Clan (website): the member token the Club Kit got when they joined proves it's them. View your spot,
+  // pick which of your clubs show, or leave. New clubs still come in through the kit (it reads SmallBall signed in).
+  if (p === '/clans/me') {
+    if (!(await clanLimit(env, req, 'me', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
+    const c = await getClan(env, clanSlug(o.slug)), th = o.mt ? await sha(String(o.mt)) : '';
+    // the owner number is optional: the kit's menu link may not know it yet, and the member token alone finds the spot
+    const owner = String(o.owner || '').replace(/\D/g, '').slice(0, 9);
+    const mem = c && th && (c.members || []).find((x) => (owner ? x.owner === owner : true) && x.mt === th);
+    if (!c || c.status !== 'open') return out({ error: 'You\'re not on this clan\'s roster any more.', gone: true }, 404);
+    if (!mem) return out({ error: owner && !(c.members || []).some((x) => x.owner === owner) ? 'You\'re not on this clan\'s roster any more.' : 'This link isn\'t current. Open My Clan from the Club Kit again (⚙ → 🛡️ Clan).', gone: true }, 403);
+    if (o.do === 'leave') { c.members = c.members.filter((x) => x !== mem); await putClan(env, c); return out({ ok: true, left: true }); }
+    if (o.do === 'clubs') { mem.ex = clanIds(o.ex).filter((id) => (mem.all || []).some((cl) => cl.id === id)); linkMember(mem, mem, mem.hid); await putClan(env, c); }
+    const pub = publicClan(c);
+    return out({ ok: true, clan: { slug: c.slug, tag: c.tag, name: c.name, motto: c.motto, c1: c.c1, c2: c.c2, style: c.style, emblem: c.emblem || 0, featured: c.featured || '', recruiting: !!c.recruiting,
+      discord: c.discord || '', members: pub.members.length, ver: pub.members.filter((x) => x.linked).length, roster: pub.members.map((x) => ({ name: x.name, rank: x.rank, v: x.linked ? 1 : 0 })) },
+      me: { name: mem.name, rank: mem.rank, owner: mem.owner, linked: mem.linked || 0, all: mem.all || [], ex: mem.ex || [], hid: mem.hid || [], shown: (mem.clubs || []).length, lead: mem.rank === 'Leader' || mem.rank === 'Co-leader' } });
+  }
+  // 💬 Feedback about Clan HQ: kept for the admin page and posted to the clan channel.
+  if (p === '/clans/feedback') {
+    const text = clanTxt(o.text, 1500, true);
+    if (!text || text.length < 4) return out({ error: 'Write a few words first.' }, 400);
+    if (String(o.hp || '')) return out({ ok: true });   // a form robot filled the hidden box
+    if (!(await clanLimit(env, req, 'feedback', 6))) return out({ error: 'That\'s a lot of feedback for one hour. Thank you! Try again later.' }, 429);
+    const kinds = { idea: '💡 Idea', problem: '🛠️ Problem', clan: '🛡️ About my clan', other: '💬 Other' };
+    const f = { id: 'F' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), kind: kinds[o.kind] ? o.kind : 'other', text,
+      name: clanTxt(o.name, 30), contact: clanTxt(o.contact, 40), clan: clanTxt(o.clan, 20), page: clanTxt(o.page, 60), done: 0 };
+    const kv = clanKV(env); let all = []; try { all = JSON.parse((await kv.get('clanfeedback')) || '[]'); } catch (e) { all = []; }
+    all.push(f); await kv.put('clanfeedback', JSON.stringify(all.slice(-300)));
+    const ch = env.CLAN_CHANNEL || env.LOGO_CHANNEL;
+    if (ch && env.BOT_TOKEN) {
+      const fld = (n, v) => (v ? { name: n, value: String(v).slice(0, 1024), inline: true } : null);
+      ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+        embeds: [{ title: kinds[f.kind] + ' · Clan HQ feedback', description: text.slice(0, 3900), color: 0x8b5cf6, url: CLAN_SITE + 'admin/',
+          fields: [fld('From', f.name), fld('Discord', f.contact), fld('Clan', f.clan), fld('Page', f.page)].filter(Boolean) }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+    }
+    return out({ ok: true });
+  }
+
   const slug = clanSlug(o.slug);
   if (p === '/clans/check' || p === '/clans/edit' || p === '/clans/keys' || p === '/clans/invite') {
     if (!(await clanLimit(env, req, 'try', 120))) return out({ error: 'Too many tries. Wait an hour.' }, 429);
@@ -1134,6 +1211,11 @@ async function clanRoute(req, env, ctx, url) {
       return out({ error: 'Wrong admin key.' }, 403);
     }
     if (o.do === 'list') return out({ ok: true, apps: (await clanApps(env)).slice().reverse(), clans: await clanIndex(env) });
+    if (o.do === 'feedback' || o.do === 'fbdone') {
+      const kv = clanKV(env); let all = []; try { all = JSON.parse((await kv.get('clanfeedback')) || '[]'); } catch (e) { all = []; }
+      if (o.do === 'fbdone') { const f = all.find((x) => x.id === String(o.id || '')); if (f) { f.done = f.done ? 0 : Date.now(); await kv.put('clanfeedback', JSON.stringify(all)); } }
+      return out({ ok: true, feedback: all.slice().reverse() });
+    }
     if (o.do === 'approve' || o.do === 'reject') return out(await decideApp(env, String(o.id || ''), o.do === 'approve', 'admin page'));
     const c = slug ? await getClan(env, slug) : null;
     if (o.do === 'newkey') {   // hand a clan to someone (also opens a heritage spot)
@@ -1254,4 +1336,181 @@ async function clanButton(i, env, id) {
   await fetch(`${API}/channels/${i.channel_id}/messages/${i.message.id}`, { method: 'PATCH', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN },
     body: JSON.stringify({ embeds: [Object.assign({}, e, { color: act === 'clan_ok' ? 0x16a34a : 0x64748b, footer: { text: (act === 'clan_ok' ? '✅ Approved by ' : '✖️ Rejected by ') + who } })], components: [] }) }).catch(() => {});
   return say(act === 'clan_ok' ? '✅ **[' + r.app.tag + ']** is open: <' + CLAN_SITE + 'clan/?c=' + r.app.slug + '>\n' + clanKeyNote(r.app, r.key, r.invite, r.discord && r.discord.note) : '✖️ Rejected [' + r.app.tag + '].');
+}
+
+// 🌐 Featured listings: tournaments and leagues run outside SBTC/the Hill, submitted on the website
+// (docs/featured/submit/), approved by Slip on docs/featured/admin/ with an expiration date and self-moderation
+// options. The person who submits gets an edit key (shown once, stored as a hash) to update, renew or take it down.
+// Stored in the same KV as Clan HQ under 'feat:list'.
+const FEAT_SITE = SITE + 'featured/';
+const FEAT_DAY = 86400000;
+const featOpts = (o) => ({ edits: o && o.edits === 'review' ? 'review' : 'live', reports: Math.max(0, Math.min(20, Math.round(Number(o && o.reports != null ? o.reports : 3)) || 0)),
+  renew: Math.max(0, Math.min(90, Math.round(Number(o && o.renew != null ? o.renew : 30)) || 0)) });
+const featUrl = (s, n) => { const t = clanTxt(s, n || 300); return /^https:\/\/[^\s<>"']+\.[^\s<>"']+$/i.test(t) ? t : ''; };
+const featDate = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '');
+function featFields(o) {
+  return { name: clanTxt(o.name, 60), org: clanTxt(o.org, 40), link: featUrl(o.link), discord: featUrl(o.discord), when: clanTxt(o.when, 80),
+    starts: featDate(o.starts), ends: featDate(o.ends), stars: clanTxt(o.stars, 30), entry: clanTxt(o.entry, 80), about: clanTxt(o.about, 600, true), logo: featUrl(o.logo) };
+}
+// The picture shown for a listing: an uploaded one (kept by the bot), else the link they gave, else one the bot found.
+const featPic = (l, origin) => (l.img ? origin + '/featured/' + l.id + '.png?v=' + l.img : l.logo || l.logoAuto || '');
+const featPublic = (l, origin) => ({ id: l.id, kind: l.kind, name: l.name, org: l.org, link: l.link, discord: l.discord, when: l.when, starts: l.starts, ends: l.ends,
+  stars: l.stars, entry: l.entry, about: l.about, exp: l.exp, since: l.live || l.at, nav: !!l.nav, pic: featPic(l, origin || '') });
+const featOwner = (l, origin) => Object.assign(featPublic(l, origin), { logo: l.logo || '', logoAuto: l.logoAuto || '', img: l.img || 0, state: l.state, opts: l.opts, change: l.change || null, reports: (l.reports || []).length, hid: l.hid || '', contact: l.contact });
+async function featAll(env) { try { return JSON.parse((await clanKV(env).get('feat:list')) || '[]'); } catch (e) { return []; } }
+async function featSave(env, all) {
+  const now = Date.now();
+  all = all.filter((l) => !((l.state === 'removed' || l.state === 'rejected') && now - (l.done || l.at) > 30 * FEAT_DAY) && !(l.exp && now - l.exp > 60 * FEAT_DAY));
+  await clanKV(env).put('feat:list', JSON.stringify(all.slice(-300)));
+}
+function featPing(env, ctx, title, l, color) {
+  const ch = env.CLAN_CHANNEL || env.LOGO_CHANNEL;
+  if (!ch || !env.BOT_TOKEN) return;
+  const f = (n, v) => (v ? { name: n, value: String(v).slice(0, 1024), inline: n.length < 10 } : null);
+  ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
+    embeds: [{ title: title + ': ' + l.name, url: FEAT_SITE + 'admin/', color: color || 0x2f6bf0,
+      fields: [f('Kind', l.kind === 'league' ? 'League' : 'Tournament'), f('Run by', l.org), f('Contact', l.contact), f('When', l.when), f('Stars', l.stars), f('Link', l.link), f('About', l.about)].filter(Boolean),
+      footer: { text: 'Approve or change it on the Featured admin page.' } }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
+}
+
+async function featRoute(req, env, ctx, url) {
+  const p = url.pathname, H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (!clanKV(env)) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const now = Date.now();
+  if (req.method === 'GET' && p === '/featured/list.json') {
+    const live = (await featAll(env)).filter((l) => l.state === 'live' && (!l.exp || l.exp > now)).map((l) => featPublic(l, url.origin));
+    return out({ tournament: live.filter((l) => l.kind === 'tournament'), league: live.filter((l) => l.kind === 'league') }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  const im = /^\/featured\/(F[a-z0-9]{4,20})\.png$/.exec(p);
+  if (req.method === 'GET' && im) {
+    const buf = await clanKV(env).get('featimg:' + im[1], 'arrayBuffer');
+    return buf ? new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no picture', { status: 404, headers: LOGO_CORS });
+  }
+  if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
+  const o = await req.json().catch(() => ({}));
+  const all = await featAll(env), l = all.find((x) => x.id === String(o.id || ''));
+  // An uploaded picture (the page makes a 256×256 PNG). null takes it off. Returns an error text or ''.
+  const setImg = async (x, data) => {
+    if (data === null) { await clanKV(env).delete('featimg:' + x.id); x.img = 0; return ''; }
+    if (!data) return '';
+    let bytes; try { bytes = Uint8Array.from(atob(String(data).replace(/^data:image\/png;base64,/, '')), (c) => c.charCodeAt(0)); } catch (e) { return 'That picture could not be read.'; }
+    if (bytes.length > LOGO_MAX || !isPng256(bytes)) return 'The picture must be a 256×256 PNG under 200 KB (the page makes one for you).';
+    await clanKV(env).put('featimg:' + x.id, bytes.buffer); x.img = Date.now(); return '';
+  };
+
+  if (p === '/featured/submit') {
+    const kind = o.kind === 'league' ? 'league' : 'tournament', fl = featFields(o), contact = clanTxt(o.contact, 40);
+    if (!fl.name) return out({ error: 'Give it a name.' }, 400);
+    if (!fl.link && !fl.discord) return out({ error: 'Add a link (https://…) where people can sign up or learn more.' }, 400);
+    if (!contact) return out({ error: 'Add your Discord username so Slip can reach you.' }, 400);
+    if (all.some((x) => x.state === 'pending' && x.name.toLowerCase() === fl.name.toLowerCase())) return out({ error: 'That one is already waiting for Slip.' }, 409);
+    if (!(await clanLimit(env, req, 'feat', 3))) return out({ error: 'That\'s a lot for one hour. Try again later.' }, 429);
+    const key = newClanKey('SB'), n = Object.assign({ id: 'F' + now.toString(36) + Math.random().toString(36).slice(2, 6), kind, state: 'pending', at: now, contact,
+      h: await sha(key), opts: featOpts({}), reports: [] }, fl);
+    const ie = await setImg(n, o.image); if (ie) return out({ error: ie }, 400);
+    if (!n.img && !n.logo) n.logoAuto = await featFindLogo(n);
+    all.push(n); await featSave(env, all);
+    featPing(env, ctx, kind === 'league' ? '🌐 New league to feature' : '🌐 New tournament to feature', n);
+    return out({ ok: true, id: n.id, key });
+  }
+
+  // The owner's own listing: sign in with the edit key.
+  if (p === '/featured/mine' || p === '/featured/edit' || p === '/featured/renew' || p === '/featured/remove') {
+    if (!l || l.state === 'removed' || !o.key || (await sha(String(o.key).trim().toUpperCase())) !== l.h) {
+      await clanLimit(env, req, 'featkey', 30);
+      return out({ error: 'That listing number and key don\'t match.' }, 403);
+    }
+    if (p === '/featured/edit') {
+      const fl = featFields(Object.assign({}, l, o.fields || {}));
+      if (!fl.name || (!fl.link && !fl.discord)) return out({ error: 'It needs a name and a link.' }, 400);
+      if (o.fields && o.fields.contact) l.contact = clanTxt(o.fields.contact, 40) || l.contact;
+      if (o.image !== undefined) {
+        if (l.state !== 'pending' && l.opts.edits !== 'live') return out({ error: 'Slip checks changes to this listing, so a new picture has to go through him: send it to him on Discord, or paste a link to it in the logo box.' }, 400);
+        const ie = await setImg(l, o.image); if (ie) return out({ error: ie }, 400);
+      }
+      if (l.state === 'pending' || l.opts.edits === 'live') { Object.assign(l, fl); delete l.change; l.upd = now; }
+      else { l.change = Object.assign(fl, { at: now }); featPing(env, ctx, '✏️ Edit waiting for you', Object.assign({}, l, fl), 0xd4af37); }
+    }
+    if (p === '/featured/renew') {
+      if (l.state !== 'live') return out({ error: 'Only a live listing can be renewed.' }, 400);
+      if (!l.opts.renew) return out({ error: 'Slip set this one so it can\'t be renewed. Ask him in Discord.' }, 400);
+      if (l.exp && l.exp - now > 7 * FEAT_DAY) return out({ error: 'You can renew in the last week before it runs out.' }, 400);
+      l.exp = Math.max(l.exp || 0, now + l.opts.renew * FEAT_DAY); l.upd = now;
+    }
+    if (p === '/featured/remove') { l.state = 'removed'; l.done = now; }
+    if (p !== '/featured/mine') await featSave(env, all);
+    return out({ ok: true, listing: featOwner(l, url.origin) });
+  }
+
+  if (p === '/featured/report') {
+    if (!l || l.state !== 'live') return out({ ok: true });
+    if (!(await clanLimit(env, req, 'featrep', 5))) return out({ error: 'Thanks, we\'ve got your reports.' }, 429);
+    const who = (await sha('r' + (req.headers.get('cf-connecting-ip') || 'x') + l.id)).slice(0, 16);
+    l.reports = l.reports || [];
+    if (l.reports.indexOf(who) < 0) {
+      l.reports.push(who); l.why = clanTxt(o.why, 200) || l.why;
+      if (l.opts.reports && l.reports.length >= l.opts.reports) { l.state = 'hidden'; l.hid = 'reports'; featPing(env, ctx, '🚩 Hidden after reports', l, 0xc8102e); }
+      await featSave(env, all);
+    }
+    return out({ ok: true });
+  }
+
+  if (p === '/featured/admin') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    if (o.do === 'list') return out({ ok: true, now, listings: all.slice().reverse().map((x) => Object.assign(featOwner(x, url.origin), { why: x.why || '' })) });
+    if (!l) return out({ error: 'No listing by that number.' }, 404);
+    if (o.exp != null) { const e = Number(o.exp); if (!(e > now)) return out({ error: 'Pick an expiration date in the future.' }, 400); l.exp = e; }
+    if (o.opts) l.opts = featOpts(o.opts);
+    if (o.fields) Object.assign(l, featFields(Object.assign({}, l, o.fields)));
+    if (o.nav != null) l.nav = !!o.nav;
+    if (o.image !== undefined) { const ie = await setImg(l, o.image); if (ie) return out({ error: ie }, 400); }
+    if (o.do === 'findlogo' || (o.do === 'approve' && !l.img && !l.logo && !l.logoAuto)) l.logoAuto = await featFindLogo(l);
+    if (o.do === 'findlogo') { /* saved below */ } else if (o.do === 'approve' || o.do === 'show') {
+      if (!l.exp || l.exp <= now) return out({ error: 'Set an expiration date first.' }, 400);
+      l.state = 'live'; l.live = l.live || now; l.hid = ''; if (o.do === 'show') l.reports = [];
+    } else if (o.do === 'reject') { l.state = 'rejected'; l.done = now; }
+    else if (o.do === 'hide') { l.state = 'hidden'; l.hid = 'admin'; }
+    else if (o.do === 'remove') { l.state = 'removed'; l.done = now; }
+    else if (o.do === 'takechange') { if (l.change) { const c = l.change; delete c.at; Object.assign(l, c); delete l.change; l.upd = now; } }
+    else if (o.do === 'dropchange') delete l.change;
+    else if (o.do === 'clearreports') { l.reports = []; l.why = ''; }
+    else if (o.do !== 'save') return out({ error: 'Unknown admin action.' }, 400);
+    await featSave(env, all);
+    return out({ ok: true, listing: featOwner(l, url.origin) });
+  }
+  return out({ error: 'Not found' }, 404);
+}
+
+// Find a picture for a listing that didn't bring one: the Discord server's icon (from its invite), else the
+// page's og:image / apple-touch-icon / icon. Only https pictures. '' when nothing turns up.
+async function featFindLogo(l) {
+  const inv = /^https:\/\/(?:www\.)?(?:discord\.gg|discord(?:app)?\.com\/invite)\/([\w-]{2,40})/i;
+  for (const u of [l.discord, l.link]) {
+    const m = inv.exec(u || ''); if (!m) continue;
+    try {
+      const r = await fetch(API + '/invites/' + m[1], { signal: AbortSignal.timeout(3000) });
+      const j = r.ok ? await r.json() : null;
+      if (j && j.guild && j.guild.icon) return 'https://cdn.discordapp.com/icons/' + j.guild.id + '/' + j.guild.icon + '.png?size=128';
+    } catch (e) { /* try the next one */ }
+  }
+  for (const u of [l.link]) {
+    if (!u || inv.test(u)) continue;
+    try {
+      const r = await fetch(u, { headers: { accept: 'text/html', 'user-agent': 'SmallBallClubBot/1.0' }, redirect: 'follow', signal: AbortSignal.timeout(3500) });
+      if (!r.ok || !/html/i.test(r.headers.get('content-type') || '')) continue;
+      const html = (await r.text()).slice(0, 300000), base = r.url || u;
+      const tags = html.match(/<(meta|link)\b[^>]*>/gi) || [];
+      const attr = (t, a) => { const m = new RegExp('\\b' + a + '\\s*=\\s*["\']([^"\']*)["\']', 'i').exec(t); return m ? m[1] : ''; };
+      const pick = (test, a) => { for (const t of tags) if (test(t)) { const v = attr(t, a); if (v) return v; } return ''; };
+      const found = pick((t) => /^<meta/i.test(t) && /^(og:image|og:image:url|twitter:image)$/i.test(attr(t, 'property') || attr(t, 'name')), 'content')
+        || pick((t) => /^<link/i.test(t) && /apple-touch-icon/i.test(attr(t, 'rel')), 'href')
+        || pick((t) => /^<link/i.test(t) && /(^|\s)icon(\s|$)/i.test(attr(t, 'rel')), 'href');
+      if (!found) continue;
+      const abs = new URL(found.replace(/&amp;/g, '&'), base).href;
+      if (/^https:\/\//i.test(abs) && abs.length <= 400) return abs;
+    } catch (e) { /* no picture */ }
+  }
+  return '';
 }

@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0E1B33">
+<meta name="description" content="Watch SBSN, chat, and bet your Dingers with one tap. Play money only.">
+<title>SBSN Companion · Watch, chat and bet Dingers</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎰</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@500;600&family=Inter:wght@400;600&display=swap">
+<style>
+  /* 🎰 SBSN Companion: the viewer's side of the SBSN stream. Watch the stream, read and send chat, and bet
+     Dingers with a tap. A bet is just a chat command (!bet 3 25) that On Air reads, so nothing new is needed on
+     the stream computer. Signed in with Twitch, a tap posts it to chat as you; not signed in, a tap copies it.
+     On a computer, 📌 Pop out keeps the bet slip floating over twitch.tv (Document Picture-in-Picture in
+     Chrome/Edge; a small window in Firefox). The Twitch sign-in stays in this browser only. Play money only. */
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
+  :root { --navy: #0E1B33; --navy2: #16284a; --red: #C8102E; --cream: #F4EBD9; --mut: #b9c3d6; --line: #2b3f66;
+          --board: #0b0b0b; --amber: #f0b400; --green: #3fd27a; --ok: #3fb56b; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--navy); color: var(--cream); font: 16px/1.45 Inter, system-ui, sans-serif; overflow-x: clip; }
+  a { color: #9cc4ff; }
+  button { font: 500 16px/1.15 Oswald, sans-serif; color: var(--cream); background: var(--navy); border: 1px solid var(--line); border-radius: 9px; min-height: 44px; padding: 6px 10px; cursor: pointer; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+  input { width: 100%; font: 16px Inter, sans-serif; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--navy); color: var(--cream); min-height: 44px; }
+
+  /* ---------- page layout: stream left, companion right (stacked on phones) ---------- */
+  .wrap { display: flex; flex-direction: column; min-height: 100%; }
+  .stage { position: sticky; top: 0; z-index: 4; background: #000; }
+  .stage .vid { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 45vh; margin: 0 auto; }
+  .stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .stage .off { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 12px; background: var(--navy2); border-bottom: 1px solid var(--line); font-size: 14px; color: var(--mut); }
+  .side { flex: 1 1 auto; display: flex; flex-direction: column; }
+  @media (min-width: 900px) {
+    .wrap { flex-direction: row; height: 100vh; }
+    .stage { position: static; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; }
+    .stage .vid { max-height: none; max-width: calc((100vh - 0px) * 16 / 9); }
+    .side { flex: 0 0 390px; height: 100vh; border-left: 1px solid var(--line); }
+    .side #app { height: 100%; }
+    body.nostream .stage { flex: 0 0 auto; }
+    body.nostream .side { flex: 1 1 auto; max-width: 560px; margin: 0 auto; border-left: 0; }
+  }
+  body.mini .stage { display: none; }
+  /* 📱 phone, upright: the stream stays on top and the companion fills the rest of the screen with its own scroll,
+     so the stream and the tabs never scroll away */
+  @media (max-width: 899px) {
+    html, body { overflow: hidden; }
+    .wrap { height: 100vh; height: 100dvh; }
+    .stage { position: relative; flex: none; }
+    .side { flex: 1 1 auto; min-height: 0; }
+    .side #app { flex: 1 1 auto; min-height: 0; height: 100%; }
+    main { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  }
+  /* 📱 phone, sideways: the stream fills the screen; a floating 🎰 Bet button slides the companion in from the right */
+  .fab { display: none; }
+  @media (orientation: landscape) and (max-height: 520px) {
+    body:not(.mini):not(.nostream) .wrap { display: block; height: 100vh; height: 100dvh; }
+    body:not(.mini):not(.nostream) .stage { height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; }
+    body:not(.mini):not(.nostream) .stage .vid { max-height: 100dvh; width: min(100vw, 100dvh * 16 / 9); }
+    body:not(.mini):not(.nostream) .side { position: fixed; top: 0; right: 0; bottom: 0; width: min(380px, 60vw); z-index: 20; transform: translateX(100%); transition: transform .2s; box-shadow: -8px 0 24px rgba(0,0,0,.5); }
+    body.sheet:not(.mini):not(.nostream) .side { transform: none; }
+    body:not(.mini):not(.nostream) .fab { display: block; position: fixed; right: max(12px, env(safe-area-inset-right)); bottom: 12px; z-index: 21; min-height: 46px; padding: 6px 16px; border-radius: 23px; background: var(--amber); color: #111; border-color: var(--amber); font-size: 18px; box-shadow: 0 4px 14px rgba(0,0,0,.5); opacity: .92; }
+    body.sheet:not(.mini):not(.nostream) .fab { right: calc(min(380px, 60vw) + 12px); }
+  }
+  @media (prefers-reduced-motion: reduce) { .side { transition: none !important; } }
+  /* 📱 phone, upright: drag the bar under the video to trade video size for panel room */
+  #vidh { display: none; }
+  /* ⛶ phones: "just the video" hides the companion and lets the stream fill the screen; one tap brings it back */
+  #vobtn, .vback, #navbtn, #fzbtn { display: none; }
+  .vctl { position: absolute; left: 8px; bottom: 8px; z-index: 5; display: flex; gap: 6px; }
+  .vctl button { min-height: 34px; padding: 4px 10px; border-radius: 17px; background: rgba(0,0,0,.6); border: 1px solid rgba(255,255,255,.25); font-size: 14px; color: #fff; }
+  .vctl button[hidden] { display: none; } .vctl #vmute.on, .vctl #vtw { opacity: .55; } .vctl #vplay { background: var(--red); border-color: var(--red); }
+  body.fieldzoom .vctl { bottom: 6px; } .vctl.tr { left: auto; bottom: auto; top: 8px; right: 8px; } .vctl.tr button { opacity: .6; }
+  @media (max-width: 899px) { body:not(.nostream):not(.mini) #fzbtn { display: inline-flex; align-items: center; padding: 0 7px; } }
+  body.fieldzoom #fzbtn { color: var(--amber); }
+  /* ⚾ field zoom: crop the stream to the SmallBall field in the middle of On Air's layout (the feed can send its own box) */
+  body.fieldzoom .stage .vid { overflow: hidden; aspect-ratio: var(--fz-ar, 1.58); max-height: none !important; width: min(100vw, 100dvh * var(--fz-ar, 1.58)) !important; margin: 0 auto; }
+  body.fieldzoom #vidh { display: none !important; }
+  body.fieldzoom .stage iframe { inset: auto; left: var(--fz-l, -45.4%); top: var(--fz-t, -11.9%); width: var(--fz-w, 190.5%); height: var(--fz-h, 169.2%); }
+  /* 📱 phones: more room for chat. No score strip (the Game tab has it), one compact row of tabs that scrolls sideways, ☰ hides the tabs */
+  @media (max-width: 899px) {
+    #strip { display: none; }
+    #navbtn { display: inline-flex; align-items: center; padding: 0 7px; }
+    #app #tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 5px 8px; gap: 5px; }
+    #app #tabs::-webkit-scrollbar { display: none; }
+    #app #tabs button { flex: 0 0 auto; min-height: 32px; padding: 2px 10px; font-size: 13px; }
+    body.navmin #app #tabs { display: none; }
+    body.navmin #navbtn { color: var(--amber); }
+    #main .chatwrap { padding: 6px 8px; border-radius: 0; border-left: 0; border-right: 0; }
+    #main .chatwrap #chst { margin: 0 0 4px; font-size: 12px; }
+  }
+  @media (max-width: 899px) { body:not(.nostream):not(.mini) #vobtn { display: inline-flex; align-items: center; padding: 0 7px; } }
+  body.vidonly .side, body.vidonly #vidh, body.vidonly .fab { display: none !important; }
+  body.vidonly .wrap { height: 100vh; height: 100dvh; }
+  body.vidonly .stage { flex: 1 1 auto; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; }
+  body.vidonly .stage .vid { max-height: 100dvh !important; width: min(100vw, 100dvh * 16 / 9); }
+  body.vidonly .vback { display: block; position: fixed; top: max(10px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); z-index: 30; min-height: 40px; padding: 6px 14px; border-radius: 20px; background: rgba(11,20,40,.85); border-color: var(--amber); color: var(--cream); font-size: 15px; }
+  @media (max-width: 899px) and (orientation: portrait) {
+    body:not(.mini):not(.nostream) #vidh { display: flex; height: 18px; align-items: center; justify-content: center; background: #0b1428; border-bottom: 1px solid var(--line); cursor: row-resize; touch-action: none; user-select: none; }
+    #vidh i { width: 56px; height: 5px; border-radius: 3px; background: #5a6780; } #vidh:hover i, #vidh.drag i, #vidh:focus-visible i { background: var(--amber); }
+  }
+  .popped { padding: 30px 20px; text-align: center; color: var(--mut); }
+
+  /* ---------- the companion panel (this element moves into the pop-out window) ---------- */
+  #app { display: flex; flex-direction: column; min-height: 0; background: var(--navy); position: relative; }
+  body.pip, body.mini { height: 100%; }
+  body.pip #app, body.mini #app { height: 100vh; }
+  .bar { display: flex; align-items: stretch; background: var(--navy); border-bottom: 4px solid var(--red); font: 400 24px/1 'Bebas Neue', Impact, sans-serif; flex: none; }
+  .bar > span { display: flex; align-items: center; padding: 8px 12px; }
+  .bar .net { background: var(--red); letter-spacing: .1em; }
+  .bar .who { margin-left: auto; font: 500 13px/1.25 Inter, sans-serif; color: var(--mut); justify-content: flex-end; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-right: 6px; }
+  .bar .who b { color: var(--cream); }
+  .bar .ib { min-height: 0; border: 0; background: transparent; font-size: 18px; padding: 0 10px; border-radius: 0; }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #777; margin-right: 6px; vertical-align: middle; }
+  .dot.on { background: var(--ok); }
+  nav { display: flex; gap: 6px; padding: 8px 10px; background: var(--navy2); border-bottom: 1px solid var(--line); flex: none; }
+  nav button { flex: 1 1 auto; min-height: 40px; border-radius: 20px; background: transparent; font-size: 14px; padding: 4px 6px; white-space: nowrap; }
+  nav button.on { background: var(--cream); color: var(--navy); border-color: var(--cream); }
+  main { flex: 1 1 auto; overflow-y: auto; padding: 10px 10px 80px; }
+  section { background: var(--navy2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  h2 { font: 400 24px/1 'Bebas Neue', Impact, sans-serif; letter-spacing: .04em; margin: 0 0 6px; }
+  .hint { margin: 2px 0 8px; font-size: 14px; color: var(--mut); }
+  .note { font-size: 13px; color: var(--mut); margin: 8px 0 0; }
+
+  /* the bet slip: sportsbook look (black board, amber headers, green money) */
+  .slip { background: var(--board); border-color: #333; }
+  .slip h2 { color: var(--amber); }
+  .step { font: 600 13px/1.2 Inter, sans-serif; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; margin: 10px 0 6px; }
+  .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .chips button { min-height: 48px; font-size: 20px; text-align: center; background: #161616; border-color: #3a3a3a; }
+  .chips button.on { background: var(--amber); color: #111; border-color: var(--amber); }
+  .chips input { min-height: 48px; text-align: center; background: #161616; border-color: #3a3a3a; font-size: 17px; }
+  .chips input.on { border-color: var(--amber); box-shadow: 0 0 0 2px var(--amber) inset; }
+  .chips button.pre { font-size: 22px; line-height: 1; padding: 4px 4px 6px; }
+  .chips button.pre small { display: block; font: 600 11px/1.3 Inter, sans-serif; color: #a8a8a8; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 2px; }
+  .chips button.pre.on small { color: #3a2c00; }
+  .qbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 2px 0 8px; }
+  .qbar .qt { min-height: 36px; padding: 3px 12px; border-radius: 18px; font-size: 14px; background: #161616; border-color: #3a3a3a; }
+  .qbar .qt.on { background: var(--amber); color: #111; border-color: var(--amber); font-weight: 700; }
+  .qbar .pre { min-height: 36px; padding: 2px 10px; font-size: 15px; } .qbar .pre small { display: none; }
+  .pop .pk { width: 100%; margin-top: 6px; } .pop .pk small { display: block; }
+  .plus { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 6px; } .plus button { min-height: 40px; font-size: 15px; background: #161616; border-color: #3a3a3a; text-align: center; }
+  #amtr { width: 100%; margin: 10px 0 2px; accent-color: var(--amber); height: 28px; }
+  #toast button { margin-left: 10px; min-height: 30px; padding: 2px 12px; font-size: 14px; background: var(--navy); color: var(--cream); border-color: var(--navy); }
+  .amtrow { display: grid; grid-template-columns: 56px 1fr 56px; gap: 6px; margin-top: 6px; }
+  .amtrow button { font-size: 26px; text-align: center; background: #161616; border-color: #3a3a3a; min-height: 48px; padding: 0; }
+  .amtrow input { min-height: 48px; text-align: center; font: 600 22px/1 Inter, sans-serif; background: #161616; border-color: var(--amber); }
+  .pedit { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 6px; align-items: end; margin-top: 6px; padding: 8px; border: 1px dashed var(--amber); border-radius: 9px; }
+  .pedit label { font-size: 12px; color: var(--amber); }
+  .pedit input { text-align: center; background: #161616; border-color: #3a3a3a; }
+  .pedit button { background: var(--amber); color: #111; border-color: var(--amber); }
+  .lnk { min-height: 0; border: 0; background: none; padding: 0 0 0 8px; color: #9cc4ff; font: 500 13px/1 Inter, sans-serif; text-transform: none; letter-spacing: 0; text-decoration: underline; }
+  .go { display: block; width: 100%; margin-top: 12px; min-height: 58px; font-size: 22px; background: var(--green); color: #062b14; border-color: var(--green); text-align: center; }
+  .go:disabled { background: #2a2a2a; color: #888; border-color: #2a2a2a; cursor: default; }
+  .quick { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-top: 10px; }
+  .quick button { font-size: 15px; text-align: left; background: #161616; border-color: #3a3a3a; }
+  .quick small, .keys small { display: block; font: 400 12px/1.3 Inter, sans-serif; color: #9a9a9a; margin-top: 2px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-size: 14px; color: var(--mut); min-height: 32px; }
+  .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .row input { flex: 1 1 140px; }
+  .mine { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .mine li { padding: 5px 0; border-top: 1px solid #222; display: flex; gap: 8px; }
+  .mine li:first-child { border-top: 0; }
+  .mine .t { color: #8a8a8a; flex: none; }
+  .mine .bad { color: #ff9a9a; }
+  .chatlog { list-style: none; margin: 0 0 10px; padding: 0; font-size: 15px; }
+  .chatlog li { padding: 3px 0; border-top: 1px solid #22355a; overflow-wrap: anywhere; }
+  .chatlog li:first-child { border-top: 0; }
+  .chatlog li.me { background: #1d3358; }
+  .chatlog li.old { opacity: .6; }
+  .chatlog li.at { background: #4a1d2c; box-shadow: inset 3px 0 0 #ff6b6b; padding-left: 6px; }
+  .chatlog i.atw { font-style: normal; font-weight: 700; color: #ffd27a; }
+  .chatlog b[data-atn], .here span[data-atn] { cursor: pointer; }
+  .atsug { display: flex; gap: 5px; flex-wrap: wrap; padding: 4px 0; flex: 0 0 auto; }
+  .atsug button { min-height: 32px; padding: 3px 10px; border-radius: 14px; border: 1px solid #ffc93c; background: #1d3358; color: #ffe39a; font: inherit; font-size: 13px; }
+  .chatlog li.tip { background: #3a2a06; border: 1px dashed #ffc93c; border-radius: 8px; padding: 5px 8px; margin-top: 4px; color: #ffe39a; }
+  .startband { display: flex; gap: 10px; align-items: center; background: #3a2a06; border: 2px solid #ffc93c; border-radius: 12px; padding: 9px 10px; margin-bottom: 10px; }
+  .startband .sbt { flex: 1; min-width: 0; } .startband b { display: block; } .startband small { color: #ffe39a; }
+  .startband button { flex: 0 0 auto; } .startband .x { background: none; border: 0; color: #ffe39a; font-size: 18px; padding: 4px; }
+  .chatlog b { margin-right: 6px; }
+  .chatwrap { display: flex; flex-direction: column; height: 100%; }
+  .chatwrap .chatlog { flex: 1 1 auto; overflow-y: auto; }
+  .say { display: flex; gap: 8px; flex: none; position: relative; }
+  #app .say .emo { flex: none; min-width: 0; width: 44px; padding: 0; background: #1d2c4a; border-color: #34507f; font-size: 20px; }
+  .emopop { position: absolute; bottom: calc(100% + 6px); left: 0; right: 0; z-index: 20; background: #0f1d38; border: 1px solid #34507f; border-radius: 12px; padding: 8px; display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; box-shadow: 0 6px 20px #0008; }
+  .say .emopop button, #split .say .emopop button { overflow: hidden; min-height: 38px; min-width: 0; padding: 0; background: none; border: 0; font-size: 22px; border-radius: 8px; }
+  .emopop button:hover { background: #1d3358; } .emopop img, .chatlog img.em { width: 28px; height: 28px; vertical-align: middle; }
+  .emopop small { grid-column: 1 / -1; color: #9fb0cc; font-size: 11px; } .chatlog img.em { margin: -4px 1px; } .say > button[type=submit] { flex: none; min-width: 76px; background: var(--red); border-color: var(--red); }
+  .empty { color: var(--mut); font-size: 14px; padding: 6px 0; }
+  .btn-hot { background: var(--red); border-color: var(--red); }
+  .bar .twin { margin: 6px 0; min-height: 0; padding: 5px 10px; font: 600 13px/1.1 Inter, sans-serif; background: #9146ff; border-color: #9146ff; color: #fff; border-radius: 16px; white-space: nowrap; }
+  .signband { display: flex; gap: 10px; align-items: center; background: #2a1456; border: 2px solid #9146ff; border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; }
+  .signband .tlogo { font-size: 26px; flex: none; }
+  .signband .sbt { flex: 1 1 auto; } .signband b { display: block; font: 500 18px/1.15 Oswald, sans-serif; }
+  .signband small { display: block; font-size: 13px; color: #d9ccff; margin-top: 2px; }
+  .signband .tw { flex: none; min-height: 46px; font-size: 17px; padding: 6px 16px; color: #fff; }
+  .tw { background: #9146ff; border-color: #9146ff; font-size: 18px; min-height: 50px; padding: 8px 16px; }
+
+  /* 📺 live: score strip, game view, bet line cards */
+  nav { flex-wrap: wrap; }   /* tabs wrap onto a second row instead of running off the edge */
+  nav button { flex: 1 1 auto; min-height: 36px; padding: 3px 8px; font-size: 13.5px; }
+  nav button[data-tab="help"] { flex: 0 0 auto; }
+  .bar > .meta { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 3px; padding: 4px 6px 4px 10px; }
+  .bar .meta .vc { padding: 0; } .bar .meta .who { margin-left: 0; padding: 0; max-width: 100%; justify-content: flex-start; text-align: left; }
+  .bar .ib { flex: none; }
+  .strip { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 0; padding: 7px 12px; border: 0; border-radius: 0; border-bottom: 1px solid var(--line); background: #000; font: 500 16px/1.1 Oswald, sans-serif; text-align: left; }
+  .strip .tm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; max-width: 30%; color: var(--mut); }
+  .strip b { font: 400 24px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); }
+  .strip .dash { color: var(--mut); }
+  .strip .inn { margin-left: auto; flex: none; font: 500 13px/1 Inter, sans-serif; color: var(--cream); background: var(--red); padding: 4px 8px; border-radius: 10px; }
+  .sb { background: #000; border-color: #333; }
+  .sbtt { font: 600 12px/1.2 Inter, sans-serif; color: var(--amber); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
+  .sbr { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 0; }
+  .sbr .tm { font: 500 22px/1.15 Oswald, sans-serif; overflow-wrap: anywhere; }
+  .sbr b { font: 400 46px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); }
+  .sbi { margin-top: 6px; font: 500 16px/1.2 Inter, sans-serif; color: var(--cream); }
+  .scroll { overflow-x: auto; }
+  table.ls, table.box { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+  table.ls td, table.ls th, table.box td, table.box th { padding: 5px 4px; text-align: center; border-top: 1px solid var(--line); }
+  table.ls th, table.box th { text-align: left; font-weight: 600; white-space: nowrap; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  table.ls .t { font-weight: 700; color: var(--amber); }
+  .lines h2 small { color: #9a9a9a; }
+  .line { border-top: 1px solid #2a2a2a; padding: 10px 0 4px; }
+  .line:first-of-type { border-top: 0; }
+  .line.lk { opacity: .55; }
+  .lt { font: 500 17px/1.2 Oswald, sans-serif; margin-bottom: 6px; } .lt small { display: block; font: 400 12.5px/1.3 Inter, sans-serif; color: #a8a8a8; margin-top: 2px; }
+  .pks { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+  .pk { display: flex; gap: 10px; align-items: center; text-align: left; background: #161616; border-color: #3a3a3a; min-height: 54px; }
+  .pk .num { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--amber); color: #111; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; }
+  .pk .pn { font-size: 16px; overflow-wrap: anywhere; } .pk .pn small { display: block; font: 400 12px/1.2 Inter, sans-serif; color: var(--green); margin-top: 2px; }
+  .pk.on { background: var(--amber); color: #111; border-color: var(--amber); } .pk.on .num { background: #111; color: var(--amber); } .pk.on .pn small { color: #3a2c00; }
+  .pk:disabled { cursor: default; }
+  .pk.mine { box-shadow: 0 0 0 2px var(--green) inset; } .pk.mine .pn small { color: var(--green); font-weight: 600; }
+  .ftabs { display: flex; gap: 6px; margin-bottom: 6px; } .ftabs button { flex: 1; min-height: 40px; border-radius: 20px; background: #161616; border-color: #3a3a3a; font-size: 15px; text-align: center; }
+  .ftabs button.on { background: var(--cream); color: #111; border-color: var(--cream); }
+  .feed .lb li { border-top-color: #2a2a2a; } .feed .lb li.me { background: #1b2a1b; }
+  .feed .amt { flex: none; font: 400 22px/1 'Bebas Neue', Impact, sans-serif; color: var(--amber); min-width: 2.5em; text-align: right; }
+  .fp { color: var(--mut); font-weight: 400; font-size: 13px; }
+  .tag { flex: none; font-size: 11.5px; padding: 3px 7px; border-radius: 10px; white-space: nowrap; }
+  .tag.with { background: #1f5c37; } .tag.vs { background: #6b1420; } .tag.you { background: var(--amber); color: #111; }
+
+  /* ⛰️ Hill + 🏆 SBTC tabs */
+  h2 small { font: 500 13px/1 Inter, sans-serif; color: var(--mut); letter-spacing: 0; margin-left: 6px; }
+  h3 { font: 500 16px/1.2 Oswald, sans-serif; margin: 12px 0 4px; color: var(--mut); }
+  .ace { display: flex; gap: 10px; align-items: center; background: #0b1428; border: 1px solid #f0b40066; border-radius: 10px; padding: 10px; }
+  .ace .crown { font-size: 30px; }
+  .ace b { display: block; font: 500 20px/1.15 Oswald, sans-serif; color: var(--amber); }
+  .ace small { display: block; font-size: 13px; color: var(--mut); }
+  .req .row + .row { margin-top: 6px; }
+  .rql { list-style: none; margin: 10px 0 0; padding: 0; }
+  .rql li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+  .rql li:first-child { border-top: 0; } .rql li.my { background: #1b2a1b; border-radius: 8px; padding: 7px 6px; }
+  .rql .nm { flex: 1 1 auto; min-width: 0; } .rql .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .rql .nm small { display: block; font-size: 13px; color: var(--mut); }
+  .rql button { flex: none; min-width: 74px; padding: 6px 8px; line-height: 1.1; } .rql button small { display: block; font-size: 11px; color: var(--mut); }
+  .upq { margin: 4px 0 0; padding-left: 1.4em; } .upq li { padding: 3px 0; } .upq small { color: var(--mut); }
+  .lb { list-style: none; margin: 0; padding: 0; } .lb li.me { background: #1d3358; border-radius: 8px; padding-left: 6px; }
+  .lb li { display: flex; gap: 8px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+  .lb li:first-child { border-top: 0; }
+  .lb .rk { flex: none; min-width: 2.2em; font-weight: 600; color: var(--mut); }
+  .lb .nm { flex: 1 1 auto; } .lb .nm b { display: block; font-weight: 600; overflow-wrap: anywhere; } .lb .nm small { display: block; font-size: 13px; color: var(--mut); }
+  .lb .rc { flex: none; font-variant-numeric: tabular-nums; color: var(--mut); }
+  .chip { flex: none; display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--line); white-space: nowrap; }
+  .chip.hot { background: var(--red); } .chip.ok { background: #1f5c37; max-width: 9em; overflow: hidden; text-overflow: ellipsis; }
+  .th { display: flex; gap: 8px; align-items: center; justify-content: space-between; } .th h2 { margin: 0; }
+  /* 🏆 the bracket you can bet from: each team is a tap target with its "Who wins it all?" number */
+  .bkt { margin-top: 8px; } .bkt h3 { display: flex; align-items: center; gap: 8px; }
+  .bkt .fh { background: var(--board); border: 1px solid #333; border-radius: 10px; padding: 8px 10px; margin: 6px 0 10px; }
+  .bkt .fh b { color: var(--amber); }
+  .bm { background: var(--board); border: 1px solid #333; border-radius: 10px; padding: 8px; margin: 0 0 8px; }
+  .bm.live { border-color: var(--red); } .bm.open { border-color: var(--amber); }
+  .bmh { display: flex; gap: 6px; align-items: center; justify-content: space-between; font: 600 12.5px/1.3 Inter, sans-serif; color: #a8a8a8; margin-bottom: 6px; }
+  .bm .pks { grid-template-columns: 1fr 1fr; }
+  .bt { display: flex; gap: 10px; align-items: center; min-height: 54px; padding: 6px 10px; border: 1px dashed #333; border-radius: 9px; color: #a8a8a8; }
+  .bt .pn { overflow-wrap: anywhere; } .bt small { display: block; font-size: 12px; }
+  .bt.won, .pk.won { box-shadow: 0 0 0 2px var(--ok) inset; } .bt.out { opacity: .45; text-decoration: line-through; }
+  .pk .sd { flex: none; font: 600 11px/1 Inter, sans-serif; color: #a8a8a8; }
+  .bml { margin-top: 6px; } .bml .step { margin: 4px 0; }
+  .bkt details summary { cursor: pointer; color: var(--mut); font-size: 14px; padding: 6px 0; min-height: 32px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 14px; margin: 6px 2px 12px; font-size: 14px; }
+  .links a.cta { background: var(--green); color: #062b14; padding: 8px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; }
+  .spoil { display: flex; gap: 8px; align-items: center; font-size: 14px; color: var(--mut); cursor: pointer; }
+  .spoil input { width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: var(--amber); }
+
+  /* 🔴 viewer count + 💜 follow nudge */
+  .bar .vc { font: 600 12px/1 Inter, sans-serif; color: var(--mut); padding: 0 4px 0 10px; white-space: nowrap; }
+  .bar .vc.on { color: #ff6b6b; }
+  .folnudge { display: flex; gap: 8px; align-items: center; padding: 8px 10px; background: #2a1456; border-bottom: 1px solid #9146ff; font-size: 13.5px; }
+  .folnudge span { flex: 1 1 auto; } .folnudge b { color: #fff; }
+  .folnudge .fbtn { flex: none; background: #9146ff; color: #fff; text-decoration: none; font-weight: 600; padding: 7px 12px; border-radius: 8px; }
+  .folnudge .fx { flex: none; min-height: 32px; padding: 0 8px; background: none; border: 0; color: var(--mut); }
+
+  /* ⇅ split panel: the open tab on top, chat underneath */
+  #app.split main { flex: 1 1 55%; min-height: 0; padding-bottom: 12px; }
+  #split { flex: 1 1 45%; min-height: 0; display: flex; flex-direction: column; border-top: 3px solid var(--red); background: var(--navy2); padding: 0 10px 8px; }
+  #splith { flex: none; height: 16px; margin: 0 -10px 2px; display: flex; align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; }
+  #splith i { width: 46px; height: 5px; border-radius: 3px; background: #5a6780; } #splith:hover i, #splith.drag i, #splith:focus-visible i { background: var(--amber); }
+  #sideh { display: none; }
+  body.dragging iframe { pointer-events: none; } body.dragging { cursor: col-resize; user-select: none; }
+  @media (min-width: 900px) { .side { position: relative; } body:not(.nostream):not(.mini):not(.pip) #sideh { display: block; position: absolute; left: -8px; top: 0; bottom: 0; width: 16px; cursor: col-resize; z-index: 6; touch-action: none; background: linear-gradient(90deg, transparent 7px, #2a3a5c 7px, #2a3a5c 9px, transparent 9px); }
+    #sideh i { position: absolute; left: 5px; top: 50%; width: 6px; height: 56px; margin-top: -28px; border-radius: 3px; background: #5a6780; box-shadow: 0 0 0 2px #0b1830; }
+    #sideh:hover i, #sideh.drag i, #sideh:focus-visible i { background: var(--amber); }
+    #sideh:hover, #sideh.drag, #sideh:focus-visible { background: linear-gradient(90deg, transparent 6px, var(--amber) 6px, var(--amber) 10px, transparent 10px); } }
+  #split[hidden] { display: none !important; }
+  .here { display: flex; gap: 5px; align-items: center; overflow-x: auto; white-space: nowrap; font-size: 12px; padding: 2px 0 6px; scrollbar-width: none; flex: 0 0 auto; }
+  .here > * { flex: 0 0 auto; } .here::-webkit-scrollbar { display: none; }
+  .here:empty { display: none; }
+  .here b { color: var(--amber); font-weight: 700; } .here span { padding: 2px 8px; border-radius: 10px; background: rgba(255,255,255,.07); opacity: .8; }
+  .here span.c { background: rgba(255,183,3,.18); opacity: 1; } .here span.me { outline: 1px solid var(--amber); } .here i { font-style: normal; opacity: .65; }
+  #split .chatlog { flex: 1 1 auto; overflow-y: auto; margin-bottom: 6px; font-size: 14px; }
+  #split .say input { min-height: 40px; padding: 6px 10px; } #split .say button { min-height: 40px; }
+  .bar .ib.on { background: var(--cream); color: var(--navy); }
+  .bar .ib.sp { display: flex; align-items: center; gap: 5px; margin: 6px 4px; padding: 0 9px; border: 1.5px solid var(--amber); border-radius: 999px; color: var(--amber); font-size: 16px; }
+  @media (max-width: 440px) { .bar .twin .w { display: none; } }
+  .bar .ib.sp b { white-space: nowrap; font: 700 11px/1.05 Inter, sans-serif; text-align: left; text-transform: uppercase; letter-spacing: .02em; }
+  .bar .ib.sp.on { background: var(--amber); color: var(--navy); }
+  .msub { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-bottom: 10px; } .msub button { white-space: nowrap; min-height: 36px; border-radius: 18px; background: #161616; border-color: #3a3a3a; font-size: 14px; padding: 3px 10px; }
+  .msub button.on { background: var(--cream); color: #111; border-color: var(--cream); }
+  .quick button.hot { border-color: var(--red); background: #2a1014; } .quick button.armed { background: var(--red); color: #fff; } .quick button.armed small { color: #fff; }
+  .oas { list-style: none; margin: 8px 0 0; padding: 0; } .oas li { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); } .oas li:first-child { border-top: 0; }
+  .oas li span { flex: 1 1 auto; } .oas button, .mg button { flex: none; min-height: 34px; padding: 3px 10px; font-size: 14px; }
+  .mg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; } .mg .id { flex: 1 1 auto; color: var(--mut); font-size: 14px; }
+  @media (max-width: 899px) { #app.split main { flex-basis: 58%; } }
+
+  /* toast + first-run walkthrough */
+  #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%) translateY(200%); background: var(--cream); color: var(--navy); padding: 10px 14px; border-radius: 10px; font-weight: 600; width: max-content; max-width: 92%; transition: transform .2s; z-index: 9; font-size: 15px; }
+  #toast.on { transform: translateX(-50%) translateY(0); }
+  #toast.bad { background: #ffb3b3; }
+  #tour { position: fixed; inset: 0; background: rgba(5, 10, 20, .86); z-index: 8; display: flex; align-items: center; justify-content: center; padding: 14px; }
+  #tour .card { background: var(--navy2); border: 2px solid var(--amber); border-radius: 14px; padding: 16px; max-width: 360px; width: 100%; }
+  #tour .big { font-size: 40px; line-height: 1; margin-bottom: 6px; }
+  #tour h2 { color: var(--amber); }
+  #tour p { margin: 6px 0; font-size: 15px; }
+  #tour .dots { display: flex; gap: 6px; justify-content: center; margin: 10px 0 4px; }
+  #tour .dots i { width: 8px; height: 8px; border-radius: 50%; background: #445; }
+  #tour .dots i.on { background: var(--amber); }
+  #tour .nav2 { display: flex; gap: 8px; margin-top: 10px; }
+  #tour .nav2 button { flex: 1; text-align: center; }
+  #tour .nav2 .nx { background: var(--amber); color: #111; border-color: var(--amber); }
+  @media (prefers-reduced-motion: reduce) { #toast { transition: none; } }
+  @media (min-width: 900px) {   /* keep the toast and walkthrough over the companion column, not the stream */
+    body:not(.nostream) .side #toast { left: calc(100% - 195px); }
+    body:not(.nostream) .side #tour { left: auto; width: 390px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="stage" id="stage">
+    <div class="vid" id="vid"></div><button class="vback" id="vback" data-act="vidonly">💬 Chat &amp; bets</button><div id="vidh" role="separator" aria-orientation="horizontal" aria-label="Drag to make the video bigger or smaller" title="Drag to resize the video" tabindex="0"><i></i></div>
+    <button class="fab" id="fab" data-act="sheet" aria-expanded="false">🎰 Bet</button>
+    <div class="off" id="stoff" hidden><span>📺 Stream hidden (watching on twitch.tv?)</span><button data-act="streamon">Show the stream</button></div>
+  </div>
+  <div class="side" id="side"><div id="sideh" role="separator" aria-orientation="vertical" aria-label="Drag to make the panel wider or narrower" title="Drag to resize" tabindex="0"><i></i></div>
+    <div class="popped" id="popped" hidden><p>📌 The companion is popped out. It floats over your other windows.</p><button data-act="popback">Bring it back here</button></div>
+    <div id="app">
+      <div class="bar"><span class="net">SBSN</span><span class="meta"><span class="vc" id="vc" hidden></span><span class="who" id="who"></span></span><button class="ib" id="popbtn" data-act="pop" title="Pop out: keep it floating over twitch.tv" aria-label="Pop out">📌</button><button class="ib sp" data-act="split" id="splitbtn" title="Chat + Bets: keep chat open under the bets" aria-label="Chat + Bets: keep chat open under the bets" aria-pressed="false"><span>⇅</span><b>Chat<br>+ Bets</b></button><button class="ib" data-act="navmin" id="navbtn" title="Hide or show the tab buttons" aria-label="Hide or show the tab buttons">☰</button><button class="ib" data-act="fieldzoom" id="fzbtn" title="Zoom in on the SmallBall field" aria-label="Zoom in on the SmallBall field" aria-pressed="false">⚾</button><button class="ib" data-act="vidonly" id="vobtn" title="Just the video" aria-label="Just the video">⛶</button><button class="ib" data-act="streamtog" id="sttog" title="Show or hide the stream" aria-label="Show or hide the stream">📺</button></div>
+      <nav id="tabs"></nav>
+      <div id="strip"></div>
+      <main id="main"></main>
+      <div id="split" hidden><div id="splith" role="separator" aria-orientation="horizontal" aria-label="Drag to make chat bigger or smaller" title="Drag to resize" tabindex="0"><i></i></div><div class="here" id="here2"></div><ul class="chatlog" id="chlog2"></ul><form class="say" id="sayf2"><input id="sayin2" autocomplete="off" maxlength="480" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin2" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">Send</button></form></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+      <div id="tour" hidden></div>
+    </div>
+  </div>
+</div>
+<script>
+{
+  // Twitch app Client ID for "Sign in with Twitch" (public, not a secret). Its OAuth Redirect URLs must include
+  // this page's address. Until it is filled in, the page works in copy mode (or with ?cid=… for testing).
+  const CLIENT_ID = "o8ll2lcxu30hz14fawpvz5tgsm9257";
+  const CHANNEL = "smallballsportsnetwork";
+
+  const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
+               set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", lbm: "sbsn-cmp-lbmode", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const HERE = location.origin + location.pathname;
+  const Q = new URLSearchParams(location.search);
+  if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
+  const MINI = Q.get("mini") === "1";
+  if (MINI) document.body.classList.add("mini");
+  const APP = document.getElementById("app");
+  const $ = (id) => APP.querySelector("#" + id);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const TW = { cid: CLIENT_ID || LS.get(K.cid, ""), tok: LS.get(K.tok, ""), me: null, bid: LS.get(K.bid, "") };
+  try { TW.me = JSON.parse(LS.get(K.me, "null")); } catch (_) { TW.me = null; }
+  let PIPW = null;                       // the Document Picture-in-Picture window, while popped out
+  const win = () => PIPW || window;
+
+  // ---------- back from the Twitch sign-in: the token arrives after # ----------
+  if (/access_token=|error=/.test(location.hash) || /error=/.test(location.search)) {
+    const h = new URLSearchParams(location.hash.slice(1) || location.search.slice(1)), want = LS.get(K.st, "");
+    LS.set(K.st, "");
+    history.replaceState(null, "", HERE + (MINI ? "?mini=1" : ""));   // token out of the address bar right away
+    if (h.get("access_token") && want && h.get("state") === want) { TW.tok = h.get("access_token"); LS.set(K.tok, TW.tok); LS.set(K.sc, /user:read:follows/.test(decodeURIComponent(h.get("scope") || "")) ? "2" : ""); LS.set(K.ms, /user:read:moderated_channels/.test(decodeURIComponent(h.get("scope") || "")) ? "1" : ""); TW.me = null; LS.set(K.me, ""); }
+    else if (h.get("error")) setTimeout(() => toast("Twitch sign-in didn't finish: " + (h.get("error_description") || h.get("error")), true), 300);
+  }
+
+  async function helix(path, opt) {
+    const r = await fetch("https://api.twitch.tv/helix" + path, Object.assign({}, opt, { headers: { "Client-Id": TW.cid, "Authorization": "Bearer " + TW.tok, "Content-Type": "application/json" } }));
+    if (r.status === 401) { signOut(true); throw new Error("Your Twitch sign-in ran out. Sign in again (❓ tab)."); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || ("Twitch said " + r.status));
+    return j;
+  }
+  async function twReady() {
+    if (!TW.tok || !TW.cid) return false;
+    if (!TW.me) { const j = await helix("/users"); const u = j.data && j.data[0]; if (!u) throw new Error("Twitch didn't say who you are"); TW.me = { id: u.id, login: u.login, name: u.display_name || u.login }; LS.set(K.me, JSON.stringify(TW.me)); }
+    if (!TW.bid) { const j = await helix("/users?login=" + CHANNEL); const u = j.data && j.data[0]; if (!u) throw new Error("Couldn't find the SBSN channel"); TW.bid = u.id; LS.set(K.bid, TW.bid); }
+    who(); return true;
+  }
+  function signIn() {
+    if (!TW.cid) { toast("Twitch sign-in isn't switched on yet. Taps copy for now.", true); return; }
+    if (PIPW) { toast("Bring the companion back first (📌), then sign in", true); return; }
+    const st = Math.random().toString(36).slice(2) + Date.now().toString(36); LS.set(K.st, st);
+    location.href = "https://id.twitch.tv/oauth2/authorize?response_type=token&client_id=" + encodeURIComponent(TW.cid) +
+      "&redirect_uri=" + encodeURIComponent(HERE) + "&scope=" + encodeURIComponent("user:write:chat user:read:follows user:read:moderated_channels") + "&state=" + st;
+  }
+  function signOut(quiet) {
+    const t = TW.tok;
+    if (t && TW.cid && !quiet) fetch("https://id.twitch.tv/oauth2/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "client_id=" + encodeURIComponent(TW.cid) + "&token=" + encodeURIComponent(t) }).catch(() => {});
+    TW.tok = ""; TW.me = null; LS.set(K.tok, ""); LS.set(K.me, ""); who(); paint();
+  }
+  const live = () => !!(TW.tok && TW.me);
+  function who() {
+    $("who").innerHTML = live() ? `<span><span class="dot on"></span><b>${esc(TW.me.name || TW.me.login)}</b></span>`
+      : TW.tok ? "Connecting…" : `<span><span class="dot"></span>${TW.cid ? "" : "Copy mode"}</span>${TW.cid ? '<button class="twin" data-act="in">Sign in<span class="w"> with Twitch</span></button>' : ""}`;
+  }
+
+  // ---------- one tap = one chat message ----------
+  let tT = 0;
+  function toast(m, bad) { const t = $("toast"); t.textContent = m; t.className = "on" + (bad ? " bad" : ""); clearTimeout(tT); tT = setTimeout(() => (t.className = bad ? "bad" : ""), bad ? 5000 : 2800); }
+  let MINE = []; try { MINE = JSON.parse(LS.get(K.mine, "[]")) || []; } catch (_) { MINE = []; }
+  function remember(c, ok, why) {
+    MINE.unshift({ c, ok, why: why || "", at: Date.now() }); MINE = MINE.filter((x) => Date.now() - x.at < 12 * 3600000).slice(0, 12);
+    LS.set(K.mine, JSON.stringify(MINE)); const l = $("mine"); if (l) l.innerHTML = mineHtml();
+  }
+  const mineHtml = () => MINE.length ? MINE.map((x) => `<li><span class="t">${esc(new Date(x.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }))}</span><span class="${x.ok ? "" : "bad"}">${esc(x.c)}${x.ok ? "" : " · " + esc(x.why || "not sent")}</span></li>`).join("") : '<li class="empty">Nothing yet tonight.</li>';
+  let busy = false;
+  // 👋 New viewers: a reminder to type !dingers (it starts their 100 free Dingers) until they do it or hide it
+  const started = () => LS.get(K.go, "") === "1";
+  function markStarted() { if (started()) return; LS.set(K.go, "1"); document.querySelectorAll(".startband, .chatlog li.tip").forEach((x) => x.remove()); chatPaint(); }
+  const startBand = () => started() ? "" : `<div class="startband"><span aria-hidden="true">👋</span><span class="sbt"><b>New here? Type !dingers to get started</b><small>Everyone gets 100 free Dingers to bet on the game.</small></span><button data-c="!dingers">💰 !dingers</button><button class="x" data-act="startx" aria-label="Hide this reminder" title="Hide">✕</button></div>`;
+  async function send(c, quiet) {
+    if (busy) return false;
+    if (TW.tok && TW.cid) {
+      busy = true;
+      try {
+        await twReady();
+        const j = await helix("/chat/messages", { method: "POST", body: JSON.stringify({ broadcaster_id: TW.bid, sender_id: TW.me.id, message: c }) });
+        const d = j.data && j.data[0];
+        if (d && d.is_sent) { if (/^!dingers\b/i.test(c)) markStarted(); if (!quiet) toast("✅ Sent: " + c); remember(c, true); return true; }
+        const why = (d && d.drop_reason && d.drop_reason.message) || "Twitch didn't post it"; toast("⚠️ " + why, true); remember(c, false, why); return false;
+      } catch (e) { toast("⚠️ " + e.message, true); remember(c, false, e.message); who(); return false; }
+      finally { busy = false; }
+    }
+    try { await win().navigator.clipboard.writeText(c); toast("📋 Copied " + c + " · paste it in chat" + (TW.cid ? ", or sign in with Twitch to send in one tap" : "")); remember(c, true, ""); if (/^!dingers\b/i.test(c)) markStarted(); return true; }
+    catch (_) { toast("Type this in chat: " + c, true); return false; }
+  }
+
+  // ---------- 🎰 the bet slip ----------
+  // Small / Medium / Large presets: each viewer sets their own (kept in this browser)
+  const PRE_DEF = { s: 10, m: 25, l: 50 }, PRE_N = { s: "Small", m: "Medium", l: "Large" };
+  let PRE = PRE_DEF; try { PRE = Object.assign({}, PRE_DEF, JSON.parse(LS.get(K.pre, "{}")) || {}); } catch (_) {}
+  const SLIP = { pick: "", amt: LS.get(K.amt, String(PRE.m)), edit: false };
+  const preOf = (a) => Object.keys(PRE_N).find((k) => String(PRE[k]) === a) || "";
+  function slipCmd() { const p = SLIP.pick, a = SLIP.amt; return p && a ? `!bet ${p} ${a}` : ""; }
+  function goLabel() { const p = SLIP.pick, a = SLIP.amt; if (!p) return "Pick a number"; if (!a) return "Pick an amount"; return `${live() ? "Bet" : "Copy bet:"} ${a === "half" ? "half my Dingers" : a + " Dingers"} on #${p}`; }
+  function betHtml() {
+    const picks = [1, 2, 3, 4, 5, 6, 7].map((n) => `<button data-pick="${n}" class="${SLIP.pick === String(n) ? "on" : ""}" aria-pressed="${SLIP.pick === String(n)}">${n}</button>`).join("");
+    const other = SLIP.pick && !/^[1-7]$/.test(SLIP.pick) ? SLIP.pick : "";
+    const amts = Object.keys(PRE_N).map((k) => `<button class="pre" data-amt="${PRE[k]}" data-pk="${k}"><small>${PRE_N[k]}</small>${PRE[k]}</button>`).join("") + `<button class="pre" data-amt="half"><small>Half</small>½</button>`;
+    const edit = SLIP.edit ? `<div class="pedit">${Object.keys(PRE_N).map((k) => `<label>${PRE_N[k]}<input data-pre="${k}" inputmode="numeric" maxlength="6" value="${PRE[k]}"></label>`).join("")}<button data-act="predone">Done</button></div>` : "";
+    return signBand("Your bets go straight into chat with one tap.") + startBand() + `<div id="livecards">${liveCards()}</div><section class="slip"><h2>${liveOn() && LIVE.s.bets && LIVE.s.bets.on && (LIVE.s.bets.lines || []).some((L) => L.st === "open") ? "🔧 Custom bet" : "🎰 Bet your Dingers"}</h2>
+      <div class="step">1 · Your pick: the number beside it on the stream</div>
+      <div class="chips">${picks}<input id="pickx" class="${other ? "on" : ""}" inputmode="numeric" maxlength="3" placeholder="11…" aria-label="Another pick number" value="${esc(other)}"></div>
+      <div class="step">2 · How many Dingers <button class="lnk" data-act="preedit">${SLIP.edit ? "" : "✏️ Change presets"}</button></div>
+      <div class="chips">${amts}</div>${edit}
+      <div class="amtrow"><button data-step="-1" aria-label="Less">−</button><input id="amtx" inputmode="numeric" maxlength="6" aria-label="Dingers to bet" value="${esc(SLIP.amt === "half" ? "" : SLIP.amt)}" placeholder="${SLIP.amt === "half" ? "half" : "amount"}"><button data-step="1" aria-label="More">+</button></div>
+      <input type="range" id="amtr" min="0" max="${AMT_STEPS.length - 1}" step="1" value="${stepIdx(SLIP.amt === "half" ? 0 : SLIP.amt)}" aria-label="Slide for more or fewer Dingers">
+      <div class="plus"><button data-plus="10">+10</button><button data-plus="50">+50</button><button data-plus="100">+100</button><button data-plus="1000">+1,000</button></div>
+      <button class="go" id="go" ${slipCmd() ? "" : "disabled"}>${esc(goLabel())}</button>
+      <p class="note" id="gonote">${slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100."}</p>
+      <div class="quick">
+        <button data-c="!dingers">💰 My Dingers<small>Your balance, on stream</small></button>
+        <button data-c="!odds">📋 Open bets<small>The lines and odds</small></button>
+        <button data-c="!unbet">↩ Take my bet back<small>While the line is open</small></button>
+        <button data-c="!hawtdog">🌭 Buy a Hawt dog<small>Spend Dingers on a dog</small></button>
+        <button data-c="!shower">🌧 Hot dog shower<small>Make it rain: ${esc(String((liveOn() && LIVE.s.bets && LIVE.s.bets.dog && LIVE.s.bets.dog.shower) || 25))} Dingers</small></button>
+        <button data-act="goreq">🎟️ Request a game<small>Put your game on SBSN</small></button>
+      </div>
+      <details><summary>⛰️ Play on Hold the Hill? Send your winnings there</summary>
+        <p class="hint">Type your SmallBall club or owner name once. SBSN links it and your Dinger winnings go to your Hill wallet.</p>
+        <div class="row"><input id="hill" autocomplete="off" maxlength="40" placeholder="Your club or owner name" value="${esc(LS.get(K.hill, ""))}"><button data-act="hill">Link</button></div></details>
+    </section>
+    <div id="lbbet">${topHtml()}</div>
+    <section><h2>Your taps tonight</h2><ul class="mine" id="mine">${mineHtml()}</ul>
+      <p class="note">Your balance and payouts show on the stream (or tap 💰 My Dingers). Dingers are play money: free, just for fun, never worth real money.</p></section>`;
+  }
+  function slipPaint() {   // refresh the slip without losing focus in its boxes
+    APP.querySelectorAll("[data-pick]").forEach((b) => { const on = b.dataset.pick === SLIP.pick; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const pk = SLIP.amt === "half" ? "" : preOf(SLIP.amt);
+    APP.querySelectorAll("[data-amt]").forEach((b) => { const on = b.dataset.amt === "half" ? SLIP.amt === "half" : b.dataset.pk === pk; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const px = $("pickx"), ax = $("amtx");
+    if (px) px.classList.toggle("on", !!SLIP.pick && !/^[1-7]$/.test(SLIP.pick));
+    if (ax && document.activeElement !== ax && (PIPW ? PIPW.document.activeElement !== ax : true)) { ax.value = SLIP.amt === "half" ? "" : SLIP.amt; ax.placeholder = SLIP.amt === "half" ? "half" : "amount"; }
+    const r = $("amtr"); if (r && document.activeElement !== r && (PIPW ? PIPW.document.activeElement !== r : true)) r.value = stepIdx(SLIP.amt === "half" ? 0 : SLIP.amt);
+    const qa = $("qamt"); if (qa) qa.textContent = amtWord();
+    const g = $("go"); if (g) { g.disabled = !slipCmd(); g.textContent = goLabel(); }
+    const n = $("gonote"); if (n) n.innerHTML = slipCmd() ? `${live() ? "Sends" : "Copies"} <b>${esc(slipCmd())}</b>${live() ? " to chat as you." : ". Paste it in chat."} A new bet on the same line replaces your old one.` : "Up to half your Dingers on one bet. Everyone starts with 100.";
+  }
+
+  // ---------- 💬 chat: read with Twitch's anonymous chat socket; send with the sign-in ----------
+  const CHAT = { ws: null, msgs: [], st: "Connecting…", t: 0, seeded: false };
+  function chatSeed() {   // 💬 Twitch sends no history, so the first live feed fills in the last lines On Air saw (once)
+    if (CHAT.seeded || !liveOn() || !Array.isArray(LIVE.s.chat)) return; CHAT.seeded = true;
+    const have = new Set(CHAT.msgs.map((x) => x.id).filter(Boolean));
+    const old = LIVE.s.chat.filter((x) => x && x.t && !(x.id && have.has(x.id))).map((x) => ({ id: x.id || "", n: String(x.n || "").slice(0, 25), col: x.c || "", me: !!(TW.me && String(x.n || "").toLowerCase() === TW.me.login), t: String(x.t).slice(0, 500), old: true }));
+    if (!old.length) return; CHAT.msgs = old.concat(CHAT.msgs).slice(-120); chatPaint();
+  }
+  // 😀 Twitch emotes in chat: the "emotes" tag gives id:start-end (code points); shown as Twitch's emote pictures
+  const emUrl = (id) => "https://static-cdn.jtvnw.net/emoticons/v2/" + id + "/default/dark/1.0";
+  function emParse(tag) { const out = []; for (const part of String(tag || "").split("/")) { const [id, pos] = part.split(":"); if (!/^[\w-]+$/.test(id || "") || !pos) continue; for (const r of pos.split(",")) { const [a, b] = r.split("-").map(Number); if (b >= a) out.push([id, a, b]); } } return out.sort((x, y) => x[1] - y[1]).slice(0, 60); }
+  function emHtml(t, ems) { if (!ems || !ems.length) return esc(t); const cp = Array.from(t); let h = "", at = 0;
+    for (const [id, a, b] of ems) { if (a < at || b >= cp.length) continue; h += esc(cp.slice(at, a).join("")); const nm = cp.slice(a, b + 1).join(""); h += `<img class="em" src="${emUrl(id)}" alt="${esc(nm)}" title="${esc(nm)}" loading="lazy">`; at = b + 1; }
+    return h + esc(cp.slice(at).join("")); }
+  const EMOJI = ["😂", "🔥", "⚾", "💣", "🌭", "💰", "🎉", "👏", "😭", "😤", "🙏", "👀", "💯", "🤯", "😎", "🫡", "❤️", "🏆", "⛳", "🐐", "🧢", "🥶", "😬", "🤝"];
+  const EMOTES = [["Kappa", "25"], ["LUL", "425618"], ["SeemsGood", "64138"], ["Kreygasm", "41"], ["BibleThump", "86"], ["NotLikeThis", "58765"], ["HeyGuys", "30259"], ["VoHiYo", "81274"], ["<3", "9"]];
+  const emoPop = (f) => `<div class="emopop" id="emopop" data-for="${f}">${EMOJI.map((x) => `<button type="button" data-emo="${x}" aria-label="${x}">${x}</button>`).join("")}<small>Twitch emotes</small>${EMOTES.map(([n, id]) => `<button type="button" data-emo="${esc(n)}" data-word="1" aria-label="${esc(n)}" title="${esc(n)}"><img src="${emUrl(id)}" alt="${esc(n)}" loading="lazy"></button>`).join("")}</div>`;
+  function emoClose() { document.querySelectorAll(".emopop").forEach((x) => x.remove()); document.querySelectorAll(".emo[aria-expanded=true]").forEach((x) => x.setAttribute("aria-expanded", "false")); }
+  function emoInsert(f, v, word) { const i = $(f); if (!i) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart, z = i.selectionEnd == null ? a : i.selectionEnd;
+    let ins = v; if (word) { if (a > 0 && !/\s$/.test(i.value.slice(0, a))) ins = " " + ins; ins += " "; }
+    i.value = (i.value.slice(0, a) + ins + i.value.slice(z)).slice(0, 480); const c = Math.min(480, a + ins.length); try { i.focus(); i.setSelectionRange(c, c); } catch (_) {} }
+  function nameCol(c) {   // Twitch colors like pure blue are unreadable on navy: lift dark ones toward white
+    if (!/^#[0-9a-f]{6}$/i.test(c || "")) return "#9cc4ff";
+    const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), lum = 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2];
+    if (lum >= 130) return c; const t = Math.min(0.75, (130 - lum) / 130 + 0.25);
+    return "#" + v.map((x) => Math.round(x + (255 - x) * t).toString(16).padStart(2, "0")).join(""); }
+  // @ mentions: a line that names you is highlighted, @names stand out, tap a name to mention it, type @ for suggestions (Tab picks the first)
+  const atMe = (m) => { const me = meLogin(); return !!me && !m.me && new RegExp("(^|[^\\w])@?" + me.replace(/\W/g, "") + "(?!\\w)", "i").test(m.t); };
+  const atHtml = (h) => h.replace(/(^|[\s(])@(\w{2,25})/g, '$1<i class="atw">@$2</i>');
+  function atNames() { const me = meLogin(), seen = new Set(), out = [];
+    const add = (n) => { const k = String(n || "").toLowerCase(); if (!k || k === me || seen.has(k) || !/^\w+$/.test(n)) return; seen.add(k); out.push(n); };
+    CHAT.msgs.slice().reverse().forEach((m) => add(m.n)); ((LIVE.s && LIVE.s.here && LIVE.s.here.list) || []).forEach((x) => add(x.n)); return out; }
+  function atClose() { document.querySelectorAll(".atsug").forEach((x) => x.remove()); }
+  function atSug(i) { atClose(); const a = i.selectionStart == null ? i.value.length : i.selectionStart, m = /(^|\s)@(\w*)$/.exec(i.value.slice(0, a)); if (!m) return;
+    const q = m[2].toLowerCase(), hits = atNames().filter((n) => n.toLowerCase().startsWith(q)).slice(0, 6); if (!hits.length) return;
+    i.form.insertAdjacentHTML("beforebegin", `<div class="atsug" data-for="${i.id}">${hits.map((n) => `<button type="button" data-atpick="${esc(n)}">@${esc(n)}</button>`).join("")}</div>`); }
+  function atPut(id, n) { const i = $(id); if (!i) return; const a = i.selectionStart == null ? i.value.length : i.selectionStart, pre = i.value.slice(0, a), m = /(^|\s)@\w*$/.exec(pre);
+    const head = m ? pre.slice(0, m.index + m[1].length) : pre + (pre && !/\s$/.test(pre) ? " " : ""), ins = "@" + n + " ";
+    i.value = (head + ins + i.value.slice(a)).slice(0, 480); const c = Math.min(480, head.length + ins.length); atClose(); try { i.focus(); i.setSelectionRange(c, c); } catch (_) {} }
+  const atInput = () => { const v = (x) => { const i = $(x); return i && i.offsetParent ? x : ""; }; return v("sayin") || v("sayin2") || "sayin2"; };
+  const chatRows = () => CHAT.msgs.length ? CHAT.msgs.map((m) => `<li class="${m.me ? "me" : ""}${m.old ? " old" : ""}${atMe(m) ? " at" : ""}"><b style="color:${nameCol(m.col)}" data-atn="${esc(m.n)}" title="Tap to mention">${esc(m.n)}</b>${atHtml(emHtml(m.t, m.e))}</li>`).join("") + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>') : '<li class="empty">No messages yet. Say hi!</li>' + (started() ? "" : '<li class="tip">👋 New? Type <b>!dingers</b> in chat to get started with 100 free Dingers.</li>');
+  function chatPaint() {
+    for (const id of ["chlog", "chlog2"]) { const l = $(id); if (!l || (id === "chlog2" && $("split").hidden)) continue; const end = l.scrollHeight - l.scrollTop - l.clientHeight < 40; l.innerHTML = chatRows(); if (end) l.scrollTop = l.scrollHeight; }
+    const s = $("chst"); if (s) s.textContent = CHAT.st; }
+  function chatOpen() {
+    if (CHAT.ws && CHAT.ws.readyState <= 1) return;
+    const ws = CHAT.ws = new WebSocket("wss://irc-ws.chat.twitch.tv:443"); CHAT.st = "Connecting…";
+    ws.onopen = () => { ws.send("CAP REQ :twitch.tv/tags twitch.tv/commands"); ws.send("PASS SCHMOOPIIE"); ws.send("NICK justinfan" + (10000 + Math.floor(Math.random() * 80000))); ws.send("JOIN #" + CHANNEL); CHAT.st = "Live chat · #" + CHANNEL; chatPaint(); };
+    ws.onmessage = (e) => { let ch = false; for (const line of String(e.data).split("\r\n")) { if (!line) continue;
+      if (line.startsWith("PING")) { try { ws.send("PONG :tmi.twitch.tv"); } catch (_) {} continue; }
+      const del = line.match(/^(?:@(\S+) )?:tmi\.twitch\.tv (CLEARMSG|CLEARCHAT) #\S+(?: :(.*))?$/);   // a mod deleted a message or timed someone out
+      if (del) { const dt = Object.fromEntries((del[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
+        const before = CHAT.msgs.length; CHAT.msgs = del[2] === "CLEARMSG" ? CHAT.msgs.filter((x) => !x.id || x.id !== dt["target-msg-id"]) : del[3] ? CHAT.msgs.filter((x) => (x.u || String(x.n).toLowerCase()) !== del[3].trim().toLowerCase()) : [];
+        if (CHAT.msgs.length !== before) ch = true; continue; }
+      const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/); if (!m) continue;
+      const tg = Object.fromEntries((m[1] || "").split(";").map((kv) => { const i = kv.indexOf("="); return [kv.slice(0, i), kv.slice(i + 1)]; }));
+      if (TW.me && m[2] === TW.me.login && /^!(dingers|bet)\b/i.test(m[3])) markStarted();   // typed it on twitch.tv: counts too
+      CHAT.msgs.push({ id: tg.id || "", e: emParse(tg.emotes), u: m[2].toLowerCase(), n: (tg["display-name"] || m[2]).slice(0, 25), col: tg.color || "", me: !!(TW.me && m[2] === TW.me.login), t: m[3].replace(/^\u0001ACTION\s*|\u0001$/g, "").slice(0, 500) }); if (CHAT.msgs.length > 120) CHAT.msgs.shift(); ch = true; }
+      if (ch && (TAB === "chat" || SPLIT)) chatPaint(); };
+    ws.onclose = () => { if (CHAT.ws !== ws) return; CHAT.ws = null; CHAT.st = "Reconnecting…"; if (TAB === "chat" || SPLIT) chatPaint(); clearTimeout(CHAT.t); CHAT.t = setTimeout(chatOpen, 5000); };
+    ws.onerror = () => { try { ws.close(); } catch (_) {} };
+  }
+  // Not signed in: a purple band on top of Bet and Chat, so new viewers see the one step that makes taps send.
+  const signBand = (why) => live() || !TW.cid || TW.tok ? "" : `<div class="signband"><span class="tlogo" aria-hidden="true">🟣</span><span class="sbt"><b>Sign in with Twitch</b><small>${esc(why)} Takes 10 seconds.</small></span><button class="tw" data-act="in">Sign in</button></div>`;
+  function hereHtml() {   // 👥 who's here: from On Air (signed-in viewers who joined or chatted) + a lurker count from the viewer count
+    const h = LIVE.s && liveOn() && LIVE.s.here; if (!h || !h.list) return "";
+    const me = (meLogin() || "").toLowerCase(), lurk = TWX.live ? Math.max(0, TWX.vc - h.n) : 0;
+    return `<b>👥 ${h.n} here</b>` + h.list.map((x) => `<span class="${x.c ? "c" : ""}${x.n.toLowerCase() === me ? " me" : ""}" data-atn="${esc(x.n)}">${esc(x.n)}</span>`).join("") + (h.n > h.list.length ? `<i>+${h.n - h.list.length} more</i>` : "") + (lurk ? `<i>· +${lurk.toLocaleString()} lurking</i>` : "");
+  }
+  function herePaint() { const t = hereHtml(); ["here1", "here2"].forEach((i) => { const e = $(i); if (e && e.innerHTML !== t) e.innerHTML = t; }); }
+  const chatHtml = () => signBand("Chat with SBSN right from here.") + startBand() + `<section class="chatwrap" style="height:100%;margin:0"><p class="hint" id="chst">${esc(CHAT.st)}</p><div class="here" id="here1" title="Signed-in Twitch viewers in chat. Bright = chatted in the last 30 minutes. Viewers who aren't signed in only show up as a lurker count.">${hereHtml()}</div><ul class="chatlog" id="chlog">${chatRows()}</ul>
+    <form class="say" id="sayf"><input id="sayin" autocomplete="off" maxlength="480" placeholder="${live() ? "Say something" : "Type, then Copy (sign in to send)"}" aria-label="Chat message"><button type="button" class="emo" data-act="emo" data-for="sayin" aria-label="Emojis and emotes" aria-expanded="false">😀</button><button type="submit">${live() ? "Send" : "Copy"}</button></form></section>`;
+
+  // ---------- ❓ help + Twitch sign-in ----------
+  const GUIDE = new URL("guide/", location.href).href;
+  function helpHtml() {
+    const sign = live() ? `<p>Signed in as <b>${esc(TW.me.name || TW.me.login)}</b>. Your taps post in SBSN chat as you.</p>${isMod() ? "<p>🎛 You're a mod: the Mod tab runs the show from here.</p>" : LS.get(K.ms, "") !== "1" ? '<p class="note">SBSN mod? Sign out and back in once to get the 🎛 Mod tab.</p>' : ""}<button data-act="out">Sign out of Twitch</button>`
+      : TW.cid ? `<p>Sign in once and every tap posts to chat for you. This page can only send chat messages and check whether you follow SBSN; it can't see your password, your other follows or subs.</p><button class="tw" data-act="in">Sign in with Twitch</button>`
+      : `<p>Twitch sign-in is coming soon. For now each tap copies the command; paste it in chat.</p>`;
+    return `<section><h2>🟣 Twitch</h2>${sign}</section>
+      <section><h2>❓ How it works</h2>
+        <p class="hint">Watch for a line on the stream's Dinger box. Each pick has a number. Tap that number, tap an amount, then the green button. That's it.</p>
+        <div class="row"><button data-act="tour">▶ Show me again</button><a href="${esc(GUIDE)}" target="_blank" rel="noopener"><button tabindex="-1">📖 Full guide</button></a></div></section>
+      <section><h2>📌 Keep it handy</h2>
+        <p class="hint"><b>Computer:</b> tap 📌 at the top. It pops out into a small window that floats over twitch.tv${"documentPictureInPicture" in window ? "" : " (in Chrome or Edge it stays on top; in Firefox it's a small separate window)"}.<br><b>Phone:</b> add this page to your Home Screen (Share → Add to Home Screen).</p></section>
+      <p class="note">Dingers are SBSN play money: free, for fun, never bought or cashed out. Your Twitch sign-in stays in this browser only; signing out cancels it.</p>`;
+  }
+
+  // ---------- 📺 the live feed: what On Air is showing right now (score, box score, open Dinger lines) ----------
+  // On Air sends it to the SBSN live relay only while Slip has its 📱 Live companion feed switched on. When there's
+  // nothing (relay not set up, feed off, off the air) the companion simply works as before.
+  const RELAY = "https://sbsn-live.bamafan425.workers.dev/state";
+  const LIVE = { s: null, at: 0, ok: false, fails: 0, t: 0 };
+  const liveOn = () => !!(LIVE.s && LIVE.s.live && LIVE.s.at && Date.now() - LIVE.s.at < 120000);
+  async function liveLoad() {
+    clearTimeout(LIVE.t);
+    try {
+      const r = await fetch(RELAY + "?t=" + Math.floor(Date.now() / 2000), { cache: "no-store", credentials: "omit" });
+      if (!r.ok) throw 0; const j = await r.json(); LIVE.fails = 0;
+      const was = JSON.stringify(LIVE.s); LIVE.s = j && typeof j === "object" ? j : null; LIVE.at = Date.now();
+      if (JSON.stringify(LIVE.s) !== was) { livePaint(); fzApply(); } chatSeed();
+    } catch (_) { LIVE.fails++; }
+    const wait = document.hidden ? 30000 : LIVE.fails ? Math.min(120000, 10000 * LIVE.fails) : liveOn() ? 3000 : 15000;
+    LIVE.t = setTimeout(liveLoad, wait);
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) liveLoad(); });
+  const ord = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+  function stripHtml() {
+    const g = liveOn() && LIVE.s.game; if (!g) return "";
+    const inn = g.over ? "Final" : g.inning ? (g.top ? "▲ " : "▼ ") + ord(g.inning) : esc(g.inn || "");
+    return `<button class="strip" data-go="game" aria-label="Score: open the game view"><span class="tm">${esc(g.away)}</span><b>${esc(g.a ? g.a.r : g.sa)}</b><span class="dash">–</span><b>${esc(g.h ? g.h.r : g.sh)}</b><span class="tm">${esc(g.home)}</span><span class="inn">${inn}${!g.over && g.inning ? " · " + (g.outs || 0) + " out" : ""}</span></button>`;
+  }
+  // Who "you" are in the bet feed: your Twitch sign-in, or the name you typed (kept on this device).
+  const meLogin = () => (TW.me && TW.me.login) || String(LS.get(K.twn, "")).toLowerCase().replace(/^@/, "").trim();
+  const myBet = (L) => { const me = meLogin(); return me ? (L.bets || []).find((b) => b.u === me) : null; };
+  const pickName = (L, p) => ((L.picks || []).find((x) => x.p === p) || {}).name || "#" + p;
+  function feedHtml(B) {
+    const me = meLogin(), mode = LS.get(K.feed, "all") === "mine" ? "mine" : "all";
+    const tabs = `<div class="ftabs"><button class="${mode === "mine" ? "on" : ""}" data-feed="mine">🙋 My bets</button><button class="${mode === "all" ? "on" : ""}" data-feed="all">👥 Everyone</button></div>`;
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return !t ? "" : m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.floor(m / 60) + " h ago"; };
+    let rows = "";
+    if (mode === "mine") {
+      if (!me) rows = `<li class="empty">Sign in with Twitch, or type your Twitch name, to see your bets.<div class="row" style="margin-top:6px"><input id="twn" autocomplete="off" maxlength="25" placeholder="Your Twitch name"><button data-act="twn">Save</button></div></li>`;
+      else rows = B.lines.map((L) => { const b = myBet(L); return b ? `<li><span class="nm"><b>${esc(pickName(L, b.p))} <span class="fp">#${b.p}</span></b><small>${esc(L.title || "Dinger line")} · ${L.st === "open" ? "open" : "🔒 locked"}</small></span><span class="amt">${Number(b.amt).toLocaleString()}</span></li>` : ""; }).join("") || '<li class="empty">No bets yet on the open lines. Pick one above!</li>';
+    } else {
+      const all = []; B.lines.forEach((L) => { const mine = myBet(L); (L.bets || []).forEach((b) => all.push({ L, b, mine })); });
+      all.sort((x, y) => (y.b.at || 0) - (x.b.at || 0));
+      rows = all.slice(0, 40).map(({ L, b, mine }) => {
+        const you = me && b.u === me, tag = you ? '<span class="tag you">You</span>' : mine ? (mine.p === b.p ? '<span class="tag with">🤝 With you</span>' : '<span class="tag vs">⚔️ Against you</span>') : "";
+        return `<li class="${you ? "me" : ""}"><span class="nm"><b>${esc(b.n)}</b><small>${esc(pickName(L, b.p))} #${b.p} · ${esc(L.title || "")}${b.at ? " · " + ago(b.at) : ""}</small></span>${tag}<span class="amt">${Number(b.amt).toLocaleString()}</span></li>`;
+      }).join("") || '<li class="empty">No bets yet. Be the first!</li>';
+    }
+    return `<section class="slip feed"><h2>📋 Bet feed</h2>${tabs}<ul class="lb">${rows}</ul>${me ? `<p class="note">You: <b>${esc(me)}</b>${TW.me ? "" : ' · <a href="#" data-act="twnclear">change</a>'}</p>` : ""}</section>`;
+  }
+  // ---------- ⚡ Quick Bet: one tap on a pick bets your amount right away (with Undo); off = tap a pick, then fine-tune below ----------
+  let QUICK = LS.get(K.quick, "1") !== "0";
+  const AMT_STEPS = [1, 2, 3, 5, 10, 15, 20, 25, 30, 40, 50, 60, 75, 100, 125, 150, 200, 250, 300, 400, 500, 600, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000, 7500, 10000, 15000, 20000, 25000, 50000, 100000];
+  const stepIdx = (a) => { const n = Number(a) || 0; let i = 0; while (i < AMT_STEPS.length - 1 && AMT_STEPS[i + 1] <= n) i++; return i; };
+  const amtWord = () => SLIP.amt === "half" ? "half your Dingers" : (SLIP.amt || PRE.m) + " Dingers";
+  function quickBet(p, name) {
+    const a = SLIP.amt || String(PRE.m), c = `!bet ${p} ${a}`;
+    send(c, true).then((ok) => {
+      if (!ok || !live()) return;
+      const t = $("toast"); t.innerHTML = `✅ ${esc(a === "half" ? "Half your Dingers" : a + " Dingers")} on ${esc(name || "#" + p)}<button data-act="undo">Undo</button>`; t.className = "on";
+      clearTimeout(tT); tT = setTimeout(() => (t.className = ""), 7000);
+    });
+  }
+  function popHtml(B) {   // 🔥 the picks with the most Dingers on them right now (open lines only)
+    const all = [];
+    for (const L of B.lines.filter((L) => L.st === "open")) for (const x of L.picks || []) { const n = (L.bets || []).filter((b) => b.p === x.p).length; if ((x.amt || 0) > 0 || n) all.push({ L, x, n }); }
+    const top = all.sort((a, b) => (b.x.amt || 0) - (a.x.amt || 0) || b.n - a.n).slice(0, 3);
+    if (!top.length) return "";
+    return `<div class="pop"><div class="step">🔥 Popular right now</div>${top.map(({ L, x, n }) => `<button class="pk" data-pick="${x.p}" data-pn="${esc(x.name || "")}"><span class="num">${x.p}</span><span class="nm"><b>${esc(x.name || "#" + x.p)}</b><small>${esc(L.title || "")}${n ? ` · ${n} bettor${n === 1 ? "" : "s"}` : ""} · ${(x.amt || 0).toLocaleString()} Dingers${x.odds ? " · " + esc(x.odds) : ""}</small></span></button>`).join("")}</div>`;
+  }
+  function liveCards() {
+    const B = liveOn() && LIVE.s.bets; if (!B || !B.on || !(B.lines || []).length) return "";
+    const card = (L) => {
+      const locked = L.st !== "open", pot = L.pot || 0, mb = myBet(L);
+      const pk = (x) => { const share = !x.odds && pot && x.amt != null ? Math.round(x.amt * 100 / pot) + "% of the pot" : ""; const mine = mb && mb.p === x.p; return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""}" data-pick="${x.p}" data-pn="${esc(x.name || "")}" ${locked ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(x.name)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(x.odds || share || "")}</small></span></button>`; };
+      const when = locked ? "🔒 Locked · waiting on the result" : L.lock ? `Open · locks in <span data-lock="${L.lock}">${esc(left(L.lock))}</span>` : L.inn ? `Open · locks when the ${ord(L.inn)} starts` : "Open";
+      return `<div class="line ${locked ? "lk" : ""}"><div class="lt">${esc(L.title || "Dinger line")}<small>${when}${pot ? " · " + pot.toLocaleString() + " Dingers bet" : ""}</small></div>${L.kind === "fut" && !locked ? '<button class="lnk" data-go="tour">🏆 Pick your team on the bracket →</button>' : ""}<div class="pks">${(L.picks || []).map(pk).join("")}</div></div>`;
+    };
+    const open = B.lines.filter((L) => L.st === "open"), lk = B.lines.filter((L) => L.st !== "open");
+    const qamts = Object.keys(PRE_N).map((k) => `<button class="pre ${SLIP.amt === String(PRE[k]) ? "on" : ""}" data-amt="${PRE[k]}" data-pk="${k}">${PRE[k]}</button>`).join("") + `<button class="pre ${SLIP.amt === "half" ? "on" : ""}" data-amt="half">½</button>`;
+    const qbar = open.length ? `<div class="qbar"><button class="qt ${QUICK ? "on" : ""}" data-act="quick" aria-pressed="${QUICK}">⚡ Quick Bet ${QUICK ? "on" : "off"}</button>${QUICK ? qamts : ""}</div>` : "";
+    const hint = QUICK ? `One tap bets <b id="qamt">${esc(amtWord())}</b> on that pick${live() ? "" : " (copies it while you're signed out)"}. Change the amount with the buttons above, or turn Quick Bet off to fine-tune.` : "Tap your pick, then set the amount below.";
+    return `<section class="slip lines"><h2>🎰 Open lines <small>live from the stream</small></h2>${qbar}<p class="hint">${hint}</p>${popHtml(B)}${open.length && popHtml(B) ? '<div class="step">All open lines</div>' : ""}${open.map(card).join("") || '<div class="empty">No line is open right now. The next one opens soon.</div>'}${lk.map(card).join("")}</section>` + feedHtml(B);
+  }
+  // ---------- 🎟️ request a game: "!game 12345" in chat; the list is On Air's own "Pick the next game" (from the live feed) ----------
+  const REQ = { id: "" };
+  const gidOf = (v) => { const m = String(v || "").match(/(\d{3,9})/); return m ? m[1] : ""; };
+  const clubOf = () => LS.get(K.club, "") || LS.get(K.hill, "");
+  function reqList() {
+    const R = liveOn() && LIVE.s.req;
+    if (!R) return `<p class="note">While SBSN is on the air, the games you can ask for show here.</p>`;
+    const club = clubOf().trim().toLowerCase(), mine = (g) => !!club && ((g.a || "").toLowerCase().includes(club) || (g.h || "").toLowerCase().includes(club));
+    const P = (R.pick || []).slice().sort((x, y) => mine(y) - mine(x));
+    const why = (g) => g.live ? "🔴 Live now" : g.why === "classic" ? "🔥 Instant Classic" : g.why === "hill" || g.why === "farm" ? "⛰️ Hill replay" : g.why === "tour" ? "🏆 Tournament replay" : "Replay";
+    const rows = P.map((g) => `<li class="${mine(g) ? "my" : ""}"><span class="nm"><b>${esc(g.a)} at ${esc(g.h)}</b><small>${why(g)}${g.sa && g.sh ? ` · ★${esc(g.sa)} at ★${esc(g.sh)}` : ""}${g.star ? " · ⭐" : ""}${mine(g) ? " · Your club" : ""}</small></span><button data-c="!game ${Number(g.id)}">#${Number(g.id)}<small>Request</small></button></li>`).join("");
+    const none = club && P.length && !P.some(mine) ? `<p class="note">No game for “${esc(clubOf())}” on the list right now. Got its game number? Type it above.</p>` : "";
+    const q = (R.q || []).length ? `<h3>Up next on SBSN</h3><ol class="upq">${R.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol>` : "";
+    return none + (rows ? `<ul class="rql">${rows}</ul>` : `<p class="note">Nothing on the pick list right now. Type a game number above.</p>`) + q;
+  }
+  const reqHtml = () => `<section class="req" id="req"><h2>🎟️ Request a game</h2>
+      <p class="hint">Want a game on SBSN? Type its game number (or paste its SmallBall link) and tap Request. Subscribers and VIPs go ahead in the line.</p>
+      <div class="row"><input id="gidx" autocomplete="off" maxlength="160" placeholder="Game number or link" aria-label="Game number or link" value="${esc(REQ.id)}"><button id="reqgo" data-act="req" ${gidOf(REQ.id) ? "" : "disabled"}>Request</button></div>
+      <div class="row"><input id="clubx" autocomplete="off" maxlength="40" placeholder="Your club name: puts your games first" aria-label="Your club name" value="${esc(clubOf())}"></div>
+      <div id="reqlist">${reqList()}</div></section>`;
+  function gameHtml() {
+    if (!liveOn()) return `<section><h2>📺 The game</h2><div class="empty">${LIVE.at ? "The live score shows here while SBSN is on the air." : "Looking for the live score…"}</div><p class="note">The score, box score and open bets come straight from the broadcast, drawn big enough to read on a phone.</p></section>${reqHtml()}`;
+    const S = LIVE.s, g = S.game;
+    const cardNote = S.card === "brb" ? "☕ Be right back" : S.card === "soon" ? "⏳ Starting soon" : S.card === "recap" ? "🎬 Recap on the air" : "";
+    if (!g) return `<section><h2>📺 ${esc(S.title || "SBSN")}</h2><div class="empty">${cardNote || "Between games. The next one is coming up."}</div></section>${reqHtml()}${topHtml()}`;
+    const n = Math.max(9, (g.a && g.a.line.length) || 0, (g.h && g.h.line.length) || 0), cols = Array.from({ length: n }, (_, i) => i + 1);
+    const row = (nm, x) => `<tr><th>${esc(nm)}</th>${cols.map((i) => `<td>${x && x.line[i - 1] != null ? x.line[i - 1] : ""}</td>`).join("")}<td class="t">${x ? x.r : ""}</td><td class="t">${x ? x.h : ""}</td><td class="t">${x ? x.e : ""}</td></tr>`;
+    const bat = (nm, x) => x && (x.p || []).length ? `<h3>${esc(nm)}</h3><table class="box"><tr><th></th><th>AB</th><th>H</th><th>HR</th><th>RBI</th><th>BB</th><th>K</th></tr>${x.p.map((p) => `<tr><th>${esc(p.n)}</th><td>${p.ab}</td><td>${p.h}</td><td>${p.hr}</td><td>${p.rbi}</td><td>${p.bb}</td><td>${p.k}</td></tr>`).join("")}</table>` : "";
+    const inn = g.over ? "Final" : g.inning ? (g.top ? "Top " : "Bottom ") + ord(g.inning) : esc(g.inn || "");
+    return `<section class="sb"><div class="sbtt">${esc(g.tag || S.title || "SBSN")}${cardNote ? " · " + cardNote : ""}</div>
+        <div class="sbr"><span class="tm">${esc(g.away)}</span><b>${esc(g.a ? g.a.r : g.sa)}</b></div><div class="sbr"><span class="tm">${esc(g.home)}</span><b>${esc(g.h ? g.h.r : g.sh)}</b></div>
+        <div class="sbi">${inn}${!g.over && g.inning ? ` · ${"●".repeat(Math.min(3, g.outs || 0))}${"○".repeat(Math.max(0, 3 - (g.outs || 0)))} ${g.outs || 0} out` : ""}</div></section>
+      ${g.a || g.h ? `<section><h2>Line score</h2><div class="scroll"><table class="ls"><tr><th></th>${cols.map((i) => `<td>${i}</td>`).join("")}<td class="t">R</td><td class="t">H</td><td class="t">E</td></tr>${row(g.away, g.a)}${row(g.home, g.h)}</table></div></section>` : ""}
+      ${liveCards()}
+      ${g.a || g.h ? `<section><h2>Box score</h2>${bat(g.away, g.a)}${bat(g.home, g.h)}</section>` : ""}${reqHtml()}${topHtml()}`;
+  }
+  function topHtml() {   // 🏆 Dinger leaders: 📅 Today (won since midnight ET) or 🏆 All-time (balances)
+    const B = liveOn() && LIVE.s.bets; if (!B) return "";
+    const td = Array.isArray(B.today) ? B.today : [], all = B.top || []; if (!td.length && !all.length) return "";
+    const mode = td.length && LS.get(K.lbm, "all") === "today" ? "today" : "all", t = mode === "today" ? td : all;
+    const tabs = td.length ? `<div class="ftabs"><button class="${mode === "today" ? "on" : ""}" data-lbm="today">📅 Today</button><button class="${mode === "all" ? "on" : ""}" data-lbm="all">🏆 All-time</button></div>` : "";
+    return `<section><h2>🏆 Dinger leaders</h2>${tabs}<ul class="lb">${t.map((x, i) => `<li class="${meLogin() && String(x.n).toLowerCase() === meLogin() ? "me" : ""}"><span class="rk">${["🥇", "🥈", "🥉"][i] || "#" + (i + 1)}</span><span class="nm"><b>${esc(x.n)}</b></span><span class="rc">${mode === "today" ? "+" + Number(x.w || 0).toLocaleString() : Number(x.d || 0).toLocaleString()}</span></li>`).join("")}</ul>${mode === "today" ? '<p class="note">Dingers won today, since midnight Eastern.</p>' : ""}</section>`;
+  }
+  function livePaint() {   // the strip on every tab; the Game tab and the bet cards repaint (keeping the slip's boxes alone)
+    const st = $("strip"); if (st) st.innerHTML = stripHtml() + folHtml(); herePaint();
+    if (TAB === "game") {
+      const f = (PIPW ? PIPW.document : document).activeElement;
+      if (f && (f.id === "gidx" || f.id === "clubx")) { const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); }   // typing: only the list
+      else { const m = $("main"), y = m.scrollTop; m.innerHTML = gameHtml(); m.scrollTop = y; }
+    }
+    else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); const l = $("lbbet"); if (l) l.innerHTML = topHtml(); }
+    else if (TAB === "pro") { const c = $("prolist"); if (c) c.innerHTML = proList(); }
+    else if (TAB === "tour") { tbPaint(); load("tour", false); }
+  }
+  setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
+
+  // ---------- 🔴 viewers watching + 💜 follow nudge (both need the viewer's Twitch sign-in) ----------
+  const TWX = { live: null, vc: 0, fol: null, t: 0, ft: 0, mt: 0 };
+  async function twGet(path) {   // like helix(), but a missing permission never signs anyone out
+    const r = await fetch("https://api.twitch.tv/helix" + path, { headers: { "Client-Id": TW.cid, "Authorization": "Bearer " + TW.tok } });
+    if (!r.ok) throw new Error(String(r.status)); return r.json();
+  }
+  async function twxLoad() {
+    clearTimeout(TWX.t);
+    if (live() && TW.bid) {
+      try { const j = await twGet("/streams?user_id=" + TW.bid); const st = j.data && j.data[0]; TWX.live = !!st; TWX.vc = st ? st.viewer_count || 0 : 0; } catch (_) {}
+      if (LS.get(K.sc, "") === "2" && Date.now() - TWX.ft > 600000) {   // follow check, every 10 minutes at most
+        TWX.ft = Date.now();
+        try { const j = await twGet(`/channels/followed?user_id=${TW.me.id}&broadcaster_id=${TW.bid}`); TWX.fol = !!(j.data && j.data.length); } catch (_) {}
+      }
+      if (TW.me.id !== TW.bid && LS.get(K.ms, "") === "1" && Date.now() - TWX.mt > 600000) {   // mod check, every 10 minutes at most
+        TWX.mt = Date.now();
+        try {
+          let cur = "", found = false;
+          for (let i = 0; i < 5 && !found; i++) { const j = await twGet(`/moderation/channels?user_id=${TW.me.id}&first=100${cur ? "&after=" + cur : ""}`); found = (j.data || []).some((c) => c.broadcaster_id === TW.bid); cur = j.pagination && j.pagination.cursor; if (!cur) break; }
+          const was = isMod(); LS.set(K.mod, found ? TW.me.id : ""); if (was !== isMod()) paint();
+        } catch (_) {}
+      }
+      twxPaint();
+    }
+    TWX.t = setTimeout(twxLoad, document.hidden ? 180000 : 60000);
+  }
+  function twxPaint() {
+    const v = $("vc"); if (v) { v.hidden = TWX.live === null; v.className = "vc" + (TWX.live ? " on" : ""); v.textContent = TWX.live ? "● " + TWX.vc.toLocaleString() + " watching" : "Offline"; }
+    const n = $("folnudge"); if (n) n.outerHTML = folHtml();
+  }
+  const folHtml = () => live() && TWX.fol === false && Date.now() - Number(LS.get(K.fol, "0")) > 7 * 864e5
+    ? `<div class="folnudge" id="folnudge"><span>💜 <b>Follow SBSN?</b> You'll know when we go live, and it helps the channel grow.</span><a class="fbtn" href="https://www.twitch.tv/${CHANNEL}" target="_blank" rel="noopener" data-act="folgo">Follow</a><button class="fx" data-act="folno" aria-label="Not now">✕</button></div>`
+    : '<div id="folnudge" hidden></div>';
+
+  // ---------- ⛰️ Hold the Hill + 🏆 SBTC: the same files the website already publishes ----------
+  const SITE = new URL("../", location.href).href;   // smallball.club/ or slipnsliders.github.io/smallball-tools/
+  const jget = (p) => fetch(SITE + p + (p.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const DATA = { hill: null, hillAt: 0, tours: null, br: {}, tourAt: 0, busy: {}, spoil: false };
+  const one = (v) => String(v == null ? "" : v).replace(/\s+/g, " ").trim();
+  const wl = (x) => x && (x.w != null) ? `${x.w}–${x.l}` : "";
+  /* 🕐 Shared times read Eastern first, with your own time in brackets when you aren't on Eastern. */
+  function etWhen(ms,o,noLocal){var d=new Date(ms);if(!ms||isNaN(d))return'';var J=function(){var r={};for(var i=0;i<arguments.length;i++)for(var k in arguments[i])r[k]=arguments[i][k];return r},c={hour:'numeric',minute:'2-digit'},et,h,ed,hd;var P='';try{P=localStorage.getItem('sbx-tz')||''}catch(e){}if(P){try{return d.toLocaleString([],J(o||{},c,P==='auto'?{}:{timeZone:P},{timeZoneName:'short'}))}catch(e){}}try{et=d.toLocaleString([],J(o||{},c,{timeZone:'America/New_York'}));ed=d.toLocaleDateString('en-CA',{timeZone:'America/New_York'})}catch(e){return d.toLocaleString([],J(o||{},c,{timeZoneName:'short'}))}h=d.toLocaleString([],J(o||{},c));hd=d.toLocaleDateString('en-CA');if(noLocal||h===et)return et+' ET';return et+' ET ('+d.toLocaleString([],J(hd===ed?{}:{weekday:'short'},c,{timeZoneName:'short'}))+')'}
+  const when = (ms) => etWhen(ms, { weekday: "short" });
+  function left(ms) { const m = Math.round((ms - Date.now()) / 60000); if (m <= 0) return "now"; if (m < 60) return m + " min"; const h = Math.floor(m / 60); return h < 48 ? h + " h " + (m % 60) + " min" : Math.round(h / 24) + " days"; }
+  async function load(which, force) {
+    const at = which === "hill" ? DATA.hillAt : DATA.tourAt;
+    if (DATA.busy[which] || (!force && Date.now() - at < 30000)) return; DATA.busy[which] = true;
+    if (which === "hill") { const b = await jget("hill/board.json"); if (b) DATA.hill = b; DATA.hillAt = Date.now(); }
+    else {
+      const ix = await jget("tournaments/index.json");
+      if (ix) { DATA.tours = (ix.list || []).filter((t) => t.status === "live" || t.status === "signups").sort((a, b) => (a.status === "signups" ? 0 : 1) - (b.status === "signups" ? 0 : 1) || (Number(a.signupClose || a.start) || 9e15) - (Number(b.signupClose || b.start) || 9e15)).slice(0, 6);   // open sign-ups first (closing soonest on top), then live ones
+        await Promise.all(DATA.tours.filter((t) => t.status === "live").map(async (t) => { const b = await jget(`t/${encodeURIComponent(t.slug)}/bracket.json`); if (b) DATA.br[t.slug] = b; })); }
+      else if (!DATA.tours) DATA.tours = [];
+      DATA.tourAt = Date.now();
+    }
+    DATA.busy[which] = false; if (TAB === which && TAB === "tour" && $("main")) { const m = $("main"), y = m.scrollTop, op = [...m.querySelectorAll("[data-tb] details")].filter((d) => d.open).map((d) => d.closest("[data-tb]").dataset.tb); paint(); m.scrollTop = y; op.forEach((k) => { const d = m.querySelector(`[data-tb="${CSS.escape(k)}"] details`); if (d) d.open = true; }); }
+    else if (TAB === which || (TAB === "mod" && ((which === "tour" && (MSUB === "tour" || MSUB === "scr")) || (which === "hill" && MSUB === "hill")))) paint();
+  }
+  const spoilBtn = () => `<label class="spoil"><input type="checkbox" data-act="spoil" ${DATA.spoil ? "checked" : ""}> Show results (may spoil games still to air)</label>`;
+  const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.club))}</b><small>${esc(one(x.name))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
+  function hillHtml() {
+    const b = DATA.hill;
+    if (!b) return `<section><h2>⛰️ Hold the Hill</h2><div class="empty">${DATA.hillAt ? "Couldn't load the Hill right now." : "Loading…"}</div></section>`;
+    const a = b.ace || {}, ch = (b.charges || []).filter((c) => !/reported|done|expired|cancel/i.test(c.status || "")), f = b.farm || {};
+    const charge = (c) => `<li><span class="rk">${c.type === "Title" ? "👑" : "🥊"}</span><span class="nm"><b>${esc(one(c.ch))} → ${esc(one(c.df))}</b><small>${esc(c.type || "")} charge · ${esc(one(c.status) || "waiting")}${c.deadline ? " · play within " + esc(left(Date.parse(c.deadline))) : ""}</small></span></li>`;
+    const res = (m) => `<li><span class="rk">${m.type === "Title" ? "👑" : "⚾"}</span><span class="nm"><b>${esc(one(m.w))} ${m.wr != null ? esc(m.wr + "–" + m.lr) : "beat"} ${esc(one(m.l))}</b><small>${esc(one(m.outcome))}</small></span></li>`;
+    return `<section class="hillc"><h2>⛰️ Hold the Hill${b.seasonName ? ` <small>${esc(b.seasonName)}</small>` : ""}</h2>
+        <div class="ace"><span class="crown">👑</span><span><small>The Ace</small><b>${esc(one(a.club) || "Open")}</b><small>${esc(one(a.name))}${a.w != null ? " · " + esc(wl(a)) : ""}${a.defenses ? " · " + a.defenses + (a.defenses === 1 ? " defense" : " defenses") : ""}</small></span></div>
+        <h3>On deck</h3>${ch.length ? `<ul class="lb">${ch.map(charge).join("")}</ul>` : '<div class="empty">No charges waiting. Be the first!</div>'}
+        <h3>The ladder</h3><ul class="lb">${(b.ladder || []).slice(0, 10).map((x) => rowHtml("#" + x.rank, x)).join("") || '<li class="empty">Nobody on the ladder yet.</li>'}</ul>
+        ${b.seasonEnd ? `<p class="note">Season ends in ${esc(left(Date.parse(b.seasonEnd)))}.</p>` : ""}</section>
+      ${f.ace || (f.ladder || []).length ? `<section class="hillc"><h2>🌱 The Farm <small>6★ and under</small></h2>${f.ace ? `<div class="ace"><span class="crown">🐕</span><span><small>The Farm Dog</small><b>${esc(one(f.ace.club))}</b><small>${esc(one(f.ace.name))} · ${esc(wl(f.ace))}</small></span></div>` : ""}
+        <ul class="lb">${(f.ladder || []).slice(0, 5).map((x) => rowHtml("#" + x.rank, x)).join("")}</ul></section>` : ""}
+      <section><h2>Latest results</h2>${spoilBtn()}${DATA.spoil ? `<ul class="lb">${(b.matches || []).slice(0, 6).map(res).join("") || '<li class="empty">No games yet.</li>'}</ul>` : ""}</section>
+      <div class="links"><a href="${esc(SITE)}hill/" target="_blank" rel="noopener">The full Hill page ↗</a><a href="${esc(SITE)}guides/hill.html" target="_blank" rel="noopener">How the Hill works ↗</a></div>`;
+  }
+  // ---------- 🏆 Bet from the bracket (Dec 6): look at a live tournament's bracket and tap a team ----------
+  // Every team still in it shows its "Who wins it all?" number and odds from the stream's open winner bet (On Air opens it on
+  // the Scramble, or any tournament with !dl futopen), and each match with an open Dinger line shows that line's two numbers.
+  // A tap bets right away with ⚡ Quick Bet (with Undo), or fills the slip on the Bet tab. Winners show only with "Show results".
+  const tclean = (s) => one(s).replace(/\s*-[^-\s][^-]*-\s*$/, "");   // the stream drops a trailing -TAG- from club names
+  const nkey = (s) => tclean(s).toLowerCase().replace(/[^a-z0-9]+/g, "");
+  function futFor(t) {
+    const B = liveOn() && LIVE.s.bets; if (!B || !B.on) return null;
+    const fs = (B.lines || []).filter((L) => L.kind === "fut");
+    return fs.find((L) => L.slug && L.slug === t.slug) || fs.find((L) => !L.slug && nkey(L.title).includes(nkey(t.name))) || null;
+  }
+  const futPick = (F, sd) => (F && sd ? (F.picks || []).find((x) => (x.id != null && String(x.id) === String(sd.id)) || (x.id == null && nkey(x.name) === nkey(sd.n))) : null);
+  function lineFor(m) {   // an open match bet (tournament line or one the booth made) between these two sides
+    const B = liveOn() && LIVE.s.bets; if (!B || !B.on || !m.a || !m.z) return null;
+    const want = [nkey(m.a.n), nkey(m.z.n)].sort().join("|");
+    return (B.lines || []).find((L) => L.kind !== "fut" && L.kind !== "inn" && (L.picks || []).length === 2 && L.picks.map((x) => nkey(x.name)).sort().join("|") === want) || null;
+  }
+  function pickBtn(L, x, label, sub, extra) {
+    const mb = myBet(L), mine = mb && mb.p === x.p;
+    return `<button class="pk ${SLIP.pick === String(x.p) ? "on" : ""} ${mine ? "mine" : ""} ${extra || ""}" data-pick="${x.p}" data-pn="${esc(x.name || "")}${L.kind === "fut" ? " to win it all" : ""}" ${L.st !== "open" ? "disabled" : ""}><span class="num">${x.p}</span><span class="pn">${esc(label)}<small>${mine ? "✔ Your bet: " + Number(mb.amt).toLocaleString() : esc(sub)}</small></span></button>`;
+  }
+  function bkHtml(t, b) {
+    const F = futFor(t), W = (b.matches || []).filter((m) => (!m.b || m.b === "W") && (m.a || m.z));
+    if (!W.length) return "";
+    const spoil = DATA.spoil, seed = (sd) => (sd && sd.s ? "#" + sd.s + " seed" : "");
+    const side = (m, sd) => {
+      if (!sd) return `<div class="bt"><span class="pn">${m.bye || m.byeA || m.byeZ ? "Bye" : "TBD"}</span></div>`;
+      const won = spoil && m.w != null && m.w !== "" && String(m.w) === String(sd.id), lost = spoil && m.w != null && m.w !== "" && !m.bye && !won;
+      const x = F && F.st === "open" && !lost ? futPick(F, sd) : null;
+      if (x) return pickBtn(F, x, tclean(sd.n), (x.odds ? x.odds + " to win it all" : "to win it all") + (sd.s ? " · " + seed(sd) : ""), won ? "won" : "");
+      return `<div class="bt ${won ? "won" : lost ? "out" : ""}"><span class="pn">${esc(tclean(sd.n))}<small>${won ? "✓ Won" + (Array.isArray(m.sc) ? " " + esc(Math.max(...m.sc) + "–" + Math.min(...m.sc)) : "") : esc(seed(sd))}</small></span></div>`;
+    };
+    const match = (m) => {
+      const ml = !m.w && lineFor(m), done = m.w != null && m.w !== "";
+      const tag = m.live ? '<span class="chip hot">live</span>' : !done && m.open ? '<span class="chip">open</span>' : done && spoil ? '<span class="chip ok">final</span>' : "";
+      const mlr = ml ? `<div class="bml"><div class="step">🎰 Bet this match</div><div class="pks">${ml.picks.map((x) => pickBtn(ml, x, x.name, x.odds || (ml.st === "open" ? "this match" : "🔒 locked"))).join("")}</div></div>` : "";
+      return `<div class="bm ${m.live ? "live" : !done && m.open ? "open" : ""}"><div class="bmh"><span>${esc(one(m.l || "").split(" · ").slice(1).join(" · ") || one(m.l || ""))}</span>${tag}</div><div class="pks">${side(m, m.a)}${m.bye && !m.z ? "" : side(m, m.z)}</div>${mlr}</div>`;
+    };
+    const R = {}; for (const m of W) (R[Number(m.r) || 1] = R[Number(m.r) || 1] || []).push(m);
+    const rs = Object.keys(R).map(Number).sort((x, y) => x - y);
+    const cur = rs.find((r) => R[r].some((m) => (m.w == null || m.w === "") && !m.bye)) || rs[rs.length - 1];
+    const rname = (r) => { const l = one((R[r][0] || {}).l || ""); return l.split(" · ")[0] || "Round " + r; };
+    const mb = F && myBet(F), mx = mb && (F.picks || []).find((x) => x.p === mb.p);
+    const head = F && F.st === "open"
+      ? `<div class="fh">🎯 <b>Tap a team</b> to bet your Dingers on it to win it all${QUICK ? ` (⚡ Quick Bet: ${esc(amtWord())})` : ""}. Pays when the champion is crowned.${mb ? `<br>✔ Your title bet: <b>${Number(mb.amt).toLocaleString()}</b> on ${esc(mx ? mx.name : "#" + mb.p)}. A new one replaces it.` : ""}</div>`
+      : liveOn() ? `<p class="note">No "Who wins it all?" bet is open for this one right now. Match bets show on a match when the stream opens them.</p>`
+      : `<p class="note">While SBSN is on the air with this tournament, every team gets a bet number right here. Tap one to bet.</p>`;
+    const early = rs.filter((r) => r < cur), late = rs.filter((r) => r >= cur);
+    return `<div class="bkt"><h3>🏆 Bracket</h3>${head}${late.map((r) => `<div class="step">${esc(rname(r))}</div>${R[r].map(match).join("")}`).join("")}${early.length ? `<details><summary>Earlier rounds</summary>${early.map((r) => `<div class="step">${esc(rname(r))}</div>${R[r].map(match).join("")}`).join("")}</details>` : ""}</div>`;
+  }
+  function tbPaint() { APP.querySelectorAll("[data-tb]").forEach((e) => { const t = (DATA.tours || []).find((x) => x.slug === e.dataset.tb), b = t && DATA.br[t.slug]; if (b) { const d = e.querySelector("details"), o = d && d.open; e.innerHTML = bkHtml(t, b); const d2 = e.querySelector("details"); if (d2 && o) d2.open = true; } }); }
+  function tourHtml() {
+    if (!DATA.tours) return `<section><h2>🏆 Tournaments</h2><div class="empty">Loading…</div></section>`;
+    if (!DATA.tours.length) return `<section><h2>🏆 Tournaments</h2><div class="empty">No tournament is open or live right now.</div><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div></section>`;
+    const nm = (x) => one(x && x.n);
+    const cards = DATA.tours.map((t) => {
+      const b = DATA.br[t.slug], ms = b ? (b.matches || []).filter((m) => !m.bye && (nm(m.a) || nm(m.z))) : [];
+      const live = ms.filter((m) => m.live), open = ms.filter((m) => !m.w && !m.live && m.open), done = ms.filter((m) => m.w).slice(-6).reverse();
+      const mrow = (m, tag) => `<li><span class="nm"><b>${esc(nm(m.a) || "TBD")} vs ${esc(nm(m.z) || "TBD")}</b><small>${esc(one(m.l || ""))}</small></span>${tag}</li>`;
+      const head = t.status === "live" ? '<span class="chip hot">🔴 Live</span>' : `<span class="chip">Sign-ups open</span>`;
+      const meta = t.status === "signups" ? `${t.clubs || 0} signed up${t.signupClose ? " · sign-ups close " + esc(when(t.signupClose)) : ""}${t.start ? " · starts " + esc(when(t.start)) : ""}` : `${(b && (b.entrants || []).length) || t.clubs || 0} teams${t.kinds ? " · " + esc(t.kinds) : ""}`;
+      return `<section class="tour"><div class="th"><h2>${esc(t.name)}</h2>${head}</div><p class="hint">${meta}${t.prizes ? `<br>🏅 ${esc(t.prizes)}` : ""}</p>
+        ${t.status === "live" ? `${b && bkHtml(t, b) ? `<div data-tb="${esc(t.slug)}">${bkHtml(t, b)}</div>` : `${live.length ? `<h3>On now</h3><ul class="lb">${live.map((m) => mrow(m, '<span class="chip hot">live</span>')).join("")}</ul>` : ""}
+          ${open.length ? `<h3>Up next</h3><ul class="lb">${open.slice(0, 8).map((m) => mrow(m, '<span class="chip">open</span>')).join("")}</ul>` : ""}
+          ${!live.length && !open.length ? '<div class="empty">Waiting on the next round.</div>' : ""}`}
+          ${DATA.spoil && done.length ? `<h3>Results</h3><ul class="lb">${done.map((m) => mrow(m, `<span class="chip ok">🏆 ${esc(nm(m.a && String(m.w) === String(m.a.id) ? m.a : m.z) || "done")}${Array.isArray(m.sc) ? " " + esc(Math.max(...m.sc) + "–" + Math.min(...m.sc)) : ""}</span>`)).join("")}</ul>` : ""}` : ""}
+        <div class="links">${t.status === "signups" && t.form ? `<a class="cta" href="${esc(t.form)}" target="_blank" rel="noopener">Sign up ↗</a>` : ""}<a href="${esc(t.url || SITE + "t/" + t.slug + "/")}" target="_blank" rel="noopener">Bracket ↗</a></div></section>`;
+    }).join("");
+    return cards + `<section>${spoilBtn()}</section><div class="links"><a href="${esc(SITE)}tournaments/" target="_blank" rel="noopener">All tournaments ↗</a></div>`;
+  }
+
+  // ---------- 🎓 first-run walkthrough ----------
+  const STEPS = [
+    ["🎰", "Welcome to the SBSN Companion", "Watch SBSN, chat, bet <b>Dingers</b>, and keep up with the ⛰️ Hill and 🏆 SBTC tournaments, all from here. Dingers are free play money: everyone starts with <b>100</b>."],
+    ["🟣", "Sign in with Twitch", "Sign in once and your taps post in chat as you. Not signed in? Each tap copies the command, and you paste it in chat."],
+    ["🔢", "Betting is three taps", "When a line opens, the stream's Dinger box shows a number beside each pick. Tap <b>that number</b>, pick <b>Small, Medium or Large</b> (or − / + for any amount), then the big <b>green button</b>. Winners split the losers' Dingers. Set your own Small, Medium and Large with ✏️."],
+    ["📌", "Keep it handy", "On a computer, tap <b>📌</b> to pop the companion out so it floats over twitch.tv. On a phone, add this page to your Home Screen."]
+  ];
+  let TS = 0;
+  function tourShow(i) {
+    TS = Math.max(0, Math.min(STEPS.length - 1, i)); const s = STEPS[TS], t = $("tour"), last = TS === STEPS.length - 1;
+    t.hidden = false;
+    t.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="tourh"><div class="big">${s[0]}</div><h2 id="tourh">${esc(s[1])}</h2><p>${s[2]}</p>
+      ${TS === 1 && TW.cid && !live() ? '<button class="tw" data-act="in" style="width:100%;margin-top:6px">Sign in with Twitch</button>' : ""}
+      <div class="dots">${STEPS.map((_, k) => `<i class="${k === TS ? "on" : ""}"></i>`).join("")}</div>
+      <div class="nav2">${TS ? '<button data-act="tback">Back</button>' : '<button data-act="tskip">Skip</button>'}<button class="nx" data-act="${last ? "tdone" : "tnext"}">${last ? "Let's go" : "Next"}</button></div></div>`;
+    const nx = t.querySelector(".nx"); if (nx) nx.focus();
+  }
+  function tourEnd() { $("tour").hidden = true; LS.set(K.tour, "1"); }
+
+  // ---------- 📺 the stream ----------
+  function streamSet(on) {
+    LS.set(K.stream, on ? "" : "off");
+    document.body.classList.toggle("nostream", !on);
+    const v = document.getElementById("vid"), off = document.getElementById("stoff");
+    if (on && !v.firstChild) {
+      const parents = [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean).map((p) => "&parent=" + encodeURIComponent(p)).join("");
+      if (cleanOn()) cleanBuild(v); else plainBuild(v, parents);
+    }
+    if (!on) v.textContent = "";
+    v.hidden = !on; off.hidden = on;
+  }
+
+  function plainBuild(v, parents) {
+    const f = document.createElement("iframe");
+    f.src = "https://player.twitch.tv/?channel=" + CHANNEL + parents + "&autoplay=true&muted=false";
+    f.allowFullscreen = true; f.title = "SBSN live on Twitch"; f.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
+    v.append(f);
+    if (matchMedia("(max-width: 899px)").matches) v.insertAdjacentHTML("beforeend", '<div class="vctl tr"><button data-act="vclean" title="Clean video: hide Twitch\'s pop-up" aria-label="Clean video: hide Twitch\'s pop-up">🧼</button></div>');
+  }
+  // 🧼 phones: a clean video with no Twitch pop-up (title, Follow, Subscribe) over the game. Twitch's own controls are hidden,
+  // so the page shows its own ▶ / 🔇 buttons. If sound can't be turned on that way, it switches back to Twitch's player.
+  const VP = { p: null, paused: true, muted: true, t: 0, try: 0, n: 0 };
+  // ▶ Keep it playing: the stream stalls or gets paused (phone sleeps, switching apps, a hiccup), so the clean player
+  // starts it again by itself. If the phone won't play it with sound, it plays muted rather than sit frozen.
+  function vResume(why) {
+    const p = VP.p; if (!p || document.hidden || document.body.classList.contains("nostream")) return;
+    try { if (!p.isPaused()) { VP.n = 0; return; } } catch (_) { return; }
+    const now = Date.now(); if (now - VP.try < 3000) return; VP.try = now; VP.n++;
+    try { if (VP.n > 2 && !p.getMuted()) { p.setMuted(true); VP.muted = true; } p.play(); } catch (_) {}
+    vctlPaint();
+  }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { VP.n = 0; setTimeout(() => vResume("back"), 600); } });
+  const cleanOn = () => matchMedia("(max-width: 899px)").matches && LS.get(K.clean, "") !== "0";
+  function vctlPaint() {
+    const pl = document.getElementById("vplay"), mu = document.getElementById("vmute"); if (!pl || !mu) return;
+    pl.hidden = !VP.paused; mu.textContent = VP.muted ? "🔇 Tap for sound" : "🔊"; mu.classList.toggle("on", !VP.muted);
+  }
+  function plainSwap(why, once) {
+    if (!once) LS.set(K.clean, "0"); clearInterval(VP.t); VP.p = null; const v = document.getElementById("vid"); v.textContent = "";
+    plainBuild(v, [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean).map((p) => "&parent=" + encodeURIComponent(p)).join(""));
+    if (why) toast(why);
+  }
+  function cleanBuild(v) {
+    const host = document.createElement("div"); host.id = "twp"; host.style.cssText = "position:absolute;inset:0"; v.append(host);
+    v.insertAdjacentHTML("beforeend", '<div class="vctl" id="vctl"><button id="vplay" data-act="vplay" aria-label="Play">▶</button><button id="vmute" data-act="vmute">🔇 Tap for sound</button><button id="vtw" data-act="vtw" title="Use Twitch\'s own player controls" aria-label="Use Twitch\'s own player controls">⚙</button></div>');
+    const go = () => {
+      try {
+        const T = window.Twitch;
+        const p = VP.p = new T.Player(host, { channel: CHANNEL, parent: [...new Set([location.hostname, "slipnsliders.github.io", "smallball.club", "www.smallball.club"])].filter(Boolean), width: "100%", height: "100%", autoplay: true, muted: true, controls: false });
+        const st = () => { try { VP.paused = p.isPaused(); VP.muted = p.getMuted(); } catch (_) {} vctlPaint(); };
+        [T.Player.PLAY, T.Player.PLAYING, T.Player.READY].forEach((ev) => p.addEventListener(ev, st));
+        p.addEventListener(T.Player.PAUSE, () => { st(); setTimeout(() => vResume("pause"), 1200); });
+        p.addEventListener(T.Player.PLAYBACK_BLOCKED, () => { VP.paused = true; try { if (!p.getMuted()) { p.setMuted(true); VP.muted = true; setTimeout(() => { try { p.play(); } catch (_) {} }, 300); } } catch (_) {} vctlPaint(); });
+        if (T.Player.ONLINE) p.addEventListener(T.Player.ONLINE, () => setTimeout(() => vResume("online"), 1500));
+        clearInterval(VP.t); VP.t = setInterval(() => { st(); if (VP.paused) vResume("watch"); }, 3000); vctlPaint();
+      } catch (_) { plainSwap("", true); }
+    };
+    if (window.Twitch && window.Twitch.Player) return go();
+    const sc = document.createElement("script"); sc.src = "https://player.twitch.tv/js/embed/v1.js"; sc.onload = go; sc.onerror = () => plainSwap("", true); document.head.append(sc);
+  }
+  function vSound() {
+    const p = VP.p; if (!p) return;
+    try { if (VP.muted) { p.setMuted(false); if (!(p.getVolume() > 0.05)) p.setVolume(0.8); } else p.setMuted(true); if (p.isPaused()) p.play(); } catch (_) {}
+    if (!VP.muted) { VP.muted = true; vctlPaint(); return; }
+    VP.muted = false; vctlPaint();
+    setTimeout(() => { try { if (VP.p === p && (p.getMuted() || p.isPaused())) { p.setMuted(true); VP.muted = true; p.play(); vctlPaint(); toast("🔇 This phone blocked the sound here. Tap ⚙ for Twitch's own player and its speaker.", true); } } catch (_) {} }, 1500);
+  }
+
+  // ---------- 📌 pop out (Document Picture-in-Picture; a small window where that isn't supported) ----------
+  async function popOut() {
+    if (MINI) return;
+    if (PIPW) { PIPW.close(); return; }
+    if ("documentPictureInPicture" in window) {
+      try {
+        const w = await window.documentPictureInPicture.requestWindow({ width: 380, height: 640 });
+        document.querySelectorAll('style, link[rel="stylesheet"]').forEach((n) => w.document.head.append(n.cloneNode(true)));
+        w.document.title = "SBSN Companion";
+        w.document.body.classList.add("pip");
+        w.document.body.append(APP); PIPW = w;
+        document.getElementById("popped").hidden = false;
+        w.addEventListener("pagehide", () => { document.getElementById("side").append(APP); document.getElementById("popped").hidden = true; PIPW = null; paint(); });
+        paint(); return;
+      } catch (_) { /* fall through to a small window */ }
+    }
+    const w = window.open(HERE + "?mini=1", "sbsn-companion", "popup=yes,width=390,height=680");
+    if (!w) toast("Your browser blocked the pop-out. Allow pop-ups for this page.", true);
+  }
+
+  // ---------- paint + taps ----------
+  // ---------- 🎛 Mod tab: the booth remote (every key is a chat command On Air obeys from the channel and its mods) ----------
+  const MSUBS = [["show", "📺 Show"], ["games", "🎟 Games"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["scr", "⛳ Scramble"], ["pro", "⭐ Pro"], ["dl", "🎰 Dingers"], ["oa", "⚙ Switches"]];
+  let MSUB = LS.get(K.msub, "show"); if (!MSUBS.some((t) => t[0] === MSUB)) MSUB = "show";
+  const mkey = (c, d, o) => `<button class="${o && o.hot ? "hot" : ""}" data-mc="${esc(c)}"${o && o.sure ? ' data-sure="1"' : ""}>${esc(c)}<small>${esc(d)}</small></button>`;
+  const mkeys = (arr) => `<div class="quick">${arr.map((k) => mkey(k[0], k[1], k[2])).join("")}</div>`;
+  const mgame = (g) => `<button class="hot" data-mc="!gamenow ${g}">▶ Now</button><button data-mc="!nextgame ${g}">⬆ Next</button><button data-mc="!game ${g}">＋ Add</button>`;
+  const OA = [["caps", "Captions"], ["hill", "Hill Watch"], ["direct", "Auto-director"], ["auto", "Auto-pilot"], ["alerts", "Pop-ups"], ["chatbox", "Chat box"], ["desk", "Wings"], ["crowd", "Crowd sounds"], ["support", "Support slides"], ["clip", "Clip moments"], ["nochat", "Hide SmallBall chat"], ["nocur", "Hide the mouse"], ["pub", "📱 Live companion feed"], ["hello", "👋 Welcome pop-ups"]];
+  const MT = { fin: false, sel: "" };
+  const gidBox = `<div class="row"><input id="mgid" inputmode="numeric" autocomplete="off" maxlength="160" placeholder="Game number or link" aria-label="Game number" value="${esc(LS.get(K.mgid, ""))}"></div>`;
+  const txtBox = `<div class="row"><input id="mtxt" autocomplete="off" maxlength="300" placeholder="Words for !say, !speak, !title, !ticker" aria-label="Words" value="${esc(LS.get(K.mtxt, ""))}"></div>`;
+  function mfill(c) {
+    if (c.includes("#")) { const n = gidOf(LS.get(K.mgid, "")); if (!n) { toast("Type a game number first", true); const i = $("mgid"); if (i) i.focus(); return ""; } c = c.replace("#", n); }
+    if (c.includes("…")) { const w = LS.get(K.mtxt, "").replace(/\s+/g, " ").trim(); if (!w) { toast("Type the words first", true); const i = $("mtxt"); if (i) i.focus(); return ""; } c = c.replace("…", w); }
+    return c;
+  }
+  const tIds = (m) => { const out = [], add = (v) => { const n = Number(String(v == null ? "" : v).trim()); if (Number.isInteger(n) && n >= 1000 && n < 1e9 && !out.includes(n)) out.push(n); }; add(m.g); add(m.found); if (Array.isArray(m.games)) for (const x of m.games) add(x && typeof x === "object" ? (x.g ?? x.id ?? x.game) : x); return out; };
+  function mTourHtml(scr) {
+    const isScr = (t) => t.fmt === "scramble" || /scramble/i.test(t.name || t.slug || "");
+    if (!DATA.tours) return `<section><h2>${scr ? "⛳ Scramble games" : "🏆 Tournament games"}</h2><div class="empty">Loading…</div></section>`;
+    const list = DATA.tours.filter((t) => t.status === "live" && (!scr || isScr(t)));
+    const sel = list.find((t) => t.slug === MT.sel) || list[0], nm = (x) => one(x && x.n);
+    const pick = list.length > 1 ? `<div class="msub">${list.map((t) => `<button class="${t === sel ? "on" : ""}" data-msel="${esc(t.slug)}">${esc(t.name)}</button>`).join("")}</div>` : "";
+    const b = sel && DATA.br[sel.slug], ms = b ? (b.matches || []).filter((m) => !m.bye && (MT.fin || !m.w) && (nm(m.a) || nm(m.z))) : [];
+    const rows = ms.map((m) => { const ids = tIds(m);
+      return `<li><span class="nm"><b>${esc(nm(m.a) || "TBD")} vs ${esc(nm(m.z) || "TBD")}</b><small>${esc(one(m.l || ""))}${m.w ? " · finished" : m.live ? " · 🔴 live" : m.open ? " · open" : ""}</small>
+        ${ids.map((g, i) => `<div class="mg"><span class="id">${ids.length > 1 ? "Game " + (i + 1) + " · " : ""}#${g}</span>${mgame(g)}</div>`).join("") || `<div class="mg"><span class="id">${m.open ? "Waiting for the game" : "Not open yet"}</span></div>`}</span></li>`; }).join("");
+    return `<section><h2>${scr ? "⛳ Scramble games" : "🏆 Tournament games"}</h2>${list.length ? pick + `<ul class="lb">${rows || '<li><span class="nm">No matches being played yet.</span></li>'}</ul>` : `<div class="empty">No ${scr ? "Scramble" : "tournament"} is live right now.</div>`}
+      <div class="mg"><button class="${MT.fin ? "on" : ""}" data-act="mfin">${MT.fin ? "Hide" : "Show"} finished matches</button><button data-act="mtref">↻ Refresh</button></div></section>`;
+  }
+  const PRO = { rows: [], at: 0, busy: false, err: "" };
+  async function proLoad(force) {
+    if (PRO.busy || (!force && Date.now() - PRO.at < 60000)) return; PRO.busy = true;
+    try {
+      const r = await fetch("https://play.smallball.com/games/all", { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json(), now = Date.now();
+      PRO.rows = ((j && j.rows) || []).filter((x) => x && x.kind === "pro" && Number(x.game_id)).map((x) => ({ id: Number(x.game_id), vs: `${x.away_name || "Away"} at ${x.home_name || "Home"}`, at: Date.parse(x.finished_at || "") || 0, until: Date.parse(x.live_until || "") || 0, gm: x.good_match === true }))
+        .filter((x) => !x.at || now - x.at < 12 * 3600000).sort((a, b) => b.id - a.id).slice(0, 40);
+      PRO.err = "";
+    } catch (_) { PRO.err = "SmallBall doesn't let this page read its game list. Find the game number on SmallBall and use 🎟 Games, or the desk's ⭐ ProLeague page."; }
+    PRO.at = Date.now(); PRO.busy = false; if (TAB === "mod" && MSUB === "pro") paint();
+  }
+  // ---------- ⭐ ProLeague: the pro games On Air reads for the desk, sent in the live feed (the page can't read SmallBall itself) ----------
+  const livePro = () => (liveOn() && Array.isArray(LIVE.s.pro) ? LIVE.s.pro : null);
+  function proList() {
+    const P = livePro();
+    if (!P) return `<div class="empty">${liveOn() ? "The ProLeague list shows here once the booth's kit sends it." : "While SBSN is on the air, the ProLeague games being played show here."}</div>`;
+    if (!P.length) return '<div class="empty">No ProLeague games right now.</div>';
+    const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - t) / 60000)); return m < 60 ? m + " min ago" : Math.floor(m / 60) + " h ago"; };
+    return `<ul class="rql">${P.map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>${g.live ? "🔴 Live now" : g.at ? "Final · " + esc(ago(g.at)) : "ProLeague"}${g.lg ? " · " + esc(g.lg) : ""}</small></span><button data-c="!game ${Number(g.id)}">#${Number(g.id)}<small>Request</small></button></li>`).join("")}</ul>`;
+  }
+  const proTabHtml = () => `<section><h2>⭐ ProLeague</h2><p class="hint">SmallBall's ProLeague games right now. Tap <b>Request</b> to ask SBSN to put one on the stream. Subscribers and VIPs go ahead in the line.</p>
+      <div id="prolist">${proList()}</div>
+      <p class="note">Got a different game? <button class="lnk" data-act="goreq">🎟️ Request it by number</button></p></section>`;
+  function mPickHtml() {   // the desk's "Games you can air": live games first (⭐ standouts), replays filling in, straight from On Air's feed
+    const R = liveOn() && LIVE.s.req;
+    if (!R) return `<section><h2>📡 Games you can air</h2><div class="empty">${liveOn() ? "The list shows once the booth's kit sends it." : "Shows while SBSN is on the air and the 📱 Live companion feed is on."}</div></section>`;
+    const P = R.pick || [];
+    const why = (g) => g.live ? "🔴 Live now" : g.why === "classic" ? "🔥 Instant Classic replay" : g.why === "hill" || g.why === "farm" ? "⛰️ Hill replay" : g.why === "tour" ? "🏆 Tournament replay" : "Replay";
+    return `<section><h2>📡 Games you can air <small>${P.length}</small></h2>${P.length ? `<ul class="lb">${P.map((g) => `<li><span class="nm"><b>${g.star ? "⭐ " : ""}${esc(g.a)} at ${esc(g.h)}</b><small>${why(g)}${g.sa && g.sh ? ` · ★${esc(g.sa)} at ★${esc(g.sh)}` : ""} · #${Number(g.id)}</small><div class="mg">${mgame(Number(g.id))}</div></span></li>`).join("")}</ul>` : '<div class="empty">Nothing to pick right now (or hidden while Dinger bets are blind). Use a game number below.</div>'}</section>`;
+  }
+  function mHillHtml() {   // ⛰️ Hill games from the public board: charges on deck (no game # until it's played) and recent Hill games
+    const B = DATA.hill; if (!B) return '<section><h2>⛰️ Hill games</h2><div class="empty">Loading…</div></section>';
+    const open = (c) => !/reported|done|expired|cancel/i.test(c.status || "");
+    const deck = [].concat((B.charges || []).filter(open).map((c) => [c, ""]), ((B.farm && B.farm.charges) || []).filter(open).map((c) => [c, "🌱 "]));
+    const ago = (t) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(t)) / 60000)); return m < 60 ? m + " min ago" : m < 1440 ? Math.floor(m / 60) + " h ago" : Math.floor(m / 1440) + " d ago"; };
+    const recent = [].concat((B.matches || []).map((m) => [m, ""]), ((B.farm && B.farm.matches) || []).map((m) => [m, "🌱 "]))
+      .filter(([m]) => Number(m.game) && Date.now() - Date.parse(m.date || 0) < 36 * 3600e3).sort((a, b) => Date.parse(b[0].date) - Date.parse(a[0].date)).slice(0, 14);
+    const pair = (m) => [one(m.w), one(m.l)].sort((a, b) => a.localeCompare(b)).join(" vs ");   // no winner first: no spoilers on a stream screen
+    return `<section><h2>⛰️ On deck</h2>${deck.length ? `<ul class="lb">${deck.map(([c, f]) => `<li><span class="nm"><b>${f}${esc(one(c.ch))} → ${esc(one(c.df))}</b><small>${esc(c.type || "Charge")} · ${esc(c.status || "")} · no game number until it's started</small></span></li>`).join("")}</ul>` : '<div class="empty">No charges waiting.</div>'}
+        <p class="note">Once a charge's game starts, put it on from 🎟 Games with its number, or the auto-director picks it up.</p></section>
+      <section><h2>⛰️ Recent Hill games</h2>${recent.length ? `<ul class="lb">${recent.map(([m, f]) => `<li><span class="nm"><b>${f}${esc(pair(m))}</b><small>${esc(m.type || "Hill")} · #${Number(m.game)} · ${esc(ago(m.date))}</small><div class="mg">${mgame(Number(m.game))}</div></span></li>`).join("")}</ul>` : '<div class="empty">No Hill games in the last day and a half.</div>'}
+        <div class="mg"><button data-act="mhref">↻ Refresh</button></div></section>`;
+  }
+  function modHtml() {
+    const subs = `<div class="msub">${MSUBS.map(([k, n]) => `<button class="${k === MSUB ? "on" : ""}" data-msub="${k}">${n}</button>`).join("")}</div>`;
+    const body = MSUB === "show" ? `<section><h2>⏯ On the air</h2>${mkeys([["!brb", "Be right back card", { hot: 1 }], ["!back", "Clear the card"], ["!next", "Next game now"], ["!prev", "Back to the last game"], ["!stay", "Call off a cut-away"], ["!wings", "Swap the wings"], ["!radio", "Restart the Radio"], ["!offair", "Go off the air", { sure: 1 }]])}</section>
+        <section><h2>📺 Open the show</h2>${mkeys([["!sbsn open", "SBSN open: card + announcer", { hot: 1 }], ["!soon", "Starting soon card"], ["!intro", "Tournament intro"], ["!scramble", "Scramble intro"], ["!dl howto", "How to bet show"], ["!countdown", "Season countdown"], ["!recap", "Season in Review"], ["!scramble prep", "Make missing Scramble lines"], ["!sbsn ids on", "Station IDs on"], ["!sbsn ids off", "Station IDs off"]])}</section>
+        <section><h2>🌐 Cutaways</h2>${mkeys([["!around", "Around the ProLeagues + Star Lists", { hot: 1 }], ["!around stars", "Just the Star Lists"], ["!hillreport", "Hill Report"], ["!bubble", "Bubble Watch"], ["!seg tour", "Tournaments this week"], ["!seg leaders", "Leaders + History Makers"], ["!trivia", "Trivia with Chet"], ["!debate", "The Hot Corner (debate)"], ["!adbreak", "Ad break: Club Kit + SmallBall.Club"], ["!cutaways on", "Auto cutaways on"], ["!cutaways off", "Auto cutaways off"]])}<p class="note">Tap again or !back to stop. Auto cutaways take turns between games and in blowouts (the Hill Report twice as often). Viewers answer trivia with !a to !d and vote in The Hot Corner with !a or !b.</p></section>
+        <section><h2>🎙 Hear from</h2>${mkeys([["!hear synthia", "Synthia Small", { hot: 1 }], ["!hear chet", "Chet Lambert"], ["!hear brock", "Brock Callahan"], ["!hear gary", "Gary Plainfield"], ["!hear mack", "Mack"], ["!hear dewey", "Dewey"], ["!hear announcer", "SBSN announcer"], ["!hear whitney", "Whitney Fairway"], ["!hear divot", "Divot"], ["!dl desk", "Penny & Big Dog segment"], ["!dl desk nugget", "Penny & Big Dog nugget"], ["!dl desk scandal", "Penny & Big Dog scandal"]])}<p class="note">One line from that character now, a different one each tap until all have played.</p></section>
+        <section><h2>🗣 On screen</h2>${txtBox}${mkeys([["!say …", "Booth pop-up", { hot: 1 }], ["!speak …", "Read it aloud"], ["!hush", "Stop the reading"], ["!title …", "Show title"], ["!ticker …", "Extra ticker line"], ["!ticker", "Clear the ticker line"]])}</section>
+        <section><h2>💬 Chat box and cut-aways</h2>${mkeys([["!chat twitch", "Twitch chat only"], ["!chat sb", "SmallBall chat only"], ["!chat both", "Take turns"], ["!cut off", "No cut-aways"], ["!cut title", "Hill title shots only"], ["!cut all", "Any Hill or tourney game"], ["!skin show 1", "Stadium skins on"], ["!skin show 0", "Stadium skins off"]])}</section>
+        <section><h2>🔦 Center Stage</h2>${mkeys([["!stage lights", "Just the game, under the lights", { hot: 1 }], ["!stage golf", "Just the game, on a golf course"], ["!stage panels", "With the score + bets"], ["!stage bare", "Just the game"], ["!stage off", "Back to the full show"]])}<p class="note">For finals and special games: the wings, ticker, bet boxes and pop-ups step aside. Intros and cards still play over it; betting keeps working in chat.</p></section>`
+      : MSUB === "games" ? `${mPickHtml()}<section><h2>🎟 Any game</h2>${gidBox}${mkeys([["!gamenow #", "Cut to it now", { hot: 1 }], ["!nextgame #", "First in line"], ["!game #", "Add to the line-up"], ["!remove #", "Take it off"], ["!clear", "Clear viewer requests", { sure: 1 }]])}</section>${LIVE.s && LIVE.s.req && LIVE.s.req.q && LIVE.s.req.q.length ? `<section><h2>Up next</h2><ol class="upq">${LIVE.s.req.q.map((x) => `<li>${esc(x.vs)}${x.tag ? ` <small>${esc(x.tag)}</small>` : ""}</li>`).join("")}</ol></section>` : ""}`
+      : MSUB === "hill" ? mHillHtml()
+      : MSUB === "tour" ? mTourHtml(false)
+      : MSUB === "scr" ? `<p class="note">⛳ The Scramble intro is on 📺 Show; its bets (inning lines, who wins each game, who wins it all) on 🎰 Dingers. Only on the Producer Desk: ⚡ Fill the wall, 🪟 and 📋.</p>${mTourHtml(true)}`
+      : MSUB === "pro" && livePro() ? `<section><h2>⭐ ProLeague</h2>${livePro().length ? `<ul class="lb">${livePro().map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>#${Number(g.id)}${g.live ? " · 🔴 live" : ""}${g.lg ? " · " + esc(g.lg) : ""}</small><div class="mg">${mgame(Number(g.id))}</div></span></li>`).join("")}</ul>` : '<div class="empty">No ProLeague games right now.</div>'}</section>`
+      : MSUB === "pro" ? `<section><h2>⭐ ProLeague</h2>${!PRO.at ? '<div class="empty">Loading…</div>' : PRO.err ? `<div class="empty">${esc(PRO.err)}</div>` : PRO.rows.length ? `<ul class="lb">${PRO.rows.map((g) => `<li><span class="nm"><b>${g.gm ? "⭐ " : ""}${esc(g.vs)}</b><small>#${g.id}${g.until > Date.now() ? " · 🔴 live" : ""}</small><div class="mg">${mgame(g.id)}</div></span></li>`).join("")}</ul>` : '<div class="empty">No ProLeague games in the last 12 hours.</div>'}<div class="mg"><button data-act="mpref">↻ Refresh</button></div></section>`
+      : MSUB === "dl" ? `<section><h2>🎰 Run the line</h2>${mkeys([["!dl on", "Betting on", { hot: 1 }], ["!dl off", "Betting off", { sure: 1 }], ["!dl loop on", "Keep it going"], ["!dl loop off", "Stop the loop"], ["!dl openc all", "Lines for coming games"], ["!dl lock", "Lock the open line"], ["!dl cancel", "Cancel the line", { sure: 1 }], ["!dl show", "Corner bet box on"], ["!dl hide", "Corner bet box off"], ["!dl auto on", "Open lines by itself"], ["!dl auto off", "Open lines by hand"]])}</section>
+        <section><h2>🎲 Kinds of bets</h2>${mkeys([["!dl innings on", "Inning lines on"], ["!dl innings off", "Inning lines off"], ["!dl blind on", "Mystery bets on"], ["!dl blind off", "Mystery bets off"], ["!dl fullgame on", "Full Game Betting on"], ["!dl fullgame off", "Full Game Betting off"], ["!dl extras on", "Extras bet on"], ["!dl extras off", "Extras bet off"], ["!dl mv on", "Bets on wall games: on"], ["!dl mv off", "Bets on wall games: off"], ["!dl mvgame on", "Who wins each game: on"], ["!dl mvgame off", "Who wins each game: off"], ["!dl fut on", "Who wins it all: on"], ["!dl fut off", "Who wins it all: off"]])}</section>
+        <section><h2>📺 On the stream</h2>${mkeys([["!dl feed on", "Bet feed on"], ["!dl feed off", "Bet feed off"], ["!dl wing on", "Leaderboard wing on"], ["!dl wing off", "Leaderboard wing off"], ["!dl sponsor on", "SmallBet on"], ["!dl sponsor off", "SmallBet off"]])}</section>
+        <section><h2>🎙 Penny &amp; Big Dog</h2>${mkeys([["!dl desk", "Desk segment now", { hot: 1 }], ["!dl voice on", "Desk on"], ["!dl voice off", "Desk muted"], ["!dl more on", "Feature the Desk more"], ["!dl more off", "Feature the Desk less"], ["!dl desk shill", "SmallBet read"], ["!dl desk fine", "Fine print"], ["!dl rain", "Hot dog shower (free)"], ["!dl pot", "Show the hot dog pot"], ["!dl pot pay", "Pay the hot dog pot now", { sure: 1 }]])}</section>`
+      : `<section><h2>⚙ On Air switches</h2><ul class="oas">${OA.map(([k, d]) => `<li><span>${esc(d)}</span><button data-mc="!onair ${k} on">On</button><button data-mc="!onair ${k} off">Off</button></li>`).join("")}</ul><p class="note">The desk shows which way each is set; here, tap the one you want.</p></section>`;
+    const fast = `<div class="quick"><button class="hot" data-mc="!dl rain">🌧 Hot dog shower<small>Make it rain now (free)</small></button><button data-mc="!dl pot">💰 Hot dog pot<small>Show it on the stream</small></button></div>`;   // 🌧 one tap from every Mod page
+    return fast + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
+  }
+  const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["pro", "⭐ Pro"], ["help", "❓"]];
+  // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
+  const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
+  const tabs = () => isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
+  let TAB = /[?&]tab=mod\b/.test(location.search) ? "mod" : LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
+  function paint() {
+    if (TAB === "mod" && !isMod()) TAB = "bet";
+    $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
+    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : helpHtml();
+    $("strip").innerHTML = stripHtml() + folHtml();
+    splitSet(); twxPaint();
+    if (TAB === "hill" || TAB === "tour") load(TAB, false);
+    if (TAB === "mod" && (MSUB === "tour" || MSUB === "scr")) load("tour", false);
+    if (TAB === "mod" && MSUB === "hill") load("hill", false);
+    if (TAB === "mod" && MSUB === "pro" && !livePro()) proLoad(false);
+    $("main").style.paddingBottom = TAB === "chat" ? "10px" : "";
+    $("popbtn").hidden = MINI || matchMedia("(pointer: coarse)").matches;
+    $("sttog").hidden = MINI || !!PIPW;
+    if (TAB === "chat") { const l = $("chlog"); if (l) l.scrollTop = l.scrollHeight; }
+    who();
+  }
+  // ⇅ Split: the chat sits under whatever tab is open (bets, game, Hill…), each half with its own scroll.
+  // ⇕ drag the line between the bets and chat (mouse, touch or arrow keys); ⇔ on computers, drag the panel's left edge
+  const PHONE = () => matchMedia("(max-width: 899px)").matches;
+  let SPH = Math.min(80, Math.max(15, Number(LS.get(K.sph, PHONE() ? "58" : "45")) || 45));   // phones start with a taller chat
+  function sphApply() { const m = $("main"), sp = $("split"); if (!m || !sp) return; const on = APP.classList.contains("split"); m.style.flex = on ? `1 1 ${100 - SPH}%` : ""; sp.style.flex = on ? `1 1 ${SPH}%` : ""; }
+  function dragOn(h, move, done) {
+    h.addEventListener("pointerdown", (e) => { e.preventDefault(); h.setPointerCapture(e.pointerId); h.classList.add("drag"); document.body.classList.add("dragging");   // the stream's iframe would swallow the drag
+      const mv = (ev) => move(ev), up = () => { h.classList.remove("drag"); document.body.classList.remove("dragging"); h.removeEventListener("pointermove", mv); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); done(); };
+      h.addEventListener("pointermove", mv); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up); });
+  }
+  dragOn($("splith"), (e) => { const m = $("main").getBoundingClientRect(), a = APP.getBoundingClientRect(), tot = a.bottom - m.top; if (tot < 50) return; SPH = Math.min(80, Math.max(15, Math.round((a.bottom - e.clientY) * 100 / tot))); sphApply(); }, () => LS.set(K.sph, String(SPH)));
+  $("splith").addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); SPH = Math.min(80, Math.max(15, SPH + (e.key === "ArrowUp" ? 5 : -5))); sphApply(); LS.set(K.sph, String(SPH)); });
+  // 📱 the video's height on an upright phone, as % of the screen (15–70); the stream keeps its shape with black sides when smaller
+  let VH = Number(LS.get(K.vh, "0")) || 0; if (VH) VH = Math.min(70, Math.max(15, VH));
+  const VID = document.getElementById("vid"), VIDH = document.getElementById("vidh");
+  function vhApply() { VID.style.maxHeight = VH && matchMedia("(max-width: 899px) and (orientation: portrait)").matches ? VH + "vh" : ""; }
+  dragOn(VIDH, (e) => { const top = VID.getBoundingClientRect().top; VH = Math.min(70, Math.max(15, Math.round((e.clientY - top) * 100 / innerHeight))); vhApply(); }, () => LS.set(K.vh, String(VH)));
+  VIDH.addEventListener("keydown", (e) => { if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return; e.preventDefault(); VH = Math.min(70, Math.max(15, (VH || Math.round(VID.getBoundingClientRect().height * 100 / innerHeight)) + (e.key === "ArrowDown" ? 5 : -5))); vhApply(); LS.set(K.vh, String(VH)); });
+  VIDH.addEventListener("dblclick", () => { VH = 0; LS.set(K.vh, ""); vhApply(); });
+  // ⚾ the field's box in the stream, as fractions of the frame (x, y, w, h). On Air may send its own as LIVE.s.field.
+  const FZ_DEF = { x: 0.243, y: 0.072, w: 0.516, h: 0.587 };
+  function fzApply() {
+    const f = liveOn() && LIVE.s.field && [LIVE.s.field.x, LIVE.s.field.y, LIVE.s.field.w, LIVE.s.field.h].every((n) => typeof n === "number" && n >= 0 && n <= 1) && LIVE.s.field.w > 0.1 && LIVE.s.field.h > 0.1 ? LIVE.s.field : FZ_DEF;
+    const st = document.body.style;
+    st.setProperty("--fz-ar", String((f.w * 16) / (f.h * 9))); st.setProperty("--fz-w", 100 / f.w + "%"); st.setProperty("--fz-h", 100 / f.h + "%");
+    st.setProperty("--fz-l", -(f.x / f.w) * 100 + "%"); st.setProperty("--fz-t", -(f.y / f.h) * 100 + "%");
+  }
+  if (LS.get(K.fz, "") === "1" && matchMedia("(max-width: 899px)").matches) { document.body.classList.add("fieldzoom"); const fb = document.getElementById("fzbtn"); if (fb) fb.setAttribute("aria-pressed", "true"); }
+  fzApply();
+  vhApply(); addEventListener("resize", vhApply); if (LS.get(K.navmin, "") === "1") document.body.classList.add("navmin");
+  const SIDE = document.getElementById("side");
+  function sideApply(w) { if (!matchMedia("(min-width: 900px)").matches || !w) { SIDE.style.flexBasis = ""; return; } SIDE.style.flexBasis = Math.min(Math.max(300, w), Math.max(300, Math.min(900, innerWidth * 0.7))) + "px"; }
+  dragOn(document.getElementById("sideh"), (e) => sideApply(Math.round(innerWidth - e.clientX)), () => LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")));
+  document.getElementById("sideh").addEventListener("keydown", (e) => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); sideApply((parseInt(SIDE.style.flexBasis, 10) || SIDE.getBoundingClientRect().width) + (e.key === "ArrowLeft" ? 30 : -30)); LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")); });
+  sideApply(Number(LS.get(K.sw, "0"))); addEventListener("resize", () => sideApply(Number(LS.get(K.sw, "0"))));
+  let SPLIT = LS.get(K.split, "1") !== "0";   // Chat + Bets is on unless this viewer turned it off
+  function splitSet() {
+    const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on); sphApply();
+    const b = $("splitbtn"); b.setAttribute("aria-pressed", SPLIT); b.classList.toggle("on", SPLIT);
+    const i = $("sayin2"); if (i) i.placeholder = live() ? "Say something" : "Type, then Copy (sign in to send)";
+    const sb = sp.querySelector("button[type=submit]"); if (sb) sb.textContent = live() ? "Send" : "Copy";
+    if (on) { chatPaint(); const l = $("chlog2"); l.scrollTop = l.scrollHeight; }
+  }
+  function go(tab) { TAB = tab; LS.set(K.tab, tab); paint(); $("main").scrollTop = 0; }
+  function onClick(e) {
+    const g = e.target.closest("[data-go]"); if (g) { e.preventDefault(); go(g.dataset.go); return; }
+    if (e.target.closest('[data-act="folgo"]')) { TWX.ft = 0; clearTimeout(TWX.t); TWX.t = setTimeout(twxLoad, 30000); }
+    const an = e.target.closest("[data-atpick],[data-atn]"); if (an) { if (an.dataset.atpick) { const w = an.closest(".atsug"); atPut(w ? w.dataset.for : atInput(), an.dataset.atpick); } else if (an.dataset.atn.toLowerCase() !== meLogin()) atPut(atInput(), an.dataset.atn); return; }
+    if (!e.target.closest(".say")) atClose();
+    const tc = e.target.closest('[data-act="twnclear"]'); if (tc) { e.preventDefault(); LS.set(K.twn, ""); livePaint(); return; }
+    const b = e.target.closest("button"); if (!b || !b.closest(".emopop,.emo")) emoClose(); if (!b) return;
+    if (b.dataset.emo) { const p = b.closest(".emopop"); if (p) emoInsert(p.dataset.for, b.dataset.emo, !!b.dataset.word); return; }
+    if (b.dataset.act === "emo") { const open = b.getAttribute("aria-expanded") === "true"; emoClose(); if (!open) { b.insertAdjacentHTML("beforebegin", emoPop(b.dataset.for)); b.setAttribute("aria-expanded", "true"); } return; }
+    if (b.dataset.tab) { go(b.dataset.tab); return; }
+    if (b.dataset.pick && b.classList.contains("pk") && QUICK && !b.disabled) { quickBet(b.dataset.pick, b.dataset.pn); return; }
+    if (b.dataset.pick) {
+      SLIP.pick = SLIP.pick === b.dataset.pick ? "" : b.dataset.pick;
+      if (b.classList.contains("pk") && TAB !== "bet") { go("bet"); }
+      const px = $("pickx"); if (px) px.value = /^[1-7]$/.test(SLIP.pick) ? "" : SLIP.pick;
+      slipPaint(); APP.querySelectorAll(".pk").forEach((x) => x.classList.toggle("on", x.dataset.pick === SLIP.pick));
+      if (b.classList.contains("pk") && SLIP.pick) { const g = $("go"); if (g && g.scrollIntoView) g.scrollIntoView({ block: "center", behavior: "smooth" }); }
+      return; }
+    if (b.dataset.amt) { SLIP.amt = b.dataset.amt; LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (b.dataset.step) {   // − / +: steps of 5 (1 under 10), from the amount showing
+      const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0, d = Number(b.dataset.step), st = cur + d < 10 || (cur <= 10 && d < 0) ? 1 : 5;
+      SLIP.amt = String(Math.max(1, Math.min(999999, (d > 0 ? Math.floor(cur / st) * st + st : Math.ceil(cur / st) * st - st)))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (b.dataset.lbm) { LS.set(K.lbm, b.dataset.lbm); document.querySelectorAll("#lbbet, #lbgame").forEach((x) => (x.innerHTML = topHtml())); if (TAB === "game") livePaint(); return; }
+    if (b.dataset.c) { send(b.dataset.c); return; }
+    if (b.id === "go") { const c = slipCmd(); if (!c) return; b.disabled = true; send(c).then((ok) => { if (ok && live()) toast("✅ Bet sent: #" + SLIP.pick + " · " + SLIP.amt + ". Watch the Dinger box!"); slipPaint(); }); return; }
+    const a = b.dataset.act;
+    if (b.dataset.feed) { LS.set(K.feed, b.dataset.feed); livePaint(); return; }
+    if (a === "twn") { const v = ($("twn").value || "").replace(/^@/, "").trim().toLowerCase(); if (!/^\w{3,25}$/.test(v)) { toast("That doesn't look like a Twitch name", true); return; } LS.set(K.twn, v); livePaint(); return; }
+    if (a === "preedit") { SLIP.edit = true; paint(); const f = APP.querySelector("[data-pre]"); if (f) f.focus(); return; }
+    if (a === "startx") { markStarted(); return; }
+    if (a === "predone") { SLIP.edit = false; paint(); toast("Presets saved on this device"); return; }
+    if (a === "in") { signIn(); return; }
+    if (a === "out") { signOut(false); toast("Signed out"); return; }
+    if (a === "tour") { tourShow(0); return; }
+    if (a === "tnext") { tourShow(TS + 1); return; }
+    if (a === "tback") { tourShow(TS - 1); return; }
+    if (a === "tskip" || a === "tdone") { tourEnd(); return; }
+    if (a === "pop" || a === "popback") { popOut(); return; }
+    if (a === "navmin") { const on = document.body.classList.toggle("navmin"); LS.set(K.navmin, on ? "1" : ""); return; }
+    if (a === "fieldzoom") { const on = document.body.classList.toggle("fieldzoom"); LS.set(K.fz, on ? "1" : ""); b.setAttribute("aria-pressed", on); fzApply(); return; }
+    if (a === "vidonly") { document.body.classList.toggle("vidonly"); return; }
+    if (a === "streamtog") { streamSet(document.body.classList.contains("nostream")); return; }
+    if (a === "streamon") { streamSet(true); return; }
+    if (a === "vplay") { VP.n = 0; try { VP.p && VP.p.play(); } catch (_) {} return; }
+    if (a === "vmute") { vSound(); return; }
+    if (a === "vtw") { plainSwap("📺 Twitch's own player is back. Tap 🧼 in the corner for the clean video."); return; }
+    if (a === "vclean") { LS.set(K.clean, ""); const v = document.getElementById("vid"); v.textContent = ""; cleanBuild(v); return; }
+    if (a === "folno") { LS.set(K.fol, String(Date.now())); twxPaint(); return; }
+    if (a === "split") { SPLIT = !SPLIT; LS.set(K.split, SPLIT ? "1" : "0"); splitSet(); toast(SPLIT ? "⇅ Chat now sits under the bets" : "Chat back on its own tab"); return; }
+    if (a === "sheet") { const on = document.body.classList.toggle("sheet"); b.textContent = on ? "✕ Close" : "🎰 Bet"; b.setAttribute("aria-expanded", on); return; }
+    if (b.dataset.plus) { const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0; SLIP.amt = String(Math.min(999999, cur + Number(b.dataset.plus))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (a === "quick") { QUICK = !QUICK; LS.set(K.quick, QUICK ? "1" : "0"); livePaint(); toast(QUICK ? "⚡ Quick Bet on: one tap bets" : "Quick Bet off: tap a pick, then fine-tune"); return; }
+    if (a === "undo") { send("!unbet").then((ok) => { if (ok) toast("↩ Bet taken back"); }); return; }
+    if (b.dataset.msub) { MSUB = b.dataset.msub; LS.set(K.msub, MSUB); paint(); $("main").scrollTop = 0; return; }
+    if (b.dataset.msel) { MT.sel = b.dataset.msel; paint(); return; }
+    if (a === "mfin") { MT.fin = !MT.fin; paint(); return; }
+    if (a === "mhref") { load("hill", true); toast("Refreshing…"); return; }
+    if (a === "mtref") { load("tour", true); toast("Refreshing…"); return; }
+    if (a === "mpref") { proLoad(true); toast("Refreshing…"); return; }
+    if (b.dataset.mc) {
+      const c = mfill(b.dataset.mc); if (!c) return;
+      if (b.dataset.sure && !b.classList.contains("armed")) { b.classList.add("armed"); const sm = b.querySelector("small"), was = sm ? sm.textContent : ""; if (sm) sm.textContent = "Tap again to send"; setTimeout(() => { b.classList.remove("armed"); if (sm) sm.textContent = was; }, 3000); return; }
+      b.classList.remove("armed"); send(c); return;
+    }
+    if (a === "req") { const id = gidOf(REQ.id); if (!id) { toast("Type a game number", true); return; } send("!game " + id).then((ok) => { if (ok) { REQ.id = ""; const i = $("gidx"); if (i) i.value = ""; const g = $("reqgo"); if (g) g.disabled = true; } }); return; }
+    if (a === "goreq") { go("game"); const r = $("req"); if (r) r.scrollIntoView({ block: "start" }); const i = $("gidx"); if (i) i.focus({ preventScroll: true }); return; }
+    if (a === "hill") { const v = ($("hill").value || "").replace(/\s+/g, " ").trim(); if (!v) { toast("Type your club or owner name", true); return; } LS.set(K.hill, v); send("!hill " + v); return; }
+  }
+  function onInput(e) {
+    const t = e.target;
+    if (t.id === "sayin" || t.id === "sayin2") { atSug(t); return; }
+    if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
+    if (t.id === "amtr") { SLIP.amt = String(AMT_STEPS[Number(t.value)] || 1); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
+    if (t.id === "mgid") { LS.set(K.mgid, t.value); return; }
+    if (t.id === "mtxt") { LS.set(K.mtxt, t.value); return; }
+    if (t.id === "gidx") { REQ.id = t.value; const g = $("reqgo"); if (g) g.disabled = !gidOf(REQ.id); return; }
+    if (t.id === "clubx") { LS.set(K.club, t.value.replace(/\s+/g, " ").trim()); const rl = $("reqlist"); if (rl) rl.innerHTML = reqList(); return; }
+    if (t.id === "pickx") { t.value = t.value.replace(/\D/g, ""); SLIP.pick = t.value.replace(/^0+/, ""); slipPaint(); }
+    if (t.id === "amtx") { t.value = t.value.replace(/\D/g, ""); SLIP.amt = t.value.replace(/^0+/, ""); if (SLIP.amt) LS.set(K.amt, SLIP.amt); slipPaint(); }
+    if (t.dataset.pre) {   // editing a preset: save it as you type, and use it for this bet
+      t.value = t.value.replace(/\D/g, ""); const n = Number(t.value.replace(/^0+/, "")); if (!n) return;
+      const was = String(PRE[t.dataset.pre]); PRE[t.dataset.pre] = n; LS.set(K.pre, JSON.stringify(PRE));
+      const btn = APP.querySelector(`[data-pk="${t.dataset.pre}"]`); if (btn) { btn.dataset.amt = String(n); btn.lastChild.textContent = String(n); }
+      if (SLIP.amt === was || !SLIP.amt) { SLIP.amt = String(n); LS.set(K.amt, SLIP.amt); }
+      slipPaint(); }
+  }
+  function onSubmit(e) { emoClose(); atClose();
+    if (e.target.id !== "sayf" && e.target.id !== "sayf2") return; e.preventDefault();
+    const i = $(e.target.id === "sayf" ? "sayin" : "sayin2"), v = i.value.replace(/\s+/g, " ").trim(); if (!v) return;
+    send(v, true).then((ok) => { if (ok) i.value = ""; });
+  }
+  function onKey(e) {
+    if (e.key === "Tab" && (e.target.id === "sayin" || e.target.id === "sayin2")) { const b = document.querySelector('.atsug[data-for="' + e.target.id + '"] button'); if (b) { e.preventDefault(); atPut(e.target.id, b.dataset.atpick); return; } }
+    if (e.key === "Escape") atClose();
+    if (e.key === "Escape" && !$("tour").hidden) tourEnd();
+    if (e.key === "Enter" && e.target.id === "gidx" && gidOf(REQ.id)) $("reqgo").click();
+    if (e.key === "Enter" && (e.target.id === "pickx" || e.target.id === "amtx") && slipCmd()) $("go").click();
+  }
+  // Listeners sit on the panel itself, so they keep working when it moves into the pop-out window.
+  APP.addEventListener("click", onClick); APP.addEventListener("input", onInput); APP.addEventListener("submit", onSubmit); APP.addEventListener("keydown", onKey);
+  document.getElementById("stage").addEventListener("click", onClick); document.getElementById("popped").addEventListener("click", onClick);
+
+  setInterval(() => { if (!document.hidden && (TAB === "hill" || TAB === "tour")) load(TAB, false); }, 30000);
+  liveLoad();
+  streamSet(!MINI && LS.get(K.stream, "") !== "off");
+  paint(); chatOpen();
+  if (!LS.get(K.tour, "")) tourShow(0);
+  if (TW.tok && TW.cid && !TW.me) twReady().then(() => { paint(); twxLoad(); }).catch((e) => toast("⚠️ " + e.message, true));
+  else if (TW.tok && TW.cid) twReady().then(twxLoad).catch(() => {});
+}
+</script>
+</body>
+</html>

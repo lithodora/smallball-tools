@@ -15,6 +15,29 @@ Website with screenshots: **https://slipnsliders.github.io/smallball-tools/club-
 `extension/radio.js` is built from the Broadcast Kit's radio booth (`broadcast-kit/tk.js`), so both kits share one radio.
 The radio's optional Enhanced voices (Kokoro) live in `extension/kokoro/` (engine frame, worker and vendored kokoro-js / ONNX Runtime Web); `extension/kokoro/README.md` has the design notes. They're Club Kit only for now.
 
+### SmallBall SFX pack (1.120.0)
+
+Opt-in (`localStorage["sbx-audio"].sfx`, default false) replacement sounds for the game player: a wood bat, a
+leather mitt (50/50 with the game's), a ballpark organ, and a recorded crowd from `extension/sfx/` (17 MP3s,
+about 3.2 MB, from freesound.org: CC0 and CC BY 4.0, credits in `extension/sfx/CREDITS.md`, design and file
+naming in `extension/sfx/README.md`).
+
+- `extension/game-sfx.js` (MAIN world, `document_start`, `/training*`, top frame) returns at once unless the
+  setting was on as the page loaded. It catches the player's private engine with a one-time
+  `Object.prototype.white` setter (the engine's `build()` assigns `this.white`), removes the setter, and wraps
+  methods on that instance only: `bat`, `glove`, `organNote` (own recipes), `voice`/`clap`/`chorus` (silent while
+  the recordings play), `react`/`newBatter`/`anticipate`/`boo` (read `S.cheer`/`S.groan`/`S.boo`/`S.anticOn`
+  before and after, and play the matching clip), `rhythmClaps` (the recorded clap-along). The game's beds and
+  cheer hiss get a fader each (closed while the recordings play). Any error falls back to the game's own method.
+  Turning the setting off works live; on needs a reload. The recordings go through one gain into `near` that
+  follows 🌬️ Crowd ambience in Custom mix. After the first catch the engine's own `white` becomes an accessor,
+  so a rebuild (close + new context + `build()`) sets everything up again on the new graph.
+- A page script can't read extension files, so `extension/audio.js` fetches `sfx/*.mp3` (listed in
+  `web_accessible_resources`) and hands the bytes over with `window.postMessage({ sbxSfxPack: 1, files })`;
+  `game-sfx.js` asks again with `sbx-sfx-ask` if it missed them, and reports in `<html data-sbx-sfx>` +
+  `sbx-sfx-status`.
+- Test: `node tools/game-sfx-test.mjs` (stand-in engine with the player's method names; 27 checks).
+
 ### SmallBall Audio: the game player's own sound (1.76.0)
 
 SmallBall's player makes every sound live with Web Audio in one engine and one `AudioContext` (no sound files).
