@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.131.0";   // filled in by the build
+  const KIT_VERSION = "1.131.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -899,12 +899,16 @@
       #sbx-peaks { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin: 8px 0 2px; }
       #sbx-peaks .pk { display: inline-flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; min-width: 64px; padding: 5px 8px 4px; border: 1px solid var(--line, #8f94c8); border-radius: 6px; background: var(--panel-2, #eef0f8); color: var(--ink, #111); text-decoration: none; }
       #sbx-peaks .pk i { font: 700 10px/1.1 Arial, Helvetica, sans-serif; font-style: normal; letter-spacing: .3px; text-transform: uppercase; color: var(--ink-2, #333); white-space: nowrap; }
-      #sbx-peaks .pk-s { display: inline-block; font: italic 900 24px/1 Arial, Helvetica, sans-serif; letter-spacing: -1px; animation: sbx-pk-spin 3.2s linear infinite; transform-style: preserve-3d; }
-      #sbx-peaks .pk-s b { color: #1e5bd8; text-shadow: 1px 1px 0 #0b2a75; } #sbx-peaks .pk.s9 .pk-s b { color: #cc0000; text-shadow: 1px 1px 0 #6b0000; }
-      #sbx-peaks .pk-s u { text-decoration: none; color: #f5b400; text-shadow: 0 0 1px #000, 1px 1px 0 #1a1a1a; font-style: normal; }
-      #sbx-peaks .pk img { height: 24px; width: auto; display: block; }
+      #sbx-peaks .pk { background: linear-gradient(var(--panel, #fff), var(--panel-2, #dfe2f3)); box-shadow: inset 1px 1px 0 rgba(255,255,255,.6), inset -1px -1px 0 rgba(0,0,0,.12); }
+      #sbx-peaks .pk-s { display: inline-flex; align-items: center; gap: 1px; height: 44px; perspective: 120px; }
+      #sbx-peaks .pk-s b { font: italic 900 34px/1 "Arial Black", Arial, Helvetica, sans-serif; letter-spacing: -2px; padding-right: 3px; color: #2d6bea; -webkit-text-stroke: 1px #0b2a75; text-shadow: 2px 2px 0 #0b2a75, 3px 3px 0 rgba(0,0,0,.25); }
+      #sbx-peaks .pk.s9 .pk-s b { color: #e0242c; -webkit-text-stroke: 1px #5c0000; text-shadow: 2px 2px 0 #5c0000, 3px 3px 0 rgba(0,0,0,.25); }
+      #sbx-peaks .pk-s u { display: inline-block; text-decoration: none; font: 900 30px/1 Arial, Helvetica, sans-serif; color: #ffc61a; -webkit-text-stroke: 1px #3a2a00; text-shadow: 1px 1px 0 #3a2a00; animation: sbx-pk-spin 2.6s linear infinite; }
+      #sbx-peaks .pk-l { display: block; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; position: relative; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+      #sbx-peaks .pk-l img { position: absolute; left: -7.2px; top: 0; width: 60.7px; height: 45.5px; max-width: none; display: block; }
+      .th-side > #sbx-peaks { justify-content: flex-end; margin: 10px 0 0; }
       @keyframes sbx-pk-spin { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
-      @media (prefers-reduced-motion: reduce) { #sbx-peaks .pk-s { animation: none; } }
+      @media (prefers-reduced-motion: reduce) { #sbx-peaks .pk-s u { animation: none; } }
       #sbx-honh { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; } #sbx-honh span.sbx-hon { margin: 0; font-size: 14px; height: auto; padding: 3px 10px; border-radius: 999px; }
       #sbx-lc .pl-list.hn-list .pl-r { grid-template-columns: 30px 64px minmax(0, 1.15fr) 72px minmax(0, 1fr); }
       #sbx-lc .pl-list.hn-list .pl-r .pl-k { font-size: 20px; opacity: 1; }
@@ -2686,6 +2690,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.131.1", d: "Dec 7", items: ["🏅 Peak badges touch-up: on the computer they sit under the Training plan / Training log / Play a game buttons. The best-ever number stays still in chunky retro type while its star spins, and the ProLeague logos are bigger with the white corners trimmed."], mob: ["🏅 Peak badges touch-up: the best-ever number stays still in chunky retro type while its star spins, and the ProLeague logos are bigger with the white corners trimmed."] },
     { v: "1.131.0", d: "Dec 7", items: ["📺 <b>SBSN live, impossible to miss:</b> when the SmallBall Sports Network goes live on Twitch, a big purple <b>LIVE</b> pop-up drops in at the top of the page with the show's name and a <b>▶ Watch on Twitch</b> button (Not now closes it). A pulsing red <b>🔴 SBSN LIVE</b> chip sits beside Chat and Tournaments at the bottom for as long as the show is on, and the menu link glows. The pop-up comes once a show (at most once every 12 hours); never in the trainer or game player. Switch: ⚙ → 📻 Extras → 📺 SBSN live."], mob: ["📺 <b>SBSN live, impossible to miss:</b> when the SmallBall Sports Network goes live on Twitch, a big purple <b>LIVE</b> pop-up drops in at the top with <b>▶ Watch on Twitch</b> (Not now closes it), and a pulsing red <b>LIVE</b> chip sits in the bottom row for as long as the show is on. Once a show, never in the trainer. Switch: ⚙ → 📻 Extras → 📺 SBSN live."] },
     { v: "1.130.0", d: "Dec 7", items: ["🏅 <b>Peak badges are back, like 2005:</b> under a club's name on its team page, a spinning <b>9★ or 10★</b> for the best star rating the club has ever reached, and the ProLeague logo of the <b>highest ProLeague</b> it has reached, each with a label. SmallBall keeps the top league itself; SmallBall.Club keeps each club's best stars since Season 484. Switch: 🏅 Peak badges in ⚙ → Club pages."] },
     { v: "1.129.1", d: "Dec 7", items: ["🖼 Fixed: on another club's page, the <b>Your club vs Scouting</b> box showed your logo on their side too. Each side shows its own club's logo again (or their team colors if they have none)."] },
@@ -10316,11 +10321,13 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         html += '<span class="pk s' + best + '" title="This club\'s best-ever star rating: ' + best + '★.' + esc(when) + ' (SmallBall shows only today\'s stars; SmallBall.Club has kept each club\'s best since Season 484.)"><span class="pk-s"><b>' + best + "</b><u>★</u></span><i>Best ever " + best + "★</i></span>";
       }
       const tl = Number(P && P.top_league) || 0;
-      if (tl >= 1 && tl <= 20) html += '<a class="pk pl" href="#/season" title="The highest ProLeague this club has ever reached (SmallBall\'s own record): ProLeague ' + tl + (P.top_league_name ? " (" + esc(P.top_league_name) + ")" : "") + '"><img src="/img/lg/' + tl + '.jpg" alt=""><i>Reached ProLeague ' + tl + "</i></a>";
+      if (tl >= 1 && tl <= 20) html += '<a class="pk pl" href="#/season" title="The highest ProLeague this club has ever reached (SmallBall\'s own record): ProLeague ' + tl + (P.top_league_name ? " (" + esc(P.top_league_name) + ")" : "") + '"><span class="pk-l"><img src="/img/lg/' + tl + '.jpg" alt=""></span><i>Reached ProLeague ' + tl + "</i></a>";
     }
     if (!html) { el?.remove(); return; }
     if (!el) { el = document.createElement("div"); el.id = "sbx-peaks"; }
-    const after = document.getElementById("sbx-honh") || h1;
+    // computer and iPad: under the Training plan / Training log / Play a game buttons; phone: under the club's name
+    const btns = !MOBILE && document.querySelector("main > .teamhead .th-side > .th-btns");
+    const after = btns || document.getElementById("sbx-honh") || h1;
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
