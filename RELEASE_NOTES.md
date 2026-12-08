@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.137.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.137.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.137.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.138.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.138.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.138.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.37 |
@@ -14,6 +14,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 8, 2026 (SBSN mini player) · Club Kit 1.138.0
+
+- 📺 **Watch SBSN in a mini player.** When SBSN is live, the LIVE pop-up (in the Club Kit and on SmallBall.Club) has a new **📺 Mini player** button: a small Twitch player you can drag anywhere. It starts muted (tap the speaker for sound), follows you from page to page while the show is on, remembers where you put it, and closes with ✕ or when the show ends. On phones it may need a tap to start.
 - 📺 **SmallBall.Club tells you when SBSN is live** (website). While the show is on, a purple LIVE card pops up at the top of the site's pages with ▶ Watch, chat and bet (the SBSN Companion) and a Twitch link. It comes back each visit until you press Hide for this show; ✕ just closes it for that tab. Same on/off switch as the Club Kit's alert, so it turns on and off with the show.
 
 ## December 8, 2026 (SBSN on Twitch) · Club Kit 1.137.0
