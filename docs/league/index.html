@@ -55,6 +55,7 @@ details li{margin:0 0 6px}
 .ser .row span.t{display:flex;align-items:center;gap:8px}
 .ser .big{font:900 22px/1 Barlow,system-ui,sans-serif}
 .days{display:flex;gap:6px;margin-top:8px}
+.sq{display:flex;flex-wrap:wrap;gap:4px 10px;margin:2px 0 8px 2px;font-size:13px;color:var(--muted)}.sq small{opacity:.75}.sq i{font-style:normal;color:#ffd75e;font-size:12px}
 .day{flex:1;background:#15264a;border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
 .day b{display:block;color:var(--ink);font-size:15px}
 .day.live{outline:2px solid var(--gold)}
@@ -188,8 +189,9 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       var days = Array.apply(null, { length: nDays(s) }).map(function (_, i) { var d = (s.days || [])[i] || {}; var live = s.status === 'open' && i === di;
         var pc = function (p, g) { return g ? (p >= 1000 ? '1.000' : '.' + ('00' + Math.round(p)).slice(-3)) : '–'; };
         return '<div class="day' + (live ? ' live' : '') + '">Game ' + (i + 1) + '<b>' + (d.n || live ? (d.hg != null ? pc(d.ap, d.ag) + ' · ' + pc(d.hp, d.hg) : (d.a || 0) + '-' + (d.h || 0)) : '–') + '</b>' + (d.w === 'rain' ? '🌧️ rainout' : d.done && d.w ? (TEAMS[d.w === 'h' ? s.home : s.away] || [0, ''])[1] + ' win' : live ? 'today' : '') + '</div>'; }).join('');
-      return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + '</span></div>' +
-        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div><div class="days">' + days + '</div></div>';
+      var who = function (T, ids) { var L = T.reps.filter(function (r) { return !ids || ids.indexOf(String(r.id)) >= 0; }); return '<div class="sq">' + (L.length ? L.map(function (r) { return '<span>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>' + esc(r.id) + '</small>' + (r.stars != null ? ' <i>' + esc(r.stars) + '★</i>' : '') + '</span>'; }).join('') : '<span>no reps</span>') + '</div>'; };
+      return '<div class="ser' + (isMe ? ' me' : '') + '"><div class="row"><span class="t">' + badge(s.away) + esc(A.team) + '</span><span class="big">' + aw + '</span></div>' + who(A, s.rost && s.rost.a) +
+        '<div class="row"><span class="t">' + badge(s.home) + '@ ' + esc(H.team) + '</span><span class="big">' + hw + '</span></div>' + who(H, s.rost && s.rost.h) + '<div class="days">' + days + '</div></div>';
     }).join('');
   }
   function mineBox(D) {
