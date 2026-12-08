@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📺 **SmallBall.Club tells you when SBSN is live** (website). While the show is on, a purple LIVE card pops up at the top of the site's pages with ▶ Watch, chat and bet (the SBSN Companion) and a Twitch link. It comes back each visit until you press Hide for this show; ✕ just closes it for that tab. Same on/off switch as the Club Kit's alert, so it turns on and off with the show.
 
 ## December 8, 2026 (SBSN on Twitch) · Club Kit 1.137.0
 
