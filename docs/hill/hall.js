@@ -4,6 +4,8 @@
      PROJECTED plaque ("if the season ended right now"), with the award race as medals.
    - Coming soon: teasers for the Holiday Tree (Dec 24 – Jan 1), Season 2 (The Dog Pile) and later themes.
    Cosmetic only: nothing here changes the Sheet or the Hill script. */
+// 👤 Club ID instead of the SmallBall club name when the Hill page knows it (Slip, Dec 8).
+var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x.club) || ''; };
 (function () {
   'use strict';
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -97,14 +99,14 @@
     return '<div class="medals">' + list.map(function (x) {
       var open = !x.who;
       return '<div class="medal' + (open ? ' open' : '') + '"><div class="disc">' + esc(x.icon || '🏅') + '</div><div class="an">' + esc(x.name) + '</div>'
-        + '<div class="who">' + (open ? (x.note ? esc(x.note) : 'Up for grabs') : esc(x.who)) + '</div><small>' + (open ? esc(x.what) : esc(x.club) + (x.value ? ' · ' + esc(x.value) : '')) + '</small></div>';
+        + '<div class="who">' + (open ? (x.note ? esc(x.note) : 'Up for grabs') : esc(x.who)) + '</div><small>' + (open ? esc(x.what) : esc(clubTxt(x)) + (x.value ? ' · ' + esc(x.value) : '')) + '</small></div>';
     }).join('') + '</div>';
   }
   function podium(cup) {
     var c = (cup || []).slice(0, 3); if (!c.length) return '';
     var ord = [c[1], c[0], c[2]], cls = ['p2', 'p1', 'p3'], num = [2, 1, 3];
     return '<div class="podium">' + ord.map(function (x, i) {
-      return '<div class="' + cls[i] + '">' + (x ? '<div class="nm">' + esc(x.name) + '</div><small>' + esc(x.club) + ' · ' + x.pts + ' pts</small>' : '<small>open</small>') + '<div class="blk">' + num[i] + '</div></div>';
+      return '<div class="' + cls[i] + '">' + (x ? '<div class="nm">' + esc(x.name) + '</div><small>' + esc(clubTxt(x)) + ' · ' + x.pts + ' pts</small>' : '<small>open</small>') + '<div class="blk">' + num[i] + '</div></div>';
     }).join('') + '</div>';
   }
   function projectedSeason() {

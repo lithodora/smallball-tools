@@ -867,7 +867,7 @@
     else if (TAB === which || (TAB === "mod" && ((which === "tour" && (MSUB === "tour" || MSUB === "scr")) || (which === "hill" && MSUB === "hill")))) paint();
   }
   const spoilBtn = () => `<label class="spoil"><input type="checkbox" data-act="spoil" ${DATA.spoil ? "checked" : ""}> Show results (may spoil games still to air)</label>`;
-  const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.club))}</b><small>${esc(one(x.name))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
+  const rowHtml = (rank, x, extra) => `<li><span class="rk">${rank}</span><span class="nm"><b>${esc(one(x.name))}</b><small>${x.clubId ? "ID " + esc(x.clubId) : esc(one(x.club))}${x.stars ? " · " + esc(x.stars) + "★" : ""}</small></span><span class="rc">${esc(wl(x))}${extra || ""}</span></li>`;
   function hillHtml() {
     const b = DATA.hill;
     if (!b) return `<section><h2>⛰️ Hold the Hill</h2><div class="empty">${DATA.hillAt ? "Couldn't load the Hill right now." : "Loading…"}</div></section>`;
@@ -875,11 +875,11 @@
     const charge = (c) => `<li><span class="rk">${c.type === "Title" ? "👑" : "🥊"}</span><span class="nm"><b>${esc(one(c.ch))} → ${esc(one(c.df))}</b><small>${esc(c.type || "")} charge · ${esc(one(c.status) || "waiting")}${c.deadline ? " · play within " + esc(left(Date.parse(c.deadline))) : ""}</small></span></li>`;
     const res = (m) => `<li><span class="rk">${m.type === "Title" ? "👑" : "⚾"}</span><span class="nm"><b>${esc(one(m.w))} ${m.wr != null ? esc(m.wr + "–" + m.lr) : "beat"} ${esc(one(m.l))}</b><small>${esc(one(m.outcome))}</small></span></li>`;
     return `<section class="hillc"><h2>⛰️ Hold the Hill${b.seasonName ? ` <small>${esc(b.seasonName)}</small>` : ""}</h2>
-        <div class="ace"><span class="crown">👑</span><span><small>The Ace</small><b>${esc(one(a.club) || "Open")}</b><small>${esc(one(a.name))}${a.w != null ? " · " + esc(wl(a)) : ""}${a.defenses ? " · " + a.defenses + (a.defenses === 1 ? " defense" : " defenses") : ""}</small></span></div>
+        <div class="ace"><span class="crown">👑</span><span><small>The Ace</small><b>${esc(one(a.name) || "Open")}</b><small>${a.clubId ? "ID " + esc(a.clubId) : esc(one(a.club))}${a.w != null ? " · " + esc(wl(a)) : ""}${a.defenses ? " · " + a.defenses + (a.defenses === 1 ? " defense" : " defenses") : ""}</small></span></div>
         <h3>On deck</h3>${ch.length ? `<ul class="lb">${ch.map(charge).join("")}</ul>` : '<div class="empty">No charges waiting. Be the first!</div>'}
         <h3>The ladder</h3><ul class="lb">${(b.ladder || []).slice(0, 10).map((x) => rowHtml("#" + x.rank, x)).join("") || '<li class="empty">Nobody on the ladder yet.</li>'}</ul>
         ${b.seasonEnd ? `<p class="note">Season ends in ${esc(left(Date.parse(b.seasonEnd)))}.</p>` : ""}</section>
-      ${f.ace || (f.ladder || []).length ? `<section class="hillc"><h2>🌱 The Farm <small>6★ and under</small></h2>${f.ace ? `<div class="ace"><span class="crown">🐕</span><span><small>The Farm Dog</small><b>${esc(one(f.ace.club))}</b><small>${esc(one(f.ace.name))} · ${esc(wl(f.ace))}</small></span></div>` : ""}
+      ${f.ace || (f.ladder || []).length ? `<section class="hillc"><h2>🌱 The Farm <small>6★ and under</small></h2>${f.ace ? `<div class="ace"><span class="crown">🐕</span><span><small>The Farm Dog</small><b>${esc(one(f.ace.name))}</b><small>${f.ace.clubId ? "ID " + esc(f.ace.clubId) : esc(one(f.ace.club))} · ${esc(wl(f.ace))}</small></span></div>` : ""}
         <ul class="lb">${(f.ladder || []).slice(0, 5).map((x) => rowHtml("#" + x.rank, x)).join("")}</ul></section>` : ""}
       <section><h2>Latest results</h2>${spoilBtn()}${DATA.spoil ? `<ul class="lb">${(b.matches || []).slice(0, 6).map(res).join("") || '<li class="empty">No games yet.</li>'}</ul>` : ""}</section>
       <div class="links"><a href="${esc(SITE)}hill/" target="_blank" rel="noopener">The full Hill page ↗</a><a href="${esc(SITE)}guides/hill.html" target="_blank" rel="noopener">How the Hill works ↗</a></div>`;
