@@ -28,6 +28,7 @@
     'tournaments/': { label: 'Tournaments', groups: [
       ['SBTC tournaments', [
         ['🏆', 'SBTC tournaments', 'Sign-ups, brackets and champions', 'tournaments/'],
+        ['🏈', 'College Football Playoff', 'Claim a school · Dec 18 to Jan 25', 'playoff/'],
         ['🎓', 'How to enter', 'Sign up and play your match', 'guides/tournaments.html'],
         ['🏦', 'Prize Vault', 'Donate a ticket for the winners', 'vault/'],
         ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/'],

@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.138.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.37 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.38 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -15,6 +15,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 8, 2026 (CFB Playoff claims) · Tournament Central 3.38
+
+- 🏈 **Claim your school for the SmallBall College Football Playoff on the website.** The playoff page now shows the real 12-team field in school colors. Tap **Claim**, type your club's ID and your email, and enter the 6-digit code we send you. `/squad` in Discord still works too. Every squad shows as owner name · club ID.
+- 🎲 **Waiting list.** Don't mind which school? Join the waiting list: when a game's window opens, its clubs fill that game's open spots, first come first served. A walk-on bumped by a real fan goes there too, instead of out.
+- 📧 **Email alerts.** When your window opens you get an email with your quarter, who you play, a ▶ Play button and the time to play by. Turn them off from the link in any email.
+- ➡️ **Your squad plays on.** One claim covers the whole playoff: your squad carries into the next round while your school keeps winning, and SBTC winners move into their next game by themselves. A squad locks only while its game's 24-hour window is open.
+- 🧭 The playoff is in the site's **Tournaments** menu.
 
 ## December 8, 2026 (SBSN mini player) · Club Kit 1.138.0
 
