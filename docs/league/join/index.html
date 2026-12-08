@@ -25,20 +25,26 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18
 code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2px 7px;color:#ffe08a;font-size:1.05em}
 .tog{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:600}.tog input{width:auto}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+.lead{margin:-6px 0 16px;color:var(--muted)}.lead b{color:var(--ink)}
+.squad{margin:12px 0 0;border:1px solid var(--edge);border-radius:12px;padding:12px;background:#0b1730}.squad h3{margin:0 0 8px;font:800 17px/1.2 Barlow,system-ui,sans-serif}
+.squad .m{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #1d2d52}.squad .m:first-of-type{border-top:0}.squad .st{background:#3a2a00;color:#ffd75e;border-radius:5px;padding:0 5px;font-size:12px;font-weight:700}
+.squad .you{border:2px dashed var(--gold);border-radius:8px;padding:6px 8px;margin-top:6px;color:var(--gold);font-weight:800}
 .rep{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:10px 0}.rep button{margin:0;padding:7px 12px;font-size:13px}
 </style><script src="../../assets/sitebar.js" defer></script></head>
 <body>
 <div class="wrap">
 <p class="kick"><a href="../" style="color:inherit;text-decoration:none">⚾ SmallBall MLB Lockout League</a></p>
-<h1 id="title">Rep your team</h1>
+<h1 id="title">Join up with your team's squad</h1>
+<p class="lead">Every MLB team is a <b>squad of SmallBall owners</b>, up to 8 of them. You don't play alone: your squad wins or loses together, so share lineups, scout the other side, and train each other stronger.</p>
 
 <div class="card" id="v-start">
-  <h2>Sign up with your email</h2>
-  <label for="team">Your team</label><select id="team"></select>
+  <h2>🤝 Pick your squad</h2>
+  <label for="team">The team you root for</label><select id="team"></select>
+  <div id="sq1"></div>
   <label for="club">Your club's ID <small>(the number on your SmallBall club page)</small></label><input id="club" inputmode="numeric" placeholder="like 465942">
   <label for="email">Your email <small>(for your code and series alerts; never shown)</small></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-  <button class="go" id="b-start">📧 Email me a code</button>
-  <p class="muted">Rep up to 3 teams, a different club on each (claim more from your team page). Any star level is welcome. Rather use Discord? Type <code>/league</code> there.</p>
+  <button class="go" id="b-start">🤝 Join up (email me a code)</button>
+  <p class="muted">Join up to 3 squads, a different club on each (add more from your team page). Any star level is welcome. Rather use Discord? Type <code>/league</code> there.</p>
   <div class="err" id="e-start"></div>
 </div>
 
@@ -59,10 +65,11 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 
 <div id="v-me" hidden>
   <div class="card"><h2 id="me-team"></h2><p id="me-line"></p><div id="me-list"></div></div>
-  <div class="card" id="me-add"><h2>➕ Claim another team</h2>
+  <div class="card" id="me-add"><h2>➕ Join another squad</h2>
     <label for="team2">Team</label><select id="team2"></select>
+  <div id="sq2"></div>
     <label for="club2">Which club reps it <small>(a different club for each team)</small></label><input id="club2" inputmode="numeric" placeholder="like 465942">
-    <button class="go" id="b-add">⚾ Claim it</button> <span class="ok" id="ok-add"></span>
+    <button class="go" id="b-add">🤝 Join up</button> <span class="ok" id="ok-add"></span>
     <div class="err" id="e-add"></div>
   </div>
   <div class="card" id="me-dc"></div>
@@ -95,6 +102,25 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   var pendingEmail = '';
   var OPTS = TEAMS.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('');
   $('team').innerHTML = '<option value="">Pick your team…</option>' + OPTS; $('team2').innerHTML = '<option value="">Pick a team…</option>' + OPTS;
+  // 🤝 Who's already on each squad (from the league page data), shown under the team picker.
+  var LG = null;
+  fetch('../league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+    if (!d) return; LG = d;
+    var by = {}; (d.cities || []).forEach(function (c) { by[c.city] = c; });
+    ['team', 'team2'].forEach(function (id) { Array.prototype.forEach.call($(id).options, function (o) { var c = by[o.value]; if (c && c.n) o.textContent = o.textContent + ' · ' + c.n + ' on the squad'; }); });
+    squad('team', 'sq1'); squad('team2', 'sq2');
+  }).catch(function () { });
+  function squad(sel, box) {
+    var city = $(sel).value, el = $(box); if (!city) { el.innerHTML = ''; return; }
+    var c = LG && (LG.cities || []).filter(function (x) { return x.city === city; })[0], cap = (LG && LG.cap) || 8, reps = (c && c.reps) || [];
+    var name = teamName(city);
+    el.innerHTML = '<div class="squad"><h3>' + (reps.length ? '🤝 The ' + esc(name) + ' squad · ' + reps.length + '/' + cap : '⚾ Start the ' + esc(name) + ' squad') + '</h3>' +
+      (reps.length ? reps.map(function (r) { return '<div class="m">' + (r.cap ? '🧢' : '⚾') + ' <span>' + esc(r.club) + (r.stars != null ? ' <span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small class="muted">· ' + esc(r.name) + '</small></span></div>'; }).join('')
+        : '<p class="muted" style="margin:0">Nobody has joined yet. Be the first and you\'re the captain 🧢. Then recruit your fellow fans.</p>') +
+      (reps.length >= cap ? '<div class="you" style="color:#ff8a8a;border-color:#ff8a8a">This squad is full. Pick another team you root for.</div>' : '<div class="you">➕ You, joining up</div>') + '</div>';
+  }
+  $('team').addEventListener('change', function () { squad('team', 'sq1'); });
+  $('team2').addEventListener('change', function () { squad('team2', 'sq2'); });
   var teamName = function (city) { var t = TEAMS.filter(function (x) { return x[0] === city; })[0]; return t ? t[1] : city; };
   function api(body, btn, errEl) {
     if (btn) btn.disabled = true; if (errEl) errEl.textContent = '';
@@ -124,7 +150,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
       return '<div class="rep"><span><b>' + esc(x.team) + '</b>' + (x.cap ? ' 🧢' : '') + '<br><small class="muted">' + esc(x.club) + (x.stars !== '' ? ' · ' + esc(x.stars) + '★' : '') + '</small></span><button class="sec" data-leave="' + esc(x.city) + '">👋 Step down</button></div>';
     }).join('') + '<div class="err" id="e-leave"></div>';
     $('me-add').hidden = all.length >= max;
-    if (WANT && !all.some(function (x) { return x.city === WANT; })) { $('team2').value = WANT; WANT = ''; }
+    if (WANT && !all.some(function (x) { return x.city === WANT; })) { $('team2').value = WANT; WANT = ''; squad('team2', 'sq2'); }
     $('me-dc').innerHTML = r.discord ? '<h2>💬 Discord</h2><p class="ok">✓ Linked. You\'ll get pinged in the league channel.</p>'
       : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account for all your teams. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
     $('t-email').checked = !!r.emailOn; $('t-dc').checked = !!r.discordOn;
@@ -149,11 +175,11 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   };
   $('b-prefs').onclick = function () { $('ok-prefs').textContent = ''; api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-email').checked, discordOn: $('t-dc').checked }, this, $('e-prefs')).then(function (o) { if (o) { paintMe(o.rep, o.reps, o.max); $('ok-prefs').textContent = '✓ Saved'; } }); };
   $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); };
-  function start() { show(['v-start', 'v-login']); $('title').textContent = 'Rep your team'; }
+  function start() { show(['v-start', 'v-login']); $('title').textContent = 'Join up with your team\'s squad'; }
   // Links from emails: #e=<email>&k=<key>[&unsub=1]; from Discord /league email: #verify=<email>
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var WANT = h.team || '';
-  if (WANT && !ME) $('team').value = WANT;
+  if (WANT && !ME) { $('team').value = WANT; squad('team', 'sq1'); }
   if (h.e && h.k) { history.replaceState(null, '', location.pathname); ME = { e: h.e, k: h.k }; try { localStorage.setItem('sblg_me', JSON.stringify(ME)); } catch (e) { } }
   if (h.team && !h.e) history.replaceState(null, '', location.pathname);
   if (h.verify) { history.replaceState(null, '', location.pathname); askCode(h.verify.toLowerCase()); return; }

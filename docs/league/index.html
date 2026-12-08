@@ -74,11 +74,11 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <section class="now" id="now">
   <h3>Pick your team <em id="cd"></em></h3>
   <ol class="steps">
-    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): tap <b>Claim</b> on a team below and pick <b>one of your clubs</b> for it. Rep up to <b>3 teams</b>, a different club on each. Link Discord and turn on series alerts from your team page.</li>
+    <li><a href="join/">Sign up here</a> with your email (or type <code>/league</code> in our Discord): every team is a <b>squad of SmallBall owners</b>. Tap <b>Join up</b> on a team below and bring <b>one of your clubs</b>. Rep up to <b>3 teams</b>, a different club on each. Link Discord and turn on series alerts from your team page.</li>
     <li><b id="od">Opening Day</b>: the first series are drawn from every team with at least one rep. A team joins the rotation the moment it gets its first rep.</li>
     <li>Each day of a series, <b>start</b> BigLeague games against the other team's clubs: <b>up to 3 a day per club, one per opposing club</b>. The team with the better win % on the games it started wins the day.</li>
   </ol>
-  <a class="btn" href="join/">📧 Sign up with email</a> <a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 Or type /league in Discord</a>
+  <a class="btn" href="join/">🤝 Join up with your squad</a> <a class="btn" style="background:#15264a;border:1px solid #2a3c66" href="https://discord.gg/DH6KxXHgR">💬 Or type /league in Discord</a>
   <div class="stats" id="stats"></div>
 </section>
 
@@ -154,7 +154,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
           var x = by[c[0]] || { n: 0, reps: [] }, n = x.n || 0; reps += n; if (n) active++;
           html += '<div class="city' + (n ? ' on' : '') + '"><div class="top"><span class="nm">' + badge(c[0]) + '<span>' + esc(TEAMS[c[0]] ? TEAMS[c[0]][0] : c[0]) + '</span></span><span class="ct' + (n ? '' : ' open') + '">' + (n ? n + '/' + cap + ' reps' : 'open') + '</span></div>' +
             (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small>· ' + esc(r.name) + '</small></li>'; }).join('') + '</ul>' : '') +
-            (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '➕ Claim a spot' : '⚾ Claim this team') + '</a>' : '<span class="claim full">Full</span>') + '</div>';
+            (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '🤝 Join up with ' + n + (n > 1 ? ' owners' : ' owner') : '⚾ Start this squad') + '</a>' : '<span class="claim full">Full</span>') + '</div>';
         });
         html += '</div>';
       });

@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⚾ **Lockout League squads** (website). Every MLB team is a squad of SmallBall owners: pick a team on the sign-up page and see who's already on its squad, then 🤝 Join up (or start the squad and be its captain).
 - ⚾ **Lockout League Opening Day is Thursday Dec 17**, 12 PM ET. The first series is a full Thursday-to-Sunday set.
 - ⚾ **Lockout League banner** (website). When the league is announced, a banner across the site invites everyone to claim a team (closable). Off until then.
 - ⚾ **Lockout League series follow the week** (Tournament Central 3.29, website). Two series a week like the big leagues: Monday to Wednesday (3 games) and Thursday to Sunday (4 games), opening at 12 PM ET. Opening Day (Tue Dec 15) is a 2-game Tue–Wed opener.
