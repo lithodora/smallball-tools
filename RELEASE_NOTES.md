@@ -2,22 +2,28 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.136.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.136.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.136.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.137.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.137.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.137.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.35 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.77 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.37 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 8, 2026 (SBSN on Twitch) · Club Kit 1.137.0
+
+- 📺 **Bet and pick games right on Twitch** (Club Kit 1.137.0, computers). On twitch.tv/smallballsportsnetwork the kit adds a small ⚾ SBSN panel over the stream: the live score, the open Dinger lines (one tap bets), Request a game, the Blowout vote, Up next and the Hill link. Taps go into Twitch chat as you. Your browser asks once to let the kit work on twitch.tv.
 - 📱 **The Master Form fits a phone** (HoldTheHill.gs 3.78). The charge list now reads #rank · owner · club ID (like "#1 · ArchHen · 13135"), THE ACE and THE FARM DOG just say (title shot), and the help text is shorter, so nothing runs off the screen. Old labels still work if someone has the form open from before.
 - ⛰️ **Fixed: GAME REPORTED covered charge cards** (website). On the Live Hold the Hill Leaderboard, the Hall of Fame's red ribbon style leaked onto the GAME REPORTED stamp, so it stuck out of the card and made the page too wide on phones. It's the small tilted stamp again.
 - ⚾ **Lockout League small squads** (Tournament Central, website). Against a small squad you can play the same club more than once a day, so you always get your 3 games: 3 times vs a 1-club squad, twice each vs a 2-club squad.
 - ⚾ **Lockout League waiting list** (website, bot, Tournament Central). No favorite team? Pick 🎲 Waiting list when you sign up (or `/league city:Waiting list`). At each draw, every club on the list joins the squad that needs it most (a thin squad, or a new one so every team has an opponent), and you get a ping or email saying where you landed.
+
 ## December 8, 2026 (day and night) · Club Kit 1.136.0
 
 - 🌙 **Day and night follow SmallBall's own switch.** The 2005 look now goes by SmallBall's Auto / Light / Dark buttons at the bottom of every page: Dark gives you 🌙 2005 Night, Light gives you 2005 Classic, and Auto follows your computer or phone. There's also a 🌙 / ☀️ button in the header, next to the ⏳ season countdown, to flip it in one tap.
