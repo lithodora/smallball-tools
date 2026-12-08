@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🚚 **Clubs below a tournament's star range can't slip into it** (Tournament Central 3.33). If a club's SmallBall stars are outside the main Slow Pitch's 7★-and-up range, it now comes out even while the Minor League is still being played, with a note in Discord, and plays the next Minor League instead (carried over if it's already entered, signed up when it opens if not). Before, it was left in when no Minor League was taking sign-ups.
 - ⚾ **Lockout League squads** (website). Every MLB team is a squad of SmallBall owners: pick a team on the sign-up page and see who's already on its squad, then 🤝 Join up (or start the squad and be its captain).
 - ⚾ **Lockout League Opening Day is Thursday Dec 17**, 12 PM ET. The first series is a full Thursday-to-Sunday set.
 - ⚾ **Lockout League banner** (website). When the league is announced, a banner across the site invites everyone to claim a team (closable). Off until then.
