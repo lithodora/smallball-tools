@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⚾ **Lockout League small squads** (Tournament Central, website). Against a small squad you can play the same club more than once a day, so you always get your 3 games: 3 times vs a 1-club squad, twice each vs a 2-club squad.
 - ⚾ **Lockout League waiting list** (website, bot, Tournament Central). No favorite team? Pick 🎲 Waiting list when you sign up (or `/league city:Waiting list`). At each draw, every club on the list joins the squad that needs it most (a thin squad, or a new one so every team has an opponent), and you get a ping or email saying where you landed.
 ## December 8, 2026 (owners and IDs) · Club Kit 1.134.0 · Tournament Central 3.35
 
