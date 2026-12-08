@@ -55,6 +55,7 @@ details li{margin:0 0 6px}
 .ser .row span.t{display:flex;align-items:center;gap:8px}
 .ser .big{font:900 22px/1 Barlow,system-ui,sans-serif}
 .days{display:flex;gap:6px;margin-top:8px}
+.hint{background:#2a1d00;border:1px solid #f2b705;color:#ffe9a8;border-radius:12px;padding:10px 12px;margin:0 0 12px}.hint b{color:#fff}
 .sq{display:flex;flex-wrap:wrap;gap:4px 10px;margin:2px 0 8px 2px;font-size:13px;color:var(--muted)}.sq small{opacity:.75}.sq i{font-style:normal;color:#ffd75e;font-size:12px}
 .day{flex:1;background:#15264a;border-radius:8px;padding:6px;text-align:center;font-size:13px;color:var(--muted)}
 .day b{display:block;color:var(--ink);font-size:15px}
@@ -86,7 +87,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <section id="mine-wrap" hidden><h2>👉 Your games today</h2>
   <label class="pick">Your club: <select id="pick"></select></label>
   <div id="mine"></div></section>
-<section id="series-wrap" hidden><h2 id="series-h">This series</h2><div id="series" class="sgrid"></div></section>
+<section id="series-wrap" hidden><h2 id="series-h">This series</h2>
+<p class="hint">⚔️ <b>Play any club on the other squad, once each per day.</b> Every club starts up to <span class="pd">3</span> games a day, so spread them across their squad, and come back tomorrow to do it again.</p><div id="series" class="sgrid"></div></section>
 <section id="stand-wrap" hidden><h2>Standings</h2><div id="stand" class="divs"></div></section>
 <h2>The 30 teams</h2>
 <p class="fine" id="wait"></p>
@@ -146,7 +148,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
   tick(); setInterval(tick, 30000);
   function draw(D) {
     var by = {}; ((D && D.cities) || []).forEach(function (c) { by[c.city] = c; });
-    var cap = (D && D.cap) || 8; $('cap').textContent = cap; if (D && D.gap) $('gap').textContent = D.gap;
+    var cap = (D && D.cap) || 8; $('cap').textContent = cap; Array.prototype.forEach.call(document.querySelectorAll('.pd'), function (e) { e.textContent = (D && D.perDay) || 3; }); if (D && D.gap) $('gap').textContent = D.gap;
     var reps = 0, active = 0, html = '';
     ['J', 'S'].forEach(function (k) {
       html += '<div class="circ"><h3>' + CIRC[k] + '</h3><div class="divs">';
@@ -210,7 +212,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var used = d.used || {}, pairs = d.pairs || [], cap = D.perDay || 3, mineUsed = used[ME] || 0, left = Math.max(0, cap - mineUsed);
     var lockedOpp = s.rost ? (home ? s.rost.a : s.rost.h) : null;
     var ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity);
-    box.innerHTML = '<p><b>Game ' + (di + 1) + '</b> vs the <b>' + esc(opp.team) + '</b> · today ends ' + esc(etWhen(ends)) + ' · you have <b>' + left + ' of ' + cap + '</b> games left to start today. Only games you start count for your team.</p>' +
+    box.innerHTML = '<p><b>Game ' + (di + 1) + '</b> vs the <b>' + esc(opp.team) + '</b> · today ends ' + esc(etWhen(ends)) + ' · you have <b>' + left + ' of ' + cap + '</b> games left to start today. You can play <b>any</b> club on their squad, once each today. Only games you start count for your team.</p>' +
       opp.reps.filter(function (r) { return !lockedOpp || lockedOpp.indexOf(String(r.id)) >= 0; }).map(function (r) {
         var played = pairs.indexOf(ME + '-' + r.id) >= 0;
         var act = played ? '<span class="done">✅ played today</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
