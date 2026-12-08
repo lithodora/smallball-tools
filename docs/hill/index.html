@@ -46,7 +46,7 @@ h2{font-size:28px;margin:24px 0 10px;display:flex;align-items:center;gap:12px}h2
 .fight .kind{position:absolute;right:8px;top:8px;background:#0E1B33;color:#F4EBD9;padding:1px 8px;font-size:11px;letter-spacing:.12em}
 .fight.title .kind{background:#C8102E}.fight.rev .kind{background:#b45309}
 .fight .vs{font-size:26px;line-height:1.05;padding-right:64px}.fight .vs em{font-style:normal;color:#C8102E;font-size:18px;margin:0 6px}
-.fight .meta{display:flex;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px}
+.fight .meta{display:flex;flex-wrap:wrap;gap:4px 10px;justify-content:space-between;align-items:center;margin-top:4px;font-size:13px}.fight .meta>span{min-width:0}
 .stamp{border:2px solid #C8102E;color:#C8102E;padding:0 8px;transform:rotate(-4deg);display:inline-block;letter-spacing:.1em;font-size:16px}
 .empty{opacity:.65;font-style:italic;padding:12px 0}
 .results{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
@@ -361,6 +361,6 @@ var tries=0,w=setInterval(function(){if(!document.querySelector('.tabs')){if(++t
 })();
 </script>
 <script src="opening-day.js?v=1795936191" defer></script>
-<script src="hall.js?v=1796700000" defer></script>
+<script src="hall.js?v=1796760000" defer></script>
 <script>document.addEventListener('input',function(e){if(!e.target||e.target.id!=='obq')return;var q=e.target.value.trim().toLowerCase();document.querySelectorAll('.obt tr[data-n]').forEach(function(r){r.style.display=!q||r.getAttribute('data-n').indexOf(q)>-1?'':'none';});});</script>
 <script src="../assets/tz.js?v=1"></script></body></html>

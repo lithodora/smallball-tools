@@ -33,7 +33,7 @@ var clubTxt = function (x) { return typeof clb === 'function' ? clb(x) : (x && x
     + '.plaque .cl{font-size:17px;font-weight:600}.plaque .cl a{color:#3b2a00}.plaque .st{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}'
     + '.plaque .st span{background:rgba(42,28,0,.12);border:1px solid rgba(42,28,0,.35);padding:4px 12px;font-weight:600}.plaque .st b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;margin-right:6px}'
     + '.plaque .sp{font-size:44px;line-height:1}'
-    + '.stamp{position:absolute;top:18px;right:-46px;transform:rotate(32deg);background:#C8102E;color:#fff;font:600 12px Oswald,sans-serif;letter-spacing:.18em;padding:6px 52px;box-shadow:0 3px 0 rgba(0,0,0,.35);z-index:2}'
+    + '.plaque .stamp{position:absolute;top:18px;right:-46px;transform:rotate(32deg);background:#C8102E;color:#fff;font:600 12px Oswald,sans-serif;letter-spacing:.18em;padding:6px 52px;box-shadow:0 3px 0 rgba(0,0,0,.35);z-index:2}'
     + '.proj{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:6px auto 0;padding:6px 14px;border:2px dashed #ffd166;color:#ffd166;font-size:14px}.proj b{font-family:Anton,sans-serif;font-weight:400;font-size:20px;font-variant-numeric:tabular-nums}'
     + '.medals{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:10px}'
     + '.medal{position:relative;text-align:center;padding:14px 10px 12px;background:linear-gradient(180deg,rgba(255,209,102,.10),rgba(255,209,102,.02));border:1px solid rgba(255,209,102,.3)}'

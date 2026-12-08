@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📱 **The Master Form fits a phone** (HoldTheHill.gs 3.78). The charge list now reads #rank · owner · club ID (like "#1 · ArchHen · 13135"), THE ACE and THE FARM DOG just say (title shot), and the help text is shorter, so nothing runs off the screen. Old labels still work if someone has the form open from before.
+- ⛰️ **Fixed: GAME REPORTED covered charge cards** (website). On the Live Hold the Hill Leaderboard, the Hall of Fame's red ribbon style leaked onto the GAME REPORTED stamp, so it stuck out of the card and made the page too wide on phones. It's the small tilted stamp again.
 - ⚾ **Lockout League small squads** (Tournament Central, website). Against a small squad you can play the same club more than once a day, so you always get your 3 games: 3 times vs a 1-club squad, twice each vs a 2-club squad.
 - ⚾ **Lockout League waiting list** (website, bot, Tournament Central). No favorite team? Pick 🎲 Waiting list when you sign up (or `/league city:Waiting list`). At each draw, every club on the list joins the squad that needs it most (a thin squad, or a new one so every team has an opponent), and you get a ping or email saying where you landed.
 ## December 8, 2026 (2005 wings fix) · Club Kit 1.135.1
