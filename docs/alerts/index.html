@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SBTC email alerts</title>
+<meta property="og:title" content="🔔 SBTC email alerts">
+<meta property="og:description" content="Get an email when your SBTC tournament match opens: who you play, a Play button and the deadline.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#1d4ed8;--ok:#22c55e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+a{color:var(--gold)}
+.kick{font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:6px 0 6px}
+h1{margin:0 0 14px;font:800 clamp(26px,6vw,36px)/1.1 Barlow,system-ui,sans-serif}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font:800 20px/1.2 Barlow,system-ui,sans-serif}
+label{display:block;font-weight:700;margin:10px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
+input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:800}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;margin-top:14px}
+.go{background:var(--red);color:#fff}.sec{background:#15264a;color:var(--ink);border:1px solid var(--edge)}
+.err{color:#ff8a8a;margin:10px 0 0;font-weight:700}.ok{color:var(--ok);font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2px 7px;color:#ffe08a;font-size:1.05em}
+.tog{display:flex;align-items:center;gap:10px;margin:8px 0;font-weight:600}.tog input{width:auto}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.lead{margin:-6px 0 16px;color:var(--muted)}.lead b{color:var(--ink)}
+.squad{margin:12px 0 0;border:1px solid var(--edge);border-radius:12px;padding:12px;background:#0b1730}.squad h3{margin:0 0 8px;font:800 17px/1.2 Barlow,system-ui,sans-serif}
+.squad .m{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #1d2d52}.squad .m:first-of-type{border-top:0}.squad .st{background:#3a2a00;color:#ffd75e;border-radius:5px;padding:0 5px;font-size:12px;font-weight:700}
+.squad .you{border:2px dashed var(--gold);border-radius:8px;padding:6px 8px;margin-top:6px;color:var(--gold);font-weight:800}
+.rep{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:10px 0}.rep button{margin:0;padding:7px 12px;font-size:13px}
+.club{display:inline-flex;gap:6px;align-items:center;background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:5px 6px 5px 12px;margin:4px 6px 0 0;font-weight:700}.club button{margin:0;padding:2px 9px;font-size:13px;background:#0b1428;color:var(--ink)}
+</style><script src="../assets/sitebar.js" defer></script></head>
+<body>
+<div class="wrap">
+<p class="kick"><a href="../tournaments/" style="color:inherit;text-decoration:none">🏆 SBTC tournaments</a></p>
+<h1>🔔 Email me when my match opens</h1>
+<p class="lead">Rather get an <b>email</b> than watch Discord? Sign up once with your club IDs. Whenever an SBTC tournament opens a match for one of your clubs, you get an email with <b>who you play</b>, a <b>▶ Play</b> button and <b>the deadline</b>. Discord pings keep working as before.</p>
+
+<div class="card" id="v-start">
+  <h2>📧 Turn on email alerts</h2>
+  <label for="clubs">Your club IDs <small>(the number on each SmallBall club page; up to 10, spaces between)</small></label><input id="clubs" inputmode="numeric" placeholder="like 465942 1064">
+  <label for="email">Your email <small>(for your code and alerts; never shown)</small></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+  <button class="go" id="b-start">📧 Email me a code</button>
+  <p class="muted">Works for every SBTC tournament: Quick Draw, Slow Pitch and the Sunday Scramble. The <a href="../league/join/">Lockout League</a> and the <a href="../playoff/#claim">College Football Playoff</a> have their own alerts when you sign up there.</p>
+  <div class="err" id="e-start"></div>
+</div>
+
+<div class="card" id="v-login">
+  <h2>Already signed up?</h2>
+  <label for="email2">Your email</label><input id="email2" type="email" autocomplete="email">
+  <button class="sec" id="b-login">Email me a sign-in code</button>
+  <div class="err" id="e-login"></div>
+</div>
+
+<div class="card" id="v-code" hidden>
+  <h2>Check your email</h2>
+  <p>We sent a 6-digit code to <b id="code-to"></b>. It works for 30 minutes (check spam too).</p>
+  <input class="code" id="code" inputmode="numeric" maxlength="6" placeholder="000000">
+  <div class="row"><button class="go" id="b-code">✅ Confirm</button><button class="sec" id="b-back">Back</button></div>
+  <div class="err" id="e-code"></div>
+</div>
+
+<div id="v-me" hidden>
+  <div class="card"><h2>✅ Alerts for <span id="me-email"></span></h2>
+    <div id="me-clubs"></div>
+    <label for="add">Add a club</label><div class="row"><input id="add" inputmode="numeric" placeholder="club ID" style="flex:1"><button class="go" id="b-add" style="margin-top:0">➕ Add</button></div>
+    <label class="tog"><input type="checkbox" id="t-on"> 📧 Email me when a match opens for these clubs</label>
+    <span class="ok" id="ok-me"></span>
+    <div class="err" id="e-me"></div>
+    <div class="row"><button class="sec" id="b-out">Sign out on this device</button></div>
+  </div>
+</div>
+<p class="fine muted" style="margin-top:22px">Your email is only used for your codes and match alerts, and every alert has an unsubscribe link.</p>
+</div>
+<script>
+(function () {
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, pend = '';
+  function $(i) { return document.getElementById(i); }
+  function show(v) { ['v-start', 'v-login', 'v-code', 'v-me'].forEach(function (k) { $(k).hidden = k === 'v-me' ? v !== 'me' : k === 'v-code' ? v !== 'code' : v !== 'new'; }); }
+  function api(body, btn, err) {
+    if (err) err.textContent = ''; if (btn) btn.disabled = true; body.city = 'alerts:';
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+      .then(function (o) { if (btn) btn.disabled = false; if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
+      .catch(function () { if (btn) btn.disabled = false; if (err) err.textContent = 'Couldn\'t reach SBTC. Try again in a minute.'; return null; });
+  }
+  function paint(o) {
+    ME = { e: o.email, k: o.k, clubs: o.clubs }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
+    show('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
+    $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
+    [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
+  }
+  function save(clubs, on, msg) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
+  $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
+  $('b-login').onclick = function () { var em = $('email2').value.trim(); api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); } }); };
+  $('b-back').onclick = function () { show('new'); };
+  $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
+  $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added'); };
+  $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
+  $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
+  var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
+  var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
+  show('new');
+  if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } });
+})();
+</script>
+</body></html>

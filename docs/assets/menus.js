@@ -30,6 +30,7 @@
         ['🏆', 'SBTC tournaments', 'Sign-ups, brackets and champions', 'tournaments/'],
         ['🏈', 'College Football Playoff', 'Claim a school · Dec 18 to Jan 25', 'playoff/'],
         ['🎓', 'How to enter', 'Sign up and play your match', 'guides/tournaments.html'],
+        ['🔔', 'Email alerts', 'Get an email when your match opens', 'alerts/'],
         ['🏦', 'Prize Vault', 'Donate a ticket for the winners', 'vault/'],
         ['🗣️', 'Forum Desk', 'Tournament talk and write-ups', 'forum/'],
         ['🧰', 'Tournament Kit', 'Run your own bracket', 'tournament-kit/']]],

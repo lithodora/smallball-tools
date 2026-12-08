@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.138.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.38 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.39 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 8, 2026 (SBTC email alerts) · Tournament Central 3.39
+
+- 🔔 **Get an email when your tournament match opens.** Rather get an email than watch Discord? Sign up once on the new **Email alerts** page (Tournaments menu) with your email and club IDs. Whenever an SBTC tournament opens a match for one of your clubs (Quick Draw, Slow Pitch or the Sunday Scramble), you get an email with who you play, a ▶ Play button and the deadline. Discord pings work as before, and every email has an unsubscribe link.
 
 ## December 8, 2026 (CFB Playoff claims) · Tournament Central 3.38
 
