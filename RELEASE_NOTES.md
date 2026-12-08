@@ -2,17 +2,19 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.133.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.133.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.133.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.134.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.134.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.134.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.21 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.35 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.77 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 8, 2026 (owners and IDs) · Club Kit 1.134.0 · Tournament Central 3.35
 
 - 👤 **Club Kit: tournament opponents show the owner and club ID** (Club Kit 1.134.0, all three editions). Tournament cards, the 🏆 tournament tab and match chips name the club you face by its owner with its club ID, not its SmallBall club name.
 - 👤 **Tournaments show owners and club IDs** (Tournament Central 3.35). Bracket pages, Scramble pages and the Discord match posts now show each club as its owner's name with the club ID (tap the ID to open the club) instead of the SmallBall club name; hover a name to see the club's name. A real first and last name shows the first name only.
