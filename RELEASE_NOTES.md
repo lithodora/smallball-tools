@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - Nothing yet.
 
+## December 8, 2026 (CFB Playoff: first come, first served) · Tournament Central 3.41
+
+- 🏈 **Every playoff school is first come, first served.** Fan declarations and fan "first dibs" are gone, so nobody can be bumped off a school they claimed. A taken school says Taken; pick another or join the 🎲 waiting list. The playoff page no longer has the fan board or the warm-up preview.
+
 ## December 8, 2026 (CFB Playoff: one club per school) · Tournament Central 3.40
 
 - 🏈 **The SmallBall College Football Playoff is now one club per school.** When your game's 24-hour window opens, your club and the other school's club play 4 BigLeague games, and each club starts 2 of them. The 4 games are the 4 quarters, total runs wins, and the later quarters break a tie. The window email gives you your two ▶ Play buttons.
