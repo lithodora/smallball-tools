@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.135.0
+// @version      1.135.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.135.0";   // filled in by the build
+  const KIT_VERSION = "1.135.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -282,11 +282,13 @@ const SBX_TABLET = true;
   // (see vinApply). It sets no color variables of its own here: vinApply does the rest. Computer and iPad; phones skip it.
   // 🌙 2005 Night (preset "classicnight") is the same look with the lights down: VIN_CSS with its colors swapped for dark ones.
   function palCl(k) { return k === "classic" || k === "classicnight"; }
+  // the 2005 look goes on every page but the trainer itself; the game player (/training?watch=…) gets it too
+  function vinPage() { return location.pathname !== "/training" || /[?&](watch|game)=\d+/.test(location.search); }
   function palApply() {
     const H = document.documentElement, cl = palCl(palGet().preset);
     if (!cl && H.dataset.sbxVinTheme) { const t = H.dataset.sbxVinTheme; delete H.dataset.sbxVinTheme; if (t === "-") H.removeAttribute("data-theme"); else H.setAttribute("data-theme", t); }
     palApply0();
-    if (cl && location.pathname !== "/training") H.setAttribute("data-sbx-pal", "classic");
+    if (cl && vinPage()) H.setAttribute("data-sbx-pal", "classic");
     try { vinApply(); } catch (_) {}
   }
   function palApply0() {
@@ -2811,6 +2813,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.135.1", d: "Dec 8", items: ["📼 Fixed: the game player page (watching a game) stayed in today's look with 📼 2005 Classic or 🌙 2005 Night on, wings and all. It wears the 2005 look now. The trainer keeps its own look."] },
     { v: "1.135.0", d: "Dec 8", mob: [], items: ["📡 <b>SmallCast wings in the 2005 look:</b> with 📼 2005 Classic or 🌙 2005 Night on, the wings beside the game player wear it too: a lavender title bar, white panels with red-topped striped headings, red and navy beveled buttons and striped tables. Want today's dark wings back? Turn off 📼 SmallCast wings in the 2005 look in ⚙ → Games & box scores."] },
     { v: "1.134.0", d: "Dec 8", items: ["👤 <b>Tournament opponents show the owner and club ID:</b> your tournament cards, the 🏆 tournament tab and the match chips now name the club you face by its owner (with its club ID) instead of its SmallBall club name. A real first and last name shows the first name only."] },
     { v: "1.133.0", d: "Dec 7", items: ["📺 <b>SBSN links open the SBSN Companion:</b> the LIVE pop-up, the red LIVE chip and the SBSN LIVE menu link now open smallball.club/sbsnlive/, where you can watch, chat and bet Dingers in one page. Prefer plain Twitch? ⚙ → 🔘 Chips → 📺 Watch SBSN on → Twitch."], mob: ["📺 <b>SBSN links open the SBSN Companion:</b> the LIVE pop-up, the red LIVE chip and the SBSN LIVE menu link now open smallball.club/sbsnlive/, where you can watch, chat and bet Dingers in one page. Prefer plain Twitch? ⚙ → 🔘 Chips → 📺 Watch SBSN on → Twitch."] },
@@ -14039,7 +14042,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       return a + prop + c + val.replace(/#[0-9a-f]{3,6}\b/gi, (h) => M[h.toLowerCase()] || h);
     });
   })();
-  const vinUse = () => location.pathname !== "/training" && palCl(palGet().preset);
+  const vinUse = () => vinPage() && palCl(palGet().preset);
   function vinApply() {
     const H = document.documentElement, use = vinUse();
     const th = on("vintage") && /^#\/team\/\d+/.test(location.hash) ? document.querySelector("main .teamhead") : null;
