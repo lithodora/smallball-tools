@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⚾ **Lockout League Opening Day is Thursday Dec 17**, 12 PM ET. The first series is a full Thursday-to-Sunday set.
 - ⚾ **Lockout League banner** (website). When the league is announced, a banner across the site invites everyone to claim a team (closable). Off until then.
 - ⚾ **Lockout League series follow the week** (Tournament Central 3.29, website). Two series a week like the big leagues: Monday to Wednesday (3 games) and Thursday to Sunday (4 games), opening at 12 PM ET. Opening Day (Tue Dec 15) is a 2-game Tue–Wed opener.
 - ⚾ **Lockout League: claim up to 3 teams** (Tournament Central 3.28, website, bot). Every team on the league page has a **Claim** button. An owner can rep up to 3 big-league teams, with a different club on each; claim more from your team page, and step down from one team at a time. Games between one owner's own clubs don't count.

@@ -17,7 +17,7 @@
       '.h{font-weight:800}.s{opacity:.9}a.go{color:#0c2340;background:#f4ebd9;border-radius:999px;padding:6px 14px;font-weight:800;text-decoration:none;white-space:nowrap}a.go:hover{background:#fff}' +
       'button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;font:700 20px/1 system-ui;cursor:pointer;padding:6px;opacity:.8}button:hover{opacity:1}</style>' +
       '<div class="b"><span class="h">⚾ SmallBall survived its lockout. Now it\'s MLB\'s turn.</span>' +
-      '<span class="s">Rep your favorite team with fellow SmallBall owners' + (open ? ' · Opening Day Tue Dec 15' : '') + '</span>' +
+      '<span class="s">Rep your favorite team with fellow SmallBall owners' + (open ? ' · Opening Day Thu Dec 17' : '') + '</span>' +
       '<a class="go" href="' + root + 'league/">⚾ Claim your team</a><button aria-label="Close">×</button></div>';
     sh.querySelector('button').onclick = function () { host.remove(); try { localStorage.setItem('sblg_promo_x', String(Date.now())); } catch (e) { } };
     var bar = document.getElementById('sbk-bar'), top = document.querySelector('header.top');
