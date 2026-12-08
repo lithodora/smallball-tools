@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.135.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.135.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.135.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.136.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.136.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.136.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.35 |
@@ -18,6 +18,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ⛰️ **Fixed: GAME REPORTED covered charge cards** (website). On the Live Hold the Hill Leaderboard, the Hall of Fame's red ribbon style leaked onto the GAME REPORTED stamp, so it stuck out of the card and made the page too wide on phones. It's the small tilted stamp again.
 - ⚾ **Lockout League small squads** (Tournament Central, website). Against a small squad you can play the same club more than once a day, so you always get your 3 games: 3 times vs a 1-club squad, twice each vs a 2-club squad.
 - ⚾ **Lockout League waiting list** (website, bot, Tournament Central). No favorite team? Pick 🎲 Waiting list when you sign up (or `/league city:Waiting list`). At each draw, every club on the list joins the squad that needs it most (a thin squad, or a new one so every team has an opponent), and you get a ping or email saying where you landed.
+## December 8, 2026 (day and night) · Club Kit 1.136.0
+
+- 🌙 **Day and night follow SmallBall's own switch.** The 2005 look now goes by SmallBall's Auto / Light / Dark buttons at the bottom of every page: Dark gives you 🌙 2005 Night, Light gives you 2005 Classic, and Auto follows your computer or phone. There's also a 🌙 / ☀️ button in the header, next to the ⏳ season countdown, to flip it in one tap.
+
 ## December 8, 2026 (2005 wings fix) · Club Kit 1.135.1
 
 - 📼 **Fixed: the game page stayed in today's look.** With 📼 2005 Classic or 🌙 2005 Night on, the page where you watch a game (and its SmallCast wings) now wears the 2005 look too. The trainer keeps its own look.
