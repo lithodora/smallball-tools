@@ -153,7 +153,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
         CITIES.filter(function (c) { return c[1] === k && c[2] === dv; }).forEach(function (c) {
           var x = by[c[0]] || { n: 0, reps: [] }, n = x.n || 0; reps += n; if (n) active++;
           html += '<div class="city' + (n ? ' on' : '') + '"><div class="top"><span class="nm">' + badge(c[0]) + '<span>' + esc(TEAMS[c[0]] ? TEAMS[c[0]][0] : c[0]) + '</span></span><span class="ct' + (n ? '' : ' open') + '">' + (n ? n + '/' + cap + ' reps' : 'open') + '</span></div>' +
-            (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small>· ' + esc(r.name) + '</small></li>'; }).join('') + '</ul>' : '') +
+            (n ? '<ul>' + x.reps.map(function (r) { return '<li>' + (r.cap ? '🧢 ' : '') + esc(r.name) + ' <small>· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
             (n < cap ? '<a class="claim" href="join/#team=' + encodeURIComponent(c[0]) + '">' + (n ? '🤝 Join up with ' + n + (n > 1 ? ' owners' : ' owner') : '⚾ Start this squad') + '</a>' : '<span class="claim full">Full</span>') + '</div>';
         });
         html += '</div>';
@@ -193,7 +193,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var all = []; (D.cities || []).forEach(function (c) { c.reps.forEach(function (r) { all.push({ c: c, r: r }); }); });
     if (!all.length) return;
     $('mine-wrap').hidden = false;
-    var sel = $('pick'); sel.innerHTML = '<option value="">Pick your club…</option>' + all.map(function (x) { return '<option value="' + esc(x.r.id) + '"' + (String(x.r.id) === String(ME) ? ' selected' : '') + '>' + esc(x.r.club) + ' · ' + esc(x.c.team) + '</option>'; }).join('');
+    var sel = $('pick'); sel.innerHTML = '<option value="">Pick your club…</option>' + all.map(function (x) { return '<option value="' + esc(x.r.id) + '"' + (String(x.r.id) === String(ME) ? ' selected' : '') + '>' + esc(x.r.name) + ' · ' + esc(x.r.id) + ' · ' + esc(x.c.team) + '</option>'; }).join('');
     sel.onchange = function () { ME = sel.value; try { localStorage.setItem('sblg_club', ME); } catch (e) { } paint(D); };
     var m = ME && teamOf(D, ME), box = $('mine');
     if (!m) { box.innerHTML = '<p class="fine">Pick your club to see who to play and when.</p>'; return; }
@@ -209,7 +209,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       opp.reps.filter(function (r) { return !lockedOpp || lockedOpp.indexOf(String(r.id)) >= 0; }).map(function (r) {
         var played = pairs.indexOf(ME + '-' + r.id) >= 0;
         var act = played ? '<span class="done">✅ played today</span>' : left ? '<a class="go" href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(ME) + '#/team/' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">▶ Play</a>' : '<span class="full">you\'re done today</span>';
-        return '<div class="opp"><span>' + esc(r.club) + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small style="color:var(--muted)">· ' + esc(r.name) + '</small></span>' + act + '</div>';
+        return '<div class="opp"><span>' + esc(r.name) + ' <small style="color:var(--muted)">· ' + esc(r.id) + '</small>' + (r.stars != null ? '<span class="st">' + esc(r.stars) + '★</span>' : '') + '</span>' + act + '</div>';
       }).join('');
   }
   function nick(full) { return full.replace(/^(Baltimore|Boston|New York|Tampa Bay|Toronto|Chicago|Cleveland|Detroit|Kansas City|Minnesota|Los Angeles|Texas|Houston|Seattle|Atlanta|Miami|Philadelphia|Washington|Cincinnati|Milwaukee|Pittsburgh|St\. Louis|Colorado|Arizona|San Diego|San Francisco) /, ''); }
