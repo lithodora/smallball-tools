@@ -250,7 +250,7 @@ function side(c,bye,m,isA){
   if(!c)return '<div class="s"><span class="sd"></span><span class="n tbd">TBD</span><span></span></div>';
   if(c.open)return '<div class="s openspot"><span class="sd">'+c.s+'</span><span class="n tbd">Open spot</span><span></span></div>';
   var cls=m.w?(m.w===c.id?' w':' l'):'',sc=m.sc&&m.w?(m.w===c.id?m.sc[0]:m.sc[1]):'';
-  return '<div class="s'+cls+'"><span class="sd">'+(c.s||'')+'</span><span class="n">'+esc(c.n)+'<small>'+(c.id>0?'<a class="cid" href="https://play.smallball.com/#/team/'+esc(c.id)+'" target="_blank" title="Open on SmallBall">ID '+esc(c.id)+'</a> · ':'')+esc(c.o||'')+'</small>'+(c.st!==''&&c.st!=null?'<span class="stc">'+esc(c.st)+'★</span>':'')+'</span><span class="sc">'+sc+'</span></div>';
+  return '<div class="s'+cls+'"><span class="sd">'+(c.s||'')+'</span><span class="n"'+(c.id>0&&c.n?' title="'+esc(c.n)+'"':'')+'>'+esc(onm(c))+'<small>'+(c.id>0?'<a class="cid" href="https://play.smallball.com/#/team/'+esc(c.id)+'" target="_blank" title="Open on SmallBall">ID '+esc(c.id)+'</a>':'')+'</small>'+(c.st!==''&&c.st!=null?'<span class="stc">'+esc(c.st)+'★</span>':'')+'</span><span class="sc">'+sc+'</span></div>';
 }
 // ✨ Just in: a result this browser hadn't seen yet glows for 10 minutes (the first visit just takes stock).
 var JS=(function(){try{return JSON.parse(sessionStorage.getItem('sbtc_ji_'+(D.name||''))||'null')}catch(e){return null}})();
@@ -261,8 +261,8 @@ function startPills(m){
   if(!m.open||m.w||!m.a||!m.z||!(m.a.id>0)||!(m.z.id>0))return '';
   var lk=function(x,y){return 'https://play.smallball.com/?sbx_as='+x.id+'#/team/'+y.id},P=[];
   if(D.pace==='slowpitch'){[[m.a,m.z,'A'],[m.z,m.a,'B']].forEach(function(q){var L=(m.sp||{})[q[2]];
-      P.push(L?'<span class="pl wait">'+esc(q[0].n)+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(q[0].n)+' starts</a>')});}
-  else if(!m.live){P.push('<a class="pl" target="_blank" href="'+esc(lk(m.a,m.z))+'">▶ Start as '+esc(m.a.n)+'</a>');P.push('<a class="pl" target="_blank" href="'+esc(lk(m.z,m.a))+'">▶ Start as '+esc(m.z.n)+'</a>');}
+      P.push(L?'<span class="pl wait">'+esc(onm(q[0]))+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(onm(q[0]))+' starts</a>')});}
+  else if(!m.live){P.push('<a class="pl" target="_blank" href="'+esc(lk(m.a,m.z))+'">▶ Start as '+esc(onm(m.a))+'</a>');P.push('<a class="pl" target="_blank" href="'+esc(lk(m.z,m.a))+'">▶ Start as '+esc(onm(m.z))+'</a>');}
   if(ME&&has(m,ME))P.sort(function(a,b){return (b.indexOf('sbx_as='+ME+'#')>=0?1:0)-(a.indexOf('sbx_as='+ME+'#')>=0?1:0)});
   return P.length?'<div class="pls">'+P.join('')+'</div>':'';
 }
@@ -270,8 +270,8 @@ function box(m,full){
   var st=m.v?'':m.bye?'':m.w?(m.how==='no-show'?'No-show: higher seed on':m.how==='organizer'?'Settled by the organizer':m.how==='tie'?'Tie: higher seed on':''):m.live?'📡 Game found · result once it airs':m.flag?'Waiting on the organizer':m.open?(m.dl?'🔴 Open · play by '+t(m.dl):'🔴 Open · play when you can'):'';
   var pills=startPills(m),ji=justIn(m);
   if(pills){st=m.live?'📡 Game found · result once it airs':(m.dl?'🔴 '+(D.pace==='slowpitch'?'Round closes ':'Play by ')+t(m.dl):'🔴 Open · play when you can');}
-  else if(D.pace==='slowpitch'&&m.open&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl2=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">start</a>'};st=(m.dl?'🔴 Round closes '+t(m.dl):'🔴 Open')+'<br>'+esc(m.a.n)+'’s game: '+legTxt(m,true)+(m.sp&&m.sp.A?'':' · '+sl2(m.a,m.z))+'<br>'+esc(m.z.n)+'’s game: '+legTxt(m,false)+(m.sp&&m.sp.B?'':' · '+sl2(m.z,m.a));}
-  else if(m.open&&!m.live&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">'+esc(x.n)+'</a>'};st+='<br>▶ Start it from either side: '+sl(m.a,m.z)+' · '+sl(m.z,m.a);}
+  else if(D.pace==='slowpitch'&&m.open&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl2=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">start</a>'};st=(m.dl?'🔴 Round closes '+t(m.dl):'🔴 Open')+'<br>'+esc(onm(m.a))+'’s game: '+legTxt(m,true)+(m.sp&&m.sp.A?'':' · '+sl2(m.a,m.z))+'<br>'+esc(onm(m.z))+'’s game: '+legTxt(m,false)+(m.sp&&m.sp.B?'':' · '+sl2(m.z,m.a));}
+  else if(m.open&&!m.live&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">'+esc(onm(x))+'</a>'};st+='<br>▶ Start it from either side: '+sl(m.a,m.z)+' · '+sl(m.z,m.a);}
   var ft=m.g?(st?st+' · ':'')+'<a href="https://play.smallball.com/training?watch='+esc(m.g)+'" target="_blank">📺 game '+esc(m.g)+'</a>':st;
   var tag=ji?'<span class="tg j">✨ JUST IN</span>':m.live&&!m.w?'<span class="tg l"><i class="dt"></i>AIRING</span>':'';
   return '<div id="m-'+esc(m.id)+'" class="m'+(ME&&has(m,ME)?' me':'')+(m.w&&!m.bye?' done':'')+(m.live?' live':m.open?' open':'')+(ji?' just':'')+(m.byeA||m.byeZ?' bye':'')+'"><div class="lab"><span>'+esc(full?(m.l||m.id):(((m.l||m.id).split(' · ')[1])||m.l||m.id))+'</span>'+tag+'</div>'+side(m.a,m.byeA,m,true)+side(m.z,m.byeZ,m,false)+(ft?'<div class="ft">'+ft+'</div>':'')+pills+(ODDS?oddsStrip(m):'')+'</div>';
@@ -290,9 +290,9 @@ function cols(list,name,key){
       var oa=m.byeA||(m.a&&m.a.open),oz=m.byeZ||(m.z&&m.z.open);
       if(m.b==='W'&&+r===1&&(oa||oz)){var c=oa?m.z:m.a;if(c&&!c.open)byes.push(c);return false}
       return true});
-    if(wait.length)return '<div class="col fold"><h3>'+esc(name(r,rs[r]))+'</h3><div class="byes"><b>'+wait.length+' dropped so far</b>: paired up by stars (low with low) once the last play-in game is done<br>'+wait.map(function(c){return '<span>'+esc(c.n)+(c.st!==''&&c.st!=null?' · '+esc(c.st)+'★':'')+'</span>'}).join('')+'</div></div>';
+    if(wait.length)return '<div class="col fold"><h3>'+esc(name(r,rs[r]))+'</h3><div class="byes"><b>'+wait.length+' dropped so far</b>: paired up by stars (low with low) once the last play-in game is done<br>'+wait.map(function(c){return '<span>'+esc(onm(c))+(c.st!==''&&c.st!=null?' · '+esc(c.st)+'★':'')+'</span>'}).join('')+'</div></div>';
     if(!ms.length&&!byes.length)return'';
-    var bl=byes.length?'<div class="byes"><b>'+byes.length+' bye'+(byes.length===1?'':'s')+'</b> straight to the next round'+(D.matches?'':' (until more clubs sign up)')+(ms.length?'; the lowest-star clubs play in':'')+'<br>'+byes.sort(function(a,b){return (a.s||99)-(b.s||99)}).map(function(c){return '<span>'+(c.s?'#'+esc(c.s)+' ':'')+esc(c.n)+'</span>'}).join('')+'</div>':'';
+    var bl=byes.length?'<div class="byes"><b>'+byes.length+' bye'+(byes.length===1?'':'s')+'</b> straight to the next round'+(D.matches?'':' (until more clubs sign up)')+(ms.length?'; the lowest-star clubs play in':'')+'<br>'+byes.sort(function(a,b){return (a.s||99)-(b.s||99)}).map(function(c){return '<span>'+(c.s?'#'+esc(c.s)+' ':'')+esc(onm(c))+'</span>'}).join('')+'</div>':'';
     var past=ms.length&&ms.every(function(m){return m.w});if(past)anyPast=true;
     if(key&&past&&r!==cur&&r!==last&&!OPEN[key+r]&&!bl)return '<div class="col fc" id="r-'+key+r+'"><button type="button" data-ro="'+key+r+'" title="Show this round">▸ <b>'+esc(name(r,ms))+'</b> · '+ms.length+'/'+ms.length+' done</button></div>';
     return '<div'+(key?' id="r-'+key+r+'"':'')+' class="col'+(byes.length?' fold':'')+(past?' past':'')+'"><h3>'+(byes.length&&ms.length?'Play-in games':esc(name(r,ms.length?ms:rs[r])))+'</h3>'+bl+'<div class="ms">'+ms.map(function(m){return box(m)}).join('')+'</div></div>'}).join('');
@@ -307,7 +307,7 @@ function oddsStrip(m){
   if(m.w||m.v||m.bye)return '';
   if(!TBL)return '<div class="odds"><span class="on2">🎰 loading odds…</span></div>';
   var Ls=TBL[m.id];if(!Ls||!Ls.length)return m.open&&m.a&&m.z?'<div class="odds"><span class="on2">🎰 Betting closed for now (a game is in progress)</span></div>':'';
-  var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o)},bl=function(x){var u=BLK?BLK.url+'?usp=pp_url&'+BLK.action+'='+encodeURIComponent(BLK.actionVal)+'&'+BLK.bet+'='+encodeURIComponent(x.lab):'';var nm=esc(x.n.length>26?x.n.slice(0,25)+'…':x.n);return u?'<a class="ob" target="_blank" rel="noopener" href="'+esc(u)+'" title="Bet this on the Master Form">'+nm+' <b>'+fo(x.odds)+'</b></a>':'<span class="ob">'+nm+' <b>'+fo(x.odds)+'</b></span>'};
+  var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o)},bl=function(x){var u=BLK?BLK.url+'?usp=pp_url&'+BLK.action+'='+encodeURIComponent(BLK.actionVal)+'&'+BLK.bet+'='+encodeURIComponent(x.lab):'';var xn=onm(x);var nm=esc(xn.length>26?xn.slice(0,25)+'…':xn);return u?'<a class="ob" target="_blank" rel="noopener" href="'+esc(u)+'" title="Bet this on the Master Form">'+nm+' <b>'+fo(x.odds)+'</b></a>':'<span class="ob">'+nm+' <b>'+fo(x.odds)+'</b></span>'};
   return '<div class="odds">'+Ls.map(function(L){return '<div class="orow"><span class="ok">'+(L.mk==='TLEG'?'🎯 '+esc(L.starter.length>16?L.starter.slice(0,15)+'…':L.starter)+'’s game':'🏆 Match'+(L.note?' · '+esc(L.note):''))+'</span>'+bl(L.side.a)+bl(L.side.z)+'</div>'}).join('')+'<div class="otip">Brawl Bucks from your Hill wallet · tap to bet, or <code>/bet</code> in Discord · bet on yourself = extra juice, never against yourself</div></div>';
 }
 if(ODDS){loadOdds();ODT=setInterval(loadOdds,120000)}
@@ -319,16 +319,16 @@ function setView(v){VIEW=v;try{sessionStorage.setItem('sbtc_view',v)}catch(e){}r
 function nowBar(){
   var R=D.matches.filter(function(m){return !m.v&&!m.bye}),lv=R.filter(function(m){return m.live&&!m.w}),op=R.filter(function(m){return m.open&&!m.live&&!m.w}),dn=R.filter(function(m){return m.w}).length;
   var my=ME&&R.filter(function(m){return has(m,ME)&&!m.w&&(m.open||m.live)})[0],go='';
-  if(my&&my.open&&!my.live&&my.a&&my.z){var isA=my.a.id===ME,opp=isA?my.z:my.a,L=(my.sp||{})[isA?'A':'B'];if(!(D.pace==='slowpitch'&&L))go='<a class="go" target="_blank" href="https://play.smallball.com/?sbx_as='+ME+'#/team/'+esc(opp.id)+'">▶ Play now vs '+esc(opp.n)+'</a>'}
+  if(my&&my.open&&!my.live&&my.a&&my.z){var isA=my.a.id===ME,opp=isA?my.z:my.a,L=(my.sp||{})[isA?'A':'B'];if(!(D.pace==='slowpitch'&&L))go='<a class="go" target="_blank" href="https://play.smallball.com/?sbx_as='+ME+'#/team/'+esc(opp.id)+'">▶ Play now vs '+esc(onm(opp))+'</a>'}
   return '<div class="nb">'+go+(my?'<button type="button" class="me" data-jump="m-'+esc(my.id)+'">⏱ Your match'+(my.dl&&!my.live?' · '+cnt(my.dl):my.live?' · airing':'')+'</button>':'')+
     '<button type="button" class="lv" data-v="live"><i class="dt'+(lv.length?'':' off')+'"></i>'+lv.length+' airing</button><button type="button" data-v="live">⏱ '+op.length+' open</button>'+
-    '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(D.champ.n)+'</button>':'')+'</div>'+
+    '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(onm(D.champ))+'</button>':'')+'</div>'+
     '<div class="vw" id="vw">'+[['mine','⭐ My games'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+(D.done||D.fmt==='scramble'?'':'<button type="button" class="odt'+(ODDS?' on':'')+'" data-odds="1" title="Show the Hill sportsbook odds on every match">🎰 Odds '+(ODDS?'on':'off')+'</button>')+'</div>';
 }
 // Where your open match's winner and loser go next ("WR1M2:L" style links in the bracket data).
 function nextOf(m,take){var k=m.id+':'+take,nx=D.matches.filter(function(x){return (x.fa===k||x.fz===k)&&!x.v})[0];if(!nx)return '';
   var oth=nx.fa===k?nx.z:nx.a,ok=nx.fa===k?nx.fz:nx.fa,opp='';
-  if(oth&&oth.id>0)opp='<b>'+esc(oth.n)+'</b>';else if(ok){var q=ok.split(':'),src=D.matches.filter(function(x){return x.id===q[0]})[0];if(src&&src.a&&src.z&&src.a.id>0&&src.z.id>0)opp='<b>'+esc(src.a.n)+'</b> or <b>'+esc(src.z.n)+'</b>'+(q[1]==='L'?' (the loser)':'');else if(src)opp=(q[1]==='L'?'the loser of ':'the winner of ')+esc(src.l||src.id)}
+  if(oth&&oth.id>0)opp='<b>'+esc(onm(oth))+'</b>';else if(ok){var q=ok.split(':'),src=D.matches.filter(function(x){return x.id===q[0]})[0];if(src&&src.a&&src.z&&src.a.id>0&&src.z.id>0)opp='<b>'+esc(onm(src.a))+'</b> or <b>'+esc(onm(src.z))+'</b>'+(q[1]==='L'?' (the loser)':'');else if(src)opp=(q[1]==='L'?'the loser of ':'the winner of ')+esc(src.l||src.id)}
   return esc(rnd(nx)||nx.l||nx.id)+(opp?' vs '+opp:'')}
 function mineView(){
   if(!ME)return '<div class="vempty">Pick your club in the box above and this tab shows your match, where a win or a loss takes you, and your run so far.</div>';
@@ -355,7 +355,7 @@ function cnt(ms){var s=Math.max(0,ms-Date.now())/1000,d=Math.floor(s/86400),h=Ma
 var ME=(function(){var q=/[?&]club=(\d+)/.exec(location.search);if(q)return +q[1];try{return +(localStorage.getItem('sbtc_club')||0)}catch(e){return 0}})();
 function pick(v){try{v?localStorage.setItem('sbtc_club',v):localStorage.removeItem('sbtc_club')}catch(e){}ME=+v||0;render();var b=document.getElementById('now');if(b&&ME)b.scrollIntoView({block:'start',behavior:'smooth'})}
 function picker(L,label){L=(L||[]).filter(function(c){return c&&c.id>0}).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n))});if(!L.length)return '';
-  return '<label class="find"><span>'+(label||'Your club')+'</span><select onchange="pick(this.value)"><option value="">Pick your club to see your next step…</option>'+L.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===ME?' selected':'')+'>'+esc(c.n)+(c.o?' · '+esc(c.o):'')+'</option>'}).join('')+'</select></label>'}
+  return '<label class="find"><span>'+(label||'Your club')+'</span><select onchange="pick(this.value)"><option value="">Pick your club to see your next step…</option>'+L.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===ME?' selected':'')+'>'+esc(c.n)+(c.o?' · '+esc(own(c.o)):'')+'</option>'}).join('')+'</select></label>'}
 function steps(a){return '<ol class="steps">'+a.filter(Boolean).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'}
 function chipRow(a){return '<div class="chips">'+a.filter(Boolean).map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'}
 function stats(a){return '<div class="stats">'+a.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'}
@@ -366,6 +366,10 @@ function changeLink(){return '<a href="#" onclick="pick(0);return false">change<
 function signupBtn(){return D.chat?'<a class="k-btn" href="'+esc(D.chat)+'" target="_blank">💬 Sign up in Discord</a>':D.form?'<a class="k-btn" href="'+esc(D.form)+'" target="_blank">📝 Sign up</a>':''}
 function chatLink(txt){return D.chat?'<a href="'+esc(D.chat)+'" target="_blank">'+txt+'</a>':txt}
 function rnd(m){return ((m&&m.l)||'').split(' · ')[0]}
+// 👤 Owner name first (Slip, Dec 8: "owner name and team ID" instead of SmallBall club names). A real first + last
+// name shows the first name only (the broadcast's privacy rule); handles show as typed. No owner = the club's name.
+function own(s){var t=String(s||'').replace(/\s+/g,' ').trim();if(!t)return '';var w=t.split(' ');return w.length>=2&&w.length<=4&&w.every(function(x){return /^\p{L}[\p{L}'’.-]*$/u.test(x)})&&!/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0])?w[0]:t}
+function onm(c){return c?(own(c.o)||c.n||(c.id>0?'Club '+c.id:'')):''}
 
 function fmtOf(){return D.fmt||(D.preview&&D.preview.fmt)||'double'}
 function paceChip(){return D.pace==='slowpitch'?'🐢 Slow Pitch':D.noClock?'⚡ Quick Draw':'⏱ '+(D.waveMin||60)+'-min windows'}
@@ -381,7 +385,7 @@ function mine(){
   var M=D.matches.filter(function(m){return has(m,ME)&&!m.v&&!m.bye&&!m.w});
   var now=M.filter(function(m){return m.open||m.live||m.flag})[0];
   if(now){var isA=now.a&&now.a.id===ME,opp=isA?now.z:now.a;
-    h+='<p class="mlab">'+esc(rnd(now)||'Your match')+' · vs <b>'+esc(opp.n)+'</b>'+(opp.o?' ('+esc(opp.o)+')':'')+'</p>';
+    h+='<p class="mlab">'+esc(rnd(now)||'Your match')+' · vs <b>'+esc(onm(opp))+'</b>'+(opp.id>0?' · ID '+esc(opp.id):'')+'</p>';
     if(now.flag)return h+'<p>🧑‍⚖️ <b>Waiting on the organizer</b> to settle this one.</p></div>';
     if(D.pace==='slowpitch'){var mineG=(now.sp||{})[isA?'A':'B'];
       h+='<div class="legs"><div><span>Your game</span>'+legTxt(now,isA)+'</div><div><span>Their game</span>'+legTxt(now,!isA)+'</div></div>';
@@ -411,7 +415,7 @@ function nowPanel(){
       '<b>Round 1 opens</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. You get tagged in Discord with a Start link. '+(D.pace==='slowpitch'?'Each club starts <b>one game</b> against its opponent, and <b>total runs over both games</b> wins. Each round lasts 24 hours.':D.noClock?'<b>No clock:</b> play as soon as you’re both on. Either club can start the game.':'You have '+(D.waveMin||60)+' minutes to play.')])+
       bothNote()+signupBtn()+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';}
   var R=D.matches.filter(function(m){return !m.v&&!m.bye}),done=R.filter(function(m){return m.w}).length;
-  if(D.done)return '<section class="now fin" id="now">'+nowHead('Finished'+(D.champ?' · 👑 <b>'+esc(D.champ.n)+'</b> wins it':''))+(D.prizes?'<p class="k-sub">🎁 '+esc(D.prizes)+'</p>':'')+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';
+  if(D.done)return '<section class="now fin" id="now">'+nowHead('Finished'+(D.champ?' · 👑 <b>'+esc(onm(D.champ))+'</b> wins it':''))+(D.prizes?'<p class="k-sub">🎁 '+esc(D.prizes)+'</p>':'')+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';
   var op=R.filter(function(m){return m.open&&!m.live&&!m.w}),lv=R.filter(function(m){return m.live&&!m.w}),rds=[];
   op.concat(lv).forEach(function(m){var r=rnd(m);if(r&&rds.indexOf(r)<0)rds.push(r)});
   return '<section class="now live" id="now">'+nowHead('Live'+(rds.length?' · '+esc(rds.slice(0,2).join(' & ')):''))+
@@ -459,11 +463,11 @@ function render(){var fv=document.getElementById('fav');if(fv&&D&&D.pace==='slow
   h+=chipRow([paceChip(),fmtOf()==='single'?'Single elimination':'Double elimination',D.stars?esc(D.stars):'',D.weekly?'🔁 Every week':'',allClubs().length+' club'+(allClubs().length===1?'':'s'),D.prizes?'🎁 '+(D.prizes.length<=40?esc(D.prizes):'Prizes: see the rules'):'']);
   h+=D.matches?'<div class="hbtn">'+(D.chat?'<a class="btn" href="'+esc(D.chat)+'" target="_blank">💬 Discord channel</a>':'')+'<button class="btn" onclick="png()">📷 Save as image</button></div>':'';
   h+='</header>';
-  if(D.champ&&0)h+='<div class="champ bb">👑 '+esc(D.champ.n)+' wins the '+esc(D.name)+'!'+(D.prizes?' <span style="font-size:15px;font-family:Oswald">🎁 '+esc(D.prizes)+'</span>':'')+'</div>';
+  if(D.champ&&0)h+='<div class="champ bb">👑 '+esc(onm(D.champ))+' wins the '+esc(D.name)+'!'+(D.prizes?' <span style="font-size:15px;font-family:Oswald">🎁 '+esc(D.prizes)+'</span>':'')+'</div>';
   var IDL=D.matches?(D.seeds||[]):(D.entrants||[]);
   var idsH='<div class="sec" id="clubs"><h2 class="bb">'+(D.matches?'🆔 Club IDs':'Signed up · '+IDL.length)+'</h2><div style="color:var(--muted);font-size:13px;margin:-4px 0 8px">Tap a club to open it on SmallBall.</div>'+(IDL.length?'<div class="ids">'+(function(){var KO={},N=IDL.length;(D.out||[]).forEach(function(r){KO[r.id]=r});
       var L=IDL.slice().sort(function(a,b){var x=KO[a.id],y=KO[b.id];return (x?(x.place===1?-1:1):0)-(y?(y.place===1?-1:1):0)||(x&&y?x.place-y.place:0)});
-      return L.map(function(e){var k=KO[e.id],ch=k&&k.place===1;return '<a class="'+(k&&!ch?'ko':ch?'champ1':'')+'" href="https://play.smallball.com/#/team/'+esc(e.id)+'" target="_blank" title="'+(k?(ch?'Champion':'Out in the '+esc(k.how))+' · finished #'+k.place+' of '+N:'Still alive')+'">'+(k?'<em class="rk">'+(ch?'👑':'🥊')+' #'+k.place+'<small>/'+N+'</small></em>':(e.s?'<em>#'+esc(e.s)+'</em>':''))+'<span>'+esc(e.n)+' <i>'+esc(e.o||'')+(e.st!==''&&e.st!=null?' · '+esc(e.st)+'★':'')+'</i></span><b>'+esc(e.id)+'</b></a>'}).join('')})()+'</div>':'<div class="empty">Nobody yet. Be the first!</div>')+'</div>';
+      return L.map(function(e){var k=KO[e.id],ch=k&&k.place===1;return '<a class="'+(k&&!ch?'ko':ch?'champ1':'')+'" href="https://play.smallball.com/#/team/'+esc(e.id)+'" target="_blank" title="'+(k?(ch?'Champion':'Out in the '+esc(k.how))+' · finished #'+k.place+' of '+N:'Still alive')+'">'+(k?'<em class="rk">'+(ch?'👑':'🥊')+' #'+k.place+'<small>/'+N+'</small></em>':(e.s?'<em>#'+esc(e.s)+'</em>':''))+'<span title="'+esc(e.n||'')+'">'+esc(onm(e))+' <i>'+(e.st!==''&&e.st!=null?esc(e.st)+'★':'')+'</i></span><b>'+esc(e.id)+'</b></a>'}).join('')})()+'</div>':'<div class="empty">Nobody yet. Be the first!</div>')+'</div>';
   h+=nowPanel();
   var V=D.matches?viewOf():'full';
   if(D.matches)h+=nowBar();
@@ -494,7 +498,7 @@ function render(){var fv=document.getElementById('fav');if(fv&&D&&D.pace==='slow
     if(!gfOn)h+=gfH;
   }
   if(D.out&&D.out.length&&(!D.matches||V==='full')){var med=function(p){return p===1?'🥇':p===2?'🥈':p===3?'🥉':''};
-    h+='<div class="sec" id="standings"><h2 class="bb">🏁 '+(D.done?'Final standings':'Knocked out')+' <span style="font:500 13px system-ui;color:var(--muted)">by how far each club got · same round: most total runs</span></h2><table class="lb"><tr><th>#</th><th>Club</th><th>Went out in</th><th>W-L</th><th>Runs</th></tr>'+D.out.map(function(r){return '<tr><td>'+med(r.place)+r.place+'</td><td><b>'+esc(r.n)+'</b> <i>'+esc(r.o||'')+(r.st!==''&&r.st!=null?' · '+esc(r.st)+'★':'')+'</i></td><td>'+esc(r.how)+'</td><td>'+r.w+'-'+r.l+'</td><td>'+r.r+'</td></tr>'}).join('')+'</table></div>';}
+    h+='<div class="sec" id="standings"><h2 class="bb">🏁 '+(D.done?'Final standings':'Knocked out')+' <span style="font:500 13px system-ui;color:var(--muted)">by how far each club got · same round: most total runs</span></h2><table class="lb"><tr><th>#</th><th>Owner · club ID</th><th>Went out in</th><th>W-L</th><th>Runs</th></tr>'+D.out.map(function(r){return '<tr><td>'+med(r.place)+r.place+'</td><td><b title="'+esc(r.n||'')+'">'+esc(onm(r))+'</b> <i>'+(r.id>0?'ID '+esc(r.id):'')+(r.st!==''&&r.st!=null?' · '+esc(r.st)+'★':'')+'</i></td><td>'+esc(r.how)+'</td><td>'+r.w+'-'+r.l+'</td><td>'+r.r+'</td></tr>'}).join('')+'</table></div>';}
   if(D.matches)h+=idsH;
   if(D.matches)h+=rules();
   h+='<footer>Updated '+t(D.updated||Date.now())+' · refreshes on its own · results show once each game has aired (no spoilers) · read-only on SmallBall</footer>';
