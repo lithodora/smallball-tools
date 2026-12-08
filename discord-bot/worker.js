@@ -435,7 +435,9 @@ async function getJson(path) {
 const tsD = (ms) => (ms ? '<t:' + Math.floor(ms / 1000) + ':D>' : '');
 const tsF = (ms) => (ms ? '<t:' + Math.floor(ms / 1000) + ':f>' : '');
 const fmtName = (f) => ({ scramble: '⛳ two-man scramble', single: 'single elimination', double: 'double elimination' }[f] || f || '');
-const who = (c) => (c ? '**' + c.n + '**' + (c.o ? ' (' + c.o + ')' : '') : 'TBA');
+// 👤 Owner name · club ID instead of the SmallBall club name (Slip, Dec 8). A real first + last name shows the first name only.
+const ownFirst = (s) => { const t = String(s || '').replace(/\s+/g, ' ').trim(); if (!t) return ''; const w = t.split(' '); return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{L}[\p{L}'’.-]*$/u.test(x)) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t; };
+const who = (c) => (!c ? 'TBA' : c.o ? '**' + ownFirst(c.o) + '**' + (c.id > 0 && c.id < 1e9 ? ' · ID [' + c.id + '](<https://play.smallball.com/#/team/' + c.id + '>)' : '') : '**' + c.n + '**');
 
 // /bracket: the live bracket link; a list when more than one is running; the last champion when none is.
 async function bracketReply(base) {
@@ -479,7 +481,7 @@ async function challengesReply(base) {
 function hofPanel(idx) {
   const list = (idx && idx.list) || [], done = list.filter((x) => x.status === 'done' && x.champ).sort((a, b) => (b.finished || 0) - (a.finished || 0));
   const on = list.filter((x) => x.status !== 'done');
-  const titles = {}; done.forEach((x) => { const k = x.champ.o || x.champ.n; titles[k] = (titles[k] || 0) + 1; });
+  const titles = {}; done.forEach((x) => { const k = ownFirst(x.champ.o) || x.champ.n; titles[k] = (titles[k] || 0) + 1; });
   const most = Object.keys(titles).filter((k) => titles[k] > 1).sort((a, b) => titles[b] - titles[a]).slice(0, 5);
   const fields = done.slice(0, 18).map((x) => ({ name: '🏆 ' + x.name + ' · ' + new Date(x.finished).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/Denver' }),
     value: ('👑 ' + who(x.champ) + '\n🥈 ' + who(x.runner) + '\n' + [x.clubs ? x.clubs + ' clubs' : '', fmtName(x.fmt), '[bracket](<' + x.url + '>)'].filter(Boolean).join(' · ')).slice(0, 1024) }));
