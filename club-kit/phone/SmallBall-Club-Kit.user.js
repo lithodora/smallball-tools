@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.136.0
+// @version      1.137.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.136.0";   // filled in by the build
+  const KIT_VERSION = "1.137.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2816,6 +2816,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.137.0", d: "Dec 8", mob: [], items: ["📺 <b>Bet and pick games right on Twitch:</b> on twitch.tv/smallballsportsnetwork the kit adds a small ⚾ SBSN panel over the stream: the live score, every open Dinger line (one tap bets your amount), Request a game, the Blowout vote, Up next and the ⛰️ Hill link. Taps go into Twitch chat as you, so just be logged in to Twitch. Drag it by its top bar, – shrinks it. The first time, your browser asks to let the kit work on twitch.tv: that's for this panel only."] },
     { v: "1.136.0", d: "Dec 8", items: ["🌙 <b>Day and night follow SmallBall's own switch:</b> the 2005 look now goes by the Auto / Light / Dark buttons at the bottom of every SmallBall page. Dark = 🌙 2005 Night, Light = 2005 Classic, Auto = whatever your device is set to. And there's a 🌙 / ☀️ button in the header, right beside the ⏳ season countdown, to flip it in one tap (it flips SmallBall's switch too). Don't want the button? ⚙ → Club pages → 🌙 Day / night button."] },
     { v: "1.135.1", d: "Dec 8", items: ["📼 Fixed: the game player page (watching a game) stayed in today's look with 📼 2005 Classic or 🌙 2005 Night on, wings and all. It wears the 2005 look now. The trainer keeps its own look."] },
     { v: "1.135.0", d: "Dec 8", mob: [], items: ["📡 <b>SmallCast wings in the 2005 look:</b> with 📼 2005 Classic or 🌙 2005 Night on, the wings beside the game player wear it too: a lavender title bar, white panels with red-topped striped headings, red and navy beveled buttons and striped tables. Want today's dark wings back? Turn off 📼 SmallCast wings in the 2005 look in ⚙ → Games & box scores."] },

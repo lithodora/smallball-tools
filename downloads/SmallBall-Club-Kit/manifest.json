@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "SmallBall Club Kit",
-  "version": "1.136.0",
+  "version": "1.137.0",
   "minimum_chrome_version": "121",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "description": "Fan-made add-on for play.smallball.com: club dashboard, stats, lineup and trainer tools, SmallBall Radio and more.",
@@ -29,6 +29,7 @@
     { "matches": ["https://play.smallball.com/training*"], "js": ["skins.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
     { "matches": ["https://play.smallball.com/training*"], "js": ["bigplayers.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
     { "matches": ["https://play.smallball.com/training*"], "js": ["bobble.js"], "run_at": "document_start", "world": "MAIN", "all_frames": true },
-    { "matches": ["https://play.smallball.com/training*"], "js": ["trainer-bridge.js"], "run_at": "document_idle", "world": "MAIN" }
+    { "matches": ["https://play.smallball.com/training*"], "js": ["trainer-bridge.js"], "run_at": "document_idle", "world": "MAIN" },
+    { "matches": ["https://www.twitch.tv/*"], "js": ["twitch.js"], "run_at": "document_idle" }
   ]
 }

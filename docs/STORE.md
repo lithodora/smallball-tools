@@ -64,6 +64,7 @@ review, so the banner would nag store users about a version they can't get yet).
 - **offscreen (Chrome only):** keeps SmallBall Radio's voice model loaded between page loads so it doesn't reload every page.
 - **Host access play.smallball.com (content scripts):** the kit adds its tools to SmallBall's own pages.
 - **Host access raw.githubusercontent.com:** reads the public Hold the Hill board for alerts.
+- **Host access www.twitch.tv (content script, since 1.137.0):** shows a small bet and game-request panel on the SmallBallSportsNetwork channel page only (`twitch.js`). It reads the stream's public live feed and, when the user taps a bet, types the chat command into Twitch's chat box for them. It reads no Twitch data, sign-ins or other pages.
 - **Remote code:** No. **Data collected:** none (the only things sent are a logo the player chooses to share and
   chat messages the player sends; see the privacy page).
 
