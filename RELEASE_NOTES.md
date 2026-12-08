@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.138.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.39 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.78 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 8, 2026 (CFB Playoff: one club per school) · Tournament Central 3.40
+
+- 🏈 **The SmallBall College Football Playoff is now one club per school.** When your game's 24-hour window opens, your club and the other school's club play 4 BigLeague games, and each club starts 2 of them. The 4 games are the 4 quarters, total runs wins, and the later quarters break a tie. The window email gives you your two ▶ Play buttons.
+- 📣 **Live quarters.** No waiting for a reveal: each game posts in Discord and on the playoff page as a quarter as soon as it's found (first game = Q1, and so on), with the running total. The game is final after the 4th game, or when the window closes 1 hour before the real kickoff.
 
 ## December 8, 2026 (SBTC email alerts) · Tournament Central 3.39
 
