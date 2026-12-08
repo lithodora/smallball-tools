@@ -88,6 +88,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <section id="series-wrap" hidden><h2 id="series-h">This series</h2><div id="series" class="sgrid"></div></section>
 <section id="stand-wrap" hidden><h2>Standings</h2><div id="stand" class="divs"></div></section>
 <h2>The 30 teams</h2>
+<p class="fine" id="wait"></p>
 <div id="cities"><p class="fine">Loading the teams…</p></div>
 
 <details open id="rules"><summary>How it works</summary>
@@ -161,6 +162,8 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
       html += '</div></div>';
     });
     $('cities').innerHTML = html;
+    var W = (D && D.wait) || [];
+    $('wait').innerHTML = '🎲 <b>No favorite team?</b> <a href="join/#team=Waiting%20list">Join the waiting list</a> and we\'ll put your club on the squad that needs it most at the next draw.' + (W.length ? ' <b>' + W.length + '</b> waiting: ' + W.map(function (r) { return esc(r.name) + ' · ' + esc(r.id); }).join(', ') + '.' : '');
     $('stats').innerHTML = '<div class="stat"><b>' + reps + '</b><span>reps</span></div><div class="stat"><b>' + active + '/30</b><span>teams in the rotation</span></div>';
   }
   // 📅 Series, your games, standings.

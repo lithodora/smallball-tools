@@ -375,6 +375,7 @@ async function suggest(i, env) {
     ((d && d.cities) || []).forEach((c) => { n[c.city] = c.n; });
     list = LEAGUE_CITIES.filter((c) => !typed || (c[1] + ' ' + c[0] + ' ' + c[2]).toLowerCase().indexOf(typed) >= 0)
       .map((c) => ({ name: c[1] + (n[c[0]] ? ' · ' + n[c[0]] + ' rep' + (n[c[0]] === 1 ? '' : 's') : ' · open'), value: c[0] }));
+    if (!typed || 'waiting list free agent any'.indexOf(typed) >= 0) list.unshift({ name: '🎲 Waiting list: put my club where it\'s needed', value: 'Waiting list' });
     return list.slice(0, 25);
   }
   if (['signup', 'withdraw', 'myclubs', 'squad', 'league'].indexOf(i.data.name) >= 0) {   // your own clubs

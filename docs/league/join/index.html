@@ -101,7 +101,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   var ME = null; try { ME = JSON.parse(localStorage.getItem('sblg_me') || 'null'); } catch (e) { }
   var pendingEmail = '';
   var OPTS = TEAMS.slice().sort(function (a, b) { return a[1].localeCompare(b[1]); }).map(function (t) { return '<option value="' + esc(t[0]) + '">' + esc(t[1]) + '</option>'; }).join('');
-  $('team').innerHTML = '<option value="">Pick your team…</option>' + OPTS; $('team2').innerHTML = '<option value="">Pick a team…</option>' + OPTS;
+  var FAOPT = '<option value="Waiting list">🎲 Waiting list: put me on the squad that needs me</option>';
+  $('team').innerHTML = '<option value="">Pick your team…</option>' + FAOPT + OPTS; $('team2').innerHTML = '<option value="">Pick a team…</option>' + FAOPT + OPTS;
   // 🤝 Who's already on each squad (from the league page data), shown under the team picker.
   var LG = null;
   fetch('../league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
@@ -112,6 +113,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   }).catch(function () { });
   function squad(sel, box) {
     var city = $(sel).value, el = $(box); if (!city) { el.innerHTML = ''; return; }
+    if (city === 'Waiting list') { var nw = (LG && LG.wait) || []; el.innerHTML = '<div class="squad"><h3>🎲 The waiting list' + (nw.length ? ' · ' + nw.length + ' waiting' : '') + '</h3><p class="muted" style="margin:0">No favorite? At the next draw (Opening Day: Thu Dec 17, midnight ET) each club on the list joins the squad that needs it most: a thin squad, or a new one so every team has an opponent. You\'ll get a ping or email saying where you landed.</p><div class="you">➕ You, ready for any squad</div></div>'; return; }
     var c = LG && (LG.cities || []).filter(function (x) { return x.city === city; })[0], cap = (LG && LG.cap) || 8, reps = (c && c.reps) || [];
     var name = teamName(city);
     el.innerHTML = '<div class="squad"><h3>' + (reps.length ? '🤝 The ' + esc(name) + ' squad · ' + reps.length + '/' + cap : '⚾ Start the ' + esc(name) + ' squad') + '</h3>' +
