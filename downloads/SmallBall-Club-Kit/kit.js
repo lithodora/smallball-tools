@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.138.0";   // filled in by the build
+  const KIT_VERSION = "1.139.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -41,6 +41,7 @@
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
     ["sbsn", "📺 SBSN live: a link in SmallBall's top menu that turns into a red LIVE button, and one pop-up, when the SmallBall Sports Network is live on Twitch"],
+    ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
@@ -67,7 +68,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["vintage", "daynite", "peaks", "sbsn", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2530,7 +2531,7 @@
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
-    ["extras", "📻 Extras", "Stadium skins, the radio and SBSN.", ["skinbtn", "radio", "sbsn"]],
+    ["extras", "📻 Extras", "Stadium skins, the radio, SBSN and the CFB Playoff pop-up.", ["skinbtn", "radio", "sbsn", "cfbpop"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   const featAvail = (k) => !(TABLET && TABLET_OFF.includes(k)) && !(MOBILE && !MOBILE_KEEP.includes(k));
@@ -2699,6 +2700,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.139.0", d: "Dec 8", items: ["🏈 <b>CFB Playoff sign-up pop-up:</b> while schools are still open in the SmallBall College Football Playoff, one card shows how many are left and has a Claim your school button. Not now hides it for 3 days. Switch it off in ⚙ → 📻 Extras."] },
     { v: "1.138.0", d: "Dec 8", items: ["📺 <b>SBSN mini player:</b> when SBSN is live, the pop-up has a new 📺 Mini player button. It opens a small Twitch player you can drag anywhere on SmallBall. It starts muted, follows you from page to page while the show is on, remembers where you put it, and goes away with ✕ or when the show ends. Not on the trainer."], mob: ["📺 <b>SBSN mini player:</b> when SBSN is live, the pop-up has a new 📺 Mini player button. It opens a small Twitch player you can drag anywhere on SmallBall. It starts muted, follows you from page to page while the show is on, remembers where you put it, and goes away with ✕ or when the show ends. Not on the trainer."] },
     { v: "1.137.0", d: "Dec 8", mob: [], items: ["📺 <b>Bet and pick games right on Twitch:</b> on twitch.tv/smallballsportsnetwork the kit adds a small ⚾ SBSN panel over the stream: the live score, every open Dinger line (one tap bets your amount), Request a game, the Blowout vote, Up next and the ⛰️ Hill link. Taps go into Twitch chat as you, so just be logged in to Twitch. Drag it by its top bar, – shrinks it. The first time, your browser asks to let the kit work on twitch.tv: that's for this panel only."] },
     { v: "1.136.0", d: "Dec 8", items: ["🌙 <b>Day and night follow SmallBall's own switch:</b> the 2005 look now goes by the Auto / Light / Dark buttons at the bottom of every SmallBall page. Dark = 🌙 2005 Night, Light = 2005 Classic, Auto = whatever your device is set to. And there's a 🌙 / ☀️ button in the header, right beside the ⏳ season countdown, to flip it in one tap (it flips SmallBall's switch too). Don't want the button? ⚙ → Club pages → 🌙 Day / night button."] },
@@ -9885,6 +9887,45 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
+  // 🏈 CFB Playoff sign-up pop-up (⚙ switch "cfbpop"; Slip, Dec 8: "a signup pop-up ... similar to lockout league").
+  // Reads the website's playoff/cfb.json (public, nothing is sent). While a playoff school still has an open spot, one
+  // card offers Claim your school (smallball.club/playoff/). Not now hides it 3 days, Claim 14 days, ✕ until the next
+  // page load. Never on /training, and it waits while the SBSN pop-up or the kit tour is up. localStorage "sbx-cfb-pop" = hidden until.
+  const CFB_PAGE = "https://smallball.club/playoff/#claim", CFB_POP = "sbx-cfb-pop", CFBP = { d: null, at: 0, busy: false, closed: false };
+  function cfbOpen(d) {
+    const out = { n: 0, first: 0 }; if (!d || !Array.isArray(d.games)) return out;
+    const size = d.size || 1, seen = new Set();
+    d.games.forEach((g) => {
+      if (!g || g.event !== "playoff" || g.status !== "signups") return;
+      [g.a, g.b].forEach((x) => { if (x && !x.ph && x.school && (x.clubs || []).length < size) seen.add(x.school); });
+      if (g.kick && (!out.first || g.kick < out.first)) out.first = g.kick;
+    });
+    out.n = seen.size; return out;
+  }
+  function mountCfbPop() {
+    if (Date.now() - CFBP.at > 600000 && !CFBP.busy) {
+      CFBP.busy = true;
+      liveGet("docs/playoff/cfb.json").then((d) => { if (d) CFBP.d = d; }).catch(() => {}).then(() => { CFBP.at = Date.now(); CFBP.busy = false; if (on("cfbpop")) mountCfbPop(); });
+    }
+    let el = document.getElementById("sbx-cfb-pop"), until = 0;
+    try { until = +localStorage.getItem(CFB_POP) || 0; } catch (_) {}
+    const o = cfbOpen(CFBP.d);
+    if (!o.n || CFBP.closed || Date.now() < until || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-tour") || !document.body) { if (el) el.remove(); return; }
+    if (el) return;
+    const hide = (days) => { try { localStorage.setItem(CFB_POP, String(Date.now() + days * 864e5)); } catch (_) {} };
+    el = document.createElement("div"); el.id = "sbx-cfb-pop"; el.setAttribute("role", "dialog");
+    el.style.cssText = "position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483400;box-sizing:border-box;width:min(360px,calc(100vw - 24px));padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,#1f2937,#111 60%);color:#fff;border:2px solid #e8b931;box-shadow:0 18px 50px rgba(0,0,0,.45);font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
+    el.innerHTML = '<button type="button" data-x title="Close for now" style="position:absolute;right:8px;top:6px;background:none;border:0;color:#fff;font:700 18px/1 system-ui;cursor:pointer;padding:4px 8px;opacity:.75">✕</button>' +
+      '<div style="color:#e8b931;font-weight:800;font-size:12px;letter-spacing:.12em">🏈 SBTC · CLAIMS ARE OPEN</div>' +
+      '<div style="font-weight:900;font-size:19px;margin:4px 0 6px;line-height:1.15">SmallBall College Football Playoff</div>' +
+      '<div style="opacity:.9;font-size:14px">One SmallBall club per school. <b>' + o.n + " of 12</b> schools still open" + (o.first ? ", first games " + esc(etWhen(o.first, { weekday: "short" })) : "") + ". First come, first served.</div>" +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><a data-go target="_blank" rel="noopener" href="' + esc(CFB_PAGE) + '" style="background:#e8b931;color:#111;border-radius:999px;padding:8px 16px;font-weight:800;text-decoration:none">Claim your school →</a>' +
+      '<button type="button" data-no style="background:none;border:0;color:#fff;cursor:pointer;font:inherit;font-size:14px;opacity:.8;padding:8px">Not now</button></div>';
+    el.querySelector("[data-x]").addEventListener("click", () => { CFBP.closed = true; el.remove(); });
+    el.querySelector("[data-no]").addEventListener("click", () => { hide(3); el.remove(); });
+    el.querySelector("[data-go]").addEventListener("click", () => { hide(14); setTimeout(() => el.remove(), 50); });
+    document.body.appendChild(el);
+  }
   // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
   function mountForumLink() {
     const nav = document.getElementById("nav");
@@ -13759,6 +13800,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       if (on("explorer")) safe(mountExplorer);
       safe(mountForumLink);
       if (on("sbsn")) safe(mountSbsn);
+      if (on("cfbpop")) safe(mountCfbPop);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);

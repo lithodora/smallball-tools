@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - Nothing yet.
 
+## December 8, 2026 (CFB Playoff sign-up pop-up) · Club Kit 1.139.0
+
+- 🏈 **CFB Playoff sign-up pop-up.** While schools are still open in the SmallBall College Football Playoff, SmallBall.Club pages and the Club Kit (computer, phone and iPad) show one small card with how many schools are left and a **Claim your school** button. "Not now" hides it for 3 days. In the kit you can switch it off in ⚙ → 📻 Extras.
+
 ## December 8, 2026 (CFB Playoff: first come, first served) · Tournament Central 3.41
 
 - 🏈 **Every playoff school is first come, first served.** Fan declarations and fan "first dibs" are gone, so nobody can be bumped off a school they claimed. A taken school says Taken; pick another or join the 🎲 waiting list. The playoff page no longer has the fan board or the warm-up preview.
