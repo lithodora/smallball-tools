@@ -64,5 +64,5 @@
   bar.appendChild(nav); bg.appendChild(bar); sh.appendChild(css); sh.appendChild(seam); sh.appendChild(bg);
   document.body.insertBefore(host, document.body.firstChild);
   var lp = document.createElement('script'); lp.src = root + 'assets/league-promo.js?v=1'; lp.defer = true; document.head.appendChild(lp);
-  var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=1'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up   // ⚾ league banner (only while announced)
+  var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=2'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up   // ⚾ league banner (only while announced)
 })();

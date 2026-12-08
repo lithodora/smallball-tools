@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.137.0
+// @version      1.138.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.137.0";   // filled in by the build
+  const KIT_VERSION = "1.138.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2817,6 +2817,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.138.0", d: "Dec 8", items: ["📺 <b>SBSN mini player:</b> when SBSN is live, the pop-up has a new 📺 Mini player button. It opens a small Twitch player you can drag anywhere on SmallBall. It starts muted, follows you from page to page while the show is on, remembers where you put it, and goes away with ✕ or when the show ends. Not on the trainer."], mob: ["📺 <b>SBSN mini player:</b> when SBSN is live, the pop-up has a new 📺 Mini player button. It opens a small Twitch player you can drag anywhere on SmallBall. It starts muted, follows you from page to page while the show is on, remembers where you put it, and goes away with ✕ or when the show ends. Not on the trainer."] },
     { v: "1.137.0", d: "Dec 8", mob: [], items: ["📺 <b>Bet and pick games right on Twitch:</b> on twitch.tv/smallballsportsnetwork the kit adds a small ⚾ SBSN panel over the stream: the live score, every open Dinger line (one tap bets your amount), Request a game, the Blowout vote, Up next and the ⛰️ Hill link. Taps go into Twitch chat as you, so just be logged in to Twitch. Drag it by its top bar, – shrinks it. The first time, your browser asks to let the kit work on twitch.tv: that's for this panel only."] },
     { v: "1.136.0", d: "Dec 8", items: ["🌙 <b>Day and night follow SmallBall's own switch:</b> the 2005 look now goes by the Auto / Light / Dark buttons at the bottom of every SmallBall page. Dark = 🌙 2005 Night, Light = 2005 Classic, Auto = whatever your device is set to. And there's a 🌙 / ☀️ button in the header, right beside the ⏳ season countdown, to flip it in one tap (it flips SmallBall's switch too). Don't want the button? ⚙ → Club pages → 🌙 Day / night button."] },
     { v: "1.135.1", d: "Dec 8", items: ["📼 Fixed: the game player page (watching a game) stayed in today's look with 📼 2005 Classic or 🌙 2005 Night on, wings and all. It wears the 2005 look now. The trainer keeps its own look."] },
@@ -9906,13 +9907,54 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       // One pop-up per show: a new show key, and none in the 12 hours after the last one (so the desk's button and the
       // show file can't both pop up for the same night, and a show that runs all day only pops up once a day).
       // Never on /training (the trainer and the game player, where On Air itself runs): the chip waits for the next page.
-      if (location.pathname.indexOf("/training") === 0) return;
-      const key = st.key || String(st.d.start || "live"); let seen = "", seenAt = 0; try { seen = localStorage.getItem(SBSN_SEEN) || ""; seenAt = +localStorage.getItem(SBSN_SEEN + "-at") || 0; } catch (_) {}
+      if (location.pathname.indexOf("/training") === 0) { sbsnMiniOff(); return; }
+      const key = st.key || String(st.d.start || "live");
+      if (sbsnMiniGet().k === key) sbsnMini(key); else sbsnMiniOff(); let seen = "", seenAt = 0; try { seen = localStorage.getItem(SBSN_SEEN) || ""; seenAt = +localStorage.getItem(SBSN_SEEN + "-at") || 0; } catch (_) {}
       // Back on every visit while the show is live, until you press Hide for this show (or Watch). ✕ only closes it on
       // this page. A hide also holds 12 hours, so an all-day show (its switch is renewed every few hours) doesn't nag.
       const hid = seen === key || Date.now() - seenAt < 12 * 3600e3;
       if (!hid && SBSN.closed !== key && !document.getElementById("sbx-sbsn-pop")) sbsnPop(tw, name, key);
-    } else { const pop = document.getElementById("sbx-sbsn-pop"); if (pop) pop.remove(); }
+    } else { const pop = document.getElementById("sbx-sbsn-pop"); if (pop) pop.remove(); sbsnMiniOff(); }
+  }
+  // 📺 Mini player (Slip, Dec 8: "a floating frame with the stream when it's live"): a small Twitch player you drag anywhere,
+  // opened from the pop-up's 📺 Mini player. It starts muted, follows you to every SmallBall page while that show is live
+  // (never /training), remembers where you put it, and goes away with ✕ or when the show ends. localStorage "sbx-sbsn-mini"
+  // {k: show key, x, y}. Twitch needs the player at least 400×300 and no 3D transforms, so it sits by left/top only.
+  // If SmallBall's page rules ever block Twitch frames, it turns into a "Watch on the Companion" link instead.
+  const SBSN_MINI = "sbx-sbsn-mini";
+  function sbsnMiniGet() { try { return JSON.parse(localStorage.getItem(SBSN_MINI) || "{}") || {}; } catch (_) { return {}; } }
+  function sbsnMiniSet(o) { try { if (o) localStorage.setItem(SBSN_MINI, JSON.stringify(o)); else localStorage.removeItem(SBSN_MINI); } catch (_) {} }
+  function sbsnMiniOff() { const m = document.getElementById("sbx-sbsn-mini"); if (m) m.remove(); }
+  function sbsnMini(key) {
+    if (document.getElementById("sbx-sbsn-mini") || !document.body) return;
+    const W = () => Math.min(400, window.innerWidth - 12), H = 300 + 30;
+    const box = document.createElement("div"); box.id = "sbx-sbsn-mini";
+    box.style.cssText = "position:fixed;z-index:2147483500;width:" + W() + "px;background:#1e1038;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 2px #a78bfa;font:13px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff;text-align:left;letter-spacing:normal;text-transform:none";
+    box.innerHTML = '<div data-bar style="display:flex;align-items:center;gap:8px;height:30px;padding:0 6px 0 10px;cursor:move;touch-action:none;user-select:none;background:linear-gradient(90deg,#7c3aed,#4c1d95)"><b style="background:#dc2626;border-radius:5px;padding:4px 6px;font:900 11px/1 system-ui,sans-serif;letter-spacing:.06em;animation:sbxSbsnGlow 1.6s ease-in-out infinite">● LIVE</b><span style="font-weight:800;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">SBSN</span>' +
+      '<a data-comp target="_blank" rel="noopener" href="' + esc(SBSN_COMP) + '" title="Open the SBSN Companion: watch, chat and bet" style="color:#ede9fe;text-decoration:none;padding:4px 6px;font-weight:700">Chat &amp; bet ↗</a><button type="button" data-x title="Close the mini player (the LIVE chip stays)" aria-label="Close" style="all:unset;cursor:pointer;color:#ddd6fe;font-size:17px;line-height:1;padding:4px 6px">✕</button></div>' +
+      '<div data-v style="position:relative;width:100%;height:300px;background:#000"></div>';
+    const f = document.createElement("iframe");
+    f.src = "https://player.twitch.tv/?channel=smallballsportsnetwork&parent=" + encodeURIComponent(location.hostname) + "&muted=true&autoplay=true";
+    f.title = "SBSN live on Twitch"; f.allowFullscreen = true; f.setAttribute("allow", "autoplay; fullscreen; picture-in-picture");
+    f.style.cssText = "border:0;width:100%;height:100%;display:block";
+    box.querySelector("[data-v]").appendChild(f);
+    const blocked = (e) => { if (!/twitch\.tv/.test(e.blockedURI || "")) return; document.removeEventListener("securitypolicyviolation", blocked); const v = box.querySelector("[data-v]"); if (!v) return; v.style.height = "auto"; v.innerHTML = '<a target="_blank" rel="noopener" href="' + esc(SBSN_COMP) + '" style="display:block;padding:18px;color:#facc15;font:800 15px/1.3 system-ui,sans-serif;text-decoration:none">SmallBall doesn\'t let the player in here. ▶ Watch on the Companion</a>'; };
+    document.addEventListener("securitypolicyviolation", blocked);
+    const place = (x, y) => {
+      const w = W(); box.style.width = w + "px";
+      x = Math.max(4, Math.min(window.innerWidth - w - 4, isFinite(x) ? x : window.innerWidth - w - 16));
+      y = Math.max(4, Math.min(window.innerHeight - 34, isFinite(y) ? y : window.innerHeight - H - 70));
+      box.style.left = x + "px"; box.style.top = y + "px"; return { x, y };
+    };
+    const m0 = sbsnMiniGet(); place(+m0.x, +m0.y);
+    const bar = box.querySelector("[data-bar]"); let drag = null;
+    bar.addEventListener("pointerdown", (e) => { if (e.target.closest("a,button")) return; drag = { dx: e.clientX - box.offsetLeft, dy: e.clientY - box.offsetTop }; f.style.pointerEvents = "none"; try { bar.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+    bar.addEventListener("pointermove", (e) => { if (drag) place(e.clientX - drag.dx, e.clientY - drag.dy); });
+    const drop = () => { if (!drag) return; drag = null; f.style.pointerEvents = ""; sbsnMiniSet({ k: key, x: box.offsetLeft, y: box.offsetTop }); };
+    bar.addEventListener("pointerup", drop); bar.addEventListener("pointercancel", drop);
+    window.addEventListener("resize", () => { if (box.isConnected) place(box.offsetLeft, box.offsetTop); });
+    box.querySelector("[data-x]").addEventListener("click", () => { sbsnMiniSet(null); box.remove(); });
+    sbsnCss(); document.body.appendChild(box);
   }
   // 📺 The live pop-up: a big Twitch-purple card at the top of the page with a pulsing LIVE badge, the show's title and
   // ▶ Watch on Twitch. It stays until you press Watch or Not now (only once a show). Only a link; nothing plays here.
@@ -9926,8 +9968,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-sbsn-pop .sp-live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite}#sbx-sbsn-pop .sp-net{font:900 20px/1.15 system-ui,sans-serif;color:#fff}" +
       "#sbx-sbsn-pop .sp-x{all:unset;margin-left:auto;cursor:pointer;color:#ddd6fe;font-size:20px;line-height:1;padding:2px 6px}#sbx-sbsn-pop .sp-t{margin-top:8px;font-weight:800;font-size:16px;color:#fde68a}#sbx-sbsn-pop .sp-s{margin-top:4px;color:#ede9fe;font-size:14px}" +
       "#sbx-sbsn-pop .sp-b{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}#sbx-sbsn-pop .sp-go{flex:1;min-width:170px;text-align:center;background:#facc15;color:#1b1300!important;text-decoration:none!important;font:900 16px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px}#sbx-sbsn-pop .sp-go:hover{filter:brightness(1.08)}" +
-      "#sbx-sbsn-pop .sp-no{all:unset;cursor:pointer;text-align:center;color:#ede9fe;font:700 14px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px;border:1px solid rgba(237,233,254,.45)}" +
-      "html.sbx-focus #sbx-sbsn-pop{display:none!important}" +
+      "#sbx-sbsn-pop .sp-mini{all:unset;cursor:pointer;text-align:center;color:#fff;font:800 14px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px;background:rgba(255,255,255,.14);border:1px solid rgba(237,233,254,.6)}#sbx-sbsn-pop .sp-b .sp-go{flex:1 1 100%}#sbx-sbsn-pop .sp-mini,#sbx-sbsn-pop .sp-no{flex:1}#sbx-sbsn-pop .sp-no{all:unset;cursor:pointer;text-align:center;color:#ede9fe;font:700 14px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px;border:1px solid rgba(237,233,254,.45)}" +
+      "html.sbx-focus #sbx-sbsn-pop,html.sbx-focus #sbx-sbsn-mini{display:none!important}" +
       "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live{background:#dc2626!important;color:#fff!important;border:1px solid #fca5a5!important;padding:6px 12px!important;gap:6px!important;animation:sbxSbsnGlow 1.6s ease-in-out infinite}" +
       "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live .tl{display:inline!important;font:900 14px/1 system-ui,sans-serif!important;color:#fff!important;letter-spacing:.04em}" +
       "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live .ti{font-size:11px!important;animation:sbxSbsnDot 1.2s infinite}";
@@ -9941,10 +9983,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.innerHTML = '<div class="sp-top"><span class="sp-live"><i></i>LIVE</span><span class="sp-net">📺 SBSN is live now</span><button type="button" class="sp-x" title="Close">✕</button></div>' +
       (name ? '<div class="sp-t">' + esc(name) + "</div>" : "") +
       '<div class="sp-s">The SmallBall Sports Network: live games, the booth on the call, the Hill and tournaments.</div>' +
-      '<div class="sp-b"><a class="sp-go" target="_blank" rel="noopener" href="' + esc(tw) + '">' + (sbsnToTw() ? "▶ Watch on Twitch" : "▶ Watch, chat and bet") + '</a><button type="button" class="sp-no">Hide for this show</button></div>';
+      '<div class="sp-b"><a class="sp-go" target="_blank" rel="noopener" href="' + esc(tw) + '">' + (sbsnToTw() ? "▶ Watch on Twitch" : "▶ Watch, chat and bet") + '</a><button type="button" class="sp-mini" title="Watch in a small player you can drag anywhere on SmallBall (starts muted)">📺 Mini player</button><button type="button" class="sp-no">Hide for this show</button></div>';
     const shut = () => el.remove();
     el.querySelector(".sp-go").addEventListener("click", () => { sbsnHide(key); setTimeout(shut, 50); });
     el.querySelector(".sp-no").addEventListener("click", () => { sbsnHide(key); shut(); });
+    el.querySelector(".sp-mini").addEventListener("click", () => { sbsnHide(key); shut(); sbsnMiniSet({ k: key }); sbsnMini(key); });
     el.querySelector(".sp-x").title = "Close for now (it comes back on your next visit while SBSN is live)";
     el.querySelector(".sp-x").addEventListener("click", () => { SBSN.closed = key; shut(); });
     document.body.appendChild(el);
