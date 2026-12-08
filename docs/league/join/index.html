@@ -115,7 +115,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     var c = LG && (LG.cities || []).filter(function (x) { return x.city === city; })[0], cap = (LG && LG.cap) || 8, reps = (c && c.reps) || [];
     var name = teamName(city);
     el.innerHTML = '<div class="squad"><h3>' + (reps.length ? '🤝 The ' + esc(name) + ' squad · ' + reps.length + '/' + cap : '⚾ Start the ' + esc(name) + ' squad') + '</h3>' +
-      (reps.length ? reps.map(function (r) { return '<div class="m">' + (r.cap ? '🧢' : '⚾') + ' <span>' + esc(r.club) + (r.stars != null ? ' <span class="st">' + esc(r.stars) + '★</span>' : '') + ' <small class="muted">· ' + esc(r.name) + '</small></span></div>'; }).join('')
+      (reps.length ? reps.map(function (r) { return '<div class="m">' + (r.cap ? '🧢' : '⚾') + ' <span>' + esc(r.name) + ' <small class="muted">· ' + esc(r.id) + '</small>' + (r.stars != null ? ' <span class="st">' + esc(r.stars) + '★</span>' : '') + '</span></div>'; }).join('')
         : '<p class="muted" style="margin:0">Nobody has joined yet. Be the first and you\'re the captain 🧢. Then recruit your fellow fans.</p>') +
       (reps.length >= cap ? '<div class="you" style="color:#ff8a8a;border-color:#ff8a8a">This squad is full. Pick another team you root for.</div>' : '<div class="you">➕ You, joining up</div>') + '</div>';
   }
@@ -147,7 +147,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     $('me-team').textContent = all.length > 1 ? '⚾ You rep ' + all.length + ' teams' : '⚾ ' + r.team + (r.cap ? ' · 🧢 captain' : '');
     $('me-line').innerHTML = 'Signed in as ' + esc(ME.e) + '. Rep up to ' + max + ' teams, a different club on each.';
     $('me-list').innerHTML = all.map(function (x) {
-      return '<div class="rep"><span><b>' + esc(x.team) + '</b>' + (x.cap ? ' 🧢' : '') + '<br><small class="muted">' + esc(x.club) + (x.stars !== '' ? ' · ' + esc(x.stars) + '★' : '') + '</small></span><button class="sec" data-leave="' + esc(x.city) + '">👋 Step down</button></div>';
+      return '<div class="rep"><span><b>' + esc(x.team) + '</b>' + (x.cap ? ' 🧢' : '') + '<br><small class="muted">Club ' + esc(x.id) + (x.stars !== '' ? ' · ' + esc(x.stars) + '★' : '') + '</small></span><button class="sec" data-leave="' + esc(x.city) + '">👋 Step down</button></div>';
     }).join('') + '<div class="err" id="e-leave"></div>';
     $('me-add').hidden = all.length >= max;
     if (WANT && !all.some(function (x) { return x.city === WANT; })) { $('team2').value = WANT; WANT = ''; squad('team2', 'sq2'); }
