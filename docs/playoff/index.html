@@ -332,14 +332,15 @@ draw();
  function games(){return ((D&&D.games)||[]).filter(function(g){return g.event==='playoff'})}
  function nextGame(s){return games().filter(function(g){return g.status!=='final'&&(g.a.school===s||g.b.school===s)}).sort(function(a,b){return (a.kick||9e15)-(b.kick||9e15)})[0]}
  function squad(s){var g=nextGame(s);if(!g)return null;return g.a.school===s?g.a:g.b}
- function isOpen(s){return ((D&&D.open)||[]).indexOf(s)>=0}
+ function ready(){return !!(D&&(D.games||[]).some(function(g){return g.event==='playoff'}))}
+ function isOpen(s){return ready()&&((D&&D.open)||[]).indexOf(s)>=0}
  function mem(c){return '<span class="mem">'+''+'<b>'+e(c.o)+'</b> · '+e(c.id)+(c.st!==''?' · '+e(c.st)+'★':'')+'</span>'}
  function paintSchools(){
   var h=ORDER.map(function(s){var c=S[s],sq=squad(s),g=nextGame(s),n=sq?sq.clubs.length:0,open=isOpen(s);
-   var body=sq?sq.clubs.map(mem).join('')+Array(Math.max(0,SIZE-n)+1).join('<span class="open">open spot</span>'):'<span class="open">'+(D?'Out of the SBTC playoff':'')+'</span>';
+   var body=sq?sq.clubs.map(mem).join('')+Array(Math.max(0,SIZE-n)+1).join('<span class="open">open spot</span>'):'<span class="open">'+(D?(ready()?'Out of the SBTC playoff':'Claims open soon'):'')+'</span>';
    var when=g?(g.status==='open'?'🔴 Live · play by '+tm(g.air):g.label.replace(/ · .*/,'')+' · window opens '+(g.open?tm(g.open):'TBA')):'';
    return '<div class="sc1'+(D&&!g?' out':'')+'"><div class="hd" style="background:'+c[0]+';color:'+c[1]+'"><span class="sd">'+c[3]+'</span>'+badge(s)+'<b>'+e(s)+'</b></div><div class="bd">'+body+'</div>'+
-    '<div class="ft"><span>'+(n>=SIZE?'✅ taken':'open')+(when?' · '+e(when):'')+'</span><button class="go" data-s="'+e(s)+'"'+(open&&n<SIZE?'':' disabled')+'>'+(open?(n<SIZE?'Claim':'Taken'):g&&g.status==='open'?'Locked':'Closed')+'</button></div></div>'}).join('');
+    '<div class="ft"><span>'+(n>=SIZE?'✅ taken':'open')+(when?' · '+e(when):'')+'</span><button class="go" data-s="'+e(s)+'"'+(open&&n<SIZE?'':' disabled')+'>'+(open?(n<SIZE?'Claim':'Taken'):!ready()?'Soon':g&&g.status==='open'?'Locked':'Closed')+'</button></div></div>'}).join('');
   var w=((D&&D.wait&&D.wait.playoff)||[]);
   h+='<div class="sc1"><div class="hd" style="background:#262628;color:#fff"><span class="bdg" style="background:#000;color:var(--gold2)">🎲</span><b>Waiting list</b></div><div class="bd">'+(w.length?w.map(mem).join(''):'<span class="open">Nobody yet. Any school is fine? Join here.</span>')+'</div><div class="ft"><span>'+w.length+' club'+(w.length===1?'':'s')+' · fills open spots when a window opens</span><button class="go" data-s="'+WAIT+'">Join</button></div></div>';
   $('schools').innerHTML=h;
