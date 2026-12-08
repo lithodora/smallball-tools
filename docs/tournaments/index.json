@@ -1,5 +1,5 @@
 {
- "updated": 1796691484114,
+ "updated": 1796708203965,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament-2",
@@ -84,10 +84,18 @@
    "signupClose": 1796336400000,
    "start": 1796336700000,
    "clubs": 12,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1796708197298,
+   "champ": {
+    "n": "DrugLxrds -TkO-",
+    "o": "Jwizz",
+    "id": 82688
+   },
+   "runner": {
+    "n": "Kingdom Keys -iCy-",
+    "o": "Crez",
+    "id": 1064
+   }
   },
   {
    "slug": "sbtc-weekly-slow-pitch-tournament",
