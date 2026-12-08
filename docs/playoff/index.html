@@ -186,7 +186,6 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
  <p class="lead">One club per school. Four games, four quarters. Played on the <b>same days as the real College Football Playoff</b>, from the first round in December to the title game in January.</p>
  <div class="btns">
   <a class="btn gold" href="#claim">🏈 Claim a school</a>
-  <a class="btn red" href="#feedback">🗳️ Give feedback</a>
   <a class="btn" href="#bracket">🗂️ The bracket</a>
   <a class="btn" href="#game">🏈 How a game works</a>
   <a class="btn" href="#calendar">📅 The calendar</a>
@@ -280,40 +279,11 @@ footer{margin-top:44px;text-align:center;color:#888;font-size:13px}
 <div class="card" style="margin-bottom:12px"><p><b>The real 2026–27 field:</b> 12 schools, seeds 1–4 get a bye, and 5–12 play the first round. <b>SBTC results decide who moves on.</b> If SBTC Iowa wins but the real Iowa loses, SBTC Iowa keeps going. It's the alternate-universe bracket, played on the real game days.</p><p class="note">A school with no clubs forfeits its quarters. A dead-even game sends the higher seed on.</p></div>
 <div class="br" id="bk"><p class="note">Loading the bracket…</p></div>
 
-<h2 id="feedback"><span class="n">5</span> Help us decide</h2>
-<div class="card" style="margin-bottom:12px"><p>These are still open. Tap your picks, press <b>Copy my picks</b>, then paste them in <span class="chan">#🏈・cfb-playoff</span> on the SBTC Discord.</p></div>
-<div class="qa" id="qa"></div>
-<div class="card" style="margin-top:12px">
- <div class="btns" style="margin-top:0"><button class="btn red" onclick="copyPicks()">📋 Copy my picks</button><a class="btn dlink" href="https://discord.com/channels/1575052455345922048/1576637522719543317" target="_blank" rel="noopener" style="background:#5865F2;color:#fff">💬 Open #🏈・cfb-playoff</a></div>
- <div id="mine"><p class="note">Copied! If it didn't copy, select this and copy it yourself:</p><textarea id="picks" readonly></textarea></div>
-</div>
-
 <footer>A SmallBall Tournament Central preview · not affiliated with the College Football Playoff · made by Slip for the SmallBall community</footer>
 </div>
 <script>
-// Paste the channel link here (Discord: right-click the channel → Copy Link) and every 💬 button opens it.
 var CHANNEL_URL='https://discord.com/channels/1575052455345922048/1576637522719543317';
 if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=CHANNEL_URL});
-var Q=[
- {k:'open',t:'🎒 Walk-ons get placed by…',o:['First come, first served','Filling the shortest squads first','Random draw','Balancing squad stars']},
- {k:'cap',t:'🛑 Mercy rule: cap each quarter at a 10-run margin?',o:['Yes, cap it','No cap, every run counts','Cap it, but at a different number']},
- {k:'ot',t:'⏱️ Tied after 4 quarters?',o:['Overtime: the #1 clubs play again','More runs in Q4 wins','Both: overtime, then Q4 if still tied']},
- {k:'real',t:'📺 Bonus when your real school wins too?',o:['+2 run head start next game','No bonus, keep it pure SmallBall']},
- {k:'size',t:'⚾ Max clubs per owner in a squad?',o:['3 (as planned)','2 (more owners per squad)']},
- {k:'in',t:'🙋 Would you play?',o:['I\'m in','Maybe','Not for me']}
-];
-var P={};
-function draw(){document.getElementById('qa').innerHTML=Q.map(function(q){return '<div class="card"><h3>'+q.t+'</h3><div class="opts">'+q.o.map(function(o,i){return '<button class="opt'+(P[q.k]===i?' on':'')+'" onclick="pick(\''+q.k+'\','+i+')">'+o+'</button>'}).join('')+'</div></div>'}).join('')}
-function pick(k,i){P[k]=P[k]===i?undefined:i;draw()}
-function copyPicks(){
- var lines=['🏈 **SmallBall College Football Playoff feedback**'];
- Q.forEach(function(q){if(P[q.k]!==undefined)lines.push('• '+q.t.replace(/^\S+\s/,'')+' → **'+q.o[P[q.k]]+'**')});
- if(lines.length===1)lines.push('(no picks yet)');
- var txt=lines.join('\n'),box=document.getElementById('mine'),ta=document.getElementById('picks');
- ta.value=txt;box.style.display='block';
- try{navigator.clipboard.writeText(txt)}catch(e){ta.select()}
-}
-draw();
 </script>
 <script>
 // 🏈 Live field, bracket and claims. Data: cfb.json (published by Tournament Central). Claims go through the bot's
