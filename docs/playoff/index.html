@@ -329,7 +329,10 @@ if(CHANNEL_URL)document.querySelectorAll('a.dlink').forEach(function(a){a.href=C
   return '<div class="m'+(g.id==='F'?' final':'')+'"><div class="cc">'+e(g.label.replace(/^First round · .*/,'First round'))+'</div>'+side(g,g.a,'a')+side(g,g.b,'b')+qs+'<div class="when">'+e(st)+'</div></div>'}
  function paintBracket(){var G=games();if(!G.length)return;var col=function(t,p){var L=G.filter(function(g){return g.id.indexOf(p)===0});return '<div class="col"><h4>'+t+'</h4><div class="list">'+L.map(card).join('')+'</div></div>'};
   $('bk').innerHTML=col('First round · Dec 18–19','R1')+col('Quarterfinals','QF')+col('Semifinals','SF')+col('Title game · Jan 25','F')}
- function load(){fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/playoff/cfb.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return fetch('cfb.json',{cache:'no-store'}).then(function(r){return r.json()})}).then(function(d){D=d;SIZE=d.size||1;paintSchools();paintBracket()}).catch(function(){paintSchools()})}
+ function load(){
+  // Two copies of the data (GitHub raw and this site); either can lag a few minutes after a publish, so use the newer one.
+  function get(u){return fetch(u,{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).catch(function(){return null})}
+  Promise.all([get('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/playoff/cfb.json?t='+Date.now()),get('cfb.json?t='+Date.now())]).then(function(x){var d=(x[0]&&x[1])?(x[1].updated>x[0].updated?x[1]:x[0]):(x[0]||x[1]);if(!d)throw 0;if(D&&D.updated>d.updated)d=D;return d}).then(function(d){D=d;SIZE=d.size||1;paintSchools();paintBracket()}).catch(function(){paintSchools()})}
  function api(body,btn,err){if(err)err.textContent='';if(btn)btn.disabled=true;
   return fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()}).then(function(o){if(btn)btn.disabled=false;if(!o||!o.ok){if(err)err.textContent=(o&&o.error)||'That didn\'t work. Try again.';return null}return o}).catch(function(){if(btn)btn.disabled=false;if(err)err.textContent='Couldn\'t reach the playoff. Try again in a minute.';return null})}
  var pendEmail='';
