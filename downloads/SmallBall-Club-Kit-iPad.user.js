@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.133.0
+// @version      1.134.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.133.0";   // filled in by the build
+  const KIT_VERSION = "1.134.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2811,6 +2811,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.134.0", d: "Dec 8", items: ["👤 <b>Tournament opponents show the owner and club ID:</b> your tournament cards, the 🏆 tournament tab and the match chips now name the club you face by its owner (with its club ID) instead of its SmallBall club name. A real first and last name shows the first name only."] },
     { v: "1.133.0", d: "Dec 7", items: ["📺 <b>SBSN links open the SBSN Companion:</b> the LIVE pop-up, the red LIVE chip and the SBSN LIVE menu link now open smallball.club/sbsnlive/, where you can watch, chat and bet Dingers in one page. Prefer plain Twitch? ⚙ → 🔘 Chips → 📺 Watch SBSN on → Twitch."], mob: ["📺 <b>SBSN links open the SBSN Companion:</b> the LIVE pop-up, the red LIVE chip and the SBSN LIVE menu link now open smallball.club/sbsnlive/, where you can watch, chat and bet Dingers in one page. Prefer plain Twitch? ⚙ → 🔘 Chips → 📺 Watch SBSN on → Twitch."] },
     { v: "1.132.1", d: "Dec 7", items: [], mob: ["🔘 <b>Chips fit your phone:</b> when there are more chips than fit across (say, at the top with LIVE, Chat, Hill, Farm and Tournaments), the row scrolls sideways: swipe it. A fade shows there's more."] },
     { v: "1.132.0", d: "Dec 7", items: ["🔘 <b>Pick your chips:</b> ⚙ → 🔘 Chips chooses which round buttons show (💬 Chat, 🥊 Hill, 🌱 Farm, 🏆 Tournaments) and where the row sits (bottom right, top right or top left).", "📺 <b>SBSN LIVE stays put:</b> the big LIVE pop-up comes back on each visit while the show is live, until you press <b>Hide for this show</b> or ▶ Watch (✕ only closes it for now). The red LIVE chip can only be hidden for the show that's on; it's back next time SBSN goes live."], mob: ["🔴 <b>LIVE chip fixed:</b> it said “LI” on phones; now it's a full red 🔴 LIVE.", "🔘 <b>Pick your chips:</b> ⚙ → 🔘 Chips chooses which round buttons show (💬 Chat, 🥊 Hill, 🌱 Farm, 🏆 Tournaments) and where the row sits (bottom right or left, top right or left).", "📺 <b>SBSN LIVE stays put:</b> the LIVE pop-up comes back on each visit while the show is live, until you tap <b>Hide for this show</b> or ▶ Watch."] },
@@ -6342,7 +6343,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const w = mine.filter((m) => m.w && String(m.w) === String(entry)).length, l = mine.filter((m) => m.w && String(m.w) !== String(entry)).length;
       const out1 = l >= (D.fmt === "double" ? 2 : 1) && D.fmt !== "scramble" && D.fmt !== "stroke", open = mine.find((m) => m.open && !m.w);
       const opp = open ? (me(open.a) ? open.z : open.a) : null;
-      out.push(`<span class="ch ${out1 ? "" : "t"}">🏆 ${nm}: ${out1 ? "out" : open ? "🔴 match open" + (opp ? " vs " + esc(String(opp.n || "").replace(/\s*-XsT-\s*$/, "")) : "") : "alive"}${w + l ? ` · ${w}–${l}` : ""}</span>`);
+      out.push(`<span class="ch ${out1 ? "" : "t"}">🏆 ${nm}: ${out1 ? "out" : open ? "🔴 match open" + (opp ? " vs " + esc(tOwn(opp)) : "") : "alive"}${w + l ? ` · ${w}–${l}` : ""}</span>`);
     }
     return out;
   }
@@ -11737,6 +11738,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   const liveWhen = (ms) => (ms ? etWhen(ms, { weekday: "short" }) : "");
   const liveStart = (me, opp) => "https://play.smallball.com/?sbx_as=" + me + "#/team/" + opp;
+  // 👤 Tournament opponents as owner name (club ID beside it) instead of the SmallBall club name (Slip, Dec 8).
+  // A real first + last name shows the first name only; handles show as typed. No owner known = the club's name.
+  function tOwn(c) {
+    if (!c) return "";
+    const t = String(c.o || "").replace(/\s+/g, " ").trim(), w = t.split(" ");
+    if (t) return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{L}[\p{L}'’.-]*$/u.test(x)) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t;
+    return String(c.n || "").replace(/^Team /, "");
+  }
   function liveItems(D, t, mine) {
     const out = [], url = t.url || "", scr = D.fmt === "scramble", has = (id) => mine.has(String(id));
     const icon = scr ? "⛳" : "🏆";
@@ -11763,7 +11772,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const side = scr ? ((m.a.clubs || []).some((c) => has(c.id)) ? "A" : (m.z.clubs || []).some((c) => has(c.id)) ? "B" : "") : has(m.a.id) ? "A" : has(m.z.id) ? "B" : "";
         if (!side) continue;
         const me = side === "A" ? m.a : m.z, opp = side === "A" ? m.z : m.a, soon = D.start && D.start > Date.now();
-        out.push({ k: t.slug + ":" + m.id, scr, title: icon + " " + D.name + " · " + m.l, sub: "<b>" + esc(String(me.n).replace(/^Team /, "")) + "</b> vs " + esc(String(opp.n).replace(/^Team /, "")) + (!scr && opp.id ? " <code>" + esc(opp.id) + "</code>" : ""),
+        out.push({ k: t.slug + ":" + m.id, scr, title: icon + " " + D.name + " · " + m.l, sub: "<b>" + esc(String(me.n).replace(/^Team /, "")) + "</b> vs " + esc(tOwn(opp)) + (!scr && opp.id ? " <code>" + esc(opp.id) + "</code>" : ""),
           lines: [{ t: "⏳ Your match is set. It opens " + (soon ? "at <b>" + esc(liveWhen(D.start)) + "</b>" : "with the next wave" + (D.wave ? " (every " + D.wave + " minutes)" : "")) + ". Be ready!" }], url: url + (scr ? "#m=" + m.id : "") });
         continue;
       }
@@ -11777,7 +11786,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           if (!has(me.id)) return;
           const g = (m.games || [])[i] || {}, iTee = p.tee === side;
           const st = g.aired ? "✓ played" : g.g ? "📡 found, airing" : iTee ? "you tee off" : "they tee off";
-          lines.push({ t: p.nine + ": <b>" + esc(me.n) + "</b> vs " + esc(opp.n) + " <code>" + esc(opp.id) + "</code> · " + st, go: !g.g && iTee ? liveStart(me.id, opp.id) : "" });
+          lines.push({ t: p.nine + ": <b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code> · " + st, go: !g.g && iTee ? liveStart(me.id, opp.id) : "" });
         });
         out.push({ k: t.slug + ":" + m.id, scr, title: "⛳ " + D.name + " · " + m.l, sub: "Team " + esc((side === "A" ? A : B).n.replace(/^Team /, "")) + " vs " + esc((side === "A" ? B : A).n) + dl, lines, url: url + "#m=" + m.id });
       } else {
@@ -11785,15 +11794,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const opp = me === m.a ? m.z : m.a, starts = (me.s || 99) > (opp.s || 99);
         if (D.pace === "slowpitch") {   // 🐢 Slow Pitch: BOTH clubs start a game; total runs over the two games wins
           const myK = me === m.a ? "A" : "B", opK = myK === "A" ? "B" : "A", sp = m.sp || {}, gst = (k) => { const g = sp[k]; if (!g) return ""; if (!g.aired) return "📡 found, airing"; const my = me === m.a ? g.ra : g.rb, op = me === m.a ? g.rb : g.ra; return "✓ played · " + (my > op ? "you won " : my < op ? "you lost " : "tied ") + Math.max(my, op) + "–" + Math.min(my, op); };
-          out.push({ k: t.slug + ":" + m.id, scr, title: "🐢 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(opp.n) + " <code>" + esc(opp.id) + "</code>" + dl + " · ⚾ <b>2 games</b>: each club starts one, total runs wins",
-            lines: [{ t: "⚾ <b>Your game</b>: you start it vs " + esc(opp.n) + (gst(myK) ? " · " + gst(myK) : " · not started yet"), go: sp[myK] ? "" : liveStart(me.id, opp.id), btn: "▶ Start your game" },
-              { t: "⚾ <b>Their game</b>: " + esc(opp.n) + " starts it vs you" + (gst(opK) ? " · " + gst(opK) : " · be ready to play") }], url });
+          out.push({ k: t.slug + ":" + m.id, scr, title: "🐢 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code>" + dl + " · ⚾ <b>2 games</b>: each club starts one, total runs wins",
+            lines: [{ t: "⚾ <b>Your game</b>: you start it vs " + esc(tOwn(opp)) + (gst(myK) ? " · " + gst(myK) : " · not started yet"), go: sp[myK] ? "" : liveStart(me.id, opp.id), btn: "▶ Start your game" },
+              { t: "⚾ <b>Their game</b>: " + esc(tOwn(opp)) + " starts it vs you" + (gst(opK) ? " · " + gst(opK) : " · be ready to play") }], url });
           continue;
         }
         const line = m.live || m.g ? { t: "📡 Game found. The result posts once it has aired." }
           : starts ? { t: "🥊 You <b>start the game</b> (BigLeague, not Exhibition)", go: liveStart(me.id, opp.id) }
-          : { t: "🛡️ " + esc(opp.n) + " starts the game. Be ready to play." };
-        out.push({ k: t.slug + ":" + m.id, scr, title: "🏆 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(opp.n) + " <code>" + esc(opp.id) + "</code>" + dl, lines: [line], url });
+          : { t: "🛡️ " + esc(tOwn(opp)) + " starts the game. Be ready to play." };
+        out.push({ k: t.slug + ":" + m.id, scr, title: "🏆 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code>" + dl, lines: [line], url });
       }
     }
     return out;
@@ -12312,7 +12321,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   const tpIso = (ms) => (ms ? new Date(Number(ms)).toISOString() : "");
   const tpArr = (v) => (Array.isArray(v) ? v : []);
   const tpHas = (mine, x) => !!x && (mine.has(String(x.id)) || tpArr(x.clubs).some((c) => mine.has(String(c && c.id != null ? c.id : c))));
-  const tpName = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id)).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(x.n, x.id) + (x.o ? " <small>" + esc(x.o) + "</small>" : "") : esc(x.n || "");
+  const tpName = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id)).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(tOwn(x), x.id) + " <small>ID " + esc(x.id) + "</small>" : esc(x.n || "");
   function tpMatch(m, mine, scr) {
     const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w;
     const side = (x, bye, k) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";   // scores are stored winner first
@@ -12457,7 +12466,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const c = tpArr(x.clubs).length ? x.clubs[0] : x, src = c.id > 0 && c.id < 1e9 ? logoSrc(String(c.id)) : "";
     return src ? '<span class="tl-lg' + (small ? " s" : "") + '" style="background-image:url(' + esc(src) + ')"></span>' : "";
   }
-  const tlNm = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id) + (c.st ? stChip(c.st) : "")).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(x.n, x.id) + (x.st ? stChip(x.st) : "") + (x.o ? "<small>" + esc(x.o) + "</small>" : "") : esc(x.n || "");
+  const tlNm = (x) => !x ? '<small>TBD</small>' : x.open ? "<small>Open spot</small>" : tpArr(x.clubs).length ? x.clubs.map((c) => clubA(c.n, c.id) + (c.st ? stChip(c.st) : "")).join(" &amp; ") : x.id > 0 && x.id < 1e9 ? clubA(tOwn(x), x.id) + (x.st ? stChip(x.st) : "") + "<small>ID " + esc(x.id) + "</small>" : esc(x.n || "");
   const tlShort = (l) => String(l || "").replace(/^Winners round of (\d+)/, "W$1").replace(/^Losers round (\d+)/, "L$1").replace(/^Winners semifinal/, "W semi").replace(/^Winners final/, "W final").replace(/^Losers final/, "L final").replace(/^Grand final, reset/, "Reset").replace(/ · Match /, " · M");
   // "just in": a result you hadn't seen on this page before (glows for 10 minutes)
   function tlJust(slug, m) {
@@ -12511,7 +12520,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const key = m.id + ":" + take, nx = (D.matches || []).find((x) => x.fa === key || x.fz === key); if (!nx || nx.v) return "";
     const otherKey = nx.fa === key ? nx.fz : nx.fa, other = nx.fa === key ? nx.z : nx.a;
     let opp = "";
-    if (other && !other.open) opp = "<b>" + esc(String(other.n || "").replace(/^Team /, "")) + "</b>";
+    if (other && !other.open) opp = "<b>" + esc(tOwn(other)) + "</b>";
     else if (otherKey) { const [sid, tk] = otherKey.split(":"), src = (D.matches || []).find((x) => x.id === sid);
       if (src && src.a && src.z) opp = "<b>" + esc(String(src.a.n || "").replace(/^Team /, "")) + "</b> or <b>" + esc(String(src.z.n || "").replace(/^Team /, "")) + "</b>" + (tk === "L" ? " (the loser)" : "") + (src.live || src.g ? " (airing now)" : "");
       else if (src) opp = (tk === "L" ? "the loser of " : "the winner of ") + esc(tlShort(src.l)); }
@@ -12524,7 +12533,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       const mid = (/:([A-Z0-9]+)$/.exec(x.k || "") || [])[1], m = mid && byId[mid];
       let h = '<div class="tl-me"><div class="hd"><span>' + esc(String(x.title || "").replace(/^\S+\s+/, "").replace(D.name + " · ", "")) + "</span>" + (m && m.open && !m.live && !m.g ? cdn(tpIso(m.dl)) : m && (m.live || m.g) ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : "") + "</div>";
       if (m && m.a && m.z) { const meA = tpHas(mine, m.a), me = meA ? m.a : m.z, op = meA ? m.z : m.a;
-        h += '<div class="tl-vs">' + tlLogo(me) + '<div class="w"><b>' + esc(String(me.n || "").replace(/^Team /, "")) + "</b><span>you" + (me.s ? " · seed " + me.s : "") + '</span></div><span class="x">VS</span><div class="w" style="text-align:right"><b>' + esc(String(op.n || "").replace(/^Team /, "")) + "</b><span>" + esc(op.o || "") + (op.s ? " · seed " + op.s : "") + "</span></div>" + tlLogo(op) + "</div>"; }
+        h += '<div class="tl-vs">' + tlLogo(me) + '<div class="w"><b>' + esc(String(me.n || "").replace(/^Team /, "")) + "</b><span>you" + (me.s ? " · seed " + me.s : "") + '</span></div><span class="x">VS</span><div class="w" style="text-align:right"><b>' + esc(tOwn(op)) + "</b><span>" + (op.id > 0 && op.id < 1e9 ? "ID " + esc(op.id) : "") + (op.s ? " · seed " + op.s : "") + "</span></div>" + tlLogo(op) + "</div>"; }
       else if (x.sub) h += '<div class="tp-st" style="margin:4px 0">' + x.sub + "</div>";
       h += (x.lines || []).map((l) => '<div class="tl-ln"><span>' + l.t + "</span>" + (l.go ? '<a class="hp-btn" href="' + esc(l.go) + '" title="Opens the game in SmallBall">' + (l.btn || "▶ Start game") + "</a>" : "") + "</div>").join("");
       if (m && D.fmt !== "scramble") { const wn = tlNext(D, m, "W"), ls = tlNext(D, m, "L");

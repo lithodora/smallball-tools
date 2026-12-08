@@ -1,5 +1,5 @@
 /**
- * SmallBall Tournament (v3.20: 🕐 times players read are in Eastern: messages say ET, bracket and Scramble pages show ET with the reader's own time (or their picked zone) beside it; v3.19: ⛳ open Scramble matches that aren't played yet get their tee times put right (front 9 top team, back 9 bottom team), for the two Scramble #2 quarterfinals that opened under 3.17; v3.18: ⛳ Scramble tee-off is by nine again (Slip: "Front 9 back 9"): the top team starts both front-nine games, the bottom team both back-nine games, in every match; a 🚩 line in each match post and a banner on the matchup card say who. (3.17's bracket-round rule was a misread, live for minutes, no match opened under it); v3.16: ⛳ Scramble tee-off wording matches how it works: every club tees off once, the top team on the front nine, the bottom team on the back; v3.15: ⛳ Scrambles from Dec 6 on are pure single elimination (Slip): no consolation bracket whatever CONSOLATION says; stroke play stays everyone's first match; v3.14: the new scoring isn't called "Scale D" anywhere players see it (Slip): it's just the scoring; v3.13: 💧 water ball removed (Slip): Scale D is plain, 0 runs is a bogey and nothing is worse; v3.12: ⛳ Scale D starts tonight with Scramble #2 (Slip), and the page's How it's scored, handicap and fine-print text match it; v3.11: ⛳ Scramble Scale D: each hole scored to par from its runs (0 bogey, 1-2 par, 3-5 birdie, 6-9 eagle, 10+ albatross; lower wins the hole), 💧 water ball: blanked while the other team scores 3+ on that hole = double bogey; same rules in every matchup (no star-gap bogey rule, no match-play strokes), no 3-run cap in stroke play; nine reveals and auto-clinch now use the exact hole rules of the final score; v3.10: 🎰 Odds box says you can bet on yourself with extra juice; v3.09: favicons on bracket pages (🏆, 🐢 for Slow Pitch); v3.08: 🏷️ club names follow SmallBall: a renamed club shows its new name on the bracket and in posts (every check during sign-ups, hourly while the bracket runs); v3.07: ⭐ every bracket page and post shows stars as SmallBall's whole-star level (older decimal entries like 7.2 show as 8★); v3.06: ⭐ stars pulled from SmallBall are whole-star levels the way SmallBall shows them (its star10 rating, else stars/10 rounded up), for sign-ups, pages, posts and star routing; v3.05: 🎰 match posts carry the sportsbook odds (opened: match + each game; after game 1: the new match odds; result: the closing odds and which bets cashed), Config BET_LINES; 🎰 odds boxes stack on phones and in bracket columns; v3.04: bracket pages say ⭐ My games instead of Mine; v3.03: 🎰 Odds mode on bracket pages: a toggle beside Mine · Live · Full shows the Hill sportsbook's match and game odds on each card with tap-to-bet links (off to start, remembered per browser); v3.02: bracket data keeps each aired Slow Pitch game's score (lg) after the match, for the Hill's game-by-game bets; v3.01: 🔁 weekly Slow Pitch restarts 48 hours after the champion (was 24); the open Minor League #2 gets the extra day; v3.00: 🆕 brand-new clubs with no games yet can sign up (checked on their SmallBall profile; their stars route them, so new clubs land in the Minor League); v2.99: one-time: Cen-Cal Gophers signed up for the next Minor League; v2.98: 🚚 clubs outside a tournament's star range move by themselves to one they fit (same pace, still open); a club's tier is its whole SmallBall stars (6.8★ = 6★); the main Slow Pitch is 7★ and up; a finished weekly tournament wakes for its restart in 11 minutes, not 6 hours; v2.97: ⭐ star levels come from SmallBall, not the form: sign-ups take SmallBall's stars, every entry's stars follow SmallBall while sign-ups are open (fresh at the close, then locked for the bracket), so pages, posts and seeding all show the real stars; v2.96: 🔁 weekly restart with carry-over (REPEAT_HOURS, REPEAT_CARRY): 10 minutes after the champion, the next one opens for REPEAT_HOURS with everyone already signed up (they can /withdraw, new clubs /signup), then draws by itself; on for both weekly Slow Pitch tournaments (24 h); v2.95: a new version wakes every tournament right away (so Slow Pitch matches that are ready open now); v2.94: 🐢 Slow Pitch matches open the moment both clubs are known, each with its own 24 hours (no more waiting for the daily turnover); v2.93: Slow Pitch looks for games every 5 minutes (was 15); v2.92: 🐢 Slow Pitch posts shout the 24 hours (bracket-set post, round-open post) and a ⏰ 4-hours-left reminder tags clubs that haven't played; v2.91: bracket pages get the Club Kit tournament-page look: sticky Now bar, ⭐ Mine / 🔴 Live / 🗂️ Full views, your path (Win → / Lose →), round pills, folded finished rounds, AIRING pulse, ✨ JUST IN glow, ▶ Start pills, star chips; v2.90: 🏛️ Scramble #1 archived to the Hall of champions, Scramble #2 opens (Sun Dec 6, 6 PM); Scramble pages list 🏛️ Past Scrambles; v2.89: ✍️ bracket.json carries the sign-up form's pre-fill fields (pf) and each scramble club's stars, for the Club Kit's My SBTC page; v2.88: bracket.json matches say where each side comes from (fa/fz), so the Club Kit can show "win → / lose →"; v2.87: ⏳ with MIN_CLUBS set, sign-ups close and the bracket draws the moment the minimum is reached; v2.86: 🟥 Scramble bogey rule (from the next Scramble, MP_BOGEY_GAP, default 3★): in match play the higher-star team's blank innings are bogeys when it has 3★+ on the other team, so the other team's blank wins the hole; it replaces the match-play strokes; v2.85: ⚾ SmallBall scoring view shows every game inning by inning (line scores); v2.84: ⚾ Scramble page switch: Golf scoring / SmallBall scoring (each game's final, team runs and game wins); v2.83: the main weekly Slow Pitch allows 2 clubs per owner too; v2.82: the Slow Pitch Minor League waits for 4 clubs and allows 2 per owner; v2.81: ⏳ MIN_CLUBS: short at sign-up close, the start moves back a day and sign-ups stay open (the weekly Slow Pitch waits for 8); v2.80: ⏩ Post a found result now works for Scramble games too; v2.79: 🔒 Scramble auto-clinch (a team out of reach advances now, scored in full later) and ⏭️ Advance now, score later in the menu; v2.78: from next week the Scramble counts exhibitions too and airs results after 10 minutes; the draw post explains the one-tee-off-each order; v2.77: a new page version republishes right away, even mid-tournament; v2.76: finished match cards keep the 🐦 birdie / 🦅 eagle / 💥 albatross badges; v2.75: finished Scramble match cards show the match score (holes won per nine and in all, the result) instead of runs to par; v2.74: ⛳ Scramble stroke play caps a hole at 3 runs, handicaps 2 strokes a star (max 12); from next week, match-play strokes for the lower-star team (1 per 1.5★, max 9) and "fewer blank holes" as the tiebreak after total runs; v2.73: nines revealed before v2.71 get their page score filled in; v2.72: 🏆 the stroke-play leaderboard updates after each revealed nine, and counts every team's first match (byes play theirs in round 2); v2.71: Scramble page: revealed nines show on the match cards (holes won per nine, game scores on the chips), rounds stack on phones; v2.70: 🏌️ Scramble nine reveals: once both games of a nine have aired, the two finals and who took that nine post right away; v2.69: 🏌️ Scramble tee-offs fixed: every club starts exactly one game (Team A both front-nine games, Team B both back-nine), was one club twice and one never; v2.68: ⏭️ /entry also tells you who you play next (your open match, your Scramble games with Start-it links, or what you're waiting on); v2.67: new sign-up forms are published when they're made; v2.66: the Scramble preview shows a 🧩 placeholder club when the count is odd (we add one more at close); v2.65: the Scramble's example draw shows the consolation; v2.64: 🥉 Scramble consolation (CONSOLATION, default yes): first-round losers play on in a consolation bracket (4 teams = one match, played while the final is on); the champion is crowned once it's done too, posts and page say so; v2.63: ⚾🌱 tournaments posting to the same Discord channel share one page with a Major League / Minor League switch (flips in place, #league= links, Your club carries over), and the sign-up box says 6★-and-under clubs can play both; v2.62: the Minor League setup reads the main Slow Pitch's times as dates (v2.61 stopped there) and reuses the blank slot that try left behind; v2.61: 🌱 one-time setup: the first run creates the SBTC Slow Pitch Minor League (6★ and under, same channel, times and format as the weekly Slow Pitch, weekly, sign-up card posted) and moves the main Slow Pitch's 6★-and-under clubs over; v2.60: 🚚 Move a club to another tournament (menu): copies its sign-up to the other tournament, withdraws it here, posts a note and refreshes both pages; v2.59: 🔄 Check SmallBall now refreshes the page of every tournament still taking sign-ups, not just the one you're working on; v2.58: a new script version republishes each page's data by itself (no sign-up or Config change needed); v2.57: How it works / Rules start open on every page; v2.56: 👀 the Scramble page previews the teams before the draw, marked not final: the same high-with-low pairing the draw makes (SmallBall stars, cached 30 min), the alternate, an example bracket (real seeds are random), and Your club shows your projected partner (snapshot: proj); v2.55: 🏅 the Scramble page shows How it's scored: match play (no handicap, tiebreaks, the Nassau fallback when box scores aren't connected), stroke play (low team net, low player gross and net) and a live handicap table for every club and team, the same math the stroke-play scorer uses (snapshot: scoring); v2.54: 🧩 SBTC page kit: every tournament page shares one set of pieces (sticky jump bar, status box, numbered steps, counts, Your club picker and next-step card, buttons), themed per page; the Sunday Scramble page gets it too (team-aware: your partner, your two games, who tees off, a Tee off button); compact headers with chips, calmer section colors, a smaller vault button on phones, the draw before the roster; v2.53: 🧭 bracket pages say what's happening and what to do: a status panel up top (sign-ups open with 3 steps and a countdown, or Live with to-play / games found / done counts, or Finished), a Your club picker that gives each player their exact next step (with a Start button, Slow Pitch shows your game and theirs), an On the field now list of every open match, Discord-first sign-up, the bracket preview folds away, swipe hints; snapshot adds the Discord channel link, the star range and each Slow Pitch game's status; v2.52: 🐢 two tournaments can share one channel (Slow Pitch + the Slow Pitch Minor League): /signup, the 🏆 button and /withdraw pick by your club's stars (a club that fits both goes to the Minors, with a note on how to enter the other) or by where you're entered; `tournament:` still picks one by name; v2.51: 🐢 Slow Pitch scores post game by game: each game's score as soon as it airs (with who leads on total runs), and a match is decided the moment both games are in; the round's close only settles anyone who didn't play; v2.50: ✍️ announcements lead with Discord sign-ups: the card itself carries 🏆 Sign me up / My entry / Withdraw buttons (through the bot), /signup and /join are the main way in, and the form is the backup; v2.49: 🃏 Discord posts go out as cards like the Hill's (CARD_POSTS); the announcement follows the pace: 🐢 Slow Pitch explains rounds, two games and total runs, ⚡ Quick Draw says no clock; v2.48: ⛳ SCRAMBLE_PARTNERS = matched (default): every Scramble team is paired by stars, highest with lowest, and partner picks are ignored; picks brings them back; v2.47: ⚡ Quick Draw / 🐢 Slow Pitch pace (PACE): Quick Draw = no clock, either club starts, the Scramble too; Slow Pitch = 24-hour rounds, each club starts one game, total runs wins, results revealed when the round closes (road runs, then the higher seed break ties; skip your game and you're out); 🔁 REPEAT_WEEKLY sets up next week's by itself an hour after the champion is crowned; v2.46: 🏈 SmallBall College Football Playoff: /fan declarations (Fans tab, docs/playoff/fans.json) and /squad squads (4 clubs, max 3 per owner, fans bump walk-ons in the playoff), the CFB Games tab, 24-hour windows, quarters by stars, the air-time reveal in #🏈・cfb-playoff (docs/playoff/cfb.json); v2.45: 🏅 Scramble stroke play: Round 1 is also a stroke-play round (low team net, low player net and gross, handicaps from stars), on the page and in Discord; v2.44: sign-ups always close 5 minutes before the start, when the bracket draws; v2.43: 🏷️ names: everyone shows as their SBTC display name (/name in Discord), else their SmallBall owner name, else the name they signed up with; Discord pings are unchanged; partners can be named by any of those; v2.42: ⚖️ Scramble partners without a pick are matched high with low by stars (SmallBall's own stars, locked at sign-up close): highest with lowest, 2nd with 2nd-lowest, and so on; v2.41: ⛳ the Scramble rules box is a 6-step walkthrough (teams, games, innings not wins, a worked front-nine example, what you want, fine print), and the all-square tiebreak now says plainly that more total runs wins; v2.40: Discord's 1015 block on Google goes through the bot relay right away instead of waiting; ⚕️ health check covers the bot; v2.39: 🪪 My SBTC Account panel: clubs + entries on one private card; v2.38: 🎟️ My clubs: /join saves every club once, /signup and 🏆 offer them as a pick list, a Join panel; v2.37: the bot's 🏆 button post goes through the Worker (Discord blocks Google); a club ID typed in another /signup box still counts; v2.36: 🤖 Discord sign-ups: 🏆 Sign me up button, /signup, /withdraw, /entry through a Cloudflare Worker; v2.35: Game found posts: the two clubs, watch link, when it's over; v2.34: one clean club line in every Discord post: @member · Club · ID; v2.33: no match clock: a match stays open until it's played, either club can start the game (the two decide in chat), and slow matches are the organizer's call; v2.32: Discord posts put each club's ID right after its name, and match posts drop the "check YOUR CLUB" note; v2.31: as soon as one grand finalist is known, the grand final jumps to the top of the bracket page and shines; finished rounds shrink to slim columns on the bracket page, so the rounds still being played get the room and sit in view without scrolling sideways; v2.30: every club named in a Discord post links to its team page in SmallBall; v2.29: knocked-out clubs are crossed off the club ID list with a 🥊 and their finish (#16 of 23), still-alive clubs first; v2.28: finished games and finished rounds fade back on the bracket page (hover to bring one up); v2.27: 🏁 knocked-out leaderboard: places by how far each club got, total runs breaking ties between clubs out in the same round; v2.26: once the bracket is live, the club ID list moves below the bracket; v2.25: the page's results timing follows POST_DELAY_MINUTES; v2.24: 🎯 Count a game for a match (a game played a little before the match opened, or one the search missed); v2.23: ⏩ Post a found result now (skips the airing wait for one match); v2.22: while the losers bracket's first round waits for the play-ins, the page lists who has dropped so far; v2.21: every tournament post carries the live bracket link (the sign-up link drops off once the bracket is drawn); v2.20: the rules box starts closed; v2.19: losers-bracket round 1 is re-paired by stars once the first-round games are done, so the low-star clubs who drop meet each other; v2.18: with byes, the lowest-star clubs play the first-round play-in games and the bigger clubs get the byes; v2.17: the seeding search finishes with seed swaps, so first games really pair similar stars; v2.16: big brackets (16+) draw compact one-line match cards, and first-round byes (and open spots on the preview) fold into a list instead of empty boxes; the bracket page republishes itself when its template changes; v2.15: club stars read the number out of answers like "8*" or "8 stars"; 🔁 Retry sign-ups menu item re-runs chosen form answers; v2.14: seeds also redraw when a club's stars or owner change; the same owner is found by Discord ID, then owner name, then sign-in, so two Google accounts don't hide it; v2.13: random seeding is redrawn with every new sign-up, shown on the preview, and that's the bracket that gets drawn; the page picks up Config changes (prizes...) on the next check; ⏰ sign-up reminder post; v2.12: the champion post names the grand finalists (winners- and losers-bracket champs) and the best low-star club (LOW_STAR_PRIZE); 🎙️ MVC poll menu item posts a Discord poll; v2.11: random seeding pairs similar-star clubs in their first games (and still keeps one owner's clubs apart); v2.10: 🏦 the Prize Vault credits every ticket to its SmallBall owner and club, including ones the vault club bought in the shop; v2.9: random seeding keeps one owner's clubs apart (opposite halves, as late a meeting as the bracket allows); v2.8: 🧪 Mock tournament: plays a whole pretend bracket through the real Discord posts, then 🗑️ deletes them; v2.7: every time says its zone (MT in the Sheet and form, "your time" in Discord, your zone on the pages); MAX_PER_OWNER lets an owner enter more than one club (🛠 Allow two clubs per owner); v2.6: 🏦 Prize Vault: club 1008's ticket tray published hourly for the Prize Vault page, with donors credited automatically, and a 🎁 Donate link on every bracket board; v2.5: ⛳ Scramble matches are 18 holes of match play from the box scores, with birdie/eagle scorecards (🔑 Connect SmallBall box scores; Nassau if they can't be read); v2.4: 📣 announcement menu item, 🔎 matchup cards; v2.3: ⛳ Two Man Scramble format (two-club teams, Nassau scoring) with its own golf-course bracket page; v2.2: the 🆕 New tournament pop-up is back, with run-alongside; v2.1: several tournaments at once in one Sheet, each with its own form, tabs and page; v2.0: Tournament Central: one Sheet runs tournament after tournament (🆕 New tournament), a ✅ Health check, and a Tournaments page; v1.4: the live bracket can live on GitHub Pages; v1.3: sleeps when nothing is due, to save Google run time; v1.2: a bracket preview while sign-ups are open; v1.1: blank-form sign-ups for returning players) · by Slip (slipnsliders) for the SmallBall community
+ * SmallBall Tournament (v3.35: 👤 owner name · club ID instead of SmallBall club names on bracket and Scramble pages and in Discord match posts; real first + last names show the first name only. v3.34: 🚚 a club outside a tournament's star range leaves it even when the tournament it fits is already being played (e.g. a 4★ club carried into the main Slow Pitch while the Minor League runs): it's taken out, with a note, and plays the next one there (carried over if it's already entered, else signed up when that one opens); v3.33: ⚾ League shows reps as owner name + club ID everywhere (Discord rosters, replies, emails), not club names (Slip); v3.32: ⚾ League Opening Day moved to Thu Dec 17, 12 PM ET (first series a full Thu-Sun, 4 games); v3.31: ⚾ League announced (Slip, Dec 7): promo is on unless LEAGUE_PROMO is 'no'; republished once; v3.30: ⚾ League announce switch: menu ⚾ League: ads and site banner on/off sets LEAGUE_PROMO, published as promo in league.json (site banner + SBSN league ad spots read it; off by default); v3.29: ⚾ League series follow the week (Slip): Mon-Wed (3 games) and Thu-Sun (4 games), each opening Mon/Thu 12:00 PM ET (daylight-time aware); Opening Day Tue Dec 15 is a 2-game Tue-Wed opener; series carry their end time in league.json; v3.28: ⚾ League: an owner can rep up to LEAGUE_MAX_TEAMS teams (default 3), a different club on each; website claims more teams from the team page (do:add, no new code), step down per team, alert switches and the Discord link cover all your teams; /league leave:True city: picks which; games between one owner's own clubs don't count; v3.27: ⚾ League scoring hardened: only games a club STARTS count (its first LEAGUE_PER_DAY a day, once per opposing club), so being challenged never uses up a club's games; each team's day = win % of its own started games with a one-win, one-loss head start (a team that started games beats one that didn't); a win LEAGUE_STAR_GAP★+ (default 3) over the club it challenged counts LEAGUE_GAP_WIN (default half); BigLeague games only (LEAGUE_KINDS default big); rosters and stars lock at each draw (Rosters column); email codes limited (1 a minute, 5 per 6 h per address, none while under 150 emails left today); v3.26: ⚾ League website sign-up: email + team + club → 6-digit email code → rep; team page (email/Discord settings, unsubscribe, step down); /league link: ties a website rep to Discord, /league email: adds email for a Discord rep; series-open emails with who to play and ▶ Play buttons; needs Google's email permission once (menu ⚾ League: send a test email); v3.25: ⚾ Lockout League series: draws 12 h before each 3-day window (teams with a rep; recent opponents avoided, division rivals favored, home alternates, odd team off), counts BigLeague + exhibition games between the two teams' clubs every 10 minutes (pair once a day, LEAGUE_PER_DAY games a club a day, default 3), each day = one game (more wins; ties: run difference, then the last game; none = rainout), series-open post with pings and final posts in LEAGUE_CHANNEL, standings in league.json; v3.24: ⚾ League uses the American League and National League (no Junior/Senior Circuit); any star level can rep a team; v3.23: ⚾ League shows real team names inside SmallBall (Discord, league page; league.json has team + city); city names stay the broadcast-safe name; no logos; v3.22: ⚾ SmallBall MLB Lockout League city claims: /league city: club: reps a big-league city (one owner, one club, one city; first rep is captain; cap LEAGUE_CAP, default 8), League Reps tab, docs/league/league.json; v3.21: bracket page: bigger club IDs, each on its own line, and a ▶ Play button on every unplayed Scramble game (tees off as the right club). v3.20: 🕐 times players read are in Eastern: messages say ET, bracket and Scramble pages show ET with the reader's own time (or their picked zone) beside it; v3.19: ⛳ open Scramble matches that aren't played yet get their tee times put right (front 9 top team, back 9 bottom team), for the two Scramble #2 quarterfinals that opened under 3.17; v3.18: ⛳ Scramble tee-off is by nine again (Slip: "Front 9 back 9"): the top team starts both front-nine games, the bottom team both back-nine games, in every match; a 🚩 line in each match post and a banner on the matchup card say who. (3.17's bracket-round rule was a misread, live for minutes, no match opened under it); v3.16: ⛳ Scramble tee-off wording matches how it works: every club tees off once, the top team on the front nine, the bottom team on the back; v3.15: ⛳ Scrambles from Dec 6 on are pure single elimination (Slip): no consolation bracket whatever CONSOLATION says; stroke play stays everyone's first match; v3.14: the new scoring isn't called "Scale D" anywhere players see it (Slip): it's just the scoring; v3.13: 💧 water ball removed (Slip): Scale D is plain, 0 runs is a bogey and nothing is worse; v3.12: ⛳ Scale D starts tonight with Scramble #2 (Slip), and the page's How it's scored, handicap and fine-print text match it; v3.11: ⛳ Scramble Scale D: each hole scored to par from its runs (0 bogey, 1-2 par, 3-5 birdie, 6-9 eagle, 10+ albatross; lower wins the hole), 💧 water ball: blanked while the other team scores 3+ on that hole = double bogey; same rules in every matchup (no star-gap bogey rule, no match-play strokes), no 3-run cap in stroke play; nine reveals and auto-clinch now use the exact hole rules of the final score; v3.10: 🎰 Odds box says you can bet on yourself with extra juice; v3.09: favicons on bracket pages (🏆, 🐢 for Slow Pitch); v3.08: 🏷️ club names follow SmallBall: a renamed club shows its new name on the bracket and in posts (every check during sign-ups, hourly while the bracket runs); v3.07: ⭐ every bracket page and post shows stars as SmallBall's whole-star level (older decimal entries like 7.2 show as 8★); v3.06: ⭐ stars pulled from SmallBall are whole-star levels the way SmallBall shows them (its star10 rating, else stars/10 rounded up), for sign-ups, pages, posts and star routing; v3.05: 🎰 match posts carry the sportsbook odds (opened: match + each game; after game 1: the new match odds; result: the closing odds and which bets cashed), Config BET_LINES; 🎰 odds boxes stack on phones and in bracket columns; v3.04: bracket pages say ⭐ My games instead of Mine; v3.03: 🎰 Odds mode on bracket pages: a toggle beside Mine · Live · Full shows the Hill sportsbook's match and game odds on each card with tap-to-bet links (off to start, remembered per browser); v3.02: bracket data keeps each aired Slow Pitch game's score (lg) after the match, for the Hill's game-by-game bets; v3.01: 🔁 weekly Slow Pitch restarts 48 hours after the champion (was 24); the open Minor League #2 gets the extra day; v3.00: 🆕 brand-new clubs with no games yet can sign up (checked on their SmallBall profile; their stars route them, so new clubs land in the Minor League); v2.99: one-time: Cen-Cal Gophers signed up for the next Minor League; v2.98: 🚚 clubs outside a tournament's star range move by themselves to one they fit (same pace, still open); a club's tier is its whole SmallBall stars (6.8★ = 6★); the main Slow Pitch is 7★ and up; a finished weekly tournament wakes for its restart in 11 minutes, not 6 hours; v2.97: ⭐ star levels come from SmallBall, not the form: sign-ups take SmallBall's stars, every entry's stars follow SmallBall while sign-ups are open (fresh at the close, then locked for the bracket), so pages, posts and seeding all show the real stars; v2.96: 🔁 weekly restart with carry-over (REPEAT_HOURS, REPEAT_CARRY): 10 minutes after the champion, the next one opens for REPEAT_HOURS with everyone already signed up (they can /withdraw, new clubs /signup), then draws by itself; on for both weekly Slow Pitch tournaments (24 h); v2.95: a new version wakes every tournament right away (so Slow Pitch matches that are ready open now); v2.94: 🐢 Slow Pitch matches open the moment both clubs are known, each with its own 24 hours (no more waiting for the daily turnover); v2.93: Slow Pitch looks for games every 5 minutes (was 15); v2.92: 🐢 Slow Pitch posts shout the 24 hours (bracket-set post, round-open post) and a ⏰ 4-hours-left reminder tags clubs that haven't played; v2.91: bracket pages get the Club Kit tournament-page look: sticky Now bar, ⭐ Mine / 🔴 Live / 🗂️ Full views, your path (Win → / Lose →), round pills, folded finished rounds, AIRING pulse, ✨ JUST IN glow, ▶ Start pills, star chips; v2.90: 🏛️ Scramble #1 archived to the Hall of champions, Scramble #2 opens (Sun Dec 6, 6 PM); Scramble pages list 🏛️ Past Scrambles; v2.89: ✍️ bracket.json carries the sign-up form's pre-fill fields (pf) and each scramble club's stars, for the Club Kit's My SBTC page; v2.88: bracket.json matches say where each side comes from (fa/fz), so the Club Kit can show "win → / lose →"; v2.87: ⏳ with MIN_CLUBS set, sign-ups close and the bracket draws the moment the minimum is reached; v2.86: 🟥 Scramble bogey rule (from the next Scramble, MP_BOGEY_GAP, default 3★): in match play the higher-star team's blank innings are bogeys when it has 3★+ on the other team, so the other team's blank wins the hole; it replaces the match-play strokes; v2.85: ⚾ SmallBall scoring view shows every game inning by inning (line scores); v2.84: ⚾ Scramble page switch: Golf scoring / SmallBall scoring (each game's final, team runs and game wins); v2.83: the main weekly Slow Pitch allows 2 clubs per owner too; v2.82: the Slow Pitch Minor League waits for 4 clubs and allows 2 per owner; v2.81: ⏳ MIN_CLUBS: short at sign-up close, the start moves back a day and sign-ups stay open (the weekly Slow Pitch waits for 8); v2.80: ⏩ Post a found result now works for Scramble games too; v2.79: 🔒 Scramble auto-clinch (a team out of reach advances now, scored in full later) and ⏭️ Advance now, score later in the menu; v2.78: from next week the Scramble counts exhibitions too and airs results after 10 minutes; the draw post explains the one-tee-off-each order; v2.77: a new page version republishes right away, even mid-tournament; v2.76: finished match cards keep the 🐦 birdie / 🦅 eagle / 💥 albatross badges; v2.75: finished Scramble match cards show the match score (holes won per nine and in all, the result) instead of runs to par; v2.74: ⛳ Scramble stroke play caps a hole at 3 runs, handicaps 2 strokes a star (max 12); from next week, match-play strokes for the lower-star team (1 per 1.5★, max 9) and "fewer blank holes" as the tiebreak after total runs; v2.73: nines revealed before v2.71 get their page score filled in; v2.72: 🏆 the stroke-play leaderboard updates after each revealed nine, and counts every team's first match (byes play theirs in round 2); v2.71: Scramble page: revealed nines show on the match cards (holes won per nine, game scores on the chips), rounds stack on phones; v2.70: 🏌️ Scramble nine reveals: once both games of a nine have aired, the two finals and who took that nine post right away; v2.69: 🏌️ Scramble tee-offs fixed: every club starts exactly one game (Team A both front-nine games, Team B both back-nine), was one club twice and one never; v2.68: ⏭️ /entry also tells you who you play next (your open match, your Scramble games with Start-it links, or what you're waiting on); v2.67: new sign-up forms are published when they're made; v2.66: the Scramble preview shows a 🧩 placeholder club when the count is odd (we add one more at close); v2.65: the Scramble's example draw shows the consolation; v2.64: 🥉 Scramble consolation (CONSOLATION, default yes): first-round losers play on in a consolation bracket (4 teams = one match, played while the final is on); the champion is crowned once it's done too, posts and page say so; v2.63: ⚾🌱 tournaments posting to the same Discord channel share one page with a Major League / Minor League switch (flips in place, #league= links, Your club carries over), and the sign-up box says 6★-and-under clubs can play both; v2.62: the Minor League setup reads the main Slow Pitch's times as dates (v2.61 stopped there) and reuses the blank slot that try left behind; v2.61: 🌱 one-time setup: the first run creates the SBTC Slow Pitch Minor League (6★ and under, same channel, times and format as the weekly Slow Pitch, weekly, sign-up card posted) and moves the main Slow Pitch's 6★-and-under clubs over; v2.60: 🚚 Move a club to another tournament (menu): copies its sign-up to the other tournament, withdraws it here, posts a note and refreshes both pages; v2.59: 🔄 Check SmallBall now refreshes the page of every tournament still taking sign-ups, not just the one you're working on; v2.58: a new script version republishes each page's data by itself (no sign-up or Config change needed); v2.57: How it works / Rules start open on every page; v2.56: 👀 the Scramble page previews the teams before the draw, marked not final: the same high-with-low pairing the draw makes (SmallBall stars, cached 30 min), the alternate, an example bracket (real seeds are random), and Your club shows your projected partner (snapshot: proj); v2.55: 🏅 the Scramble page shows How it's scored: match play (no handicap, tiebreaks, the Nassau fallback when box scores aren't connected), stroke play (low team net, low player gross and net) and a live handicap table for every club and team, the same math the stroke-play scorer uses (snapshot: scoring); v2.54: 🧩 SBTC page kit: every tournament page shares one set of pieces (sticky jump bar, status box, numbered steps, counts, Your club picker and next-step card, buttons), themed per page; the Sunday Scramble page gets it too (team-aware: your partner, your two games, who tees off, a Tee off button); compact headers with chips, calmer section colors, a smaller vault button on phones, the draw before the roster; v2.53: 🧭 bracket pages say what's happening and what to do: a status panel up top (sign-ups open with 3 steps and a countdown, or Live with to-play / games found / done counts, or Finished), a Your club picker that gives each player their exact next step (with a Start button, Slow Pitch shows your game and theirs), an On the field now list of every open match, Discord-first sign-up, the bracket preview folds away, swipe hints; snapshot adds the Discord channel link, the star range and each Slow Pitch game's status; v2.52: 🐢 two tournaments can share one channel (Slow Pitch + the Slow Pitch Minor League): /signup, the 🏆 button and /withdraw pick by your club's stars (a club that fits both goes to the Minors, with a note on how to enter the other) or by where you're entered; `tournament:` still picks one by name; v2.51: 🐢 Slow Pitch scores post game by game: each game's score as soon as it airs (with who leads on total runs), and a match is decided the moment both games are in; the round's close only settles anyone who didn't play; v2.50: ✍️ announcements lead with Discord sign-ups: the card itself carries 🏆 Sign me up / My entry / Withdraw buttons (through the bot), /signup and /join are the main way in, and the form is the backup; v2.49: 🃏 Discord posts go out as cards like the Hill's (CARD_POSTS); the announcement follows the pace: 🐢 Slow Pitch explains rounds, two games and total runs, ⚡ Quick Draw says no clock; v2.48: ⛳ SCRAMBLE_PARTNERS = matched (default): every Scramble team is paired by stars, highest with lowest, and partner picks are ignored; picks brings them back; v2.47: ⚡ Quick Draw / 🐢 Slow Pitch pace (PACE): Quick Draw = no clock, either club starts, the Scramble too; Slow Pitch = 24-hour rounds, each club starts one game, total runs wins, results revealed when the round closes (road runs, then the higher seed break ties; skip your game and you're out); 🔁 REPEAT_WEEKLY sets up next week's by itself an hour after the champion is crowned; v2.46: 🏈 SmallBall College Football Playoff: /fan declarations (Fans tab, docs/playoff/fans.json) and /squad squads (4 clubs, max 3 per owner, fans bump walk-ons in the playoff), the CFB Games tab, 24-hour windows, quarters by stars, the air-time reveal in #🏈・cfb-playoff (docs/playoff/cfb.json); v2.45: 🏅 Scramble stroke play: Round 1 is also a stroke-play round (low team net, low player net and gross, handicaps from stars), on the page and in Discord; v2.44: sign-ups always close 5 minutes before the start, when the bracket draws; v2.43: 🏷️ names: everyone shows as their SBTC display name (/name in Discord), else their SmallBall owner name, else the name they signed up with; Discord pings are unchanged; partners can be named by any of those; v2.42: ⚖️ Scramble partners without a pick are matched high with low by stars (SmallBall's own stars, locked at sign-up close): highest with lowest, 2nd with 2nd-lowest, and so on; v2.41: ⛳ the Scramble rules box is a 6-step walkthrough (teams, games, innings not wins, a worked front-nine example, what you want, fine print), and the all-square tiebreak now says plainly that more total runs wins; v2.40: Discord's 1015 block on Google goes through the bot relay right away instead of waiting; ⚕️ health check covers the bot; v2.39: 🪪 My SBTC Account panel: clubs + entries on one private card; v2.38: 🎟️ My clubs: /join saves every club once, /signup and 🏆 offer them as a pick list, a Join panel; v2.37: the bot's 🏆 button post goes through the Worker (Discord blocks Google); a club ID typed in another /signup box still counts; v2.36: 🤖 Discord sign-ups: 🏆 Sign me up button, /signup, /withdraw, /entry through a Cloudflare Worker; v2.35: Game found posts: the two clubs, watch link, when it's over; v2.34: one clean club line in every Discord post: @member · Club · ID; v2.33: no match clock: a match stays open until it's played, either club can start the game (the two decide in chat), and slow matches are the organizer's call; v2.32: Discord posts put each club's ID right after its name, and match posts drop the "check YOUR CLUB" note; v2.31: as soon as one grand finalist is known, the grand final jumps to the top of the bracket page and shines; finished rounds shrink to slim columns on the bracket page, so the rounds still being played get the room and sit in view without scrolling sideways; v2.30: every club named in a Discord post links to its team page in SmallBall; v2.29: knocked-out clubs are crossed off the club ID list with a 🥊 and their finish (#16 of 23), still-alive clubs first; v2.28: finished games and finished rounds fade back on the bracket page (hover to bring one up); v2.27: 🏁 knocked-out leaderboard: places by how far each club got, total runs breaking ties between clubs out in the same round; v2.26: once the bracket is live, the club ID list moves below the bracket; v2.25: the page's results timing follows POST_DELAY_MINUTES; v2.24: 🎯 Count a game for a match (a game played a little before the match opened, or one the search missed); v2.23: ⏩ Post a found result now (skips the airing wait for one match); v2.22: while the losers bracket's first round waits for the play-ins, the page lists who has dropped so far; v2.21: every tournament post carries the live bracket link (the sign-up link drops off once the bracket is drawn); v2.20: the rules box starts closed; v2.19: losers-bracket round 1 is re-paired by stars once the first-round games are done, so the low-star clubs who drop meet each other; v2.18: with byes, the lowest-star clubs play the first-round play-in games and the bigger clubs get the byes; v2.17: the seeding search finishes with seed swaps, so first games really pair similar stars; v2.16: big brackets (16+) draw compact one-line match cards, and first-round byes (and open spots on the preview) fold into a list instead of empty boxes; the bracket page republishes itself when its template changes; v2.15: club stars read the number out of answers like "8*" or "8 stars"; 🔁 Retry sign-ups menu item re-runs chosen form answers; v2.14: seeds also redraw when a club's stars or owner change; the same owner is found by Discord ID, then owner name, then sign-in, so two Google accounts don't hide it; v2.13: random seeding is redrawn with every new sign-up, shown on the preview, and that's the bracket that gets drawn; the page picks up Config changes (prizes...) on the next check; ⏰ sign-up reminder post; v2.12: the champion post names the grand finalists (winners- and losers-bracket champs) and the best low-star club (LOW_STAR_PRIZE); 🎙️ MVC poll menu item posts a Discord poll; v2.11: random seeding pairs similar-star clubs in their first games (and still keeps one owner's clubs apart); v2.10: 🏦 the Prize Vault credits every ticket to its SmallBall owner and club, including ones the vault club bought in the shop; v2.9: random seeding keeps one owner's clubs apart (opposite halves, as late a meeting as the bracket allows); v2.8: 🧪 Mock tournament: plays a whole pretend bracket through the real Discord posts, then 🗑️ deletes them; v2.7: every time says its zone (MT in the Sheet and form, "your time" in Discord, your zone on the pages); MAX_PER_OWNER lets an owner enter more than one club (🛠 Allow two clubs per owner); v2.6: 🏦 Prize Vault: club 1008's ticket tray published hourly for the Prize Vault page, with donors credited automatically, and a 🎁 Donate link on every bracket board; v2.5: ⛳ Scramble matches are 18 holes of match play from the box scores, with birdie/eagle scorecards (🔑 Connect SmallBall box scores; Nassau if they can't be read); v2.4: 📣 announcement menu item, 🔎 matchup cards; v2.3: ⛳ Two Man Scramble format (two-club teams, Nassau scoring) with its own golf-course bracket page; v2.2: the 🆕 New tournament pop-up is back, with run-alongside; v2.1: several tournaments at once in one Sheet, each with its own form, tabs and page; v2.0: Tournament Central: one Sheet runs tournament after tournament (🆕 New tournament), a ✅ Health check, and a Tournaments page; v1.4: the live bracket can live on GitHub Pages; v1.3: sleeps when nothing is due, to save Google run time; v1.2: a bracket preview while sign-ups are open; v1.1: blank-form sign-ups for returning players) · by Slip (slipnsliders) for the SmallBall community
  * A Google Sheet + Form + Apps Script that runs a SmallBall tournament on its own:
  *   sign-ups on a Google Form → a seeded bracket → fixed waves of matches → BigLeague games found on
  *   SmallBall automatically → results posted to Discord once each game has aired (no spoilers) → a live
@@ -351,9 +351,18 @@ const clubTxt_ = (e) => '**' + clubLink_(esc_(e.Club), e.ClubID) + '** · ' + id
 const nm_ = (E, club) => '**' + esc_(E[club] ? E[club].Club : 'Club ' + club) + '**';   // short form for follow-up lines
 const who_ = (E, club, ping) => {
   const e = E[club]; if (!e) return 'TBD';
-  const nm = ping ? tag_(e) : ((norm_(e.Name) || dn_(e)) ? '**' + esc_(norm_(e.Name) || dn_(e)) + '**' : '');
-  return (nm ? nm + ' · ' : '') + '**' + clubLink_(esc_(e.Club), club) + '** · ' + idLink_(club);
+  const nm = ping ? tag_(e) : (ownFirst_(norm_(e.Name) || dn_(e)) ? '**' + esc_(ownFirst_(norm_(e.Name) || dn_(e))) + '**' : '');
+  // 👤 Owner · club ID (Slip, Dec 8: "owner name and team ID" instead of SmallBall club names); the ID links to the club.
+  return nm ? nm + ' · ID ' + idLink_(club) : '**' + clubLink_(esc_(e.Club), club) + '** · ' + idLink_(club);
 };
+// A real first + last name shows the first name only (the broadcast's privacy rule); handles show as typed.
+function ownFirst_(s) {
+  const t = String(s || '').replace(/\s+/g, ' ').trim(); if (!t) return '';
+  const w = t.split(' ');
+  return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{L}[\p{L}'’.-]*$/u.test(x)) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t;
+}
+// Owner · club ID in plain text, for Discord lines (falls back to the club's name when no owner is known).
+function ownId_(E, club) { const e = E[club]; if (!e) return 'TBD'; const o = ownFirst_(norm_(e.Name) || dn_(e)); return o ? o + ' · ID ' + club : norm_(e.Club); }
 
 // ===================== Names: what SBTC calls you =====================
 // Your SBTC display name (/name in Discord), else your club's SmallBall owner name, else the owner or Discord name you signed up with.
@@ -803,6 +812,8 @@ function doPost(e) {
   const out = (o) => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
   const secret = norm_(botProps_().getProperty('BOT_SECRET'));
   if (!secret || norm_(p.secret) !== secret) return out({ ok: false, content: '🔒 Not allowed.' });
+  if (p.via === 'twitch') return out(twitchRun_(p));
+  if (p.via === 'web') return out(lgWeb_(p));   // ⚾ the league page's sign-up (through the bot's /league/web)   // 📺 !join / !leave from SBSN's Twitch chat (On Air sends them)
   let content = '';
   try { content = botRun_(p); }
   catch (err) { content = err.userFacing ? '❌ ' + err.message : '❌ Something went wrong on our end. The commish has been flagged.'; if (!err.userFacing) try { log_('bot', 'Bot error', String(err.stack || err)); } catch (x) { } }
@@ -830,6 +841,7 @@ function botRun_(p) {
   if (p.action === 'name') return botName_(p, me);
   if (p.action === 'fan') return botFan_(p, me);
   if (p.action === 'squad') return botSquad_(p, me);
+  if (p.action === 'league') return botLeague_(p, me);
   fail_('Unknown command.');
 }
 // The tournament: the one whose channel this is, else the one named, else the only one taking sign-ups.
@@ -838,7 +850,11 @@ function botSlot_(p, me, mode) {
   const all = slots_(), open = (sl) => withSlot_(sl, () => { const C = cfg_(), cl = when_(C.SIGNUP_CLOSE, C); return !stateGet_() && !(cl && Date.now() >= cl); });
   const cid = norm_(p.channel_id), want = lc_(p.tournament);
   // A named tournament wins (a club ID typed into that box doesn't count as a name).
-  if (want && !/^\d{3,9}$/.test(want)) { const hit = all.find((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hit !== undefined) return hit; }
+  if (want && !/^\d{3,9}$/.test(want)) { if (p.via === 'twitch') { const hs = all.filter(open).filter((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hs.length === 1) return hs[0]; if (hs.length > 1) return botPick_(hs, p, me, mode); }
+    const hit = all.find((sl) => withSlot_(sl, () => lc_(cfg_().TOURNEY_NAME).indexOf(want) >= 0)); if (hit !== undefined) return hit; }
+  // 📺 From Twitch chat: the tournament SBSN has on the air, if it's taking sign-ups.
+  const onair = lc_(p.onair);
+  if (onair && onair.length >= 3) { const hit = all.filter(open).filter((sl) => withSlot_(sl, () => { const n = lc_(cfg_().TOURNEY_NAME); return n && (n.indexOf(onair) >= 0 || onair.indexOf(n) >= 0); })); if (hit.length === 1) return hit[0]; if (hit.length > 1) return botPick_(hit, p, me, mode); }
   if (cid) {
     const hits = all.filter((sl) => withSlot_(sl, () => botChannel_(cfg_()) === cid));
     if (hits.length === 1) return hits[0];
@@ -846,6 +862,7 @@ function botSlot_(p, me, mode) {
   }
   const op = all.filter(open);
   if (op.length === 1) return op[0];
+  if (p.via === 'twitch') { const on = op.map((sl) => withSlot_(sl, () => norm_(cfg_().TOURNEY_NAME))); fail_(on.length ? on.length + ' tournaments are open: ' + on.join(', ') + '. Add a word from its name, like !join 12345 ' + (lc_(on[0]).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/^(the|sunday|monday|friday|night|weekly|tournament|league|season)$/.test(w)).sort((a, b) => b.length - a.length)[0] || '') : 'No tournament is taking sign-ups right now.'); }
   const names = all.map((sl) => withSlot_(sl, () => norm_(cfg_().TOURNEY_NAME)));
   fail_(op.length ? 'More than one tournament is taking sign-ups. Use this in that tournament\'s channel, or add `tournament:` (' + names.join(', ') + ').' : 'No tournament is taking sign-ups right now.');
 }
@@ -896,6 +913,7 @@ function botChannel_(C) {
 }
 // Your owner key: the Google account already tied to your Discord ID (Roster, then the Hill), else discord:<id>.
 function botKey_(uid, C) {
+  if (/^\d{1,12}$/.test(uid)) return 'twitch:' + uid;   // 📺 a Twitch account (Discord IDs are 15+ digits)
   try { const r = readTable_(SHEETS.ROSTER, ROSTER_COLS).rows.find((x) => norm_(x.DiscordID).replace(/[^\d]/g, '') === uid && norm_(x.Email)); if (r) return lc_(r.Email); } catch (e) { }
   if (norm_(C.HILL_SHEET_ID)) try {
     const sh = SpreadsheetApp.openById(norm_(C.HILL_SHEET_ID)).getSheetByName('Players');
@@ -903,6 +921,40 @@ function botKey_(uid, C) {
       if (ie >= 0 && id >= 0) { const row = v.slice(1).find((x) => norm_(x[id]).replace(/[^\d]/g, '') === uid && norm_(x[ie])); if (row) return lc_(row[ie]); } }
   } catch (e) { }
   return 'discord:' + uid;
+}
+// 📺 Twitch chat sign-ups: On Air (holding this script's link code) sends { via: 'twitch', action: 'signup' | 'withdraw',
+// twitch: { id, login, name }, club_id, tournament, onair }. A Twitch account is keyed twitch:<id>, its usual club is
+// remembered in the Clubs tab like a Discord one (Twitch IDs are short, so they never clash with Discord IDs), and the
+// answer comes back as plain text for the stream.
+function twitchRun_(p) {
+  const tw = p.twitch || {}, id = norm_(tw.id).replace(/[^\d]/g, '');
+  const plain = (t) => String(t || '').replace(/<t:(\d+):\w>/g, (m, n) => fmtT_(Number(n) * 1000, cfg_())).replace(/\n-# [^\n]*/g, '').replace(/\*\*|`|__/g, '')
+    .replace(/Press the 🏆 Sign me up button( and pick one)?/g, 'Type !join').replace(/\/signup club_id:/g, '!join ').replace(/\/withdraw club_id:/g, '!leave ').replace(/\/withdraw/g, '!leave').replace(/\/signup/g, '!join').replace(/\s*\n+\s*/g, ' · ').trim().slice(0, 420);
+  try {
+    if (!/^\d{1,12}$/.test(id)) fail_('Twitch didn\'t say who you are.');
+    const me = { uid: id, name: norm_(tw.name || tw.login).slice(0, 40) + ' (Twitch)' }, q = Object.assign({}, p, { user: null, channel_id: '' });
+    q.club_id = norm_(p.club_id).replace(/[^\d]/g, ''); q.tournament = norm_(p.tournament).slice(0, 40);
+    if (p.action === 'signup') {
+      if (!q.club_id) { const saved = myClubs_(id);
+        if (!saved.length) fail_('Add your club ID (the number on your SmallBall club page), like !join 12345');
+        if (saved.length > 1) fail_('Which club? ' + saved.map((r) => '!join ' + norm_(r.ClubID) + ' (' + norm_(r.Club) + ')').join(' or ')); }
+      return { ok: true, content: plain(botSignup_(q, me)) };
+    }
+    if (p.action === 'withdraw') return { ok: true, content: plain(botWithdraw_(q, me)) };
+    fail_('Unknown command.');
+  } catch (err) {
+    if (!err.userFacing) try { log_('twitch', 'Twitch sign-up error', String(err.stack || err)); } catch (e) { }
+    return { ok: false, content: plain(err.userFacing ? '❌ ' + err.message : '❌ Something went wrong on our end.') };
+  }
+}
+// 📺 Menu: the link code On Air needs for !join (this script's address + its shared secret). Paste it in the Producer Desk.
+function adminTwitchLinkCode() {
+  withUi_(() => {
+    const pr = botProps_(); let s = pr.getProperty('BOT_SECRET');
+    if (!s) { s = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, ''); pr.setProperty('BOT_SECRET', s); }
+    const url = ScriptApp.getService().getUrl(); if (!url) return 'Deploy this script as a web app first.';
+    return '📺 Twitch sign-up link code (keep it private):\n\n' + url + '#' + s + '\n\nPaste it in the Producer Desk → Dinger Desk → 🔗 Hill links → 🏆 Twitch sign-ups.';
+  });
 }
 // A club's name from its public game list (so a club ID alone is enough).
 function botClubName_(clubId) {
@@ -917,7 +969,7 @@ function botSignup_(p, me) {
       const C = cfg_(), key = botKey_(me.uid, C);
       // A club ID typed into the wrong box (club name / tournament) still counts as the club ID.
       ['club_name', 'tournament'].forEach((k) => { if (!norm_(p.club_id) && /^\d{3,9}$/.test(norm_(p[k]))) { p.club_id = norm_(p[k]); p[k] = ''; } });
-      const sub = { email: key, discord: me.name, discordId: me.uid, owner: '', club: norm_(p.club_name).slice(0, 60), clubId: norm_(p.club_id).replace(/[^\d]/g, ''), stars: norm_(p.stars), partner: norm_(p.partner) };
+      const sub = { email: key, discord: me.name, discordId: /^\d{15,21}$/.test(me.uid) ? me.uid : '', owner: '', club: norm_(p.club_name).slice(0, 60), clubId: norm_(p.club_id).replace(/[^\d]/g, ''), stars: norm_(p.stars), partner: norm_(p.partner) };
       const saved = myClubs_(me.uid);
       if (!sub.clubId && saved.length === 1) sub.clubId = norm_(saved[0].ClubID);
       if (!sub.clubId && saved.length > 1) fail_('Which club? ' + saved.map((r) => esc_(r.Club) + ' `' + norm_(r.ClubID) + '`').join(' · ') + '\nPress the `🏆 Sign me up` button and pick one, or `/signup club_id:` and pick from the list.');
@@ -1000,13 +1052,13 @@ function botNext_(me) {
         const A = teamOf_(T, sideClub_(T, live.a)), B = teamOf_(T, sideClub_(T, live.b));
         const games = live.games || SCR_GAMES_.map((g) => { const ca = A.clubs[g.a], cb = B.clubs[g.b]; return { nine: g.nine, a: ca, b: cb, tee: g.tee === 'A' ? ca : cb }; });
         const my = games.filter((g) => g.a === club || g.b === club).map((g) => { const other = g.a === club ? g.b : g.a, done = !!g.gid;
-          return '> • ' + g.nine + ' nine vs ' + esc_(plainName_(E, other)) + (done ? ' · ✅ played' : g.tee === club ? ' · **you tee off** ' + link(club, other) : ' · they start this one'); });
+          return '> • ' + g.nine + ' nine vs ' + esc_(ownId_(E, other)) + (done ? ' · ✅ played' : g.tee === club ? ' · **you tee off** ' + link(club, other) : ' · they start this one'); });
         out.push(head + '**' + esc_(live.label) + '** vs Team ' + esc_(teamName_(E, teamOf_(T, opp))) + due + '\n' + my.join('\n'));
       } else if (isSlow_(C, T)) {   // 🐢 both clubs start a game: show both
         const L = live.legs || {}, meA = sideClub_(T, live.a) === side, mine = meA ? L.A : L.B, theirs = meA ? L.B : L.A;
-        out.push(head + '**' + esc_(live.label) + '** vs ' + esc_(plainName_(E, opp)) + due + '\n> 🐢 Each club starts ONE game. Total runs over both wins.' +
+        out.push(head + '**' + esc_(live.label) + '** vs ' + esc_(ownId_(E, opp)) + due + '\n> 🐢 Each club starts ONE game. Total runs over both wins.' +
           '\n> • **Your game:** ' + (mine ? '✅ played' : '⏳ not yet · ' + link(club, opp)) + '\n> • **Their game:** ' + (theirs ? '✅ played' : '⏳ not yet (they start it)'));
-      } else out.push(head + '**' + esc_(live.label) + '** vs ' + esc_(plainName_(E, opp)) + due + '\n> ' + link(club, opp));
+      } else out.push(head + '**' + esc_(live.label) + '** vs ' + esc_(ownId_(E, opp)) + due + '\n> ' + link(club, opp));
     });
   }));
   return out;
@@ -1136,6 +1188,589 @@ function adminBotRegister() {
 // 🤖 Menu: the web address the Worker sends to (Deploy → Manage deployments → Web app URL).
 function adminBotHelp() {
   withUi_(() => 'Bot set-up checklist:\n\n1. 🤖 Discord bot keys (saves the token, shows the shared secret).\n2. Deploy → Manage deployments → the web app → Edit → New version → Deploy. Copy the Web app URL into the Worker as TOURNEY_URL.\n3. Open https://<your worker>/register?key=<shared secret> once to add the slash commands.\n4. 🏆 Post the Sign me up button.');
+}
+
+// ===================== ⚾ SmallBall MLB Lockout League: city claims =====================
+// /league in Discord: rep a big-league team with one of your clubs. An owner reps up to LEAGUE_MAX_TEAMS teams, a different club on each.
+// Cities go by city name only (no team names or logos); typing a team nickname still finds its city.
+// A city joins the series rotation as soon as it has one rep. The first rep is its captain.
+// Published for the website (owner display names only, never Discord IDs): docs/league/league.json.
+const LG_COLS_ = ['DiscordID', 'Discord', 'City', 'ClubID', 'Club', 'Stars', 'OwnerID', 'Owner', 'Captain', 'Joined'];
+const LG_SITE_ = 'https://slipnsliders.github.io/smallball-tools/league/';
+const LG_TAB_ = 'League Reps', LG_CAP_DEFAULT_ = 8;
+const LG_NAME_ = 'SmallBall MLB Lockout League';
+const LG_OPENING_ = Date.parse('2026-12-17T17:00:00Z');   // Opening Day: Thu Dec 17, 12:00 PM ET (Slip moved it from Tue Dec 15, so the first series is a full Thu-Sun)
+// [id, city, league (J = American League, S = National League), division, nicknames that find it]
+const LG_CITIES_ = [
+  ['bal', 'Baltimore', 'J', 'East', 'orioles o\'s'], ['bos', 'Boston', 'J', 'East', 'red sox sox'], ['bro', 'The Bronx', 'J', 'East', 'yankees yanks bronx new york al'],
+  ['tb', 'Tampa Bay', 'J', 'East', 'rays tampa st. petersburg'], ['tor', 'Toronto', 'J', 'East', 'blue jays jays'],
+  ['css', 'Chicago South Side', 'J', 'Central', 'white sox south side'], ['cle', 'Cleveland', 'J', 'Central', 'guardians'], ['det', 'Detroit', 'J', 'Central', 'tigers'],
+  ['kc', 'Kansas City', 'J', 'Central', 'royals'], ['tc', 'Twin Cities', 'J', 'Central', 'twins minnesota minneapolis'],
+  ['ana', 'Anaheim', 'J', 'West', 'angels la angels'], ['arl', 'Arlington', 'J', 'West', 'rangers texas dallas'], ['hou', 'Houston', 'J', 'West', 'astros'],
+  ['sac', 'Sacramento', 'J', 'West', 'athletics a\'s oakland las vegas'], ['sea', 'Seattle', 'J', 'West', 'mariners'],
+  ['atl', 'Atlanta', 'S', 'East', 'braves'], ['mia', 'Miami', 'S', 'East', 'marlins'], ['phi', 'Philadelphia', 'S', 'East', 'phillies philly'],
+  ['que', 'Queens', 'S', 'East', 'mets new york nl'], ['was', 'Washington', 'S', 'East', 'nationals nats dc'],
+  ['cns', 'Chicago North Side', 'S', 'Central', 'cubs north side wrigley'], ['cin', 'Cincinnati', 'S', 'Central', 'reds'], ['mil', 'Milwaukee', 'S', 'Central', 'brewers'],
+  ['pit', 'Pittsburgh', 'S', 'Central', 'pirates bucs'], ['stl', 'St. Louis', 'S', 'Central', 'cardinals cards saint louis st louis'],
+  ['den', 'Denver', 'S', 'West', 'rockies colorado'], ['la', 'Los Angeles', 'S', 'West', 'dodgers'], ['phx', 'Phoenix', 'S', 'West', 'diamondbacks dbacks d-backs arizona'],
+  ['sd', 'San Diego', 'S', 'West', 'padres'], ['sf', 'San Francisco', 'S', 'West', 'giants'],
+].map((c) => ({ id: c[0], city: c[1], circuit: c[2], div: c[3], nick: c[4] }));
+const LG_CIRCUIT_ = { J: 'American League', S: 'National League' };   // Slip, Dec 7: AL / NL, not made-up circuit names
+// Real team names (Slip, Dec 7): used inside SmallBall (Discord, the league page, the Club Kit). Never on a broadcast:
+// SBSN / On Air and anything aimed outside SmallBall use the city name (league.json carries both: team and city). No logos.
+const LG_TEAMS_ = { bal: 'Baltimore Orioles', bos: 'Boston Red Sox', bro: 'New York Yankees', tb: 'Tampa Bay Rays', tor: 'Toronto Blue Jays',
+  css: 'Chicago White Sox', cle: 'Cleveland Guardians', det: 'Detroit Tigers', kc: 'Kansas City Royals', tc: 'Minnesota Twins',
+  ana: 'Los Angeles Angels', arl: 'Texas Rangers', hou: 'Houston Astros', sac: 'Athletics', sea: 'Seattle Mariners',
+  atl: 'Atlanta Braves', mia: 'Miami Marlins', phi: 'Philadelphia Phillies', que: 'New York Mets', was: 'Washington Nationals',
+  cns: 'Chicago Cubs', cin: 'Cincinnati Reds', mil: 'Milwaukee Brewers', pit: 'Pittsburgh Pirates', stl: 'St. Louis Cardinals',
+  den: 'Colorado Rockies', la: 'Los Angeles Dodgers', phx: 'Arizona Diamondbacks', sd: 'San Diego Padres', sf: 'San Francisco Giants' };
+LG_CITIES_.forEach((c) => { c.team = LG_TEAMS_[c.id]; });
+const lgTeam_ = (cityName) => { const c = LG_CITIES_.find((x) => x.city === norm_(cityName)); return c ? c.team : norm_(cityName); };
+const lgUid_ = (r) => norm_(r.DiscordID).replace(/[^\d]/g, '');
+// 🧢 An owner can rep up to LEAGUE_MAX_TEAMS teams (default 3), one club on each. "Yours" = same Discord, email or SmallBall owner.
+const lgOwnKey_ = (r) => norm_(r.OwnerID) || (lgUid_(r) ? 'd' + lgUid_(r) : lc_(r.Email) ? 'e' + lc_(r.Email) : 'c' + norm_(r.ClubID));
+function lgMaxTeams_() { const v = Number(norm_(cfg_().LEAGUE_MAX_TEAMS)); return v > 0 ? v : 3; }
+const lgMine_ = (rows, who) => rows.filter((r) => (who.uid && lgUid_(r) === who.uid) || (who.email && lc_(r.Email) === who.email) || (who.ownerId && norm_(r.OwnerID) === who.ownerId));
+function lgCanAdd_(rows, who, city) {
+  const mine = lgMine_(rows, who), same = mine.find((r) => norm_(r.City) === city.city);
+  if (same) fail_('You already rep the ' + lgTeam_(city.city) + ' with club ' + norm_(same.ClubID) + '. One club per team.');
+  if (mine.length >= lgMaxTeams_()) fail_('You already rep ' + mine.length + ' teams (' + mine.map((r) => lgTeam_(r.City)).join(', ') + '). That\'s the most one owner can rep: step down from one to switch.');
+  return mine;
+}
+const lgWho_ = (r) => lgUid_(r) ? fanName_(lgUid_(r), r.Discord) : norm_(r.Owner) || 'A rep';   // website reps show their SmallBall owner name
+function lgCap_() { const v = Number(norm_(cfg_().LEAGUE_CAP)); return v > 0 ? v : LG_CAP_DEFAULT_; }
+// "Yankees", "the bronx", "bro" and "Bronx" all find The Bronx.
+function lgCity_(s) {
+  const t = lc_(norm_(s).replace(/[*_`~|<>@#\[\]\\]/g, '').replace(/\s+/g, ' ').trim()).replace(/^the /, '');
+  if (!t) return null;
+  const by = (f) => LG_CITIES_.filter(f);
+  let hit = by((c) => lc_(c.city).replace(/^the /, '') === t || c.id === t || lc_(c.team) === t);
+  if (!hit.length) hit = by((c) => (' ' + c.nick + ' ').indexOf(' ' + t + ' ') >= 0);
+  if (!hit.length) hit = by((c) => lc_(c.city).indexOf(t) >= 0 || c.nick.indexOf(t) >= 0);
+  return hit.length === 1 ? hit[0] : null;
+}
+function lgReps_() { return readTable_(LG_TAB_, LG_COLS_); }
+const lgOf_ = (rows, city) => rows.filter((r) => norm_(r.City) === city.city).sort((a, b) => new Date(a.Joined) - new Date(b.Joined));
+// A club's name, whole stars, owner name and owner ID from its SmallBall profile.
+function lgClub_(id) {
+  const ck = sbCookie_(), q = UrlFetchApp.fetch('https://play.smallball.com/teams/' + id + '/profile', { muteHttpExceptions: true, headers: ck ? { Accept: 'application/json', Cookie: ck } : { Accept: 'application/json' } });
+  if (q.getResponseCode() !== 200) fail_('SmallBall has no club ' + id + '. Check the number on the club page.');
+  const p = JSON.parse(q.getContentText());
+  const st = starLevelOf_(p);
+  return { id: String(id), name: norm_(p.name) || 'Club ' + id, stars: st == null ? '' : st, owner: norm_(p.owner_nick), ownerId: norm_(p.owner_id) };
+}
+const lgLine_ = (r) => '**' + esc_(lgWho_(r)) + '** · `' + norm_(r.ClubID) + '`' + (norm_(r.Stars) !== '' ? ' ' + r.Stars + '★' : '') + (norm_(r.Captain) ? ' 🧢' : '');   // owner name + club ID (Slip, Dec 7: IDs, not club names)
+function lgRoster_(rows, city) {
+  const L = lgOf_(rows, city);
+  return '**' + esc_(city.team) + '** · ' + LG_CIRCUIT_[city.circuit] + ' ' + city.div + ' (' + L.length + '/' + lgCap_() + ')' + (L.length ? '\n' + L.map((r) => '> ' + lgLine_(r)).join('\n') : '\n> *no reps yet*');
+}
+// /league: join (city + club), leave (leave:true), see yours (blank), or see a city (city only).
+function botLeague_(p, me) {
+  if (norm_(p.link)) return lgBotLink_(p, me);
+  if (norm_(p.email)) return lgBotEmail_(p, me);
+  const want = norm_(p.city), clubId = norm_(p.club).replace(/[^\d]/g, ''), leave = String(p.leave) === 'true';
+  const help = '\n-# `/league city:<city> club:<club ID>` reps a city · `/league leave:True city:<team>` steps down · `/league email:<address>` for series emails · the league page: ' + LG_SITE_;
+  if (leave) {
+    const lock = LockService.getScriptLock(); lock.waitLock(20000);
+    let gone = null;
+    try {
+      const t = lgReps_(), mineL = t.rows.filter((r) => lgUid_(r) === me.uid), wc = norm_(p.city) && lgCity_(p.city);
+      if (!mineL.length) fail_('You\'re not repping a team.');
+      const row = wc ? mineL.find((r) => norm_(r.City) === wc.city) : mineL.length === 1 ? mineL[0] : null;
+      if (!row) fail_(wc ? 'You don\'t rep the **' + esc_(wc.team) + '**.' : 'You rep ' + mineL.map((r) => '**' + esc_(lgTeam_(r.City)) + '**').join(', ') + '. Say which: `/league leave:True city:<team>`.');
+      t.sh.deleteRow(row._row); gone = row;
+      if (norm_(gone.Captain)) {   // the next rep in line takes the cap
+        const t2 = lgReps_(), next = t2.rows.filter((r) => norm_(r.City) === norm_(gone.City)).sort((a, b) => new Date(a.Joined) - new Date(b.Joined))[0];
+        if (next) { next.Captain = 'yes'; writeRow_(t2, next); }
+      }
+    } finally { lock.releaseLock(); }
+    log_('discord:' + me.uid, 'League', 'left ' + gone.City + ' (' + norm_(gone.ClubID) + ')'); try { publishLeague_(); } catch (e) { }
+    return '👋 Club `' + norm_(gone.ClubID) + '` stepped down from the **' + esc_(lgTeam_(gone.City)) + '**.' + help;
+  }
+  if (!want) {   // show mine
+    const all = lgReps_().rows, mineA = all.filter((r) => lgUid_(r) === me.uid);
+    if (!mineA.length) return '⚾ **' + LG_NAME_ + '**: you\'re not repping a team yet. Pick a team you root for and one of your clubs (up to ' + lgMaxTeams_() + ' teams, a different club on each).' + help;
+    return '⚾ You rep:\n' + mineA.map((m) => { const c = lgCity_(m.City); return c ? lgRoster_(all, c) : '**' + esc_(lgTeam_(m.City)) + '**'; }).join('\n') + help;
+  }
+  const city = lgCity_(want);
+  if (!city) fail_('Couldn\'t find a team called **' + esc_(want) + '**. Start typing and pick one from the list (team nicknames work too).');
+  if (!clubId) return lgRoster_(lgReps_().rows, city) + help;
+  const info = lgClub_(clubId);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  let n = 0, cap = false;
+  try {
+    const t = lgReps_(), rows = t.rows;
+    const club = rows.find((r) => norm_(r.ClubID) === clubId);
+    if (club) fail_('Club `' + clubId + '` already reps the **' + esc_(lgTeam_(club.City)) + '**.');
+    lgCanAdd_(rows, { uid: me.uid, ownerId: info.ownerId }, city);
+    const L = lgOf_(rows, city);
+    if (L.length >= lgCap_()) fail_('The **' + esc_(city.team) + '** are full (' + L.length + '/' + lgCap_() + '). Try your second-favorite city.');
+    cap = !L.length;
+    appendRow_(t, { DiscordID: me.uid, Discord: me.name, City: city.city, ClubID: clubId, Club: info.name, Stars: info.stars, OwnerID: info.ownerId, Owner: info.owner, Captain: cap ? 'yes' : '', Joined: now_() });
+    try { t.sh.getRange('A:A').setNumberFormat('@'); t.sh.getRange('D:D').setNumberFormat('@'); t.sh.getRange('G:G').setNumberFormat('@'); } catch (e) { }
+    n = L.length + 1;
+  } finally { lock.releaseLock(); }
+  try { saveClub_(me, clubId, info.name, info.stars); } catch (e) { }
+  log_('discord:' + me.uid, 'League', 'joined ' + city.city + ' with ' + clubId);
+  try { publishLeague_(); } catch (e) { }
+  return '⚾ Club `' + clubId + '` now reps the **' + esc_(city.team) + '** in the ' + LG_NAME_ + '!' + (cap ? ' You\'re the first rep, so you\'re the captain 🧢. Any star level can rep a team: build it up by helping your teammates.' : ' That makes **' + n + '** reps.') +
+    '\n' + (Date.now() < LG_OPENING_ ? 'Opening Day: ' + '<t:' + Math.floor(LG_OPENING_ / 1000) + ':F> (<t:' + Math.floor(LG_OPENING_ / 1000) + ':R>). Each day of a series, start BigLeague games against the other team\'s clubs (up to ' + lgPerDay_() + ' a day, one per opposing club); the team with the better win % on its own games takes the day.' : 'You play from the next series draw (rosters lock at each draw).') + help;
+}
+// docs/league/league.json: every team, its reps, the series and the standings. Display names only, never Discord IDs.
+function publishLeague_() {
+  const rows = lgReps_().rows.filter((r) => norm_(r.City));
+  const cities = LG_CITIES_.map((c) => {
+    const L = lgOf_(rows, c);
+    return { id: c.id, team: c.team, city: c.city, circuit: c.circuit, div: c.div, n: L.length, reps: L.map((r) => ({ club: norm_(r.Club), id: norm_(r.ClubID), stars: norm_(r.Stars) === '' ? null : Number(r.Stars), name: lgWho_(r), cap: norm_(r.Captain) ? 1 : 0 })) };
+  });
+  let ser = []; try { ser = lgSeries_().rows.filter((x) => norm_(x.SeriesID)); } catch (e) { }
+  const now = Date.now(), cur = lgWinAt_(now), keepW = ser.filter((x) => norm_(x.Status) !== 'drawn' || Number(x.Window) <= cur + 1);
+  const recent = keepW.filter((x) => Number(x.Window) >= cur - 1).map((x) => ({ id: norm_(x.SeriesID), w: Number(x.Window), start: Number(x.Start), end: lgEndOf_(Number(x.Start)), home: norm_(x.Home), away: norm_(x.Away), status: norm_(x.Status),
+    rost: (() => { const R = lgJ_(x.Rosters, null); return R && R.h ? { h: Object.keys(R.h), a: Object.keys(R.a) } : null; })(),
+    days: lgJ_(x.Days, []).map((d) => ({ h: d.h, a: d.a, hg: d.hg, ag: d.ag, hp: d.hp, ap: d.ap, hr: d.hr, ar: d.ar, n: d.n, w: d.w, done: d.done, used: d.used, pairs: d.pairs })) }));
+  const past = ser.filter((x) => norm_(x.Status) === 'final' && Number(x.Window) < cur - 1).slice(-60).map((x) => { const D = lgJ_(x.Days, []); return { id: norm_(x.SeriesID), w: Number(x.Window), home: norm_(x.Home), away: norm_(x.Away), hw: D.filter((d) => d.w === 'h').length, aw: D.filter((d) => d.w === 'a').length }; });
+  const body = { name: LG_NAME_, opening: LG_OPENING_, cap: lgCap_(), perDay: lgPerDay_(), gap: lgGap_(), gapWin: lgGapWin_(), promo: PropertiesService['getScriptProperties']().getProperty('LEAGUE_PROMO') !== 'no', winMs: LG_WIN_MS_, window: cur, next: lgBounds_().filter((b) => b > now).slice(0, 4), reps: rows.length, active: cities.filter((c) => c.n).length, circuits: LG_CIRCUIT_, cities,
+    series: recent, past, standings: lgStandings_(ser) };
+  const txt = JSON.stringify(body);
+  return withSlot_(null, () => ghPut_('docs/league/league.json', JSON.stringify(Object.assign({ updated: now }, body)), '⚾ League: ' + rows.length + ' reps in ' + body.active + ' teams', txt));
+}
+// Menu: republish the league page data (after editing the League Reps tab by hand).
+function adminPublishLeague() { withUi_(() => { publishLeague_(); return '⚾ League page data published.'; }); }
+
+// ===================== ⚾ Lockout League: series, daily scoring, standings =====================
+// Series windows are Mon-Wed and Thu-Sun (see lgBounds_), each opening at 12:00 PM ET. Each day (noon to noon ET) of a series is
+// one game. Reps' clubs challenge the other team's clubs in SmallBall: a pair of clubs counts once a day, and a club
+// counts at most LEAGUE_PER_DAY games a day (default 3; games it starts and games it's challenged into both count).
+// The team with more counted wins that day takes the game (ties: run difference, then whoever won the last game;
+// no games = rainout). Draws happen 12 hours before a window opens, among teams with at least one rep.
+const LG_SER_COLS_ = ['Window', 'SeriesID', 'Start', 'Home', 'Away', 'Status', 'Games', 'Days', 'Posted', 'Rosters'];
+const LG_SER_TAB_ = 'League Series', LG_DAY_MS_ = 864e5, LG_WIN_MS_ = 3 * 864e5, LG_DRAW_EARLY_MS_ = 12 * 36e5;
+function lgPerDay_() { const v = Number(norm_(cfg_().LEAGUE_PER_DAY)); return v > 0 ? v : 3; }
+function lgKinds_() { return (norm_(cfg_().LEAGUE_KINDS) || 'big').split(',').map(lc_).filter(String); }   // BigLeague games only (exhibitions are too easy to throw)
+// ⭐ Star gap: a win by a club LEAGUE_STAR_GAP+ stars above the club it challenged counts LEAGUE_GAP_WIN of a win (default 3★, half).
+function lgGap_() { const v = Number(norm_(cfg_().LEAGUE_STAR_GAP)); return v > 0 ? v : 3; }
+function lgGapWin_() { const v = norm_(cfg_().LEAGUE_GAP_WIN); return v === '' || isNaN(Number(v)) ? 0.5 : Math.max(0, Math.min(1, Number(v))); }
+// 📅 Series windows (Slip, Dec 7): Monday noon to Thursday noon ET (Mon-Wed, 3 games) and Thursday noon to Monday noon
+// ET (Thu-Sun, 4 games), from Opening Day on. ET noon follows daylight time (2nd Sunday of March to 1st Sunday of November).
+function lgNoonET_(y, m, d) {
+  const sun = (mm, nth) => 1 + (7 - new Date(Date.UTC(y, mm, 1)).getUTCDay()) % 7 + 7 * (nth - 1);
+  const v = m * 100 + d, dst = v >= 200 + sun(2, 2) && v < 1000 + sun(10, 1);
+  return Date.UTC(y, m, d, dst ? 16 : 17);
+}
+let LG_BOUNDS_ = null;
+function lgBounds_() {
+  if (LG_BOUNDS_) return LG_BOUNDS_;
+  const B = [LG_OPENING_], o = new Date(LG_OPENING_);
+  for (let i = 1; i < 1500; i++) {
+    const d = new Date(Date.UTC(o.getUTCFullYear(), o.getUTCMonth(), o.getUTCDate() + i)), w = d.getUTCDay();
+    if (w === 1 || w === 4) B.push(lgNoonET_(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+  }
+  return (LG_BOUNDS_ = B);
+}
+const lgWinStart_ = (k) => lgBounds_()[k];
+function lgWinAt_(t) { const B = lgBounds_(); if (t < B[0]) return -1; let k = 0; while (k + 1 < B.length && B[k + 1] <= t) k++; return k; }
+const lgEndOf_ = (start) => lgBounds_().find((b) => b > start) || start + LG_WIN_MS_;
+const lgDaysOf_ = (start) => Math.max(1, Math.round((lgEndOf_(start) - start) / LG_DAY_MS_));
+function lgSeries_() {   // adds any new column to an older tab once
+  const sh = sheet_(LG_SER_TAB_, LG_SER_COLS_), head = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0].map(norm_);
+  const miss = LG_SER_COLS_.filter((c) => head.indexOf(c) < 0);
+  if (miss.length) sh.getRange(1, head.filter(String).length + 1, 1, miss.length).setValues([miss]).setFontWeight('bold');
+  return readTable_(LG_SER_TAB_, LG_SER_COLS_);
+}
+// 🔒 Rosters lock at the draw ({h: {club: stars}, a: {...}}): a rep who joins later plays from the next series.
+function lgRosterOf_(s, repRows) {
+  const R = lgJ_(s.Rosters, null); if (R && R.h && R.a) return R;
+  const m = (city) => { const o = {}; lgOf_(repRows, { city }).forEach((r) => { o[norm_(r.ClubID)] = norm_(r.Stars) === '' ? null : Number(r.Stars); }); return o; };
+  const o = {}; repRows.forEach((r) => { o[norm_(r.ClubID)] = lgOwnKey_(r); });
+  return { h: m(s.Home), a: m(s.Away), o: o };
+}
+// Fresh SmallBall stars for many clubs at once (at the draw); falls back to what the tab has.
+function lgStarsNow_(ids) {
+  const ck = sbCookie_(), out = {};
+  try {
+    const res = UrlFetchApp.fetchAll(ids.map((id) => ({ url: 'https://play.smallball.com/teams/' + id + '/profile', muteHttpExceptions: true, headers: ck ? { Accept: 'application/json', Cookie: ck } : { Accept: 'application/json' } })));
+    res.forEach((q, i) => { try { if (q.getResponseCode() === 200) { const st = starLevelOf_(JSON.parse(q.getContentText())); if (st != null) out[ids[i]] = Number(st); } } catch (e) { } });
+  } catch (e) { }
+  return out;
+}
+const lgJ_ = (v, d) => { try { return JSON.parse(norm_(v) || '') || d; } catch (e) { return d; } };
+const lgDiv_ = (city) => { const c = LG_CITIES_.find((x) => x.city === city); return c ? c.circuit + c.div : ''; };
+
+// 🎲 The draw: pair every team with a rep. Avoid recent opponents, lean toward division rivals, alternate home.
+function lgDraw_(k, active, past) {
+  const met = {}, homes = {}, sat = {};
+  past.forEach((s) => {
+    const w = Number(s.Window);
+    if (w >= k - 3) { met[s.Home + '|' + s.Away] = met[s.Away + '|' + s.Home] = 1; }
+    homes[s.Home] = (homes[s.Home] || 0) + 1; homes[s.Away] = (homes[s.Away] || 0) - 1;
+  });
+  const playedLast = {}; past.filter((s) => Number(s.Window) === k - 1).forEach((s) => { playedLast[s.Home] = playedLast[s.Away] = 1; });
+  let pool = active.slice().sort(() => Math.random() - 0.5);
+  let bye = null;
+  if (pool.length % 2) {   // the off day goes to a team that played last window (rotates fairly)
+    const i = Math.max(0, pool.findIndex((c) => playedLast[c])); bye = pool.splice(i, 1)[0];
+  }
+  const pairs = [];
+  while (pool.length > 1) {
+    const a = pool.shift(); let best = 0, bs = -1e9;
+    pool.forEach((b, i) => { const s = (met[a + '|' + b] ? -10 : 0) + (lgDiv_(a) === lgDiv_(b) ? 3 : lgDiv_(a).charAt(0) === lgDiv_(b).charAt(0) ? 1 : 0) + Math.random(); if (s > bs) { bs = s; best = i; } });
+    const b = pool.splice(best, 1)[0];
+    pairs.push((homes[a] || 0) <= (homes[b] || 0) ? [a, b] : [b, a]);
+  }
+  return { pairs, bye };
+}
+
+// 🔎 Count a series' games. The club that starts a game (SmallBall's away team) owns it: each club counts its first
+// LEAGUE_PER_DAY games it STARTS a day, once per opposing club, and being challenged never uses up your games.
+// Each team's day = the win % of the games its own clubs started, with a one-win, one-loss head start so a lone 1-0
+// doesn't beat a 5-1. A team that started no games loses the day to one that did; neither = rainout.
+// Ties: more games started, then run difference, then whoever won the last game. Rosters are the ones locked at the draw.
+function lgCount_(s, repRows) {
+  const R = lgRosterOf_(s, repRows), H = Object.keys(R.h), A = Object.keys(R.a), star = Object.assign({}, R.h, R.a);
+  const start = Number(s.Start), end = lgEndOf_(start), nd = lgDaysOf_(start), kinds = lgKinds_(), cap = lgPerDay_(), gap = lgGap_(), gapWin = lgGapWin_();
+  const old = lgJ_(s.Games, []).filter((g) => g.length === 7), seen = {}, found = [];
+  old.forEach((g) => { seen[g[0]] = 1; found.push({ gid: g[0], t: g[1], by: g[2], vs: g[3], br: g[4], vr: g[5], side: g[6] }); });
+  const mine = H.length <= A.length ? H : A;
+  mine.forEach((club) => {
+    let rows = []; try { rows = clubGames_(club); } catch (e) { return; }
+    rows.forEach((x) => {
+      const gid = String(x.game_id), t = Date.parse(x.finished_at);
+      if (seen[gid] || x.away_runs == null || !(t >= start && t < end) || kinds.indexOf(lc_(x.kind)) < 0) return;
+      const by = String(x.away_team_id), vs = String(x.home_team_id);   // the challenger plays away
+      const side = H.indexOf(by) >= 0 && A.indexOf(vs) >= 0 ? 'h' : A.indexOf(by) >= 0 && H.indexOf(vs) >= 0 ? 'a' : '';
+      if (!side || (R.o && R.o[by] && R.o[by] === R.o[vs])) return;   // one owner's clubs on both teams: that game doesn't count
+      seen[gid] = 1; found.push({ gid, t, by, vs, br: Number(x.away_runs), vr: Number(x.home_runs), side });
+    });
+  });
+  found.sort((p, q) => p.t - q.t);
+  const days = Array.from({ length: nd }, () => ({ h: 0, a: 0, hg: 0, ag: 0, hr: 0, ar: 0, last: '', n: 0, pairs: {}, used: {} }));
+  const keep = [];
+  found.forEach((g) => {
+    const D = days[Math.min(nd - 1, Math.floor((g.t - start) / LG_DAY_MS_))]; keep.push(g); if (!D) return;
+    const pk = g.by + '-' + g.vs;
+    if (D.pairs[pk] || (D.used[g.by] || 0) >= cap) return;   // a repeat or past the club's games today: doesn't count
+    D.pairs[pk] = 1; D.used[g.by] = (D.used[g.by] || 0) + 1; D.n++; D[g.side + 'g']++;
+    const other = g.side === 'h' ? 'a' : 'h', sb = star[g.by], sv = star[g.vs];
+    D[g.side + 'r'] += g.br; D[other + 'r'] += g.vr;
+    if (g.br > g.vr) { D[g.side] += sb != null && sv != null && sb - sv >= gap ? gapWin : 1; D.last = g.side; }
+    else if (g.vr > g.br) D.last = other;
+  });
+  const now = Date.now(), pct = (w, n) => (w + 1) / (n + 2);
+  days.forEach((D, i) => {
+    D.done = now >= (i === nd - 1 ? end : start + (i + 1) * LG_DAY_MS_);
+    D.hp = Math.round(pct(D.h, D.hg) * 1000); D.ap = Math.round(pct(D.a, D.ag) * 1000);
+    D.w = !D.n ? '' : !D.ag ? 'h' : !D.hg ? 'a' : D.hp !== D.ap ? (D.hp > D.ap ? 'h' : 'a') : D.hg !== D.ag ? (D.hg > D.ag ? 'h' : 'a') : D.hr !== D.ar ? (D.hr > D.ar ? 'h' : 'a') : D.last;
+    if (D.done && !D.n) D.w = 'rain';
+  });
+  s.Games = JSON.stringify(keep.map((g) => [g.gid, g.t, g.by, g.vs, g.br, g.vr, g.side]));
+  s.Days = JSON.stringify(days.map((D) => ({ h: D.h, a: D.a, hg: D.hg, ag: D.ag, hp: D.hp, ap: D.ap, hr: D.hr, ar: D.ar, n: D.n, w: D.w, done: D.done ? 1 : 0, used: D.used, pairs: Object.keys(D.pairs) })));
+  return keep;
+}
+
+// Post to the league's Discord channel as the bot (script property LEAGUE_CHANNEL; menu ⚾ Set the League channel).
+function lgSend_(content, ping) {
+  const pr = botProps_(), ch = norm_(pr.getProperty('LEAGUE_CHANNEL'));
+  if (!ch) { log_('system', 'League post skipped (no LEAGUE_CHANNEL)', String(content).slice(0, 200)); return; }
+  const worker = norm_(pr.getProperty('BOT_WORKER_URL')) || 'https://smallball-bot.bamafan425.workers.dev';
+  const r = UrlFetchApp.fetch(worker.replace(/\/$/, '') + '/send', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    payload: JSON.stringify({ secret: norm_(pr.getProperty('BOT_SECRET')), channel_id: ch, body: { content: String(content).slice(0, 1990), allowed_mentions: { parse: ping ? ['users'] : [] } } }) });
+  if (r.getResponseCode() !== 200) log_('system', 'League post failed', r.getResponseCode() + ': ' + r.getContentText().slice(0, 200));
+}
+const lgT_ = (ms, f) => '<t:' + Math.floor(ms / 1000) + ':' + (f || 'f') + '>';
+
+// Every minute from tick(): sleeps until something is due (draw, open, a 10-minute count while a window is live).
+function lgTick_() {
+  const sp = PropertiesService['getScriptProperties'](), now = Date.now();
+  if (sp.getProperty('LG_PROMO_V') !== '2') { sp.setProperty('LG_PROMO_V', '2'); try { publishLeague_(); } catch (e) { } }   // Dec 7: Slip announced the league (promo on)
+  if (now < Number(sp.getProperty('LG_NEXT') || 0)) return;
+  const k = Math.max(0, lgWinAt_(now)), drawFor = now >= lgWinStart_(k + 1) - LG_DRAW_EARLY_MS_ ? k + 1 : now >= LG_OPENING_ - LG_DRAW_EARLY_MS_ ? k : -1;
+  if (drawFor < 0) { sp.setProperty('LG_NEXT', String(Math.min(LG_OPENING_ - LG_DRAW_EARLY_MS_, now + 6 * 36e5))); return; }
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  let changed = false;
+  try {
+    const reps = lgReps_().rows.filter((r) => norm_(r.City)), t = lgSeries_();
+    // 1) the draw for the next window
+    for (let w = Math.max(0, k); w <= drawFor; w++) {
+      if (t.rows.some((s) => Number(s.Window) === w)) continue;
+      const active = LG_CITIES_.filter((c) => lgOf_(reps, c).length).map((c) => c.city);
+      const D = lgDraw_(w, active, t.rows);
+      const fresh = lgStarsNow_(reps.filter((r) => active.indexOf(norm_(r.City)) >= 0).map((r) => norm_(r.ClubID)));
+      const lockR = (city) => { const o = {}; lgOf_(reps, { city }).forEach((r) => { const id = norm_(r.ClubID); o[id] = fresh[id] != null ? fresh[id] : norm_(r.Stars) === '' ? null : Number(r.Stars); }); return o; };
+      const ownR = (pr) => { const o = {}; reps.filter((r) => pr.indexOf(norm_(r.City)) >= 0).forEach((r) => { o[norm_(r.ClubID)] = lgOwnKey_(r); }); return o; };
+      D.pairs.forEach((p, i) => appendRow_(t, { Window: w, SeriesID: 'S' + (w + 1) + '-' + (i + 1), Start: lgWinStart_(w), Home: p[0], Away: p[1], Status: 'drawn', Games: '[]', Days: '', Posted: '', Rosters: JSON.stringify({ h: lockR(p[0]), a: lockR(p[1]), o: ownR(p) }) }));
+      log_('system', 'League draw', 'Series ' + (w + 1) + ': ' + D.pairs.map((p) => p.join(' vs ')).join(', ') + (D.bye ? ' · off: ' + D.bye : ''));
+      changed = true;
+    }
+    // 2) open, count, close
+    const t2 = changed ? lgSeries_() : t;
+    t2.rows.forEach((s) => {
+      const st = norm_(s.Status), start = Number(s.Start); if (st === 'final' || now < start) return;
+      if (st === 'drawn') {
+        s.Status = 'open'; changed = true;
+        if (!norm_(s.Posted)) {
+          const same = t2.rows.filter((x) => Number(x.Window) === Number(s.Window));
+          if (same[0] === s) {   // one post per window, listing every series
+            const ping = (city) => lgOf_(reps, { city }).filter((r) => lgUid_(r) && norm_(r.NotifyDiscord) !== 'no').map((r) => '<@' + lgUid_(r) + '>').join(' ');
+            lgSend_('# ⚾ Series ' + (Number(s.Window) + 1) + ' is open\n' + same.map((x) => '**' + esc_(lgTeam_(x.Away)) + '** @ **' + esc_(lgTeam_(x.Home)) + '**\n-# ' + ping(x.Away) + ' · ' + ping(x.Home)).join('\n') +
+              '\n\nEvery day until ' + lgT_(lgEndOf_(start)) + ' is a game (' + lgDaysOf_(start) + ' games): start games against the other team\'s clubs (each club counts up to ' + lgPerDay_() + ' games it starts a day, once per opposing club; BigLeague games). The better win % on its own games takes the day.\n👉 Who to play: <' + LG_SITE_ + '>', true);
+            same.forEach((x) => { x.Posted = 'yes'; });
+            try { const rx = lgRepsX_().rows; same.forEach((x) => lgSeriesEmails_(x, rx)); } catch (e) { log_('system', 'League emails failed', String(e && e.message || e).slice(0, 200)); }
+          }
+        }
+      }
+      lgCount_(s, reps); changed = true;
+      if (now >= lgEndOf_(start) + 30 * 60000) {   // 30 minutes' grace for late-listed games
+        s.Status = 'final';
+        const D = lgJ_(s.Days, []), hw = D.filter((x) => x.w === 'h').length, aw = D.filter((x) => x.w === 'a').length;
+        lgSend_('🏁 **' + esc_(lgTeam_(s.Away)) + '** ' + aw + ', **' + esc_(lgTeam_(s.Home)) + '** ' + hw + ' · Series ' + (Number(s.Window) + 1) + ' final' + (D.length > 1 && (hw === D.length || aw === D.length) ? ' 🧹 sweep!' : ''), false);
+      }
+    });
+    t2.rows.forEach((s) => writeRow_(t2, s));
+    try { t2.sh.getRange('B:B').setNumberFormat('@'); } catch (e) { }
+  } finally { lock.releaseLock(); }
+  if (changed) try { publishLeague_(); } catch (e) { log_('system', 'League publish failed', String(e && e.message || e)); }
+  const live = lgSeries_().rows.some((s) => norm_(s.Status) === 'open');
+  sp.setProperty('LG_NEXT', String(Math.min(now + (live ? 10 * 60000 : 6 * 36e5), lgWinStart_(Math.max(0, lgWinAt_(now)) + 1) - LG_DRAW_EARLY_MS_ + 60000)));
+}
+
+// Standings: every decided day is a W or L. Series W-L too.
+function lgStandings_(series) {
+  const S = {}; LG_CITIES_.forEach((c) => { S[c.city] = { w: 0, l: 0, sw: 0, sl: 0, rd: 0 }; });
+  series.forEach((s) => {
+    const D = lgJ_(s.Days, []), H = S[s.Home], A = S[s.Away]; if (!H || !A) return;
+    D.forEach((d) => { if (!d.done || d.w === 'rain' || !d.w) return; if (d.w === 'h') { H.w++; A.l++; } else { A.w++; H.l++; } H.rd += d.hr - d.ar; A.rd += d.ar - d.hr; });
+    if (norm_(s.Status) === 'final') { const hw = D.filter((x) => x.w === 'h').length, aw = D.filter((x) => x.w === 'a').length; if (hw > aw) { H.sw++; A.sl++; } else if (aw > hw) { A.sw++; H.sl++; } }
+  });
+  return S;
+}
+// Menu: post this window's series in the league channel again, or set the channel.
+function adminLeagueChannel() {
+  withUi_((ui) => {
+    const cur = norm_(botProps_().getProperty('LEAGUE_CHANNEL'));
+    const r = ui.prompt('⚾ League channel', 'The Discord channel ID the bot posts league series in (right-click the channel → Copy Channel ID).' + (cur ? '\nNow: ' + cur : ''), ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return '';
+    const id = norm_(r.getResponseText()).replace(/[^\d]/g, ''); if (!/^\d{15,21}$/.test(id)) return 'That isn\'t a channel ID.';
+    botProps_().setProperty('LEAGUE_CHANNEL', id); return '⚾ League posts go to channel ' + id + '.';
+  });
+}
+function adminLeagueCheckNow() { withUi_(() => { PropertiesService['getScriptProperties']().deleteProperty('LG_NEXT'); lgTick_(); return '⚾ League checked and republished.'; }); }
+
+// ===================== ⚾ Lockout League: website sign-up (email), Discord link, series emails =====================
+// The league page (docs/league/join/) → the bot's /league/web route (adds the shared secret, limits each address)
+// → doPost here with via:'web'. Sign-up: email + team + club → a 6-digit code by email → verified = a rep.
+// Each rep's "mail key" is a hash of their email and BOT_SECRET: it signs them in from email links and unsubscribes,
+// so nothing secret is stored. Discord: the site shows a link code; /league link:<code> ties the Discord account on.
+// Discord reps add an email with /league email:<address> (a code goes to that inbox; they enter it on the site).
+const LG_EXTRA_COLS_ = ['Email', 'EmailOK', 'NotifyEmail', 'NotifyDiscord', 'LinkCode'];
+const LG_ALL_COLS_ = LG_COLS_.concat(LG_EXTRA_COLS_);
+function lgRepsX_() {   // League Reps with the email columns (added to an older tab once)
+  const sh = sheet_(LG_TAB_, LG_ALL_COLS_), w = sh.getLastColumn(), head = sh.getRange(1, 1, 1, Math.max(1, w)).getValues()[0].map(norm_);
+  const miss = LG_ALL_COLS_.filter((c) => head.indexOf(c) < 0);
+  if (miss.length) sh.getRange(1, head.filter(String).length + 1, 1, miss.length).setValues([miss]).setFontWeight('bold');
+  return readTable_(LG_TAB_, LG_ALL_COLS_);
+}
+const lgMailOk_ = (e) => /^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(e);
+function lgKey_(email) {
+  const raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, lc_(email) + '|' + norm_(botProps_().getProperty('BOT_SECRET')) + '|league', Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, '').slice(0, 22);
+}
+const lgLink_ = (email) => LG_SITE_ + 'join/#e=' + encodeURIComponent(lc_(email)) + '&k=' + lgKey_(email);
+// 📧 Code limits: one code a minute and 5 every 6 hours per address, and codes stop while fewer than 150 of the day's
+// emails are left, so the series alerts always have room.
+function lgCodeGate_(email) {
+  const C = CacheService.getScriptCache();
+  if (C.get('lgcd:' + email)) fail_('We just sent a code to that address. Give it a minute (check spam too).');
+  const n = Number(C.get('lgcn:' + email) || 0); if (n >= 5) fail_('That address has had 5 codes in the last few hours. Try again later.');
+  if (MailApp.getRemainingDailyQuota() < 150) fail_('The league has sent all the codes it can today. Try again tomorrow, or sign up with /league in Discord.');
+  C.put('lgcd:' + email, '1', 60); C.put('lgcn:' + email, String(n + 1), 21600);
+}
+function lgCode_() { return String(100000 + Math.floor(Math.random() * 900000)); }
+function lgSendMail_(to, subject, html, text) {
+  if (MailApp.getRemainingDailyQuota() < 5) { log_('system', 'League email skipped (daily quota)', to.replace(/(.).*@/, '$1…@')); return false; }
+  MailApp.sendEmail({ to: to, subject: subject, htmlBody: html, body: text || subject, name: 'SmallBall MLB Lockout League' });
+  return true;
+}
+const lgWrap_ = (inner, email) => '<div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;background:#0e1b33;color:#f4ebd9;border-radius:14px;overflow:hidden">' +
+  '<div style="background:#c8102e;padding:12px 16px;font-weight:800;font-size:18px">⚾ SmallBall MLB Lockout League</div><div style="padding:16px">' + inner + '</div>' +
+  (email ? '<div style="padding:10px 16px;font-size:12px;color:#aab5cd;border-top:1px solid #2a3c66"><a style="color:#aab5cd" href="' + lgLink_(email) + '">Your team page and email settings</a> · <a style="color:#aab5cd" href="' + lgLink_(email) + '&unsub=1">Unsubscribe</a></div>' : '') + '</div>';
+const lgH_ = (s) => norm_(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function lgSendCode_(email, code, why) {
+  return lgSendMail_(email, 'Your Lockout League code: ' + code, lgWrap_('<p style="margin:0 0 10px">' + lgH_(why) + '</p><p style="font-size:34px;font-weight:900;letter-spacing:6px;margin:8px 0;color:#f2b705">' + code + '</p><p style="color:#aab5cd;font-size:13px">Type it on the league page. It works for 30 minutes. Didn\'t ask for this? Ignore this email.</p>', ''), 'Your code: ' + code);
+}
+function lgRepView_(r) {
+  const c = lgCity_(r.City);
+  return { team: c ? c.team : norm_(r.City), city: norm_(r.City), club: norm_(r.Club), id: norm_(r.ClubID), stars: norm_(r.Stars), cap: norm_(r.Captain) ? 1 : 0, discord: !!lgUid_(r),
+    link: lgUid_(r) ? '' : norm_(r.LinkCode), email: norm_(r.Email), emailOn: norm_(r.NotifyEmail) !== 'no', discordOn: norm_(r.NotifyDiscord) !== 'no' };
+}
+function lgWeb_(p) {
+  const C = CacheService.getScriptCache(), email = lc_(p.email), act = norm_(p.do);
+  try {
+    if (!lgMailOk_(email)) fail_('That email address doesn\'t look right.');
+    if (act === 'start' || act === 'login') {   // send a code (sign up with team + club, or just sign in)
+      const t = lgRepsX_(), mine = t.rows.find((r) => lc_(r.Email) === email && norm_(r.EmailOK));
+      const pend = { code: lgCode_(), tries: 0 };
+      if (act === 'start' && mine) fail_('That email already reps a team. Sign in below, then claim more teams from your team page.');
+      if (act === 'start') {
+        const city = lgCity_(p.city), club = norm_(p.club).replace(/[^\d]/g, '');
+        if (!city) fail_('Pick your team.');
+        if (!/^\d{1,9}$/.test(club)) fail_('Type your club\'s ID (the number on its SmallBall club page).');
+        const info = lgClub_(club);
+        const taken = t.rows.find((r) => norm_(r.ClubID) === club); if (taken) fail_('Club ' + club + ' already reps the ' + lgTeam_(taken.City) + '.');
+        lgCanAdd_(t.rows, { ownerId: info.ownerId }, city);
+        if (lgOf_(t.rows, city).length >= lgCap_()) fail_('The ' + city.team + ' are full. Try your second-favorite team.');
+        Object.assign(pend, { city: city.city, club: club, name: info.name, stars: info.stars, ownerId: info.ownerId, owner: info.owner });
+      } else if (!mine) fail_('No rep uses that email yet. Sign up below, or in Discord type /league email:' + email);
+      lgCodeGate_(email);
+      C.put('lgv:' + email, JSON.stringify(pend), 1800);
+      lgSendCode_(email, pend.code, pend.club ? 'Here\'s your code to rep the ' + lgTeam_(pend.city) + ' with club ' + pend.club + '.' : 'Here\'s your code to sign in to your team page.');
+      return { ok: true, sent: true };
+    }
+    if (act === 'verify') {
+      const raw = C.get('lgv:' + email); if (!raw) fail_('That code ran out. Ask for a new one.');
+      const pend = JSON.parse(raw);
+      if (norm_(p.code) !== pend.code) { pend.tries++; if (pend.tries >= 5) C.remove('lgv:' + email); else C.put('lgv:' + email, JSON.stringify(pend), 1800); fail_('That code isn\'t right.'); }
+      C.remove('lgv:' + email);
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const t = lgRepsX_();
+        if (pend.uid) {   // a Discord rep adding their email (/league email:)
+          const mineU = t.rows.filter((r) => lgUid_(r) === pend.uid); if (!mineU.length) fail_('Your Discord account isn\'t repping a team any more.');
+          if (t.rows.some((r) => mineU.indexOf(r) < 0 && lc_(r.Email) === email && lgUid_(r) && lgUid_(r) !== pend.uid)) fail_('Another rep already uses that email.');
+          mineU.forEach((row) => { Object.assign(row, { Email: email, EmailOK: 'yes', NotifyEmail: 'yes' }); writeRow_(t, row); });
+        } else if (pend.club) {   // a new rep from the website
+          if (t.rows.some((r) => norm_(r.ClubID) === pend.club)) fail_('That club signed up a moment ago. Refresh the page.');
+          const city = lgCity_(pend.city), L = lgOf_(t.rows, city);
+          lgCanAdd_(t.rows, { email: email, ownerId: pend.ownerId }, city);
+          if (L.length >= lgCap_()) fail_('The ' + city.team + ' filled up. Try another team.');
+          lgAddWeb_(t, email, city, pend);
+          try { t.sh.getRange('D:D').setNumberFormat('@'); t.sh.getRange('G:G').setNumberFormat('@'); } catch (e) { }
+          log_('web:' + email.replace(/(.).*@/, '$1…@'), 'League', 'joined ' + city.city + ' with ' + pend.club);
+        }
+      } finally { lock.releaseLock(); }
+      try { publishLeague_(); } catch (e) { }
+      return lgMe_(email);
+    }
+    if (norm_(p.k) !== lgKey_(email)) fail_('Sign in again: your link ran out.');
+    if (act === 'me') return lgMe_(email);
+    if (act === 'add') {   // a signed-in rep claims another team (no new code: the mail key proves the email)
+      const city = lgCity_(p.city), club = norm_(p.club).replace(/[^\d]/g, '');
+      if (!city) fail_('Pick a team.');
+      if (!/^\d{1,9}$/.test(club)) fail_('Type the club\'s ID (the number on its SmallBall club page).');
+      const info = lgClub_(club);
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const t = lgRepsX_(), first = t.rows.find((r) => lc_(r.Email) === email); if (!first) fail_('No rep uses that email.');
+        const taken = t.rows.find((r) => norm_(r.ClubID) === club); if (taken) fail_('Club ' + club + ' already reps the ' + lgTeam_(taken.City) + '.');
+        lgCanAdd_(t.rows, { email: email, uid: lgUid_(first), ownerId: info.ownerId }, city);
+        if (lgOf_(t.rows, city).length >= lgCap_()) fail_('The ' + city.team + ' are full. Try another team.');
+        lgAddWeb_(t, email, city, { club: club, name: info.name, stars: info.stars, ownerId: info.ownerId, owner: info.owner }, first);
+      } finally { lock.releaseLock(); }
+      try { publishLeague_(); } catch (e) { }
+      return lgMe_(email);
+    }
+    if (act === 'prefs' || act === 'unsub') {
+      const t = lgRepsX_(), rowsE = t.rows.filter((r) => lc_(r.Email) === email); if (!rowsE.length) fail_('No rep uses that email.');
+      rowsE.forEach((row) => {
+        row.NotifyEmail = act === 'unsub' ? 'no' : p.emailOn === false || p.emailOn === 'false' ? 'no' : 'yes';
+        if (act === 'prefs') row.NotifyDiscord = p.discordOn === false || p.discordOn === 'false' ? 'no' : 'yes';
+        writeRow_(t, row);
+      });
+      return lgMe_(email);
+    }
+    if (act === 'leave') {
+      const lock = LockService.getScriptLock(); lock.waitLock(20000);
+      try {
+        const t = lgRepsX_(), rowsE = t.rows.filter((r) => lc_(r.Email) === email); if (!rowsE.length) fail_('No rep uses that email.');
+        const row = rowsE.length === 1 ? rowsE[0] : rowsE.find((r) => norm_(r.City) === norm_(p.city)); if (!row) fail_('Pick which team to step down from.');
+        t.sh.deleteRow(row._row);
+        if (norm_(row.Captain)) { const t2 = lgRepsX_(), next = lgOf_(t2.rows, { city: norm_(row.City) })[0]; if (next) { next.Captain = 'yes'; writeRow_(t2, next); } }
+      } finally { lock.releaseLock(); }
+      try { publishLeague_(); } catch (e) { }
+      const still = lgMe_(email); return still.ok ? Object.assign(still, { left: true }) : { ok: true, left: true, none: true };
+    }
+    fail_('Unknown request.');
+  } catch (e) { return { ok: false, error: e.userFacing ? e.message : 'Something went wrong on our end. Try again in a minute.' }; }
+}
+function lgMe_(email) {
+  const rows = lgRepsX_().rows.filter((r) => lc_(r.Email) === email);
+  return rows.length ? { ok: true, email: email, k: lgKey_(email), rep: lgRepView_(rows[0]), reps: rows.map(lgRepView_), max: lgMaxTeams_() } : { ok: false, error: 'No rep uses that email.' };
+}
+// A website rep's new row. Extra teams share the first row's Discord link, link code and alert switches.
+function lgAddWeb_(t, email, city, x, first) {
+  const L = lgOf_(t.rows, city), f = first || t.rows.find((r) => lc_(r.Email) === email);
+  appendRow_(t, { DiscordID: f ? norm_(f.DiscordID) : '', Discord: f ? norm_(f.Discord) : '', City: city.city, ClubID: x.club, Club: x.name, Stars: x.stars, OwnerID: x.ownerId, Owner: x.owner, Captain: L.length ? '' : 'yes', Joined: now_(),
+    Email: email, EmailOK: 'yes', NotifyEmail: f ? (norm_(f.NotifyEmail) || 'yes') : 'yes', NotifyDiscord: f ? (norm_(f.NotifyDiscord) || 'yes') : 'yes',
+    LinkCode: f && lgUid_(f) ? '' : f && norm_(f.LinkCode) ? norm_(f.LinkCode) : 'LG-' + Utilities.getUuid().replace(/-/g, '').slice(0, 6).toUpperCase() });
+  try { t.sh.getRange('A:A').setNumberFormat('@'); t.sh.getRange('D:D').setNumberFormat('@'); t.sh.getRange('G:G').setNumberFormat('@'); } catch (e) { }
+}
+// /league link:<code> (website rep → Discord) and /league email:<address> (Discord rep → email).
+function lgBotLink_(p, me) {
+  let n2 = 1;
+  const code = norm_(p.link).toUpperCase().replace(/\s/g, '');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const t = lgRepsX_();
+    const rowsC = t.rows.filter((r) => norm_(r.LinkCode).toUpperCase() === code && !lgUid_(r)); if (!rowsC.length) fail_('That link code isn\'t right (it\'s on your team page on the website, like LG-7KQ2A9).');
+    const have = t.rows.filter((r) => lgUid_(r) === me.uid && rowsC.indexOf(r) < 0);
+    if (have.length + rowsC.length > lgMaxTeams_()) fail_('That would put your Discord account on more than ' + lgMaxTeams_() + ' teams.');
+    if (have.some((h) => rowsC.some((r) => norm_(r.City) === norm_(h.City)))) fail_('Your Discord account already reps one of those teams.');
+    const row = rowsC[0]; n2 = rowsC.length + have.length;
+    rowsC.forEach((r) => { Object.assign(r, { DiscordID: me.uid, Discord: me.name, LinkCode: '' }); writeRow_(t, r); });
+    try { t.sh.getRange('A:A').setNumberFormat('@'); } catch (e) { }
+    log_('discord:' + me.uid, 'League', 'linked ' + row.City + ' (' + norm_(row.ClubID) + ')');
+  } finally { lock.releaseLock(); }
+  try { publishLeague_(); } catch (e) { }
+  return '🔗 Linked! Your Discord account now reps ' + (n2 > 1 ? 'your ' + n2 + ' teams' : 'your team') + '. You\'ll get pinged when your series open.';
+}
+function lgBotEmail_(p, me) {
+  const email = lc_(p.email); if (!lgMailOk_(email)) fail_('That email address doesn\'t look right.');
+  const row = lgRepsX_().rows.find((r) => lgUid_(r) === me.uid); if (!row) fail_('Rep a team first: `/league city:<team> club:<club ID>`.');   // the code adds the email to all your teams
+  const pend = { code: lgCode_(), tries: 0, uid: me.uid };
+  lgCodeGate_(email);
+  CacheService.getScriptCache().put('lgv:' + email, JSON.stringify(pend), 1800);
+  lgSendCode_(email, pend.code, 'Here\'s your code to get Lockout League emails for the ' + lgTeam_(row.City) + '.');
+  return '📧 We sent a 6-digit code to that address. Type it on the league page: ' + LG_SITE_ + 'join/#verify=' + encodeURIComponent(email);
+}
+// 📧 Series-open email for each rep who wants them: who to play, when, and a Play button for each opposing club.
+function lgSeriesEmails_(s, reps) {
+  const start = Number(s.Start), end = lgEndOf_(start);
+  [[s.Home, s.Away, true], [s.Away, s.Home, false]].forEach(([mine, opp, home]) => {
+    const them = lgOf_(reps, { city: opp });
+    lgOf_(reps, { city: mine }).forEach((r) => {
+      const email = lc_(r.Email); if (!email || !norm_(r.EmailOK) || norm_(r.NotifyEmail) === 'no') return;
+      const rows = them.map((o) => '<tr><td style="padding:8px 0;border-top:1px solid #2a3c66">' + lgH_(lgWho_(o)) + ' <span style="color:#aab5cd">· ' + lgH_(o.ClubID) + '</span>' + (norm_(o.Stars) !== '' ? ' <span style="background:#3a2a00;color:#ffd75e;border-radius:5px;padding:0 5px;font-size:12px">' + lgH_(o.Stars) + '★</span>' : '') + '</td>' +
+        '<td style="padding:8px 0;border-top:1px solid #2a3c66;text-align:right"><a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(norm_(r.ClubID)) + '#/team/' + encodeURIComponent(norm_(o.ClubID)) + '" style="background:#c8102e;color:#fff;text-decoration:none;font-weight:800;padding:7px 14px;border-radius:999px">▶ Play</a></td></tr>').join('');
+      const et = (ms) => Utilities.formatDate(new Date(ms), 'America/New_York', 'EEE MMM d, h:mm a') + ' ET';
+      const html = lgWrap_('<div style="font-size:20px;font-weight:900;margin:0 0 4px">' + lgH_(lgTeam_(home ? opp : mine)) + ' @ ' + lgH_(lgTeam_(home ? mine : opp)) + '</div>' +
+        '<div style="color:#f2b705;font-weight:700;margin:0 0 12px">Series ' + (Number(s.Window) + 1) + ' · ' + et(start) + ' to ' + et(end) + '</div>' +
+        '<p style="margin:0 0 6px"><b>Every day is a game</b> (noon to noon ET). Start up to <b>' + lgPerDay_() + ' BigLeague games a day</b> with club <b>' + lgH_(r.ClubID) + '</b>, once against each of these clubs. Only games you start count for your team, so being challenged never uses yours up:</p>' +
+        '<table style="width:100%;border-collapse:collapse;color:#f4ebd9">' + (rows || '<tr><td>No opposing clubs yet.</td></tr>') + '</table>' +
+        '<ol style="padding-left:18px;color:#f4ebd9"><li>Tap ▶ Play: SmallBall opens ready to play as your club.</li><li>Play the game.</li><li>That\'s it: the league finds the result by itself.</li></ol>' +
+        '<p style="margin:10px 0 0"><a href="' + LG_SITE_ + '" style="color:#f2b705">See the live series and standings</a></p>', email);
+      try { lgSendMail_(email, '⚾ Series ' + (Number(s.Window) + 1) + ': ' + lgTeam_(mine) + ' vs ' + lgTeam_(opp) + ' is open', html); } catch (e) { log_('system', 'League email failed', String(e && e.message || e).slice(0, 200)); }
+    });
+  });
+}
+// Menu: send yourself a test code email (also asks Google for the email permission the first time).
+// 📣 Announce switch (Slip, Dec 7: sign-ups stay quiet until he announces): LEAGUE_PROMO on puts promo:true in league.json,
+// which turns on the site banner and the SBSN On Air league ad spots. Off by default.
+function adminLeaguePromo() {
+  withUi_((ui) => {
+    const sp = PropertiesService['getScriptProperties'](), on = sp.getProperty('LEAGUE_PROMO') !== 'no';
+    const r = ui.alert('⚾ League ads and banner', 'They are ' + (on ? 'ON' : 'OFF') + ' now. ' + (on ? 'Turn them off?' : 'Turn them on? The site banner and the SBSN ad spots announce the league to everyone.'), ui.ButtonSet.YES_NO);
+    if (r !== ui.Button.YES) return '';
+    sp.setProperty('LEAGUE_PROMO', on ? 'no' : 'yes'); publishLeague_();
+    return on ? '⚾ League ads and banner are off.' : '📣 League ads and banner are on (the site updates in a minute or two).';
+  });
+}
+function adminLeagueTestEmail() {
+  withUi_((ui) => {
+    const r = ui.prompt('⚾ League email test', 'Send a test email to which address?', ui.ButtonSet.OK_CANCEL);
+    if (r.getSelectedButton() !== ui.Button.OK) return '';
+    const e = lc_(r.getResponseText()); if (!lgMailOk_(e)) return 'That doesn\'t look like an email address.';
+    lgSendCode_(e, '123456', 'This is a test of the Lockout League emails. Emails left today: ' + MailApp.getRemainingDailyQuota() + '.');
+    return '📧 Sent. Check ' + e + '.';
+  });
 }
 
 // ===================== Bracket engine (from the SmallBall Tournament Kit) =====================
@@ -1361,6 +1996,7 @@ function tick() {
   try { setupMinors_(); } catch (e) { try { log_('system', 'ERROR (Minor League setup)', String(e && e.stack || e)); } catch (x) { } }
   slots_().forEach((sl) => { try { withSlot_(sl, tickOne_); } catch (e) { try { withSlot_(sl, () => log_('system', 'ERROR (clock)', String(e && e.stack || e))); } catch (x) { } } });
   try { cfbTick_(); } catch (e) { try { log_('system', 'ERROR (CFB clock)', String(e && e.stack || e)); } catch (x) { } }
+  try { lgTick_(); } catch (e) { try { log_('system', 'ERROR (League clock)', String(e && e.stack || e)); } catch (x) { } }
   const vsp = PropertiesService['getScriptProperties']();
   try { const why = vaultTick_(false); if (why) vsp.setProperty('VAULT_LAST_ERR', why); else vsp.deleteProperty('VAULT_LAST_ERR'); }
   catch (e) { vsp.setProperty('VAULT_LAST_ERR', 'Error: ' + String(e && e.stack || e).slice(0, 400)); vsp.setProperty('VAULT_NEXT', String(Date.now() + 10 * 60000)); }
@@ -1729,6 +2365,11 @@ function repeatWeekly_(T, C) {
         '\n\nEveryone from last time is **signed up automatically**. Sitting this one out? `/withdraw` before sign-ups close ' + ts_(cl) + ' (' + tsR_(cl) + ').\nNew clubs: `/signup` to join. The bracket draws by itself at the close.' + linksLine_(C2));
       snapshot_();
     }
+    let q = []; try { q = JSON.parse(pr.getProperty('STAR_NEXT') || '[]'); } catch (e) { }   // 🚚 v3.34: clubs moved here by stars while this one was being played
+    if (q.length) { pr.deleteProperty('STAR_NEXT'); const et = entrants_(), C3 = cfg_();
+      const add = q.filter((x) => !et.rows.some((r) => r.Status !== 'Withdrawn' && norm_(r.ClubID) === norm_(x.ClubID)));
+      add.forEach((x) => { x.Status = 'In'; x.Joined = now_(); x.Seed = ''; appendRow_(et, x); log_(lc_(x.Email), '🚚 Signed up (moved by stars)', norm_(x.Club) + ' (' + norm_(x.ClubID) + ')'); });
+      if (add.length) { post_('🚚 Also signed up for the **' + esc_(C3.TOURNEY_NAME) + '** (moved here by stars): ' + add.map((x) => tag_(x) + ' · ' + clubTxt_(x)).join(' · ') + linksLine_(C3)); snapshot_(); } }
   } catch (e) { pr.deleteProperty(key); log_('system', 'ERROR (weekly repeat)', String(e && e.stack || e)); }
   return true;
 }
@@ -2139,11 +2780,17 @@ function onOpen() {
     .addItem('🔑 Connect SmallBall box scores (Scramble)', 'adminConnectSmallBall')
     .addItem('🤖 Discord bot keys (token + shared secret)', 'adminBotKeys')
     .addItem('🏆 Post the Sign me up button (bot)', 'adminBotPostButton')
+    .addItem('📺 Twitch sign-up link code (!join)', 'adminTwitchLinkCode')
     .addItem('🪪 Post the My SBTC Account panel (bot)', 'adminBotPostJoin')
     .addItem('🔁 Repeat this tournament weekly (on/off)', 'adminRepeatWeekly')
     .addItem('🏈 CFB Playoff: set up games (warm-up)', 'adminCfbSetup')
     .addItem('🏈 CFB Playoff: republish squads + games', 'adminCfbPublish')
     .addItem('🏈 Republish the CFB Playoff fans list', 'adminPublishFans')
+    .addItem('⚾ Republish the Lockout League page data', 'adminPublishLeague')
+    .addItem('⚾ League: check games now', 'adminLeagueCheckNow')
+    .addItem('⚾ League: set the Discord channel', 'adminLeagueChannel')
+    .addItem('⚾ League: send a test email (allows emails)', 'adminLeagueTestEmail')
+    .addItem('⚾ League: ads and site banner on/off', 'adminLeaguePromo')
     .addItem('🤖 Add / refresh the slash commands', 'adminBotRegister')
     .addItem('🤖 Discord bot set-up checklist', 'adminBotHelp')
     .addItem('🧪 Practice round (Scramble box-score test)', 'adminPracticeRound')
@@ -2257,7 +2904,7 @@ function adminAdvanceEarly() {
     const w = Number(parts[1]), a = sideClub_(T, m.a), b = sideClub_(T, m.b);
     if (w !== a && w !== b) return 'The winner must be ' + a + ' or ' + b + '.';
     m.flag = false; finish_(T, m, w, null, 'organizer'); m.prov = !!m.games;
-    post_('⏭️ **' + esc_(m.label) + ':** the organizer sends **' + esc_(plainName_(E, w)) + '** through so the next match can start.' + (m.prov ? ' The full score posts when the last game airs.' : ''));
+    post_('⏭️ **' + esc_(m.label) + ':** the organizer sends **' + esc_(ownId_(E, w)) + '** through so the next match can start.' + (m.prov ? ' The full score posts when the last game airs.' : ''));
     if (crownReady_(T) && !T.done) crown_(T, cfg_());
     stateSet_(T); snapshot_(T); wake_(); return 'Advanced ' + m.id + '.';
   });
@@ -2732,7 +3379,7 @@ function cnt(ms){var s=Math.max(0,ms-Date.now())/1000,d=Math.floor(s/86400),h=Ma
 var ME=(function(){var q=/[?&]club=(\\d+)/.exec(location.search);if(q)return +q[1];try{return +(localStorage.getItem('sbtc_club')||0)}catch(e){return 0}})();
 function pick(v){try{v?localStorage.setItem('sbtc_club',v):localStorage.removeItem('sbtc_club')}catch(e){}ME=+v||0;render();var b=document.getElementById('now');if(b&&ME)b.scrollIntoView({block:'start',behavior:'smooth'})}
 function picker(L,label){L=(L||[]).filter(function(c){return c&&c.id>0}).slice().sort(function(a,b){return String(a.n).localeCompare(String(b.n))});if(!L.length)return '';
-  return '<label class="find"><span>'+(label||'Your club')+'</span><select onchange="pick(this.value)"><option value="">Pick your club to see your next step…</option>'+L.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===ME?' selected':'')+'>'+esc(c.n)+(c.o?' · '+esc(c.o):'')+'</option>'}).join('')+'</select></label>'}
+  return '<label class="find"><span>'+(label||'Your club')+'</span><select onchange="pick(this.value)"><option value="">Pick your club to see your next step…</option>'+L.map(function(c){return '<option value="'+esc(c.id)+'"'+(c.id===ME?' selected':'')+'>'+esc(c.n)+(c.o?' · '+esc(own(c.o)):'')+'</option>'}).join('')+'</select></label>'}
 function steps(a){return '<ol class="steps">'+a.filter(Boolean).map(function(x){return '<li>'+x+'</li>'}).join('')+'</ol>'}
 function chipRow(a){return '<div class="chips">'+a.filter(Boolean).map(function(x){return '<span>'+x+'</span>'}).join('')+'</div>'}
 function stats(a){return '<div class="stats">'+a.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'}
@@ -2743,6 +3390,10 @@ function changeLink(){return '<a href="#" onclick="pick(0);return false">change<
 function signupBtn(){return D.chat?'<a class="k-btn" href="'+esc(D.chat)+'" target="_blank">💬 Sign up in Discord</a>':D.form?'<a class="k-btn" href="'+esc(D.form)+'" target="_blank">📝 Sign up</a>':''}
 function chatLink(txt){return D.chat?'<a href="'+esc(D.chat)+'" target="_blank">'+txt+'</a>':txt}
 function rnd(m){return ((m&&m.l)||'').split(' · ')[0]}
+// 👤 Owner name first (Slip, Dec 8: "owner name and team ID" instead of SmallBall club names). A real first + last
+// name shows the first name only (the broadcast's privacy rule); handles show as typed. No owner = the club's name.
+function own(s){var t=String(s||'').replace(/\\s+/g,' ').trim();if(!t)return '';var w=t.split(' ');return w.length>=2&&w.length<=4&&w.every(function(x){return /^\\p{L}[\\p{L}'’.-]*$/u.test(x)})&&!/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\\.?$/i.test(w[0])?w[0]:t}
+function onm(c){return c?(own(c.o)||c.n||(c.id>0?'Club '+c.id:'')):''}
 `;
 function pageHtml_(C) {
   const name = norm_(C.TOURNEY_NAME) || 'SmallBall Tournament', repo = norm_(C.GITHUB_REPO) || 'slipnsliders/smallball-tools', path = norm_(C.GITHUB_PATH);
@@ -3239,8 +3890,9 @@ const SCR_GAMES_ = [   // which club of each team plays (who tees off: scrTee_, 
 // ⛳ Who tees off (Slip, Dec 6: "Front 9 back 9"): in every match the top team (A) starts both front-nine games and the
 // bottom team (B) both back-nine games, as SCR_GAMES_ says.
 const teamOf_ = (T, id) => (T && T.teams ? T.teams[String(id)] : null);
-const teamName_ = (E, tm) => tm.clubs.map((c) => (E[c] ? (norm_(E[c].Name) || dn_(E[c])) : String(c))).join(' & ');
-const teamClubs_ = (E, tm) => tm.clubs.map((c) => (E[c] ? norm_(E[c].Club) : 'Club ' + c)).join(' + ');
+const teamName_ = (E, tm) => tm.clubs.map((c) => (E[c] ? ownFirst_(norm_(E[c].Name) || dn_(E[c])) : String(c))).join(' & ');
+// 👤 Club IDs, not SmallBall club names (Slip, Dec 8).
+const teamClubs_ = (E, tm) => tm.clubs.map((c) => 'ID ' + c).join(' + ');
 
 // The partner box on the form (added once, when a tournament is a scramble).
 function ensurePartnerItem_(C) {
@@ -3285,6 +3937,7 @@ function starRoute_() {
   let moved = 0;
   out.forEach((row) => {
     const dest = sibs.find((sl) => withSlot_(sl, () => starFits_(cfg_(), row.Stars)));
+    if (dest === undefined && starLater_(C, here, row)) { row.Status = 'Withdrawn'; writeRow_(et, row); moved++; return; }
     if (dest === undefined) { const k = 'NOFIT:' + norm_(row.ClubID); if (!props_().getProperty(k)) { props_().setProperty(k, '1'); log_(lc_(row.Email), '⚠️ Stars out of range', norm_(row.Club) + ' (' + norm_(row.ClubID) + ') is ' + row.Stars + '★; no open tournament fits. Left in.'); } return; }
     const id = norm_(row.ClubID), copy = {}; ENTRANT_COLS.forEach((c) => { copy[c] = row[c]; });
     withSlot_(dest, () => {
@@ -3298,6 +3951,23 @@ function starRoute_() {
   });
   if (moved) snapshot_();
   return moved;
+}
+// 🚚 v3.34: no open tournament fits, but one of the same pace does (already drawn, like a Minor League still being
+// played): the club leaves here anyway, so it never plays a bracket it's outside of. Already entered there: the weekly
+// restart carries it over. Not entered: it waits in that tournament's STAR_NEXT list for its next sign-ups.
+function starLater_(C, here, row) {
+  const fit = slots_().find((sl) => sl !== here && withSlot_(sl, () => { const X = cfg_(); return lc_(X.PACE) === lc_(C.PACE) && norm_(X.TOURNEY_NAME) !== '' && starFits_(X, row.Stars); }));
+  if (fit === undefined) return false;
+  const id = norm_(row.ClubID), copy = {}; ENTRANT_COLS.forEach((c) => { copy[c] = row[c]; });
+  withSlot_(fit, () => {
+    const X = cfg_(), pr = props_(), inThere = entrants_().rows.some((x) => x.Status !== 'Withdrawn' && norm_(x.ClubID) === id);
+    if (!inThere) { let q = []; try { q = JSON.parse(pr.getProperty('STAR_NEXT') || '[]'); } catch (e) { }
+      if (!q.some((x) => norm_(x.ClubID) === id)) { q.push(copy); pr.setProperty('STAR_NEXT', JSON.stringify(q)); } }
+    log_(lc_(copy.Email), '🚚 Moved by stars (next one)', norm_(copy.Club) + ' (' + id + ', ' + copy.Stars + '★) from ' + norm_(C.TOURNEY_NAME) + ' to the next ' + norm_(X.TOURNEY_NAME));
+    post_('🚚 ' + tag_(copy) + ': **' + esc_(norm_(copy.Club)) + '** is ' + copy.Stars + '★ on SmallBall, so it comes out of the **' + esc_(C.TOURNEY_NAME) + '** (' + starsTxt_(C) + ') and plays in the **' + esc_(X.TOURNEY_NAME) + '** (' + starsTxt_(X) + '). ' +
+      (inThere ? 'You\'re already in that one, and you\'re carried into the next one automatically.' : 'You\'re signed up for the next one automatically when its sign-ups open.') + linksLine_(X));
+  });
+  return true;
 }
 // ⭐ A club's star level the way SmallBall shows it: its whole-star rating (profile star10), else stars/10 rounded up, at least 1.
 function starLevelOf_(p) { if (!p) return null; if (p.star10 != null && !isNaN(p.star10)) return Number(p.star10); if (p.stars != null && !isNaN(p.stars)) return Math.max(1, Math.ceil(Number(p.stars) / 10)); return null; }
@@ -3615,7 +4285,7 @@ function strokePlay_(T, E) {
   const C = cfg_(), rate = (Number(C.STROKE_HCP_RATE) || 2) / 10, mx = Number(C.STROKE_HCP_MAX) || 12;
   const hcp = (gap) => Math.max(0, Math.min(mx, Math.round(gap * rate)));
   const fin = (x, top) => { x.hcp = hcp(top - x.st); x.gross = -x.runs; x.net = x.gross - x.hcp; return x; };
-  const players = pl.map((p) => fin(p, topP)).map((p) => ({ id: p.id, n: E[p.id] ? norm_(E[p.id].Club) : 'Club ' + p.id, o: E[p.id] ? dn_(E[p.id]) : '', st: (p.st / 10).toFixed(1), hcp: p.hcp, gross: p.gross, net: p.net, holes: p.holes, back: -p.back }));
+  const players = pl.map((p) => fin(p, topP)).map((p) => ({ id: p.id, n: (E[p.id] && ownFirst_(dn_(E[p.id]))) || (E[p.id] ? norm_(E[p.id].Club) : 'Club ' + p.id), o: 'ID ' + p.id, st: (p.st / 10).toFixed(1), hcp: p.hcp, gross: p.gross, net: p.net, holes: p.holes, back: -p.back }));
   const teams = tl.map((t) => fin(t, topT)).map((t) => ({ id: t.id, n: 'Team ' + teamName_(E, teamOf_(T, t.id)), clubs: teamClubs_(E, teamOf_(T, t.id)), st: (t.st / 10).toFixed(1), hcp: t.hcp, gross: t.gross, net: t.net, holes: t.holes, back: -t.back }));
   const done = r1.length > 0 && r1.every((m) => m.winner);
   return { round: 1, done, teams, players, max: mx, rate, sd: SD ? 1 : 0 };
@@ -3763,7 +4433,8 @@ h2 small{font:600 12px system-ui,sans-serif;background:rgba(0,0,0,.25);color:var
 .tee .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 16px;min-height:38px}
 .tee .n{font:700 13px 'IBM Plex Mono',monospace;color:var(--muted);width:26px}
 .tee .who{font-weight:700}.tee .club{color:var(--muted)}
-.cid{display:inline-block;font:700 13px 'IBM Plex Mono',monospace;background:var(--sand);color:#3a2d06;border-radius:6px;padding:2px 7px;text-decoration:none}
+.cid{display:inline-block;font:700 15px 'IBM Plex Mono',monospace;background:var(--sand);color:#3a2d06;border-radius:7px;padding:4px 9px;min-height:22px;line-height:22px;text-decoration:none;letter-spacing:.5px;border:1px solid #d9c27a}
+.clr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0}
 .cid:hover{filter:brightness(.95)}
 .pr{font-size:12px;background:#e6f1e8;color:#1f5a36;border-radius:999px;padding:2px 8px}
 .note{color:var(--muted);font-size:13px;padding:10px 16px 14px}
@@ -3801,6 +4472,11 @@ td.pt{font-size:17px}
 .g{font:600 11px system-ui,sans-serif;border-radius:999px;padding:3px 8px;background:#efe9d6;color:#5b5236;white-space:nowrap}
 .g.f{background:#ffe8ec;color:#8a0f22}.g.d{background:#e2f0e5;color:#1f5a36}
 .g a{text-decoration:none}
+.games .gr{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;flex-wrap:wrap}
+.games .gr .g{white-space:normal}
+.pb{display:inline-block;font:800 14px system-ui,sans-serif;background:var(--turf,#1f5a36);color:#fff!important;border-radius:10px;padding:9px 14px;min-height:20px;text-decoration:none;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.pb:hover{filter:brightness(1.12)}
+.pb.w{background:#8a0f22}
 .foot{font:500 12px system-ui,sans-serif;color:var(--muted);padding:6px 10px 9px}
 .foot b{color:var(--ink)}
 /* rules */
@@ -3948,7 +4624,7 @@ function gMine(){
 function projSec(){
   var P=D.proj;if(!P||!P.teams||!P.teams.length)return '';
   var mineT=function(tm){return tm.clubs.some(function(c){return c.id===ME})};
-  var cl=function(c){return '<div class="pc'+(c.id===ME?' mi':'')+'"><span>'+esc(c.n)+(c.o?' <i>'+esc(c.o)+'</i>':'')+'</span><b>'+(c.st!=null?c.st+'★':'?')+'</b></div>'};
+  var cl=function(c){return '<div class="pc'+(c.id===ME?' mi':'')+'"><span title="'+esc(c.n||'')+'">'+esc(onm(c))+(c.id>0?' <i>ID '+esc(c.id)+'</i>':'')+'</span><b>'+(c.st!=null?c.st+'★':'?')+'</b></div>'};
   var team=function(tm,i){return '<div class="card pt'+(mineT(tm)?' k-me':'')+'"><div class="ph"><span>Team '+(i+1)+'</span><b>'+tm.st+'★ together</b></div>'+tm.clubs.map(cl).join('')+'</div>'};
   var h='<h2 id="proj">👀 Projected teams <small>not final</small></h2><div class="nf">🚧 <b>Preview only: not final.</b> If sign-ups closed right now, these are the teams you’d get. The real teams are drawn at '+(D.signupClose?'<b>'+t(D.signupClose)+'</b>':'sign-up close')+' with SmallBall’s stars at that moment, so a new sign-up or a star change can reshuffle everything.</div>';
   h+='<div class="pg">'+P.teams.map(team).join('')+(P.alt?'<div class="card pt"><div class="ph"><span>Team '+(P.teams.length+1)+'</span><b>?</b></div>'+cl({id:P.alt.id,n:P.alt.n,o:P.alt.o,st:P.alt.st})+'<div class="pc"><span>🧩 <i>One more club, added at close</i></span><b>?</b></div></div>':'')+'</div>';
@@ -3980,7 +4656,7 @@ function scoringSec(){
   var tbl=function(rows,head){return '<table class="hct"><tr><th>'+head+'</th><th>★</th><th>Strokes</th></tr>'+rows.join('')+'</table>'};
   h+='<div class="card scc"><h3>🎚️ Handicaps (net)</h3><p>Net = gross − strokes'+(D.scale==='D'?' (stroke play only; match play has no strokes): <b>'+S.rate+' strokes</b> per star':'. <b>1 stroke = 1 run</b>: '+S.rate+' per star')+' behind the best '+(S.teams?'club (teams: both clubs’ stars added)':'club')+', up to '+S.max+'. '+(S.locked?'Locked at the draw from SmallBall stars.':'Shown from sign-up stars for now; locked from SmallBall’s own stars at the draw.')+'</p>'+
     (S.teams&&S.teams.length?tbl(S.teams.slice().sort(function(a,b){return b.st-a.st}).map(function(x){var t=tn[x.id];return '<tr'+(t&&t.clubs&&t.clubs.some(function(c){return c.id===ME})?' class="mi"':'')+'><td>'+esc(t?t.n:'Team')+'</td><td>'+x.st+'</td><td><b>'+(x.hcp?'−'+x.hcp:'0')+'</b></td></tr>'}),'Team'):'')+
-    (cl.length?tbl(cl.map(function(c){var e=nm[c.id]||{};return '<tr'+(c.id===ME?' class="mi"':'')+'><td>'+esc(e.n||('Club '+c.id))+(e.o?' <i>'+esc(e.o)+'</i>':'')+'</td><td>'+c.st+'</td><td><b>'+(c.hcp?'−'+c.hcp:'0')+'</b></td></tr>'}),'Player'):'<p class="scn">No star ratings yet.</p>')+'</div>';
+    (cl.length?tbl(cl.map(function(c){var e=nm[c.id]||{};return '<tr'+(c.id===ME?' class="mi"':'')+'><td>'+esc(onm(e)||('Club '+c.id))+' <i>ID '+esc(c.id)+'</i>'+'</td><td>'+c.st+'</td><td><b>'+(c.hcp?'−'+c.hcp:'0')+'</b></td></tr>'}),'Player'):'<p class="scn">No star ratings yet.</p>')+'</div>';
   return h+'</div>';
 }
 function gNow(){
@@ -4005,7 +4681,7 @@ function cid(c){return '<a class="cid" href="https://play.smallball.com/#/team/'
 var HOME=location.host.slice(-9)==='github.io'?location.pathname.split('/').slice(0,2).join('/')+'/tournaments/':'https://slipnsliders.github.io/smallball-tools/tournaments/';
 function teamCell(x,seedOn){
   if(!x)return '<td class="tm"><span class="tbd">Winner of the last match</span></td>';
-  var cl=(x.clubs||[]).map(function(c){return esc(c.n)+' '+cid(c)}).join(' · ');
+  var cl=(x.clubs||[]).map(function(c){return '<span class="clr">'+esc(onm(c))+' '+cid(c)+'</span>'}).join('');
   return '<td class="tm">'+(seedOn&&x.s?'<span class="seed">'+x.s+'</span>':'')+esc(x.n)+'<span class="cl">'+cl+'</span></td>'}
 function SDm(M){return !!(M&&M.sd&&M.sa&&M.sb)}
 function dk(s){return s==null?'':s<=-3?'b3':s===-2?'b2':s===-1?'b1':s===0?'par':s===1?'o1':s===2?'o2':'o3'}
@@ -4055,7 +4731,10 @@ function card(m){
   if(live&&m.games&&m.games.length){h+='<div class="games">'+m.games.map(function(g){
     var cls=g.aired?'g d':g.g?'g f':'g', ic=g.aired?'✓':g.g?'📡':'○';
     var lab=(g.nine==='Front'?'Front':'Back')+': '+esc(g.an)+(g.ra!=null?' <b class="gs">'+g.ra+'–'+g.rb+'</b> ':' v ')+esc(g.bn);
-    return '<span class="'+cls+'">'+ic+' '+(g.g?'<a href="https://play.smallball.com/training?watch='+esc(g.g)+'" target="_blank">'+lab+'</a>':lab+' · '+esc(g.teen)+' tees off')+'</span>'}).join('')+'</div>'}
+    var cs=[].concat((m.a&&m.a.clubs)||[],(m.z&&m.z.clubs)||[]),byN=function(nm){for(var i=0;i<cs.length;i++)if(cs[i].n===nm)return cs[i];return null};
+    var tA=g.ta!=null?!!g.ta:true,me=byN(tA?g.an:g.bn),op=byN(tA?g.bn:g.an);
+    var btn=g.g?'<a class="pb w" href="https://play.smallball.com/training?watch='+esc(g.g)+'" target="_blank">📺 Watch</a>':(me&&op&&me.id>0&&op.id>0?'<a class="pb" href="https://play.smallball.com/?sbx_as='+esc(me.id)+'#/team/'+esc(op.id)+'" target="_blank" title="'+esc(me.n)+' ('+esc(me.id)+') starts against '+esc(op.n)+' ('+esc(op.id)+')">▶ Play · '+esc(me.n)+' tees off</a>':'');
+    return '<div class="gr"><span class="'+cls+'">'+ic+' '+lab+(g.g?'':' · '+esc(g.teen)+' tees off')+'</span>'+btn+'</div>'}).join('')+'</div>'}
   if(!m.w&&R)h+='<div class="nines">'+['Front','Back'].map(function(k){var r=R[k];if(!r)return '<span class="nn">'+k+' nine: still playing</span>';var an=m.a&&m.a.n,zn=m.z&&m.z.n;
     return '<span class="nn on">⛳ '+k+' nine: '+(r.a===r.b?'All square':esc(r.a>r.b?an:zn)+' '+Math.max(r.a,r.b)+'–'+Math.min(r.a,r.b))+(r.by==='holes'?' in holes':' best ball')+'</span>'}).join('')+'</div>';
   if(m.w&&n&&m.how!=='no-show')h+='<div class="foot">Front <b>'+n.f.join('–')+'</b> · Back <b>'+n.k.join('–')+'</b> · Overall <b>'+n.t.join('–')+'</b></div>';
@@ -4143,8 +4822,8 @@ function openM(id){
   var m=findM(id);if(!canMU(m))return;
   if(location.hash!=='#m='+id)history.replaceState(null,'','#m='+id);
   var d=muData(m),A=d.A,B=d.B,n=d.n;
-  function club(c,lab,r){return '<div class="club">'+(r?esc(c.n)+' '+cid(c)+' <b>'+lab+'</b>':'<b>'+lab+'</b> '+esc(c.n)+' '+cid(c))+'</div>'}
-  function pair(p){return '<div class="pair"><div class="a">'+esc(p.a.n)+(p.teeA?' <span class="tee">TEES OFF</span>':'')+'<small>'+esc(p.a.id)+'</small></div><div class="fl">⛳</div><div class="b">'+(p.teeA?'':'<span class="tee">TEES OFF</span> ')+esc(p.b.n)+'<small>'+esc(p.b.id)+'</small></div>'+(p.st&&!n?'<span class="gs" style="grid-column:1/4;text-align:center">'+esc(p.st)+'</span>':'')+'</div>'}
+  function club(c,lab,r){return '<div class="club">'+(r?esc(onm(c))+' '+cid(c)+' <b>'+lab+'</b>':'<b>'+lab+'</b> '+esc(onm(c))+' '+cid(c))+'</div>'}
+  function pair(p){return '<div class="pair"><div class="a">'+esc(onm(p.a))+(p.teeA?' <span class="tee">TEES OFF</span>':'')+'<small>'+esc(p.a.id)+'</small></div><div class="fl">⛳</div><div class="b">'+(p.teeA?'':'<span class="tee">TEES OFF</span> ')+esc(onm(p.b))+'<small>'+esc(p.b.id)+'</small></div>'+(p.st&&!n?'<span class="gs" style="grid-column:1/4;text-align:center">'+esc(p.st)+'</span>':'')+'</div>'}
   function sc(lab,v,cls){return '<div'+(cls?' class="'+cls+'"':'')+'>'+lab+'<b>'+(v?v[0]+' · '+v[1]:'– · –')+'</b></div>'}
   var h='<div class="bar"><button class="btn flag" onclick="shotM()">📷 Save image</button><button class="btn" onclick="closeM()">✕ Close</button></div>'+
    '<div class="mc" id="mc"><div class="top"><div><div class="k">⛳ '+esc(D.name||'Scramble')+'</div><h3>'+esc(m.l)+'</h3></div><div class="t">'+esc(d.head)+(d.when?'<b>'+esc(d.when)+'</b>':'')+'</div></div>'+
@@ -4178,7 +4857,7 @@ function shotM(){
     for(var s=-PH;s<PW;s+=52){x.fillStyle='rgba(255,255,255,.06)';x.beginPath();x.moveTo(X+s,Y+PH);x.lineTo(X+s+26,Y+PH);x.lineTo(X+s+26+PH*0.18,Y);x.lineTo(X+s+PH*0.18,Y);x.fill()}
     x.fillStyle='#e8d6a6';x.font='italic 700 24px '+SERIF;x.fillText(nn[0],X+20,Y+38);
     d.ps.filter(function(p){return p.nine===(ni?'Back':'Front')}).forEach(function(p,pi){var py=Y+62+pi*90;rr(x,X+16,py,PW-32,76,16);x.fillStyle='rgba(0,0,0,.2)';x.fill();
-      x.fillStyle='#fff';x.font='700 19px '+SANS;x.fillText(fit(x,p.a.n,PW/2-70),X+32,py+32);x.textAlign='right';x.fillText(fit(x,p.b.n,PW/2-70),X+PW-32,py+32);
+      x.fillStyle='#fff';x.font='700 19px '+SANS;x.fillText(fit(x,onm(p.a),PW/2-70),X+32,py+32);x.textAlign='right';x.fillText(fit(x,onm(p.b),PW/2-70),X+PW-32,py+32);
       x.fillStyle='#cfe6d4';x.font='600 13px '+MONO;x.fillText(String(p.b.id),X+PW-32,py+54);x.textAlign='left';x.fillText(String(p.a.id),X+32,py+54);
       x.textAlign='center';x.font='26px '+SANS;x.fillText('⛳',X+PW/2,py+46);
       var tx=p.teeA?X+32+Math.min(x.measureText('').width,0):X+PW-32,lab='TEES OFF';x.font='700 11px '+SANS;var tw=x.measureText(lab).width+14;
@@ -4219,12 +4898,12 @@ function render(){
   else h+=(D.done?'<b>Final</b>':'<b>On the course</b> · '+(D.noClock?'⚡ Quick Draw, no clock':(D.waveMin||60)+'-minute matches'))+(D.weekly?' · 🔁 weekly':'')+'<br>'+(D.seeds||[]).length+' teams'+(D.prizes?'<br>🎁 '+esc(D.prizes):'');
   h+='</div></header>';
   h+=gNow();
-  if(D.champ)h+='<div class="champ"><span class="t">🏆</span><div>'+esc(D.champ.n)+' win the '+esc(D.name)+'!<small>'+(D.champ.clubs||[]).map(function(c){return esc(c.n)}).join(' + ')+(D.prizes?' · 🎁 '+esc(D.prizes):'')+'</small></div></div>';
+  if(D.champ)h+='<div class="champ"><span class="t">🏆</span><div>'+esc(D.champ.n)+' win the '+esc(D.name)+'!<small>'+(D.champ.clubs||[]).map(function(c){return esc(onm(c))}).join(' + ')+(D.prizes?' · 🎁 '+esc(D.prizes):'')+'</small></div></div>';
   if(!D.matches){
     var E=D.entrants||[];
     h+=projSec()+scoringSec();
     h+='<h2 id="tee">📋 Tee sheet <small>'+E.length+' signed up · '+Math.floor(E.length/2)+' team'+(Math.floor(E.length/2)===1?'':'s')+'</small></h2><div class="card tee">'+
-      (E.length?E.map(function(e,i){return '<div class="row"><span class="n">'+(i+1)+'</span><span class="who">'+esc(e.o)+'</span><span class="club">'+esc(e.n)+'</span>'+cid(e)+(e.p&&D.partners==='picks'?'<span class="pr">🤝 with '+esc(e.p)+'</span>':'')+'</div>'}).join(''):'<div class="row">Nobody yet. Be the first on the tee sheet!</div>')+
+      (E.length?E.map(function(e,i){return '<div class="row"><span class="n">'+(i+1)+'</span><span class="who" title="'+esc(e.n||'')+'">'+esc(onm(e))+'</span>'+cid(e)+(e.p&&D.partners==='picks'?'<span class="pr">🤝 with '+esc(e.p)+'</span>':'')+'</div>'}).join(''):'<div class="row">Nobody yet. Be the first on the tee sheet!</div>')+
       '<div class="note">Teams are made when sign-ups close: '+(D.partners==='picks'?'partners who named each other first. Everyone else is matched by stars:':'everyone is matched by stars, so')+' the highest-star club gets the lowest, 2nd highest gets 2nd lowest, and so on. An odd one out (the last to sign up) is the alternate.</div></div>';
     h+=rules();
   } else {
@@ -4233,7 +4912,7 @@ function render(){
       var nm=L[0].l.split(' · ')[0];return '<div class="col"><h3>'+esc(nm)+'</h3><div class="list">'+L.map(card).join('')+'</div></div>'}).join('')+'</div>';
     h+=scoringSec();
     h+='<div id="past"></div>';
-    h+='<h2 id="teams">🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(c.n)+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
+    h+='<h2 id="teams">🏌️ Teams <small>'+(D.seeds||[]).length+'</small></h2><div class="card tee">'+(D.seeds||[]).map(function(x){return '<div class="row"><span class="n">'+x.s+'</span><span class="who">'+esc(x.n)+'</span>'+(x.clubs||[]).map(function(c){return '<span class="club">'+esc(onm(c))+'</span>'+cid(c)}).join('')+(x.how==='picked'?'<span class="pr">🤝 picked</span>':'<span class="pr" style="background:#f3ecd7;color:#6b5a1a">⚖️ matched</span>')+'</div>'}).join('')+(D.alt?'<div class="note">🪑 Alternate this week: '+esc(D.alt.o)+' ('+esc(D.alt.n)+'), first in line if anyone drops.</div>':'')+'</div>';
     h+=rules();
   }
   if(D.updated)h+='<div class="upd">Updated '+t(D.updated)+' · refreshes by itself</div>';
@@ -4484,7 +5163,7 @@ function side(c,bye,m,isA){
   if(!c)return '<div class="s"><span class="sd"></span><span class="n tbd">TBD</span><span></span></div>';
   if(c.open)return '<div class="s openspot"><span class="sd">'+c.s+'</span><span class="n tbd">Open spot</span><span></span></div>';
   var cls=m.w?(m.w===c.id?' w':' l'):'',sc=m.sc&&m.w?(m.w===c.id?m.sc[0]:m.sc[1]):'';
-  return '<div class="s'+cls+'"><span class="sd">'+(c.s||'')+'</span><span class="n">'+esc(c.n)+'<small>'+(c.id>0?'<a class="cid" href="https://play.smallball.com/#/team/'+esc(c.id)+'" target="_blank" title="Open on SmallBall">ID '+esc(c.id)+'</a> · ':'')+esc(c.o||'')+'</small>'+(c.st!==''&&c.st!=null?'<span class="stc">'+esc(c.st)+'★</span>':'')+'</span><span class="sc">'+sc+'</span></div>';
+  return '<div class="s'+cls+'"><span class="sd">'+(c.s||'')+'</span><span class="n"'+(c.id>0&&c.n?' title="'+esc(c.n)+'"':'')+'>'+esc(onm(c))+'<small>'+(c.id>0?'<a class="cid" href="https://play.smallball.com/#/team/'+esc(c.id)+'" target="_blank" title="Open on SmallBall">ID '+esc(c.id)+'</a>':'')+'</small>'+(c.st!==''&&c.st!=null?'<span class="stc">'+esc(c.st)+'★</span>':'')+'</span><span class="sc">'+sc+'</span></div>';
 }
 // ✨ Just in: a result this browser hadn't seen yet glows for 10 minutes (the first visit just takes stock).
 var JS=(function(){try{return JSON.parse(sessionStorage.getItem('sbtc_ji_'+(D.name||''))||'null')}catch(e){return null}})();
@@ -4495,8 +5174,8 @@ function startPills(m){
   if(!m.open||m.w||!m.a||!m.z||!(m.a.id>0)||!(m.z.id>0))return '';
   var lk=function(x,y){return 'https://play.smallball.com/?sbx_as='+x.id+'#/team/'+y.id},P=[];
   if(D.pace==='slowpitch'){[[m.a,m.z,'A'],[m.z,m.a,'B']].forEach(function(q){var L=(m.sp||{})[q[2]];
-      P.push(L?'<span class="pl wait">'+esc(q[0].n)+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(q[0].n)+' starts</a>')});}
-  else if(!m.live){P.push('<a class="pl" target="_blank" href="'+esc(lk(m.a,m.z))+'">▶ Start as '+esc(m.a.n)+'</a>');P.push('<a class="pl" target="_blank" href="'+esc(lk(m.z,m.a))+'">▶ Start as '+esc(m.z.n)+'</a>');}
+      P.push(L?'<span class="pl wait">'+esc(onm(q[0]))+': '+(L.aired?'✅ '+L.ra+'–'+L.rb:'📡 played')+'</span>':'<a class="pl" target="_blank" href="'+esc(lk(q[0],q[1]))+'">▶ '+esc(onm(q[0]))+' starts</a>')});}
+  else if(!m.live){P.push('<a class="pl" target="_blank" href="'+esc(lk(m.a,m.z))+'">▶ Start as '+esc(onm(m.a))+'</a>');P.push('<a class="pl" target="_blank" href="'+esc(lk(m.z,m.a))+'">▶ Start as '+esc(onm(m.z))+'</a>');}
   if(ME&&has(m,ME))P.sort(function(a,b){return (b.indexOf('sbx_as='+ME+'#')>=0?1:0)-(a.indexOf('sbx_as='+ME+'#')>=0?1:0)});
   return P.length?'<div class="pls">'+P.join('')+'</div>':'';
 }
@@ -4504,8 +5183,8 @@ function box(m,full){
   var st=m.v?'':m.bye?'':m.w?(m.how==='no-show'?'No-show: higher seed on':m.how==='organizer'?'Settled by the organizer':m.how==='tie'?'Tie: higher seed on':''):m.live?'📡 Game found · result once it airs':m.flag?'Waiting on the organizer':m.open?(m.dl?'🔴 Open · play by '+t(m.dl):'🔴 Open · play when you can'):'';
   var pills=startPills(m),ji=justIn(m);
   if(pills){st=m.live?'📡 Game found · result once it airs':(m.dl?'🔴 '+(D.pace==='slowpitch'?'Round closes ':'Play by ')+t(m.dl):'🔴 Open · play when you can');}
-  else if(D.pace==='slowpitch'&&m.open&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl2=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">start</a>'};st=(m.dl?'🔴 Round closes '+t(m.dl):'🔴 Open')+'<br>'+esc(m.a.n)+'’s game: '+legTxt(m,true)+(m.sp&&m.sp.A?'':' · '+sl2(m.a,m.z))+'<br>'+esc(m.z.n)+'’s game: '+legTxt(m,false)+(m.sp&&m.sp.B?'':' · '+sl2(m.z,m.a));}
-  else if(m.open&&!m.live&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">'+esc(x.n)+'</a>'};st+='<br>▶ Start it from either side: '+sl(m.a,m.z)+' · '+sl(m.z,m.a);}
+  else if(D.pace==='slowpitch'&&m.open&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl2=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">start</a>'};st=(m.dl?'🔴 Round closes '+t(m.dl):'🔴 Open')+'<br>'+esc(onm(m.a))+'’s game: '+legTxt(m,true)+(m.sp&&m.sp.A?'':' · '+sl2(m.a,m.z))+'<br>'+esc(onm(m.z))+'’s game: '+legTxt(m,false)+(m.sp&&m.sp.B?'':' · '+sl2(m.z,m.a));}
+  else if(m.open&&!m.live&&!m.w&&m.a&&m.z&&m.a.id>0&&m.z.id>0){var sl=function(x,y){return '<a class="cid" href="https://play.smallball.com/?sbx_as='+esc(x.id)+'#/team/'+esc(y.id)+'" target="_blank">'+esc(onm(x))+'</a>'};st+='<br>▶ Start it from either side: '+sl(m.a,m.z)+' · '+sl(m.z,m.a);}
   var ft=m.g?(st?st+' · ':'')+'<a href="https://play.smallball.com/training?watch='+esc(m.g)+'" target="_blank">📺 game '+esc(m.g)+'</a>':st;
   var tag=ji?'<span class="tg j">✨ JUST IN</span>':m.live&&!m.w?'<span class="tg l"><i class="dt"></i>AIRING</span>':'';
   return '<div id="m-'+esc(m.id)+'" class="m'+(ME&&has(m,ME)?' me':'')+(m.w&&!m.bye?' done':'')+(m.live?' live':m.open?' open':'')+(ji?' just':'')+(m.byeA||m.byeZ?' bye':'')+'"><div class="lab"><span>'+esc(full?(m.l||m.id):(((m.l||m.id).split(' · ')[1])||m.l||m.id))+'</span>'+tag+'</div>'+side(m.a,m.byeA,m,true)+side(m.z,m.byeZ,m,false)+(ft?'<div class="ft">'+ft+'</div>':'')+pills+(ODDS?oddsStrip(m):'')+'</div>';
@@ -4524,9 +5203,9 @@ function cols(list,name,key){
       var oa=m.byeA||(m.a&&m.a.open),oz=m.byeZ||(m.z&&m.z.open);
       if(m.b==='W'&&+r===1&&(oa||oz)){var c=oa?m.z:m.a;if(c&&!c.open)byes.push(c);return false}
       return true});
-    if(wait.length)return '<div class="col fold"><h3>'+esc(name(r,rs[r]))+'</h3><div class="byes"><b>'+wait.length+' dropped so far</b>: paired up by stars (low with low) once the last play-in game is done<br>'+wait.map(function(c){return '<span>'+esc(c.n)+(c.st!==''&&c.st!=null?' · '+esc(c.st)+'★':'')+'</span>'}).join('')+'</div></div>';
+    if(wait.length)return '<div class="col fold"><h3>'+esc(name(r,rs[r]))+'</h3><div class="byes"><b>'+wait.length+' dropped so far</b>: paired up by stars (low with low) once the last play-in game is done<br>'+wait.map(function(c){return '<span>'+esc(onm(c))+(c.st!==''&&c.st!=null?' · '+esc(c.st)+'★':'')+'</span>'}).join('')+'</div></div>';
     if(!ms.length&&!byes.length)return'';
-    var bl=byes.length?'<div class="byes"><b>'+byes.length+' bye'+(byes.length===1?'':'s')+'</b> straight to the next round'+(D.matches?'':' (until more clubs sign up)')+(ms.length?'; the lowest-star clubs play in':'')+'<br>'+byes.sort(function(a,b){return (a.s||99)-(b.s||99)}).map(function(c){return '<span>'+(c.s?'#'+esc(c.s)+' ':'')+esc(c.n)+'</span>'}).join('')+'</div>':'';
+    var bl=byes.length?'<div class="byes"><b>'+byes.length+' bye'+(byes.length===1?'':'s')+'</b> straight to the next round'+(D.matches?'':' (until more clubs sign up)')+(ms.length?'; the lowest-star clubs play in':'')+'<br>'+byes.sort(function(a,b){return (a.s||99)-(b.s||99)}).map(function(c){return '<span>'+(c.s?'#'+esc(c.s)+' ':'')+esc(onm(c))+'</span>'}).join('')+'</div>':'';
     var past=ms.length&&ms.every(function(m){return m.w});if(past)anyPast=true;
     if(key&&past&&r!==cur&&r!==last&&!OPEN[key+r]&&!bl)return '<div class="col fc" id="r-'+key+r+'"><button type="button" data-ro="'+key+r+'" title="Show this round">▸ <b>'+esc(name(r,ms))+'</b> · '+ms.length+'/'+ms.length+' done</button></div>';
     return '<div'+(key?' id="r-'+key+r+'"':'')+' class="col'+(byes.length?' fold':'')+(past?' past':'')+'"><h3>'+(byes.length&&ms.length?'Play-in games':esc(name(r,ms.length?ms:rs[r])))+'</h3>'+bl+'<div class="ms">'+ms.map(function(m){return box(m)}).join('')+'</div></div>'}).join('');
@@ -4541,7 +5220,7 @@ function oddsStrip(m){
   if(m.w||m.v||m.bye)return '';
   if(!TBL)return '<div class="odds"><span class="on2">🎰 loading odds…</span></div>';
   var Ls=TBL[m.id];if(!Ls||!Ls.length)return m.open&&m.a&&m.z?'<div class="odds"><span class="on2">🎰 Betting closed for now (a game is in progress)</span></div>':'';
-  var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o)},bl=function(x){var u=BLK?BLK.url+'?usp=pp_url&'+BLK.action+'='+encodeURIComponent(BLK.actionVal)+'&'+BLK.bet+'='+encodeURIComponent(x.lab):'';var nm=esc(x.n.length>26?x.n.slice(0,25)+'…':x.n);return u?'<a class="ob" target="_blank" rel="noopener" href="'+esc(u)+'" title="Bet this on the Master Form">'+nm+' <b>'+fo(x.odds)+'</b></a>':'<span class="ob">'+nm+' <b>'+fo(x.odds)+'</b></span>'};
+  var fo=function(o){o=+o;return o>0?'+'+o:'−'+Math.abs(o)},bl=function(x){var u=BLK?BLK.url+'?usp=pp_url&'+BLK.action+'='+encodeURIComponent(BLK.actionVal)+'&'+BLK.bet+'='+encodeURIComponent(x.lab):'';var xn=onm(x);var nm=esc(xn.length>26?xn.slice(0,25)+'…':xn);return u?'<a class="ob" target="_blank" rel="noopener" href="'+esc(u)+'" title="Bet this on the Master Form">'+nm+' <b>'+fo(x.odds)+'</b></a>':'<span class="ob">'+nm+' <b>'+fo(x.odds)+'</b></span>'};
   return '<div class="odds">'+Ls.map(function(L){return '<div class="orow"><span class="ok">'+(L.mk==='TLEG'?'🎯 '+esc(L.starter.length>16?L.starter.slice(0,15)+'…':L.starter)+'’s game':'🏆 Match'+(L.note?' · '+esc(L.note):''))+'</span>'+bl(L.side.a)+bl(L.side.z)+'</div>'}).join('')+'<div class="otip">Brawl Bucks from your Hill wallet · tap to bet, or <code>/bet</code> in Discord · bet on yourself = extra juice, never against yourself</div></div>';
 }
 if(ODDS){loadOdds();ODT=setInterval(loadOdds,120000)}
@@ -4553,16 +5232,16 @@ function setView(v){VIEW=v;try{sessionStorage.setItem('sbtc_view',v)}catch(e){}r
 function nowBar(){
   var R=D.matches.filter(function(m){return !m.v&&!m.bye}),lv=R.filter(function(m){return m.live&&!m.w}),op=R.filter(function(m){return m.open&&!m.live&&!m.w}),dn=R.filter(function(m){return m.w}).length;
   var my=ME&&R.filter(function(m){return has(m,ME)&&!m.w&&(m.open||m.live)})[0],go='';
-  if(my&&my.open&&!my.live&&my.a&&my.z){var isA=my.a.id===ME,opp=isA?my.z:my.a,L=(my.sp||{})[isA?'A':'B'];if(!(D.pace==='slowpitch'&&L))go='<a class="go" target="_blank" href="https://play.smallball.com/?sbx_as='+ME+'#/team/'+esc(opp.id)+'">▶ Play now vs '+esc(opp.n)+'</a>'}
+  if(my&&my.open&&!my.live&&my.a&&my.z){var isA=my.a.id===ME,opp=isA?my.z:my.a,L=(my.sp||{})[isA?'A':'B'];if(!(D.pace==='slowpitch'&&L))go='<a class="go" target="_blank" href="https://play.smallball.com/?sbx_as='+ME+'#/team/'+esc(opp.id)+'">▶ Play now vs '+esc(onm(opp))+'</a>'}
   return '<div class="nb">'+go+(my?'<button type="button" class="me" data-jump="m-'+esc(my.id)+'">⏱ Your match'+(my.dl&&!my.live?' · '+cnt(my.dl):my.live?' · airing':'')+'</button>':'')+
     '<button type="button" class="lv" data-v="live"><i class="dt'+(lv.length?'':' off')+'"></i>'+lv.length+' airing</button><button type="button" data-v="live">⏱ '+op.length+' open</button>'+
-    '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(D.champ.n)+'</button>':'')+'</div>'+
+    '<button type="button" data-v="full">✅ '+dn+'/'+R.length+' done</button>'+(D.champ?'<button type="button" data-v="full">👑 '+esc(onm(D.champ))+'</button>':'')+'</div>'+
     '<div class="vw" id="vw">'+[['mine','⭐ My games'],['live','🔴 Live'],['full','🗂️ Full bracket']].map(function(x){return '<button type="button" data-v="'+x[0]+'"'+(viewOf()===x[0]?' class="on"':'')+'>'+x[1]+'</button>'}).join('')+(D.done||D.fmt==='scramble'?'':'<button type="button" class="odt'+(ODDS?' on':'')+'" data-odds="1" title="Show the Hill sportsbook odds on every match">🎰 Odds '+(ODDS?'on':'off')+'</button>')+'</div>';
 }
 // Where your open match's winner and loser go next ("WR1M2:L" style links in the bracket data).
 function nextOf(m,take){var k=m.id+':'+take,nx=D.matches.filter(function(x){return (x.fa===k||x.fz===k)&&!x.v})[0];if(!nx)return '';
   var oth=nx.fa===k?nx.z:nx.a,ok=nx.fa===k?nx.fz:nx.fa,opp='';
-  if(oth&&oth.id>0)opp='<b>'+esc(oth.n)+'</b>';else if(ok){var q=ok.split(':'),src=D.matches.filter(function(x){return x.id===q[0]})[0];if(src&&src.a&&src.z&&src.a.id>0&&src.z.id>0)opp='<b>'+esc(src.a.n)+'</b> or <b>'+esc(src.z.n)+'</b>'+(q[1]==='L'?' (the loser)':'');else if(src)opp=(q[1]==='L'?'the loser of ':'the winner of ')+esc(src.l||src.id)}
+  if(oth&&oth.id>0)opp='<b>'+esc(onm(oth))+'</b>';else if(ok){var q=ok.split(':'),src=D.matches.filter(function(x){return x.id===q[0]})[0];if(src&&src.a&&src.z&&src.a.id>0&&src.z.id>0)opp='<b>'+esc(onm(src.a))+'</b> or <b>'+esc(onm(src.z))+'</b>'+(q[1]==='L'?' (the loser)':'');else if(src)opp=(q[1]==='L'?'the loser of ':'the winner of ')+esc(src.l||src.id)}
   return esc(rnd(nx)||nx.l||nx.id)+(opp?' vs '+opp:'')}
 function mineView(){
   if(!ME)return '<div class="vempty">Pick your club in the box above and this tab shows your match, where a win or a loss takes you, and your run so far.</div>';
@@ -4599,7 +5278,7 @@ function mine(){
   var M=D.matches.filter(function(m){return has(m,ME)&&!m.v&&!m.bye&&!m.w});
   var now=M.filter(function(m){return m.open||m.live||m.flag})[0];
   if(now){var isA=now.a&&now.a.id===ME,opp=isA?now.z:now.a;
-    h+='<p class="mlab">'+esc(rnd(now)||'Your match')+' · vs <b>'+esc(opp.n)+'</b>'+(opp.o?' ('+esc(opp.o)+')':'')+'</p>';
+    h+='<p class="mlab">'+esc(rnd(now)||'Your match')+' · vs <b>'+esc(onm(opp))+'</b>'+(opp.id>0?' · ID '+esc(opp.id):'')+'</p>';
     if(now.flag)return h+'<p>🧑‍⚖️ <b>Waiting on the organizer</b> to settle this one.</p></div>';
     if(D.pace==='slowpitch'){var mineG=(now.sp||{})[isA?'A':'B'];
       h+='<div class="legs"><div><span>Your game</span>'+legTxt(now,isA)+'</div><div><span>Their game</span>'+legTxt(now,!isA)+'</div></div>';
@@ -4629,7 +5308,7 @@ function nowPanel(){
       '<b>Round 1 opens</b>'+(D.start?' <b>'+t(D.start)+'</b>':'')+'. You get tagged in Discord with a Start link. '+(D.pace==='slowpitch'?'Each club starts <b>one game</b> against its opponent, and <b>total runs over both games</b> wins. Each round lasts 24 hours.':D.noClock?'<b>No clock:</b> play as soon as you’re both on. Either club can start the game.':'You have '+(D.waveMin||60)+' minutes to play.')])+
       bothNote()+signupBtn()+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';}
   var R=D.matches.filter(function(m){return !m.v&&!m.bye}),done=R.filter(function(m){return m.w}).length;
-  if(D.done)return '<section class="now fin" id="now">'+nowHead('Finished'+(D.champ?' · 👑 <b>'+esc(D.champ.n)+'</b> wins it':''))+(D.prizes?'<p class="k-sub">🎁 '+esc(D.prizes)+'</p>':'')+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';
+  if(D.done)return '<section class="now fin" id="now">'+nowHead('Finished'+(D.champ?' · 👑 <b>'+esc(onm(D.champ))+'</b> wins it':''))+(D.prizes?'<p class="k-sub">🎁 '+esc(D.prizes)+'</p>':'')+'<div class="you">'+picker(allClubs())+mine()+'</div></section>';
   var op=R.filter(function(m){return m.open&&!m.live&&!m.w}),lv=R.filter(function(m){return m.live&&!m.w}),rds=[];
   op.concat(lv).forEach(function(m){var r=rnd(m);if(r&&rds.indexOf(r)<0)rds.push(r)});
   return '<section class="now live" id="now">'+nowHead('Live'+(rds.length?' · '+esc(rds.slice(0,2).join(' & ')):''))+
@@ -4677,11 +5356,11 @@ function render(){var fv=document.getElementById('fav');if(fv&&D&&D.pace==='slow
   h+=chipRow([paceChip(),fmtOf()==='single'?'Single elimination':'Double elimination',D.stars?esc(D.stars):'',D.weekly?'🔁 Every week':'',allClubs().length+' club'+(allClubs().length===1?'':'s'),D.prizes?'🎁 '+(D.prizes.length<=40?esc(D.prizes):'Prizes: see the rules'):'']);
   h+=D.matches?'<div class="hbtn">'+(D.chat?'<a class="btn" href="'+esc(D.chat)+'" target="_blank">💬 Discord channel</a>':'')+'<button class="btn" onclick="png()">📷 Save as image</button></div>':'';
   h+='</header>';
-  if(D.champ&&0)h+='<div class="champ bb">👑 '+esc(D.champ.n)+' wins the '+esc(D.name)+'!'+(D.prizes?' <span style="font-size:15px;font-family:Oswald">🎁 '+esc(D.prizes)+'</span>':'')+'</div>';
+  if(D.champ&&0)h+='<div class="champ bb">👑 '+esc(onm(D.champ))+' wins the '+esc(D.name)+'!'+(D.prizes?' <span style="font-size:15px;font-family:Oswald">🎁 '+esc(D.prizes)+'</span>':'')+'</div>';
   var IDL=D.matches?(D.seeds||[]):(D.entrants||[]);
   var idsH='<div class="sec" id="clubs"><h2 class="bb">'+(D.matches?'🆔 Club IDs':'Signed up · '+IDL.length)+'</h2><div style="color:var(--muted);font-size:13px;margin:-4px 0 8px">Tap a club to open it on SmallBall.</div>'+(IDL.length?'<div class="ids">'+(function(){var KO={},N=IDL.length;(D.out||[]).forEach(function(r){KO[r.id]=r});
       var L=IDL.slice().sort(function(a,b){var x=KO[a.id],y=KO[b.id];return (x?(x.place===1?-1:1):0)-(y?(y.place===1?-1:1):0)||(x&&y?x.place-y.place:0)});
-      return L.map(function(e){var k=KO[e.id],ch=k&&k.place===1;return '<a class="'+(k&&!ch?'ko':ch?'champ1':'')+'" href="https://play.smallball.com/#/team/'+esc(e.id)+'" target="_blank" title="'+(k?(ch?'Champion':'Out in the '+esc(k.how))+' · finished #'+k.place+' of '+N:'Still alive')+'">'+(k?'<em class="rk">'+(ch?'👑':'🥊')+' #'+k.place+'<small>/'+N+'</small></em>':(e.s?'<em>#'+esc(e.s)+'</em>':''))+'<span>'+esc(e.n)+' <i>'+esc(e.o||'')+(e.st!==''&&e.st!=null?' · '+esc(e.st)+'★':'')+'</i></span><b>'+esc(e.id)+'</b></a>'}).join('')})()+'</div>':'<div class="empty">Nobody yet. Be the first!</div>')+'</div>';
+      return L.map(function(e){var k=KO[e.id],ch=k&&k.place===1;return '<a class="'+(k&&!ch?'ko':ch?'champ1':'')+'" href="https://play.smallball.com/#/team/'+esc(e.id)+'" target="_blank" title="'+(k?(ch?'Champion':'Out in the '+esc(k.how))+' · finished #'+k.place+' of '+N:'Still alive')+'">'+(k?'<em class="rk">'+(ch?'👑':'🥊')+' #'+k.place+'<small>/'+N+'</small></em>':(e.s?'<em>#'+esc(e.s)+'</em>':''))+'<span title="'+esc(e.n||'')+'">'+esc(onm(e))+' <i>'+(e.st!==''&&e.st!=null?esc(e.st)+'★':'')+'</i></span><b>'+esc(e.id)+'</b></a>'}).join('')})()+'</div>':'<div class="empty">Nobody yet. Be the first!</div>')+'</div>';
   h+=nowPanel();
   var V=D.matches?viewOf():'full';
   if(D.matches)h+=nowBar();
@@ -4712,7 +5391,7 @@ function render(){var fv=document.getElementById('fav');if(fv&&D&&D.pace==='slow
     if(!gfOn)h+=gfH;
   }
   if(D.out&&D.out.length&&(!D.matches||V==='full')){var med=function(p){return p===1?'🥇':p===2?'🥈':p===3?'🥉':''};
-    h+='<div class="sec" id="standings"><h2 class="bb">🏁 '+(D.done?'Final standings':'Knocked out')+' <span style="font:500 13px system-ui;color:var(--muted)">by how far each club got · same round: most total runs</span></h2><table class="lb"><tr><th>#</th><th>Club</th><th>Went out in</th><th>W-L</th><th>Runs</th></tr>'+D.out.map(function(r){return '<tr><td>'+med(r.place)+r.place+'</td><td><b>'+esc(r.n)+'</b> <i>'+esc(r.o||'')+(r.st!==''&&r.st!=null?' · '+esc(r.st)+'★':'')+'</i></td><td>'+esc(r.how)+'</td><td>'+r.w+'-'+r.l+'</td><td>'+r.r+'</td></tr>'}).join('')+'</table></div>';}
+    h+='<div class="sec" id="standings"><h2 class="bb">🏁 '+(D.done?'Final standings':'Knocked out')+' <span style="font:500 13px system-ui;color:var(--muted)">by how far each club got · same round: most total runs</span></h2><table class="lb"><tr><th>#</th><th>Owner · club ID</th><th>Went out in</th><th>W-L</th><th>Runs</th></tr>'+D.out.map(function(r){return '<tr><td>'+med(r.place)+r.place+'</td><td><b title="'+esc(r.n||'')+'">'+esc(onm(r))+'</b> <i>'+(r.id>0?'ID '+esc(r.id):'')+(r.st!==''&&r.st!=null?' · '+esc(r.st)+'★':'')+'</i></td><td>'+esc(r.how)+'</td><td>'+r.w+'-'+r.l+'</td><td>'+r.r+'</td></tr>'}).join('')+'</table></div>';}
   if(D.matches)h+=idsH;
   if(D.matches)h+=rules();
   h+='<footer>Updated '+t(D.updated||Date.now())+' · refreshes on its own · results show once each game has aired (no spoilers) · read-only on SmallBall</footer>';
