@@ -65,6 +65,6 @@
   document.body.insertBefore(host, document.body.firstChild);
   var lp = document.createElement('script'); lp.src = root + 'assets/league-promo.js?v=1'; lp.defer = true; document.head.appendChild(lp);
   var cp = document.createElement('script'); cp.src = root + 'assets/cfb-promo.js?v=1'; cp.defer = true; document.head.appendChild(cp);
-  var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=1'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
+  var mi = document.createElement('script'); mi.src = root + 'assets/smallmice.js?v=2'; mi.defer = true; document.head.appendChild(mi);   // 🐭 SmallMice support pop-up
   var sl = document.createElement('script'); sl.src = root + 'assets/sbsn-live.js?v=2'; sl.defer = true; document.head.appendChild(sl);   // 📺 SBSN live pop-up   // ⚾ league banner (only while announced)
 })();

@@ -120,7 +120,7 @@
   if (views < 3) return;
   function rest(days) { put(UNTIL, Date.now() + days * 864e5); }
   setTimeout(function () {
-    if (document.hidden || !document.body || document.getElementById('sbc-mice-pop')) return;
+    if (document.hidden || !document.body || document.getElementById('sbc-mice-pop') || document.querySelector('[data-smallmice]')) return;   // the page already shows the mice (home band, Support card)
     if (document.getElementById('sbcfb-promo') || document.getElementById('sblg-promo') || document.getElementById('sbc-sbsn-live')) return;
     if (Date.now() < get(UNTIL)) return;
     var host = document.createElement('div'); host.id = 'sbc-mice-pop';
