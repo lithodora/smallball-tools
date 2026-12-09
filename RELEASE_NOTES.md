@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⏩ **Watch games faster** (computer): the game player's speed buttons go 1× 2× 3× 4× 5× 8×, beside S M L XL and in the wings. Live games too: SmallBall normally locks a live game to 1×; with the kit it opens as a replay you can speed up (you can run past live and see the ending early). Switch: ⚙ → 📰 Games. (Club Kit 1.141.0)
 - 🍌 **AI Skin Prompt Maker** (website, live now): paint a stadium skin with Google's Nano Banana. Pick a park and a theme, download the park's AI stencil, copy the prompt (it pins home, the bases, foul lines, wall and scoreboard to the pixel), then load the result back to line it up with the stencil lines and save it at the park's exact size. On the Skin Gallery and in the Skin Builder.
 - 🍌 **Prompt Maker: Stencil Pack guides too.** Start from the labelled Stencil Pack guide (grid, bases, foul lines, wall and scoreboard lines) instead of the flat-color AI stencil; the prompt tells Nano Banana to paint over every line and label. Or start from **SmallBall's own park picture** (download it right there); the prompt keeps its layout and swaps any real sponsor logos for original art.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.140.1
+// @version      1.141.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.140.1";   // filled in by the build
+  const KIT_VERSION = "1.141.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -162,6 +162,7 @@ const SBX_TABLET = true;
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
+    ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too (computer)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
     ["sprfx", "🎨 Modern finish on the game's players: smooth shading, a soft rim of light and a crisp edge (computer; takes effect on the next game you open)"],
@@ -191,7 +192,7 @@ const SBX_TABLET = true;
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -2646,7 +2647,7 @@ const SBX_TABLET = true;
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "wspeed", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
@@ -2819,6 +2820,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.141.0", d: "Dec 9", mob: [], items: ["⏩ <b>Watch games faster:</b> the game player's speed buttons now go <b>1× 2× 3× 4× 5× 8×</b>, beside S M L XL (and in the wings). Live games too: SmallBall normally locks a live game to 1×; with the kit it opens as a replay you can speed up (heads up, you can run past live and see the ending early). Switch: ⚙ → 📰 Games."] },
     { v: "1.140.1", d: "Dec 9", items: ["🎟 <b>Many codes waits its turn:</b> SmallBall pushes back on lots of redeems in a row, so the list now waits 10 seconds between presses, and if SmallBall says to slow down it pauses every Redeem with a countdown and keeps that code as not tried."] },
     { v: "1.140.0", d: "Dec 9", items: ["🎟 <b>Old ticket codes, many at once:</b> under SmallBall's Ticket code box in the trainer there's a 📋 Many codes button. Paste an old SmallBallMall email (or a list) and the kit finds the codes and lists them. Nothing is sent until you press Redeem on a row; it uses SmallBall's own box, so a code that still works lands in the tray of the club you're training, and the list remembers which codes worked. Switch: ⚙ → 🏋️ Training."] },
     { v: "1.139.1", d: "Dec 8", mob: [], items: ["⚾ <b>The SBSN panel on Twitch drags properly:</b> grab its top bar (the ⠿ grip) with the mouse or a finger on a touchscreen and put it anywhere over the stream. It stays where you leave it, and if you park it low it gets shorter and scrolls.", "🎰 <b>One tap sends the bet:</b> the panel now waits for Twitch's chat box to catch up and then sends the command itself (Send, then Enter if needed), instead of leaving it sitting in the box. Quick taps line up and go one after another."] },
@@ -13988,7 +13990,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(() => { const v = on("batstats") ? "1" : "0"; if (localStorage.getItem("sbx-batstats") !== v) localStorage.setItem("sbx-batstats", v); });
       safe(() => { const v = on("speed") ? "1" : "0"; if (localStorage.getItem("sbx-speed-btn") !== v) localStorage.setItem("sbx-speed-btn", v); });
       safe(() => { const v = on("fun") ? "1" : "0"; if (localStorage.getItem("sbx-fun-btn") !== v) localStorage.setItem("sbx-fun-btn", v); });
-      safe(() => { for (const [k, ls] of [["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
+      safe(() => { for (const [k, ls] of [["wspeed", "sbx-wspd"], ["bigp", "sbx-bigp"], ["smooth", "sbx-smooth"], ["sprfx", "sbx-sprfx"]]) { const v = on(k) ? "1" : "0"; if (localStorage.getItem(ls) !== v) localStorage.setItem(ls, v); } });
       safe(fitStage); safe(trnLook); safe(trnZoom);
       if (on("dash")) safe(mountDash);
       if (on("srank")) { safe(mountStarFact); safe(fillStarRanks); if (location.hash === "#/season") safe(starJump); }
