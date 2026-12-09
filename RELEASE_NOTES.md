@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.141.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.141.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.141.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -14,11 +14,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 📋 **Club Kit 1.142.0: Master Team List.** For owners with lots of clubs: pick 📋 Master Team List at the bottom of SmallBall's club picker (or the 📋 Master List button beside it) for one page with every club you own: stars, TP, when each can train next, good-match record and BigLeague rank, and ProLeague status. Sort by any column, filter to ⚡ Ready to train, 🏆 In a ProLeague, ▲ Going up or 🎯 Close. Read-only.
-
 - 🎛 **SBSN Live Companion: Mod panel buttons lead with an icon and plain words** (website, for the SBSN channel and its mods). Each button now says what it does (⏩ Catch up to live, ⏭ Next game, 🧹 Drop ended games…) with the chat command in small print underneath.
 
 - 🎛 **SBSN Live Companion: a simpler Mod panel, a Full producer view, and a stream-free producer page** (website, for the SBSN channel and its mods). The 🎛 Mod tab now opens on 📱 Mod panel: what's on the air and how far behind live it is (⏩ Catch up to live), only the games that are live right now and ready to air (viewer requests first, then tournament and Hill games, then ProLeague), 🎁 Give Dingers in three taps with undo, the radio with all its settings, and the openers. 🎛 Full producer has that same 📡 Live page plus every other page. **smallball.club/producer/** is the same panel with no video, for running the stream from a phone (the old /remote/ links go there too). Needs private kit 1.69.5.543 for the live timers and the radio.
+
+## December 9, 2026 (Master Team List) · Club Kit 1.142.0
+
+- 📋 **Club Kit 1.142.0: Master Team List.** For owners with lots of clubs: pick 📋 Master Team List at the bottom of SmallBall's club picker (or the 📋 Master List button beside it) for one page with every club you own: stars, TP, when each can train next, good-match record and BigLeague rank, and ProLeague status. Sort by any column, filter to ⚡ Ready to train, 🏆 In a ProLeague, ▲ Going up or 🎯 Close. Read-only.
 
 ## December 9, 2026 (Faster Hill posts) · HoldTheHill.gs 3.79
 
