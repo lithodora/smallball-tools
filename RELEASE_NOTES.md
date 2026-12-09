@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ⏩ **Jump to live** (computer): watching a live game from the start or rewound? A ⏩ Live button after the speed buttons (and in the wings) takes you to where the live game is now. Exhibitions open at the live point again and can still be sped up. (Club Kit 1.142.2)
 ## December 9, 2026 (Spoiler Guard) · Club Kit 1.142.1
 
 - 🛡️ **Spoiler Guard** (⚙ → 📰 Games): 🔒 **Full** (scores and records wait for the report, no speed buttons, no inning buttons), 🌓 **Half** (scores wait, speed buttons on, no inning buttons; how the kit starts) or 🔓 **Off** (everything shows). The ‹ 1 2 3 … › inning buttons under the game player are tucked away unless you pick Off. (Club Kit 1.142.1)
