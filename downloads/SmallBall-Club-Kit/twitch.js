@@ -59,16 +59,19 @@
   // ---------- sending: type into Twitch's chat box and press Send ----------
   const chatBox = () => document.querySelector('[data-a-target="chat-input"]');
   const boxText = (b) => (b.tagName === "TEXTAREA" || b.tagName === "INPUT" ? b.value : b.textContent || "").replace(/ |﻿/g, " ").trim();
+  // Twitch's chat box is a rich editor (Slate) with its own copy of the text. A paste goes through that copy, so try it
+  // first; typed text (execCommand) is the fallback. Either way, only what shows up in the box counts as typed.
   async function typeInto(b, cmd) {
     b.focus();
     if (b.tagName === "TEXTAREA" || b.tagName === "INPUT") {
       const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), "value").set;
       set.call(b, cmd); b.dispatchEvent(new Event("input", { bubbles: true }));
     } else {
-      try { document.execCommand("insertText", false, cmd); } catch (_) {}
-      await sleep(30);
-      if (boxText(b) !== cmd) {   // some editors only take a paste
-        try { const dt = new DataTransfer(); dt.setData("text/plain", cmd); b.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true })); } catch (_) {}
+      try { const dt = new DataTransfer(); dt.setData("text/plain", cmd); b.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true })); } catch (_) {}
+      await sleep(120);
+      if (boxText(b) !== cmd) {
+        if (boxText(b)) { try { document.execCommand("selectAll", false); document.execCommand("delete", false); } catch (_) {} }
+        try { document.execCommand("insertText", false, cmd); } catch (_) {}
       }
     }
     await sleep(60);
@@ -79,22 +82,34 @@
     catch (_) { toast("Type this in chat: " + cmd + " · " + why, true); }
     return false;
   }
-  let busy = false;
-  async function send(cmd) {
-    if (busy) return false;
-    busy = true;
-    try {
+  // One at a time: a tap while the last one is still going waits its turn instead of getting lost.
+  let queue = Promise.resolve(), waiting = 0;
+  function send(cmd) {
+    if (waiting >= 3) { toast("Easy! Still sending your last taps", true); return Promise.resolve(false); }
+    waiting++;
+    const run = queue.then(() => sendNow(cmd)).catch(() => false).finally(() => { waiting--; });
+    queue = run; return run;
+  }
+  async function sendNow(cmd) {
+    {
       const b = chatBox();
       if (!b || !b.isConnected || b.offsetParent === null) return await copyIt(cmd, "open the chat and paste it there");
       if (boxText(b)) return await copyIt(cmd, "you have a message typed in chat, so paste it after that one");
       if (!(await typeInto(b, cmd))) return await copyIt(cmd, "paste it in chat");
-      const btn = document.querySelector('[data-a-target="chat-send-button"]');
-      if (btn && !btn.disabled) btn.click();
-      else b.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
-      for (let i = 0; i < 10; i++) { await sleep(100); if (!boxText(b)) { toast("✅ Sent: " + cmd); return true; } }
-      toast("It's in the chat box: press Enter to send " + cmd, true);
-      return false;
-    } finally { busy = false; }
+      // Send it: Twitch needs a moment to catch up with the new text, so wait, then press Send; if the text is still
+      // there, press Enter in the box; then Send once more. Stop as soon as the box empties (that means it went).
+      const gone = async (ms) => { for (let t = 0; t < ms; t += 100) { await sleep(100); if (!boxText(b)) return true; } return false; };
+      const enter = () => { b.focus(); for (const type of ["keydown", "keypress", "keyup"]) b.dispatchEvent(new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, charCode: type === "keypress" ? 13 : 0, bubbles: true, cancelable: true })); };
+      const click = () => { const btn = document.querySelector('[data-a-target="chat-send-button"]'); if (btn && !btn.disabled) { btn.click(); return true; } return false; };
+      await sleep(250);
+      for (const step of [click, enter, click, enter]) {
+        if (boxText(b) !== cmd) break;   // the viewer is typing too: leave it alone
+        step();
+        if (await gone(700)) { toast("✅ Sent: " + cmd); return true; }
+      }
+      toast(boxText(b) ? "It's in the chat box: press Enter to send " + cmd : "✅ Sent: " + cmd, !!boxText(b));
+      return !boxText(b);
+    }
   }
 
   // ---------- the panel ----------
@@ -111,7 +126,9 @@
       background: #0E1B33; color: #F4EBD9; border: 1px solid #2b3f66; border-radius: 12px; box-shadow: 0 10px 34px rgba(0,0,0,.55);
       font: 13px/1.35 Inter, "Segoe UI", system-ui, sans-serif; overflow: hidden; }
     .p.min { width: auto; max-height: none; border-radius: 22px; }
-    .hd { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 10px; background: #16284a; border-bottom: 1px solid #2b3f66; cursor: grab; user-select: none; }
+    .hd { display: flex; align-items: center; gap: 6px; padding: 7px 8px 7px 10px; background: #16284a; border-bottom: 1px solid #2b3f66; cursor: grab; user-select: none; touch-action: none; }
+    .grip { color: #b9c3d6; font-size: 14px; letter-spacing: -2px; cursor: grab; padding-right: 2px; }
+    .p.drag { opacity: .92; box-shadow: 0 14px 44px rgba(0,0,0,.7); }
     .p.min .hd { border-bottom: 0; padding: 6px 8px 6px 12px; }
     .hd b.t { font-weight: 800; letter-spacing: .02em; white-space: nowrap; }
     .hd .sc { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #b9c3d6; font-size: 12px; }
@@ -235,15 +252,17 @@
 
   function place() {
     const p = ROOT && ROOT.getElementById("p"); if (!p) return;
-    const w = p.offsetWidth || 300, h = p.offsetHeight || 60;
+    p.style.maxHeight = "";   // measure at full height, then shorten it (it scrolls inside) if it sits low on the screen
+    const w = p.offsetWidth || 300, h = p.offsetHeight || 60, room = Math.min(h, CFG.min ? h : 220);
     let x = CFG.x, y = CFG.y;
     if (x == null || y == null) {   // first time: bottom of the video, just left of Twitch's chat column
       const chat = document.querySelector(".chat-shell, [data-a-target='right-column-chat-bar'], .right-column");
       const cr = chat && chat.getBoundingClientRect();
       x = (cr && cr.width && cr.left > 340 ? cr.left : innerWidth) - w - 16; y = innerHeight - h - 90;
     }
-    x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(4, Math.min(innerHeight - h - 4, y));
+    x = Math.max(4, Math.min(innerWidth - w - 4, x)); y = Math.max(4, Math.min(innerHeight - room - 4, y));
     p.style.left = x + "px"; p.style.top = y + "px";
+    if (y + h > innerHeight - 4) p.style.maxHeight = (innerHeight - y - 4) + "px";
   }
 
   function mount() {
@@ -252,7 +271,7 @@
     HOST.id = "sbx-twitch";
     ROOT = HOST.attachShadow({ mode: "open" });
     ROOT.innerHTML = `<style>${CSS}</style><div class="p" id="p" role="region" aria-label="SBSN bets and games (Club Kit)">
-      <div class="hd" id="hd"><b class="t"><span class="dot" id="dot"></span>⚾ SBSN</b><span class="sc" id="sc"></span>
+      <div class="hd" id="hd" title="Drag to move"><span class="grip" aria-hidden="true">⠿</span><b class="t"><span class="dot" id="dot"></span>⚾ SBSN</b><span class="sc" id="sc"></span>
         <button class="ib" id="mn" data-act="min" aria-label="Shrink or open the panel">–</button></div>
       <nav><button data-tab="bet">🎰 Bet</button><button data-tab="games">🎟️ Games</button><button data-tab="hill">⛰️ Hill</button></nav>
       <div class="bd" id="bd"></div>
@@ -315,13 +334,22 @@
     p.addEventListener("focusout", () => setTimeout(() => { if (ROOT && !(ROOT.activeElement && ROOT.activeElement.tagName === "INPUT")) paint(); }, 0));
     // drag by the header
     const hd = ROOT.getElementById("hd");
+    // Mouse, pen and touch (touch-action: none keeps a finger drag from scrolling the page instead).
+    // The listeners sit on the window so a fast drag that slips off the bar keeps going; the spot is saved on release.
     hd.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0 || e.target.closest("button")) return;
-      const r = p.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top;
-      hd.setPointerCapture(e.pointerId); hd.style.cursor = "grabbing";
-      const mv = (ev) => { CFG.x = ev.clientX - dx; CFG.y = ev.clientY - dy; place(); };
-      const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); hd.style.cursor = ""; save(); };
-      hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
+      if ((e.pointerType === "mouse" && e.button !== 0) || e.target.closest("button")) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = p.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, id = e.pointerId;
+      try { hd.setPointerCapture(id); } catch (_) {}
+      p.classList.add("drag"); hd.style.cursor = "grabbing";
+      const mv = (ev) => { if (ev.pointerId !== id) return; ev.preventDefault(); CFG.x = ev.clientX - dx; CFG.y = ev.clientY - dy; place(); };
+      const up = (ev) => {
+        if (ev.pointerId !== id) return;
+        for (const [t, f] of [["pointermove", mv], ["pointerup", up], ["pointercancel", up]]) removeEventListener(t, f, true);
+        p.classList.remove("drag"); hd.style.cursor = "";
+        const b = p.getBoundingClientRect(); CFG.x = Math.round(b.left); CFG.y = Math.round(b.top); save();
+      };
+      for (const [t, f] of [["pointermove", mv], ["pointerup", up], ["pointercancel", up]]) addEventListener(t, f, true);
     });
     hd.addEventListener("dblclick", (e) => { if (!e.target.closest("button")) { CFG.min = !CFG.min; save(); paint(); place(); } });
   }
