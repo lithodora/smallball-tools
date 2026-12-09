@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🍌 **AI Skin Prompt Maker** (website, live now): paint a stadium skin with Google's Nano Banana. Pick a park and a theme, download the park's AI stencil, copy the prompt (it pins home, the bases, foul lines, wall and scoreboard to the pixel), then load the result back to line it up with the stencil lines and save it at the park's exact size. On the Skin Gallery and in the Skin Builder.
 
 ## December 9, 2026 (Many codes waits its turn) · Club Kit 1.140.1
 

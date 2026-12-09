@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%8C%3C/text%3E%3C/svg%3E">
+<title>AI Skin Prompt Maker · SmallBall.Club</title>
+<meta name="description" content="Make a stadium skin with Google's Nano Banana: pick a park and a theme, download the park's AI stencil, copy the prompt, then line the result up and download it at the park's exact size.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../../assets/site.css">
+<style>
+.ghero{padding-block:clamp(20px,3vw,36px) 6px;max-width:900px}
+.ghero h1{font:800 clamp(38px,6vw,64px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:0 0 10px}
+.ghero p{font-size:18px;color:var(--muted);max-width:66ch;margin:0 0 8px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:14px 0 6px}
+.steps div{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;font-size:14px}
+.steps b{display:block;font:800 19px "Barlow Condensed",sans-serif;color:var(--gold)}
+.grid{display:grid;grid-template-columns:340px minmax(0,1fr);gap:18px;align-items:start;margin:18px 0}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px 16px}
+.panel h2{font:800 24px "Barlow Condensed",sans-serif;margin:0 0 8px;color:var(--gold)}
+.panel h3{font:800 18px "Barlow Condensed",sans-serif;margin:14px 0 6px}
+.row{display:grid;grid-template-columns:100px 1fr;gap:8px;align-items:center;margin:7px 0}
+.row label{font-weight:600;font-size:14px}
+select,input[type=text],textarea{font:500 15px Barlow,sans-serif;min-height:38px;width:100%;box-sizing:border-box;border-radius:8px;border:1px solid var(--edge);background:#0f172a;color:var(--ink);padding:6px 8px}
+textarea{min-height:70px;resize:vertical}
+#prompt{min-height:340px;font:13px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+.pair{display:flex;gap:8px;align-items:center}.pair input[type=color]{width:44px;height:38px;border:1px solid var(--edge);border-radius:6px;padding:0;background:none;flex:none}
+.btn{font:700 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.go{background:var(--gold);border-color:var(--gold);color:#1a1400}
+.btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+.note{color:var(--muted);font-size:14px}
+.view{position:relative;background:#0b1220;border-radius:8px;overflow:hidden}
+.view canvas,.view img{display:block;width:100%;height:auto}
+.view img.ov{position:absolute;inset:0;pointer-events:none}
+.view img.ov[hidden]{display:none}
+.rules{background:#0f172a;border:1px solid var(--edge);border-radius:10px;padding:10px 12px;font-size:14px;margin:10px 0}
+.rules li{margin:3px 0}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.warn{color:#fbbf24;font-weight:600}
+#fitbox[hidden]{display:none}
+</style><script src="../../assets/sitebar.js" defer></script></head>
+<body><div class="wrap"><nav><a class="back" href="../">← Skin Gallery</a><a class="back" href="../builder/">🛠 Skin Builder</a></nav></div>
+<div class="wrap">
+<section class="ghero">
+<h1>🍌 AI Skin Prompt Maker</h1>
+<p>Paint a stadium skin with Google's Nano Banana (in the Gemini app or Google AI Studio). Pick a park and a theme, give Nano Banana the park's stencil and the prompt below, then bring the picture back here to line it up and save it at the park's exact size.</p>
+<div class="steps">
+  <div><b>1 · Stencil</b>Pick a park and download its AI stencil (or use SmallBall's own park picture from the Stencil Pack).</div>
+  <div><b>2 · Prompt</b>Pick a theme and copy the prompt. It pins home, the bases, foul lines, wall and scoreboard to the pixel.</div>
+  <div><b>3 · Nano Banana</b>In Gemini, attach the stencil, paste the prompt and create the image. Download the one you like.</div>
+  <div><b>4 · Check &amp; save</b>Load it below. The stencil lines show on top; nudge if needed, then download it at the park's size.</div>
+</div>
+</section>
+
+<div class="grid">
+  <div class="panel">
+    <h2>Your skin</h2>
+    <div class="row"><label for="park">Park</label><select id="park"></select></div>
+    <div class="row"><label for="start">Start from</label><select id="start"><option value="stencil">AI stencil (recommended)</option><option value="orig">SmallBall's own park picture</option></select></div>
+    <div class="row"><label for="theme">Theme</label><select id="theme"></select></div>
+    <div class="row"><label for="idea">Your idea</label><textarea id="idea" placeholder="Optional. e.g. a fishing village park on a foggy harbor, lighthouse beyond left field"></textarea></div>
+    <div class="row"><label for="time">Time</label><select id="time"><option value="">Theme's choice</option><option>bright sunny afternoon</option><option>golden sunset</option><option>night game under the stadium lights</option><option>dusk with a purple sky</option><option>overcast and moody</option></select></div>
+    <div class="row"><label for="crowd">Crowd</label><select id="crowd"><option value="packed">Packed stands</option><option value="some">Some fans</option><option value="none">Empty seats</option><option value="nostands">No stands, open scenery</option></select></div>
+    <div class="row"><label for="look">Art style</label><select id="look"><option value="2005">2005 SmallBall (clean cartoon)</option><option value="painted">Painted, more detail</option><option value="pixel">Pixel art</option></select></div>
+    <div class="row"><label for="c1">Colors</label><div class="pair"><input type="color" id="c1" value="#1e4fb8" aria-label="Main color"><input type="color" id="c2" value="#c8102e" aria-label="Second color"><label style="font-size:14px"><input type="checkbox" id="usec"> use them</label></div></div>
+    <div class="row"><label for="sign">Wall sign</label><input type="text" id="sign" maxlength="40" placeholder="Optional, e.g. your clan name"></div>
+    <p class="note">Keep it original: no real team names, sponsor logos or famous characters, or it can't go in the Gallery. The prompt tells Nano Banana the same.</p>
+  </div>
+
+  <div class="panel">
+    <h2>1 · The stencil</h2>
+    <div class="view"><canvas id="st" width="800" height="600" aria-label="AI stencil preview"></canvas></div>
+    <div class="acts">
+      <button class="btn go" id="dlst" type="button">⬇ Download AI stencil</button>
+      <a class="btn" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip">📦 Stencil Pack (park pictures)</a>
+      <span class="note" id="stinfo"></span>
+    </div>
+    <p class="note" id="stnote"></p>
+
+    <h2 style="margin-top:16px">2 · The prompt</h2>
+    <textarea id="prompt" readonly aria-label="Prompt for Nano Banana"></textarea>
+    <div class="acts"><button class="btn go" id="copy" type="button">📋 Copy prompt</button><span class="note" id="copied" aria-live="polite"></span></div>
+    <div class="rules"><b>3 · In Nano Banana</b>
+      <ol style="margin:6px 0 0 18px;padding:0">
+        <li>Open <a href="https://gemini.google.com/" target="_blank" rel="noopener">gemini.google.com</a> and choose 🍌 Create image (Nano Banana). For the best detail and lettering pick the Pro / Thinking model if you have it. Google AI Studio works too: set the aspect ratio to <b id="ar">4:3</b>.</li>
+        <li>Attach the picture from step 1 (➕ → Upload), paste the prompt, send.</li>
+        <li>Not quite right? Reply with a fix, like "keep everything where it is, just make the sky darker". Ask it to keep the layout every time.</li>
+        <li>Download the picture you like (full size).</li>
+      </ol>
+    </div>
+  </div>
+</div>
+
+<div class="panel" style="margin-bottom:40px">
+  <h2>4 · Check it lines up, then save</h2>
+  <label class="btn go" for="res" style="width:max-content">➕ Load the picture from Nano Banana<input type="file" id="res" accept="image/*" hidden></label>
+  <div id="fitbox" hidden>
+    <p class="note" id="fitmsg"></p>
+    <div class="view" style="max-width:900px"><canvas id="fit" width="800" height="600" aria-label="Your skin with the stencil lines"></canvas><img class="ov" id="ov" alt=""></div>
+    <div class="acts"><label style="font-size:14px"><input type="checkbox" id="showov" checked> Show the stencil lines</label></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 16px;max-width:900px">
+      <div class="row"><label for="nx">Move ←→</label><input type="range" id="nx" min="-40" max="40" step="1" value="0"></div>
+      <div class="row"><label for="ny">Move ↑↓</label><input type="range" id="ny" min="-40" max="40" step="1" value="0"></div>
+      <div class="row"><label for="nz">Size</label><input type="range" id="nz" min="90" max="110" step="0.5" value="100"></div>
+    </div>
+    <p class="note">Home, the bases, the foul lines and poles, the bottom of the wall (solid gold) and the scoreboard box (pink) should sit on the lines. A few pixels off is fine. If the diamond itself is a different shape, ask Nano Banana again rather than forcing it.</p>
+    <div class="acts">
+      <button class="btn go" id="dlfit" type="button">⬇ Download skin</button>
+      <button class="btn" id="reset" type="button">↺ Reset nudges</button>
+      <a class="btn" href="../#share">📤 Share to Gallery</a>
+      <span class="note" id="fitinfo"></span>
+    </div>
+    <p class="note">Use it: in SmallBall with the <a href="../../club-kit/">Club Kit</a>, open 🏟 Skins and click Choose image on the park. Want to add your clan's sign, lights or weather? In the <a href="../builder/">Skin Builder</a> pick Picture → A picture of mine….</p>
+  </div>
+</div>
+</div>
+<footer><div class="wrap">Fan-made and unofficial. Your pictures stay on your device. Nano Banana is Google's; this page only writes the prompt. · <a href="../">🖼 Skin Gallery</a> · <a href="../builder/">🛠 Skin Builder</a></div></footer>
+<script src="../builder/parks.js?v=7"></script>
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id), P=window.SB_PARKS;
+const THEMES=[
+ ["classic","Classic ballpark","a classic friendly neighborhood ballpark: green padded wall, red-and-blue bunting, a few trees and rooftops beyond the outfield"],
+ ["lights","Night under the lights","a big-league night game: tall light towers glowing, dark blue sky with a few stars, bright green field popping under the lights"],
+ ["winter","Winter wonderland","a snowy winter classic: snow piled beyond the wall and on the stands, pine trees with lights, the field itself stays clear and green"],
+ ["desert","Desert canyon","a desert canyon park: red rock mesas and cacti beyond the wall, adobe-colored wall, warm dusty light"],
+ ["beach","Tropical beach","a tropical beach park: palm trees, turquoise ocean and a sandy beach beyond the outfield wall, bamboo-style wall"],
+ ["mountain","Mountain lake","a mountain lake park: pine forest, a calm lake with a wooden dock and snowy peaks beyond the wall"],
+ ["city","City skyline","a downtown ballpark: brick wall, a city skyline with water towers and lit windows beyond the outfield"],
+ ["oldtime","Old-time 1920s","an old-time 1920s wooden ballpark: green wooden grandstands, hand-painted wall panels, a manual-scoreboard feel, sepia-warm colors"],
+ ["halloween","Haunted Halloween","a spooky Halloween park: orange moon, bare twisted trees, jack-o'-lanterns on the wall, purple sky (fun, not gory)"],
+ ["holiday","Holiday lights","a festive holiday park: candy-cane foul poles, strings of colored lights on the wall, snowy roofs and a big decorated tree beyond center"],
+ ["space","Moon base","a ballpark on the Moon: grey cratered surface beyond the wall, Earth hanging in a black starry sky, sci-fi metal wall panels"],
+ ["jungle","Lost jungle","a lost-jungle park: thick jungle, waterfalls and volcano smoke beyond the wall, vine-covered stone wall"],
+ ["neon","Neon arcade","a neon arcade park: glowing neon tubes along the wall, a retro synthwave sunset grid sky, arcade-cabinet signs (no real brands)"],
+ ["custom","Just my idea",""]];
+const LOOK={
+ "2005":"Style: a clean, bright, hand-drawn 2D web-game look like a mid-2000s browser baseball game (SmallBall, 2005). Crisp outlines, flat-ish colors with light shading, cheerful and readable at small size. Not a photo, not 3D-rendered, not blurry.",
+ painted:"Style: a detailed digital painting with a hand-painted game-art feel, still crisp and readable at small size. Not a photo.",
+ pixel:"Style: clean pixel art (like a 16-bit sports game), crisp pixels, limited palette, readable at small size."};
+const CROWD={packed:"Stands packed with a colorful crowd (tiny simple fans, no recognizable faces).",some:"Some fans scattered in the stands.",none:"Empty seats in the stands.",nostands:"No grandstands: open scenery right behind the wall."};
+const RAT=[[4,3],[5,4],[16,9],[3,2],[1,1]];
+Object.keys(P).forEach(k=>{const o=document.createElement("option"); o.value=k; o.textContent=`${k} · ${P[k].name} (${P[k].w}×${P[k].h})`; $("park").appendChild(o);});
+THEMES.forEach(t=>{const o=document.createElement("option"); o.value=t[0]; o.textContent=t[1]; $("theme").appendChild(o);});
+const qp=new URLSearchParams(location.search); if(P[qp.get("park")]) $("park").value=qp.get("park");
+const pad2=n=>String(n).padStart(2,"0"), slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+
+// Layout for the picture that goes to Nano Banana. The AI stencil is twice the park's size, padded out to a
+// standard aspect ratio (Gemini only makes those) with extra sky/stands at the sides; step 4 crops it back.
+function layout(){
+  const k=$("park").value, p=P[k], orig=$("start").value==="orig";
+  if(orig) return {k,p,S:1,ox:0,oy:0,W:p.w,H:p.h,ar:null};
+  const r=p.w/p.h; let best=RAT[0],bd=9; RAT.forEach(a=>{const d=Math.abs(Math.log(a[0]/a[1]/r)); if(d<bd){bd=d;best=a;}});
+  let W=p.w,H=p.h; const R=best[0]/best[1];
+  if(R>r+1e-3) W=Math.round(p.h*R); else if(R<r-1e-3) H=Math.round(p.w/R);
+  const S=2; return {k,p,S,ox:(W-p.w)/2,oy:(H-p.h)/2,W:W*S,H:H*S,ar:best.join(":")};
+}
+const T=(L,x,y)=>[Math.round((x+L.ox)*L.S),Math.round((y+L.oy)*L.S)];
+
+function geo(p){
+  const U=[p.b1[0]-p.home[0],p.b1[1]-p.home[1]],V=[p.b3[0]-p.home[0],p.b3[1]-p.home[1]];
+  const uv=(u,v)=>[p.home[0]+U[0]*u+V[0]*v,p.home[1]+U[1]*u+V[1]*v];
+  const xs=p.wall.map(w=>w[0]); const topAt=x=>{x=Math.max(xs[0],Math.min(xs[xs.length-1],x)); let i=1; while(i<xs.length-1&&xs[i]<x) i++; const a=p.wall[i-1],b=p.wall[i],t=b[0]===a[0]?0:(x-a[0])/(b[0]-a[0]); return a[2]+(b[2]-a[2])*t;};
+  return {U,V,uv,topAt,bl:Math.hypot(U[0],U[1])};
+}
+
+function drawStencil(){
+  const L=layout(),p=L.p,G=geo(p),c=$("st"),x=c.getContext("2d");
+  c.width=L.W; c.height=L.H;
+  const t=(a,b)=>T(L,a,b), path=pts=>{x.beginPath(); pts.forEach((q,i)=>{const z=t(q[0],q[1]); i?x.lineTo(z[0],z[1]):x.moveTo(z[0],z[1]);}); x.closePath();};
+  // foul ground / stands everywhere
+  x.fillStyle="#2f6b3a"; x.fillRect(0,0,L.W,L.H);
+  // sky above the top of the wall, carried flat to the edges
+  const left=-L.ox-2,right=p.w+L.ox+2, sky=[[left,-L.oy-2],[right,-L.oy-2],[right,G.topAt(p.w)]];
+  for(let X=right;X>=left;X-=2) sky.push([X,G.topAt(X)]);
+  x.fillStyle="#9fd3f5"; path(sky); x.fill();
+  // the wall band (top of wall down to the bottom, where grass meets wall)
+  const band=p.wall.map(w=>[w[0],w[2]]).concat(p.wall.slice().reverse().map(w=>[w[0],w[1]]));
+  x.fillStyle="#1d3d55"; path(band); x.fill();
+  // fair grass
+  x.fillStyle="#58b947"; path([p.home,p.lf].concat(p.wall.map(w=>[w[0],w[1]])).concat([p.rf])); x.fill();
+  // infield dirt: an arc past 2nd base around the mound, clipped to fair ground
+  x.save(); path([p.home,p.lf].concat(p.wall.map(w=>[w[0],w[1]])).concat([p.rf])); x.clip();
+  const arc=[]; for(let a=0;a<=90;a+=3){const r=a*Math.PI/180; arc.push(G.uv(0.06+1.32*Math.cos(r),0.06+1.32*Math.sin(r)));}
+  x.fillStyle="#c9955b"; path([p.home].concat(arc)); x.fill();
+  x.fillStyle="#58b947"; path([G.uv(.14,.14),G.uv(.86,.14),G.uv(.86,.86),G.uv(.14,.86)]); x.fill();
+  x.restore();
+  const circ=(q,r,col)=>{const z=t(q[0],q[1]); x.fillStyle=col; x.beginPath(); x.ellipse(z[0],z[1],r*L.S,r*0.62*L.S,0,0,7); x.fill();};
+  circ(p.home,G.bl*0.17,"#c9955b"); circ(p.mound,G.bl*0.1,"#c9955b");
+  // foul lines
+  x.strokeStyle="#ffffff"; x.lineWidth=2*L.S; x.lineCap="round";
+  [p.lf,p.rf].forEach(e=>{const a=t(p.home[0],p.home[1]),b=t(e[0],e[1]); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke();});
+  // base paths to 2nd
+  x.lineWidth=1.2*L.S; [p.b1,p.b3].forEach(e=>{const a=t(e[0],e[1]),b=t(p.b2[0],p.b2[1]); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke();});
+  // foul poles
+  x.strokeStyle="#ffd23f"; x.lineWidth=3*L.S; [[p.lf,p.wall[0]],[p.rf,p.wall[p.wall.length-1]]].forEach(([e,w])=>{const a=t(e[0],e[1]),b=t(e[0],Math.min(w[2],e[1])-25); x.beginPath(); x.moveTo(a[0],a[1]); x.lineTo(b[0],b[1]); x.stroke();});
+  // bases, plate, rubber
+  x.fillStyle="#ffffff"; [p.b1,p.b2,p.b3].forEach(b=>{const z=t(b[0],b[1]),s=5*L.S; x.fillRect(z[0]-s,z[1]-s*0.7,2*s,1.4*s);});
+  {const z=t(p.home[0],p.home[1]),s=5*L.S; x.beginPath(); x.moveTo(z[0]-s,z[1]-s*.6); x.lineTo(z[0]+s,z[1]-s*.6); x.lineTo(z[0]+s,z[1]+s*.1); x.lineTo(z[0],z[1]+s*.7); x.lineTo(z[0]-s,z[1]+s*.1); x.closePath(); x.fill();}
+  {const z=t(p.mound[0],p.mound[1]); x.fillRect(z[0]-3*L.S,z[1]-L.S,6*L.S,2*L.S);}
+  // scoreboard
+  const sb=p.sb,a=t(sb[0],sb[1]),b=t(sb[2],sb[3]); x.fillStyle="#111418"; x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  x.strokeStyle="#5b6270"; x.lineWidth=2*L.S; x.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  $("stinfo").textContent=L.ar?`${L.W}×${L.H} (${L.ar})`:`${L.W}×${L.H}`;
+  $("ar").textContent=L.ar||ratioName(p);
+  $("stnote").innerHTML=L.ar?`Flat colors are a map, not the look: light blue = sky and scenery, dark band = outfield wall, bright green = the field, tan = dirt, white = bases and foul lines, yellow = foul poles, black box = scoreboard.${(L.ox||L.oy)?" The extra strip at the "+(L.ox?"sides":"top and bottom")+" is there so Nano Banana gets a shape it can make; step 4 trims it off.":""}`
+    :`Use <b>park${pad2(+L.k)}-…-original.jpg</b> from the Stencil Pack zip (it's ${p.w}×${p.h}, SmallBall's own ${p.name}). The prompt asks Nano Banana to restyle it without moving anything.`;
+}
+function ratioName(p){let best=RAT[0],bd=9; RAT.forEach(a=>{const d=Math.abs(Math.log(a[0]/a[1]/(p.w/p.h))); if(d<bd){bd=d;best=a;}}); return best.join(":");}
+
+function makePrompt(){
+  const L=layout(),p=L.p,G=geo(p),th=THEMES.find(t=>t[0]===$("theme").value),idea=$("idea").value.trim();
+  const at=(q)=>{const z=T(L,q[0],q[1]); return `(${z[0]}, ${z[1]}) [${(z[0]/L.W*100).toFixed(1)}% across, ${(z[1]/L.H*100).toFixed(1)}% down]`;};
+  const n=p.wall.length, picks=[0,1,2,3,4,5,6,7,8].map(i=>p.wall[Math.round(i*(n-1)/8)]);
+  const wallBase=picks.map(w=>{const z=T(L,w[0],w[1]); return `(${z[0]}, ${z[1]})`;}).join(", ");
+  const wallTop=picks.map(w=>{const z=T(L,w[0],w[2]); return `(${z[0]}, ${z[1]})`;}).join(", ");
+  const s1=T(L,p.sb[0],p.sb[1]),s2=T(L,p.sb[2],p.sb[3]);
+  const theme=[th&&th[2],idea].filter(Boolean).join(". Also: ")||"a fun original ballpark";
+  const time=$("time").value, sign=$("sign").value.trim().replace(/["“”]/g,"");
+  const colors=$("usec").checked?`Use ${$("c1").value} as the main color and ${$("c2").value} as the second color for the wall, seats and trim.`:"";
+  const orig=$("start").value==="orig";
+  const out=[];
+  out.push(orig
+    ?`Edit the attached image. It is the background picture of a stadium ("${p.name}") in SmallBall, a browser baseball game from 2005. Repaint it in a new theme: ${theme}.`
+    :`Edit the attached image. It is a flat-color layout stencil for a stadium background ("${p.name}") in SmallBall, a browser baseball game from 2005. Paint over it to make a finished ballpark picture in this theme: ${theme}.`);
+  out.push("");
+  out.push("ABOUT THE PICTURE");
+  out.push("- The game shows this picture as the field and draws the players, ball, base runners and scoreboard text on top of it, so the field must stay exactly where it is or the players will stand in the wrong places.");
+  out.push("- The camera is high up behind home plate looking out toward center field. The diamond looks squashed, and things get smaller toward the top of the picture.");
+  if(!orig) out.push("- Stencil color key (a map only, don't keep the flat colors): light blue = sky and scenery beyond the wall; dark blue band = the outfield wall; bright green = the playing field; darker green = foul ground and the areas behind the foul lines; tan = infield dirt, mound and home-plate circle; white = bases, plate and foul lines; yellow = foul poles; black box = scoreboard.");
+  out.push("- "+LOOK[$("look").value]);
+  if(time) out.push(`- Time of day: ${time}.`);
+  out.push("- "+CROWD[$("crowd").value]);
+  if(colors) out.push("- "+colors);
+  out.push("");
+  out.push(`STRICT LAYOUT RULES (do not break these)`);
+  out.push(`- Output the same picture size and shape: ${L.W}×${L.H} pixels${L.ar?` (${L.ar})`:""}. No cropping, zooming, rotating, borders, or camera change. Positions below are x from the left edge, y from the top edge.`);
+  out.push(`- Home plate: ${at(p.home)}`);
+  out.push(`- First base: ${at(p.b1)}`);
+  out.push(`- Second base: ${at(p.b2)}`);
+  out.push(`- Third base: ${at(p.b3)}`);
+  out.push(`- Pitcher's mound: ${at(p.mound)}`);
+  out.push(`- Foul lines: two straight white chalk lines from home plate to the left-field foul pole at ${at(p.lf)} and the right-field foul pole at ${at(p.rf)}. Keep them perfectly straight and in place. The foul poles stand at those two points.`);
+  out.push(`- Bottom of the outfield wall (where the grass meets the wall), left pole to right pole: ${wallBase}. Keep this curve exactly; it is where fly balls hit the wall.`);
+  out.push(`- Top of the outfield wall, same points left to right: ${wallTop}. Home runs clear this line, so keep the wall the same height. Scenery, stands and sky go above it.`);
+  out.push(`- Scoreboard: the rectangle from ${`(${s1[0]}, ${s1[1]})`} to ${`(${s2[0]}, ${s2[1]})`} [${(s1[0]/L.W*100).toFixed(1)}%–${(s2[0]/L.W*100).toFixed(1)}% across, ${(s1[1]/L.H*100).toFixed(1)}%–${(s2[1]/L.H*100).toFixed(1)}% down]. Paint it as a plain, dark scoreboard panel with a frame that fits the theme. Leave its face empty and dark: the game writes the count, line score, play-by-play and lineup there. No letters or numbers on it.`);
+  out.push("- Keep one diamond only, the same size and shape. Base paths, bases, mound and plate stay exactly on the points above.");
+  out.push("");
+  out.push("PAINT FREELY");
+  out.push("- The sky, scenery and stands beyond the wall, the wall's material, color and padding, foul-ground details, grass mowing patterns, dirt color, lighting and mood. Keep the field itself clean and uncluttered so tiny players are easy to see.");
+  out.push("");
+  out.push("DO NOT");
+  out.push("- No players, umpires, people or ball on the field (the game draws them).");
+  out.push(sign?`- No text anywhere except the wall sign "${sign}", painted once on the outfield wall away from the scoreboard.`:"- No text, letters or numbers anywhere.");
+  out.push("- Original art only: no real team names or logos (MLB or any league), no sponsor or brand logos, no famous cartoon or movie characters, no watermark or signature.");
+  out.push("- Don't add extra bases, a second diamond, extra foul poles, or move the wall closer or farther.");
+  $("prompt").value=out.join("\n");
+}
+
+function refresh(){drawStencil(); makePrompt(); if(RES) fit();}
+["park","start","theme","time","crowd","look","c1","c2","usec"].forEach(id=>$(id).addEventListener("change",refresh));
+["idea","sign"].forEach(id=>$(id).addEventListener("input",makePrompt));
+$("park").addEventListener("change",()=>{$("ov").src=`../builder/stencils/park${pad2(+$("park").value)}.png`;});
+$("copy").onclick=async()=>{const t=$("prompt"); try{await navigator.clipboard.writeText(t.value);}catch(_){t.select(); document.execCommand("copy");} $("copied").textContent="Copied. Paste it into Gemini with the stencil."; setTimeout(()=>$("copied").textContent="",4000);};
+$("dlst").onclick=()=>{const L=layout(); if(!L.ar){location.href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip"; return;} const a=document.createElement("a"); a.download=`park${pad2(+L.k)}-${slug(L.p.name)}-ai-stencil.png`; a.href=$("st").toDataURL("image/png"); a.click();};
+
+// ---------- step 4: crop back to the park, line it up, save ----------
+let RES=null;
+$("res").addEventListener("change",e=>{const f=e.target.files[0]; if(!f) return; const img=new Image(), url=URL.createObjectURL(f);
+  img.onload=()=>{RES=img; $("fitbox").hidden=false; ["nx","ny"].forEach(i=>$(i).value=0); $("nz").value=100; fit();};
+  img.onerror=()=>{URL.revokeObjectURL(url); alert("That picture didn't open. Try a PNG or JPG.");}; img.src=url; e.target.value="";});
+function fit(){
+  const L=layout(),p=L.p,c=$("fit"),x=c.getContext("2d"); c.width=p.w; c.height=p.h;
+  const fw=L.W/L.S, fh=L.H/L.S; // the full picture in park pixels
+  const z=+$("nz").value/100, dx=+$("nx").value, dy=+$("ny").value;
+  x.fillStyle="#000"; x.fillRect(0,0,p.w,p.h); x.imageSmoothingQuality="high";
+  const w=fw*z,h=fh*z; x.drawImage(RES,-L.ox-(w-fw)/2+dx,-L.oy-(h-fh)/2+dy,w,h);
+  const want=L.W/L.H, got=RES.naturalWidth/RES.naturalHeight, off=Math.abs(got/want-1);
+  $("fitmsg").innerHTML=`Your picture is ${RES.naturalWidth}×${RES.naturalHeight}. `+(off>0.03?`<span class="warn">It isn't the shape of the ${L.ar?"stencil":"park"} (${L.ar||ratioName(p)}), so it's been stretched to fit. Check the lines closely; if it's off, ask Nano Banana to keep the stencil's exact size and shape.</span>`:`Good shape. It's been fitted to ${p.name} (${p.w}×${p.h}).`);
+  $("fitinfo").textContent=`${p.name} · ${p.w}×${p.h}`;
+  $("ov").src=`../builder/stencils/park${pad2(+L.k)}.png`;
+}
+["nx","ny","nz"].forEach(i=>$(i).addEventListener("input",()=>RES&&fit()));
+$("reset").onclick=()=>{["nx","ny"].forEach(i=>$(i).value=0); $("nz").value=100; fit();};
+$("showov").onchange=()=>{$("ov").hidden=!$("showov").checked;};
+$("dlfit").onclick=()=>{const L=layout(); const th=THEMES.find(t=>t[0]===$("theme").value); const name=$("sign").value.trim()||(th&&th[0]!=="custom"?th[1]:"my skin");
+  const a=document.createElement("a"); a.download=`park${pad2(+L.k)}-${slug(name)||"skin"}.jpg`; a.href=$("fit").toDataURL("image/jpeg",0.92); a.click();};
+refresh();
+})();
+</script>
+</body></html>
