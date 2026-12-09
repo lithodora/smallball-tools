@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.141.0";   // filled in by the build
+  const KIT_VERSION = "1.142.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -52,6 +52,7 @@
     ["pog", "⭐ Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
     ["dlgclub", "🧢 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
+    ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🧢 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
@@ -70,7 +71,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2134,10 +2135,11 @@
     }
     if (!d) {
       d = document.createElement("div"); d.id = "sbx-mdock";
-      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b><button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
+      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master list</a>' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
       const set = (v) => { try { localStorage.setItem(MDOCK_KEY, v ? "1" : "0"); } catch (_) {} d.classList.toggle("open", v); };
       d.querySelector(".pill").onclick = () => set(true);
       d.querySelector(".min").onclick = () => set(false);
+      d.querySelector(".hd a.mtl")?.addEventListener("click", () => set(false));
       let open = false; try { open = localStorage.getItem(MDOCK_KEY) === "1"; } catch (_) {}
       d.classList.toggle("open", open);
       document.body.appendChild(d);
@@ -2527,7 +2529,7 @@
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "allclubs", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "wspeed", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2702,6 +2704,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.142.0", d: "Dec 9", items: ["📋 <b>Master Team List:</b> pick <b>📋 Master Team List</b> at the bottom of SmallBall's club picker (or press the 📋 button beside it, or the one in the Play as list on the Games page) for a full page that lists every club you own in one table: stars, TP with a bar, when each can train next, good-match record and BigLeague rank, and ProLeague status (🏆 in, ▲ going up, 🎯 close). Click a column to sort, filter to ⚡ Ready to train or 🏆 ProLeague, click a row to open the club. Made for owners with lots of clubs. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.141.0", d: "Dec 9", mob: [], items: ["⏩ <b>Watch games faster:</b> the game player's speed buttons now go <b>1× 2× 3× 4× 5× 8×</b>, beside S M L XL (and in the wings). Live games too: SmallBall normally locks a live game to 1×; with the kit it opens as a replay you can speed up (heads up, you can run past live and see the ending early). Switch: ⚙ → 📰 Games."] },
     { v: "1.140.1", d: "Dec 9", items: ["🎟 <b>Many codes waits its turn:</b> SmallBall pushes back on lots of redeems in a row, so the list now waits 10 seconds between presses, and if SmallBall says to slow down it pauses every Redeem with a countdown and keeps that code as not tried."] },
     { v: "1.140.0", d: "Dec 9", items: ["🎟 <b>Old ticket codes, many at once:</b> under SmallBall's Ticket code box in the trainer there's a 📋 Many codes button. Paste an old SmallBallMall email (or a list) and the kit finds the codes and lists them. Nothing is sent until you press Redeem on a row; it uses SmallBall's own box, so a code that still works lands in the tray of the club you're training, and the list remembers which codes worked. Switch: ⚙ → 🏋️ Training."] },
@@ -8067,7 +8070,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     if (!GMS.open) { pop?.remove(); return; }
     if (!pop) { pop = document.createElement("div"); pop.id = "sbx-gmsel"; pop.setAttribute("role", "menu"); document.body.appendChild(pop); }
-    const h = '<div class="gms-l">🧢 Play as</div><div class="chx-ch">' + chasChips(sel, null) + "</div>";
+    const h = '<div class="gms-l">🧢 Play as</div><div class="chx-ch">' + chasChips(sel, null) + "</div>" + (on("allclubs") ? '<a class="gms-mtl" href="#/myclubs">📋 Master Team List</a>' : "");
     if (pop.dataset.h !== h) { pop.dataset.h = h; pop.innerHTML = h; }
     const r = me.getBoundingClientRect(), w = pop.offsetWidth || 280;
     const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), top = r.bottom + 6;
@@ -8259,7 +8262,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     wrap.id = "sbx-dash-wrap";
     let folded = false; if (MOBILE) try { folded = localStorage.getItem(DASH_FOLD) === "1"; } catch (_) {}
     if (folded) wrap.classList.add("collapsed");
-    wrap.innerHTML = `<div id="sbx-dash-head"><b class="tog" title="Show or hide">Your clubs <span class="arrow">${folded ? "▸" : "▾"}</span></b><span class="right"><span id="sbx-season"></span>${goodToggle()}<button type="button" id="sbx-dash-refresh">Refresh</button></span></div><div id="sbx-dash"></div>`;
+    wrap.innerHTML = `<div id="sbx-dash-head"><b class="tog" title="Show or hide">Your clubs <span class="arrow">${folded ? "▸" : "▾"}</span></b><span class="right"><span id="sbx-season"></span>${goodToggle()}${on("allclubs") ? `<a href="#/myclubs" id="sbx-dash-all" title="Master Team List: every club you own on one page: stars, TP, when to train, ProLeague status">📋 Master Team List</a>` : ""}<button type="button" id="sbx-dash-refresh">Refresh</button></span></div><div id="sbx-dash"></div>`;
     if (dk0) dk0.appendChild(wrap); else main.insertAdjacentElement("afterbegin", wrap);
     wrap.querySelector("#sbx-dash-refresh").onclick = () => buildDash(true);
     wrap.querySelector(".tog").onclick = () => {
@@ -12755,11 +12758,177 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     tpRender(); tpLoad();
   }
 
+  // 📋 Master Team List (#/myclubs): every club you own in one sortable table, for owners with lots of clubs. Read-only:
+  // one profile read per club (SmallBall's /teams/<id>/profile, the same one the club cards use), shared with the
+  // cards' 10-minute cache and read one at a time so a 20-club owner never bursts SmallBall. Rows open the club.
+  const AC = { busy: false, at: 0, t: 0, err: {}, f: "all", sort: null };
+  try { AC.sort = JSON.parse(localStorage.getItem("sbx-allclubs-sort") || "null"); } catch (_) {}
+  if (!AC.sort || !AC.sort.k) AC.sort = { k: "tp", d: -1 };
+  const AC_CSS = `
+#sbx-hpage[data-kind="clubs"] .ac-top{background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px);padding:14px 16px;color:var(--ink,#e5e7eb);display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 16px}
+#sbx-hpage[data-kind="clubs"] .ac-top h1{margin:0;font:800 40px/1 var(--f-display,"Big Shoulders Display",Impact,sans-serif);letter-spacing:.3px;color:var(--ink,#fff);text-transform:uppercase}
+#sbx-hpage[data-kind="clubs"] .ac-top h1 small{display:block;font:500 13px/1.5 var(--f-body,system-ui,sans-serif);color:var(--ink-2,#b3bcd3);text-transform:none;letter-spacing:0;margin-top:6px}
+#sbx-hpage[data-kind="clubs"] .ac-tl{flex:1 1 320px;min-width:0}
+#sbx-hpage[data-kind="clubs"] .ac-rf{border:1px solid var(--line,#2b3654);background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3);border-radius:999px;padding:7px 13px;font:700 12.5px var(--f-body,system-ui,sans-serif);cursor:pointer}
+#sbx-hpage[data-kind="clubs"] .ac-chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px}
+#sbx-hpage[data-kind="clubs"] .ac-chips button{border:1px solid var(--line,#2b3654);background:var(--panel-2,#1b2540);color:var(--ink-2,#b3bcd3);border-radius:999px;padding:7px 13px;font:700 13px var(--f-body,system-ui,sans-serif);cursor:pointer;touch-action:manipulation}
+#sbx-hpage[data-kind="clubs"] .ac-chips button b{color:var(--ink,#fff);margin-left:3px}
+#sbx-hpage[data-kind="clubs"] .ac-chips button.on{background:var(--blue-dark,#5b86f0);border-color:var(--blue,#7aa2ff);color:#fff}
+#sbx-hpage[data-kind="clubs"] .ac-chips button.on b{color:#fff}
+#sbx-hpage[data-kind="clubs"] .ac-wrap{overflow-x:auto;background:var(--panel,#141c31);border:1px solid var(--line,#2b3654);border-radius:var(--r,16px)}
+#sbx-hpage[data-kind="clubs"] table{width:100%;border-collapse:collapse;font:500 13.5px/1.3 var(--f-body,system-ui,sans-serif);color:var(--ink,#e5e7eb)}
+#sbx-hpage[data-kind="clubs"] th{position:sticky;top:0;background:var(--panel-2,#1b2540);text-align:left;padding:0;border-bottom:1px solid var(--line,#2b3654);white-space:nowrap}
+#sbx-hpage[data-kind="clubs"] th button{all:unset;box-sizing:border-box;display:block;width:100%;padding:9px 10px;font:800 11px var(--f-body,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3,#8791ab);cursor:pointer}
+#sbx-hpage[data-kind="clubs"] th button.on{color:var(--ink,#fff)}
+#sbx-hpage[data-kind="clubs"] td{padding:8px 10px;border-bottom:1px solid var(--line,#2b3654);vertical-align:middle;white-space:nowrap}
+#sbx-hpage[data-kind="clubs"] tbody tr{cursor:pointer}
+#sbx-hpage[data-kind="clubs"] tbody tr:hover td{background:rgba(124,178,230,.10)}
+#sbx-hpage[data-kind="clubs"] tbody tr:last-child td{border-bottom:0}
+#sbx-hpage[data-kind="clubs"] td.c{position:sticky;left:0;background:var(--panel,#141c31);max-width:260px}
+#sbx-hpage[data-kind="clubs"] td.c a{display:flex;align-items:center;gap:8px;color:var(--ink,#fff);text-decoration:none;font-weight:800;min-width:0}
+#sbx-hpage[data-kind="clubs"] td.c a span{overflow:hidden;text-overflow:ellipsis}
+#sbx-hpage[data-kind="clubs"] td.c small{display:block;font:600 11px var(--f-body,system-ui,sans-serif);color:var(--ink-3,#8791ab)}
+#sbx-hpage[data-kind="clubs"] .ac-bd{width:26px;height:26px;flex:none;border-radius:50%;display:inline-grid;place-items:center;font:800 11px system-ui;color:#fff;background:var(--tc)}
+#sbx-hpage[data-kind="clubs"] .sbx-logo{width:26px;height:26px;object-fit:contain;flex:none}
+#sbx-hpage[data-kind="clubs"] .ac-st{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font:800 12px system-ui,sans-serif;background:color-mix(in srgb,var(--tc) 30%,transparent);border:1px solid var(--tc);color:var(--ink,#fff)}
+#sbx-hpage[data-kind="clubs"] td small.g{color:var(--ink-3,#8791ab);font-size:11.5px;margin-left:5px}
+#sbx-hpage[data-kind="clubs"] .ac-tp{display:flex;align-items:center;gap:8px;min-width:150px}
+#sbx-hpage[data-kind="clubs"] .ac-tp q{flex:1;height:8px;border-radius:999px;background:rgba(127,127,127,.25);overflow:hidden;min-width:60px}
+#sbx-hpage[data-kind="clubs"] .ac-tp q::before,#sbx-hpage[data-kind="clubs"] .ac-tp q::after{content:none}
+#sbx-hpage[data-kind="clubs"] .ac-tp q i{display:block;height:100%;border-radius:999px}
+#sbx-hpage[data-kind="clubs"] .ac-tp span{font-variant-numeric:tabular-nums;font-size:12.5px}
+#sbx-hpage[data-kind="clubs"] .ac-rd{color:#16a34a;font-weight:800}
+#sbx-hpage[data-kind="clubs"] .ac-pl{display:inline-block;padding:3px 9px;border-radius:999px;font:700 12px system-ui,sans-serif}
+#sbx-hpage[data-kind="clubs"] .ac-pl.in{background:#facc15;color:#1b1300}
+#sbx-hpage[data-kind="clubs"] .ac-pl.yes{background:#16a34a;color:#fff}
+#sbx-hpage[data-kind="clubs"] .ac-pl.close{background:#f59e0b;color:#1b1300}
+#sbx-hpage[data-kind="clubs"] .ac-pl.no{border:1px solid var(--line,#2b3654);color:var(--ink-3,#8791ab)}
+#sbx-hpage[data-kind="clubs"] .ac-act{display:flex;gap:6px}
+#sbx-hpage[data-kind="clubs"] .ac-act :is(a,button){border:1px solid var(--line,#2b3654);background:var(--panel-2,#1b2540);color:var(--ink,#e5e7eb);border-radius:999px;padding:5px 10px;font:700 12px var(--f-body,system-ui,sans-serif);text-decoration:none;cursor:pointer}
+#sbx-hpage[data-kind="clubs"] .ac-act button{background:#16a34a;border-color:#16a34a;color:#fff}
+#sbx-hpage[data-kind="clubs"] .ac-note{margin:10px 2px 0;font-size:12px;color:var(--ink-3,#8791ab)}
+#sbx-hpage[data-kind="clubs"] .ac-empty{padding:18px;text-align:center;color:var(--ink-3,#8791ab)}
+html.sbx-lt #sbx-hpage[data-kind="clubs"] .ac-rd{color:#15803d}
+html.sbx-m #sbx-hpage[data-kind="clubs"] .ac-top h1{font-size:30px}
+#sbx-mtl-btn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.4));background:var(--panel-2,transparent);color:var(--ink,inherit);text-decoration:none;font:700 12px/1.2 var(--f-body,system-ui,sans-serif);white-space:nowrap;vertical-align:middle}
+#sbx-mtl-btn:hover{border-color:var(--blue,#7aa2ff)}
+#sbx-gmsel a.gms-mtl,#sbx-tclubs a.mtl{display:block;margin-top:6px;padding:9px 12px;border-radius:12px;border-top:1px solid var(--line,rgba(255,255,255,.15));color:var(--ink,#e6e9ef);text-decoration:none;font:700 13.5px system-ui,sans-serif}
+#sbx-tclubs a.mtl{color:#e5e7eb;min-height:44px;font-size:15px}
+#sbx-mdock .hd a.mtl{margin-left:auto;margin-right:8px;font:700 12px system-ui,sans-serif;color:inherit;text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(127,127,127,.45)}
+html.sbx-m #sbx-hpage[data-kind="clubs"] td.c{max-width:150px}
+html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clubs"] th button{padding:7px 8px}
+#sbx-dash-all{display:inline-flex;align-items:center;padding:4px 10px;margin-right:6px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.2));color:inherit;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
+`;
+  // 📋 SmallBall's own club picker gets a "Master Team List" choice at the bottom, and a 📋 button beside it. Picking the
+  // choice never reaches SmallBall: the kit catches it first, puts the picker back on your club and opens the page.
+  const MTL = { last: "" };
+  function mountMtl() {
+    const sel = document.getElementById("who-team");
+    if (on("allclubs") && !document.getElementById("sbx-ac-css")) { const st = document.createElement("style"); st.id = "sbx-ac-css"; st.textContent = AC_CSS; document.head.appendChild(st); }
+    if (!sel) return;
+    let o = sel.querySelector('option[value="sbx-mtl"]'), b = document.getElementById("sbx-mtl-btn");
+    if (!on("allclubs") || MOBILE) { o?.remove(); b?.remove(); return; }
+    if (/^\d+$/.test(sel.value)) MTL.last = sel.value;
+    if (!o) { o = document.createElement("option"); o.value = "sbx-mtl"; o.textContent = "📋 Master Team List"; }
+    if (sel.lastElementChild !== o) sel.appendChild(o);
+    const chip = sel.closest(".clubchip") || sel;
+    if (!b) { b = document.createElement("a"); b.id = "sbx-mtl-btn"; b.href = "#/myclubs"; b.textContent = "📋 Master List"; b.title = "Master Team List: every club you own on one page"; b.setAttribute("aria-label", "Master Team List"); }
+    if (chip.nextElementSibling !== b) chip.insertAdjacentElement("afterend", b);
+  }
+  ["input", "change"].forEach((ev) => addEventListener(ev, (e) => {
+    const sel = e.target; if (!sel || sel.id !== "who-team") return;
+    if (sel.value !== "sbx-mtl") { if (/^\d+$/.test(sel.value)) MTL.last = sel.value; return; }
+    e.stopImmediatePropagation(); if (ev !== "change") return;
+    const back = MTL.last || ([...sel.options].find((x) => /^\d+$/.test(x.value)) || {}).value || ""; if (back) sel.value = back;
+    location.hash = "#/myclubs";
+  }, true));
+  setInterval(() => { try { if (!document.hidden) mountMtl(); } catch (_) {} }, 2000); setTimeout(() => { try { mountMtl(); } catch (_) {} }, 800);
+  // One club's row, from its profile alone
+  function acRow(id, d) {
+    const nm = String(d.name || clubName(id)).replace(/\s*-XsT-\s*$/, "").trim(), st = d.star10 != null ? +d.star10 : (d.stars != null ? Math.ceil(d.stars / 10) : 0);
+    const tp = Math.round(+d.team_tp || 0), tpMax = +d.team_tp_max || 1200, pct = Math.max(0, Math.min(100, Math.round(100 * tp / tpMax)));
+    const rates = tpRates(); let sH = 0, bH = 0;
+    for (const m of d.roster || []) { const h = Math.max(0, 100 - (+m.tp || 0)) / (m.position ? rates.s.rate : rates.b.rate); if (m.position) sH = Math.max(sH, h); else bH = Math.max(bH, h); }
+    const tH = Math.max(sH, bH);
+    const big = (d.record || []).find((x) => +x.league_id === 0), w = big ? +big.wins || 0 : 0, l = big ? +big.losses || 0 : 0;
+    const pro = (d.record || []).find((x) => +x.league_id > 0);
+    let pc, pt;
+    if (+d.league_id > 0) { pc = "in"; pt = "🏆 " + (d.league_name || "ProLeague") + (pro && (+pro.wins || +pro.losses) ? " · " + (+pro.wins || 0) + "–" + (+pro.losses || 0) + (pro.rank ? " · #" + pro.rank : "") : ""); }
+    else if (!big || !(w + l)) { pc = "no"; pt = "No good matches yet"; }
+    else if (st < 5) { pc = "no"; pt = "Needs 5★"; }
+    else if (w <= l) { const need = l - w + 1; pc = "close"; pt = need + " win" + (need > 1 ? "s" : "") + " short"; }
+    else { pc = "yes"; pt = "▲ Going up"; }
+    return { id: String(id), nm, st, avg: d.stars != null ? +d.stars / 10 : null, tp, tpMax, pct, sH, bH, tH, w, l, rk: big && big.rank ? +big.rank : 0, pc, pt };
+  }
+  function acRows() {
+    const out = [];
+    for (const id of ownIds()) { const c = PROF[id], d = c && c.data; out.push(d ? acRow(id, d) : { id: String(id), wait: true }); }
+    return out;
+  }
+  async function acLoad(force) {
+    if (AC.busy) return; AC.busy = true;
+    try {
+      for (const id of [...ownIds()]) {
+        if (SBXR.kind !== "clubs") break;
+        const c = PROF[id];
+        if (!force && c && c.data && Date.now() - c.at < 600000) continue;
+        try { await profileOf(id, force ? 0 : 600000); delete AC.err[id]; } catch (e) { AC.err[id] = String((e && e.message) || e); }
+        acRender(); await sleep(350);   // one at a time, gently
+      }
+      AC.at = Date.now();
+    } finally { AC.busy = false; acRender(); }
+  }
+  function acRender() {
+    const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "clubs") return;
+    if (!document.getElementById("sbx-ac-css")) { const st = document.createElement("style"); st.id = "sbx-ac-css"; st.textContent = AC_CSS; document.head.appendChild(st); }
+    const all = acRows(), ok = all.filter((r) => !r.wait);
+    const cnt = { all: all.length, ready: ok.filter((r) => r.tH <= 0.05 || r.bH <= 0.05).length, in: ok.filter((r) => r.pc === "in").length, yes: ok.filter((r) => r.pc === "yes").length, close: ok.filter((r) => r.pc === "close").length };
+    const keep = { all: () => true, ready: (r) => r.tH <= 0.05 || r.bH <= 0.05, in: (r) => r.pc === "in", yes: (r) => r.pc === "yes", close: (r) => r.pc === "close" }[AC.f] || (() => true);
+    const plOrd = { in: 0, yes: 1, close: 2, no: 3 };
+    const key = { nm: (r) => r.nm.toLowerCase(), st: (r) => r.st * 1000 + (r.avg || 0), tp: (r) => r.pct * 10000 + r.tp, train: (r) => r.tH, gm: (r) => r.w - r.l, pl: (r) => plOrd[r.pc] * 1000 - (r.w - r.l) }[AC.sort.k] || ((r) => r.pct);
+    const rows = ok.filter(keep).sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.nm.localeCompare(b.nm)) * AC.sort.d; });
+    const waiting = all.filter((r) => r.wait);
+    const th = (k, t, tip) => '<th><button type="button" data-acs="' + k + '" class="' + (AC.sort.k === k ? "on" : "") + '" title="' + esc(tip) + '">' + t + (AC.sort.k === k ? (AC.sort.d > 0 ? " ▲" : " ▼") : "") + "</button></th>";
+    const tpCol = (p) => (p >= 90 ? "#16a34a" : p >= 50 ? "#ca8a04" : "#64748b");
+    const train = (r) => r.tH <= 0.05 ? '<span class="ac-rd">⚡ Full team ready</span>' : r.bH <= 0.05 ? '<span class="ac-rd">⚡ Bench ready</span> · all ' + esc(whenAt(r.tH, true)) : esc(whenAt(r.tH, true));
+    const chip = (k, t) => '<button type="button" data-acf="' + k + '" class="' + (AC.f === k ? "on" : "") + '">' + t + "<b>" + cnt[k] + "</b></button>";
+    let h = '<div class="ac-top"><div class="ac-tl"><h1>Master Team List<small>Every club you own on one page. Click a column to sort, a row to open the club. Read-only: nothing is played or trained for you.</small></h1></div>' +
+      '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Loading " + ok.length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span><button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
+    h += '<div class="ac-chips">' + chip("all", "🧢 All") + chip("ready", "⚡ Ready to train") + chip("in", "🏆 In a ProLeague") + chip("yes", "▲ Going up") + chip("close", "🎯 Close") + "</div>";
+    h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + "<th></th></tr></thead><tbody>";
+    h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
+      '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
+      '<td><div class="ac-tp" title="Team TP ' + r.tp + " of " + r.tpMax + '"><q><i style="width:' + r.pct + "%;background:" + tpCol(r.pct) + '"></i></q><span><b>' + r.tp + "</b> / " + r.tpMax + "</span></div></td>" +
+      "<td>" + train(r) + "</td>" +
+      "<td>" + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
+      '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + "</span></td>" +
+      '<td><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td></tr>').join("");
+    if (!rows.length) h += '<tr><td colspan="7" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
+    h += "</tbody></table></div>";
+    const errs = Object.keys(AC.err).length;
+    h += '<div class="ac-note">' + (waiting.length && !AC.busy ? waiting.length + " club" + (waiting.length > 1 ? "s" : "") + " not loaded yet" + (errs ? " (SmallBall said no; try ↻ Refresh in a minute)" : "") + ". " : "") + "Train times are estimates from the refill speed (starters 48 hours, bench 24). Profiles are kept for 10 minutes; ↻ Refresh reads them again.</div>";
+    if (el.dataset.ach === h) return;
+    el.dataset.ach = h; el.innerHTML = h;
+    if (!el.dataset.acw) {
+      el.dataset.acw = "1";
+      el.addEventListener("click", (e) => {
+        if (el.dataset.kind !== "clubs") return;
+        const s = e.target.closest("[data-acs]"), f = e.target.closest("[data-acf]"), p = e.target.closest("[data-acplay]"), rf = e.target.closest("[data-acr]"), a = e.target.closest("a"), tr = e.target.closest("tr[data-acid]");
+        if (s) { const k = s.dataset.acs; AC.sort = AC.sort.k === k ? { k, d: -AC.sort.d } : { k, d: k === "nm" || k === "train" || k === "pl" ? 1 : -1 }; try { localStorage.setItem("sbx-allclubs-sort", JSON.stringify(AC.sort)); } catch (_) {} acRender(); return; }
+        if (f) { AC.f = f.dataset.acf; acRender(); return; }
+        if (rf) { acLoad(true); acRender(); return; }
+        if (p) { goPlay(p.dataset.acplay); return; }
+        if (a) return;
+        if (tr) location.hash = "#/team/" + tr.dataset.acid;
+      });
+    }
+  }
+
   // 🧭 The Hill and Tournaments pages live INSIDE SmallBall: their own addresses (#/hill, #/hill/farm, #/hill/bucks,
   // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
   // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
   const SBXR = { kind: "", from: "#/", mo: null };
-  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
   const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
   function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
   function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
@@ -12787,10 +12956,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
   function sbxRoute() {
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
-    const okKind = r && (r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    const okKind = r && (r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
-      if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); sbxUnhide(main); }
+      if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; sbxUnhide(main); }
       return;
     }
     hpCss(); if (!document.getElementById("sbx-tpage-css")) { const st = document.createElement("style"); st.id = "sbx-tpage-css"; st.textContent = TP_CSS; document.head.appendChild(st); }
@@ -12801,7 +12970,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
@@ -12809,7 +12978,10 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     if (r.kind === "hill") {
       clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
       HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
+    } else if (r.kind === "clubs") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); acRender(); if (kindChanged || !AC.t) { acLoad(false); clearInterval(AC.t); AC.t = setInterval(() => { if (!document.hidden && SBXR.kind === "clubs") acLoad(false); }, 300000); }
     } else if (r.kind === "sbtc") {
+      clearInterval(AC.t); AC.t = 0;
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); msRender(); if (kindChanged) msLoad();
     } else {
       clearInterval(HP.t); HP.t = 0; if (r.arg) { TP.slug = decodeURIComponent(r.arg); TP.home = false; } else { TP.home = true; TP.slug = ""; }
@@ -13563,6 +13735,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       return '<button type="button" data-tcl="' + id + '" class="' + (id === cur ? "on" : "") + '">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : '<span class="cap">🧢</span>') + "<b>" + esc(String(clubName(id)).replace(/\s*-XsT-\s*$/, "").trim()) + "</b><i>#" + id + "</i></button>"; }).join("")
       : '<div class="e">Add your clubs in ⚙ Club Kit settings.</div>';
     if (isTrainer() && ids.length) p.insertAdjacentHTML("afterbegin", '<div class="e">🏋️ Tap a club to open its trainer</div>');
+    else if (on("allclubs")) p.insertAdjacentHTML("beforeend", '<a class="mtl" href="#/myclubs">📋 Master Team List</a>');
     bar.dataset.k = ""; mountTbar();
   }
   if (TABLET || (MOBILE && isTrainer())) {
