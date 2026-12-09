@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.142.0";   // filled in by the build
+  const KIT_VERSION = "1.142.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -44,6 +44,8 @@
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
+    ["spdhide", "🙈 Hide the speed buttons in the game player (1× 2× 4× and any faster ones), so nothing tempts you to skip ahead (off to start)"],
+    ["rvinn", "⏮ Inning buttons under the game player (SmallBall's ‹ 1 2 3 … › jump back and forth; off to start)"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too (computer)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
@@ -71,8 +73,8 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
+  const MOBILE_KEEP = ["rvinn", "spdhide", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -2531,7 +2533,7 @@
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "allclubs", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "wspeed", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "wspeed", "spdhide", "rvinn", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
@@ -2572,7 +2574,7 @@
           "#sbx-set .s-row{background:#0f1b33;border-radius:12px;padding:11px 13px;margin-bottom:8px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}",
           "#sbx-set .s-row label{display:flex;gap:8px;align-items:center;cursor:pointer}",
           "#sbx-set .s-row select,#sbx-set .s-row input[type=text]{font:inherit;background:#13254a;color:inherit;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px 8px}",
-          "#sbx-set .s-btn{border:0;background:rgba(255,255,255,.12);color:inherit;border-radius:9px;padding:7px 12px;font-weight:700;cursor:pointer}",
+          "#sbx-set .s-guard .s-btn.on{background:#cc0000;color:#fff}", "#sbx-set .s-btn{border:0;background:rgba(255,255,255,.12);color:inherit;border-radius:9px;padding:7px 12px;font-weight:700;cursor:pointer}",
           "#sbx-set .s-club{display:flex;align-items:center;gap:8px;background:#0f1b33;border-radius:10px;padding:7px 10px;margin-bottom:6px}",
           "#sbx-set .s-club.off{opacity:.55}#sbx-set .s-club b.n{width:22px;text-align:center;color:#fde68a}",
           "#sbx-set .s-club .mv{margin-left:auto;display:flex;gap:4px}#sbx-set .s-club .mv button{border:0;background:rgba(255,255,255,.12);color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer}",
@@ -2593,6 +2595,19 @@
   // No browser dialogs (they can freeze helpers): an unsaved change just asks once, inside the page.
   function confirmLeave() { const b = document.querySelector("#sbx-set .s-save"); if (b && !b.dataset.warned) { b.dataset.warned = "1"; b.querySelector("span").textContent = "You have unsaved switches. Close again to drop them."; return false; } return true; }
   function featOn(k) { return ST.pend && k in ST.pend ? ST.pend[k] : on(k); }
+  // 🛡️ Spoiler Guard (Slip, Dec 9): three levels that set the spoiler switches together. Full: scores hidden behind the
+  // countdown, records frozen until the report airs, no speed buttons, no inning buttons. Half (how the kit starts):
+  // scores hidden, speeds there, no inning buttons. Off: everything shows. Any other mix reads as "Custom".
+  const GUARD = {
+    full: { cdhide: true, freeze: true, wspeed: false, spdhide: true, rvinn: false },
+    half: { cdhide: true, freeze: false, wspeed: true, spdhide: false, rvinn: false },
+    off: { cdhide: false, freeze: false, wspeed: true, spdhide: false, rvinn: true },
+  };
+  const guardNow = () => Object.keys(GUARD).find((g) => Object.entries(GUARD[g]).every(([k, v]) => !featAvail(k) || featOn(k) === v)) || "custom";
+  function guardHtml() {
+    const cur = guardNow(), b = (g, t, d) => '<button type="button" class="s-btn' + (cur === g ? " on" : "") + '" data-guard="' + g + '" title="' + esc(d) + '">' + t + "</button>";
+    return '<div class="s-row s-guard"><b style="min-width:140px">🛡️ Spoiler Guard</b>' + b("full", "🔒 Full", "Scores and records wait for the report, no speed buttons, no inning buttons") + b("half", "🌓 Half", "Scores wait for the report, speed buttons on, no inning buttons") + b("off", "🔓 Off", "Scores right away, speed and inning buttons on") + (cur === "custom" ? '<span class="muted">Custom mix</span>' : "") + "</div>";
+  }
   function colorsSec() {
     const pal = palGet(), cur = palCl(pal.preset) ? (sbDark() ? "classicnight" : "classic") : pal.preset || "smallball", pc = Object.assign({}, PALETTES.midnight, pal.c || {});
     if (ST.q && !/colou?r|palette|theme|background|dark|light/i.test(ST.q)) return "";
@@ -2611,7 +2626,7 @@
         const [name, desc] = featSplit(lab[k]), isOn = featOn(k), ch = ST.pend && k in ST.pend;
         return '<div class="s-card' + (isOn ? " on" : "") + (ch ? " ch" : "") + '" data-f="' + k + '" role="switch" aria-checked="' + isOn + '"><i class="sw"></i><div><b>' + esc(name) + "</b>" + (desc ? '<span class="d">' + esc(desc) + "</span>" : "")  + "</div></div>";
       }).join("");
-      return cards ? '<section id="ss-' + id + '"><h3>' + title + "</h3><p>" + esc(blurb) + '</p><div class="s-grid">' + cards + "</div></section>" : "";
+      return cards ? '<section id="ss-' + id + '"><h3>' + title + "</h3><p>" + esc(blurb) + "</p>" + (id === "games" ? guardHtml() : "") + '<div class="s-grid">' + cards + "</div></section>" : "";
     }).join("");
     // Options that already exist elsewhere in the kit, gathered here
     const ao = alertOpt(), atm = atMode(), ats = atSide();
@@ -2641,6 +2656,11 @@
     el.querySelectorAll(".s-card[data-f]").forEach((c) => (c.onclick = () => {
       const k = c.dataset.f, want = !featOn(k); ST.pend = ST.pend || {};
       if (want === on(k)) delete ST.pend[k]; else ST.pend[k] = want;
+      paintSettings();
+    }));
+    el.querySelectorAll("[data-guard]").forEach((b) => (b.onclick = () => {
+      ST.pend = ST.pend || {};
+      for (const [k, v] of Object.entries(GUARD[b.dataset.guard] || {})) { if (!featAvail(k)) continue; if (v === on(k)) delete ST.pend[k]; else ST.pend[k] = v; }
       paintSettings();
     }));
     const un = el.querySelector("[data-undo]"); if (un) un.onclick = () => { ST.pend = null; paintSettings(); };
@@ -2704,6 +2724,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.142.1", d: "Dec 9", items: ["🛡️ <b>Spoiler Guard</b> in ⚙ → 📰 Games: <b>🔒 Full</b> (scores and records wait for the report, no speed buttons, no inning buttons), <b>🌓 Half</b> (scores wait, speed buttons on, no inning buttons; how the kit starts) or <b>🔓 Off</b> (everything shows). The ‹ 1 2 3 … › inning buttons under the game player are tucked away unless you pick Off."] },
     { v: "1.142.0", d: "Dec 9", items: ["📋 <b>Master Team List:</b> pick <b>📋 Master Team List</b> at the bottom of SmallBall's club picker (or press the 📋 button beside it, or the one in the Play as list on the Games page) for a full page that lists every club you own in one table: stars, TP with a bar, when each can train next, good-match record and BigLeague rank, and ProLeague status (🏆 in, ▲ going up, 🎯 close). Click a column to sort, filter to ⚡ Ready to train or 🏆 ProLeague, click a row to open the club. Made for owners with lots of clubs. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.141.0", d: "Dec 9", mob: [], items: ["⏩ <b>Watch games faster:</b> the game player's speed buttons now go <b>1× 2× 3× 4× 5× 8×</b>, beside S M L XL (and in the wings). Live games too: SmallBall normally locks a live game to 1×; with the kit it opens as a replay you can speed up (heads up, you can run past live and see the ending early). Switch: ⚙ → 📰 Games."] },
     { v: "1.140.1", d: "Dec 9", items: ["🎟 <b>Many codes waits its turn:</b> SmallBall pushes back on lots of redeems in a row, so the list now waits 10 seconds between presses, and if SmallBall says to slow down it pauses every Redeem with a countdown and keeps that code as not tried."] },
@@ -4969,7 +4990,10 @@
   const CAST_ABBR = { "1b": "1B", "2b": "2B", "3b": "3B", hr: "HR", k: "K", bb: "BB", hbp: "HBP", dp: "DP" };
   const castShort = (e) => CAST_ABBR[e.p.k] || (e.p.k === "out" ? (/fly/i.test(e.p.how) ? "F" : /line/i.test(e.p.how) ? "L" : /pop/i.test(e.p.how) ? "P" : /ground/i.test(e.p.how) ? "G" : "out") + e.p.pos : "out");
   function castTick() {
-    document.documentElement.classList.toggle("sbx-watch", onWatch());   // watching a game: no Hill or tournament cards (the dashboard has the Hill)
+    document.documentElement.classList.toggle("sbx-watch", onWatch());
+    document.documentElement.classList.toggle("sbx-rvhide", onWatch() && !on("rvinn"));
+    document.documentElement.classList.toggle("sbx-spdhide", onWatch() && on("spdhide"));   // 🙈 no speed buttons at all (🛡️ Full Spoiler Guard)
+    if (onWatch() && !document.getElementById("sbx-guard-css")) { const st = document.createElement("style"); st.id = "sbx-guard-css"; st.textContent = 'html.sbx-rvhide #review{display:none!important}html.sbx-spdhide #sc-speed,html.sbx-spdhide .wsz[title="Replay speed"]{display:none!important}'; (document.head || document.documentElement).appendChild(st); }   // ⏮ SmallBall's inning buttons under the player: hidden unless switched on (Slip, Dec 9)   // watching a game: no Hill or tournament cards (the dashboard has the Hill)
     const mini = MOBILE && on("mcast");   // 📡 phones: SmallCast's data feeds the mini SmallCast (mcastPaint) instead of the desktop panels
     if (!mini) mcastOff();
     if (!(on("cast") || mini) || !onWatch()) { mcastOff(); if (CAST) { document.getElementById("sbx-cast")?.remove(); document.getElementById("sbx-kk")?.remove(); CAST = null; } document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); return; }
