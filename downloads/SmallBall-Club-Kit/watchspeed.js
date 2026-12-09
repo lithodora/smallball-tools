@@ -35,13 +35,46 @@
       const method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
       if (method !== "GET" || !LIVE_GAME.test(new URL(url, location.href).pathname) || !res.ok) return res;
       const g = await res.clone().json();
-      if (!g || !g.live_until) return res;
+      if (!g || !g.live_until || g.kind === "exhibition") return res;   // exhibitions are never locked: they open at the live point and can be sped up as they are
       const now = Date.parse(g.now || new Date().toISOString());
       if (!(Date.parse(g.live_until) > now)) return res;
       g.live_until = null;
       return new Response(JSON.stringify(g), { status: res.status, statusText: res.statusText, headers: res.headers });
     } catch (_) { return res; }
   };
+  // ⏩ Live (Slip, Dec 9: "Can we have a jump to live on the kit as well?"). Since a live game opens here as a replay,
+  // a ⏩ Live button after the speed buttons reopens it at the point the live game is at now, with SmallBall's own
+  // "&at=" (the game clock to start from), the same way 📺 On Air catches up. The live point = (SmallBall's now −
+  // finished_at − pregame) × 1.6 game ms per real ms, plus a few seconds for the page to load. Shown only while the
+  // game's live window is open (checked every 30 s with the page's own, untouched fetch). The kit's wings copy it.
+  const GID = (location.search.match(/[?&]watch=(\d+)/) || [])[1];
+  let liveAt = null;   // { clk: game ms of the live point, t: when it was read }
+  const liveNow = () => liveAt && Math.round(liveAt.clk + (Date.now() - liveAt.t) * 1.6);
+  const paintLive = () => {
+    for (const four of document.querySelectorAll('#sc-speed [data-speed="4"], #stage-ctl [data-speed="4"]')) {
+      const row = four.parentElement; if (!row) continue;
+      let b = row.querySelector(":scope > .sbws-live");
+      if (!liveAt) { if (b) b.remove(); continue; }
+      if (!b) {
+        b = document.createElement("button"); b.type = "button"; b.className = "sbws-live"; b.textContent = "⏩ Live";
+        b.title = "Club Kit: jump to where the live game is now";
+        b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const c = liveNow(); if (c != null) location.assign("/training?watch=" + GID + "&at=" + (c + 4000)); });
+        row.appendChild(b);
+      }
+    }
+  };
+  let liveTimer = 0;
+  const liveCheck = async () => {
+    try {
+      const g = await (await realFetch("/games/" + GID, { credentials: "same-origin", cache: "no-store" })).json();
+      const now = Date.parse(g.now || "") || Date.now();
+      if (!g.live_until || !(Date.parse(g.live_until) > now + 15000) || !g.finished_at) liveAt = null;
+      else { const pre = Number.isFinite(Number(g.pregame_ms)) ? Number(g.pregame_ms) : 60000; liveAt = { clk: Math.max(0, Math.round((now - Date.parse(g.finished_at) - pre) * 1.6)), t: Date.now() }; }
+    } catch (_) {}
+    paintLive();
+    clearTimeout(liveTimer); if (liveAt) liveTimer = setTimeout(liveCheck, 30000);
+  };
+  window.addEventListener("load", () => setTimeout(liveCheck, 1500));
   const sync = (v) => {
     for (const b of document.querySelectorAll("[data-speed]")) b.setAttribute("aria-pressed", b.dataset.speed === v ? "true" : "false");
   };
@@ -50,7 +83,7 @@
       if (row.querySelector(':scope > [data-speed="' + v + '"]')) continue;
       const b = document.createElement("button");
       b.type = "button"; b.dataset.speed = String(v); b.setAttribute("aria-pressed", "false");
-      b.textContent = v + "×"; b.className = "sbws-spd"; b.title = "Watch Speed add-on: " + v + "×";
+      b.textContent = v + "×"; b.className = "sbws-spd"; b.title = "Club Kit: " + v + "×";
       b.addEventListener("click", () => setTimeout(() => {
         // SmallBall marks the button it handled as pressed. If it didn't handle this one (a row it built later),
         // pass the click on to a twin in another row; then keep every row's pressed look the same.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.142.1
+// @version      1.142.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.142.1";   // filled in by the build
+  const KIT_VERSION = "1.142.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2842,6 +2842,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.142.2", d: "Dec 9", mob: [], items: ["⏩ <b>Jump to live:</b> watching a live game from the start (or rewound)? A <b>⏩ Live</b> button after the speed buttons (and in the wings) takes you to where the live game is now. Exhibitions open at the live point again, and can still be sped up."] },
     { v: "1.142.1", d: "Dec 9", items: ["🛡️ <b>Spoiler Guard</b> in ⚙ → 📰 Games: <b>🔒 Full</b> (scores and records wait for the report, no speed buttons, no inning buttons), <b>🌓 Half</b> (scores wait, speed buttons on, no inning buttons; how the kit starts) or <b>🔓 Off</b> (everything shows). The ‹ 1 2 3 … › inning buttons under the game player are tucked away unless you pick Off."] },
     { v: "1.142.0", d: "Dec 9", items: ["📋 <b>Master Team List:</b> pick <b>📋 Master Team List</b> at the bottom of SmallBall's club picker (or press the 📋 button beside it, or the one in the Play as list on the Games page) for a full page that lists every club you own in one table: stars, TP with a bar, when each can train next, good-match record and BigLeague rank, and ProLeague status (🏆 in, ▲ going up, 🎯 close). Click a column to sort, filter to ⚡ Ready to train or 🏆 ProLeague, click a row to open the club. Made for owners with lots of clubs. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.141.0", d: "Dec 9", mob: [], items: ["⏩ <b>Watch games faster:</b> the game player's speed buttons now go <b>1× 2× 3× 4× 5× 8×</b>, beside S M L XL (and in the wings). Live games too: SmallBall normally locks a live game to 1×; with the kit it opens as a replay you can speed up (heads up, you can run past live and see the ending early). Switch: ⚙ → 📰 Games."] },
@@ -5810,6 +5811,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingClick(e) {
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
+    const wlv = e.target.closest("[data-wlive]"); if (wlv) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap .sbws-live")].find((x) => x.offsetWidth)?.click(); return; }
     const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
@@ -5992,7 +5994,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function wingSize() {
     const sz = [...document.querySelectorAll(".stage-wrap [data-size]")].filter((x) => x.offsetWidth);
     const sp = [...document.querySelectorAll(".stage-wrap [data-speed]")].filter((x) => x.offsetWidth);
-    const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>` : "";
+    const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}${[...document.querySelectorAll(".stage-wrap .sbws-live")].some((x) => x.offsetWidth) ? '<button type="button" data-wlive="1" title="Jump to where the live game is now">⏩ Live</button>' : ""}</div>` : "";
     const mu = MUTE_OK ? `<div class="wsz wmute" title="Game sound">${muteBtn("")}</div>` : "";
     if (!sz.length) return spd + mu;
     return spd + mu + `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
