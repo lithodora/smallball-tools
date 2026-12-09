@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 9, 2026 (Jump to live) · Club Kit 1.142.2
 
 - ⏩ **Jump to live** (computer): watching a live game from the start or rewound? A ⏩ Live button after the speed buttons (and in the wings) takes you to where the live game is now. Exhibitions open at the live point again and can still be sped up. (Club Kit 1.142.2)
 ## December 9, 2026 (Spoiler Guard) · Club Kit 1.142.1
