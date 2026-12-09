@@ -12914,7 +12914,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       el.addEventListener("click", (e) => {
         if (el.dataset.kind !== "clubs") return;
         const s = e.target.closest("[data-acs]"), f = e.target.closest("[data-acf]"), p = e.target.closest("[data-acplay]"), rf = e.target.closest("[data-acr]"), a = e.target.closest("a"), tr = e.target.closest("tr[data-acid]");
-        if (s) { const k = s.dataset.acs; AC.sort = AC.sort.k === k ? { k, d: -AC.sort.d } : { k, d: k === "nm" || k === "train" ? 1 : -1 }; try { localStorage.setItem("sbx-allclubs-sort", JSON.stringify(AC.sort)); } catch (_) {} acRender(); return; }
+        if (s) { const k = s.dataset.acs; AC.sort = AC.sort.k === k ? { k, d: -AC.sort.d } : { k, d: k === "nm" || k === "train" || k === "pl" ? 1 : -1 }; try { localStorage.setItem("sbx-allclubs-sort", JSON.stringify(AC.sort)); } catch (_) {} acRender(); return; }
         if (f) { AC.f = f.dataset.acf; acRender(); return; }
         if (rf) { acLoad(true); acRender(); return; }
         if (p) { goPlay(p.dataset.acplay); return; }
