@@ -28,6 +28,10 @@ every player within a few minutes, with no kit release. The public page `docs/sk
 
 The Club Kit's 🏟 Skins window has 🛠 **Edit original** and ⬇ **Original** on every park. Both read `/parks/<n>/art.jpg` from SmallBall in the player's own browser (a plain GET, same as the game) and fit it to the park's paint size. Edit original opens the Skin Builder at `builder/?park=<n>#sbx-orig=<n>,<data URL>` (URI-encoded); the builder takes the picture from the address, clears the address, and draws only the add-ons on top (`recipe.base` in `builder.js`). The builder's **Picture** choice can also start from a picture the player uploads. The Skin Maker Stencil Pack zip also carries each park's own picture (`parkNN-name-original.jpg`, at the paint size, Slip's call on Dec 6): run **Actions → Stencil Pack park pictures** to refresh them; it pushes the branch `stencil-pack-art-update` for a pull request (`scripts/stencil-pack-art.py`).
 
+## AI Skin Prompt Maker (Nano Banana)
+
+`docs/skins/prompt/` writes a prompt for Google's Nano Banana (Gemini image models) from `builder/parks.js`. The AI stencil is drawn in the browser at twice the park's size, padded out to the nearest aspect ratio Gemini makes (4:3, 5:4, 16:9…) with extra sky/stands, and the prompt gives every landmark in that picture's pixels and percent. Step 4 stretches the returned picture to the stencil, crops the padding off, scales to the park's paint size and lays `builder/stencils/parkNN.png` on top, with move/size nudges. Nothing is uploaded. If `parks.js` changes, bump its `?v=` here too.
+
 ## Skin Builder community parts
 
 The Skin Builder (`docs/skins/builder/`) has a **Community parts** menu fed by `docs/skins/builder/parts/parts.json`.
