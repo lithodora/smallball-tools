@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.139.1
+// @version      1.140.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.139.1";   // filled in by the build
+  const KIT_VERSION = "1.140.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -159,6 +159,7 @@ const SBX_MOBILE = true;
   const FEATURES = [
     ["sbsn", "📺 SBSN live: a link in SmallBall's top menu that turns into a red LIVE button, and one pop-up, when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
+    ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
@@ -185,7 +186,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2645,7 +2646,7 @@ const SBX_MOBILE = true;
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
-    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
+    ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
     ["extras", "📻 Extras", "Stadium skins, the radio, SBSN and the CFB Playoff pop-up.", ["skinbtn", "radio", "sbsn", "cfbpop"]],
@@ -2817,6 +2818,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.140.0", d: "Dec 9", items: ["🎟 <b>Old ticket codes, many at once:</b> under SmallBall's Ticket code box in the trainer there's a 📋 Many codes button. Paste an old SmallBallMall email (or a list) and the kit finds the codes and lists them. Nothing is sent until you press Redeem on a row; it uses SmallBall's own box, so a code that still works lands in the tray of the club you're training, and the list remembers which codes worked. Switch: ⚙ → 🏋️ Training."] },
     { v: "1.139.1", d: "Dec 8", mob: [], items: ["⚾ <b>The SBSN panel on Twitch drags properly:</b> grab its top bar (the ⠿ grip) with the mouse or a finger on a touchscreen and put it anywhere over the stream. It stays where you leave it, and if you park it low it gets shorter and scrolls.", "🎰 <b>One tap sends the bet:</b> the panel now waits for Twitch's chat box to catch up and then sends the command itself (Send, then Enter if needed), instead of leaving it sitting in the box. Quick taps line up and go one after another."] },
     { v: "1.139.0", d: "Dec 8", items: ["🏈 <b>CFB Playoff sign-up pop-up:</b> while schools are still open in the SmallBall College Football Playoff, one card shows how many are left and has a Claim your school button. Not now hides it for 3 days. Switch it off in ⚙ → 📻 Extras."] },
     { v: "1.138.0", d: "Dec 8", items: ["📺 <b>SBSN mini player:</b> when SBSN is live, the pop-up has a new 📺 Mini player button. It opens a small Twitch player you can drag anywhere on SmallBall. It starts muted, follows you from page to page while the show is on, remembers where you put it, and goes away with ✕ or when the show ends. Not on the trainer."], mob: ["📺 <b>SBSN mini player:</b> when SBSN is live, the pop-up has a new 📺 Mini player button. It opens a small Twitch player you can drag anywhere on SmallBall. It starts muted, follows you from page to page while the show is on, remembers where you put it, and goes away with ✕ or when the show ends. Not on the trainer."] },
@@ -10005,6 +10007,87 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
+  // 🎟 Old ticket codes (⚙ switch "tcodes"; Slip, Dec 9: Commish brought back redeeming 1999–2019 ticket codes).
+  // SmallBall's Ticket code box (#inv-code in the trainer's inventory) has no "check only": its Redeem POSTs the code and,
+  // if it still works, the ticket lands in this club's tray. So the kit never sends a code by itself. It only finds codes
+  // in pasted text and lists them; each row's Redeem is the player's own click, which fills SmallBall's box and presses
+  // SmallBall's own Redeem button, then shows SmallBall's answer. One at a time, at least 2 s apart. List: localStorage sbx-tcodes.
+  const TC = { busy: false, last: 0 };
+  const tcLoad = () => { try { const j = JSON.parse(localStorage.getItem("sbx-tcodes") || "[]"); return Array.isArray(j) ? j : []; } catch (_) { return []; } };
+  const tcSave = (L) => { try { localStorage.setItem("sbx-tcodes", JSON.stringify(L.slice(0, 300))); } catch (_) {} };
+  function tcFind(text) {
+    const out = [], seen = new Set(), add = (c, n) => { const k = c.toUpperCase(); if (c.length < 8 || c.length > 40 || seen.has(k)) return; seen.add(k); out.push({ c, n: n || "" }); };
+    const re = /\b[A-Z0-9]{2,6}(?:-{1,2}[A-Z0-9]{2,6}){2,9}\b/gi; let m;
+    while ((m = re.exec(text))) {
+      if (!/[A-Z]/i.test(m[0]) || m[0].replace(/-/g, "").length < 10) continue;   // skip dates and plain numbers
+      const before = text.slice(Math.max(0, m.index - 400), m.index).split(/\n/).map((x) => x.replace(/^[\s>|+-]+|[\s|+-]+$/g, "")).filter((x) => /[a-z]{3}/i.test(x)).slice(-1)[0] || "";   // the ticket's name line above it (skips the email's +---+ box)
+      add(m[0], before.length <= 50 && !/^(note|warning)\b/i.test(before) ? before : "");
+    }
+    if (!out.length) text.split(/\n/).map((x) => x.trim()).forEach((x) => { if (/^[A-Z0-9-]{8,40}$/i.test(x) && /[A-Z]/i.test(x) && /\d/.test(x)) add(x, ""); });
+    return out;
+  }
+  function mountTcodes() {
+    if (!isTrainer()) return;
+    const f = document.getElementById("inv-code"), b = document.getElementById("sbx-tcodes-btn");
+    if (!f || f.hidden) { b?.remove(); return; }
+    if (b) return;
+    const btn = document.createElement("button"); btn.type = "button"; btn.id = "sbx-tcodes-btn";
+    btn.title = "Club Kit: paste an old SmallBall email or a list of codes; you press Redeem on each one";
+    btn.textContent = "📋 Many codes";
+    btn.style.cssText = "display:block;margin:6px 0 0;border:1px solid currentColor;background:none;color:inherit;border-radius:999px;padding:4px 10px;font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;opacity:.85";
+    btn.addEventListener("click", tcOpen);
+    f.insertAdjacentElement("afterend", btn);
+  }
+  function tcOpen() {
+    const ov = sbxModal("🎟 Old ticket codes",
+      '<p class="muted" style="margin:0 0 8px">Paste an old SmallBall email (SmallBallMall delivery) or a list of codes. The kit only finds the codes here: nothing goes to SmallBall until you press <b>Redeem</b> on a row. Redeem uses SmallBall\'s own Ticket code box, so a code that still works puts its ticket in the tray of the club you\'re training now, and it can\'t be moved back.</p>' +
+      '<textarea id="sbx-tc-in" placeholder="Paste here…" spellcheck="false"></textarea>' +
+      '<div class="acts" style="justify-content:flex-start;margin-top:8px"><button type="button" class="b go" data-tc="find">Find codes</button><button type="button" class="b" data-tc="clear">Clear list</button></div>' +
+      '<div id="sbx-tc-list" style="margin-top:12px"></div>', true);
+    const box = ov.querySelector(".box");
+    if (!document.getElementById("sbx-tc-css")) { const st = document.createElement("style"); st.id = "sbx-tc-css";
+      st.textContent = "#sbx-tc-list .tcr{display:flex;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08)}#sbx-tc-list code{font:700 13px/1.2 ui-monospace,monospace;letter-spacing:.03em}#sbx-tc-list .tcn{font-size:12px;opacity:.75}#sbx-tc-list .tcm{flex:1;font-size:12.5px;text-align:right}#sbx-tc-list .ok{color:#86efac}#sbx-tc-list .err{color:#fca5a5}#sbx-tc-list button.b{padding:7px 12px}";
+      document.head.appendChild(st); }
+    const draw = () => {
+      const L = tcLoad(), el = box.querySelector("#sbx-tc-list"); if (!el) return;
+      el.innerHTML = !L.length ? '<p class="muted">No codes yet.</p>' :
+        '<p class="muted" style="margin:0 0 4px">' + L.length + " code" + (L.length === 1 ? "" : "s") + " · " + L.filter((x) => x.st === "ok").length + " redeemed · " + L.filter((x) => x.st === "err").length + " not accepted</p>" +
+        L.map((x, i) => '<div class="tcr"><div><code>' + esc(x.c) + "</code>" + (x.n ? '<div class="tcn">' + esc(x.n) + "</div>" : "") + '</div><div class="tcm ' + (x.st || "") + '">' + esc(x.m || "") + "</div>" +
+          (x.st === "ok" ? "" : '<button type="button" class="b' + (x.st ? "" : " go") + '" data-tcr="' + i + '">' + (x.st === "err" ? "Try again" : "Redeem") + "</button>") + "</div>").join("");
+    };
+    draw();
+    box.addEventListener("click", async (e) => {
+      const t = e.target.closest("[data-tc],[data-tcr]"); if (!t) return;
+      if (t.dataset.tc === "find") {
+        const found = tcFind(box.querySelector("#sbx-tc-in").value), L = tcLoad(), have = new Set(L.map((x) => x.c.toUpperCase()));
+        found.forEach((x) => { if (!have.has(x.c.toUpperCase())) L.push({ c: x.c, n: x.n, st: "", m: "" }); });
+        tcSave(L); box.querySelector("#sbx-tc-in").value = ""; draw();
+        if (!found.length) box.querySelector("#sbx-tc-list").insertAdjacentHTML("afterbegin", '<p class="msg">No codes found in that text.</p>');
+        return;
+      }
+      if (t.dataset.tc === "clear") { tcSave([]); draw(); return; }
+      const i = Number(t.dataset.tcr), L = tcLoad(), x = L[i]; if (!x || TC.busy) return;
+      const f = document.getElementById("inv-code"), inp = document.getElementById("inv-code-in"), go = document.getElementById("inv-code-go"), msg = document.getElementById("inv-code-msg");
+      if (!f || f.hidden || !inp || !go || !msg) { x.m = "SmallBall's Ticket code box isn't on this page right now."; x.st = "err"; tcSave(L); draw(); return; }
+      const wait = 2000 - (Date.now() - TC.last); TC.busy = true;
+      box.querySelectorAll("[data-tcr]").forEach((b) => { b.disabled = true; }); t.textContent = "Checking…";
+      try {
+        if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+        while (go.disabled) await new Promise((r) => setTimeout(r, 300));
+        inp.value = x.c; inp.dispatchEvent(new Event("input", { bubbles: true }));
+        msg.className = ""; msg.textContent = "";
+        TC.last = Date.now(); go.click();   // SmallBall's own Redeem button
+        const t0 = Date.now();
+        while (Date.now() - t0 < 20000 && !/\b(ok|err)\b/.test(msg.className)) await new Promise((r) => setTimeout(r, 200));
+        const L2 = tcLoad(), y = L2.find((z) => z.c === x.c) || x;
+        if (/\bok\b/.test(msg.className)) { y.st = "ok"; y.m = msg.textContent.trim() || "Redeemed."; }
+        else if (/\berr\b/.test(msg.className)) { y.st = "err"; y.m = msg.textContent.trim() || "Not accepted."; }
+        else { y.st = "err"; y.m = "No answer from SmallBall yet. Look at the tray before trying again."; }
+        y.at = Date.now(); tcSave(L2);
+      } finally { TC.busy = false; draw(); }
+    });
+  }
+
   // 🏈 CFB Playoff sign-up pop-up (⚙ switch "cfbpop"; Slip, Dec 8: "a signup pop-up ... similar to lockout league").
   // Reads the website's playoff/cfb.json (public, nothing is sent). While a playoff school still has an open spot, one
   // card offers Claim your school (smallball.club/playoff/). Not now hides it 3 days, Claim 14 days, ✕ until the next
@@ -13919,6 +14002,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       safe(mountForumLink);
       if (on("sbsn")) safe(mountSbsn);
       if (on("cfbpop")) safe(mountCfbPop);
+      if (on("tcodes")) safe(mountTcodes);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
       if (on("scout")) safe(mountScout);

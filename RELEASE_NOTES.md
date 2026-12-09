@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.139.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.139.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.139.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.140.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.140.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.140.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 9, 2026 (Old ticket codes) · Club Kit 1.140.0
+
+- 🎟 **Old ticket codes, many at once.** The Commish brought back the old 1999–2019 ticket codes. In the trainer, under SmallBall's Ticket code box, a new 📋 **Many codes** button opens a list: paste an old SmallBallMall email or a list of codes and the kit pulls the codes out. Nothing is sent until you press **Redeem** on a row. Redeem uses SmallBall's own box, so a code that still works puts its ticket in the tray of the club you're training (it can't be moved back), and the list remembers which codes worked and which didn't. Switch: ⚙ → 🏋️ Training.
 
 ## December 8, 2026 (Twitch panel drag) · Club Kit 1.139.1
 
