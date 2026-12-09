@@ -60,6 +60,11 @@ console.log("2. Stream-free producer page");
 { const { page, errors, ctx } = await open("?remote=1", 390, true);
   ok("phone: panel showing", await page.evaluate(() => !!document.getElementById("mlive")));
   if (shot) await page.screenshot({ path: shot + "-remote-phone.png", fullPage: true });
+  await page.click('[data-mmode="full"]'); await page.click('[data-msub="show"]'); await page.waitForTimeout(300);
+  ok("keys lead with icon + words, command in small print", await page.evaluate(() => { const b = document.querySelector('[data-mc="!brb"]'); return /⏸/.test(b.querySelector("b").textContent) && b.querySelector("small").textContent === "!brb"; }));
+  if (shot) await page.evaluate(() => { document.getElementById("main").style.overflow = "visible"; document.getElementById("main").style.height = "auto"; });
+  if (shot) await page.screenshot({ path: shot + "-full-show-phone.png", fullPage: true });
+  await page.click('[data-mmode="panel"]');
   ok("no page errors (phone)", errors.length === 0, errors); await ctx.close(); }
 { const { page, errors, ctx } = await open("?remote=1", 390, false);
   ok("not signed in: asks to sign in", /Sign in with Twitch/.test(await page.evaluate(() => document.getElementById("main").innerText)));
