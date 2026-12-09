@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.138.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.138.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.138.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.139.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.139.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.139.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 8, 2026 (Twitch panel drag) · Club Kit 1.139.1
+
+- ⚾ **The SBSN panel on Twitch drags properly.** Grab its top bar (the ⠿ grip) with the mouse or, on a touchscreen, a finger, and put it anywhere over the stream. It stays where you leave it. Parked low, it gets shorter and scrolls.
 
 ## December 8, 2026 (CFB Playoff sign-up pop-up) · Club Kit 1.139.0
 
