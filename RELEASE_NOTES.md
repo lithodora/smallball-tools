@@ -8,11 +8,16 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.78 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.79 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 9, 2026 (Faster Hill posts) · HoldTheHill.gs 3.79
+
+- ⚡ **Hill posts reach Discord faster** (HoldTheHill.gs 3.79). After a Master Form or a Discord command, the Hill now sends the Discord post first and rebuilds the Live Hold the Hill Leaderboard once afterwards. Before, it rebuilt the whole leaderboard and saved it to GitHub before every single post, which got slower as the Hill grew.
+- ⛰️ **A busy Hill no longer drops a form.** If the Hill is in the middle of its 1-minute check, a Master Form now waits up to 2½ minutes (it used to give up after 30 seconds without a word). If it still can't get in, the player gets the usual ❌ "didn't go through, send it again" note.
 
 ## December 9, 2026 (Watch games faster) · Club Kit 1.141.0
 
