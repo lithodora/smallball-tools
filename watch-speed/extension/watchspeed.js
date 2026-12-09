@@ -7,11 +7,33 @@
 // This adds 3×, 5× and 8× to every speed row. The ones in place before SmallBall's script runs get wired by SmallBall
 // itself. A button SmallBall didn't wire (a row it built later) passes its click on to a wired twin, and the pressed
 // look is kept in step across all rows. The Club Kit's wings copy the visible row, so they get the new speeds too.
-// Nothing is sent anywhere and no game or player is touched. A live game can't play ahead of the live feed.
+// Nothing is sent anywhere and no game or player is touched. Live games open as replays (see below).
 // Same idea as the Club Kit 1.93.0 test (taken out of the kit 1.93.1); this is a separate, opt-in add-on.
 (() => {
   if (!/[?&]watch=\d+/.test(location.search)) return;   // never the trainer, only the game player
   const SPEEDS = [[3, 2], [5, 4], [8, 5]];             // [new speed, goes after this one]
+  // Live games: SmallBall locks a game that is still in its live window to 1× and hides every speed button
+  // (its own 1× 2× 4× too). The whole game is already played on SmallBall's server by then; the player just paces
+  // it to the clock. Slip's call (Dec 9): this add-on is for people who need to watch faster, so with it installed
+  // a live game opens as a replay you can speed up. Only this browser's copy of the game's details is changed
+  // (live_until), nothing is sent and the game itself is untouched. It starts from the first pitch, or from the
+  // spot in the link (&at=), and can run past the live point.
+  const LIVE_GAME = /\/games\/\d+\/?(?:[?#].*)?$/;
+  const realFetch = window.fetch;
+  window.fetch = async function (input, init) {
+    const res = await realFetch.apply(this, arguments);
+    try {
+      const url = typeof input === "string" ? input : (input && input.url) || "";
+      const method = ((init && init.method) || (input && input.method) || "GET").toUpperCase();
+      if (method !== "GET" || !LIVE_GAME.test(new URL(url, location.href).pathname) || !res.ok) return res;
+      const g = await res.clone().json();
+      if (!g || !g.live_until) return res;
+      const now = Date.parse(g.now || new Date().toISOString());
+      if (!(Date.parse(g.live_until) > now)) return res;
+      g.live_until = null;
+      return new Response(JSON.stringify(g), { status: res.status, statusText: res.statusText, headers: res.headers });
+    } catch (_) { return res; }
+  };
   const sync = (v) => {
     for (const b of document.querySelectorAll("[data-speed]")) b.setAttribute("aria-pressed", b.dataset.speed === v ? "true" : "false");
   };
