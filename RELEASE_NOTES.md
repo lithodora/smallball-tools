@@ -42,6 +42,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ⚾ **The SBSN panel on Twitch drags properly.** Grab its top bar (the ⠿ grip) with the mouse or, on a touchscreen, a finger, and put it anywhere over the stream. It stays where you leave it. Parked low, it gets shorter and scrolls.
 - 🎰 **One tap sends the bet.** The panel now sends the chat command itself instead of leaving it sitting in Twitch's chat box, and quick taps go one after another.
 
+## December 9, 2026 (CFB Playoff: late claims) · Tournament Central 3.43
+
+- 🏈 **An unclaimed school stays open.** If nobody has claimed a school by the time its game's window opens, you can still claim it until the game wraps up (1 hour before kickoff). Your club jumps right into that game, and Discord posts your Play links.
+
 ## December 9, 2026 (CFB Playoff: 72-hour windows) · Tournament Central 3.42
 
 - 🏈 **More time to play your CFB Playoff games.** Each game's window now opens 3 days (72 hours) before the real game and closes 1 hour before kickoff. Start your 2 games any time in there. A school's spot locks when its window opens.
