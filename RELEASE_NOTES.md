@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 9, 2026 (Master Team List: DT) · Club Kit 1.142.3
+
+- 📋 **Master Team List: DT column.** Each club shows a purple **DT** chip if it has SmallBall's Deluxe Trainer (or No DT), with 🏋️ DT and No DT filters. The kit checks each club's inventory once a day, read-only.
 
 ## December 9, 2026 (Jump to live) · Club Kit 1.142.2
 
