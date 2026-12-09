@@ -4,7 +4,9 @@ SmallBall Watch Speed (fan-made add-on for play.smallball.com)
 What it does
 - When you watch a game on SmallBall, the speed buttons (1× 2× 4×) get three more: 3×, 5× and 8×.
 - It only changes how fast YOUR screen plays the game. The game, the score and every player stay exactly the same.
-- Live games can't go faster than the live game itself: a fast speed just catches you up to live.
+- Live games too: SmallBall normally locks a live game to 1×. With this add-on, a live game opens as a replay
+  (from the first pitch, or from where your link starts) and you can speed it up. Heads up: that means you can
+  run past where everyone else is and see the ending early, so don't spoil it in chat.
 - Nothing is sent anywhere. It works with or without the SmallBall Club Kit.
 
 Install on Chrome (also Edge, Brave)

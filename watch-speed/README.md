@@ -6,6 +6,10 @@ SmallBall's own game-player speed row (`#speeds`, 1×/2×/4×) on `/training?wat
 - `extension/watchspeed.js` runs in the MAIN world at `document_start` and inserts `[data-speed]` buttons before
   SmallBall's player script wires that row, so SmallBall's own code handles them (the speed is a multiplier on its
   playback clock; steps stay 16 ms). Read-only: nothing is fetched or sent.
+- Live games (Slip's call, Dec 9): SmallBall's player treats a game as live while `live_until` (from `/games/<id>`)
+  is in the future, then forces 1× and ignores speed clicks (`va() || Xl(speed)`), and CSS hides `#sc-speed`
+  (`body[data-live="1"]`). 1.0.2 wraps `window.fetch` and blanks `live_until` in that response, so the game opens
+  as a replay (from the start or `&at=`). Can run past the live point.
 - Chrome and Firefox (128+ for `"world": "MAIN"`), Manifest V3, no permissions.
 - Not on the Club Kit's release train: bump `version` in `extension/manifest.json` when it changes, and zip the
   `extension/` folder to share it.
