@@ -324,6 +324,33 @@
   .bar .ib.sp.on { background: var(--amber); color: var(--navy); }
   .msub { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; margin-bottom: 10px; } .msub button { white-space: nowrap; min-height: 36px; border-radius: 18px; background: #161616; border-color: #3a3a3a; font-size: 14px; padding: 3px 10px; }
   .msub button.on { background: var(--cream); color: #111; border-color: var(--cream); }
+  /* 🎛 Mod panel / Full producer (Dec 9): the 📡 Live home: what's on, live games ready to air, Give Dingers, the radio */
+  .mmode { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 10px; border: 1px solid var(--line); border-radius: 14px; background: #0d0d0d; }
+  .mmode button { min-height: 40px; border: 0; border-radius: 10px; background: transparent; font-size: 15px; }
+  .mmode button.on { background: var(--amber); color: #111; }
+  .lvnow { border: 1px solid #7a1f2c; border-radius: 14px; padding: 12px; background: linear-gradient(#1d0f14, #111 70%); }
+  .lvnow .gm { font-size: 19px; font-weight: 800; line-height: 1.2; } .lvnow .gs { font-size: 13px; color: var(--mut); }
+  .lvst { display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 9px; border: 1px solid #3a3a3a; color: var(--mut); white-space: nowrap; }
+  .lvst.ok { border-color: #166534; color: #86efac; background: #052e16; } .lvst.bh { border-color: #a16207; color: #fde68a; background: #2a1f02; }
+  .lvbig { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin-top: 10px; } .lvbig button { min-height: 52px; font-size: 17px; }
+  .lvbig button.lgo { background: var(--amber); color: #111; border-color: var(--amber); }
+  .lvg { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mut); margin: 12px 0 2px; }
+  .lvr { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--line); } .lvr:first-of-type { border-top: 0; }
+  .lvr .nm { flex: 1 1 auto; min-width: 0; } .lvr .nm b { display: block; } .lvr .nm small { color: var(--mut); font-size: 12.5px; }
+  .lvr button { flex: none; min-height: 40px; padding: 3px 12px; } .lvr button.lgo { background: var(--amber); color: #111; border-color: var(--amber); }
+  .lvlu { color: #fca5a5; font-weight: 700; } .lvq { font-size: 11px; font-weight: 800; color: #111; background: var(--amber); border-radius: 999px; padding: 0 6px; margin-left: 4px; }
+  .lvgive { border: 1px solid #a16207; border-radius: 14px; padding: 12px; background: linear-gradient(#211a07, #111 65%); }
+  .lvwho { display: flex; flex-wrap: wrap; gap: 6px; } .lvwho button { min-height: 34px; border-radius: 17px; padding: 2px 12px; font-size: 14px; } .lvwho button.on { border-color: var(--amber); background: #3a2a00; color: #fde68a; }
+  .lvamt { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; margin-top: 8px; } .lvamt button { min-height: 42px; padding: 0; border-color: #6b5410; background: #2a2105; color: #fde68a; font-weight: 800; } .lvamt button.on { background: var(--amber); color: #111; }
+  .lvgo { display: grid; grid-template-columns: 1.6fr 1fr; gap: 8px; margin-top: 8px; } .lvgo button { min-height: 50px; } .lvgo button.lgo { background: var(--amber); color: #111; border-color: var(--amber); font-size: 16px; }
+  .lvgo button.armed { background: var(--red); color: #fff; }
+  .lvrad .row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; } .lvrad input[type=range] { flex: 1 1 140px; accent-color: var(--amber); }
+  .lvrad summary { cursor: pointer; font-weight: 700; color: var(--mut); padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; margin-top: 8px; }
+  .rrow2 { padding: 8px 0; border-top: 1px solid var(--line); } .rrow2 b { display: block; font-size: 14px; margin-bottom: 4px; } .rrow2 .rc { display: flex; flex-wrap: wrap; gap: 5px; } .rrow2 .rc button { min-height: 32px; padding: 2px 10px; font-size: 13px; } .rrow2 .rc button.on { background: #2563eb; color: #fff; border-color: #2563eb; }
+  .rrow2 label { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; } .rrow2 small { display: block; color: var(--mut); font-size: 12px; margin-top: 3px; }
+  /* 🎛 the stream-free producer page (smallball.club/producer/): no video, the panel fills the window */
+  body.remote .stage { display: none !important; } body.remote #sideh { display: none; }
+  @media (min-width: 900px) { body.remote .side { flex: 1 1 auto; max-width: 760px; margin: 0 auto; border-left: 0; } }
   .quick button.hot { border-color: var(--red); background: #2a1014; } .quick button.armed { background: var(--red); color: #fff; } .quick button.armed small { color: #fff; }
   .oas { list-style: none; margin: 8px 0 0; padding: 0; } .oas li { display: flex; align-items: center; gap: 6px; padding: 5px 0; border-top: 1px solid var(--line); } .oas li:first-child { border-top: 0; }
   .oas li span { flex: 1 1 auto; } .oas button, .mg button { flex: none; min-height: 34px; padding: 3px 10px; font-size: 14px; }
@@ -381,7 +408,7 @@
 
   const LS = { get: (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (_) { return d; } },
                set: (k, v) => { try { if (v == null || v === "") localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) {} } };
-  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", lbm: "sbsn-cmp-lbmode", cid2: "sbsn-cmp-clubid", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started" };
+  const K = { cid: "sbsn-cmp-cid", tok: "sbsn-cmp-tok", me: "sbsn-cmp-me", bid: "sbsn-cmp-bid", st: "sbsn-cmp-state", tab: "sbsn-cmp-tab", amt: "sbsn-cmp-amt", hill: "sbsn-cmp-hill", tour: "sbsn-cmp-tour", stream: "sbsn-cmp-stream", mine: "sbsn-cmp-mine", pre: "sbsn-cmp-pre", twn: "sbsn-cmp-twname", feed: "sbsn-cmp-feed", split: "sbsn-cmp-split", sc: "sbsn-cmp-scope", fol: "sbsn-cmp-folno", club: "sbsn-cmp-club", msub: "sbsn-cmp-msub", mgid: "sbsn-cmp-mgid", mtxt: "sbsn-cmp-mtxt", quick: "sbsn-cmp-quick", sph: "sbsn-cmp-splith", sw: "sbsn-cmp-sidew", ms: "sbsn-cmp-modscope", vh: "sbsn-cmp-vidh", navmin: "sbsn-cmp-navmin", fz: "sbsn-cmp-fieldzoom", clean: "sbsn-cmp-cleanvid", lbm: "sbsn-cmp-lbmode", cid2: "sbsn-cmp-clubid", mod: "sbsn-cmp-mod", go: "sbsn-cmp-started", mmode: "sbsn-cmp-mmode", mlv: "sbsn-cmp-mlive" };
   const HERE = location.origin + location.pathname;
   const Q = new URLSearchParams(location.search);
   if (/^[a-z0-9]{20,40}$/i.test(Q.get("cid") || "")) LS.set(K.cid, Q.get("cid"));
@@ -804,6 +831,7 @@
     else if (TAB === "bet") { const c = $("livecards"); if (c) c.innerHTML = liveCards(); const l = $("lbbet"); if (l) l.innerHTML = topHtml(); }
     else if (TAB === "pro") { const c = $("prolist"); if (c) c.innerHTML = proList(); }
     else if (TAB === "play") fanPaint();
+    else if (TAB === "mod" && (MMODE === "panel" || MSUB === "live")) { const w = $("mlive"), f = (PIPW ? PIPW.document : document).activeElement; if (w && !(f && w.contains(f) && /^(INPUT|SELECT)$/.test(f.tagName))) { const m = $("main"), y = m.scrollTop; w.innerHTML = lvHtml(); m.scrollTop = y; } }
     else if (TAB === "tour") { tbPaint(); load("tour", false); }
   }
   setInterval(() => { APP.querySelectorAll("[data-lock]").forEach((e) => { e.textContent = left(Number(e.dataset.lock)); }); }, 1000);
@@ -1068,8 +1096,9 @@
 
   // ---------- paint + taps ----------
   // ---------- 🎛 Mod tab: the booth remote (every key is a chat command On Air obeys from the channel and its mods) ----------
-  const MSUBS = [["show", "📺 Show"], ["games", "🎟 Games"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["scr", "⛳ Scramble"], ["pro", "⭐ Pro"], ["dl", "🎰 Dingers"], ["oa", "⚙ Switches"]];
-  let MSUB = LS.get(K.msub, "show"); if (!MSUBS.some((t) => t[0] === MSUB)) MSUB = "show";
+  const MSUBS = [["live", "📡 Live"], ["show", "📺 Show"], ["games", "🎟 Games"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["scr", "⛳ Scramble"], ["pro", "⭐ Pro"], ["dl", "🎰 Dingers"], ["oa", "⚙ Switches"]];
+  let MSUB = LS.get(K.mlv, "") ? LS.get(K.msub, "live") : "live"; LS.set(K.mlv, "1"); if (!MSUBS.some((t) => t[0] === MSUB)) MSUB = "live";
+  let MMODE = LS.get(K.mmode, "panel") === "full" ? "full" : "panel";   // 📱 Mod panel (the Live home only) or 🎛 Full producer (every page)
   const mkey = (c, d, o) => `<button class="${o && o.hot ? "hot" : ""}" data-mc="${esc(c)}"${o && o.sure ? ' data-sure="1"' : ""}>${esc(c)}<small>${esc(d)}</small></button>`;
   const mkeys = (arr) => `<div class="quick">${arr.map((k) => mkey(k[0], k[1], k[2])).join("")}</div>`;
   const mgame = (g) => `<button class="hot" data-mc="!gamenow ${g}">▶ Now</button><button data-mc="!nextgame ${g}">⬆ Next</button><button data-mc="!game ${g}">＋ Add</button>`;
@@ -1140,9 +1169,68 @@
       <section><h2>⛰️ Recent Hill games</h2>${recent.length ? `<ul class="lb">${recent.map(([m, f]) => `<li><span class="nm"><b>${f}${esc(pair(m))}</b><small>${esc(m.type || "Hill")} · #${Number(m.game)} · ${esc(ago(m.date))}</small><div class="mg">${mgame(Number(m.game))}</div></span></li>`).join("")}</ul>` : '<div class="empty">No Hill games in the last day and a half.</div>'}
         <div class="mg"><button data-act="mhref">↻ Refresh</button></div></section>`;
   }
+  // ---------- 📡 Live: the Mod panel's home (Dec 9). Reads On Air's feed (private kit 1.69.5.543+: air, l = seconds left) ----------
+  const lvLeft = (x) => (x == null || typeof x !== "number" ? null : x - Math.round((Date.now() - LIVE.at) / 1000));
+  const lvLu = (x) => { const l = lvLeft(x); if (l == null) return ""; if (l > 0) return `<span class="lvlu">🔴 Live · ${l < 60 ? "ending" : Math.round(l / 60) + " min left"}</span>`; return `Ended ${Math.max(1, Math.round(-l / 60))} min ago`; };
+  const GV = { u: "", n: 100, log: [] }; let RDET = false;
+  function lvRadio(A) {
+    const R = (A && A.radio) || {}, set = Array.isArray(R.set) ? R.set : [], all = set.flatMap((x) => x.c || []), vol = all.find((c) => c.t === "vol"), mute = all.find((c) => c.t === "chk" && c.a === "r" && c.k === "mute"), ra = (v) => String(v).replace(/\s+/g, "_");
+    const skip = new Set(["radio", "rtest", "show", "resetpos"]);
+    const rows = set.map((x) => {
+      if (x.t === "g") return /panel|diagnos|storage|booth test/i.test(x.l || "") ? "" : `<div class="lvg">${esc(x.l)}</div>`;
+      const cs = (x.c || []).filter((c) => !(c.t === "vol" || (c.t === "chk" && c.k === "mute") || (c.t === "act" && skip.has(c.k)))); if (!cs.length) return "";
+      const ctl = cs.map((c) => c.t === "seg" ? (c.o || []).map(([v, l, dis]) => `<button class="${c.v === v ? "on" : ""}" data-mc="!rset seg ${esc(ra(c.k))} ${esc(ra(v))}"${dis ? " disabled" : ""}>${esc(l)}</button>`).join("")
+        : c.t === "chk" ? `<label><input type="checkbox" data-rchk="!rset chk ${esc(ra(c.a))} ${esc(ra(c.k))}"${c.v ? " checked" : ""}>${esc(c.l)}</label>`
+        : c.t === "sel" ? `<select data-rsel="!rset sel ${esc(ra(c.a))} ${esc(ra(c.k))}">${(c.o || []).map(([v, l]) => `<option value="${esc(v)}"${v === c.v ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>`
+        : c.t === "act" ? `<button data-mc="!rset act ${esc(ra(c.k))}${c.ch ? " " + esc(ra(c.ch)) : ""}"${c.dis ? " disabled" : ""}>${esc(c.l || "▶")}</button>` : "").join("");
+      return `<div class="rrow2"><b>${esc(x.l || "")}</b><div class="rc">${ctl}</div>${x.n ? `<small>${esc(x.n)}</small>` : ""}</div>`;
+    }).join("");
+    return `<section class="lvrad"><h2>📻 Radio <small>${!A ? "" : R.on ? "on the air" : "off"}</small></h2>
+      <div class="row"><button class="${R.on ? "" : "hot"}" data-mc="!rset act radio">${R.on ? "📻 Turn off" : "📻 Turn on"}</button>${mute ? `<button data-mc="!rset chk r mute ${mute.v ? 0 : 1}">${mute.v ? "🔈 Unmute" : "🔇 Mute"}</button>` : ""}<button data-mc="!radio">↻ Reset</button></div>
+      ${vol ? `<div class="row"><span>🔊</span><input type="range" id="mrvol" min="0" max="1" step="0.05" value="${Number(vol.v) || 0}" aria-label="Radio volume"><b id="mrvolv">${Math.round((Number(vol.v) || 0) * 100)}%</b></div>` : ""}
+      ${rows ? `<details id="mrdet"${RDET ? " open" : ""}><summary>⚙ All radio settings</summary>${rows}</details>` : `<p class="note">${A ? "The radio's settings show here once the booth's kit sends them." : ""}</p>`}</section>`;
+  }
+  function lvHtml() {
+    if (!liveOn()) return `<section><h2>📡 Live</h2><div class="empty">Shows while SBSN is on the air and the 📱 Live companion feed is on (desk → Show settings).</div></section>${lvOpeners()}`;
+    const s = LIVE.s, g = s.game || {}, A = s.air || null, R = s.req || {}, Q = R.q || [];
+    const l = A ? lvLeft(A.l) : null, ended = l != null && l <= 0, behind = A && !ended && A.behind >= 5;
+    const st = !A ? "" : ended ? `<span class="lvst">Replay (ended)</span>` : behind ? `<span class="lvst bh">⏪ ${A.behind < 90 ? A.behind + " s" : Math.round(A.behind / 60) + " min"} behind live</span>` : l > 0 ? `<span class="lvst ok">✓ At live</span>` : "";
+    const nx = Q[0];
+    const now = `<div class="lvnow"><div class="mg" style="margin:0"><span class="lvst" style="border-color:#7a1f2c;color:#ff6b7c">● ON AIR</span>${st}</div>
+      <div class="gm" style="margin-top:6px">${esc(g.away || "Away")} ${esc(g.a ? g.a.r : g.sa || "")} · ${esc(g.home || "Home")} ${esc(g.h ? g.h.r : g.sh || "")}</div><div class="gs">${esc(g.over ? "Final" : g.inn || "")}${g.tag ? " · " + esc(g.tag) : ""}</div>
+      <div class="lvbig"><button class="${behind ? "lgo" : ""}" data-mc="!live">⏩ Catch up to live</button><button data-mc="!next">⏭ Next</button></div>
+      <p class="note" style="margin:8px 0 0">${nx ? `Up next: <b>${esc(nx.vs)}</b>${nx.v ? " 🙋" : ""}${nx.id ? ` <button class="lnk" data-mc="!remove ${Number(nx.id)}">✖ skip</button>` : ""}` : "Up next: nothing lined up. On Air picks the best live game, or tap ⬆ on one below."}</p></div>`;
+    // ready to air: live only, grouped
+    const seen = new Set(), rows = { v: [], t: [], p: [], o: [] }, qpos = {};
+    Q.forEach((x, i) => { if (x.id) qpos[x.id] = i + 1; });
+    const kindOf = (t) => /🏆|tournament|scramble|sbtc|⛰|🌱|hill|farm|title/i.test(t || "") ? "t" : /proleague|⭐/i.test(t || "") ? "p" : "o";
+    const add = (id, vs, sub, grp, lu, star) => { id = Number(id); if (!id || seen.has(id)) return; const x = lvLeft(lu); if (!(x == null ? qpos[id] : x > 0)) return; seen.add(id); rows[grp].push({ id, vs, sub, lu, star }); };
+    for (const x of Q) add(x.id, x.vs, x.tag, x.v ? "v" : kindOf(x.tag), x.l, false);
+    for (const x of R.pick || []) add(x.id, `${x.a} at ${x.h}`, x.why === "classic" ? "🔥 Instant Classic" : x.why === "hill" || x.why === "farm" ? "⛰️ Hill" : x.why === "tour" ? "🏆 Tournament" : "", /tour|hill|farm/.test(x.why || "") ? "t" : "o", x.l, x.star);
+    for (const x of s.pro || []) add(x.id, x.vs, "⭐ " + (x.lg || "ProLeague"), "p", x.l, x.gm);
+    const nm = { v: "🙋 Viewer requests", t: "🏆 Tournament &amp; Hill", p: "⭐ ProLeague", o: "📡 Other live games" };
+    const list = Object.entries(rows).filter(([, r]) => r.length).map(([k, r]) => `<div class="lvg">${nm[k]}</div>${r.slice(0, 8).map((x) => `<div class="lvr"><span class="nm"><b>${x.star ? "⭐ " : ""}${esc(x.vs)}${qpos[x.id] ? `<span class="lvq">#${qpos[x.id]} in line</span>` : ""}</b><small>${lvLu(x.lu)}${x.sub ? " · " + esc(x.sub) : ""} · #${x.id}</small></span><button data-mc="!nextgame ${x.id}" aria-label="Air it next">⬆</button><button class="lgo" data-mc="!gamenow ${x.id}">▶ Air</button></div>`).join("")}`).join("");
+    const gone = (R.gone || []).filter(Boolean);
+    const ready = `<section><h2>📡 Ready to air <small>live only</small></h2>${list || '<div class="empty">No live games right now. Lined-up games still air.</div>'}
+      ${gidBox}<div class="mg"><button class="hot" data-mc="!gamenow #">▶ Air this number</button><button data-mc="!nextgame #">⬆ Next</button></div>
+      <p class="note">${R.dqEnd === false ? `🧹 Ended games stay in the line-up. <button class="lnk" data-mc="!dropended on">Drop them</button>` : `🧹 Ended games leave the line-up by themselves.${gone.length ? " Dropped: " + esc(gone.join(" · ")) + "." : ""}`}</p></section>`;
+    // 🎁 Give Dingers
+    const here = ((s.here && s.here.list) || []).slice().sort((a, b) => (b.c || 0) - (a.c || 0)).slice(0, 12).map((x) => x.n);
+    const u = GV.u, n = GV.n, m = Math.max(1, Math.abs(n));
+    const give = `<section class="lvgive"><h2 style="color:#fde68a">🎁 Give Dingers <small>name · amount · give</small></h2>
+      <div class="lvwho">${here.length ? here.map((x) => `<button class="${x.toLowerCase() === u.toLowerCase() ? "on" : ""}" data-gvu="${esc(x)}">${esc(x)}</button>`).join("") : '<span class="note" style="margin:0">Nobody in chat yet. Type a name.</span>'}</div>
+      <div class="row" style="margin-top:8px"><input id="gvname" autocomplete="off" maxlength="25" placeholder="Any Twitch name" aria-label="Twitch name" value="${esc(GV.typed || "")}"></div>
+      <div class="lvamt">${[25, 50, 100, 250, 500, -100].map((a) => `<button class="${a === n ? "on" : ""}" data-gva="${a}">${a < 0 ? "−" + -a : a}</button>`).join("")}</div>
+      <div class="lvgo"><button class="lgo" data-act="gvgive">${(GV.typed || u) ? (n < 0 ? `➖ Take ${-n} from ${esc(GV.typed || u)}` : `🎁 Give ${esc(GV.typed || u)} ${n}`) : "🎁 Tap a name"}</button><button data-act="gvall">🎉 Everyone ${m}</button></div>
+      ${GV.log.length ? `<p class="note">Just now: ${GV.log.map((x, i) => `<b>${esc(x.u)} ${x.n > 0 ? "+" : ""}${x.n}</b>${x.u !== "everyone" ? ` <button class="lnk" data-gvundo="${i}">undo</button>` : ""}`).join(" · ")}</p>` : ""}</section>`;
+    return now + ready + give + lvRadio(A) + lvOpeners();
+  }
+  const lvOpeners = () => `<section><h2>🎬 Openers &amp; breaks</h2>${mkeys([["!sbsn open", "SBSN open", { hot: 1 }], ["!soon", "Starting soon"], ["!intro", "Tournament intro"], ["!scramble", "Scramble intro"], ["!dl howto", "How to bet"], ["!countdown", "Season countdown"], ["!brb", "Be right back"], ["!back", "Back to the game"]])}</section>`;
   function modHtml() {
+    const mode = `<div class="mmode"><button class="${MMODE === "panel" ? "on" : ""}" data-mmode="panel">📱 Mod panel</button><button class="${MMODE === "full" ? "on" : ""}" data-mmode="full">🎛 Full producer</button></div>`;
+    if (MMODE === "panel") return mode + `<div id="mlive">${lvHtml()}</div><p class="note">More controls (Hill, tourneys, cutaways, bets, switches): <button class="lnk" data-mmode="full">🎛 Full producer</button>. Every tap posts the command in SBSN chat as you; the stream only obeys the channel and its mods.</p>`;
     const subs = `<div class="msub">${MSUBS.map(([k, n]) => `<button class="${k === MSUB ? "on" : ""}" data-msub="${k}">${n}</button>`).join("")}</div>`;
-    const body = MSUB === "show" ? `<section><h2>⏯ On the air</h2>${mkeys([["!brb", "Be right back card", { hot: 1 }], ["!back", "Clear the card"], ["!next", "Next game now"], ["!prev", "Back to the last game"], ["!live", "Catch up to live"], ["!stay", "Call off a cut-away"], ["!wings", "Swap the wings"], ["!radio", "Restart the Radio"], ["!offair", "Go off the air", { sure: 1 }]])}</section>
+    const body = MSUB === "live" ? `<div id="mlive">${lvHtml()}</div>` : MSUB === "show" ? `<section><h2>⏯ On the air</h2>${mkeys([["!brb", "Be right back card", { hot: 1 }], ["!back", "Clear the card"], ["!next", "Next game now"], ["!prev", "Back to the last game"], ["!live", "Catch up to live"], ["!stay", "Call off a cut-away"], ["!wings", "Swap the wings"], ["!radio", "Restart the Radio"], ["!offair", "Go off the air", { sure: 1 }]])}</section>
         <section><h2>📺 Open the show</h2>${mkeys([["!sbsn open", "SBSN open: card + announcer", { hot: 1 }], ["!soon", "Starting soon card"], ["!intro", "Tournament intro"], ["!scramble", "Scramble intro"], ["!dl howto", "How to bet show"], ["!countdown", "Season countdown"], ["!recap", "Season in Review"], ["!scramble prep", "Make missing Scramble lines"], ["!sbsn ids on", "Station IDs on"], ["!sbsn ids off", "Station IDs off"]])}</section>
         <section><h2>🌐 Cutaways</h2>${mkeys([["!around", "Around the ProLeagues + Star Lists", { hot: 1 }], ["!around stars", "Just the Star Lists"], ["!hillreport", "Hill Report"], ["!bubble", "Bubble Watch"], ["!seg tour", "Tournaments this week"], ["!seg leaders", "Leaders + History Makers"], ["!trivia", "Trivia with Chet"], ["!debate", "The Hot Corner (debate)"], ["!adbreak", "Ad break: Club Kit + SmallBall.Club"], ["!cutaways on", "Auto cutaways on"], ["!cutaways off", "Auto cutaways off"]])}<p class="note">Tap again or !back to stop. Auto cutaways take turns between games and in blowouts (the Hill Report twice as often). Viewers answer trivia with !a to !d and vote in The Hot Corner with !a or !b.</p></section>
         <section><h2>🎙 Hear from</h2>${mkeys([["!hear synthia", "Synthia Small", { hot: 1 }], ["!hear chet", "Chet Lambert"], ["!hear brock", "Brock Callahan"], ["!hear gary", "Gary Plainfield"], ["!hear mack", "Mack"], ["!hear dewey", "Dewey"], ["!hear announcer", "SBSN announcer"], ["!hear whitney", "Whitney Fairway"], ["!hear divot", "Divot"], ["!dl desk", "Penny & Big Dog segment"], ["!dl desk nugget", "Penny & Big Dog nugget"], ["!dl desk scandal", "Penny & Big Dog scandal"]])}<p class="note">One line from that character now, a different one each tap until all have played.</p></section>
@@ -1161,17 +1249,21 @@
         <section><h2>🎙 Penny &amp; Big Dog</h2>${mkeys([["!dl desk", "Desk segment now", { hot: 1 }], ["!dl voice on", "Desk on"], ["!dl voice off", "Desk muted"], ["!dl more on", "Feature the Desk more"], ["!dl more off", "Feature the Desk less"], ["!dl desk shill", "SmallBet read"], ["!dl desk fine", "Fine print"], ["!dl rain", "Hot dog shower (free)"], ["!dl pot", "Show the hot dog pot"], ["!dl pot pay", "Pay the hot dog pot now", { sure: 1 }]])}</section>`
       : `<section><h2>⚙ On Air switches</h2><ul class="oas">${OA.map(([k, d]) => `<li><span>${esc(d)}</span><button data-mc="!onair ${k} on">On</button><button data-mc="!onair ${k} off">Off</button></li>`).join("")}</ul><p class="note">The desk shows which way each is set; here, tap the one you want.</p></section>`;
     const fast = `<div class="quick"><button class="hot" data-mc="!dl rain">🌧 Hot dog shower<small>Make it rain now (free)</small></button><button data-mc="!dl pot">💰 Hot dog pot<small>Show it on the stream</small></button></div>`;   // 🌧 one tap from every Mod page
-    return fast + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
+    return mode + (MSUB === "live" ? "" : fast) + subs + body + `<p class="note">Every tap posts the command in SBSN chat as you. The stream only obeys it from the channel and its mods.</p>`;
   }
   const TABS = [["bet", "🎰 Bet"], ["game", "📺 Game"], ["play", "⚔️ Play"], ["chat", "💬 Chat"], ["hill", "⛰️ Hill"], ["tour", "🏆 Tourneys"], ["pro", "⭐ Pro"], ["help", "❓"]];
   // 🎛 Mod tab: only for the channel's own account and its mods (On Air only obeys them anyway); it holds the phone remote
   const isMod = () => live() && TW.bid && (TW.me.id === TW.bid || LS.get(K.mod, "") === TW.me.id);
-  const tabs = () => isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
-  let TAB = /[?&]tab=mod\b/.test(location.search) ? "mod" : LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
+  const REMOTE = (() => { try { if (/[?&]remote=1\b/.test(location.search)) sessionStorage.setItem("sbsn-remote", "1"); else if (/[?&]remote=0\b/.test(location.search)) sessionStorage.removeItem("sbsn-remote"); return sessionStorage.getItem("sbsn-remote") === "1"; } catch (_) { return /[?&]remote=1\b/.test(location.search); } })();
+  if (REMOTE) { document.body.classList.add("remote", "nostream"); document.title = "🎛 SBSN Producer"; }
+  const tabs = () => REMOTE ? [["mod", "🎛 Producer"], ["chat", "💬 Chat"]] : isMod() ? TABS.slice(0, -1).concat([["mod", "🎛 Mod"]], TABS.slice(-1)) : TABS;
+  const remoteGate = () => `<section><h2>🎛 SBSN Producer</h2><p class="hint">Run the SBSN stream from here: no video, just the controls. ${live() ? `You're signed in as <b>${esc(TW.me.name || TW.me.login)}</b>, which isn't the SBSN channel or one of its mods (it can take a few seconds to check).` : "Sign in with Twitch as the SBSN channel or one of its mods."}</p>
+      ${live() ? "" : TW.cid ? '<div class="mg"><button class="hot" data-act="in">Sign in with Twitch</button></div>' : ""}<p class="note">Want the stream too? <a href="./?remote=0">Open the full companion</a>.</p></section>`;
+  let TAB = /[?&]tab=mod\b/.test(location.search) || REMOTE ? "mod" : LS.get(K.tab, "bet"); if (!TABS.some((t) => t[0] === TAB) && TAB !== "mod") TAB = "bet";
   function paint() {
-    if (TAB === "mod" && !isMod()) TAB = "bet";
+    if (TAB === "mod" && !isMod() && !REMOTE) TAB = "bet";
     $("tabs").innerHTML = tabs().map(([k, n]) => `<button class="${k === TAB ? "on" : ""}" data-tab="${k}">${n}</button>`).join("");
-    $("main").innerHTML = TAB === "mod" ? modHtml() : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : TAB === "play" ? playHtml() : helpHtml();
+    $("main").innerHTML = TAB === "mod" ? (isMod() ? modHtml() : remoteGate()) : TAB === "bet" ? betHtml() : TAB === "game" ? gameHtml() : TAB === "chat" ? chatHtml() : TAB === "hill" ? hillHtml() : TAB === "tour" ? tourHtml() : TAB === "pro" ? proTabHtml() : TAB === "play" ? playHtml() : helpHtml();
     $("strip").innerHTML = stripHtml() + folHtml();
     splitSet(); twxPaint();
     if (TAB === "hill" || TAB === "tour") load(TAB, false);
@@ -1219,7 +1311,7 @@
   dragOn(document.getElementById("sideh"), (e) => sideApply(Math.round(innerWidth - e.clientX)), () => LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")));
   document.getElementById("sideh").addEventListener("keydown", (e) => { if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return; e.preventDefault(); sideApply((parseInt(SIDE.style.flexBasis, 10) || SIDE.getBoundingClientRect().width) + (e.key === "ArrowLeft" ? 30 : -30)); LS.set(K.sw, String(parseInt(SIDE.style.flexBasis, 10) || "")); });
   sideApply(Number(LS.get(K.sw, "0"))); addEventListener("resize", () => sideApply(Number(LS.get(K.sw, "0"))));
-  let SPLIT = LS.get(K.split, "1") !== "0";   // Chat + Bets is on unless this viewer turned it off
+  let SPLIT = LS.get(K.split, "1") !== "0" && !document.body.classList.contains("remote");   // the stream-free producer page starts without the chat underneath (💬 Chat tab, or ⇅)   // Chat + Bets is on unless this viewer turned it off
   function splitSet() {
     const on = SPLIT && TAB !== "chat", sp = $("split"); sp.hidden = !on; APP.classList.toggle("split", on); sphApply();
     const b = $("splitbtn"); b.setAttribute("aria-pressed", SPLIT); b.classList.toggle("on", SPLIT);
@@ -1285,6 +1377,12 @@
     if (b.dataset.plus) { const cur = SLIP.amt === "half" ? 0 : Number(SLIP.amt) || 0; SLIP.amt = String(Math.min(999999, cur + Number(b.dataset.plus))); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (a === "quick") { QUICK = !QUICK; LS.set(K.quick, QUICK ? "1" : "0"); livePaint(); toast(QUICK ? "⚡ Quick Bet on: one tap bets" : "Quick Bet off: tap a pick, then fine-tune"); return; }
     if (a === "undo") { send("!unbet").then((ok) => { if (ok) toast("↩ Bet taken back"); }); return; }
+    if (b.dataset.mmode) { MMODE = b.dataset.mmode; LS.set(K.mmode, MMODE); paint(); $("main").scrollTop = 0; return; }
+    if (b.dataset.gvu) { GV.u = b.dataset.gvu; GV.typed = ""; const w = $("mlive"); if (w) w.innerHTML = lvHtml(); return; }
+    if (b.dataset.gva) { GV.n = Number(b.dataset.gva); const w = $("mlive"); if (w) w.innerHTML = lvHtml(); return; }
+    if (b.dataset.gvundo != null) { const x = GV.log[Number(b.dataset.gvundo)]; if (!x) return; send(`!dl give ${x.u.toLowerCase()} ${-x.n}`).then((ok) => { if (ok) { GV.log.splice(Number(b.dataset.gvundo), 1); const w = $("mlive"); if (w) w.innerHTML = lvHtml(); } }); return; }
+    if (a === "gvgive") { const u = (GV.typed || GV.u).replace(/^@/, "").trim(); if (!/^\w{2,25}$/.test(u)) { toast("Tap a name or type a Twitch name", true); return; } const n = GV.n; send(`!dl give ${u.toLowerCase()} ${n}`).then((ok) => { if (!ok) return; GV.log.unshift({ u, n }); GV.log.length = Math.min(GV.log.length, 3); GV.typed = ""; const w = $("mlive"); if (w) w.innerHTML = lvHtml(); }); return; }
+    if (a === "gvall") { const m = Math.max(1, Math.abs(GV.n)); if (!b.classList.contains("armed")) { b.classList.add("armed"); const t0 = b.textContent; b.textContent = "Tap again: everyone +" + m; setTimeout(() => { b.classList.remove("armed"); b.textContent = t0; }, 3000); return; } b.classList.remove("armed"); send("!dl giveall " + m).then((ok) => { if (!ok) return; GV.log.unshift({ u: "everyone", n: m }); GV.log.length = Math.min(GV.log.length, 3); const w = $("mlive"); if (w) w.innerHTML = lvHtml(); }); return; }
     if (b.dataset.msub) { MSUB = b.dataset.msub; LS.set(K.msub, MSUB); paint(); $("main").scrollTop = 0; return; }
     if (b.dataset.msel) { MT.sel = b.dataset.msel; paint(); return; }
     if (a === "mfin") { MT.fin = !MT.fin; paint(); return; }
@@ -1308,6 +1406,8 @@
     if (t.dataset && t.dataset.act === "spoil") { DATA.spoil = t.checked; paint(); return; }
     if (t.id === "amtr") { SLIP.amt = String(AMT_STEPS[Number(t.value)] || 1); LS.set(K.amt, SLIP.amt); slipPaint(); return; }
     if (t.id === "mgid") { LS.set(K.mgid, t.value); return; }
+    if (t.id === "gvname") { GV.typed = t.value.replace(/^@/, "").trim(); if (GV.typed) GV.u = ""; const g = APP.querySelector('[data-act="gvgive"]'); if (g) g.textContent = GV.typed ? (GV.n < 0 ? `➖ Take ${-GV.n} from ${GV.typed}` : `🎁 Give ${GV.typed} ${GV.n}`) : "🎁 Tap a name"; return; }
+    if (t.id === "mrvol") { const v = $("mrvolv"); if (v) v.textContent = Math.round(Number(t.value) * 100) + "%"; return; }
     if (t.id === "mtxt") { LS.set(K.mtxt, t.value); return; }
     if (t.id === "fclub") { FANF.club = t.value; const g = $("fanaddb"); if (g) g.disabled = !fanClubId(FANF.club); return; }
     if (t.id === "fstake") { t.value = t.value.replace(/\D/g, ""); FANF.stake = t.value; return; }
@@ -1338,14 +1438,21 @@
     if (e.key === "Enter" && (e.target.id === "pickx" || e.target.id === "amtx") && slipCmd()) $("go").click();
   }
   // Listeners sit on the panel itself, so they keep working when it moves into the pop-out window.
+  APP.addEventListener("change", (e) => {   // 📻 the radio's volume, switches and pick lists: one chat command when you let go
+    const t = e.target;
+    if (t.id === "mrvol") send("!rset vol " + Number(t.value).toFixed(2));
+    else if (t.dataset && t.dataset.rchk) send(t.dataset.rchk + " " + (t.checked ? 1 : 0));
+    else if (t.dataset && t.dataset.rsel) send(t.dataset.rsel + " " + String(t.value).replace(/\s+/g, "_"));
+  });
+  APP.addEventListener("toggle", (e) => { if (e.target.id === "mrdet") RDET = e.target.open; }, true);
   APP.addEventListener("click", onClick); APP.addEventListener("input", onInput); APP.addEventListener("submit", onSubmit); APP.addEventListener("keydown", onKey);
   document.getElementById("stage").addEventListener("click", onClick); document.getElementById("popped").addEventListener("click", onClick);
 
   setInterval(() => { if (!document.hidden && (TAB === "hill" || TAB === "tour")) load(TAB, false); }, 30000);
   liveLoad();
-  streamSet(!MINI && LS.get(K.stream, "") !== "off");
+  if (!REMOTE) streamSet(!MINI && LS.get(K.stream, "") !== "off");
   paint(); chatOpen();
-  if (!LS.get(K.tour, "")) tourShow(0);
+  if (!LS.get(K.tour, "") && !REMOTE) tourShow(0);
   if (TW.tok && TW.cid && !TW.me) twReady().then(() => { paint(); twxLoad(); }).catch((e) => toast("⚠️ " + e.message, true));
   else if (TW.tok && TW.cid) twReady().then(twxLoad).catch(() => {});
 }
