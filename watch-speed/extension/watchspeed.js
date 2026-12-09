@@ -11,6 +11,9 @@
 // Same idea as the Club Kit 1.93.0 test (taken out of the kit 1.93.1); this is a separate, opt-in add-on.
 (() => {
   if (!/[?&]watch=\d+/.test(location.search)) return;   // never the trainer, only the game player
+  // 1.0.3: off in a tab that is on the air with 📺 On Air (Slip's private kit), same check as the Club Kit's copy, so
+  // the broadcast's live games stay live (with this on, each game On Air cut to opened at the first pitch).
+  try { if (sessionStorage.getItem("sbx-onair-tab") === "1") { const oa = JSON.parse(localStorage.getItem("sbx-onair-v1") || "null"); if (oa && oa.on) return; } } catch (_) {}
   const SPEEDS = [[3, 2], [5, 4], [8, 5]];             // [new speed, goes after this one]
   // Live games: SmallBall locks a game that is still in its live window to 1× and hides every speed button
   // (its own 1× 2× 4× too). The whole game is already played on SmallBall's server by then; the player just paces
