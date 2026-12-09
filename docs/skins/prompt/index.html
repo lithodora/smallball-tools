@@ -43,7 +43,7 @@ input[type=range]{width:100%;accent-color:var(--gold)}
 <h1>🍌 AI Skin Prompt Maker</h1>
 <p>Paint a stadium skin with Google's Nano Banana (in the Gemini app or Google AI Studio). Pick a park and a theme, give Nano Banana the park's stencil and the prompt below, then bring the picture back here to line it up and save it at the park's exact size.</p>
 <div class="steps">
-  <div><b>1 · Stencil</b>Pick a park and download its stencil: the flat-color AI stencil or the Stencil Pack guide with labelled lines.</div>
+  <div><b>1 · Stencil</b>Pick a park and download its stencil: the flat-color AI stencil, the Stencil Pack guide with labelled lines, or SmallBall's own park picture.</div>
   <div><b>2 · Prompt</b>Pick a theme and copy the prompt. It pins home, the bases, foul lines, wall and scoreboard to the pixel.</div>
   <div><b>3 · Nano Banana</b>In Gemini, attach the stencil, paste the prompt and create the image. Download the one you like.</div>
   <div><b>4 · Check &amp; save</b>Load it below. The stencil lines show on top; nudge if needed, then download it at the park's size.</div>
@@ -141,6 +141,7 @@ const CROWD={packed:"Stands packed with a colorful crowd (tiny simple fans, no r
 const RAT=[[4,3],[5,4],[16,9],[3,2],[1,1]];
 const GUIDE={2:"league-field",3:"home-field",4:"homerun-stadium",5:"world-park",6:"monster-park",7:"brickyard",8:"alice-s-park",9:"field-of-dreams",10:"letterbox-park",11:"jurassic-park",12:"ocean-park",13:"centennial-field"};
 const guideFile=k=>`guides/park${String(k).padStart(2,"0")}-${GUIDE[k]}-guide.png`;
+const origFile=k=>`originals/park${String(k).padStart(2,"0")}-${GUIDE[k]}-original.jpg`;
 Object.keys(P).forEach(k=>{const o=document.createElement("option"); o.value=k; o.textContent=`${k} · ${P[k].name} (${P[k].w}×${P[k].h})`; $("park").appendChild(o);});
 THEMES.forEach(t=>{const o=document.createElement("option"); o.value=t[0]; o.textContent=t[1]; $("theme").appendChild(o);});
 const qp=new URLSearchParams(location.search); if(P[qp.get("park")]) $("park").value=qp.get("park");
@@ -168,10 +169,12 @@ function geo(p){
 function drawStencil(){
   const L=layout(),p=L.p,G=geo(p),c=$("st"),x=c.getContext("2d");
   c.width=L.W; c.height=L.H;
-  if($("start").value==="guide"){const im=new Image(); im.onload=()=>{if(layout().k===L.k&&$("start").value==="guide") x.drawImage(im,0,0,L.W,L.H);}; im.src=guideFile(+L.k);
+  const md=$("start").value;
+  if(md!=="stencil"){const im=new Image(); im.onload=()=>{if(layout().k===L.k&&$("start").value===md) x.drawImage(im,0,0,L.W,L.H);}; im.src=md==="guide"?guideFile(+L.k):origFile(+L.k);
     $("stinfo").textContent=`${L.W}×${L.H}`; $("ar").textContent=ratioName(p);
     const odd=Math.abs(p.w/p.h-4/3)>0.02&&Math.abs(p.w/p.h-16/9)>0.02;
-    $("stnote").innerHTML=`The Stencil Pack guide for ${p.name}: grid every 50 px, white diamond and bases, white foul lines with red pole dots, solid gold wall bottom, dashed gold wall top, blue backstop line, pink scoreboard box. The prompt tells Nano Banana to paint over every line and label.`+(odd?` <span class="warn">${p.name} is not a shape Gemini makes, so the picture may come back a little wider or taller. Step 4 fits it back; check the lines closely (the AI stencil avoids this).</span>`:"");
+    $("stnote").innerHTML=(md==="guide"?`The Stencil Pack guide for ${p.name}: grid every 50 px, white diamond and bases, white foul lines with red pole dots, solid gold wall bottom, dashed gold wall top, blue backstop line, pink scoreboard box. The prompt tells Nano Banana to paint over every line and label.`
+      :`SmallBall's own ${p.name} picture (the same one in the Stencil Pack), at ${p.w}×${p.h}. Everything already sits in the right place, so Nano Banana only restyles it. Some parks have real sponsor logos on the wall; the prompt tells Nano Banana to swap those for original art.`)+(odd?` <span class="warn">${p.name} is not a shape Gemini makes, so the picture may come back a little wider or taller. Step 4 fits it back; check the lines closely (the AI stencil avoids this).</span>`:"");
     return;}
   const t=(a,b)=>T(L,a,b), path=pts=>{x.beginPath(); pts.forEach((q,i)=>{const z=t(q[0],q[1]); i?x.lineTo(z[0],z[1]):x.moveTo(z[0],z[1]);}); x.closePath();};
   // foul ground / stands everywhere
@@ -236,6 +239,7 @@ function makePrompt(){
   out.push("- The camera is high up behind home plate looking out toward center field. The diamond looks squashed, and things get smaller toward the top of the picture.");
   if(mode==="guide") out.push("- Guide key (a map only; paint over every line, grid square, dot and label so none of it shows in the finished picture): white diamond and small white squares = the base paths, bases, home plate and mound; white lines with red dots = the foul lines out to the foul poles; solid gold line = bottom of the outfield wall, where the grass meets the wall; dashed gold line = top of the wall; blue lines = the edge of the stands behind home; pink box = the scoreboard; green and brown fills = rough grass and dirt shapes; the dark background, the grid and the white labels mean nothing: remove them.");
   if(mode==="stencil") out.push("- Stencil color key (a map only, don't keep the flat colors): light blue = sky and scenery beyond the wall; dark blue band = the outfield wall; bright green = the playing field; darker green = foul ground and the areas behind the foul lines; tan = infield dirt, mound and home-plate circle; white = bases, plate and foul lines; yellow = foul poles; black box = scoreboard.");
+  if(orig) out.push("- The attached picture already has everything in the right place: keep its layout and change only the look. It may show real sponsor names or logos on the wall or scoreboard: replace every one with original art, plain panels or the theme's own made-up signs.");
   out.push("- "+LOOK[$("look").value]);
   if(time) out.push(`- Time of day: ${time}.`);
   out.push("- "+CROWD[$("crowd").value]);
@@ -270,7 +274,7 @@ function refresh(){drawStencil(); makePrompt(); if(RES) fit();}
 ["idea","sign"].forEach(id=>$(id).addEventListener("input",makePrompt));
 $("park").addEventListener("change",()=>{$("ov").src=`../builder/stencils/park${pad2(+$("park").value)}.png`;});
 $("copy").onclick=async()=>{const t=$("prompt"); try{await navigator.clipboard.writeText(t.value);}catch(_){t.select(); document.execCommand("copy");} $("copied").textContent="Copied. Paste it into Gemini with the stencil."; setTimeout(()=>$("copied").textContent="",4000);};
-$("dlst").onclick=()=>{const L=layout(); if($("start").value==="guide"){const a=document.createElement("a"); a.download=guideFile(+L.k).slice(7); a.href=guideFile(+L.k); a.click(); return;} if(!L.ar){location.href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip"; return;} const a=document.createElement("a"); a.download=`park${pad2(+L.k)}-${slug(L.p.name)}-ai-stencil.png`; a.href=$("st").toDataURL("image/png"); a.click();};
+$("dlst").onclick=()=>{const L=layout(); const md=$("start").value; if(md!=="stencil"){const f=md==="guide"?guideFile(+L.k):origFile(+L.k); const a=document.createElement("a"); a.download=f.split("/").pop(); a.href=f; a.click(); return;} const a=document.createElement("a"); a.download=`park${pad2(+L.k)}-${slug(L.p.name)}-ai-stencil.png`; a.href=$("st").toDataURL("image/png"); a.click();};
 
 // ---------- step 4: crop back to the park, line it up, save ----------
 let RES=null;
