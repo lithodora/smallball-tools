@@ -14,8 +14,8 @@
 # Details: docs/STORE.md.
 name: Firefox Add-ons
 on:
-  schedule:
-    - cron: '23 11 * * *'   # daily, 3:23 AM Pacific (11:23 UTC)
+#  schedule:
+#    - cron: '23 11 * * *'   # daily, 3:23 AM Pacific (11:23 UTC)
   workflow_dispatch:
     inputs:
       channel:
