@@ -42,6 +42,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - ⚾ **The SBSN panel on Twitch drags properly.** Grab its top bar (the ⠿ grip) with the mouse or, on a touchscreen, a finger, and put it anywhere over the stream. It stays where you leave it. Parked low, it gets shorter and scrolls.
 - 🎰 **One tap sends the bet.** The panel now sends the chat command itself instead of leaving it sitting in Twitch's chat box, and quick taps go one after another.
 
+## December 9, 2026 (CFB Playoff: 72-hour windows) · Tournament Central 3.42
+
+- 🏈 **More time to play your CFB Playoff games.** Each game's window now opens 3 days (72 hours) before the real game and closes 1 hour before kickoff. Start your 2 games any time in there. A school's spot locks when its window opens.
+
 ## December 8, 2026 (CFB Playoff sign-up pop-up) · Club Kit 1.139.0
 
 - 🏈 **CFB Playoff sign-up pop-up.** While schools are still open in the SmallBall College Football Playoff, SmallBall.Club pages and the Club Kit (computer, phone and iPad) show one small card with how many schools are left and a **Claim your school** button. "Not now" hides it for 3 days. In the kit you can switch it off in ⚙ → 📻 Extras.
