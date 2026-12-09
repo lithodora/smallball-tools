@@ -57,6 +57,10 @@ console.log("2. Stream-free producer page");
   ok("panel showing", await page.evaluate(() => !!document.getElementById("mlive")));
   if (shot) await page.screenshot({ path: shot + "-remote-desktop.png", fullPage: true });
   ok("no page errors", errors.length === 0, errors); await ctx.close(); }
+{ const { page, errors, ctx } = await open("?remote=1", 390, true);
+  ok("phone: panel showing", await page.evaluate(() => !!document.getElementById("mlive")));
+  if (shot) await page.screenshot({ path: shot + "-remote-phone.png", fullPage: true });
+  ok("no page errors (phone)", errors.length === 0, errors); await ctx.close(); }
 { const { page, errors, ctx } = await open("?remote=1", 390, false);
   ok("not signed in: asks to sign in", /Sign in with Twitch/.test(await page.evaluate(() => document.getElementById("main").innerText)));
   ok("no page errors (signed out)", errors.length === 0, errors); await ctx.close(); }
