@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎛 **SBSN Live Companion: a simpler Mod panel, a Full producer view, and a stream-free producer page** (website, for the SBSN channel and its mods). The 🎛 Mod tab now opens on 📱 Mod panel: what's on the air and how far behind live it is (⏩ Catch up to live), only the games that are live right now and ready to air (viewer requests first, then tournament and Hill games, then ProLeague), 🎁 Give Dingers in three taps with undo, the radio with all its settings, and the openers. 🎛 Full producer has that same 📡 Live page plus every other page. **smallball.club/producer/** is the same panel with no video, for running the stream from a phone (the old /remote/ links go there too). Needs private kit 1.69.5.543 for the live timers and the radio.
+
 ## December 9, 2026 (Faster Hill posts) · HoldTheHill.gs 3.79
 
 - ⚡ **Hill posts reach Discord faster** (HoldTheHill.gs 3.79). After a Master Form or a Discord command, the Hill now sends the Discord post first and rebuilds the Live Hold the Hill Leaderboard once afterwards. Before, it rebuilt the whole leaderboard and saved it to GitHub before every single post, which got slower as the Hill grew.
