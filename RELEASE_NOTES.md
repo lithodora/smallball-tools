@@ -19,6 +19,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## December 8, 2026 (Twitch panel drag) · Club Kit 1.139.1
 
 - ⚾ **The SBSN panel on Twitch drags properly.** Grab its top bar (the ⠿ grip) with the mouse or, on a touchscreen, a finger, and put it anywhere over the stream. It stays where you leave it. Parked low, it gets shorter and scrolls.
+- 🎰 **One tap sends the bet.** The panel now sends the chat command itself instead of leaving it sitting in Twitch's chat box, and quick taps go one after another.
 
 ## December 8, 2026 (CFB Playoff sign-up pop-up) · Club Kit 1.139.0
 

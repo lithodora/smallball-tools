@@ -59,16 +59,19 @@
   // ---------- sending: type into Twitch's chat box and press Send ----------
   const chatBox = () => document.querySelector('[data-a-target="chat-input"]');
   const boxText = (b) => (b.tagName === "TEXTAREA" || b.tagName === "INPUT" ? b.value : b.textContent || "").replace(/ |﻿/g, " ").trim();
+  // Twitch's chat box is a rich editor (Slate) with its own copy of the text. A paste goes through that copy, so try it
+  // first; typed text (execCommand) is the fallback. Either way, only what shows up in the box counts as typed.
   async function typeInto(b, cmd) {
     b.focus();
     if (b.tagName === "TEXTAREA" || b.tagName === "INPUT") {
       const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(b), "value").set;
       set.call(b, cmd); b.dispatchEvent(new Event("input", { bubbles: true }));
     } else {
-      try { document.execCommand("insertText", false, cmd); } catch (_) {}
-      await sleep(30);
-      if (boxText(b) !== cmd) {   // some editors only take a paste
-        try { const dt = new DataTransfer(); dt.setData("text/plain", cmd); b.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true })); } catch (_) {}
+      try { const dt = new DataTransfer(); dt.setData("text/plain", cmd); b.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true })); } catch (_) {}
+      await sleep(120);
+      if (boxText(b) !== cmd) {
+        if (boxText(b)) { try { document.execCommand("selectAll", false); document.execCommand("delete", false); } catch (_) {} }
+        try { document.execCommand("insertText", false, cmd); } catch (_) {}
       }
     }
     await sleep(60);
@@ -79,22 +82,34 @@
     catch (_) { toast("Type this in chat: " + cmd + " · " + why, true); }
     return false;
   }
-  let busy = false;
-  async function send(cmd) {
-    if (busy) return false;
-    busy = true;
-    try {
+  // One at a time: a tap while the last one is still going waits its turn instead of getting lost.
+  let queue = Promise.resolve(), waiting = 0;
+  function send(cmd) {
+    if (waiting >= 3) { toast("Easy! Still sending your last taps", true); return Promise.resolve(false); }
+    waiting++;
+    const run = queue.then(() => sendNow(cmd)).catch(() => false).finally(() => { waiting--; });
+    queue = run; return run;
+  }
+  async function sendNow(cmd) {
+    {
       const b = chatBox();
       if (!b || !b.isConnected || b.offsetParent === null) return await copyIt(cmd, "open the chat and paste it there");
       if (boxText(b)) return await copyIt(cmd, "you have a message typed in chat, so paste it after that one");
       if (!(await typeInto(b, cmd))) return await copyIt(cmd, "paste it in chat");
-      const btn = document.querySelector('[data-a-target="chat-send-button"]');
-      if (btn && !btn.disabled) btn.click();
-      else b.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true }));
-      for (let i = 0; i < 10; i++) { await sleep(100); if (!boxText(b)) { toast("✅ Sent: " + cmd); return true; } }
-      toast("It's in the chat box: press Enter to send " + cmd, true);
-      return false;
-    } finally { busy = false; }
+      // Send it: Twitch needs a moment to catch up with the new text, so wait, then press Send; if the text is still
+      // there, press Enter in the box; then Send once more. Stop as soon as the box empties (that means it went).
+      const gone = async (ms) => { for (let t = 0; t < ms; t += 100) { await sleep(100); if (!boxText(b)) return true; } return false; };
+      const enter = () => { b.focus(); for (const type of ["keydown", "keypress", "keyup"]) b.dispatchEvent(new KeyboardEvent(type, { key: "Enter", code: "Enter", keyCode: 13, which: 13, charCode: type === "keypress" ? 13 : 0, bubbles: true, cancelable: true })); };
+      const click = () => { const btn = document.querySelector('[data-a-target="chat-send-button"]'); if (btn && !btn.disabled) { btn.click(); return true; } return false; };
+      await sleep(250);
+      for (const step of [click, enter, click, enter]) {
+        if (boxText(b) !== cmd) break;   // the viewer is typing too: leave it alone
+        step();
+        if (await gone(700)) { toast("✅ Sent: " + cmd); return true; }
+      }
+      toast(boxText(b) ? "It's in the chat box: press Enter to send " + cmd : "✅ Sent: " + cmd, !!boxText(b));
+      return !boxText(b);
+    }
   }
 
   // ---------- the panel ----------

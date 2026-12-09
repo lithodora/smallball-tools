@@ -78,8 +78,8 @@
 },
 {
 "p": "kit.js",
-"h": "a88c5cb17940c5e2e74a05c0e46cb505a3fa3463a90f45e3fa10544f937b5183",
-"s": 1662179
+"h": "fc1263de0a91b19824c3cd64065befe36465bfc6505f0965b5bdb85d4fbadca9",
+"s": 1662422
 },
 {
 "p": "kokoro/README.md",
@@ -363,8 +363,8 @@
 },
 {
 "p": "twitch.js",
-"h": "2ffb0da08fcf0bd4da7f731948b43044428d4d20499fb415a71f12b881c3807f",
-"s": 23929
+"h": "76fb03b08d96797818b267ae4d4689c5c3cd9fa550fbcb4d7465d8fba1deee96",
+"s": 25321
 },
 {
 "p": "updater.js",
