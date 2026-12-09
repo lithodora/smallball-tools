@@ -28,6 +28,15 @@
 .plank{background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 16px}
 .plank b{display:block;font:800 21px/1.1 "Barlow Condensed",sans-serif}
 .plank span{font-size:14px;color:var(--muted)}
+
+/* SmallMice power wheel */
+.mice{position:relative;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:center;margin-top:26px;padding:clamp(16px,2.4vw,26px) clamp(18px,2.6vw,32px);border:1px solid var(--edge);border-radius:18px;background:radial-gradient(ellipse at 78% 40%,rgba(250,204,21,.10),transparent 60%),var(--panel);overflow:hidden}
+.mice .kick{display:inline-block;font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(250,204,21,.14);color:var(--gold);margin-bottom:10px}
+.mice h2{margin:0 0 8px;font-size:clamp(28px,3.4vw,40px)}
+.mice p{margin:0 0 14px;color:var(--muted);font-size:17px}
+.mice .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mice .fine{margin:12px 0 0}
+@media(max-width:860px){.mice{grid-template-columns:1fr}}
 @media(max-width:860px){.ways{grid-template-columns:1fr}}
 </style><script src="../assets/sitebar.js" defer></script></head>
 <body><div class="wrap">
@@ -35,6 +44,17 @@
 <h1>Support <span>SmallBall.Club</span></h1>
 <p>Plain and simple: the Club Kit, Hold the Hill, the tournaments and this site are free to use, but some of this costs time and money to build and keep running.</p>
 <p>If you'd like to help, any of these is greatly appreciated. No pressure, and nothing here is pay-to-win.</p>
+</section>
+
+<section class="mice" aria-labelledby="mice-h">
+<div data-smallmice></div>
+<div>
+<span class="kick">⚡ SBSN runs on mouse power</span>
+<h2 id="mice-h">Keep the SmallMice running</h2>
+<p>The SmallMice keep the wheel turning, and the wheel keeps the SBSN servers on: the stream, the bot, the Hill and the tournament scripts. If you've enjoyed a show, a little cheese money helps.</p>
+<div class="acts"><a class="btn gold" href="https://paypal.me/slipnsliders" target="_blank" rel="noopener">🧀 Feed the SmallMice</a></div>
+<p class="fine">Goes through the same PayPal as below. Any amount, one time, no perks.</p>
+</div>
 </section>
 
 <div class="ways">
@@ -71,4 +91,5 @@ fetch('toolshed.json').then(r=>r.json()).then(list=>{
 }).catch(()=>{});
 }
 </script>
+<script src="../assets/smallmice.js?v=1"></script>
 </body></html>
