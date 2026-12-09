@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.140.0
+// @version      1.140.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.140.0";   // filled in by the build
+  const KIT_VERSION = "1.140.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2818,6 +2818,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.140.1", d: "Dec 9", items: ["🎟 <b>Many codes waits its turn:</b> SmallBall pushes back on lots of redeems in a row, so the list now waits 10 seconds between presses, and if SmallBall says to slow down it pauses every Redeem with a countdown and keeps that code as not tried."] },
     { v: "1.140.0", d: "Dec 9", items: ["🎟 <b>Old ticket codes, many at once:</b> under SmallBall's Ticket code box in the trainer there's a 📋 Many codes button. Paste an old SmallBallMall email (or a list) and the kit finds the codes and lists them. Nothing is sent until you press Redeem on a row; it uses SmallBall's own box, so a code that still works lands in the tray of the club you're training, and the list remembers which codes worked. Switch: ⚙ → 🏋️ Training."] },
     { v: "1.139.1", d: "Dec 8", mob: [], items: ["⚾ <b>The SBSN panel on Twitch drags properly:</b> grab its top bar (the ⠿ grip) with the mouse or a finger on a touchscreen and put it anywhere over the stream. It stays where you leave it, and if you park it low it gets shorter and scrolls.", "🎰 <b>One tap sends the bet:</b> the panel now waits for Twitch's chat box to catch up and then sends the command itself (Send, then Enter if needed), instead of leaving it sitting in the box. Quick taps line up and go one after another."] },
     { v: "1.139.0", d: "Dec 8", items: ["🏈 <b>CFB Playoff sign-up pop-up:</b> while schools are still open in the SmallBall College Football Playoff, one card shows how many are left and has a Claim your school button. Not now hides it for 3 days. Switch it off in ⚙ → 📻 Extras."] },
@@ -10012,7 +10013,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // if it still works, the ticket lands in this club's tray. So the kit never sends a code by itself. It only finds codes
   // in pasted text and lists them; each row's Redeem is the player's own click, which fills SmallBall's box and presses
   // SmallBall's own Redeem button, then shows SmallBall's answer. One at a time, at least 2 s apart. List: localStorage sbx-tcodes.
-  const TC = { busy: false, last: 0 };
+  // Dec 9 (1.140.1): SmallBall pushes back on many redeems in a row, so the list waits 10 s between presses, and when
+  // SmallBall's answer reads like "too many / slow down / try again later", it pauses every Redeem with a countdown
+  // (1 min, then 2, 4… up to 30; or the wait SmallBall names) and leaves that code as not tried. localStorage sbx-tcodes-cool.
+  const TC = { busy: false, last: 0, gap: 10000 };
+  const tcCool = (v) => { try { if (v === undefined) { const j = JSON.parse(localStorage.getItem("sbx-tcodes-cool") || "{}"); return { until: +j.until || 0, n: +j.n || 0 }; } localStorage.setItem("sbx-tcodes-cool", JSON.stringify(v)); } catch (_) {} return { until: 0, n: 0 }; };
+  const tcLimited = (m) => /too many|slow down|\brate\b|limit|\bwait|try again (later|in)|per (minute|hour|day)|\b429\b/i.test(m || "");
+  function tcWaitMs(m, n) {
+    const w = /(\d+)\s*(s|sec|second|m|min|minute|h|hour)s?\b/i.exec(m || "");
+    if (w) { const u = w[2][0].toLowerCase(); return Number(w[1]) * (u === "h" ? 3600e3 : u === "m" ? 60e3 : 1e3) + 2000; }
+    return Math.min(30, Math.pow(2, n)) * 60e3;
+  }
   const tcLoad = () => { try { const j = JSON.parse(localStorage.getItem("sbx-tcodes") || "[]"); return Array.isArray(j) ? j : []; } catch (_) { return []; } };
   const tcSave = (L) => { try { localStorage.setItem("sbx-tcodes", JSON.stringify(L.slice(0, 300))); } catch (_) {} };
   function tcFind(text) {
@@ -10050,12 +10061,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       document.head.appendChild(st); }
     const draw = () => {
       const L = tcLoad(), el = box.querySelector("#sbx-tc-list"); if (!el) return;
-      el.innerHTML = !L.length ? '<p class="muted">No codes yet.</p>' :
+      const left = tcCool().until - Date.now(), mm = Math.floor(left / 60e3), ss = Math.ceil((left % 60e3) / 1e3);
+      el.innerHTML = (left > 0 ? '<p class="msg" style="color:#fde68a">⏳ SmallBall asked for a break. Redeem opens again in ' + (mm ? mm + " min " : "") + ss + " s.</p>" : "") +
+        (!L.length ? '<p class="muted">No codes yet.</p>' :
         '<p class="muted" style="margin:0 0 4px">' + L.length + " code" + (L.length === 1 ? "" : "s") + " · " + L.filter((x) => x.st === "ok").length + " redeemed · " + L.filter((x) => x.st === "err").length + " not accepted</p>" +
         L.map((x, i) => '<div class="tcr"><div><code>' + esc(x.c) + "</code>" + (x.n ? '<div class="tcn">' + esc(x.n) + "</div>" : "") + '</div><div class="tcm ' + (x.st || "") + '">' + esc(x.m || "") + "</div>" +
-          (x.st === "ok" ? "" : '<button type="button" class="b' + (x.st ? "" : " go") + '" data-tcr="' + i + '">' + (x.st === "err" ? "Try again" : "Redeem") + "</button>") + "</div>").join("");
+          (x.st === "ok" ? "" : '<button type="button" class="b' + (x.st ? "" : " go") + '" data-tcr="' + i + '"' + (left > 0 ? " disabled" : "") + ">" + (x.st === "err" ? "Try again" : "Redeem") + "</button>") + "</div>").join(""));
     };
     draw();
+    const coolT = setInterval(() => { if (!document.body.contains(box)) { clearInterval(coolT); return; } if (!TC.busy && tcCool().until > Date.now() - 1500) draw(); }, 1000);
     box.addEventListener("click", async (e) => {
       const t = e.target.closest("[data-tc],[data-tcr]"); if (!t) return;
       if (t.dataset.tc === "find") {
@@ -10066,22 +10080,25 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         return;
       }
       if (t.dataset.tc === "clear") { tcSave([]); draw(); return; }
-      const i = Number(t.dataset.tcr), L = tcLoad(), x = L[i]; if (!x || TC.busy) return;
+      const i = Number(t.dataset.tcr), L = tcLoad(), x = L[i]; if (!x || TC.busy || tcCool().until > Date.now()) return;
       const f = document.getElementById("inv-code"), inp = document.getElementById("inv-code-in"), go = document.getElementById("inv-code-go"), msg = document.getElementById("inv-code-msg");
       if (!f || f.hidden || !inp || !go || !msg) { x.m = "SmallBall's Ticket code box isn't on this page right now."; x.st = "err"; tcSave(L); draw(); return; }
-      const wait = 2000 - (Date.now() - TC.last); TC.busy = true;
-      box.querySelectorAll("[data-tcr]").forEach((b) => { b.disabled = true; }); t.textContent = "Checking…";
+      const wait = TC.gap - (Date.now() - TC.last); TC.busy = true;
+      box.querySelectorAll("[data-tcr]").forEach((b) => { b.disabled = true; }); t.textContent = wait > 0 ? "Waiting " + Math.ceil(wait / 1000) + " s…" : "Checking…";
       try {
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
         while (go.disabled) await new Promise((r) => setTimeout(r, 300));
+        t.textContent = "Checking…";
         inp.value = x.c; inp.dispatchEvent(new Event("input", { bubbles: true }));
         msg.className = ""; msg.textContent = "";
         TC.last = Date.now(); go.click();   // SmallBall's own Redeem button
         const t0 = Date.now();
         while (Date.now() - t0 < 20000 && !/\b(ok|err)\b/.test(msg.className)) await new Promise((r) => setTimeout(r, 200));
         const L2 = tcLoad(), y = L2.find((z) => z.c === x.c) || x;
-        if (/\bok\b/.test(msg.className)) { y.st = "ok"; y.m = msg.textContent.trim() || "Redeemed."; }
-        else if (/\berr\b/.test(msg.className)) { y.st = "err"; y.m = msg.textContent.trim() || "Not accepted."; }
+        const said = msg.textContent.trim();
+        if (/\bok\b/.test(msg.className)) { y.st = "ok"; y.m = said || "Redeemed."; tcCool({ until: 0, n: 0 }); }
+        else if (/\berr\b/.test(msg.className) && tcLimited(said)) { const c = tcCool(); tcCool({ until: Date.now() + tcWaitMs(said, c.n), n: c.n + 1 }); y.st = ""; y.m = "Not tried yet: " + said; }
+        else if (/\berr\b/.test(msg.className)) { y.st = "err"; y.m = said || "Not accepted."; }
         else { y.st = "err"; y.m = "No answer from SmallBall yet. Look at the tray before trying again."; }
         y.at = Date.now(); tcSave(L2);
       } finally { TC.busy = false; draw(); }

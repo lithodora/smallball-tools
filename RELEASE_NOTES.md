@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.140.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.140.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.140.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.140.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.140.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.140.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 9, 2026 (Many codes waits its turn) · Club Kit 1.140.1
+
+- 🎟 **Many codes waits its turn.** SmallBall pushes back on lots of ticket redeems in a row. The list now waits 10 seconds between presses, and if SmallBall says to slow down, every Redeem pauses with a countdown (the code you pressed stays "not tried", so nothing is lost).
 
 ## December 9, 2026 (Old ticket codes) · Club Kit 1.140.0
 
