@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 9, 2026 (Spoiler Guard) · Club Kit 1.142.1
 
 - 🛡️ **Spoiler Guard** (⚙ → 📰 Games): 🔒 **Full** (scores and records wait for the report, no speed buttons, no inning buttons), 🌓 **Half** (scores wait, speed buttons on, no inning buttons; how the kit starts) or 🔓 **Off** (everything shows). The ‹ 1 2 3 … › inning buttons under the game player are tucked away unless you pick Off. (Club Kit 1.142.1)
 - 🎛 **SBSN Live Companion: Mod panel buttons lead with an icon and plain words** (website, for the SBSN channel and its mods). Each button now says what it does (⏩ Catch up to live, ⏭ Next game, 🧹 Drop ended games…) with the chat command in small print underneath.
