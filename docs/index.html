@@ -4,17 +4,30 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%BE%3C/text%3E%3C/svg%3E">
 <title>SmallBall.Club: home base for SmallBall Baseball</title><meta name="description" content="The free, fan-made Club Kit for SmallBall Baseball, and everything it opens: Hold the Hill, tournaments, clans, the community and SBSN.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/front.css"><style>
-.support-band{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;margin:2px 0 6px;padding:12px 18px;border-radius:14px;background:var(--navy2);border:1px solid var(--gold);color:var(--chalk);text-decoration:none;font:500 16px/1.4 var(--body)}
-.support-band:hover{background:#1b2f5a}
-.support-band .sb-ico{font-size:24px;line-height:1}
-.support-band .sb-txt{flex:1 1 320px;color:var(--dim)}.support-band .sb-txt b{color:var(--chalk)}
-.support-band .sb-go{font-weight:800;color:#1b1400;background:var(--gold);border-radius:999px;padding:9px 16px;white-space:nowrap}
+/* 🐭 The SmallMice power strip (Slip, Dec 8): the mouse wheel powering SBSN, in place of the old support band.
+   The art comes from assets/smallmice.js; the band follows the ON AIR lamp (sprinting while SBSN is live). */
+.mice-band{display:grid;grid-template-columns:230px minmax(0,1fr) auto;align-items:center;gap:10px 22px;margin:2px 0 6px;padding:8px 20px 8px 12px;border-radius:14px;color:var(--chalk);text-decoration:none;
+  background:radial-gradient(ellipse at 14% 50%,rgba(242,183,5,.14),transparent 45%),var(--navy2);border:1px solid var(--gold);font:500 16px/1.45 var(--body)}
+.mice-band:hover{background:radial-gradient(ellipse at 14% 50%,rgba(242,183,5,.2),transparent 45%),#1b2f5a}
+.mice-band .mb-art svg{max-height:118px;margin:auto}
+.mice-band .mb-k{display:flex;align-items:center;gap:8px;font:700 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}
+.mice-band .mb-k i{width:9px;height:9px;border-radius:50%;background:#3a1418;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35)}
+.mice-band.live .mb-k i{background:#ff3048;box-shadow:0 0 0 3px rgba(255,48,72,.25),0 0 12px #ff3048}
+.mice-band .mb-h{display:block;font:400 21px/1.15 var(--slab);color:var(--chalk);margin-bottom:4px}
+.mice-band .mb-p{display:block;color:var(--dim)}
+.mice-band .mb-go{font-weight:800;color:#1b1400;background:var(--gold);border-radius:999px;padding:10px 18px;white-space:nowrap}
+.mice-band.live .sm-wheel{animation-duration:.9s}.mice-band.live .sm-bob,.mice-band.live .sm-la,.mice-band.live .sm-lb{animation-duration:.16s}.mice-band.live .sm-zap{animation-duration:.3s}
+.mice-band:not(.live) .sm-wheel{animation-duration:3.6s}.mice-band:not(.live) .sm-la,.mice-band:not(.live) .sm-lb,.mice-band:not(.live) .sm-bob{animation-duration:.42s}
+@media(max-width:720px){.mice-band{grid-template-columns:112px minmax(0,1fr);gap:8px 12px;padding:10px 14px 14px 8px}.mice-band .mb-art svg{max-height:96px}.mice-band .mb-h{font-size:17px}.mice-band .mb-p{display:none}.mice-band .mb-go{grid-column:1/-1;justify-self:start;padding:8px 16px}}
 </style>
 <script src="assets/sbsn-live.js?v=2" defer></script></head>
 <body><div class="seam"></div>
 <div class="wrap"><header class="top"><a class="brand" href="./" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
 <nav class="menu" aria-label="Main"><a class="kit" href="club-kit/">Club Home</a><a href="hill/">User Leagues</a><a href="tournaments/">Tournaments</a><a href="clans/">Clan HQ</a><a href="live/"><span class="sbsn">SBSN</span></a><a href="forums/">Forums</a><a href="guides/">Guides</a><a href="support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
-<div class="wrap"><a class="support-band" href="support/"><span class="sb-ico" aria-hidden="true">💛</span><span class="sb-txt"><b>Help keep SmallBall.Club running.</b> Some of this costs time and money. A PayPal donation or a ticket for the Prize Vault is greatly appreciated, or just join a tournament.</span><span class="sb-go">Ways to help →</span></a></div>
+<div class="wrap"><a class="mice-band" id="mice-band" href="support/"><span class="mb-art" data-smallmice="mini" aria-hidden="true"></span><span class="mb-tx"><span class="mb-k"><i></i><span id="mb-state">Now powering SBSN</span></span><span class="mb-h">The SmallMice keep SBSN on the air.</span><span class="mb-p">Their wheel powers the stream, the bot and this site. They run on cheese made of donations, Dingers and Hawt dogs.</span></span><span class="mb-go">🧀 Feed the SmallMice</span></a>
+<script>/* the band follows the board's ON AIR lamp: sprinting while SBSN is live */
+(function(){var b=document.getElementById('mice-band'),t=document.getElementById('mb-state');function sync(){var l=document.getElementById('bd-lamp'),on=!!(l&&l.classList.contains('on'));b.classList.toggle('live',on);t.textContent=on?'SBSN is live · the mice are sprinting':'Now powering SBSN';}
+document.addEventListener('DOMContentLoaded',function(){sync();var l=document.getElementById('bd-lamp');if(l&&window.MutationObserver)new MutationObserver(sync).observe(l,{attributes:true,attributeFilter:['class']});});})();</script></div>
 
 <main>
 <section class="hero"><div class="wrap hero-g">
@@ -115,5 +128,5 @@
 
 <footer><div class="wrap"><div class="cols"><a href="club-kit/">Club Kit</a><a href="hill/">Live Hold the Hill Leaderboard</a><a href="tournaments/">SBTC: SBTC: Tournament Central</a><a href="clans/">Clan HQ</a><a href="live/">SBSN</a><a href="forums/">Forums</a><a href="guides/">Guides</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="lore/">Lore</a><a href="vault/">Prize Vault</a><a href="support/">Support</a><a href="privacy/">Privacy</a><a href="https://github.com/slipnsliders/smallball-tools">GitHub</a><a href="https://play.smallball.com/">play.smallball.com</a></div>
 SmallBall.Club is fan-made by Slip (slipnsliders) with Lithodora and the SmallBall community. Not affiliated with or endorsed by SmallBall. The Club Kit never plays, buys or saves anything for you.</div></footer>
-<script src="assets/front.js?v=20261206f"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=1" defer></script><script src="assets/cfb-promo.js?v=1" defer></script><script src="assets/smallmice.js?v=1" defer></script>
+<script src="assets/front.js?v=20261206f"></script><script src="assets/tz.js?v=1"></script><script src="assets/league-promo.js?v=1" defer></script><script src="assets/cfb-promo.js?v=1" defer></script><script src="assets/smallmice.js?v=2" defer></script>
 </body></html>
