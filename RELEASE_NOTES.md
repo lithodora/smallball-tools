@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.146.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.146.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.146.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.147.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.147.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.147.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (🎥 One-tap clip videos) · Club Kit 1.147.0
+
+- 🎥 **Make a video in one tap:** in the 📼 Clip trimmer, pick your stretch and press **🎥 Make a video**. The kit replays it in the little box, records just the field with a SmallBall Tonight caption, and sends it in. No screen recorder and no file to find. Keep the tab in front while it records; it takes about as long as the clip. The SBSN crew checks every video before it airs.
 
 ## December 10, 2026 (✂ Clip trimmer and 🎥 send your own clips) · Club Kit 1.146.0
 
