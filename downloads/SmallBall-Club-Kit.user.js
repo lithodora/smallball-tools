@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.142.3
+// @version      1.143.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.142.3";   // filled in by the build
+  const KIT_VERSION = "1.143.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -163,6 +163,7 @@ const SBX_MOBILE = true;
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["spdhide", "🙈 Hide the speed buttons in the game player (1× 2× 4× and any faster ones), so nothing tempts you to skip ahead (off to start)"],
     ["rvinn", "⏮ Inning buttons under the game player (SmallBall's ‹ 1 2 3 … › jump back and forth; off to start)"],
+    ["clip", "📼 Clip button under the game player: mark a great play (the last 20 s, 30 s, 1 min or 90 s) and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too (computer)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
     ["smooth", "✨ Smooth players: at L and XL size, the game's players are drawn with rounded edges instead of blocky steps (computer; takes effect on the next game you open)"],
@@ -190,7 +191,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["rvinn", "spdhide", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["rvinn", "spdhide", "clip", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2650,7 +2651,7 @@ const SBX_MOBILE = true;
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "allclubs", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "wspeed", "spdhide", "rvinn", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "clip", "wspeed", "spdhide", "rvinn", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
@@ -2841,6 +2842,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.143.0", d: "Dec 10", items: ["📼 <b>Clip a great play for SBSN.</b> A <b>📼 Clip</b> button sits under the field of every game. Pick how much of what just happened to keep (the last 20 s, 30 s, 1 min or 90 s) and the kit marks that spot in the game. The top clips air on <b>SmallBall Tonight</b> on SBSN as the <b>Viewers' pick</b>, with a thank-you to your club. Clips of the same play count as votes. Only the spot in the game is sent, no video. Switch: ⚙ → 📰 Games → 📼 Clip."] },
     { v: "1.142.3", d: "Dec 9", items: ["📋 <b>Master Team List: DT column.</b> Each club now shows a purple <b>DT</b> chip if it has SmallBall's Deluxe Trainer, or No DT if it doesn't, with 🏋️ DT and No DT filters. The kit checks each club's inventory once a day (read-only)."] },
     { v: "1.142.2", d: "Dec 9", mob: [], items: ["⏩ <b>Jump to live:</b> watching a live game from the start (or rewound)? A <b>⏩ Live</b> button after the speed buttons (and in the wings) takes you to where the live game is now. Exhibitions open at the live point again, and can still be sped up."] },
     { v: "1.142.1", d: "Dec 9", items: ["🛡️ <b>Spoiler Guard</b> in ⚙ → 📰 Games: <b>🔒 Full</b> (scores and records wait for the report, no speed buttons, no inning buttons), <b>🌓 Half</b> (scores wait, speed buttons on, no inning buttons; how the kit starts) or <b>🔓 Off</b> (everything shows). The ‹ 1 2 3 … › inning buttons under the game player are tucked away unless you pick Off."] },
@@ -5991,6 +5993,81 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const h = muteBtn(""); if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; }
   }
   if (MUTE_OK) { setInterval(mountMute, 1000); window.addEventListener("storage", (e) => { if (e.key === "sbx-audio") { mountMute(); if (CAST) CAST.sig = ""; } }); }
+  // 📼 Clip (Dec 10, Slip: "Anyway to submit moments from games outside one's broadcast?"). A 📼 Clip button under the
+  // field of any game: pick how much (the last 20 s, 30 s, 1 min or 90 s) and the kit sends the bot the game and the
+  // spot in it (game clock). Nobody types a time. On Air (SBSN) reads the pile, clips of the same play count as votes,
+  // and SmallBall Tonight airs the top one as the "Viewers' pick", the same pile as a Twitch !clip. Only a mark: no
+  // video is saved and nothing on SmallBall changes. The clock: from the spot the page opened at (&at=, or the start)
+  // at the speed it plays (SmallBall's clock runs 1.6 game ms per real ms × the speed); a live game asks SmallBall for
+  // the live point and takes off how far this page has fallen behind.
+  const CLIP_API = "https://smallball-bot.bamafan425.workers.dev/clips", CLIP_LENS = [[20, "20 s"], [30, "30 s"], [60, "1 min"], [90, "90 s"]];
+  const CL = { clk: Number((location.search.match(/[?&]at=(\d+)/) || [])[1]) || 0, t: 0, lag: 0, open: false, busy: false, done: 0, g: null };
+  const clipGid = () => Number((location.search.match(/[?&]watch=(\d+)/) || [])[1]) || 0;
+  const clipLive = () => !!(document.body && document.body.dataset.live === "1");
+  const clipOk = () => { if (!on("clip") || location.pathname !== "/training" || !clipGid()) return false; try { if (sessionStorage.getItem("sbx-onair-tab") === "1") return false; } catch (_) {} return true; };   // On Air has its own !clip
+  if (clipGid()) setInterval(() => {
+    const t = Date.now(), g = CL.t ? Math.min(t - CL.t, 1000) : 0; CL.t = t;
+    if (clipLive()) { if (document.visibilityState === "hidden") CL.lag += g * 1.6; else if (g > 500) CL.lag += g * 1.6 - 400; return; }   // a stalled page falls behind live
+    if (document.visibilityState === "hidden" || !document.querySelector(".stage-wrap canvas")) return;   // a hidden page draws nothing, so its game stands still
+    const p = document.querySelector('.stage-wrap [data-speed][aria-pressed="true"]') || document.querySelector('[data-speed][aria-pressed="true"]');
+    CL.clk += Math.min(g, 500) * 1.6 * (Number(p && p.dataset.speed) || 1);
+  }, 250);
+  async function clipGame() {
+    if (CL.g) return CL.g;
+    const r = await fetch(`/games/${clipGid()}`, { credentials: "include", cache: "no-store" }); const g = await r.json();
+    if (!g.live_until || !(Date.parse(g.live_until) > (Date.parse(g.now || "") || Date.now()))) CL.g = g;   // keep a finished game; ask again while one is live
+    return g;
+  }
+  async function clipClock(g) {
+    const pre = Number.isFinite(Number(g.pregame_ms)) ? Number(g.pregame_ms) : 60000, fin = Date.parse(g.finished_at || ""), lu = Date.parse(g.live_until || "");
+    const len = fin && lu ? (lu - fin - pre) * 1.6 : 0;
+    if (clipLive() && fin) return Math.max(0, Math.round(((Date.parse(g.now || "") || Date.now()) - fin - pre) * 1.6 - CL.lag));
+    return Math.max(0, Math.round(len > 60000 ? Math.min(CL.clk, len) : CL.clk));
+  }
+  async function clipWho(g) {   // a club of yours in this game, else your first club: the show thanks it by name
+    const own = ownCached(), id = own.find((x) => x === g.away_team_id || x === g.home_team_id) || own[0] || 0;
+    if (!id) return { club: 0, by: "" };
+    if (id === g.away_team_id && g.away_name) return { club: id, by: g.away_name };
+    if (id === g.home_team_id && g.home_name) return { club: id, by: g.home_name };
+    let nm = ""; try { nm = String(((await getJSON(`/teams/${id}/profile`)) || {}).name || ""); } catch (_) {}
+    return { club: id, by: (nm || clubName(id) || "").replace(/^Club \d+$/, "").trim() };
+  }
+  async function clipSend(sec) {
+    if (CL.busy) return; CL.busy = true; CL.open = false; mountClip();
+    try {
+      const g = await clipGame(), end = await clipClock(g), who = await clipWho(g);
+      const inn = ((document.querySelector("#inning") || {}).textContent || "").replace(/\s+/g, " ").trim().slice(0, 30);
+      const r = await fetch(CLIP_API, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ game: clipGid(), end, len: sec, club: who.club, by: who.by, vs: g.away_name && g.home_name ? `${g.away_name} at ${g.home_name}` : "", inn }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
+      CL.done = Date.now();
+      const n = (d.clip && d.clip.n) || 1;
+      toast({ ico: "📼", title: d.same ? "Already clipped" : "Clipped!", text: (d.same ? "Your club already has a vote on that play. " : n > 1 ? `${n} votes for that play. ` : `The last ${sec >= 60 ? (sec / 60) + " min" : sec + " seconds"} of this game are marked. `) + "The top clips air on SmallBall Tonight (SBSN on Twitch) as the Viewers' pick.", url: "https://www.twitch.tv/SmallBallSportsNetwork", ms: 7000 });
+    } catch (e) {
+      toast({ ico: "📼", title: "Couldn't clip that", text: String((e && e.message) || e).slice(0, 120) + " · try again in a moment.", hot: true, ms: 7000 });
+    }
+    CL.busy = false; mountClip();
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-sbxclip]"); if (!b || !clipOk()) return; e.preventDefault(); e.stopPropagation();
+    const v = b.dataset.sbxclip; if (v === "menu") { CL.open = !CL.open; mountClip(); } else clipSend(Number(v) || 20);
+  }, true);
+  function mountClip() {
+    let g = document.getElementById("sbx-clip-grp");
+    const grps = clipOk() ? [...document.querySelectorAll(".stage-wrap .sc-grp")].filter((x) => x.id !== "sbx-clip-grp") : [];
+    const after = document.getElementById("sbx-mute-grp") || (document.querySelector('.stage-wrap .sc-grp [data-size]') || {}).closest?.(".sc-grp") || grps[grps.length - 1];
+    if (!after) { g?.remove(); return; }
+    if (!document.getElementById("sbx-clip-css")) { const st = document.createElement("style"); st.id = "sbx-clip-css"; st.textContent = "#sbx-clip-grp{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}#sbx-clip-grp button.on{outline:2px solid #facc15}#sbx-clip-grp .cl-l{opacity:.8;font-size:.85em;margin:0 2px}"; document.head.appendChild(st); }
+    if (!g) { g = document.createElement("div"); g.id = "sbx-clip-grp"; g.className = "sc-grp"; }
+    if (g.previousElementSibling !== after) after.after(g);
+    const ok = Date.now() - CL.done < 5000;
+    const h = `<button type="button" data-sbxclip="menu" class="${CL.open ? "on" : ""}" aria-expanded="${CL.open}" title="📼 Mark a great play for SmallBall Tonight on SBSN: pick how much of what just happened to keep. The top clips air as the Viewers' pick. Nothing is recorded, only the spot in the game.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>` +
+      (CL.open ? `<span class="cl-l">last</span>` + CLIP_LENS.map(([v, l]) => `<button type="button" data-sbxclip="${v}" title="Clip the last ${l} of this game">${l}</button>`).join("") : "");
+    if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; }
+    if (ok) setTimeout(mountClip, 5100);
+  }
+  if (clipGid()) setInterval(mountClip, 1000);
   function wingSize() {
     const sz = [...document.querySelectorAll(".stage-wrap [data-size]")].filter((x) => x.offsetWidth);
     const sp = [...document.querySelectorAll(".stage-wrap [data-speed]")].filter((x) => x.offsetWidth);
