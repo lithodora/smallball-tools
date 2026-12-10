@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.144.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.144.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.144.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.144.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.144.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.144.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (📋 SBPR and Honor in the Master Team List) · Club Kit 1.144.2
 
 - 📋 **Master Team List: SBPR and Honor columns** for every club you own, sortable.
 
