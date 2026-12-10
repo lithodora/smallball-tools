@@ -883,6 +883,33 @@ const clanKV = (env) => env.CLANS || env.LOGOS;
 // (key "sbsnlive"). A switch-on lasts 8 hours at most, so a forgotten one runs out by itself.
 //   GET  /live                          { live: true|false|null, id, title, at }   (null = nobody has pressed anything lately)
 //   POST /live  { key: SHARED_SECRET, do: 'on'|'off', title }
+// 📡 Twitch check (Dec 10, Slip: "Mobile twitch alert seems to come up when twitch is actually off and not
+// broadcasting"). The switch only says On Air is on the air somewhere (or was, up to 8 h ago), not that Twitch is
+// broadcasting. So GET /live also asks Twitch itself whether the SBSN channel is live (no key needed: Twitch's public
+// web lookup, with the channel's live preview picture as a backup), at most once a minute per bot copy. If Twitch says
+// the channel is off, GET answers live: false whatever the switch says, so no Club Kit (computer, phone, iPad) and no
+// SmallBall.Club page pops up "SBSN is live" over a dark channel. If Twitch can't be reached, the switch decides as before.
+// `tw` in the answer: true = Twitch says live, false = off, null = couldn't tell.
+const SBSN_TW_LOGIN = 'smallballsportsnetwork';
+let TWL = { at: 0, v: null };
+async function twitchLive() {
+  if (Date.now() - TWL.at < 60000) return TWL.v;
+  let v = null;
+  try {
+    const r = await fetch('https://gql.twitch.tv/gql', { method: 'POST', headers: { 'Client-Id': 'kimne78kx3ncx6brgo4mv6wki5h1ko', 'content-type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify({ query: 'query{user(login:"' + SBSN_TW_LOGIN + '"){id stream{id type}}}' }), signal: AbortSignal.timeout(4000) });
+    const j = r.ok ? await r.json() : null, u = j && j.data && j.data.user;
+    if (u && 'stream' in u) v = !!(u.stream && u.stream.id && (!u.stream.type || u.stream.type === 'live'));
+  } catch (e) { v = null; }
+  if (v === null) {   // backup: the live preview picture is there only while live; off air it redirects to a 404 picture
+    try {
+      const r = await fetch('https://static-cdn.jtvnw.net/previews-ttv/live_user_' + SBSN_TW_LOGIN + '-80x45.jpg?t=' + Math.floor(Date.now() / 60000), { redirect: 'manual', signal: AbortSignal.timeout(4000) });
+      if (r.status === 200) v = true; else if (r.status >= 300 && r.status < 400) v = /404_preview/.test(r.headers.get('location') || '') ? false : null;
+    } catch (e) { v = null; }
+  }
+  TWL = { at: Date.now(), v };
+  return v;
+}
 async function liveRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -891,7 +918,12 @@ async function liveRoute(req, env) {
   const read = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('sbsnlive', fresh ? undefined : { cacheTtl: 60 })) || 'null'); } catch (e) { v = null; }
     if (!v || !(v.until > Date.now())) return { live: null };
     return { live: !!v.live, id: String(v.id || ''), title: String(v.title || ''), at: v.at || 0 }; };
-  if (req.method === 'GET') return out(await read(false), 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method === 'GET') {
+    const v = await read(false), tw = await twitchLive();
+    if (tw === false) { v.live = false; v.title = ''; }   // Twitch is dark: never "live", whatever the switch or show file says
+    v.tw = tw;
+    return out(v, 200, { 'cache-control': 'public, max-age=60' });
+  }
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = await req.json().catch(() => ({}));
   if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'live', 20); return out({ error: 'Wrong admin key.' }, 403); }

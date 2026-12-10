@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📺 **No more false "SBSN is live" alerts:** the bot now asks Twitch itself whether the SBSN channel is broadcasting before any Club Kit (computer, phone, iPad) or SmallBall.Club page shows the LIVE pop-up or chip. If the channel is dark, the alert stays off even when On Air is still on the air somewhere. Needs the bot code pasted into Cloudflare.
+
 ## December 10, 2026 (🌙 Tonight promo, tidier) · Club Kit 1.148.1
 
 - 🌙 **SmallBall Tonight promo, tidier:** just the video first, with a big 🔊 Tap for sound button and Skip ›. When it ends (or you skip), the card shows how to send in your clips and the show plan with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone. Club Kit 1.148.1.
