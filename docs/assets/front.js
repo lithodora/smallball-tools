@@ -88,10 +88,10 @@
       document.getElementById('bd-season').textContent = one(s.season) + ' · ' + d + (d === 1 ? ' day left' : ' days left');
     }).catch(function () {});
 
-    get('club-kit/').then(function (r) { return r.text(); }).then(function (h) {
-      var best = '', v = document.getElementById('kit-ver'), re = /Download v(\d+)\.(\d+)\.(\d+)/g, m;
-      while ((m = re.exec(h))) { var x = [m[1], m[2], m[3]].map(Number), b = best ? best.split('.').map(Number) : [0, 0, 0]; if (x[0] > b[0] || (x[0] === b[0] && (x[1] > b[1] || (x[1] === b[1] && x[2] > b[2])))) best = x.join('.'); }
-      if (best && v) v.textContent = 'Version ' + best + ', free';
+    /* The Club Kit version: the same version.json the kits update from, so it never goes stale */
+    fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/version.json', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+      var v = document.getElementById('kit-ver');
+      if (v && j && /^\d+\.\d+\.\d+$/.test(j.version)) v.textContent = 'Version ' + j.version + ', free';
     }).catch(function () {});
   }
 

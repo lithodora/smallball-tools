@@ -44,6 +44,9 @@ if [[ "${1:-}" != "--check" ]]; then
   sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$CK"'\2/' club-kit/extension/kit.js
   sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$PH"'\2/' club-kit/phone/SmallBall-Club-Kit.user.js
   sed -i -E 's/(const KIT_VERSION = ")[^"]*(")/\1'"$IP"'\2/' club-kit/ipad/SmallBall-Club-Kit-iPad.user.js
+  # The website's version labels (<span data-kit-ver>) on the Club Kit page. The page also reads
+  # downloads/version.json when it opens, so this only keeps the built-in text right for no-script visitors.
+  sed -i -E 's/(<span data-kit-ver>)[^<]*/\1'"$CK"'/g' docs/club-kit/index.html
 fi
 
 # 🧢 Club Kit (kokoro/build is the developer's bundling setup, not needed to run the kit)
