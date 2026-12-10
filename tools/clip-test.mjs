@@ -78,6 +78,10 @@ L = JSON.parse(store.get("clips")); ok(L[0].len === 90 && L[0].v.length === 3, "
 }
 const g = await (await bot.fetch(new Request("https://x/clips"), env, {})).json();
 ok(g.clips.some((c) => c.n === 3) && !g.clips.some((c) => "v" in c), "GET /clips: votes as n, voters not shown");
+ok(g.clips.some((c) => c.tag && c.sc), "a pop-up clip carries what it saw and the score: " + JSON.stringify(g.clips.map((c) => [c.tag, c.sc])));
+{ const post = (o, ip) => bot.fetch(new Request("https://x/clips", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify(o) }), env, {}).then((r) => r.json());
+  await post({ game: 555, end: 300000, len: 20, club: 1 }, "9.9.9.1"); const r2 = await post({ game: 555, end: 305000, len: 20, club: 2, tag: "Walk-off! 🎉", sc: "4-5" }, "9.9.9.2");
+  ok(r2.clip && r2.clip.n === 2 && r2.clip.tag === "Walk-off! 🎉", "a tagged vote on an untagged clip counts and adds the tag: " + JSON.stringify(r2.clip)); }
 const bad = await bot.fetch(new Request("https://x/clips", { method: "POST", body: JSON.stringify({ game: "x" }) }), env, {});
 ok(bad.status === 400, "bad input refused");
 ok(!errs.length, "no page errors " + errs.join(" | "));
