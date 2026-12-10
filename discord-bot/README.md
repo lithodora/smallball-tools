@@ -50,3 +50,8 @@ Players are identified by their Discord user ID:
     - Leaders sign in at `clans/edit/` with their key, edit the page and roster, upload an emblem and make up to 5 organizer keys. Keys are stored only as SHA-256 hashes.
 
 11. **🔴 SBSN live alert** (Club Kit 1.122.0+). Nothing new to set up: it stores one small entry (`sbsnlive`) in the same KV as Clan HQ. Slip presses **📣 Tell the Club Kits** on the private kit's Producer Desk (it asks once for the shared secret, the same admin key as the Clan HQ admin page); the desk sends `POST /live` with `{ key, do: 'on' | 'off' }`. Every Club Kit reads `GET /live` every two minutes and shows its red 🔴 SBSN LIVE link and one pop-up per show, linking only to the SBSN Twitch channel. A switch-on runs out by itself after 8 hours. Until this code is pasted into Cloudflare, the button says the bot doesn't know it yet and the kits just keep using `docs/live/live.json`.
+
+12. **🎥 Players' clip videos for SmallBall Tonight** (Club Kit 1.146.0+). Needs a Cloudflare **R2** bucket (free up to 10 GB):
+    1. Cloudflare dashboard → **R2 Object Storage** → turn it on if asked (it may ask for a card; the free tier is free) → **Create bucket** → name `smallball-clips` → Create.
+    2. Workers & Pages → the bot Worker → **Settings → Bindings → Add → R2 bucket** → Variable name `CLIPVIDS`, bucket `smallball-clips` → Save (it redeploys).
+    3. Players send videos on `smallball.club/tonight/submit/` (MP4/WebM/MOV, 50 MB, 5 a day per club). Slip approves them on `smallball.club/tonight/admin/` with the shared secret. Approved ones show on the private kit's Producer Desk 🌙 Tonight page and air in the replay box. Files are deleted after 7 days. Without the binding the pages say uploads aren't switched on yet; nothing else breaks.

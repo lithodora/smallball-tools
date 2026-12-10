@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmallBall Tonight clips admin · SmallBall.Club</title>
+<meta name="description" content="Approve players' video clips for SmallBall Tonight."><meta name="robots" content="noindex">
+<meta property="og:title" content="SmallBall Tonight clips admin · SmallBall.Club"><meta property="og:description" content="Approve players' video clips for SmallBall Tonight.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206f">
+<script src="../../assets/sbsn-live.js?v=2" defer></script></head>
+<body><div class="seam"></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
+<style>
+.vrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.vrow video{width:min(420px,100%);border-radius:10px;background:#000}
+.drop{display:block;border:2px dashed var(--gold,#facc15);border-radius:12px;padding:18px;text-align:center;font-weight:700;cursor:pointer}
+.drop input{display:block;margin:10px auto 0}.bar{height:10px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--gold,#facc15);transition:width .2s}
+.tips li{margin:4px 0}.vcard{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:12px;margin:12px 0}.vcard .meta{font-size:.92em;opacity:.85;margin:6px 0}.vcard q{display:block;font-style:italic;margin:6px 0}
+.state.wait{background:#1e3a8a;color:#bfdbfe}.state.ok{background:#14532d;color:#bbf7d0}
+</style>
+<main class="wrap">
+<section class="hq"><h1>Tonight <span>clips</span></h1>
+<p>Players' own videos for SmallBall Tonight. Watch each one, then ✓ Approve it so On Air can play it. Nothing airs until you do. For Slip.</p></section>
+<form class="form" id="login" novalidate>
+<label>Admin key <small>The bot's shared secret (the same one as the Featured and Clan HQ admin pages). Kept only until you close this tab.</small><input type="password" id="akey" autocomplete="off"></label>
+<div id="lout"></div><div><button class="btn go" type="submit">Sign in</button></div></form>
+<div id="app" hidden>
+<div class="filters"><button type="button" class="btn sm line" id="reload">↻ Refresh</button><span class="note" id="counts"></span></div>
+<div id="out"></div><div id="lists"></div>
+<p class="note">Clips are deleted by themselves after 7 days. Approved clips show on the Producer Desk's 🌙 Tonight page and air like any other clip.</p>
+</div>
+</main>
+<footer><div class="wrap"><div class="cols"><a href="../../live/">SBSN</a><a href="../../tonight/submit/">Send a clip</a><a href="../../club-kit/">Club Kit</a><a href="../../tournaments/">SBTC tournaments</a><a href="../../hill/">Hold the Hill</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="../../privacy/">Privacy</a></div>
+Clips are sent in by players; Slip checks each one before it airs. Fan-made and unofficial; not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../featured/featured.js?v=20261206f"></script>
+<script>
+const CAPI = BOT + '/clips/';
+let AK = '', ALL = [];
+async function admin(o) { const r = await fetch(CAPI + 'admin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ key: AK }, o)) }); const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.error || 'HTTP ' + r.status); return d; }
+const KINDS = { clutch: '🎉 Clutch', funny: '😂 Funny', defense: '🧤 Defense', milestone: '📈 Milestone', wild: '🤯 Wild' };
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' d ago'; };
+function render() {
+  const lists = $('#lists'); lists.replaceChildren();
+  $('#counts').textContent = ALL.filter((x) => x.st === 'wait').length + ' waiting · ' + ALL.filter((x) => x.st === 'ok').length + ' approved';
+  if (!ALL.length) return lists.append(el('p', { class: 'empty', text: 'No clips sent in yet.' }));
+  [['wait', 'Waiting for you'], ['ok', 'Approved']].forEach(([st, title]) => {
+    const L = ALL.filter((x) => x.st === st); if (!L.length) return;
+    lists.append(el('h2', { text: title + ' (' + L.length + ')' }));
+    L.forEach((x) => {
+      const out = el('div'), btn = (t, o, cls) => { const b = el('button', { type: 'button', class: 'btn sm ' + (cls || 'line'), text: t }); b.addEventListener('click', async () => { if (o.do === 'del' && !confirm('Delete this clip for good?')) return; b.disabled = true; try { await admin(Object.assign({ k: x.k }, o)); await load(); } catch (err) { msg(out, err.message); b.disabled = false; } }); return b; };
+      lists.append(el('div', { class: 'vcard' }, [
+        el('div', { class: 'vrow' }, [el('video', { src: x.file, controls: true, muted: true, preload: 'metadata', playsinline: true }), el('div', {}, [
+          el('span', { class: 'state ' + x.st, text: x.st === 'ok' ? '✓ Approved' : 'Waiting' }),
+          el('div', { class: 'meta', text: [x.by || 'someone', x.secs ? x.secs + ' s' : '', x.mb + ' MB', ago(x.t), x.kind ? KINDS[x.kind] : ''].filter(Boolean).join(' · ') }),
+          x.note ? el('q', { text: x.note }) : '',
+          el('div', { class: 'meta' }, [el('a', { href: 'https://play.smallball.com/training?watch=' + x.id, target: '_blank', rel: 'noopener', text: '👁 Game #' + x.id })]),
+          el('div', { class: 'cta' }, [x.st === 'ok' ? btn('↩ Unapprove', { do: 'hide' }) : btn('✓ Approve', { do: 'ok' }, 'gold'), btn('🗑 Delete', { do: 'del' })]), out])])]));
+    });
+  });
+}
+async function load() { const r = await admin({ do: 'list' }); ALL = r.videos || []; render(); }
+$('#login').addEventListener('submit', async (e) => {
+  e.preventDefault(); AK = $('#akey').value.trim();
+  try { await load(); $('#login').hidden = true; $('#app').hidden = false; try { sessionStorage.setItem('sbfeat-admin', AK); } catch (x) { } } catch (err) { msg($('#lout'), err.message); }
+});
+$('#reload').addEventListener('click', () => load().catch((err) => msg($('#out'), err.message)));
+try { const k = sessionStorage.getItem('sbfeat-admin') || sessionStorage.getItem('sbclan-admin'); if (k) { $('#akey').value = k; $('#login').requestSubmit(); } } catch (x) { }
+</script>
+</body></html>
