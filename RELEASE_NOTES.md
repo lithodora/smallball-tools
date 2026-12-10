@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📋 **Master Team List fits again:** SBPR and Honor share one column and long headings wrap, so the table no longer scrolls sideways.
+
 ## December 10, 2026 (📋 SBPR and Honor in the Master Team List) · Club Kit 1.144.2
 
 - 📋 **Master Team List: SBPR and Honor columns** for every club you own, sortable.
