@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.148.0";   // filled in by the build
+  const KIT_VERSION = "1.148.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2811,6 +2811,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.148.1", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo, tidier.</b> It's now just the video first, with a big 🔊 Tap for sound button and Skip ›. When the video ends (or you skip), the card shows how to send in your clips and the show plan, with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone."] },
     { v: "1.148.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo.</b> One time, a small video player shows the new SmallBall Tonight open: Rex, Doc and Hoss dancing to the show's theme song. It explains every way to send in your clips (📼 Clip, Clip that?, 🎥 Make a video) and the plan: quick editions through the day and the full show every night at midnight ET counting down to the Viewers' pick. Tap ▶ for sound."], mob: ["🌙 <b>SmallBall Tonight promo.</b> One time, a phone-sized video shows the new SmallBall Tonight open with the whole crew dancing to the theme song, plus how to send in your clips (📼 Clip under any game) and the nightly show plan. Tap for sound."] },
     { v: "1.147.0", d: "Dec 10", items: ["🎥 <b>Make a video in one tap.</b> In the 📼 Clip trimmer, pick your stretch and press 🎥 Make a video: the kit replays it in the small box, records just the field, and sends it to SmallBall Tonight. No screen recorder, no file to find. Keep the tab in front while it records (about as long as the clip).", "Every video is checked by the SBSN crew before it airs."] },
     { v: "1.146.0", d: "Dec 10", items: ["✂ <b>Pick exactly what to clip.</b> 📼 Clip under any game now opens a trimmer: the plays you watched are marked on a timeline, drag the two gold handles to set where it starts and ends (10 s to 2 min), or tap a quick pick (last 30 s, just the homer…). ▶ Preview plays just that stretch.", "📝 <b>Say what happened.</b> Add a note and a chip (Clutch, Funny, Defense, Milestone, Wild) with your clip. Slip reads them before the show.", "🎥 <b>Recorded it yourself?</b> Send your screen recording on smallball.club/tonight/submit/ (link in the trimmer). Slip checks every one before it airs."] },
@@ -3325,6 +3326,7 @@
     if (!force) {
       if (!seen) { try { localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} return; }   // first install: no pop-up
       if (verNum(seen) >= verNum(KIT_VERSION)) return;
+      if (tnpPending()) { try { localStorage.setItem(SEEN_KEY, KIT_VERSION); } catch (_) {} return; }   // 🌙 the Tonight promo shows instead of the update notes (⚙ → ✨ What's new still has them)
     }
     const forEd = (c) => (MOBILE && c.phone ? Object.assign({}, c, { items: c.phone }) : TABLET && c.ipad ? Object.assign({}, c, { items: c.ipad }) : (MOBILE || TABLET) && c.mob ? Object.assign({}, c, { items: c.mob }) : c);   // mob: what phone/iPad players see ([] = computer only, hidden); ipad: iPad-only wording (wins over mob on the iPad)
     const list = CHANGELOG.filter((c) => verNum(c.v) <= verNum(KIT_VERSION) && (force || verNum(c.v) > verNum(seen))).map(forEd).filter((c) => c.items.length).slice(0, force ? 5 : 6);
@@ -10473,7 +10475,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // open (the theme song, the crew dancing): the phone edition plays the tall phone cut, the computer and iPad the wide one.
   // Videos live on the website (docs/tonight/promo/). Starts muted (browsers only autoplay without sound); ▶/🔊 in the
   // player for sound. Never on /training or over the SBSN live / CFB / tour pop-ups. Seen = localStorage sbx-tnpromo.
-  const TNP_BASE = "https://slipnsliders.github.io/smallball-tools/tonight/promo/", TNP_KEY = "sbx-tnpromo", TNP_ID = "open-2026-12", TNP = { closed: false, at: Date.now(), t: 0 };
+  const TNP_BASE = "https://slipnsliders.github.io/smallball-tools/tonight/promo/", TNP_KEY = "sbx-tnpromo", TNP_ID = tnpId(), TNP = { closed: false, at: Date.now(), t: 0 };
+  function tnpId() { return "open-2026-12b"; }   // change to show a new promo once more (a function so What's new can ask before this line runs)
+  function tnpPending() { try { return location.pathname.indexOf("/training") !== 0 && on("tnpromo") && localStorage.getItem("sbx-tnpromo") !== tnpId(); } catch (_) { return false; } }
   const tnpDay = () => TNP_ID;
   function mountTnPromo() {
     let el = document.getElementById("sbx-tnpromo"), seen = "";
@@ -10483,27 +10487,40 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (TNP.closed || seen === tnpDay() || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-modal") || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-cfb-pop") || document.getElementById("sbx-tour") || !document.body) return;
     try { localStorage.setItem(TNP_KEY, tnpDay()); } catch (_) {}   // once, even if you move on without closing it
     const tall = MOBILE, vid = TNP_BASE + (tall ? "tonight-open-phone" : "tonight-open-wide"), sub = "https://smallball.club/tonight/submit/";
+    // screen 1 = just the video (🔊 Tap for sound, Skip ›); screen 2 (when it ends or on Skip) = how to clip, the plan, the buttons
+    const vh = "min(46vh,400px)", narrow = tall ? "max(200px,calc(" + vh + " * 9 / 16 + 20px))" : "min(420px,calc(100vw - 24px))", wide = tall ? "min(330px,calc(100vw - 24px))" : narrow;
     el = document.createElement("div"); el.id = "sbx-tnpromo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "SmallBall Tonight on SBSN");
-    el.style.cssText = "position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483400;box-sizing:border-box;width:" + (tall ? "min(300px,calc(100vw - 24px))" : "min(440px,calc(100vw - 24px))") + ";max-height:calc(100vh - 32px);overflow-y:auto;padding:12px 14px 14px;border-radius:16px;background:linear-gradient(160deg,#1B2A4A,#0E1B33 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 18px 50px rgba(0,0,0,.6);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
-    el.innerHTML = '<button type="button" data-x title="Close" style="position:absolute;right:6px;top:4px;background:none;border:0;color:#F3E6C8;font:700 18px/1 system-ui;cursor:pointer;padding:4px 8px;opacity:.8">✕</button>' +
-      '<div style="color:#E3A83B;font-weight:800;font-size:12px;letter-spacing:.12em;padding-right:26px">🌙 SBSN · LIVE EVERY NIGHT</div>' +
-      '<div style="font-weight:900;font-size:19px;margin:2px 0 8px;line-height:1.15;color:#fff">SmallBall Tonight</div>' +
-      '<video data-v muted autoplay playsinline controls preload="metadata" poster="' + vid + '.jpg" style="display:block;width:100%;' + (tall ? "max-height:46vh;" : "") + 'aspect-ratio:' + (tall ? "9/16" : "16/9") + ';object-fit:contain;background:#000;border-radius:10px"><source src="' + vid + '.mp4" type="video/mp4"></video>' +
-      '<div style="margin-top:8px;font-size:13.5px"><b style="color:#fff">📼 Send in your clips!</b> Your great plays can air on the show.</div>' +
-      '<details open style="margin-top:6px;font-size:13px"><summary style="cursor:pointer;color:#E3A83B;font-weight:800">How to clip and what\'s coming</summary><ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">' +
+    el.style.cssText = "position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));" + (tall ? "left:50%;transform:translateX(-50%);" : "left:16px;") + "z-index:2147483400;box-sizing:border-box;width:" + narrow + ";max-width:calc(100vw - 24px);max-height:calc(100vh - 28px);overflow-y:auto;padding:8px 10px 10px;border-radius:14px;background:linear-gradient(160deg,#1B2A4A,#0E1B33 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 18px 50px rgba(0,0,0,.6);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
+    const pill = "border:0;border-radius:999px;font-weight:800;cursor:pointer;font-family:system-ui,-apple-system,sans-serif;";
+    el.innerHTML = '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px"><b style="color:#E3A83B;font-size:11.5px;letter-spacing:.05em;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🌙 SMALLBALL TONIGHT</b><button type="button" data-x title="Close" aria-label="Close" style="background:none;border:0;color:#F3E6C8;font:700 18px/1 system-ui;cursor:pointer;padding:2px 4px;opacity:.85">✕</button></div>' +
+      '<div data-s1 style="position:relative"><video data-v muted autoplay playsinline webkit-playsinline preload="auto" poster="' + vid + '.jpg" style="display:block;' + (tall ? "height:" + vh + ";width:auto;max-width:100%;margin:0 auto;" : "width:100%;") + 'aspect-ratio:' + (tall ? "9/16" : "16/9") + ';object-fit:contain;background:#000;border-radius:9px;cursor:pointer"><source src="' + vid + '.mp4" type="video/mp4"></video>' +
+      '<button type="button" data-snd style="' + pill + 'position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#E3A83B;color:#111;padding:9px 16px;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.5);white-space:nowrap">🔊 Tap for sound</button>' +
+      '<button type="button" data-skip style="' + pill + 'position:absolute;right:6px;top:6px;background:rgba(0,0,0,.6);color:#fff;padding:5px 11px;font-size:12.5px">Skip ›</button></div>' +
+      '<div data-s2 style="display:none"><div style="font-weight:900;font-size:17px;color:#fff;margin:0 0 4px">📼 Send in your clips!</div><div style="font-size:13px">Your great plays can air on SmallBall Tonight.</div>' +
+      '<ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px;font-size:13px">' +
       '<li><b>📼 Clip</b> sits under every game. Drag the two gold handles to the start and end of the play, say what happened, and send. Clips of the same play from other clubs count as votes.</li>' +
       '<li><b>Clip that?</b> After a big moment (a walk-off, a grand slam, a late lead change…) a little card offers to clip it in one tap.</li>' +
       '<li><b>🎥 Make a video</b> in the clip trimmer records the play for you, or send your own screen recording at smallball.club/tonight/submit. The crew checks every video before it airs.</li>' +
       '<li><b>The show:</b> quick SmallBall Tonight editions run on SBSN through the day, and the full show every night at midnight ET (10 PM MT) counts down the day\'s clips to the <b>Viewers\' pick</b>, the most-voted play, with Rex, Doc and Hoss.</li>' +
-      '<li>It\'s brand new, so we\'re working out the kinks over the next few days. Thanks for clipping!</li></ul></details>' +
+      '<li>It\'s brand new, so we\'re working out the kinks over the next few days. Thanks for clipping!</li></ul>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><a data-sub target="_blank" rel="noopener" href="' + esc(sub) + '" style="background:#E3A83B;color:#111;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">📼 Send a clip</a>' +
-      '<a data-tw target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '" style="background:#C8302F;color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">▶ Watch on Twitch</a></div>';
-    const shut = () => { TNP.closed = true; try { el.querySelector("video").pause(); } catch (_) {} el.remove(); };
+      '<a data-tw target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '" style="background:#C8302F;color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">▶ Watch on Twitch</a>' +
+      '<button type="button" data-again style="' + pill + 'background:none;color:#E3A83B;padding:7px 4px;font-size:13px">↺ Watch again</button></div></div>';
+    const v = el.querySelector("video"), s1 = el.querySelector("[data-s1]"), s2 = el.querySelector("[data-s2]"), snd = el.querySelector("[data-snd]");
+    const shut = () => { TNP.closed = true; try { v.pause(); } catch (_) {} el.remove(); };
+    const play = () => { try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {} };
+    const info = () => { try { v.pause(); } catch (_) {} s1.style.display = "none"; s2.style.display = ""; el.style.width = wide; el.scrollTop = 0; };
+    const sound = () => { v.muted = false; v.volume = 1; try { v.currentTime = 0; } catch (_) {} snd.style.display = "none"; play(); };   // a tap is what lets iPhones play sound
     el.querySelector("[data-x]").addEventListener("click", shut);
+    snd.addEventListener("click", (e) => { e.stopPropagation(); sound(); });
+    v.addEventListener("click", () => { if (v.muted) sound(); else if (v.paused) play(); else v.pause(); });
+    el.querySelector("[data-skip]").addEventListener("click", (e) => { e.stopPropagation(); info(); });
+    el.querySelector("[data-again]").addEventListener("click", () => { s2.style.display = "none"; s1.style.display = ""; el.style.width = narrow; sound(); });
+    v.addEventListener("ended", info);
     for (const s of ["[data-sub]", "[data-tw]"]) el.querySelector(s).addEventListener("click", () => setTimeout(shut, 50));
-    const v = el.querySelector("video"); v.addEventListener("error", () => { if (!v.currentSrc) el.remove(); }, true);
+    v.addEventListener("error", () => { if (!v.currentSrc) info(); }, true);   // no video? the clip info still shows
     document.body.appendChild(el);
-    try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+    play();
   }
   // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
   function mountForumLink() {
@@ -10621,7 +10638,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const dtClub = async (ids) => { for (const id of ids.slice(0, 12)) { try { const r = await fetch("/teams/" + id + "/inventory", { credentials: "same-origin", headers: { "x-account-id": "1" } }); if (r.ok && (await r.json()).deluxe) return id; } catch (_) {} } return null; };
     const show = async () => {
       if (location.pathname === "/training" || /[?&](watch|game)=/.test(location.search)) return;
-      if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }
+      if (document.getElementById("sbx-modal") || document.getElementById("sbx-tour") || document.getElementById("sbx-tnpromo") || tnpPending() || !document.body) { if (++tries < 24) setTimeout(show, 5000); return; }   // 🌙 the Tonight promo goes first
       try { localStorage.setItem(KEY, String(Date.now())); } catch (_) {}
       const ids = [...ownIds()], team = ids.length ? await dtClub(ids) : null;
       const ov = sbxModal("🎄 Merry Christmas, SmallBallers!", "", false), box = ov.querySelector(".box");

@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌙 **SmallBall Tonight promo, tidier:** just the video first, with a big 🔊 Tap for sound button and Skip ›. When it ends (or you skip), the card shows how to send in your clips and the show plan with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone. Club Kit 1.148.1.
+
 ## December 10, 2026 (🌙 SmallBall Tonight promo) · Club Kit 1.148.0
 
 - 🌙 **SmallBall Tonight promo:** one time, a small video player shows the new SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme; on phones, the whole crew in a tall phone cut), with every way to send in your clips and the plan for the show (quick editions through the day, the full show every night at midnight ET counting down to the Viewers' pick). Club Kit 1.148.0.
