@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.144.1
+// @version      1.144.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.144.1";   // filled in by the build
+  const KIT_VERSION = "1.144.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2853,6 +2853,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.144.2", d: "Dec 10", items: ["📋 <b>Master Team List: SBPR and Honor.</b> Two new columns show each of your clubs' SBPR (with its 🥇🥈🥉 tier and rank) and career Honor. Click either to sort."] },
     { v: "1.144.1", d: "Dec 10", items: ["🎖️ <b>SBPR & Honor in the League center.</b> On the Season page, the League center has a new Honor row: <b>🎖️ SBPR & Honor</b> lists every ranked club by SBPR, or by career Honor, or just your clubs, with tiers, records and good-match share. A link goes to the full Honor List on SmallBall.Club."] },
     { v: "1.144.0", d: "Dec 10", items: ["🎖️ <b>Honor is back.</b> Every club's page shows an Honor badge: <b>SBPR</b>, the SmallBall Power Rating for this season (beat better clubs and it jumps, beat tiny clubs and it barely moves), with a 🥇 Hall of Honor, 🥈 or 🥉 tier for the top clubs, and <b>Honor</b>, the old SmallBall idea: the average stars of every club it has beaten, all career. Click it for the new <b>Honor List</b> at smallball.club/honor/. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.143.2", d: "Dec 10", items: ["📼 <b>Clips say what happened.</b> A clip from the \"Clip that?\" pop-up now tells SmallBall Tonight what it was (a walk-off, a grand slam, a late lead change…) and the score, so the crew can call it on the air."] },
@@ -13236,10 +13237,14 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "clubs") return;
     if (!document.getElementById("sbx-ac-css")) { const st = document.createElement("style"); st.id = "sbx-ac-css"; st.textContent = AC_CSS; document.head.appendChild(st); }
     const all = acRows(), ok = all.filter((r) => !r.wait);
+    // 🎖️ SBPR + career Honor from docs/players/honor.json (the robot; switch "honor")
+    const HRD = on("honor") ? honrLoad() : null, hmin = (HRD && HRD.rules && HRD.rules.minWins) || 10, HMED = ["", "🥉", "🥈", "🥇"];
+    for (const r of all) { const c = HRD && HRD.clubs && HRD.clubs[r.id]; r.sb = c && c.r != null ? c.r : null; r.sbt = (c && c.t) || 0; r.sbk = c && c.rk; r.sbg = (c && c.g) || 0; r.hon = c && c.h != null && (c.hw || 0) >= hmin ? c.h : null; r.hw = (c && c.hw) || 0; }
+    if (on("honor") && !HRD && !HONR.at) setTimeout(acRender, 1500);
     const cnt = { all: all.length, ready: ok.filter((r) => r.tH <= 0.05 || r.bH <= 0.05).length, in: ok.filter((r) => r.pc === "in").length, yes: ok.filter((r) => r.pc === "yes").length, close: ok.filter((r) => r.pc === "close").length, dt: ok.filter((r) => r.dt).length, nodt: ok.filter((r) => r.dt === false).length };
     const keep = { all: () => true, ready: (r) => r.tH <= 0.05 || r.bH <= 0.05, in: (r) => r.pc === "in", yes: (r) => r.pc === "yes", close: (r) => r.pc === "close", dt: (r) => r.dt === true, nodt: (r) => r.dt === false }[AC.f] || (() => true);
     const plOrd = { in: 0, yes: 1, close: 2, no: 3 };
-    const key = { nm: (r) => r.nm.toLowerCase(), st: (r) => r.st * 1000 + (r.avg || 0), tp: (r) => r.pct * 10000 + r.tp, train: (r) => r.tH, gm: (r) => r.w - r.l, pl: (r) => plOrd[r.pc] * 1000 - (r.w - r.l), dt: (r) => (r.dt === true ? 0 : r.dt === false ? 1 : 2) }[AC.sort.k] || ((r) => r.pct);
+    const key = { nm: (r) => r.nm.toLowerCase(), st: (r) => r.st * 1000 + (r.avg || 0), tp: (r) => r.pct * 10000 + r.tp, train: (r) => r.tH, gm: (r) => r.w - r.l, pl: (r) => plOrd[r.pc] * 1000 - (r.w - r.l), dt: (r) => (r.dt === true ? 0 : r.dt === false ? 1 : 2), sb: (r) => (r.sb == null ? -1 : r.sb), hon: (r) => (r.hon == null ? -1 : r.hon) }[AC.sort.k] || ((r) => r.pct);
     const rows = ok.filter(keep).sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : a.nm.localeCompare(b.nm)) * AC.sort.d; });
     const waiting = all.filter((r) => r.wait);
     const th = (k, t, tip) => '<th><button type="button" data-acs="' + k + '" class="' + (AC.sort.k === k ? "on" : "") + '" title="' + esc(tip) + '">' + t + (AC.sort.k === k ? (AC.sort.d > 0 ? " ▲" : " ▼") : "") + "</button></th>";
@@ -13249,7 +13254,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     let h = '<div class="ac-top"><div class="ac-tl"><h1>Master Team List<small>Every club you own on one page. Click a column to sort, a row to open the club. Read-only: nothing is played or trained for you.</small></h1></div>' +
       '<span style="font-size:12px;color:var(--ink-3,#8791ab)">' + (AC.busy ? "Loading " + ok.length + " of " + all.length + "…" : AC.at ? "Updated " + new Date(AC.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + '</span><button type="button" class="ac-rf" data-acr="1">↻ Refresh</button></div>';
     h += '<div class="ac-chips">' + chip("all", "🧢 All") + chip("ready", "⚡ Ready to train") + chip("in", "🏆 In a ProLeague") + chip("yes", "▲ Going up") + chip("close", "🎯 Close") + chip("dt", "🏋️ DT") + chip("nodt", "No DT") + "</div>";
-    h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + "<th></th></tr></thead><tbody>";
+    h += '<div class="ac-wrap"><table><thead><tr>' + th("nm", "Club", "Sort by name") + th("dt", "DT", "Deluxe Trainer: DT = this club has SmallBall's Deluxe Trainer") + th("st", "★", "Sort by star rating") + th("tp", "TP", "Team training points (sort by how full)") + th("train", "Train", "When the whole team's TP is full again (estimate)") + th("gm", "Good matches", "BigLeague record against clubs at the same stars, and the club's BigLeague rank") + th("pl", "ProLeague", "In a ProLeague, or where it stands to go up at the season change (5★ and a winning good-match record)") + (HRD ? th("sb", "SBPR", "SmallBall Power Rating this season, with its tier (🥇 Hall of Honor top 1%, 🥈 top 10%, 🥉 top 25%) and rank. Beat better clubs and it jumps.") + th("hon", "Honor", "Career Honor: the average stars of every club this club has beaten") : "") + "<th></th></tr></thead><tbody>";
     h += rows.map((r) => '<tr data-acid="' + r.id + '"><td class="c"><a href="#/team/' + r.id + '">' + (logoImg(r.id, "ac-lg") || '<i class="ac-bd" style="--tc:' + tierColor(r.st) + '">' + r.st + "</i>") + "<span>" + esc(r.nm) + "<small>#" + r.id + "</small></span></a></td>" +
       "<td>" + (r.dt === true ? '<span class="ac-dt" title="This club has SmallBall\'s Deluxe Trainer">DT</span>' : r.dt === false ? '<span class="ac-dt no" title="No Deluxe Trainer on this club">No DT</span>' : '<span class="ac-dt q" title="Checking…">…</span>') + "</td>" +
       '<td><span class="ac-st" style="--tc:' + tierColor(r.st) + '">' + r.st + "★</span>" + (r.avg != null ? '<small class="g">' + r.avg.toFixed(1) + "</small>" : "") + "</td>" +
@@ -13257,11 +13262,13 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       "<td>" + train(r) + "</td>" +
       "<td>" + (r.w + r.l ? "<b>" + r.w + "–" + r.l + "</b>" + (r.rk ? '<small class="g">#' + r.rk + "</small>" : "") : "—") + "</td>" +
       '<td><span class="ac-pl ' + r.pc + '">' + esc(r.pt) + "</span></td>" +
+      (HRD ? "<td>" + (r.sb != null ? (r.sbt ? HMED[r.sbt] + " " : "") + "<b>" + r.sb + "</b>" + (r.sbk ? '<small class="g">#' + r.sbk + "</small>" : '<small class="g">' + r.sbg + " g</small>") : "—") + "</td>" +
+        "<td>" + (r.hon != null ? "<b>" + r.hon.toFixed(1) + "</b>" : r.hw ? '<small class="g">' + r.hw + " wins</small>" : "—") + "</td>" : "") +
       '<td><div class="ac-act"><button type="button" data-acplay="' + r.id + '" title="Pick this club and open SmallBall\'s Games page">▶ Play</button><a href="/training?team=' + r.id + '" title="Open SmallBall\'s training page for this club">🏋️ Train</a></div></td></tr>').join("");
-    if (!rows.length) h += '<tr><td colspan="8" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
+    if (!rows.length) h += '<tr><td colspan="' + (HRD ? 10 : 8) + '" class="ac-empty">' + (!all.length ? "Sign in to SmallBall to see your clubs." : waiting.length === all.length ? "Loading your clubs…" : "No clubs match this filter.") + "</td></tr>";
     h += "</tbody></table></div>";
     const errs = Object.keys(AC.err).length;
-    h += '<div class="ac-note">' + (waiting.length && !AC.busy ? waiting.length + " club" + (waiting.length > 1 ? "s" : "") + " not loaded yet" + (errs ? " (SmallBall said no; try ↻ Refresh in a minute)" : "") + ". " : "") + "Train times are estimates from the refill speed (starters 48 hours, bench 24). Profiles are kept for 10 minutes; ↻ Refresh reads them again.</div>";
+    h += '<div class="ac-note">' + (waiting.length && !AC.busy ? waiting.length + " club" + (waiting.length > 1 ? "s" : "") + " not loaded yet" + (errs ? " (SmallBall said no; try ↻ Refresh in a minute)" : "") + ". " : "") + "Train times are estimates from the refill speed (starters 48 hours, bench 24). Profiles are kept for 10 minutes; ↻ Refresh reads them again." + (HRD ? ' SBPR and Honor come from the <a href="https://smallball.club/honor/" target="_blank" rel="noopener">Honor List</a> (updated every 30 minutes).' : "") + "</div>";
     if (el.dataset.ach === h) return;
     el.dataset.ach = h; el.innerHTML = h;
     if (!el.dataset.acw) {
