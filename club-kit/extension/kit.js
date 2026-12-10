@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.143.1";   // filled in by the build
+  const KIT_VERSION = "1.143.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2726,6 +2726,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.143.2", d: "Dec 10", items: ["📼 <b>Clips say what happened.</b> A clip from the \"Clip that?\" pop-up now tells SmallBall Tonight what it was (a walk-off, a grand slam, a late lead change…) and the score, so the crew can call it on the air."] },
     { v: "1.143.1", d: "Dec 10", items: ["📼 <b>Clip that?</b> When something big happens in the game you're watching (a walk-off, a grand slam, a late lead change or tie, a go-ahead homer, back-to-back homers, a comeback from 4 down, extra innings, a one-run or shutout final), a small card pops up under the field offering to clip it for SmallBall Tonight. One tap sends it. Switch: ⚙ → 📰 Games → 📼 Clip that? pop-ups.", "📼 The <b>Clip</b> button now sits in the wings too, next to the speed buttons."] },
     { v: "1.143.0", d: "Dec 10", items: ["📼 <b>Clip a great play for SBSN.</b> A <b>📼 Clip</b> button sits under the field of every game. Pick how much of what just happened to keep (the last 20 s, 30 s, 1 min or 90 s) and the kit marks that spot in the game. The top clips air on <b>SmallBall Tonight</b> on SBSN as the <b>Viewers' pick</b>, with a thank-you to your club. Clips of the same play count as votes. Only the spot in the game is sent, no video. Switch: ⚙ → 📰 Games → 📼 Clip."] },
     { v: "1.142.3", d: "Dec 9", items: ["📋 <b>Master Team List: DT column.</b> Each club now shows a purple <b>DT</b> chip if it has SmallBall's Deluxe Trainer, or No DT if it doesn't, with 🏋️ DT and No DT filters. The kit checks each club's inventory once a day (read-only)."] },
@@ -5926,7 +5927,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const g = await clipGame(), end = await clipClock(g), who = await clipWho(g);
       const inn = ((document.querySelector("#inning") || {}).textContent || "").replace(/\s+/g, " ").trim().slice(0, 30);
       const r = await fetch(CLIP_API, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ game: clipGid(), end, len: sec, club: who.club, by: who.by, vs: g.away_name && g.home_name ? `${g.away_name} at ${g.home_name}` : "", inn }) });
+        body: JSON.stringify({ game: clipGid(), end, len: sec, club: who.club, by: who.by, vs: g.away_name && g.home_name ? `${g.away_name} at ${g.home_name}` : "", inn, sc: CL.sc || "", tag: Date.now() - (CL.whyAt || 0) < 60000 ? CL.why || "" : "" }) });   // tag: what the "Clip that?" pop-up saw (a walk-off…), for the show
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
       CL.done = Date.now();
@@ -5968,6 +5969,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // score as the game plays (never ahead of the picture): a small card under the field with 30 s / 1 min buttons, gone
   // after 15 s. At most one every 25 s. Switch ⚙ → 📰 Games → "📼 Clip that? pop-ups".
   function clipNudge(C, evs, s0, s1, hk) {
+    if (clipGid() && Array.isArray(s1)) CL.sc = `${s1[0]}-${s1[1]}`;   // the score as you see it, sent with a clip
     if (!clipOk() || !on("clipnudge") || !evs.some((e) => e.live)) return;
     const n = +((hk || "").slice(1)) || 0, bot = (hk || "")[0] === "B", late = n >= 7, d0 = s0[1] - s0[0], d1 = s1[1] - s1[0], th = (x) => x + (x % 10 === 1 && x !== 11 ? "st" : x % 10 === 2 && x !== 12 ? "nd" : x % 10 === 3 && x !== 13 ? "rd" : "th");
     const hr = evs.filter((e) => e.live && e.p.k === "hr"); let why = "", len = 30;
@@ -5988,7 +5990,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       else if (!why && Math.abs(d1) === 1) why = "One-run final!";
       else if (!why && (s1[0] === 0 || s1[1] === 0)) why = "Shutout final!"; }
     if (!why || Date.now() - (CL.nAt || 0) < 25000) return;
-    CL.nAt = Date.now(); clipNudgeShow(why, len);
+    CL.nAt = Date.now(); CL.why = why; CL.whyAt = Date.now(); clipNudgeShow(why, len);
   }
   function clipNudgeHide() { clearTimeout(CL.nT); document.getElementById("sbx-clip-nudge")?.remove(); }
   function clipNudgeShow(why, len) {

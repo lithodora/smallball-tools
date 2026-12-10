@@ -907,8 +907,9 @@ async function liveRoute(req, env) {
 // the pile and SmallBall Tonight airs the top one as the "Viewers' pick", same as a Twitch !clip. Only a mark: no video.
 // KV key "clips" (Clan HQ KV), newest 200 from the last 36 hours. Clips of the same game within 25 s of game clock of
 // each other count as one clip with more votes; a longer ask stretches it. One vote per club (or per address).
-//   GET  /clips                          { clips: [{ id, at, end, len, t, by, vs, inn, n }] }   (n = votes)
-//   POST /clips  { game, end, len, club, by, vs, inn }       end = game clock (ms) of the moment, len = seconds back
+//   GET  /clips                          { clips: [{ id, at, end, len, t, by, vs, inn, n, tag, sc }] }   (n = votes)
+//   POST /clips  { game, end, len, club, by, vs, inn, tag, sc }   end = game clock (ms) of the moment, len = seconds back,
+//                tag = what the Club Kit's "Clip that?" pop-up saw ("Walk-off! 🎉"), sc = the score then ("4-5", away-home)
 async function clipRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -916,7 +917,7 @@ async function clipRoute(req, env) {
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const load = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('clips', fresh ? undefined : { cacheTtl: 60 })) || '[]'); } catch (e) { v = null; }
     const now = Date.now(); return (Array.isArray(v) ? v : []).filter((x) => x && now - x.t < 36 * 3600e3); };
-  const pub = (x) => ({ id: x.id, at: x.at, end: x.end, len: x.len, t: x.t, by: x.by, vs: x.vs, inn: x.inn, n: (x.v || []).length });
+  const pub = (x) => ({ id: x.id, at: x.at, end: x.end, len: x.len, t: x.t, by: x.by, vs: x.vs, inn: x.inn, n: (x.v || []).length, tag: x.tag || '', sc: x.sc || '' });
   if (req.method === 'GET') return out({ clips: (await load(false)).map(pub) }, 200, { 'cache-control': 'public, max-age=60' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = await req.json().catch(() => null); if (!o) return out({ error: 'Send JSON.' }, 400);
@@ -926,9 +927,9 @@ async function clipRoute(req, env) {
   const club = Number(o.club) > 0 ? 'c' + Math.round(Number(o.club)) : 'a' + (await sha(req.headers.get('cf-connecting-ip') || 'x')).slice(0, 12);
   const L = await load(true), now = Date.now();
   let x = L.find((y) => y.id === id && Math.abs(y.end - end) < 25000), fresh = !x;
-  if (!x) { x = { id, at: Math.max(0, end - len * 1600), end, len, t: now, by: clanTxt(o.by, 40), vs: clanTxt(o.vs, 80), inn: clanTxt(o.inn, 30), v: [club] }; L.push(x); }
+  if (!x) { x = { id, at: Math.max(0, end - len * 1600), end, len, t: now, by: clanTxt(o.by, 40), vs: clanTxt(o.vs, 80), inn: clanTxt(o.inn, 30), tag: clanTxt(o.tag, 60), sc: /^\d{1,2}-\d{1,2}$/.test(String(o.sc || '')) ? String(o.sc) : '', v: [club] }; L.push(x); }
   else if (x.v.includes(club)) return out({ ok: true, same: true, clip: pub(x) });
-  else { x.v.push(club); if (len > x.len) { x.len = len; x.at = Math.max(0, x.end - len * 1600); } }
+  else { x.v.push(club); if (!x.tag && o.tag) x.tag = clanTxt(o.tag, 60); if (len > x.len) { x.len = len; x.at = Math.max(0, x.end - len * 1600); } }
   await kv.put('clips', JSON.stringify(L.slice(-200)), { expirationTtl: 40 * 3600 });
   return out({ ok: true, fresh, clip: pub(x) });
 }
