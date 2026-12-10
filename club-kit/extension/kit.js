@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.148.1";   // filled in by the build
+  const KIT_VERSION = "1.149.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -40,7 +40,7 @@
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
-    ["tnpromo", "🌙 SmallBall Tonight promo: one time, a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
+    ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["sbsn", "📺 SBSN live: a link in SmallBall's top menu that turns into a red LIVE button, and one pop-up, when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
@@ -2811,6 +2811,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.149.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight, now and then.</b> The SmallBall Tonight video card comes back every 3 days with the new 47-second open (game shots, Big Dog Duggan, Penny Ante and the crew). On the days between, at most once a day, a small card slides in with Rex, Doc or Hoss tossing a ball: ▶ Watch the open or 📼 Send a clip. It slides away by itself after 12 seconds. Turn it off in ⚙ settings (SmallBall Tonight promo)."] },
     { v: "1.148.1", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo, tidier.</b> It's now just the video first, with a big 🔊 Tap for sound button and Skip ›. When the video ends (or you skip), the card shows how to send in your clips and the show plan, with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone."] },
     { v: "1.148.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo.</b> One time, a small video player shows the new SmallBall Tonight open: Rex, Doc and Hoss dancing to the show's theme song. It explains every way to send in your clips (📼 Clip, Clip that?, 🎥 Make a video) and the plan: quick editions through the day and the full show every night at midnight ET counting down to the Viewers' pick. Tap ▶ for sound."], mob: ["🌙 <b>SmallBall Tonight promo.</b> One time, a phone-sized video shows the new SmallBall Tonight open with the whole crew dancing to the theme song, plus how to send in your clips (📼 Clip under any game) and the nightly show plan. Tap for sound."] },
     { v: "1.147.0", d: "Dec 10", items: ["🎥 <b>Make a video in one tap.</b> In the 📼 Clip trimmer, pick your stretch and press 🎥 Make a video: the kit replays it in the small box, records just the field, and sends it to SmallBall Tonight. No screen recorder, no file to find. Keep the tab in front while it records (about as long as the clip).", "Every video is checked by the SBSN crew before it airs."] },
@@ -10471,7 +10472,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 🌙 SmallBall Tonight promo (Slip, Dec 10: "push the mobile to mobile club kit and the regular to desktop club kit in a
   // video player advertising the show, with a reminder to send in clips"; then "a one time forced pop up ad with video is
   // okay ... make sure it gives all the info on clipping and how the plan for SB Tonight will eventually go"). It pops up by
-  // itself ONCE per player (per promo: change TNP_ID for a new video), a small card with the show's
+  // itself (first time per promo id TNP_ID, then every few days: see tnpDue), a small card with the show's
   // open (the theme song, the crew dancing): the phone edition plays the tall phone cut, the computer and iPad the wide one.
   // Videos live on the website (docs/tonight/promo/). Starts muted (browsers only autoplay without sound); ▶/🔊 in the
   // player for sound. Never on /training or over the SBSN live / CFB / tour pop-ups. Seen = localStorage sbx-tnpromo.
@@ -10479,13 +10480,52 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function tnpId() { return "open-2026-12b"; }   // change to show a new promo once more (a function so What's new can ask before this line runs)
   function tnpPending() { try { return location.pathname.indexOf("/training") !== 0 && on("tnpromo") && localStorage.getItem("sbx-tnpromo") !== tnpId(); } catch (_) { return false; } }
   const tnpDay = () => TNP_ID;
+  // 🔁 (Slip, Dec 10: "periodic popups with the promo ad and video and the ball tossing animations") it comes back:
+  // the video card every 3 days, and on the days between, at most once a day, a small card with one of the crew
+  // tossing a ball (12 s, then it slides away). One per page load, never over another kit window. ⚙ switch "tnpromo" turns both off.
+  const TNP_AT = "sbx-tnpromo-at", TNP_TA = "sbx-tnpromo-toss", TNP_VDAYS = 3, TNP_THRS = 20;
+  function tnpDue() {
+    let seen = "", at = 0, ta = 0; try { seen = localStorage.getItem(TNP_KEY) || ""; at = Number(localStorage.getItem(TNP_AT)) || 0; ta = Number(localStorage.getItem(TNP_TA)) || 0; } catch (_) {}
+    const now = Date.now();
+    if (seen === TNP_ID && !at) { try { localStorage.setItem(TNP_AT, String(now)); } catch (_) {} return ""; }   // saw it before the repeats came in: the clock starts now
+    if (seen !== TNP_ID || now - at > TNP_VDAYS * 864e5) return "video";
+    return now - Math.max(at, ta) > TNP_THRS * 36e5 ? "toss" : "";
+  }
+  const TNP_TOSS = { rex: [8, 218], doc: [8, 214], hoss: [8, 225] };
+  function tnpToss() {
+    const ks = Object.keys(TNP_TOSS); let n0 = 0; try { n0 = (Number(localStorage.getItem("sbx-tnpromo-tk")) || 0) + 1; localStorage.setItem("sbx-tnpromo-tk", String(n0)); localStorage.setItem(TNP_TA, String(Date.now())); } catch (_) {}
+    const k = ks[n0 % 3], [n, fw] = TNP_TOSS[k], h = MOBILE ? 96 : 120, w = Math.round(h * fw / 240);
+    const el = document.createElement("div"); el.id = "sbx-tnpromo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "SmallBall Tonight on SBSN");
+    el.style.cssText = "position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));" + (MOBILE ? "left:50%;transform:translateX(-50%) translateY(140%);" : "left:16px;transform:translateY(140%);") + "z-index:2147483400;box-sizing:border-box;width:" + (MOBILE ? "min(340px,calc(100vw - 24px))" : "380px") + ";display:flex;gap:10px;align-items:flex-end;padding:10px 12px 10px 8px;border-radius:14px;background:linear-gradient(160deg,#1B2A4A,#0E1B33 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 14px 40px rgba(0,0,0,.55);font:13px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;transition:transform .5s cubic-bezier(.2,1.3,.4,1)";
+    const pill = "border:0;border-radius:999px;font-weight:800;cursor:pointer;text-decoration:none;padding:6px 11px;font-size:12.5px;font-family:system-ui,-apple-system,sans-serif;";
+    el.innerHTML = '<div data-art style="flex:none;width:' + w + 'px;height:' + h + 'px;background:url(' + TNP_BASE + 'toss-' + k + '.png) 0 0/' + (n * 100) + '% 100% no-repeat"></div>' +
+      '<div style="flex:1;min-width:0"><div style="color:#E3A83B;font-weight:800;font-size:11px;letter-spacing:.1em">🌙 SBSN PRESENTS</div><div style="font-weight:900;font-size:17px;color:#fff;line-height:1.15">SmallBall Tonight</div>' +
+      '<div style="font-size:12px;margin:2px 0 7px">' + ({ rex: "Rex, Doc and Hoss", doc: "Doc, Rex and Hoss", hoss: "Hoss, Rex and Doc" })[k] + ' count down the day\'s best clips. Full show nightly at midnight ET (10 PM MT) on SBSN.</div>' +
+      '<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-vid style="' + pill + 'background:#E3A83B;color:#111">▶ Watch the open</button><a data-sub target="_blank" rel="noopener" href="https://smallball.club/tonight/submit/" style="' + pill + 'background:rgba(255,255,255,.14);color:#fff">📼 Send a clip</a></div></div>' +
+      '<button type="button" data-x title="Close" aria-label="Close" style="position:absolute;right:4px;top:2px;background:none;border:0;color:#F3E6C8;font:700 16px/1 system-ui;cursor:pointer;padding:4px 6px;opacity:.8">✕</button>';
+    const art = el.querySelector("[data-art]"), SEQ = [0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 7]; let i = 0, hold = false;
+    const anim = setInterval(() => { if (!el.isConnected) return clearInterval(anim); const f = SEQ[i++ % SEQ.length]; art.style.backgroundPosition = (f / (n - 1)) * 100 + "% 0"; }, 130);
+    const shut = () => { clearInterval(anim); el.style.transform = (MOBILE ? "translateX(-50%) " : "") + "translateY(140%)"; setTimeout(() => el.remove(), 550); };
+    el.querySelector("[data-x]").addEventListener("click", shut);
+    el.querySelector("[data-sub]").addEventListener("click", () => setTimeout(shut, 50));
+    el.querySelector("[data-vid]").addEventListener("click", () => { clearInterval(anim); el.remove(); tnpVideo(true); });
+    for (const ev of ["pointerenter", "touchstart", "focusin"]) el.addEventListener(ev, () => { hold = true; }, { passive: true });
+    document.body.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = MOBILE ? "translateX(-50%)" : "none"; }));
+    setTimeout(() => { if (!hold && el.isConnected) shut(); }, 12000);
+  }
   function mountTnPromo() {
-    let el = document.getElementById("sbx-tnpromo"), seen = "";
-    try { seen = localStorage.getItem(TNP_KEY) || ""; } catch (_) {}
+    let el = document.getElementById("sbx-tnpromo"); const due = TNP.closed ? "" : tnpDue();
     if (el) { if (location.pathname.indexOf("/training") === 0) el.remove(); return; }
-    if (!TNP.closed && seen !== tnpDay() && Date.now() - TNP.at < 4000) { if (!TNP.t) TNP.t = setTimeout(() => { TNP.t = 0; try { if (on("tnpromo")) mountTnPromo(); } catch (_) {} }, 4200); return; }   // a few seconds after the page opens
-    if (TNP.closed || seen === tnpDay() || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-modal") || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-cfb-pop") || document.getElementById("sbx-tour") || !document.body) return;
-    try { localStorage.setItem(TNP_KEY, tnpDay()); } catch (_) {}   // once, even if you move on without closing it
+    if (due && Date.now() - TNP.at < 4000) { if (!TNP.t) TNP.t = setTimeout(() => { TNP.t = 0; try { if (on("tnpromo")) mountTnPromo(); } catch (_) {} }, 4200); return; }   // a few seconds after the page opens
+    if (TNP.closed || !due || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-modal") || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-cfb-pop") || document.getElementById("sbx-tour") || !document.body) return;
+    TNP.closed = true;   // one card per page load
+    if (due === "toss") return tnpToss();
+    tnpVideo(false);
+  }
+  function tnpVideo(asked) {
+    let el;
+    try { localStorage.setItem(TNP_KEY, tnpDay()); localStorage.setItem(TNP_AT, String(Date.now())); } catch (_) {}   // counts as seen, even if you move on without closing it
     const tall = MOBILE, vid = TNP_BASE + (tall ? "tonight-open-phone" : "tonight-open-wide"), sub = "https://smallball.club/tonight/submit/";
     // screen 1 = just the video (🔊 Tap for sound, Skip ›); screen 2 (when it ends or on Skip) = how to clip, the plan, the buttons
     const vh = "min(46vh,400px)", narrow = tall ? "max(200px,calc(" + vh + " * 9 / 16 + 20px))" : "min(420px,calc(100vw - 24px))", wide = tall ? "min(330px,calc(100vw - 24px))" : narrow;
@@ -10520,7 +10560,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     for (const s of ["[data-sub]", "[data-tw]"]) el.querySelector(s).addEventListener("click", () => setTimeout(shut, 50));
     v.addEventListener("error", () => { if (!v.currentSrc) info(); }, true);   // no video? the clip info still shows
     document.body.appendChild(el);
-    play();
+    if (asked) sound(); else play();   // opened from the toss card's ▶: that tap allows sound
   }
   // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
   function mountForumLink() {
