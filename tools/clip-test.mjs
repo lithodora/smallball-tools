@@ -39,26 +39,27 @@ async function clipOnce(sec, clubId) {
   await p.goto("https://play.smallball.com/training?watch=123&at=50000");
   await p.waitForSelector("#sbx-clip-grp button", { timeout: 15000 });
   await p.waitForTimeout(2500);   // ~2.5 s at 2× = ~8000 game ms
-  await p.$eval('#sbx-clip-grp [data-sbxclip="menu"]', (b) => b.click()); await p.waitForSelector(`#sbx-clip-grp [data-sbxclip="${sec}"]`);
-  const lens = await p.$$eval("#sbx-clip-grp [data-sbxclip]", (b) => b.map((x) => x.textContent));
-  await p.$eval(`#sbx-clip-grp [data-sbxclip="${sec}"]`, (b) => b.click());
+  await p.$eval('#sbx-clip-grp [data-sbxclip="menu"]', (b) => b.click()); await p.waitForSelector('#sbx-ctrim [data-sbxtrim="send"]');
+  const lens = await p.$$eval("#sbx-ctrim button.chip[data-sbxtrim]", (b) => b.map((x) => x.textContent));
+  await p.$eval(`#sbx-ctrim [data-sbxtrim="q${sec}"]`, (b) => b.click());
+  await p.$eval('#sbx-ctrim [data-sbxtrim="send"]', (b) => b.click());
   await p.waitForFunction(() => /Clipped/.test(document.querySelector("#sbx-clip-grp").textContent) || /Couldn/.test((document.getElementById("sbx-toasts") || {}).textContent || ""), null, { timeout: 10000 });
   const toast = await p.evaluate(() => (document.getElementById("sbx-toasts") || {}).textContent || "");
   await p.close(); return { lens, toast };
 }
 const a = await clipOnce(30, 777);
-ok(a.lens.join("|") === "📼 Clip|20 s|30 s|1 min|90 s", "length buttons: " + a.lens.join(" "));
+ok(a.lens.join("|") === "last 20 s|last 30 s|last 1 min|last 90 s", "quick picks on the trimmer: " + a.lens.join(" "));
 ok(/Clipped!/.test(a.toast), "toast: " + a.toast.slice(0, 80));
 let L = JSON.parse(store.get("clips"));
 ok(L.length === 1 && L[0].id === 123 && L[0].len === 30, "one clip, game 123, 30 s");
 ok(L[0].end > 55000 && L[0].end < 64000, "game clock ≈ 50000 + 2× play: " + L[0].end);
-ok(L[0].at === Math.max(0, L[0].end - 48000), "starts 30 s (48000 game ms) back: " + L[0].at);
+ok(L[0].at === Math.max(0, L[0].end - 48000) && L[0].ex === 1, "starts exactly 30 s (48000 game ms) back: " + L[0].at);
 ok(L[0].by === "Rockets" && L[0].vs === "Rockets at Gulls" && /3rd/.test(L[0].inn), "thanks the clipper's club in the game: " + L[0].by + " · " + L[0].inn);
 await clipOnce(30, 999);
 L = JSON.parse(store.get("clips")); ok(L.length === 1 && L[0].v.length === 2, "another club on the same play = a vote (" + L[0].v.length + ")");
 const c = await clipOnce(30, 999); ok(/Already clipped/.test(c.toast), "same club again: already clipped");
 await clipOnce(90, 555);
-L = JSON.parse(store.get("clips")); ok(L[0].len === 90 && L[0].v.length === 3, "a 90 s ask stretches it: len " + L[0].len);
+L = JSON.parse(store.get("clips")); ok(L[0].len === 30 && L[0].v.length === 3, "the first exact pick stays when another club votes: len " + L[0].len);
 { // 📼 Clip that? pop-ups: a walk-off in the bottom 9th, from the play-by-play
   const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   await p.goto("https://play.smallball.com/training?watch=123");

@@ -14,6 +14,7 @@
 // 🏟 Community skins use the same LOGOS namespace (or a SKINS binding) and post to SKIN_CHANNEL, else LOGO_CHANNEL.
 // 🖼 Shared club logos (optional): KV namespace binding LOGOS, and LOGO_CHANNEL = the channel where new logos are posted (plain text).
 // 🛡️ Clan HQ: uses KV binding CLANS if there is one, else LOGOS. CLAN_CHANNEL (plain text) = where clan applications post.
+// 🎥 Players' clip videos for SmallBall Tonight: R2 bucket binding CLIPVIDS (Settings → Bindings → R2 bucket, e.g. smallball-clips).
 // Once: open https://<worker>/register?key=<SHARED_SECRET> to add the slash commands to the server.
 // Panels: open https://<worker>/panels?key=<SHARED_SECRET>&hof=<channel ID>&vault=<channel ID> to post the 🏆 Hall of Fame
 // and 🏦 Prize Vault panels (either one alone is fine). They refresh themselves on the Worker's Cron Trigger
@@ -131,6 +132,7 @@ export default {
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
+    if (url.pathname.indexOf('/clips/') === 0) return vidRoute(req, env, url);   // 🎥 players' own screen-recorded clips (R2)
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -908,8 +910,10 @@ async function liveRoute(req, env) {
 // KV key "clips" (Clan HQ KV), newest 200 from the last 36 hours. Clips of the same game within 25 s of game clock of
 // each other count as one clip with more votes; a longer ask stretches it. One vote per club (or per address).
 //   GET  /clips                          { clips: [{ id, at, end, len, t, by, vs, inn, n, tag, sc }] }   (n = votes)
-//   POST /clips  { game, end, len, club, by, vs, inn, tag, sc }   end = game clock (ms) of the moment, len = seconds back,
+//   POST /clips  { game, end, len, club, by, vs, inn, tag, sc, at, note, kind }   end = game clock (ms) of the moment, len = seconds back,
 //                tag = what the Club Kit's "Clip that?" pop-up saw ("Walk-off! 🎉"), sc = the score then ("4-5", away-home)
+//                at = the exact start the player picked on the ✂ trimmer (Club Kit 1.146.0+), note = "What happened?" (200),
+//                kind = the player's chip (clutch, funny, defense, milestone, wild). GET returns notes: [{ by, x }] (3 at most).
 async function clipRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -917,21 +921,110 @@ async function clipRoute(req, env) {
   const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
   const load = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('clips', fresh ? undefined : { cacheTtl: 60 })) || '[]'); } catch (e) { v = null; }
     const now = Date.now(); return (Array.isArray(v) ? v : []).filter((x) => x && now - x.t < 36 * 3600e3); };
-  const pub = (x) => ({ id: x.id, at: x.at, end: x.end, len: x.len, t: x.t, by: x.by, vs: x.vs, inn: x.inn, n: (x.v || []).length, tag: x.tag || '', sc: x.sc || '' });
+  const pub = (x) => ({ id: x.id, at: x.at, end: x.end, len: x.len, t: x.t, by: x.by, vs: x.vs, inn: x.inn, n: (x.v || []).length, tag: x.tag || '', sc: x.sc || '', kind: x.kind || '', ex: x.ex ? 1 : 0, notes: (x.nt || []).map((y) => ({ by: y.by, x: y.x })) });
   if (req.method === 'GET') return out({ clips: (await load(false)).map(pub) }, 200, { 'cache-control': 'public, max-age=60' });
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = await req.json().catch(() => null); if (!o) return out({ error: 'Send JSON.' }, 400);
-  const id = Number(o.game), end = Math.round(Number(o.end)), len = Math.max(10, Math.min(120, Math.round(Number(o.len) || 20)));
+  const id = Number(o.game), end = Math.round(Number(o.end));
+  let len = Math.max(10, Math.min(120, Math.round(Number(o.len) || 20)));
+  const at0 = Math.round(Number(o.at)), ex = o.at != null && at0 >= 0 && at0 < end && end - at0 >= 9 * 1600 && end - at0 <= 121 * 1600;   // ✂ an exact start from the trimmer
+  if (ex) len = Math.max(10, Math.min(120, Math.round((end - at0) / 1600)));
+  const note = clanTxt(o.note, 200), kind = CLIP_KINDS.includes(String(o.kind || '')) ? String(o.kind) : '';
   if (!(id > 0 && id < 1e10) || !(end >= 0 && end < 6 * 3600e3)) return out({ error: 'Which game, and where in it?' }, 400);
   if (!(await clanLimit(env, req, 'clip', 30))) return out({ error: 'That\'s a lot of clips for one hour. Try again later.' }, 429);
   const club = Number(o.club) > 0 ? 'c' + Math.round(Number(o.club)) : 'a' + (await sha(req.headers.get('cf-connecting-ip') || 'x')).slice(0, 12);
   const L = await load(true), now = Date.now();
   let x = L.find((y) => y.id === id && Math.abs(y.end - end) < 25000), fresh = !x;
-  if (!x) { x = { id, at: Math.max(0, end - len * 1600), end, len, t: now, by: clanTxt(o.by, 40), vs: clanTxt(o.vs, 80), inn: clanTxt(o.inn, 30), tag: clanTxt(o.tag, 60), sc: /^\d{1,2}-\d{1,2}$/.test(String(o.sc || '')) ? String(o.sc) : '', v: [club] }; L.push(x); }
-  else if (x.v.includes(club)) return out({ ok: true, same: true, clip: pub(x) });
-  else { x.v.push(club); if (!x.tag && o.tag) x.tag = clanTxt(o.tag, 60); if (len > x.len) { x.len = len; x.at = Math.max(0, x.end - len * 1600); } }
+  const addNote = (x) => { if (!note) return; x.nt = (x.nt || []).filter((y) => y.c !== club); if (x.nt.length < 3) x.nt.push({ by: clanTxt(o.by, 40), x: note, c: club }); };
+  if (!x) { x = { id, at: ex ? at0 : Math.max(0, end - len * 1600), end, len, t: now, by: clanTxt(o.by, 40), vs: clanTxt(o.vs, 80), inn: clanTxt(o.inn, 30), tag: clanTxt(o.tag, 60), sc: /^\d{1,2}-\d{1,2}$/.test(String(o.sc || '')) ? String(o.sc) : '', v: [club] }; if (ex) x.ex = 1; if (kind) x.kind = kind; addNote(x); L.push(x); }
+  else if (x.v.includes(club)) { if (note) { addNote(x); await kv.put('clips', JSON.stringify(L.slice(-200)), { expirationTtl: 40 * 3600 }); } return out({ ok: true, same: true, clip: pub(x) }); }   // a second press can still add the note
+  else { x.v.push(club); if (!x.tag && o.tag) x.tag = clanTxt(o.tag, 60); if (!x.kind && kind) x.kind = kind; addNote(x);
+    if (ex && !x.ex) { x.at = at0; x.len = len; x.ex = 1; }   // the first exact pick wins over a plain "last N seconds"
+    else if (!ex && !x.ex && len > x.len) { x.len = len; x.at = Math.max(0, x.end - len * 1600); } }
   await kv.put('clips', JSON.stringify(L.slice(-200)), { expirationTtl: 40 * 3600 });
   return out({ ok: true, fresh, clip: pub(x) });
+}
+const CLIP_KINDS = ['clutch', 'funny', 'defense', 'milestone', 'wild'];
+// 🎥 Players' own clips (Dec 10, Slip: "If there was a way for folks to clip the highlight and save it from a screen record
+// on their own and then submit it… we could build SB tonight off air first"). Videos go to Cloudflare R2 (binding CLIPVIDS,
+// bucket smallball-clips); the list lives in the Clan HQ KV (key "vids"). Every upload waits for Slip's ✓ Approve on
+// smallball.club/tonight/admin/ (shared secret) before anyone else can see it or On Air can play it. Kept 7 days.
+//   POST /clips/upload?game=&club=&by=&note=&kind=&secs=   body = the video (MP4, WebM or MOV, 50 MB at most)
+//   GET  /clips/videos                    { videos: [{ k, url, id, by, note, kind, secs, t, mb }], waiting }   (approved only)
+//   GET  /clips/video/<k>                 the file (approved, or ?key=<secret>); supports Range for seeking
+//   POST /clips/admin { key, do: list | ok | hide | del, k }
+const VID_MAX = 50 * 1024 * 1024, VID_DAYS = 7, VID_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+async function vidRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env), R2 = env.CLIPVIDS, p = url.pathname;
+  if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  if (!R2) return out({ error: 'Video uploads aren\'t switched on yet (the bot needs its R2 bucket).' }, 503);
+  const now = Date.now();
+  const load = async () => { let v = null; try { v = JSON.parse((await kv.get('vids')) || '[]'); } catch (e) { v = null; } return Array.isArray(v) ? v : []; };
+  const save = (L) => kv.put('vids', JSON.stringify(L.slice(-300)));
+  const tidy = async (L) => {   // past 7 days: the file and the entry go
+    const old = L.filter((x) => now - x.t > VID_DAYS * 86400e3 || x.st === 'del'); if (!old.length) return L;
+    for (const x of old) { try { await R2.delete('v/' + x.k); } catch (e) { /* already gone */ } }
+    const keep = L.filter((x) => old.indexOf(x) < 0); await save(keep); return keep;
+  };
+  const pub = (x) => ({ k: x.k, url: url.origin + '/clips/video/' + x.k, id: x.id, by: x.by, note: x.note, kind: x.kind || '', secs: x.secs || 0, t: x.t, mb: Math.round(x.size / 1048576 * 10) / 10, vs: x.vs || '', st: x.st, ext: x.ext });
+  if (p === '/clips/videos' && req.method === 'GET') {
+    const L = await tidy(await load());
+    return out({ videos: L.filter((x) => x.st === 'ok').map(pub).reverse(), waiting: L.filter((x) => x.st === 'wait').length }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (p.indexOf('/clips/video/') === 0 && (req.method === 'GET' || req.method === 'HEAD')) {
+    const k = p.slice(13).replace(/[^a-z0-9]/g, ''), x = (await load()).find((y) => y.k === k);
+    const boss = env.SHARED_SECRET && url.searchParams.get('key') === env.SHARED_SECRET;
+    if (!x || (x.st !== 'ok' && !boss)) return new Response('Not found', { status: 404, headers: LOGO_CORS });
+    const obj = await R2.get('v/' + k, { range: req.headers });
+    if (!obj) return new Response('Not found', { status: 404, headers: LOGO_CORS });
+    const h = new Headers(LOGO_CORS); obj.writeHttpMetadata(h); h.set('etag', obj.httpEtag); h.set('accept-ranges', 'bytes'); h.set('cache-control', 'public, max-age=3600');
+    if (obj.range && req.headers.get('range')) {
+      const r = obj.range, start = r.offset != null ? r.offset : obj.size - r.suffix, len = r.length != null ? r.length : obj.size - start;
+      h.set('content-range', `bytes ${start}-${start + len - 1}/${obj.size}`); h.set('content-length', String(len));
+      return new Response(req.method === 'HEAD' ? null : obj.body, { status: 206, headers: h });
+    }
+    h.set('content-length', String(obj.size));
+    return new Response(req.method === 'HEAD' ? null : obj.body, { headers: h });
+  }
+  if (p === '/clips/upload' && req.method === 'POST') {
+    const type = String(req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), ext = VID_TYPES[type];
+    if (!ext) return out({ error: 'Send an MP4, WebM or MOV video.' }, 415);
+    const size = Number(req.headers.get('content-length') || 0);
+    if (size > VID_MAX) return out({ error: 'That video is too big. 50 MB at most: trim it shorter, or record at 720p.' }, 413);
+    const id = Number(url.searchParams.get('game')) || 0, club = Number(url.searchParams.get('club')) || 0;
+    if (!(id > 0 && id < 1e10)) return out({ error: 'Which game is it from? Paste the game\'s link or number.' }, 400);
+    if (!(await clanLimit(env, req, 'vid', 6))) return out({ error: 'That\'s a lot of uploads for one hour. Try again later.' }, 429);
+    const who = club > 0 ? 'c' + club : 'a' + (await sha(req.headers.get('cf-connecting-ip') || 'x')).slice(0, 12);
+    let L = await tidy(await load());
+    if (L.filter((x) => x.who === who && now - x.t < 86400e3).length >= 5) return out({ error: 'Five clips a day per club. Thanks for sending so many! Try again tomorrow.' }, 429);
+    if (L.some((x) => x.who === who && x.id === id && x.st !== 'del')) return out({ error: 'You already sent a clip from that game.' }, 409);
+    const buf = await req.arrayBuffer();
+    if (!buf.byteLength) return out({ error: 'The video was empty.' }, 400);
+    if (buf.byteLength > VID_MAX) return out({ error: 'That video is too big. 50 MB at most.' }, 413);
+    const b = new Uint8Array(buf.slice(0, 12)), isMp4 = b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70, isWebm = b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
+    if (!(isMp4 || isWebm)) return out({ error: 'That doesn\'t look like a video file.' }, 415);
+    const k = [...crypto.getRandomValues(new Uint8Array(9))].map((v) => v.toString(36).padStart(2, '0')).join('').slice(0, 14);
+    await R2.put('v/' + k, buf, { httpMetadata: { contentType: type } });
+    const secs = Math.max(0, Math.min(600, Math.round(Number(url.searchParams.get('secs')) || 0)));
+    const kind = CLIP_KINDS.includes(String(url.searchParams.get('kind') || '')) ? String(url.searchParams.get('kind')) : '';
+    const x = { k, id, who, by: clanTxt(url.searchParams.get('by'), 40), vs: clanTxt(url.searchParams.get('vs'), 80), note: clanTxt(url.searchParams.get('note'), 200), kind, secs, size: buf.byteLength, ext, t: now, st: 'wait' };
+    L.push(x); await save(L);
+    return out({ ok: true, k });
+  }
+  if (p === '/clips/admin' && req.method === 'POST') {
+    const o = await req.json().catch(() => ({}));
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    let L = await tidy(await load());
+    if (o.do === 'list') return out({ ok: true, now, videos: L.slice().reverse().map((x) => Object.assign(pub(x), { file: url.origin + '/clips/video/' + x.k + '?key=' + encodeURIComponent(o.key) })) });
+    const x = L.find((y) => y.k === String(o.k || '')); if (!x) return out({ error: 'No clip by that name (it may have run out).' }, 404);
+    if (o.do === 'ok') x.st = 'ok'; else if (o.do === 'hide') x.st = 'wait'; else if (o.do === 'del') x.st = 'del'; else return out({ error: 'list, ok, hide or del' }, 400);
+    await save(L); if (x.st === 'del') L = await tidy(L);
+    return out({ ok: true });
+  }
+  return out({ error: 'Not found.' }, 404);
 }
 const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 const clanTxt = (s, n, multi) => {

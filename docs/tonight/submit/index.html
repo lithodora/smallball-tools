@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Send a clip to SmallBall Tonight · SmallBall.Club</title>
+<meta name="description" content="Screen-record a great SmallBall play and send it in. Slip checks every clip, and the best ones air on SmallBall Tonight on SBSN.">
+<meta property="og:title" content="Send a clip to SmallBall Tonight · SmallBall.Club"><meta property="og:description" content="Screen-record a great SmallBall play and send it in. Slip checks every clip, and the best ones air on SmallBall Tonight on SBSN.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%A5%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,800;1,900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../clans/clans.css?v=20261205b"><link rel="stylesheet" href="../../featured/featured.css?v=20261206f">
+<script src="../../assets/sbsn-live.js?v=2" defer></script></head>
+<body><div class="seam"></div>
+<div class="wrap"><header class="top"><a class="brand" href="../../" aria-label="SmallBall.Club home"><span class="mark">SB</span>SmallBall.Club</a>
+<nav class="menu" aria-label="Main"><a class="kit" href="../../club-kit/">Club Home</a><a href="../../hill/">User Leagues</a><a href="../../tournaments/">Tournaments</a><a href="../../clans/">Clan HQ</a><a href="../../live/"><span class="sbsn">SBSN</span></a><a href="../../forums/">Forums</a><a href="../../guides/">Guides</a><a href="../../support/">Support</a><a class="sb" href="https://play.smallball.com/" aria-label="Play SmallBall at play.smallball.com"><span class="sm">Small</span><span class="bl">Ball</span></a></nav></header></div>
+<style>
+.vrow{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.vrow video{width:min(420px,100%);border-radius:10px;background:#000}
+.drop{display:block;border:2px dashed var(--gold,#facc15);border-radius:12px;padding:18px;text-align:center;font-weight:700;cursor:pointer}
+.drop input{display:block;margin:10px auto 0}.bar{height:10px;border-radius:6px;background:rgba(127,127,127,.25);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;width:0;background:var(--gold,#facc15);transition:width .2s}
+.tips li{margin:4px 0}.vcard{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:12px;margin:12px 0}.vcard .meta{font-size:.92em;opacity:.85;margin:6px 0}.vcard q{display:block;font-style:italic;margin:6px 0}
+.state.wait{background:#1e3a8a;color:#bfdbfe}.state.ok{background:#14532d;color:#bbf7d0}
+</style>
+<main class="wrap">
+<section class="hq"><h1>Send a <span>clip</span></h1>
+<p>Screen-record a great play in SmallBall, trim it to the good part, and send it here. Slip watches every clip before it airs, and the best ones go on <b>SmallBall Tonight</b> on SBSN.</p></section>
+<form class="form" id="f" novalidate>
+<label class="drop" id="drop">🎥 Pick your video<small>MP4, WebM or MOV · 60 seconds at most · 50 MB at most</small><input type="file" id="file" accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"></label>
+<div class="vrow" id="prev" hidden><video id="vid" controls muted playsinline></video><div id="vinfo" class="note"></div></div>
+<div class="two">
+<label>Which game? <small>Paste the game's link (play.smallball.com/training?watch=…) or its number.</small><input name="game" maxlength="200" required></label>
+<label>Your club <small>The name the show thanks on air.</small><input name="by" maxlength="40"></label>
+</div>
+<label>What happened? <small>Optional. Up to 200 characters. Slip reads it, and it can shape what the crew says.</small><textarea name="note" maxlength="200" placeholder="Diving catch in the gap to end it. Saved the series."></textarea></label>
+<label>What kind of play? <select name="kind"><option value="">Pick one (optional)</option><option value="clutch">🎉 Clutch</option><option value="funny">😂 Funny</option><option value="defense">🧤 Defense</option><option value="milestone">📈 Milestone</option><option value="wild">🤯 Wild</option></select></label>
+<input type="hidden" name="club">
+<div id="out"></div>
+<div class="bar" id="bar" hidden><i></i></div>
+<div><button class="btn go" type="submit">Send it in</button></div>
+<ul class="note tips"><li>One clip per game per club, and up to 5 a day.</li><li>Clips are kept for 7 days, then deleted.</li><li>Only your club name is shown on air.</li><li>Tip: in the Club Kit, 📼 Clip marks a play without any video at all. Use this page when you recorded it yourself.</li></ul>
+</form>
+<div id="done" hidden></div>
+<details class="box"><summary><b>How to screen-record a play</b></summary>
+<p><b>iPhone / iPad:</b> Control Center → the ⏺ Screen Recording button. Stop it from the red bar. Trim it in Photos (Edit).</p>
+<p><b>Android:</b> pull down Quick Settings → Screen record. Trim it in Photos or Gallery.</p>
+<p><b>Windows:</b> Win + Alt + R (Xbox Game Bar), or the Snipping Tool's video mode. Trim it in Photos or Clipchamp.</p>
+<p><b>Mac:</b> Shift + Command + 5 → Record Selected Portion. Trim it in QuickTime (Edit → Trim).</p>
+<p><b>Chromebook:</b> Shift + Ctrl + Show windows → Screen record. It saves a WebM in Downloads.</p>
+<p>Tip: SmallBall's replay lets you go back to the play, so you can record it after the game too.</p></details>
+</main>
+<footer><div class="wrap"><div class="cols"><a href="../../live/">SBSN</a><a href="../../tonight/submit/">Send a clip</a><a href="../../club-kit/">Club Kit</a><a href="../../tournaments/">SBTC tournaments</a><a href="../../hill/">Hold the Hill</a><a href="https://discord.gg/DH6KxXHgR">Discord</a><a href="../../privacy/">Privacy</a></div>
+Clips are sent in by players; Slip checks each one before it airs. Fan-made and unofficial; not affiliated with or endorsed by SmallBall.</div></footer>
+<script src="../../featured/featured.js?v=20261206f"></script>
+<script>
+const CAPI = BOT + '/clips/';
+const f = $('#f'), Q = new URLSearchParams(location.search);
+if (Q.get('game')) f.game.value = 'https://play.smallball.com/training?watch=' + Q.get('game').replace(/\D/g, '');
+if (Q.get('by')) f.by.value = Q.get('by').slice(0, 40);
+if (Q.get('club')) f.club.value = Q.get('club').replace(/\D/g, '').slice(0, 9);
+try { if (!f.by.value) f.by.value = localStorage.getItem('sbclip-by') || ''; } catch (x) { }
+let SECS = 0, FILE = null;
+const TYPES = { mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', mov: 'video/quicktime' };
+$('#file').addEventListener('change', () => {
+  FILE = $('#file').files[0] || null; SECS = 0; msg($('#out'), ''); $('#prev').hidden = !FILE; if (!FILE) return;
+  const v = $('#vid'); v.src = URL.createObjectURL(FILE);
+  v.onloadedmetadata = () => { SECS = Math.round(v.duration || 0); $('#vinfo').textContent = (SECS ? SECS + ' seconds · ' : '') + (FILE.size / 1048576).toFixed(1) + ' MB'; if (SECS > 65) msg($('#out'), 'That clip is ' + SECS + ' seconds long. Trim it to 60 seconds or less first.'); };
+  v.onerror = () => { $('#vinfo').textContent = (FILE.size / 1048576).toFixed(1) + " MB · this browser can't preview it, but you can still send it."; };
+});
+f.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const gm = /(?:watch=|^)(\d{3,10})(?:\D|$)/.exec(f.game.value.trim());
+  if (!FILE) return msg($('#out'), 'Pick your video first.');
+  const type = FILE.type || TYPES[(FILE.name.split('.').pop() || '').toLowerCase()] || '';
+  if (!/^video\/(mp4|webm|quicktime)$/.test(type)) return msg($('#out'), 'Send an MP4, WebM or MOV video.');
+  if (FILE.size > 50 * 1048576) return msg($('#out'), 'That video is ' + (FILE.size / 1048576).toFixed(0) + ' MB. 50 MB at most: trim it shorter, or record at a smaller size.');
+  if (SECS > 65) return msg($('#out'), 'Trim it to 60 seconds or less first.');
+  if (!gm) return msg($('#out'), "Paste the game's link or number so the show knows which game it is.");
+  try { localStorage.setItem('sbclip-by', f.by.value.trim()); } catch (x) { }
+  const q = new URLSearchParams({ game: gm[1], club: f.club.value || '', by: f.by.value.trim(), note: f.note.value.trim(), kind: f.kind.value, secs: String(SECS || 0) });
+  const b = f.querySelector('button[type=submit]'); b.disabled = true; msg($('#out'), ''); $('#bar').hidden = false;
+  const x = new XMLHttpRequest(); x.open('POST', CAPI + 'upload?' + q); x.setRequestHeader('content-type', type);
+  x.upload.onprogress = (ev) => { if (ev.lengthComputable) $('#bar i').style.width = Math.round(ev.loaded / ev.total * 100) + '%'; };
+  x.onload = () => {
+    let d = {}; try { d = JSON.parse(x.responseText); } catch (y) { }
+    b.disabled = false;
+    if (x.status !== 200 || !d.ok) { $('#bar').hidden = true; return msg($('#out'), d.error || "That didn't go through (" + x.status + '). Try again in a moment.'); }
+    f.hidden = true; $('#done').hidden = false;
+    $('#done').replaceChildren(el('div', { class: 'box' }, [el('h3', { text: 'Got it! Thanks for the clip.' }), el('p', { text: 'Slip will watch it before the show. If it makes the cut, it airs on SmallBall Tonight on SBSN (twitch.tv/SmallBallSportsNetwork).' }),
+      el('div', { class: 'cta' }, [el('a', { class: 'btn sm gold', href: './', text: 'Send another clip' })])]));
+  };
+  x.onerror = () => { b.disabled = false; $('#bar').hidden = true; msg($('#out'), 'The upload got cut off. Check your connection and try again.'); };
+  x.send(FILE);
+});
+</script>
+</body></html>

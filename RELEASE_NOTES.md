@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.145.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.145.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.145.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.146.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.146.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.146.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,12 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (✂ Clip trimmer and 🎥 send your own clips) · Club Kit 1.146.0
+
+- ✂ **Pick exactly what to clip:** 📼 Clip under a game now opens a trimmer. The plays you watched are marked on a timeline; drag two gold handles to set the start and end (10 seconds to 2 minutes), or tap a quick pick. ▶ Preview plays just that part.
+- 📝 **Say what happened:** add a short note and a chip (Clutch, Funny, Defense, Milestone, Wild) with your clip for SmallBall Tonight.
+- 🎥 **Send your own video:** screen-recorded a great play? Send it on the new **smallball.club/tonight/submit/** page. Slip checks every clip before it airs.
 
 ## December 10, 2026 (🎨 Skin sets: ✨ Modern by TRD) · Club Kit 1.145.0
 
