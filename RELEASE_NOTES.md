@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎖️ **SBPR & Honor in the League center:** a new Honor row on the Season page lists every ranked club by SBPR, by career Honor, or just your clubs, with a link to the full Honor List.
+
 ## December 10, 2026 (🎖️ Honor is back) · Club Kit 1.144.0
 
 - 🎖️ **Honor is back:** an Honor badge on every club's page with **SBPR** (SmallBall Power Rating, this season, with 🥇🥈🥉 tiers) and **Honor** (the average stars of every club you've beaten, all career), plus the new **Honor List** at smallball.club/honor/ for every club and owner.
