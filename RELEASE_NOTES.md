@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎨 **Skin sets: ✨ Modern by TRD** (computer): in 🏟 Skins, one switch puts TRD's Modern skin on every park he has made one for, and switching it off puts your old skins back.
+
 ## December 10, 2026 (📋 Master Team List fits again) · Club Kit 1.144.3
 
 - 📋 **Master Team List fits again:** SBPR and Honor share one column and long headings wrap, so the table no longer scrolls sideways.
