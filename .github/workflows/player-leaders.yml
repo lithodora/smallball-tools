@@ -43,6 +43,24 @@ jobs:
         with:
           path: .players-work.json
           key: players-work-${{ github.run_id }}
+      # 🎖️ Honor (career) and SBPR (this season) for every club: docs/players/honor.json (scripts/honor.mjs).
+      - uses: actions/cache/restore@v4
+        with:
+          path: .honor-work.json
+          key: honor-work-${{ github.run_id }}
+          restore-keys: honor-work-
+      - name: Honor and SBPR
+        continue-on-error: true
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then exit 0; fi
+          node scripts/honor.mjs --pages 250
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.honor-work.json') != ''
+        with:
+          path: .honor-work.json
+          key: honor-work-${{ github.run_id }}
       - name: Commit the leaderboard
         run: |
           git add docs/players/ 2>/dev/null || true
