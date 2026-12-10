@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## December 10, 2026 (📼 Clips say what happened) · Club Kit 1.143.2
 
 - 📼 A clip from the **Clip that?** pop-up now tells SmallBall Tonight what it was (a walk-off, a grand slam, a late lead change…) and the score then, so the crew can call it on the air.
+- 🌙 **SBSN Live companion, 🎛 Mod tab:** SmallBall Tonight keys on the Live page (Mod panel and Full producer): promo pop-up now (or Rex, Doc, Hoss), promo every 20 min / off, promo music on / off, SmallBall Tonight now, the final edition, and 📼 Clip that play.
 
 ## December 10, 2026 (📼 Clip that?) · Club Kit 1.143.1
 
