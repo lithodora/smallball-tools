@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.149.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.149.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.149.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.149.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.149.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.149.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,11 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (🎨 Squad heading fix) · Club Kit 1.149.1
+
+- 🎨 **Squad heading readable again in 2005 Night:** on a club page, Skills · Stats · All · Pitching and Good matches only were dark text on the dark striped heading (computer, iPad and phone). They're light now.
+- 📱 **Phone club tabs:** Squad · Games · Lineup · Stadiums are a bit tighter and fade at the right edge when more tabs are off to the side (swipe the row for Inventory, Achievements and Passive).
 
 ## December 10, 2026 (🌙 Tonight now and then, 📺 no false live alerts) · Club Kit 1.149.0
 
