@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌙 **SBSN Live companion, 🎛 Mod tab:** SmallBall Tonight keys on the Live page (Mod panel and Full producer): promo pop-up now (or Rex, Doc, Hoss), promo every 20 min / off, promo music on / off, SmallBall Tonight now, the final edition, and 📼 Clip that play.
+
 ## December 10, 2026 (📼 Clip that?) · Club Kit 1.143.1
 
 - 📼 **Clip that?** When something big happens in the game you're watching (a walk-off, a grand slam, a late lead change or tie, a go-ahead homer, back-to-back homers, a comeback from 4 down, extra innings, a one-run or shutout final), a small card pops up offering to clip it for SmallBall Tonight on SBSN. One tap sends it. Turn it off in ⚙ → 📰 Games.
