@@ -1102,7 +1102,7 @@
   let MMODE = LS.get(K.mmode, "panel") === "full" ? "full" : "panel";   // 📱 Mod panel (the Live home only) or 🎛 Full producer (every page)
   // Each key: an icon and plain words up front, the chat command it sends in small print (Dec 9, Slip: "more icons and less focus on the chat commands")
   const MICON = [["!brb", "⏸"], ["!back", "▶"], ["!next", "⏭"], ["!prev", "⏮"], ["!live", "⏩"], ["!stay", "✋"], ["!wings", "🔀"], ["!radio", "📻"], ["!offair", "⏹"], ["!sbsn open", "📺"], ["!sbsn ids", "🎙"], ["!soon", "🎬"], ["!intro", "🏆"], ["!scramble prep", "🛠"], ["!scramble", "⛳"], ["!dl howto", "🎓"], ["!countdown", "⏳"], ["!recap", "📊"],
-    ["!around stars", "⭐"], ["!around", "🌐"], ["!hillreport", "⛰️"], ["!bubble", "🎯"], ["!seg tour", "🏆"], ["!seg leaders", "📈"], ["!trivia", "🧠"], ["!debate", "🎤"], ["!tonight", "🌙"], ["!night now", "🌙"], ["!adbreak", "📣"], ["!hear", "🎙"],
+    ["!around stars", "⭐"], ["!around", "🌐"], ["!hillreport", "⛰️"], ["!bubble", "🎯"], ["!seg tour", "🏆"], ["!seg leaders", "📈"], ["!trivia", "🧠"], ["!debate", "🎤"], ["!tonight", "🌙"], ["!night now", "🌙"], ["!cam promo", "📣"], ["!clip", "📼"], ["!adbreak", "📣"], ["!hear", "🎙"],
     ["!dl desk shill", "💰"], ["!dl desk fine", "📄"], ["!dl desk nugget", "📜"], ["!dl desk scandal", "🕵"], ["!dl desk", "🎙"], ["!say", "📣"], ["!speak", "🗣"], ["!hush", "🤫"], ["!title", "🏷"], ["!ticker", "📰"], ["!chat", "💬"], ["!cut", "✂️"], ["!skin", "🖼"],
     ["!stage lights", "🔦"], ["!stage golf", "⛳"], ["!stage panels", "📋"], ["!stage bare", "✨"], ["!stage off", "⏹"], ["!gamenow", "▶"], ["!pip cut", "🔀"], ["!pip close", "✖"], ["!pip auto", "🤖"], ["!pip", "📺"], ["!nextgame", "⬆"], ["!game", "＋"], ["!remove", "✖"], ["!unwatch", "🙈"],
     ["!dl on", "🎰"], ["!dl off", "⏹"], ["!dl loop", "🔁"], ["!dl openc", "📋"], ["!dl lock", "🔒"], ["!dl cancel", "✖"], ["!dl show", "👁"], ["!dl hide", "🙈"], ["!dl innings", "⚾"], ["!dl blind", "🎲"], ["!dl fullgame", "🏆"], ["!dl extras", "🕘"], ["!dl mvgame", "🏆"], ["!dl mv", "📺"], ["!dl fut", "🏆"],
@@ -1200,7 +1200,7 @@
       ${rows ? `<details id="mrdet"${RDET ? " open" : ""}><summary>⚙ All radio settings</summary>${rows}</details>` : `<p class="note">${A ? "The radio's settings show here once the booth's kit sends them." : ""}</p>`}</section>`;
   }
   function lvHtml() {
-    if (!liveOn()) return `<section><h2>📡 Live</h2><div class="empty">Shows while SBSN is on the air and the 📱 Live companion feed is on (desk → Show settings).</div></section>${lvOpeners()}`;
+    if (!liveOn()) return `<section><h2>📡 Live</h2><div class="empty">Shows while SBSN is on the air and the 📱 Live companion feed is on (desk → Show settings).</div></section>${lvPromo()}${lvOpeners()}`;
     const s = LIVE.s, g = s.game || {}, A = s.air || null, R = s.req || {}, Q = R.q || [];
     const l = A ? lvLeft(A.l) : null, ended = l != null && l <= 0, behind = A && !ended && A.behind >= 5;
     const st = !A ? "" : ended ? `<span class="lvst">Replay (ended)</span>` : behind ? `<span class="lvst bh">⏪ ${A.behind < 90 ? A.behind + " s" : Math.round(A.behind / 60) + " min"} behind live</span>` : l > 0 ? `<span class="lvst ok">✓ At live</span>` : "";
@@ -1232,8 +1232,10 @@
       <div class="lvamt">${[25, 50, 100, 250, 500, -100].map((a) => `<button class="${a === n ? "on" : ""}" data-gva="${a}">${a < 0 ? "−" + -a : a}</button>`).join("")}</div>
       <div class="lvgo"><button class="lgo" data-act="gvgive">${(GV.typed || u) ? (n < 0 ? `➖ Take ${-n} from ${esc(GV.typed || u)}` : `🎁 Give ${esc(GV.typed || u)} ${n}`) : "🎁 Tap a name"}</button><button data-act="gvall">🎉 Everyone ${m}</button></div>
       ${GV.log.length ? `<p class="note">Just now: ${GV.log.map((x, i) => `<b>${esc(x.u)} ${x.n > 0 ? "+" : ""}${x.n}</b>${x.u !== "everyone" ? ` <button class="lnk" data-gvundo="${i}">undo</button>` : ""}`).join(" · ")}</p>` : ""}</section>`;
-    return now + ready + give + lvRadio(A) + lvOpeners();
+    return now + ready + give + lvRadio(A) + lvPromo() + lvOpeners();
   }
+  // 🌙 SmallBall Tonight promo (Dec 10, Slip: "with promos in mod panel and producer panel"): the same keys as the desk's 🌙 page
+  const lvPromo = () => `<section><h2>🌙 SmallBall Tonight</h2>${mkeys([["!cam promo", "Promo pop-up now", { hot: 1 }], ["!cam promo rex", "Promo: Rex"], ["!cam promo doc", "Promo: Doc"], ["!cam promo hoss", "Promo: Hoss"], ["!cam promo every 20", "Promo every 20 min"], ["!cam promo off", "Promo off"], ["!cam promo music on", "Promo music on"], ["!cam promo music off", "Promo music off"], ["!tonight", "SmallBall Tonight now"], ["!tonight final", "Final edition (every clip)"], ["!clip", "📼 Clip that play"]])}</section>`;
   const lvOpeners = () => `<section><h2>🎬 Openers &amp; breaks</h2>${mkeys([["!sbsn open", "SBSN open", { hot: 1 }], ["!soon", "Starting soon"], ["!intro", "Tournament intro"], ["!scramble", "Scramble intro"], ["!dl howto", "How to bet"], ["!countdown", "Season countdown"], ["!brb", "Be right back"], ["!back", "Back to the game"]])}</section>`;
   function modHtml() {
     const mode = `<div class="mmode"><button class="${MMODE === "panel" ? "on" : ""}" data-mmode="panel">📱 Mod panel</button><button class="${MMODE === "full" ? "on" : ""}" data-mmode="full">🎛 Full producer</button></div>`;
