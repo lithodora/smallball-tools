@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.148.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.148.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.148.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.148.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.148.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.148.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (🌙 Tonight promo, tidier) · Club Kit 1.148.1
 
 - 🌙 **SmallBall Tonight promo, tidier:** just the video first, with a big 🔊 Tap for sound button and Skip ›. When it ends (or you skip), the card shows how to send in your clips and the show plan with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone. Club Kit 1.148.1.
 
