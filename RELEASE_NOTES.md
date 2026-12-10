@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.144.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.144.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.144.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.145.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.145.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.145.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (🎨 Skin sets: ✨ Modern by TRD) · Club Kit 1.145.0
 
 - 🎨 **Skin sets: ✨ Modern by TRD** (computer): in 🏟 Skins, one switch puts TRD's Modern skin on every park he has made one for, and switching it off puts your old skins back.
 
