@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.144.3";   // filled in by the build
+  const KIT_VERSION = "1.145.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -739,6 +739,10 @@
       #sbx-skins .gshare a { color: #fde68a; font-weight: 700; }
       #sbx-skins .skmsg a { color: #fde68a; font-weight: 800; }
       #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
+      #sbx-skins .sksets { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: -6px 0 14px; }
+      #sbx-skins .sksets:empty { display: none; }
+      #sbx-skins .sksets label { display: flex; gap: 6px; align-items: center; font-weight: 700; cursor: pointer; background: #0f172a; border: 1px solid #334155; border-radius: 999px; padding: 4px 12px; }
+      #sbx-skins .sksets .m { font-size: 12.5px; opacity: .8; }
       html:not(.sbx-m) #sbx-dash { display: none; }
       #sbx-tabs.sbx-full { display: grid !important; grid-template-columns: repeat(var(--sbx-tcols, 3), minmax(0, 1fr)) auto; gap: 8px 10px; align-items: start;
         flex: 1 1 100%; width: 100%; box-sizing: border-box; margin: 8px 0 6px !important; }
@@ -2361,26 +2365,33 @@
   let galKind = "";
   const galBadges = (k) => [k.featured && "⭐", k.vintage && `🕰${k.era ? " " + esc(k.era) : ""}`, k.fun && "⛳ Fun", k.community && !k.vintage && "👥",
     k.at && Date.now() - k.at < 14 * 864e5 && "🆕"].filter(Boolean).map((t) => `<span class="gbd">${t}</span>`).join("");
-  async function paintGallery(pop) {
-    const box = pop.querySelector(".gal"); if (!box) return;
-    if (!galList) {
-      box.innerHTML = `<p class="muted">Loading the gallery…</p>`;
+  // The gallery list (ToolKits skins.json + player-made skins from the bot), loaded once per page. galLoad() is shared by
+  // the 🖼 Gallery tab and the 🎨 Skin sets, so both see the same list.
+  let galBusy = null;
+  const galLoad = () => galList ? Promise.resolve(true) : (galBusy = galBusy || (async () => {
       try {
         const r = await fetch(GALLERY + "skins.json?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
         if (!r.ok) throw new Error(r.status);
         const raw = ((await r.json()).skins || []).filter((k) => PARKS[k.park]), byId = {};
         raw.forEach((k) => (byId[k.id] = Object.assign({}, k, { img: GALLERY + encodeURIComponent(k.file), thumb: GALLERY + "thumbs/" + encodeURIComponent(k.file) })));
-        galList = [];
-        raw.forEach((k) => { const g = byId[k.id]; if (k.remasterOf && byId[k.remasterOf]) byId[k.remasterOf].alt = g; else galList.push(g); });
+        const L = [];
+        raw.forEach((k) => { const g = byId[k.id]; if (k.remasterOf && byId[k.remasterOf]) byId[k.remasterOf].alt = g; else L.push(g); });
         try {   // player-made skins (newest first); the gallery still works if the bot doesn't answer
           const c = await fetch(SKIN_BOT + "index.json", { cache: "no-store" });
           if (c.ok) ((await c.json()).skins || []).filter((k) => PARKS[k.park] && /^[a-z0-9-]{4,60}$/.test(k.id)).forEach((k) => {
             const u = SKIN_BOT + k.id + "." + (k.type === "png" ? "png" : "jpg");
-            galList.push(Object.assign({}, k, { community: true, img: u, thumb: u }));
+            L.push(Object.assign({}, k, { community: true, img: u, thumb: u }));
           });
         } catch (_) {}
-        galList.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.at || 0) - (a.at || 0));
-      } catch (_) { box.innerHTML = `<p class="muted">Couldn't reach the gallery right now. Try again in a minute.</p>`; return; }
+        L.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.at || 0) - (a.at || 0));
+        galList = L; return true;
+      } catch (_) { return false; }
+    })().finally(() => { galBusy = null; }));
+  async function paintGallery(pop) {
+    const box = pop.querySelector(".gal"); if (!box) return;
+    if (!galList) {
+      box.innerHTML = `<p class="muted">Loading the gallery…</p>`;
+      if (!(await galLoad())) { box.innerHTML = `<p class="muted">Couldn't reach the gallery right now. Try again in a minute.</p>`; return; }
     }
     const sk = skinsGet();
     const parks = [...new Set(galList.map((k) => k.park))].sort((a, b) => a - b);
@@ -2429,6 +2440,69 @@
     }));
   }
 
+  // One gallery skin as a saved skin for its park (the same picture "Use this" saves).
+  async function galEntry(k) {
+    const blob = await (await fetch(k.img, { cache: "no-store" })).blob();
+    const url = URL.createObjectURL(blob), img = new Image();
+    try { await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }); } finally { URL.revokeObjectURL(url); }
+    const [W, H] = SKIN_SIZE[k.park] || [800, 600], c = document.createElement("canvas"); c.width = W; c.height = H;
+    c.getContext("2d").drawImage(img, 0, 0, W, H);
+    return { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
+  }
+  // 🎨 Skin sets: one switch dresses every park a maker has done in one style, using the newest share for each park
+  // (Slip, Dec 10: TRD's "Modern" parks). The set is read from the gallery each time it's switched on, so parks TRD
+  // adds later join the next time. Off puts back what each park had before, unless you changed that park since.
+  // Kept in "sbx-skin-set" = {key, prev: {park: old skin | {gal, name} | null}, ids}; the private kit's desk reads it too.
+  const SKIN_SETS = [{ key: "modern", label: "✨ Modern", who: "TRD", by: /^\s*TRD\s*$/i, name: /\bmodern\b/i }];
+  const SET_KEY = "sbx-skin-set";
+  const setGet = () => { try { const v = JSON.parse(localStorage.getItem(SET_KEY) || "null"); return v && v.key ? v : null; } catch (_) { return null; } };
+  const setPicks = (st) => { const best = {}; (galList || []).forEach((k) => { if (st.by.test(String(k.by || "")) && st.name.test(String(k.name || "")) && (!best[k.park] || (k.at || 0) > (best[k.park].at || 0))) best[k.park] = k; }); return best; };
+  async function skinSetOff() {
+    const cur = setGet(); if (!cur) return;
+    if (!(await galLoad())) throw new Error("gallery");
+    const all = skinsGet();
+    for (const [p, was] of Object.entries(cur.prev || {})) {
+      if (!all[p] || !(cur.ids || []).includes(all[p].gal)) continue;   // changed by hand since: leave it
+      if (!was) delete all[p];
+      else if (was.src) all[p] = was;
+      else { const g = (galList || []).flatMap((x) => (x.alt ? [x, x.alt] : [x])).find((x) => x.id === was.gal); try { if (!g) throw 0; all[p] = await galEntry(g); } catch (_) { delete all[p]; } }
+    }
+    localStorage.setItem(SKIN_KEY, JSON.stringify(all)); localStorage.removeItem(SET_KEY);
+  }
+  async function skinSetOn(st) {
+    if (!(await galLoad())) throw new Error("gallery");
+    let cur = setGet(); if (cur && cur.key !== st.key) { await skinSetOff(); cur = null; }
+    const picks = Object.values(setPicks(st)), all = skinsGet(), prev = (cur && cur.prev) || {}, ids = [];
+    for (const k of picks) {
+      const p = String(k.park);
+      if (!(p in prev)) { const o = all[p]; prev[p] = !o ? null : o.gal ? { gal: o.gal, name: o.name } : o; }   // remember what was there
+      try { all[p] = await galEntry(k); ids.push(k.id); } catch (_) {}
+    }
+    localStorage.setItem(SET_KEY, JSON.stringify({ key: st.key, prev, ids, at: Date.now() }));
+    try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (e) { if (!cur) localStorage.removeItem(SET_KEY); throw e; }
+    try { localStorage.setItem(SKIN_OFF, "0"); } catch (_) {}
+    ids.forEach((id) => fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {}));
+    return { n: ids.length, of: picks.length };
+  }
+  async function paintSets(ov, note) {
+    const box = ov.querySelector(".sksets"); if (!box) return;
+    if (!(await galLoad())) { box.innerHTML = ""; return; }
+    const cur = setGet(), rows = SKIN_SETS.map((st) => [st, Object.keys(setPicks(st)).length]).filter(([, n]) => n);
+    box.innerHTML = rows.length ? `<b>🎨 Skin sets</b>` + rows.map(([st, n]) => `<label title="One switch: ${esc(st.who)}'s ${esc(st.label.replace(/^\W+/, ""))} skin on every park ${esc(st.who)} has made one for (${n} so far). Off puts your old skins back."><input type="checkbox" data-sset="${st.key}" ${cur && cur.key === st.key ? "checked" : ""}> ${esc(st.label)} by ${esc(st.who)} · ${n} park${n === 1 ? "" : "s"}</label>`).join("") + `<span class="m">${esc(note || "")}</span>` : "";
+    box.querySelectorAll("input[data-sset]").forEach((inp) => (inp.onchange = async () => {
+      const st = SKIN_SETS.find((x) => x.key === inp.dataset.sset); if (!st) return;
+      const m = box.querySelector(".m"); box.querySelectorAll("input").forEach((x) => (x.disabled = true));
+      m.textContent = inp.checked ? "Dressing the parks…" : "Putting your old skins back…";
+      let t;
+      try {
+        if (inp.checked) { const r = await skinSetOn(st); t = `${st.label} is on for ${r.n} of ${r.of} parks. Open a game to see it.`; }
+        else { await skinSetOff(); t = "Set off: each park is back to what it had before."; }
+      } catch (e) { t = e && e.name === "QuotaExceededError" ? "Couldn't save: the browser's storage for this site is full. Remove a skin and try again." : "Couldn't reach the gallery right now. Try again in a minute."; }
+      const tog = ov.querySelector("input[data-skins-on]"); if (tog) tog.checked = skinsOn();
+      await paintSets(ov, t); paintSkins(ov); if (!ov.querySelector(".gal").hidden) paintGallery(ov);
+    }));
+  }
+
   // 🏟 Skins: stadium skins in their own window, opened from a launcher at the bottom left (stacked above
   // the Broadcast and Tournament Kit buttons when those are installed). Computer editions only.
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
@@ -2440,6 +2514,7 @@
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
+      <div class="sksets"></div>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
     document.body.appendChild(ov);
@@ -2450,7 +2525,7 @@
       ov.querySelector(".mine").hidden = gal; ov.querySelector(".gal").hidden = !gal;
       if (gal) paintGallery(ov); else paintSkins(ov);
     }));
-    paintSkins(ov);
+    paintSkins(ov); paintSets(ov);
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
   if (!MOBILE && on("skinbtn")) {
@@ -2735,6 +2810,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.145.0", d: "Dec 10", items: ["🎨 <b>Skin sets: ✨ Modern by TRD.</b> In 🏟 Skins, one switch puts TRD's Modern skin on every park he has made one for (9 so far). Switch it off and each park goes back to what it had before. New Modern parks join the next time you switch it on."], mob: [] },
     { v: "1.144.3", d: "Dec 10", items: ["📋 <b>Master Team List fits again.</b> SBPR and Honor share one column (Honor under SBPR), long headings wrap, and the TP bar is a little shorter, so the table fits without scrolling sideways."] },
     { v: "1.144.2", d: "Dec 10", items: ["📋 <b>Master Team List: SBPR and Honor.</b> Two new columns show each of your clubs' SBPR (with its 🥇🥈🥉 tier and rank) and career Honor. Click either to sort."] },
     { v: "1.144.1", d: "Dec 10", items: ["🎖️ <b>SBPR & Honor in the League center.</b> On the Season page, the League center has a new Honor row: <b>🎖️ SBPR & Honor</b> lists every ranked club by SBPR, or by career Honor, or just your clubs, with tiers, records and good-match share. A link goes to the full Honor List on SmallBall.Club."] },
