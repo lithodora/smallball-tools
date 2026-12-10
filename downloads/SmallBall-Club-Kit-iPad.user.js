@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.143.0
+// @version      1.143.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.143.0";   // filled in by the build
+  const KIT_VERSION = "1.143.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -164,6 +164,7 @@ const SBX_TABLET = true;
     ["srank", "⭐ Star list rank on your club cards and club pages (click it for the full star list)"],
     ["spdhide", "🙈 Hide the speed buttons in the game player (1× 2× 4× and any faster ones), so nothing tempts you to skip ahead (off to start)"],
     ["rvinn", "⏮ Inning buttons under the game player (SmallBall's ‹ 1 2 3 … › jump back and forth; off to start)"],
+    ["clipnudge", "📼 Clip that? pop-ups: when a big moment happens in the game you're watching (a walk-off, a grand slam, a late lead change, a comeback, a one-run or shutout final…), a small card offers to clip it for SmallBall Tonight"],
     ["clip", "📼 Clip button under the game player: mark a great play (the last 20 s, 30 s, 1 min or 90 s) and the top clips air on SmallBall Tonight on SBSN as the Viewers' pick. Only the spot in the game is sent, no video"],
     ["wspeed", "⏩ Watch faster: 3×, 5× and 8× in the game player's speed buttons, live games too (computer)"],
     ["bigp", "🔍 XL players: an XL button after SmallBall's S · M · L player sizes in the game player and trainer (computer)"],
@@ -192,7 +193,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["rvinn", "spdhide", "clip", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2652,7 +2653,7 @@ const SBX_TABLET = true;
   const SET_GROUPS = [
     ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "allclubs", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
-    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "clip", "wspeed", "spdhide", "rvinn", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
+    ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "clip", "clipnudge", "wspeed", "spdhide", "rvinn", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
@@ -2843,6 +2844,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.143.1", d: "Dec 10", items: ["📼 <b>Clip that?</b> When something big happens in the game you're watching (a walk-off, a grand slam, a late lead change or tie, a go-ahead homer, back-to-back homers, a comeback from 4 down, extra innings, a one-run or shutout final), a small card pops up under the field offering to clip it for SmallBall Tonight. One tap sends it. Switch: ⚙ → 📰 Games → 📼 Clip that? pop-ups.", "📼 The <b>Clip</b> button now sits in the wings too, next to the speed buttons."] },
     { v: "1.143.0", d: "Dec 10", items: ["📼 <b>Clip a great play for SBSN.</b> A <b>📼 Clip</b> button sits under the field of every game. Pick how much of what just happened to keep (the last 20 s, 30 s, 1 min or 90 s) and the kit marks that spot in the game. The top clips air on <b>SmallBall Tonight</b> on SBSN as the <b>Viewers' pick</b>, with a thank-you to your club. Clips of the same play count as votes. Only the spot in the game is sent, no video. Switch: ⚙ → 📰 Games → 📼 Clip."] },
     { v: "1.142.3", d: "Dec 9", items: ["📋 <b>Master Team List: DT column.</b> Each club now shows a purple <b>DT</b> chip if it has SmallBall's Deluxe Trainer, or No DT if it doesn't, with 🏋️ DT and No DT filters. The kit checks each club's inventory once a day (read-only)."] },
     { v: "1.142.2", d: "Dec 9", mob: [], items: ["⏩ <b>Jump to live:</b> watching a live game from the start (or rewound)? A <b>⏩ Live</b> button after the speed buttons (and in the wings) takes you to where the live game is now. Exhibitions open at the live point again, and can still be sped up."] },
@@ -5143,12 +5145,15 @@ const SBX_TABLET = true;
     let j = Math.min(prev.length, keys.length);
     for (; j > 0; j--) { let ok = true; for (let q = 0; q < j; q++) if (prev[prev.length - j + q] !== keys[q]) { ok = false; break; } if (ok) break; }
     if (keys.length < prev.length && j === 0) { const m = C.meta, co = C.coming; Object.assign(C, castNew(gid), { meta: m, coming: co }); }   // the player restarted the game
+    const sc0 = C.lastSc || score.slice(), nev = [];
     for (const x of cur.slice(j)) {
       const p = castParse(x.t), e = { h: x.h, t: x.t.replace(/^\*\s*/, ""), p, live: C.primed };
       if (p.k === "out" && C.primed) e.who = Date.now() - C.batAt < 3000 && C.prevBatter ? C.prevBatter : C.batter;
-      C.ev.push(e);
+      C.ev.push(e); nev.push(e);
       if (C.primed) castJumbo(e);
     }
+    if (C.primed) { try { clipNudge(C, nev, sc0, score, hk); } catch (_) {} }
+    C.lastSc = score.slice();
     // Tuning in mid-half: the runs already scored this half are in the play-by-play, not in our snapshot.
     if (!C.primed && hk && C.half[hk]) { const pre = C.ev.filter((e) => e.h === hk).reduce((x, e) => x + (e.p.scored || (e.p.k === "hr" ? 1 : 0)), 0); C.half[hk].start = Math.max(0, C.half[hk].start - pre); }
     C.keys = keys; C.primed = true;
@@ -6052,7 +6057,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-sbxclip]"); if (!b || !clipOk()) return; e.preventDefault(); e.stopPropagation();
-    const v = b.dataset.sbxclip; if (v === "menu") { CL.open = !CL.open; mountClip(); } else clipSend(Number(v) || 20);
+    const v = b.dataset.sbxclip; if (v === "menu") { CL.open = !CL.open; mountClip(); } else if (v === "x") clipNudgeHide(); else { clipNudgeHide(); clipSend(Number(v) || 20); }
   }, true);
   function mountClip() {
     let g = document.getElementById("sbx-clip-grp");
@@ -6065,8 +6070,51 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const ok = Date.now() - CL.done < 5000;
     const h = `<button type="button" data-sbxclip="menu" class="${CL.open ? "on" : ""}" aria-expanded="${CL.open}" title="📼 Mark a great play for SmallBall Tonight on SBSN: pick how much of what just happened to keep. The top clips air as the Viewers' pick. Nothing is recorded, only the spot in the game.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>` +
       (CL.open ? `<span class="cl-l">last</span>` + CLIP_LENS.map(([v, l]) => `<button type="button" data-sbxclip="${v}" title="Clip the last ${l} of this game">${l}</button>`).join("") : "");
-    if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; }
+    if (g.dataset.h !== h) { g.dataset.h = h; g.innerHTML = h; if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }   // the wings carry a copy
     if (ok) setTimeout(mountClip, 5100);
+  }
+  // 📼 in the wings (Slip, Dec 10: "Make clip button part of the wings like the speed options"), beside the speed row
+  function clipWing() {
+    try { if (!clipOk()) return ""; } catch (_) { return ""; }
+    const ok = Date.now() - CL.done < 5000;
+    return `<div class="wsz wclip" title="📼 Clip a great play for SmallBall Tonight on SBSN">` + (CL.open
+      ? CLIP_LENS.map(([v, l]) => `<button type="button" data-sbxclip="${v}" title="Clip the last ${l} of this game">${l}</button>`).join("") + `<button type="button" data-sbxclip="menu" title="Never mind">✕</button>`
+      : `<button type="button" data-sbxclip="menu" class="${ok ? "on" : ""}" title="📼 Mark a great play for SmallBall Tonight: pick how much of what just happened to keep. The top clips air as the Viewers' pick.">${CL.busy ? "📼 …" : ok ? "📼 ✓ Clipped" : "📼 Clip"}</button>`) + "</div>";
+  }
+  // 📼 "Clip that?" (Slip, Dec 10: "Anyway for it to trigger an alert when walk offs or late lead changes in their game?"
+  // + grand slams, high scoring, then his picks: Big swings, Late drama, the Fun ones). Read from the play-by-play and the
+  // score as the game plays (never ahead of the picture): a small card under the field with 30 s / 1 min buttons, gone
+  // after 15 s. At most one every 25 s. Switch ⚙ → 📰 Games → "📼 Clip that? pop-ups".
+  function clipNudge(C, evs, s0, s1, hk) {
+    if (!clipOk() || !on("clipnudge") || !evs.some((e) => e.live)) return;
+    const n = +((hk || "").slice(1)) || 0, bot = (hk || "")[0] === "B", late = n >= 7, d0 = s0[1] - s0[0], d1 = s1[1] - s1[0], th = (x) => x + (x % 10 === 1 && x !== 11 ? "st" : x % 10 === 2 && x !== 12 ? "nd" : x % 10 === 3 && x !== 13 ? "rd" : "th");
+    const hr = evs.filter((e) => e.live && e.p.k === "hr"); let why = "", len = 30;
+    C.down = C.down || [0, 0]; C.down[0] = Math.max(C.down[0], d0); C.down[1] = Math.max(C.down[1], -d0);   // the biggest hole each side was in before this play (away, home)
+    if (bot && n >= 9 && d0 <= 0 && d1 > 0) why = hr.length ? "Walk-off home run! 🎉" : "Walk-off! 🎉";
+    else if (evs.some((e) => e.live && /grand slam/i.test(e.t))) why = "Grand slam! 💥";
+    else if (late && Math.sign(d0) !== Math.sign(d1)) why = hr.length ? (d1 === 0 ? `Game-tying homer in the ${th(n)}!` : `Go-ahead homer in the ${th(n)}!`) : d1 === 0 ? `Tied up in the ${th(n)}!` : `Lead change in the ${th(n)}!`;
+    else if (evs.some((e) => e.live && /inside.the.park/i.test(e.t))) why = "Inside-the-park home run! 🏃💨";
+    else if (hr.length) {
+      const e = hr[hr.length - 1], i = C.ev.indexOf(e), prevBat = C.ev.slice(0, i).reverse().find((x) => x.h === e.h && x.p.name && x.p.k !== "raw");
+      if (prevBat && prevBat.p.k === "hr") why = "Back-to-back homers! 💥💥";
+      else if (C.ev.filter((x) => x.p.k === "hr" && x.p.name === e.p.name).length >= 3) why = `${e.p.name}: 3 homers today!`;
+    }
+    if (!why && !C.cbk && ((C.down[0] >= 4 && d1 <= 0) || (C.down[1] >= 4 && d1 >= 0))) { C.cbk = 1; why = "Comeback! They were down 4 or more."; len = 60; }
+    if (!why && n >= 10 && !C.xtra) { C.xtra = 1; why = "Free baseball: extra innings!"; }
+    if (C.final && !C.finN) { C.finN = 1; const last = [...C.ev].reverse().find((x) => x.p.name || x.p.k === "out");
+      if (!why && last && (last.p.k === "k" || last.p.k === "dp") && Math.abs(d1) <= 1) why = last.p.k === "k" ? "Game ends on a strikeout, one-run game!" : "Game-ending double play, one-run game!";
+      else if (!why && Math.abs(d1) === 1) why = "One-run final!";
+      else if (!why && (s1[0] === 0 || s1[1] === 0)) why = "Shutout final!"; }
+    if (!why || Date.now() - (CL.nAt || 0) < 25000) return;
+    CL.nAt = Date.now(); clipNudgeShow(why, len);
+  }
+  function clipNudgeHide() { clearTimeout(CL.nT); document.getElementById("sbx-clip-nudge")?.remove(); }
+  function clipNudgeShow(why, len) {
+    clipNudgeHide();
+    if (!document.getElementById("sbx-clipn-css")) { const st = document.createElement("style"); st.id = "sbx-clipn-css"; st.textContent = "#sbx-clip-nudge{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483400;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;background:#0f1b33;color:#fff;border:2px solid #facc15;box-shadow:0 10px 30px rgba(0,0,0,.5);font:600 14px/1.25 system-ui,sans-serif;animation:sbxClipN .35s ease-out}#sbx-clip-nudge b{color:#facc15}#sbx-clip-nudge button{font:700 13px/1 system-ui,sans-serif;padding:7px 10px;border-radius:8px;border:0;background:#facc15;color:#1a1300;cursor:pointer}#sbx-clip-nudge button.x{background:none;color:#cbd5e1;padding:4px 6px}@keyframes sbxClipN{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translateX(-50%)}}"; document.head.appendChild(st); }
+    const d = document.createElement("div"); d.id = "sbx-clip-nudge"; d.setAttribute("role", "status");
+    d.innerHTML = `<span>📼 <b>Clip that?</b> ${esc(why)}</span><button type="button" data-sbxclip="${len}">Clip ${len >= 60 ? "1 min" : len + " s"}</button><button type="button" data-sbxclip="${len >= 60 ? 90 : 60}">${len >= 60 ? "90 s" : "1 min"}</button><button type="button" class="x" data-sbxclip="x" title="No thanks">✕</button>`;
+    document.body.appendChild(d); CL.nT = setTimeout(clipNudgeHide, 15000);
   }
   if (clipGid()) setInterval(mountClip, 1000);
   function wingSize() {
@@ -6074,8 +6122,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const sp = [...document.querySelectorAll(".stage-wrap [data-speed]")].filter((x) => x.offsetWidth);
     const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}${[...document.querySelectorAll(".stage-wrap .sbws-live")].some((x) => x.offsetWidth) ? '<button type="button" data-wlive="1" title="Jump to where the live game is now">⏩ Live</button>' : ""}</div>` : "";
     const mu = MUTE_OK ? `<div class="wsz wmute" title="Game sound">${muteBtn("")}</div>` : "";
-    if (!sz.length) return spd + mu;
-    return spd + mu + `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
+    const cw = clipWing();
+    if (!sz.length) return spd + cw + mu;
+    return spd + cw + mu + `<div class="wsz" title="Player size">${sz.map((x) => `<button type="button" data-wsize="${esc(x.dataset.size)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="${esc(x.title || "Player size " + x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}</div>`;
   }
   // where the park's picture really is inside the player: drawn at full height, centered (Letterbox Park is wide
   // enough to fill the width instead, so it has no blur at the sides)
