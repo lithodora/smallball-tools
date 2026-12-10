@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="../assets/site.css">
 <style>
 /* VOICE: plain and friendly, upfront about the money, no pressure
-   LAYOUT: short hero, three ways to help (PayPal, Prize Vault ticket, join a tournament), where it goes, thank-you wall */
+   LAYOUT: short hero, SmallMice band, Hometown Love + Hometown Team Kit preview, three ways to help (PayPal, Prize Vault ticket, join a tournament), where it goes, thank-you wall */
 .shero{padding-block:clamp(20px,3vw,36px) 10px;max-width:860px}
 .shero p{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 12px}
 .ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:24px}
@@ -37,6 +37,13 @@
 .mice .acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .mice .fine{margin:12px 0 0}
 @media(max-width:860px){.mice{grid-template-columns:1fr}}
+/* Hometown Love + Hometown Team Kit preview */
+.hl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2vw,22px);margin-top:22px}
+.hl .way h2{font-size:24px}
+.hl .way .kick{align-self:flex-start;font:700 12px/1 Barlow,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;border-radius:999px;background:rgba(250,204,21,.14);color:var(--gold)}
+.hl .way .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto}
+.hl .way .acts .btn{margin-top:0}
+@media(max-width:860px){.hl{grid-template-columns:1fr}}
 @media(max-width:860px){.ways{grid-template-columns:1fr}}
 </style><script src="../assets/sitebar.js" defer></script></head>
 <body><div class="wrap">
@@ -53,8 +60,19 @@
 <h2 id="mice-h">Keep the SmallMice running</h2>
 <p>The SmallMice keep the wheel turning, and the wheel keeps the SBSN servers on: the stream, the bot, the Hill and the tournament scripts. If you've enjoyed a show, a little cheese money helps.</p>
 <div class="acts"><a class="btn gold" href="https://paypal.me/slipnsliders" target="_blank" rel="noopener">🧀 Feed the SmallMice</a></div>
-<p class="fine">Goes through the same PayPal as below. Any amount, one time, no perks.</p>
+<p class="fine">Goes through the same PayPal as below. Any amount, one time, never pay-to-win.</p>
 </div>
+</section>
+
+<section class="hl" aria-label="Hometown Love and the Hometown Team Kit">
+<div class="way" id="hometown-love"><div class="ico" aria-hidden="true">💛</div><h2>Hometown Love</h2>
+<p>Subscribe on Twitch or feed the SmallMice, and the SBSN booth will give your club some hometown love. DM Slip on Discord with your club ID and a little about your team: your town, a nickname, a call you've always wanted to hear.</p>
+<p>We'll write a few lines together, and the booth plays them when your club is on the air, from the welcome to the walk-off to the ad break. Slip has the final say on every line. Keep it fun, keep it friendly.</p>
+<div class="acts"><a class="btn gold" href="https://discord.gg/DH6KxXHgR" target="_blank" rel="noopener">💬 DM Slip on Discord</a><a class="btn line" href="https://paypal.me/slipnsliders" target="_blank" rel="noopener">🧀 Feed the SmallMice</a><a class="btn line" href="https://www.twitch.tv/SmallBallSportsNetwork" target="_blank" rel="noopener">💜 Sub on Twitch</a></div></div>
+<div class="way" id="hometown-kit"><span class="kick">🏠 Coming soon</span><h2>The Hometown Team Kit</h2>
+<p>Custom Club Kit packages for serious SmallBall owners. Your club's own stadium, your colors across the kit, a booth that knows your town, and highlight reels of your best moments.</p>
+<p>Looks and sound only, never pay-to-win. Want in early? DM Slip on Discord.</p>
+<div class="acts"><a class="btn go" href="https://discord.gg/DH6KxXHgR" target="_blank" rel="noopener">💬 Get on the early list</a></div></div>
 </section>
 
 <div class="ways">
