@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.149.0
+// @version      1.149.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.149.0";   // filled in by the build
+  const KIT_VERSION = "1.149.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1465,6 +1465,10 @@ const SBX_TABLET = true;
       #sbx-tsec::-webkit-scrollbar { display: none; }
       #sbx-tsec button { flex: none; border: 1px solid var(--line, #334155); background: var(--panel, #141c31); color: var(--ink, #e5e7eb); border-radius: 999px; padding: 8px 13px; font: 800 13px/1 system-ui, -apple-system, sans-serif; cursor: pointer; white-space: nowrap; }
       #sbx-tsec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
+      /* 📱 phone: tighter team tabs, and a fade on the right edge while more tabs are off to the side (swipe the row) */
+      html.sbx-m #sbx-tsec { gap: 5px; }
+      html.sbx-m #sbx-tsec button { padding: 8px 11px; font-size: 13px; }
+      #sbx-tsec.more { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); }
       html[data-sbx-tsec="squad"] main > [data-sbxsec]:not([data-sbxsec="squad"]) { display: none !important; }
       html[data-sbx-tsec="games"] main > [data-sbxsec]:not([data-sbxsec="games"]) { display: none !important; }
       html[data-sbx-tsec="lineup"] main > [data-sbxsec]:not([data-sbxsec="lineup"]) { display: none !important; }
@@ -1824,8 +1828,10 @@ const SBX_TABLET = true;
       html.sbx-m main h2 > .sbx-seg button { flex: 1 1 0 !important; min-width: 0; white-space: nowrap; padding: 8px 6px !important; font-size: 13px !important; }
       html.sbx-m main h2 > .sbx-good { flex: 1 1 100%; order: 6; margin: 0 !important; }
       /* SmallBall's section headings are a light blue band in Dark mode: the kit's switches on them use dark ink there */
-      html[data-theme="dark"] main h2 > .sbx-seg button:not(.on), html[data-theme="dark"] main h2 > label.sbx-good { color: #0b1220 !important; opacity: 1 !important; }
-      html[data-theme="dark"] main h2 > .sbx-seg { border-color: rgba(11,18,32,.35) !important; }
+      /* (not in 📼 2005 Classic: its 🌙 Night headings are dark stripes, so the switches keep the heading's light ink there) */
+      html[data-theme="dark"]:not(.sbx-vin) main h2 > .sbx-seg button:not(.on), html[data-theme="dark"]:not(.sbx-vin) main h2 > label.sbx-good { color: #0b1220 !important; opacity: 1 !important; }
+      html[data-theme="dark"]:not(.sbx-vin) main h2 > .sbx-seg { border-color: rgba(11,18,32,.35) !important; }
+      html.sbx-vin main h2 > .sbx-seg button:not(.on), html.sbx-vin main h2 > label.sbx-good { color: inherit !important; opacity: 1 !important; }
       html.sbx-lt #sbx-plstat a.yes span { color: #15803d !important; } html.sbx-lt #sbx-plstat a.close span { color: #92400e !important; }
       html.sbx-lt #sbx-hpage .hh-lr.mine .rk { color: #92400e !important; }
       /* 🖥 narrower computer windows: the floating Radio · Skins · Multiview · Settings buttons shrink to their icons (full label on hover) so they cover less of the page */
@@ -2929,6 +2935,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.149.1", d: "Dec 10", items: ["🎨 <b>Easier to read in 2005 Night.</b> The Skills · Stats · All · Pitching switch and Good matches only on a club's Squad heading were dark text on the dark striped heading; they're light again."], mob: ["🎨 <b>Squad heading fixed in 2005 Night.</b> Skills · Stats · All · Pitching and Good matches only were dark text on the dark striped heading; they're light again.", "📱 The Squad · Games · Lineup · Stadiums tabs on a club page are a bit tighter and fade at the right edge when there are more: swipe the row to see Inventory, Achievements and Passive."] },
     { v: "1.149.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight, now and then.</b> The SmallBall Tonight video card comes back every 3 days with the new 47-second open (game shots, Big Dog Duggan, Penny Ante and the crew). On the days between, at most once a day, a small card slides in with Rex, Doc or Hoss tossing a ball: ▶ Watch the open or 📼 Send a clip. It slides away by itself after 12 seconds. Turn it off in ⚙ settings (SmallBall Tonight promo)."] },
     { v: "1.148.1", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo, tidier.</b> It's now just the video first, with a big 🔊 Tap for sound button and Skip ›. When the video ends (or you skip), the card shows how to send in your clips and the show plan, with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone."] },
     { v: "1.148.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo.</b> One time, a small video player shows the new SmallBall Tonight open: Rex, Doc and Hoss dancing to the show's theme song. It explains every way to send in your clips (📼 Clip, Clip that?, 🎥 Make a video) and the plan: quick editions through the day and the full show every night at midnight ET counting down to the Viewers' pick. Tap ▶ for sound."], mob: ["🌙 <b>SmallBall Tonight promo.</b> One time, a phone-sized video shows the new SmallBall Tonight open with the whole crew dancing to the theme song, plus how to send in your clips (📼 Clip under any game) and the nightly show plan. Tap for sound."] },
@@ -14346,6 +14353,8 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
   const TSEC = { page: "", k: "squad" };
   const tsecGet = () => { const pg = location.hash.split("?")[0]; if (TSEC.page !== pg) { TSEC.page = pg; TSEC.k = "squad"; } return TSEC.k; };
   function tsecSet(k) { TSEC.page = location.hash.split("?")[0]; TSEC.k = k; if (document.getElementById("sbx-tsec")) document.documentElement.setAttribute("data-sbx-tsec", k); teamSections(); }
+  // the team tabs row scrolls sideways on phones: fade its right edge while more tabs are hidden there
+  const tsecMore = (bar) => { const m = bar.scrollLeft + bar.clientWidth < bar.scrollWidth - 4; if (bar.classList.contains("more") !== m) bar.classList.toggle("more", m); };
   function teamSections() {
     const main = document.querySelector("main"), head = main && main.querySelector(":scope > .teamhead");
     if (!(MOBILE || TABLET) || !head || !/^#\/team\/\d+/.test(location.hash)) { document.documentElement.removeAttribute("data-sbx-tsec"); document.documentElement.classList.remove("sbx-tsec-on"); document.getElementById("sbx-tsec")?.remove(); return; }
@@ -14378,10 +14387,12 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     } else hi?.remove();
     let bar = document.getElementById("sbx-tsec");
     if (!bar || bar.previousElementSibling !== head) { bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-tsec"; head.insertAdjacentElement("afterend", bar);
+      bar.addEventListener("scroll", () => tsecMore(bar), { passive: true });
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-tsec]"); if (!b) return; tsecSet(b.dataset.tsec); const hh = (document.querySelector("header.top") || { offsetHeight: 0 }).offsetHeight + (document.getElementById("sbx-tbar") || { offsetHeight: 0 }).offsetHeight, top = head.getBoundingClientRect().bottom + window.scrollY - hh - 6; if (window.scrollY > top) window.scrollTo({ top }); }); }
     let k = tsecGet(); if (!have.has(k)) k = have.has("squad") ? "squad" : [...have][0] || "squad";
     const html = TSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-tsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const on1 = bar.querySelector(".on"); if (on1) bar.scrollLeft = Math.max(0, on1.offsetLeft - 40); }
+    tsecMore(bar);
     if (document.documentElement.getAttribute("data-sbx-tsec") !== k) document.documentElement.setAttribute("data-sbx-tsec", k);
     // 🔋 Passive tab: what Passive Training is doing for this club right now, above SmallBall's own switch
     const sh = [...main.children].find((c) => c.tagName === "H2" && c.dataset.sbxsec === "set"), m2 = /^#\/team\/(\d+)/.exec(location.hash), P = m2 && PROF[m2[1]];
