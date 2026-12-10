@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.147.0
+// @version      1.148.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.147.0";   // filled in by the build
+  const KIT_VERSION = "1.148.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -157,6 +157,7 @@ const SBX_MOBILE = true;
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
+    ["tnpromo", "🌙 SmallBall Tonight promo: one time, a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["sbsn", "📺 SBSN live: a link in SmallBall's top menu that turns into a red LIVE button, and one pop-up, when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
@@ -192,7 +193,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -2927,6 +2928,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.148.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo.</b> One time, a small video player shows the new SmallBall Tonight open: Rex, Doc and Hoss dancing to the show's theme song. It explains every way to send in your clips (📼 Clip, Clip that?, 🎥 Make a video) and the plan: quick editions through the day and the full show every night at midnight ET counting down to the Viewers' pick. Tap ▶ for sound."], mob: ["🌙 <b>SmallBall Tonight promo.</b> One time, a phone-sized video shows the new SmallBall Tonight open with the whole crew dancing to the theme song, plus how to send in your clips (📼 Clip under any game) and the nightly show plan. Tap for sound."] },
     { v: "1.147.0", d: "Dec 10", items: ["🎥 <b>Make a video in one tap.</b> In the 📼 Clip trimmer, pick your stretch and press 🎥 Make a video: the kit replays it in the small box, records just the field, and sends it to SmallBall Tonight. No screen recorder, no file to find. Keep the tab in front while it records (about as long as the clip).", "Every video is checked by the SBSN crew before it airs."] },
     { v: "1.146.0", d: "Dec 10", items: ["✂ <b>Pick exactly what to clip.</b> 📼 Clip under any game now opens a trimmer: the plays you watched are marked on a timeline, drag the two gold handles to set where it starts and ends (10 s to 2 min), or tap a quick pick (last 30 s, just the homer…). ▶ Preview plays just that stretch.", "📝 <b>Say what happened.</b> Add a note and a chip (Clutch, Funny, Defense, Milestone, Wild) with your clip. Slip reads them before the show.", "🎥 <b>Recorded it yourself?</b> Send your screen recording on smallball.club/tonight/submit/ (link in the trimmer). Slip checks every one before it airs."] },
     { v: "1.145.0", d: "Dec 10", items: ["🎨 <b>Skin sets: ✨ Modern by TRD.</b> In 🏟 Skins, one switch puts TRD's Modern skin on every park he has made one for (9 so far). Switch it off and each park goes back to what it had before. New Modern parks join the next time you switch it on."], mob: [] },
@@ -10581,6 +10583,45 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.querySelector("[data-go]").addEventListener("click", () => { hide(14); setTimeout(() => el.remove(), 50); });
     document.body.appendChild(el);
   }
+  // 🌙 SmallBall Tonight promo (Slip, Dec 10: "push the mobile to mobile club kit and the regular to desktop club kit in a
+  // video player advertising the show, with a reminder to send in clips"; then "a one time forced pop up ad with video is
+  // okay ... make sure it gives all the info on clipping and how the plan for SB Tonight will eventually go"). It pops up by
+  // itself ONCE per player (per promo: change TNP_ID for a new video), a small card with the show's
+  // open (the theme song, the crew dancing): the phone edition plays the tall phone cut, the computer and iPad the wide one.
+  // Videos live on the website (docs/tonight/promo/). Starts muted (browsers only autoplay without sound); ▶/🔊 in the
+  // player for sound. Never on /training or over the SBSN live / CFB / tour pop-ups. Seen = localStorage sbx-tnpromo.
+  const TNP_BASE = "https://slipnsliders.github.io/smallball-tools/tonight/promo/", TNP_KEY = "sbx-tnpromo", TNP_ID = "open-2026-12", TNP = { closed: false, at: Date.now(), t: 0 };
+  const tnpDay = () => TNP_ID;
+  function mountTnPromo() {
+    let el = document.getElementById("sbx-tnpromo"), seen = "";
+    try { seen = localStorage.getItem(TNP_KEY) || ""; } catch (_) {}
+    if (el) { if (location.pathname.indexOf("/training") === 0) el.remove(); return; }
+    if (!TNP.closed && seen !== tnpDay() && Date.now() - TNP.at < 4000) { if (!TNP.t) TNP.t = setTimeout(() => { TNP.t = 0; try { if (on("tnpromo")) mountTnPromo(); } catch (_) {} }, 4200); return; }   // a few seconds after the page opens
+    if (TNP.closed || seen === tnpDay() || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-modal") || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-cfb-pop") || document.getElementById("sbx-tour") || !document.body) return;
+    try { localStorage.setItem(TNP_KEY, tnpDay()); } catch (_) {}   // once, even if you move on without closing it
+    const tall = MOBILE, vid = TNP_BASE + (tall ? "tonight-open-phone" : "tonight-open-wide"), sub = "https://smallball.club/tonight/submit/";
+    el = document.createElement("div"); el.id = "sbx-tnpromo"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "SmallBall Tonight on SBSN");
+    el.style.cssText = "position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483400;box-sizing:border-box;width:" + (tall ? "min(300px,calc(100vw - 24px))" : "min(440px,calc(100vw - 24px))") + ";max-height:calc(100vh - 32px);overflow-y:auto;padding:12px 14px 14px;border-radius:16px;background:linear-gradient(160deg,#1B2A4A,#0E1B33 70%);color:#F3E6C8;border:2px solid #E3A83B;box-shadow:0 18px 50px rgba(0,0,0,.6);font:14px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;letter-spacing:normal;text-transform:none";
+    el.innerHTML = '<button type="button" data-x title="Close" style="position:absolute;right:6px;top:4px;background:none;border:0;color:#F3E6C8;font:700 18px/1 system-ui;cursor:pointer;padding:4px 8px;opacity:.8">✕</button>' +
+      '<div style="color:#E3A83B;font-weight:800;font-size:12px;letter-spacing:.12em;padding-right:26px">🌙 SBSN · LIVE EVERY NIGHT</div>' +
+      '<div style="font-weight:900;font-size:19px;margin:2px 0 8px;line-height:1.15;color:#fff">SmallBall Tonight</div>' +
+      '<video data-v muted autoplay playsinline controls preload="metadata" poster="' + vid + '.jpg" style="display:block;width:100%;' + (tall ? "max-height:46vh;" : "") + 'aspect-ratio:' + (tall ? "9/16" : "16/9") + ';object-fit:contain;background:#000;border-radius:10px"><source src="' + vid + '.mp4" type="video/mp4"></video>' +
+      '<div style="margin-top:8px;font-size:13.5px"><b style="color:#fff">📼 Send in your clips!</b> Your great plays can air on the show.</div>' +
+      '<details open style="margin-top:6px;font-size:13px"><summary style="cursor:pointer;color:#E3A83B;font-weight:800">How to clip and what\'s coming</summary><ul style="margin:6px 0 0;padding-left:18px;display:grid;gap:4px">' +
+      '<li><b>📼 Clip</b> sits under every game. Drag the two gold handles to the start and end of the play, say what happened, and send. Clips of the same play from other clubs count as votes.</li>' +
+      '<li><b>Clip that?</b> After a big moment (a walk-off, a grand slam, a late lead change…) a little card offers to clip it in one tap.</li>' +
+      '<li><b>🎥 Make a video</b> in the clip trimmer records the play for you, or send your own screen recording at smallball.club/tonight/submit. The crew checks every video before it airs.</li>' +
+      '<li><b>The show:</b> quick SmallBall Tonight editions run on SBSN through the day, and the full show every night at midnight ET (10 PM MT) counts down the day\'s clips to the <b>Viewers\' pick</b>, the most-voted play, with Rex, Doc and Hoss.</li>' +
+      '<li>It\'s brand new, so we\'re working out the kinks over the next few days. Thanks for clipping!</li></ul></details>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px"><a data-sub target="_blank" rel="noopener" href="' + esc(sub) + '" style="background:#E3A83B;color:#111;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">📼 Send a clip</a>' +
+      '<a data-tw target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '" style="background:#C8302F;color:#fff;border-radius:999px;padding:7px 14px;font-weight:800;text-decoration:none">▶ Watch on Twitch</a></div>';
+    const shut = () => { TNP.closed = true; try { el.querySelector("video").pause(); } catch (_) {} el.remove(); };
+    el.querySelector("[data-x]").addEventListener("click", shut);
+    for (const s of ["[data-sub]", "[data-tw]"]) el.querySelector(s).addEventListener("click", () => setTimeout(shut, 50));
+    const v = el.querySelector("video"); v.addEventListener("error", () => { if (!v.currentSrc) el.remove(); }, true);
+    document.body.appendChild(el);
+    try { const p = v.play(); if (p && p.catch) p.catch(() => {}); } catch (_) {}
+  }
   // 🗣️ The SmallBall community forums (a new Discourse site run by players), linked in SmallBall's top menu.
   function mountForumLink() {
     const nav = document.getElementById("nav");
@@ -14707,6 +14748,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       safe(mountForumLink);
       if (on("sbsn")) safe(mountSbsn);
       if (on("cfbpop")) safe(mountCfbPop);
+      if (on("tnpromo")) safe(mountTnPromo);
       if (on("tcodes")) safe(mountTcodes);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
