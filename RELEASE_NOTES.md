@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.148.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.148.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.148.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.149.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.149.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.149.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (🌙 Tonight now and then, 📺 no false live alerts) · Club Kit 1.149.0
 
 - 📺 **No more false "SBSN is live" alerts:** the bot now asks Twitch itself whether the SBSN channel is broadcasting before any Club Kit (computer, phone, iPad) or SmallBall.Club page shows the LIVE pop-up or chip. If the channel is dark, the alert stays off even when On Air is still on the air somewhere. Needs the bot code pasted into Cloudflare.
 - 🌙 **SmallBall Tonight, now and then:** the SmallBall Tonight video card (now the new 47-second open) comes back every 3 days, and on the days between, at most once a day, a small card slides in with Rex, Doc or Hoss tossing a ball (▶ Watch the open, 📼 Send a clip). Slides away by itself after 12 s; off switch in ⚙ settings. Club Kit 1.149.0.
