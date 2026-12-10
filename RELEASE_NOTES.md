@@ -14,6 +14,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌙 **SmallBall Tonight promo:** one time, a small video player shows the new SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme; on phones, the whole crew in a tall phone cut), with every way to send in your clips and the plan for the show (quick editions through the day, the full show every night at midnight ET counting down to the Viewers' pick). Club Kit 1.148.0.
+
 ## December 10, 2026 (🎥 One-tap clip videos) · Club Kit 1.147.0
 
 - 🎥 **Make a video in one tap:** in the 📼 Clip trimmer, pick your stretch and press **🎥 Make a video**. The kit replays it in the little box, records just the field with a SmallBall Tonight caption, and sends it in. No screen recorder and no file to find. Keep the tab in front while it records; it takes about as long as the clip. The SBSN crew checks every video before it airs.
