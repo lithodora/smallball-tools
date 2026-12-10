@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.142.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.142.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.142.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.143.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.143.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.143.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (📼 Clip for SBSN) · Club Kit 1.143.0
+
+- 📼 **Clip a great play for SBSN.** A 📼 Clip button under the field of every game (computer, phone and iPad). Pick how much of what just happened to keep (the last 20 s, 30 s, 1 min or 90 s). The top clips air on SmallBall Tonight on SBSN as the Viewers' pick, with a thank-you to your club; clips of the same play count as votes. Only the spot in the game is sent, no video. Turn it off in ⚙ → 📰 Games.
 
 ## December 9, 2026 (Master Team List: DT) · Club Kit 1.142.3
 

@@ -130,6 +130,7 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
+    if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -900,6 +901,36 @@ async function liveRoute(req, env) {
   }
   if (o.do === 'check') return out(Object.assign({ ok: true }, await read(true)));
   return out({ error: 'Unknown action.' }, 400);
+}
+// 📼 Clip moments (Dec 10, Slip: "Anyway to submit moments from games outside one's broadcast?"). The Club Kit's 📼 Clip
+// button under any game marks the spot (game id + game clock, the last 20/30/60/90 seconds); On Air (private kit) reads
+// the pile and SmallBall Tonight airs the top one as the "Viewers' pick", same as a Twitch !clip. Only a mark: no video.
+// KV key "clips" (Clan HQ KV), newest 200 from the last 36 hours. Clips of the same game within 25 s of game clock of
+// each other count as one clip with more votes; a longer ask stretches it. One vote per club (or per address).
+//   GET  /clips                          { clips: [{ id, at, end, len, t, by, vs, inn, n }] }   (n = votes)
+//   POST /clips  { game, end, len, club, by, vs, inn }       end = game clock (ms) of the moment, len = seconds back
+async function clipRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const load = async (fresh) => { let v = null; try { v = JSON.parse((await kv.get('clips', fresh ? undefined : { cacheTtl: 60 })) || '[]'); } catch (e) { v = null; }
+    const now = Date.now(); return (Array.isArray(v) ? v : []).filter((x) => x && now - x.t < 36 * 3600e3); };
+  const pub = (x) => ({ id: x.id, at: x.at, end: x.end, len: x.len, t: x.t, by: x.by, vs: x.vs, inn: x.inn, n: (x.v || []).length });
+  if (req.method === 'GET') return out({ clips: (await load(false)).map(pub) }, 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => null); if (!o) return out({ error: 'Send JSON.' }, 400);
+  const id = Number(o.game), end = Math.round(Number(o.end)), len = Math.max(10, Math.min(120, Math.round(Number(o.len) || 20)));
+  if (!(id > 0 && id < 1e10) || !(end >= 0 && end < 6 * 3600e3)) return out({ error: 'Which game, and where in it?' }, 400);
+  if (!(await clanLimit(env, req, 'clip', 30))) return out({ error: 'That\'s a lot of clips for one hour. Try again later.' }, 429);
+  const club = Number(o.club) > 0 ? 'c' + Math.round(Number(o.club)) : 'a' + (await sha(req.headers.get('cf-connecting-ip') || 'x')).slice(0, 12);
+  const L = await load(true), now = Date.now();
+  let x = L.find((y) => y.id === id && Math.abs(y.end - end) < 25000), fresh = !x;
+  if (!x) { x = { id, at: Math.max(0, end - len * 1600), end, len, t: now, by: clanTxt(o.by, 40), vs: clanTxt(o.vs, 80), inn: clanTxt(o.inn, 30), v: [club] }; L.push(x); }
+  else if (x.v.includes(club)) return out({ ok: true, same: true, clip: pub(x) });
+  else { x.v.push(club); if (len > x.len) { x.len = len; x.at = Math.max(0, x.end - len * 1600); } }
+  await kv.put('clips', JSON.stringify(L.slice(-200)), { expirationTtl: 40 * 3600 });
+  return out({ ok: true, fresh, clip: pub(x) });
 }
 const clanSlug = (t) => String(t || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
 const clanTxt = (s, n, multi) => {
