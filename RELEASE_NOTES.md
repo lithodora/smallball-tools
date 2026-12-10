@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.143.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.143.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.143.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.143.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.143.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.143.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,11 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 10, 2026 (📼 Clip that?) · Club Kit 1.143.1
+
+- 📼 **Clip that?** When something big happens in the game you're watching (a walk-off, a grand slam, a late lead change or tie, a go-ahead homer, back-to-back homers, a comeback from 4 down, extra innings, a one-run or shutout final), a small card pops up offering to clip it for SmallBall Tonight on SBSN. One tap sends it. Turn it off in ⚙ → 📰 Games.
+- 📼 The Clip button also sits in the wings now, next to the speed buttons.
 
 ## December 10, 2026 (📼 Clip for SBSN) · Club Kit 1.143.0
 

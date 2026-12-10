@@ -59,8 +59,25 @@ L = JSON.parse(store.get("clips")); ok(L.length === 1 && L[0].v.length === 2, "a
 const c = await clipOnce(30, 999); ok(/Already clipped/.test(c.toast), "same club again: already clipped");
 await clipOnce(90, 555);
 L = JSON.parse(store.get("clips")); ok(L[0].len === 90 && L[0].v.length === 3, "a 90 s ask stretches it: len " + L[0].len);
+{ // 📼 Clip that? pop-ups: a walk-off in the bottom 9th, from the play-by-play
+  const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
+  await p.goto("https://play.smallball.com/training?watch=123");
+  await p.evaluate(() => { document.body.insertAdjacentHTML("beforeend", '<div id="score-a">3</div><div id="score-b">3</div><div id="outs">2</div><div id="playlog"><div class="ev"><span>B9</span>4 Jones: strikes out</div></div>'); document.getElementById("inning").textContent = "▼ 9 · 2 out"; });
+  await p.waitForTimeout(4000);
+  const before = await p.$("#sbx-clip-nudge");
+  await p.evaluate(() => { document.getElementById("score-b").textContent = "5"; document.getElementById("playlog").insertAdjacentHTML("afterbegin", '<div class="ev"><span>B9</span>5 Smith: home run to left, 2 scored</div>'); });
+  await p.waitForSelector("#sbx-clip-nudge", { timeout: 8000 }).catch(() => null);
+  const txt = await p.evaluate(() => (document.getElementById("sbx-clip-nudge") || {}).textContent || "");
+  ok(!before && /Clip that\?.*Walk-off home run/.test(txt), "walk-off pop-up: " + txt);
+  const wing = await p.evaluate(() => !!document.querySelector(".wclip [data-sbxclip]"));
+  console.log("     (wings showing a 📼 Clip: " + wing + ")");
+  await p.$eval('#sbx-clip-nudge [data-sbxclip="30"]', (b) => b.click());
+  await p.waitForFunction(() => /Clipped|Already/.test((document.getElementById("sbx-toasts") || {}).textContent || ""), null, { timeout: 10000 });
+  ok(!(await p.$("#sbx-clip-nudge")), "pressing Clip 30 s sends it and closes the pop-up");
+  await p.close();
+}
 const g = await (await bot.fetch(new Request("https://x/clips"), env, {})).json();
-ok(g.clips.length === 1 && g.clips[0].n === 3 && !("v" in g.clips[0]), "GET /clips: votes as n, voters not shown");
+ok(g.clips.some((c) => c.n === 3) && !g.clips.some((c) => "v" in c), "GET /clips: votes as n, voters not shown");
 const bad = await bot.fetch(new Request("https://x/clips", { method: "POST", body: JSON.stringify({ game: "x" }) }), env, {});
 ok(bad.status === 400, "bad input refused");
 ok(!errs.length, "no page errors " + errs.join(" | "));
