@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.143.2
+// @version      1.144.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.143.2";   // filled in by the build
+  const KIT_VERSION = "1.144.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -180,7 +180,7 @@ const SBX_MOBILE = true;
     ["plscout", "🔭 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔭 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["nohit", "🚫 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "📼 2005 look button on team pages: one click between the 📼 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "📼 2005 look button on team pages: one click between the 📼 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: a Clan HQ link in the top menu, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
@@ -192,7 +192,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1040,6 +1040,15 @@ const SBX_MOBILE = true;
       .th-side > #sbx-peaks { justify-content: flex-end; margin: 10px 0 0; }
       @keyframes sbx-pk-spin { 0% { transform: rotateY(0deg); } 100% { transform: rotateY(360deg); } }
       @media (prefers-reduced-motion: reduce) { #sbx-peaks .pk-s u { animation: none; } }
+      #sbx-honor { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+      .th-side > #sbx-honor { justify-content: flex-end; }
+      #sbx-honor a { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 6px; border: 1px solid var(--line, #8f94c8); border-radius: 999px; background: linear-gradient(var(--panel, #fff), var(--panel-2, #dfe2f3)); color: var(--ink, #111); text-decoration: none; font: 700 12px/1.2 Arial, Helvetica, sans-serif; white-space: nowrap; }
+      #sbx-honor a:hover { text-decoration: underline; }
+      #sbx-honor .hm { font-size: 16px; line-height: 1; }
+      #sbx-honor b { font: 900 15px/1 "Arial Black", Arial, Helvetica, sans-serif; }
+      #sbx-honor i { font-style: normal; font-weight: 400; color: var(--ink-2, #444); }
+      #sbx-honor a.t3 { border-color: #b8860b; box-shadow: 0 0 0 1px #f2b705 inset; } #sbx-honor a.t3 b { color: #9a6b00; }
+      #sbx-honor a.t2 b { color: #5d6b80; } #sbx-honor a.t1 b { color: #8a4f1c; }
       #sbx-honh { display: inline-flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; } #sbx-honh span.sbx-hon { margin: 0; font-size: 14px; height: auto; padding: 3px 10px; border-radius: 999px; }
       #sbx-lc .pl-list.hn-list .pl-r { grid-template-columns: 30px 64px minmax(0, 1.15fr) 72px minmax(0, 1fr); }
       #sbx-lc .pl-list.hn-list .pl-r .pl-k { font-size: 20px; opacity: 1; }
@@ -2650,7 +2659,7 @@ const SBX_MOBILE = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "kitlogos", "noflags", "nokits", "dash", "allclubs", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
+    ["clubpage", "🏠 Club pages", "Tabs, the dashboard and what shows on a club's page.", ["clans", "totop", "tabs", "selector", "logos", "logotrim", "logoshare", "newclub", "explook", "vintage", "daynite", "peaks", "honor", "kitlogos", "noflags", "nokits", "dash", "allclubs", "season", "leagues", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "plmove", "tier", "train", "notes", "achtidy", "parks", "opps", "mood", "grades", "explorer"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["mdock", "sqcards", "squadtp", "squadview", "hotcold", "pitching", "builder", "optimizer", "rotate"]],
     ["games", "📰 Games & box scores", "Box scores, countdowns and spoiler control.", ["games", "cast", "clip", "clipnudge", "wspeed", "spdhide", "rvinn", "castwings", "vinwings", "bigp", "smooth", "sprfx", "bobble", "mcast", "kcards", "kboth", "box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze", "livebar", "compare", "recap"]],
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
@@ -2843,6 +2852,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.144.0", d: "Dec 10", items: ["🎖️ <b>Honor is back.</b> Every club's page shows an Honor badge: <b>SBPR</b>, the SmallBall Power Rating for this season (beat better clubs and it jumps, beat tiny clubs and it barely moves), with a 🥇 Hall of Honor, 🥈 or 🥉 tier for the top clubs, and <b>Honor</b>, the old SmallBall idea: the average stars of every club it has beaten, all career. Click it for the new <b>Honor List</b> at smallball.club/honor/. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.143.2", d: "Dec 10", items: ["📼 <b>Clips say what happened.</b> A clip from the \"Clip that?\" pop-up now tells SmallBall Tonight what it was (a walk-off, a grand slam, a late lead change…) and the score, so the crew can call it on the air."] },
     { v: "1.143.1", d: "Dec 10", items: ["📼 <b>Clip that?</b> When something big happens in the game you're watching (a walk-off, a grand slam, a late lead change or tie, a go-ahead homer, back-to-back homers, a comeback from 4 down, extra innings, a one-run or shutout final), a small card pops up under the field offering to clip it for SmallBall Tonight. One tap sends it. Switch: ⚙ → 📰 Games → 📼 Clip that? pop-ups.", "📼 The <b>Clip</b> button now sits in the wings too, next to the speed buttons."] },
     { v: "1.143.0", d: "Dec 10", items: ["📼 <b>Clip a great play for SBSN.</b> A <b>📼 Clip</b> button sits under the field of every game. Pick how much of what just happened to keep (the last 20 s, 30 s, 1 min or 90 s) and the kit marks that spot in the game. The top clips air on <b>SmallBall Tonight</b> on SBSN as the <b>Viewers' pick</b>, with a thank-you to your club. Clips of the same play count as votes. Only the spot in the game is sent, no video. Switch: ⚙ → 📰 Games → 📼 Clip."] },
@@ -10826,6 +10836,35 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
+  // 🎖️ Honor badge (switch "honor") on every club's page: SBPR, the SmallBall Power Rating (this season, chess-style,
+  // with its tier: top 1% 🥇 Hall of Honor, 10% 🥈, 25% 🥉) and Honor (average stars of the clubs it has beaten, whole
+  // career), from docs/players/honor.json (scripts/honor.mjs, the robot). One small file, read every 30 min. Read-only.
+  const HONR = { d: null, at: 0, busy: 0 };
+  function honrLoad() {
+    if (!HONR.busy && Date.now() - HONR.at > 1800000) { HONR.busy = 1; liveGet("docs/players/honor.json").then((d) => { if (d && d.clubs) HONR.d = d; }).catch(() => {}).finally(() => { HONR.busy = 0; HONR.at = Date.now(); }); }
+    return HONR.d;
+  }
+  function mountHonorBadge() {
+    const h1 = document.querySelector("main > .teamhead h1"), id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1];
+    let el = document.getElementById("sbx-honor"), html = "";
+    if (h1 && id && on("honor")) {
+      const D = honrLoad(), c = D && D.clubs && D.clubs[id];
+      if (c) {
+        const T = ["", "🥉", "🥈", "🥇"], TN = ["", "Bronze tier (top 25%)", "Silver tier (top 10%)", "Hall of Honor (top 1%)"], t = +c.t || 0, url = "https://smallball.club/honor/?club=" + id;
+        const min = (D.rules && D.rules.minGames) || 20, hasR = c.r != null, hasH = c.h != null && (c.hw || 0) >= ((D.rules && D.rules.minWins) || 10);
+        const tip = (hasR ? "SBPR, the SmallBall Power Rating (" + (D.season || "this season") + "): " + c.r + (c.rk ? ", #" + c.rk + " of " + (D.qualified || "?") + (t ? " · " + TN[t] : "") : " (" + (c.g || 0) + " of " + min + " counted games for a rank)") + ". " : "") +
+          (hasH ? "Honor: " + c.h.toFixed(1) + ", the average stars of the " + c.hw + " clubs it has beaten (career, since " + (D.since || "this season") + "). " : "") +
+          (c.gm != null ? c.gm + "% of its BigLeague games this season were good matches. " : "") + (c.ls != null ? "Last season's SBPR: " + c.ls + ". " : "") + "Click for the Honor List.";
+        if (hasR || hasH) html = '<a class="t' + t + '" href="' + url + '" target="_blank" rel="noopener" title="' + esc(tip) + '">' + (t ? '<span class="hm">' + T[t] + "</span>" : '<span class="hm">🎖️</span>') +
+          (hasR ? "<i>SBPR</i><b>" + c.r + "</b>" : "") + (hasR && hasH ? "<i>·</i>" : "") + (hasH ? "<i>Honor</i><b>" + c.h.toFixed(1) + "</b>" : "") + "</a>";
+      }
+    }
+    if (!html) { el?.remove(); return; }
+    if (!el) { el = document.createElement("div"); el.id = "sbx-honor"; }
+    const after = document.getElementById("sbx-peaks") || (!MOBILE && document.querySelector("main > .teamhead .th-side > .th-btns")) || document.getElementById("sbx-honh") || h1;
+    if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+  }
   // 🏅 Honors in the League center: every no-hitter and perfect game, newest first, with the pitcher (moving, in his
   // club's colours), both clubs and their owners.
   function lcHonors(U, mine) {
@@ -14341,7 +14380,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       safe(logoNudge);
       safe(storeMove);
       safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
-      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountHonorBadge); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);
