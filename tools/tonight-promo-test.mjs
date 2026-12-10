@@ -1,5 +1,6 @@
 // 🌙 SmallBall Tonight promo check: loads the Club Kit on a stand-in SmallBall page and checks the one-time video card
-// (the wide cut on the computer), its clip reminder and links, that it stays off /training, and that it shows once.
+// (the wide cut on the computer), its clip reminder and links, that it stays off /training, shows once, then comes back:
+// the ball-toss card a day later, the video every 3 days.
 // usage: node tools/tonight-promo-test.mjs [shot.png]
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
@@ -52,6 +53,23 @@ await p.goto("https://play.smallball.com/"); await p.waitForTimeout(6500);
 ok(!(await card(p)), "one time only: not again");
 await p.evaluate(() => localStorage.setItem("sbx-tnpromo", "old-promo")); await p.reload(); await p.waitForTimeout(6500);
 ok(!!(await card(p)), "a new promo (new id) shows once more");
+await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click()); await p.waitForTimeout(300);
+const toss = (p) => p.evaluate(() => { const e = document.getElementById("sbx-tnpromo"); if (!e || e.querySelector("video")) return null; const a = e.querySelector("[data-art]"); return { txt: e.textContent, art: a && a.style.backgroundImage, r: e.getBoundingClientRect().toJSON() }; });
+await p.evaluate(() => localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 25 * 36e5))); await p.reload(); await p.waitForTimeout(6800);
+let tc = await toss(p);
+ok(tc && /SmallBall Tonight/.test(tc.txt) && /Watch the open/.test(tc.txt) && /toss-(rex|doc|hoss)\.png/.test(tc.art), "a day later: the ball-toss card", tc);
+ok(tc && tc.r.bottom <= 900 && tc.r.left >= 0, "toss card on screen", tc && tc.r);
+await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-vid]").click()); await p.waitForTimeout(400);
+let cv = await card(p); ok(cv && cv.vid && !cv.muted, "▶ Watch the open: the video card, with sound", cv && [cv.vid, cv.muted]);
+await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click());
+await p.reload(); await p.waitForTimeout(6800); ok(!(await card(p)) && !(await toss(p)), "then nothing again the same day");
+await p.evaluate(() => { localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 4 * 864e5)); localStorage.setItem("sbx-tnpromo-toss", String(Date.now() - 2 * 36e5)); }); await p.reload(); await p.waitForTimeout(6800);
+cv = await card(p); ok(cv && cv.vid, "3+ days later: the video card again", cv);
+await p.evaluate(() => document.querySelector("#sbx-tnpromo [data-x]").click());
+await p.evaluate(() => { localStorage.setItem("sbx-tnpromo-at", String(Date.now() - 25 * 36e5)); localStorage.setItem("sbx-tnpromo-toss", String(Date.now() - 2 * 36e5)); }); await p.reload(); await p.waitForTimeout(6800);
+ok(!(await toss(p)), "no toss card if one showed in the last 20 h");
+await p.evaluate(() => { localStorage.removeItem("sbx-tnpromo-at"); localStorage.setItem("sbx-tnpromo-toss", "0"); }); await p.reload(); await p.waitForTimeout(6800);
+ok(!(await card(p)) && !(await toss(p)), "saw it before this update: no repeat today (the clock starts now)");
 await p.evaluate(() => { const f = JSON.parse(localStorage.getItem("sbx-features") || "{}"); return Object.keys(f).length; });
 ok(!errs.length, "no page errors", errs);
 await ctx.close(); console.log(fail ? fail + " FAILED" : "all passed"); process.exit(fail ? 1 : 0);
