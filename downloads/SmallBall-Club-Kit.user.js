@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.144.0
+// @version      1.144.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.144.0";   // filled in by the build
+  const KIT_VERSION = "1.144.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2852,6 +2852,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.144.1", d: "Dec 10", items: ["🎖️ <b>SBPR & Honor in the League center.</b> On the Season page, the League center has a new Honor row: <b>🎖️ SBPR & Honor</b> lists every ranked club by SBPR, or by career Honor, or just your clubs, with tiers, records and good-match share. A link goes to the full Honor List on SmallBall.Club."] },
     { v: "1.144.0", d: "Dec 10", items: ["🎖️ <b>Honor is back.</b> Every club's page shows an Honor badge: <b>SBPR</b>, the SmallBall Power Rating for this season (beat better clubs and it jumps, beat tiny clubs and it barely moves), with a 🥇 Hall of Honor, 🥈 or 🥉 tier for the top clubs, and <b>Honor</b>, the old SmallBall idea: the average stars of every club it has beaten, all career. Click it for the new <b>Honor List</b> at smallball.club/honor/. Switch: ⚙ → 🏠 Club pages."] },
     { v: "1.143.2", d: "Dec 10", items: ["📼 <b>Clips say what happened.</b> A clip from the \"Clip that?\" pop-up now tells SmallBall Tonight what it was (a walk-off, a grand slam, a late lead change…) and the score, so the crew can call it on the air."] },
     { v: "1.143.1", d: "Dec 10", items: ["📼 <b>Clip that?</b> When something big happens in the game you're watching (a walk-off, a grand slam, a late lead change or tie, a go-ahead homer, back-to-back homers, a comeback from 4 down, extra innings, a one-run or shutout final), a small card pops up under the field offering to clip it for SmallBall Tonight. One tap sends it. Switch: ⚙ → 📰 Games → 📼 Clip that? pop-ups.", "📼 The <b>Clip</b> button now sits in the wings too, next to the speed buttons."] },
@@ -10865,6 +10866,28 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
+  // 🎖️ SBPR & Honor in the League center (switch "honor"): the Honor List inside SmallBall. SBPR ranks (clubs with 20+
+  // counted games), career Honor, or your own clubs; same file as the badge (docs/players/honor.json). Read-only.
+  function lcHonor(U, mine) {
+    const D = honrLoad();
+    if (!D || !D.clubs) return '<div class="lc-e">' + (HONR.at ? "The Honor List isn't up yet. The robot that reads every game keeps it; check back soon." : "Loading the Honor List…") + "</div>";
+    const f = U.ho || "sbpr", minW = (D.rules && D.rules.minWins) || 10, MED = ["", "🥉", "🥈", "🥇"];
+    let rows = Object.entries(D.clubs).map(([id, c]) => Object.assign({ id }, c));
+    if (f === "honor") rows = rows.filter((x) => x.h != null && (x.hw || 0) >= minW).sort((a, b) => b.h - a.h || (b.hw || 0) - (a.hw || 0));
+    else if (f === "mine") rows = rows.filter((x) => mine.has(x.id)).sort((a, b) => (b.r ?? -1) - (a.r ?? -1));
+    else rows = rows.filter((x) => x.rk).sort((a, b) => a.rk - b.rk);
+    const total = rows.length; if (!U.all) rows = rows.slice(0, 60);
+    const fb = (k, t) => '<button type="button" data-lcho="' + k + '" class="' + (f === k ? "on" : "") + '">' + t + "</button>";
+    const body = !rows.length ? '<div class="lc-e">' + (f === "mine" ? "None of your clubs has a counted game yet this season." : "Nobody here yet.") + "</div>" :
+      '<table><thead><tr><th class="n">#</th><th>Club</th><th class="n">★</th><th>SBPR</th><th class="n">Honor</th><th class="n">W–L</th><th class="n hm">Good matches</th></tr></thead><tbody>' +
+      rows.map((x, i) => '<tr class="' + (mine.has(x.id) ? "me" : "") + '"><td class="n">' + (f === "sbpr" ? x.rk : i + 1) + '</td><td class="c"><a href="#/team/' + esc(x.id) + '">' + esc(x.n || "#" + x.id) + "</a><em>" + esc(x.o || "") + " · " + esc(x.id) + '</em></td><td class="n">' + (x.st || "") +
+        "</td><td>" + (x.t ? '<span title="' + ["", "Bronze (top 25%)", "Silver (top 10%)", "Hall of Honor (top 1%)"][x.t] + '">' + MED[x.t] + "</span> " : "") + "<b>" + (x.r ?? "–") + "</b>" + (x.rk ? "" : ' <small style="opacity:.6">' + (x.g || 0) + " g</small>") +
+        '</td><td class="n">' + (x.h != null && (x.hw || 0) >= minW ? "<b>" + x.h.toFixed(1) + "</b>" : '<small style="opacity:.6">' + (x.hw || 0) + " wins</small>") + '</td><td class="n">' + (x.g ? x.w + "–" + x.l : "") + '</td><td class="n hm">' + (x.gm != null ? x.gm + "%" : "") + "</td></tr>").join("") + "</tbody></table>" +
+      (total > rows.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
+    return '<div class="lc-f">' + fb("sbpr", "📈 SBPR rank") + fb("honor", "🎖️ Career Honor") + fb("mine", "📍 My clubs") + "</div>" +
+      '<div class="lc-t">🎖️ SBPR & Honor<span>' + esc(D.season || "") + " · " + (D.qualified || 0) + " clubs with 20+ counted games · Honor since " + esc(D.since || "this season") + "</span></div>" + body +
+      '<div class="lc-k"><b>SBPR</b>, the SmallBall Power Rating: beat a better club and it jumps, beat a much smaller one and it barely moves (resets each season). <b>Honor</b>: the average stars of every club beaten, all career. 🥇 Hall of Honor = top 1%, 🥈 top 10%, 🥉 top 25%. Same-owner games and exhibitions don\'t count. <a href="https://smallball.club/honor/" target="_blank" rel="noopener">Full Honor List ↗</a></div>';
+  }
   // 🏅 Honors in the League center: every no-hitter and perfect game, newest first, with the pitcher (moving, in his
   // club's colours), both clubs and their owners.
   function lcHonors(U, mine) {
@@ -11346,6 +11369,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         else if (b.dataset.lcp) { U.pc = b.dataset.lcp; U.all = false; try { localStorage.setItem("sbx-lc-pc", U.pc); } catch (_) {} }
         else if (b.dataset.lcall) U.all = true;
         else if (b.dataset.lch) U.hf = b.dataset.lch;
+        else if (b.dataset.lcho) { U.ho = b.dataset.lcho; U.all = false; }
         else if (b.dataset.lcsc) { U.sc = b.dataset.lcsc; U.sco = ""; }
         mountLeagues();
       });
@@ -11408,7 +11432,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "<table><thead><tr><th class=\"n\">#</th><th>Club</th><th class=\"n\">★</th>" + (isQ ? "" : "<th class=\"n\">W–L</th>") + (isStar || q ? "" : '<th class="n hm">+/−</th>') + "<th>ProLeague status" + (isQ ? " · good-match record" : "") + "</th></tr></thead><tbody>" +
       shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ && r.wins != null ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 5★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
       (total > shown.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
-    const PL = lcLoad("pl"), HN = honLoad(), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + (on("nohit") ? chip("hon", "🏅 Honors", HN ? HN.nh.length + " no-hitters" : "", false) : "") + "</div>";
+    const PL = lcLoad("pl"), HN = honLoad(), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + (on("nohit") ? chip("hon", "🏅 Honors", HN ? HN.nh.length + " no-hitters" : "", false) : "") + "</div>" +
+      (on("honor") ? (() => { const HR = honrLoad(), my = HR && HR.clubs ? [...mine].filter((id) => HR.clubs[id] && HR.clubs[id].rk).length : 0; return '<div class="lc-row"><i>Honor</i>' + chip("honr", "🎖️ SBPR & Honor", HR ? (HR.qualified || 0) + " ranked" : "", my > 0) + "</div>"; })() : "");
     if (sel === "scout" && !LC.ss && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcScout(U, mine, L);
       const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } return;
@@ -11416,6 +11441,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (sel === "hon" && on("nohit") && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcHonors(U, mine);
       const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } sprHydrate(b0); return;
+    }
+    if (sel === "honr" && on("honor") && q.length < 2) {
+      const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcHonor(U, mine);
+      const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } return;
     }
     if (sel === "pl" && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcPlayers(U, mine);
