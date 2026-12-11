@@ -1,5 +1,5 @@
 {
- "updated": 1797029608087,
+ "updated": 1797033193923,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament-2",
@@ -29,8 +29,8 @@
    "kinds": "BigLeague",
    "stars": "Any club",
    "wave": 60,
-   "signupClose": 1797040680000,
-   "start": 1797040980000,
+   "signupClose": 1797044280000,
+   "start": 1797044580000,
    "clubs": 3,
    "status": "signups",
    "finished": 0,
