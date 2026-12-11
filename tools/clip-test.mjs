@@ -47,19 +47,19 @@ async function clipOnce(sec, clubId) {
   const toast = await p.evaluate(() => (document.getElementById("sbx-toasts") || {}).textContent || "");
   await p.close(); return { lens, toast };
 }
-const a = await clipOnce(30, 777);
-ok(a.lens.join("|") === "last 20 s|last 30 s|last 1 min|last 90 s", "quick picks on the trimmer: " + a.lens.join(" "));
+const a = await clipOnce(10, 777);
+ok(a.lens.join("|") === "5 s|8 s|10 s|15 s|20 s|✍ 30 s|✍ 1 min|✍ 2 min", "length chips on the trimmer: " + a.lens.join(" "));
 ok(/Clipped!/.test(a.toast), "toast: " + a.toast.slice(0, 80));
 let L = JSON.parse(store.get("clips"));
-ok(L.length === 1 && L[0].id === 123 && L[0].len === 30, "one clip, game 123, 30 s");
+ok(L.length === 1 && L[0].id === 123 && L[0].len === 10, "one clip, game 123, 10 s");
 ok(L[0].end > 55000 && L[0].end < 64000, "game clock ≈ 50000 + 2× play: " + L[0].end);
-ok(L[0].at === Math.max(0, L[0].end - 48000) && L[0].ex === 1, "starts exactly 30 s (48000 game ms) back: " + L[0].at);
+ok(L[0].at === Math.max(0, L[0].end - 16000) && L[0].ex === 1, "starts exactly 10 s (16000 game ms) back: " + L[0].at);
 ok(L[0].by === "Rockets" && L[0].vs === "Rockets at Gulls" && /3rd/.test(L[0].inn), "thanks the clipper's club in the game: " + L[0].by + " · " + L[0].inn);
-await clipOnce(30, 999);
+await clipOnce(10, 999);
 L = JSON.parse(store.get("clips")); ok(L.length === 1 && L[0].v.length === 2, "another club on the same play = a vote (" + L[0].v.length + ")");
-const c = await clipOnce(30, 999); ok(/Already clipped/.test(c.toast), "same club again: already clipped");
-await clipOnce(90, 555);
-L = JSON.parse(store.get("clips")); ok(L[0].len === 30 && L[0].v.length === 3, "the first exact pick stays when another club votes: len " + L[0].len);
+const c = await clipOnce(10, 999); ok(/Already clipped/.test(c.toast), "same club again: already clipped");
+await clipOnce(20, 555);
+L = JSON.parse(store.get("clips")); ok(L[0].len === 10 && L[0].v.length === 3, "the first exact pick stays when another club votes: len " + L[0].len);
 { // 📼 Clip that? pop-ups: a walk-off in the bottom 9th, from the play-by-play
   const p = await ctx.newPage(); p.on("pageerror", (e) => errs.push(e.message));
   await p.goto("https://play.smallball.com/training?watch=123");
@@ -72,13 +72,16 @@ L = JSON.parse(store.get("clips")); ok(L[0].len === 30 && L[0].v.length === 3, "
   ok(!before && /Clip that\?.*Walk-off home run/.test(txt), "walk-off pop-up: " + txt);
   const wing = await p.evaluate(() => !!document.querySelector(".wclip [data-sbxclip]"));
   console.log("     (wings showing a 📼 Clip: " + wing + ")");
-  await p.$eval('#sbx-clip-nudge [data-sbxclip="30"]', (b) => b.click());
+  const tags = await p.$$eval("#sbx-clip-nudge [data-kind]", (b) => b.map((x) => x.dataset.kind + (x.classList.contains("on") ? "*" : "") + ":" + x.dataset.sbxclip));
+  ok(tags.join() === "clutch*:10,funny:10,defense:10,milestone:10,wild:10", "tag buttons pop up, Clutch suggested: " + tags.join());
+  await p.$eval('#sbx-clip-nudge [data-kind="clutch"]', (b) => b.click());
   await p.waitForFunction(() => /Clipped|Already/.test((document.getElementById("sbx-toasts") || {}).textContent || ""), null, { timeout: 10000 });
-  ok(!(await p.$("#sbx-clip-nudge")), "pressing Clip 30 s sends it and closes the pop-up");
+  ok(!(await p.$("#sbx-clip-nudge")), "tapping 🎉 Clutch sends it and closes the pop-up");
   await p.close();
 }
 const g = await (await bot.fetch(new Request("https://x/clips"), env, {})).json();
 ok(g.clips.some((c) => c.n === 3) && !g.clips.some((c) => "v" in c), "GET /clips: votes as n, voters not shown");
+ok(g.clips.some((c) => c.tag && c.kind === "clutch"), "the tapped tag is saved: " + JSON.stringify(g.clips.map((c) => c.kind)));
 ok(g.clips.some((c) => c.tag && c.sc), "a pop-up clip carries what it saw and the score: " + JSON.stringify(g.clips.map((c) => [c.tag, c.sc])));
 { const post = (o, ip) => bot.fetch(new Request("https://x/clips", { method: "POST", headers: { "content-type": "application/json", "cf-connecting-ip": ip }, body: JSON.stringify(o) }), env, {}).then((r) => r.json());
   await post({ game: 555, end: 300000, len: 20, club: 1 }, "9.9.9.1"); const r2 = await post({ game: 555, end: 305000, len: 20, club: 2, tag: "Walk-off! 🎉", sc: "4-5" }, "9.9.9.2");

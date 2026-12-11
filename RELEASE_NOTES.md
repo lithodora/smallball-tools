@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.150.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.150.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.150.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -15,6 +15,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 11, 2026 (📼 Short clips and tag buttons) · Club Kit 1.151.0
+
+- 📼 **Short clips first:** the clip trimmer opens on 8 seconds around the big play, and its timeline zooms in on the last 40 seconds so small moments are easy to pick (🔍 shows all 3 minutes). Slide the middle to move the whole clip, or tap a length (5, 8, 10, 15 or 20 seconds).
+- ✍ **Longer clips need a few words:** write what happened and a clip can run up to 2 minutes.
+- 🏷 **Tap a tag:** the "Clip that?" pop-up shows tag buttons (Clutch, Funny, Defense, Milestone, Wild). One tap clips the last 10 seconds with that tag.
 
 ## December 11, 2026 (🏋️ Kit back in the new Deluxe Trainer) · Club Kit 1.150.0
 

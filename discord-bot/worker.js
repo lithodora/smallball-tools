@@ -1091,9 +1091,9 @@ async function clipRoute(req, env) {
   if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
   const o = await req.json().catch(() => null); if (!o) return out({ error: 'Send JSON.' }, 400);
   const id = Number(o.game), end = Math.round(Number(o.end));
-  let len = Math.max(10, Math.min(120, Math.round(Number(o.len) || 20)));
-  const at0 = Math.round(Number(o.at)), ex = o.at != null && at0 >= 0 && at0 < end && end - at0 >= 9 * 1600 && end - at0 <= 121 * 1600;   // ✂ an exact start from the trimmer
-  if (ex) len = Math.max(10, Math.min(120, Math.round((end - at0) / 1600)));
+  let len = Math.max(3, Math.min(120, Math.round(Number(o.len) || 20)));   // Dec 11: clips can be as short as 3 s (the kit opens on 8 s)
+  const at0 = Math.round(Number(o.at)), ex = o.at != null && at0 >= 0 && at0 < end && end - at0 >= 2.5 * 1600 && end - at0 <= 121 * 1600;   // ✂ an exact start from the trimmer
+  if (ex) len = Math.max(3, Math.min(120, Math.round((end - at0) / 1600)));
   const note = clanTxt(o.note, 200), kind = CLIP_KINDS.includes(String(o.kind || '')) ? String(o.kind) : '';
   if (!(id > 0 && id < 1e10) || !(end >= 0 && end < 6 * 3600e3)) return out({ error: 'Which game, and where in it?' }, 400);
   if (!(await clanLimit(env, req, 'clip', 30))) return out({ error: 'That\'s a lot of clips for one hour. Try again later.' }, 429);
