@@ -55,3 +55,8 @@ Players are identified by their Discord user ID:
     1. Cloudflare dashboard → **R2 Object Storage** → turn it on if asked (it may ask for a card; the free tier is free) → **Create bucket** → name `smallball-clips` → Create.
     2. Workers & Pages → the bot Worker → **Settings → Bindings → Add → R2 bucket** → Variable name `CLIPVIDS`, bucket `smallball-clips` → Save (it redeploys).
     3. Players send videos on `smallball.club/tonight/submit/` (MP4/WebM/MOV, 50 MB, 5 a day per club). Slip approves them on `smallball.club/tonight/admin/` with the shared secret. Approved ones show on the private kit's Producer Desk 🌙 Tonight page and air in the replay box. Files are deleted after 7 days. Without the binding the pages say uploads aren't switched on yet; nothing else breaks.
+13. **✨ SmallBall Tonight lines written by Claude** (private kit 1.69.5.586+). The show builder's ✨ buttons send `POST /tonight/write` with the admin key; the bot asks Claude Opus 5.5 for the crew's lines. Set up once:
+    1. Get a Claude API key at `console.anthropic.com` → **API Keys** → **Create Key** (add a little credit under Billing; a whole final edition costs roughly 8 to 15 cents).
+    2. Workers & Pages → the bot Worker → **Settings → Variables and Secrets → Add** → type **Secret**, name `ANTHROPIC_API_KEY`, paste the key → Deploy. Never paste the key anywhere else.
+    3. Paste this `worker.js` into the Worker as usual.
+    The bot allows 300 writes a day. The private kit uses the admin key already saved for 📣 Tell the Club Kits (Show settings).
