@@ -1,0 +1,53 @@
+// 📖 Bot route POST /tonight/story (Dec 11): the nightly story file (write / get / drop) and the ✨ writer reading it.
+// usage: node tools/tonight-story-bot-test.mjs   (Claude is stood in; nothing is sent anywhere)
+import path from "path"; import { fileURLToPath, pathToFileURL } from "url";
+const here = path.dirname(fileURLToPath(import.meta.url));
+const W = (await import(pathToFileURL(path.join(here, "../discord-bot/worker.js")).href)).default;
+let fails = 0; const ok = (n, c, x) => { console.log((c ? "  ok   " : "  FAIL ") + n + (c ? "" : "  -> " + JSON.stringify(x).slice(0, 600))); if (!c) fails++; };
+const store = new Map(), KV = { get: async (k) => store.get(k) ?? null, put: async (k, v) => { store.set(k, v); } };
+const env = { SHARED_SECRET: "sekrit", ANTHROPIC_API_KEY: "sk-test", CLANS: KV };
+let sent = [], answer = null;
+globalThis.fetch = async (u, o) => { sent.push({ u: String(u), o }); return new Response(JSON.stringify(answer), { status: 200, headers: { "content-type": "application/json" } }); };
+const call = async (route, body, e = env) => { const r = await W.fetch(new Request("https://bot.test" + route, { method: "POST", body: JSON.stringify(body), headers: { "content-type": "application/json", "cf-connecting-ip": "1.2.3.4" } }), e, { waitUntil() {} }); return [r.status, await r.json()]; };
+const say = (o) => { answer = { stop_reason: "end_turn", content: [{ type: "text", text: JSON.stringify(o) }] }; };
+const cards = [{ seg: "the upset", h: "The upset", facts: "Gulls beat Rockets 5-4 in the Second League" }, { seg: "the Hill", h: "The Hill Report", facts: "Terrapin Station took the Ace spot" }];
+
+let [st, j] = await call("/tonight/story", { key: "nope", op: "write", day: "2026-12-10", cards });
+ok("wrong key: 403, Claude never called", st === 403 && !sent.length, [st, j]);
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "write", day: "tonight", cards });
+ok("a bad day is refused", st === 400 && !sent.length, j);
+say({ head: "The Gulls stun the Rockets.", storylines: [{ title: "Gulls on a <b>roll</b>", text: "The Gulls beat the Rockets 5-4.", since: "2026-12-10", last: "2026-12-10", nights: 1 }, { title: "Terrapin Station is the Ace", text: "Took the Ace spot tonight.", since: "x", last: "2026-12-10", nights: 0 }] });
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "write", day: "2026-12-10", cards });
+let req = JSON.parse(sent[0].o.body);
+ok("first night: story saved, cleaned", st === 200 && j.story.day === "2026-12-10" && j.story.lines.length === 2 && j.story.lines[0].title === "Gulls on a broll/b" && j.story.lines[1].since === "2026-12-10" && j.story.lines[1].nights === 1, j);
+ok("asks Claude Opus 5.5, structured, refusal fallback", req.model === "claude-opus-5-5" && req.output_config.format.type === "json_schema" && req.fallbacks === "default" && !("thinking" in req));
+ok("first night says there's no earlier file", /none yet/.test(req.messages[0].content) && /Gulls beat Rockets/.test(req.messages[0].content));
+ok("rules: facts only, clubs not owners", /Never invent/.test(req.system) && /never people or owners/.test(req.system));
+ok("the key never goes to Claude", !JSON.stringify(req).includes("sekrit"));
+ok("counts toward today's AI cap", store.get("tnai:" + new Date().toISOString().slice(0, 10)) === "1" && j.left === 299);
+say({ head: "Gulls again.", storylines: [{ title: "Gulls on a roll", text: "Two straight nights on the show.", since: "2026-12-10", last: "2026-12-11", nights: 2 }] });
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "write", day: "2026-12-11", cards });
+req = JSON.parse(sent[1].o.body);
+ok("second night carries the first night's file forward", /from 2026-12-10/.test(req.messages[0].content) && /Terrapin Station is the Ace/.test(req.messages[0].content), req.messages[0].content.slice(0, 300));
+ok("newest night listed first", JSON.parse(store.get("tnstory:days")).join() === "2026-12-11,2026-12-10");
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "get" });
+ok("get: last nights, newest first", st === 200 && j.stories.length === 2 && j.stories[0].day === "2026-12-11", j);
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "drop", day: "2026-12-11", i: 0 });
+ok("drop strikes a storyline", st === 200 && j.story.lines.length === 0 && JSON.parse(store.get("tnstory:2026-12-11")).lines.length === 0, j);
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "drop", day: "2026-12-11", i: 0 });
+ok("drop twice: already gone", st === 404, j);
+// the ✨ writer reads the latest file that still has storylines
+store.set("tnstory:days", JSON.stringify(["2026-12-10"]));
+say({ text: "The Gulls again!" });
+[st, j] = await call("/tonight/write", { key: "sekrit", mode: "line", cards: [{ i: 0, h: "The upset", facts: "Gulls won", lines: [] }] });
+req = JSON.parse(sent[sent.length - 1].o.body);
+ok("✨ writer gets the story so far", st === 200 && /The story so far/.test(req.messages[0].content) && /Gulls on a broll\/b/.test(req.messages[0].content), req.messages[0].content.slice(-400));
+store.delete("tnstory:days");
+[st, j] = await call("/tonight/write", { key: "sekrit", mode: "line", cards: [{ i: 0, h: "The upset", facts: "Gulls won", lines: [] }] });
+req = JSON.parse(sent[sent.length - 1].o.body);
+ok("no story yet: writer asks as before", st === 200 && !/story so far/.test(req.messages[0].content));
+answer = { stop_reason: "refusal", content: [] };
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "write", day: "2026-12-12", cards }); ok("a refusal says so, nothing saved", st === 422 && !store.has("tnstory:2026-12-12"), j);
+store.set("tnai:" + new Date().toISOString().slice(0, 10), "300"); const n0 = sent.length;
+[st, j] = await call("/tonight/story", { key: "sekrit", op: "write", day: "2026-12-12", cards }); ok("daily cap applies", st === 429 && sent.length === n0, j);
+console.log(fails ? fails + " FAILED" : "all passed"); process.exit(fails ? 1 : 0);

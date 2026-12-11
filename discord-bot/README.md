@@ -60,3 +60,4 @@ Players are identified by their Discord user ID:
     2. Workers & Pages → the bot Worker → **Settings → Variables and Secrets → Add** → type **Secret**, name `ANTHROPIC_API_KEY`, paste the key → Deploy. Never paste the key anywhere else.
     3. Paste this `worker.js` into the Worker as usual.
     The bot allows 300 writes a day. The private kit uses the admin key already saved for 📣 Tell the Club Kits (Show settings).
+14. **📖 SmallBall Tonight's story file** (private kit 1.69.5.587+). After each night's final edition, On Air sends the show's facts to `POST /tonight/story`; Claude keeps a running list of storylines (streaks, races, Hill climbs, repeat clubs) from night to night, saved 60 days in the Clan HQ KV (`tnstory:<day>`). The ✨ writer reads the latest one so the crew can call back to past nights. Nothing new to set up: same Claude key and admin key as step 13; each night's story counts as one of the 300 daily writes.

@@ -132,6 +132,7 @@ export default {
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
+    if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
     if (url.pathname.indexOf('/clips/') === 0) return vidRoute(req, env, url);   // 🎥 players' own screen-recorded clips (R2)
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
@@ -948,10 +949,11 @@ async function tnAiRoute(req, env) {
     tone: ['hype', 'dead', 'roast'].includes(c.tone) ? c.tone : '', own: txt(c.own, 40), club: txt(c.club, 60),
     lines: (Array.isArray(c.lines) ? c.lines : []).slice(0, 8).map((l) => ({ who: TN_AI_WHO.includes(l[0]) ? l[0] : 'rex', text: txt(l[1], 300) })) }));
   if (!cards.length) return out({ error: 'No card sent.' }, 400);
-  const want = o.want || {}, who = TN_AI_WHO.includes(want.who) ? want.who : 'rex';
-  const ask = show
+  const want = o.want || {}, who = TN_AI_WHO.includes(want.who) ? want.who : 'rex', story = await tnStoryLast(kv);
+  const ask = (show
     ? `Here is tonight's ${o.why === 'quarter' ? 'short' : 'final'} edition, card by card. Rewrite every card's lines: keep the same number of lines and the same speaker for each line, in the same order, each fitting its card's tone. A card with no lines gets one line from rex. Return every card by its "i".\n\n${JSON.stringify(cards)}`
-    : `Write one new line for ${who} on this card${Number.isInteger(want.j) && cards[0].lines[want.j] ? `, replacing line ${want.j} ("${cards[0].lines[want.j].text}")` : ', added after its current lines'}.\n\n${JSON.stringify(cards[0])}`;
+    : `Write one new line for ${who} on this card${Number.isInteger(want.j) && cards[0].lines[want.j] ? `, replacing line ${want.j} ("${cards[0].lines[want.j].text}")` : ', added after its current lines'}.\n\n${JSON.stringify(cards[0])}`)
+    + (story ? `\n\nThe story so far, from the show's story file (past nights, newest first). Call back to a storyline only when this card's club or team is in it, say it the way the file has it, and never add history that isn't there:\n${JSON.stringify(story)}` : '');
   const schema = show
     ? { type: 'object', properties: { cards: { type: 'array', items: { type: 'object', properties: { i: { type: 'integer' }, lines: { type: 'array', items: { type: 'object', properties: { who: { type: 'string', enum: TN_AI_WHO }, text: { type: 'string' } }, required: ['who', 'text'], additionalProperties: false } } }, required: ['i', 'lines'], additionalProperties: false } } }, required: ['cards'], additionalProperties: false }
     : { type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false };
@@ -972,6 +974,74 @@ async function tnAiRoute(req, env) {
   const left = TN_AI_DAY - used - 1;
   if (!show) return out({ text: txt(a.text, 300), left });
   return out({ cards: (a.cards || []).map((c) => ({ i: Number(c.i) || 0, lines: (c.lines || []).slice(0, 8).map((l) => [TN_AI_WHO.includes(l.who) ? l.who : 'rex', txt(l.text, 300)]).filter((l) => l[1]) })), left });
+}
+// 📖 SmallBall Tonight's story file (Dec 11, 2026; Slip: "story files … the show continually getting better on itself").
+// Each night the private kit's On Air tab sends the final edition's facts (POST /tonight/story, op "write"); Claude
+// carries the last story file forward: storylines that went on tonight get another night, new ones start, stale ones
+// drop. Kept 60 days in the Clan HQ KV (tnstory:<day>, list in tnstory:days). The ✨ writer reads the latest one so
+// the crew can call back to past nights. Ops "get" (last 7) and "drop" (Slip strikes a wrong storyline) for the desk.
+// Club and team names only, never owners. Each write counts against the TN_AI_DAY cap.
+const TN_STORY_SYS = `You keep the story file for "SmallBall Tonight", a nightly highlights show about SmallBall, an online baseball management game where players own and manage clubs. The file is a short list of running storylines that the show's writers read before writing the next night's lines, so the crew can call back to past nights ("third straight night on the show", "the same club that came up short on Tuesday").
+
+You get the previous story file (it may be empty) and tonight's show, card by card. Return the new file:
+- Carry forward each previous storyline. If tonight's facts continue it, update its text, set "last" to tonight and add one to "nights". If not, keep it unchanged while its "last" is within 4 days of tonight, then drop it.
+- Start a storyline for each thing tonight worth following tomorrow: a club or team that keeps showing up, a streak, a race, a climb or fall on the Hill, a title or record, a big upset, a viewers' pick. "since" and "last" are tonight, "nights" is 1.
+- At most 12 storylines, the liveliest first. Each title at most 8 words; each text one or two sentences, at most 40 words, plain facts a host can say aloud.
+- "head" is tonight in one sentence, at most 25 words.
+- Use only the facts given. Never invent scores, stats, streaks or history. Count "nights" only from the file.
+- Name clubs and teams only, never people or owners.`;
+async function tnStoryLast(kv) {
+  if (!kv) return null;
+  try { const days = JSON.parse(await kv.get('tnstory:days') || '[]'); if (!days.length) return null; const st = JSON.parse(await kv.get('tnstory:' + days[0]) || 'null'); return st && Array.isArray(st.lines) && st.lines.length ? { day: st.day, head: st.head, storylines: st.lines } : null; } catch (e) { return null; }
+}
+async function tnStoryRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  if (req.method !== 'POST') return out({ error: 'POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'tnai', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  const kv = clanKV(env); if (!kv) return out({ error: 'The bot has no KV store bound.' }, 503);
+  const txt = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const isDay = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
+  const daysOf = async () => { try { const d = JSON.parse(await kv.get('tnstory:days') || '[]'); return Array.isArray(d) ? d.filter(isDay) : []; } catch (e) { return []; } };
+  const read = async (d) => { try { return JSON.parse(await kv.get('tnstory:' + d) || 'null'); } catch (e) { return null; } };
+  const keep = 60 * 86400;
+  if (o.op === 'get') { const days = await daysOf(), list = []; for (const d of days.slice(0, 7)) { const st = await read(d); if (st) list.push(st); } return out({ stories: list }); }
+  if (o.op === 'drop') {
+    if (!isDay(o.day)) return out({ error: 'Which night?' }, 400);
+    const st = await read(o.day), i = Number(o.i); if (!st || !Array.isArray(st.lines) || !Number.isInteger(i) || !st.lines[i]) return out({ error: 'That storyline is gone already.' }, 404);
+    st.lines.splice(i, 1); await kv.put('tnstory:' + o.day, JSON.stringify(st), { expirationTtl: keep }); return out({ story: st });
+  }
+  if (o.op !== 'write') return out({ error: 'Unknown op.' }, 400);
+  if (!isDay(o.day)) return out({ error: 'Which night?' }, 400);
+  if (!env.ANTHROPIC_API_KEY) return out({ error: 'The bot has no Claude key yet: add the ANTHROPIC_API_KEY secret to the Worker.' }, 503);
+  const cards = (Array.isArray(o.cards) ? o.cards : []).slice(0, 40).map((c) => ({ segment: txt(c.seg, 80), title: txt(c.h, 120), subtitle: txt(c.sub, 160), caption: txt(c.cap, 160), facts: txt(c.facts, 800) })).filter((c) => c.title || c.facts);
+  if (!cards.length) return out({ error: 'No facts sent.' }, 400);
+  const cap = 'tnai:' + new Date().toISOString().slice(0, 10), used = Number(await kv.get(cap)) || 0;
+  if (used >= TN_AI_DAY) return out({ error: `Today's ${TN_AI_DAY} AI writes are used up. More tomorrow.` }, 429);
+  const days = await daysOf(), prevDay = days.find((d) => d < o.day), prev = prevDay ? await read(prevDay) : null;
+  const ask = `Tonight is ${o.day}.\n\nPrevious story file${prev ? ` (from ${prev.day})` : ' (none yet: this is the first night)'}:\n${JSON.stringify(prev ? { head: prev.head, storylines: prev.lines } : { storylines: [] })}\n\nTonight's show, card by card:\n${JSON.stringify(cards)}`;
+  const line = { type: 'object', properties: { title: { type: 'string' }, text: { type: 'string' }, since: { type: 'string' }, last: { type: 'string' }, nights: { type: 'integer' } }, required: ['title', 'text', 'since', 'last', 'nights'], additionalProperties: false };
+  const schema = { type: 'object', properties: { head: { type: 'string' }, storylines: { type: 'array', items: line } }, required: ['head', 'storylines'], additionalProperties: false };
+  await kv.put(cap, String(used + 1), { expirationTtl: 2 * 86400 });
+  let r, j;
+  try {
+    r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
+      body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: 16000, fallbacks: 'default', output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
+        system: TN_STORY_SYS, messages: [{ role: 'user', content: ask }] }) });
+    j = await r.json();
+  } catch (e) { return out({ error: 'Couldn\'t reach Claude: ' + String(e && e.message || e).slice(0, 120) }, 502); }
+  if (!r.ok) return out({ error: 'Claude said no: ' + txt(j && j.error && j.error.message, 200) }, 502);
+  if (j.stop_reason === 'refusal') return out({ error: 'Claude declined to write tonight\'s story.' }, 422);
+  if (j.stop_reason === 'max_tokens') return out({ error: 'The story ran too long. Try again.' }, 502);
+  let a = null; try { a = JSON.parse(((j.content || []).find((b) => b.type === 'text') || {}).text || 'null'); } catch (e) { a = null; }
+  if (!a || !Array.isArray(a.storylines)) return out({ error: 'Claude\'s story didn\'t come back in shape. Try again.' }, 502);
+  const st = { day: o.day, at: Date.now(), head: txt(a.head, 240), lines: a.storylines.slice(0, 12).map((l) => ({ title: txt(l.title, 80), text: txt(l.text, 320), since: isDay(l.since) ? l.since : o.day, last: isDay(l.last) ? l.last : o.day, nights: Math.max(1, Math.min(365, Number(l.nights) || 1)) })).filter((l) => l.title && l.text) };
+  await kv.put('tnstory:' + o.day, JSON.stringify(st), { expirationTtl: keep });
+  await kv.put('tnstory:days', JSON.stringify([o.day].concat(days.filter((d) => d !== o.day)).sort().reverse().slice(0, 60)));
+  return out({ story: st, left: TN_AI_DAY - used - 1 });
 }
 async function liveRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
