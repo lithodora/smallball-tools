@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.149.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.149.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.149.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.150.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.150.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.150.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -13,6 +13,13 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- Nothing yet.
+
+## December 11, 2026 (🏋️ Kit back in the new Deluxe Trainer) · Club Kit 1.150.0
+
+- 🏋️ **Kit back in the new Deluxe Trainer:** SmallBall's new DT (v0.8.60) moved its buttons into a picture header and hid its old button bar, which took the Club Kit's strip with it (Finish training, Skill board, Gains, Losses, Plans, Lineup, ⏩ speed, 🌙 Background). On a computer the strip now has its own row above the field. On an upright phone the kit's Men and Send tabs no longer sit on top of DT's ClipBoard, AutoTrain and Positions buttons: the kit's row, the Skills · Gains · Losses · Lineup · Plans tabs, the Send row and your men are now between the field and DT's player card, and the boards open full screen.
+- 🧰 **Asst. Trainer on/off, per trainer:** a 🧰 Kit button in the Deluxe Trainer's kit row and a 🧰 Asst. Trainer button at the end of the Standard trainer's buttons turn the kit's helpers off (or back on) for that trainer only. Off in DT hides the kit's rails, boards and strip, and DT's own Close works without the Finish wrap-up. Off in the Standard trainer hides the Trainer Board, rails, notes, the Finish chip and the batting board. Computer, iPad and phone.
 
 ## December 10, 2026 (🎨 Squad heading fix) · Club Kit 1.149.1
 

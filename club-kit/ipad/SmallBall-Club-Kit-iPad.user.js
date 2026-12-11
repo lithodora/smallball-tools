@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.149.1
+// @version      1.150.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.149.1";   // filled in by the build
+  const KIT_VERSION = "1.150.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2935,6 +2935,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.150.0", d: "Dec 11", items: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT moved its buttons into the picture header, which hid the kit's strip (Finish training, Skill board, Gains, Losses, Plans, Lineup, ⏩ speed, 🌙 Background). The strip now sits in its own row above the field.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> a 🧰 Kit button in the DT strip and a 🧰 Asst. Trainer button in the Standard trainer's button row switch the kit's helpers off (or back on) for that trainer only. With it off in DT, DT's own Close works as it always did."], mob: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT puts its buttons in the picture header and the man's card under the field, and the kit's Men and Send tabs sat on top of them. The kit's row (Finish, ⏩ speed, 🌙), the Skills · Gains · Losses · Lineup · Plans tabs, the Send row and your men now sit between the field and DT's card.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> tap 🧰 in the DT row, or 🧰 Asst. Trainer in the Standard trainer's buttons, to switch the kit's helpers off (or back on) for that trainer."] },
     { v: "1.149.1", d: "Dec 10", items: ["🎨 <b>Easier to read in 2005 Night.</b> The Skills · Stats · All · Pitching switch and Good matches only on a club's Squad heading were dark text on the dark striped heading; they're light again."], mob: ["🎨 <b>Squad heading fixed in 2005 Night.</b> Skills · Stats · All · Pitching and Good matches only were dark text on the dark striped heading; they're light again.", "📱 The Squad · Games · Lineup · Stadiums tabs on a club page are a bit tighter and fade at the right edge when there are more: swipe the row to see Inventory, Achievements and Passive."] },
     { v: "1.149.0", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight, now and then.</b> The SmallBall Tonight video card comes back every 3 days with the new 47-second open (game shots, Big Dog Duggan, Penny Ante and the crew). On the days between, at most once a day, a small card slides in with Rex, Doc or Hoss tossing a ball: ▶ Watch the open or 📼 Send a clip. It slides away by itself after 12 seconds. Turn it off in ⚙ settings (SmallBall Tonight promo)."] },
     { v: "1.148.1", d: "Dec 10", items: ["🌙 <b>SmallBall Tonight promo, tidier.</b> It's now just the video first, with a big 🔊 Tap for sound button and Skip ›. When the video ends (or you skip), the card shows how to send in your clips and the show plan, with 📼 Send a clip and ▶ Watch on Twitch. It shows instead of the update notes, once more for everyone."] },
@@ -4138,9 +4139,48 @@ const SBX_TABLET = true;
   // strip in DT's own top bar: ✅ Finish training (the same wrap-up + lineup steps), 🌙 Background, and the session so far.
   // The kit's own trainer boards and rails step aside while DT is open (they'd sit under it anyway).
   function dtInfo() { try { return JSON.parse(document.documentElement.dataset.sbxDt || "null"); } catch (_) { return null; } }
+  // 🏋️ The new DT (SmallBall v0.8.60, Dec 10, the "dev DT" on /training): its old top button bar (.dt-top) is still in the
+  // page but hidden; DT's buttons now sit in the picture header over the field and, on an upright phone, in the man's card
+  // under it (#dt-pcard). So the kit's strip gets a row of its own (#sbx-dtrow, above the field), and on an upright phone the
+  // kit's panels go in a column under the field (#sbx-dtph) instead of over DT's header buttons.
+  const dtTopVis = () => { const t = document.querySelector("#dt .dt-top"); return t && t.getClientRects().length ? t : null; };
+  const dtFlow = () => { const p = document.getElementById("dt-pcard"); return !!(p && p.getClientRects().length); };
+  function dtPh() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let ph = document.getElementById("sbx-dtph");
+    if (!ph) { ph = document.createElement("div"); ph.id = "sbx-dtph"; } if (st.nextElementSibling !== ph) st.insertAdjacentElement("afterend", ph); return ph; }
+  function dtRow() { const st = document.querySelector("#dt .dt-stage"); if (!st) return null; let r = document.getElementById("sbx-dtrow");
+    if (!r) { r = document.createElement("div"); r.id = "sbx-dtrow"; }
+    if (dtFlow()) { const ph = dtPh(); if (ph && ph.firstElementChild !== r) ph.prepend(r); } else if (st.previousElementSibling !== r) st.insertAdjacentElement("beforebegin", r);
+    return r; }
+  const dtTopRef = () => (dtFlow() ? null : dtTopVis() || document.getElementById("sbx-dtrow"));
+  // 🧰 Asst. Trainer on/off per trainer (Slip, Dec 11): the kit's helpers can be switched off on the Standard trainer and on
+  // the Deluxe Trainer separately, from a button on each page (localStorage sbx-at-st-off / sbx-at-dt-off, "1" = off).
+  const atOff = (w) => { try { return localStorage.getItem("sbx-at-" + w + "-off") === "1"; } catch (_) { return false; } };
+  function atOffSet(w, off) { try { localStorage.setItem("sbx-at-" + w + "-off", off ? "1" : "0"); } catch (_) {} atOffMark(); }
+  function atOffMark() { const H = document.documentElement; H.classList.toggle("sbx-atoff-st", atOff("st")); H.classList.toggle("sbx-atoff-dt", atOff("dt"));
+    if (!document.getElementById("sbx-atoff-css") && document.head) { const st = document.createElement("style"); st.id = "sbx-atoff-css";
+      st.textContent = "html.sbx-atoff-st #sbx-dock,html.sbx-atoff-st #sbx-mdock,html.sbx-atoff-st #sbx-finish,html.sbx-atoff-st #sbx-tb,html.sbx-atoff-st .sbx-tbs,html.sbx-atoff-st .sbx-rail,html.sbx-atoff-st #sbx-batboard,html.sbx-atoff-st #sbx-atnotes,html.sbx-atoff-st #sbx-selbug{display:none!important}" +
+        "html.sbx-atoff-dt.dt-open #sbx-dtbar>:not([data-dtat]):not(.sbx-x){display:none!important}html.sbx-atoff-dt #sbx-dtbar{border:0!important;padding:0!important;margin:0!important}" +
+        "#sbx-atsw[aria-pressed=false],#sbx-dtbar button[data-dtat][aria-pressed=false]{opacity:.75}#sbx-dtbar button[data-dtat][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}" +
+        "#sbx-dtrow{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;background:#0d1a08;border-bottom:1px solid #ffffff1a;font:13px Inter,system-ui,sans-serif;color:#e8f0e2;position:relative;z-index:3}" +
+        "#sbx-dtrow #sbx-dtbar{margin:0;padding:0;border:0;flex-wrap:wrap}#sbx-dtrow button{min-height:32px!important;font-size:13px!important;padding:0 11px!important}" +
+        "#sbx-dtph{display:flex;flex-direction:column;gap:6px;margin:6px 8px 0}#sbx-dtph #sbx-dtrow{border:1px solid #ffffff1f;border-radius:12px;padding:6px 8px}#sbx-dtph #sbx-dtbar{gap:5px}" +
+        "#sbx-dtph .sbx-dtrail,#sbx-dtph #sbx-dtft{position:static!important;inset:auto!important;width:auto!important;height:auto!important;pointer-events:auto}#sbx-dtph #sbx-dtl .body{max-height:none}";
+      document.head.appendChild(st); } }
+  // the Standard trainer's switch: at the end of SmallBall's own button row (computer, iPad and phone)
+  function atSwST() {
+    const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement; let b = document.getElementById("sbx-atsw");
+    if (!isTrainer() || !row) { if (b) b.remove(); return; }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-atsw"; b.onclick = () => { atOffSet("st", !atOff("st")); atSwST(); try { mountAsst(); } catch (_) {} }; }
+    if (b.parentElement !== row) row.appendChild(b);
+    const off = atOff("st"), t = off ? "🧰 Asst. Trainer: off" : "🧰 Asst. Trainer: on", p = String(!off);
+    if (b.textContent !== t) { b.textContent = t; b.title = off ? "The Club Kit's Asst. Trainer is off on this trainer. Tap to bring it back." : "Turn the Club Kit's Asst. Trainer (Trainer Board, rails, notes, Finish) off on this trainer"; }
+    if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p);
+  }
+  setInterval(() => { try { atOffMark(); atSwST(); } catch (_) {} }, 1000);
   function dtBar() {
-    const top = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
-    if (!top) { if (bar) bar.remove(); return; }
+    const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
+    if (!top0) { if (bar) bar.remove(); document.getElementById("sbx-dtrow")?.remove(); document.getElementById("sbx-dtph")?.remove(); return; }
+    atOffMark(); const top = dtTopVis() || dtRow() || top0;
     if (!document.getElementById("sbx-dt-css")) { const st = document.createElement("style"); st.id = "sbx-dt-css";
       st.textContent = "#sbx-dtbar .dtnar{display:none}html.dt-open #sbx-zoompop{z-index:2147483647!important}#sbx-dtbar button[data-dtspeed][aria-pressed=true]{background:#7c3aed!important;color:#fff!important;border-color:#7c3aed!important}#sbx-dtbar button[data-dtboard][aria-pressed=true]{background:#ffd23a!important;color:#111!important;border-color:#ffd23a!important}html.dt-open #sbx-modal{z-index:2147483646!important}html.dt-open #dt{z-index:2147483640!important}html.dt-open #sbx-mdock,html.dt-open #sbx-finish,html.dt-open #sbx-tb,html.dt-open .sbx-tbs,html.dt-open .sbx-rail,html.dt-open #sbx-dock,html.dt-open #sbx-batboard,html.dt-open #sbx-trnkit,html.dt-open #sbx-atnotes,html.dt-open #sbx-selbug{display:none!important}" +
         "#sbx-dtbar{display:inline-flex;align-items:center;gap:6px;margin-left:6px;padding-left:8px;border-left:1px solid rgba(255,255,255,.25)}#sbx-dtbar .k{font:800 11px system-ui,sans-serif;opacity:.85;white-space:nowrap}#sbx-dtbar button{white-space:nowrap}" +
@@ -4149,8 +4189,9 @@ const SBX_TABLET = true;
     let el = bar;
     if (!el) {
       el = document.createElement("span"); el.id = "sbx-dtbar";
-      el.innerHTML = '<button type="button" data-dtboard="board" class="dtwide" aria-pressed="false" title="Club Kit: every man\'s skills, live (click a column to sort)">📊 Skill board</button><button type="button" data-dtboard="gain" class="dtwide" aria-pressed="false" title="Club Kit: what your TP bought, man by man">📈 Gains</button><button type="button" data-dtpw class="dtwide" aria-pressed="false" title="Club Kit: build day plans (Hitting day, Pitching day…) for your weekly schedule">🗓 Plans</button><button type="button" data-dtlu class="dtwide" aria-pressed="false" title="Club Kit: change your lineup here while they train (press SmallBall\'s Save to keep it)">🧩 Lineup</button><button type="button" data-dtboard="loss" class="dtwide" aria-pressed="false" title="Club Kit: where skill is leaking">📉 Losses</button><button type="button" data-dtzoom class="dtnar" title="Make the trainer fit your screen">🔍</button><button type="button" data-dtspeed aria-pressed="false" title="⏩ DT speed: tap for the next speed. Faster only uses your TP sooner; it doesn\'t buy more.">⏩ 1×</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
+      el.innerHTML = '<button type="button" data-dtat aria-pressed="true" title="Club Kit: turn the Asst. Trainer off or on in the Deluxe Trainer">🧰 Kit</button><button type="button" data-dtboard="board" class="dtwide" aria-pressed="false" title="Club Kit: every man\'s skills, live (click a column to sort)">📊 Skill board</button><button type="button" data-dtboard="gain" class="dtwide" aria-pressed="false" title="Club Kit: what your TP bought, man by man">📈 Gains</button><button type="button" data-dtpw class="dtwide" aria-pressed="false" title="Club Kit: build day plans (Hitting day, Pitching day…) for your weekly schedule">🗓 Plans</button><button type="button" data-dtlu class="dtwide" aria-pressed="false" title="Club Kit: change your lineup here while they train (press SmallBall\'s Save to keep it)">🧩 Lineup</button><button type="button" data-dtboard="loss" class="dtwide" aria-pressed="false" title="Club Kit: where skill is leaking">📉 Losses</button><button type="button" data-dtzoom class="dtnar" title="Make the trainer fit your screen">🔍</button><button type="button" data-dtspeed aria-pressed="false" title="⏩ DT speed: tap for the next speed. Faster only uses your TP sooner; it doesn\'t buy more.">⏩ 1×</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
       el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-dtat]")) { atOffSet("dt", !atOff("dt")); if (atOff("dt")) { DTU.board = false; document.getElementById("sbx-dtboard")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); } dtBar(); try { dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
         if (e.target.closest("[data-dtpw]")) { dtTab("pw"); return; }
         if (e.target.closest("[data-dtlu]")) { dtTab("lu"); return; }
@@ -4161,9 +4202,9 @@ const SBX_TABLET = true;
         if (e.target.closest("[data-dttix]")) dtTickets();
         if (e.target.closest("[data-dtst]")) dtToST();
       });
-      const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest");
-      if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el);
     }
+    if (el.parentElement !== top) { const after = top.querySelector("#dt-names") || top.querySelector("#dt-rest"); if (after) after.insertAdjacentElement("afterend", el); else top.appendChild(el); }
+    { const off = atOff("dt"), ab = el.querySelector("[data-dtat]"), at = off ? "🧰 Kit: off" : innerWidth <= 640 ? "🧰" : "🧰 Kit"; if (ab) { if (ab.textContent !== at) ab.textContent = at; if (ab.getAttribute("aria-pressed") !== String(!off)) ab.setAttribute("aria-pressed", String(!off)); } }
     el.querySelectorAll("[data-dtboard]").forEach((bb) => { const p = String(DTU.board && (DTU.tab === bb.dataset.dtboard || (bb.dataset.dtboard === "loss" && DTU.tab === "fact"))); if (bb.getAttribute("aria-pressed") !== p) bb.setAttribute("aria-pressed", p); });
     const zb = el.querySelector("[data-dtzoom]"); if (zb) zb.hidden = !(MOBILE && on("trnzoom"));
     { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" : "");
@@ -4219,9 +4260,9 @@ const SBX_TABLET = true;
     document.body.appendChild(el);
   }
   function dtEndOk(fn) { if (!dtOpen() || DTX.ok) return fn(); dtEndAsk(fn); }
-  document.addEventListener("click", (e) => { const c = e.target && e.target.closest && e.target.closest("#dt-close"); if (!c || !isTrainer()) return;
+  document.addEventListener("click", (e) => { const c = e.target && e.target.closest && e.target.closest("#dt-close"); if (!c || !isTrainer() || atOff("dt")) return;
     if (DTX.pass || DTX.ok) { DTX.pass = false; return; } e.preventDefault(); e.stopImmediatePropagation(); dtFinish(); }, true);
-  addEventListener("beforeunload", (e) => { if (isTrainer() && dtOpen() && !DTX.ok) { e.preventDefault(); e.returnValue = ""; } });
+  addEventListener("beforeunload", (e) => { if (isTrainer() && dtOpen() && !DTX.ok && !atOff("dt")) { e.preventDefault(); e.returnValue = ""; } });
   async function dtToST() {
     try { sessionStorage.removeItem("sbx-dt-direct"); } catch (_) {}
     try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
@@ -4385,7 +4426,8 @@ const SBX_TABLET = true;
   // 🧩 Lineup inside DT (Slip, Dec 5): the club page's lineup, with the whole 🧩 Lineup Builder, in a pop-up over the field
   // while they train. It counts only when you press SmallBall's own Save (the kit stays read-only); a Save there is
   // noted, so ✅ Finish training offers 💾 Keep the positions from this training session first.
-  function dtLuPlace(L) { const root = document.getElementById("dt"), ft = document.getElementById("sbx-dtft"), tq = root && root.querySelector(".dt-top"); if (!root || !L) return; const rr = root.getBoundingClientRect(), r2 = (ft || tq) ? (ft || tq).getBoundingClientRect() : null;
+  function dtLuPlace(L) { const root = document.getElementById("dt"), ft = document.getElementById("sbx-dtft"), tq = root && dtTopRef(); if (!root || !L) return;
+    if (dtFlow()) { Object.assign(L.style, { position: "fixed", top: "8px", left: "6px", right: "6px", bottom: "8px" }); return; } if (L.style.position) L.style.position = ""; const rr = root.getBoundingClientRect(), r2 = (ft || tq) ? (ft || tq).getBoundingClientRect() : null;
     if (r2) Object.assign(L.style, { top: Math.round(r2.bottom - rr.top + 6) + "px", left: ft ? "6px" : "16px", right: ft ? "6px" : "16px", bottom: ft ? "6px" : "16px" }); }
   function dtLuMark() { const on = String(!!document.getElementById("sbx-dtlu")); document.querySelectorAll("[data-dtlu],[data-dtft='lu']").forEach((b) => { if (b.getAttribute("aria-pressed") !== on) b.setAttribute("aria-pressed", on); }); }
   function dtLu(on) {
@@ -4641,24 +4683,25 @@ const SBX_TABLET = true;
   function dtFtMark() { const F = document.getElementById("sbx-dtft"); if (F) F.querySelectorAll("[data-dtft]").forEach((b) => { const p = String(b.dataset.dtft === "lu" ? !!document.getElementById("sbx-dtlu") : DTU.board && (DTU.tab === b.dataset.dtft || (b.dataset.dtft === "loss" && DTU.tab === "fact"))); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }); }
   function dtRails() {
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
-    if (!D || !stage || !cv || !(D.men || []).length) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
+    if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
     dtCss();
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
-    const sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = gap >= 170, w = Math.min(340, gap);
-    const vb = Math.min(sr.bottom, window.innerHeight || sr.bottom), tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(vb - cr.bottom) - 12, stack = !dock && tg >= 60 && bg >= 60;
+    const flow = dtFlow(), sr = stage.getBoundingClientRect(), cr = cv.getBoundingClientRect(), gap = Math.floor(cr.left - sr.left) - 14, dock = !flow && gap >= 170, w = Math.min(340, gap);
+    const vb = Math.min(sr.bottom, window.innerHeight || sr.bottom), tg = Math.floor(cr.top - sr.top) - 12, bg = Math.floor(vb - cr.bottom) - 12, stack = flow || (!dock && tg >= 60 && bg >= 60);
     // Phone portrait (Slip, Dec 5: lots of black space top and bottom): look at the top, thumbs at the bottom. When the bottom band
     // has room, the Send row and the men row both sit under the field and the top band becomes a big skill card for the picked man.
-    const menBot = stack && bg >= 150, sendH = menBot ? Math.max(56, Math.min(104, bg - 96)) : Math.min(bg, 84), cTop = Math.round(cr.top - sr.top), cBot = Math.round(cr.bottom - sr.top);
+    const menBot = flow || (stack && bg >= 150), sendH = menBot ? Math.max(56, Math.min(104, bg - 96)) : Math.min(bg, 84), cTop = Math.round(cr.top - sr.top), cBot = Math.round(cr.bottom - sr.top);
     let F = document.getElementById("sbx-dtft");
     if (stack) { if (!F) { F = document.createElement("div"); F.id = "sbx-dtft"; F.innerHTML = '<button type="button" data-dtft="board"><i>📊</i>Skills</button><button type="button" data-dtft="gain"><i>📈</i>Gains</button><button type="button" data-dtft="loss"><i>📉</i>Losses</button><button type="button" data-dtft="lu"><i>🧩</i>Lineup</button><button type="button" data-dtft="pw"><i>🗓</i>Plans</button>'; F.addEventListener("click", (e) => { const b = e.target.closest("[data-dtft]"); if (b) dtTab(b.dataset.dtft); }); stage.appendChild(F); } dtFtMark(); }
     else if (F) { F.remove(); F = null; }
-    const kH = stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, kHd = dock ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : 0;
+    const kH = flow ? 0 : stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, kHd = dock ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : 0;
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
       x.classList.toggle("stk", stack); x.classList.toggle("dock", dock || stack); x.classList.toggle("open", dock || stack || open);
       if (dock) x.style.width = w + "px";
-      const css = !stack && dock && k ? "top:" + (kHd + 14) + "px" : stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:88px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
+      const css = flow ? "" : !stack && dock && k ? "top:" + (kHd + 14) + "px" : stack ? (k ? "top:" + (cBot + 6) + "px;bottom:auto;height:" + sendH + "px" : menBot ? "top:" + (cBot + 6 + sendH + 4) + "px;bottom:auto;height:88px" : "top:" + Math.max(6, cTop - 72) + "px;bottom:auto;height:66px") : "";
       if (x.dataset.stk !== css) { x.dataset.stk = css; x.style.top = x.style.bottom = x.style.height = ""; if (css) css.split(";").forEach((d) => { const [a, b] = d.split(":"); x.style[a] = b; }); }
     }
+    if (flow) { const ph = dtPh(); if (ph) for (const n of [F, R, L]) if (n && n.parentElement !== ph) ph.appendChild(n); } else for (const n of [F, R, L]) if (n && n.parentElement !== stage) stage.appendChild(n);
     dtBpRender(stage, D, D.men.find((m) => m.act) || null);
     let K = document.getElementById("sbx-dtk");
     if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
@@ -4933,7 +4976,8 @@ const SBX_TABLET = true;
     } else body = fxHtml(D, DTU.tab === "gain" ? "gain" : "loss");
     if (!document.getElementById("sbx-fx-css")) { const st = document.createElement("style"); st.id = "sbx-fx-css"; st.textContent = FX_CSS; document.head.appendChild(st); }
     const ft = document.getElementById("sbx-dtft"); el.classList.toggle("ftop", !!ft);
-    if (ft) { const rr = root.getBoundingClientRect(); Object.assign(el.style, { top: Math.round(ft.getBoundingClientRect().bottom - rr.top + 6) + "px", left: "6px", right: "6px", bottom: "6px" }); } else { const tq = root.querySelector(".dt-top"), rr = root.getBoundingClientRect(), tt = tq ? Math.round(tq.getBoundingClientRect().bottom - rr.top + 8) + "px" : ""; if (el.style.top !== tt) Object.assign(el.style, { top: tt, left: "", right: "", bottom: "" }); }
+    if (dtFlow()) Object.assign(el.style, { position: "fixed", top: "8px", left: "6px", right: "6px", bottom: "8px" });
+    else if (ft) { const rr = root.getBoundingClientRect(); Object.assign(el.style, { position: "", top: Math.round(ft.getBoundingClientRect().bottom - rr.top + 6) + "px", left: "6px", right: "6px", bottom: "6px" }); } else { const tq = dtTopRef(), rr = root.getBoundingClientRect(), tt = tq ? Math.round(tq.getBoundingClientRect().bottom - rr.top + 8) + "px" : ""; if (el.style.top !== tt || el.style.position) Object.assign(el.style, { position: "", top: tt, left: "", right: "", bottom: "" }); }
     el.innerHTML = tabs + body;
   }
   let fxAt = 0;
@@ -5050,6 +5094,7 @@ const SBX_TABLET = true;
     atStyle();
     const onTrainer = isTrainer(), team = tplanTeam();
     document.getElementById("sbx-tplan-btn")?.remove();   // the old floating button
+    if (onTrainer && team && atOff("st")) { AT.open = false; ["sbx-at", "sbx-dock", "sbx-finish", "sbx-atnotes", "sbx-selbug"].forEach((id) => document.getElementById(id)?.remove()); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); return; }
     if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); mountFocus(); return; }
     document.getElementById("sbx-dock")?.remove(); document.getElementById("sbx-finish")?.remove(); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-atnotes")?.remove(); document.getElementById("sbx-selbug")?.remove(); tbRemove(); document.getElementById("sbx-tb-tab")?.remove(); AT.sess = null;
     // 📋 Training plan in your club page's header, beside the site's Training button
