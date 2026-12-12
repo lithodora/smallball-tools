@@ -392,7 +392,11 @@ What you get
 What it doesn't do
 - It never plays games, trains, changes lineups or saves anything. It only reads your own clubs' pages.
 
-Install (Chrome, Edge or Brave)
+Easiest: install from the browser's store, and it keeps itself up to date.
+  Chrome, Edge, Brave, Opera: https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee
+  Firefox (128 or newer):     https://addons.mozilla.org/firefox/addon/smallball-club-kit/
+
+Manual install from this zip (Chrome, Edge or Brave)
 1. Unzip this in your Downloads folder, so you get Downloads/SmallBall-Club-Kit (keep manifest.json inside).
    Leave it there: the kit updates itself into that folder.
 2. Open chrome://extensions and turn on Developer mode (top right).
