@@ -1,35 +1,177 @@
 {
-  "note": "Starter community goals for the SmallBall Health panel (smallball.club/owners/). Slip edits them on smallball.club/owners/admin/ (saved in the bot); this file is only used until something is saved there. Goal keys: owners, perDay, plTeams, awake, fresh7, woke7, t24pct, t7pct, kitOwners, legAwake, fresh.",
+  "note": "Starter community goals for the SmallBall Health panel (smallball.club/owners/). Slip edits them on smallball.club/owners/admin/ (saved in the bot); this file is only used until something is saved there. Goal keys: owners, perDay, plTeams, awake, fresh7, woke7, active24, active7, kitOwners, legAwake, fresh.",
   "v": 2,
   "phases": [
-    { "name": "Phase 1 · Spring Training", "note": "Get the comeback rolling.", "goals": [
-      { "key": "owners", "icon": "👥", "name": "200 active owners", "what": "Owners who started at least one game this season", "target": 200 },
-      { "key": "perDay", "icon": "⚾", "name": "750 games a day", "what": "All games played per day this season", "target": 750 },
-      { "key": "plTeams", "icon": "🏟", "name": "600 clubs in the ProLeagues", "what": "Clubs in a ProLeague, First down to Junior", "target": 600 },
-      { "key": "t7pct", "icon": "🏋", "name": "25% of clubs train every week", "what": "Share of awake clubs that trained in the last 7 days", "target": 25 },
-      { "key": "woke7", "icon": "⏰", "name": "Wake 15 old clubs a week", "what": "Old clubs woken up in the last 7 days", "target": 15 },
-      { "key": "fresh7", "icon": "🆕", "name": "30 new clubs a week", "what": "Brand-new clubs founded in the last 7 days", "target": 30 }
-    ]},
-    { "name": "Phase 2 · Opening Day", "note": "A full, busy league every night.", "goals": [
-      { "key": "owners", "icon": "👥", "name": "300 active owners", "what": "Owners who started at least one game this season", "target": 300 },
-      { "key": "perDay", "icon": "⚾", "name": "1,000 games a day", "what": "All games played per day this season", "target": 1000 },
-      { "key": "plTeams", "icon": "🏟", "name": "750 clubs in the ProLeagues", "what": "Clubs in a ProLeague, First down to Junior", "target": 750 },
-      { "key": "t7pct", "icon": "🏋", "name": "35% of clubs train every week", "what": "Share of awake clubs that trained in the last 7 days", "target": 35 },
-      { "key": "woke7", "icon": "⏰", "name": "Wake 25 old clubs a week", "what": "Old clubs woken up in the last 7 days", "target": 25 },
-      { "key": "fresh7", "icon": "🆕", "name": "50 new clubs a week", "what": "Brand-new clubs founded in the last 7 days", "target": 50 }
-    ]},
-    { "name": "Phase 3 · Pennant Race", "note": "Every ProLeague seat taken.", "goals": [
-      { "key": "owners", "icon": "👥", "name": "400 active owners", "what": "Owners who started at least one game this season", "target": 400 },
-      { "key": "perDay", "icon": "⚾", "name": "1,500 games a day", "what": "All games played per day this season", "target": 1500 },
-      { "key": "plTeams", "icon": "🏟", "name": "Fill every ProLeague seat", "what": "Clubs in a ProLeague, First down to Junior", "target": 895 },
-      { "key": "awake", "icon": "🌅", "name": "1,500 clubs awake", "what": "Clubs that aren't asleep", "target": 1500 },
-      { "key": "t7pct", "icon": "🏋", "name": "45% of clubs train every week", "what": "Share of awake clubs that trained in the last 7 days", "target": 45 }
-    ]},
-    { "name": "Phase 4 · World Series", "note": "SmallBall back at its old size.", "goals": [
-      { "key": "owners", "icon": "👥", "name": "600 active owners", "what": "Owners who started at least one game this season", "target": 600 },
-      { "key": "perDay", "icon": "⚾", "name": "2,500 games a day", "what": "All games played per day this season", "target": 2500 },
-      { "key": "awake", "icon": "🌅", "name": "2,500 clubs awake", "what": "Clubs that aren't asleep", "target": 2500 },
-      { "key": "t7pct", "icon": "🏋", "name": "60% of clubs train every week", "what": "Share of awake clubs that trained in the last 7 days", "target": 60 }
-    ]}
+    {
+      "name": "Phase 1 · Spring Training",
+      "note": "Get the comeback rolling.",
+      "goals": [
+        {
+          "key": "owners",
+          "icon": "👥",
+          "name": "200 active owners",
+          "what": "Owners who started at least one game this season",
+          "target": 200
+        },
+        {
+          "key": "perDay",
+          "icon": "⚾",
+          "name": "750 games a day",
+          "what": "All games played per day this season",
+          "target": 750
+        },
+        {
+          "key": "plTeams",
+          "icon": "🏟",
+          "name": "600 clubs in the ProLeagues",
+          "what": "Clubs in a ProLeague, First down to Junior",
+          "target": 600
+        },
+        {
+          "key": "active24",
+          "icon": "🟢",
+          "name": "120 owners play every day",
+          "what": "Owners who played a game in the last 24 hours",
+          "target": 120
+        },
+        {
+          "key": "woke7",
+          "icon": "⏰",
+          "name": "Wake 15 old clubs a week",
+          "what": "Old clubs woken up in the last 7 days",
+          "target": 15
+        },
+        {
+          "key": "fresh7",
+          "icon": "🆕",
+          "name": "30 new clubs a week",
+          "what": "Brand-new clubs founded in the last 7 days",
+          "target": 30
+        }
+      ]
+    },
+    {
+      "name": "Phase 2 · Opening Day",
+      "note": "A full, busy league every night.",
+      "goals": [
+        {
+          "key": "owners",
+          "icon": "👥",
+          "name": "300 active owners",
+          "what": "Owners who started at least one game this season",
+          "target": 300
+        },
+        {
+          "key": "perDay",
+          "icon": "⚾",
+          "name": "1,000 games a day",
+          "what": "All games played per day this season",
+          "target": 1000
+        },
+        {
+          "key": "plTeams",
+          "icon": "🏟",
+          "name": "750 clubs in the ProLeagues",
+          "what": "Clubs in a ProLeague, First down to Junior",
+          "target": 750
+        },
+        {
+          "key": "active24",
+          "icon": "🟢",
+          "name": "180 owners play every day",
+          "what": "Owners who played a game in the last 24 hours",
+          "target": 180
+        },
+        {
+          "key": "woke7",
+          "icon": "⏰",
+          "name": "Wake 25 old clubs a week",
+          "what": "Old clubs woken up in the last 7 days",
+          "target": 25
+        },
+        {
+          "key": "fresh7",
+          "icon": "🆕",
+          "name": "50 new clubs a week",
+          "what": "Brand-new clubs founded in the last 7 days",
+          "target": 50
+        }
+      ]
+    },
+    {
+      "name": "Phase 3 · Pennant Race",
+      "note": "Every ProLeague seat taken.",
+      "goals": [
+        {
+          "key": "owners",
+          "icon": "👥",
+          "name": "400 active owners",
+          "what": "Owners who started at least one game this season",
+          "target": 400
+        },
+        {
+          "key": "perDay",
+          "icon": "⚾",
+          "name": "1,500 games a day",
+          "what": "All games played per day this season",
+          "target": 1500
+        },
+        {
+          "key": "plTeams",
+          "icon": "🏟",
+          "name": "Fill every ProLeague seat",
+          "what": "Clubs in a ProLeague, First down to Junior",
+          "target": 895
+        },
+        {
+          "key": "awake",
+          "icon": "🌅",
+          "name": "1,500 clubs awake",
+          "what": "Clubs that aren't asleep",
+          "target": 1500
+        },
+        {
+          "key": "active24",
+          "icon": "🟢",
+          "name": "250 owners play every day",
+          "what": "Owners who played a game in the last 24 hours",
+          "target": 250
+        }
+      ]
+    },
+    {
+      "name": "Phase 4 · World Series",
+      "note": "SmallBall back at its old size.",
+      "goals": [
+        {
+          "key": "owners",
+          "icon": "👥",
+          "name": "600 active owners",
+          "what": "Owners who started at least one game this season",
+          "target": 600
+        },
+        {
+          "key": "perDay",
+          "icon": "⚾",
+          "name": "2,500 games a day",
+          "what": "All games played per day this season",
+          "target": 2500
+        },
+        {
+          "key": "awake",
+          "icon": "🌅",
+          "name": "2,500 clubs awake",
+          "what": "Clubs that aren't asleep",
+          "target": 2500
+        },
+        {
+          "key": "active24",
+          "icon": "🟢",
+          "name": "400 owners play every day",
+          "what": "Owners who played a game in the last 24 hours",
+          "target": 400
+        }
+      ]
+    }
   ]
 }

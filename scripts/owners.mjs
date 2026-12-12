@@ -139,7 +139,7 @@ async function kitSignals() {
 let GOALS = null;
 export function goalValues(H) {
   const pct = (n) => H.awake ? Math.round(100 * n / H.awake) : 0;
-  return { owners: H.owners, perDay: H.perDay, plTeams: H.plTeams, awake: H.awake, fresh: H.fresh, fresh7: H.fresh7, woke7: H.woke7, legAwake: H.legAwake, t24pct: pct(H.t24), t7pct: pct(H.t7), kitOwners: H.kitOwners || 0 };
+  return { active24: H.active24, active7: H.active7, owners: H.owners, perDay: H.perDay, plTeams: H.plTeams, awake: H.awake, fresh: H.fresh, fresh7: H.fresh7, woke7: H.woke7, legAwake: H.legAwake, t24pct: pct(H.t24), t7pct: pct(H.t7), kitOwners: H.kitOwners || 0 };
 }
 // Each phase's goals with progress; the current phase is the first one not finished; score = its average progress.
 export function phaseProgress(cfg, val) {
@@ -308,6 +308,9 @@ function build(ex, GW, now, KIT) {
     summary: ex.summary || null,
   };
   health.kitOwners = owners.filter((o) => o.kit).length;
+  // "Active" by last game (SmallBall's last_trained_at has been stuck since late Nov 2026 for nearly every club)
+  health.active24 = owners.filter((o) => o.la && now / 1000 - o.la < 86400).length;
+  health.active7 = owners.filter((o) => o.la && now / 1000 - o.la < 7 * 86400).length;
   health.val = goalValues(health);
   const ph = phaseProgress(GOALS || readJ("owners/goals.json"), health.val);
   health.phases = ph.phases; health.phase = ph.phase; health.score = ph.score;
