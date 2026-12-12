@@ -273,6 +273,13 @@ ok((await p.locator(S$("[data-cbplan]")).inputValue()) === hp.id, "in DT the Cli
 ok(/Changed in DT since/.test(await txt()), "the ClipBoard sees the change made in DT");
 await p.click(S$('[data-cb="pullchg"]')); await p.waitForTimeout(150);
 C = await cb(); ok(C.drafts[hp.id] && C.drafts[hp.id].men["11"].pen === 9 && C.plans.find((x) => x.id === hp.id).men["11"].pen === 6, "Copy these changes goes onto the ClipBoard as unsaved changes only");
+// a choice made after the plan went to the field (Start over here) is what the ClipBoard reopens on
+await p.click(S$('[data-cb="start"]')); await p.waitForTimeout(100); if (await p.locator(S$('[data-cb="startyes"]')).count()) { await p.click(S$('[data-cb="startyes"]')); await p.waitForTimeout(100); }
+await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.getElementById("t-open").click()); await p.waitForTimeout(800);
+ok((await p.locator(S$("[data-cbplan]")).inputValue()) === "_", "reopened in the trainer after Start over: still the blank sheet, not the session's plan");
+await p.selectOption(S$("[data-cbplan]"), hp.id); await p.waitForTimeout(100);
+await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.getElementById("t-open").click()); await p.waitForTimeout(800);
+ok((await p.locator(S$("[data-cbplan]")).inputValue()) === hp.id, "…and picking the plan again (it's today's scheduled plan) is kept too");
 // N: in the DT, next to native-DT-like rules
 await p.addStyleTag({ content: "#dt .dt-ball span,.dt-ball span{font:700 9px monospace!important;background:#000!important} .dt-nav2 b{color:green!important}" });
 const look2 = await p.evaluate(() => { const r = document.getElementById("sbx-cb").shadowRoot, cs = getComputedStyle(r.querySelector(".atc-stn")); return cs.backgroundColor + "|" + cs.fontSize + "|" + getComputedStyle(r.querySelector(".atc-name")).color; });
@@ -305,6 +312,16 @@ await p3.evaluate(() => sessionStorage.setItem("sbx-cb-xfer", JSON.stringify({ i
 await p3.goto("https://play.smallball.com/training?team=77"); await p3.waitForTimeout(3000);
 C = await cb(); ok(C.session && C.session.mode === "st" && C.session.req["13"].track === 6, "Standard Trainer: the plan becomes this session's guide");
 ok(!!(await p3.evaluate(() => sessionStorage.getItem("sbx-cb-xfer"))), "…and the hand-off stays for the Deluxe Trainer");
+// in the trainer the club is read again every few seconds: a preset follows the new skills (nothing cached from before)
+await p3.evaluate((d) => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); a[77].week[d] = "preset:weak"; a[77].pick = null; a[77].session = null; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); }, dow);
+await hidePop(p3); await p3.evaluate(() => { const a = document.createElement("a"); a.dataset.atplan = "77"; a.id = "t-open"; document.body.appendChild(a); a.click(); }); await p3.waitForTimeout(1000);
+await p3.click(S$('[data-cb="menu"]')); await p3.click(S$('.atc-menu [data-cbman="13"]')); await p3.waitForTimeout(100);
+const pow3 = () => p3.evaluate(() => document.getElementById("sbx-cb").shadowRoot.querySelectorAll('[data-cbi="power"]')[0].previousElementSibling.querySelectorAll("svg").length);
+const nobPow = await pow3(); MEN[2].swing_power = 99; await p3.waitForTimeout(7000);
+await p3.click(S$('.atc-arr[data-cbstep="-1"]')); await p3.waitForTimeout(100); await p3.click(S$('.atc-arr[data-cbstep="1"]')); await p3.waitForTimeout(150);
+const nobPow2 = await pow3(), C3 = await p3.evaluate(() => JSON.parse(localStorage.getItem("sbx-clipboard"))["77"]);
+ok((await p3.locator(S$("[data-cbplan]")).inputValue()) === "preset:weak" && nobPow === 4 && nobPow2 === 0 && !C3.drafts["preset:weak"], "after the club is read again, Fix weak spots follows the new skills (Nobby's Power " + nobPow + " → " + nobPow2 + ")");
+MEN[2].swing_power = 20; await p3.click(S$('[data-cb="close"]'));
 // phone-sized ClipBoard
 await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
 await p.evaluate(() => document.getElementById("t-open").click()); await p.waitForTimeout(800);

@@ -4928,7 +4928,8 @@
   // unless you've already changed it); or the blank sheet ("_", everyone Not set).
   const cbBase = (C, id) => cbSaved(C, id) || (SBXCB.isPreset(id) ? cbGen(id) : id === "_" ? { id: "_", name: "Blank sheet", def: null, men: {} } : null);
   function cbGen(id) {
-    const team = CB.team, k = team + "|" + id; if (CB.gen[k]) return CB.gen[k];
+    // keyed by when the club was last read, so a fresh read (new skills, new roster) works the preset out again
+    const team = CB.team, k = team + "|" + id + "|" + ((PROF[team] && PROF[team].at) || 0); if (CB.gen[k]) return CB.gen[k];
     const R = cbRoster(team); return (CB.gen[k] = SBXCB.presetPlan(id.slice(7), R.map((p) => String(p.player_id)), cbSkills(R)));
   }
   const cbShown = (C, id) => C.drafts[id] || cbBase(C, id);
@@ -5214,7 +5215,9 @@
   function cbPlanId(C) {
     if (cbPlanOk(C, CB.planId)) return CB.planId;
     const S = C.session, n = cbNow(), T = cbToday(C);
-    CB.planId = S && S.day === n.day && cbHere(CB.team) === S.mode && cbPlanOk(C, S.planId) ? S.planId : C.pick && C.pick.day === n.day && C.pick.id === CB_SCRATCH ? CB_SCRATCH : T ? T.plan.id : CB_SCRATCH;
+    // a choice you made after taking a plan to the field (a pick, or Start over) wins over that session's plan
+    const later = C.pick && C.pick.day === n.day && (+C.pick.at || 0) > (S && +S.at || 0);
+    CB.planId = !later && S && S.day === n.day && cbHere(CB.team) === S.mode && cbPlanOk(C, S.planId) ? S.planId : C.pick && C.pick.day === n.day && C.pick.id === CB_SCRATCH ? CB_SCRATCH : T ? T.plan.id : CB_SCRATCH;
     return CB.planId;
   }
   // The trainer that's open in this tab for this club, if any: "dt", "st" or "".
@@ -5445,7 +5448,8 @@
   }
   function cbPick(team, id) {
     const C = cbClub(team), n = cbNow(), sch = String((C.week || {})[n.dow] ?? "");
-    C.pick = id === sch ? null : { id, day: n.day, at: Date.now() }; cbPut(team, C);
+    const S = C.session, sess = S && S.day === n.day;   // with a trainer session today, keep even a pick of the scheduled plan (it's newer)
+    C.pick = id === sch && !sess ? null : { id, day: n.day, at: Date.now() }; cbPut(team, C);
     CB.planId = id; CB.saveAs = false; CB.delAsk = ""; CB.weak = null; CB.toast = "";
   }
   function cbChange(e) {
