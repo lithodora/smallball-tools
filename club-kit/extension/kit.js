@@ -5132,7 +5132,7 @@
       '<div class="cb-wrap"><table class="cb-t"><thead><tr><th class="l">Skill</th><th>Now</th><th></th><th title="Rises the kit saw in the last 7 days">7 days</th><th>Target</th><th class="l">TP goal</th></tr></thead><tbody>' + skills + "</tbody></table></div>" +
       (f.length ? '<div class="cb-row"><button type="button" class="cb-b sm" data-cb="since">Count targets from today</button></div>' : "") +
       '<h4>Notes</h4><textarea class="cb-hand" data-cbnote data-cbkeep="note" maxlength="400" placeholder="e.g. Bat Power to 90, then Contact">' + esc(P.note || "") + "</textarea>" +
-      '<h4>Club notes</h4><textarea class="cb-hand" data-cbclubnote data-cbkeep="club" maxlength="800" placeholder="What the club is working on">' + esc(((tplanAll()[team] || {})._club || {}).note || "") + "</textarea>";
+      '<h4>Club notes</h4><textarea class="cb-hand" data-cbclubnote data-cbkeep="club" maxlength="800" placeholder="What the club is working on">' + esc(((tplanAll()[team] || {})._club || {}).note || "") + "</textarea>" + '<div class="cb-foot">' + cbLogLocHtml() + "</div>";
   }
   // In DT, keep "In the trainer now" current while the ClipBoard is open (not while you're typing in it).
   setInterval(() => { try {
@@ -5170,9 +5170,10 @@
         SKL.map(([, , nm], i) => '<tr><td class="l">' + nm + '</td><td class="up">' + (o.g[i] ? "+" + o.g[i] : "") + "</td><td>" + (o.a[i] || "") + "</td><td>" + (from ? delta(from.sk[pid][i], now[i]) : "–") + "</td><td>" + now[i] + "</td></tr>").join("") + "</tbody></table></div>" +
         (from ? '<div class="cb-sub">Net change since ' + when(from.at) + " (the kit keeps skill snapshots for 7 days).</div>" : '<div class="cb-sub">Net change: ' + (per === "30" ? "the kit keeps skill snapshots for 7 days, so there's no 30-day starting point." : "no snapshot from the start of this period yet.") + "</div>");
     }
-    return "<h3>Training Results</h3>" + pick + perBtns + body + '<div class="cb-foot">From the same logs as the club page\'s 📜 Training log. Gains seen = rises the kit watched happen. Net change = start against end, losses included. TP per skill is an estimate. Nothing is filled in where the kit wasn\'t watching.' +
-      '<div class="cb-row">Training log location <select data-cblogloc aria-label="Training log location"><option value="both"' + (cbLogLoc() === "both" ? " selected" : "") + '>Club page and ClipBoard</option><option value="team"' + (cbLogLoc() === "team" ? " selected" : "") + '>Club page only</option><option value="clip"' + (cbLogLoc() === "clip" ? " selected" : "") + ">ClipBoard only</option></select> <span>(the kit keeps the history either way)</span></div></div>";
+    return "<h3>Training Results</h3>" + pick + perBtns + body + '<div class="cb-foot">From the same logs as the club page\'s 📜 Training log. Gains seen = rises the kit watched happen. Net change = start against end, losses included. TP per skill is an estimate. Nothing is filled in where the kit wasn\'t watching.' + cbLogLocHtml() + "</div>";
   }
+  // The Training log location setting: on Training Results, and on Player Record too (Results is hidden when it's "Club page only").
+  const cbLogLocHtml = () => '<div class="cb-row">Training log location <select data-cblogloc aria-label="Training log location"><option value="both"' + (cbLogLoc() === "both" ? " selected" : "") + '>Club page and ClipBoard</option><option value="team"' + (cbLogLoc() === "team" ? " selected" : "") + '>Club page only</option><option value="clip"' + (cbLogLoc() === "clip" ? " selected" : "") + ">ClipBoard only</option></select> <span>(the kit keeps the history either way)</span></div>";
   function cbClick(e) {
     const t = e.target, team = CB.team; if (!t.closest) return;
     const el = document.getElementById("sbx-cb"); if (t === el) { cbClose(); return; }

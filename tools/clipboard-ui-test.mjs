@@ -137,7 +137,10 @@ await p.click('#sbx-cb [data-cbsheet="res"]'); await p.waitForTimeout(150);
 ok(/Training Results/i.test(await txt()), "Training Results opens");
 await p.selectOption("#sbx-cb [data-cblogloc]", "team"); await p.waitForTimeout(200);
 ok((await p.locator('#sbx-cb [data-cbsheet="res"]').count()) === 0, "Club page only: Training Results leaves the ClipBoard");
-await p.click('#sbx-cb [data-cbsheet="rec"]'); await p.evaluate(() => localStorage.setItem("sbx-cb-logloc", "both"));
+await p.click('#sbx-cb [data-cbsheet="rec"]'); await p.waitForTimeout(150);
+ok((await p.locator("#sbx-cb [data-cblogloc]").count()) === 1, "Player Record keeps the log location setting, so it can be switched back");
+await p.selectOption("#sbx-cb [data-cblogloc]", "both"); await p.waitForTimeout(150);
+ok((await p.locator("#sbx-cb [role=tab][data-cbsheet=res]").count()) === 1, "switching back brings Training Results back");
 // plans never wrote the long-term focus
 const tp2 = await p.evaluate(() => JSON.parse(localStorage.getItem("sbx-trainplan"))["77"]);
 ok(Object.keys(tp2).every((k) => k === "11"), "plans never touch anyone's long-term targets");
