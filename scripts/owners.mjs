@@ -14,7 +14,7 @@
 //    are never written to the file.
 //  • Community goals for the health panel live in docs/owners/goals.json (Slip can change the targets).
 //
-// Read-only on SmallBall. Runs in GitHub Actions with the Player leaders robot.
+// Read-only on SmallBall; the Team Explorer needs the logged-in cookie (repo secret SB_COOKIE). Runs in GitHub Actions with the Player leaders robot.
 //   node scripts/owners.mjs [--base https://play.smallball.com] [--work .owners-work.json] [--out docs/owners/owners.json]
 //        [--docs docs] [--pages 400] [--raw file.json (also write a private raw copy, for checks; never commit it)]
 import fs from "fs";
@@ -27,6 +27,7 @@ const OUT = arg("out", "docs/owners/owners.json");
 const DOCS = arg("docs", "docs");
 const PAGES = Number(arg("pages", 400));
 const RAW = arg("raw", "");
+const COOKIE = (process.env.SB_COOKIE || "").trim().replace(/^cookie:\s*/i, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DAY = 864e5;
 
@@ -34,10 +35,11 @@ async function getJSON(p) {
   let last = "";
   for (let tries = 0; tries < 3; tries++) {
     try {
-      const r = await fetch(BASE + p, { headers: { Accept: "application/json", "User-Agent": "SmallBall-Tools owners directory (github.com/slipnsliders/smallball-tools)" } });
+      const r = await fetch(BASE + p, { headers: Object.assign({ Accept: "application/json", "User-Agent": "SmallBall-Tools owners directory (github.com/slipnsliders/smallball-tools)" }, COOKIE ? { Cookie: COOKIE } : {}) });
       if (r.ok) return r.json();
+      if (r.status === 401 || r.status === 403) throw Object.assign(new Error("SmallBall said " + r.status + " (log-in cookie expired?)"), { auth: true });
       last = "HTTP " + r.status;
-    } catch (e) { last = e.message; }
+    } catch (e) { if (e.auth) throw e; last = e.message; }
     await sleep(2000 * (tries + 1));
   }
   throw new Error("SmallBall kept failing on " + p + " (" + last + ")");
