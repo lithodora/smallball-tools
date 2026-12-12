@@ -1,0 +1,11 @@
+{
+  "note": "Community goals for the SmallBall Health panel on smallball.club/owners/. Change a target and the robot uses it on its next run. key = owners | perDay | plTeams | t24pct | fresh7 | woke7 | legAwake",
+  "goals": [
+    { "key": "owners", "icon": "👥", "name": "400 active owners", "what": "Owners who started at least one game this season", "target": 400 },
+    { "key": "perDay", "icon": "⚾", "name": "1,000 games a day", "what": "All games played per day this season", "target": 1000 },
+    { "key": "plTeams", "icon": "🏟", "name": "Fill the ProLeagues", "what": "Clubs in a ProLeague (every league, all the way down to Junior)", "target": 800 },
+    { "key": "t24pct", "icon": "🏋", "name": "Half the awake clubs train daily", "what": "Share of awake clubs that trained in the last 24 hours", "target": 50 },
+    { "key": "woke7", "icon": "⏰", "name": "Wake 25 old clubs a week", "what": "Legacy clubs woken up in the last 7 days", "target": 25 },
+    { "key": "fresh7", "icon": "🆕", "name": "50 new clubs a week", "what": "Brand-new clubs founded in the last 7 days", "target": 50 }
+  ]
+}

@@ -1,0 +1,25 @@
+# TEMPORARY (owners-directory PR only): runs the owners robot once on the PR branch so the preview uses real
+# SmallBall numbers. Remove before merging.
+name: Owners preview
+on:
+  pull_request:
+    paths: ["scripts/owners.mjs", ".github/workflows/owners-preview.yml"]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/owners.mjs --pages 400 --raw /tmp/owners-raw.json --out /tmp/owners.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: owners-preview
+          path: |
+            /tmp/owners.json
+            /tmp/owners-raw.json
+          retention-days: 3
