@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.154.3";   // filled in by the build
+  const KIT_VERSION = "1.155.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2934,6 +2934,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.155.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
     { v: "1.154.3", d: "Dec 12", items: [], mob: ["📜 <b>The Training log fits your phone:</b> the Loss Factory, Skill board and Trends tables no longer run off the side of the screen (shorter names, slimmer columns)."] },
     { v: "1.154.2", d: "Dec 12", items: ["🦊 <b>The Club Kit is on Firefox Add-ons.</b> If you load it by hand in Firefox (about:debugging), a small \"Add to Firefox\" pill now points you to it: it stays installed when Firefox closes and Firefox keeps it up to date. Your logos, clubs and notes come with you."], mob: [] },
     { v: "1.154.1", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone, step by step:</b> the Skins window now walks you through it (1 pick a skin, 2 add the Skins script once) with a big button for the script, and opens on the 🖼 Gallery full screen: pick a park from the list, tap the big <b>Use this</b>, and a ✓ Saved note pops up. Find it any time under ☰ MENU → 🏟 Stadium Skins. <button type=\"button\" data-open-skins style=\"display:block;margin:8px 0 2px;padding:10px 14px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer\">🏟 Open Stadium Skins</button>"] },
@@ -4823,7 +4824,16 @@
   }
   let fxAt = 0;
   setInterval(() => { try { if (document.getElementById("dt") && Date.now() - fxAt > 60e3) { const D0 = dtMen(); if (D0 && D0.men && D0.men.length) { fxAt = Date.now(); fxSkh(D0); } } } catch (_) {} }, 5000);
-  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); dtClipSwap(); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  // 📋 Between the two ClipBoards (Slip, Dec 12): SmallBall's own DT ClipBoard gets a small button to the kit's Assistant
+  // Trainer ClipBoard, beside its Done (Done saves and closes DT's sheet first, the usual way). The kit's one has the way back.
+  function dtClipSwap() {
+    const dn = document.getElementById("dt-cdone"), ok = !atOff("dt"); let b = document.getElementById("sbx-cbswap");
+    if (!dn || !ok) { b?.remove(); return; } if (b && b.parentNode === dn.parentNode) return; b?.remove();
+    b = document.createElement("button"); b.type = "button"; b.id = "sbx-cbswap"; b.textContent = "📋 Asst. Trainer ClipBoard"; b.title = "Club Kit: close this sheet and open the Assistant Trainer ClipBoard (plans, schedule, player record, results)";
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const i = dtInfo(); dn.click(); if (i && i.team) cbOpen(Number(i.team), "plan"); });
+    dn.parentNode.insertBefore(b, dn.nextSibling);
+  }
   async function dtFinish() {
     const info = dtInfo(); if (!info || !info.team) return;
     const team = info.team;
@@ -5069,7 +5079,7 @@
     const HAND = "Caveat,'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive", MONO = "'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,'Courier New',monospace", SYM = "'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";
     const RED = "#d2232a", BLUE = "#1d4fbf", PAPER = "#fffdf6", INK = "#1b2414", MUT = "#6b7a62", RULE = "#e4ebf4", ALT = "#f6f1e4", INKH = "#1d3a8f";
     return [
-      ":host{all:initial;color-scheme:light;position:fixed;inset:0;z-index:2147483400;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
+      ":host{all:initial;color-scheme:light;position:fixed;inset:0;z-index:2147483645;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
       "*,*::before,*::after{box-sizing:border-box;min-width:0}",
       "button,select,input,textarea{font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;-webkit-appearance:none;appearance:none}",
       "button{cursor:pointer;background:none;border:0;padding:0}button:disabled{cursor:default}",
@@ -5124,7 +5134,8 @@
       ".atc-sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}",
       ".atc-sk div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid " + RULE + "}",
       ".atc-sk span{font:600 15px " + INT + ";color:#2b3424}",
-      ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap}",
+      ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap;margin-left:auto}",
+      ".atc-sk em.atc-num{flex:none;margin-left:8px;min-width:34px;text-align:center;font:800 15px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:4px 6px;border-radius:7px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
       ".atc-sk b i{font-style:normal;color:#dfe3d8}",
       ".atc-sk b.fresh{color:#55b866}.atc-sk b.fresh.half{color:#11612b}",
       ".atc-sk b.atc-mood{font:700 18px " + INT + "}",
@@ -5247,8 +5258,9 @@
       sr.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("[data-cbover]")) CB.over = e.target.open; }, true);
       // keys typed in the ClipBoard stay in it (the kit's and SmallBall's own shortcuts never see them)
       host.addEventListener("keydown", (e) => e.stopPropagation()); host.addEventListener("keyup", (e) => e.stopPropagation()); host.addEventListener("keypress", (e) => e.stopPropagation());
-      document.body.appendChild(host);
     }
+    // Over the Deluxe Trainer: inside its fullscreen element when it's fullscreen (anything outside it isn't drawn).
+    { const par = document.fullscreenElement || document.body; if (host.parentNode !== par) par.appendChild(host); }
     cbDraw();
     const sr = cbSR(), f = sr && sr.querySelector(".atc-paper"); if (f) f.focus({ preventScroll: true });
   }
@@ -5278,7 +5290,8 @@
     const keys = ["plan", "week", "rec"].concat(cbLogLoc() === "team" ? [] : ["res"]);
     const tabs = '<div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") + "</div>";
     const club = mine.length > 1 ? '<label>Club <select data-cbteam aria-label="Club">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" : "";
-    if (!C) return '<div class="atc-top">' + tabs + club + "</div>";
+    const dt = dtInfo(), sw = dt && Number(dt.team) === team && document.getElementById("dt-dlg") ? '<button type="button" class="atc-lnk" data-cb="native" title="Close this one and open SmallBall\'s own Deluxe Trainer ClipBoard">Switch to SmallBall\'s ClipBoard</button>' : "";
+    if (!C) return '<div class="atc-top">' + tabs + club + sw + "</div>";
     const id = cbPlanId(C), plan = cbShown(C, id), dirty = cbDirty(C, id), scratch = id === CB_SCRATCH, pre = SBXCB.isPreset(id), saved = !!cbSaved(C, id);
     const any = !!(plan && (plan.def || Object.keys(plan.men || {}).length));
     const T = cbToday(C), n = cbNow(), src = T && T.plan.id === id ? (T.src === "week" ? CB_DAYS[n.dow] + "'s schedule" : "picked for today") : "";
@@ -5305,7 +5318,7 @@
     }
     const mig = C.migNote && !C.migSeen ? '<div class="atc-note" style="flex:1 1 100%">' + esc(C.migNote) + ' <button type="button" class="atc-lnk" data-cb="migok">OK</button></div>' : "";
     const msg = CB.msg ? '<div class="atc-note" role="status" style="flex:1 1 100%">' + CB.msg + "</div>" : "";
-    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + mig + msg + "</div>";
+    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + sw + mig + msg + "</div>";
   }
   // The days of the week that use a plan (from the Weekly Schedule; a plan has no days of its own).
   const cbDaysUsing = (C, id) => [1, 2, 3, 4, 5, 6, 0].filter((d) => String((C.week || {})[d]) === id).map((d) => CB_DAYS[d]);
@@ -5347,10 +5360,12 @@
   }
   // Scouting report: his seven skills as stars (a star per 10 points, 9 at most, like the native sheet) and his mood.
   // Green = the kit saw that skill rise today; darker green = it's also past halfway to his next star.
+  // Each skill's number sits after the stars in a chip tinted with the kit's star colours (as on the squad cards and the
+  // Deluxe Trainer's skill numbers); the number itself stays dark so silver, lime and gold read on the paper (Slip, Dec 12).
   function cbScoutHtml(team, p) {
     const pid = String(p.player_id), today = ttrkSum(team, pid, todayKey()), v = cbSk(p); let any = false;
     const cells = SKL.map(([, , nm], i) => { const n = Math.max(0, Math.min(9, Math.floor(v[i] / 10))), fresh = today.g[i] > 0; if (fresh) any = true;
-      return "<div><span>" + nm + '</span><b class="' + (fresh ? "fresh" + (v[i] % 10 >= 5 ? " half" : "") : "") + '" title="' + nm + " " + v[i] + " (" + n + (n === 1 ? " star" : " stars") + ')">' + "★".repeat(n) + "<i>" + "★".repeat(9 - n) + "</i></b></div>"; });
+      return "<div><span>" + nm + '</span><b class="' + (fresh ? "fresh" + (v[i] % 10 >= 5 ? " half" : "") : "") + '" title="' + nm + " " + v[i] + " (" + n + (n === 1 ? " star" : " stars") + ')">' + "★".repeat(n) + "<i>" + "★".repeat(9 - n) + "</i></b>" + '<em class="atc-num" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(v[i] / 10)))) + '">' + v[i] + "</em></div>"; });
     if (p.mood != null) cells.push('<div><span>Mood</span><b class="atc-mood">' + Math.round(+p.mood) + "</b></div>");
     return "<h3>Scouting report</h3>" + '<div class="atc-sk">' + cells.join("") + "</div>" + (any ? '<p class="atc-key"><i>★</i> trained today <i class="half">★</i> past halfway to his next star</p>' : "");
   }
@@ -5505,6 +5520,7 @@
     if (k !== "delno") CB.delAsk = "";
     if (k !== "start" && k !== "startyes") CB.startAsk = false;
     if (k === "close") { cbClose(); return; }
+    if (k === "native") { cbClose(); dtCmd({ op: "clip" }); return; }
     if (k === "menu") { CB.menu = !CB.menu; cbDraw(); if (CB.menu) { const sr = cbSR(), b = sr && sr.querySelector('.atc-menu [aria-current="true"]'); if (b) { b.focus(); b.scrollIntoView({ block: "nearest" }); } } return; }
     if (k === "giveall") {
       const plan = cbShown(C, id), S = SBXCB.effective(plan, CB.pid); if (!S) return;

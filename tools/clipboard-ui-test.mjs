@@ -40,6 +40,12 @@ const trainerPage = `<!doctype html><html><head><title>Training</title></head><b
     window.__sbDt = { teamId: dtTeam, men, active: 0, auto: false, root: document, autoCalls: 0,
       srv: { fitMax: () => 100, fitLeft: (pid) => card[pid] ? card[pid].tp : 0, card: (pid) => card[pid] || null, config: {} },
       startAuto() { this.auto = true; this.autoCalls++; }, stopAuto() { this.auto = false; }, syncAuto() {} };
+    if (q.get("dom")) {   // ?dom=1: DT's own window (#dt over the page) with its native ClipBoard sheet (#dt-dlg, Done)
+      const d = document.createElement("div"); d.id = "dt"; d.style.cssText = "position:fixed;inset:0;z-index:1000;background:#070b05";
+      d.innerHTML = '<div class="dt-top"><button id="dt-clip">ClipBoard</button></div><div class="dt-dlg" id="dt-dlg"><div class="dt-paper"><div class="dt-row"><button id="dt-cdone">Done</button></div></div></div>';
+      document.body.appendChild(d); d.querySelector("#dt-cdone").onclick = () => d.querySelector("#dt-dlg").classList.remove("open");
+      window.__sbDt.openClip = function () { this.clipOpens = (this.clipOpens || 0) + 1; d.querySelector("#dt-dlg").classList.add("open"); };
+    }
     document.documentElement.classList.add("dt-open");
   }, 800);
 </script></body></html>`;
@@ -83,6 +89,8 @@ const balls = (sid) => p.evaluate((sid) => document.getElementById("sbx-cb").sha
 const pre = async (k) => { await p.selectOption(S$("[data-cbpreset]"), k); await p.waitForTimeout(150); };
 const draft = async (id = "_") => (await cb()).drafts[id];
 let C = await cb();
+{ const nums = await p.evaluate(() => [...document.getElementById("sbx-cb").shadowRoot.querySelectorAll(".atc-sk em.atc-num")].map((e) => [e.textContent, getComputedStyle(e).getPropertyValue("--c").trim(), getComputedStyle(e).backgroundColor]));
+  ok(nums.length === 7 && nums[0][0] === "80" && nums[0][1] === "#ec4899" && nums[1][0] === "40" && nums[1][1] === "#16a34a" && nums.every((n) => n[2] !== "rgba(0, 0, 0, 0)"), "the scouting report shows each skill's number in a star-coloured chip (" + nums.map((n) => n[0]).join(" ") + ")"); }
 ok(C && C.plans.length === 3 && C.plans.some((x) => x.name === "Hit Monday" && x.def && x.def.power === 3) && C.plans.some((x) => x.name === "Old DT table"), "the old day plans and the DT table save came over (everyone → team default)");
 ok(C.week[1] === "p1", "the old week came over");
 ok(/Not set/.test(await txt()) && /Brought over 3 plans/.test(await txt()), "the import note names the Not set men");
@@ -322,6 +330,25 @@ await p3.click(S$('.atc-arr[data-cbstep="-1"]')); await p3.waitForTimeout(100); 
 const nobPow2 = await pow3(), C3 = await p3.evaluate(() => JSON.parse(localStorage.getItem("sbx-clipboard"))["77"]);
 ok((await p3.locator(S$("[data-cbplan]")).inputValue()) === "preset:weak" && nobPow === 4 && nobPow2 === 0 && !C3.drafts["preset:weak"], "after the club is read again, Fix weak spots follows the new skills (Nobby's Power " + nobPow + " → " + nobPow2 + ")");
 MEN[2].swing_power = 20; await p3.click(S$('[data-cb="close"]'));
+// Inside the Deluxe Trainer: the kit's ClipBoard opens over DT's window (the kit lifts #dt very high), and each ClipBoard
+// has a small button to the other one. DT's own ClipBoard stays DT's.
+{ const p4 = await ctx.newPage(); p4.on("pageerror", (e) => errs.push(e.message));
+  await p4.goto("https://play.smallball.com/training?team=77&dt=1&dom=1"); await hidePop(p4); await p4.waitForTimeout(4500);
+  const sw = p4.locator("#dt-dlg #sbx-cbswap");
+  ok(await sw.count() === 1 && (await sw.textContent()).includes("Asst. Trainer ClipBoard"), "DT's own ClipBoard sheet gets a 📋 Asst. Trainer ClipBoard button beside its Done");
+  await p4.evaluate(() => window.__sbDt.openClip()); await sw.click(); await p4.waitForTimeout(800);
+  const top = await p4.evaluate(() => { const h = document.getElementById("sbx-cb"); const e = document.elementFromPoint(innerWidth / 2, innerHeight / 2); return { open: !!h, onTop: e === h, dlg: document.getElementById("dt-dlg").classList.contains("open") }; });
+  ok(top.open && top.onTop && !top.dlg, "…it closes DT's sheet (Done) and the kit's ClipBoard opens on top of the Deluxe Trainer");
+  const back = p4.locator(S$('[data-cb="native"]'));
+  ok(await back.count() === 1, "the kit's ClipBoard shows Switch to SmallBall's ClipBoard while DT is open");
+  await back.click(); await p4.waitForTimeout(600);
+  const nat = await p4.evaluate(() => ({ gone: !document.getElementById("sbx-cb"), opens: window.__sbDt.clipOpens, dlg: document.getElementById("dt-dlg").classList.contains("open") }));
+  ok(nat.gone && nat.opens === 2 && nat.dlg, "…which closes the kit's ClipBoard and opens DT's own one");
+  const kb = p4.locator("[data-dtpw], #sbx-dtft [data-dtft='pw']").first();
+  if (await kb.count()) { await kb.click({ force: true }); await p4.waitForTimeout(800); ok(await p4.evaluate(() => { const h = document.getElementById("sbx-cb"); return !!h && document.elementFromPoint(innerWidth / 2, innerHeight / 2) === h; }), "the kit's 📋 ClipBoard button in the Deluxe Trainer opens the kit's ClipBoard on top"); }
+  else { await p4.evaluate(() => { const a = document.createElement("a"); a.dataset.atplan = "77"; document.body.appendChild(a); a.click(); }); await p4.waitForTimeout(800);
+    ok(await p4.evaluate(() => { const h = document.getElementById("sbx-cb"); return !!h && document.elementFromPoint(innerWidth / 2, innerHeight / 2) === h; }), "a kit 📋 ClipBoard button in the Deluxe Trainer opens the kit's ClipBoard on top of DT"); }
+  await p4.close(); }
 // phone-sized ClipBoard
 await p.setViewportSize({ width: 390, height: 800 }); await p.waitForTimeout(300);
 await p.evaluate(() => document.getElementById("t-open").click()); await p.waitForTimeout(800);
