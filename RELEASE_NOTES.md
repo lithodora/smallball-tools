@@ -15,6 +15,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🔢 **Numbers on the ClipBoard's scouting report** (Club Kit 1.155.0): every skill shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer), so you can read a man's skills at a glance.
+- 📋 **Fixed: the kit's ClipBoard button in the Deluxe Trainer** (Club Kit 1.155.0) did nothing on computers and phones: the Assistant Trainer ClipBoard opened behind the trainer. It now opens on top. SmallBall's own ClipBoard button still opens SmallBall's ClipBoard, and each ClipBoard now has a small button to the other one (**📋 Asst. Trainer ClipBoard** beside DT's Done, **Switch to SmallBall's ClipBoard** at the top of the kit's).
+
 ## December 12, 2026 (📜 Training log fits phones, 🦊 Firefox Add-ons) · Club Kit 1.154.3 (v2026.12.12.9)
 
 - 📜 **The Training log fits your phone** (Club Kit 1.154.3): the Loss Factory, Skill board and Trends tables no longer run off the side of the screen. Names are shortened, the columns are slimmer, and the Skill board drops the position column and the TP bars on phones.

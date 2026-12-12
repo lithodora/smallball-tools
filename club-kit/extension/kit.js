@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.154.3";   // filled in by the build
+  const KIT_VERSION = "1.155.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2934,6 +2934,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.155.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
     { v: "1.154.3", d: "Dec 12", items: [], mob: ["📜 <b>The Training log fits your phone:</b> the Loss Factory, Skill board and Trends tables no longer run off the side of the screen (shorter names, slimmer columns)."] },
     { v: "1.154.2", d: "Dec 12", items: ["🦊 <b>The Club Kit is on Firefox Add-ons.</b> If you load it by hand in Firefox (about:debugging), a small \"Add to Firefox\" pill now points you to it: it stays installed when Firefox closes and Firefox keeps it up to date. Your logos, clubs and notes come with you."], mob: [] },
     { v: "1.154.1", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone, step by step:</b> the Skins window now walks you through it (1 pick a skin, 2 add the Skins script once) with a big button for the script, and opens on the 🖼 Gallery full screen: pick a park from the list, tap the big <b>Use this</b>, and a ✓ Saved note pops up. Find it any time under ☰ MENU → 🏟 Stadium Skins. <button type=\"button\" data-open-skins style=\"display:block;margin:8px 0 2px;padding:10px 14px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer\">🏟 Open Stadium Skins</button>"] },
