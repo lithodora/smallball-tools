@@ -59,15 +59,22 @@ const plainClub = (n) => String(n || "").replace(/\s*-XsT-\s*$/, "").trim();
 // ---------- SmallBall: every club from the Team Explorer ----------
 async function explorer() {
   let summary = null; try { summary = await getJSON("/explorer/summary"); } catch (_) {}
-  const teams = {}, size = 100; let first = null;
+  // Only awake clubs are needed (the summary has the totals). Try SmallBall's awake filter first; if it doesn't
+  // narrow the list, read every club (about 2,400 pages) and keep the awake ones.
+  const size = 100; let status = "all", first = null;
+  try {
+    const t = await getJSON(`/explorer/teams?sort=id&dir=asc&page=0&size=${size}&set=all&status=awake`);
+    if (t && t.total && summary && summary.awake && t.total <= summary.awake * 1.2) status = "awake";
+  } catch (_) {}
+  const teams = {};
   for (let page = 0; page < 3000; page++) {
-    const d = await getJSON(`/explorer/teams?sort=id&dir=asc&page=${page}&size=${size}&set=all&status=all`);
+    const d = await getJSON(`/explorer/teams?sort=id&dir=asc&page=${page}&size=${size}&set=all&status=${status}`);
     const rows = Array.isArray(d) ? d : (d.rows || d.teams || d.items || []);
-    if (!first) first = { keys: Object.keys(d || {}), row: rows[0] || null };
+    if (!first) first = { keys: Object.keys(d || {}), row: rows[0] || null, status, total: d.total };
     let fresh = 0;
-    for (const r of rows) { if (r && r.team_id != null && !teams[r.team_id]) { teams[r.team_id] = r; fresh++; } }
+    for (const r of rows) { if (r && r.team_id != null && !teams[r.team_id]) { fresh++; if (!r.retired_since) teams[r.team_id] = r; } }
     if (!rows.length || !fresh || rows.length < size) break;
-    await sleep(120);
+    await sleep(status === "awake" ? 120 : 40);
   }
   return { summary, teams, first };
 }
@@ -185,7 +192,8 @@ function build(ex, GW, now) {
     if (!o.nick && r.owner_nick) o.nick = r.owner_nick;
     o.teams.push(r);
   }
-  const awake = (r) => !r.retired_since && (r.origin === "new" || !!r.woke_at);
+  const awake = (r) => !r.retired_since;
+  const isLegacy = (r) => String(r.origin || "").startsWith("legacy");
   const owners = [];
   for (const [oid, o] of Object.entries(O)) {
     const mine = o.teams.filter(awake);
@@ -212,9 +220,9 @@ function build(ex, GW, now) {
       if (trophies[id]) t.tr = trophies[id];
       return t;
     }).sort((a, b) => (b.sg || 0) - (a.sg || 0) || b.st - a.st || a.id - b.id);
-    const asleep = o.teams.length - mine.length;
+    const asleep = 0;   // only awake clubs are read
     const cc = (o.teams.find((r) => r.country_a2) || {}).country_a2 || "";
-    const legacy = o.teams.some((r) => r.origin === "legacy");
+    const legacy = o.teams.some(isLegacy) || +oid < 716000;
     owners.push({ k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, z: asleep, ret: legacy ? 1 : 0, teams });
   }
   owners.sort((a, b) => b.sg - a.sg || b.teams.length - a.teams.length || a.n.localeCompare(b.n));
@@ -223,9 +231,10 @@ function build(ex, GW, now) {
   owners.forEach((o) => { if (seen[o.n] > 1 && o.teams[0]) o.tag = o.teams[0].id; });
 
   // ---- 🩺 health ----
-  const all = Object.values(T), aw = all.filter(awake);
-  const newC = all.filter((r) => r.origin === "new"), legC = all.filter((r) => r.origin === "legacy");
-  const legAwake = legC.filter(awake), legAsleep = legC.length - legAwake.length;
+  const SM = ex.summary || {}, aw = Object.values(T).filter(awake);
+  const newC = aw.filter((r) => r.origin === "new"), legAwake = aw.filter(isLegacy);
+  const totalClubs = SM.teams || aw.length, asleepAll = SM.retired != null ? SM.retired : totalClubs - aw.length;
+  const legAsleep = Math.max(0, asleepAll - (Math.max(0, (SM.fresh || newC.length) - newC.length)));
   const trained = (d) => aw.filter((r) => ms(r.last_trained_at) > now - d).length;
   const activeClubs = new Set(owners.flatMap((o) => o.teams.filter((t) => t.sg || (!haveGames && t.g)).map((t) => t.id)));
   const opened = ms(S.opened_at), closes = ms(S.closes_at), days = Math.max(1, (Math.min(now, closes || now) - opened) / DAY);
@@ -241,8 +250,8 @@ function build(ex, GW, now) {
   const prevPerDay = prevS ? Math.round(((prevS.all_games || (prevS.big_games || 0) + (prevS.pro_games || 0)) / Math.max(1, (ms(prevS.closes_at) - ms(prevS.opened_at)) / DAY))) : null;
   const plFill = leagues.filter((l) => l.league_id > 0).reduce((s, l) => [s[0] + (l.teams || 0), s[1] + (l.team_limit || 0)], [0, 0]);
   const health = {
-    clubs: all.length, awake: aw.length, asleep: all.length - aw.length,
-    fresh: newC.length, fresh7: new7, legacy: legC.length, legAwake: legAwake.length, legAsleep, woke7,
+    clubs: totalClubs, awake: aw.length, asleep: asleepAll,
+    fresh: SM.fresh || newC.length, freshAwake: newC.length, fresh7: new7, legAwake: legAwake.length, legAsleep, woke7,
     owners: owners.length, ownersAll, ownersNew: ownersNewOnly, ownersBack: owners.length - ownersNewOnly,
     activeClubs: activeClubs.size, t24: trained(DAY), t7: trained(7 * DAY),
     gamesSeason: S.all_games || null, perDay: Math.round((S.all_games || 0) / days), prevPerDay, prevName: prevS ? prevS.name : "",
@@ -250,7 +259,7 @@ function build(ex, GW, now) {
     summary: ex.summary || null,
   };
   const goals = readJ("owners/goals.json") || { goals: [] };
-  const val = { owners: health.owners, perDay: health.perDay, plTeams: health.plTeams, t24pct: health.awake ? Math.round(100 * health.t24 / health.awake) : 0, fresh7: health.fresh7, woke7: health.woke7, legAwake: health.legAwake };
+  const val = { owners: health.owners, perDay: health.perDay, plTeams: health.plTeams, t24pct: health.awake ? Math.round(100 * health.t24 / health.awake) : 0, t7pct: health.awake ? Math.round(100 * health.t7 / health.awake) : 0, fresh7: health.fresh7, woke7: health.woke7, legAwake: health.legAwake };
   health.goals = (goals.goals || []).map((g) => ({ ...g, now: val[g.key] != null ? val[g.key] : null, pct: val[g.key] != null && g.target ? Math.min(100, Math.round(100 * val[g.key] / g.target)) : 0 }));
   health.score = health.goals.length ? Math.round(health.goals.reduce((s, g) => s + g.pct, 0) / health.goals.length) : null;
 
