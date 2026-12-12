@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.155.2
+// @version      1.156.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.155.2";   // filled in by the build
+  const KIT_VERSION = "1.156.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -335,6 +335,7 @@ const SBX_TABLET = true;
   let PRIVATE_PASSIVE = null; // set only in the private build
   // Features you can switch on and off from the ⚙ menu. Everything starts on.
   const FEATURES = [
+    ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["sbsn", "📺 SBSN live: a link in SmallBall's top menu that turns into a red LIVE button, and one pop-up, when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
@@ -371,7 +372,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3059,7 +3060,7 @@ const SBX_TABLET = true;
     ["training", "🏋️ Training", "The Asst. Trainer Kit and training reminders.", ["tcodes", "tplan", "tnames", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "fitscreen", "trnzoom", "alert"]],
     ["scouting", "🔎 Other clubs", "What you see on other clubs' pages.", ["scout"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill, tournaments and alerts.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live", "cchat", "alerts"]],
-    ["extras", "📻 Extras", "Stadium skins, the radio, SBSN and the CFB Playoff pop-up.", ["skinbtn", "radio", "sbsn", "cfbpop"]],
+    ["extras", "📻 Extras", "Stadium skins, the radio, SBSN, the CFB Playoff pop-up and the 🎄 Christmas lights.", ["skinbtn", "radio", "sbsn", "cfbpop", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   const featAvail = (k) => !(TABLET && TABLET_OFF.includes(k)) && !(MOBILE && !MOBILE_KEEP.includes(k));
@@ -3246,6 +3247,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.156.0", d: "Dec 12", items: ["🎄 <b>Christmas lights!</b> A string of twinkling lights runs around the edge of SmallBall, with holly in the top corners, until the day after Christmas. They stay at the very edge and never block a button. Don't want them? ⚙ → 📻 Extras → 🎄 Christmas lights."] },
     { v: "1.155.2", d: "Dec 12", items: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the game shows a strip on each side of the park, which SmallBall fills with copies of the picture's edges. With a skin on, those strips are now softly blurred and darkened, so the repeated slice is gone."], mob: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the strips on each side of the park are now softly blurred and darkened instead of showing a repeated slice of your skin. Update the SmallBall Skins script too (Userscripts updates it by itself)."] },
     { v: "1.155.1", d: "Dec 12", items: [], mob: ["🏟 <b>No more \"storage is full\" with skins on your phone:</b> skins are saved lighter on phones and iPads, and if space still runs out the kit squeezes your saved skins and tries again. A whole skin set (like ✨ Modern by TRD, 10 parks) fits now."] },
     { v: "1.155.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
@@ -11555,6 +11557,63 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     requestAnimationFrame(() => requestAnimationFrame(() => { el.style.transform = MOBILE ? "translateX(-50%)" : "none"; }));
     setTimeout(() => { if (!hold && el.isConnected) shut(); }, 12000);
   }
+  // 🎄 SEASONAL: Christmas lights frame (Dec 12, 2026, Slip: "a Christmas lights border and frame to the club kit until
+  // day after christmas"). Same look as On Air's frame in the private stream.js (xmasPaint). Four thin strings of
+  // twinkling bulbs hug the very edges of the window (top, bottom, left, right) with holly in the two top corners. It
+  // only paints a thin band at the edge and lets every click through (pointer-events: none), so nothing of SmallBall's
+  // is blocked. Hides for good after Sat Dec 26 (Eastern). ⚙ switch "xmas" (📻 Extras). Not in the trainer, not in
+  // frames, and steps aside for On Air (it has its own lights).
+  // To retire it: delete this block, the safe(mountXmas) line in tick(), the "xmas" feature entry, and "xmas" in MOBILE_KEEP and SET_GROUPS.
+  var XMAS_KIT_END = 1798347600000;   // Sun Dec 27, 2026 12:00 AM ET
+  var XMAS_KIT = { w: 0, h: 0, rt: 0 };
+  function mountXmas() {
+    let el = document.getElementById("sbx-xmas-kit");
+    const p = location.pathname, want = on("xmas") && Date.now() < XMAS_KIT_END && window.top === window && !!document.body
+      && !(p.indexOf("/training") === 0 && !/[?&]watch=/.test(location.search))
+      && !document.getElementById("sbx-onair") && !document.getElementById("sbx-xmas");
+    if (!want) { if (el) el.remove(); return; }
+    if (el && XMAS_KIT.w === innerWidth && XMAS_KIT.h === innerHeight) return;
+    if (!document.getElementById("sbx-xmas-kit-css")) {
+      const st = document.createElement("style"); st.id = "sbx-xmas-kit-css"; st.textContent = `
+      #sbx-xmas-kit { position: fixed; inset: 0; z-index: 2147482900; pointer-events: none; overflow: hidden; --xb: 7px; --xs: 13px; }
+      html.sbx-m #sbx-xmas-kit { --xb: 6px; --xs: 11px; }
+      #sbx-xmas-kit * { pointer-events: none; }
+      #sbx-xmas-kit .xs { position: absolute; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); }
+      #sbx-xmas-kit .xs.t, #sbx-xmas-kit .xs.b { left: 0; right: 0; height: var(--xs); }
+      #sbx-xmas-kit .xs.l, #sbx-xmas-kit .xs.r { top: var(--xs); bottom: var(--xs); width: var(--xs); }
+      #sbx-xmas-kit .xs.t { top: 0; } #sbx-xmas-kit .xs.b { bottom: 0; } #sbx-xmas-kit .xs.l { left: 0; } #sbx-xmas-kit .xs.r { right: 0; }
+      #sbx-xmas-kit .xw { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+      #sbx-xmas-kit .xb { position: absolute; width: var(--xb); height: calc(var(--xb) * 1.7); border-radius: 50% 50% 46% 46% / 40% 40% 60% 60%; background: var(--c); box-shadow: 0 0 6px 2px var(--c); animation: sbxXmasKit 2.6s ease-in-out infinite; animation-delay: var(--d); }
+      #sbx-xmas-kit .xb::before { content: ""; position: absolute; left: 1px; right: 1px; top: -3px; height: 3px; border-radius: 1px; background: #3f4a3c; }
+      #sbx-xmas-kit .t .xb { top: 2px; margin-left: calc(var(--xb) / -2); }
+      #sbx-xmas-kit .b .xb { bottom: 2px; margin-left: calc(var(--xb) / -2); transform: rotate(180deg); }
+      #sbx-xmas-kit .l .xb { left: 2px; margin-top: calc(var(--xb) / -2); transform: rotate(-90deg); }
+      #sbx-xmas-kit .r .xb { right: 2px; margin-top: calc(var(--xb) / -2); transform: rotate(90deg); }
+      #sbx-xmas-kit .xh { position: absolute; top: -4px; width: 44px; height: 44px; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.45)); }
+      html.sbx-m #sbx-xmas-kit .xh { width: 32px; height: 32px; top: -3px; }
+      #sbx-xmas-kit .xh.l { left: -4px; } #sbx-xmas-kit .xh.r { right: -4px; transform: scaleX(-1); }
+      @keyframes sbxXmasKit { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+      @media (prefers-reduced-motion: reduce) { #sbx-xmas-kit .xb { animation: none; } }
+      @media print { #sbx-xmas-kit { display: none; } }`; document.head.appendChild(st);
+    }
+    XMAS_KIT.w = innerWidth; XMAS_KIT.h = innerHeight;
+    const cols = ["#ff3b3b", "#ffd23f", "#3be36a", "#4aa8ff", "#ff8a2b"], gap = MOBILE ? 30 : 38;
+    // a sagging wire (drawn along x, 0..1000) with bulbs hanging at each low point; side strings are the same wire turned
+    const strip = (cls, len, off) => {
+      const K = Math.max(6, Math.round(len / gap)), vert = cls === "l" || cls === "r";
+      let d = "M0,2"; for (let i = 0; i < K; i++) { const x0 = (i * 1000) / K, x1 = ((i + 1) * 1000) / K; d += ` Q${((x0 + x1) / 2).toFixed(1)},18 ${x1.toFixed(1)},2`; }
+      const flip = cls === "b" ? ' transform="translate(0,20) scale(1,-1)"' : "";
+      const svg = vert
+        ? `<svg class="xw" viewBox="0 0 20 1000" preserveAspectRatio="none"><path d="${d}" transform="${cls === "l" ? "matrix(0,1,1,0,0,0)" : "matrix(0,1,-1,0,20,0)"}" fill="none" stroke="#3d5a35" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`
+        : `<svg class="xw" viewBox="0 0 1000 20" preserveAspectRatio="none"><path d="${d}"${flip} fill="none" stroke="#3d5a35" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+      return `<div class="xs ${cls}">${svg}` + Array.from({ length: K }, (_, i) => `<i class="xb" style="${vert ? "top" : "left"}:${(((i + 0.5) / K) * 100).toFixed(2)}%;--c:${cols[(i + off) % cols.length]};--d:${(((i + off) * 0.37) % 2.6).toFixed(2)}s"></i>`).join("") + `</div>`;
+    };
+    const holly = (h) => `<svg class="xh ${h}" viewBox="0 0 64 64"><path d="M4 8 C18 4 28 12 32 24 C22 20 14 24 9 34 C7 22 1 18 4 8Z" fill="#1f7a3a" stroke="#0f4d22" stroke-width="1.2"/><path d="M10 4 C24 10 26 20 26 32 C32 25 41 24 48 28 C43 16 33 7 10 4Z" fill="#2a9147" stroke="#0f4d22" stroke-width="1.2"/><circle cx="24" cy="18" r="4.4" fill="#d81e2c"/><circle cx="31" cy="13" r="4" fill="#e5313d"/><circle cx="18" cy="12" r="3.8" fill="#c71a27"/></svg>`;
+    if (!el) { el = document.createElement("div"); el.id = "sbx-xmas-kit"; el.setAttribute("aria-hidden", "true"); }
+    el.innerHTML = strip("t", innerWidth, 0) + strip("b", innerWidth, 2) + strip("l", innerHeight, 1) + strip("r", innerHeight, 3) + holly("l") + holly("r");
+    if (!el.isConnected) document.body.appendChild(el);
+  }
+  addEventListener("resize", () => { clearTimeout(XMAS_KIT.rt); XMAS_KIT.rt = setTimeout(() => { try { mountXmas(); } catch (_) {} }, 300); });
   function mountTnPromo() {
     let el = document.getElementById("sbx-tnpromo"); const due = TNP.closed ? "" : tnpDue();
     if (el) { if (location.pathname.indexOf("/training") === 0) el.remove(); return; }
@@ -15756,6 +15815,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       if (on("sbsn")) safe(mountSbsn);
       if (on("cfbpop")) safe(mountCfbPop);
       if (on("tnpromo")) safe(mountTnPromo);
+      safe(mountXmas);   // 🎄 SEASONAL (until Dec 26)
       if (on("tcodes")) safe(mountTcodes);
       if (on("clans")) { safe(mountClanLink); safe(() => { mountClanTag().catch(() => {}); }); safe(() => { clanNudge().catch(() => {}); }); }
       if (on("tplan")) safe(mountAsst);
