@@ -48,6 +48,7 @@ await ctx.route("https://play.smallball.com/**", (r) => {
   if (u.pathname === "/" || u.pathname === "/index.html") return r.fulfill({ contentType: "text/html", body: clubPage });
   return r.fulfill({ contentType: "application/json", body: "{}" });
 });
+const preset = async (pg, k) => { await pg.selectOption("#sbx-cb [data-cbpreset]", k); await pg.waitForTimeout(80); await pg.click('#sbx-cb [data-cb="apply"]'); };
 let pass = 0, fail = 0; const ok = (c, m) => { console.log((c ? "✓ " : "✗ ") + m); c ? pass++ : fail++; };
 const p = await ctx.newPage(), errs = [];
 p.on("pageerror", (e) => errs.push(e.message));
@@ -80,15 +81,15 @@ ok(oldKept, "the old planner keys are left in place");
 ok((await p.locator("#sbx-cb [role=tab]").count()) === 4, "four sheets");
 // Arms: Vimes has his own, the rest are Not set
 await p.selectOption("#sbx-cb [data-cbplan]", "p2"); await p.waitForTimeout(200);
-ok((await p.locator('#sbx-cb tr[data-cbrow] td.cb-flag:has-text("Not set")').count()) === 3, "Arms: three men Not set");
+ok((await p.locator('#sbx-cb tr[data-cbrow] td.unset').count()) === 3, "Arms: three men Not set");
 // Selecting changes nothing
 await p.click('#sbx-cb [data-cb="all"]'); await p.waitForTimeout(150);
 C = await cb(); ok(!C.drafts.p2, "picking everyone changes nothing");
-await p.click('#sbx-cb [data-cbpre="hit"]'); await p.waitForTimeout(150);
+await preset(p, 'hit'); await p.waitForTimeout(150);
 C = await cb(); ok(C.drafts.p2 && C.drafts.p2.def && C.drafts.p2.def.power === 3 && !C.drafts.p2.men["11"] && !C.plans.find((x) => x.id === "p2").def, "everyone + preset sets the team default in a draft (saved plan untouched)");
 ok(/Unsaved changes/.test(await txt()), "the sheet says the changes are unsaved");
 // One man: + Pitching with a full bag takes from the largest other, rightmost on a tie (Contact)
-await p.click('#sbx-cb tr[data-cbrow="12"] td.l'); await p.waitForTimeout(150);
+await p.click('#sbx-cb tr[data-cbrow="12"] td.pl'); await p.waitForTimeout(150);
 await p.click('#sbx-cb [data-cbi="pen"]'); await p.waitForTimeout(150);
 C = await cb(); const f12 = C.drafts.p2.men["12"];
 ok(f12 && f12.pen === 1 && f12.contY === 2 && f12.power === 3 && f12.skill === 3, "+1 with a full bag takes one from Contact (largest, rightmost)");
@@ -102,12 +103,12 @@ C = await cb(); ok(C.drafts.p2.men["12"].gun === 1 && C.drafts.p2.men["13"].gun 
 await p.click('#sbx-cb [data-cb="save"]'); await p.waitForTimeout(150);
 C = await cb(); ok(!C.drafts.p2 && C.plans.find((x) => x.id === "p2").def.power === 3 && C.plans.find((x) => x.id === "p2").men["12"].pen === 1, "Save writes the plan");
 // Save as
-await p.click('#sbx-cb [data-cb="none"]'); await p.click('#sbx-cb tr[data-cbrow="14"] td.l'); await p.click('#sbx-cb [data-cbpre="all_power"]'); await p.waitForTimeout(100);
+await p.click('#sbx-cb [data-cb="none"]'); await p.click('#sbx-cb tr[data-cbrow="14"] td.pl'); await preset(p, 'all_power'); await p.waitForTimeout(100);
 await p.click('#sbx-cb [data-cb="saveas"]'); await p.fill("#sbx-cb [data-cbsaveas]", "Carrot power"); await p.click('#sbx-cb [data-cb="saveasok"]'); await p.waitForTimeout(150);
 C = await cb(); const cp = C.plans.find((x) => x.name === "Carrot power");
 ok(cp && cp.men["14"].power === 10 && !C.drafts.p2 && !(C.plans.find((x) => x.id === "p2").men["14"]), "Save as makes a new plan and leaves the original as saved");
 // Fix weak spots resolves man by man
-await p.click('#sbx-cb [data-cb="all"]'); await p.click('#sbx-cb [data-cbpre="weak"]'); await p.waitForTimeout(150);
+await p.click('#sbx-cb [data-cb="all"]'); await preset(p, 'weak'); await p.waitForTimeout(150);
 C = await cb(); const dw = C.drafts[cp.id];
 ok(dw && Object.keys(dw.men).length === 4 && dw.men["11"].pen === 0 && dw.men["13"].power === 4, "Fix weak spots is worked out for each man (never a team default)");
 await p.click('#sbx-cb [data-cb="discard"]'); await p.waitForTimeout(150);
@@ -146,7 +147,7 @@ const tp2 = await p.evaluate(() => JSON.parse(localStorage.getItem("sbx-trainpla
 ok(Object.keys(tp2).every((k) => k === "11"), "plans never touch anyone's long-term targets");
 // ⚾ Take it to the field with AutoTrain ON, on the plan "Arms" with unsaved edits (they go too)
 await p.click('#sbx-cb [data-cbsheet="plan"]'); await p.selectOption("#sbx-cb [data-cbplan]", "p2"); await p.waitForTimeout(100);
-await p.click('#sbx-cb [data-cb="none"]'); await p.click('#sbx-cb tr[data-cbrow="13"] td.l'); await p.click('#sbx-cb [data-cbpre="speed"]'); await p.waitForTimeout(100);
+await p.click('#sbx-cb [data-cb="none"]'); await p.click('#sbx-cb tr[data-cbrow="13"] td.pl'); await preset(p, 'speed'); await p.waitForTimeout(100);
 await p.click('#sbx-cb [data-cb="auto"]'); await p.waitForTimeout(100);
 ok((await p.locator("#sbx-cb .cb-auto").getAttribute("aria-pressed")) === "true", "⚾ AUTOTRAIN toggles ON");
 ok(/includes your unsaved changes/.test(await txt()), "the field bar says unsaved changes go too");

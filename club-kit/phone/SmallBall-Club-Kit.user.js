@@ -5199,72 +5199,116 @@ const SBX_MOBILE = true;
   }
 
   // ── The ClipBoard window ──
-  const CB = { team: 0, sheet: "plan", planId: "", sel: [], pid: "", per: "last", sess: -1, msg: "", saveAs: false, delAsk: "" };
+  const CB = { team: 0, sheet: "plan", planId: "", sel: [], pid: "", per: "last", sess: -1, msg: "", saveAs: false, delAsk: "", preset: "" };
   const CB_BALL = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23fff' stroke='%23b9ad93'/%3E%3Cpath d='M5.2 3.6c2 2.2 2 10.6 0 12.8M14.8 3.6c-2 2.2-2 10.6 0 12.8' fill='none' stroke='%23c8102e' stroke-width='1.3' stroke-dasharray='1.6 1.2'/%3E%3C/svg%3E\")";
   function cbCss() {
     if (document.getElementById("sbx-cb-css")) return;
-    const H = "'Arial Black','Franklin Gothic Heavy',Impact,sans-serif", HAND = "'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive";
+    // Original CSS in the spirit of the native DT ClipBoard (no game art or fonts): wood board, metal clip, cream paper,
+    // heavy italic sports type in red and blue, round red − and blue + buttons, baseballs for the allocation.
+    const H = "'Arial Narrow','Roboto Condensed','Helvetica Neue Condensed','Franklin Gothic Medium',Arial,sans-serif", HAND = "'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive";
+    const RED = "#c8102e", BLUE = "#1d3f8f", BLUE2 = "#2f5fd0";
     const st = document.createElement("style"); st.id = "sbx-cb-css";
     st.textContent = [
-      "#sbx-cb{position:fixed;inset:0;z-index:2147483400;background:rgba(9,14,26,.74);overflow:auto;padding:22px 12px 60px;font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2430;-webkit-overflow-scrolling:touch;text-align:left}",
+      "#sbx-cb{position:fixed;inset:0;z-index:2147483400;background:rgba(6,10,20,.72);overflow:auto;padding:34px 10px 60px;font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2430;-webkit-overflow-scrolling:touch;text-align:left}",
       "#sbx-cb *{box-sizing:border-box}",
-      "#sbx-cb .cb-board{position:relative;max-width:1180px;margin:10px auto 0;padding:34px 12px 14px;border-radius:16px;background:linear-gradient(135deg,#a8743f,#8a5a2b 55%,#7a4e24);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.08)}",
-      "#sbx-cb .cb-clip{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:180px;height:42px;border-radius:10px 10px 14px 14px;background:linear-gradient(180deg,#eef1f5,#9aa3ae 55%,#6c7480);box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:900 12px/1 " + H + ";letter-spacing:.16em;color:#3a414b}",
-      "#sbx-cb .cb-x{position:absolute;top:7px;right:10px;border:0;background:rgba(0,0,0,.3);color:#fff;border-radius:7px;padding:4px 10px;font:800 12.5px system-ui,sans-serif;cursor:pointer}",
-      "#sbx-cb .cb-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:-6px 8px 6px;color:#fff;font:800 12px system-ui,sans-serif}",
-      "#sbx-cb .cb-tabs{display:flex;gap:3px;padding:0 8px;flex-wrap:wrap}",
-      "#sbx-cb .cb-tabs button{border:0;border-radius:8px 8px 0 0;padding:7px 12px 6px;background:#e3d7ba;color:#1d3f8f;font:900 12px/1 " + H + ";letter-spacing:.04em;text-transform:uppercase;cursor:pointer}",
-      "#sbx-cb .cb-tabs button[aria-selected=true]{background:#fbf7ea;color:#c8102e}",
-      "#sbx-cb .cb-paper{border-radius:3px 3px 8px 8px;padding:12px 14px 18px 48px;min-height:400px;background:linear-gradient(90deg,transparent 36px,#e8a3a3 36px,#e8a3a3 38px,transparent 38px),repeating-linear-gradient(180deg,#fbf7ea 0 25px,#d5e0f0 25px 26px);box-shadow:0 2px 0 #e9e0c8,0 4px 0 #ddd2b6}",
-      "#sbx-cb h3{margin:0;font:900 20px/1.1 " + H + ";color:#c8102e;letter-spacing:.02em;text-transform:uppercase}",
-      "#sbx-cb h4{margin:10px 0 4px;font:900 11.5px/1.1 " + H + ";color:#1d3f8f;letter-spacing:.06em;text-transform:uppercase}",
-      "#sbx-cb .cb-sub{color:#5b5546;font-size:12px}",
+      "#sbx-cb .cb-board{position:relative;max-width:720px;margin:0 auto;padding:16px 13px 13px;border-radius:16px;background:linear-gradient(135deg,#c08a52,#a8743f 40%,#8a5a2b 75%,#7a4e24);box-shadow:0 22px 60px rgba(0,0,0,.6),inset 0 0 0 2px rgba(255,255,255,.12),inset 0 -3px 0 rgba(0,0,0,.25)}",
+      "#sbx-cb .cb-clip{position:absolute;top:-24px;left:50%;transform:translateX(-50%);width:210px;height:50px;border-radius:12px 12px 18px 18px;background:linear-gradient(180deg,#fbfcfd,#c9cfd6 45%,#8d96a1 80%,#6f7782);box-shadow:0 5px 12px rgba(0,0,0,.45),inset 0 1px 0 #fff;z-index:2}",
+      "#sbx-cb .cb-clip:before{content:'';position:absolute;left:50%;top:9px;transform:translateX(-50%);width:62px;height:9px;border-radius:5px;background:linear-gradient(180deg,#3d434b,#69717b);box-shadow:inset 0 2px 2px rgba(0,0,0,.6)}",
+      "#sbx-cb .cb-clip:after{content:'';position:absolute;left:22px;right:22px;bottom:11px;height:8px;background:radial-gradient(circle,#59616b 0 3px,transparent 3.5px) 0 0/42px 8px repeat-x}",
+      "#sbx-cb .cb-x{position:absolute;top:-14px;right:4px;border:2px solid #fbf7ea;background:#7a4e24;color:#fff;border-radius:999px;width:30px;height:30px;font:900 14px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,.4);z-index:3}",
+      "#sbx-cb .cb-paper{position:relative;border-radius:4px;padding:16px 22px 18px;background:#fbf7ea;box-shadow:inset 0 4px 0 " + RED + ",inset 0 7px 0 #fff,inset 0 9px 0 " + BLUE + ",0 2px 0 #e9e0c8,0 4px 0 #ddd2b6}",
+      "#sbx-cb .cb-head{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;gap:8px;margin:8px 0 6px}",
+      "#sbx-cb .cb-arrow{width:46px;height:46px;border-radius:50%;border:0;cursor:pointer;color:#fff;font:900 22px/1 system-ui,sans-serif;background:radial-gradient(circle at 35% 30%,#5b8cff," + BLUE2 + " 55%," + BLUE + ");box-shadow:0 4px 8px rgba(0,0,0,.35),inset 0 2px 0 rgba(255,255,255,.35)}",
+      "#sbx-cb .cb-arrow:disabled{opacity:.35;cursor:default}",
+      "#sbx-cb .cb-title{text-align:center}",
+      "#sbx-cb .cb-title h2{margin:0;font:italic 900 34px/1 " + H + ";color:" + RED + ";letter-spacing:.5px;text-shadow:1px 1px 0 #fff,2px 2px 0 rgba(0,0,0,.18);transform:skew(-4deg)}",
+      "#sbx-cb .cb-title .cb-tagline{margin-top:4px;font:600 13.5px/1.25 system-ui,sans-serif;color:#2b2f38}",
+      "#sbx-cb .cb-tabs{display:flex;justify-content:center;gap:4px 14px;flex-wrap:wrap;margin:2px 0 10px}",
+      "#sbx-cb .cb-tabs button{border:0;background:none;padding:2px 0;font:italic 800 12px/1.2 " + H + ";color:#7d7462;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border-bottom:2px solid transparent}",
+      "#sbx-cb .cb-tabs button[aria-selected=true]{color:" + RED + ";border-bottom-color:" + RED + "}",
+      "#sbx-cb .cb-f{display:grid;grid-template-columns:118px 1fr;gap:6px 12px;align-items:center;padding:7px 0;border-top:1.5px solid #e2d8bf}",
+      "#sbx-cb .cb-l{font:italic 900 19px/1 " + H + ";color:" + BLUE + ";text-transform:uppercase;letter-spacing:.3px}",
+      "#sbx-cb .cb-l small{display:block;font-size:11px;letter-spacing:.4px;margin-top:2px}",
+      "#sbx-cb select.cb-big{width:100%;font:italic 800 19px/1.1 " + H + ";color:#1f2430;background:#fff linear-gradient(180deg,#fff,#f1ecdf);border:1.5px solid #b9ad93;border-radius:7px;padding:5px 10px;min-height:36px}",
+      "#sbx-cb select,#sbx-cb input[type=text],#sbx-cb input[type=number]{font:600 13px system-ui,sans-serif;color:#1f2430;background:#fff;border:1.5px solid #b9ad93;border-radius:6px;padding:4px 7px;min-height:30px;max-width:100%}",
+      "#sbx-cb .cb-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}",
+      "#sbx-cb .cb-pill{font:800 13px/1 system-ui,sans-serif;border-radius:999px;padding:7px 13px;cursor:pointer;border:1.5px solid #9aa3ae;background:#fff;color:#1f2430;box-shadow:0 1px 2px rgba(0,0,0,.15)}",
+      "#sbx-cb .cb-pill.blue,#sbx-cb .cb-chip{background:linear-gradient(180deg,#3f73e6," + BLUE2 + ");border-color:" + BLUE + ";color:#fff}",
+      "#sbx-cb .cb-chip{font:800 13px/1 system-ui,sans-serif;border-radius:999px;padding:7px 11px;cursor:pointer;border:1.5px solid " + BLUE + "}",
+      "#sbx-cb .cb-chip b{margin-right:5px;opacity:.85}",
+      "#sbx-cb select.cb-add{border-radius:999px;font:700 12.5px system-ui,sans-serif;color:" + BLUE + ";min-height:31px}",
+      "#sbx-cb .cb-hint{display:flex;align-items:center;gap:9px;margin:6px 0 10px;padding:7px 12px;background:#fdf1c7;border:1px solid #efd98c;border-radius:6px;font:italic 600 13px/1.3 system-ui,sans-serif;color:#4b4433}",
+      "#sbx-cb .cb-bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;background:linear-gradient(180deg,#2c5bd0," + BLUE + ");color:#fff;padding:6px 12px;border-radius:5px 5px 0 0;font:italic 900 15px/1.1 " + H + ";text-transform:uppercase;letter-spacing:.4px}",
+      "#sbx-cb .cb-bar small{font-size:11.5px;font-weight:800;letter-spacing:.5px;align-self:center}",
+      "#sbx-cb .cb-box{border:1.5px solid #d7ccb0;border-top:0;border-radius:0 0 6px 6px;background:#fffdf6}",
+      "#sbx-cb .cb-st{display:grid;grid-template-columns:minmax(110px,170px) 34px 1fr 34px;align-items:center;gap:8px;padding:4px 12px;border-bottom:1px solid #e7dfca}",
+      "#sbx-cb .cb-st:last-child{border-bottom:0}",
+      "#sbx-cb .cb-st .nm{font:italic 900 17px/1 " + H + ";color:#16181d}",
+      "#sbx-cb .cb-st .nm small{display:block;font:italic 700 11.5px/1.2 system-ui,sans-serif;color:#6b6453;margin-top:1px}",
+      "#sbx-cb .cb-rnd{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer;color:#fff;font:900 20px/1 system-ui,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.3)}",
+      "#sbx-cb .cb-rnd.m{background:radial-gradient(circle at 35% 30%,#ff6b6b,#d62b2b 55%,#a5141f)}",
+      "#sbx-cb .cb-rnd.p{background:radial-gradient(circle at 35% 30%,#5b8cff," + BLUE2 + " 55%," + BLUE + ")}",
+      "#sbx-cb .cb-rnd:disabled{opacity:.3;cursor:default}",
+      "#sbx-cb .cb-alloc{display:flex;align-items:center;justify-content:center;gap:3px;min-height:26px;flex-wrap:wrap}",
+      "#sbx-cb .cb-alloc .dash{color:#9a917c;font-weight:900}",
+      "#sbx-cb .cb-alloc .rng{margin-left:6px;font:italic 800 12px system-ui;color:" + RED + "}",
+      "#sbx-cb .cb-ball{width:22px;height:22px;display:inline-block;background:" + CB_BALL + " center/100% 100% no-repeat;filter:drop-shadow(0 1px 1px rgba(0,0,0,.25))}",
+      "#sbx-cb .cb-ball.o{background:none;border:2px dashed " + RED + ";border-radius:50%;filter:none;width:20px;height:20px}",
+      "#sbx-cb .cb-acts{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:10px 0 4px}",
+      "#sbx-cb .cb-btn{font:italic 900 17px/1 " + H + ";border-radius:999px;padding:9px 26px;cursor:pointer;border:1.5px solid #9aa3ae;background:linear-gradient(180deg,#fff,#ece7db);color:#16181d;box-shadow:0 3px 6px rgba(0,0,0,.2)}",
+      "#sbx-cb .cb-btn.blue{background:linear-gradient(180deg,#3f73e6," + BLUE2 + " 60%," + BLUE + ");border-color:" + BLUE + ";color:#fff}",
+      "#sbx-cb .cb-btn:disabled{opacity:.4;cursor:default}",
+      "#sbx-cb .cb-btn.go{font-size:21px;padding:11px 26px;display:inline-flex;align-items:center;gap:12px}",
+      "#sbx-cb .cb-sec{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin:16px 0 6px;padding-top:10px;border-top:1.5px solid #e2d8bf}",
+      "#sbx-cb .cb-sec h3{margin:0;font:italic 900 24px/1 " + H + ";color:" + BLUE + ";text-transform:uppercase;letter-spacing:.3px}",
+      "#sbx-cb .cb-sec span{font:italic 600 12.5px/1.3 system-ui,sans-serif;color:#4b4433}",
+      "#sbx-cb h3{margin:0 0 4px;font:italic 900 22px/1.05 " + H + ";color:" + BLUE + ";text-transform:uppercase;letter-spacing:.3px}",
+      "#sbx-cb h4{margin:12px 0 4px;font:italic 900 15px/1.1 " + H + ";color:" + BLUE + ";letter-spacing:.4px;text-transform:uppercase}",
+      "#sbx-cb table.cb-tp{width:100%;border-collapse:collapse}",
+      "#sbx-cb table.cb-tp td{padding:5px 12px;border-bottom:1px solid #e7dfca;vertical-align:middle}",
+      "#sbx-cb table.cb-tp tr:last-child td{border-bottom:0}",
+      "#sbx-cb table.cb-tp td.who{font:italic 900 17px/1.1 " + H + ";color:" + BLUE + ";white-space:nowrap}",
+      "#sbx-cb table.cb-tp td.who input{margin:0 7px 0 0;vertical-align:middle}",
+      "#sbx-cb table.cb-tp td.pl{font:italic 600 13.5px/1.3 system-ui,sans-serif;color:#1f2430}",
+      "#sbx-cb table.cb-tp td.tag{font:italic 600 11.5px/1.2 system-ui,sans-serif;color:#6b6453;text-align:right;white-space:nowrap}",
+      "#sbx-cb table.cb-tp tr.def td{background:#fdf1c7}#sbx-cb table.cb-tp tr.def td.who{color:#16181d}",
+      "#sbx-cb table.cb-tp tr.pk{cursor:pointer}#sbx-cb table.cb-tp tr.pk:hover td{background:#fff8dd}#sbx-cb table.cb-tp tr.sel td{background:#dce7ff}",
+      "#sbx-cb table.cb-tp td.unset{color:" + RED + ";font-weight:800}",
       "#sbx-cb .cb-row{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;margin:5px 0}",
-      "#sbx-cb select,#sbx-cb input[type=text],#sbx-cb input[type=number]{font:600 12.5px system-ui,sans-serif;color:#1f2430;background:#fff;border:1.5px solid #9fb0cf;border-radius:5px;padding:3px 6px;min-height:28px;max-width:100%}",
-      "#sbx-cb .cb-b{font:800 12px/1 system-ui,sans-serif;color:#1d3f8f;background:#fff;border:1.5px solid #1d3f8f;border-radius:5px;padding:5px 9px;cursor:pointer;min-height:28px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}",
+      "#sbx-cb .cb-b{font:800 12px/1 system-ui,sans-serif;color:" + BLUE + ";background:#fff;border:1.5px solid " + BLUE + ";border-radius:6px;padding:5px 9px;cursor:pointer;min-height:28px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}",
       "#sbx-cb .cb-b:hover{background:#eef3ff}#sbx-cb .cb-b:disabled{opacity:.4;cursor:default}",
-      "#sbx-cb .cb-b.go{background:#c8102e;border-color:#c8102e;color:#fff}#sbx-cb .cb-b.go:hover{background:#a50d26}",
-      "#sbx-cb .cb-b.on{background:#1d3f8f;color:#fff}",
-      "#sbx-cb .cb-b.sm{padding:2px 6px;min-height:22px;font-size:11px}",
-      "#sbx-cb .cb-msg{margin:6px 0;padding:5px 9px;border-left:4px solid #1d3f8f;background:#eef3ff;font-size:12px}",
-      "#sbx-cb .cb-msg.warn{border-color:#c8102e;background:#fdecec}#sbx-cb .cb-msg.ok{border-color:#15803d;background:#e9f7ee}",
-      "#sbx-cb .cb-msg.dirty{border-color:#b45309;background:#fff4d6}",
-      "#sbx-cb .cb-today{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0;padding:5px 9px;border:2px dashed #1d3f8f;border-radius:7px;background:rgba(255,255,255,.55)}",
-      "#sbx-cb .cb-today b.pl{color:#c8102e}",
-      "#sbx-cb .cb-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;align-items:start}",
-      "#sbx-cb .cb-ed{background:rgba(255,255,255,.62);border:1.5px solid #cfc4a6;border-radius:7px;padding:7px 9px}",
-      "#sbx-cb .cb-sk{display:grid;grid-template-columns:78px 1fr auto;gap:5px;align-items:center;padding:2px 0;border-bottom:1px dotted #d8ceb3}",
-      "#sbx-cb .cb-sk .nm{font:800 11.5px system-ui,sans-serif;color:#1d3f8f}",
-      "#sbx-cb .cb-balls{display:flex;gap:2px;flex-wrap:nowrap}",
-      "#sbx-cb .cb-balls i{width:12px;height:12px;border-radius:50%;border:1.2px dashed #c3b99f;display:inline-block}",
-      "#sbx-cb .cb-balls i.f{border:0;background:" + CB_BALL + " center/100% 100% no-repeat}",
-      "#sbx-cb .cb-balls i.m{border:1.4px solid #c8102e}",
-      "#sbx-cb .cb-pm{display:flex;gap:3px;align-items:center}#sbx-cb .cb-pm b{min-width:30px;text-align:center;font:900 12.5px system-ui}#sbx-cb .cb-pm b.mx{color:#c8102e;font-size:11px}",
-      "#sbx-cb .cb-pre{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}",
-      "#sbx-cb .cb-wrap{overflow-x:auto}",
-      "#sbx-cb table.cb-t{width:100%;border-collapse:collapse;font-size:12px;background:rgba(255,255,255,.35)}",
-      "#sbx-cb table.cb-t th{font:900 10.5px/1 " + H + ";letter-spacing:.05em;color:#1d3f8f;text-transform:uppercase;padding:5px 3px;border-bottom:2px solid #1d3f8f;text-align:center;white-space:nowrap}",
-      "#sbx-cb table.cb-t th.l,#sbx-cb table.cb-t td.l{text-align:left}",
-      "#sbx-cb table.cb-t td{padding:3px;border-bottom:1px solid #d8ceb3;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}",
-      "#sbx-cb table.cb-t tr.pk{cursor:pointer}#sbx-cb table.cb-t tr.pk:hover td{background:#fff8d6}#sbx-cb table.cb-t tr.sel td{background:#ffeb99}",
-      "#sbx-cb table.cb-t tr.def td{background:rgba(29,63,143,.07);font-style:italic}",
-      "#sbx-cb table.cb-t td.z{color:#b3a98f}#sbx-cb table.cb-t td.n{font-weight:900}",
-      "#sbx-cb .cb-src{font-size:10.5px;color:#6b6453}#sbx-cb .cb-flag{color:#c8102e;font-weight:800;font-size:11px}",
-      "#sbx-cb .cb-hand{font-family:" + HAND + ";color:#23408e;font-size:14px;background:transparent;border:0;border-bottom:1.5px dashed #9fb0cf;border-radius:0;width:100%;padding:2px;resize:vertical;line-height:26px}",
-      "#sbx-cb textarea.cb-hand{min-height:54px}",
-      "#sbx-cb .cb-days td.today{background:#ffeb99}",
-      "#sbx-cb .cb-bar{height:6px;border-radius:3px;background:#e4dcc6;overflow:hidden;min-width:54px}#sbx-cb .cb-bar i{display:block;height:100%;background:#1d3f8f}",
-      "#sbx-cb .up{color:#15803d;font-weight:800}#sbx-cb .dn{color:#c8102e;font-weight:800}",
-      "#sbx-cb .cb-field{margin:10px 0 2px;padding:8px 10px;border:2px solid #c8102e;border-radius:8px;background:rgba(255,255,255,.7);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}",
-      "#sbx-cb .cb-field .cb-b.go{font:900 13px/1 " + H + ";letter-spacing:.04em;text-transform:uppercase;padding:8px 12px}",
-      "#sbx-cb .cb-auto{font:900 11.5px/1 " + H + ";letter-spacing:.05em;border:2px solid #1d3f8f;border-radius:5px;padding:5px 8px;background:#fff;color:#1d3f8f;cursor:pointer}",
+      "#sbx-cb .cb-b.go{background:" + RED + ";border-color:" + RED + ";color:#fff}#sbx-cb .cb-b.on{background:" + BLUE + ";color:#fff}",
+      "#sbx-cb .cb-b.sm{padding:2px 7px;min-height:24px;font-size:11.5px}",
+      "#sbx-cb .cb-sub{color:#5b5546;font-size:12px}",
+      "#sbx-cb .cb-msg{margin:6px 0;padding:5px 10px;border-left:4px solid " + BLUE + ";background:#eef3ff;font-size:12.5px}",
+      "#sbx-cb .cb-msg.warn{border-color:" + RED + ";background:#fdecec}#sbx-cb .cb-msg.ok{border-color:#15803d;background:#e9f7ee}#sbx-cb .cb-msg.dirty{border-color:#b45309;background:#fff4d6}",
+      "#sbx-cb .cb-today{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:4px 0 8px;padding:5px 10px;border:1.5px dashed " + BLUE + ";border-radius:6px;font-size:12.5px}",
+      "#sbx-cb .cb-today b.pl{color:" + RED + "}",
+      "#sbx-cb .cb-more{margin:8px 0 0}#sbx-cb .cb-more summary{cursor:pointer;font:italic 800 12.5px " + H + ";color:" + BLUE + ";text-transform:uppercase;letter-spacing:.4px}",
+      "#sbx-cb .cb-pre{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}",
+      "#sbx-cb .cb-field{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 2px}",
+      "#sbx-cb .cb-auto{font:italic 900 13px/1 " + H + ";letter-spacing:.5px;border:2px solid " + BLUE + ";border-radius:999px;padding:8px 13px;background:#fff;color:" + BLUE + ";cursor:pointer}",
       "#sbx-cb .cb-auto[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}",
-      "#sbx-cb .cb-foot{margin-top:12px;font-size:11px;color:#6b6453}",
-      "@media (max-width:860px){#sbx-cb .cb-grid{grid-template-columns:minmax(0,1fr)}#sbx-cb .cb-paper{padding:10px 8px 16px 10px;background:repeating-linear-gradient(180deg,#fbf7ea 0 25px,#d5e0f0 25px 26px)}#sbx-cb{padding:14px 3px 50px}#sbx-cb .cb-board{padding:32px 5px 8px}#sbx-cb .cb-tabs button{padding:7px 8px 6px;font-size:11px}}",
+      "#sbx-cb .cb-fnote{font-size:12px;color:#4b4433;margin-top:4px}",
+      "#sbx-cb .cb-wrap{overflow-x:auto}",
+      "#sbx-cb table.cb-t{width:100%;border-collapse:collapse;font-size:12.5px;background:#fffdf6}",
+      "#sbx-cb table.cb-t th{font:italic 900 12px/1 " + H + ";letter-spacing:.4px;color:#fff;background:" + BLUE + ";text-transform:uppercase;padding:6px 5px;text-align:center;white-space:nowrap}",
+      "#sbx-cb table.cb-t th.l,#sbx-cb table.cb-t td.l{text-align:left}",
+      "#sbx-cb table.cb-t td{padding:4px 5px;border-bottom:1px solid #e7dfca;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}",
+      "#sbx-cb table.cb-t tr.pk{cursor:pointer}#sbx-cb table.cb-t tr.pk:hover td{background:#fff8dd}#sbx-cb table.cb-t tr.sel td{background:#dce7ff}",
+      "#sbx-cb .cb-hand{font-family:" + HAND + ";color:#23408e;font-size:14px;background:repeating-linear-gradient(180deg,transparent 0 25px,#d5e0f0 25px 26px);border:0;border-radius:0;width:100%;padding:0 2px;resize:vertical;line-height:26px}",
+      "#sbx-cb textarea.cb-hand{min-height:54px}",
+      "#sbx-cb .cb-days td.today{background:#fdf1c7}",
+      "#sbx-cb .cb-meter{height:6px;border-radius:3px;background:#e4dcc6;overflow:hidden;min-width:54px}#sbx-cb .cb-meter i{display:block;height:100%;background:" + BLUE + "}",
+      "#sbx-cb .up{color:#15803d;font-weight:800}#sbx-cb .dn{color:" + RED + ";font-weight:800}",
+      "#sbx-cb .cb-flag{color:" + RED + ";font-weight:800;font-size:11.5px}",
+      "#sbx-cb .cb-foot{margin-top:12px;font-size:11.5px;color:#6b6453}",
+      "@media (max-width:620px){#sbx-cb{padding:30px 3px 50px}#sbx-cb .cb-head{margin-top:24px}#sbx-cb .cb-clip{width:160px;height:42px}#sbx-cb .cb-paper{padding:12px 9px 14px}#sbx-cb .cb-board{padding:14px 6px 8px}#sbx-cb .cb-head{grid-template-columns:38px 1fr 38px}#sbx-cb .cb-arrow{width:36px;height:36px;font-size:18px}#sbx-cb .cb-title h2{font-size:25px}#sbx-cb .cb-f{grid-template-columns:1fr}#sbx-cb .cb-st{grid-template-columns:minmax(86px,1fr) 30px auto 30px;padding:4px 6px;gap:5px}#sbx-cb .cb-ball{width:17px;height:17px}#sbx-cb .cb-ball.o{width:15px;height:15px}#sbx-cb table.cb-tp td{padding:5px 6px}#sbx-cb table.cb-tp td.tag{display:none}#sbx-cb .cb-btn.go{font-size:18px;width:100%;justify-content:center}}",
     ].join("\n");
     (document.head || document.documentElement).appendChild(st);
   }
-  const cbBalls = (n, hi) => '<span class="cb-balls" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => "<i" + (i < n ? ' class="f"' : hi && i < hi ? ' class="m"' : "") + "></i>").join("") + "</span>";
+  // Baseballs for one skill: n full balls; on a mixed pick, dashed rings up to the highest man.
+  const cbBalls = (n, hi) => (n || hi ? Array.from({ length: Math.max(n, hi || 0) }, (_, i) => '<i class="cb-ball' + (i < n ? "" : " o") + '"></i>').join("") : '<span class="dash">—</span>');
   function cbOpen(team, sheet) {
     const mine = [...ownIds()].map(Number); team = Number(team) || CB.team || Number(tplanTeam()) || mine[0] || 0; if (!team) return;
     if (CB.team !== team) Object.assign(CB, { team, sel: [], planId: "", pid: "", sess: -1, msg: "", saveAs: false, delAsk: "" });
@@ -5280,21 +5324,24 @@ const SBX_MOBILE = true;
     cbDraw();
   }
   function cbClose() { document.getElementById("sbx-cb")?.remove(); }
+  const CB_SHEETS = { plan: ["Training Plan", "Build the whole team's training plan before going to the field."], week: ["Weekly Schedule", "Which saved plan each day of the week uses."], rec: ["Player Record", "One man at a time: skills, long-term targets and notes."], res: ["Training Results", "What his training sessions did."] };
   function cbDraw() {
     const el = document.getElementById("sbx-cb"); if (!el) return; const team = CB.team, c = PROF[team];
     if ((!c || Date.now() - c.at > 120000) && !CB.loading) { CB.loading = true; profileOf(team, 120000).catch(() => {}).finally(() => { CB.loading = false; cbDraw(); }); }
     const mine = [...ownIds()].map(Number); if (!mine.includes(team)) mine.unshift(team);
     const log = cbLogLoc(); if (CB.sheet === "res" && log === "team") CB.sheet = "rec";
-    const tabs = [["plan", "Training Plan"], ["week", "Weekly Schedule"], ["rec", "Player Record"]].concat(log === "team" ? [] : [["res", "Training Results"]]);
-    const head = '<div class="cb-clip">CLIPBOARD</div><button type="button" class="cb-x" data-cb="close" title="Close (Esc)">✕ Close</button>' +
-      '<div class="cb-top"><label>Team <select data-cbteam aria-label="Team">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" +
-      '<span style="opacity:.85;font-weight:600">Assistant Trainer · plan, then take it to the field</span></div>' +
-      '<div class="cb-tabs" role="tablist">' + tabs.map(([k, l]) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + l + "</button>").join("") + "</div>";
+    const keys = ["plan", "week", "rec"].concat(log === "team" ? [] : ["res"]), at = Math.max(0, keys.indexOf(CB.sheet)), [title, tag] = CB_SHEETS[keys[at]];
+    const head = '<div class="cb-clip" aria-hidden="true"></div><button type="button" class="cb-x" data-cb="close" title="Close (Esc)" aria-label="Close">✕</button>' +
+      '<div class="cb-head"><button type="button" class="cb-arrow" data-cbsheet="' + (keys[at - 1] || "") + '" aria-label="Previous sheet"' + (at > 0 ? "" : " disabled") + '>‹</button>' +
+      '<div class="cb-title"><h2>' + title + '</h2><div class="cb-tagline">' + tag + "</div></div>" +
+      '<button type="button" class="cb-arrow" data-cbsheet="' + (keys[at + 1] || "") + '" aria-label="Next sheet"' + (at < keys.length - 1 ? "" : " disabled") + ">›</button></div>" +
+      '<div class="cb-tabs" role="tablist">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + CB_SHEETS[k][0] + "</button>").join("") + "</div>" +
+      '<div class="cb-f"><div class="cb-l">Team</div><select class="cb-big" data-cbteam aria-label="Team">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></div>";
     let body;
-    if (!c || !c.data) body = "<h3>Reading your club…</h3>";
+    if (!c || !c.data) body = '<div class="cb-sub" style="padding:20px 0">Reading your club…</div>';
     else { const C = cbMigrateClub(team); body = CB.sheet === "week" ? cbWeekHtml(team, C) : CB.sheet === "rec" ? cbRecHtml(team, C) : CB.sheet === "res" ? cbResHtml(team, C) : cbPlanHtml(team, C); }
     const sc = el.scrollTop, ae = document.activeElement, keep = ae && el.contains(ae) && ae.matches && ae.matches("input[type=text],input[type=number],textarea") ? ae.getAttribute("data-cbkeep") : null;
-    el.innerHTML = '<div class="cb-board">' + head + '<div class="cb-paper">' + body + "</div></div>";
+    el.innerHTML = '<div class="cb-board"><div class="cb-paper">' + head + body + "</div></div>";
     el.scrollTop = sc; if (keep) { const k = el.querySelector('[data-cbkeep="' + keep + '"]'); if (k) k.focus(); }
   }
   // Which plan the sheet opens on: in the trainer, the one taken to the field this session; else today's; else the first.
@@ -5307,53 +5354,60 @@ const SBX_MOBILE = true;
   }
   // The trainer that's open in this tab for this club, if any: "dt", "st" or "".
   const cbHere = (team) => { if (!isTrainer()) return ""; if (dtOpen()) { const i = dtInfo(); return i && String(i.team) === String(team) ? "dt" : ""; } return String(tplanTeam()) === String(team) ? "st" : ""; };
+  // DT's stations, in the order DT's own ClipBoard lists them, with the skill each one trains.
+  const CB_STN = [["power", "Power cage", "Bat Power"], ["skill", "Skill cage", "Bat Skill"], ["contY", "Contact cage", "Bat Contact"], ["pen", "Bullpen", "Pitching"], ["lane", "Throwing lane", "Throwing"], ["gun", "Catching gun", "Catching"], ["track", "Track", "Running"]];
+  const cbStnText = (S) => (!S ? "Not set" : !SBXCB.tot(S) ? "0 baseballs" : CB_STN.filter(([id]) => S[id]).map(([id, , sk]) => sk.replace(/^Bat /, "") + " " + S[id]).join(", "));
   function cbPlanHtml(team, C) {
     const R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id); if (!plan) return "";
     CB.sel = CB.sel.filter((x) => pids.includes(x));
     const dirty = cbDirty(C, id), n = cbNow(), isPick = C.pick && C.pick.day === n.day && C.pick.id === id, sel = CB.sel, all = sel.length === pids.length && pids.length > 0;
-    const bar = '<div class="cb-row"><b style="color:#1d3f8f">Plan</b><select data-cbplan aria-label="Saved plan">' + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === id ? " selected" : "") + ">" + esc(cbShown(C, p.id).name) + (cbDirty(C, p.id) ? " ✎" : "") + "</option>").join("") + "</select>" +
-      '<input type="text" data-cbname data-cbkeep="name" maxlength="40" value="' + esc(plan.name) + '" aria-label="Plan name" style="width:160px">' +
+    // Which saved plan, and its save state
+    const planRow = '<div class="cb-f"><div class="cb-l">Plan</div><div class="cb-row" style="margin:0"><select data-cbplan aria-label="Saved plan">' + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === id ? " selected" : "") + ">" + esc(cbShown(C, p.id).name) + (cbDirty(C, p.id) ? " ✎" : "") + "</option>").join("") + "</select>" +
+      '<input type="text" data-cbname data-cbkeep="name" maxlength="40" value="' + esc(plan.name) + '" aria-label="Plan name" style="width:150px">' +
       '<button type="button" class="cb-b sm" data-cb="new">New</button><button type="button" class="cb-b sm" data-cb="dup">Duplicate</button>' +
       (CB.delAsk === id ? '<span class="cb-flag">Delete “' + esc(plan.name) + '”?</span><button type="button" class="cb-b sm go" data-cb="delyes">Delete</button><button type="button" class="cb-b sm" data-cb="delno">Keep</button>' : '<button type="button" class="cb-b sm" data-cb="del"' + (C.plans.length > 1 ? "" : " disabled") + ">Delete</button>") +
-      '<button type="button" class="cb-b sm ' + (isPick ? "on" : "") + '" data-cb="pick" title="Today\'s plan, in place of the weekly schedule (the schedule itself stays as it is)">' + (isPick ? "✔ Today's plan" : "Use for today") + "</button></div>";
+      '<button type="button" class="cb-b sm ' + (isPick ? "on" : "") + '" data-cb="pick" title="Today\'s plan, in place of the weekly schedule (the schedule itself stays as it is)">' + (isPick ? "✔ Today's plan" : "Use for today") + "</button></div></div>";
     const save = dirty
       ? '<div class="cb-msg dirty"><b>✎ Unsaved changes to “' + esc(cbSaved(C, id).name) + '”.</b> <button type="button" class="cb-b sm go" data-cb="save">Save</button> <button type="button" class="cb-b sm" data-cb="saveas">Save as…</button> <button type="button" class="cb-b sm" data-cb="discard">Discard</button>' +
         (CB.saveAs ? ' <span style="white-space:nowrap">New name <input type="text" data-cbsaveas data-cbkeep="saveas" maxlength="40" value="' + esc((plan.name + " (2)").slice(0, 40)) + '" style="width:150px"> <button type="button" class="cb-b sm go" data-cb="saveasok">Save as new plan</button></span>' : "") + "</div>"
-      : '<div class="cb-sub">Saved' + (plan.at ? " " + new Date(plan.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "") + (plan.from && plan.from !== "new" && !/^preset/.test(plan.from) ? " · from the old " + esc(plan.from) : "") + ".</div>";
-    // The editor for the men you picked
-    const mx = SBXCB.mix(plan, sel), names = all ? "Everyone (" + sel.length + ")" : sel.length ? sel.map((x) => esc(cbWho(x, R))).join(", ") : "nobody yet";
-    const own = sel.filter((p) => SBXCB.hasOwn(plan, p)).length;
-    const ed = '<div class="cb-ed"><h4 style="margin-top:0">Editing: ' + names + "</h4>" +
-      '<div class="cb-row"><button type="button" class="cb-b sm' + (all ? " on" : "") + '" data-cb="all">Select everyone</button><button type="button" class="cb-b sm" data-cb="none"' + (sel.length ? "" : " disabled") + '>Clear selection</button></div>' +
-      (!sel.length ? '<div class="cb-sub">Pick men in the table (tick several, or Select everyone). Picking someone changes nothing.</div>' :
-        (mx.mixed ? '<div class="cb-msg warn">Mixed: these ' + sel.length + " men hold " + mx.kinds + " different set-ups" + (mx.unset ? " (" + mx.unset + " Not set)" : "") + ". − and + change each man's own baseballs by one. A preset replaces them for the men picked only.</div>" : "") +
-        SBXCB.SK.map(([sid, , nm]) => { const same = !mx.mixed || mx.lo[sid] === mx.hi[sid], v = mx.one ? mx.one[sid] : mx.lo[sid];
-          return '<div class="cb-sk"><span class="nm">' + nm + "</span>" + cbBalls(mx.mixed ? mx.lo[sid] : v, mx.mixed ? mx.hi[sid] : 0) + '<span class="cb-pm"><button type="button" class="cb-b sm" data-cbd="' + sid + '" aria-label="One less ' + nm + '">−</button><b class="' + (same ? "" : "mx") + '">' + (mx.unset === sel.length ? "–" : same ? v : mx.lo[sid] + "–" + mx.hi[sid]) + '</b><button type="button" class="cb-b sm" data-cbi="' + sid + '" aria-label="One more ' + nm + '">+</button></span></div>'; }).join("") +
-        '<div class="cb-sub" style="margin-top:4px">⚾ ' + (mx.one ? SBXCB.tot(mx.one) + " placed · " + (SBXCB.BAG - SBXCB.tot(mx.one)) + " in the bag" : mx.unset === sel.length ? "Not set" : "placed varies by man") + "</div>" +
-        '<div class="cb-pre">' + SBXCB.PRESETS.filter((p) => !p.k.startsWith("all_")).map((p) => '<button type="button" class="cb-b sm" data-cbpre="' + p.k + '"' + (p.each ? ' title="His three lowest skills, worked out now for each man picked (4 / 3 / 3)"' : "") + ">" + p.name + "</button>").join("") + "</div>" +
-        '<div class="cb-pre">' + SBXCB.PRESETS.filter((p) => p.k.startsWith("all_")).map((p) => '<button type="button" class="cb-b sm" data-cbpre="' + p.k + '">' + p.name + "</button>").join("") + "</div>" +
-        '<div class="cb-pre"><button type="button" class="cb-b sm" data-cb="zero" title="0 baseballs on every skill (what DT does with that is SmallBall\'s call)">0 baseballs</button>' +
-        (plan.def && own ? '<button type="button" class="cb-b sm" data-cb="usedef" title="Drop their own baseballs so they follow the team default">Follow team default</button>' : !plan.def && own ? '<button type="button" class="cb-b sm" data-cb="usedef" title="Drop their own baseballs (they show Not set)">Clear (Not set)</button>' : "") + "</div>" +
-        (all ? '<div class="cb-sub" style="margin-top:5px">With everyone picked, a preset or 0 baseballs sets the <b>team default</b>, which men who join later also follow.</div>' : "")) + "</div>";
-    // The whole team at once
-    const sum = (S) => (S ? '<td class="n">' + SBXCB.tot(S) + "</td>" : "<td></td>");
-    const defRow = '<tr class="def"><td></td><td class="l" colspan="2"><b>Team default</b></td>' + (plan.def ? SBXCB.IDS.map((k) => '<td class="' + (plan.def[k] ? "n" : "z") + '">' + (plan.def[k] || "·") + "</td>").join("") + sum(plan.def) + '<td class="l cb-src">' + (SBXCB.tot(plan.def) ? "" : "0 baseballs") + "</td>" : '<td colspan="9" class="l cb-src">none (men without their own baseballs are Not set)</td>') + "</tr>";
-    const rows = R.map((p) => { const pid = String(p.player_id), S = SBXCB.effective(plan, pid), ownS = SBXCB.hasOwn(plan, pid), on = sel.includes(pid), t = S ? SBXCB.tot(S) : 0;
-      return '<tr class="pk' + (on ? " sel" : "") + '" data-cbrow="' + esc(pid) + '"><td><input type="checkbox" data-cbtick="' + esc(pid) + '"' + (on ? " checked" : "") + ' aria-label="Pick ' + esc(p.name) + '"></td><td class="l"><b>' + esc(p.name) + "</b></td><td>" + esc(p.position || "–") + "</td>" +
-        (S ? SBXCB.IDS.map((k) => '<td class="' + (S[k] ? "n" : "z") + '">' + (S[k] || "·") + "</td>").join("") + sum(S) + '<td class="l cb-src">' + (t ? "" : "0 baseballs · ") + (ownS ? "own" : "team default") + "</td>"
-          : '<td colspan="8" class="cb-flag">Not set</td><td></td>') + "</tr>"; }).join("");
-    const table = '<div class="cb-wrap"><table class="cb-t"><thead><tr><th></th><th class="l">Player</th><th>Pos</th>' + SBXCB.SK.map(([, L, nm]) => '<th title="' + nm + '">' + L + "</th>").join("") + '<th title="Baseballs placed (out of 10)">⚾</th><th class="l"></th></tr></thead><tbody>' + defRow + rows + "</tbody></table></div>";
+      : '<div class="cb-sub" style="margin:-2px 0 4px 130px">Saved' + (plan.at ? " " + new Date(plan.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "") + (plan.from && plan.from !== "new" && !/^preset/.test(plan.from) ? " · from the old " + esc(plan.from) : "") + ".</div>";
+    // Players (multi-select): chips for the men picked; picking changes nothing
+    const left = R.filter((p) => !sel.includes(String(p.player_id)));
+    const players = '<div class="cb-f"><div class="cb-l">Players<small>(multi-select)</small></div><div class="cb-chips">' +
+      '<button type="button" class="cb-pill' + (all ? " blue" : "") + '" data-cb="all">Everyone</button><button type="button" class="cb-pill" data-cb="none"' + (sel.length ? "" : " disabled") + ">Clear</button>" +
+      (all ? "" : sel.map((x) => '<button type="button" class="cb-chip" data-cbtick="' + esc(x) + '" title="Take him off the selection"><b>✕</b>' + esc(cbWho(x, R).split(" ")[0]) + "</button>").join("")) +
+      (left.length ? '<select class="cb-add" data-cbaddman aria-label="Add a player"><option value="">+ Add player</option>' + left.map((p) => '<option value="' + esc(String(p.player_id)) + '">' + esc(p.name) + "</option>").join("") + "</select>" : "") + "</div></div>";
+    const hint = '<div class="cb-hint"><i class="cb-ball"></i><span>Adding a baseball uses the bag first, then takes one from the largest other allocation. Baseballs are weights: 3 Bullpen + 1 Throwing is about 75% / 25% of his TP.</span></div>';
+    // The schedule for the men picked
+    const mx = SBXCB.mix(plan, sel), none = !sel.length, unsetAll = mx.unset === sel.length;
+    const rows = CB_STN.map(([sid, nm, sk]) => { const same = !mx.mixed || mx.lo[sid] === mx.hi[sid], v = mx.one ? mx.one[sid] : mx.lo[sid];
+      return '<div class="cb-st"><div class="nm">' + nm + "<small>" + sk + '</small></div><button type="button" class="cb-rnd m" data-cbd="' + sid + '" aria-label="One less ' + sk + '"' + (none ? " disabled" : "") + '>−</button><div class="cb-alloc">' +
+        (none || unsetAll ? '<span class="dash">—</span>' : (same ? cbBalls(v, 0) : (mx.lo[sid] ? cbBalls(mx.lo[sid], 0) : "") + '<span class="rng">mixed ' + mx.lo[sid] + "–" + mx.hi[sid] + "</span>")) +
+        '</div><button type="button" class="cb-rnd p" data-cbi="' + sid + '" aria-label="One more ' + sk + '"' + (none ? " disabled" : "") + ">+</button></div>"; }).join("");
+    const who = none ? "pick men above" : all ? "everyone (" + sel.length + " men)" : "selected men (" + sel.length + (sel.length === 1 ? " man" : " men") + ")";
+    const bag = none ? "" : '<div class="cb-sub" style="text-align:center;margin-top:5px">' + (mx.one ? "⚾ " + SBXCB.tot(mx.one) + " placed · " + (SBXCB.BAG - SBXCB.tot(mx.one)) + " in the bag" : unsetAll ? "Not set yet: + or a preset gives " + (sel.length > 1 ? "them" : "him") + " baseballs" : "Mixed: " + mx.kinds + " different set-ups. − and + change each man's own; a preset replaces them for the men picked.") + "</div>";
+    const presetSel = '<select data-cbpreset aria-label="Preset"' + (none ? " disabled" : "") + '><option value="">Preset…</option>' + SBXCB.PRESETS.map((p) => '<option value="' + p.k + '"' + (CB.preset === p.k ? " selected" : "") + ">" + p.name + "</option>").join("") + "</select>";
+    const acts = '<div class="cb-acts">' + presetSel + '<button type="button" class="cb-btn blue" data-cb="apply"' + (none || !CB.preset ? " disabled" : "") + ' title="Put the chosen preset on the men picked (with everyone picked it becomes the team default; Fix weak spots is worked out per man)">Apply to selected men</button>' +
+      '<button type="button" class="cb-btn" data-cb="zero"' + (none ? " disabled" : "") + ' title="0 baseballs on every station for the men picked">Clear</button></div>' +
+      (!none && sel.some((p) => SBXCB.hasOwn(plan, p)) ? '<div style="text-align:center"><button type="button" class="cb-b sm" data-cb="usedef" title="' + (plan.def ? "Drop their own baseballs so they follow the team default" : "Drop their own baseballs (they show Not set)") + '">' + (plan.def ? "Follow the team default" : "Remove their own (Not set)") + "</button></div>" : "");
+    const sched = '<div class="cb-bar"><span>Schedule <small>(10 balls each)</small></span><small>Allocations for ' + who + "</small></div><div class=\"cb-box\">" + rows + "</div>" + bag + acts;
+    // The whole team: the default, then every man (his own = override)
+    const defRow = '<tr class="def"><td class="who">★ Default team plan</td><td class="pl">' + (plan.def ? esc(cbStnText(plan.def)) : '<span class="cb-sub">None. Pick Everyone and apply a preset to set one.</span>') + '</td><td class="tag">(every man without his own)</td></tr>';
+    const manRows = R.map((p) => { const pid = String(p.player_id), S = SBXCB.effective(plan, pid), own = SBXCB.hasOwn(plan, pid), on = sel.includes(pid);
+      return '<tr class="pk' + (on ? " sel" : "") + '" data-cbrow="' + esc(pid) + '"><td class="who"><input type="checkbox" data-cbtick="' + esc(pid) + '"' + (on ? " checked" : "") + ' aria-label="Pick ' + esc(p.name) + '">' + esc(p.name) + "</td>" +
+        (S ? '<td class="pl">' + esc(cbStnText(S)) + '</td><td class="tag">' + (own ? "(override)" : "(team default)") + "</td>" : '<td class="pl unset">Not set</td><td class="tag">needs baseballs</td>') + "</tr>"; }).join("");
     const st = SBXCB.status(plan, pids);
-    const stat = (st.unset.length ? '<div class="cb-msg warn"><b>' + st.unset.length + " Not set:</b> " + st.unset.map((x) => esc(cbWho(x, R))).join(", ") + ". Give them baseballs (or a team default). Taken to the field as it is, they keep whatever DT already holds for them.</div>" : '<div class="cb-msg ok">Every player has baseballs.</div>') +
-      (st.zero.length ? '<div class="cb-sub">0 baseballs: ' + st.zero.map((x) => esc(cbWho(x, R))).join(", ") + ".</div>" : "") +
-      '<div class="cb-sub">Baseballs are weights, like DT\'s own ClipBoard: 3 Pitching + 1 Throwing is about 75% / 25% of his TP. Fewer than 10 is fine; the bag just shows what\'s left.</div>';
-    return "<h3>Training Plan</h3>" + cbTodayHtml(team, C) + (C.migNote && !C.migSeen ? '<div class="cb-msg">' + esc(C.migNote) + ' <button type="button" class="cb-b sm" data-cb="migok">OK</button></div>' : "") + (CB.msg ? '<div class="cb-msg">' + CB.msg + "</div>" : "") +
-      bar + save + '<div class="cb-grid"><div>' + ed + "</div><div>" + table + stat + "</div></div>" + cbFieldHtml(team, C, id, plan, pids, dirty);
+    const team_ = '<div class="cb-sec"><h3>Whole Team Plan</h3><span>Everyone gets the default; any man can have his own, which overrides it. Click a man to edit him.</span></div>' +
+      '<div class="cb-bar"><span>Player / Group</span><span>Plan (10 balls)</span></div><div class="cb-box cb-wrap"><table class="cb-tp"><tbody>' + defRow + manRows + "</tbody></table></div>" +
+      (st.unset.length ? '<div class="cb-msg warn"><b>' + st.unset.length + " Not set:</b> " + st.unset.map((x) => esc(cbWho(x, R))).join(", ") + ". Taken to the field as it is, they keep whatever DT already holds for them.</div>" : "") +
+      (st.zero.length ? '<div class="cb-sub">0 baseballs: ' + st.zero.map((x) => esc(cbWho(x, R))).join(", ") + " (what DT does with that is SmallBall's call).</div>" : "");
+    return cbTodayHtml(team, C) + (C.migNote && !C.migSeen ? '<div class="cb-msg">' + esc(C.migNote) + ' <button type="button" class="cb-b sm" data-cb="migok">OK</button></div>' : "") + (CB.msg ? '<div class="cb-msg">' + CB.msg + "</div>" : "") +
+      planRow + save + players + hint + sched + team_ + cbFieldHtml(team, C, id, plan, pids, dirty);
   }
   // ⚾ Take it to the field: what's on screen goes to the trainer, unsaved edits included.
   function cbFieldHtml(team, C, id, plan, pids, dirty) {
     const here = cbHere(team), req = SBXCB.resolve(plan, pids), n = Object.keys(req).length, unset = pids.length - n, auto = cbAutoOn();
-    const what = here === "dt" ? "Puts it on DT's ClipBoard now and reads every man back." : here === "st" ? "Shows it on the Standard Trainer as each man's guide." : "Opens the trainer for this club with it. In the Deluxe Trainer the kit puts it on DT's ClipBoard and reads every man back; in the Standard Trainer it's each man's guide.";
+    const what = here === "dt" ? "Puts it on DT's ClipBoard now and reads every man back." : here === "st" ? "Shows it on the Standard Trainer as each man's guide." : "Opens this club's trainer with it. The Deluxe Trainer gets it on its own ClipBoard and the kit reads every man back; the Standard Trainer shows it as a guide.";
     let live = "";
     const S = C.session;
     if (here === "dt" && S && S.mode === "dt") {
@@ -5361,15 +5415,15 @@ const SBX_MOBILE = true;
       live = '<div class="cb-msg' + (chg.length ? " dirty" : "") + '"><b>In the trainer now:</b> ' + esc(S.name) + (S.dirty ? " (with unsaved edits)" : "") + ", taken to the field " + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." +
         (chg.length ? " Changed in DT since: " + chg.map((m) => esc(m.name || cbWho(m.pid, R))).join(", ") + '. <button type="button" class="cb-b sm" data-cb="pullchg" title="Copy what DT holds for these men into the plan on screen (as unsaved edits)">Copy these changes into the plan</button>' : " DT still matches it.") + "</div>";
     }
-    return '<div class="cb-field"><button type="button" class="cb-b go" data-cb="field">⚾ Take it to the field</button>' +
-      '<button type="button" class="cb-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer only: after every man checks out, press DT\'s own AutoTrain. Only for Take it to the field.">⚾ AUTOTRAIN ' + (auto ? "ON" : "OFF") + "</button>" +
-      '<span class="cb-sub">' + n + " player" + (n === 1 ? "" : "s") + (unset ? " · " + unset + " Not set keep what DT holds" : "") + (dirty ? " · <b>includes your unsaved changes</b>" : "") + ". " + what + "</span></div>" + live;
+    return '<div class="cb-field"><button type="button" class="cb-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer only: after every man checks out, press DT\'s own AutoTrain. Only for Take it to the field.">⚾ AUTOTRAIN ' + (auto ? "ON" : "OFF") + "</button>" +
+      '<button type="button" class="cb-btn blue go" data-cb="field">Take this plan to the field <span aria-hidden="true">▶</span></button></div>' +
+      '<div class="cb-fnote">' + n + " player" + (n === 1 ? "" : "s") + (unset ? " · " + unset + " Not set keep what DT holds" : "") + (dirty ? " · <b>includes your unsaved changes</b>" : "") + ". " + what + "</div>" + live;
   }
   function cbWeekHtml(team, C) {
     const n = cbNow();
     const rows = [1, 2, 3, 4, 5, 6, 0].map((d) => { const t = d === n.dow ? " today" : "";
       return '<tr><td class="l' + t + '"><b>' + CB_DAYS[d] + "</b>" + (t ? " · today" : "") + '</td><td class="l' + t + '"><select data-cbday="' + d + '" aria-label="' + CB_DAYS[d] + '"><option value="">no plan</option>' + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (String(C.week[d]) === p.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("") + "</select></td></tr>"; }).join("");
-    return "<h3>Weekly Schedule</h3><div class=\"cb-sub\">Which saved plan each day uses. A plan you pick with “Use for today” wins for that day without changing the schedule. Only saved plans can go on the schedule, and they never recalculate on their own.</div>" + cbTodayHtml(team, C) +
+    return "<div class=\"cb-sub\" style=\"margin-top:8px\">Which saved plan each day uses. A plan you pick with “Use for today” wins for that day without changing the schedule. Only saved plans can go on the schedule, and they never recalculate on their own.</div>" + cbTodayHtml(team, C) +
       '<table class="cb-t cb-days" style="max-width:520px"><thead><tr><th class="l">Day</th><th class="l">Saved plan</th></tr></thead><tbody>' + rows + "</tbody></table>" +
       "<h4>Week presets</h4><div class=\"cb-sub\">Shortcuts that fill the whole week. Each kind of day becomes a saved plan (for example “Hitting day”, a team default for everyone; “Fix weak spots” is worked out for each man today). A plan with that name already made this way is reused as it is.</div><div class=\"cb-pre\">" +
       PW_WEEKS.map(([k, l]) => '<button type="button" class="cb-b sm" data-cbweek="' + k + '">' + esc(l) + "</button>").join("") + '<button type="button" class="cb-b sm" data-cbweek="clear">Clear the week</button></div>';
@@ -5380,14 +5434,14 @@ const SBX_MOBILE = true;
     return '<div class="cb-row"><button type="button" class="cb-b sm" data-cbstep="-1" aria-label="Previous player"' + (i > 0 ? "" : " disabled") + '>◀</button><select data-cbpid aria-label="Player">' + R.map((p) => '<option value="' + esc(String(p.player_id)) + '"' + (String(p.player_id) === CB.pid ? " selected" : "") + ">" + esc(p.name) + (p.position ? " (" + esc(p.position) + ")" : "") + "</option>").join("") + '</select><button type="button" class="cb-b sm" data-cbstep="1" aria-label="Next player"' + (i < R.length - 1 ? "" : " disabled") + ">▶</button></div>";
   }
   function cbRecHtml(team, C) {
-    const R = cbRoster(team), pick = cbPidPick(R), p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return "<h3>Player Record</h3>" + pick;
+    const R = cbRoster(team), pick = cbPidPick(R), p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return pick;
     const pid = CB.pid, P = (tplanAll()[team] || {})[pid] || {}, f = P.focus || [], bud = P.budget || {}, tot = ttrkSum(team, pid, P.since || ""), wk = ttrkSum(team, pid, daysAgo(6)), T = cbToday(C), E = cbShown(C, cbPlanId(C));
     const alloc = (pl) => { const S = SBXCB.effective(pl, pid); return (S ? cbSpr(S) : '<span class="cb-flag">Not set</span>') + (S ? ' <span class="cb-src">(' + (SBXCB.hasOwn(pl, pid) ? "his own" : "team default") + ")</span>" : ""); };
     const sess = C.session && C.session.day === cbNow().day ? C.session : null, sS = sess && sess.req[pid];
     const skills = SKL.map(([k, , nm], i) => { const v = Math.round(+p[SKL[i][1]] || 0), on = f.includes(k), B = +bud[k] || 0, used = tot.a[i];
-      return '<tr><td class="l"><b>' + nm + "</b></td><td>" + v + '</td><td><div class="cb-bar"><i style="width:' + Math.min(100, v) + '%"></i></div></td><td class="up">' + (wk.g[i] ? "+" + wk.g[i] : "") + '</td><td><input type="checkbox" data-cbfocus="' + k + '"' + (on ? " checked" : "") + ' aria-label="Long-term target: ' + nm + '"></td><td class="l">' +
+      return '<tr><td class="l"><b>' + nm + "</b></td><td>" + v + '</td><td><div class="cb-meter"><i style="width:' + Math.min(100, v) + '%"></i></div></td><td class="up">' + (wk.g[i] ? "+" + wk.g[i] : "") + '</td><td><input type="checkbox" data-cbfocus="' + k + '"' + (on ? " checked" : "") + ' aria-label="Long-term target: ' + nm + '"></td><td class="l">' +
         (on ? '<input type="number" min="0" max="9999" step="5" data-cbbud="' + k + '" data-cbkeep="bud' + k + '" value="' + (B || "") + '" placeholder="TP" style="width:66px"> ' + (B ? '<span class="' + (used >= B ? "up" : "") + '">' + used + " / " + B + " (est.)</span>" : used ? used + " est. so far" : "") : "") + "</td></tr>"; }).join("");
-    return "<h3>Player Record</h3>" + pick +
+    return pick +
       '<div class="cb-row" style="font-size:13.5px"><b style="font-size:16px">' + esc(p.name) + "</b><span>" + esc(p.position || "Bench") + " · " + (+p.overall || 0) + "★ · <b>" + Math.round(+p.tp || 0) + " TP</b>" + (p.mood != null ? " · Mood " + Math.round(+p.mood) : "") + "</span></div>" +
       '<div class="cb-row"><span><b style="color:#1d3f8f">Today (' + (T ? esc(T.plan.name) : "no plan") + "):</b> " + (T ? alloc(cbShown(C, T.plan.id)) : "–") + "</span></div>" +
       (E && (!T || E.id !== T.plan.id) ? '<div class="cb-row cb-sub">On the Training Plan sheet (' + esc(E.name) + "): " + alloc(E) + "</div>" : "") +
@@ -5409,7 +5463,7 @@ const SBX_MOBILE = true;
   // tell, else "Trainer" when it only knows a trainer ran, else Unknown. Older sessions are never guessed at.
   const cbTrainerName = (team, s) => (s.trainer === "dt" ? "Deluxe Trainer" : s.trainer === "st" ? "Standard Trainer" : ({ qt: "Quick Train", trainer: "Trainer (type not recorded)" })[sessionKind(team, s)] || "Unknown");
   function cbResHtml(team, C) {
-    const R = cbRoster(team), pick = cbPidPick(R), p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return "<h3>Training Results</h3>" + pick;
+    const R = cbRoster(team), pick = cbPidPick(R), p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return pick;
     const pid = CB.pid, L = tpLogAll()[team] || {}, sess = (L.sessions || []).filter((s) => (s.spent && s.spent[pid] != null) || (s.before && s.after && s.before[pid] && s.after[pid] && s.after[pid].some((v, i) => v !== s.before[pid][i]))).slice().reverse();
     const per = CB.per, pers = [["last", "Last session"], ["today", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Sessions"]];
     const perBtns = '<div class="cb-row">' + pers.map(([k, l]) => '<button type="button" class="cb-b sm' + (per === k ? " on" : "") + '" data-cbper="' + k + '">' + l + "</button>").join("") + "</div>";
@@ -5435,7 +5489,7 @@ const SBX_MOBILE = true;
         SKL.map(([, , nm], i) => '<tr><td class="l">' + nm + '</td><td class="up">' + (o.g[i] ? "+" + o.g[i] : "") + "</td><td>" + (o.a[i] || "") + "</td><td>" + (from ? delta(from.sk[pid][i], now[i]) : "–") + "</td><td>" + now[i] + "</td></tr>").join("") + "</tbody></table></div>" +
         (from ? '<div class="cb-sub">Net change since ' + when(from.at) + " (the kit keeps skill snapshots for 7 days).</div>" : '<div class="cb-sub">Net change: ' + (per === "30" ? "the kit keeps skill snapshots for 7 days, so there's no 30-day starting point." : "no snapshot from the start of this period yet.") + "</div>");
     }
-    return "<h3>Training Results</h3>" + pick + perBtns + body + '<div class="cb-foot">From the same logs as the club page\'s 📜 Training log. Gains seen = rises the kit watched happen. Net change = start against end, losses included. TP per skill is an estimate. Nothing is filled in where the kit wasn\'t watching.' + cbLogLocHtml() + "</div>";
+    return pick + perBtns + body + '<div class="cb-foot">From the same logs as the club page\'s 📜 Training log. Gains seen = rises the kit watched happen. Net change = start against end, losses included. TP per skill is an estimate. Nothing is filled in where the kit wasn\'t watching.' + cbLogLocHtml() + "</div>";
   }
   // The Training log location setting: on Training Results, and on Player Record too (Results is hidden when it's "Club page only").
   const cbLogLocHtml = () => '<div class="cb-row">Training log location <select data-cblogloc aria-label="Training log location"><option value="both"' + (cbLogLoc() === "both" ? " selected" : "") + '>Club page and ClipBoard</option><option value="team"' + (cbLogLoc() === "team" ? " selected" : "") + '>Club page only</option><option value="clip"' + (cbLogLoc() === "clip" ? " selected" : "") + ">ClipBoard only</option></select> <span>(the kit keeps the history either way)</span></div>";
@@ -5443,7 +5497,7 @@ const SBX_MOBILE = true;
     const t = e.target, team = CB.team; if (!t.closest) return;
     const el = document.getElementById("sbx-cb"); if (t === el) { cbClose(); return; }
     const C = cbClub(team), R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = CB.planId;
-    const sh = t.closest("[data-cbsheet]"); if (sh) { CB.sheet = sh.dataset.cbsheet; CB.msg = ""; cbDraw(); return; }
+    const sh = t.closest("[data-cbsheet]"); if (sh) { if (!sh.dataset.cbsheet) return; CB.sheet = sh.dataset.cbsheet; CB.msg = ""; cbDraw(); return; }
     if (t.closest("[data-cbtick]")) { const x = t.closest("[data-cbtick]").dataset.cbtick; CB.sel = CB.sel.includes(x) ? CB.sel.filter((y) => y !== x) : CB.sel.concat(x); CB.pid = x; cbDraw(); return; }
     const row = t.closest("[data-cbrow]"); if (row) { CB.sel = [row.dataset.cbrow]; CB.pid = row.dataset.cbrow; cbDraw(); return; }
     const stp = t.closest("[data-cbstep]"); if (stp) { const i = R.findIndex((p) => String(p.player_id) === CB.pid), j = Math.max(0, Math.min(R.length - 1, i + +stp.dataset.cbstep)); if (R[j]) { CB.pid = String(R[j].player_id); CB.sess = -1; } cbDraw(); return; }
@@ -5460,6 +5514,7 @@ const SBX_MOBILE = true;
     if (k === "close") { cbClose(); return; }
     if (k === "all") CB.sel = pids.slice();
     else if (k === "none") CB.sel = [];
+    else if (k === "apply" && CB.sel.length && CB.preset) cbDraft(team, id, (pl) => SBXCB.edit(pl, CB.sel, pids, { kind: "preset", k: CB.preset, skills: Object.fromEntries(R.map((p) => [String(p.player_id), cbSk(p)])) }));
     else if (k === "zero" && CB.sel.length) cbDraft(team, id, (pl) => SBXCB.edit(pl, CB.sel, pids, { kind: "zero" }));
     else if (k === "usedef" && CB.sel.length) cbDraft(team, id, (pl) => SBXCB.edit(pl, CB.sel, pids, { kind: "default" }));
     else if (k === "save" && C.drafts[id]) { const i = C.plans.findIndex((p) => p.id === id); if (i >= 0) { C.plans[i] = Object.assign({}, C.drafts[id], { id, at: Date.now() }); delete C.drafts[id]; cbPut(team, C); CB.msg = "Saved “" + esc(C.plans[i].name) + "”."; } CB.saveAs = false; }
@@ -5485,6 +5540,8 @@ const SBX_MOBILE = true;
   function cbChange(e) {
     const t = e.target, team = CB.team, C = cbClub(team);
     if (t.matches("[data-cbteam]")) { cbOpen(Number(t.value)); return; }
+    if (t.matches("[data-cbpreset]")) { CB.preset = t.value; cbDraw(); return; }
+    if (t.matches("[data-cbaddman]")) { if (t.value && !CB.sel.includes(t.value)) { CB.sel = CB.sel.concat(t.value); CB.pid = t.value; } cbDraw(); return; }
     if (t.matches("[data-cbplan]")) { CB.planId = t.value; CB.msg = ""; CB.saveAs = false; CB.delAsk = ""; cbDraw(); return; }
     if (t.matches("[data-cbname]")) { const nm = t.value.trim().slice(0, 40); if (nm) cbDraft(team, CB.planId, (pl) => Object.assign(pl, { name: nm })); cbDraw(); return; }
     if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday]; cbPut(team, C); cbDraw(); return; }
