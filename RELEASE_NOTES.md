@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.153.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.153.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.153.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.153.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.153.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.153.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -13,6 +13,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 12, 2026 (📇 Hide the big player card) · Club Kit 1.153.4
 
 - 📇 **Hide the big player card** under the trainer with one tap (Club Kit 1.153.4): 🙈 Hide player card folds away SmallBall's big copy of the scoreboard card and it stays hidden until you tap 📇 Show player card. The 🎯 Send to card shows the man's skills in the star colours again, like the Deluxe Trainer, and its 📌 Pin buttons are no longer cut off.
 ## December 12, 2026 (📱 Phone trainer tidied, 📋 Assistant Trainer ClipBoard) · Club Kit 1.153.3
