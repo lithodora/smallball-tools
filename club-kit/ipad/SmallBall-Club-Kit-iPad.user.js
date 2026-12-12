@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.151.2
+// @version      1.151.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -124,7 +124,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.151.2";   // filled in by the build
+  const KIT_VERSION = "1.151.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -788,12 +788,12 @@ const SBX_TABLET = true;
       .sbx-sel #who-team option, .sbx-sel #who-team optgroup, .sbx-sel select.sel option { background-color: Canvas; color: CanvasText; }
       #sbx-tabs { display: inline-flex; gap: 8px; margin: 6px 0 6px 10px; vertical-align: middle; flex-wrap: wrap; }
       /* The site's club row doesn't wrap, so let the tabs shrink and stack onto more rows instead of running off screen. */
-      #who { min-width: 0; max-width: 100%; } #who #sbx-tabs { flex: 1 1 0; min-width: 0; }
+      :is(#who,#sn-club) { min-width: 0; max-width: 100%; } :is(#who,#sn-club) #sbx-tabs { flex: 1 1 0; min-width: 0; }
       /* On a computer: three tabs to a row, the ⚙ to the right of them. */
       @media (min-width: 701px) {
-        #who #sbx-tabs { display: grid; grid-template-columns: repeat(3, max-content) auto; justify-content: start; align-items: start; flex: 0 1 auto; }
-        #who #sbx-tabs .gear { grid-column: 4; grid-row: 1; align-self: start; }
-        #who #sbx-tabs button:not(.gear) { justify-content: space-between; }
+        :is(#who,#sn-club) #sbx-tabs { display: grid; grid-template-columns: repeat(3, max-content) auto; justify-content: start; align-items: start; flex: 0 1 auto; }
+        :is(#who,#sn-club) #sbx-tabs .gear { grid-column: 4; grid-row: 1; align-self: start; }
+        :is(#who,#sn-club) #sbx-tabs button:not(.gear) { justify-content: space-between; }
       }
       #sbx-tabs button { font: inherit; font-size: 14px; font-weight: 800; padding: 8px 16px; border-radius: 999px; cursor: pointer;
         border: 2px solid rgba(127,127,127,.5); background: transparent; color: inherit; white-space: nowrap; line-height: 1.2; }
@@ -1103,12 +1103,12 @@ const SBX_TABLET = true;
       html.sbx-m header.top .wrap { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 4px 8px !important; padding: 0 54px 0 10px !important; }
       html.sbx-m header.top .logo { flex: none !important; margin: 0 !important; }
       html.sbx-m header.top .logo img { height: 28px !important; width: auto !important; }
-      html.sbx-m header.top .since, html.sbx-m header.top .ver, html.sbx-m #who .who-me { display: none !important; }
-      html.sbx-m #who { order: 1; flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
-      html.sbx-m #who .clubchip { min-width: 128px !important; flex: 0 1 auto !important; }
-      html.sbx-m #who .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
-      html.sbx-m #who a.who-out { display: none !important; }
-      html.sbx-m #who .who-out { font-size: 11px !important; padding: 2px 3px !important; white-space: nowrap !important; flex: none !important; }
+      html.sbx-m header.top .since, html.sbx-m header.top .ver, html.sbx-m :is(#who,#sn-club) .who-me { display: none !important; }
+      html.sbx-m :is(#who,#sn-club) { order: 1; flex: 1 1 0 !important; min-width: 0 !important; flex-wrap: nowrap !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; gap: 6px !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-m :is(#who,#sn-club) .clubchip { min-width: 128px !important; flex: 0 1 auto !important; }
+      html.sbx-m :is(#who,#sn-club) .cc-t { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; max-width: 118px !important; }
+      html.sbx-m :is(#who,#sn-club) a.who-out { display: none !important; }
+      html.sbx-m :is(#who,#sn-club) .who-out { font-size: 11px !important; padding: 2px 3px !important; white-space: nowrap !important; flex: none !important; }
       html.sbx-m main h1 { font-size: 30px !important; line-height: 1.05 !important; }
       html.sbx-m #nav { order: 2; flex: 1 0 100% !important; margin: 2px -44px 0 0 !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 2px !important; padding: 0 0 6px !important; }
       html.sbx-m #nav::-webkit-scrollbar { display: none; }
@@ -1365,6 +1365,8 @@ const SBX_TABLET = true;
       html.sbx-tbar-on #sbx-mdock .pan { max-height: calc(100vh - var(--sbx-hdr-h, 52px) - var(--sbx-tbar-h, 56px) - 24px) !important; }
       html.sbx-tbar-on #sbx-mdock .pill { display: none !important; }
       /* the team bar sits right under the header (or the trainer banner) and stays there as you scroll */
+      /* SmallBall 0.8.62+: the game page's body is a centered flex column, so the bar would shrink to its buttons */
+      body > #sbx-tbar { align-self: stretch; }
       #sbx-tbar { position: sticky; top: var(--sbx-hdr-h, 0px); z-index: 2147481990; display: flex; align-items: stretch; gap: 2px; margin: 0; padding: 4px 4px; background: rgba(9,14,26,.97); border-bottom: 1px solid #1e293b; box-shadow: 0 4px 12px rgba(0,0,0,.3); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
       #sbx-trnhead + #sbx-tbar { margin: -8px -10px 8px; }
       #sbx-tbar > * { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 44px; border: 0; background: none; color: #cbd5e1; text-decoration: none; border-radius: 12px; cursor: pointer; padding: 3px 1px; font-family: system-ui, -apple-system, sans-serif; }
@@ -1386,7 +1388,7 @@ const SBX_TABLET = true;
       #sbx-tbar :is([data-tb="train"], [data-tb="play"]):active { filter: brightness(1.2); }
       html.sbx-focus #sbx-tbar { display: none !important; }
       html.sbx-tbar-on .teamhead .th-btns { display: none !important; }
-      html.sbx-tbar-on #who .clubchip { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; min-width: 0 !important; }   /* the team bar shows (and switches) your club */
+      html.sbx-tbar-on :is(#who,#sn-club) .clubchip { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip: rect(0 0 0 0) !important; min-width: 0 !important; }   /* the team bar shows (and switches) your club */
       html.sbx-tbar-on #sbx-menubtn { margin-left: auto; }
       /* 📱 iPad: the same team bar, roomier: icon and word side by side, the club's name in the club button */
       html.sbx-t #sbx-tbar { gap: 6px; padding: 6px 10px; }
@@ -1428,12 +1430,12 @@ const SBX_TABLET = true;
       html.sbx-m .teamhead .record > div { min-width: 0; }
       html.sbx-m .teamhead .record > div > :first-child { font-size: 22px !important; white-space: nowrap !important; }
       /* ☰ the SmallBall menu as one button and a sheet of big tiles */
-      html.sbx-m.sbx-menu-on #nav, html.sbx-m.sbx-menu-on #who .who-out { display: none !important; }
+      html.sbx-m.sbx-menu-on #nav, html.sbx-m.sbx-menu-on :is(#who,#sn-club) .who-out { display: none !important; }
       /* the slim header stays at the top while you scroll (the 🔔 stays with it); team page tabs tuck in under it */
       html.sbx-m.sbx-menu-on header.top { position: sticky !important; top: 0 !important; z-index: 2147482000 !important; background: var(--bg, #0c1222) !important; padding-bottom: 6px !important; box-shadow: 0 6px 14px rgba(0,0,0,.25); }
       html.sbx-m.sbx-menu-on #sbx-inbox { position: fixed !important; }
       html.sbx-m.sbx-menu-on header.top .wrap { min-height: 0 !important; padding-top: 2px !important; }
-      html.sbx-m.sbx-menu-on #who { flex: 0 0 0 !important; }
+      html.sbx-m.sbx-menu-on :is(#who,#sn-club) { flex: 0 0 0 !important; }
       html.sbx-m.sbx-menu-on #sbx-tsec { top: var(--sbx-hdr-h, 52px); }
       #sbx-menubtn { order: 3; flex: none; border: 0; background: linear-gradient(180deg, #3b82f6, #1d4ed8); color: #fff; border-radius: 14px; padding: 11px 18px; font: 900 16px/1 system-ui, -apple-system, sans-serif; letter-spacing: .3px; cursor: pointer; box-shadow: 0 4px 14px rgba(37,99,235,.45), inset 0 1px 0 rgba(255,255,255,.25); }
       #sbx-menu { position: fixed; inset: 0; z-index: 2147483600; background: rgba(2,6,15,.6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
@@ -1855,7 +1857,7 @@ const SBX_TABLET = true;
       html.sbx-gamehd body > header.top .logo img { height: 36px !important; width: auto !important; }
       html.sbx-gamehd body > header.top .since { display: none !important; }
       html.sbx-gamehd body > header.top .ver { order: 1; flex: none !important; margin: 0 !important; align-self: center !important; font-size: 10px !important; }
-      html.sbx-gamehd body > header.top #who { order: 2; flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 8px !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-gamehd body > header.top :is(#who,#sn-club) { order: 2; flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 8px !important; margin: 0 !important; padding: 0 !important; }
       html.sbx-gamehd body > header.top #sbx-daynite, html.sbx-gamehd body > header.top #sbx-spill { order: 2; flex: none !important; margin: 0 !important; }
       html.sbx-gamehd body > header.top #sbx-tabs { display: none !important; }
       html.sbx-gamehd body > header.top nav#nav.main { order: 3; flex: 1 0 100% !important; width: auto !important; margin: 2px 0 0 !important; padding: 2px 6px !important; min-height: 0 !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0 4px !important; }
@@ -2318,7 +2320,7 @@ const SBX_TABLET = true;
     // Computer: the tabs get their own full-width row under SmallBall's header line (club picker,
     // account links), so the site's own controls never squeeze them. The phone keeps them in the line.
     const full = !MOBILE && on("dash") && on("tabs");
-    const who = sel.closest("#who") || document.getElementById("who");
+    const who = sel.closest(":is(#who,#sn-club)") || document.getElementById("who") || document.getElementById("sn-club");
     const home = full && who ? who : chip;
     const dk = mdockBody();
     if (dk) { if (bar.parentNode !== dk) dk.prepend(bar); }
@@ -2949,6 +2951,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.151.3", d: "Dec 12", items: ["🏟 <b>The game page header fits on computers too:</b> the slim one-line header now takes hold on the real page (SmallBall gives its club box a different name there)."], mob: ["📱 <b>The game page fits on your phone again:</b> SmallBall's new header is one slim line (logo, 🌙, ⏳, ☰ MENU), Account and Log out live in the ☰ MENU, the club bar runs the full width under it, and the chat no longer hides behind it."] },
     { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles.", "🏟 <b>Slim header on the game pages:</b> SmallBall's big header (logo, menu, club picker) shrinks to one line plus the menu band, so the game sits near the top again. Your club buttons stay on the main pages; the club picker still switches clubs."] },
     { v: "1.151.1", d: "Dec 11", items: ["🌈 <b>Star colours are back on the Deluxe Trainer's skill numbers:</b> each skill is coloured by its star level, the same colours as your squad cards (bronze, silver, lime, green, teal, blue, purple, pink, red, gold)."] },
     { v: "1.151.0", d: "Dec 11", items: ["📼 <b>Short clips first.</b> The clip trimmer opens on 8 seconds around the big play, and the timeline zooms in on the last 40 seconds so small moments are easy to pick (🔍 for all 3 minutes). Slide the middle to move the whole clip, or tap a length: 5, 8, 10, 15 or 20 s.", "✍ <b>Longer clips need a few words.</b> Write what happened and clips can run up to 2 minutes.", "🏷 <b>Tap a tag.</b> The \"Clip that?\" pop-up now shows tag buttons (Clutch, Funny, Defense, Milestone, Wild): one tap clips the last 10 seconds with that tag."] },
@@ -13816,7 +13819,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
 
   // 🧢 Your clubs as SmallBall knows them (name and stars), cached for 10 minutes; the owner name from the header.
   const MY = { clubs: null, at: 0, busy: false };
-  const myOwner = () => { const a = document.querySelector("#who .who-me, a.who-me"); return a ? a.textContent.trim() : ""; };
+  const myOwner = () => { const a = document.querySelector(":is(#who,#sn-club) .who-me, a.who-me"); return a ? a.textContent.trim() : ""; };
   const stOf = (p) => (p && p.stars != null ? Math.round(Number(p.stars)) / 10 : null);
   async function myClubs(force) {
     if (MY.clubs && !force && Date.now() - MY.at < 600000) return MY.clubs;
@@ -14644,7 +14647,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="mg">' +
       links.map((a, i) => { const t = a.textContent.trim(); return '<button type="button" data-ml="' + i + '" class="' + (a.classList.contains("on") ? "on" : "") + '"><i>' + (ICON[t.toLowerCase()] || "•") + "</i>" + esc(t) + "</button>"; }).join("") +
       '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
-      '</div><div class="ms">' + (document.querySelector("#who a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector("#who button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
+      '</div><div class="ms">' + (document.querySelector(":is(#who,#sn-club) a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector(":is(#who,#sn-club) button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
     document.body.appendChild(m);
     const close = () => m.remove();
     m.addEventListener("click", (e) => {
@@ -14652,8 +14655,8 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
       if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
       if (e.target.closest("[data-mchat]")) { close(); ccToggle(); return; }
-      if (e.target.closest("[data-macct]")) { close(); document.querySelector("#who a.who-out")?.click(); return; }
-      if (e.target.closest("[data-mout]")) { close(); (document.querySelector("#who button.who-out") || document.getElementById("who-out"))?.click(); }
+      if (e.target.closest("[data-macct]")) { close(); document.querySelector(":is(#who,#sn-club) a.who-out")?.click(); return; }
+      if (e.target.closest("[data-mout]")) { close(); (document.querySelector(":is(#who,#sn-club) button.who-out") || document.getElementById("who-out"))?.click(); }
     });
   }
   // 📱 Phone: the chip row becomes an app-style tab bar across the bottom, with 🧢 Clubs as its first tab
@@ -14985,8 +14988,8 @@ html.sbx-vin nav#nav.main { position: relative; isolation: isolate; background: 
 html.sbx-vin nav#nav.main::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: -6px; left: -100vmax; right: -100vmax; background: linear-gradient(#a3a6cf, #7f83b9) top / 100% calc(100% - 6px) no-repeat, #2b3990; pointer-events: none; }
 html.sbx-vin nav#nav.main > a { color: #fff !important; opacity: 1 !important; background: transparent !important; font: bold 11px/1 Arial, Helvetica, sans-serif !important; letter-spacing: 1px !important; text-transform: uppercase !important; border-radius: 0 !important; box-shadow: none !important; text-shadow: 0 1px 0 rgba(30,34,90,.35) !important; }
 html.sbx-vin nav#nav.main > a.on, html.sbx-vin nav#nav.main > a:hover { color: #ffad4d !important; }
-html.sbx-vin #who a, html.sbx-vin #who .who-me { color: #1a2266 !important; }
-html.sbx-vin #who .clubchip { background: #fff !important; border: 1px solid #8f94c8 !important; box-shadow: none !important; }
+html.sbx-vin :is(#who,#sn-club) a, html.sbx-vin :is(#who,#sn-club) .who-me { color: #1a2266 !important; }
+html.sbx-vin :is(#who,#sn-club) .clubchip { background: #fff !important; border: 1px solid #8f94c8 !important; box-shadow: none !important; }
 html.sbx-vin #sbx-tabs .sbx-tabc > button, html.sbx-vin #sbx-tabs > button { background: linear-gradient(#fff, #e3e5f3) !important; border: 1px solid #8f94c8 !important; color: #1a2266 !important; box-shadow: none !important; }
 html.sbx-vin #sbx-tabs .sbx-tabc > button[aria-pressed="true"], html.sbx-vin #sbx-tabs .sbx-tabc > button.on { background: linear-gradient(#3b49a8, #2b3990) !important; border-color: #1a2266 !important; color: #fff !important; }
 html.sbx-vin main.wrap, html.sbx-vin main#view { background: #fff !important; color: #111 !important; }
