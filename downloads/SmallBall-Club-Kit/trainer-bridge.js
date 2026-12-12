@@ -445,6 +445,10 @@
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
     if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
+    if (d.op === "clip") {   // 📋 open DT's own ClipBoard (the kit's ClipBoard "Switch to SmallBall's ClipBoard")
+      try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-clip"); if (t && typeof t.openClip === "function") t.openClip(); else if (b) b.click(); out = { ok: !!(t && (t.openClip || b)) }; } catch (err) { out = { ok: false, msg: String(err) }; }
+      document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
+    }
     if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
       try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (t && typeof t.startAuto === "function") { if (d.on) t.startAuto(); else t.stopAuto(); } else if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!(t && (b || t.startAuto)), on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
