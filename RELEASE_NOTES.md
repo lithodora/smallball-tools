@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.154.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.154.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.154.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.154.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.154.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.154.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.154.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.154.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -14,6 +14,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 12, 2026 (🏟 Phone skins made easy) · Club Kit 1.154.1 (v2026.12.12.8)
 
 - 🏟 **Skins on your phone, step by step** (Club Kit 1.154.1): the Skins window walks you through the 2 steps with a big button for the Skins script, opens on the Gallery full screen, has a Park list instead of a wall of buttons, big Use this buttons, and a ✓ Saved note you can't miss. ☰ MENU → 🏟 Stadium Skins.
 
