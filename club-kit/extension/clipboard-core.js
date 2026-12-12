@@ -64,7 +64,24 @@
   // Every edit goes through here. pids = the men picked, all = the whole current roster (both as strings).
   // A pick of the whole roster with a team default changes the default too (so a man who joins later follows it).
   //   op = { kind: "inc" | "dec", id } | { kind: "preset", k, skills: {pid: [7]} } | { kind: "zero" } | { kind: "default" }
+  //      | { kind: "giveall", S, each, skills }   "Give everyone these balls" (see giveAll)
+  // A man's own spread that ends up the same as the team default is dropped, so he simply follows the team again.
   function edit(plan0, pids, all, op) {
+    const plan = tidy(edit0(plan0, pids, all, op));
+    return plan;
+  }
+  function tidy(plan) { if (plan.def) for (const p of Object.keys(plan.men || {})) if (same(norm(plan.men[p]), norm(plan.def))) delete plan.men[p]; return plan; }
+  // "Give everyone these balls", the native ClipBoard's button: the balls on the man you're looking at become the
+  // team's (a new default, every man's own spread dropped). Fix weak spots can't be copied (it's about each man's own
+  // skills), so with each = true every man gets his own weak spots worked out, and there's no default.
+  function giveAll(plan0, all, S, each, skills) {
+    const plan = clone(plan0);
+    if (each) { plan.def = null; plan.men = {}; for (const p of all) plan.men[p] = weak((skills || {})[p]); return plan; }
+    if (!S) return plan;
+    plan.def = norm(S); plan.men = {}; return plan;
+  }
+  function edit0(plan0, pids, all, op) {
+    if (op.kind === "giveall") return giveAll(plan0, all, op.S, op.each, op.skills);
     const plan = clone(plan0), men = plan.men || (plan.men = {}), everyone = all.length > 0 && all.every((p) => pids.includes(p));
     if (op.kind === "default") { for (const p of pids) delete men[p]; return plan; }   // back to the team default (or Not set)
     if (op.kind === "preset" || op.kind === "zero") {
@@ -142,7 +159,7 @@
     }
     return { plans, week, notes };
   }
-  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presetOf, KIND_ALIAS, effective, hasOwn, edit, mix, status, resolve, today, targets, shares, verify, migrate };
+  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presetOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, mix, status, resolve, today, targets, shares, verify, migrate };
   root.SBXCB = Object.freeze(api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

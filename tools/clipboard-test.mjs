@@ -101,5 +101,19 @@ ok(mg.plans[3].name === "Hitting day (DT)" && C.status(mg.plans[3], ["1", "2", "
 ok(mg.notes.length === 2, "migration lists the plans with Not set men");
 ok(JSON.stringify(days.week) === JSON.stringify({ 1: "a", 2: "b", 3: "gone" }), "migration doesn't change the old data");
 
+// Give everyone these balls, and a man's own balls that match the team's
+{
+  const all = ["1", "2", "3"], pl = { id: "x", name: "x", def: null, men: { 2: S({ pen: 10 }) } };
+  const g = C.giveAll(pl, all, S({ power: 3, skill: 3, contY: 3, track: 1 }), false);
+  ok(g.def.power === 3 && !Object.keys(g.men).length, "Give everyone these balls: his balls become the team's and every man's own is dropped");
+  const w = C.giveAll(pl, all, null, true, { 1: [80, 40, 55, 50, 30, 35, 33], 2: [20, 70, 60, 30, 50, 55, 45], 3: [25, 30, 65, 75, 40, 20, 60] });
+  ok(!w.def && Object.keys(w.men).length === 3 && w.men["3"].power === 4 && w.men["1"].pen === 0, "after Fix weak spots it's worked out for each man, with no team default");
+  const e = C.edit({ id: "x", name: "x", def: S({ power: 3, skill: 3, contY: 3, track: 1 }), men: { 1: S({ power: 3, skill: 3, contY: 3, track: 0 }) } }, ["1"], all, { kind: "inc", id: "track" });
+  ok(!e.men["1"], "a man dealt back to exactly the team's balls follows the team again");
+  const z = C.edit({ id: "x", name: "x", def: S({ power: 10 }), men: {} }, ["2"], all, { kind: "zero" });
+  ok(z.men["2"] && C.tot(z.men["2"]) === 0 && C.status(z, all).zero[0] === "2", "Clear on one man is 0 baseballs (not Not set)");
+  ok(C.edit(pl, all, all, { kind: "giveall", S: S({ gun: 10 }) }).def.gun === 10, "edit() takes giveall too");
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -33,30 +33,34 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   each taking that starter's position. Your pitcher stays, and a swap only happens when the bench man has
   20+ more TP. It fills in the form only; press Save yourself. Turn it off in ⚙ under Features.
 
-📋 ASSISTANT TRAINER CLIPBOARD (new in 1.152.0)
-  One place to plan training for both trainers. Open it with 📋 ClipBoard on your club page, a club card,
-  the Standard Trainer's board or the Deluxe Trainer's row. Opening it never changes anyone's baseballs.
-  - Training Plan: tick one man, a few, or Select everyone, then use − / + or a preset (Hitting day,
-    Pitching day, Defense day, Speed day, Balanced day, Fix weak spots, All Power and the other all-ins).
-    Baseballs are weights, like DT's own ClipBoard: 3 Pitching + 1 Throwing is about 75% / 25% of his TP.
-    With everyone picked, a preset sets the team default, which men who join later follow; any man can
-    have his own. Fix weak spots is worked out for each man. "Not set" means a man has no baseballs in
-    this plan yet; "0 baseballs" is a real setting. + takes from the bag first, then from his largest
-    other skill. Changes stay unsaved (✎) until Save or Save as; Discard drops them.
-  - ⚾ Take it to the field takes exactly what's on screen, unsaved changes included, to this club's
-    trainer. In the Deluxe Trainer the kit puts it on DT's ClipBoard and checks every man. With
-    ⚾ AUTOTRAIN ON it then presses DT's own AutoTrain, only if every man matches. If anyone doesn't, a box
-    names them with Try again. It's used once: nothing is put back over changes you make in DT, and a
-    hand-off over 10 minutes old or for another club loads nothing (it tells you). In the Standard
-    Trainer each man's card shows his plan as a guide (TP per skill there is an estimate).
-  - Weekly Schedule: a saved plan for each day, or a week preset (Game week, Hitter's week, Glove week,
-    Fix-it week, Even week). "Use for today" on the Training Plan sheet beats the schedule for today only.
-  - Player Record: his skills, TP and mood, today's baseballs, long-term targets (TP goals per skill) and
-    notes, with ◀ ▶ through the squad. Plans never change long-term targets.
+📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0)
+  SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field, for both trainers. Open it
+  with 📋 ClipBoard on your club page, a club card, the Standard Trainer's board or the Deluxe Trainer's
+  row. Opening it never changes anyone's baseballs.
+  - Training Plan: one man's sheet at a time. ‹ › step through the roster; tap his name to jump to anyone.
+    His scouting report and career line, then his 10 balls: − puts a ball back in the bag, + deals one
+    (from the bag first, then from his largest other station). Or pick a preset (Hitting day, Pitching
+    day, Defense day, Speed day, Balanced day, Fix weak spots, All Power and the other all-ins).
+    Balls are weights, like DT's own ClipBoard: 3 Bullpen + 1 Throwing is about 75% / 25% of his TP.
+  - Give everyone these balls: the whole team gets the balls on screen. Then go to the men who need
+    something different and change theirs. After Fix weak spots, every man gets his own weak spots.
+    Clear = 0 balls for him. "Not set" means he has no balls in this plan yet (DT keeps what it holds).
+  - Whole team (under Notes on him): everyone's balls at once; red = different from the team's. Tap a
+    man to open his sheet.
+  - Plan (top of the ClipBoard): pick a saved plan for today; the week stays as it is. Changes show
+    "✎ Not saved" until Save or Save as new plan.
+  - Take it to the field (bottom of every sheet) takes exactly what's on the ClipBoard, unsaved changes
+    too, to this club's trainer. In the Deluxe Trainer the kit puts it on DT's ClipBoard and checks every
+    man. With AutoTrain ON it then presses DT's own AutoTrain, only if every man matches. If anyone
+    doesn't, a box names them with Try again. A hand-off over 10 minutes old or for another club loads
+    nothing (it tells you). In the Standard Trainer each man's card shows his plan as a guide.
+  - Weekly Schedule: a saved plan for each day, or fill the week (Game week, Hitter's week, Glove week,
+    Fix-it week, Even week). Your saved plans: rename, open, copy, delete, new.
+  - Player Record: today's balls, long-term objectives (TP goals per skill) and notes. Plans never change
+    long-term objectives.
   - Training Results: his last session, today, 7 or 30 days, or any session: TP, start and end skills,
-    gains seen, net change (losses included) and which trainer (Deluxe or Standard when the kit saw
-    which; older sessions say so). The Training log location setting there picks the club page, the
-    ClipBoard or both.
+    gains seen, net change and which trainer. The Training log location setting picks the club page,
+    the ClipBoard or both.
   Your old day plans, week and DT TP-plan saves come over by themselves the first time (they're kept as
   they were). Plans are saved on this device and go in ⚙ Backup.
 
