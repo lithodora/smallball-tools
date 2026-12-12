@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.153.2
+// @version      1.153.3
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.153.2";   // filled in by the build
+  const KIT_VERSION = "1.153.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1664,20 +1664,52 @@ const SBX_TABLET = true;
       html.sbx-m #sbx-dock.mob .dk-h .t { flex: 1; font-size: 14px; white-space: nowrap; }
       html.sbx-m #sbx-dock.mob .dk-h .ms { font-size: 12px; opacity: .8; white-space: nowrap; }
       html.sbx-m #sbx-dock.mob .ma { display: flex; gap: 6px; margin: 0 0 8px; }
-      html.sbx-m #sbx-dock.mob .ma > button { flex: 1; min-height: 36px; font-size: 13px !important; padding: 6px 8px !important; margin: 0 !important; }
-      html.sbx-m #sbx-dock.mob .mgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-      html.sbx-m #sbx-dock.mob .mt { border: 1px solid #263248; border-radius: 10px; padding: 6px 8px; background: rgba(255,255,255,.03); cursor: pointer; min-width: 0; }
+      html.sbx-m #sbx-dock.mob .ma > button { flex: 1 1 0; min-width: 0; min-height: 36px; font-size: 12.5px !important; padding: 6px 6px !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      html.sbx-m #sbx-dock.mob .mgrid { display: flex; flex-direction: column; gap: 5px; }
+      html.sbx-m #sbx-dock.mob .mt { border: 1px solid #263248; border-radius: 10px; padding: 6px 8px 5px; background: rgba(255,255,255,.03); cursor: pointer; min-width: 0; }
       html.sbx-m #sbx-dock.mob .mt.sel { border-color: #facc15; background: rgba(250,204,21,.1); }
       html.sbx-m #sbx-dock.mob .mt.fl { border-color: #4ade80; }
-      html.sbx-m #sbx-dock.mob .mn { display: flex; align-items: baseline; gap: 6px; }
-      html.sbx-m #sbx-dock.mob .mn b { flex: 1; min-width: 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      html.sbx-m #sbx-dock.mob .mn i { font-style: normal; font-size: 10.5px; font-weight: 800; opacity: .7; }
-      html.sbx-m #sbx-dock.mob .mb { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+      html.sbx-m #sbx-dock.mob .mn { display: flex; align-items: center; gap: 7px; min-width: 0; }
+      html.sbx-m #sbx-dock.mob .mn > i { font: 800 10.5px/1 ui-monospace, monospace; font-style: normal; opacity: .65; width: 2.3em; flex: none; }
+      html.sbx-m #sbx-dock.mob .mn > b { flex: 1; min-width: 0; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      html.sbx-m #sbx-dock.mob .mb { display: flex; align-items: center; gap: 5px; width: 96px; flex: none; }
       html.sbx-m #sbx-dock.mob .mb .at-bar { flex: 1; margin: 0 !important; }
-      html.sbx-m #sbx-dock.mob .mb span { font: 800 11.5px/1 system-ui, sans-serif; min-width: 22px; text-align: right; }
-      html.sbx-m #sbx-dock.mob .mg { display: flex; gap: 6px; margin-top: 3px; font-size: 11px; font-weight: 800; }
+      html.sbx-m #sbx-dock.mob .mb span { font: 800 11px/1 system-ui, sans-serif; white-space: nowrap; min-width: 36px; text-align: right; }
+      html.sbx-m #sbx-dock.mob .mg { display: flex; gap: 5px; font-size: 11px; font-weight: 800; flex: none; }
       html.sbx-m #sbx-dock.mob .mg em { font-style: normal; color: #4ade80; }
       html.sbx-m #sbx-dock.mob .mg s { text-decoration: none; color: #f87171; }
+      html.sbx-m #sbx-dock.mob .mk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-top: 5px; }
+      html.sbx-m #sbx-dock.mob .mk .sk { display: flex; align-items: baseline; justify-content: center; gap: 3px; padding: 3px 0; border-radius: 6px; background: rgba(0,0,0,.28); min-width: 0; }
+      html.sbx-m #sbx-dock.mob .mk .sk.on { background: rgba(96,165,250,.22); box-shadow: inset 0 0 0 1px #60a5fa; }
+      html.sbx-m #sbx-dock.mob .mk small { font: 800 8.5px/1 system-ui, sans-serif; opacity: .6; }
+      html.sbx-m #sbx-dock.mob .mk b { font: 900 13px/1 system-ui, sans-serif; }
+      html.sbx-m #sbx-dock.mob .mk em { font: 800 8.5px/1 system-ui, sans-serif; font-style: normal; color: #4ade80; }
+      html.sbx-m #sbx-dock.mob { max-width: 100%; min-width: 0; box-sizing: border-box; }
+      html.sbx-m #sbx-dock.mob .msort { max-width: 100%; display: flex; gap: 5px; overflow-x: auto; scrollbar-width: none; margin: 0 0 8px; padding-bottom: 1px; }
+      html.sbx-m #sbx-dock.mob .msort button { flex: none; min-width: 40px; height: 32px; border-radius: 999px; border: 1px solid #2d4373; background: #13213f; color: #f4ebd9; font: 800 12.5px system-ui, sans-serif; padding: 0 10px; margin: 0; }
+      html.sbx-m #sbx-dock.mob .msort button.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+      /* 📱 our list stands in for SmallBall's own squad list under the field (1.153.3) */
+      html.sbx-m:has(#sbx-dock.mob) .st-squad { display: none !important; }
+      /* 📱 Standard trainer buttons in three labelled groups (1.153.3, Slip: "Buttons up top need organizing") */
+      html.sbx-m.sbx-trnhead-on #pr-bar { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)); align-items: stretch !important; gap: 8px 6px !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > * { grid-column: 1 / -1; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > .pr-conn { justify-self: center; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sound { grid-column: span 4; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-zoombtn, html.sbx-m.sbx-trnhead-on #pr-bar > #pr-help { grid-column: span 1; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #pr-hint, html.sbx-m.sbx-trnhead-on #pr-bar > [hidden] { display: none !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > .modes:not(#sound), html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-trnkit { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px !important; margin: 0 !important; padding: 0 !important; background: none !important; flex: none !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-trnkit[hidden] { display: none !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > .modes:not(#sound)::before, html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-trnkit::before { grid-column: 1 / -1; font: 900 10px/1 system-ui, sans-serif; letter-spacing: .12em; text-transform: uppercase; opacity: .6; padding: 2px 2px 0; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > .modes:not(#sound):not(#sbx-trnkit)::before { content: "⚾ Field"; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-trnkit::before { content: "🧰 Club Kit"; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel) { display: contents !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-trnkit .sbx-kgrp:not(.sbx-koptpanel) > i { display: none !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > .modes button:not([hidden]), html.sbx-m.sbx-trnhead-on #pr-bar > #sbx-zoombtn, html.sbx-m.sbx-trnhead-on #pr-bar > #pr-help { min-height: 38px !important; margin: 0 !important; padding: 4px 6px !important; font-size: 11.5px !important; line-height: 1.15 !important; letter-spacing: 0 !important; text-transform: none !important; white-space: normal !important; border-radius: 10px !important; min-width: 0 !important; width: auto !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar #pr-balls:not([hidden]) ~ #pr-fb[disabled], html.sbx-m.sbx-trnhead-on #pr-bar #pr-colors[disabled] { display: none !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sound { display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; margin: 0 !important; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sound > *, html.sbx-m.sbx-trnhead-on #pr-bar > #sound .sbx-koptbtn { flex: 1 1 0; min-width: 0; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sound .sbx-kopt { display: flex; }
+      html.sbx-m.sbx-trnhead-on #pr-bar > #sound .sbx-koptbtn { flex: 1 1 auto; }
       html.sbx-m #sbx-dock .dk-sk { overflow: visible !important; }
       html.sbx-m #sbx-dock .dk-sk table, html.sbx-m #sbx-dock .dk-sk tbody { display: block !important; width: 100% !important; min-width: 0 !important; }
       html.sbx-m #sbx-dock .dk-sk tr:first-child { display: none !important; }
@@ -1722,7 +1754,7 @@ const SBX_TABLET = true;
       #sbx-sendbar .sbr button.rest { background: #14532d; border-color: #22c55e; color: #dcfce7; }
       #sbx-sendbar .sbr button.ok { background: #16a34a; color: #fff; }
       /* 🏋️ Phone trainer: SmallBall's header and the live bar step aside for one clean "SmallBall Trainer" banner with the ☰ MENU */
-      html.sbx-trnhead-on .wrap > header, html.sbx-trnhead-on header.sitenav, html.sbx-trnhead-on #sbx-lb-ctl, html.sbx-trnhead-on #livebar, html.sbx-trnhead-on #sbx-atnotes { display: none !important; }
+      html.sbx-trnhead-on .wrap > header, html.sbx-trnhead-on header.sitenav, html.sbx-trnhead-on body > header.top, html.sbx-trnhead-on body > .sitewrap, html.sbx-trnhead-on #sbx-lb-ctl, html.sbx-trnhead-on #livebar, html.sbx-trnhead-on #sbx-atnotes { display: none !important; }
       #sbx-trnhead { position: sticky; top: 0; z-index: 2147482000; display: flex; align-items: center; gap: 10px; margin: 0 -10px 8px; padding: 10px 62px calc(10px) 12px; background: linear-gradient(135deg, #0f2a1a, #0b1220 60%); border-bottom: 2px solid #22c55e; box-shadow: 0 6px 16px rgba(0,0,0,.35); color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
       #sbx-trnhead .ic { font-size: 26px; line-height: 1; }
       #sbx-trnhead .tx { flex: 1; min-width: 0; }
@@ -3146,6 +3178,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.153.3", d: "Dec 12", items: [], mob: ["📱 <b>The trainer on your phone, tidied:</b> SmallBall's new site header no longer doubles up over the Trainer banner. The buttons up top sit in groups: ⚾ Field (SmallBall's) and 🧰 Club Kit (Asst. Trainer, Cleats Off, Around the horn, speed, Fun mode), then Sound, Trainer Options, Size and ?. Under the field, the Asst. Trainer list replaces SmallBall's squad list: every man with his seven skills in the star colours (like the Deluxe Trainer), today's gains, TP left, and sort chips (tap a skill twice for lowest first)."] },
     { v: "1.153.2", d: "Dec 12", mob: [], items: ["🎰 <b>500 Dingers is the most on one bet</b> on SBSN. The 🎰 Twitch bet panel's amount box stops at 500."] },
     { v: "1.153.1", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "<b>Take it to the field</b> takes exactly what's on the ClipBoard, saved or not. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls.", "Optional extras: <b>Save team plan</b>, <b>Save changes</b> (it tells you which days use the plan), <b>Save as new plan</b>, <b>Undo changes</b> and <b>Start over</b>; a <b>Weekly Schedule</b> that takes training presets or your saved plans (Fix weak spots is worked out fresh each day), and Weekly presets to fill the week. <a href=\"https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html\" target=\"_blank\" rel=\"noopener\">How to use the ClipBoard</a>."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
     { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
@@ -4386,10 +4419,11 @@ const SBX_TABLET = true;
       document.head.appendChild(st); } }
   // the Standard trainer's switch: at the end of SmallBall's own button row (computer, iPad and phone)
   function atSwST() {
-    const fb = document.getElementById("pr-fb"), row = fb && fb.parentElement; let b = document.getElementById("sbx-atsw");
+    // 📱 phones (1.153.3): first in the kit's own row (#sbx-trnkit), with the other kit buttons
+    const fb = document.getElementById("pr-fb"), k0 = MOBILE && document.getElementById("sbx-trnkit"), kr = k0 && !k0.hidden ? k0 : null, row = kr || (fb && fb.parentElement); let b = document.getElementById("sbx-atsw");
     if (!isTrainer() || !row) { if (b) b.remove(); return; }
     if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-atsw"; b.onclick = () => { atOffSet("st", !atOff("st")); atSwST(); try { mountAsst(); } catch (_) {} }; }
-    if (b.parentElement !== row) row.appendChild(b);
+    if (kr ? kr.firstElementChild !== b : b.parentElement !== row) { if (kr) kr.prepend(b); else row.appendChild(b); }
     const off = atOff("st"), t = off ? "🧰 Asst. Trainer: off" : "🧰 Asst. Trainer: on", p = String(!off);
     if (b.textContent !== t) { b.textContent = t; b.title = off ? "The Club Kit's Asst. Trainer is off on this trainer. Tap to bring it back." : "Turn the Club Kit's Asst. Trainer (Trainer Board, rails, notes, Finish) off on this trainer"; }
     if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p);
@@ -8397,15 +8431,26 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (MOBILE) {
       // 📱 Phone: just the men, two columns: name, spot, TP bar and today's gains. Tap one to pick him (the short panel
       // above the field shows his skills and Send to). Only two buttons: All to rest and Finish.
+      // Since 1.153.3 (Slip, Dec 12) this list stands in for SmallBall's own squad list under the field (hidden while
+      // it shows): one row per man with his seven skills in the star colours, like the Deluxe Trainer's phone card,
+      // and SmallBall's sort chips (tap a skill again to flip highest / lowest first).
       el.classList.add("mob");
+      const sm = /^([sS])(P|C|T|R|BS|BP|BC)$/.exec(srt), sk = sm ? sm[2] : "";
+      const chip = (v, l, on) => '<button type="button" data-atsortv="' + v + '" class="' + (on ? "on" : "") + '">' + l + "</button>";
+      const sorts = '<div class="msort">' + chip("", "Order", srt === "") + chip("pos", "Pos", srt === "pos") +
+        SKL.map(([k]) => chip(sk === k && sm[1] === "s" ? "S" + k : "s" + k, k + (sk === k ? (sm[1] === "s" ? " ▾" : " ▴") : ""), sk === k)).join("") +
+        chip(srt === "tpd" ? "tpa" : "tpd", "TP" + (srt === "tpd" ? " ▾" : srt === "tpa" ? " ▴" : ""), srt === "tpd" || srt === "tpa") + "</div>";
       const tl = order.map((p) => {
         const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) }, tp = Math.round(+p.tp || 0), sp = Math.max(0, Math.round(b.tp - (+p.tp || 0)));
         const g = SKL.reduce((x, [, k], i) => x + Math.max(0, Math.round(+p[k] || 0) - b.s[i]), 0), fl = AT.flash[p.player_id] && Date.now() - AT.flash[p.player_id] < 4000;
-        return '<div class="mt' + (selP && selP.player_id === p.player_id ? " sel" : "") + (fl ? " fl" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '"><div class="mn"><b>' + esc(atShort(p.name)) + "</b><i>" + esc(p.position || "–") + "</i></div>" +
-          '<div class="mb">' + tpBar(tp) + "<span>" + tp + "</span></div>" + (g || sp ? '<div class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + " TP</s>" : "") + "</div>" : "") + "</div>";
+        const cells = SKL.map(([k, f, nm], i) => { const v = Math.round(+p[f] || 0), up = Math.max(0, v - b.s[i]), c = tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))));
+          return '<span class="sk' + (k === sk ? " on" : "") + '" title="' + esc(nm) + '"><small>' + k + '</small><b style="color:' + c + '">' + v + "</b>" + (up ? "<em>+" + up + "</em>" : "") + "</span>"; }).join("");
+        return '<div class="mt' + (selP && selP.player_id === p.player_id ? " sel" : "") + (fl ? " fl" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '"><div class="mn"><i>' + esc(p.position || "–") + "</i><b>" + esc(p.name) + "</b>" +
+          (g || sp ? '<span class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + "</s>" : "") + "</span>" : "") + '<span class="mb">' + tpBar(tp) + "<span>" + tp + " TP</span></span></div>" +
+          '<div class="mk">' + cells + "</div></div>";
       }).join("");
       el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span class="ms">' + (spent ? "−" + spent + " TP · " : "") + "+" + gains + " skill</span></div>" +
-        '<div class="ma">' + rallBtn + doneBtn + "</div>" + '<div class="mgrid">' + tl + "</div>";
+        '<div class="ma">' + rallBtn + doneBtn + "</div>" + sorts + '<div class="mgrid">' + tl + "</div>";
       el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
       el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll())); el.querySelectorAll("[data-atfall]").forEach((b) => (b.onclick = () => atFieldAll()));
       return;
