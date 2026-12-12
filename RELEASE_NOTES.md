@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🌫 **Cleaner skin edges** (Club Kit 1.155.2 and the SmallBall Skins script): with a stadium skin on, the strips beside the park are softly blurred and darkened instead of repeating a slice of the skin.
+
 ## December 12, 2026 (⚡ Hill games found right away) · HoldTheHill.gs 3.80
 
 - ⚡ **Hold the Hill finds your game the moment it starts.** SmallBall now keeps a game's score hidden until the game has finished airing, and the Hill was waiting for that score, so the 📡 Game found post, the watch link and GAME REPORTED on the Live Hold the Hill Leaderboard showed up about 20 minutes late, right before the result. Now the game is found within a minute of being started, and the result posts as soon as SmallBall shows the final score (no spoilers). 🤝 Head-to-head wagers find their game the same way.

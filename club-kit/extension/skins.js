@@ -41,9 +41,49 @@
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
         const s = id && skins[id];
-        if (s && s.src) v = s.src;
+        if (s && s.src) { v = s.src; skinImg = this; sides(); }
       }
       desc.set.call(this, v);
     }
   });
+  // 🌫 The side strips: the game player is wider than a park picture (about 1.59 : 1 against 4 : 3), and SmallBall fills
+  // the strips left and right of the park with copies of the picture's edges. On its own art that blends in; on a skin
+  // it shows as a repeated slice (Slip, Dec 12, on his phone). While a skin is showing, those strips get a soft blur and
+  // a darker tint laid over them (nothing on the field moves). localStorage "sbx-skin-sides" = "off" leaves them as they are.
+  let skinImg = null, sideBox = null, sideCv = null;
+  function sides() {
+    try { if (localStorage.getItem("sbx-skin-sides") === "off") return; } catch (_) {}
+    if (sides.on) return; sides.on = true;
+    const tick = () => { try { place(); } catch (_) {} };
+    const start = () => { tick(); setInterval(tick, 1500); addEventListener("resize", tick); };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
+  }
+  function stage() {
+    const c = document.querySelector(".stage-wrap canvas, canvas#stage"); if (c) return c;
+    let best = null, area = 0; for (const x of document.querySelectorAll("canvas")) { const r = x.getBoundingClientRect(), a = r.width * r.height; if (a > area) { area = a; best = x; } }
+    return area > 40000 ? best : null;
+  }
+  function place() {
+    const cv = stage(), iw = skinImg && skinImg.naturalWidth, ih = skinImg && skinImg.naturalHeight;
+    if (!cv || !iw || !ih || !cv.parentElement) { if (sideBox) sideBox.style.display = "none"; return; }
+    const W = cv.offsetWidth, H = cv.offsetHeight; if (W < 50 || H < 50) return;
+    // where the park picture sits: as large as fits, centered (the strips are what's left over)
+    const k = Math.min(W / iw, H / ih), aw = iw * k, ah = ih * k, sx = (W - aw) / 2, sy = (H - ah) / 2;
+    if (!sideBox || sideCv !== cv || !sideBox.isConnected) {
+      sideBox?.remove(); sideCv = cv;
+      sideBox = document.createElement("div"); sideBox.id = "sbx-skin-sides"; sideBox.setAttribute("aria-hidden", "true");
+      sideBox.style.cssText = "position:absolute;pointer-events:none;margin:0;padding:0;border:0;";
+      sideBox.innerHTML = '<i></i><i></i>';
+      const fx = "position:absolute;display:block;-webkit-backdrop-filter:blur(9px) brightness(.62) saturate(.8);backdrop-filter:blur(9px) brightness(.62) saturate(.8);background:rgba(8,14,28,.28);";
+      for (const el of sideBox.children) el.style.cssText = fx;
+      if (getComputedStyle(cv.parentElement).position === "static") cv.parentElement.style.position = "relative";
+      cv.insertAdjacentElement("afterend", sideBox);   // right after the canvas: above the field, under the game's own buttons
+    }
+    sideBox.style.display = "";
+    sideBox.style.left = cv.offsetLeft + "px"; sideBox.style.top = cv.offsetTop + "px"; sideBox.style.width = W + "px"; sideBox.style.height = H + "px";
+    const [a, b] = sideBox.children, put = (el, l, t, w, h) => { el.style.left = l + "px"; el.style.top = t + "px"; el.style.width = Math.max(0, w) + "px"; el.style.height = Math.max(0, h) + "px"; };
+    if (sx >= 2) { put(a, 0, 0, Math.ceil(sx), H); put(b, Math.floor(sx + aw), 0, Math.ceil(W - sx - aw), H); }
+    else if (sy >= 2) { put(a, 0, 0, W, Math.ceil(sy)); put(b, 0, Math.floor(sy + ah), W, Math.ceil(H - sy - ah)); }
+    else { put(a, 0, 0, 0, 0); put(b, 0, 0, 0, 0); }
+  }
 })();
