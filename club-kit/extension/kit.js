@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.151.3";   // filled in by the build
+  const KIT_VERSION = "1.151.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1873,6 +1873,22 @@
       html.sbx-t #sbx-dock :is(.dk-finish, .dk-rall, .dk-mode button) { min-height: 40px; }
       html.sbx-t #sbx-selbug .send button { min-height: 40px; min-width: 44px; padding: 6px 12px; font-size: 13px; }
       html.sbx-t #sbx-cchat .cc-x { padding: 10px 12px; }
+      /* 💬 Phone chat (Dec 12, Slip: "hard on phone when you open to chat"): a full-screen sheet that sits on what Safari leaves
+         visible (above the keyboard), 16px typing (no zoom), a big Send and a clear ✕ Close; the page behind stops scrolling. */
+      html.sbx-m #sbx-cchat { left: 0 !important; right: 0 !important; top: var(--sbx-vvt, 0px) !important; bottom: auto !important; width: 100% !important; height: var(--sbx-vvh, 100dvh) !important; max-height: none !important; border-radius: 0 !important; border: 0 !important; z-index: 2147483600 !important; }
+      html.sbx-m #sbx-cchat .cc-h { padding: calc(10px + env(safe-area-inset-top, 0px)) 10px 10px 14px; gap: 8px; }
+      html.sbx-m #sbx-cchat .cc-h b { flex: 1 1 auto; min-width: 0; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      html.sbx-m #sbx-cchat .cc-n, html.sbx-m #sbx-cchat .cc-go { flex: none; white-space: nowrap; }
+      html.sbx-m #sbx-cchat .cc-go { margin-left: 0; font-size: 13px; padding: 8px 4px; }
+      html.sbx-m #sbx-cchat .cc-x { all: unset; flex: none; cursor: pointer; padding: 9px 14px; border-radius: 999px; background: rgba(255,255,255,.18); color: #fff; font: 800 14px/1 system-ui, -apple-system, sans-serif; }
+      html.sbx-m #sbx-cchat .cc-l { padding: 10px 12px; -webkit-overflow-scrolling: touch; }
+      html.sbx-m #sbx-cchat .cc-f { gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); background: #0a1226; }
+      html.sbx-m #sbx-cchat .cc-in, html.sbx-t #sbx-cchat .cc-in { font-size: 16px; padding: 12px 14px; }
+      html.sbx-m #sbx-cchat .cc-c { display: none; } html.sbx-m #sbx-cchat .cc-c.low { display: block; width: auto; }
+      html.sbx-m #sbx-cchat .cc-f button { padding: 13px 20px; font-size: 15px; }
+      html.sbx-m.sbx-cc-open, html.sbx-m.sbx-cc-open body { overflow: hidden !important; overscroll-behavior: none; }
+      html.sbx-m.sbx-cc-open #sbx-live { display: none !important; }
+      html.sbx-m .sbx-gut .chf-in, html.sbx-t .sbx-gut .chf-in { font-size: 16px !important; }
       @media (hover: none) { html.sbx-t :is(#sbx-set-launch, #sbx-sus .sus-man, .sbx-ad):hover { transform: none !important; } }
       #sbx-logo-ctl .sbx-ltips summary { cursor: pointer; font-weight: 700; opacity: .85; }
       #sbx-logo-ctl .sbx-ltips ul { margin: 6px 0 8px 18px; padding: 0; line-height: 1.45; }
@@ -2833,6 +2849,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
     { v: "1.151.3", d: "Dec 12", items: ["🏟 <b>The game page header fits on computers too:</b> the slim one-line header now takes hold on the real page (SmallBall gives its club box a different name there)."], mob: ["📱 <b>The game page fits on your phone again:</b> SmallBall's new header is one slim line (logo, 🌙, ⏳, ☰ MENU), Account and Log out live in the ☰ MENU, the club bar runs the full width under it, and the chat no longer hides behind it."] },
     { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles.", "🏟 <b>Slim header on the game pages:</b> SmallBall's big header (logo, menu, club picker) shrinks to one line plus the menu band, so the game sits near the top again. Your club buttons stay on the main pages; the club picker still switches clubs."] },
     { v: "1.151.1", d: "Dec 11", items: ["🌈 <b>Star colours are back on the Deluxe Trainer's skill numbers:</b> each skill is coloured by its star level, the same colours as your squad cards (bronze, silver, lime, green, teal, blue, purple, pink, red, gold)."] },
@@ -14051,11 +14068,11 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
   function ccToggle(open) {
     CC.open = open == null ? !CC.open : open;
     let P = document.getElementById("sbx-cchat");
-    if (!CC.open) { P?.remove(); mountLive(); return; }
+    if (!CC.open) { P?.remove(); ccSheet(false); mountLive(); return; }
     if (!P) {
       castStyle();   // the chat window's styles live with the game-page styles; load them on any page
       P = document.createElement("div"); P.id = "sbx-cchat"; document.body.appendChild(P);
-      P.innerHTML = `<div class="cc-h"><b>💬 Community chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">✕</button></div>
+      P.innerHTML = `<div class="cc-h"><b>💬 Community chat</b><span class="cc-n"></span><a href="#/community" class="cc-go" title="Open the Community page">Open ↗</a><button type="button" class="cc-x" aria-label="Close">${MOBILE ? "✕ Close" : "✕"}</button></div>
         <div class="cc-l"></div><div class="cc-err"></div>
         <form class="cc-f"><input class="cc-in" maxlength="280" placeholder="Say something to all of SmallBall" autocomplete="off" enterkeyhint="send"><span class="cc-c">280</span><button type="submit">Send</button></form>`;
       P.querySelector(".cc-x").onclick = () => ccToggle(false);
@@ -14063,7 +14080,9 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       P.querySelector(".cc-l").addEventListener("click", (e) => { if (e.target.closest("a.ccd")) setTimeout(() => ccToggle(false), 50); });
       const inp = P.querySelector(".cc-in");
       for (const ev of ["keydown", "keyup", "keypress"]) inp.addEventListener(ev, (e) => e.stopPropagation());
-      inp.addEventListener("input", () => { CC.draft = inp.value; P.querySelector(".cc-c").textContent = 280 - inp.value.length; });
+      inp.addEventListener("input", () => { CC.draft = inp.value; const c = P.querySelector(".cc-c"); c.textContent = 280 - inp.value.length; c.classList.toggle("low", inp.value.length > 240); });
+      if (MOBILE) inp.addEventListener("focus", () => setTimeout(() => { ccSheetFit(); const L = P.querySelector(".cc-l"); if (L) L.scrollTop = L.scrollHeight; }, 250));
+      P.addEventListener("keydown", (e) => { if (e.key === "Escape") ccToggle(false); });
       P.querySelector(".cc-f").addEventListener("submit", async (e) => {
         e.preventDefault(); const text = inp.value.trim(); if (!text) return;
         const btn = P.querySelector(".cc-f button"); btn.disabled = true; CC.err = "";
@@ -14074,8 +14093,20 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
         } catch (err) { CC.err = String(err.message || err); } finally { btn.disabled = false; ccPaint(); inp.focus(); }
       });
     }
-    ccMarkSeen(); ccPaint(); mountLive(); ccPoll(true);
-    setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);
+    ccSheet(true); ccMarkSeen(); ccPaint(); mountLive(); ccPoll(true);
+    if (!MOBILE) setTimeout(() => P.querySelector(".cc-in")?.focus(), 50);   // phones: the keyboard waits for your tap, so you can read first
+  }
+  // 💬 phone sheet: follow what Safari actually shows (visualViewport shrinks when the keyboard opens) so Send stays above it
+  function ccSheetFit() {
+    const H = document.documentElement, v = window.visualViewport;
+    H.style.setProperty("--sbx-vvh", Math.round(v ? v.height : innerHeight) + "px"); H.style.setProperty("--sbx-vvt", Math.round(v ? v.offsetTop : 0) + "px");
+  }
+  function ccSheet(open) {
+    if (!MOBILE) return;
+    const H = document.documentElement, v = window.visualViewport;
+    H.classList.toggle("sbx-cc-open", !!open);
+    if (open) { ccSheetFit(); if (v && !ccSheet.on) { v.addEventListener("resize", ccSheetFit); v.addEventListener("scroll", ccSheetFit); ccSheet.on = true; } }
+    else { if (v && ccSheet.on) { v.removeEventListener("resize", ccSheetFit); v.removeEventListener("scroll", ccSheetFit); ccSheet.on = false; } H.style.removeProperty("--sbx-vvh"); H.style.removeProperty("--sbx-vvt"); }
   }
   // 🎟 a drop (a Quick Train or a stadium someone gave away), shown the way the Community page shows it
   const CC_SKILL = { pitch: "Pitching", hit: "Hitting", contact: "Contact", power: "Power", speed: "Speed", field: "Fielding", eye: "Eye", arm: "Arm", stamina: "Stamina" };

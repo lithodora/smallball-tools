@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 12, 2026 (💬 Phone chat) · Club Kit 1.151.4
+
+- 💬 **Chat made for your phone:** the 💬 chip opens the Community chat full screen. The typing box and a big Send stay above the keyboard, Safari no longer zooms in when you tap to type (iPad too), the page behind stops scrolling, and a clear ✕ Close button takes you back. On computers the chat is unchanged (Esc now closes it).
 
 ## December 12, 2026 (⚡ Tournament games found right away) · Tournament Central 3.44
 
