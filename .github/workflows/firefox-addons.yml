@@ -1,6 +1,6 @@
 # Sends the Club Kit to Firefox Add-ons (addons.mozilla.org, "AMO") so Firefox players get a signed kit that
 # stays installed after a restart and updates itself.
-# Runs by itself once a day: if the latest release (RELEASE_TAG) has a Club Kit version Firefox Add-ons doesn't
+# Runs by itself every 3 days (Mozilla reviews can take ~3 days, and a newer upload replaces one still in review): if the latest release (RELEASE_TAG) has a Club Kit version Firefox Add-ons doesn't
 # have yet, it sends that version as listed; otherwise it does nothing. Nobody has to do anything per release.
 # Can also be started by hand: Actions → Firefox Add-ons → Run workflow.
 #  - listed (the normal one): a new version of the public listing. Mozilla reviews it (minutes to a few days)
@@ -15,7 +15,7 @@
 name: Firefox Add-ons
 on:
   schedule:
-    - cron: '23 11 */3 * *' 
+    - cron: '23 11 */3 * *'   # every 3 days (1st, 4th, 7th … of the month), 3:23 AM Pacific (11:23 UTC)
   workflow_dispatch:
     inputs:
       channel:
@@ -54,7 +54,7 @@ jobs:
           AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
         run: |
           if [ -z "$AMO_JWT_ISSUER" ] || [ -z "$AMO_JWT_SECRET" ]; then
-            if [ "$GITHUB_EVENT_NAME" = schedule ]; then   # not set up yet: the daily run stays quiet instead of failing
+            if [ "$GITHUB_EVENT_NAME" = schedule ]; then   # not set up yet: the scheduled run stays quiet instead of failing
               echo "::notice::Firefox Add-ons keys aren't set up yet, so nothing was sent."; echo "SKIP=yes" >> "$GITHUB_ENV"; exit 0
             fi
             echo "::error::Add the repo secrets AMO_JWT_ISSUER and AMO_JWT_SECRET first (Settings → Secrets and variables → Actions). Keys: https://addons.mozilla.org/developers/addon/api/key/"

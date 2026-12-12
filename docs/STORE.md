@@ -77,7 +77,7 @@ reviewers Slip's own login.
 1. Release as usual (`RELEASING.md`): GitHub release, phone/iPad, website.
 2. `python3 scripts/build-store.py`, then upload the Chrome zip to the Chrome Web Store and Edge Add-ons
    (same zip). Firefox Add-ons: run the **Firefox Add-ons** workflow (above). Each upload is reviewed, so batch store
-   updates (for example once a day) instead of one per release.
+   updates instead of one per release.
 3. Later: upload automatically from GitHub Actions with each store's API (needs API keys as repo secrets).
 
 ## Firefox Add-ons (AMO): sent from GitHub Actions
@@ -94,10 +94,11 @@ source zip reviewers need for the minified Kokoro bundle (`SmallBall-Club-Kit-fi
 3. In this repo: Settings → Secrets and variables → Actions → New repository secret: `AMO_JWT_ISSUER` = the
    JWT issuer (`user:…`), `AMO_JWT_SECRET` = the JWT secret. (Adding secrets needs admin access to the repo.)
 
-**Sending a version: automatic.** Once a day (3:23 AM Pacific) the workflow takes the Club Kit from the latest release
+**Sending a version: automatic.** Every 3 days (the 1st, 4th, 7th … of the month, 3:23 AM Pacific) the workflow takes the Club Kit from the latest release
 (`RELEASE_TAG`), asks Firefox Add-ons whether it already has that version (`scripts/amo-has-version.mjs`), and sends it
-as listed if not. So nothing needs doing per release, and many releases in one day become one submission. Until the
-secrets are set, the daily run just notes that and sends nothing. To send right away: Actions → **Firefox Add-ons** →
+as listed if not. So nothing needs doing per release, and all the releases in between become one submission. It was daily at first; Lithodora set it to every 3 days
+(Dec 12, 2026) because a review can take about 3 days and a newer upload replaces one still waiting. Until the
+secrets are set, the scheduled run just notes that and sends nothing. To send right away: Actions → **Firefox Add-ons** →
 Run workflow → channel **listed**. The first version (1.130.0) was submitted by hand on the AMO website on
 Dec 7, 2026, which created the listing. Every version the workflow sends also carries the listing's name, summary,
 description, category and license from `scripts/amo-metadata.json`, so edit the listing text there (edits on the AMO
@@ -106,14 +107,14 @@ approval.
 Channel **unlisted** only signs a file (the run's Artifacts) for testing; a version number can only be used once on
 AMO, so don't sign a version unlisted that should also go listed.
 
-**After the first approval:** put the listing link under Live listings below, add an "Add to Firefox" button on the
-Club Kit page, and turn on the store invite for Firefox in `storeMove()` (kit.js; it skips Firefox today).
+**After the first approval (done Dec 12, 2026, Club Kit 1.154.2):** listing link under Live listings below, "Add to
+Firefox" buttons on the Club Kit page and install guides, and the store invite in `storeMove()` (kit.js) for Firefox.
 
 ## Live listings
 - **Chrome Web Store** (approved Dec 5, 2026; also used by Edge, Brave and Opera):
   https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee (ID `fkhbfckgfhmlakmdmciohkggjiibijee`)
 - **Firefox Add-ons:** https://addons.mozilla.org/firefox/addon/smallball-club-kit/ (ID `smallball-club-kit@slipnsliders`;
-  1.130.0 submitted Dec 7, 2026, in review). Edge Add-ons: not yet.
+  1.130.0 submitted by hand Dec 7, 2026; live Dec 12, 2026). Edge Add-ons: not yet.
 
 ## Store updates (Slip)
 Batch them: a store update every day or two, plus right away for a real bug fix. Claude builds the zip from the latest
@@ -130,8 +131,10 @@ installs by itself a few hours after approval. Later: upload from GitHub Actions
   hands over once (`sbxHandedAt`) and shows "You're on the store version · Remove the old copy" (again at the click),
   which asks the background (`alerts-bg.js`, `sbx-uninstall-self`) for `chrome.management.uninstallSelf` with
   Chrome's own confirm box. "Not now" = until the tab closes (two copies double every button). Otherwise an invite
-  card ("Add to Chrome ›", Maybe later = 3 days, Don't ask again; `localStorage sbx-store-move`), not in Firefox,
-  not on the trainer or a game, not while the tour is open.
+  card ("Add to Chrome ›", Maybe later = 3 days, Don't ask again; `localStorage sbx-store-move`). In Firefox (1.154.2) the
+  same pill and card say "Add to Firefox ›" and link to Firefox Add-ons; the store copy has the same add-on ID, so it
+  takes the manual copy's place (after a restart if the about:debugging copy is still loaded) and imports the hand-over.
+  Never on the trainer or a game, or while the tour is open.
 - Every other kit setting lives in SmallBall's page storage, so it carries over without a hand-over.
-- The Club Kit page leads with **Add to Chrome**; the zip is the "Manual install (Developer mode)" path (Firefox
-  until it's on Firefox Add-ons, and Slip's own testing).
+- The Club Kit page leads with **Add to Chrome** (**Add to Firefox** when opened in Firefox on a computer); the zip is the
+  "Manual install (Developer mode)" path, for Slip's own testing and anyone who wants it.
