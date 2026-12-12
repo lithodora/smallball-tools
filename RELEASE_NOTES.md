@@ -7,7 +7,7 @@
 | 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.79 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 12, 2026 (⚡ Tournament games found right away) · Tournament Central 3.44
+
+- ⚡ **Quick Draw tournament games are found the moment they start.** SmallBall now keeps a game's score hidden until the game has finished airing, and the tournament script was waiting for that score, so the 📡 Game found post, the watch link and LIVE on the bracket page showed up about 20 minutes late. Now the game is found within a couple of minutes of being started, and its result still posts when the game is over (no spoilers).
 
 ## December 12, 2026 (📱 Game page fits phones again) · Club Kit 1.151.3
 
