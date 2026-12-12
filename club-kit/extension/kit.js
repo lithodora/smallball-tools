@@ -5124,7 +5124,8 @@
       ".atc-sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}",
       ".atc-sk div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid " + RULE + "}",
       ".atc-sk span{font:600 15px " + INT + ";color:#2b3424}",
-      ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap}",
+      ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap;margin-left:auto}",
+      ".atc-sk em.atc-num{flex:none;margin-left:8px;min-width:34px;text-align:center;font:800 15px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:4px 6px;border-radius:7px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
       ".atc-sk b i{font-style:normal;color:#dfe3d8}",
       ".atc-sk b.fresh{color:#55b866}.atc-sk b.fresh.half{color:#11612b}",
       ".atc-sk b.atc-mood{font:700 18px " + INT + "}",
@@ -5347,10 +5348,12 @@
   }
   // Scouting report: his seven skills as stars (a star per 10 points, 9 at most, like the native sheet) and his mood.
   // Green = the kit saw that skill rise today; darker green = it's also past halfway to his next star.
+  // Each skill's number sits after the stars in a chip tinted with the kit's star colours (as on the squad cards and the
+  // Deluxe Trainer's skill numbers); the number itself stays dark so silver, lime and gold read on the paper (Slip, Dec 12).
   function cbScoutHtml(team, p) {
     const pid = String(p.player_id), today = ttrkSum(team, pid, todayKey()), v = cbSk(p); let any = false;
     const cells = SKL.map(([, , nm], i) => { const n = Math.max(0, Math.min(9, Math.floor(v[i] / 10))), fresh = today.g[i] > 0; if (fresh) any = true;
-      return "<div><span>" + nm + '</span><b class="' + (fresh ? "fresh" + (v[i] % 10 >= 5 ? " half" : "") : "") + '" title="' + nm + " " + v[i] + " (" + n + (n === 1 ? " star" : " stars") + ')">' + "★".repeat(n) + "<i>" + "★".repeat(9 - n) + "</i></b></div>"; });
+      return "<div><span>" + nm + '</span><b class="' + (fresh ? "fresh" + (v[i] % 10 >= 5 ? " half" : "") : "") + '" title="' + nm + " " + v[i] + " (" + n + (n === 1 ? " star" : " stars") + ')">' + "★".repeat(n) + "<i>" + "★".repeat(9 - n) + "</i></b>" + '<em class="atc-num" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(v[i] / 10)))) + '">' + v[i] + "</em></div>"; });
     if (p.mood != null) cells.push('<div><span>Mood</span><b class="atc-mood">' + Math.round(+p.mood) + "</b></div>");
     return "<h3>Scouting report</h3>" + '<div class="atc-sk">' + cells.join("") + "</div>" + (any ? '<p class="atc-key"><i>★</i> trained today <i class="half">★</i> past halfway to his next star</p>' : "");
   }
