@@ -14,6 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📇 **Hide the big player card** under the trainer with one tap (Club Kit 1.153.4): 🙈 Hide player card folds away SmallBall's big copy of the scoreboard card and it stays hidden until you tap 📇 Show player card. The 🎯 Send to card shows the man's skills in the star colours again, like the Deluxe Trainer, and its 📌 Pin buttons are no longer cut off.
 ## December 12, 2026 (📱 Phone trainer tidied, 📋 Assistant Trainer ClipBoard) · Club Kit 1.153.3
 
 - 📱 **Phone trainer, tidied** (Club Kit 1.153.3, phone edition): SmallBall's new site header no longer shows twice above the Trainer banner. The buttons up top are grouped: ⚾ Field (SmallBall's own) and 🧰 Club Kit (Asst. Trainer on/off, Cleats Off, Around the horn, speed, Fun mode), then Sound, Trainer Options, Size and ?. Under the field the Asst. Trainer list takes the place of SmallBall's squad list: tap a man to pick him, see his seven skills in the star colours like the Deluxe Trainer, today's gains and TP left, and sort with the chips (tap a skill twice for lowest first).
