@@ -9,11 +9,15 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.80 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.81 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 12, 2026 (📊 Hill games played) · HoldTheHill.gs 3.81
+
+- 📊 **Hill games played** on the Live Hold the Hill Leaderboard: how many Hill games were played today, in the last 7 days and all season, with a bar for each of the last 7 days. Hold the Hill and the 🌱 Farm are counted together, with each one's share underneath. Days run midnight to midnight Mountain, like the daily reset.
 
 ## December 12, 2026 (🌫 Cleaner skin edges) · Club Kit 1.155.2 (v2026.12.12.11)
 
