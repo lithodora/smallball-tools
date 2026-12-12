@@ -1,4 +1,4 @@
-# 📋 Assistant Trainer ClipBoard (Club Kit 1.152.0)
+# 📋 Assistant Trainer ClipBoard (Club Kit 1.153.0)
 
 How the ClipBoard is built, what it stores, and how another tool can read it. Player-facing help is on the
 website (`docs/club-kit/`) and in `club-kit/extension/README.txt`.
@@ -9,6 +9,31 @@ website (`docs/club-kit/`) and in `club-kit/extension/README.txt`.
 |---|---|
 | `club-kit/extension/clipboard-core.js` | The rules, with no page, storage or game calls: spreads, the +/− bag rules, presets, team default + each man's own, mixed selections, status (Not set / 0 baseballs), resolve, today's plan, TP targets, read-back check, import from the old planners. Sets `window.SBXCB`. Loaded before `kit.js` in `manifest.json` and in both mobile editions (`scripts/build-mobile.py`). |
 | `club-kit/extension/kit.js`, section "📋 Assistant Trainer ClipBoard" | The ClipBoard window (four sheets), the hand-off to the trainer, the Deluxe Trainer load + read-back + AutoTrain, the Standard Trainer guide, trainer-type marks. |
+
+## The window (native-first, 1.153.0)
+
+The Training Plan sheet is SmallBall's own DT ClipBoard sheet, one man at a time: a sticky `‹ name ›` heading
+(the name opens a roster menu; ← → keys step too), Scouting report (a star per 10 skill points, 9 at most; green =
+the kit saw that skill rise today), his career line from the club data the kit already has (no "This season" row:
+the kit doesn't read it, so it isn't guessed), Schedule (a preset menu sets this man at once), the Ball bag, the
+seven stations in DT's order, **Give everyone these balls** (`SBXCB.giveAll`: his spread becomes the team default and
+every man's own spread is dropped; after Fix weak spots on him, every man gets his own weak spots instead), Clear
+(0 baseballs), Notes on him (`sbx-trainplan` note) and a folded Whole team table (BP BS BC P T C R; red = differs
+from the team default; click a man to open him). A man's own spread that equals the default is dropped (`tidy`).
+
+The plan picker is in the small strip at the top; picking a plan there sets `pick` for today (picking the
+schedule's own plan clears it), never the week. "No plan (blank sheet)" is plan id `"_"`: never saved by itself,
+its edits live in `drafts._`, and it's where the ClipBoard opens when nothing is picked or scheduled for today.
+Saved-plan management (rename, open, copy, delete, new) and the week are on the Weekly Schedule sheet.
+AutoTrain ON/OFF and Take it to the field sit in a sticky bar at the bottom of every sheet.
+
+**Styling is isolated.** The window is a Shadow DOM (`mode: "open"`) under `<div id="sbx-cb">`: page and kit
+stylesheets can't reach inside, and its own `atc-…` classes can't reach out or collide with the native DT's `dt-…`
+names. `:host` resets everything (`all: initial`, light colour scheme) and every element is styled explicitly. The
+first installed version showed station names as dark pills because SmallBall's global `.nm` rule (a pill) matched
+the kit's `.nm` station label; `tools/clipboard-ui-test.mjs` now injects that rule and others and checks the
+computed styles. Fonts are system fonts with fallbacks (Impact/Anton for headings, Inter, a handwriting face for
+notes); nothing is downloaded.
 | `club-kit/extension/trainer-bridge.js` | Unchanged. Its existing `sched` op sets a man's DT baseballs (`m.sched` and DT's own `localStorage["sb.dt.balls.<pid>"]`), `auto` presses DT's own AutoTrain, and `<html data-sbx-dt-men>` publishes every man's `sched` twice a second, which is what the read-back uses. |
 | `tools/clipboard-test.mjs` | Node tests for `clipboard-core.js`. |
 | `tools/clipboard-ui-test.mjs` | Chrome tests on stand-in pages (club page, Deluxe Trainer stand-in driven through the real bridge, Standard Trainer). |
@@ -33,8 +58,8 @@ All on this device, in `localStorage`, included in the kit's Backup (keys starti
 {
   plans:   [{ id, name, def, men: { [pid]: spread }, from, at }],  // saved plans
   week:    { "0".."6": planId },             // weekly schedule, 0 = Sunday
-  pick:    { id, day: "YYYY-MM-DD", at } | null,   // "Use for today": beats the schedule on that day only
-  drafts:  { [planId]: plan },               // unsaved edits (shown with ✎); Save / Save as / Discard
+  pick:    { id, day: "YYYY-MM-DD", at } | null,   // the plan picked up top: beats the schedule on that day only ("_" = blank sheet)
+  drafts:  { [planId]: plan },               // unsaved edits (✎ Not saved); Save / Save as new plan / Undo changes; "_" = the blank sheet
   session: {                                 // the last configuration taken to a trainer
     mode: "dt" | "st", at, day: "YYYY-MM-DD",
     planId, name, dirty,                     // dirty = it included unsaved edits
