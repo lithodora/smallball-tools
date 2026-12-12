@@ -30,8 +30,8 @@
         {
           "key": "active24",
           "icon": "🟢",
-          "name": "120 owners play every day",
-          "what": "Owners who played a game in the last 24 hours",
+          "name": "120 owners start a game every day",
+          "what": "Owners who started a game in the last 24 hours",
           "target": 120
         },
         {
@@ -78,8 +78,8 @@
         {
           "key": "active24",
           "icon": "🟢",
-          "name": "180 owners play every day",
-          "what": "Owners who played a game in the last 24 hours",
+          "name": "180 owners start a game every day",
+          "what": "Owners who started a game in the last 24 hours",
           "target": 180
         },
         {
@@ -133,8 +133,8 @@
         {
           "key": "active24",
           "icon": "🟢",
-          "name": "250 owners play every day",
-          "what": "Owners who played a game in the last 24 hours",
+          "name": "250 owners start a game every day",
+          "what": "Owners who started a game in the last 24 hours",
           "target": 250
         }
       ]
@@ -167,8 +167,8 @@
         {
           "key": "active24",
           "icon": "🟢",
-          "name": "400 owners play every day",
-          "what": "Owners who played a game in the last 24 hours",
+          "name": "400 owners start a game every day",
+          "what": "Owners who started a game in the last 24 hours",
           "target": 400
         }
       ]

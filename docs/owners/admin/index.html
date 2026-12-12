@@ -32,7 +32,7 @@ button.main{background:var(--gold);color:#1b1300;border-color:var(--gold)}button
 <script>
 var BOT='https://smallball-bot.bamafan425.workers.dev';
 // What each goal can measure (the robot fills these numbers in docs/owners/owners.json → health.val)
-var METRICS={owners:'👥 Active owners',perDay:'⚾ Games a day',plTeams:'🏟 ProLeague clubs',awake:'🌅 Clubs awake',fresh7:'🆕 New clubs this week',woke7:'⏰ Old clubs woken this week',active24:'🟢 Owners active today',active7:'🟢 Owners active this week',kitOwners:'🧰 Club Kit owners',legAwake:'🕰 Old clubs awake',fresh:'🆕 New clubs since relaunch'};
+var METRICS={owners:'👥 Active owners',perDay:'⚾ Games a day',plTeams:'🏟 ProLeague clubs',awake:'🌅 Clubs awake',fresh7:'🆕 New clubs this week',woke7:'⏰ Old clubs woken this week',active24:'🟢 Owners who started a game today',active7:'🟢 Owners who started a game this week',kitOwners:'🧰 Club Kit owners',legAwake:'🕰 Old clubs awake',fresh:'🆕 New clubs since relaunch'};
 var CFG=null,VAL={},AK='';try{AK=sessionStorage.getItem('sbclan-admin')||''}catch(e){}
 document.getElementById('akey').value=AK;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}

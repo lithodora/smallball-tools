@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 
+- ⚾ **Active Owners says "games started" everywhere** (website): a note above the list explains that activity means games started, the column is now "Last game started", the filter is "Started a game today", and the daily goal reads "owners start a game every day".
+
 - 🟢 **Active means games they started** (website): the Active range on the owners list now counts only games the owner started (as the away club), not games other owners started against them, matching the "active = started a game" rule.
 - 🟢 **Active Owners shows activity as a range** (website): SmallBall's own "last trained" date has been stuck since late November for nearly every club (Slip's and Mo's too), so the list and résumés now show when each owner and club last played: last 24 h, 3 days, 7 days, 2 weeks or older. The training goals became "owners who play every day".
 

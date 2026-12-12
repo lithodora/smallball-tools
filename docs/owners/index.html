@@ -92,10 +92,11 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
 <div id="health"><p class="empty">Loading…</p></div>
 
 <h2>📇 The owners</h2>
+<p class="note">⚾ <b>Activity here means games started.</b> An owner is listed once they start a game this season, and 🟢 <b>Last game started</b> shows when they last did. Games other owners start against them don't count.</p>
 <div class="tools" id="tools">
   <input id="q" type="search" placeholder="Find an owner, club or club ID">
   <button type="button" data-f="" class="on">All</button>
-  <button type="button" data-f="today">🟢 Active today</button>
+  <button type="button" data-f="today">🟢 Started a game today</button>
   <button type="button" data-f="tro">🏆 Trophies</button>
   <button type="button" data-f="ev">🎟 Tournaments &amp; leagues</button>
   <button type="button" data-f="pl">🏟 ProLeague</button>
@@ -110,7 +111,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
   <li><b>Active owner:</b> started at least one game this season (BigLeague, ProLeague or exhibition). The club that starts a game is the away club.</li>
   <li><b>Clubs shown:</b> each owner's awake clubs. Old clubs still asleep are counted, not listed.</li>
   <li><b>Last game:</b> when the owner's latest game this season finished.</li>
-  <li><b>🟢 Active:</b> when the owner last <b>started</b> a game (games other owners start against them don't count), as a range: green = last 24 hours, yellow = this week, grey = longer ago. (SmallBall's own "last trained" date has been stuck since late November for nearly every club, and it doesn't show other owners' training, so we use games.)</li>
+  <li><b>🟢 Last game started:</b> when the owner last <b>started</b> a game (games other owners start against them don't count), as a range: green = last 24 hours, yellow = this week, grey = longer ago. (SmallBall's own "last trained" date has been stuck since late November for nearly every club, and it doesn't show other owners' training, so we use games.)</li>
   <li><b>ProLeague:</b> which ProLeague the club is in, its place, and ↑ / ↓ if it's on course to go up or down.</li>
   <li><b>Trophies:</b> SBTC tournament champions and runners-up, last season's league champions, no-hitters and perfect games (BigLeague and ProLeague), and Hold the Hill reigns.</li>
   <li><b>🆕 / 🕰:</b> a club founded since the relaunch, or an old club from before it.</li>
@@ -166,7 +167,7 @@ function health(){
     t(num(H.fresh),'new clubs since the relaunch',H.fresh7?'<br><i>+'+num(H.fresh7)+' this week</i>':'')+
     t(num(H.legAwake),'old clubs woken up',H.woke7?'<br><i>+'+num(H.woke7)+' this week</i>':'')+
     t(num(H.legAsleep),'old clubs still asleep','<br><i>from 2000 to 2019</i>')+
-    t(num(H.active24!=null?H.active24:act24()),'owners active in the last 24 h','<br><i>'+num(H.active7!=null?H.active7:act7())+' this week</i>')+
+    t(num(H.active24!=null?H.active24:act24()),'owners started a game in the last 24 h','<br><i>'+num(H.active7!=null?H.active7:act7())+' this week</i>')+
     t(num(H.perDay),'games a day this season',vs)+
     t(num(H.plTeams)+' / '+num(H.plCap),'ProLeague seats filled')+
     '<div class="tile" style="grid-column:span 2"><span>Games a day this season</span>'+spark+'</div></div>';
@@ -180,7 +181,7 @@ function thoughts(H){
   if(H.owners&&H.ownersBack!=null)out.push('<b>'+Math.round(100*H.ownersBack/H.owners)+'%</b> of active owners are old-timers who came back with a club from before the relaunch; <b>'+num(H.ownersNew)+'</b> found SmallBall fresh.');
   if(H.legAsleep)out.push('<b>'+num(H.legAsleep)+'</b> old clubs are still asleep. Every one is a former owner who could come back: a good target for word of mouth.');
   var quiet=O.filter(function(o){return o.la&&Date.now()/1e3-o.la>7*86400}).length;
-  if(quiet)out.push('<b>'+num(quiet)+'</b> owners who played this season haven\'t played in over a week. A nudge could bring them back.');
+  if(quiet)out.push('<b>'+num(quiet)+'</b> active owners haven\'t started a game in over a week. A nudge could bring them back.');
   if(H.plCap&&H.plTeams<H.plCap)out.push('The ProLeagues have <b>'+num(H.plCap-H.plTeams)+'</b> open seats. Filling the lower leagues gives more owners a ladder to climb.');
   if(H.prevPerDay&&H.perDay)out.push('Games a day are '+(H.perDay>=H.prevPerDay?'<b>up</b>':'<b>down</b>')+' from '+esc(H.prevName||'last season')+' ('+num(H.perDay)+' vs '+num(H.prevPerDay)+').');
   if(H.kitOwners)out.push('🧰 <b>'+num(H.kitOwners)+'</b> active owners ('+Math.round(100*H.kitOwners/Math.max(1,H.owners))+'%) have been seen using the Club Kit.');
@@ -229,8 +230,8 @@ function resume(o){
     if(t.lg)ev.push('⚾ Lockout League: <b>'+esc(t.lg)+'</b> <small>('+esc(t.n)+')</small>');
     if(t.hill)ev.push((t.hill.ace?(t.hill.k==='farm'?'🐕 <b>The Farm Dog</b>':'♠️ <b>The Ace</b> on the Hill'):(t.hill.k==='farm'?'🌱 Farm Hill <b>#'+t.hill.rk+'</b>':'⛰️ Hold the Hill <b>#'+t.hill.rk+'</b>'))+' <small>('+esc(t.n)+')</small>');
   });
-  var sum='<div class="evs"><span>⚾ <b>'+num(o.sg)+'</b> games started'+(o.g?' · <b>'+num(o.g)+'</b> played':'')+'</span><span>Active <b>'+act(o.la)+'</b></span><span>'+(o.ret?'🕰 Old-timer':'🆕 New since the relaunch')+'</span>'+(o.kit?'<span>🧰 Club Kit user</span>':'')+'</div>';
-  var clubs='<table class="clubs"><tr><th>★</th><th>Club</th><th>ProLeague</th><th>BigLeague</th><th>SBPR</th><th class="hide-s">Honor</th><th>Games</th><th>Active</th><th class="hide-s">Club since</th></tr>'+
+  var sum='<div class="evs"><span>⚾ <b>'+num(o.sg)+'</b> games started'+(o.g?' · <b>'+num(o.g)+'</b> played':'')+'</span><span>Last game started <b>'+act(o.la)+'</b></span><span>'+(o.ret?'🕰 Old-timer':'🆕 New since the relaunch')+'</span>'+(o.kit?'<span>🧰 Club Kit user</span>':'')+'</div>';
+  var clubs='<table class="clubs"><tr><th>★</th><th>Club</th><th>ProLeague</th><th>BigLeague</th><th>SBPR</th><th class="hide-s">Honor</th><th>Games</th><th>Last started</th><th class="hide-s">Club since</th></tr>'+
     T.map(function(t){
       var pl=t.pl?'<span class="pl" title="'+esc(plName(t.pl[0]))+'">'+plShort(t.pl[0])+' #'+t.pl[1]+'/'+t.pl[2]+(t.pl[3]==='up'?' <span class="up">↑</span>':t.pl[3]==='down'?' <span class="dn">↓</span>':'')+'</span>'+(t.pl[4]!=null?' <small>'+t.pl[4]+'–'+t.pl[5]+'</small>':''):'<small>–</small>';
       var bl=t.big?'#'+t.big[0]+' <small>'+t.big[1]+'–'+t.big[2]+'</small>':'<small>–</small>';
@@ -246,7 +247,7 @@ function render(){
   if(!D)return;
   var L=list();
   document.getElementById('count').textContent=L.length+' of '+(D.owners||[]).length+' active owners · tap a row to see the whole résumé';
-  var h='<thead><tr>'+th('n','Owner')+th('c','Clubs')+th('st','Best','hide-s')+th('sg','Started')+th('la','Active')+th('pl','ProLeague','hide-s')+th('tr','Trophies','hide-s')+'</tr></thead><tbody>';
+  var h='<thead><tr>'+th('n','Owner')+th('c','Clubs')+th('st','Best','hide-s')+th('sg','Started')+th('la','Last game started')+th('pl','ProLeague','hide-s')+th('tr','Trophies','hide-s')+'</tr></thead><tbody>';
   h+=L.length?L.slice(0,500).map(row).join(''):'<tr><td colspan="7" class="empty">No owners match that.</td></tr>';
   document.getElementById('app').innerHTML=h+'</tbody>';
   document.getElementById('expall').textContent=L.length&&L.every(function(o){return OPEN[o.k]})?'⤴ Close all':'⤵ Open all';
