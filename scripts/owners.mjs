@@ -27,6 +27,7 @@ const OUT = arg("out", "docs/owners/owners.json");
 const DOCS = arg("docs", "docs");
 const PAGES = Number(arg("pages", 400));
 const RAW = arg("raw", "");
+const DIAG = arg("diag", "");
 const COOKIE = (process.env.SB_COOKIE || "").trim().replace(/^cookie:\s*/i, "");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const DAY = 864e5;
@@ -59,7 +60,7 @@ const plainClub = (n) => String(n || "").replace(/\s*-XsT-\s*$/, "").trim();
 async function explorer() {
   let summary = null; try { summary = await getJSON("/explorer/summary"); } catch (_) {}
   const teams = {}, size = 100; let first = null;
-  for (let page = 0; page < 400; page++) {
+  for (let page = 0; page < 3000; page++) {
     const d = await getJSON(`/explorer/teams?sort=id&dir=asc&page=${page}&size=${size}&set=all&status=all`);
     const rows = Array.isArray(d) ? d : (d.rows || d.teams || d.items || []);
     if (!first) first = { keys: Object.keys(d || {}), row: rows[0] || null };
@@ -268,6 +269,13 @@ async function main() {
   try { const r = await seasonGames(sid, W); GW = r.W; gfirst = r.first; fs.writeFileSync(WORK, JSON.stringify(GW)); }
   catch (e) { console.log("owners: game list skipped: " + e.message); }
   const out = build(ex, GW, now);
+  if (DIAG) {   // field names and counts only, for checking the robot (no names)
+    const rows = Object.values(ex.teams), cnt = (f) => rows.reduce((m, r) => { const v = f(r); m[v] = (m[v] || 0) + 1; return m; }, {});
+    console.log("diag explorer keys:", JSON.stringify(ex.first && ex.first.keys), "row keys:", JSON.stringify(ex.first && ex.first.row && Object.keys(ex.first.row)));
+    console.log("diag summary:", JSON.stringify(ex.summary));
+    console.log("diag origin:", JSON.stringify(cnt((r) => r.origin)), "woke:", JSON.stringify(cnt((r) => !!r.woke_at)), "retired:", JSON.stringify(cnt((r) => !!r.retired_since)));
+    console.log("diag games keys:", JSON.stringify(gfirst && gfirst.keys), "row keys:", JSON.stringify(gfirst && gfirst.row && Object.keys(gfirst.row)), "kind:", JSON.stringify(gfirst && gfirst.row && gfirst.row.kind));
+  }
   if (RAW) fs.writeFileSync(RAW, JSON.stringify({ explorerFirst: ex.first, gamesFirst: gfirst, summary: ex.summary, teams: ex.teams, games: GW }));
   let prev = null; try { prev = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (_) {}
   const strip = (o) => JSON.stringify(Object.assign({}, o, { updated_at: 0 }));
