@@ -38,38 +38,53 @@ h2{font-size:24px;margin:26px 0 10px}
 .goal .bar div{height:100%;background:linear-gradient(90deg,var(--gold),var(--green));border-radius:6px}
 .goal p{margin:0;color:var(--muted);font-size:13px}
 .thoughts{margin:12px 0 0;padding-left:20px}.thoughts li{margin:4px 0}
+/* phases */
+.phases{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.ph{flex:1;min-width:150px;background:#0f1f3d;border:1px solid var(--edge);border-radius:12px;padding:8px 10px;cursor:pointer;text-align:left;color:var(--ink);font:inherit}
+.ph b{display:block;font-size:14px}.ph span{font-size:12px;color:var(--muted)}
+.ph.done{border-color:rgba(52,211,153,.6)}.ph.done span{color:var(--green)}
+.ph.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}
+.ph.sel{background:#22345c}
+.ph .bar{height:6px;border-radius:4px;background:#22345c;margin-top:6px;overflow:hidden}.ph .bar div{height:100%;background:linear-gradient(90deg,var(--gold),var(--green))}
+.phnote{color:var(--muted);font-size:14px;margin:6px 0 0}
 /* directory */
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
 .tools button,.tools select,.tools input{font:600 14px Barlow,system-ui,sans-serif;border-radius:9px;padding:7px 12px;border:1px solid var(--edge);color:var(--ink);background:#0f1f3d}
 .tools button.on{background:var(--gold);color:#1b1300;border-color:var(--gold)}
 .tools input[type=search]{flex:1;min-width:170px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
-.own{background:linear-gradient(180deg,#1a2f59,var(--panel));border:1px solid var(--edge);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
-.own h3{margin:0;font-size:21px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.own h3 small{font:600 13px Barlow,sans-serif;color:var(--muted)}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:#0f1f3d;border:1px solid var(--edge);white-space:nowrap}
-.chip.g{border-color:rgba(52,211,153,.6);color:var(--green)}.chip.y{border-color:rgba(251,191,36,.5);color:var(--amber)}
+.scroll{overflow-x:auto}
+table.dir{width:100%;border-collapse:collapse;font-size:14px}
+table.dir th{text-align:left;color:var(--muted);font-weight:700;padding:7px 8px;border-bottom:2px solid var(--edge);white-space:nowrap;cursor:pointer;user-select:none}
+table.dir th.on{color:var(--gold)}
+table.dir td{padding:8px;border-bottom:1px solid var(--edge);white-space:nowrap;vertical-align:middle}
+table.dir td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.row{cursor:pointer}tr.row:hover td{background:rgba(255,255,255,.035)}
+tr.row.open td{background:rgba(242,183,5,.08);border-bottom-color:transparent}
+td.who b{font-size:15.5px}td.who .tw{color:var(--gold);display:inline-block;width:14px;transition:transform .15s}tr.row.open .tw{transform:rotate(90deg)}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:#0f1f3d;border:1px solid var(--edge);white-space:nowrap;margin-left:4px}
 .chip.k{border-color:rgba(200,16,46,.7);background:rgba(200,16,46,.18)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#56627d;margin-right:4px;vertical-align:0}
+.dot.g{background:var(--green);box-shadow:0 0 6px var(--green)}.dot.y{background:var(--amber)}
+tr.res td{padding:4px 8px 16px;background:rgba(242,183,5,.04);white-space:normal}
+.resume{display:flex;flex-direction:column;gap:10px}
+.resume h4{margin:6px 0 2px;font:400 16px "Alfa Slab One",Georgia,serif}
 .tro{display:flex;flex-wrap:wrap;gap:6px}
 .tro span{font-size:12.5px;font-weight:700;padding:2px 8px;border-radius:8px;background:rgba(242,183,5,.13);border:1px solid rgba(242,183,5,.45)}
-.teams{width:100%;border-collapse:collapse;font-size:13.5px}
-.teams td{padding:5px 4px;border-top:1px solid var(--edge);vertical-align:top}
-.teams td.st{white-space:nowrap;color:var(--gold);font-weight:700;width:34px}
-.teams td.nm a{color:var(--ink);font-weight:700;text-decoration:none}.teams td.nm a:hover{text-decoration:underline}
-.teams td.nm small{color:var(--muted);font-weight:600}
-.teams td.r{text-align:right;white-space:nowrap}
+.evs{font-size:13.5px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 14px}.evs b{color:var(--ink)}
+table.clubs{width:100%;border-collapse:collapse;font-size:13px}
+table.clubs th{text-align:left;color:var(--muted);font-weight:700;padding:5px 6px;border-bottom:1px solid var(--edge);white-space:nowrap}
+table.clubs td{padding:6px;border-bottom:1px solid rgba(42,60,102,.6);white-space:nowrap;vertical-align:top}
+table.clubs td.nm a{color:var(--ink);font-weight:700;text-decoration:none}table.clubs td.nm a:hover{text-decoration:underline}
+table.clubs small{color:var(--muted)}
+.st{color:var(--gold);font-weight:700}
 .pl{display:inline-block;font-size:12px;font-weight:700;padding:1px 6px;border-radius:6px;background:#22345c;white-space:nowrap}
 .up{color:var(--green)}.dn{color:#ff8a8a}
-.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#56627d;margin-right:3px;vertical-align:1px}
-.dot.g{background:var(--green);box-shadow:0 0 6px var(--green)}.dot.y{background:var(--amber)}
-.evs{font-size:13px;color:var(--muted)}.evs b{color:var(--ink)}
-.more{background:none;border:0;color:var(--gold);font:700 13px Barlow,sans-serif;cursor:pointer;padding:0;text-align:left}
+@media (max-width:720px){.hide-s{display:none}}
 details{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:10px 16px;margin-top:26px}
 details summary{cursor:pointer;font-weight:700;font-size:17px}
 details li{margin:4px 0}
 footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}footer a{margin:0 6px}
-@media (max-width:720px){.health{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
+@media (max-width:720px){.health{grid-template-columns:1fr}}
 </style><script src="../assets/sitebar.js" defer></script></head><body><div class="wrap">
 <header><h1>👥 Active Owners</h1><p>Everyone who started a SmallBall game this season, with all their clubs, ProLeague spots, tournaments, leagues and trophies. Up top: how SmallBall is doing, and the goals we can hit together.</p></header>
 
@@ -86,10 +101,10 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
   <button type="button" data-f="pl">🏟 ProLeague</button>
   <button type="button" data-f="new">🆕 New since the relaunch</button>
   <button type="button" data-f="kit">🧰 Club Kit</button>
-  <select id="sort" aria-label="Sort"><option value="sg">Most games started</option><option value="lt">Last trained</option><option value="n">Most clubs</option><option value="st">Biggest stars</option><option value="tr">Most trophies</option><option value="az">Name A–Z</option></select>
+  <button type="button" id="expall">⤵ Open all</button>
 </div>
 <p class="note" id="count"></p>
-<div id="app" class="grid"><p class="empty">Loading the owners…</p></div>
+<div class="scroll"><table class="dir" id="app"><tbody><tr><td class="empty">Loading the owners…</td></tr></tbody></table></div>
 
 <details><summary>How it works</summary><ul>
   <li><b>Active owner:</b> started at least one game this season (BigLeague, ProLeague or exhibition). The club that starts a game is the away club.</li>
@@ -101,10 +116,11 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
   <li><b>🆕 / 🕰:</b> a club founded since the relaunch, or an old club from before it.</li>
   <li><b>🧰 Club Kit:</b> owners we've seen using the SmallBall Club Kit: a shared logo, a clan joined from the Kit, a 📼 clip, or a Hold the Hill club.</li>
   <li><b>Names:</b> a real first and last name shows as the first name only.</li>
-  <li><b>Health score:</b> the average progress toward the community goals. A robot reads SmallBall (read-only) every 30 minutes.</li>
+  <li><b>Tap an owner</b> to open their whole résumé: every club with its ProLeague, BigLeague, SBPR, Honor, games, last game and last trained, plus trophies and events.</li>
+  <li><b>Goals come in phases.</b> Finish every goal in a phase and the next one opens. The Health score is how far along the current phase is. A robot reads SmallBall (read-only) every 30 minutes.</li>
 </ul></details>
 <p class="note" id="upd"></p>
-<footer><a href="../honor/">🎖️ Honor List</a>·<a href="../hill/">⛰️ Hold the Hill</a>·<a href="../tournaments/">🏆 Tournaments</a>·<a href="../club-kit/">🧰 Club Kit</a>·<a href="../">SmallBall.Club</a></footer>
+<footer><a href="../honor/">🎖️ Honor List</a>·<a href="../hill/">⛰️ Hold the Hill</a>·<a href="../tournaments/">🏆 Tournaments</a>·<a href="../club-kit/">🧰 Club Kit</a>·<a href="../">SmallBall.Club</a>·<a href="admin/" title="For Slip: change the goals">⚙ Goals</a></footer>
 </div>
 <script>
 var REPO='slipnsliders/smallball-tools',PATH='docs/owners/owners.json';
@@ -112,23 +128,34 @@ var SRC=['https://raw.githubusercontent.com/'+REPO+'/main/'+PATH,'https://api.gi
 if(/[?&]local=1/.test(location.search))SRC=['owners.json'];
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function num(n){return n==null?'–':Number(n).toLocaleString('en-US')}
-function ago(sec){if(!sec)return'never';var m=Math.round((Date.now()/1e3-sec)/60);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'}
+function ago(sec){if(!sec)return'never';var m=Math.round((Date.now()/1e3-sec)/60);var d=Math.round(m/1440);return m<2?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':d===1?'1 day ago':d+' days ago'}
 function dotc(sec){var h=(Date.now()/1e3-(sec||0))/3600;return h<24?'g':h<168?'y':''}
 function flag(cc){if(!cc||cc.length!==2)return'';return String.fromCodePoint.apply(null,cc.toUpperCase().split('').map(function(c){return 127397+c.charCodeAt(0)}))}
 function fetchFirst(urls,i,ok,fail){i=i||0;if(i>=urls.length)return fail&&fail();var u=urls[i]+(urls[i].indexOf('?')<0?'?':'&')+'t='+Math.floor(Date.now()/6e4);
   fetch(u,{cache:'no-store',headers:i===1&&urls.length>1?{Accept:'application/vnd.github.raw+json'}:{}}).then(function(r){if(!r.ok)throw r.status;return r.json()}).then(ok).catch(function(){fetchFirst(urls,i+1,ok,fail)})}
-var D=null,F='',OPEN={};
+var BOT='https://smallball-bot.bamafan425.workers.dev';
+var D=null,F='',OPEN={},SORT='sg',DESC=true,GCFG=null,PSEL=null;
 var ORD=['','1st','2nd','3rd','4th','5th','6th','7th','8th','Junior'];
 function plName(lg){var n=D.leagues&&D.leagues[lg];return n?n+' ProLeague':'ProLeague '+lg}
 function plShort(lg){return lg==9?'Junior PL':(ORD[lg]||lg)+' PL'}
-function word(s){return s>=85?'Thriving':s>=65?'Healthy':s>=45?'Growing':s>=25?'Waking up':'Needs players'}
+function word(s){return s>=85?'Almost there':s>=65?'Close':s>=45?'Halfway':s>=25?'Building':'Just started'}
+// phases: the same rules as the robot (scripts/owners.mjs phaseProgress)
+function phaseProgress(cfg,val){
+  var P=(cfg&&cfg.phases)||((cfg&&cfg.goals)?[{name:'Goals',goals:cfg.goals}]:[]);
+  P=P.map(function(p){var g=(p.goals||[]).map(function(x){var now=val[x.key]!=null?val[x.key]:null;return Object.assign({},x,{now:now,pct:now!=null&&x.target?Math.min(100,Math.round(100*now/x.target)):0})});
+    return{name:p.name,note:p.note||'',goals:g,pct:g.length?Math.round(g.reduce(function(s,x){return s+x.pct},0)/g.length):0,done:g.length>0&&g.every(function(x){return x.pct>=100})}});
+  var ph=-1;for(var i=0;i<P.length;i++)if(!P[i].done){ph=i;break}if(ph<0)ph=P.length-1;
+  return{phases:P,phase:ph,score:P.length?P[ph].pct:null};
+}
+function phases(){var H=D.health||{};if(GCFG&&H.val)return phaseProgress(GCFG,H.val);if(H.phases)return{phases:H.phases,phase:H.phase||0,score:H.score};return phaseProgress({goals:H.goals||[]},H.val||{})}
 
 function health(){
-  var H=D.health||{},s=H.score==null?0:H.score,C=2*Math.PI*70,col=s>=65?'#34d399':s>=45?'#f2b705':'#ff8a8a';
-  var ring='<div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="#22345c" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(C*s/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 85 85)"/><text x="85" y="98" text-anchor="middle" fill="#f4ebd9" font-family="Bebas Neue,Impact,sans-serif" font-size="48">'+(H.score==null?'–':s)+'</text></svg><div class="w">'+word(s)+'</div><div class="s">SmallBall Health, out of 100</div></div>';
+  var H=D.health||{},PP=phases(),s=PP.score==null?0:PP.score,C=2*Math.PI*70,col=s>=65?'#34d399':s>=45?'#f2b705':'#ff8a8a';
+  var cur=PP.phases[PP.phase]||{name:'',goals:[]},sel=PSEL==null?PP.phase:PSEL,show=PP.phases[sel]||cur;
+  var ring='<div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="#22345c" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(C*s/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 85 85)"/><text x="85" y="98" text-anchor="middle" fill="#f4ebd9" font-family="Bebas Neue,Impact,sans-serif" font-size="48">'+(PP.score==null?'–':s)+'</text></svg><div class="w">'+esc(cur.name||word(s))+'</div><div class="s">SmallBall Health: '+s+'% of this phase done</div></div>';
   var vs=H.prevPerDay?(' <i'+(H.perDay>=H.prevPerDay?'>▲':' style="color:#ff8a8a">▼')+' '+num(H.prevPerDay)+' last season</i>'):'';
   var L14=(H.last14||[]).filter(function(x){return !D.opened_at||x[0]>=String(D.opened_at).slice(0,10)});var max=Math.max.apply(null,L14.map(function(x){return x[1]}).concat([1]));
-  var spark='<div class="spark" title="Games started each day, last 14 days">'+L14.map(function(x,i,a){return'<div class="'+(i===a.length-1?'today':'')+'" style="height:'+Math.max(3,Math.round(100*x[1]/max))+'%" title="'+esc(x[0])+': '+num(x[1])+' games"></div>'}).join('')+'</div>';
+  var spark='<div class="spark">'+L14.map(function(x,i,a){return'<div class="'+(i===a.length-1?'today':'')+'" style="height:'+Math.max(3,Math.round(100*x[1]/max))+'%" title="'+esc(x[0])+': '+num(x[1])+' games"></div>'}).join('')+'</div>';
   var t=function(b,s,extra){return'<div class="tile"><b>'+b+'</b><span>'+s+'</span>'+(extra||'')+'</div>'};
   var tiles='<div class="tiles">'+
     t(num(H.owners),'active owners','<br><i>'+num(H.ownersBack)+' old-timers · '+num(H.ownersNew)+' new</i>')+
@@ -139,11 +166,11 @@ function health(){
     t(num(H.t24),'clubs trained in the last 24 h','<br><i>'+num(H.t7)+' this week</i>')+
     t(num(H.perDay),'games a day this season',vs)+
     t(num(H.plTeams)+' / '+num(H.plCap),'ProLeague seats filled')+
-    '<div class="tile" style="grid-column:span 2"><span>Games a day this season</span>'+spark+'</div>'+
-    '</div>';
-  var goals='<div class="goals">'+(H.goals||[]).map(function(g){return'<div class="goal"><div class="t"><span>'+esc(g.icon||'🎯')+' '+esc(g.name)+'</span><em>'+num(g.now)+' / '+num(g.target)+(/pct$/.test(g.key)?'%':'')+'</em></div><div class="bar"><div style="width:'+(g.pct||0)+'%"></div></div><p>'+esc(g.what)+'</p></div>'}).join('')+'</div>';
+    '<div class="tile" style="grid-column:span 2"><span>Games a day this season</span>'+spark+'</div></div>';
+  var bar='<div class="phases">'+PP.phases.map(function(p,i){return'<button type="button" class="ph'+(p.done?' done':'')+(i===PP.phase?' cur':'')+(i===sel?' sel':'')+'" data-ph="'+i+'"><b>'+esc(p.name)+'</b><span>'+(p.done?'✅ Done':i===PP.phase?'Now · '+p.pct+'%':i<PP.phase?p.pct+'%':'🔒 Up next')+'</span><div class="bar"><div style="width:'+p.pct+'%"></div></div></button>'}).join('')+'</div>';
+  var goals='<div class="goals">'+(show.goals||[]).map(function(g){return'<div class="goal"><div class="t"><span>'+esc(g.icon||'🎯')+' '+esc(g.name)+'</span><em>'+num(g.now)+' / '+num(g.target)+(/pct$/.test(g.key)?'%':'')+'</em></div><div class="bar"><div style="width:'+(g.pct||0)+'%"></div></div><p>'+esc(g.what)+'</p></div>'}).join('')+'</div>';
   var th=thoughts(H);
-  document.getElementById('health').innerHTML='<div class="health">'+ring+'<div>'+tiles+'</div></div><h3 style="margin:18px 0 0;font-size:19px">🎯 Community goals</h3>'+goals+(th.length?'<h3 style="margin:18px 0 0;font-size:19px">💭 What the numbers say</h3><ul class="thoughts">'+th.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul>':'');
+  document.getElementById('health').innerHTML='<div class="health">'+ring+'<div>'+tiles+'</div></div><h3 style="margin:18px 0 0;font-size:19px">🎯 Community goals</h3>'+bar+(show.note?'<p class="phnote">'+esc(show.name)+': '+esc(show.note)+'</p>':'')+goals+(th.length?'<h3 style="margin:18px 0 0;font-size:19px">💭 What the numbers say</h3><ul class="thoughts">'+th.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ul>':'');
 }
 function thoughts(H){
   var out=[],O=D.owners||[];
@@ -154,68 +181,84 @@ function thoughts(H){
   if(H.plCap&&H.plTeams<H.plCap)out.push('The ProLeagues have <b>'+num(H.plCap-H.plTeams)+'</b> open seats. Filling the lower leagues gives more owners a ladder to climb.');
   if(H.prevPerDay&&H.perDay)out.push('Games a day are '+(H.perDay>=H.prevPerDay?'<b>up</b>':'<b>down</b>')+' from '+esc(H.prevName||'last season')+' ('+num(H.perDay)+' vs '+num(H.prevPerDay)+').');
   if(H.kitOwners)out.push('🧰 <b>'+num(H.kitOwners)+'</b> active owners ('+Math.round(100*H.kitOwners/Math.max(1,H.owners))+'%) have been seen using the Club Kit.');
-  var one=O.filter(function(o){return o.teams.length===1}).length;
-  if(O.length)out.push('<b>'+num(one)+'</b> active owners run a single club, and the busiest '+Math.max(1,Math.round(O.length/10))+' owners start '+Math.round(100*O.slice().sort(function(a,b){return b.sg-a.sg}).slice(0,Math.max(1,Math.round(O.length/10))).reduce(function(s,o){return s+o.sg},0)/Math.max(1,O.reduce(function(s,o){return s+o.sg},0)))+'% of the games.');
+  var one=O.filter(function(o){return o.teams.length===1}).length,top=Math.max(1,Math.round(O.length/10)),tot=Math.max(1,O.reduce(function(s,o){return s+o.sg},0));
+  if(O.length)out.push('<b>'+num(one)+'</b> active owners run a single club, and the busiest '+top+' owners start '+Math.round(100*O.slice().sort(function(a,b){return b.sg-a.sg}).slice(0,top).reduce(function(s,o){return s+o.sg},0)/tot)+'% of the games.');
   return out;
 }
 
 function tcount(o){return o.teams.reduce(function(s,t){return s+(t.tr?t.tr.length:0)},0)}
+function best(o){return Math.max.apply(null,o.teams.map(function(t){return t.st}).concat([0]))}
+function plCount(o){return o.teams.filter(function(t){return t.pl}).length}
+var KEYS={n:function(o){return o.n.toLowerCase()},c:function(o){return o.teams.length},st:function(o){return best(o)*1000+o.teams.length},sg:function(o){return o.sg},la:function(o){return o.la||0},lt:function(o){return o.lt||0},tr:function(o){return tcount(o)},pl:function(o){return plCount(o)}};
 function list(){
-  var q=document.getElementById('q').value.trim().toLowerCase(),so=document.getElementById('sort').value;
+  var q=document.getElementById('q').value.trim().toLowerCase();
   var L=(D.owners||[]).filter(function(o){
     if(F==='today'&&dotc(o.lt)!=='g')return false;
     if(F==='tro'&&!tcount(o))return false;
     if(F==='ev'&&!o.teams.some(function(t){return t.ev||t.lg||t.hill}))return false;
-    if(F==='pl'&&!o.teams.some(function(t){return t.pl}))return false;
+    if(F==='pl'&&!plCount(o))return false;
     if(F==='new'&&o.ret)return false;
     if(F==='kit'&&!o.kit)return false;
     if(q){var hay=(o.n+' '+o.teams.map(function(t){return t.n+' '+t.id}).join(' ')).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true});
-  var best=function(o){return Math.max.apply(null,o.teams.map(function(t){return t.st}).concat([0]))};
-  var K={sg:function(o){return o.sg},lt:function(o){return o.lt},n:function(o){return o.teams.length},st:function(o){return best(o)*100+o.teams.length},tr:function(o){return tcount(o)}};
-  if(so==='az')L.sort(function(a,b){return a.n.localeCompare(b.n)});else L.sort(function(a,b){return (K[so](b)-K[so](a))||(b.sg-a.sg)});
+  var k=KEYS[SORT];
+  L.sort(function(a,b){var x=k(a),y=k(b);var c=typeof x==='string'?x.localeCompare(y):x-y;return (DESC?-c:c)||(b.sg-a.sg)});
   return L;
 }
-function teamRow(t){
-  var badge=t.pl?'<span class="pl" title="'+esc(plName(t.pl[0]))+': #'+t.pl[1]+' of '+t.pl[2]+'">'+plShort(t.pl[0])+' #'+t.pl[1]+(t.pl[3]==='up'?' <span class="up">↑</span>':t.pl[3]==='down'?' <span class="dn">↓</span>':'')+'</span>':t.big?'<span class="pl" title="BigLeague rank">BL #'+t.big[0]+'</span>':'';
-  var med=t.sbpr&&t.sbpr[2]?['','🥉','🥈','🥇'][t.sbpr[2]]:'';
-  return'<tr><td class="st">'+(t.st?t.st+'★':'')+'</td><td class="nm"><a href="https://play.smallball.com/#/team/'+t.id+'" target="_blank" rel="noopener">'+esc(t.n||'Club '+t.id)+'</a> <small>· '+t.id+(t.o==='n'?' · 🆕':t.o==='l'?' · 🕰':'')+'</small>'+
-    (t.sg?'<br><small>'+num(t.sg)+' started'+(t.g?' · '+num(t.g)+' played':'')+'</small>':'')+'</td>'+
-    '<td class="r">'+badge+(med?' <span title="SBPR '+t.sbpr[0]+'">'+med+'</span>':'')+'<br><small class="note"><span class="dot '+dotc(t.lt)+'"></span>'+ago(t.lt)+'</small></td></tr>';
-}
-function card(o){
-  var T=o.teams,open=OPEN[o.k],show=open?T:T.slice(0,5);
-  var tro=[];T.forEach(function(t){(t.tr||[]).forEach(function(x){tro.push('<span title="'+esc(t.n)+'">'+esc(x.i)+' '+esc(x.t)+'</span>')})});
-  var ev=[],seen={},past=0,hill=null,farm=null;T.forEach(function(t){
-    (t.ev||[]).forEach(function(e){if(seen[e.s])return;seen[e.s]=1;
-      if(e.st==='live'||e.st==='signups')ev.push((e.st==='live'?'🔴 Playing in ':'✍️ Signed up: ')+'<a href="../t/'+esc(e.s)+'/">'+esc(e.n)+'</a>');else past++});
-    if(t.lg)ev.push('⚾ Lockout League: <b>'+esc(t.lg)+'</b>');
-    if(t.hill){var hh=t.hill,b=hh.k==='farm'?farm:hill,sc=hh.ace?0:hh.rk;if(!b||sc<(b.ace?0:b.rk)){if(hh.k==='farm')farm=hh;else hill=hh}}
-  });
-  if(hill)ev.push(hill.ace?'♠️ <b>The Ace</b> on the Hill':'⛰️ Hold the Hill <b>#'+hill.rk+'</b>');
-  if(farm)ev.push(farm.ace?'🐕 <b>The Farm Dog</b>':'🌱 Farm Hill <b>#'+farm.rk+'</b>');
-  if(past)ev.push('🎟 '+past+' SBTC tournament'+(past===1?'':'s'));
-  ev=ev.filter(function(x,i){return ev.indexOf(x)===i});
+function th(k,t,cls){return'<th data-s="'+k+'" class="'+(cls||'')+(SORT===k?' on':'')+'">'+t+(SORT===k?(DESC?' ▾':' ▴'):'')+'</th>'}
+function row(o){
+  var tr=[];o.teams.forEach(function(t){(t.tr||[]).forEach(function(x){tr.push(x.i)})});
   var d=dotc(o.lt);
-  return'<div class="own"><h3>'+(o.cc?'<span title="'+esc(o.cc.toUpperCase())+'">'+flag(o.cc)+'</span>':'')+esc(o.n)+(o.tag?' <small>· '+o.tag+'</small>':'')+(o.kit?' <span class="chip k" title="Uses the SmallBall Club Kit">🧰 Club Kit</span>':'')+'</h3>'+
-    '<div class="meta"><span class="chip '+d+'"><span class="dot '+d+'"></span>Trained '+ago(o.lt)+'</span><span class="chip">'+T.length+' club'+(T.length===1?'':'s')+(o.z?' · '+o.z+' asleep':'')+'</span><span class="chip">⚾ '+num(o.sg)+' started'+(o.la?' · last game '+ago(o.la):'')+'</span>'+(o.ret?'<span class="chip" title="Has a club from before the relaunch">🕰 Old-timer</span>':'<span class="chip">🆕 New owner</span>')+'</div>'+
-    (tro.length?'<div class="tro">'+tro.join('')+'</div>':'')+
-    (ev.length?'<div class="evs">'+ev.join(' · ')+'</div>':'')+
-    '<table class="teams">'+show.map(teamRow).join('')+'</table>'+
-    (T.length>5?'<button class="more" data-k="'+esc(o.k)+'">'+(open?'Show fewer':'Show all '+T.length+' clubs')+'</button>':'')+
-    '</div>';
+  return'<tr class="row'+(OPEN[o.k]?' open':'')+'" data-k="'+esc(o.k)+'"><td class="who"><span class="tw">▸</span> '+(o.cc?flag(o.cc)+' ':'')+'<b>'+esc(o.n)+'</b>'+(o.tag?' <small class="note">· '+o.tag+'</small>':'')+(o.kit?'<span class="chip k" title="Uses the SmallBall Club Kit">🧰</span>':'')+(o.ret?'<span class="chip" title="Has a club from before the relaunch">🕰</span>':'<span class="chip" title="New since the relaunch">🆕</span>')+'</td>'+
+    '<td class="n">'+o.teams.length+'</td><td class="n hide-s"><span class="st">'+(best(o)?best(o)+'★':'')+'</span></td>'+
+    '<td class="n">'+num(o.sg)+'</td><td class="hide-s">'+(o.la?ago(o.la):'–')+'</td>'+
+    '<td><span class="dot '+d+'"></span>'+ago(o.lt)+'</td>'+
+    '<td class="hide-s">'+(plCount(o)?plCount(o):'')+'</td>'+
+    '<td class="hide-s" title="'+tr.length+' trophies">'+(tr.length>6?tr.slice(0,6).join('')+' +'+(tr.length-6):tr.join(''))+'</td></tr>'+
+    (OPEN[o.k]?'<tr class="res"><td colspan="8">'+resume(o)+'</td></tr>':'');
+}
+function resume(o){
+  var T=o.teams,tro=[],ev=[],seen={};
+  T.forEach(function(t){(t.tr||[]).forEach(function(x){tro.push('<span title="'+esc(t.n)+' · '+t.id+'">'+esc(x.i)+' '+esc(x.t)+' <small class="note">· '+esc(t.n)+'</small></span>')})});
+  T.forEach(function(t){
+    (t.ev||[]).forEach(function(e){var key=e.s+t.id;if(seen[key])return;seen[key]=1;ev.push((e.r==='champ'?'🏆 Won':e.r==='runner'?'🥈 Runner-up':e.st==='live'?'🔴 Playing':e.st==='signups'?'✍️ Signed up':'🎟 Played')+' <a href="../t/'+esc(e.s)+'/">'+esc(e.n)+'</a> <small>('+esc(t.n)+')</small>')});
+    if(t.lg)ev.push('⚾ Lockout League: <b>'+esc(t.lg)+'</b> <small>('+esc(t.n)+')</small>');
+    if(t.hill)ev.push((t.hill.ace?(t.hill.k==='farm'?'🐕 <b>The Farm Dog</b>':'♠️ <b>The Ace</b> on the Hill'):(t.hill.k==='farm'?'🌱 Farm Hill <b>#'+t.hill.rk+'</b>':'⛰️ Hold the Hill <b>#'+t.hill.rk+'</b>'))+' <small>('+esc(t.n)+')</small>');
+  });
+  var sum='<div class="evs"><span>⚾ <b>'+num(o.sg)+'</b> games started'+(o.g?' · <b>'+num(o.g)+'</b> played':'')+'</span><span>Last game <b>'+(o.la?ago(o.la):'–')+'</b></span><span><span class="dot '+dotc(o.lt)+'"></span>Last trained <b>'+ago(o.lt)+'</b></span><span>'+(o.ret?'🕰 Old-timer':'🆕 New since the relaunch')+'</span>'+(o.kit?'<span>🧰 Club Kit user</span>':'')+'</div>';
+  var clubs='<table class="clubs"><tr><th>★</th><th>Club</th><th>ProLeague</th><th>BigLeague</th><th>SBPR</th><th class="hide-s">Honor</th><th>Games</th><th class="hide-s">Last game</th><th>Trained</th><th class="hide-s">Club since</th></tr>'+
+    T.map(function(t){
+      var pl=t.pl?'<span class="pl" title="'+esc(plName(t.pl[0]))+'">'+plShort(t.pl[0])+' #'+t.pl[1]+'/'+t.pl[2]+(t.pl[3]==='up'?' <span class="up">↑</span>':t.pl[3]==='down'?' <span class="dn">↓</span>':'')+'</span>'+(t.pl[4]!=null?' <small>'+t.pl[4]+'–'+t.pl[5]+'</small>':''):'<small>–</small>';
+      var bl=t.big?'#'+t.big[0]+' <small>'+t.big[1]+'–'+t.big[2]+'</small>':'<small>–</small>';
+      var sb=t.sbpr?(t.sbpr[2]?['','🥉','🥈','🥇'][t.sbpr[2]]+' ':'')+t.sbpr[0]+(t.sbpr[1]?' <small>#'+t.sbpr[1]+'</small>':''):'<small>–</small>';
+      return'<tr><td class="st">'+(t.st?t.st+'★':'')+'</td><td class="nm"><a href="https://play.smallball.com/#/team/'+t.id+'" target="_blank" rel="noopener">'+esc(t.n||'Club '+t.id)+'</a> <small>· '+t.id+'</small>'+((t.tr||[]).length?' '+t.tr.map(function(x){return'<span title="'+esc(x.t)+'">'+esc(x.i)+'</span>'}).join(''):'')+'</td>'+
+        '<td>'+pl+'</td><td>'+bl+'</td><td>'+sb+'</td><td class="hide-s">'+(t.hon!=null?t.hon.toFixed(1):'<small>–</small>')+'</td>'+
+        '<td>'+(t.sg?num(t.sg)+' <small>started</small>':'')+(t.g?' <small>· '+num(t.g)+' played</small>':'')+(!t.sg&&!t.g?'<small>–</small>':'')+'</td>'+
+        '<td class="hide-s">'+(t.la?ago(t.la):'<small>–</small>')+'</td><td><span class="dot '+dotc(t.lt)+'"></span>'+ago(t.lt)+'</td>'+
+        '<td class="hide-s">'+(t.o==='n'?'🆕 ':'🕰 ')+'<small>'+esc(t.f?new Date(t.f+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'')+(t.wk&&t.o!=='n'?' · woke '+esc(new Date(t.wk+'T12:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric'})):'')+'</small></td></tr>'}).join('')+'</table>';
+  return'<div class="resume">'+sum+(tro.length?'<h4>🏆 Trophies</h4><div class="tro">'+tro.join('')+'</div>':'')+(ev.length?'<h4>🎟 Tournaments, leagues and the Hill</h4><div class="evs">'+ev.join('')+'</div>':'')+'<h4>⚾ Clubs ('+T.length+')</h4><div class="scroll">'+clubs+'</div></div>';
 }
 function render(){
   if(!D)return;
   var L=list();
-  document.getElementById('count').textContent=L.length+' of '+(D.owners||[]).length+' active owners';
-  document.getElementById('app').innerHTML=L.length?L.slice(0,400).map(card).join(''):'<p class="empty">No owners match that.</p>';
+  document.getElementById('count').textContent=L.length+' of '+(D.owners||[]).length+' active owners · tap a row to see the whole résumé';
+  var h='<thead><tr>'+th('n','Owner')+th('c','Clubs')+th('st','Best','hide-s')+th('sg','Started')+th('la','Last game','hide-s')+th('lt','Trained')+th('pl','ProLeague','hide-s')+th('tr','Trophies','hide-s')+'</tr></thead><tbody>';
+  h+=L.length?L.slice(0,500).map(row).join(''):'<tr><td colspan="8" class="empty">No owners match that.</td></tr>';
+  document.getElementById('app').innerHTML=h+'</tbody>';
+  document.getElementById('expall').textContent=L.length&&L.every(function(o){return OPEN[o.k]})?'⤴ Close all':'⤵ Open all';
   document.getElementById('upd').textContent=(D.season||'')+' · active = '+(D.active==='started'?'started a game this season':'played a game this season')+' · updated '+(D.updated_at?new Date(D.updated_at).toLocaleString():'');
 }
-document.getElementById('tools').addEventListener('click',function(e){var b=e.target.closest('button[data-f]');if(!b)return;F=b.getAttribute('data-f');[].forEach.call(document.querySelectorAll('#tools button'),function(x){x.classList.toggle('on',x===b)});render()});
-document.getElementById('app').addEventListener('click',function(e){var b=e.target.closest('button.more');if(!b)return;var k=b.getAttribute('data-k');OPEN[k]=!OPEN[k];render()});
-['q','sort'].forEach(function(id){document.getElementById(id).addEventListener('input',render)});
+document.getElementById('tools').addEventListener('click',function(e){
+  if(e.target.closest('#expall')){var L=list(),all=L.every(function(o){return OPEN[o.k]});L.forEach(function(o){OPEN[o.k]=!all});render();return}
+  var b=e.target.closest('button[data-f]');if(!b)return;F=b.getAttribute('data-f');[].forEach.call(document.querySelectorAll('#tools button[data-f]'),function(x){x.classList.toggle('on',x===b)});render()});
+document.getElementById('app').addEventListener('click',function(e){
+  var h=e.target.closest('th[data-s]');if(h){var k=h.getAttribute('data-s');if(SORT===k)DESC=!DESC;else{SORT=k;DESC=k!=='n'}render();return}
+  if(e.target.closest('a'))return;
+  var r=e.target.closest('tr.row');if(!r)return;var k2=r.getAttribute('data-k');OPEN[k2]=!OPEN[k2];render()});
+document.getElementById('health').addEventListener('click',function(e){var b=e.target.closest('button[data-ph]');if(!b)return;PSEL=+b.getAttribute('data-ph');health()});
+document.getElementById('q').addEventListener('input',render);
 (function(){var m=location.search.match(/[?&]q=([^&]+)/);if(m)document.getElementById('q').value=decodeURIComponent(m[1])})();
-function load(){fetchFirst(SRC,0,function(d){D=d;health();render()},function(){if(!D){document.getElementById('app').innerHTML='<p class="empty">The owners list opens soon: the robot is working out its first numbers.</p>';document.getElementById('health').innerHTML=''}})}
-load();setInterval(function(){if(!document.hidden)load()},300000);
+function loadGoals(){fetch(BOT+'/owners/goals',{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(g){if(g&&g.cfg&&g.cfg.phases){GCFG=g.cfg;if(D)health()}}).catch(function(){})}
+function load(){fetchFirst(SRC,0,function(d){D=d;health();render()},function(){if(!D){document.getElementById('app').innerHTML='<tbody><tr><td class="empty">The owners list opens soon: the robot is working out its first numbers.</td></tr></tbody>';document.getElementById('health').innerHTML=''}})}
+load();loadGoals();setInterval(function(){if(!document.hidden){load();loadGoals()}},300000);
 </script></body></html>

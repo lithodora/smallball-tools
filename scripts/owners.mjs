@@ -135,6 +135,24 @@ async function kitSignals() {
   return { clubs, owners, names };
 }
 
+// ---------- 🩺 goals (phased): saved by Slip on smallball.club/owners/admin/ (the bot), else docs/owners/goals.json ----------
+let GOALS = null;
+export function goalValues(H) {
+  const pct = (n) => H.awake ? Math.round(100 * n / H.awake) : 0;
+  return { owners: H.owners, perDay: H.perDay, plTeams: H.plTeams, awake: H.awake, fresh: H.fresh, fresh7: H.fresh7, woke7: H.woke7, legAwake: H.legAwake, t24pct: pct(H.t24), t7pct: pct(H.t7), kitOwners: H.kitOwners || 0 };
+}
+// Each phase's goals with progress; the current phase is the first one not finished; score = its average progress.
+export function phaseProgress(cfg, val) {
+  let phases = (cfg && cfg.phases) || null;
+  if (!phases && cfg && cfg.goals) phases = [{ name: "Goals", goals: cfg.goals }];   // old one-list format
+  phases = (phases || []).map((p) => {
+    const goals = (p.goals || []).map((g) => { const now = val[g.key] != null ? val[g.key] : null; return { ...g, now, pct: now != null && g.target ? Math.min(100, Math.round(100 * now / g.target)) : 0 }; });
+    return { name: p.name, note: p.note || "", goals, pct: goals.length ? Math.round(goals.reduce((s, g) => s + g.pct, 0) / goals.length) : 0, done: goals.length > 0 && goals.every((g) => g.pct >= 100) };
+  });
+  let phase = phases.findIndex((p) => !p.done); if (phase < 0) phase = phases.length - 1;
+  return { phases, phase, score: phases.length ? phases[phase].pct : null };
+}
+
 // ---------- SmallBall.Club's own data ----------
 function seasonsOnDisk() {
   const dir = path.join(DOCS, "seasons"); let names = [];
@@ -289,11 +307,10 @@ function build(ex, GW, now, KIT) {
     last14, plTeams: plFill[0], plCap: plFill[1], startedSeason: haveGames ? Object.keys(GW.g).length : null,
     summary: ex.summary || null,
   };
-  const goals = readJ("owners/goals.json") || { goals: [] };
-  const val = { owners: health.owners, perDay: health.perDay, plTeams: health.plTeams, t24pct: health.awake ? Math.round(100 * health.t24 / health.awake) : 0, t7pct: health.awake ? Math.round(100 * health.t7 / health.awake) : 0, fresh7: health.fresh7, woke7: health.woke7, legAwake: health.legAwake };
-  health.goals = (goals.goals || []).map((g) => ({ ...g, now: val[g.key] != null ? val[g.key] : null, pct: val[g.key] != null && g.target ? Math.min(100, Math.round(100 * val[g.key] / g.target)) : 0 }));
   health.kitOwners = owners.filter((o) => o.kit).length;
-  health.score = health.goals.length ? Math.round(health.goals.reduce((s, g) => s + g.pct, 0) / health.goals.length) : null;
+  health.val = goalValues(health);
+  const ph = phaseProgress(GOALS || readJ("owners/goals.json"), health.val);
+  health.phases = ph.phases; health.phase = ph.phase; health.score = ph.score;
 
   return { v: 1, season: S.name, season_id: sid, opened_at: S.opened_at, closes_at: S.closes_at, updated_at: new Date(now).toISOString(),
     active: haveGames ? "started" : "played", leagues: Object.fromEntries(leagues.map((l) => [l.league_id, l.name])), health, owners };
@@ -316,6 +333,7 @@ async function main() {
     KIT = { clubs: new Set(keep.c), owners: new Set(keep.o), names: new Set(keep.n) };
     if (GW) fs.writeFileSync(WORK, JSON.stringify(GW));
   } catch (e) { console.log("owners: Club Kit signals skipped: " + e.message); }
+  try { const g = await botJSON("/owners/goals"); if (g && g.cfg && g.cfg.phases) GOALS = g.cfg; } catch (_) {}
   const out = build(ex, GW, now, KIT);
   if (DIAG) {   // field names and counts only, for checking the robot (no names)
     const rows = Object.values(ex.teams), cnt = (f) => rows.reduce((m, r) => { const v = f(r); m[v] = (m[v] || 0) + 1; return m; }, {});

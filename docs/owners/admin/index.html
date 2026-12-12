@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>🩺 SmallBall Health goals · admin</title><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--green:#34d399;--red:#ff8a8a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Barlow,system-ui,sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+h1{font:400 34px/1.1 "Alfa Slab One",Georgia,serif;margin:0 0 6px}h2{font:400 20px "Alfa Slab One",Georgia,serif;margin:0}
+p.lead{color:var(--muted);margin:0 0 16px}
+.box{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px;margin:12px 0}
+label{display:block;font-weight:700;font-size:13px;color:var(--muted)}
+input,select,textarea{font:600 14px Barlow,system-ui,sans-serif;border-radius:8px;padding:7px 9px;border:1px solid var(--edge);color:var(--ink);background:#0f1f3d;width:100%}
+button{font:700 14px Barlow,system-ui,sans-serif;border-radius:9px;padding:7px 12px;border:1px solid var(--edge);color:var(--ink);background:#0f1f3d;cursor:pointer}
+button.main{background:var(--gold);color:#1b1300;border-color:var(--gold)}button.x{color:var(--red)}
+.row{display:grid;grid-template-columns:150px 56px 1fr 1.4fr 100px 110px 34px;gap:6px;align-items:center;margin:6px 0}
+.row .now{font-size:13px;color:var(--muted);white-space:nowrap}.row .now b{color:var(--ink)}
+.bar{height:6px;border-radius:4px;background:#22345c;overflow:hidden;margin-top:3px}.bar div{height:100%;background:linear-gradient(90deg,var(--gold),var(--green))}
+.phhead{display:grid;grid-template-columns:1fr 1.6fr auto;gap:8px;align-items:end;margin-bottom:8px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.hdr{display:grid;grid-template-columns:150px 56px 1fr 1.4fr 100px 110px 34px;gap:6px;font-size:12px;color:var(--muted);font-weight:700}
+.msg{margin:10px 0;font-weight:700}.ok{color:var(--green)}.err{color:var(--red)}
+.bottom{position:sticky;bottom:0;background:var(--bg);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--edge)}
+@media(max-width:760px){.row,.hdr{grid-template-columns:1fr 1fr}.hdr{display:none}.phhead{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<h1>🩺 SmallBall Health goals</h1>
+<p class="lead">Set the community goals and their phases for <a href="../" style="color:var(--gold)">smallball.club/owners/</a>. Goals in a phase must all be hit before the next phase opens. The Health score is how far along the current phase is. Saving takes effect on the page right away.</p>
+<div class="box"><label>Admin key <small>(the bot's shared secret, same as Clan HQ admin; kept only until you close this tab)</small><input type="password" id="akey" autocomplete="off"></label>
+<div class="tools" style="margin-top:8px"><button id="check">Check key</button><span id="kmsg" class="msg"></span></div></div>
+<div id="ed"><p class="lead">Loading…</p></div>
+<div class="bottom"><button class="main" id="save">💾 Save goals</button><button id="addph">➕ Add a phase</button><button id="starter">↺ Load the starter phases</button><span id="msg" class="msg"></span></div>
+</div>
+<script>
+var BOT='https://smallball-bot.bamafan425.workers.dev';
+// What each goal can measure (the robot fills these numbers in docs/owners/owners.json → health.val)
+var METRICS={owners:'👥 Active owners',perDay:'⚾ Games a day',plTeams:'🏟 ProLeague clubs',awake:'🌅 Clubs awake',fresh7:'🆕 New clubs this week',woke7:'⏰ Old clubs woken this week',t7pct:'🏋 % trained this week',t24pct:'🏋 % trained today',kitOwners:'🧰 Club Kit owners',legAwake:'🕰 Old clubs awake',fresh:'🆕 New clubs since relaunch'};
+var CFG=null,VAL={},AK='';try{AK=sessionStorage.getItem('sbclan-admin')||''}catch(e){}
+document.getElementById('akey').value=AK;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function num(n){return n==null?'–':Number(n).toLocaleString('en-US')}
+function j(u){return fetch(u+(u.indexOf('?')<0?'?':'&')+'t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})}
+function post(o){return fetch(BOT+'/owners/goals',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({key:AK},o))}).then(function(r){return r.json()})}
+function norm(c){if(!c)return{phases:[]};if(c.phases)return{phases:JSON.parse(JSON.stringify(c.phases))};return{phases:[{name:'Phase 1',note:'',goals:JSON.parse(JSON.stringify(c.goals||[]))}]}}
+function pct(g){var n=VAL[g.key];return n!=null&&g.target?Math.min(100,Math.round(100*n/g.target)):0}
+function draw(){
+  var h='';
+  CFG.phases.forEach(function(p,i){
+    var avg=p.goals.length?Math.round(p.goals.reduce(function(s,g){return s+pct(g)},0)/p.goals.length):0;
+    h+='<div class="box" data-p="'+i+'"><div class="phhead"><label>Phase name<input data-f="name" value="'+esc(p.name)+'"></label><label>Short note (shown under the phases)<input data-f="note" value="'+esc(p.note||'')+'"></label>'+
+      '<div class="tools"><button data-a="up" title="Move up">↑</button><button data-a="down" title="Move down">↓</button><button class="x" data-a="delph">Delete phase</button></div></div>'+
+      '<div class="note" style="color:var(--muted);font-size:13px;margin-bottom:6px">Right now: <b style="color:var(--ink)">'+avg+'%</b> done</div>'+
+      '<div class="hdr"><span>Measures</span><span>Icon</span><span>Goal name</span><span>What it means</span><span>Target</span><span>Now</span><span></span></div>'+
+      p.goals.map(function(g,k){return'<div class="row" data-g="'+k+'"><select data-f="key">'+Object.keys(METRICS).map(function(m){return'<option value="'+m+'"'+(m===g.key?' selected':'')+'>'+METRICS[m]+'</option>'}).join('')+'</select>'+
+        '<input data-f="icon" value="'+esc(g.icon||'')+'"><input data-f="name" value="'+esc(g.name||'')+'"><input data-f="what" value="'+esc(g.what||'')+'"><input data-f="target" type="number" min="1" value="'+esc(g.target||'')+'">'+
+        '<div class="now"><b>'+num(VAL[g.key])+'</b> · '+pct(g)+'%<div class="bar"><div style="width:'+pct(g)+'%"></div></div></div><button class="x" data-a="delg" title="Remove goal">✕</button></div>'}).join('')+
+      '<button data-a="addg" style="margin-top:6px">➕ Add a goal</button></div>';
+  });
+  document.getElementById('ed').innerHTML=h||'<p class="lead">No phases yet. Add one below.</p>';
+}
+document.getElementById('ed').addEventListener('input',function(e){var el=e.target,f=el.getAttribute('data-f');if(!f)return;var pb=el.closest('[data-p]'),p=CFG.phases[+pb.getAttribute('data-p')],gr=el.closest('[data-g]');
+  if(gr){var g=p.goals[+gr.getAttribute('data-g')];g[f]=f==='target'?Number(el.value)||0:el.value;if(f==='key'||f==='target'){var n=gr.querySelector('.now');n.innerHTML='<b>'+num(VAL[g.key])+'</b> · '+pct(g)+'%<div class="bar"><div style="width:'+pct(g)+'%"></div></div>'}}else p[f]=el.value});
+document.getElementById('ed').addEventListener('click',function(e){var b=e.target.closest('button[data-a]');if(!b)return;var a=b.getAttribute('data-a'),i=+b.closest('[data-p]').getAttribute('data-p'),P=CFG.phases;
+  if(a==='addg')P[i].goals.push({key:'owners',icon:'🎯',name:'',what:'',target:100});
+  if(a==='delg')P[i].goals.splice(+b.closest('[data-g]').getAttribute('data-g'),1);
+  if(a==='delph'&&confirmDel(P[i]))P.splice(i,1);
+  if(a==='up'&&i>0)P.splice(i-1,0,P.splice(i,1)[0]);
+  if(a==='down'&&i<P.length-1)P.splice(i+1,0,P.splice(i,1)[0]);
+  draw()});
+function confirmDel(p){return !p.goals.length||window.confirm('Delete '+(p.name||'this phase')+' and its goals?')}
+document.getElementById('addph').onclick=function(){CFG.phases.push({name:'Phase '+(CFG.phases.length+1),note:'',goals:[{key:'owners',icon:'👥',name:'',what:'',target:100}]});draw()};
+document.getElementById('starter').onclick=function(){j('../goals.json').then(function(g){if(g){CFG=norm(g);draw();msg('Starter phases loaded. Save to use them.','ok')}})};
+function msg(t,c,id){var m=document.getElementById(id||'msg');m.textContent=t;m.className='msg '+(c||'')}
+document.getElementById('akey').addEventListener('input',function(e){AK=e.target.value.trim();try{sessionStorage.setItem('sbclan-admin',AK)}catch(x){}});
+document.getElementById('check').onclick=function(){post({do:'check'}).then(function(r){msg(r.ok?'✅ Key works.':'❌ '+(r.error||'No.'),r.ok?'ok':'err','kmsg')}).catch(function(){msg('❌ Couldn\'t reach the bot. Has the new bot code been pasted?','err','kmsg')})};
+document.getElementById('save').onclick=function(){
+  if(!AK){msg('Enter the admin key first.','err');return}
+  var bad=[];CFG.phases.forEach(function(p){p.goals.forEach(function(g){if(!g.name||!(g.target>0))bad.push(p.name)})});
+  if(bad.length){msg('Every goal needs a name and a target ('+bad[0]+').','err');return}
+  msg('Saving…');post({do:'save',cfg:CFG}).then(function(r){if(r.ok){CFG=norm(r.cfg);draw();msg('✅ Saved. The Active Owners page shows the new goals now.','ok')}else msg('❌ '+(r.error||'Not saved.'),'err')}).catch(function(){msg('❌ Couldn\'t reach the bot. Has the new bot code been pasted?','err')})};
+Promise.all([j(BOT+'/owners/goals'),j('../goals.json'),j('../owners.json')]).then(function(r){
+  var saved=r[0]&&r[0].cfg,starter=r[1],d=r[2]||{};VAL=(d.health&&d.health.val)||{};
+  CFG=norm(saved||starter);draw();
+  msg(saved?'Editing the saved goals (last saved '+new Date(saved.at).toLocaleString()+').':'Nothing saved yet: showing the starter phases. Save to make them yours.',saved?'ok':'')});
+</script></body></html>
