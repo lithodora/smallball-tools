@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 12, 2026 (📱 Game page fits phones again) · Club Kit 1.151.3
+
+- 📱 **Phones and iPads:** on the game page SmallBall's new header is one slim line again (logo, 🌙, ⏳, ☰ MENU); Account and Log out are in the ☰ MENU, the club bar runs the full width under the header, and the chat no longer slides under it.
+- 🏟 **Computers:** the slim game-page header now takes hold on the real page (SmallBall names its club box differently there than on the main site).
 
 ## December 12, 2026 (📺 Game page fits SmallBall 0.8.62) · Club Kit 1.151.2 · Multiview 0.12.3
 
