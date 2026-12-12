@@ -2851,7 +2851,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.153.0", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "Pick a saved plan up top (just for today; the week stays as it is). Save, Save as new plan, and the <b>Weekly Schedule</b> sheet for the week and your saved plans. <b>Take it to the field</b> takes exactly what's on the ClipBoard, unsaved changes too. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
+    { v: "1.153.0", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "<b>Take it to the field</b> takes exactly what's on the ClipBoard, saved or not. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls.", "Optional extras: <b>Save team plan</b>, <b>Save changes</b> (it tells you which days use the plan), <b>Save as new plan</b>, <b>Undo changes</b> and <b>Start over</b>; a <b>Weekly Schedule</b> that takes training presets or your saved plans (Fix weak spots is worked out fresh each day), and Weekly presets to fill the week. <a href=\"https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html\" target=\"_blank\" rel=\"noopener\">How to use the ClipBoard</a>."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
     { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
     { v: "1.151.3", d: "Dec 12", items: ["🏟 <b>The game page header fits on computers too:</b> the slim one-line header now takes hold on the real page (SmallBall gives its club box a different name there)."], mob: ["📱 <b>The game page fits on your phone again:</b> SmallBall's new header is one slim line (logo, 🌙, ⏳, ☰ MENU), Account and Log out live in the ☰ MENU, the club bar runs the full width under it, and the chat no longer hides behind it."] },
     { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles.", "🏟 <b>Slim header on the game pages:</b> SmallBall's big header (logo, menu, club picker) shrinks to one line plus the menu band, so the game sits near the top again. Your club buttons stay on the main pages; the club picker still switches clubs."] },
@@ -4923,13 +4923,23 @@
   }
   // The plan as shown: your unsaved edits if there are any, else the saved plan.
   const cbSaved = (C, id) => C.plans.find((p) => p.id === id) || null;
-  const cbShown = (C, id) => C.drafts[id] || cbSaved(C, id) || (id === "_" ? { id: "_", name: "Today's sheet", def: null, men: {} } : null);   // "_" = the blank sheet
+  // What a working configuration starts from: a saved team plan as saved; a Training Preset ("preset:<k>") worked
+  // out for today's roster (Fix weak spots from each man's skills now; recalculated each time the ClipBoard opens,
+  // unless you've already changed it); or the blank sheet ("_", everyone Not set).
+  const cbBase = (C, id) => cbSaved(C, id) || (SBXCB.isPreset(id) ? cbGen(id) : id === "_" ? { id: "_", name: "Blank sheet", def: null, men: {} } : null);
+  function cbGen(id) {
+    const team = CB.team, k = team + "|" + id; if (CB.gen[k]) return CB.gen[k];
+    const R = cbRoster(team); return (CB.gen[k] = SBXCB.presetPlan(id.slice(7), R.map((p) => String(p.player_id)), cbSkills(R)));
+  }
+  const cbShown = (C, id) => C.drafts[id] || cbBase(C, id);
   const cbDirty = (C, id) => !!C.drafts[id];
-  // Every change to a plan goes to its draft; Save writes it. A draft that ends up the same as the saved plan goes away.
+  // Every change goes to the configuration's draft (your unsaved changes); Save changes writes a saved plan. A draft that
+  // ends up the same as where it started goes away. A preset's draft is for that day only.
   function cbDraft(team, id, fn) {
     const C = cbClub(team), base = cbShown(C, id); if (!base) return;
     const np = fn(JSON.parse(JSON.stringify(base))); if (!np) return;
-    if (cbCanon(np) === cbCanon(cbSaved(C, id))) delete C.drafts[id]; else C.drafts[id] = np;
+    if (SBXCB.isPreset(id)) np.day = cbNow().day;
+    if (cbCanon(np) === cbCanon(cbBase(C, id))) delete C.drafts[id]; else C.drafts[id] = np;
     cbPut(team, C);
   }
 
@@ -4943,7 +4953,7 @@
   // (its global .nm pill is what turned the station names into dark pills) nor the kit's own rules can reach it, and
   // nothing in here can leak out. Every class is "atc-…" so nothing collides with the native DT's dt-* names either.
   // Everything the ClipBoard shows is styled explicitly below, light colour scheme, system font fallbacks only.
-  const CB = { team: 0, sheet: "plan", planId: "", pid: "", per: "last", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", menu: false, weak: null };
+  const CB = { team: 0, sheet: "plan", planId: "", pid: "", per: "last", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", startAsk: false, menu: false, weak: null, gen: {} };
   const CB_BALLSVG = '<svg class="atc-bi" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.6" fill="#fff" stroke="#b8b0a2"></circle><path d="M5.4 3.4c2.4 2 2.8 5 1.7 8-.7 1.9-1.9 3.4-3.4 4.3M14.6 3.4c-2.4 2-2.8 5-1.7 8 .7 1.9 1.9 3.4 3.4 4.3" fill="none" stroke="#d2232a" stroke-width="1.2" stroke-dasharray="1.5 1.1"></path></svg>';
   const CB_SCRATCH = "_";   // the blank sheet: a day with no plan chosen and nothing on the schedule (never saved by itself)
   function cbCss() {
@@ -5115,6 +5125,10 @@
     const mine = [...ownIds()].map(Number); team = Number(team) || CB.team || Number(tplanTeam()) || mine[0] || 0; if (!team) return;
     if (CB.team !== team) Object.assign(CB, { team, planId: "", pid: "", sess: -1, msg: "", toast: "", saveAs: false, delAsk: "", menu: false, weak: null });
     if (sheet) CB.sheet = sheet;
+    // Presets are worked out afresh every time the ClipBoard opens (Fix weak spots from today's skills); a preset's
+    // unsaved changes from an earlier day are dropped, today's are kept (they're what you set up).
+    CB.gen = {}; CB.startAsk = false; CB.planId = "";   // re-read today's plan: your pick, else the schedule (or the trainer session)
+    { const C = cbClub(team), d = cbNow().day; let ch = false; for (const k of Object.keys(C.drafts)) if (SBXCB.isPreset(k) && C.drafts[k].day !== d) { delete C.drafts[k]; ch = true; } if (ch) cbPut(team, C); }
     let host = cbHost();
     if (!host) {
       host = document.createElement("div"); host.id = "sbx-cb";
@@ -5157,20 +5171,46 @@
     const tabs = '<div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") + "</div>";
     const club = mine.length > 1 ? '<label>Club <select data-cbteam aria-label="Club">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" : "";
     if (!C) return '<div class="atc-top">' + tabs + club + "</div>";
-    const id = cbPlanId(C), plan = cbShown(C, id), dirty = cbDirty(C, id), scratch = id === CB_SCRATCH;
-    const opts = '<option value="' + CB_SCRATCH + '"' + (scratch ? " selected" : "") + ">No plan (blank sheet)" + (C.drafts[CB_SCRATCH] ? " ✎" : "") + "</option>" + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === id ? " selected" : "") + ">" + esc(cbShown(C, p.id).name) + (cbDirty(C, p.id) ? " ✎" : "") + "</option>").join("");
-    const T = cbToday(C), n = cbNow(), src = scratch ? "" : T && T.plan.id === id ? (T.src === "week" ? CB_DAYS[n.dow] + "'s plan" : "today's plan") : "";
+    const id = cbPlanId(C), plan = cbShown(C, id), dirty = cbDirty(C, id), scratch = id === CB_SCRATCH, pre = SBXCB.isPreset(id), saved = !!cbSaved(C, id);
+    const any = !!(plan && (plan.def || Object.keys(plan.men || {}).length));
+    const T = cbToday(C), n = cbNow(), src = T && T.plan.id === id ? (T.src === "week" ? CB_DAYS[n.dow] + "'s schedule" : "picked for today") : "";
+    const L = (k, t, cls) => '<button type="button" class="atc-lnk' + (cls ? " " + cls : "") + '" data-cb="' + k + '">' + t + "</button>", dot = " · ";
     let state;
-    if (CB.saveAs) state = '<span class="atc-flex">Name <input type="text" data-cbsaveas data-cbkeep="saveas" maxlength="40" value="' + esc(scratch ? "" : (plan.name + " (2)").slice(0, 40)) + '" placeholder="Plan name" aria-label="Name for the new plan" style="width:170px"><button type="button" class="atc-btn atc-sm atc-blue" data-cb="saveasok">Save</button><button type="button" class="atc-lnk" data-cb="saveas">Cancel</button></span>';
-    else if (dirty) state = '<span class="atc-state"><b>✎ Not saved</b> · ' + (scratch ? "" : '<button type="button" class="atc-lnk" data-cb="save">Save</button> · ') + '<button type="button" class="atc-lnk" data-cb="saveas">Save as new plan</button> · <button type="button" class="atc-lnk" data-cb="discard">' + (scratch ? "Start over" : "Undo changes") + "</button></span>";
-    else state = '<span class="atc-state">' + (src ? esc(src) : scratch ? "Nothing chosen for today" : "Saved") + "</span>";
+    if (CB.saveAs) state = '<span class="atc-flex">Name <input type="text" data-cbsaveas data-cbkeep="saveas" maxlength="40" value="' + esc(saved ? (plan.name + " (2)").slice(0, 40) : "") + '" placeholder="Team plan name" aria-label="Name for the new team plan" style="width:170px"><button type="button" class="atc-btn atc-sm atc-blue" data-cb="saveasok">' + (saved ? "Save as new plan" : "Save team plan") + "</button>" + L("saveas", "Cancel") + "</span>";
+    else if (CB.startAsk) state = '<span class="atc-state"><b>Start over with a blank sheet?</b> Your unsaved changes to ' + esc(plan.name) + " will be lost" + (saved ? " (the saved plan stays as it is)" : "") + "." + dot + L("startyes", "Start over", "atc-redl") + dot + L("startno", "Keep them") + "</span>";
+    else {
+      const bits = [];
+      if (saved) {
+        const days = cbDaysUsing(C, id);
+        if (dirty) { bits.push("<b>✎ Not saved</b>", L("save", "Save changes"), L("saveas", "Save as new plan"), L("discard", "Undo changes")); }
+        else bits.push(src ? "Saved team plan, " + esc(src) : "Saved team plan");
+        if (dirty && days.length) bits.push('<span title="The Weekly Schedule uses this plan on these days">Saving changes also updates ' + (days.length > 1 ? days.slice(0, -1).join(", ") + " and " + days[days.length - 1] : days[0]) + "</span>");
+      } else if (pre) {
+        bits.push(dirty ? "<b>✎ Changed from the preset</b>" : "Training preset" + (src ? ", " + esc(src) : ""));
+        bits.push(L("saveas", "Save team plan")); if (dirty) bits.push(L("discard", "Undo changes"));
+      } else {
+        bits.push(dirty ? "<b>✎ Not saved</b>" : src ? esc(src) : "Blank sheet");
+        if (any) bits.push(L("saveas", "Save team plan"));
+      }
+      if (any || dirty) bits.push(L("start", "Start over"));
+      state = '<span class="atc-state">' + bits.join(dot) + "</span>";
+    }
     const mig = C.migNote && !C.migSeen ? '<div class="atc-note" style="flex:1 1 100%">' + esc(C.migNote) + ' <button type="button" class="atc-lnk" data-cb="migok">OK</button></div>' : "";
     const msg = CB.msg ? '<div class="atc-note" role="status" style="flex:1 1 100%">' + CB.msg + "</div>" : "";
-    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + opts + "</select></label>" + state + mig + msg + "</div>";
+    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + mig + msg + "</div>";
+  }
+  // The days of the week that use a plan (from the Weekly Schedule; a plan has no days of its own).
+  const cbDaysUsing = (C, id) => [1, 2, 3, 4, 5, 6, 0].filter((d) => String((C.week || {})[d]) === id).map((d) => CB_DAYS[d]);
+  // Options for "which plan": Training Presets (worked out when used), then Saved Team Plans, then a blank sheet / none.
+  function cbPlanOpts(C, sel, top) {
+    const o = (v, t) => '<option value="' + esc(v) + '"' + (String(sel) === v ? " selected" : "") + ">" + esc(t) + (top && cbDirty(C, v) ? " ✎" : "") + "</option>";
+    return (top ? o(CB_SCRATCH, "Blank sheet") : '<option value="">No plan</option>') +
+      '<optgroup label="Training presets">' + SBXCB.PRESETS.map((p) => o("preset:" + p.k, p.name)).join("") + "</optgroup>" +
+      (C.plans.length ? '<optgroup label="Saved team plans">' + C.plans.map((p) => o(p.id, cbShown(C, p.id).name)).join("") + "</optgroup>" : "");
   }
   // Which plan the ClipBoard works on: what you picked; in the trainer, the one taken to the field this session; else
   // the one you chose for today; else the day's schedule; else a blank sheet (nobody is given training you didn't pick).
-  const cbPlanOk = (C, id) => id === CB_SCRATCH || !!cbSaved(C, id);
+  const cbPlanOk = (C, id) => id === CB_SCRATCH || SBXCB.isPreset(id) || !!cbSaved(C, id);
   function cbPlanId(C) {
     if (cbPlanOk(C, CB.planId)) return CB.planId;
     const S = C.session, n = cbNow(), T = cbToday(C);
@@ -5219,7 +5259,7 @@
     const bag = '<div class="atc-bag"><span>Ball bag</span><div class="atc-bagb">' + (left ? CB_BALLSVG.repeat(left) : "<i>empty: every ball is dealt</i>") + '</div><b class="atc-left">' + (!S ? "Not set" : left ? left + " to deal" : "All dealt") + "</b></div>";
     const rows = CB_STN.map(([sid, nm, sk]) => { const v = S ? S[sid] : 0;
       return '<div class="atc-ball"><span class="atc-stn">' + nm + "<small>" + sk + '</small></span><button type="button" class="atc-pm atc-minus" data-cbd="' + sid + '" aria-label="Put a ball from ' + nm + ' back in the bag"' + (v ? "" : " disabled") + '>−</button><b class="atc-balls" aria-label="' + v + (v === 1 ? " ball" : " balls") + '">' + cbBallsHtml(v) + '</b><button type="button" class="atc-pm atc-plus" data-cbi="' + sid + '" aria-label="Deal a ball to ' + nm + '"' + (v >= SBXCB.BAG ? " disabled" : "") + ">+</button></div>"; }).join("");
-    const isWeak = !!(S && CB.weak && CB.weak.plan === id && CB.weak.pid === pid && CB.weak.key === SBXCB.key(S));
+    const isWeak = cbWeakNow(id, pid, S, p);
     const give = '<button type="button" class="atc-btn atc-blue" data-cb="giveall"' + (S ? "" : " disabled") + ' title="' + (isWeak ? "Every man gets his own weak spots, worked out from his own skills" : "Every man on the roster gets these same balls") + '">' + (isWeak ? "Give everyone their weak spots" : "Give everyone these balls") + "</button>";
     const note = ((tplanAll()[team] || {})[pid] || {}).note || "";
     const toast = CB.toast ? '<p class="atc-toast" role="status">' + CB.toast + "</p>" : "";
@@ -5256,25 +5296,25 @@
         (chg.length ? " Changed in DT since: " + chg.map((m) => esc(m.name || cbWho(m.pid, R))).join(", ") + '. <button type="button" class="atc-lnk" data-cb="pullchg">Copy these changes onto the ClipBoard</button>' : " DT still matches it.") + "</div>";
     }
     const where = here === "dt" ? "Loads DT's ClipBoard now and checks every man." : here === "st" ? "Shows it on the Standard Trainer as each man's guide." : "Opens this club's trainer with it.";
-    return live + '<div class="atc-foot"><div class="atc-fline">' + n + (n === 1 ? " man" : " men") + (unset ? ' · <span class="atc-unset">' + unset + " Not set</span> (DT keeps what it has for them)" : "") + (cbDirty(C, id) ? " · <b>with unsaved changes</b>" : "") + ". " + where + "</div>" +
+    return live + '<div class="atc-foot"><div class="atc-fline">' + n + (n === 1 ? " man" : " men") + (unset ? ' · <span class="atc-unset">' + unset + " Not set</span> (the kit sends nothing for them, so DT keeps whatever its own ClipBoard has)" : "") + (cbDirty(C, id) ? " · <b>with unsaved changes</b>" : "") + ". " + where + "</div>" +
       '<button type="button" class="atc-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer: once every man checks out, press DT\'s own AutoTrain. Only when you take it to the field.">AutoTrain ' + (auto ? "ON" : "OFF") + "</button>" +
       '<button type="button" class="atc-go" data-cb="field"' + (n ? "" : " disabled") + ">Take it to the field</button></div>";
   }
   // Weekly Schedule: the seven days, each a saved plan or none, then the saved plans themselves.
   function cbWeekHtml(team, C) {
     const n = cbNow(), T = cbToday(C);
-    const rows = [1, 2, 3, 4, 5, 6, 0].map((d) => '<tr' + (d === n.dow ? ' class="atc-today"' : "") + "><td>" + CB_DAYS[d].slice(0, 3) + '</td><td class="atc-l"><select data-cbday="' + d + '" aria-label="' + CB_DAYS[d] + '"><option value="">No plan</option>' + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (String(C.week[d]) === p.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("") + "</select></td><td class=\"atc-l atc-txt\">" + (d === n.dow ? "today" : "") + "</td></tr>").join("");
-    const today = T ? "Today the ClipBoard opens on <b>" + esc(T.plan.name) + "</b> (" + (T.src === "pick" ? "you picked it today; the week is unchanged" : CB_DAYS[n.dow] + "'s plan") + ")." : "Nothing is on today's schedule, so the ClipBoard opens on a blank sheet.";
+    const rows = [1, 2, 3, 4, 5, 6, 0].map((d) => '<tr' + (d === n.dow ? ' class="atc-today"' : "") + "><td>" + CB_DAYS[d].slice(0, 3) + '</td><td class="atc-l"><select data-cbday="' + d + '" aria-label="' + CB_DAYS[d] + '">' + cbPlanOpts(C, String(C.week[d] ?? ""), false) + "</select></td><td class=\"atc-l atc-txt\">" + (d === n.dow ? "today" : "") + "</td></tr>").join("");
+    const today = T ? "Today the ClipBoard opens on <b>" + esc(T.plan.name) + "</b> (" + (T.src === "pick" ? "you picked it for today; the week is unchanged" : CB_DAYS[n.dow] + "'s schedule") + ")." : "Nothing is on today's schedule, so the ClipBoard opens on a blank sheet.";
     const plans = C.plans.map((p) => { const used = Object.keys(C.week).filter((d) => String(C.week[d]) === p.id).map((d) => CB_DAYS[d].slice(0, 3));
       return '<tr><td class="atc-l"><input type="text" data-cbrename="' + esc(p.id) + '" data-cbkeep="rn' + esc(p.id) + '" maxlength="40" value="' + esc(p.name) + '" aria-label="Plan name"></td><td class="atc-l atc-txt">' + (used.join(", ") || "–") + (cbDirty(C, p.id) ? " · <b>✎ not saved</b>" : "") + '</td><td class="atc-l"><span class="atc-flex"><button type="button" class="atc-lnk" data-cbopen="' + esc(p.id) + '">Open</button><button type="button" class="atc-lnk" data-cbdup="' + esc(p.id) + '">Copy</button>' +
         (CB.delAsk === p.id ? '<button type="button" class="atc-lnk atc-redl" data-cbdelyes="' + esc(p.id) + '">Delete it</button><button type="button" class="atc-lnk" data-cb="delno">Keep</button>' : '<button type="button" class="atc-lnk atc-redl" data-cbdel="' + esc(p.id) + '">Delete</button>') + "</span></td></tr>"; }).join("");
     return '<div class="atc-nav"><div class="atc-who"><div class="atc-title">Weekly Schedule</div><div class="atc-sub">' + esc(nameOfClub(team) || "Club " + team) + "</div></div></div>" +
       "<h2>This week</h2><p>" + today + "</p>" +
       '<div class="atc-wrap"><table class="atc-st atc-days"><tbody><tr><th>Day</th><th class="atc-l">Plan</th><th></th></tr>' + rows + "</tbody></table></div>" +
-      '<div class="atc-row"><select data-cbweekp aria-label="Fill the whole week"><option value="">Fill the week…</option>' + PW_WEEKS.map(([k, l]) => '<option value="' + k + '">' + esc(l) + "</option>").join("") + '</select><button type="button" class="atc-btn atc-sm" data-cbweek="clear">Clear the week</button></div>' +
-      '<p class="atc-small" style="margin-top:6px">Picking another plan up top changes today only, never the week.</p>' +
-      "<h2>Saved plans</h2>" + (C.plans.length ? '<div class="atc-wrap"><table class="atc-st atc-plans"><tbody><tr><th class="atc-l">Plan</th><th class="atc-l">On</th><th></th></tr>' + plans + "</tbody></table></div>" : "<p>No saved plans yet.</p>") +
-      '<div class="atc-row"><button type="button" class="atc-btn atc-sm" data-cb="new">New plan</button></div>';
+      '<div class="atc-row"><select data-cbweekp aria-label="Weekly presets: fill the whole week"><option value="">Weekly presets…</option>' + PW_WEEKS.map(([k, l]) => '<option value="' + k + '">' + esc(l) + "</option>").join("") + '</select><button type="button" class="atc-btn atc-sm" data-cbweek="clear">Clear the week</button></div>' +
+      '<p class="atc-small" style="margin-top:6px">Each day takes a Training Preset (the whole team, worked out that day: Fix weak spots from each man\'s skills that day) or one of your Saved Team Plans. Picking another plan up top changes today only, never the week.</p>' +
+      "<h2>Saved team plans</h2>" + (C.plans.length ? '<div class="atc-wrap"><table class="atc-st atc-plans"><tbody><tr><th class="atc-l">Plan</th><th class="atc-l">On</th><th></th></tr>' + plans + "</tbody></table></div>" : "<p>None yet. You only need one when the team should train differently from a preset (say, everyone Hitting except the pitcher): set it up on the Training Plan sheet and press Save team plan.</p>") +
+      '<div class="atc-row"><button type="button" class="atc-btn atc-sm" data-cb="new">New team plan</button></div>';
   }
   function cbRecHtml(team, C, R) {
     const p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return "";
@@ -5330,6 +5370,9 @@
     const R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(cbClub(team)), pid = CB.pid; if (!pid) return;
     cbDraft(team, id, (pl) => SBXCB.edit(pl, [pid], pids, op));
   }
+  // Are the balls on screen this man's Fix weak spots (just picked for him, or the Fix weak spots preset as worked out)?
+  // Then "Give everyone" gives every man his own weak spots rather than a copy of his.
+  const cbWeakNow = (id, pid, S, p) => !!S && ((CB.weak && CB.weak.plan === id && CB.weak.pid === pid && CB.weak.key === SBXCB.key(S)) || (id === "preset:weak" && !!p && SBXCB.same(S, SBXCB.weak(cbSk(p)))));
   function cbGo(R, pid) { if (!pid || !R.some((p) => String(p.player_id) === pid)) return; CB.pid = pid; CB.menu = false; CB.sess = -1; CB.toast = ""; CB.top = true; }
   function cbClick(e) {
     const t = e.target, team = CB.team; if (!t || !t.closest) return;
@@ -5350,21 +5393,30 @@
     const dy = t.closest("[data-cbdelyes]"); if (dy) { const did = dy.dataset.cbdelyes, nm = (cbSaved(C, did) || {}).name || ""; C.plans = C.plans.filter((p) => p.id !== did); delete C.drafts[did]; for (const d of Object.keys(C.week)) if (String(C.week[d]) === did) delete C.week[d]; if (C.pick && C.pick.id === did) C.pick = null; cbPut(team, C); if (CB.planId === did) CB.planId = ""; CB.delAsk = ""; CB.msg = "Deleted “" + esc(nm) + "”. Days that used it now have no plan."; cbDraw(); return; }
     const a = t.closest("[data-cb]"); if (!a) return; const k = a.dataset.cb;
     if (k !== "delno") CB.delAsk = "";
+    if (k !== "start" && k !== "startyes") CB.startAsk = false;
     if (k === "close") { cbClose(); return; }
     if (k === "menu") { CB.menu = !CB.menu; cbDraw(); if (CB.menu) { const sr = cbSR(), b = sr && sr.querySelector('.atc-menu [aria-current="true"]'); if (b) { b.focus(); b.scrollIntoView({ block: "nearest" }); } } return; }
     if (k === "giveall") {
       const plan = cbShown(C, id), S = SBXCB.effective(plan, CB.pid); if (!S) return;
-      const each = !!(CB.weak && CB.weak.plan === id && CB.weak.pid === CB.pid && CB.weak.key === SBXCB.key(S));
+      const each = cbWeakNow(id, CB.pid, S, R.find((x) => String(x.player_id) === CB.pid));
       cbDraft(team, id, (pl) => SBXCB.edit(pl, pids, pids, { kind: "giveall", S, each, skills: cbSkills(R) })); CB.weak = null;
       CB.toast = each ? "Every man got his own weak spots, from his own skills." : "Everyone has these balls now (" + esc(cbStnText(S)) + "). Give any man his own by changing his balls.";
     }
     else if (k === "zero") { cbEditMan(team, { kind: "zero" }); CB.toast = ""; }
-    else if (k === "save" && C.drafts[id] && id !== CB_SCRATCH) { const i = C.plans.findIndex((p) => p.id === id); if (i >= 0) { C.plans[i] = Object.assign({}, C.drafts[id], { id, at: Date.now() }); delete C.drafts[id]; cbPut(team, C); CB.msg = "Saved “" + esc(C.plans[i].name) + "”."; } CB.saveAs = false; }
+    else if (k === "save" && C.drafts[id]) { const i = C.plans.findIndex((p) => p.id === id); if (i >= 0) { C.plans[i] = Object.assign({}, C.drafts[id], { id, at: Date.now() }); delete C.drafts[id]; cbPut(team, C); const days = cbDaysUsing(C, id); CB.msg = "Saved the changes to “" + esc(C.plans[i].name) + "”." + (days.length ? " " + days.join(", ") + " use" + (days.length === 1 ? "s" : "") + " it, so " + (days.length === 1 ? "that day gets" : "those days get") + " the new balls too." : ""); } CB.saveAs = false; }
     else if (k === "saveas") CB.saveAs = !CB.saveAs;
-    else if (k === "saveasok") { const inp = cbSR().querySelector("[data-cbsaveas]"), src = cbShown(C, id), nm = ((inp && inp.value) || "").trim().slice(0, 40) || (id === CB_SCRATCH ? "Plan " + (C.plans.length + 1) : src.name + " (2)");
-      const p = Object.assign(JSON.parse(JSON.stringify(src)), { id: cbNewId(), name: nm, from: "new", at: Date.now() }); delete C.drafts[id]; C.plans.push(p); cbPut(team, C); cbPick(team, p.id); CB.saveAs = false; CB.msg = "Saved as a new plan, “" + esc(nm) + "”." + (id === CB_SCRATCH ? "" : " The plan you started from is as it was."); }
-    else if (k === "discard") { delete C.drafts[id]; cbPut(team, C); CB.saveAs = false; CB.msg = ""; }
-    else if (k === "new") { const p = { id: cbNewId(), name: "New plan " + (C.plans.length + 1), def: null, men: {}, from: "new", at: Date.now() }; C.plans.push(p); cbPut(team, C); cbPick(team, p.id); CB.sheet = "plan"; CB.top = true; CB.msg = "New plan: everyone is Not set. Deal the first man's balls, then Give everyone these balls."; }
+    else if (k === "saveasok") {
+      // A new Saved Team Plan with the balls as they are now (Fix weak spots included, as worked out). The plan or preset
+      // it came from stays as it was, and the Weekly Schedule isn't touched.
+      const saved = !!cbSaved(C, id), inp = cbSR().querySelector("[data-cbsaveas]"), src = cbShown(C, id), nm = ((inp && inp.value) || "").trim().slice(0, 40) || (saved ? src.name + " (2)" : "Team plan " + (C.plans.length + 1));
+      const p = Object.assign(JSON.parse(JSON.stringify(src)), { id: cbNewId(), name: nm, from: "new", at: Date.now() }); delete p.preset; delete p.day;
+      delete C.drafts[id]; C.plans.push(p); cbPut(team, C); cbPick(team, p.id); CB.saveAs = false;
+      CB.msg = (saved ? "Saved as a new plan, “" + esc(nm) + "”. “" + esc(src.name) + "” and the week are as they were." : "Saved team plan “" + esc(nm) + "”.") + " It's not on the Weekly Schedule unless you put it there."; }
+    else if (k === "discard") { delete C.drafts[id]; cbPut(team, C); CB.saveAs = false; CB.weak = null; CB.msg = ""; CB.toast = ""; }
+    else if (k === "start") { CB.saveAs = false; if (cbDirty(C, id)) CB.startAsk = true; else cbStartOver(team); }
+    else if (k === "startyes") cbStartOver(team);
+    else if (k === "startno") CB.startAsk = false;
+    else if (k === "new") { const p = { id: cbNewId(), name: "Team plan " + (C.plans.length + 1), def: null, men: {}, from: "new", at: Date.now() }; C.plans.push(p); cbPut(team, C); cbPick(team, p.id); CB.sheet = "plan"; CB.top = true; CB.msg = "New team plan: everyone is Not set. Deal the first man's balls, then Give everyone these balls."; }
     else if (k === "migok") { C.migSeen = 1; cbPut(team, C); }
     else if (k === "since") cbTplan(team, CB.pid, (x) => { x.since = todayKey(); });
     else if (k === "auto") { try { localStorage.setItem(CB_AUTO, cbAutoOn() ? "0" : "1"); } catch (_) {} }
@@ -5383,6 +5435,14 @@
   function cbTplan(team, pid, fn) { const all = tplanAll(), T = all[team] || {}, x = T[pid] || {}; fn(x); T[pid] = x; tplanSave(team, T); }
   // A plan picked up top is today's choice (the weekly schedule is left as it is). Picking the schedule's own plan
   // again simply follows the schedule.
+  // Start over: today's working configuration becomes a blank sheet (everyone Not set). Only the unsaved changes on
+  // screen go; saved plans, the week, notes, objectives, history and the trainer itself are left alone.
+  function cbStartOver(team) {
+    const C = cbClub(team), id = cbPlanId(C);
+    delete C.drafts[id]; delete C.drafts[CB_SCRATCH]; C.pick = { id: CB_SCRATCH, day: cbNow().day, at: Date.now() }; cbPut(team, C);
+    CB.planId = CB_SCRATCH; CB.startAsk = false; CB.saveAs = false; CB.weak = null; CB.toast = "";
+    CB.msg = "Blank sheet: every man is Not set. Deal the first man's balls or pick a preset, then Give everyone these balls.";
+  }
   function cbPick(team, id) {
     const C = cbClub(team), n = cbNow(), sch = String((C.week || {})[n.dow] ?? "");
     C.pick = id === sch ? null : { id, day: n.day, at: Date.now() }; cbPut(team, C);
@@ -5398,7 +5458,9 @@
       CB.weak = P && P.each && S ? { plan: cbPlanId(C), pid: CB.pid, key: SBXCB.key(S) } : null; CB.toast = ""; cbDraw(); return; }
     if (t.matches("[data-cbplan]")) { cbPick(team, t.value); CB.msg = ""; cbDraw(); return; }
     if (t.matches("[data-cbrename]")) { const nm = t.value.trim().slice(0, 40), pid = t.dataset.cbrename, i = C.plans.findIndex((p) => p.id === pid); if (nm && i >= 0) { C.plans[i].name = nm; if (C.drafts[pid]) C.drafts[pid].name = nm; cbPut(team, C); } cbDraw(); return; }
-    if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday]; cbPut(team, C); cbDraw(); return; }
+    if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday];
+      if (+t.dataset.cbday === cbNow().dow) { C.pick = null; CB.planId = ""; }   // changing today's day of the week is today's choice too
+      cbPut(team, C); cbDraw(); return; }
     if (t.matches("[data-cbweekp]")) { if (t.value) cbWeekPreset(team, t.value); cbDraw(); return; }
     if (t.matches("[data-cbfocus]")) { cbTplan(team, CB.pid, (x) => { const f = new Set(x.focus || []); t.checked ? f.add(t.dataset.cbfocus) : f.delete(t.dataset.cbfocus); x.focus = SKL.map(([k]) => k).filter((k) => f.has(k)); if (x.focus.length && !x.since) x.since = todayKey(); }); cbDraw(); return; }
     if (t.matches("[data-cbbud]")) { cbTplan(team, CB.pid, (x) => { const B = x.budget || {}, v = Math.round(+t.value || 0); if (v > 0) B[t.dataset.cbbud] = v; else delete B[t.dataset.cbbud]; x.budget = B; if (!x.since) x.since = todayKey(); }); cbDraw(); return; }
@@ -5410,14 +5472,9 @@
     const C = cbClub(team);
     if (key === "clear") { C.week = {}; cbPut(team, C); CB.msg = ""; return; }
     const W = PW_WEEKS.find((x) => x[0] === key); if (!W) return;
-    const R = cbRoster(team), pids = R.map((p) => String(p.player_id)), skills = cbSkills(R);
+    // Each day gets the Training Preset itself (worked out on the day), never a frozen copy of its balls.
     C.week = {};
-    for (const [day, k] of Object.entries(W[2])) {
-      const P = SBXCB.presetOf(k); if (!P) continue;
-      let p = C.plans.find((x) => x.from === "preset:" + k);
-      if (!p) { p = SBXCB.edit({ id: cbNewId(), name: P.name, def: null, men: {}, from: "preset:" + k, at: Date.now() }, pids, pids, { kind: "preset", k, skills }); C.plans.push(p); }
-      C.week[day] = p.id;
-    }
+    for (const [day, k] of Object.entries(W[2])) if (SBXCB.presetOf(k)) C.week[day] = "preset:" + k;
     cbPut(team, C); CB.msg = "The week is filled in with " + esc(W[1]) + ".";
   }
   // 📜 Training log location: the club page's log button and view follow the setting; the history is kept either way.

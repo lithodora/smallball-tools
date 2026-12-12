@@ -34,33 +34,41 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   20+ more TP. It fills in the form only; press Save yourself. Turn it off in ⚙ under Features.
 
 📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0)
-  SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field, for both trainers. Open it
-  with 📋 ClipBoard on your club page, a club card, the Standard Trainer's board or the Deluxe Trainer's
-  row. Opening it never changes anyone's baseballs.
-  - Training Plan: one man's sheet at a time. ‹ › step through the roster; tap his name to jump to anyone.
-    His scouting report and career line, then his 10 balls: − puts a ball back in the bag, + deals one
-    (from the bag first, then from his largest other station). Or pick a preset (Hitting day, Pitching
-    day, Defense day, Speed day, Balanced day, Fix weak spots, All Power and the other all-ins).
-    Balls are weights, like DT's own ClipBoard: 3 Bullpen + 1 Throwing is about 75% / 25% of his TP.
-  - Give everyone these balls: the whole team gets the balls on screen. Then go to the men who need
-    something different and change theirs. After Fix weak spots, every man gets his own weak spots.
-    Clear = 0 balls for him. "Not set" means he has no balls in this plan yet (DT keeps what it holds).
-  - Whole team (under Notes on him): everyone's balls at once; red = different from the team's. Tap a
-    man to open his sheet.
-  - Plan (top of the ClipBoard): pick a saved plan for today; the week stays as it is. Changes show
-    "✎ Not saved" until Save or Save as new plan.
-  - Take it to the field (bottom of every sheet) takes exactly what's on the ClipBoard, unsaved changes
-    too, to this club's trainer. In the Deluxe Trainer the kit puts it on DT's ClipBoard and checks every
-    man. With AutoTrain ON it then presses DT's own AutoTrain, only if every man matches. If anyone
-    doesn't, a box names them with Try again. A hand-off over 10 minutes old or for another club loads
-    nothing (it tells you). In the Standard Trainer each man's card shows his plan as a guide.
-  - Weekly Schedule: a saved plan for each day, or fill the week (Game week, Hitter's week, Glove week,
-    Fix-it week, Even week). Your saved plans: rename, open, copy, delete, new.
-  - Player Record: today's balls, long-term objectives (TP goals per skill) and notes. Plans never change
-    long-term objectives.
-  - Training Results: his last session, today, 7 or 30 days, or any session: TP, start and end skills,
-    gains seen, net change and which trainer. The Training log location setting picks the club page,
-    the ClipBoard or both.
+  SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field, for both trainers.
+  Full guide with pictures: https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html
+  Open it with 📋 ClipBoard on your club page, a club card, the Standard Trainer or the Deluxe
+  Trainer's Club Kit row. Opening it never changes anyone's balls. Nothing needs setting up first.
+  - One man at a time: ‹ › (or the ← → keys) step through the roster; tap his name to jump to anyone.
+    + deals a ball (from the bag, else off his biggest other station), − puts one back, Clear = 0 balls.
+    Balls are shares: 3 Bullpen + 1 Throwing lane is about 75% / 25% of his TP.
+  - Training presets (Preset… next to Schedule) set the man on screen: Hitting day (Power 3, Skill 3,
+    Contact 3, Track 1), Pitching day (Bullpen 6, Throwing 2, Catching 1, Track 1), Defense day
+    (Throwing 4, Catching 4, Track 2), Speed day (Track 6, Throwing 2, Catching 2), Balanced day (2 on
+    each cage, 1 on the rest), Fix weak spots, and All Power / Bat Skill / Contact / Pitch / Throw /
+    Catch / Run (all 10 on one station).
+  - Give everyone these balls: the whole team gets the balls on screen. Then change the men who need
+    something different. Whole team (under his notes) shows everyone; red = differs from the team.
+  - Fix weak spots: 4, 3 and 3 balls on his three lowest skills (Pitching only if it's his best skill).
+    Worked out from his skills when you pick it, and for everyone each time the ClipBoard opens on a
+    day it's scheduled. After picking it, the button says "Give everyone their weak spots": each man
+    gets his own. Your changes to the result are kept; pick it again to redo it.
+  - Not set = no balls on the ClipBoard for him: nothing is sent, so DT keeps what it has for him.
+  - Take it to the field (bottom of every sheet) uses the whole team's balls exactly as shown, saved or
+    not. It never makes or changes a saved plan or the week. In the Deluxe Trainer the kit puts the
+    balls on DT's ClipBoard and checks every man. AutoTrain ON: it then presses DT's own AutoTrain, only
+    if every man matches (a running AutoTrain isn't restarted). In the Standard Trainer each man's card
+    shows his plan as a guide; it doesn't train by itself. From the club page it opens the trainer;
+    open the Deluxe Trainer within 10 minutes.
+  - Saved team plans (optional): Save team plan keeps the ClipBoard as a new plan (not put on any day).
+    On a saved plan: Save changes (days that use it get the change; it says which), Save as new plan
+    (the original stays), Undo changes (back to how it was loaded). Start over = a blank sheet for the
+    whole team; saved plans, the week, notes and history are left alone.
+  - Weekly Schedule: each day a training preset or a saved team plan. Weekly presets fill the week:
+    Game week, Hitter's week, Glove week, Fix-it week (Fix weak spots daily), Even week (Balanced daily).
+    Picking a plan up top is for today only. Rename, copy and delete plans here too.
+  - Player Record: today's balls, long-term objectives (TP goals per skill; TP per skill is the kit's
+    estimate) and notes. Training Results: his sessions (TP measured, gains seen, net change, which
+    trainer when the kit saw it). Training log location: club page, ClipBoard or both.
   Your old day plans, week and DT TP-plan saves come over by themselves the first time (they're kept as
   they were). Plans are saved on this device and go in ⚙ Backup.
 

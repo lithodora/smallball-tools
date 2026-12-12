@@ -142,8 +142,10 @@ await pre("weak");
 ok(/Give everyone their weak spots/.test(await txt()), "F: after Fix weak spots the button says it's worked out per man");
 await p.click(S$('[data-cb="giveall"]')); await p.waitForTimeout(150);
 D = await draft(); ok(!D.def && Object.keys(D.men).length === 4 && D.men["11"].pen === 0 && D.men["13"].power === 4, "F: Fix weak spots given to everyone is worked out for each man from his own skills");
-await p.click(S$('[data-cb="discard"]')); await p.waitForTimeout(150);
-ok(!(await draft()), "Start over drops the blank sheet's changes");
+await p.click(S$('[data-cb="start"]')); await p.waitForTimeout(150);
+ok(/Start over with a blank sheet\?/.test(await txt()) && !!(await draft()), "Start over with unsaved changes asks once first");
+await p.click(S$('[data-cb="startyes"]')); await p.waitForTimeout(150);
+ok(!(await draft()) && /Not set/.test(await txt()), "Start over clears the whole team's working balls (blank sheet)");
 // G: whole-team overview
 await p.click(S$('[data-cb="menu"]')); await p.click(S$('.atc-menu [data-cbman="11"]')); await p.waitForTimeout(100);
 await pre("hit"); await p.click(S$('[data-cb="giveall"]')); await pre("pitch"); await p.waitForTimeout(100);
@@ -188,9 +190,62 @@ ok((await p.locator(S$("[role=tab][data-cbsheet=res]")).count()) === 1, "switchi
 const tp2 = await p.evaluate(() => JSON.parse(localStorage.getItem("sbx-trainplan"))["77"]);
 ok(Object.keys(tp2).every((k) => k === "11"), "plans never touch anyone's long-term targets");
 // week presets
-await p.click(S$('[data-cbsheet="week"]')); await p.selectOption(S$("[data-cbweekp]"), "game"); await p.waitForTimeout(150);
-C = await cb(); const hit = C.plans.find((x) => x.from === "preset:hit"), wk = C.plans.find((x) => x.from === "preset:weak");
-ok(Object.keys(C.week).length === 7 && hit && hit.def && hit.def.power === 3 && wk && !wk.def && Object.keys(wk.men).length === 4, "Fill the week: saved plans (team balls; weak spots per man)");
+// Weekly presets put the Training Presets themselves on the days: no saved plans are made
+const nPlans = (await cb()).plans.length;
+await p.click(S$('[data-cbsheet="week"]'));
+ok(/Weekly presets…/.test(await p.locator(S$("[data-cbweekp] option")).first().innerText()), "the week shortcut reads “Weekly presets…”");
+await p.selectOption(S$("[data-cbweekp]"), "game"); await p.waitForTimeout(150);
+C = await cb();
+ok(C.week[1] === "preset:hit" && C.week[5] === "preset:weak" && C.week[0] === "preset:bal" && C.plans.length === nPlans, "Game week: each day gets its Training Preset, and no saved plans are made");
+await p.selectOption(S$("[data-cbweekp]"), "fixwk"); await p.waitForTimeout(150);
+C = await cb(); ok(Object.values(C.week).every((v) => v === "preset:weak") && C.plans.length === nPlans, "Fix-it week: Fix weak spots itself on every day, nothing frozen");
+// a standard preset goes straight on a day (no saved plan needed)
+await p.selectOption(S$('[data-cbday="' + dow + '"]'), "preset:hit"); await p.waitForTimeout(100);
+C = await cb(); ok(C.week[dow] === "preset:hit" && C.plans.length === nPlans, "Hitting day goes straight on today, without a saved plan");
+await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.querySelector("main .th-btns [data-atplan]").click()); await p.waitForTimeout(600);
+await p.click(S$('[data-cbsheet="plan"]')); await p.waitForTimeout(150);
+ok((await p.locator(S$("[data-cbplan]")).inputValue()) === "preset:hit" && (await balls("power")) === 3, "the ClipBoard opens on the scheduled Hitting day: the whole team on Hitting");
+// Save team plan from a preset: a new plan; the preset and the week stay as they are
+await p.click(S$('[data-cb="menu"]')); await p.click(S$('.atc-menu [data-cbman="11"]')); await pre("pitch");
+ok(/Changed from the preset/.test(await txt()) && /Save team plan/.test(await txt()) && !/Save changes/.test(await txt()), "a changed preset offers Save team plan (not Save changes)");
+await p.click(S$('[data-cb="saveas"]')); await p.fill(S$("[data-cbsaveas]"), "Hit but pitcher"); await p.click(S$('[data-cb="saveasok"]')); await p.waitForTimeout(150);
+C = await cb(); const hb = C.plans.find((x) => x.name === "Hit but pitcher");
+ok(hb && hb.def.power === 3 && hb.men["11"].pen === 6 && !hb.preset && C.week[dow] === "preset:hit" && !C.drafts["preset:hit"], "Save team plan makes a reusable plan and doesn't touch the week");
+await p.selectOption(S$("[data-cbplan]"), "preset:hit"); await p.waitForTimeout(100);
+ok((await balls("pen")) === 0 && (await balls("power")) === 3, "the Hitting day preset itself is unchanged");
+// Save changes: updates the plan the days use, and says which days
+await p.click(S$('[data-cbsheet="week"]')); await p.selectOption(S$('[data-cbday="2"]'), hb.id); await p.selectOption(S$('[data-cbday="4"]'), hb.id); await p.waitForTimeout(100);
+await p.click(S$('[data-cbsheet="plan"]')); await p.selectOption(S$("[data-cbplan]"), hb.id); await p.waitForTimeout(100);
+ok(/Saved team plan/.test(await txt()) && !/Save as new plan/.test(await txt()), "an unchanged saved plan shows no save buttons");
+await p.click(S$('[data-cbi="lane"]')); await p.waitForTimeout(100);
+ok(/Save changes/.test(await txt()) && /Save as new plan/.test(await txt()) && /also updates Tuesday and Thursday/.test(await txt()), "a changed saved plan: Save changes, Save as new plan, and which days it affects");
+await p.click(S$('[data-cb="discard"]')); await p.waitForTimeout(100);
+C = await cb(); ok(!C.drafts[hb.id] && (await balls("lane")) === 2, "Undo changes goes back to the plan as loaded");
+await p.click(S$('[data-cbi="lane"]')); await p.click(S$('[data-cb="save"]')); await p.waitForTimeout(100);
+C = await cb(); ok(C.plans.find((x) => x.id === hb.id).men["11"].lane === 3 && C.week[2] === hb.id && /Tuesday, Thursday use it/.test(await txt()), "Save changes updates the plan; the days keep using it");
+// Save as new plan: the original and the week stay
+await p.click(S$('[data-cbi="gun"]')); await p.click(S$('[data-cb="saveas"]')); await p.fill(S$("[data-cbsaveas]"), "Copy plan"); await p.click(S$('[data-cb="saveasok"]')); await p.waitForTimeout(150);
+C = await cb(); ok(C.plans.find((x) => x.id === hb.id).men["11"].gun === 1 && C.plans.find((x) => x.name === "Copy plan").men["11"].gun === 2 && C.week[2] === hb.id && !C.drafts[hb.id], "Save as new plan leaves the original plan and the week as they were");
+// Start over on a saved plan without changes: blank sheet, nothing else touched
+await p.click(S$('[data-cb="start"]')); await p.waitForTimeout(100);
+C = await cb(); ok((await p.locator(S$("[data-cbplan]")).inputValue()) === "_" && C.plans.find((x) => x.name === "Copy plan") && C.week[2] === hb.id && /Not set/.test(await txt()) && /keep pitching/.test(JSON.stringify(await p.evaluate(() => localStorage.getItem("sbx-trainplan")))), "Start over: a blank sheet; saved plans, the week and notes untouched");
+// Scheduled Fix weak spots is worked out when the ClipBoard opens; your changes that day are kept
+await p.click(S$('[data-cbsheet="week"]')); await p.selectOption(S$('[data-cbday="' + dow + '"]'), "preset:weak"); await p.waitForTimeout(100);
+await p.evaluate(() => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); a[77].pick = null; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); });
+await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.querySelector("main .th-btns [data-atplan]").click()); await p.waitForTimeout(600);
+await p.click(S$('[data-cbsheet="plan"]')); await p.click(S$('[data-cb="menu"]')); await p.click(S$('.atc-menu [data-cbman="13"]')); await p.waitForTimeout(100);
+ok((await p.locator(S$("[data-cbplan]")).inputValue()) === "preset:weak" && (await balls("power")) === 4 && (await balls("gun")) === 3 && (await balls("skill")) === 3 && /Give everyone their weak spots/.test(await txt()), "scheduled Fix weak spots: each man's weak spots from his skills now (Nobby: Power 4, Catching 3, Bat Skill 3)");
+await p.click(S$('.atc-arr[data-cbstep="-1"]')); await p.waitForTimeout(100);
+ok((await balls("track")) === 4 && (await balls("contY")) === 3 && (await balls("skill")) === 3, "…worked out for each man on his own (Fred: Running 4, Contact 3, Bat Skill 3)");
+await p.click(S$('[data-cbi="track"]')); await p.waitForTimeout(100);
+await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.querySelector("main .th-btns [data-atplan]").click()); await p.waitForTimeout(600);
+await p.click(S$('[data-cbsheet="plan"]')); await p.click(S$('[data-cb="menu"]')); await p.click(S$('.atc-menu [data-cbman="12"]')); await p.waitForTimeout(100);
+const fredT = await balls("track");
+ok(fredT >= 1 && /Changed from the preset/.test(await txt()), "your change to the worked-out balls is kept when the ClipBoard opens again that day");
+await p.evaluate(() => { const a = JSON.parse(localStorage.getItem("sbx-clipboard")); a[77].drafts["preset:weak"].day = "2000-01-01"; localStorage.setItem("sbx-clipboard", JSON.stringify(a)); });
+await p.click(S$('[data-cb="close"]')); await p.evaluate(() => document.querySelector("main .th-btns [data-atplan]").click()); await p.waitForTimeout(600);
+C = await cb(); ok(!C.drafts["preset:weak"] && !/Changed from the preset/.test(await txt()), "on a later day it's worked out afresh (an earlier day's changes to a preset aren't reused)");
+await p.click(S$('[data-cbsheet="week"]'));
 await p.selectOption(S$('[data-cbday="' + dow + '"]'), hp.id); await p.waitForTimeout(100);
 // H/K: take Hitting (with Nobby's unsaved change) to the field, AutoTrain ON
 await p.click(S$('[data-cbsheet="plan"]')); await p.waitForTimeout(150);

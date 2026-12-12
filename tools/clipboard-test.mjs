@@ -115,5 +115,17 @@ ok(JSON.stringify(days.week) === JSON.stringify({ 1: "a", 2: "b", 3: "gone" }), 
   ok(C.edit(pl, all, all, { kind: "giveall", S: S({ gun: 10 }) }).def.gun === 10, "edit() takes giveall too");
 }
 
+// Training Presets on the schedule: worked out when used, never stored as balls
+{
+  const sk = { 1: [80, 40, 55, 50, 30, 35, 33], 2: [20, 70, 60, 30, 50, 55, 45] };
+  ok(C.isPreset("preset:hit") && C.isPreset("preset:weak") && !C.isPreset("preset:nope") && !C.isPreset("abc"), "preset ids are recognised");
+  const h = C.presetPlan("hit", ["1", "2"], sk); ok(h.def.power === 3 && h.def.track === 1 && !Object.keys(h.men).length && h.name === "Hitting day", "a fixed preset is a team default for everyone");
+  const w = C.presetPlan("weak", ["1", "2"], sk); ok(!w.def && w.men["2"].track === 4 && w.men["1"].power === 3, "Fix weak spots is worked out per man from the skills given");
+  const w2 = C.presetPlan("weak", ["1", "2"], { 1: sk[1], 2: [20, 70, 60, 90, 50, 55, 45] }); ok(w2.men["2"].track === 0, "…so new skills give new weak spots (nothing frozen)");
+  const club = { plans: [{ id: "a", name: "A" }], week: { 2: "preset:weak", 3: "a" }, pick: null };
+  ok(C.today(club, "d", 2).plan.preset === "weak" && C.today(club, "d", 2).src === "week", "today() returns a scheduled preset");
+  ok(C.today(Object.assign({}, club, { pick: { id: "preset:speed", day: "d" } }), "d", 3).plan.name === "Speed day", "a preset picked for today beats the schedule");
+}
+
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
