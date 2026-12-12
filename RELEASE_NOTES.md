@@ -2,20 +2,28 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.155.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.155.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.155.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.155.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.156.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.156.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.156.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.156.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.80 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.81 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - 👥 **Active Owners + 🩺 SmallBall Health** (website, smallball.club/owners/): every owner who started a game this season, one card each with all their awake clubs, ProLeague spot, BigLeague rank, SBPR medal, last trained, last game, trophies, SBTC events, Lockout League city, Hold the Hill rank and a 🧰 Club Kit mark. Up top: a health score (average progress toward community goals in `docs/owners/goals.json`), new clubs since the relaunch, old clubs woken up and still asleep, games a day and ProLeague seats. A robot (`scripts/owners.mjs`, in the Player leaders workflow) refreshes it every 30 minutes. Club Home menu → Active Owners.
+
+## December 12, 2026 (🎄 Christmas lights) · Club Kit 1.156.0 (v2026.12.12.12)
+
+- 🎄 **Christmas lights** around the edge of SmallBall (computer, phone and iPad), with holly in the top corners, until the day after Christmas. They never block a button. Off switch: ⚙ → 📻 Extras → 🎄 Christmas lights. (Club Kit 1.156.0)
+
+## December 12, 2026 (📊 Hill games played) · HoldTheHill.gs 3.81
+
+- 📊 **Hill games played** on the Live Hold the Hill Leaderboard: how many Hill games were played today, in the last 7 days and all season, with a bar for each of the last 7 days. Hold the Hill and the 🌱 Farm are counted together, with each one's share underneath. Days run midnight to midnight Mountain, like the daily reset.
 
 ## December 12, 2026 (🌫 Cleaner skin edges) · Club Kit 1.155.2 (v2026.12.12.11)
 
