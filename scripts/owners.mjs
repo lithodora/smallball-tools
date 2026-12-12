@@ -202,6 +202,7 @@ function build(ex, GW, now) {
     const active = haveGames ? st > 0 : pl > 0;
     if (!active) continue;
     const lt = Math.max(0, ...o.teams.map((r) => ms(r.last_trained_at)));
+    const la = Math.max(0, ...mine.map((r) => lastG[r.team_id] || 0));
     const teams = mine.map((r) => {
       const id = +r.team_id, h = H[id] || {}, t = { id, n: plainClub(r.name), st: +r.star10 || 0 };
       if (r.origin) t.o = r.origin === "new" ? "n" : "l";
@@ -209,6 +210,7 @@ function build(ex, GW, now) {
       if (r.woke_at) t.wk = String(r.woke_at).slice(0, 10);
       if (ms(r.last_trained_at)) t.lt = Math.round(ms(r.last_trained_at) / 1000);
       if (started[id]) t.sg = started[id];
+      if (lastG[id]) t.la = lastG[id];
       if (games[id] || played[id]) t.g = games[id] || played[id];
       if (big[id]) t.big = big[id];
       if (pro[id]) t.pl = pro[id];
@@ -223,7 +225,7 @@ function build(ex, GW, now) {
     const asleep = 0;   // only awake clubs are read
     const cc = (o.teams.find((r) => r.country_a2) || {}).country_a2 || "";
     const legacy = o.teams.some(isLegacy) || +oid < 716000;
-    owners.push({ k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, z: asleep, ret: legacy ? 1 : 0, teams });
+    owners.push({ k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, la, z: asleep, ret: legacy ? 1 : 0, teams });
   }
   owners.sort((a, b) => b.sg - a.sg || b.teams.length - a.teams.length || a.n.localeCompare(b.n));
   // same shown name twice? add a club ID so they can be told apart (owner name · club ID rule)

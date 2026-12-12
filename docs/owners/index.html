@@ -93,6 +93,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
 <details><summary>How it works</summary><ul>
   <li><b>Active owner:</b> started at least one game this season (BigLeague, ProLeague or exhibition). The club that starts a game is the away club.</li>
   <li><b>Clubs shown:</b> each owner's awake clubs. Old clubs still asleep are counted, not listed.</li>
+  <li><b>Last game:</b> when the owner's latest game this season finished.</li>
   <li><b>🟢 Last trained:</b> green = in the last 24 hours, yellow = this week, grey = longer ago.</li>
   <li><b>ProLeague:</b> which ProLeague the club is in, its place, and ↑ / ↓ if it's on course to go up or down.</li>
   <li><b>Trophies:</b> SBTC tournament champions and runners-up, last season's league champions, no-hitters and perfect games (BigLeague and ProLeague), and Hold the Hill reigns.</li>
@@ -123,9 +124,9 @@ function word(s){return s>=85?'Thriving':s>=65?'Healthy':s>=45?'Growing':s>=25?'
 function health(){
   var H=D.health||{},s=H.score==null?0:H.score,C=2*Math.PI*70,col=s>=65?'#34d399':s>=45?'#f2b705':'#ff8a8a';
   var ring='<div class="ring"><svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="#22345c" stroke-width="16"/><circle cx="85" cy="85" r="70" fill="none" stroke="'+col+'" stroke-width="16" stroke-linecap="round" stroke-dasharray="'+(C*s/100).toFixed(1)+' '+C.toFixed(1)+'" transform="rotate(-90 85 85)"/><text x="85" y="98" text-anchor="middle" fill="#f4ebd9" font-family="Bebas Neue,Impact,sans-serif" font-size="48">'+(H.score==null?'–':s)+'</text></svg><div class="w">'+word(s)+'</div><div class="s">SmallBall Health, out of 100</div></div>';
-  var vs=H.prevPerDay?(' <i>'+(H.perDay>=H.prevPerDay?'▲':'▼')+' '+num(H.prevPerDay)+' last season</i>'):'';
-  var max=Math.max.apply(null,(H.last14||[]).map(function(x){return x[1]}).concat([1]));
-  var spark='<div class="spark" title="Games started each day, last 14 days">'+(H.last14||[]).map(function(x,i,a){return'<div class="'+(i===a.length-1?'today':'')+'" style="height:'+Math.max(3,Math.round(100*x[1]/max))+'%" title="'+esc(x[0])+': '+num(x[1])+' games"></div>'}).join('')+'</div>';
+  var vs=H.prevPerDay?(' <i'+(H.perDay>=H.prevPerDay?'>▲':' style="color:#ff8a8a">▼')+' '+num(H.prevPerDay)+' last season</i>'):'';
+  var L14=(H.last14||[]).filter(function(x){return !D.opened_at||x[0]>=String(D.opened_at).slice(0,10)});var max=Math.max.apply(null,L14.map(function(x){return x[1]}).concat([1]));
+  var spark='<div class="spark" title="Games started each day, last 14 days">'+L14.map(function(x,i,a){return'<div class="'+(i===a.length-1?'today':'')+'" style="height:'+Math.max(3,Math.round(100*x[1]/max))+'%" title="'+esc(x[0])+': '+num(x[1])+' games"></div>'}).join('')+'</div>';
   var t=function(b,s,extra){return'<div class="tile"><b>'+b+'</b><span>'+s+'</span>'+(extra||'')+'</div>'};
   var tiles='<div class="tiles">'+
     t(num(H.owners),'active owners','<br><i>'+num(H.ownersBack)+' old-timers · '+num(H.ownersNew)+' new</i>')+
@@ -136,7 +137,7 @@ function health(){
     t(num(H.t24),'clubs trained in the last 24 h','<br><i>'+num(H.t7)+' this week</i>')+
     t(num(H.perDay),'games a day this season',vs)+
     t(num(H.plTeams)+' / '+num(H.plCap),'ProLeague seats filled')+
-    '<div class="tile" style="grid-column:span 2"><span>Games started, last 14 days</span>'+spark+'</div>'+
+    '<div class="tile" style="grid-column:span 2"><span>Games a day this season</span>'+spark+'</div>'+
     '</div>';
   var goals='<div class="goals">'+(H.goals||[]).map(function(g){return'<div class="goal"><div class="t"><span>'+esc(g.icon||'🎯')+' '+esc(g.name)+'</span><em>'+num(g.now)+' / '+num(g.target)+(/pct$/.test(g.key)?'%':'')+'</em></div><div class="bar"><div style="width:'+(g.pct||0)+'%"></div></div><p>'+esc(g.what)+'</p></div>'}).join('')+'</div>';
   var th=thoughts(H);
@@ -181,11 +182,15 @@ function teamRow(t){
 function card(o){
   var T=o.teams,open=OPEN[o.k],show=open?T:T.slice(0,5);
   var tro=[];T.forEach(function(t){(t.tr||[]).forEach(function(x){tro.push('<span title="'+esc(t.n)+'">'+esc(x.i)+' '+esc(x.t)+'</span>')})});
-  var ev=[];T.forEach(function(t){
-    (t.ev||[]).forEach(function(e){ev.push((e.r==='champ'?'🏆':e.r==='runner'?'🥈':e.st==='live'?'🔴':e.st==='signups'?'✍️':'🎟')+' <a href="../t/'+esc(e.s)+'/">'+esc(e.n)+'</a>')});
+  var ev=[],seen={},past=0,hill=null,farm=null;T.forEach(function(t){
+    (t.ev||[]).forEach(function(e){if(seen[e.s])return;seen[e.s]=1;
+      if(e.st==='live'||e.st==='signups')ev.push((e.st==='live'?'🔴 Playing in ':'✍️ Signed up: ')+'<a href="../t/'+esc(e.s)+'/">'+esc(e.n)+'</a>');else past++});
     if(t.lg)ev.push('⚾ Lockout League: <b>'+esc(t.lg)+'</b>');
-    if(t.hill)ev.push(t.hill.ace?(t.hill.k==='farm'?'🐕 The Farm Dog':'♠️ The Ace on the Hill'):(t.hill.k==='farm'?'🌱 Farm Hill #'+t.hill.rk:'⛰️ Hold the Hill #'+t.hill.rk));
+    if(t.hill){var hh=t.hill,b=hh.k==='farm'?farm:hill,sc=hh.ace?0:hh.rk;if(!b||sc<(b.ace?0:b.rk)){if(hh.k==='farm')farm=hh;else hill=hh}}
   });
+  if(hill)ev.push(hill.ace?'♠️ <b>The Ace</b> on the Hill':'⛰️ Hold the Hill <b>#'+hill.rk+'</b>');
+  if(farm)ev.push(farm.ace?'🐕 <b>The Farm Dog</b>':'🌱 Farm Hill <b>#'+farm.rk+'</b>');
+  if(past)ev.push('🎟 '+past+' SBTC tournament'+(past===1?'':'s'));
   ev=ev.filter(function(x,i){return ev.indexOf(x)===i});
   var d=dotc(o.lt);
   return'<div class="own"><h3>'+(o.cc?'<span title="'+esc(o.cc.toUpperCase())+'">'+flag(o.cc)+'</span>':'')+esc(o.n)+(o.tag?' <small>· '+o.tag+'</small>':'')+(o.kit?' <span class="chip k" title="Uses the SmallBall Club Kit">🧰 Club Kit</span>':'')+'</h3>'+
