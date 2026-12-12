@@ -111,9 +111,21 @@
   }
   // The configuration that goes to the trainer: every current man who has a spread (Not set men are left out).
   function resolve(plan, pids) { const out = {}; for (const p of pids) { const S = effective(plan, p); if (S) out[p] = S; } return out; }
-  // Today's plan: the one you chose for today beats the weekly schedule; neither = none.
+  // A Training Preset can stand where a saved plan does (the weekly schedule, today's pick) as "preset:<k>". It's
+  // never stored as baseballs: presetPlan() works it out when it's used, so Fix weak spots always comes from the
+  // men's skills on that day, never from the day it went on the schedule.
+  const PRE = "preset:";
+  const isPreset = (id) => typeof id === "string" && id.indexOf(PRE) === 0 && !!presetOf(id.slice(PRE.length));
+  function presetPlan(k, all, skills) {
+    const P = presetOf(k); if (!P) return null;
+    const plan = { id: PRE + k, name: P.name, def: null, men: {}, preset: k };
+    if (P.each) for (const p of all || []) plan.men[p] = weak((skills || {})[p]); else plan.def = norm(P.S);
+    return plan;
+  }
+  // Today's plan: the one you chose for today beats the weekly schedule; neither = none. A preset comes back as
+  // { id: "preset:k", name, preset: k } (no baseballs: presetPlan() makes them).
   function today(C, day, dow) {
-    const has = (id) => (C.plans || []).find((p) => p.id === id);
+    const has = (id) => (isPreset(id) ? { id, name: presetOf(id.slice(PRE.length)).name, preset: id.slice(PRE.length) } : (C.plans || []).find((p) => p.id === id));
     if (C.pick && C.pick.day === day && has(C.pick.id)) return { plan: has(C.pick.id), src: "pick" };
     const w = (C.week || {})[dow]; if (w != null && has(w)) return { plan: has(w), src: "week" };
     return null;
@@ -159,7 +171,7 @@
     }
     return { plans, week, notes };
   }
-  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presetOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, mix, status, resolve, today, targets, shares, verify, migrate };
+  const api = { SK, IDS, BAG, zero, tot, norm, same, key, inc, dec, weak, PRESETS, presetOf, KIND_ALIAS, effective, hasOwn, edit, giveAll, isPreset, presetPlan, mix, status, resolve, today, targets, shares, verify, migrate };
   root.SBXCB = Object.freeze(api);
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -21,10 +21,23 @@ every man's own spread is dropped; after Fix weak spots on him, every man gets h
 (0 baseballs), Notes on him (`sbx-trainplan` note) and a folded Whole team table (BP BS BC P T C R; red = differs
 from the team default; click a man to open him). A man's own spread that equals the default is dropped (`tidy`).
 
-The plan picker is in the small strip at the top; picking a plan there sets `pick` for today (picking the
-schedule's own plan clears it), never the week. "No plan (blank sheet)" is plan id `"_"`: never saved by itself,
-its edits live in `drafts._`, and it's where the ClipBoard opens when nothing is picked or scheduled for today.
-Saved-plan management (rename, open, copy, delete, new) and the week are on the Weekly Schedule sheet.
+The plan picker is in the small strip at the top; picking there sets `pick` for today (picking the schedule's
+own plan clears it; changing today's weekday on the schedule clears it too), never the week. It lists the
+Training Presets, the Saved Team Plans and "Blank sheet". Three kinds of working configuration:
+
+| id | Starts from (`cbBase`) | Save actions |
+|---|---|---|
+| a saved plan id | the saved plan | dirty: **Save changes** (lists the weekdays that use it), **Save as new plan**, **Undo changes** |
+| `"preset:<k>"` | `SBXCB.presetPlan(k, roster, skills)`, worked out when the ClipBoard opens (cached in `CB.gen` until it closes) | **Save team plan**; dirty: **Undo changes** |
+| `"_"` | blank (everyone Not set) | **Save team plan** once anything is set |
+
+Edits always go to `drafts[id]` (the plan or preset is never written by an edit). A preset's draft carries `day`
+and is dropped on a later day, so a scheduled Fix weak spots is worked out afresh each day but your changes on the
+day are kept. **Start over** (any configuration) drops the current draft and `drafts._`, sets `pick` to `"_"`;
+it asks once inline when there are unsaved changes. Save team plan / Save as new plan store resolved spreads
+(no `preset`/`day`) and never touch `week`. Saved-plan management (rename, open, copy, delete, new) and the week
+are on the Weekly Schedule sheet. `week[d]` may be a saved plan id or `"preset:<k>"`; Weekly presets now write
+`"preset:<k>"` for each day instead of making saved plans (plans made that way by 1.152.0 are kept).
 AutoTrain ON/OFF and Take it to the field sit in a sticky bar at the bottom of every sheet.
 
 **Styling is isolated.** The window is a Shadow DOM (`mode: "open"`) under `<div id="sbx-cb">`: page and kit
@@ -57,9 +70,9 @@ All on this device, in `localStorage`, included in the kit's Backup (keys starti
 ```js
 {
   plans:   [{ id, name, def, men: { [pid]: spread }, from, at }],  // saved plans
-  week:    { "0".."6": planId },             // weekly schedule, 0 = Sunday
+  week:    { "0".."6": planId | "preset:<k>" },   // weekly schedule, 0 = Sunday; a preset is worked out on the day
   pick:    { id, day: "YYYY-MM-DD", at } | null,   // the plan picked up top: beats the schedule on that day only ("_" = blank sheet)
-  drafts:  { [planId]: plan },               // unsaved edits (✎ Not saved); Save / Save as new plan / Undo changes; "_" = the blank sheet
+  drafts:  { [id]: plan },                   // unsaved edits (✎); id = plan id, "preset:<k>" (with day) or "_" (blank sheet)
   session: {                                 // the last configuration taken to a trainer
     mode: "dt" | "st", at, day: "YYYY-MM-DD",
     planId, name, dirty,                     // dirty = it included unsaved edits
