@@ -7,6 +7,7 @@
 // Fun modes were retired (Dec 1, 2026) they're ordinary skins that show in every game, like any other.
 (() => {
   let skins = {};
+  try { localStorage.setItem("sbx-skins-js", "1"); } catch (_) {}   // lets the phone/iPad kit know the SmallBall Skins script is installed
   try {
     if (localStorage.getItem("sbx-skins-off") === "1") return;
     skins = JSON.parse(localStorage.getItem("sbx-skins") || "{}") || {};

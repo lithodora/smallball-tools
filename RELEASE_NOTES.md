@@ -2,9 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.153.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.153.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.153.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.154.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.154.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.154.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.154.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -13,6 +14,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 12, 2026 (🏟 Skins on phone and iPad) · Club Kit 1.154.0 (v2026.12.12.7)
 
 - 🏟 **Stadium skins on phones and iPads** (Club Kit 1.154.0): ☰ MENU → 🏟 Skins on a phone, the 🏟 Skins button on an iPad. To see them in games, save the small **SmallBall Skins** script into the Userscripts folder once, like the kit.
 
