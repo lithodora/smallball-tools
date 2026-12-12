@@ -362,6 +362,7 @@ fontsReady.then(draw); draw();
     $("pubgo").disabled=true; msg("Sharing…");
     try{const r=await fetch(BOT+"submit",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({park:+$("park").value,name:$("pubname").value,by:$("pubby").value,image:data})});
       const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok)throw new Error(j.error||"The gallery said no ("+r.status+").");
+      if(j.token)try{const M=JSON.parse(localStorage.getItem("sbx-skin-mine")||"{}"); M[j.id]=j.token; localStorage.setItem("sbx-skin-mine",JSON.stringify(M))}catch(_){}   // lets this browser 🗑 Delete mine in the Gallery
       $("pubmsg").innerHTML='✓ Shared! <a href="'+j.url+'" target="_blank" rel="noopener">See it in the gallery ↗</a>'; $("pubmsg").style.color="#4ade80";
     }catch(e){msg(e.message&&!/fetch/i.test(e.message)?e.message:"Couldn't reach the gallery right now. Try again in a minute, or download it and post it in the 🏟 Skin Submissions thread.",false)}
     $("pubgo").disabled=false;};

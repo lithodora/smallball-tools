@@ -665,7 +665,9 @@ async function logoButton(i, env, id) {
 //                            vintage = an old skin from back in the day (era = "2005", "the forum days"…; from = who's sharing it)
 //   POST /skins/like         { id }   one like per player (by network address) per skin
 //   POST /skins/use          { id }   counted at most once a month per player per skin
-//   GET  /skins/remove?key=<SHARED_SECRET>&id=<id>     backup removal
+//   GET  /skins/remove?key=<SHARED_SECRET>&id=<id>     backup removal (the Gallery's ?mod mode uses this)
+//   POST /skins/delete       { id, token }   the maker deletes their own skin. submit answers with a one-time token
+//                            the sharer's browser keeps (sbx-skin-mine); only its SHA-256 is stored, under skin:own:<id>
 const SKIN_SIZE = { 2: [800, 600], 3: [671, 561], 4: [700, 600], 5: [800, 600], 6: [800, 600], 7: [800, 600], 8: [800, 600],
   9: [800, 600], 10: [800, 450], 11: [714, 600], 12: [800, 600], 13: [800, 600] };
 const SKIN_PARKS = { 2: 'League field', 3: 'Training field', 4: 'Homerun stadium', 5: 'World Park', 6: 'Monster Park', 7: 'BrickYard',
@@ -697,6 +699,7 @@ async function skinWho(req) {   // a short, one-way tag for the player's network
   return [...new Uint8Array(h)].slice(0, 8).map((x) => x.toString(16).padStart(2, '0')).join('');
 }
 const skinClean = (s, n) => String(s || '').replace(/[\r\n`*_~|<>@#[\]()]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+async function skinHash(t) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('sbx-skin-own:' + t)))].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 async function skinIndex(env) { try { return JSON.parse((await skinKV(env).get('skin:index')) || '[]'); } catch (e) { return []; } }
 async function skinSave(env, list) { await skinKV(env).put('skin:index', JSON.stringify(list)); }
 
@@ -741,6 +744,8 @@ async function skinRoute(req, env, ctx, url) {
     const slug = (name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'skin').slice(0, 28);
     const id = 'c' + String(park).padStart(2, '0') + '-' + slug + '-' + at.toString(36).slice(-5);
     await kv.put('skin:img:' + id, bytes.buffer, { metadata: { type: sz.type } });
+    const token = [...crypto.getRandomValues(new Uint8Array(18))].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await kv.put('skin:own:' + id, await skinHash(token));
     const list = await skinIndex(env);
     const row = { id, park, name, by, w: W, h: H, at, type: sz.type, likes: 0, uses: 0, featured: false };
     if (vintage) Object.assign(row, { vintage: true, era, from });
@@ -760,7 +765,7 @@ async function skinRoute(req, env, ctx, url) {
       fd.append('files[0]', new Blob([bytes], { type: sz.type === 'png' ? 'image/png' : 'image/jpeg' }), file);
       ctx.waitUntil(fetch(`${API}/channels/${ch}/messages`, { method: 'POST', headers: { Authorization: 'Bot ' + env.BOT_TOKEN }, body: fd }).catch(() => {}));
     }
-    return out({ ok: true, id, live: true, url: SITE + 'skins/?skin=' + id });
+    return out({ ok: true, id, live: true, token, url: SITE + 'skins/?skin=' + id });
   }
   if (req.method === 'POST' && (p === '/skins/like' || p === '/skins/use')) {
     const o = await req.json().catch(() => ({})), id = String(o.id || '');
@@ -777,6 +782,13 @@ async function skinRoute(req, env, ctx, url) {
   if (req.method === 'GET' && p === '/skins/stats.json') {   // likes and uses for the curated gallery skins
     return new Response((await kv.get('skin:stats')) || '{}', { headers: { ...LOGO_CORS, 'content-type': 'application/json', 'cache-control': 'public, max-age=60' } });
   }
+  if (req.method === 'POST' && p === '/skins/delete') {   // 🗑 Delete mine: only with the token handed back at share time
+    const o = await req.json().catch(() => ({})), id = String(o.id || ''), tok = String(o.token || '');
+    if (!/^[a-z0-9-]{4,60}$/.test(id) || !/^[0-9a-f]{36}$/.test(tok)) return out({ error: 'Which skin?' }, 400);
+    const want = await kv.get('skin:own:' + id);
+    if (!want || want !== await skinHash(tok)) return out({ error: 'Only the browser that shared this skin can delete it. Ask a mod.' }, 403);
+    return out({ ok: true, result: await removeSkin(env, id) });
+  }
   if (req.method === 'GET' && p === '/skins/remove') {
     if (!env.SHARED_SECRET || url.searchParams.get('key') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
     return out({ ok: true, result: await removeSkin(env, String(url.searchParams.get('id') || '')) });
@@ -786,7 +798,7 @@ async function skinRoute(req, env, ctx, url) {
 async function removeSkin(env, id) {
   const list = await skinIndex(env), i = list.findIndex((x) => x.id === id);
   if (i < 0) return 'gone';
-  list.splice(i, 1); await skinSave(env, list); await skinKV(env).delete('skin:img:' + id);
+  list.splice(i, 1); await skinSave(env, list); await skinKV(env).delete('skin:img:' + id); await skinKV(env).delete('skin:own:' + id);
   return 'removed';
 }
 // 🗑️ / ⭐ on a skin post. Mods only (Manage Messages, Manage Server or Admin).

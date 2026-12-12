@@ -133,6 +133,10 @@ const PARKS={2:"League field",3:"Training field",4:"Homerun stadium",5:"World Pa
 const SIZE={2:[800,600],3:[671,561],4:[700,600],5:[800,600],6:[800,600],7:[800,600],8:[800,600],9:[800,600],10:[800,450],11:[714,600],12:[800,600],13:[800,600]};
 const $=id=>document.getElementById(id), esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LIKED="sbx-skin-likes"; let liked={}; try{liked=JSON.parse(localStorage.getItem(LIKED))||{}}catch(_){}
+// skins this browser shared: { id: token } (the Gallery and the Skin Builder both save here), so makers can 🗑 Delete mine
+const MINE="sbx-skin-mine"; let mine={}; try{mine=JSON.parse(localStorage.getItem(MINE))||{}}catch(_){}
+const saveMine=()=>{try{localStorage.setItem(MINE,JSON.stringify(mine))}catch(_){}};
+const MODK="sbx-skin-modkey"; let modKey=""; try{modKey=localStorage.getItem(MODK)||""}catch(_){}
 let all=[], kind="all", maker="", openId=new URLSearchParams(location.search).get("skin");
 const DAY=864e5, isNew=k=>k.at&&Date.now()-k.at<14*DAY;
 // one list for both sources: gallery skins (skins.json) and shared ones (the bot); remasters ride on their original's card
@@ -159,7 +163,7 @@ function card(k){
    <div class="tx"><h3>${esc(k.name)}</h3><span class="park">${esc(PARKS[k.park])}</span>
    <span class="by">by <button type="button" data-maker="${esc(k.by)}">${esc(k.by||"Classic")}</button>${k.from?` · shared by ${esc(k.from)}`:""}</span>
    <div class="foot">${k.alts?`<span class="vers" role="group" aria-label="Version"><button type="button" aria-pressed="true" data-ver="${esc(id)}">Original</button>${k.alts.map(a=>`<button type="button" aria-pressed="false" data-ver="${esc(a.id)}">Remastered</button>`).join("")}</span>`:""}
-   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span>${modKey&&k.community?`<button class="del" type="button" data-del="${esc(id)}">🗑 Delete</button>`:""}</div></div></div>`;}
+   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span>${k.community&&(modKey||mine[id])?`<button class="del" type="button" data-del="${esc(id)}">🗑 ${modKey?"Delete":"Delete mine"}</button>`:""}</div></div></div>`;}
 function rows(){
   const R=[]; const take=(f,n)=>all.filter(f).slice(0,n);
   const feat=all.filter(k=>k.featured).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -216,21 +220,27 @@ $("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS)
 // ---------- 🗑 mod delete (open the page with ?mod) ----------
 // Player-made skins live in the bot's storage. A mod types the bot key (SHARED_SECRET) once; it stays in this
 // browser only, and every player-made card gets 🗑 Delete. Gallery skins (skins.json) are taken out with a pull request.
-const MODK="sbx-skin-modkey"; let modKey=""; try{modKey=localStorage.getItem(MODK)||""}catch(_){}
 function modBar(){const b=$("modbar"); if(!modKey&&!new URLSearchParams(location.search).has("mod")){b.hidden=true;return}
   b.hidden=false;
   b.innerHTML=modKey?`<b>🗑 Mod mode</b><span>Every player-made skin has a 🗑 Delete button. Gallery skins can't be deleted here.</span><button class="like" type="button" id="mod-off">Turn off</button><span id="mod-msg" role="status"></span>`
     :`<b>🗑 Mod mode</b><label for="mod-key">Bot key</label><input id="mod-key" type="password" autocomplete="off" placeholder="Paste the bot key"><button class="like" type="button" id="mod-on">Turn on</button><span id="mod-msg" role="status"></span>`;
   if($("mod-on"))$("mod-on").onclick=()=>{const v=$("mod-key").value.trim(); if(!v)return; modKey=v; try{localStorage.setItem(MODK,v)}catch(_){} modBar(); draw();};
   if($("mod-off"))$("mod-off").onclick=()=>{modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw();};}
-async function delSkin(id,btn){const k=all.find(x=>x.id===id); if(!k||!modKey)return;
+async function delSkin(id,btn){const k=all.find(x=>x.id===id); if(!k)return; if(!modKey&&mine[id])return delMine(k,btn); if(!modKey)return;
   if(!confirm(`Delete "${k.name}" by ${k.by||"?"} from the gallery? This can't be undone.`))return;
   btn.disabled=true; btn.textContent="Deleting…";
   try{const r=await fetch(BOT+"remove?key="+encodeURIComponent(modKey)+"&id="+encodeURIComponent(id)); const j=await r.json().catch(()=>({}));
     if(r.status===403){modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw(); $("mod-msg").textContent="That bot key didn't work. Paste it again."; return;}
     if(!r.ok||!j.ok)throw 0;
-    all=all.filter(x=>x.id!==id); draw(); $("mod-msg").textContent=`✓ Deleted "${k.name}".`;
+    delete mine[id]; saveMine(); all=all.filter(x=>x.id!==id); draw(); $("mod-msg").textContent=`✓ Deleted "${k.name}".`;
   }catch(_){btn.disabled=false; btn.textContent="🗑 Delete"; $("mod-msg").textContent="Couldn't reach the bot. Try again in a minute.";}}
+async function delMine(k,btn){
+  if(!confirm(`Delete your skin "${k.name}" from the gallery? This can't be undone. (Want to fix it? Delete it, then share the new one.)`))return;
+  btn.disabled=true; btn.textContent="Deleting…";
+  try{const r=await fetch(BOT+"delete",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id:k.id,token:mine[k.id]})}); const j=await r.json().catch(()=>({}));
+    if(!r.ok||!j.ok)throw new Error(j.error||"");
+    delete mine[k.id]; saveMine(); all=all.filter(x=>x.id!==k.id); draw();
+  }catch(e){btn.disabled=false; btn.textContent="🗑 Delete mine"; alert(e.message||"Couldn't reach the gallery right now. Try again in a minute.");}}
 modBar();
 // ---------- 📤 share ----------
 $("s-park").innerHTML=Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
@@ -264,7 +274,8 @@ $("s-go").onclick=async()=>{
       vintage:$("s-vint").checked,era:$("s-era").value,from:$("s-from").value})});
     const j=await r.json().catch(()=>({}));
     if(!r.ok||!j.ok)throw new Error(j.error||("The gallery said no ("+r.status+")."));
-    say("✓ Shared! It's in the gallery now. Tell the Discord: "+j.url,"good");
+    if(j.token){mine[j.id]=j.token; saveMine();}
+    say("✓ Shared! It's in the gallery now. Tell the Discord: "+j.url+" (Made a mistake? This browser can 🗑 Delete mine on it.)","good");
     all.unshift({id:j.id,park:+$("s-park").value,name:$("s-name").value.trim(),by:$("s-by").value.trim(),at:Date.now(),likes:0,uses:0,community:true,vintage:$("s-vint").checked||undefined,era:$("s-era").value,from:$("s-from").value,thumb:data,full:data});
     draw();
   }catch(err){say(err.message&&!/fetch/i.test(err.message)?err.message:"Couldn't reach the gallery right now. Try again in a minute.","bad")}
