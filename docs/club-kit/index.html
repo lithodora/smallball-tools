@@ -106,9 +106,10 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
       <p class="lede">SmallBall the way you remember it. The Club Kit brings back the 2005 look, from the red stripe and lavender menu bar to the red-striped stat tables, and puts today's conveniences on every page: your clubs, your stars and your records.</p>
       <div class="cta">
         <a class="btn go" id="hero-download" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">🏪 Add to Chrome: free</a>
+        <a class="btn line" id="hero-firefox" href="https://addons.mozilla.org/firefox/addon/smallball-club-kit/" rel="noopener">🦊 Add to Firefox</a>
         <a class="btn line" href="#get">How to install</a>
       </div>
-      <p class="note">Chrome, Edge or Brave · 110 KB · read-only</p>
+      <p class="note">Chrome, Edge, Brave, Opera or Firefox · read-only</p>
     </div>
     <figure class="shot" style="margin:0"><img src="img/20-2005-team.jpg?v=1" alt="A SmallBall team page in the Club Kit's 2005 look: the red stripe on top, the lavender menu bar, quick tabs for six clubs and the team header with an ID# bar, record and Play a game button" width="1112" height="651"></figure>
   </section>
@@ -751,14 +752,14 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><div><b>Open <code>chrome://extensions</code></b><span>Turn on Developer mode, top right.</span></div></li>
         <li><div><b>Load unpacked</b><span>Pick the folder, then refresh play.smallball.com. Needs Chrome 121 or newer (Chrome → ⋮ → Help → About Google Chrome updates it). If Chrome says it can't load the manifest or an icon, delete the folder, unzip the zip again so the folder is exactly <b>Downloads/SmallBall-Club-Kit</b>, and load that.</span></div></li>
       </ol>
-      <h3 style="margin-top:18px">🦊 In Firefox</h3>
+      <h3 style="margin-top:18px">🦊 Firefox: the easy way</h3>
       <ol class="steps">
-        <li><div><b>Download and unzip</b><span>Same zip as above, unzipped in your Downloads folder (<b>Downloads/SmallBall-Club-Kit</b>) so it can update itself.</span></div></li>
-        <li><div><b>Open <code>about:debugging#/runtime/this-firefox</code></b><span>Type it in the address bar.</span></div></li>
-        <li><div><b>Load Temporary Add-on…</b><span>Pick the <b>manifest.json</b> file inside the folder, then refresh play.smallball.com.</span></div></li>
+        <li><div><b><a href="https://addons.mozilla.org/firefox/addon/smallball-club-kit/" rel="noopener">Open the Club Kit on Firefox Add-ons</a></b><span>Press <b>Add to Firefox</b>, then refresh play.smallball.com. Needs Firefox 128 or newer on your computer.</span></div></li>
+        <li><div><b>That's it</b><span>It stays installed when you close Firefox, and Firefox keeps it up to date by itself.</span></div></li>
       </ol>
-      <p style="margin:8px 0 0;color:var(--muted);font-size:14px"><b>⬆️ Updates itself:</b> from 1.70.0 on, the kit checks every few hours and saves new releases into its folder by itself. Its toolbar button (the puzzle piece → SmallBall Club Kit) shows the version and has <b>Update now</b>.</p>
-      <p style="margin:8px 0 0;color:var(--muted);font-size:14px">Firefox removes it when you close the browser (it isn't signed yet), so repeat these steps after each restart. Needs Firefox 128 or newer.</p>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:14px"><b>Already using the manual Firefox install?</b> Just add it from Firefox Add-ons: it's the same add-on, so it takes the old copy's place. Your clubs, notes and settings carry over.</p>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:14px"><b>⬆️ Manual installs update themselves:</b> from 1.70.0 on, a kit loaded from the zip checks every few hours and saves new releases into its folder by itself. Its toolbar button (the puzzle piece → SmallBall Club Kit) shows the version and has <b>Update now</b>. Store installs are updated by your browser instead.</p>
+      <p style="margin:8px 0 0;color:var(--muted);font-size:14px"><b>Testing a build in Firefox?</b> Unzip it, open <code>about:debugging#/runtime/this-firefox</code>, press <b>Load Temporary Add-on…</b> and pick <b>manifest.json</b>. Firefox removes a temporary add-on when it closes.</p>
     </div>
     <div class="card fair">
       <h3>Plays fair</h3>
@@ -787,8 +788,14 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
 }
 </script>
 <script>
+// Firefox on a computer: the big buttons go to Firefox Add-ons instead of the Chrome Web Store.
+(function(){var ua=navigator.userAgent;if(!/Firefox\//.test(ua)||/Android|Mobile|Tablet/i.test(ua))return;
+var h=document.getElementById("hero-download"),n=document.getElementById("nav-download"),f=document.getElementById("hero-firefox");
+if(h&&f){h.href=f.href;h.textContent="🦊 Add to Firefox: free";f.href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee";f.textContent="🏪 Chrome Web Store";}
+if(n&&f){n.href=h.href;n.textContent="🦊 Add to Firefox";}})();
 // On a phone or iPad, the big Download buttons point to the phone install steps instead of the computer zip.
 (function(){var ios=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);if(!ios)return;
+var hf=document.getElementById("hero-firefox");if(hf)hf.remove();
 ["hero-download","nav-download","get-download"].forEach(function(id){var b=document.getElementById(id);if(b){b.href="#phone";b.removeAttribute("rel");b.textContent="📱 Install on your phone";}});
 document.querySelectorAll('.release a.btn.go').forEach(function(b){b.href="#phone";b.textContent="📱 Install on your phone";});})();
 </script>

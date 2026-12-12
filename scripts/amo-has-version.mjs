@@ -1,6 +1,6 @@
 // Prints "yes" if Firefox Add-ons (AMO) already has this Club Kit version (listed or unlisted), "no" if not.
 //   AMO_JWT_ISSUER=… AMO_JWT_SECRET=… node scripts/amo-has-version.mjs <add-on id> <version>
-// Used by .github/workflows/firefox-addons.yml so the daily run only sends a version once.
+// Used by .github/workflows/firefox-addons.yml so the scheduled run only sends a version once.
 import { createHmac, randomUUID } from "node:crypto";
 
 const [guid, version] = process.argv.slice(2);

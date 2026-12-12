@@ -4,6 +4,7 @@ Free, community-made tools for [SmallBall Baseball](https://play.smallball.com),
 
 > **Just want to use the tools?** Go to the website: **https://slipnsliders.github.io/smallball-tools/**
 > It has the downloads, install steps (Chrome, Edge, Brave, Firefox, phone, iPad) and how each tool works.
+> The Club Kit is in the [Chrome Web Store](https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee) and on [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/smallball-club-kit/).
 > This page is for people reading or changing the code.
 
 Everything here is **read-only on SmallBall**: no tool ever plays, trains, changes lineups or saves anything for a player. Player data stays in their own browser.
