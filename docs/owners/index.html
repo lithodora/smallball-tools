@@ -85,6 +85,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
   <button type="button" data-f="ev">🎟 Tournaments &amp; leagues</button>
   <button type="button" data-f="pl">🏟 ProLeague</button>
   <button type="button" data-f="new">🆕 New since the relaunch</button>
+  <button type="button" data-f="kit">🧰 Club Kit</button>
   <select id="sort" aria-label="Sort"><option value="sg">Most games started</option><option value="lt">Last trained</option><option value="n">Most clubs</option><option value="st">Biggest stars</option><option value="tr">Most trophies</option><option value="az">Name A–Z</option></select>
 </div>
 <p class="note" id="count"></p>
@@ -98,6 +99,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
   <li><b>ProLeague:</b> which ProLeague the club is in, its place, and ↑ / ↓ if it's on course to go up or down.</li>
   <li><b>Trophies:</b> SBTC tournament champions and runners-up, last season's league champions, no-hitters and perfect games (BigLeague and ProLeague), and Hold the Hill reigns.</li>
   <li><b>🆕 / 🕰:</b> a club founded since the relaunch, or an old club from before it.</li>
+  <li><b>🧰 Club Kit:</b> owners we've seen using the SmallBall Club Kit: a shared logo, a clan joined from the Kit, a 📼 clip, or a Hold the Hill club.</li>
   <li><b>Names:</b> a real first and last name shows as the first name only.</li>
   <li><b>Health score:</b> the average progress toward the community goals. A robot reads SmallBall (read-only) every 30 minutes.</li>
 </ul></details>
@@ -151,6 +153,7 @@ function thoughts(H){
   if(idle)out.push('<b>'+num(idle)+'</b> clubs of active owners trained today but haven\'t started a game this season. A nudge to play could lift games a day fast.');
   if(H.plCap&&H.plTeams<H.plCap)out.push('The ProLeagues have <b>'+num(H.plCap-H.plTeams)+'</b> open seats. Filling the lower leagues gives more owners a ladder to climb.');
   if(H.prevPerDay&&H.perDay)out.push('Games a day are '+(H.perDay>=H.prevPerDay?'<b>up</b>':'<b>down</b>')+' from '+esc(H.prevName||'last season')+' ('+num(H.perDay)+' vs '+num(H.prevPerDay)+').');
+  if(H.kitOwners)out.push('🧰 <b>'+num(H.kitOwners)+'</b> active owners ('+Math.round(100*H.kitOwners/Math.max(1,H.owners))+'%) have been seen using the Club Kit.');
   var one=O.filter(function(o){return o.teams.length===1}).length;
   if(O.length)out.push('<b>'+num(one)+'</b> active owners run a single club, and the busiest '+Math.max(1,Math.round(O.length/10))+' owners start '+Math.round(100*O.slice().sort(function(a,b){return b.sg-a.sg}).slice(0,Math.max(1,Math.round(O.length/10))).reduce(function(s,o){return s+o.sg},0)/Math.max(1,O.reduce(function(s,o){return s+o.sg},0)))+'% of the games.');
   return out;
@@ -165,6 +168,7 @@ function list(){
     if(F==='ev'&&!o.teams.some(function(t){return t.ev||t.lg||t.hill}))return false;
     if(F==='pl'&&!o.teams.some(function(t){return t.pl}))return false;
     if(F==='new'&&o.ret)return false;
+    if(F==='kit'&&!o.kit)return false;
     if(q){var hay=(o.n+' '+o.teams.map(function(t){return t.n+' '+t.id}).join(' ')).toLowerCase();if(hay.indexOf(q)<0)return false}
     return true});
   var best=function(o){return Math.max.apply(null,o.teams.map(function(t){return t.st}).concat([0]))};

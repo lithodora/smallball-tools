@@ -38,6 +38,7 @@ async function getJSON(p) {
     try {
       const r = await fetch(BASE + p, { headers: Object.assign({ Accept: "application/json", "User-Agent": "SmallBall-Tools owners directory (github.com/slipnsliders/smallball-tools)" }, COOKIE ? { Cookie: COOKIE } : {}) });
       if (r.ok) return r.json();
+      if (r.status >= 400 && r.status < 500 && r.status !== 429 && r.status !== 401 && r.status !== 403) throw Object.assign(new Error("HTTP " + r.status), { auth: true });
       if (r.status === 401 || r.status === 403) throw Object.assign(new Error("SmallBall said " + r.status + " (log-in cookie expired?)"), { auth: true });
       last = "HTTP " + r.status;
     } catch (e) { if (e.auth) throw e; last = e.message; }
@@ -61,16 +62,19 @@ async function explorer() {
   let summary = null; try { summary = await getJSON("/explorer/summary"); } catch (_) {}
   // Only awake clubs are needed (the summary has the totals). Try SmallBall's awake filter first; if it doesn't
   // narrow the list, read every club (about 2,400 pages) and keep the awake ones.
-  const size = 100; let status = "all", first = null;
-  try {
-    const t = await getJSON(`/explorer/teams?sort=id&dir=asc&page=0&size=${size}&set=all&status=awake`);
-    if (t && t.total && summary && summary.awake && t.total <= summary.awake * 1.2) status = "awake";
-  } catch (_) {}
+  const size = 200; let status = "all", first = null, probe = {};
+  for (const st of ["awake", "active", "live", "open", "playing", "woke", "on"]) {
+    try {
+      const t = await getJSON(`/explorer/teams?sort=id&dir=asc&page=0&size=10&set=all&status=${st}`);
+      probe[st] = t && t.total;
+      if (t && t.total && summary && summary.awake && t.total <= summary.awake * 1.2) { status = st; break; }
+    } catch (e) { probe[st] = "x"; }
+  }
   const teams = {};
   for (let page = 0; page < 3000; page++) {
     const d = await getJSON(`/explorer/teams?sort=id&dir=asc&page=${page}&size=${size}&set=all&status=${status}`);
     const rows = Array.isArray(d) ? d : (d.rows || d.teams || d.items || []);
-    if (!first) first = { keys: Object.keys(d || {}), row: rows[0] || null, status, total: d.total };
+    if (!first) first = { keys: Object.keys(d || {}), row: rows[0] || null, status, total: d.total, probe };
     let fresh = 0;
     for (const r of rows) { if (r && r.team_id != null && !teams[r.team_id]) { fresh++; if (!r.retired_since) teams[r.team_id] = r; } }
     if (!rows.length || !fresh || rows.length < size) break;
@@ -81,7 +85,7 @@ async function explorer() {
 
 // ---------- SmallBall: this season's games (who started what) ----------
 async function seasonGames(sid, W) {
-  if (!W || W.v !== 1 || W.sid !== sid) W = { v: 1, sid, g: {}, top: 0, done: false, cursor: null };
+  if (!W || W.v !== 1 || W.sid !== sid) W = { v: 1, sid, g: {}, top: 0, done: false, cursor: null, kit: W && W.kit };
   const keep = (r) => {
     if (!r || !r.game_id || +r.season_id !== sid) return;
     W.g[r.game_id] = [+r.home_team_id || 0, +r.away_team_id || 0, String(r.kind || "").slice(0, 3), Math.round(ms(r.started_at || r.created_at || r.finished_at || r.scheduled_at) / 1000) || 0];
@@ -109,6 +113,28 @@ async function seasonGames(sid, W) {
   return { W, first };
 }
 
+// ---------- 🧰 Club Kit users (Slip, Dec 12: mark everyone we can spot) ----------
+// Logo shares and Clan HQ joins (the bot), 📼 clip marks (club or owner name), and Hold the Hill clubs. Kept in
+// the work file once seen, so a club stays marked after its clip ages out of the bot's 36-hour pile.
+const BOT = "https://smallball-bot.bamafan425.workers.dev";
+async function botJSON(p) { try { const r = await fetch(BOT + p, { headers: { Accept: "application/json" } }); return r.ok ? r.json() : null; } catch (_) { return null; } }
+async function kitSignals() {
+  const clubs = new Set(), owners = new Set(), names = new Set();
+  const logos = await botJSON("/logos/index.json"); for (const k of Object.keys(logos || {})) if (/^\d+$/.test(k)) clubs.add(+k);
+  const idx = await botJSON("/clans/index.json");
+  for (const c of Object.values(idx || {})) {
+    if (!c || c.status !== "open" || !c.slug) continue;
+    const cl = await botJSON("/clans/" + c.slug + ".json");
+    for (const m of (cl && cl.members) || []) {
+      if (!m.linked) continue;   // joined through the Club Kit
+      if (m.owner) owners.add(String(m.owner));
+      for (const x of m.clubs || []) { const id = +(x && typeof x === "object" ? x.id : x); if (id) clubs.add(id); }
+    }
+  }
+  const cl = await botJSON("/clips"); for (const x of (cl && cl.clips) || []) if (x.by) names.add(String(x.by).trim().toLowerCase());
+  return { clubs, owners, names };
+}
+
 // ---------- SmallBall.Club's own data ----------
 function seasonsOnDisk() {
   const dir = path.join(DOCS, "seasons"); let names = [];
@@ -116,7 +142,7 @@ function seasonsOnDisk() {
   return names.map((n) => ({ n, season: readJ(`seasons/${n}/season.json`), idx: readJ(`seasons/${n}/index.json`), st: readJ(`seasons/${n}/standings.json`) })).filter((x) => x.season && x.season.season);
 }
 
-function build(ex, GW, now) {
+function build(ex, GW, now, KIT) {
   const seasons = seasonsOnDisk(), cur = seasons[seasons.length - 1];
   const S = cur.season.season, sid = S.season_id, leagues = cur.season.leagues || [];
   const lgName = {}; leagues.forEach((l) => { lgName[l.league_id] = l; });
@@ -225,7 +251,10 @@ function build(ex, GW, now) {
     const asleep = 0;   // only awake clubs are read
     const cc = (o.teams.find((r) => r.country_a2) || {}).country_a2 || "";
     const legacy = o.teams.some(isLegacy) || +oid < 716000;
-    owners.push({ k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, la, z: asleep, ret: legacy ? 1 : 0, teams });
+    const kit = KIT && (KIT.owners.has(oid) || o.teams.some((r) => KIT.clubs.has(+r.team_id) || hillOf[+r.team_id] || KIT.names.has(String(r.name || "").trim().toLowerCase())) || KIT.names.has(String(o.nick || "").trim().toLowerCase()));
+    const ow = { k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, la, z: asleep, ret: legacy ? 1 : 0, teams };
+    if (kit) ow.kit = 1;
+    owners.push(ow);
   }
   owners.sort((a, b) => b.sg - a.sg || b.teams.length - a.teams.length || a.n.localeCompare(b.n));
   // same shown name twice? add a club ID so they can be told apart (owner name · club ID rule)
@@ -263,6 +292,7 @@ function build(ex, GW, now) {
   const goals = readJ("owners/goals.json") || { goals: [] };
   const val = { owners: health.owners, perDay: health.perDay, plTeams: health.plTeams, t24pct: health.awake ? Math.round(100 * health.t24 / health.awake) : 0, t7pct: health.awake ? Math.round(100 * health.t7 / health.awake) : 0, fresh7: health.fresh7, woke7: health.woke7, legAwake: health.legAwake };
   health.goals = (goals.goals || []).map((g) => ({ ...g, now: val[g.key] != null ? val[g.key] : null, pct: val[g.key] != null && g.target ? Math.min(100, Math.round(100 * val[g.key] / g.target)) : 0 }));
+  health.kitOwners = owners.filter((o) => o.kit).length;
   health.score = health.goals.length ? Math.round(health.goals.reduce((s, g) => s + g.pct, 0) / health.goals.length) : null;
 
   return { v: 1, season: S.name, season_id: sid, opened_at: S.opened_at, closes_at: S.closes_at, updated_at: new Date(now).toISOString(),
@@ -279,11 +309,19 @@ async function main() {
   let GW = null, gfirst = null;
   try { const r = await seasonGames(sid, W); GW = r.W; gfirst = r.first; fs.writeFileSync(WORK, JSON.stringify(GW)); }
   catch (e) { console.log("owners: game list skipped: " + e.message); }
-  const out = build(ex, GW, now);
+  let KIT = null;
+  try {
+    const k = await kitSignals(), keep = (GW && (GW.kit = GW.kit || { c: [], o: [], n: [] })) || { c: [], o: [], n: [] };
+    keep.c = [...new Set(keep.c.concat([...k.clubs]))]; keep.o = [...new Set(keep.o.concat([...k.owners]))]; keep.n = [...new Set(keep.n.concat([...k.names]))];
+    KIT = { clubs: new Set(keep.c), owners: new Set(keep.o), names: new Set(keep.n) };
+    if (GW) fs.writeFileSync(WORK, JSON.stringify(GW));
+  } catch (e) { console.log("owners: Club Kit signals skipped: " + e.message); }
+  const out = build(ex, GW, now, KIT);
   if (DIAG) {   // field names and counts only, for checking the robot (no names)
     const rows = Object.values(ex.teams), cnt = (f) => rows.reduce((m, r) => { const v = f(r); m[v] = (m[v] || 0) + 1; return m; }, {});
     console.log("diag explorer keys:", JSON.stringify(ex.first && ex.first.keys), "row keys:", JSON.stringify(ex.first && ex.first.row && Object.keys(ex.first.row)));
     console.log("diag summary:", JSON.stringify(ex.summary));
+    console.log("diag explorer mode:", ex.first && ex.first.status, "total", ex.first && ex.first.total, "probe", JSON.stringify(ex.first && ex.first.probe));
     console.log("diag origin:", JSON.stringify(cnt((r) => r.origin)), "woke:", JSON.stringify(cnt((r) => !!r.woke_at)), "retired:", JSON.stringify(cnt((r) => !!r.retired_since)));
     console.log("diag games keys:", JSON.stringify(gfirst && gfirst.keys), "row keys:", JSON.stringify(gfirst && gfirst.row && Object.keys(gfirst.row)), "kind:", JSON.stringify(gfirst && gfirst.row && gfirst.row.kind));
   }
