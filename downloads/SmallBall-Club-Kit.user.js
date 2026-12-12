@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.153.3
+// @version      1.153.4
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.153.3";   // filled in by the build
+  const KIT_VERSION = "1.153.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1745,7 +1745,9 @@ const SBX_MOBILE = true;
       #sbx-sendbar .sh { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
       #sbx-sendbar .sh b { flex: 1; min-width: 0; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       #sbx-sendbar .sh span { font-size: 12px; opacity: .75; white-space: nowrap; }
-      #sbx-sendbar .sh button { border: 0; background: #1e293b; color: inherit; border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
+      #sbx-sendbar .sh button[data-sbx-x] { border: 0; background: #1e293b; color: inherit; border-radius: 999px; width: 30px; height: 30px; font-size: 14px; cursor: pointer; }
+      #sbx-sendbar .sh button:not([data-sbx-x]) { flex: none; width: auto; }   /* 📌 Pin / Pin all / Clear: their own width, not clipped (1.153.4) */
+      #sbx-sendbar .sk span b { font: inherit; }
       #sbx-sendbar .sbr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
       #sbx-sendbar .sbr::-webkit-scrollbar { display: none; }
       #sbx-sendbar .sbr button { min-width: 0; min-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: clip; border: 1px solid #334155; background: #111a2e; color: #e2e8f0; border-radius: 10px; padding: 0 2px; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; touch-action: manipulation; }
@@ -3177,6 +3179,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.153.4", d: "Dec 12", items: ["📇 <b>Hide the big player card under the trainer</b> with one tap (🙈 Hide player card). It stays hidden until you tap 📇 Show player card; the scoreboard above still shows the man you picked.", "🌈 The 🎯 Send to card shows his skills in the star colours again, like the Deluxe Trainer, and its 📌 Pin buttons are no longer cut off."] },
     { v: "1.153.3", d: "Dec 12", items: [], mob: ["📱 <b>The trainer on your phone, tidied:</b> SmallBall's new site header no longer doubles up over the Trainer banner. The buttons up top sit in groups: ⚾ Field (SmallBall's) and 🧰 Club Kit (Asst. Trainer, Cleats Off, Around the horn, speed, Fun mode), then Sound, Trainer Options, Size and ?. Under the field, the Asst. Trainer list replaces SmallBall's squad list: every man with his seven skills in the star colours (like the Deluxe Trainer), today's gains, TP left, and sort chips (tap a skill twice for lowest first)."] },
     { v: "1.153.2", d: "Dec 12", mob: [], items: ["🎰 <b>500 Dingers is the most on one bet</b> on SBSN. The 🎰 Twitch bet panel's amount box stops at 500."] },
     { v: "1.153.1", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "<b>Take it to the field</b> takes exactly what's on the ClipBoard, saved or not. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls.", "Optional extras: <b>Save team plan</b>, <b>Save changes</b> (it tells you which days use the plan), <b>Save as new plan</b>, <b>Undo changes</b> and <b>Start over</b>; a <b>Weekly Schedule</b> that takes training presets or your saved plans (Fix weak spots is worked out fresh each day), and Weekly presets to fill the week. <a href=\"https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html\" target=\"_blank\" rel=\"noopener\">How to use the ClipBoard</a>."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
@@ -4428,6 +4431,22 @@ const SBX_MOBILE = true;
     if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p);
   }
   setInterval(() => { try { atOffMark(); atSwST(); } catch (_) {} }, 1000);
+  // 📇 SmallBall's big player card under the field (.st-pcard, a copy of the stadium scoreboard's card) folds away with
+  // one tap and stays folded on this device (Slip, Dec 12: "make it easier to hide"). Shown only while SmallBall shows the card.
+  const PCARD_OFF = "sbx-st-pcard-off";
+  function stPcardTgl() {
+    const H = document.documentElement, c = isTrainer() ? document.querySelector(".st-pcard") : null; let b = document.getElementById("sbx-pcardtg");
+    if (!c || c.hidden || !c.innerHTML) { b?.remove(); H.classList.remove("sbx-pcard-off"); return; }
+    let off = false; try { off = localStorage.getItem(PCARD_OFF) === "1"; } catch (_) {}
+    H.classList.toggle("sbx-pcard-off", off);
+    if (!document.getElementById("sbx-pcardtg-css") && document.head) { const st = document.createElement("style"); st.id = "sbx-pcardtg-css";
+      st.textContent = "html.sbx-pcard-off .st-pcard{display:none!important}#sbx-pcardtg{display:flex;align-self:flex-end;align-items:center;gap:5px;margin:4px 6px 2px auto;min-height:28px;padding:0 12px;border-radius:999px;border:1px solid #2d4373;background:#13213f;color:#f4ebd9;font:800 12px system-ui,sans-serif;cursor:pointer}html.sbx-pcard-off #sbx-pcardtg{margin:6px auto 2px}";
+      document.head.appendChild(st); }
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.id = "sbx-pcardtg"; b.onclick = (e) => { e.preventDefault(); let o = false; try { o = localStorage.getItem(PCARD_OFF) === "1"; localStorage.setItem(PCARD_OFF, o ? "0" : "1"); } catch (_) {} stPcardTgl(); }; }
+    if (b.nextElementSibling !== c) c.before(b);
+    const t = off ? "📇 Show player card ▾" : "🙈 Hide player card"; if (b.textContent !== t) { b.textContent = t; b.title = off ? "Show SmallBall's big player card again" : "Fold away SmallBall's big player card (the scoreboard above shows the same man)"; }
+  }
+  setInterval(() => { try { stPcardTgl(); } catch (_) {} }, 700);
   function dtBar() {
     const top0 = document.querySelector("#dt .dt-top"), bar = document.getElementById("sbx-dtbar");
     if (!top0) { if (bar) bar.remove(); document.getElementById("sbx-dtrow")?.remove(); document.getElementById("sbx-dtph")?.remove(); return; }
@@ -7877,7 +7896,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (dk && dk.parentNode) { if (b.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", b); } else if (sc) { if (b.previousElementSibling !== sc) sc.insertAdjacentElement("afterend", b); } else if (!b.isConnected) document.body.appendChild(b);
     b._p = p; document.documentElement.classList.add("sbx-send-on");
     const pos = String(p.position || ""), SH = { Pitching: "Pitch", Catching: "Catch", Throwing: "Throw", Running: "Run", "Bat Skill": "Bat", "Bat Power": "Power", "Bat Contact": "Contact" };
-    const sk = (skills || []).map((x) => '<span class="' + (x.lo ? "lo" : "") + '" title="' + esc(x.nm) + '"><i>' + esc(SH[x.nm] || String(x.nm).slice(0, 5)) + "</i>" + x.v + (x.g ? "<em>+" + x.g + "</em>" : "") + "</span>").join("");
+    const sk = (skills || []).map((x) => '<span class="' + (x.lo ? "lo" : "") + '" title="' + esc(x.nm) + '"><i>' + esc(SH[x.nm] || String(x.nm).slice(0, 5)) + '</i><b style="color:' + tierColor(Math.max(1, Math.min(10, Math.floor((+x.v || 0) / 10)))) + '">' + x.v + "</b>" + (x.g ? "<em>+" + x.g + "</em>" : "") + "</span>").join("");
     const pins = atPins(), pinned = pins.has(String(p.player_id));
     const key = p.player_id + "|" + pos + "|" + Math.round(+p.tp || 0) + "|" + sk + "|" + (pinned ? 1 : 0) + "|" + pins.size + "|" + atBatV();
     const pbs = "font:800 11px system-ui,sans-serif;padding:4px 9px;border-radius:999px;margin-left:6px;cursor:pointer;white-space:nowrap;border:1.5px solid " + (pinned ? "#facc15;background:#facc15;color:#1b1300" : "#64748b;background:transparent;color:inherit");
