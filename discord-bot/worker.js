@@ -566,6 +566,9 @@ async function refreshPanels(env, ch) {
 //   GET  /logos/<club>.png   the approved logo (256×256 PNG), cached at Cloudflare's edge
 //   POST /logos/submit       { club, name, image: "data:image/png;base64,…" } from the Club Kit → live + a post
 const LOGO_CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, OPTIONS', 'access-control-allow-headers': 'content-type' };
+// 🛡 Every uploaded file we serve back (logos, skins, emblems, pictures, videos) says "don't guess the type", so a browser
+// only ever treats it as the picture or video it is, never as a page.
+const NOSNIFF = { 'x-content-type-options': 'nosniff' };
 const LOGO_MAX = 200 * 1024, LOGO_PER_HOUR = 6;
 const LOGO_MOD_BITS = 0x8n | 0x20n | 0x2000n;   // Administrator, Manage Server or Manage Messages may approve
 
@@ -590,7 +593,7 @@ async function logoRoute(req, env, ctx, url) {
     if (hit) return hit;
     const buf = await env.LOGOS.get('img:' + m[1], 'arrayBuffer');
     if (!buf) return new Response('no logo', { status: 404, headers: { ...LOGO_CORS, 'cache-control': 'public, max-age=300' } });
-    const res = new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
+    const res = new Response(buf, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': 'image/png', 'cache-control': 'public, max-age=604800' } });
     if (cache) ctx.waitUntil(cache.put(req, res.clone()));
     return res;
   }
@@ -729,7 +732,7 @@ async function skinRoute(req, env, ctx, url) {
     const r = await kv.getWithMetadata('skin:img:' + m[1], 'arrayBuffer');
     if (!r.value) return new Response('no skin', { status: 404, headers: { ...LOGO_CORS, 'cache-control': 'public, max-age=60' } });
     const type = (r.metadata && r.metadata.type) === 'png' ? 'image/png' : 'image/jpeg';
-    const res = new Response(r.value, { headers: { ...LOGO_CORS, 'content-type': type, 'cache-control': 'public, max-age=604800' } });
+    const res = new Response(r.value, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': type, 'cache-control': 'public, max-age=604800' } });
     if (cache) ctx.waitUntil(cache.put(req, res.clone()));
     return res;
   }
@@ -1437,6 +1440,20 @@ const CLIP_KINDS = ['clutch', 'funny', 'defense', 'milestone', 'wild'];
 //   GET  /clips/video/<k>                 the file (approved, or ?key=<secret>); supports Range for seeking
 //   POST /clips/admin { key, do: list | ok | hide | del, k }
 const VID_MAX = 50 * 1024 * 1024, VID_DAYS = 7, VID_TYPES = { 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' };
+// 🛡 What the video really is, read from its first bytes (not from what the sender says): MP4/MOV start with an
+// "ftyp" box (MOV's brand is "qt  "), WebM with the EBML mark and a "webm" doc type. Anything else is turned away.
+function vidKind(b) {
+  const at = (o, t) => [...t].every((c, i) => b[o + i] === c.charCodeAt(0));
+  if (b.length >= 16 && at(4, 'ftyp')) {
+    const box = ((b[0] << 24) >>> 0) + (b[1] << 16) + (b[2] << 8) + b[3];
+    if (box < 16 || box > 1024) return null;
+    return at(8, 'qt  ') ? { type: 'video/quicktime', ext: 'mov' } : { type: 'video/mp4', ext: 'mp4' };
+  }
+  if (b.length >= 8 && b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3) {
+    for (let o = 4; o + 4 <= Math.min(b.length, 64); o++) if (at(o, 'webm')) return { type: 'video/webm', ext: 'webm' };
+  }
+  return null;
+}
 async function vidRoute(req, env, url) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -1463,7 +1480,7 @@ async function vidRoute(req, env, url) {
     if (!x || (x.st !== 'ok' && !boss)) return new Response('Not found', { status: 404, headers: LOGO_CORS });
     const obj = await R2.get('v/' + k, { range: req.headers });
     if (!obj) return new Response('Not found', { status: 404, headers: LOGO_CORS });
-    const h = new Headers(LOGO_CORS); obj.writeHttpMetadata(h); h.set('etag', obj.httpEtag); h.set('accept-ranges', 'bytes'); h.set('cache-control', 'public, max-age=3600');
+    const h = new Headers(LOGO_CORS); obj.writeHttpMetadata(h); h.set('x-content-type-options', 'nosniff'); h.set('etag', obj.httpEtag); h.set('accept-ranges', 'bytes'); h.set('cache-control', 'public, max-age=3600');
     if (obj.range && req.headers.get('range')) {
       const r = obj.range, start = r.offset != null ? r.offset : obj.size - r.suffix, len = r.length != null ? r.length : obj.size - start;
       h.set('content-range', `bytes ${start}-${start + len - 1}/${obj.size}`); h.set('content-length', String(len));
@@ -1473,8 +1490,8 @@ async function vidRoute(req, env, url) {
     return new Response(req.method === 'HEAD' ? null : obj.body, { headers: h });
   }
   if (p === '/clips/upload' && req.method === 'POST') {
-    const type = String(req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), ext = VID_TYPES[type];
-    if (!ext) return out({ error: 'Send an MP4, WebM or MOV video.' }, 415);
+    const said = String(req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!VID_TYPES[said]) return out({ error: 'Send an MP4, WebM or MOV video.' }, 415);
     const size = Number(req.headers.get('content-length') || 0);
     if (size > VID_MAX) return out({ error: 'That video is too big. 50 MB at most: trim it shorter, or record at 720p.' }, 413);
     const id = Number(url.searchParams.get('game')) || 0, club = Number(url.searchParams.get('club')) || 0;
@@ -1487,8 +1504,9 @@ async function vidRoute(req, env, url) {
     const buf = await req.arrayBuffer();
     if (!buf.byteLength) return out({ error: 'The video was empty.' }, 400);
     if (buf.byteLength > VID_MAX) return out({ error: 'That video is too big. 50 MB at most.' }, 413);
-    const b = new Uint8Array(buf.slice(0, 12)), isMp4 = b[4] === 0x66 && b[5] === 0x74 && b[6] === 0x79 && b[7] === 0x70, isWebm = b[0] === 0x1a && b[1] === 0x45 && b[2] === 0xdf && b[3] === 0xa3;
-    if (!(isMp4 || isWebm)) return out({ error: 'That doesn\'t look like a video file.' }, 415);
+    const vk = vidKind(new Uint8Array(buf.slice(0, 64)));
+    if (!vk) return out({ error: 'That doesn\'t look like a video file. Send an MP4, WebM or MOV video.' }, 415);
+    const type = vk.type, ext = vk.ext;   // stored and served as what the file really is
     const k = [...crypto.getRandomValues(new Uint8Array(9))].map((v) => v.toString(36).padStart(2, '0')).join('').slice(0, 14);
     await R2.put('v/' + k, buf, { httpMetadata: { contentType: type } });
     const secs = Math.max(0, Math.min(600, Math.round(Number(url.searchParams.get('secs')) || 0)));
@@ -1820,7 +1838,7 @@ async function clanRoute(req, env, ctx, url) {
   m = /^\/clans\/([a-z0-9]{1,12})\.png$/.exec(p);
   if (req.method === 'GET' && m) {
     const buf = await clanKV(env).get('clanimg:' + m[1], 'arrayBuffer');
-    return buf ? new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no emblem', { status: 404, headers: LOGO_CORS });
+    return buf ? new Response(buf, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no emblem', { status: 404, headers: LOGO_CORS });
   }
   if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
   const o = await req.json().catch(() => ({}));
@@ -2143,7 +2161,7 @@ async function featRoute(req, env, ctx, url) {
   const im = /^\/featured\/(F[a-z0-9]{4,20})\.png$/.exec(p);
   if (req.method === 'GET' && im) {
     const buf = await clanKV(env).get('featimg:' + im[1], 'arrayBuffer');
-    return buf ? new Response(buf, { headers: { ...LOGO_CORS, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no picture', { status: 404, headers: LOGO_CORS });
+    return buf ? new Response(buf, { headers: { ...LOGO_CORS, ...NOSNIFF, 'content-type': 'image/png', 'cache-control': 'public, max-age=86400' } }) : new Response('no picture', { status: 404, headers: LOGO_CORS });
   }
   if (req.method !== 'POST') return out({ error: 'Not found' }, 404);
   const o = await req.json().catch(() => ({}));

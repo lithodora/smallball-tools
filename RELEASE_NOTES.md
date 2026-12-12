@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🛡 **Safer uploads** (Discord bot, needs the Cloudflare paste): clip videos are now checked by what the file really is (MP4, MOV or WebM from its first bytes), not by what the sender says, and saved as that type. Every uploaded file the bot hands back (logos, skins, clan emblems, featured pictures, clip videos) tells browsers not to guess its type, so nothing uploaded can ever open as a web page.
 - 🌤 **Diamond in the Sky page:** until every spot on the field is taken, the first men up fill in anywhere, and empty spots hold a faded "forgotten ballplayer, known but to his owner" stand-in.
 
 ## December 14, 2026 (🌤 Name changes aren't rookies) · Club Kit 1.195.7
