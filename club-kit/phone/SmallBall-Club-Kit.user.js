@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.151.1
+// @version      1.151.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.151.1";   // filled in by the build
+  const KIT_VERSION = "1.151.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2934,6 +2934,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles."] },
     { v: "1.151.1", d: "Dec 11", items: ["🌈 <b>Star colours are back on the Deluxe Trainer's skill numbers:</b> each skill is coloured by its star level, the same colours as your squad cards (bronze, silver, lime, green, teal, blue, purple, pink, red, gold)."] },
     { v: "1.151.0", d: "Dec 11", items: ["📼 <b>Short clips first.</b> The clip trimmer opens on 8 seconds around the big play, and the timeline zooms in on the last 40 seconds so small moments are easy to pick (🔍 for all 3 minutes). Slide the middle to move the whole clip, or tap a length: 5, 8, 10, 15 or 20 s.", "✍ <b>Longer clips need a few words.</b> Write what happened and clips can run up to 2 minutes.", "🏷 <b>Tap a tag.</b> The \"Clip that?\" pop-up now shows tag buttons (Clutch, Funny, Defense, Milestone, Wild): one tap clips the last 10 seconds with that tag."] },
     { v: "1.150.0", d: "Dec 11", items: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT moved its buttons into the picture header, which hid the kit's strip (Finish training, Skill board, Gains, Losses, Plans, Lineup, ⏩ speed, 🌙 Background). The strip now sits in its own row above the field.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> a 🧰 Kit button in the DT strip and a 🧰 Asst. Trainer button in the Standard trainer's button row switch the kit's helpers off (or back on) for that trainer only. With it off in DT, DT's own Close works as it always did."], mob: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT puts its buttons in the picture header and the man's card under the field, and the kit's Men and Send tabs sat on top of them. The kit's row (Finish, ⏩ speed, 🌙), the Skills · Gains · Losses · Lineup · Plans tabs, the Send row and your men now sit between the field and DT's card.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> tap 🧰 in the DT row, or 🧰 Asst. Trainer in the Standard trainer's buttons, to switch the kit's helpers off (or back on) for that trainer."] },
@@ -3983,7 +3984,7 @@ const SBX_MOBILE = true;
       ".sbx-rail button.rp.rall,.sbx-rail.nosel button.rp.rall{opacity:1;margin-top:.35em;background:rgba(20,184,166,.25);border-color:#2dd4bf}",
       ".sbx-rail.thin button.rm{grid-template-columns:minmax(0,1fr) auto}.sbx-rail.thin button.rm .no,.sbx-rail.thin button.rm .ps{display:none}.sbx-rail.thin button.rp{grid-template-columns:1fr}.sbx-rail.thin button.rp span{text-align:left}",
       ".sbx-rail .rh{all:unset;cursor:pointer;font-weight:900;font-size:1em;padding:.3em .5em;color:#fde68a}",
-      "html.sbx-focus header.sitenav,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>#inv,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
+      "html.sbx-focus header.sitenav,html.sbx-focus body>header.top,html.sbx-focus #sbx-lb-ctl,html.sbx-focus #livebar,html.sbx-focus footer.sb-foot,html.sbx-focus .main>#inv,html.sbx-focus .main>.side,html.sbx-focus #sbx-mdock,html.sbx-focus #sbx-top,html.sbx-focus #sbx-live,html.sbx-focus #sbx-atnotes,html.sbx-focus #sbx-inbox,html.sbx-focus #sbx-upd,html.sbx-focus #sbx-cchat,html.sbx-focus #sbx-set-launch,html.sbx-focus #sbx-skin-launch,html.sbx-focus #tk-launch,html.sbx-focus #sbx-boxtoast{display:none!important}html.sbx-focus body{padding-bottom:76px!important}html.sbx-focus .wrap{padding-left:6px!important;padding-right:6px!important}html.sbx-focus #sbx-dock{margin-top:8px!important}",
       "#sbx-dock .dk-focus{margin-left:auto;flex:none;border:1px solid #38bdf8;background:#0c2a40;color:#e0f2fe;border-radius:999px;padding:7px 12px;font:800 12.5px/1 system-ui,sans-serif;cursor:pointer}html.sbx-focus #sbx-dock .dk-focus{border-color:#f87171;background:#3b0d12;color:#fecaca}",
       "#sbx-selbug.inl{position:static!important;width:auto!important;max-width:1500px;margin:12px auto 0;grid-column:1/-1;box-shadow:none;border:1px solid #1e3a5f;padding:12px 14px}#sbx-selbug.inl .bg-h{cursor:default}#sbx-selbug.inl .pinb{display:none}#sbx-selbug.inl .sr{grid-template-columns:110px 1fr 30px 30px;padding:4px 0}#sbx-selbug.inl .tg{padding-left:110px}#sbx-selbug.inl .send{gap:6px}#sbx-selbug.inl .send button{padding:8px 11px;font-size:13px}",
       "#sbx-selbug.pin{position:absolute;right:auto;top:auto;z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.45)}#sbx-selbug.pin .bg-h{cursor:default}",
@@ -5345,7 +5346,8 @@ const SBX_MOBILE = true;
   }
   function mcastPaint() {
     const C = CAST; if (!C || !MOBILE) return;
-    const wrap = document.querySelector(".wrap"), main = wrap && wrap.querySelector(".main"); if (!main) return;
+    // SmallBall 0.8.62 put the site header (header.top .wrap > nav.main) on /training: find the game's own .main, not the menu
+    const main = (document.querySelector(".stage-wrap")?.closest(".main") || document.querySelector("div.main")), wrap = main && main.parentNode; if (!main) return;
     const H0 = document.documentElement; H0.classList.add("sbx-mcast-on"); H0.classList.toggle("sbx-chfield", chField());
     let el = document.getElementById("sbx-mcast");
     if (!el) {
@@ -5425,7 +5427,7 @@ const SBX_MOBILE = true;
   function mchat() {
     let el = document.getElementById("sbx-mchat");
     if (!(chatOn() || on("cchat"))) { el?.remove(); return; }
-    const main = document.querySelector(".wrap .main"); if (!main) return;
+    const main = (document.querySelector(".stage-wrap")?.closest(".main") || document.querySelector("div.main")); if (!main) return;
     mcStyle();
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-mchat"; el.className = "sbx-dash sbx-gut";
@@ -5774,7 +5776,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function castPaint() {
     const C = CAST; if (!C) return;
     if (MOBILE) { mcastPaint(); return; }
-    const wrap = document.querySelector(".wrap"), main = wrap && wrap.querySelector(".main"); if (!main) return;
+    // SmallBall 0.8.62 put the site header (header.top .wrap > nav.main) on /training: find the game's own .main, not the menu
+    const main = (document.querySelector(".stage-wrap")?.closest(".main") || document.querySelector("div.main")), wrap = main && main.parentNode; if (!main) return;
     castStyle();
     let el = document.getElementById("sbx-cast");
     if (!el) {
@@ -7158,7 +7161,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       };
       b.addEventListener("pointerup", tap); b.addEventListener("click", tap); }
     // right under the field, above the Asst. Trainer panel
-    const dk = document.getElementById("sbx-dock"), main = document.querySelector(".wrap .main"), sc = main && main.querySelector(":scope > .stage-col");
+    const dk = document.getElementById("sbx-dock"), main = (document.querySelector(".stage-wrap")?.closest(".main") || document.querySelector("div.main")), sc = main && main.querySelector(":scope > .stage-col");
     if (dk && dk.parentNode) { if (b.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", b); } else if (sc) { if (b.previousElementSibling !== sc) sc.insertAdjacentElement("afterend", b); } else if (!b.isConnected) document.body.appendChild(b);
     b._p = p; document.documentElement.classList.add("sbx-send-on");
     const pos = String(p.position || ""), SH = { Pitching: "Pitch", Catching: "Catch", Throwing: "Throw", Running: "Run", "Bat Skill": "Bat", "Bat Power": "Power", "Bat Contact": "Contact" };
@@ -7254,7 +7257,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     // 📱 Phone: the man you tapped shows as a card in the page, right above the Asst. Trainer panel
     if (spl === "inline") atSendBar(selP);
-    if (spl === "inline") { const dk = document.getElementById("sbx-dock"), mn = document.querySelector(".wrap .main"); if (dk && dk.parentNode) { if (el.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", el); } else if (mn && el.previousElementSibling !== mn) mn.insertAdjacentElement("afterend", el); }
+    if (spl === "inline") { const dk = document.getElementById("sbx-dock"), mn = (document.querySelector(".stage-wrap")?.closest(".main") || document.querySelector("div.main")); if (dk && dk.parentNode) { if (el.nextElementSibling !== dk) dk.insertAdjacentElement("beforebegin", el); } else if (mn && el.previousElementSibling !== mn) mn.insertAdjacentElement("afterend", el); }
     if (spl === "board" && !atPinSel(el)) { if (el.parentNode !== document.body) { el.style.cssText = ""; el.dataset.bst = ""; document.body.appendChild(el); } }
     const b = S.base[selP.player_id] || { tp: +selP.tp || 0, s: SKL.map(() => 0) }, Pl = plan[selP.player_id] || {}, f = Pl.focus || [], bud = Pl.budget || {};
     const mine = atSkillsFor(selP), low = Math.min.apply(null, mine.map((x) => x.v)), tp = Math.round(+selP.tp || 0), sp = Math.max(0, Math.round(b.tp - (+selP.tp || 0)));
@@ -7625,7 +7628,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     placeTB();
   }
   function mountDock(team) {
-    const wrap = document.querySelector(".wrap"), main = wrap && wrap.querySelector(".main"); if (!main) return;
+    // SmallBall 0.8.62 put the site header (header.top .wrap > nav.main) on /training: find the game's own .main, not the menu
+    const main = (document.querySelector(".stage-wrap")?.closest(".main") || document.querySelector("div.main")), wrap = main && main.parentNode; if (!main) return;
     let el = document.getElementById("sbx-dock");
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-dock"; atDrag(el);
