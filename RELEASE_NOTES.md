@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎄 **Christmas lights** around the edge of SmallBall (computer, phone and iPad), with holly in the top corners, until the day after Christmas. They never block a button. Off switch: ⚙ → 📻 Extras → 🎄 Christmas lights. (Club Kit 1.156.0)
+
 ## December 12, 2026 (📊 Hill games played) · HoldTheHill.gs 3.81
 
 - 📊 **Hill games played** on the Live Hold the Hill Leaderboard: how many Hill games were played today, in the last 7 days and all season, with a bar for each of the last 7 days. Hold the Hill and the 🌱 Farm are counted together, with each one's share underneath. Days run midnight to midnight Mountain, like the daily reset.
