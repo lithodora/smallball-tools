@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.154.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.154.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.154.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.154.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.154.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.154.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.154.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.154.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -14,6 +14,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 12, 2026 (📜 Training log fits phones, 🦊 Firefox Add-ons) · Club Kit 1.154.3 (v2026.12.12.9)
 
 - 📜 **The Training log fits your phone** (Club Kit 1.154.3): the Loss Factory, Skill board and Trends tables no longer run off the side of the screen. Names are shortened, the columns are slimmer, and the Skill board drops the position column and the TP bars on phones.
 - 🦊 **The Club Kit is on Firefox Add-ons** (Club Kit 1.154.2): https://addons.mozilla.org/firefox/addon/smallball-club-kit/ . It stays installed when Firefox closes and Firefox keeps it up to date. If you load the kit by hand in Firefox, a small "Add to Firefox" pill points you to it and hands over your logos, clubs and notes. The website and install guides now show Firefox Add-ons too.
