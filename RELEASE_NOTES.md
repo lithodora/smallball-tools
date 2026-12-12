@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏟 **Skins on your phone, step by step** (Club Kit 1.154.1): the Skins window walks you through the 2 steps with a big button for the Skins script, opens on the Gallery full screen, has a Park list instead of a wall of buttons, big Use this buttons, and a ✓ Saved note you can't miss. ☰ MENU → 🏟 Stadium Skins.
+
 ## December 12, 2026 (🏟 Skins on phone and iPad) · Club Kit 1.154.0 (v2026.12.12.7)
 
 - 🏟 **Stadium skins on phones and iPads** (Club Kit 1.154.0): ☰ MENU → 🏟 Skins on a phone, the 🏟 Skins button on an iPad. To see them in games, save the small **SmallBall Skins** script into the Userscripts folder once, like the kit.

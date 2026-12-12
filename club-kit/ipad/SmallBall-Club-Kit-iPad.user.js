@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.154.0
+// @version      1.154.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.154.0";   // filled in by the build
+  const KIT_VERSION = "1.154.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1013,7 +1013,13 @@ const SBX_TABLET = true;
       #sbx-skins .hd { display: flex; align-items: center; justify-content: space-between; font-size: 19px; margin-bottom: 4px; }
       #sbx-skins .x { background: #1f2937; color: #fff; border: 0; border-radius: 999px; width: 34px; height: 34px; font-size: 15px; cursor: pointer; }
       #sbx-skins .muted { opacity: .75; margin: 4px 0 8px; } #sbx-skins a { color: #86efac; }
-      #sbx-skins .skjs { background: #1e293b; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 10px; margin: 6px 0 10px; } #sbx-skins .skjs a { color: #fcd34d; }
+      #sbx-skins .sksteps { background: #1e293b; border: 2px solid #f59e0b; border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px; display: grid; gap: 10px; }
+      #sbx-skins .sksteps .t { font-size: 16px; color: #fde68a; }
+      #sbx-skins .sksteps .st { display: grid; grid-template-columns: 30px 1fr; gap: 10px; align-items: start; }
+      #sbx-skins .sksteps .n { width: 28px; height: 28px; border-radius: 999px; background: #f59e0b; color: #111827; font-weight: 900; display: grid; place-items: center; }
+      #sbx-skins .sksteps .done .n { background: #22c55e; }
+      #sbx-skins .sksteps .big { display: block; margin: 8px 0 6px; padding: 12px 14px; border-radius: 10px; background: #f59e0b; color: #111827 !important; font-weight: 900; font-size: 15px; text-align: center; text-decoration: none; }
+      #sbx-skins .sksteps .how { display: block; font-size: 13px; opacity: .85; } #sbx-skins .sksteps .how a { color: #fcd34d; }
       #sbx-skins .skon { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 4px 0 14px; }
       #sbx-skins .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
       #sbx-skins .skrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; padding: 8px; }
@@ -1040,6 +1046,21 @@ const SBX_TABLET = true;
       #sbx-skins .inuse { color: #86efac; font-weight: 800; font-size: 12.5px; align-self: center; }
       #sbx-skins .sksets { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: -6px 0 14px; }
       #sbx-skins .sksets:empty { display: none; }
+      /* 📱 phone/iPad: full screen on a phone, close + tabs stay at the top while you scroll, big buttons, park picker as a drop-down */
+      #sbx-skins.touch .hd, #sbx-skins.touch .sktabs { position: sticky; z-index: 2; background: #0b1220; }
+      #sbx-skins.touch .hd { top: -18px; padding: 10px 0 4px; margin-top: -10px; } #sbx-skins.touch .sktabs { top: 34px; padding: 6px 0 8px; margin: 0 0 8px; }
+      #sbx-skins.touch .x { width: 42px; height: 42px; font-size: 18px; }
+      #sbx-skins.touch .sktabs button { flex: 1; padding: 11px 10px; font-size: 15px; }
+      #sbx-skins.touch .acts { display: grid; grid-template-columns: 1fr; }
+      #sbx-skins.touch .pick, #sbx-skins.touch .acts button { font-size: 15px; padding: 11px 12px; text-align: center; border-radius: 10px; }
+      #sbx-skins.touch .acts button[data-gal] { background: #166534; border-color: #22c55e; }
+      #sbx-skins.touch .inuse { font-size: 15px; text-align: center; padding: 6px 0; }
+      #sbx-skins.phone { padding: 0; place-items: stretch; } #sbx-skins.phone .win { box-sizing: border-box; width: 100%; overflow-x: hidden; max-height: none; height: 100%; border-radius: 0; border: 0; padding: 18px 14px 90px; }
+      #sbx-skins.phone .skins { grid-template-columns: minmax(0, 1fr); } #sbx-skins.phone .skrow { min-width: 0; } #sbx-skins.phone .sz { justify-self: start; grid-column: 1 / -1; }
+      #sbx-skins .galsel { display: flex; gap: 8px; align-items: center; margin: 0 0 10px; font-weight: 800; }
+      #sbx-skins .galsel select { flex: 1; font: inherit; font-size: 16px; padding: 10px; border-radius: 10px; border: 1px solid #334155; background: #0f172a; color: #fff; }
+      #sbx-skin-toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 2147483003; max-width: min(92vw, 520px); background: #166534; color: #fff; border: 2px solid #22c55e; border-radius: 14px; padding: 12px 16px; font: 700 15px/1.4 system-ui, -apple-system, sans-serif; box-shadow: 0 10px 30px rgba(0,0,0,.5); text-align: center; }
+      #sbx-skin-toast.bad { background: #7f1d1d; border-color: #ef4444; }
       #sbx-skins .sksets label { display: flex; gap: 6px; align-items: center; font-weight: 700; cursor: pointer; background: #0f172a; border: 1px solid #334155; border-radius: 999px; padding: 4px 12px; }
       #sbx-skins .sksets .m { font-size: 12.5px; opacity: .8; }
       html:not(.sbx-m) #sbx-dash { display: none; }
@@ -2662,6 +2683,17 @@ const SBX_TABLET = true;
   // the park, which the kit can't); it leaves "sbx-skins-js" behind on a game page, so this knows when it's there.
   const SKINS_JS = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/SmallBall-Skins.user.js", KIT_SITE = "https://smallball.club/club-kit/";
   const skinsJs = () => { try { return !!localStorage.getItem("sbx-skins-js"); } catch (_) { return false; } };
+  // 📱 The two steps, spelled out on a phone/iPad (Slip got lost on the first try): pick a skin, and (once) add the Skins script.
+  function skinSteps() {
+    const has = Object.keys(skinsGet()).length > 0, js = skinsJs(), dev = TABLET ? "iPad" : "phone";
+    const st = (n, done, html) => `<div class="st${done ? " done" : ""}"><span class="n">${done ? "✓" : n}</span><div>${html}</div></div>`;
+    return `<div class="sksteps"><b class="t">📱 Skins on your ${dev} in 2 steps</b>` +
+      st(1, has, `<b>Pick a skin.</b> Tap <b>🖼 Gallery</b> below and tap <b>Use this</b> on one you like, or tap <b>Choose image</b> on a park under My skins to use your own picture. It saves right away (you'll see ✓ Saved). Pick a park in the <b>Park</b> list to see just its skins.`) +
+      st(2, js, js ? `<b>Skins script: on.</b> Your skins show the next time a game opens.`
+        : `<b>Add the Skins script (one time).</b> The Club Kit can't change the game by itself, so it needs this little helper.<a class="big" href="${SKINS_JS}" target="_blank" rel="noopener">⬇ Get the SmallBall Skins script</a>` +
+          `<span class="how">${TABLET || /iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent) ? "In Safari: the script opens as a page of code. Tap <b>aA</b> → <b>Userscripts</b> → <b>Install</b>. Then come back and open any game." : "Tampermonkey shows its install page: tap <b>Install</b>. Then come back and open any game."} <a href="${KIT_SITE}#phone-skins" target="_blank" rel="noopener">Help</a></span>`) +
+      `</div>`;
+  }
   function paintSkins(pop) {
     const box = pop.querySelector(".mine .skins"); if (!box) return;
     const sk = skinsGet();
@@ -2683,8 +2715,8 @@ const SBX_TABLET = true;
           c.getContext("2d").drawImage(img, 0, 0, W, H);
           const src = c.toDataURL("image/jpeg", 0.88);
           const all = skinsGet(); all[id] = { src, name: f.name, at: Date.now() };
-          try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); paintSkins(pop); msg(`Saved for ${PARKS[id]}${img.width !== W || img.height !== H ? ` (resized from ${img.width}×${img.height} to ${W}×${H})` : ""}. Open a game at that park to see it.`); }
-          catch (_) { msg("Couldn't save: the browser's storage for this site is full. Remove a skin and try again."); }
+          try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); paintSkins(pop); skinToast(`✓ Saved: your picture is now ${PARKS[id]}.`); msg(`Saved for ${PARKS[id]}${img.width !== W || img.height !== H ? ` (resized from ${img.width}×${img.height} to ${W}×${H})` : ""}. Open a game at that park to see it.`); }
+          catch (_) { skinToast("Couldn't save: storage is full. Remove a skin and try again.", true); msg("Couldn't save: the browser's storage for this site is full. Remove a skin and try again."); }
         };
         img.onerror = () => msg("That file didn't open as an image.");
         img.src = rd.result;
@@ -2762,6 +2794,12 @@ const SBX_TABLET = true;
         galList = L; return true;
       } catch (_) { return false; }
     })().finally(() => { galBusy = null; }));
+  // A big "✓ Saved" note at the bottom of the screen, so you see it wherever you've scrolled to (phones especially).
+  function skinToast(t, bad) {
+    document.getElementById("sbx-skin-toast")?.remove();
+    const d = document.createElement("div"); d.id = "sbx-skin-toast"; d.className = bad ? "bad" : ""; d.setAttribute("role", "status"); d.textContent = t;
+    document.body.appendChild(d); setTimeout(() => d.remove(), 3500);
+  }
   async function paintGallery(pop) {
     const box = pop.querySelector(".gal"); if (!box) return;
     if (!galList) {
@@ -2774,7 +2812,8 @@ const SBX_TABLET = true;
     const nCom = galList.filter((k) => k.community).length, nVin = galList.filter((k) => k.vintage).length;
     box.innerHTML = `<p class="gshare">Made one, or have an old one from back in the day? <a href="${GALLERY}#share" target="_blank" rel="noopener">📤 Share it on the Skin Gallery ↗</a> · <a href="${GALLERY}builder/" target="_blank" rel="noopener">🛠 Skin Builder ↗</a></p>
       <div class="galbar"><button type="button" data-gp="0" class="${galPark || galKind ? "" : "on"}">All (${galList.length})</button>${nCom ? `<button type="button" data-gk="community" class="${galKind === "community" ? "on" : ""}">👥 Player-made (${nCom})</button>` : ""}<button type="button" data-gk="vintage" class="${galKind === "vintage" ? "on" : ""}">🕰 Vintage (${nVin})</button><button type="button" data-gk="featured" class="${galKind === "featured" ? "on" : ""}">⭐ Featured</button>${parks.map((p) =>
-      `<button type="button" data-gp="${p}" class="${galPark === p ? "on" : ""}">${esc(PARKS[p])}</button>`).join("")}</div>
+      ((MOBILE || TABLET) ? "" : `<button type="button" data-gp="${p}" class="${galPark === p ? "on" : ""}">${esc(PARKS[p])}</button>`)).join("")}</div>
+      ${MOBILE || TABLET ? `<label class="galsel">Park <select data-gpsel><option value="0">All parks</option>${parks.map((p) => `<option value="${p}" ${galPark === p ? "selected" : ""}>${esc(PARKS[p])}${sk[p] ? " ✓" : ""}</option>`).join("")}</select></label>` : ""}
       <div class="skins">${list.length ? list.map((k) => { const mine = sk[k.park], using = mine && (mine.gal === k.id || (k.alt && mine.gal === k.alt.id));
         return `<div class="skrow"><div class="thumb"><img src="${esc(k.thumb)}" alt="" loading="lazy"></div>
           <span class="nm">${esc(k.name)} ${galBadges(k)}</span><span class="sz">${esc(PARKS[k.park])}</span>
@@ -2785,6 +2824,7 @@ const SBX_TABLET = true;
       <p class="muted skmsg"></p></div>`;
     const msg = (t) => { const m = box.querySelector(".skmsg"); if (m) m.textContent = t; };
     box.querySelectorAll("[data-gp]").forEach((b) => (b.onclick = () => { galPark = Number(b.dataset.gp); if (!galPark) galKind = ""; paintGallery(pop); }));
+    const gsel = box.querySelector("[data-gpsel]"); if (gsel) gsel.onchange = () => { galPark = Number(gsel.value); paintGallery(pop); };
     box.querySelectorAll("[data-gk]").forEach((b) => (b.onclick = () => { galKind = galKind === b.dataset.gk ? "" : b.dataset.gk; galPark = 0; paintGallery(pop); }));
     box.querySelectorAll("button[data-unskin]").forEach((b) => (b.onclick = () => {
       const all = skinsGet(); delete all[b.dataset.unskin];
@@ -2805,11 +2845,13 @@ const SBX_TABLET = true;
         localStorage.setItem(SKIN_KEY, JSON.stringify(all));
         fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: k.id }) }).catch(() => {});   // "🧢 N using" for the maker
         paintSkins(pop); await paintGallery(pop);
+        skinToast(`✓ Saved: ${k.name} is now your ${PARKS[k.park]}. Open a game there to see it.`);
         msg(`${k.name} is now your ${PARKS[k.park]}. ${/^park(02-the-range|05-the-range|11-jurassic-darts)$/.test(k.id) ? "It's a Fun mode skin, so it shows up in your own exhibition games there (league games, and other people's games you watch, keep the usual park)." : "Open a game there to see it."}`);
         const l = galLink(k), m = box.querySelector(".skmsg");
         if (l && m) { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.label + " ↗"; m.append(" ", a); }
       } catch (e) {
         b.disabled = false; b.textContent = label;
+        skinToast(e && e.name === "QuotaExceededError" ? "Couldn't save: storage is full. Remove a skin and try again." : "Couldn't get that skin right now. Try again in a minute.", true);
         msg(e && e.name === "QuotaExceededError" ? "Couldn't save: the browser's storage for this site is full. Remove a skin and try again." : "Couldn't get that skin right now. Try again in a minute.");
       }
     }));
@@ -2883,11 +2925,11 @@ const SBX_TABLET = true;
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
   function openSkins() {
     let ov = document.getElementById("sbx-skins"); if (ov) { ov.remove(); return; }
-    ov = document.createElement("div"); ov.id = "sbx-skins";
+    ov = document.createElement("div"); ov.id = "sbx-skins"; if (MOBILE || TABLET) ov.className = MOBILE ? "touch phone" : "touch";
     ov.innerHTML = `<div class="win" role="dialog" aria-label="Stadium skins">
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
-      <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
-      ${(MOBILE || TABLET) && !skinsJs() ? `<p class="skjs">📱 <b>One more step on ${TABLET ? "an iPad" : "a phone"}:</b> save the little <a href="${SKINS_JS}" target="_blank" rel="noopener">SmallBall Skins script</a> into the Userscripts folder too, the same way you saved the Club Kit (<a href="${KIT_SITE}#phone" target="_blank" rel="noopener">how</a>). It swaps in your skins when a game opens. This note goes away after your first game with it.</p>` : ""}
+      <p class="muted"${MOBILE ? " hidden" : ""}>Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
+      ${MOBILE || TABLET ? skinSteps() : ""}
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
       <div class="sksets"></div>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
@@ -2901,8 +2943,10 @@ const SBX_TABLET = true;
       if (gal) paintGallery(ov); else paintSkins(ov);
     }));
     paintSkins(ov); paintSets(ov);
+    if ((MOBILE || TABLET) && !Object.keys(skinsGet()).length) ov.querySelector('[data-skt="gal"]')?.click();   // nothing picked yet: start where the skins are
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-open-skins]"); if (!b || !on("skinbtn")) return; e.preventDefault(); const m = b.closest("#sbx-modal"); if (m) { const ok = m.querySelector("[data-ok]"); if (ok) ok.click(); else m.remove(); } openSkins(); }, true);
   if (!MOBILE && on("skinbtn")) {
     const sb = document.createElement("button"); sb.id = "sbx-skin-launch"; sb.type = "button"; sb.textContent = "🏟 Skins"; sb.title = "Stadium skins: your own picture for each park";
     sb.onclick = () => openSkins();
@@ -3185,6 +3229,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.154.1", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone, step by step:</b> the Skins window now walks you through it (1 pick a skin, 2 add the Skins script once) with a big button for the script, and opens on the 🖼 Gallery full screen: pick a park from the list, tap the big <b>Use this</b>, and a ✓ Saved note pops up. Find it any time under ☰ MENU → 🏟 Stadium Skins. <button type=\"button\" data-open-skins style=\"display:block;margin:8px 0 2px;padding:10px 14px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer\">🏟 Open Stadium Skins</button>"] },
     { v: "1.154.0", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone and iPad:</b> ☰ MENU → 🏟 Skins on a phone (the 🏟 Skins button on an iPad) picks a skin for each park, from your own pictures or the 🖼 Gallery. To see them in games, save the little <b>SmallBall Skins</b> script into the Userscripts folder once, the same way you saved the kit."] },
     { v: "1.153.4", d: "Dec 12", items: ["📇 <b>Hide the big player card under the trainer</b> with one tap (🙈 Hide player card). It stays hidden until you tap 📇 Show player card; the scoreboard above still shows the man you picked.", "🌈 The 🎯 Send to card shows his skills in the star colours again, like the Deluxe Trainer, and its 📌 Pin buttons are no longer cut off."] },
     { v: "1.153.3", d: "Dec 12", items: [], mob: ["📱 <b>The trainer on your phone, tidied:</b> SmallBall's new site header no longer doubles up over the Trainer banner. The buttons up top sit in groups: ⚾ Field (SmallBall's) and 🧰 Club Kit (Asst. Trainer, Cleats Off, Around the horn, speed, Fun mode), then Sound, Trainer Options, Size and ?. Under the field, the Asst. Trainer list replaces SmallBall's squad list: every man with his seven skills in the star colours (like the Deluxe Trainer), today's gains, TP left, and sort chips (tap a skill twice for lowest first)."] },
@@ -15392,7 +15437,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     const m = document.createElement("div"); m.id = "sbx-menu";
     m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="mg">' +
       links.map((a, i) => { const t = a.textContent.trim(); return '<button type="button" data-ml="' + i + '" class="' + (a.classList.contains("on") ? "on" : "") + '"><i>' + (ICON[t.toLowerCase()] || "•") + "</i>" + esc(t) + "</button>"; }).join("") +
-      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin><i>🏟</i>Skins</button>' : "") + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
+      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin><i>🏟</i>Stadium Skins</button>' : "") + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
       '</div><div class="ms">' + (document.querySelector(":is(#who,#sn-club) a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector(":is(#who,#sn-club) button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
     document.body.appendChild(m);
     const close = () => m.remove();
