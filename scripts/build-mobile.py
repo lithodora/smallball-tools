@@ -87,13 +87,36 @@ def build(ed, v):
     return head + "".join(body)
 
 
+# 🏟 SmallBall Skins: the computer kit's skins.js as its own small userscript for phones and iPads. It has to run at
+# document-start on the game player (before the park picture loads), which the kit itself (document-idle) can't.
+SKINS_OUT = "club-kit/skins/SmallBall-Skins.user.js"
+
+
+def build_skins(v):
+    return (
+        "// ==UserScript==\n"
+        "// @name         SmallBall Skins (phone and iPad)\n"
+        "// @namespace    slipnsliders.smallball.skins\n"
+        f"// @version      {v}\n"
+        "// @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.\n"
+        "// @match        https://play.smallball.com/training*\n"
+        "// @run-at       document-start\n"
+        "// @inject-into  page\n"
+        "// @grant        none\n"
+        f"// @updateURL    {RAW}SmallBall-Skins.user.js\n"
+        f"// @downloadURL  {RAW}SmallBall-Skins.user.js\n"
+        "// ==/UserScript==\n"
+        + read("skins.js")
+    )
+
+
 def main():
     check = "--check" in sys.argv
     v = version()
     stale = []
-    for ed, e in EDITIONS.items():
+    for ed, e in list(EDITIONS.items()) + [("skins", {"out": SKINS_OUT})]:
         out = os.path.join(ROOT, e["out"])
-        new = build(ed, v)
+        new = build_skins(v) if ed == "skins" else build(ed, v)
         try:
             with open(out, encoding="utf-8") as f:
                 old = f.read()
@@ -106,6 +129,7 @@ def main():
         if check:
             print(f"  {ed}: OUT OF DATE (run python3 scripts/build-mobile.py)")
         else:
+            os.makedirs(os.path.dirname(out), exist_ok=True)
             with open(out, "w", encoding="utf-8") as f:
                 f.write(new)
             print(f"  {ed}: built {e['out']} ({v})")

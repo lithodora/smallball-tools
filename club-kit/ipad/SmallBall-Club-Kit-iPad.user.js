@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.153.4
+// @version      1.154.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.153.4";   // filled in by the build
+  const KIT_VERSION = "1.154.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -371,11 +371,11 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
-  const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "skinbtn", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
+  const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
   // 🛟 Crash guard. Safari on iPhone kills a page that uses too much memory, then reloads it ("A problem repeatedly
   // occurred"). The kit notes each page start and marks it clean when the page is left normally or has run 45
   // seconds. Two unclean starts in a row = Safari crashed, so the next start is in safe mode: the heavy extras
@@ -1013,6 +1013,7 @@ const SBX_TABLET = true;
       #sbx-skins .hd { display: flex; align-items: center; justify-content: space-between; font-size: 19px; margin-bottom: 4px; }
       #sbx-skins .x { background: #1f2937; color: #fff; border: 0; border-radius: 999px; width: 34px; height: 34px; font-size: 15px; cursor: pointer; }
       #sbx-skins .muted { opacity: .75; margin: 4px 0 8px; } #sbx-skins a { color: #86efac; }
+      #sbx-skins .skjs { background: #1e293b; border: 1px solid #f59e0b; border-radius: 10px; padding: 8px 10px; margin: 6px 0 10px; } #sbx-skins .skjs a { color: #fcd34d; }
       #sbx-skins .skon { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 4px 0 14px; }
       #sbx-skins .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
       #sbx-skins .skrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; padding: 8px; }
@@ -2657,6 +2658,10 @@ const SBX_TABLET = true;
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
+  // 📱 Phone/iPad: skins show in games only with the small SmallBall Skins userscript (it has to run before the game player draws
+  // the park, which the kit can't); it leaves "sbx-skins-js" behind on a game page, so this knows when it's there.
+  const SKINS_JS = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/SmallBall-Skins.user.js", KIT_SITE = "https://smallball.club/club-kit/";
+  const skinsJs = () => { try { return !!localStorage.getItem("sbx-skins-js"); } catch (_) { return false; } };
   function paintSkins(pop) {
     const box = pop.querySelector(".mine .skins"); if (!box) return;
     const sk = skinsGet();
@@ -2877,12 +2882,12 @@ const SBX_TABLET = true;
   // the Broadcast and Tournament Kit buttons when those are installed). Computer editions only.
   const STENCILS = "https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip";
   function openSkins() {
-    if (MOBILE) return;
     let ov = document.getElementById("sbx-skins"); if (ov) { ov.remove(); return; }
     ov = document.createElement("div"); ov.id = "sbx-skins";
     ov.innerHTML = `<div class="win" role="dialog" aria-label="Stadium skins">
       <div class="hd"><b>🏟 Stadium Skins</b><button type="button" class="x" aria-label="Close">✕</button></div>
       <p class="muted">Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
+      ${(MOBILE || TABLET) && !skinsJs() ? `<p class="skjs">📱 <b>One more step on ${TABLET ? "an iPad" : "a phone"}:</b> save the little <a href="${SKINS_JS}" target="_blank" rel="noopener">SmallBall Skins script</a> into the Userscripts folder too, the same way you saved the Club Kit (<a href="${KIT_SITE}#phone" target="_blank" rel="noopener">how</a>). It swaps in your skins when a game opens. This note goes away after your first game with it.</p>` : ""}
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
       <div class="sksets"></div>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
@@ -3180,6 +3185,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.154.0", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone and iPad:</b> ☰ MENU → 🏟 Skins on a phone (the 🏟 Skins button on an iPad) picks a skin for each park, from your own pictures or the 🖼 Gallery. To see them in games, save the little <b>SmallBall Skins</b> script into the Userscripts folder once, the same way you saved the kit."] },
     { v: "1.153.4", d: "Dec 12", items: ["📇 <b>Hide the big player card under the trainer</b> with one tap (🙈 Hide player card). It stays hidden until you tap 📇 Show player card; the scoreboard above still shows the man you picked.", "🌈 The 🎯 Send to card shows his skills in the star colours again, like the Deluxe Trainer, and its 📌 Pin buttons are no longer cut off."] },
     { v: "1.153.3", d: "Dec 12", items: [], mob: ["📱 <b>The trainer on your phone, tidied:</b> SmallBall's new site header no longer doubles up over the Trainer banner. The buttons up top sit in groups: ⚾ Field (SmallBall's) and 🧰 Club Kit (Asst. Trainer, Cleats Off, Around the horn, speed, Fun mode), then Sound, Trainer Options, Size and ?. Under the field, the Asst. Trainer list replaces SmallBall's squad list: every man with his seven skills in the star colours (like the Deluxe Trainer), today's gains, TP left, and sort chips (tap a skill twice for lowest first)."] },
     { v: "1.153.2", d: "Dec 12", mob: [], items: ["🎰 <b>500 Dingers is the most on one bet</b> on SBSN. The 🎰 Twitch bet panel's amount box stops at 500."] },
@@ -15386,7 +15392,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     const m = document.createElement("div"); m.id = "sbx-menu";
     m.innerHTML = '<div class="mp"><div class="mh"><span>⚾ SMALLBALL</span><button type="button" data-mx>✕ Close</button></div><div class="mg">' +
       links.map((a, i) => { const t = a.textContent.trim(); return '<button type="button" data-ml="' + i + '" class="' + (a.classList.contains("on") ? "on" : "") + '"><i>' + (ICON[t.toLowerCase()] || "•") + "</i>" + esc(t) + "</button>"; }).join("") +
-      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
+      '<button type="button" data-mset><i>⚙️</i>Kit settings</button>' + (on("skinbtn") ? '<button type="button" data-mskin><i>🏟</i>Skins</button>' : "") + (CC_ON() ? '<button type="button" data-mchat><i>💬</i>Chat</button>' : "") +
       '</div><div class="ms">' + (document.querySelector(":is(#who,#sn-club) a.who-out") ? '<button type="button" data-macct>Account</button>' : "") + (document.querySelector(":is(#who,#sn-club) button.who-out, #who-out") ? '<button type="button" data-mout>Log out</button>' : "") + "</div></div>";
     document.body.appendChild(m);
     const close = () => m.remove();
@@ -15394,6 +15400,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
       if (e.target === m || e.target.closest("[data-mx]")) return close();
       const l = e.target.closest("[data-ml]"); if (l) { close(); links[+l.dataset.ml].click(); return; }
       if (e.target.closest("[data-mset]")) { close(); openSettings(); return; }
+      if (e.target.closest("[data-mskin]")) { close(); openSkins(); return; }
       if (e.target.closest("[data-mchat]")) { close(); ccToggle(); return; }
       if (e.target.closest("[data-macct]")) { close(); document.querySelector(":is(#who,#sn-club) a.who-out")?.click(); return; }
       if (e.target.closest("[data-mout]")) { close(); (document.querySelector(":is(#who,#sn-club) button.who-out") || document.getElementById("who-out"))?.click(); }

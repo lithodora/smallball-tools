@@ -72,6 +72,7 @@ cp club-kit/phone/SmallBall-Club-Kit.user.js "$OUT/SmallBall-Club-Kit.user.js"
 cp club-kit/phone/SmallBall-Club-Kit.user.js "$OUT/SmallBall-Club-Kit-v$PH.user.js"
 cp club-kit/ipad/SmallBall-Club-Kit-iPad.user.js "$OUT/SmallBall-Club-Kit-iPad.user.js"
 cp club-kit/ipad/SmallBall-Club-Kit-iPad.user.js "$OUT/SmallBall-Club-Kit-iPad-v$IP.user.js"
+cp club-kit/skins/SmallBall-Skins.user.js "$OUT/SmallBall-Skins.user.js"   # 🏟 phone/iPad skins (built by build-mobile.py)
 printf '{"version":"%s"}\n' "$CK" > "$OUT/version.json"
 echo "  built club kit phone/iPad scripts and version.json"
 
