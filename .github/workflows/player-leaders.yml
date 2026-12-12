@@ -61,9 +61,27 @@ jobs:
         with:
           path: .honor-work.json
           key: honor-work-${{ github.run_id }}
+      # 👥 Active Owners directory + SmallBall Health: docs/owners/owners.json (scripts/owners.mjs).
+      - uses: actions/cache/restore@v4
+        with:
+          path: .owners-work.json
+          key: owners-work-${{ github.run_id }}
+          restore-keys: owners-work-
+      - name: Active owners
+        continue-on-error: true
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then exit 0; fi
+          node scripts/owners.mjs --pages 400
+      - uses: actions/cache/save@v4
+        if: always() && hashFiles('.owners-work.json') != ''
+        with:
+          path: .owners-work.json
+          key: owners-work-${{ github.run_id }}
       - name: Commit the leaderboard
         run: |
-          git add docs/players/ 2>/dev/null || true
+          git add docs/players/ docs/owners/owners.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git config user.name "SmallBall Tools robot"; git config user.email "robot@users.noreply.github.com"
           git commit -q -m "Player leaders update"

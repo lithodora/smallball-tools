@@ -198,7 +198,7 @@ function card(o){
   ev=ev.filter(function(x,i){return ev.indexOf(x)===i});
   var d=dotc(o.lt);
   return'<div class="own"><h3>'+(o.cc?'<span title="'+esc(o.cc.toUpperCase())+'">'+flag(o.cc)+'</span>':'')+esc(o.n)+(o.tag?' <small>· '+o.tag+'</small>':'')+(o.kit?' <span class="chip k" title="Uses the SmallBall Club Kit">🧰 Club Kit</span>':'')+'</h3>'+
-    '<div class="meta"><span class="chip '+d+'"><span class="dot '+d+'"></span>Trained '+ago(o.lt)+'</span><span class="chip">'+T.length+' club'+(T.length===1?'':'s')+(o.z?' · '+o.z+' asleep':'')+'</span><span class="chip">⚾ '+num(o.sg)+' started</span>'+(o.ret?'<span class="chip" title="Has a club from before the relaunch">🕰 Old-timer</span>':'<span class="chip">🆕 New owner</span>')+'</div>'+
+    '<div class="meta"><span class="chip '+d+'"><span class="dot '+d+'"></span>Trained '+ago(o.lt)+'</span><span class="chip">'+T.length+' club'+(T.length===1?'':'s')+(o.z?' · '+o.z+' asleep':'')+'</span><span class="chip">⚾ '+num(o.sg)+' started'+(o.la?' · last game '+ago(o.la):'')+'</span>'+(o.ret?'<span class="chip" title="Has a club from before the relaunch">🕰 Old-timer</span>':'<span class="chip">🆕 New owner</span>')+'</div>'+
     (tro.length?'<div class="tro">'+tro.join('')+'</div>':'')+
     (ev.length?'<div class="evs">'+ev.join(' · ')+'</div>':'')+
     '<table class="teams">'+show.map(teamRow).join('')+'</table>'+

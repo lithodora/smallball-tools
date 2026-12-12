@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 👥 **Active Owners + 🩺 SmallBall Health** (website, smallball.club/owners/): every owner who started a game this season, one card each with all their awake clubs, ProLeague spot, BigLeague rank, SBPR medal, last trained, last game, trophies, SBTC events, Lockout League city, Hold the Hill rank and a 🧰 Club Kit mark. Up top: a health score (average progress toward community goals in `docs/owners/goals.json`), new clubs since the relaunch, old clubs woken up and still asleep, games a day and ProLeague seats. A robot (`scripts/owners.mjs`, in the Player leaders workflow) refreshes it every 30 minutes. Club Home menu → Active Owners.
+
 ## December 12, 2026 (🌫 Cleaner skin edges) · Club Kit 1.155.2 (v2026.12.12.11)
 
 - 🌫 **Cleaner skin edges** (Club Kit 1.155.2 and the SmallBall Skins script): with a stadium skin on, the strips beside the park are softly blurred and darkened instead of repeating a slice of the skin.
