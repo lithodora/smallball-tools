@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.154.2
+// @version      1.154.3
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.154.2";   // filled in by the build
+  const KIT_VERSION = "1.154.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3228,6 +3228,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.154.3", d: "Dec 12", items: [], mob: ["📜 <b>The Training log fits your phone:</b> the Loss Factory, Skill board and Trends tables no longer run off the side of the screen (shorter names, slimmer columns)."] },
     { v: "1.154.2", d: "Dec 12", items: ["🦊 <b>The Club Kit is on Firefox Add-ons.</b> If you load it by hand in Firefox (about:debugging), a small \"Add to Firefox\" pill now points you to it: it stays installed when Firefox closes and Firefox keeps it up to date. Your logos, clubs and notes come with you."], mob: [] },
     { v: "1.154.1", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone, step by step:</b> the Skins window now walks you through it (1 pick a skin, 2 add the Skins script once) with a big button for the script, and opens on the 🖼 Gallery full screen: pick a park from the list, tap the big <b>Use this</b>, and a ✓ Saved note pops up. Find it any time under ☰ MENU → 🏟 Stadium Skins. <button type=\"button\" data-open-skins style=\"display:block;margin:8px 0 2px;padding:10px 14px;border-radius:10px;border:0;background:#f59e0b;color:#111827;font-weight:900;font-size:15px;cursor:pointer\">🏟 Open Stadium Skins</button>"] },
     { v: "1.154.0", d: "Dec 12", items: [], mob: ["🏟 <b>Stadium skins on your phone and iPad:</b> ☰ MENU → 🏟 Skins on a phone (the 🏟 Skins button on an iPad) picks a skin for each park, from your own pictures or the 🖼 Gallery. To see them in games, save the little <b>SmallBall Skins</b> script into the Userscripts folder once, the same way you saved the kit."] },
@@ -10384,6 +10385,19 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       #sbx-recap.lg2 .sb-card{margin:0 0 16px}
       #sbx-recap.lg2 .trd .ft{font-size:11.5px;opacity:.65;margin-top:6px}
       @media(max-width:640px){#sbx-recap.lg2 .trd .hm{display:none}#sbx-recap.lg2 .trd td.sp{width:80px}#sbx-recap.lg2 .trd .rg{margin-left:0}}
+      /* 📱 phones (1.154.3, Slip: "columns too wide"): Loss Factory, Skill board and Trends fit a phone without sideways scrolling */
+      @media(max-width:480px){
+        #sbx-recap.lg2 .sbx-pitch-scroll{overflow-x:auto;max-width:100%}
+        #sbx-recap.lg2 .lft{font-size:11px;border-spacing:1px}#sbx-recap.lg2 .lft th.lfnm{width:66px;max-width:66px;font-size:10.5px;padding-left:4px}
+        #sbx-recap.lg2 .lft td:not(.lftot),#sbx-recap.lg2 .lft thead th:not(.lfnm):not(.lftot){width:auto;padding:4px 1px}#sbx-recap.lg2 .lft .lftot{min-width:0;width:34px;padding:4px 2px}#sbx-recap.lg2 .lft .lfw b{min-width:0}
+        #sbx-recap.lg2 table.sb-grid{font-size:11px;border-spacing:1px;width:100%}
+        #sbx-recap.lg2 .sb-grid tbody th,#sbx-recap.lg2 .sb-grid tfoot th{max-width:74px;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;padding:0 3px 0 0}
+        #sbx-recap.lg2 .sb-grid td.sb-pos,#sbx-recap.lg2 .sb-grid thead th:nth-child(2),#sbx-recap.lg2 .sb-grid tr.sb-avg>td:nth-child(2),#sbx-recap.lg2 .sb-tpbar{display:none}
+        #sbx-recap.lg2 .sb-grid td.sb-c{width:auto;min-width:27px;height:22px;padding:0 1px;white-space:nowrap}#sbx-recap.lg2 .sb-grid sup{font-size:7.5px;margin-left:0;vertical-align:5px}
+        #sbx-recap.lg2 .sb-grid td.sb-tp{padding-left:3px;font-size:10.5px}#sbx-recap.lg2 .sb-key i{width:70px}#sbx-recap.lg2 .sb-key{flex-wrap:wrap}
+        #sbx-recap.lg2 .trd table{font-size:12px}#sbx-recap.lg2 .trd th,#sbx-recap.lg2 .trd td{padding:3px 3px}#sbx-recap.lg2 .trd th{font-size:9.5px;letter-spacing:0}
+        #sbx-recap.lg2 .trd td.sp{width:58px}#sbx-recap.lg2 .trd td.sp svg{width:56px;height:auto}#sbx-recap.lg2 .trd tr.sub td:first-child{padding-left:12px;font-size:11.5px}#sbx-recap.lg2 .trd .dot{margin-right:4px}
+      }
       #sbx-recap.lg2 .pasw{margin-top:18px}
       #sbx-recap.lg2 details.more{margin-top:16px;border-top:1px solid rgba(127,127,127,.2);padding-top:8px}
       #sbx-recap.lg2 details.more>summary{cursor:pointer;font-weight:800;padding:6px 0}
