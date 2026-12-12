@@ -33,6 +33,45 @@ A little make-over for play.smallball.com. Everything stays in your own browser.
   each taking that starter's position. Your pitcher stays, and a swap only happens when the bench man has
   20+ more TP. It fills in the form only; press Save yourself. Turn it off in ⚙ under Features.
 
+📋 ASSISTANT TRAINER CLIPBOARD (new in 1.153.0)
+  SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field, for both trainers.
+  Full guide with pictures: https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html
+  Open it with 📋 ClipBoard on your club page, a club card, the Standard Trainer or the Deluxe
+  Trainer's Club Kit row. Opening it never changes anyone's balls. Nothing needs setting up first.
+  - One man at a time: ‹ › (or the ← → keys) step through the roster; tap his name to jump to anyone.
+    + deals a ball (from the bag, else off his biggest other station), − puts one back, Clear = 0 balls.
+    Balls are shares: 3 Bullpen + 1 Throwing lane is about 75% / 25% of his TP.
+  - Training presets (Preset… next to Schedule) set the man on screen: Hitting day (Power 3, Skill 3,
+    Contact 3, Track 1), Pitching day (Bullpen 6, Throwing 2, Catching 1, Track 1), Defense day
+    (Throwing 4, Catching 4, Track 2), Speed day (Track 6, Throwing 2, Catching 2), Balanced day (2 on
+    each cage, 1 on the rest), Fix weak spots, and All Power / Bat Skill / Contact / Pitch / Throw /
+    Catch / Run (all 10 on one station).
+  - Give everyone these balls: the whole team gets the balls on screen. Then change the men who need
+    something different. Whole team (under his notes) shows everyone; red = differs from the team.
+  - Fix weak spots: 4, 3 and 3 balls on his three lowest skills (Pitching only if it's his best skill).
+    Worked out from his skills when you pick it, and for everyone each time the ClipBoard opens on a
+    day it's scheduled. After picking it, the button says "Give everyone their weak spots": each man
+    gets his own. Your changes to the result are kept; pick it again to redo it.
+  - Not set = no balls on the ClipBoard for him: nothing is sent, so DT keeps what it has for him.
+  - Take it to the field (bottom of every sheet) uses the whole team's balls exactly as shown, saved or
+    not. It never makes or changes a saved plan or the week. In the Deluxe Trainer the kit puts the
+    balls on DT's ClipBoard and checks every man. AutoTrain ON: it then presses DT's own AutoTrain, only
+    if every man matches (a running AutoTrain isn't restarted). In the Standard Trainer each man's card
+    shows his plan as a guide; it doesn't train by itself. From the club page it opens the trainer;
+    open the Deluxe Trainer within 10 minutes.
+  - Saved team plans (optional): Save team plan keeps the ClipBoard as a new plan (not put on any day).
+    On a saved plan: Save changes (days that use it get the change; it says which), Save as new plan
+    (the original stays), Undo changes (back to how it was loaded). Start over = a blank sheet for the
+    whole team; saved plans, the week, notes and history are left alone.
+  - Weekly Schedule: each day a training preset or a saved team plan. Weekly presets fill the week:
+    Game week, Hitter's week, Glove week, Fix-it week (Fix weak spots daily), Even week (Balanced daily).
+    Picking a plan up top is for today only. Rename, copy and delete plans here too.
+  - Player Record: today's balls, long-term objectives (TP goals per skill; TP per skill is the kit's
+    estimate) and notes. Training Results: his sessions (TP measured, gains seen, net change, which
+    trainer when the kit saw it). Training log location: club page, ClipBoard or both.
+  Your old day plans, week and DT TP-plan saves come over by themselves the first time (they're kept as
+  they were). Plans are saved on this device and go in ⚙ Backup.
+
 🏋️ TRAINER OR QUICK TRAIN? (1.26.0)
   Training Effectiveness now tells the two apart. ⚡ Quick Train: the club's "last trained" time didn't move.
   🏋️ Trainer: it moved to that session (so one skill in the trainer is no longer called a Quick Train).

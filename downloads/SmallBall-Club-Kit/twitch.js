@@ -321,7 +321,7 @@
       }
     });
     p.addEventListener("input", (e) => {
-      if (e.target.id === "amtx") { const v = e.target.value.replace(/\D/g, "").slice(0, 6); e.target.value = v; if (v) { CFG.amt = String(Number(v)); save(); ROOT.querySelectorAll("[data-amt]").forEach((b) => b.classList.remove("on")); } }
+      if (e.target.id === "amtx") { let v = e.target.value.replace(/\D/g, "").slice(0, 6); if (Number(v) > 500) v = "500"; e.target.value = v; if (v) { CFG.amt = String(Number(v)); /* 500 Dingers is the most on one bet (Slip, Dec 12) */ save(); ROOT.querySelectorAll("[data-amt]").forEach((b) => b.classList.remove("on")); } }
     });
     p.addEventListener("keydown", (e) => {
       e.stopPropagation();   // keep Twitch's own keyboard shortcuts out of our boxes

@@ -1,5 +1,5 @@
 {
-"version": "1.151.4",
+"version": "1.153.3",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -8,8 +8,8 @@
 },
 {
 "p": "README.txt",
-"h": "33348f4573febd2cc61e7218dea83e225e35f59b5220ff263f221f025bfefc65",
-"s": 39545
+"h": "e5633397f9be15c2f3375c292b8c69f93eddb578ed7b9402941dac154ce6570d",
+"s": 43108
 },
 {
 "p": "alert-icon.png",
@@ -40,6 +40,11 @@
 "p": "builder.js",
 "h": "cb87491c9afbb80e4671751974a904f30c58dae94ed54edf92d7598a6bf63ea9",
 "s": 61150
+},
+{
+"p": "clipboard-core.js",
+"h": "1d2044917e2efe54696223e2e21ca80333faae16dc90b7a3e7193d4385be2b97",
+"s": 13913
 },
 {
 "p": "freeze.js",
@@ -78,8 +83,8 @@
 },
 {
 "p": "kit.js",
-"h": "6cd926ed8b9a86ff5c140de7b8f95b77a7ebe1e99cbc6c373dc2f7cdf69e4cef",
-"s": 1796620
+"h": "bc87e39d179a04cddf36f2fbe560ddeba600cb8a8416ec8af2e3bb9f261bc555",
+"s": 1855702
 },
 {
 "p": "kokoro/README.md",
@@ -148,8 +153,8 @@
 },
 {
 "p": "manifest.json",
-"h": "590b471e42ac252b6eac6e8f8eac0908956de9fcaa4f589179f9d04cc41b5fca",
-"s": 3503
+"h": "2c5136802036b2d534cada0e8916e28ac3ed52713760e6f634ac9bd3a78242f5",
+"s": 3524
 },
 {
 "p": "po3-content.js",
@@ -363,8 +368,8 @@
 },
 {
 "p": "twitch.js",
-"h": "76fb03b08d96797818b267ae4d4689c5c3cd9fa550fbcb4d7465d8fba1deee96",
-"s": 25321
+"h": "0867cf266247fffa351377a1bf64ba381d4516088c49851f0d6c8ea62aa24c54",
+"s": 25407
 },
 {
 "p": "updater.js",
