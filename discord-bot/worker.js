@@ -131,6 +131,7 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
+    if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
@@ -1080,6 +1081,36 @@ async function tnStoryRoute(req, env) {
   await kv.put('tnstory:days', JSON.stringify([o.day].concat(days.filter((d) => d !== o.day)).sort().reverse().slice(0, 60)));
   return out({ story: st, left: TN_AI_DAY - used - 1 });
 }
+// 🩺 SmallBall Health community goals (Dec 12, Slip: "a back end to change the numbers and goals", phased).
+// The website's goals editor (smallball.club/owners/admin/) saves here with the admin key; the Active Owners page and
+// the owners robot (scripts/owners.mjs) read it. KV key "ownersgoals" (Clan HQ KV). Nothing saved = the page uses
+// docs/owners/goals.json.
+//   GET  /owners/goals                              { cfg: { v: 2, phases: [{ name, note, goals: [{ key, icon, name, what, target }] }], at } | null }
+//   POST /owners/goals  { key, do: 'save', cfg }    saves (the admin key is the bot's SHARED_SECRET)
+//   POST /owners/goals  { key, do: 'check' }        checks the key
+async function ownersGoalsRoute(req, env) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const read = async (fresh) => { try { return JSON.parse((await kv.get('ownersgoals', fresh ? undefined : { cacheTtl: 60 })) || 'null'); } catch (e) { return null; } };
+  if (req.method === 'GET') return out({ cfg: await read(false) }, 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method !== 'POST') return out({ error: 'GET or POST only.' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'ownersgoals', 20); return out({ error: 'Wrong admin key.' }, 403); }
+  if (o.do === 'check') return out({ ok: true, cfg: await read(true) });
+  if (o.do !== 'save') return out({ error: 'Unknown action.' }, 400);
+  const txt = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
+  const phases = (Array.isArray(o.cfg && o.cfg.phases) ? o.cfg.phases : []).slice(0, 8).map((ph) => ({
+    name: txt(ph && ph.name, 60) || 'Phase', note: txt(ph && ph.note, 200),
+    goals: (Array.isArray(ph && ph.goals) ? ph.goals : []).slice(0, 12).map((g) => ({ key: txt(g.key, 20).replace(/[^A-Za-z0-9]/g, ''), icon: txt(g.icon, 8), name: txt(g.name, 60), what: txt(g.what, 160), target: Math.max(0, Math.min(1e7, Math.round(Number(g.target) || 0))) })).filter((g) => g.key && g.target > 0),
+  })).filter((ph) => ph.goals.length);
+  if (!phases.length) return out({ error: 'Add at least one phase with one goal.' }, 400);
+  const cfg = { v: 2, phases, at: Date.now() };
+  await kv.put('ownersgoals', JSON.stringify(cfg));
+  return out({ ok: true, cfg });
+}
+
 async function liveRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
