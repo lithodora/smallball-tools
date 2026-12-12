@@ -1,5 +1,5 @@
 {
- "updated": 1797040760357,
+ "updated": 1797043549391,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament-2",
@@ -31,7 +31,7 @@
    "wave": 60,
    "signupClose": 1797044280000,
    "start": 1797044580000,
-   "clubs": 6,
+   "clubs": 7,
    "status": "signups",
    "finished": 0,
    "champ": null,
