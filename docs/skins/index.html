@@ -42,6 +42,9 @@ h2.row small{font:500 15px Barlow,sans-serif;color:var(--muted);text-transform:n
 .card .foot .st{color:var(--muted);font-size:14px}
 .like{min-height:36px;padding:0 12px;border-radius:999px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:700 14px Barlow,sans-serif;cursor:pointer}
 .like.on{border-color:#fb7185;color:#fb7185}
+.del{min-height:36px;padding:0 12px;border-radius:999px;border:2px solid #ef4444;background:transparent;color:#f87171;font:700 14px Barlow,sans-serif;cursor:pointer}
+.modbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:10px 12px;border:2px dashed #ef4444;border-radius:12px}
+.modbar input{min-height:36px;padding:0 10px;border-radius:8px;border:2px solid var(--edge);background:transparent;color:var(--ink);font:600 14px Barlow,sans-serif}
 .vers{display:inline-flex;border:2px solid var(--edge);border-radius:999px;overflow:hidden}
 .vers button{min-height:32px;padding:0 10px;border:0;background:transparent;color:var(--ink);font:700 13px Barlow,sans-serif;cursor:pointer}
 .vers button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
@@ -83,6 +86,7 @@ dialog.lb button{min-height:40px;border-radius:999px;border:2px solid #fff;backg
 </div>
 <div class="how"><span><b>Use one:</b> install the <a href="../club-kit/">Club Kit</a> (computer) → 🏟 Skins at the bottom left of SmallBall → 🖼 Gallery → <b>Use this</b>.</span></div>
 </section>
+<div class="modbar" id="modbar" hidden></div>
 <div id="rows"></div>
 <h2 class="row" id="all">All skins <small id="count"></small></h2>
 <div class="tools">
@@ -155,7 +159,7 @@ function card(k){
    <div class="tx"><h3>${esc(k.name)}</h3><span class="park">${esc(PARKS[k.park])}</span>
    <span class="by">by <button type="button" data-maker="${esc(k.by)}">${esc(k.by||"Classic")}</button>${k.from?` · shared by ${esc(k.from)}`:""}</span>
    <div class="foot">${k.alts?`<span class="vers" role="group" aria-label="Version"><button type="button" aria-pressed="true" data-ver="${esc(id)}">Original</button>${k.alts.map(a=>`<button type="button" aria-pressed="false" data-ver="${esc(a.id)}">Remastered</button>`).join("")}</span>`:""}
-   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span></div></div></div>`;}
+   <button class="like${lk}" type="button" data-like="${esc(id)}" aria-label="Like">❤️ ${k.likes||0}</button><span class="st" title="Players who picked it in the Club Kit">🧢 ${k.uses||0} using</span>${modKey&&k.community?`<button class="del" type="button" data-del="${esc(id)}">🗑 Delete</button>`:""}</div></div></div>`;}
 function rows(){
   const R=[]; const take=(f,n)=>all.filter(f).slice(0,n);
   const feat=all.filter(k=>k.featured).sort((a,b)=>(b.at||0)-(a.at||0));
@@ -180,7 +184,8 @@ function makers(){
 function draw(){rows();grid();makers();}
 // clicks: open, like, version switch, maker filter, kind filter, share links
 document.addEventListener("click",async e=>{
-  const t=e.target.closest("[data-open],[data-like],[data-ver],[data-maker],[data-kind],[data-share]"); if(!t)return;
+  const t=e.target.closest("[data-open],[data-like],[data-ver],[data-maker],[data-kind],[data-share],[data-del]"); if(!t)return;
+  if(t.dataset.del){delSkin(t.dataset.del,t);return;}
   if(t.dataset.share!==undefined){e.preventDefault(); $("s-vint").checked=t.dataset.share==="vintage"; $("s-vbox").hidden=!$("s-vint").checked; $("share").scrollIntoView({behavior:"smooth"}); return;}
   if(t.dataset.kind){kind=t.dataset.kind;grid();return;}
   if(t.dataset.maker!==undefined){maker=t.dataset.maker;kind="all";grid();$("all").scrollIntoView({behavior:"smooth"});return;}
@@ -208,6 +213,25 @@ $("park").innerHTML='<option value="0">All parks</option>'+Object.entries(PARKS)
   if(!botUp){$("s-msg").textContent="Sharing opens very soon. In the meantime, post your skin in the 🏟 Skin Submissions thread on the SmallBall Discord.";}
   if(openId)openSkin(openId);
 })();
+// ---------- 🗑 mod delete (open the page with ?mod) ----------
+// Player-made skins live in the bot's storage. A mod types the bot key (SHARED_SECRET) once; it stays in this
+// browser only, and every player-made card gets 🗑 Delete. Gallery skins (skins.json) are taken out with a pull request.
+const MODK="sbx-skin-modkey"; let modKey=""; try{modKey=localStorage.getItem(MODK)||""}catch(_){}
+function modBar(){const b=$("modbar"); if(!modKey&&!new URLSearchParams(location.search).has("mod")){b.hidden=true;return}
+  b.hidden=false;
+  b.innerHTML=modKey?`<b>🗑 Mod mode</b><span>Every player-made skin has a 🗑 Delete button. Gallery skins can't be deleted here.</span><button class="like" type="button" id="mod-off">Turn off</button><span id="mod-msg" role="status"></span>`
+    :`<b>🗑 Mod mode</b><label for="mod-key">Bot key</label><input id="mod-key" type="password" autocomplete="off" placeholder="Paste the bot key"><button class="like" type="button" id="mod-on">Turn on</button><span id="mod-msg" role="status"></span>`;
+  if($("mod-on"))$("mod-on").onclick=()=>{const v=$("mod-key").value.trim(); if(!v)return; modKey=v; try{localStorage.setItem(MODK,v)}catch(_){} modBar(); draw();};
+  if($("mod-off"))$("mod-off").onclick=()=>{modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw();};}
+async function delSkin(id,btn){const k=all.find(x=>x.id===id); if(!k||!modKey)return;
+  if(!confirm(`Delete "${k.name}" by ${k.by||"?"} from the gallery? This can't be undone.`))return;
+  btn.disabled=true; btn.textContent="Deleting…";
+  try{const r=await fetch(BOT+"remove?key="+encodeURIComponent(modKey)+"&id="+encodeURIComponent(id)); const j=await r.json().catch(()=>({}));
+    if(r.status===403){modKey=""; try{localStorage.removeItem(MODK)}catch(_){} modBar(); draw(); $("mod-msg").textContent="That bot key didn't work. Paste it again."; return;}
+    if(!r.ok||!j.ok)throw 0;
+    all=all.filter(x=>x.id!==id); draw(); $("mod-msg").textContent=`✓ Deleted "${k.name}".`;
+  }catch(_){btn.disabled=false; btn.textContent="🗑 Delete"; $("mod-msg").textContent="Couldn't reach the bot. Try again in a minute.";}}
+modBar();
 // ---------- 📤 share ----------
 $("s-park").innerHTML=Object.entries(PARKS).map(([v,n])=>`<option value="${v}">${esc(n)}</option>`).join("");
 let pic=null;   // a canvas at the park's exact size
