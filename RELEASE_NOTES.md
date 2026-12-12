@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.1 |
-| 📺 **SmallBall-Multiview.zip** | 0.12.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.2 |
+| 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.79 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 12, 2026 (📺 Game page fits SmallBall 0.8.62) · Club Kit 1.151.2 · Multiview 0.12.3
+
+- 📺 **The game page fits again:** SmallBall 0.8.62 put its main site header on the watch page. The kit's Small Cast and Asst. Trainer panel find the game again (they had been aiming at the header's menu), and Multiview tiles hide the new header so each game fills its tile.
+- 🏟 **Slim header on the game pages:** SmallBall's big new header (logo, menu, club picker) shrinks to one line plus the menu band on the watch page, so the game sits near the top again. The kit's club buttons stay on the main pages; the club picker still switches clubs.
 
 ## December 11, 2026 (🌈 Star colours in the DT) · Club Kit 1.151.1
 
