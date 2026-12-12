@@ -1728,6 +1728,20 @@
       html.sbx-trnd #sbx-fit, html.sbx-wdash #sbx-fit { display: none !important; }
       #sbx-trntools button.on, .wtools button[data-wtool="sbx-fit"].on { border-color: #facc15 !important; }
       /* 🌙 Trainer page (html.sbx-trnd): your SmallBall look, a tidy header, the kit's buttons in the trainer toolbar */
+      /* 🏟 Game pages (SmallBall 0.8.62 moved its main site header onto /training): one slim header instead of ~300px.
+         Row 1: small logo, then your club picker, Master List, account links, 🌙 and ⏳ on the right. Row 2: the menu band.
+         The kit's club buttons (#sbx-tabs) stay on the main pages; the club picker still switches clubs here. */
+      html.sbx-gamehd body > header.top { padding: 2px 0 0 !important; margin: 0 0 6px !important; min-height: 0 !important; height: auto !important; position: relative !important; }
+      html.sbx-gamehd body > header.top > .wrap { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 2px 12px !important; min-height: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+      html.sbx-gamehd body > header.top .logo { order: 0; display: flex !important; align-items: center !important; flex: none !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-gamehd body > header.top .logo img { height: 36px !important; width: auto !important; }
+      html.sbx-gamehd body > header.top .since { display: none !important; }
+      html.sbx-gamehd body > header.top .ver { order: 1; flex: none !important; margin: 0 !important; align-self: center !important; font-size: 10px !important; }
+      html.sbx-gamehd body > header.top #who { order: 2; flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 8px !important; margin: 0 !important; padding: 0 !important; }
+      html.sbx-gamehd body > header.top #sbx-daynite, html.sbx-gamehd body > header.top #sbx-spill { order: 2; flex: none !important; margin: 0 !important; }
+      html.sbx-gamehd body > header.top #sbx-tabs { display: none !important; }
+      html.sbx-gamehd body > header.top nav#nav.main { order: 3; flex: 1 0 100% !important; width: auto !important; margin: 2px 0 0 !important; padding: 2px 6px !important; min-height: 0 !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0 4px !important; }
+      html.sbx-gamehd body > header.top nav#nav.main > a { padding: 5px 6px !important; }
       html.sbx-trnpg[data-theme="dark"] header.sitenav { background: var(--ground) !important; }
       html.sbx-trnpg[data-theme="dark"] .modes button { background: var(--panel) !important; }
       html.sbx-trnpg[data-theme="dark"] .sn-nav a.on { color: #0c1222 !important; }
@@ -2817,7 +2831,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles."] },
+    { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles.", "🏟 <b>Slim header on the game pages:</b> SmallBall's big header (logo, menu, club picker) shrinks to one line plus the menu band, so the game sits near the top again. Your club buttons stay on the main pages; the club picker still switches clubs."] },
     { v: "1.151.1", d: "Dec 11", items: ["🌈 <b>Star colours are back on the Deluxe Trainer's skill numbers:</b> each skill is coloured by its star level, the same colours as your squad cards (bronze, silver, lime, green, teal, blue, purple, pink, red, gold)."] },
     { v: "1.151.0", d: "Dec 11", items: ["📼 <b>Short clips first.</b> The clip trimmer opens on 8 seconds around the big play, and the timeline zooms in on the last 40 seconds so small moments are easy to pick (🔍 for all 3 minutes). Slide the middle to move the whole clip, or tap a length: 5, 8, 10, 15 or 20 s.", "✍ <b>Longer clips need a few words.</b> Write what happened and clips can run up to 2 minutes.", "🏷 <b>Tap a tag.</b> The \"Clip that?\" pop-up now shows tag buttons (Clutch, Funny, Defense, Milestone, Wild): one tap clips the last 10 seconds with that tag."] },
     { v: "1.150.0", d: "Dec 11", items: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT moved its buttons into the picture header, which hid the kit's strip (Finish training, Skill board, Gains, Losses, Plans, Lineup, ⏩ speed, 🌙 Background). The strip now sits in its own row above the field.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> a 🧰 Kit button in the DT strip and a 🧰 Asst. Trainer button in the Standard trainer's button row switch the kit's helpers off (or back on) for that trainer only. With it off in DT, DT's own Close works as it always did."], mob: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT puts its buttons in the picture header and the man's card under the field, and the kit's Men and Send tabs sat on top of them. The kit's row (Finish, ⏩ speed, 🌙), the Skills · Gains · Losses · Lineup · Plans tabs, the Send row and your men now sit between the field and DT's card.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> tap 🧰 in the DT row, or 🧰 Asst. Trainer in the Standard trainer's buttons, to switch the kit's helpers off (or back on) for that trainer."] },
@@ -14581,6 +14595,8 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
   const TRN_DARK = { "--ground": "#0c1222", "--panel": "#141c31", "--panel-2": "#1b2540", "--line": "#2b3654", "--ink": "#e7ebf5", "--ink-2": "#b4bdd3", "--ink-3": "#8791ab", "--blue": "#7aa2ff", "--blue-dark": "#2563eb", "--chalk": "#e7ebf5" };
   const TRN_TOOLS = [["sbx-fit", "⤢", "Fit"], ["sbx-radio-launch", "📻", "Radio"], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
   function trnLook() {
+    // 🏟 slim site header on the game pages (SmallBall 0.8.62); computers and iPad (the phone has its own ☰ header)
+    document.documentElement.classList.toggle("sbx-gamehd", location.pathname === "/training" && !MOBILE && !!document.querySelector("body > header.top"));
     const H = document.documentElement, pg = location.pathname === "/training" && on("trnlook") && !!document.querySelector("header.sitenav, #pr-bar, .stage-wrap"), ok = pg && !MOBILE && isTrainer();
     H.classList.toggle("sbx-trnpg", pg); H.classList.toggle("sbx-trnd", ok);
     let mode = ""; try { mode = localStorage.getItem("sb.theme") || ""; } catch (_) {}
