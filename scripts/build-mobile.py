@@ -28,7 +28,7 @@ EDITIONS = {
         "flag": "const SBX_MOBILE = true;",
         "note": "",
         # run in this order, like the computer kit's manifest
-        "parts": ["freeze.js", "FLAG", "kit.js", "builder.js", "trainer-bridge.js"],
+        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "kit.js", "builder.js", "trainer-bridge.js"],
     },
     "ipad": {
         "out": "club-kit/ipad/SmallBall-Club-Kit-iPad.user.js",
@@ -38,7 +38,7 @@ EDITIONS = {
         "file": "SmallBall-Club-Kit-iPad.user.js",
         "flag": "const SBX_TABLET = true;",
         "note": "// First built for rgbartley and The Usual Suspects (TUS). Round 'em up.\n",
-        "parts": ["freeze.js", "FLAG", "kit.js", "rotate.js", "builder.js", "trainer-bridge.js"],
+        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "kit.js", "rotate.js", "builder.js", "trainer-bridge.js"],
     },
 }
 

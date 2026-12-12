@@ -2,19 +2,37 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.1 |
-| 📺 **SmallBall-Multiview.zip** | 0.12.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.4 |
+| 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.79 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📋 **Assistant Trainer ClipBoard** (Club Kit 1.152.0, on Lithodora's fork for testing, not released yet): one place to plan training for both the Standard and Deluxe Trainers, opened from 📋 ClipBoard on your club page, club cards and both trainers. Four sheets: **Training Plan** (baseballs for everyone, a few men or one, with an optional team default), **Weekly Schedule** (saved plans per day, week presets), **Player Record** (skills, long-term targets, notes) and **Training Results** (each man's sessions). Edits stay unsaved until **Save** or **Save as**. **⚾ Take it to the field** takes exactly what's on screen to that club's trainer: the Deluxe Trainer gets it on its own ClipBoard and the kit checks every man; with **⚾ AUTOTRAIN ON** it then presses DT's own AutoTrain, only if every man matches. Old day plans, the week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is retired. Opening a trainer or the ClipBoard never changes anyone's baseballs. A Training log location setting picks the club page, the ClipBoard or both.
+
+## December 12, 2026 (💬 Phone chat) · Club Kit 1.151.4
+
+- 💬 **Chat made for your phone:** the 💬 chip opens the Community chat full screen. The typing box and a big Send stay above the keyboard, Safari no longer zooms in when you tap to type (iPad too), the page behind stops scrolling, and a clear ✕ Close button takes you back. On computers the chat is unchanged (Esc now closes it).
+
+## December 12, 2026 (⚡ Tournament games found right away) · Tournament Central 3.44
+
+- ⚡ **Quick Draw tournament games are found the moment they start.** SmallBall now keeps a game's score hidden until the game has finished airing, and the tournament script was waiting for that score, so the 📡 Game found post, the watch link and LIVE on the bracket page showed up about 20 minutes late. Now the game is found within a couple of minutes of being started, and its result still posts when the game is over (no spoilers).
+
+## December 12, 2026 (📱 Game page fits phones again) · Club Kit 1.151.3
+
+- 📱 **Phones and iPads:** on the game page SmallBall's new header is one slim line again (logo, 🌙, ⏳, ☰ MENU); Account and Log out are in the ☰ MENU, the club bar runs the full width under the header, and the chat no longer slides under it.
+- 🏟 **Computers:** the slim game-page header now takes hold on the real page (SmallBall names its club box differently there than on the main site).
+
+## December 12, 2026 (📺 Game page fits SmallBall 0.8.62) · Club Kit 1.151.2 · Multiview 0.12.3
+
+- 📺 **The game page fits again:** SmallBall 0.8.62 put its main site header on the watch page. The kit's Small Cast and Asst. Trainer panel find the game again (they had been aiming at the header's menu), and Multiview tiles hide the new header so each game fills its tile.
+- 🏟 **Slim header on the game pages:** SmallBall's big new header (logo, menu, club picker) shrinks to one line plus the menu band on the watch page, so the game sits near the top again. The kit's club buttons stay on the main pages; the club picker still switches clubs.
 
 ## December 11, 2026 (🌈 Star colours in the DT) · Club Kit 1.151.1
 

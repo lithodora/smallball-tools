@@ -916,7 +916,7 @@ async function twitchLive() {
 // facts (or the whole show) with the admin key; Claude writes the crew's lines in their voices. The Claude key is a Worker
 // secret (ANTHROPIC_API_KEY) and never leaves Cloudflare. At most TN_AI_DAY calls a day (UTC). Lines come back to the
 // show builder held for Slip's ✓ OK before they can air.
-const TN_AI_DAY = 300, TN_AI_WHO = ['rex', 'doc', 'hoss', 'ann'];
+const TN_AI_DAY = 300, TN_AI_WHO = ['rex', 'doc', 'hoss', 'ann', 'sadie', 'earl', 'rusty', 'chet'];
 const TN_AI_SYS = `You write spoken lines for "SmallBall Tonight", a nightly highlights show about SmallBall, an online baseball management game where players own and manage clubs. The show is presented by SmallBall.club and streams on SBSN (Twitch). Every line is read aloud by a text-to-speech voice.
 
 The booth:
@@ -924,6 +924,12 @@ The booth:
 - doc: Doc Pemberton, the analyst. Dry wit, numbers and context, keeps "the notebook".
 - hoss: Hoss Mulligan, old ballplayer, color man. Folksy, big feelings, loves a highlight.
 - ann: the SBSN announcer. Short, formal reads (sponsor and show reads only).
+
+Other SBSN voices, for other segments (use them only when asked):
+- sadie: Sadie Sloane, the numbers person and SBSN's bookie-board host. Crisp, confident, loves odds and math.
+- earl: Big Earl Bunting, old-school ballplayer. Gruff, suspicious of numbers, one-line grumbles.
+- rusty: Rusty Brickhouse, host of The Hot Corner. Loud, hot takes, a showman.
+- chet: Chet Lambert, game-show voice. Turns everything into a quiz question.
 
 Tones for a card: "hype" = loud, short, excited; "dead" = deadpan, dry understatement; "roast" = playful teasing about a play, a decision or a result. Roasts may name the owner given in "own" (use exactly that name, never add a last name) or the club in "club". Roast the baseball only: never looks, age, gender, race, religion, nationality, money, health or anything off the field. Keep it family-friendly and good-natured. No tone given = the crew's normal style.
 
@@ -943,18 +949,36 @@ async function tnAiRoute(req, env) {
   const kv = clanKV(env), day = 'tnai:' + new Date().toISOString().slice(0, 10), used = kv ? Number(await kv.get(day)) || 0 : 0;
   if (used >= TN_AI_DAY) return out({ error: `Today's ${TN_AI_DAY} AI writes are used up. More tomorrow.` }, 429);
   const txt = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  // 🧩 mode "segment" (Dec 12, Slip: "a segment builder within the show builder … segment building with our API"): the
+  // private kit's segment builder sends a name, Slip's brief, the hosts and how many cards, plus the facts of a kit
+  // segment (src: each card's title, subtitle, on-screen text and what the crew said). Claude plans the cards: a title,
+  // a subtitle, up to 5 short on-screen facts and the hosts' lines. The answer is { cards: [{ h, sub, facts, lines }] }.
+  const seg = o.mode === 'segment';
+  let segAsk = '';
+  if (seg) {
+    const sg = o.seg || {}, hosts = (Array.isArray(sg.hosts) ? sg.hosts : []).filter((h) => TN_AI_WHO.includes(h)).slice(0, 4), n = Math.max(1, Math.min(6, Number(sg.n) || 3));
+    const src = (Array.isArray(o.src) ? o.src : []).slice(0, 10).map((c) => ({ title: txt(c.h, 120), subtitle: txt(c.sub, 160), facts: txt(c.facts, 800), said: txt(c.said, 400) }));
+    if (!txt(sg.brief, 260) && !src.length) return out({ error: 'Give the segment a brief or pick where its facts come from.' }, 400);
+    segAsk = `Build an SBSN segment called "${txt(sg.name, 60) || 'Segment'}" (this is not SmallBall Tonight; it airs on its own or inside a show). About ${n} cards. Hosts: ${(hosts.length ? hosts : ['rex', 'doc']).join(', ')} (use only these speakers). Each card: a short on-screen title (at most 6 words), a subtitle (at most 12 words), up to 5 on-screen facts (at most 10 words each, only from the facts below; none if the brief needs none), and 2 to 4 lines from the hosts that talk about that card. Open the first card with a welcome and close the last with a sign-off or a toss back.`
+      + `\n\nThe producer's brief: ${txt(sg.brief, 260) || '(none: build it from the facts)'}`
+      + (src.length ? `\n\nThe facts to work from (from the network's own data; never add anything that isn't here):\n${JSON.stringify(src)}` : `\n\nThere are no data facts for this one: don't mention any score, stat, record, name of a club or owner, or result.`);
+  }
   const show = o.mode === 'show', cards = (Array.isArray(o.cards) ? o.cards : []).slice(0, show ? 30 : 1).map((c) => ({
     i: Number(c.i) || 0, segment: txt(c.seg, 80), title: txt(c.h, 120), subtitle: txt(c.sub, 160), caption: txt(c.cap, 160), facts: txt(c.facts, 800),
     clip: c.clip ? { tag: txt(c.clip.tag, 60), inning: txt(c.clip.inn, 30), score: txt(c.clip.sc, 20), game: txt(c.clip.vs, 100), note: txt(c.clip.note, 200) } : undefined,
     tone: ['hype', 'dead', 'roast'].includes(c.tone) ? c.tone : '', own: txt(c.own, 40), club: txt(c.club, 60),
     lines: (Array.isArray(c.lines) ? c.lines : []).slice(0, 8).map((l) => ({ who: TN_AI_WHO.includes(l[0]) ? l[0] : 'rex', text: txt(l[1], 300) })) }));
-  if (!cards.length) return out({ error: 'No card sent.' }, 400);
-  const want = o.want || {}, who = TN_AI_WHO.includes(want.who) ? want.who : 'rex', story = await tnStoryLast(kv);
-  const ask = (show
+  if (!cards.length && !seg) return out({ error: 'No card sent.' }, 400);
+  const want = o.want || {}, who = TN_AI_WHO.includes(want.who) ? want.who : 'rex', story = seg ? null : await tnStoryLast(kv);
+  const prog = txt(o.prog, 120);
+  const ask = seg ? segAsk : (show
     ? `Here is tonight's ${o.why === 'quarter' ? 'short' : 'final'} edition, card by card. Rewrite every card's lines: keep the same number of lines and the same speaker for each line, in the same order, each fitting its card's tone. A card with no lines gets one line from rex. Return every card by its "i".\n\n${JSON.stringify(cards)}`
-    : `Write one new line for ${who} on this card${Number.isInteger(want.j) && cards[0].lines[want.j] ? `, replacing line ${want.j} ("${cards[0].lines[want.j].text}")` : ', added after its current lines'}.\n\n${JSON.stringify(cards[0])}`)
+    : (prog ? `This card is from "${prog}" (not SmallBall Tonight). ` : '') + `Write one new line for ${who} on this card${Number.isInteger(want.j) && cards[0].lines[want.j] ? `, replacing line ${want.j} ("${cards[0].lines[want.j].text}")` : ', added after its current lines'}.\n\n${JSON.stringify(cards[0])}`)
     + (story ? `\n\nThe story so far, from the show's story file (past nights, newest first). Call back to a storyline only when this card's club or team is in it, say it the way the file has it, and never add history that isn't there:\n${JSON.stringify(story)}` : '');
-  const schema = show
+  const LINE = { type: 'object', properties: { who: { type: 'string', enum: TN_AI_WHO }, text: { type: 'string' } }, required: ['who', 'text'], additionalProperties: false };
+  const schema = seg
+    ? { type: 'object', properties: { cards: { type: 'array', items: { type: 'object', properties: { h: { type: 'string' }, sub: { type: 'string' }, facts: { type: 'array', items: { type: 'string' } }, lines: { type: 'array', items: LINE } }, required: ['h', 'sub', 'facts', 'lines'], additionalProperties: false } } }, required: ['cards'], additionalProperties: false }
+    : show
     ? { type: 'object', properties: { cards: { type: 'array', items: { type: 'object', properties: { i: { type: 'integer' }, lines: { type: 'array', items: { type: 'object', properties: { who: { type: 'string', enum: TN_AI_WHO }, text: { type: 'string' } }, required: ['who', 'text'], additionalProperties: false } } }, required: ['i', 'lines'], additionalProperties: false } } }, required: ['cards'], additionalProperties: false }
     : { type: 'object', properties: { text: { type: 'string' } }, required: ['text'], additionalProperties: false };
   if (kv) await kv.put(day, String(used + 1), { expirationTtl: 2 * 86400 });
@@ -962,7 +986,7 @@ async function tnAiRoute(req, env) {
   try {
     r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST',
       headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2026-10-21', 'anthropic-beta': 'server-side-fallback-2026-07-01' },
-      body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: show ? 16000 : 4000, fallbacks: 'default', output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
+      body: JSON.stringify({ model: 'claude-opus-5-5', max_tokens: show || seg ? 16000 : 4000, fallbacks: 'default', output_config: { effort: 'medium', format: { type: 'json_schema', schema } },
         system: TN_AI_SYS, messages: [{ role: 'user', content: ask }] }) });
     j = await r.json();
   } catch (e) { return out({ error: 'Couldn\'t reach Claude: ' + String(e && e.message || e).slice(0, 120) }, 502); }
@@ -972,6 +996,7 @@ async function tnAiRoute(req, env) {
   let a = null; try { a = JSON.parse(((j.content || []).find((b) => b.type === 'text') || {}).text || 'null'); } catch (e) { a = null; }
   if (!a) return out({ error: 'Claude\'s answer didn\'t come back in shape. Try again.' }, 502);
   const left = TN_AI_DAY - used - 1;
+  if (seg) return out({ cards: (a.cards || []).slice(0, 8).map((c) => ({ h: txt(c.h, 120), sub: txt(c.sub, 160), facts: (c.facts || []).slice(0, 5).map((f) => txt(f, 140)).filter(Boolean), lines: (c.lines || []).slice(0, 6).map((l) => [TN_AI_WHO.includes(l.who) ? l.who : 'rex', txt(l.text, 300)]).filter((l) => l[1]) })), left });
   if (!show) return out({ text: txt(a.text, 300), left });
   return out({ cards: (a.cards || []).map((c) => ({ i: Number(c.i) || 0, lines: (c.lines || []).slice(0, 8).map((l) => [TN_AI_WHO.includes(l.who) ? l.who : 'rex', txt(l.text, 300)]).filter((l) => l[1]) })), left });
 }

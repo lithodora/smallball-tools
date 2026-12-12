@@ -367,7 +367,7 @@
     try {
       const d = f.contentDocument; if (!d || d.getElementById("tk-tile-css")) return;
       const s = d.createElement("style"); s.id = "tk-tile-css";
-      s.textContent = "header.sitenav, footer.sb-foot, #livebar { display: none !important; } body { background: #000 !important; } .wrap { max-width: none !important; padding-top: 0 !important; margin-top: 0 !important; } html.sbx-sm .main { max-width: calc((100vh - 9vh) * 1.59) !important; margin-left: auto !important; margin-right: auto !important; }";
+      s.textContent = "header.sitenav, body > header.top, footer.sb-foot, #livebar { display: none !important; } body { background: #000 !important; } .wrap { max-width: none !important; padding-top: 0 !important; margin-top: 0 !important; } html.sbx-sm div.main { max-width: calc((100vh - 9vh) * 1.59) !important; margin-left: auto !important; margin-right: auto !important; }";
       d.head.appendChild(s);
     } catch (_) {}
     tvFit(f);

@@ -1,0 +1,120 @@
+# 📋 Assistant Trainer ClipBoard (Club Kit 1.152.0)
+
+How the ClipBoard is built, what it stores, and how another tool can read it. Player-facing help is on the
+website (`docs/club-kit/`) and in `club-kit/extension/README.txt`.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `club-kit/extension/clipboard-core.js` | The rules, with no page, storage or game calls: spreads, the +/− bag rules, presets, team default + each man's own, mixed selections, status (Not set / 0 baseballs), resolve, today's plan, TP targets, read-back check, import from the old planners. Sets `window.SBXCB`. Loaded before `kit.js` in `manifest.json` and in both mobile editions (`scripts/build-mobile.py`). |
+| `club-kit/extension/kit.js`, section "📋 Assistant Trainer ClipBoard" | The ClipBoard window (four sheets), the hand-off to the trainer, the Deluxe Trainer load + read-back + AutoTrain, the Standard Trainer guide, trainer-type marks. |
+| `club-kit/extension/trainer-bridge.js` | Unchanged. Its existing `sched` op sets a man's DT baseballs (`m.sched` and DT's own `localStorage["sb.dt.balls.<pid>"]`), `auto` presses DT's own AutoTrain, and `<html data-sbx-dt-men>` publishes every man's `sched` twice a second, which is what the read-back uses. |
+| `tools/clipboard-test.mjs` | Node tests for `clipboard-core.js`. |
+| `tools/clipboard-ui-test.mjs` | Chrome tests on stand-in pages (club page, Deluxe Trainer stand-in driven through the real bridge, Standard Trainer). |
+
+## Words
+
+- **Spread**: one man's baseballs, `{ pen, gun, lane, track, skill, power, contY }` (DT's station names, shown as
+  P C T R BS BP BC), whole numbers, 0 to 10 in all. Baseballs are **relative weights**, the way DT's own ClipBoard
+  reads them (3 P + 1 T is about 75 / 25 of his TP). Fewer than 10 is allowed and never normalised.
+- **Plan**: `{ id, name, def, men, from, at }`. `def` is the team default (or `null`), `men[pid]` a man's own spread.
+  A man's **effective** spread is his own, else the team default, else none (**Not set**).
+- **Not set** = no spread at all (needs attention; left out of what goes to the trainer, so DT keeps what it holds).
+  **0 baseballs** = a real spread of zeros. The kit doesn't call it "not training": what DT does with it is SmallBall's.
+
+## Storage
+
+All on this device, in `localStorage`, included in the kit's Backup (keys starting `sbx-`).
+
+`sbx-clipboard` = `{ [teamId]: Club }`, where Club is:
+
+```js
+{
+  plans:   [{ id, name, def, men: { [pid]: spread }, from, at }],  // saved plans
+  week:    { "0".."6": planId },             // weekly schedule, 0 = Sunday
+  pick:    { id, day: "YYYY-MM-DD", at } | null,   // "Use for today": beats the schedule on that day only
+  drafts:  { [planId]: plan },               // unsaved edits (shown with ✎); Save / Save as / Discard
+  session: {                                 // the last configuration taken to a trainer
+    mode: "dt" | "st", at, day: "YYYY-MM-DD",
+    planId, name, dirty,                     // dirty = it included unsaved edits
+    req: { [pid]: spread },                  // exactly what was sent (Not set men are absent)
+    auto,                                    // AutoTrain was ON for this hand-off
+    check: { ok, bad: [pid], missing: [pid], at },   // DT read-back (dt only)
+    autoSays,                                // what happened to AutoTrain (dt only)
+    xfer                                     // id of the hand-off it came from
+  } | null,
+  mig, migNote, migSeen                      // the one-time import from the old planners
+}
+```
+
+Other keys: `sbx-cb-autotrain` (`"1"` = ⚾ AUTOTRAIN ON, default off), `sbx-cb-logloc` (`both` (default) | `team` |
+`clip`: where the Training log shows; the kit records the history either way).
+
+Long-term objectives stay where they were: `sbx-trainplan[team][pid] = { focus, budget, since, note }` and
+`sbx-trainplan[team]._club.note`. The ClipBoard's Player Record edits them; plans never write them (the old
+"take it to the field" copied a day plan into `focus`; that's gone). `sbx-traintrack` and `sbx-tplog-v1` keep their
+shapes. `sbx-tplog-v1[team]` gains two optional fields: `trk: [{ a, b, k: "dt"|"st" }]` (stretches of time a trainer
+page was open for that club) and, on new sessions, `trainer: "dt"|"st"` when exactly one kind of mark covers the
+session. Older sessions are never classified after the fact.
+
+### Reading it from another tool
+
+```js
+const all = JSON.parse(localStorage.getItem("sbx-clipboard") || "{}"), C = all[teamId] || {};
+const day = new Date().toLocaleDateString("en-CA"), dow = new Date().getDay();
+// the plan for today: the pick for today, else the schedule
+const today = (C.pick && C.pick.day === day && C.plans.find((p) => p.id === C.pick.id)) || C.plans.find((p) => p.id === (C.week || {})[dow]) || null;
+// a man's effective spread in a plan (what the ClipBoard shows; null = Not set)
+const eff = (plan, pid) => (plan && ((plan.men || {})[pid] || plan.def)) || null;
+// what this session's trainer was actually given (unsaved edits included), today only
+const sess = C.session && C.session.day === day ? C.session : null;   // sess.req[pid] = spread
+```
+
+Use the saved plan (`plans`) for "the plan", `drafts[planId]` only if you want what's on screen, and
+`session.req` for what the trainer was given. In the Deluxe Trainer, `<html data-sbx-dt-men>` `men[i].sched` is what
+DT holds right now (it can differ from `session.req` if the owner changed it in DT).
+
+## Take it to the field
+
+1. The button builds `req = SBXCB.resolve(shown plan, roster)` (unsaved edits included) and writes the hand-off
+   `sessionStorage["sbx-cb-xfer"] = { id, team, at, planId, name, dirty, req, auto, names }`. sessionStorage keeps it
+   in this tab only; it's tied to one club.
+2. Not on the trainer: it opens `/training?team=<id>` in the same tab. Already in DT for that club: it applies at once.
+   Already in the Standard Trainer for that club: it becomes the session guide.
+3. Deluxe Trainer (DT open, the bridge publishing men): the hand-off is removed first (used once), then
+   - other club → nothing is loaded, a box says so;
+   - older than 10 minutes → nothing is loaded, a box says so;
+   - else each man in `req` who is in DT gets `sched` through the bridge; after about a second every man is read back
+     (`SBXCB.verify`). All match → a short toast; if the hand-off had AutoTrain ON the kit presses DT's own AutoTrain
+     (only if it isn't already running). Any mismatch, missing man or failed write → a box names the men (wanted vs
+     DT holds) with Try again; AutoTrain is not pressed.
+4. Standard Trainer: the hand-off is copied into `session` (`mode: "st"`) and left in place for DT, so going on to DT
+   in the same tab still loads it.
+
+Nothing else writes DT baseballs: not opening DT, not the weekly schedule, not opening the ClipBoard in a trainer,
+not the trainer's own Train button. Once a day per club, DT shows a toast naming today's plan. The read-back checks
+that DT holds the numbers asked for; it says nothing about how DT's engine then trains them.
+
+## On plan / off plan
+
+The live board and the wrap-up count a gain "on plan" when that man's session intent has baseballs on that skill:
+DT's own current baseballs while DT is open, else today's `session.req` from a Standard Trainer hand-off. Men with no
+known intent are left out, and the line isn't shown at all when there's no intent.
+
+## The old planners
+
+On first open per club, `sbx-dt-days` (day plans + week) and `sbx-dt-plans` (DT TP-plan saves) are copied in with
+`SBXCB.migrate`: an "everyone" day plan's spread becomes the team default; a day plan for some men keeps those men and
+leaves the rest Not set; Fix weak spots is worked out per man from that day's skills; DT saves keep their men (a name
+clash gets " (DT)"). The old keys are not changed or deleted. `sbx-pw-load` is no longer read or written.
+
+## Tests
+
+```
+node tools/clipboard-test.mjs                 # the rules (48 checks)
+node tools/clipboard-ui-test.mjs              # Chrome, stand-in pages (47 checks)
+```
+
+Needs the owner's signed-in testing on the real trainer: what DT does with 0 baseballs for a man, rookie-ticket
+player ids in DT, AutoTrain on the real engine after a load, and Firefox.
