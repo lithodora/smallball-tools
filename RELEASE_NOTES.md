@@ -2,9 +2,9 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.151.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.151.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.151.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.2 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.40 |
@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 11, 2026 (🌈 Star colours in the DT) · Club Kit 1.151.1
+
+- 🌈 **Star colours back on the Deluxe Trainer's skill numbers:** the kit's skill card in DT (and the skill rows beside the field on wide screens) colours each skill by its star level again, the same colours as your squad cards: bronze for 1★ up through blue, purple, pink and red to gold for 10★. Computer, iPad and phone.
 
 ## December 11, 2026 (📼 Short clips and tag buttons) · Club Kit 1.151.0
 

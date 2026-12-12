@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.151.0
+// @version      1.151.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -123,7 +123,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.151.0";   // filled in by the build
+  const KIT_VERSION = "1.151.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2934,6 +2934,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.151.1", d: "Dec 11", items: ["🌈 <b>Star colours are back on the Deluxe Trainer's skill numbers:</b> each skill is coloured by its star level, the same colours as your squad cards (bronze, silver, lime, green, teal, blue, purple, pink, red, gold)."] },
     { v: "1.151.0", d: "Dec 11", items: ["📼 <b>Short clips first.</b> The clip trimmer opens on 8 seconds around the big play, and the timeline zooms in on the last 40 seconds so small moments are easy to pick (🔍 for all 3 minutes). Slide the middle to move the whole clip, or tap a length: 5, 8, 10, 15 or 20 s.", "✍ <b>Longer clips need a few words.</b> Write what happened and clips can run up to 2 minutes.", "🏷 <b>Tap a tag.</b> The \"Clip that?\" pop-up now shows tag buttons (Clutch, Funny, Defense, Milestone, Wild): one tap clips the last 10 seconds with that tag."] },
     { v: "1.150.0", d: "Dec 11", items: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT moved its buttons into the picture header, which hid the kit's strip (Finish training, Skill board, Gains, Losses, Plans, Lineup, ⏩ speed, 🌙 Background). The strip now sits in its own row above the field.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> a 🧰 Kit button in the DT strip and a 🧰 Asst. Trainer button in the Standard trainer's button row switch the kit's helpers off (or back on) for that trainer only. With it off in DT, DT's own Close works as it always did."], mob: ["🏋️ <b>Back in the new Deluxe Trainer.</b> SmallBall's new DT puts its buttons in the picture header and the man's card under the field, and the kit's Men and Send tabs sat on top of them. The kit's row (Finish, ⏩ speed, 🌙), the Skills · Gains · Losses · Lineup · Plans tabs, the Send row and your men now sit between the field and DT's card.", "🧰 <b>Asst. Trainer on/off for each trainer:</b> tap 🧰 in the DT row, or 🧰 Asst. Trainer in the Standard trainer's buttons, to switch the kit's helpers off (or back on) for that trainer."] },
     { v: "1.149.1", d: "Dec 10", items: ["🎨 <b>Easier to read in 2005 Night.</b> The Skills · Stats · All · Pitching switch and Good matches only on a club's Squad heading were dark text on the dark striped heading; they're light again."], mob: ["🎨 <b>Squad heading fixed in 2005 Night.</b> Skills · Stats · All · Pitching and Good matches only were dark text on the dark striped heading; they're light again.", "📱 The Squad · Games · Lineup · Stadiums tabs on a club page are a bit tighter and fade at the right edge when there are more: swipe the row to see Inventory, Achievements and Passive."] },
@@ -4360,7 +4361,7 @@ const SBX_MOBILE = true;
   // ⚾ Baseball panel (Slip, Dec 5: "make it easier to control how many baseballs for each skill. Slider? Pop up + / -").
   // One row per skill: his number, − , a 0–10 slider, +. Still 10 balls a man: going over takes one from his biggest other pile.
   const DT_BPS = [["pen", 0, "Pitch"], ["gun", 1, "Catch"], ["lane", 2, "Throw"], ["track", 3, "Run"], ["skill", 4, "Bat Skill"], ["power", 5, "Power"], ["contY", 6, "Contact"]];
-  const dtKcol = (v) => v >= 80 ? "#5dff5d" : v >= 65 ? "#b6f36b" : v >= 50 ? "#ffd23a" : v >= 35 ? "#ff9f43" : "#ff6b6b";
+  const dtKcol = (v) => tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))))   // 🌈 the star colours, like the squad cards (Slip, Dec 11);
   function dtBpSet(S0, id, v) { const S = Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, S0 || {}); v = Math.max(0, Math.min(10, v)); S[id] = v;
     while (dtBalls(S) > 10) { const o = Object.keys(S).filter((x) => x !== id && S[x] > 0).sort((a, b) => S[b] - S[a])[0]; if (!o) { S[id] = 10; break; } S[o]--; } return S; }
   function dtBpSched(act) { const o = DTU.bpS; return o && o.pid === act.pid && Date.now() - o.at < 2500 ? o.S : act.sched || {}; }
@@ -4732,7 +4733,7 @@ const SBX_MOBILE = true;
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
     if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : ""]);
-      if (K.dataset.sig !== ksig) { K.dataset.sig = ksig; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = (v) => v >= 80 ? "#5dff5d" : v >= 65 ? "#b6f36b" : v >= 50 ? "#ffd23a" : v >= 35 ? "#ff9f43" : "#ff6b6b";
+      if (K.dataset.sig !== ksig) { K.dataset.sig = ksig; const KN = ["Pitch", "Catch", "Throw", "Run", "Bat Skill", "Power", "Contact"], kcol = dtKcol;
         const st = act ? DT_STN.find((x) => x[0] === act.w) : null, onSi = st ? st[3] : -1;
         K.querySelector(".body").innerHTML = dock && act ? dtCardDock(act, D, fm, vbar ? fresh : "", w) : !act ? '<div class="hint" style="margin:auto;font-size:13px">👇 Tap a man to see his skills</div>' :
           '<div class="kh"><b>' + esc(act.name) + '</b><span class="wl">' + (DT_ICON[act.w] || "") + " " + esc(act.wl) + '</span><q><i style="width:' + Math.max(0, Math.min(100, Math.round(act.tp / fm * 100))) + '%"></i></q><span>' + act.tp + " TP</span><span class=\"bt\">⚾" + dtBalls(act.sched) + "/10</span><button type=\"button\" data-dtx=\"bclr\" title=\"Clear his baseballs\">↺</button><button type=\"button\" data-dtx=\"auto1\" class=\"" + (act.au ? "on" : "") + "\" title=\"AutoTrain just him (DT's AutoTrain, one man)\">" + (act.au ? "🤖 On" : "🤖 Auto") + "</button></div>" +
