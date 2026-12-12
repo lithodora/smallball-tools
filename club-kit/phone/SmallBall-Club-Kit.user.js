@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.155.0
+// @version      1.155.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.155.0";   // filled in by the build
+  const KIT_VERSION = "1.155.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2678,6 +2678,23 @@ const SBX_MOBILE = true;
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
+  // 📱 Phones/iPads give a site far less storage (Safari ~5 MB, counted double for text), and every skin is kept as a
+  // picture in it, so there they're saved lighter (Slip hit "storage is full" switching on a 10-park set, Dec 12).
+  const SKIN_Q = MOBILE || TABLET ? 0.7 : 0.88;
+  async function skinShrink(src, q) {
+    const img = new Image(); await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = src; });
+    const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0);
+    const out = c.toDataURL("image/jpeg", q); return out.length < src.length ? out : src;
+  }
+  // Save the skins list; if storage is full, squeeze every saved skin lighter once and try again before giving up.
+  async function skinsPut(all) {
+    try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); return; } catch (e) { if (!e || e.name !== "QuotaExceededError") throw e; }
+    const was = localStorage.getItem(SKIN_KEY);
+    try { localStorage.removeItem(SKIN_KEY); } catch (_) {}   // make room while we squeeze
+    for (const k of Object.values(all)) { if (k && typeof k.src === "string" && k.src.length > 60000) { try { k.src = await skinShrink(k.src, 0.45); } catch (_) {} } }
+    try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); }
+    catch (e) { try { if (was) localStorage.setItem(SKIN_KEY, was); } catch (_) {} throw e; }   // still too big: keep what was saved before
+  }
   // 📱 Phone/iPad: skins show in games only with the small SmallBall Skins userscript (it has to run before the game player draws
   // the park, which the kit can't); it leaves "sbx-skins-js" behind on a game page, so this knows when it's there.
   const SKINS_JS = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/SmallBall-Skins.user.js", KIT_SITE = "https://smallball.club/club-kit/";
@@ -2707,14 +2724,14 @@ const SBX_MOBILE = true;
       const id = inp.dataset.skin, rd = new FileReader();
       rd.onload = () => {
         const img = new Image();
-        img.onload = () => {
+        img.onload = async () => {
           // Fit to that park's own view size (most are 800×600), then keep it as a JPEG to stay small.
           const [W, H] = SKIN_SIZE[id] || [800, 600];
           const c = document.createElement("canvas"); c.width = W; c.height = H;
           c.getContext("2d").drawImage(img, 0, 0, W, H);
-          const src = c.toDataURL("image/jpeg", 0.88);
+          const src = c.toDataURL("image/jpeg", SKIN_Q);
           const all = skinsGet(); all[id] = { src, name: f.name, at: Date.now() };
-          try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); paintSkins(pop); skinToast(`✓ Saved: your picture is now ${PARKS[id]}.`); msg(`Saved for ${PARKS[id]}${img.width !== W || img.height !== H ? ` (resized from ${img.width}×${img.height} to ${W}×${H})` : ""}. Open a game at that park to see it.`); }
+          try { await skinsPut(all); paintSkins(pop); skinToast(`✓ Saved: your picture is now ${PARKS[id]}.`); msg(`Saved for ${PARKS[id]}${img.width !== W || img.height !== H ? ` (resized from ${img.width}×${img.height} to ${W}×${H})` : ""}. Open a game at that park to see it.`); }
           catch (_) { skinToast("Couldn't save: storage is full. Remove a skin and try again.", true); msg("Couldn't save: the browser's storage for this site is full. Remove a skin and try again."); }
         };
         img.onerror = () => msg("That file didn't open as an image.");
@@ -2840,8 +2857,8 @@ const SBX_MOBILE = true;
         const [W, H] = SKIN_SIZE[k.park] || [800, 600];
         const c = document.createElement("canvas"); c.width = W; c.height = H;
         c.getContext("2d").drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
-        const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
-        localStorage.setItem(SKIN_KEY, JSON.stringify(all));
+        const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", SKIN_Q), name: k.name, at: Date.now(), gal: k.id };
+        await skinsPut(all);
         fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: k.id }) }).catch(() => {});   // "🧢 N using" for the maker
         paintSkins(pop); await paintGallery(pop);
         skinToast(`✓ Saved: ${k.name} is now your ${PARKS[k.park]}. Open a game there to see it.`);
@@ -2863,7 +2880,7 @@ const SBX_MOBILE = true;
     try { await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }); } finally { URL.revokeObjectURL(url); }
     const [W, H] = SKIN_SIZE[k.park] || [800, 600], c = document.createElement("canvas"); c.width = W; c.height = H;
     c.getContext("2d").drawImage(img, 0, 0, W, H);
-    return { src: c.toDataURL("image/jpeg", 0.88), name: k.name, at: Date.now(), gal: k.id };
+    return { src: c.toDataURL("image/jpeg", SKIN_Q), name: k.name, at: Date.now(), gal: k.id };
   }
   // 🎨 Skin sets: one switch dresses every park a maker has done in one style, using the newest share for each park
   // (Slip, Dec 10: TRD's "Modern" parks). The set is read from the gallery each time it's switched on, so parks TRD
@@ -2883,7 +2900,7 @@ const SBX_MOBILE = true;
       else if (was.src) all[p] = was;
       else { const g = (galList || []).flatMap((x) => (x.alt ? [x, x.alt] : [x])).find((x) => x.id === was.gal); try { if (!g) throw 0; all[p] = await galEntry(g); } catch (_) { delete all[p]; } }
     }
-    localStorage.setItem(SKIN_KEY, JSON.stringify(all)); localStorage.removeItem(SET_KEY);
+    await skinsPut(all); localStorage.removeItem(SET_KEY);
   }
   async function skinSetOn(st) {
     if (!(await galLoad())) throw new Error("gallery");
@@ -2895,7 +2912,7 @@ const SBX_MOBILE = true;
       try { all[p] = await galEntry(k); ids.push(k.id); } catch (_) {}
     }
     localStorage.setItem(SET_KEY, JSON.stringify({ key: st.key, prev, ids, at: Date.now() }));
-    try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); } catch (e) { if (!cur) localStorage.removeItem(SET_KEY); throw e; }
+    try { await skinsPut(all); } catch (e) { if (!cur) localStorage.removeItem(SET_KEY); throw e; }
     try { localStorage.setItem(SKIN_OFF, "0"); } catch (_) {}
     ids.forEach((id) => fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => {}));
     return { n: ids.length, of: picks.length };
@@ -3228,6 +3245,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.155.1", d: "Dec 12", items: [], mob: ["🏟 <b>No more \"storage is full\" with skins on your phone:</b> skins are saved lighter on phones and iPads, and if space still runs out the kit squeezes your saved skins and tries again. A whole skin set (like ✨ Modern by TRD, 10 parks) fits now."] },
     { v: "1.155.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
     { v: "1.154.3", d: "Dec 12", items: [], mob: ["📜 <b>The Training log fits your phone:</b> the Loss Factory, Skill board and Trends tables no longer run off the side of the screen (shorter names, slimmer columns)."] },
     { v: "1.154.2", d: "Dec 12", items: ["🦊 <b>The Club Kit is on Firefox Add-ons.</b> If you load it by hand in Firefox (about:debugging), a small \"Add to Firefox\" pill now points you to it: it stays installed when Firefox closes and Firefox keeps it up to date. Your logos, clubs and notes come with you."], mob: [] },

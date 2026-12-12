@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏟 **No more "storage is full" with phone skins** (Club Kit 1.155.1): skins are saved lighter on phones and iPads, and the kit squeezes saved skins and retries if space runs out, so a whole 10-park skin set fits.
+
 - 🔢 **Numbers on the ClipBoard's scouting report** (Club Kit 1.155.0): every skill shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer), so you can read a man's skills at a glance.
 - 📋 **Fixed: the kit's ClipBoard button in the Deluxe Trainer** (Club Kit 1.155.0) did nothing on computers and phones: the Assistant Trainer ClipBoard opened behind the trainer. It now opens on top. SmallBall's own ClipBoard button still opens SmallBall's ClipBoard, and each ClipBoard now has a small button to the other one (**📋 Asst. Trainer ClipBoard** beside DT's Done, **Switch to SmallBall's ClipBoard** at the top of the kit's).
 
