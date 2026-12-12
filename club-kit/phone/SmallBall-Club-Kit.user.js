@@ -3145,7 +3145,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.154.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars."] },
+    { v: "1.154.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
     { v: "1.153.1", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "<b>Take it to the field</b> takes exactly what's on the ClipBoard, saved or not. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls.", "Optional extras: <b>Save team plan</b>, <b>Save changes</b> (it tells you which days use the plan), <b>Save as new plan</b>, <b>Undo changes</b> and <b>Start over</b>; a <b>Weekly Schedule</b> that takes training presets or your saved plans (Fix weak spots is worked out fresh each day), and Weekly presets to fill the week. <a href=\"https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html\" target=\"_blank\" rel=\"noopener\">How to use the ClipBoard</a>."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
     { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
     { v: "1.151.3", d: "Dec 12", items: ["🏟 <b>The game page header fits on computers too:</b> the slim one-line header now takes hold on the real page (SmallBall gives its club box a different name there)."], mob: ["📱 <b>The game page fits on your phone again:</b> SmallBall's new header is one slim line (logo, 🌙, ⏳, ☰ MENU), Account and Log out live in the ☰ MENU, the club bar runs the full width under it, and the chat no longer hides behind it."] },
@@ -5011,7 +5011,16 @@ const SBX_MOBILE = true;
   }
   let fxAt = 0;
   setInterval(() => { try { if (document.getElementById("dt") && Date.now() - fxAt > 60e3) { const D0 = dtMen(); if (D0 && D0.men && D0.men.length) { fxAt = Date.now(); fxSkh(D0); } } } catch (_) {} }, 5000);
-  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); dtClipSwap(); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  // 📋 Between the two ClipBoards (Slip, Dec 12): SmallBall's own DT ClipBoard gets a small button to the kit's Assistant
+  // Trainer ClipBoard, beside its Done (Done saves and closes DT's sheet first, the usual way). The kit's one has the way back.
+  function dtClipSwap() {
+    const dn = document.getElementById("dt-cdone"), ok = !atOff("dt"); let b = document.getElementById("sbx-cbswap");
+    if (!dn || !ok) { b?.remove(); return; } if (b && b.parentNode === dn.parentNode) return; b?.remove();
+    b = document.createElement("button"); b.type = "button"; b.id = "sbx-cbswap"; b.textContent = "📋 Asst. Trainer ClipBoard"; b.title = "Club Kit: close this sheet and open the Assistant Trainer ClipBoard (plans, schedule, player record, results)";
+    b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const i = dtInfo(); dn.click(); if (i && i.team) cbOpen(Number(i.team), "plan"); });
+    dn.parentNode.insertBefore(b, dn.nextSibling);
+  }
   async function dtFinish() {
     const info = dtInfo(); if (!info || !info.team) return;
     const team = info.team;
@@ -5257,7 +5266,7 @@ const SBX_MOBILE = true;
     const HAND = "Caveat,'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive", MONO = "'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,Consolas,'Courier New',monospace", SYM = "'Segoe UI Symbol','Apple Symbols','DejaVu Sans',sans-serif";
     const RED = "#d2232a", BLUE = "#1d4fbf", PAPER = "#fffdf6", INK = "#1b2414", MUT = "#6b7a62", RULE = "#e4ebf4", ALT = "#f6f1e4", INKH = "#1d3a8f";
     return [
-      ":host{all:initial;color-scheme:light;position:fixed;inset:0;z-index:2147483400;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
+      ":host{all:initial;color-scheme:light;position:fixed;inset:0;z-index:2147483645;display:block;font:15px/1.4 " + INT + ";color:" + INK + ";text-align:left;-webkit-text-size-adjust:100%}",
       "*,*::before,*::after{box-sizing:border-box;min-width:0}",
       "button,select,input,textarea{font:inherit;color:inherit;margin:0;letter-spacing:normal;text-transform:none;text-shadow:none;-webkit-appearance:none;appearance:none}",
       "button{cursor:pointer;background:none;border:0;padding:0}button:disabled{cursor:default}",
@@ -5436,8 +5445,9 @@ const SBX_MOBILE = true;
       sr.addEventListener("toggle", (e) => { if (e.target && e.target.matches && e.target.matches("[data-cbover]")) CB.over = e.target.open; }, true);
       // keys typed in the ClipBoard stay in it (the kit's and SmallBall's own shortcuts never see them)
       host.addEventListener("keydown", (e) => e.stopPropagation()); host.addEventListener("keyup", (e) => e.stopPropagation()); host.addEventListener("keypress", (e) => e.stopPropagation());
-      document.body.appendChild(host);
     }
+    // Over the Deluxe Trainer: inside its fullscreen element when it's fullscreen (anything outside it isn't drawn).
+    { const par = document.fullscreenElement || document.body; if (host.parentNode !== par) par.appendChild(host); }
     cbDraw();
     const sr = cbSR(), f = sr && sr.querySelector(".atc-paper"); if (f) f.focus({ preventScroll: true });
   }
@@ -5467,7 +5477,8 @@ const SBX_MOBILE = true;
     const keys = ["plan", "week", "rec"].concat(cbLogLoc() === "team" ? [] : ["res"]);
     const tabs = '<div class="atc-tabs" role="tablist" aria-label="ClipBoard sheets">' + keys.map((k) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + CB_SHEETS[k] + "</button>").join("") + "</div>";
     const club = mine.length > 1 ? '<label>Club <select data-cbteam aria-label="Club">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" : "";
-    if (!C) return '<div class="atc-top">' + tabs + club + "</div>";
+    const dt = dtInfo(), sw = dt && Number(dt.team) === team && document.getElementById("dt-dlg") ? '<button type="button" class="atc-lnk" data-cb="native" title="Close this one and open SmallBall\'s own Deluxe Trainer ClipBoard">Switch to SmallBall\'s ClipBoard</button>' : "";
+    if (!C) return '<div class="atc-top">' + tabs + club + sw + "</div>";
     const id = cbPlanId(C), plan = cbShown(C, id), dirty = cbDirty(C, id), scratch = id === CB_SCRATCH, pre = SBXCB.isPreset(id), saved = !!cbSaved(C, id);
     const any = !!(plan && (plan.def || Object.keys(plan.men || {}).length));
     const T = cbToday(C), n = cbNow(), src = T && T.plan.id === id ? (T.src === "week" ? CB_DAYS[n.dow] + "'s schedule" : "picked for today") : "";
@@ -5494,7 +5505,7 @@ const SBX_MOBILE = true;
     }
     const mig = C.migNote && !C.migSeen ? '<div class="atc-note" style="flex:1 1 100%">' + esc(C.migNote) + ' <button type="button" class="atc-lnk" data-cb="migok">OK</button></div>' : "";
     const msg = CB.msg ? '<div class="atc-note" role="status" style="flex:1 1 100%">' + CB.msg + "</div>" : "";
-    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + mig + msg + "</div>";
+    return '<div class="atc-top">' + tabs + club + '<label>Plan <select data-cbplan aria-label="Plan">' + cbPlanOpts(C, id, true) + "</select></label>" + state + sw + mig + msg + "</div>";
   }
   // The days of the week that use a plan (from the Weekly Schedule; a plan has no days of its own).
   const cbDaysUsing = (C, id) => [1, 2, 3, 4, 5, 6, 0].filter((d) => String((C.week || {})[d]) === id).map((d) => CB_DAYS[d]);
@@ -5696,6 +5707,7 @@ const SBX_MOBILE = true;
     if (k !== "delno") CB.delAsk = "";
     if (k !== "start" && k !== "startyes") CB.startAsk = false;
     if (k === "close") { cbClose(); return; }
+    if (k === "native") { cbClose(); dtCmd({ op: "clip" }); return; }
     if (k === "menu") { CB.menu = !CB.menu; cbDraw(); if (CB.menu) { const sr = cbSR(), b = sr && sr.querySelector('.atc-menu [aria-current="true"]'); if (b) { b.focus(); b.scrollIntoView({ block: "nearest" }); } } return; }
     if (k === "giveall") {
       const plan = cbShown(C, id), S = SBXCB.effective(plan, CB.pid); if (!S) return;
@@ -17023,6 +17035,10 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     let d; try { d = JSON.parse(e.detail); } catch (_) { return; }
     let out = { ok: false, msg: "The Deluxe Trainer isn't open." };
     if (d.op === "speed") { DSP.lv = Math.max(0, Math.min(SP_LV.length - 1, Math.floor(+d.lv || 0))); DSP.acc = 0; document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify({ id: d.id, ok: true, lv: DSP.lv }) })); return; }
+    if (d.op === "clip") {   // 📋 open DT's own ClipBoard (the kit's ClipBoard "Switch to SmallBall's ClipBoard")
+      try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-clip"); if (t && typeof t.openClip === "function") t.openClip(); else if (b) b.click(); out = { ok: !!(t && (t.openClip || b)) }; } catch (err) { out = { ok: false, msg: String(err) }; }
+      document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
+    }
     if (d.op === "auto") {   // ▶ press DT's own AutoTrain button (it starts DT's AutoTrain the usual way)
       try { const t = dtNow(), b = t && t.root && t.root.querySelector("#dt-auto"); if (t && typeof t.startAuto === "function") { if (d.on) t.startAuto(); else t.stopAuto(); } else if (b && !!t.auto !== !!d.on) b.click(); out = { ok: !!(t && (b || t.startAuto)), on: !!(t && t.auto) }; } catch (err) { out = { ok: false, msg: String(err) }; }
       document.dispatchEvent(new CustomEvent("sbx-dt-reply", { detail: JSON.stringify(Object.assign({ id: d.id }, out)) })); return;
