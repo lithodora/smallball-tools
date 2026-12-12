@@ -1,5 +1,5 @@
 {
-"version": "1.155.1",
+"version": "1.155.2",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -83,8 +83,8 @@
 },
 {
 "p": "kit.js",
-"h": "4fb12c2ff8fdaf22ed7abe61dd8cac1c1d48634e34195c10c577991daacff7c9",
-"s": 1874619
+"h": "25b0117804a0e00c6d77cb6847094156af3c16e1f1fbee2c3a8665fe5317bccf",
+"s": 1875182
 },
 {
 "p": "kokoro/README.md",
@@ -153,7 +153,7 @@
 },
 {
 "p": "manifest.json",
-"h": "b8d8ec820c009c76e4990aaf1ac5343823cf6ea99e56b1a53a13d5a95b5a1eba",
+"h": "3561cafc727117a3b6aab70eba68aded0c2535b342c21ca35c955c1ac9715d73",
 "s": 3524
 },
 {
@@ -358,8 +358,8 @@
 },
 {
 "p": "skins.js",
-"h": "210afb5a6e1a51c882cba5a054dc64f1a2d0bd32f152c8427f6bf99fc47c1234",
-"s": 2745
+"h": "42cf6d8386c88c12c85bb4456b1d55f84d3c9ba2371be83e675c1422908770d1",
+"s": 6140
 },
 {
 "p": "trainer-bridge.js",

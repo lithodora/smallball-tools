@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.155.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.155.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.155.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.155.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.155.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.155.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.155.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.155.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -14,6 +14,8 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 12, 2026 (🌫 Cleaner skin edges) · Club Kit 1.155.2 (v2026.12.12.11)
 
 - 🌫 **Cleaner skin edges** (Club Kit 1.155.2 and the SmallBall Skins script): with a stadium skin on, the strips beside the park are softly blurred and darkened instead of repeating a slice of the skin.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.155.1
+// @version      1.155.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.155.1";   // filled in by the build
+  const KIT_VERSION = "1.155.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3245,6 +3245,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.155.2", d: "Dec 12", items: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the game shows a strip on each side of the park, which SmallBall fills with copies of the picture's edges. With a skin on, those strips are now softly blurred and darkened, so the repeated slice is gone."], mob: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the strips on each side of the park are now softly blurred and darkened instead of showing a repeated slice of your skin. Update the SmallBall Skins script too (Userscripts updates it by itself)."] },
     { v: "1.155.1", d: "Dec 12", items: [], mob: ["🏟 <b>No more \"storage is full\" with skins on your phone:</b> skins are saved lighter on phones and iPads, and if space still runs out the kit squeezes your saved skins and tries again. A whole skin set (like ✨ Modern by TRD, 10 parks) fits now."] },
     { v: "1.155.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
     { v: "1.154.3", d: "Dec 12", items: [], mob: ["📜 <b>The Training log fits your phone:</b> the Loss Factory, Skill board and Trends tables no longer run off the side of the screen (shorter names, slimmer columns)."] },
