@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.153.1";   // filled in by the build
+  const KIT_VERSION = "1.154.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2851,6 +2851,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.154.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars."] },
     { v: "1.153.1", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "<b>Take it to the field</b> takes exactly what's on the ClipBoard, saved or not. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls.", "Optional extras: <b>Save team plan</b>, <b>Save changes</b> (it tells you which days use the plan), <b>Save as new plan</b>, <b>Undo changes</b> and <b>Start over</b>; a <b>Weekly Schedule</b> that takes training presets or your saved plans (Fix weak spots is worked out fresh each day), and Weekly presets to fill the week. <a href=\"https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html\" target=\"_blank\" rel=\"noopener\">How to use the ClipBoard</a>."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
     { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
     { v: "1.151.3", d: "Dec 12", items: ["🏟 <b>The game page header fits on computers too:</b> the slim one-line header now takes hold on the real page (SmallBall gives its club box a different name there)."], mob: ["📱 <b>The game page fits on your phone again:</b> SmallBall's new header is one slim line (logo, 🌙, ⏳, ☰ MENU), Account and Log out live in the ☰ MENU, the club bar runs the full width under it, and the chat no longer hides behind it."] },
@@ -5017,7 +5018,8 @@
       ".atc-sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}",
       ".atc-sk div{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid " + RULE + "}",
       ".atc-sk span{font:600 15px " + INT + ";color:#2b3424}",
-      ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap}",
+      ".atc-sk b{font:400 20px/1 " + SYM + ";letter-spacing:0;color:" + INK + ";white-space:nowrap;margin-left:auto}",
+      ".atc-sk em.atc-num{flex:none;margin-left:8px;min-width:34px;text-align:center;font:800 15px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:4px 6px;border-radius:7px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
       ".atc-sk b i{font-style:normal;color:#dfe3d8}",
       ".atc-sk b.fresh{color:#55b866}.atc-sk b.fresh.half{color:#11612b}",
       ".atc-sk b.atc-mood{font:700 18px " + INT + "}",
@@ -5240,10 +5242,12 @@
   }
   // Scouting report: his seven skills as stars (a star per 10 points, 9 at most, like the native sheet) and his mood.
   // Green = the kit saw that skill rise today; darker green = it's also past halfway to his next star.
+  // Each skill's number sits after the stars in a chip tinted with the kit's star colours (as on the squad cards and the
+  // Deluxe Trainer's skill numbers); the number itself stays dark so silver, lime and gold read on the paper (Slip, Dec 12).
   function cbScoutHtml(team, p) {
     const pid = String(p.player_id), today = ttrkSum(team, pid, todayKey()), v = cbSk(p); let any = false;
     const cells = SKL.map(([, , nm], i) => { const n = Math.max(0, Math.min(9, Math.floor(v[i] / 10))), fresh = today.g[i] > 0; if (fresh) any = true;
-      return "<div><span>" + nm + '</span><b class="' + (fresh ? "fresh" + (v[i] % 10 >= 5 ? " half" : "") : "") + '" title="' + nm + " " + v[i] + " (" + n + (n === 1 ? " star" : " stars") + ')">' + "★".repeat(n) + "<i>" + "★".repeat(9 - n) + "</i></b></div>"; });
+      return "<div><span>" + nm + '</span><b class="' + (fresh ? "fresh" + (v[i] % 10 >= 5 ? " half" : "") : "") + '" title="' + nm + " " + v[i] + " (" + n + (n === 1 ? " star" : " stars") + ')">' + "★".repeat(n) + "<i>" + "★".repeat(9 - n) + "</i></b>" + '<em class="atc-num" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(v[i] / 10)))) + '">' + v[i] + "</em></div>"; });
     if (p.mood != null) cells.push('<div><span>Mood</span><b class="atc-mood">' + Math.round(+p.mood) + "</b></div>");
     return "<h3>Scouting report</h3>" + '<div class="atc-sk">' + cells.join("") + "</div>" + (any ? '<p class="atc-key"><i>★</i> trained today <i class="half">★</i> past halfway to his next star</p>' : "");
   }

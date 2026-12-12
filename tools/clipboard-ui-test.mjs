@@ -83,6 +83,8 @@ const balls = (sid) => p.evaluate((sid) => document.getElementById("sbx-cb").sha
 const pre = async (k) => { await p.selectOption(S$("[data-cbpreset]"), k); await p.waitForTimeout(150); };
 const draft = async (id = "_") => (await cb()).drafts[id];
 let C = await cb();
+{ const nums = await p.evaluate(() => [...document.getElementById("sbx-cb").shadowRoot.querySelectorAll(".atc-sk em.atc-num")].map((e) => [e.textContent, getComputedStyle(e).getPropertyValue("--c").trim(), getComputedStyle(e).backgroundColor]));
+  ok(nums.length === 7 && nums[0][0] === "80" && nums[0][1] === "#ec4899" && nums[1][0] === "40" && nums[1][1] === "#16a34a" && nums.every((n) => n[2] !== "rgba(0, 0, 0, 0)"), "the scouting report shows each skill's number in a star-coloured chip (" + nums.map((n) => n[0]).join(" ") + ")"); }
 ok(C && C.plans.length === 3 && C.plans.some((x) => x.name === "Hit Monday" && x.def && x.def.power === 3) && C.plans.some((x) => x.name === "Old DT table"), "the old day plans and the DT table save came over (everyone → team default)");
 ok(C.week[1] === "p1", "the old week came over");
 ok(/Not set/.test(await txt()) && /Brought over 3 plans/.test(await txt()), "the import note names the Not set men");
