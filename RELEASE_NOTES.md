@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+
+- 🟢 **Active means games they started** (website): the Active range on the owners list now counts only games the owner started (as the away club), not games other owners started against them, matching the "active = started a game" rule.
 - 🟢 **Active Owners shows activity as a range** (website): SmallBall's own "last trained" date has been stuck since late November for nearly every club (Slip's and Mo's too), so the list and résumés now show when each owner and club last played: last 24 h, 3 days, 7 days, 2 weeks or older. The training goals became "owners who play every day".
 
 - 🩺 **Phased community goals + goals editor** (website): SmallBall Health goals now come in phases (Spring Training → Opening Day → Pennant Race → World Series); finish every goal in a phase and the next opens, and the Health score is how far along the current phase is. Slip edits phases, goals and targets on smallball.club/owners/admin/ (admin key, saved in the bot: new route `/owners/goals`, needs the bot paste). 📇 The owners directory is now a sortable list: tap an owner to open their whole résumé of clubs (ProLeague, BigLeague, SBPR, Honor, games, last game, trained, club since), trophies and events.

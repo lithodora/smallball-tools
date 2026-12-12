@@ -219,11 +219,12 @@ function build(ex, GW, now, KIT) {
   for (const [id, n] of Object.entries(reigns)) tro(+id, { i: "👑", t: "Held the Hill mound" + (n > 1 ? " ×" + n : "") });
 
   // games started this season (away club), and per day
-  const started = {}, games = {}, lastG = {}, perDay = {};
+  const started = {}, games = {}, lastG = {}, lastS = {}, perDay = {};
   for (const [, g] of Object.entries((GW && GW.g) || {})) {
     const [h, a, , at] = g;
     if (a) { started[a] = (started[a] || 0) + 1; }
     for (const t of [h, a]) if (t) { games[t] = (games[t] || 0) + 1; if (at) lastG[t] = Math.max(lastG[t] || 0, at); }
+    if (a && at) lastS[a] = Math.max(lastS[a] || 0, at);
     if (at) { const d = new Date(at * 1000).toISOString().slice(0, 10); perDay[d] = (perDay[d] || 0) + 1; }
   }
   const haveGames = !!(GW && Object.keys(GW.g || {}).length);
@@ -246,7 +247,7 @@ function build(ex, GW, now, KIT) {
     const active = haveGames ? st > 0 : pl > 0;
     if (!active) continue;
     const lt = Math.max(0, ...o.teams.map((r) => ms(r.last_trained_at)));
-    const la = Math.max(0, ...mine.map((r) => lastG[r.team_id] || 0));
+    const la = Math.max(0, ...mine.map((r) => lastS[r.team_id] || 0));
     const teams = mine.map((r) => {
       const id = +r.team_id, h = H[id] || {}, t = { id, n: plainClub(r.name), st: +r.star10 || 0 };
       if (r.origin) t.o = r.origin === "new" ? "n" : "l";
@@ -254,7 +255,7 @@ function build(ex, GW, now, KIT) {
       if (r.woke_at) t.wk = String(r.woke_at).slice(0, 10);
       if (ms(r.last_trained_at)) t.lt = Math.round(ms(r.last_trained_at) / 1000);
       if (started[id]) t.sg = started[id];
-      if (lastG[id]) t.la = lastG[id];
+      if (lastS[id]) t.la = lastS[id];
       if (games[id] || played[id]) t.g = games[id] || played[id];
       if (big[id]) t.big = big[id];
       if (pro[id]) t.pl = pro[id];
