@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.151.4";   // filled in by the build
+  const KIT_VERSION = "1.152.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -284,7 +284,9 @@
       const rose = prev.sk ? Object.keys(sk).some((id) => prev.sk[id] && sk[id].some((v, i) => v - prev.sk[id][i] >= 4)) : false;
       if (n || rose) {
         const trained = d.trained && typeof d.trained === "object" ? d.trained : null;
-        L.sessions.push({ at: n ? Math.round(at / n) : now, from: prev.at, to: now, spent, total: Math.round(total), trained, gapH: Math.round((now - prev.at) / 36e5), before: prev.sk || null, after: sk });
+        // Which trainer: only when the kit marked one kind of trainer (and only that kind) open for this club in the window.
+        const kinds = new Set((L.trk || []).filter((x) => x.b >= prev.at && x.a <= now).map((x) => x.k)), trainer = kinds.size === 1 ? [...kinds][0] : undefined;
+        L.sessions.push({ at: n ? Math.round(at / n) : now, from: prev.at, to: now, spent, total: Math.round(total), trained, gapH: Math.round((now - prev.at) / 36e5), before: prev.sk || null, after: sk, trainer });
         spentNow = spent;
         L.sessions = L.sessions.slice(-40);
       }
@@ -2849,6 +2851,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.152.0", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> one place to plan training for both trainers, opened from 📋 ClipBoard on your club page, club cards, the Standard Trainer and the Deluxe Trainer. Four sheets: <b>Training Plan</b> (baseballs for everyone, a few men or one man, with an optional team default that men who join later follow), <b>Weekly Schedule</b> (saved plans per day, with week presets), <b>Player Record</b> (skills, long-term targets, notes, ◀ ▶ through the squad) and <b>Training Results</b> (each man's sessions, with Deluxe or Standard Trainer when the kit saw which).", "✎ Edits stay unsaved until you press <b>Save</b> or <b>Save as</b>. <b>⚾ Take it to the field</b> takes exactly what's on screen to this club's trainer. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>⚾ AUTOTRAIN ON</b> it then presses DT's own AutoTrain, only if every man matches. If anyone doesn't, it names them and offers Try again.", "🗓 Your old day plans, week and DT TP-plan saves come over by themselves (men a plan didn't list show <b>Not set</b>), and the old 🗓 Plans planner is gone. Opening the trainer, the ClipBoard or the trainer's own Train button never changes anyone's baseballs.", "📜 Training log location (Training Results sheet): club page, ClipBoard or both."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> plan training for both trainers from 📋 ClipBoard: a Training Plan (everyone, a few men or one, with a team default), a Weekly Schedule, each man's Player Record and Training Results. ⚾ Take it to the field takes what's on screen to the trainer; in the Deluxe Trainer it's put on DT's ClipBoard and checked, and ⚾ AUTOTRAIN ON starts DT's AutoTrain once every man matches."] },
     { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
     { v: "1.151.3", d: "Dec 12", items: ["🏟 <b>The game page header fits on computers too:</b> the slim one-line header now takes hold on the real page (SmallBall gives its club box a different name there)."], mob: ["📱 <b>The game page fits on your phone again:</b> SmallBall's new header is one slim line (logo, 🌙, ⏳, ☰ MENU), Account and Log out live in the ☰ MENU, the club bar runs the full width under it, and the chat no longer hides behind it."] },
     { v: "1.151.2", d: "Dec 12", items: ["📺 <b>The game page fits again after SmallBall 0.8.62.</b> The watch page now carries SmallBall's main header; the Small Cast and the Asst. Trainer panel find the game again instead of the header's menu, and Multiview hides the new header in its tiles.", "🏟 <b>Slim header on the game pages:</b> SmallBall's big header (logo, menu, club picker) shrinks to one line plus the menu band, so the game sits near the top again. Your club buttons stay on the main pages; the club picker still switches clubs."] },
@@ -3393,7 +3396,7 @@
     { t: "👋 Welcome to the Club Kit", f: [], b: "A one-minute tour of what the kit adds to SmallBall, including a few things that are easy to miss. Click <b>Next</b> to go through it, or <b>Skip</b>. You can reopen it any time: ⚙ → 🎓 Tour." },
     { t: "⭐ Your clubs, one click away", f: ["tabs", "dash"], go: "home", sel: ["#sbx-tabs", "#sbx-dash-wrap"], b: "The <b>quick tabs</b> along the top switch clubs in one click, and the <b>club cards</b> show each club's record, TP and when it can play again. Each card has <b>▶ Play</b>, <b>Training</b>, <b>📋 Plan</b> and <b>🧢 Lineup</b>. Pick your clubs and their order with the <b>⚙</b> button next to the tabs." },
     { t: "🧩 Lineup Builder", f: ["builder"], go: "mine", sel: ["#sbx-build"], b: "On your club page, above SmallBall's lineup editor: <b>drag and drop</b> men between spots, the bench and the batting order, or let <b>⚡ Optimize my way</b> do it with your own presets and sliders. <b>💾 Save this lineup</b> keeps lineups to reload later. It fills SmallBall's form; nothing is saved until you press Save, and then it checks the save stuck." },
-    { t: "📋 Asst. Trainer Kit", f: ["tplan"], go: "mine", sel: ["main .th-btns [data-atplan]"], b: "<b>📋 Training plan</b> (on your club page and club cards) opens a full-page planner: every man's skills, his gains this week, and the TP you plan to spend on each skill. <b>⚾ Take it to the field</b> opens the trainer with a <b>live board under the game</b>: TP draining and gains landing as you train, compared to your plan." },
+    { t: "📋 Asst. Trainer Kit", f: ["tplan"], go: "mine", sel: ["main .th-btns [data-atplan]"], b: "<b>📋 ClipBoard</b> (on your club page, club cards and in both trainers) is your Assistant Trainer: a <b>Training Plan</b> (baseballs for everyone, a few men or one, with a team default), a <b>Weekly Schedule</b>, each man's <b>Player Record</b> and his <b>Training Results</b>. <b>⚾ Take it to the field</b> opens the trainer with what's on the ClipBoard; in the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man, and the <b>live board</b> shows TP draining and gains landing as you train." },
     { t: "📰 Box scores, countdowns, no spoilers", f: ["box", "cd"], b: "A <b>box score</b> after each game (with an alert when one is ready), a <b>⏱ countdown</b> for when each club can play again, and spoiler switches in ⚙ settings to hide scores of games still on the air." },
     { t: "📡 SmallCast", f: ["cast"], b: "When you <b>watch a game</b>, SmallCast turns the stadium scoreboard into a <b>jumbotron</b>: who's up and his day so far, the latest plays, a video board that goes wild on big plays, and K cards for home strikeouts. Its buttons move it under the board, below or above the player, or floating beside it, where the full view adds a line score that fills in inning by inning, who's at bat and how his day is going, the count and pitch count, play by play, scoring plays and each lineup's day, plus how both clubs came in. It reads the game as it plays, so it never spoils what's coming. 📻 Radio and 📺 Multiview are one click away in its header." },
     { t: "🔎 Scouting other clubs", f: ["scout", "hotcold"], go: "other", sel: ["#sbx-scout"], b: "On another club's page, the <b>🔎 Scouting report</b>: their record, a lineup card with career numbers, who's <b>🔥 hot or 🧊 cold</b>, their pitching, and your <b>⚔️ head-to-head</b> record. Just numbers; the decisions are yours." },
@@ -3919,7 +3922,7 @@
   const daysAgo = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return d.toLocaleDateString("en-CA"); };
   function atRedraw() { AT.sig = ""; AT.dsig = ""; setTimeout(mountAsst, 0); }
 
-  // Flow: 📋 Training plan (club page header and club cards) → full-page planner → ⚾ Take it to the field →
+  // Flow: 📋 ClipBoard (club page header, club cards, both trainers) → ⚾ Take it to the field →
   // the trainer, with the live board under the game and 📝 training notes on the side.
   const AT_SIDE = "sbx-at-side", AT_MODE = "sbx-at-mode";
   const atSide = () => { try { return Object.assign({ n: true }, JSON.parse(localStorage.getItem(AT_SIDE) || "{}")); } catch (_) { return { n: true }; } };
@@ -4015,7 +4018,7 @@
     };
     setTimeout(go, 150);
   }, true);
-  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-atplan]"); if (b) { e.preventDefault(); atOpen(b.dataset.atplan); } }, true);
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-atplan]"); if (b) { e.preventDefault(); e.stopPropagation(); cbOpen(Number(b.dataset.atplan) || 0, "plan"); } }, true);
   document.addEventListener("click", (e) => {
     const p = e.target.closest && e.target.closest("[data-pasrep],[data-rookie]"); if (!p) return;
     if (p.dataset.pasrep && p.dataset.last) { try { localStorage.setItem("sbx-pas-seen-" + p.dataset.pasrep, p.dataset.last); } catch (_) {} }
@@ -4108,7 +4111,7 @@
     let el = bar;
     if (!el) {
       el = document.createElement("span"); el.id = "sbx-dtbar";
-      el.innerHTML = '<button type="button" data-dtat aria-pressed="true" title="Club Kit: turn the Asst. Trainer off or on in the Deluxe Trainer">🧰 Kit</button><button type="button" data-dtboard="board" class="dtwide" aria-pressed="false" title="Club Kit: every man\'s skills, live (click a column to sort)">📊 Skill board</button><button type="button" data-dtboard="gain" class="dtwide" aria-pressed="false" title="Club Kit: what your TP bought, man by man">📈 Gains</button><button type="button" data-dtpw class="dtwide" aria-pressed="false" title="Club Kit: build day plans (Hitting day, Pitching day…) for your weekly schedule">🗓 Plans</button><button type="button" data-dtlu class="dtwide" aria-pressed="false" title="Club Kit: change your lineup here while they train (press SmallBall\'s Save to keep it)">🧩 Lineup</button><button type="button" data-dtboard="loss" class="dtwide" aria-pressed="false" title="Club Kit: where skill is leaking">📉 Losses</button><button type="button" data-dtzoom class="dtnar" title="Make the trainer fit your screen">🔍</button><button type="button" data-dtspeed aria-pressed="false" title="⏩ DT speed: tap for the next speed. Faster only uses your TP sooner; it doesn\'t buy more.">⏩ 1×</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
+      el.innerHTML = '<button type="button" data-dtat aria-pressed="true" title="Club Kit: turn the Asst. Trainer off or on in the Deluxe Trainer">🧰 Kit</button><button type="button" data-dtboard="board" class="dtwide" aria-pressed="false" title="Club Kit: every man\'s skills, live (click a column to sort)">📊 Skill board</button><button type="button" data-dtboard="gain" class="dtwide" aria-pressed="false" title="Club Kit: what your TP bought, man by man">📈 Gains</button><button type="button" data-dtpw class="dtwide" aria-pressed="false" title="Club Kit: the Assistant Trainer ClipBoard (plans, schedule, player record, results). Opening it changes nobody\'s baseballs">📋 ClipBoard</button><button type="button" data-dtlu class="dtwide" aria-pressed="false" title="Club Kit: change your lineup here while they train (press SmallBall\'s Save to keep it)">🧩 Lineup</button><button type="button" data-dtboard="loss" class="dtwide" aria-pressed="false" title="Club Kit: where skill is leaking">📉 Losses</button><button type="button" data-dtzoom class="dtnar" title="Make the trainer fit your screen">🔍</button><button type="button" data-dtspeed aria-pressed="false" title="⏩ DT speed: tap for the next speed. Faster only uses your TP sooner; it doesn\'t buy more.">⏩ 1×</button><button type="button" data-dtfin title="Club Kit: see what this session did, then set your lineup">✅ Finish training</button><button type="button" data-dtbg aria-pressed="false" title="Club Kit: keep the Deluxe Trainer going when you switch tabs">🌙 Background</button><button type="button" data-dttix class="dtwide" title="Club Kit: your tickets on this club">🎟 Tickets</button><button type="button" data-dtst class="dtwide" title="Close DT and use the Standard trainer (tickets live there)">🧢 Standard trainer</button><span class="k"></span>';
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-dtat]")) { atOffSet("dt", !atOff("dt")); if (atOff("dt")) { DTU.board = false; document.getElementById("sbx-dtboard")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); } dtBar(); try { dtRails(); } catch (_) {} return; }
         if (e.target.closest("[data-dtbg]")) { let on = false; try { on = localStorage.getItem("sbx-bgtrain") === "1"; localStorage.setItem("sbx-bgtrain", on ? "0" : "1"); } catch (_) {} dtBar(); return; }
@@ -4258,13 +4261,13 @@
     const t = e.target, rail = e.currentTarget, D = dtMen(); if (!D) return;
     if (t.closest('[data-dtx="tog"]')) { if (rail.id === "sbx-dtl") DTU.openL = !DTU.openL; else DTU.openR = !DTU.openR; rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="sort"]')) { const o = ["order", "tp", "gain"]; DTU.sort = o[(o.indexOf(DTU.sort) + 1) % o.length]; try { localStorage.setItem("sbx-dt-sort", DTU.sort); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
-    if (t.closest('[data-dtx="board"]')) { DTU.board = true; DTU.tab = "plan"; dtBoard(true); dtBar(); return; }
+    if (t.closest('[data-dtx="board"]')) { DTU.board = true; DTU.tab = "board"; dtBoard(true); dtBar(); return; }
     if (t.closest('[data-dtx="tix"]')) { dtTickets(); return; }
     if (t.closest('[data-dtx="st"]')) { dtToST(); return; }
     if (t.closest('[data-dtx="dir"]')) { try { localStorage.setItem("sbx-dt-direct-off", dtDirOn() ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
-    if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act); S = dtBpSet(S0, id, (+S0[id] || 0) + +n); }
+    if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act); S = dtStep(S0, id, n); }
       rail.dataset.sig = ""; await dtBpCommit(act, S); return; }
     const bl = t.closest("[data-dtball]"), bx = t.closest('[data-dtx="bclr"]');
     if (bl || bx) { const act = (D.men || []).find((m) => m.act); if (!act) return; const S = Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, act.sched || {});
@@ -4280,15 +4283,15 @@
   // One row per skill: his number, − , a 0–10 slider, +. Still 10 balls a man: going over takes one from his biggest other pile.
   const DT_BPS = [["pen", 0, "Pitch"], ["gun", 1, "Catch"], ["lane", 2, "Throw"], ["track", 3, "Run"], ["skill", 4, "Bat Skill"], ["power", 5, "Power"], ["contY", 6, "Contact"]];
   const dtKcol = (v) => tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))))   // 🌈 the star colours, like the squad cards (Slip, Dec 11);
-  function dtBpSet(S0, id, v) { const S = Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, S0 || {}); v = Math.max(0, Math.min(10, v)); S[id] = v;
-    while (dtBalls(S) > 10) { const o = Object.keys(S).filter((x) => x !== id && S[x] > 0).sort((a, b) => S[b] - S[a])[0]; if (!o) { S[id] = 10; break; } S[o]--; } return S; }
+  const dtStep = (S0, id, n) => (+n > 0 ? SBXCB.inc(S0, id) : SBXCB.dec(S0, id));   // the ClipBoard's +/− rules (bag first, then the largest other skill)
+  const dtTo = (S0, id, v) => { let S = SBXCB.norm(S0); for (let i = 0; i < 10 && (S[id] || 0) !== v; i++) { const N = (S[id] || 0) < v ? SBXCB.inc(S, id) : SBXCB.dec(S, id); if (SBXCB.same(N, S)) break; S = N; } return S; };
   function dtBpSched(act) { const o = DTU.bpS; return o && o.pid === act.pid && Date.now() - o.at < 2500 ? o.S : act.sched || {}; }
   async function dtBpCommit(act, S) { DTU.bpS = { pid: act.pid, S, at: Date.now() }; const B = document.getElementById("sbx-dtbp"); if (B) B.dataset.sig = ""; dtRails();
     const r = await dtCmd({ op: "sched", pid: act.pid, sched: S }); if (!r || !r.ok) { DTU.toast = "Couldn't set his baseballs."; DTU.toastAt = Date.now(); } }
   async function dtBpClick(e) {
     const t = e.target, D = dtMen(), act = D && (D.men || []).find((m) => m.act); if (!act) return;
     if (t.closest('[data-bpx="done"]') || t === e.currentTarget) { DTU.bp = false; dtRails(); return; }
-    const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtBpSet(S, id, (+S[id] || 0) + +n)); }
+    const dl = t.closest("[data-bpd]"); if (dl) { const [id, n] = dl.dataset.bpd.split(":"), S = dtBpSched(act); return dtBpCommit(act, dtStep(S, id, n)); }
     if (t.closest('[data-bpx="even"]')) return dtBpCommit(act, Object.assign({}, DT_DEF));
     if (t.closest('[data-bpx="clear"]')) return dtBpCommit(act, { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 });
     if (t.closest('[data-bpx="save"]')) { const r = await dtCmd({ op: "auto1", pid: act.pid, on: true }); if (r && r.ok) { DTU.bp = false; DTU.toast = "🤖 " + act.name + " is AutoTraining. Pick the next man."; } else DTU.toast = (r && r.msg) || "Couldn't start him."; DTU.toastAt = Date.now(); const R0 = document.getElementById("sbx-dtr"); if (R0) R0.dataset.sig = ""; dtRails(); return; }
@@ -4299,7 +4302,7 @@
     if (!DTU.bp || !act) { if (B) B.remove(); if (!act) DTU.bp = false; return; }
     if (!B) { B = document.createElement("div"); B.id = "sbx-dtbp"; B.addEventListener("click", dtBpClick);
       B.addEventListener("input", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const row = r.closest(".r"); if (row) row.querySelector(".n").textContent = r.value; });
-      B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const A = (dtMen().men || []).find((m) => m.act); if (A) dtBpCommit(A, dtBpSet(dtBpSched(A), r.dataset.bpr, +r.value)); });
+      B.addEventListener("change", (e) => { const r = e.target.closest("input[data-bpr]"); if (!r) return; const A = (dtMen().men || []).find((m) => m.act); if (A) dtBpCommit(A, dtTo(dtBpSched(A), r.dataset.bpr, +r.value)); });
       stage.appendChild(B); }
     const S = dtBpSched(act), sig = JSON.stringify([act.pid, S, act.s, D.auto, act.au]); if (B.dataset.sig === sig) return; B.dataset.sig = sig;
     const n = dtBalls(S);
@@ -4450,155 +4453,20 @@
   }
   addEventListener("message", (e) => { if (e.origin !== location.origin || !e.data || e.data.sbx !== "lu-saved") return; const L = document.getElementById("sbx-dtlu"), m = L && L.querySelector("[data-lumsg]");
     if (m) m.innerHTML = '<span class="ok">💾 Saved in SmallBall.</span> ✅ Finish training will offer to keep these positions.'; DTU.toast = "💾 Lineup saved in SmallBall."; DTU.toastAt = Date.now(); });
-  // 🗓 TP Plan Wizard (Slip, Dec 5: "make that more obvious. Make a TP Plan Wizard to build days folks can save for their
-  // own schedule"). Build a day (Hitting day, Pitching day, Fix weak spots…) in four numbered steps, pick which weekdays it
-  // runs, and each day ⚾ Use today's plan fills every man's ClipBoard baseballs in one tap (+ DT's AutoTrain if wanted).
-  // Kept per club on this device (sbx-dt-days).
+  // Old planner storage (the 🗓 TP Plan Wizard's day plans and week, Dec 5). The 📋 ClipBoard replaced it (Dec 2026); these
+  // are only read once per club to bring the plans over, and are left in place, never written or deleted.
   const PW_KEY = "sbx-dt-days";
-  const PW_DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-  const PW_TYPES = [
-    ["hit", "🏏", "Hitting day", { power: 3, skill: 3, contY: 3, track: 1 }],
-    ["pitch", "⚾", "Pitching day", { pen: 6, lane: 2, gun: 1, track: 1 }],
-    ["def", "🧤", "Defense day", { gun: 4, lane: 4, track: 2 }],
-    ["speed", "🏃", "Speed day", { track: 6, gun: 2, lane: 2 }],
-    ["bal", "⚖️", "Balanced day", { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 }],
-    ["weak", "🎯", "Fix weak spots", null],
-    ["custom", "✏️", "My own mix", { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 }],
-    ["all_power", "💥", "All Power", { power: 10 }], ["all_skill", "🎯", "All Bat Skill", { skill: 10 }], ["all_contY", "🤝", "All Contact", { contY: 10 }],
-    ["all_pen", "⚾", "All Pitch", { pen: 10 }], ["all_lane", "💪", "All Throw", { lane: 10 }], ["all_gun", "🧤", "All Catch", { gun: 10 }], ["all_track", "🏃", "All Run", { track: 10 }],
-  ];
-  const PW_SK = [["power", "💥", "Power"], ["skill", "🎯", "Bat Skill"], ["contY", "🤝", "Contact"], ["pen", "⚾", "Pitch"], ["lane", "💪", "Throw"], ["gun", "🧤", "Catch"], ["track", "🏃", "Run"]];
-  const PW_SI = { pen: 0, gun: 1, lane: 2, track: 3, skill: 4, power: 5, contY: 6 };
   const pwAll = () => { try { return JSON.parse(localStorage.getItem(PW_KEY) || "{}") || {}; } catch (_) { return {}; } };
-  const pwClub = (team) => { const a = pwAll()[team] || {}; return { plans: a.plans || [], week: a.week || {}, used: a.used || "" }; };
-  const pwSet = (team, c) => { const a = pwAll(); a[team] = c; try { localStorage.setItem(PW_KEY, JSON.stringify(a)); } catch (_) {} };
-  const pwZero = () => ({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 });
-  function pwWeak(m) {   // 10 balls on his three lowest skills (4 / 3 / 3); Pitch counts only for men whose best skill is Pitch
-    const s = m.s.map((v) => Math.round(v)), pitcher = s[0] >= Math.max(...s.slice(1));
-    const ids = PW_SK.map(([id]) => id).filter((id) => pitcher || id !== "pen").sort((a, b) => s[PW_SI[a]] - s[PW_SI[b]]).slice(0, 3);
-    const S = pwZero(); [4, 3, 3].forEach((n, i) => { if (ids[i]) S[ids[i]] += n; }); return S;
-  }
-  let PW = null;   // the wizard's draft
-  // Where the wizard is drawn: "dt" (🗓 Plans inside the Deluxe Trainer) or "team" (📋 Training plan on your club page,
-  // Slip, Dec 5: "an easier version of the plan builder... set your schedule and preset schedules and then take it to
-  // the field in DT and load that plan"). Same plans, same week, same storage.
-  let PWM = "dt";
-  const pwTeamMen = (team) => { const c = PROF[team], R = (c && c.data && c.data.roster) || []; return { team, men: R.map((p) => ({ pid: String(p.player_id), name: p.name, s: SKL.map(([, f]) => +p[f] || 0) })) }; };
-  const pwCtx = () => (PWM === "dt" ? dtMen() : pwTeamMen(PW && PW.team)) || { men: [] };
-  // 📅 Week presets: one tap fills the whole week with day plans.
+  // 📅 Week presets: one tap fills the whole week (now shortcuts on the ClipBoard's Weekly Schedule sheet).
   const PW_WEEKS = [
-    ["game", "📅 Game week", { 1: "hit", 2: "def", 3: "pitch", 4: "hit", 5: "weak", 6: "speed", 0: "bal" }],
-    ["hitwk", "🏏 Hitter's week", { 1: "hit", 2: "all_power", 3: "hit", 4: "all_contY", 5: "hit", 6: "all_skill", 0: "bal" }],
-    ["defwk", "🧤 Glove week", { 1: "def", 2: "speed", 3: "def", 4: "all_gun", 5: "def", 6: "all_lane", 0: "bal" }],
-    ["fixwk", "🎯 Fix-it week", { 1: "weak", 2: "weak", 3: "weak", 4: "weak", 5: "weak", 6: "weak", 0: "weak" }],
-    ["balwk", "⚖️ Even week", { 1: "bal", 2: "bal", 3: "bal", 4: "bal", 5: "bal", 6: "bal", 0: "bal" }],
+    ["game", "Game week", { 1: "hit", 2: "def", 3: "pitch", 4: "hit", 5: "weak", 6: "speed", 0: "bal" }],
+    ["hitwk", "Hitter's week", { 1: "hit", 2: "all_power", 3: "hit", 4: "all_contY", 5: "hit", 6: "all_skill", 0: "bal" }],
+    ["defwk", "Glove week", { 1: "def", 2: "speed", 3: "def", 4: "all_gun", 5: "def", 6: "all_lane", 0: "bal" }],
+    ["fixwk", "Fix-it week", { 1: "weak", 2: "weak", 3: "weak", 4: "weak", 5: "weak", 6: "weak", 0: "weak" }],
+    ["balwk", "Even week", { 1: "bal", 2: "bal", 3: "bal", 4: "bal", 5: "bal", 6: "bal", 0: "bal" }],
   ];
-  function pwWeekPreset(key) {
-    const W = PW_WEEKS.find((x) => x[0] === key); if (!W || !PW) return; const C = pwClub(PW.team); C.week = {};
-    for (const [day, type] of Object.entries(W[2])) { const t = PW_TYPES.find((x) => x[0] === type); if (!t) continue;
-      let p = C.plans.find((x) => x.type === type && x.men === "all" && x.name === t[2]);
-      if (!p) { p = { id: "p" + Date.now().toString(36) + type, type, name: t[2], balls: Object.assign(pwZero(), t[3] || {}), men: "all", days: [] }; C.plans.push(p); }
-      C.week[day] = p.id; }
-    C.plans.forEach((p) => { p.days = [0, 1, 2, 3, 4, 5, 6].filter((x) => C.week[x] === p.id); }); C.plans = C.plans.slice(-20); pwSet(PW.team, C);
-    PW.msg = "<b>" + W[1] + "</b> is your week. Change any day by building a plan and picking that day.";
-  }
-  // ⚾ Take it to the field (from the club page): DT loads it when it opens; the Standard trainer gets the same skills as
-  // each man's 🎯 focus on its live board.
-  const PW_FOCUS = { pen: "P", gun: "C", lane: "T", track: "R", skill: "BS", power: "BP", contY: "BC" };
-  function pwToField(p) {
-    const team = PW.team, M = pwTeamMen(team), pick = p.men === "all" ? null : new Set(p.men), all = tplanAll(), T = all[team] || {};
-    for (const m of M.men) { if (pick && !pick.has(m.pid)) continue; const S = p.type === "weak" ? pwWeak(m) : p.balls; const x = T[m.pid] || {};
-      x.focus = SKL.map(([kk]) => kk).filter((kk) => Object.keys(PW_FOCUS).some((id) => PW_FOCUS[id] === kk && (+S[id] || 0) > 0)); if (!x.since) x.since = todayKey(); T[m.pid] = x; }
-    tplanSave(team, T);
-    try { localStorage.setItem("sbx-pw-load", JSON.stringify({ team: String(team), id: p.id, at: Date.now() })); } catch (_) {}
-    location.href = "/training?team=" + encodeURIComponent(team);
-  }
-  function pwMountTeam(team) {
-    const P = document.getElementById("sbx-dtpw"); if (!P) return; PWM = "team"; dtCss();
-    if (!PW || PW.team !== String(team)) PW = Object.assign(pwDraft(pwTeamMen(String(team))), { team: String(team) });
-    P.addEventListener("click", dtPwClick); P.addEventListener("input", (e) => { const n = e.target.closest("[data-pwname]"); if (n && PW) PW.name = n.value.slice(0, 28); }); dtPwDraw();
-  }
-  function pwDraft(D, from) { const t = from ? PW_TYPES.find((x) => x[0] === from.type) || PW_TYPES[4] : PW_TYPES[0];
-    return { id: from ? from.id : "p" + Date.now().toString(36), type: t[0], name: from ? from.name : t[2], balls: Object.assign(pwZero(), from ? from.balls : t[3] || {}), men: from ? from.men : "all", days: from ? from.days.slice() : [], editing: !!from }; }
-  function dtPw(on) {
-    let P = document.getElementById("sbx-dtpw"); const root = document.getElementById("dt"), i = dtInfo(), team = i && i.team;
-    if (on === undefined) on = !P;
-    if (!on || !root || !team) { if (P) P.remove(); dtPwMark(); return; }
-    if (DTU.board) { DTU.board = false; dtBoard(true); dtBar(); dtFtMark(); }
-    if (document.getElementById("sbx-dtlu")) dtLu(false);
-    PWM = "dt";
-    if (!P) { P = document.createElement("div"); P.id = "sbx-dtpw"; P.className = "nat"; P.addEventListener("click", dtPwClick); P.addEventListener("input", (e) => { const n = e.target.closest("[data-pwname]"); if (n && PW) PW.name = n.value.slice(0, 28); }); root.appendChild(P); }
-    dtLuPlace(P); dtPwMark(); if (!PW || PW.team !== String(team)) { const D = dtMen(); PW = Object.assign(pwDraft(D), { team: String(team) }); } dtPwDraw();
-  }
-  function dtPwMark() { const on = String(!!document.getElementById("sbx-dtpw")); document.querySelectorAll("[data-dtpw],[data-dtft='pw']").forEach((b) => { if (b.getAttribute("aria-pressed") !== on) b.setAttribute("aria-pressed", on); }); }
-  function dtPwDraw() {
-    const P = document.getElementById("sbx-dtpw"), D = pwCtx(); if (!P || !PW || !D) return; const TM = PWM === "team";
-    const C = pwClub(PW.team), today = new Date().getDay(), tp = C.plans.find((p) => p.id === C.week[today]), n10 = dtBalls(PW.balls);
-    const step = (n, t, body) => '<div class="pws"><h4><span>' + n + "</span>" + t + "</h4>" + body + "</div>";
-    const tb = ([k, ic, nm]) => '<button type="button" data-pwtype="' + k + '" aria-pressed="' + (PW.type === k) + '"><big>' + ic + "</big>" + nm + "</button>";
-    const types = '<div class="pwt">' + PW_TYPES.filter((x) => !x[0].startsWith("all_")).map(tb).join("") + '</div><div class="pwsub">🎯 All in on one skill (every man spends all his TP there)</div><div class="pwt pwt7">' + PW_TYPES.filter((x) => x[0].startsWith("all_")).map(tb).join("") + "</div>";
-    const balls = PW.type === "weak" ? '<div class="pwnote">🎯 Each man gets 10 baseballs on his own three weakest skills (4 / 3 / 3). Pitch only counts for your pitchers.</div>'
-      : '<div class="pwb">' + PW_SK.map(([id, ic, nm]) => { const v = PW.balls[id] || 0; return '<div class="pwr"><span class="nm">' + ic + " " + nm + '</span><button type="button" data-pwb="' + id + ':-1"' + (v ? "" : " disabled") + '>−</button><b class="' + (v ? "" : "z") + '">⚾' + v + '</b><button type="button" data-pwb="' + id + ':1">+</button><q><i style="width:' + v * 10 + '%"></i></q></div>'; }).join("") + '</div><div class="pwnote">⚾ <b>' + n10 + "/10</b> baseballs · AutoTrain splits each man's TP in these shares.</div>";
-    const pick = PW.men === "all" ? [] : PW.men;
-    const who = '<div class="pwd"><button type="button" data-pwwho="all" aria-pressed="' + (PW.men === "all") + '">👥 Everyone</button><button type="button" data-pwwho="pick" aria-pressed="' + (PW.men !== "all") + '">☝️ Only some men</button></div>' +
-      (PW.men !== "all" ? '<div class="pwm">' + D.men.map((m) => '<button type="button" data-pwman="' + esc(String(m.pid)) + '" aria-pressed="' + pick.includes(String(m.pid)) + '">' + esc(m.name) + "</button>").join("") + '</div><div class="pwnote">Men not picked keep the baseballs they have.</div>' : "");
-    const days = '<div class="pwd">' + [1, 2, 3, 4, 5, 6, 0].map((d) => { const other = C.plans.find((p) => p.id === C.week[d] && p.id !== PW.id); return '<button type="button" data-pwday="' + d + '" aria-pressed="' + PW.days.includes(d) + '" title="' + (other ? "Now: " + esc(other.name) : "") + '">' + PW_DAYS[d] + (d === today ? " •" : "") + "</button>"; }).join("") + '</div><div class="pwnote">Picking a day that already has a plan swaps it for this one. No days = keep it for whenever.</div>';
-    const week = '<div class="pww">' + [1, 2, 3, 4, 5, 6, 0].map((d) => { const p = C.plans.find((x) => x.id === C.week[d]), t = p && PW_TYPES.find((x) => x[0] === p.type);
-      return '<div class="pwday' + (d === today ? " now" : "") + '"><i>' + PW_DAYS[d] + (d === today ? " · today" : "") + "</i>" + (p ? "<b>" + (t ? t[1] + " " : "") + esc(p.name) + "</b>" : '<span class="z">rest of the week</span>') + "</div>"; }).join("") + "</div>";
-    const list = C.plans.length ? '<div class="pwl">' + C.plans.map((p) => { const t = PW_TYPES.find((x) => x[0] === p.type); const ds = [1, 2, 3, 4, 5, 6, 0].filter((d) => C.week[d] === p.id).map((d) => PW_DAYS[d]).join(" ");
-      return '<div class="pwi"><b>' + (t ? t[1] + " " : "") + esc(p.name) + "</b><span>" + (ds || "no day set") + " · " + (p.men === "all" ? "everyone" : p.men.length + " men") + '</span><button type="button" data-pwuse="' + p.id + '" class="go">' + (TM ? "⚾ To the field" : "⚾ Use") + '</button><button type="button" data-pwedit="' + p.id + '">✏️</button><button type="button" data-pwdel="' + p.id + '" title="Delete">✕</button></div>'; }).join("") + "</div>" : "";
-    const wk = '<div class="pwwk"><b>📅 Week presets</b>' + PW_WEEKS.map(([kk, nm]) => '<button type="button" data-pwweek="' + kk + '" title="Fill the whole week">' + nm + "</button>").join("") + "</div>";
-    P.innerHTML = (TM ? '<div class="lh"><b class="t">🗓 Training plan</b><span class="pwsubt">Build your days, set your week, then take today\'s plan to the field. The Deluxe Trainer loads its baseballs; the Standard trainer gets the same skills as each man\'s 🎯 focus.</span><span class="sp"></span>' + (tp ? '<button type="button" class="go" data-pwuse="' + tp.id + '">⚾ Take today\'s plan to the field: ' + esc(tp.name) + "</button>" : '<a class="pwgo" href="/training?team=' + encodeURIComponent(PW.team) + '">🏋️ Go train</a>') + "</div>"
-      : '<div class="lh"><b class="t">🗓 TP Plans</b><span class="sp"></span>' + (tp ? '<button type="button" class="go" data-pwuse="' + tp.id + '">⚾ Use today\'s plan: ' + esc(tp.name) + '</button><button type="button" data-pwuse="' + tp.id + '" data-pwauto>⚾ + 🤖 AutoTrain</button>' : "") + '<button type="button" data-pwx title="Close">✕</button></div>') +
-      (PW.msg ? '<div class="lm">' + PW.msg + "</div>" : "") +
-      '<div class="pwg"><div class="pwc"><h3>' + (PW.editing ? "✏️ Edit day plan" : "🧙 Build a day plan") + "</h3>" +
-      step(1, "Pick a kind of day", types) + step(2, "Spread his 10 baseballs", balls) + step(3, "Who gets it", who) + step(4, "Which days of the week", days) +
-      '<div class="pwsave"><input type="text" data-pwname maxlength="28" value="' + esc(PW.name) + '" placeholder="Name it (e.g. Game day)"><button type="button" class="go" data-pwsave>💾 Save day plan</button>' + (PW.editing ? '<button type="button" data-pwnew>✖ Cancel</button>' : "") + "</div></div>" +
-      '<div class="pwc"><h3>🗓 Your week</h3>' + wk + week + (list ? "<h4 style=\"margin-top:12px\">Saved day plans</h4>" + list : '<div class="pwnote" style="margin-top:10px">No day plans yet. Build one on the left (above on phones), pick its days and 💾 Save.</div>') +
-      (TM ? '<div class="pwnote" style="margin-top:10px">Plans are kept on this device. In the trainer, 🗓 Plans shows the same week.</div>' : '<div class="pwnote" style="margin-top:10px">Want each man different? The <b>⚾ TP plan</b> table (men list → TP plan) still sets baseballs man by man, with its own saved plans.</div>') + "</div></div>";
-  }
-  async function dtPwApply(p, auto) {
-    const D = dtMen(); if (!D) return; const pick = p.men === "all" ? null : new Set(p.men); let n = 0;
-    for (const m of D.men) { if (pick && !pick.has(String(m.pid))) continue; const S = p.type === "weak" ? pwWeak(m) : Object.assign(pwZero(), p.balls); const r = await dtCmd({ op: "sched", pid: m.pid, sched: S }); if (r && r.ok) n++; }
-    if (auto) await dtCmd({ op: "auto", on: true });
-    const C = pwClub(PW.team); C.used = new Date().toDateString() + "|" + p.id; pwSet(PW.team, C);
-    PW.msg = "⚾ <b>" + esc(p.name) + "</b> is in DT for " + n + " men." + (auto ? " 🤖 AutoTrain is on." : " Press 🤖 AutoTrain when you're ready.");
-    DTU.toast = "⚾ " + p.name + " is set."; DTU.toastAt = Date.now(); dtPwDraw();
-  }
-  async function dtPwClick(e) {
-    const t = e.target; if (!PW) return; const C = pwClub(PW.team);
-    if (t.closest("[data-pwx]")) { dtPw(false); return; }
-    const wp = t.closest("[data-pwweek]"); if (wp) { pwWeekPreset(wp.dataset.pwweek); dtPwDraw(); return; }
-    const ty = t.closest("[data-pwtype]"); if (ty) { const x = PW_TYPES.find((y) => y[0] === ty.dataset.pwtype); if (!PW.editing && (!PW.name || PW_TYPES.some((y) => y[2] === PW.name))) PW.name = x[2]; PW.type = x[0]; if (x[3]) PW.balls = Object.assign(pwZero(), x[3]); PW.msg = ""; dtPwDraw(); return; }
-    const bb = t.closest("[data-pwb]"); if (bb) { const [id, d] = bb.dataset.pwb.split(":"); PW.balls = dtBpSet(PW.balls, id, (PW.balls[id] || 0) + +d); if (PW.type !== "custom") { PW.type = "custom"; } dtPwDraw(); return; }
-    const wh = t.closest("[data-pwwho]"); if (wh) { PW.men = wh.dataset.pwwho === "all" ? "all" : Array.isArray(PW.men) ? PW.men : []; dtPwDraw(); return; }
-    const mn = t.closest("[data-pwman]"); if (mn && Array.isArray(PW.men)) { const id = mn.dataset.pwman; PW.men = PW.men.includes(id) ? PW.men.filter((x) => x !== id) : PW.men.concat(id); dtPwDraw(); return; }
-    const dy = t.closest("[data-pwday]"); if (dy) { const d = +dy.dataset.pwday; PW.days = PW.days.includes(d) ? PW.days.filter((x) => x !== d) : PW.days.concat(d); dtPwDraw(); return; }
-    if (t.closest("[data-pwsave]")) {
-      if (PW.type !== "weak" && !dtBalls(PW.balls)) { PW.msg = "⚠️ Give it at least one baseball first."; dtPwDraw(); return; }
-      if (Array.isArray(PW.men) && !PW.men.length) { PW.msg = "⚠️ Pick at least one man, or choose 👥 Everyone."; dtPwDraw(); return; }
-      const p = { id: PW.id, type: PW.type, name: (PW.name || "").trim() || "Day plan", balls: Object.assign(pwZero(), PW.balls), men: PW.men === "all" ? "all" : PW.men.slice(), days: PW.days.slice() };
-      C.plans = C.plans.filter((x) => x.id !== p.id); C.plans.push(p); for (const d of Object.keys(C.week)) if (C.week[d] === p.id) delete C.week[d]; p.days.forEach((d) => { C.week[d] = p.id; });
-      C.plans = C.plans.slice(-20); pwSet(PW.team, C);
-      const team = PW.team; PW = Object.assign(pwDraft(pwCtx()), { team, msg: "💾 Saved <b>" + esc(p.name) + "</b>" + (p.days.length ? " for " + p.days.map((d) => PW_DAYS[d]).join(", ") : "") + ". Build another, or ⚾ Use it." }); dtPwDraw(); return; }
-    if (t.closest("[data-pwnew]")) { const team = PW.team; PW = Object.assign(pwDraft(pwCtx()), { team }); dtPwDraw(); return; }
-    const ed = t.closest("[data-pwedit]"); if (ed) { const p = C.plans.find((x) => x.id === ed.dataset.pwedit); if (p) { const team = PW.team; PW = Object.assign(pwDraft(pwCtx(), p), { team, msg: "✏️ Editing <b>" + esc(p.name) + "</b>. Change it and 💾 Save." }); dtPwDraw(); } return; }
-    const dl = t.closest("[data-pwdel]"); if (dl) { const id = dl.dataset.pwdel, p = C.plans.find((x) => x.id === id); C.plans = C.plans.filter((x) => x.id !== id); for (const d of Object.keys(C.week)) if (C.week[d] === id) delete C.week[d]; pwSet(PW.team, C); PW.msg = p ? "Deleted <b>" + esc(p.name) + "</b>." : ""; dtPwDraw(); return; }
-    const us = t.closest("[data-pwuse]"); if (us) { const p = C.plans.find((x) => x.id === us.dataset.pwuse); if (!p) return; if (PWM === "team") { pwToField(p); return; } PW.msg = "⚾ Putting <b>" + esc(p.name) + "</b> in DT…"; dtPwDraw(); await dtPwApply(p, us.hasAttribute("data-pwauto")); }
-  }
-  // When DT opens on a day with a plan you haven't used yet today, say so once (the 🗓 Plans button gets a dot too).
-  let pwToldAt = "";
-  setInterval(() => { try { const raw = localStorage.getItem("sbx-pw-load"); if (!raw) return; const L = JSON.parse(raw);
-    if (!L || Date.now() - L.at > 15 * 60000) { localStorage.removeItem("sbx-pw-load"); return; }
-    const i = dtInfo(), D = dtMen(); if (!i || String(i.team) !== String(L.team) || !document.getElementById("dt") || !D || !D.men || !D.men.length) return;
-    localStorage.removeItem("sbx-pw-load"); const p = pwClub(String(L.team)).plans.find((x) => x.id === L.id); if (!p) return;
-    PW = Object.assign(pwDraft(D), { team: String(L.team) }); dtTab("pw"); setTimeout(() => dtPwApply(p, false).then(() => { PW.msg = "📋 From your club page: <b>" + esc(p.name) + "</b> is in DT. Press ⚾ + 🤖 AutoTrain or 🤖 Auto him when you're ready."; dtPwDraw(); }), 300);
-  } catch (_) {} }, 1000);
-  setInterval(() => { try { const i = dtInfo(); if (!i || !i.team || !document.getElementById("dt")) return; const C = pwClub(String(i.team)), d = new Date(), p = C.plans.find((x) => x.id === C.week[d.getDay()]);
-    const due = !!p && !(C.used || "").startsWith(d.toDateString()); document.querySelectorAll("[data-dtpw],[data-dtft='pw']").forEach((b) => b.classList.toggle("due", due));
-    const key = d.toDateString() + "|" + i.team; if (due && pwToldAt !== key) { pwToldAt = key; DTU.toast = "🗓 Today is " + p.name + ". Open 🗓 Plans to use it."; DTU.toastAt = Date.now(); } } catch (_) {} }, 3000);
   function dtTab(k) {
-    if (k === "pw") { dtPw(); return; } if (k === "lu") { if (document.getElementById("sbx-dtpw")) dtPw(false); dtLu(); return; } if (document.getElementById("sbx-dtlu")) dtLu(false); if (document.getElementById("sbx-dtpw")) dtPw(false); if (DTU.board && (DTU.tab === k || (k === "loss" && DTU.tab === "fact"))) DTU.board = false; else { DTU.board = true; DTU.tab = k; } const B = document.getElementById("sbx-dtboard"); if (B) B.dataset.sig = ""; dtBoard(true); dtBar(); dtFtMark(); }
+    if (k === "pw") { const i = dtInfo(); if (i && i.team) cbOpen(Number(i.team), "plan"); return; } if (k === "lu") { dtLu(); return; } if (document.getElementById("sbx-dtlu")) dtLu(false); if (DTU.board && (DTU.tab === k || (k === "loss" && DTU.tab === "fact"))) DTU.board = false; else { DTU.board = true; DTU.tab = k; } const B = document.getElementById("sbx-dtboard"); if (B) B.dataset.sig = ""; dtBoard(true); dtBar(); dtFtMark(); }
   function dtFtMark() { const F = document.getElementById("sbx-dtft"); if (F) F.querySelectorAll("[data-dtft]").forEach((b) => { const p = String(b.dataset.dtft === "lu" ? !!document.getElementById("sbx-dtlu") : DTU.board && (DTU.tab === b.dataset.dtft || (b.dataset.dtft === "loss" && DTU.tab === "fact"))); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }); }
   function dtRails() {
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
@@ -4611,7 +4479,7 @@
     // has room, the Send row and the men row both sit under the field and the top band becomes a big skill card for the picked man.
     const menBot = flow || (stack && bg >= 150), sendH = menBot ? Math.max(56, Math.min(104, bg - 96)) : Math.min(bg, 84), cTop = Math.round(cr.top - sr.top), cBot = Math.round(cr.bottom - sr.top);
     let F = document.getElementById("sbx-dtft");
-    if (stack) { if (!F) { F = document.createElement("div"); F.id = "sbx-dtft"; F.innerHTML = '<button type="button" data-dtft="board"><i>📊</i>Skills</button><button type="button" data-dtft="gain"><i>📈</i>Gains</button><button type="button" data-dtft="loss"><i>📉</i>Losses</button><button type="button" data-dtft="lu"><i>🧩</i>Lineup</button><button type="button" data-dtft="pw"><i>🗓</i>Plans</button>'; F.addEventListener("click", (e) => { const b = e.target.closest("[data-dtft]"); if (b) dtTab(b.dataset.dtft); }); stage.appendChild(F); } dtFtMark(); }
+    if (stack) { if (!F) { F = document.createElement("div"); F.id = "sbx-dtft"; F.innerHTML = '<button type="button" data-dtft="board"><i>📊</i>Skills</button><button type="button" data-dtft="gain"><i>📈</i>Gains</button><button type="button" data-dtft="loss"><i>📉</i>Losses</button><button type="button" data-dtft="lu"><i>🧩</i>Lineup</button><button type="button" data-dtft="pw"><i>📋</i>ClipBoard</button>'; F.addEventListener("click", (e) => { const b = e.target.closest("[data-dtft]"); if (b) dtTab(b.dataset.dtft); }); stage.appendChild(F); } dtFtMark(); }
     else if (F) { F.remove(); F = null; }
     const kH = flow ? 0 : stack ? Math.min(190, (menBot ? cTop - 6 : cTop - 78) - 6 - 46) : 0, kHd = dock ? Math.min(w < 260 ? 400 : 360, Math.max(240, Math.round((sr.height - 16) * 0.55))) : 0;
     for (const [x, open, k] of [[L, DTU.openL, 0], [R, DTU.openR, 1]]) {
@@ -4644,7 +4512,7 @@
         men.map((m) => { const pc = Math.max(0, Math.min(100, Math.round(m.tp / fm * 100))), g = sum(m.g);
           return '<button type="button" class="mrow' + (m.act ? " act" : "") + '" data-dtpick="' + esc(String(m.pid)) + '"><div class="top"><span class="nm">' + (m.au ? "🤖 " : "") + esc(m.name) + '</span><span class="wh">' + (DT_ICON[m.w] || "") + " " + esc(m.wl) + "</span></div>" +
             '<div class="bar"><q><i class="' + (pc >= 95 ? "full" : pc < 15 ? "low" : "") + '" style="width:' + pc + '%"></i></q><span>' + m.tp + " TP</span>" + (g ? '<span class="up">+' + g + "</span>" : "") + "</div></button>"; }).join("") +
-        '<button type="button" class="mrow" data-dtx="board" style="text-align:center">⚾ TP plan · 📊 Board · 🏭 Factory</button>' +
+        '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
         '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>";
@@ -4685,59 +4553,10 @@
   const DT_PST = [["pen", "P", 0, "#ef4444"], ["gun", "C", 1, "#f59e0b"], ["lane", "T", 2, "#eab308"], ["track", "R", 3, "#22c55e"], ["skill", "BS", 4, "#3b82f6"], ["power", "BP", 5, "#8b5cf6"], ["contY", "BC", 6, "#ec4899"]];
   const DT_DEF = { power: 2, skill: 2, contY: 2, pen: 1, lane: 1, gun: 1, track: 1 };
   const dtRaOn = () => { try { return localStorage.getItem("sbx-dt-restall") !== "0"; } catch (_) { return true; } };
-  const DT_RECIPE = [["even", "⚖️ Even", DT_DEF], ["bat", "🏏 Hitter", { skill: 4, power: 3, contY: 3 }], ["pitch", "⚾ Pitcher", { pen: 6, lane: 2, gun: 2 }], ["field", "🧤 Fielder", { gun: 4, lane: 3, track: 3 }], ["speed", "🏃 Speed", { track: 10 }], ["plan", "📋 My plan", null], ["clear", "✖ Clear", {}]];
   const dtBalls = (S) => DT_PST.reduce((a, [id]) => a + (+(S || {})[id] || 0), 0);
-  function dtRecipe(k, pid, team) {
-    const r = DT_RECIPE.find((x) => x[0] === k); if (!r) return null;
-    if (r[2]) return Object.assign({ power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }, r[2]);
-    const f = ((tplanAll()[team] || {})[pid] || {}).focus || [], ids = DT_PST.filter(([, L]) => f.includes(L)).map(([id]) => id); if (!ids.length) return null;
-    const S = { power: 0, skill: 0, contY: 0, pen: 0, lane: 0, gun: 0, track: 0 }; ids.forEach((id, i) => { S[id] = Math.floor(10 / ids.length) + (i < 10 % ids.length ? 1 : 0); }); return S;
-  }
-  // 💾 Saved baseball plans (Slip, Dec 5: "already a request to save baseball/TP plans"). Name the table as it stands and
-  // keep it per club on this device (up to 12); Load puts it back in the table, ⚾ Use loads it and puts it in DT.
+  // Old DT TP-plan table saves (sbx-dt-plans, Dec 5): read once by the ClipBoard's migration, left in place.
   const DTPL_KEY = "sbx-dt-plans";
   const dtPlans = () => { try { return JSON.parse(localStorage.getItem(DTPL_KEY) || "{}") || {}; } catch (_) { return {}; } };
-  const dtPlansSet = (o) => { try { localStorage.setItem(DTPL_KEY, JSON.stringify(o)); } catch (_) {} };
-  function dtPlansHtml(team) {
-    const L = dtPlans()[team] || [];
-    return '<div class="dtpl"><b>💾 Saved plans</b>' + (L.length ? L.map((p, i) => '<span class="pc"><span class="pn" title="Saved ' + esc(new Date(p.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })) + '">' + esc(p.name) + '</span><button type="button" data-plload="' + i + '">Load</button><button type="button" data-pluse="' + i + '" class="u">⚾ Use</button><button type="button" data-pldel="' + i + '" title="Delete this plan">✕</button></span>').join("") : '<span class="pe">none yet</span>') +
-      '<span class="ps"><input type="text" data-plname maxlength="28" placeholder="Name this plan (e.g. Game day)"><button type="button" data-plsave>💾 Save</button></span></div>';
-  }
-  function dtPlanHtml(D, team) {
-    const P = DTU.plan || {}, plan = tplanAll()[team] || {};
-    const head = '<div class="note" style="margin:0 0 8px">Each man has <b>10 ⚾</b> to deal across DT\'s stations. AutoTrain spends his TP in the same shares. Tap a recipe, or − / + a skill, then <b>Put in DT</b>.</div>' +
-      '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px"><b style="font-size:12px;color:#ffd23a">Everyone:</b>' + DT_RECIPE.map(([k, l]) => '<button type="button" data-plall="' + k + '" style="min-height:30px!important;font-size:12px!important;padding:0 10px!important">' + l + "</button>").join("") + "</div>";
-    const rows = D.men.map((m) => { const S = P[m.pid] || {}, n = dtBalls(S), live = JSON.stringify(m.sched || {}) === JSON.stringify(S), f = (plan[m.pid] || {}).focus || [];
-      const bar = '<div style="display:flex;height:12px;border-radius:6px;overflow:hidden;background:#ffffff14;min-width:120px">' + DT_PST.map(([id, L, , col]) => (S[id] ? '<i title="' + L + " " + S[id] + '/10" style="width:' + S[id] * 10 + "%;background:" + col + '"></i>' : "")).join("") + "</div>";
-      return '<tr><th style="text-align:left">' + esc(m.name) + (f.length ? '<div style="font-size:10.5px;opacity:.65;font-weight:500">📋 ' + esc(f.join(" ")) + "</div>" : "") + "</th><td>" + m.tp + "</td><td>" + bar + '<div style="font-size:10.5px;opacity:.75;margin-top:2px">' + (n < 10 ? '<span style="color:#ffb4b4">' + (10 - n) + " ⚾ to deal</span>" : "all 10 dealt") + (live ? ' · <span style="color:#5dff5d">in DT</span>' : ' · <span style="color:#ffd23a">not in DT yet</span>') + "</div></td>" +
-        DT_PST.map(([id, L, , col]) => '<td style="white-space:nowrap"><button type="button" data-pl="' + m.pid + "|" + id + '|-1" ' + (S[id] ? "" : "disabled") + ' style="min-height:24px!important;padding:0 7px!important;font-size:12px!important">−</button><b style="display:inline-block;width:22px;color:' + (S[id] ? col : "#ffffff55") + '">' + (S[id] || 0) + '</b><button type="button" data-pl="' + m.pid + "|" + id + '|1" ' + (n < 10 ? "" : "disabled") + ' style="min-height:24px!important;padding:0 7px!important;font-size:12px!important">+</button></td>').join("") +
-        '<td><select data-plr="' + m.pid + '" style="min-height:26px!important;font-size:12px!important;padding:0 6px!important"><option value="">Recipe…</option>' + DT_RECIPE.map(([k, l]) => '<option value="' + k + '">' + l + "</option>").join("") + "</select></td></tr>"; }).join("");
-    return head + dtPlansHtml(team) + '<table class="dtsb"><thead><tr><th style="text-align:left">Man</th><th>TP</th><th>His 10 ⚾</th>' + DT_PST.map(([, L, si, col]) => '<th title="' + esc(SKL[si][2]) + '" style="color:' + col + '">' + L + "</th>").join("") + "<th></th></tr></thead><tbody>" + rows + "</tbody></table>" +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center"><button type="button" data-plput style="background:#1d4fbf!important;border-color:#1d4fbf!important">⚾ Put in DT</button><button type="button" data-plgo style="background:#16a34a!important;border-color:#16a34a!important">▶ Put in DT + Start AutoTrain</button>' +
-      (D.auto ? '<button type="button" data-plstop>⏹ Stop AutoTrain</button><span style="color:#5dff5d;font-weight:700">AutoTrain is running</span>' : "") + '<span class="note" style="margin:0">' + esc(DTU.pmsg || "") + "</span></div>";
-  }
-  function dtPlanClick(t, el, D) {
-    const P = DTU.plan || (DTU.plan = {}), team = D.team, redo = () => { el.dataset.sig = ""; dtBoard(true); };
-    const pl = t.closest("[data-pl]"); if (pl) { const [pid, id, dv] = pl.dataset.pl.split("|"), S = P[pid] || (P[pid] = {}), n = dtBalls(S), v = (+S[id] || 0) + +dv; if (v >= 0 && (dv < 0 || n < 10)) S[id] = v; DTU.pmsg = ""; redo(); return true; }
-    const al = t.closest("[data-plall]"); if (al) { let miss = 0; for (const m of D.men) { const S = dtRecipe(al.dataset.plall, m.pid, team); if (S) P[m.pid] = S; else miss++; } DTU.pmsg = miss && al.dataset.plall === "plan" ? miss + " men have no 📋 plan focus yet; they kept their balls." : ""; redo(); return true; }
-    if (t.closest("[data-plput]") || t.closest("[data-plgo]")) { const go = !!t.closest("[data-plgo]");
-      (async () => { let ok = 0; for (const m of D.men) { const r = await dtCmd({ op: "sched", pid: m.pid, sched: P[m.pid] || {} }); if (r && r.ok) ok++; }
-        let msg = "⚾ Put " + ok + " men's baseballs in DT's ClipBoard."; if (go) { const r = await dtCmd({ op: "auto", on: true }); msg += r && r.ok ? " ▶ AutoTrain started." : " Couldn't press AutoTrain."; } DTU.pmsg = msg; redo(); })();
-      return true; }
-    const sv = t.closest("[data-plsave]"), ld = t.closest("[data-plload],[data-pluse]"), dl = t.closest("[data-pldel]");
-    if (sv) { const inp = el.querySelector("[data-plname]"), nm = ((inp && inp.value) || "").trim() || "Plan " + new Date().toLocaleDateString([], { month: "short", day: "numeric" });
-      const all = dtPlans(), L = (all[team] || []).filter((p) => p.name !== nm); L.unshift({ name: nm, at: Date.now(), balls: JSON.parse(JSON.stringify(P)) }); all[team] = L.slice(0, 12); dtPlansSet(all);
-      DTU.pmsg = "💾 Saved “" + nm + "”."; redo(); return true; }
-    if (ld) { const p = (dtPlans()[team] || [])[+(ld.dataset.plload || ld.dataset.pluse)]; if (!p) return true; let n = 0;
-      for (const m of D.men) { const S = p.balls[m.pid]; if (S) { P[m.pid] = Object.assign({}, S); n++; } }
-      if (ld.dataset.pluse != null) { (async () => { let ok = 0; for (const m of D.men) { const r = await dtCmd({ op: "sched", pid: m.pid, sched: P[m.pid] || {} }); if (r && r.ok) ok++; } DTU.pmsg = "⚾ “" + p.name + "” is in DT for " + ok + " men."; redo(); })(); }
-      else { DTU.pmsg = "📂 Loaded “" + p.name + "” (" + n + " men). Press Put in DT to use it."; redo(); } return true; }
-    if (dl) { const all = dtPlans(), L = all[team] || [], p = L[+dl.dataset.pldel]; if (p) { L.splice(+dl.dataset.pldel, 1); all[team] = L; dtPlansSet(all); DTU.pmsg = "Deleted “" + p.name + "”."; } redo(); return true; }
-    if (t.closest("[data-plstop]")) { dtCmd({ op: "auto", on: false }).then(() => { DTU.pmsg = "⏹ AutoTrain stopped."; redo(); }); return true; }
-    return false;
-  }
-  document.addEventListener("change", (e) => { const s = e.target.closest && e.target.closest("[data-plr]"); if (!s || !s.value) return; const D = dtMen(); if (!D) return; const S = dtRecipe(s.value, s.dataset.plr, D.team);
-    DTU.pmsg = S ? "" : "He has no 📋 plan focus yet."; if (S) (DTU.plan || (DTU.plan = {}))[s.dataset.plr] = S; const el = document.getElementById("sbx-dtboard"); if (el) { el.dataset.sig = ""; dtBoard(true); } }, true);
   // 📈📉 Gains & Losses, the analyst view (Slip, Dec 5: "make loss factory and gains factory display information better.
   // Like you're a data analyst... we want the info always to make best decisions on managing a SmallBall team").
   // Same numbers everywhere: skill moved per man and skill (the kit's snapshots, or live since DT opened), TP spent
@@ -4871,19 +4690,15 @@
         const tb = t.closest("[data-dttab]"); if (tb) { DTU.tab = tb.dataset.dttab; el.dataset.sig = ""; dtBoard(true); return; }
         const th = t.closest("[data-dtbs]"); if (th) { const k = th.dataset.dtbs; if (DTU.bs === k) DTU.bd = -DTU.bd; else { DTU.bs = k; DTU.bd = k === "name" ? 1 : -1; } el.dataset.sig = ""; dtBoard(true); return; }
         const pk = t.closest("[data-dtpick]"); if (pk) { dtCmd({ op: "active", pid: pk.dataset.dtpick }); return; }
-        if (dtPlanClick(t, el, D)) return;
         const lf = t.closest("[data-lfm],[data-lfd]"); if (lf) { try { if (lf.dataset.lfm) localStorage.setItem(LF_MODE, lf.dataset.lfm); else localStorage.setItem(LF_DAYS, lf.dataset.lfd); } catch (_) {} el.dataset.sig = ""; dtBoard(true); }
       });
     }
-    if (DTU.tab === "plan") { const P = DTU.plan || (DTU.plan = {}); for (const m of D.men) if (!P[m.pid]) P[m.pid] = Object.assign({}, m.sched || DT_DEF); }
-    if ((DTU.tab === "fact" || DTU.tab === "plan") && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
-    const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : DTU.tab === "gain" || DTU.tab === "loss" ? [D.men.map((m) => [m.pid, m.s.map((v) => Math.round(v)), m.tp, m.sched, m.act]), Math.floor(Date.now() / 6e4)] : !!PROF[team], DTU.tab === "plan" ? [DTU.plan, D.auto, D.men.map((m) => [m.pid, m.tp, m.sched])] : 0, DTU.pmsg]);
-    if (!force && document.activeElement && document.activeElement.matches && document.activeElement.matches("#sbx-dtboard input[data-plname]")) return;   // don't wipe a plan name while it's being typed
+    if (DTU.tab === "fact" && !PROF[team] && !DTU.loading) { DTU.loading = true; profileOf(team, 0).catch(() => {}).finally(() => { DTU.loading = false; el.dataset.sig = ""; dtBoard(true); }); }
+    const sig = JSON.stringify([DTU.tab, DTU.fr, !!document.getElementById("sbx-dtft"), DTU.bs, DTU.bd, DTU.tab === "board" ? D.men : DTU.tab === "gain" || DTU.tab === "loss" ? [D.men.map((m) => [m.pid, m.s.map((v) => Math.round(v)), m.tp, m.sched, m.act]), Math.floor(Date.now() / 6e4)] : !!PROF[team]]);
     if (el.dataset.sig === sig && !force) return; el.dataset.sig = sig;
-    const tabs = '<div class="tabs"><button type="button" data-dttab="plan" aria-pressed="' + (DTU.tab === "plan") + '">⚾ TP plan</button><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="gain" aria-pressed="' + (DTU.tab === "gain") + '">📈 Gains</button><button type="button" data-dttab="loss" aria-pressed="' + (DTU.tab === "loss" || DTU.tab === "fact") + '">📉 Losses</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
+    const tabs = '<div class="tabs"><button type="button" data-dttab="board" aria-pressed="' + (DTU.tab === "board") + '">📊 Skill board</button><button type="button" data-dttab="gain" aria-pressed="' + (DTU.tab === "gain") + '">📈 Gains</button><button type="button" data-dttab="loss" aria-pressed="' + (DTU.tab === "loss" || DTU.tab === "fact") + '">📉 Losses</button><button type="button" class="x" data-dtbx title="Close">✕</button></div>';
     let body = "";
-    if (DTU.tab === "plan") body = dtPlanHtml(D, team);
-    else if (DTU.tab === "board") {
+    if (DTU.tab === "board") {
       const sum = (a) => (a || []).reduce((x, y) => x + y, 0), top = Math.max(50, ...D.men.flatMap((m) => m.s));
       const val = (m, k) => k === "name" ? String(m.name).toLowerCase() : k === "tp" ? m.tp : k === "gain" ? sum(m.g) : k === "where" ? m.wl : m.s[+k];
       const men = D.men.slice(); if (DTU.bs) men.sort((a, b) => { const x = val(a, DTU.bs), y = val(b, DTU.bs); return (x > y ? 1 : x < y ? -1 : 0) * DTU.bd; });
@@ -4915,13 +4730,13 @@
     const ov = sbxModal("✅ Training wrap-up", '<div class="muted">Reading your club…</div>', true);
     let d; try { d = await profileOf(team, 0); } catch (_) { d = PROF[team] && PROF[team].data; }
     const S = AT.sess; if (!d || !S || S.team !== team) { ov.querySelector(".box").innerHTML += '<div class="msg">Couldn\'t read this session. Close and try again.</div>'; return; }
-    const plan = tplanAll()[team] || {}, roster = d.roster || [];
+    const roster = d.roster || [], I = cbIntent(team);   // on / off plan against what this session was set to train (left out when unknown)
     let spent = 0, gained = 0, onP = 0, offP = 0, best = null;
     const men = roster.map((p) => {
       const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) };
       const g = SKL.map(([, k], i) => Math.max(0, Math.round(+p[k] || 0) - b.s[i])), sum = g.reduce((x, y) => x + y, 0);
-      const sp = Math.max(0, Math.round(b.tp - (+p.tp || 0))), f = (plan[p.player_id] || {}).focus || [];
-      g.forEach((x, i) => { if (f.includes(SKL[i][0])) onP += x; else if (f.length) offP += x; if (x && (!best || x > best.x)) best = { x, who: p.name, sk: SKL[i][2] }; });
+      const sp = Math.max(0, Math.round(b.tp - (+p.tp || 0))), W = I && I.men[String(p.player_id)];
+      g.forEach((x, i) => { if (W) { if (W[SBXCB.IDS[i]]) onP += x; else offP += x; } if (x && (!best || x > best.x)) best = { x, who: p.name, sk: SKL[i][2] }; });
       spent += sp; gained += sum;
       return { p, g, sum, sp, left: Math.round(+p.tp || 0) };
     });
@@ -4945,7 +4760,7 @@
       '<div class="muted" style="margin:-4px 0 10px">Step 1 of 2 · ' + esc(d.name || "") + "</div>" +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' + stat(spent, "TP spent") + stat("+" + gained, "skill gained") + stat(spent ? (gained / spent * 10).toFixed(1) : "–", "skill per 10 TP") + stat(mins + "m", "in the trainer") + "</div>" +
       (best ? '<div style="margin-top:10px">⭐ <b>Best jump:</b> ' + esc(best.who) + " · " + best.sk + " <b>+" + best.x + "</b></div>" : "") +
-      (onP + offP ? '<div class="muted" style="margin-top:4px">🎯 On plan +' + onP + " · off plan +" + offP + "</div>" : "") +
+      (I && onP + offP ? '<div class="muted" style="margin-top:4px">🎯 On plan +' + onP + " · off plan +" + offP + " (against " + esc(I.label) + ")</div>" : "") +
       '<h4 style="margin:14px 0 4px">Who grew</h4>' + (worked.length ? worked.map(row).join("") : '<div class="muted">Nobody trained this session.</div>') +
       (next.length ? '<h4 style="margin:14px 0 4px">Next time</h4><div class="muted">Most TP still to spend: ' + next.map((m) => esc(m.p.name) + " (" + m.left + ")").join(", ") + "</div>" : "") +
       '<div class="acts"><button class="b" type="button" data-wcopy>📋 Copy report</button><button class="b go" type="button" data-wnext>Next: my lineup →</button></div><div class="msg"></div>';
@@ -5016,23 +4831,24 @@
     if (onTrainer && team && atOff("st")) { AT.open = false; ["sbx-at", "sbx-dock", "sbx-finish", "sbx-atnotes", "sbx-selbug"].forEach((id) => document.getElementById(id)?.remove()); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); return; }
     if (onTrainer && team) { AT.open = false; document.getElementById("sbx-at")?.remove(); if (on("builder")) preTrainSnap(team); mountDock(team); mountFinishChip(team); mountTrainNotes(team); mountFocus(); return; }
     document.getElementById("sbx-dock")?.remove(); document.getElementById("sbx-finish")?.remove(); document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-atnotes")?.remove(); document.getElementById("sbx-selbug")?.remove(); tbRemove(); document.getElementById("sbx-tb-tab")?.remove(); AT.sess = null;
-    // 📋 Training plan in your club page's header, beside the site's Training button
+    // 📋 ClipBoard in your club page's header, beside the site's Training button
     const hb = document.querySelector("main .th-btns");
     if (hb && team && !hb.querySelector("[data-atplan]")) {
-      const a = document.createElement("a"); a.href = "#"; a.className = "btn"; a.dataset.atplan = String(team); a.textContent = "📋 Training plan";
-      a.style.cssText = "background:#7c3aed;color:#fff"; a.title = "Plan this club's training (Asst. Trainer Kit)";
+      const a = document.createElement("a"); a.href = "#"; a.className = "btn"; a.dataset.atplan = String(team); a.textContent = "📋 ClipBoard";
+      a.style.cssText = "background:#7c3aed;color:#fff"; a.title = "Assistant Trainer ClipBoard: plan this club's training, then take it to the field";
       hb.insertBefore(a, hb.firstChild);
     }
     // 📜 Training log beside it: your training sessions, newest first, with what each one moved (the old Training
     // view under the squad). The two read as one pair: plan what to train, then see what training did.
-    if (hb && team && on("recap") && !hb.querySelector("[data-atlog]")) {
+    if (cbLogLoc() === "clip") hb && hb.querySelectorAll("[data-atlog]").forEach((x) => x.remove());   // 📋 Training log location: ClipBoard only
+    else if (hb && team && on("recap") && !hb.querySelector("[data-atlog]")) {
       const g = document.createElement("a"); g.href = "#"; g.className = "btn"; g.dataset.atlog = String(team);
       g.style.cssText = "background:#4c1d95;color:#fff"; g.title = "Your training sessions: what each one spent and moved, and how the games changed after";
       const pl = hb.querySelector("[data-atplan]"); if (pl) pl.after(g); else hb.insertBefore(g, hb.firstChild);
     }
     const lg = hb && hb.querySelector("[data-atlog]");
     if (lg) { let v = ""; try { v = localStorage.getItem("sbx-squad-view") || ""; } catch (_) {} const txt = v === "recap" ? "📜 Close log" : "📜 Training log" + (lg.dataset.pas === "1" ? " 🔋" : ""); if (lg.textContent !== txt) lg.textContent = txt; lg.title = lg.dataset.pastip || "Your training sessions: what each one spent and moved"; lg.style.outline = v === "recap" ? "2px solid #c4b5fd" : ""; }
-    if (AT.open) mountPlanner(); else document.getElementById("sbx-at")?.remove();
+    document.getElementById("sbx-at")?.remove();
   }
   function atSideW() { const cv = document.querySelector("canvas#stage") || document.querySelector("canvas"); const r = cv ? cv.getBoundingClientRect() : null; const gap = r ? r.left : 300; return Math.max(200, Math.min(320, Math.round(gap - 16))); }
   // 📝 Training notes beside the trainer: a running note for the club, plus each man's plan note.
@@ -5058,76 +4874,482 @@
     el.querySelectorAll("[data-pn]").forEach((i) => (i.onchange = () => upd(i.dataset.pn, (x) => { x.note = i.value.trim(); })));
   }
 
-  // ── Full-page planner ──
-  // The planner cards (full page, and the slim column beside the trainer)
-  function atCards(team, prof) {
-    const roster = (prof.roster || []).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || (+a.bats || 99) - (+b.bats || 99));
-    const plan = tplanAll()[team] || {}, hot = (HOT[team] || {}).map || {}, today = todayKey(), wk = daysAgo(6);
-    if (!HOT[team] || (!HOT[team].busy && Date.now() - HOT[team].at > 10 * 60000)) loadHot(team);
-    let tpSum = 0, ready = 0, done = 0, wkGain = 0, wkTp = 0;
-    const cards = roster.map((p) => {
-      const P = plan[p.player_id] || {}, f = P.focus || [], bud = P.budget || {}, tp = Math.round(+p.tp || 0), h = hot[p.player_id];
-      const tot = ttrkSum(team, p.player_id, P.since || ""), td = ttrkSum(team, p.player_id, today), w = ttrkSum(team, p.player_id, wk), ns = nextStar(p, roster);
-      tpSum += tp; if (tp >= 95) ready++; if (P.done === today || td.tp >= 5) done++; wkGain += w.g.reduce((a, b) => a + b, 0); wkTp += w.tp;
-      const rows = SKL.map(([k, f2, nm], i) => {
-        const v = Math.round(+p[f2] || 0), on = f.includes(k), B = +bud[k] || 0, used = tot.a[i];
-        return '<div class="at-sk' + (on ? " f" : "") + '" data-sk="' + k + '" title="' + (on ? "In his plan. Click to take it out." : "Click to add " + nm + " to his plan") + '"><span>' + (on ? "🎯 " : "") + nm + "</span>" +
-          '<div class="at-bar"><i style="width:' + Math.min(100, v) + "%;background:" + (on ? "#facc15" : "rgba(255,255,255,.35)") + '"></i></div><span class="v">' + v + '</span><span class="g">' + (w.g[i] ? "+" + w.g[i] : "") + "</span></div>" +
-          (on ? '<div class="at-tg"><span>Spend</span><input type="number" min="0" max="999" step="5" data-bud="' + k + '" value="' + (B || "") + '" placeholder="TP"><span>TP</span>' +
-            (B ? '<div class="at-bar" style="flex:1"><i style="width:' + Math.min(100, Math.round((100 * used) / B)) + "%;background:" + (used >= B ? "#16a34a" : "#facc15") + '"></i></div><b style="' + (used >= B ? "color:#4ade80" : "") + '">' + used + "/" + B + (used >= B ? " ✓" : "") + "</b>" : used ? '<span style="opacity:.7">' + used + " TP so far</span>" : "") + "</div>" : "");
-      }).join("");
-      const todayLine = td.tp || td.g.some(Boolean) ? '<div class="at-today">Today: ' + (td.tp ? "<b>−" + td.tp + " TP</b>" : "") + (td.g.some(Boolean) ? (td.tp ? " · " : "") + SKL.map((x, i) => (td.g[i] ? x[2] + ' <b style="color:#4ade80">+' + td.g[i] + "</b>" : "")).filter(Boolean).join(", ") : "") + "</div>" : "";
-      return '<div class="at-card' + (P.done === today || td.tp >= 5 ? " done" : "") + '" data-pid="' + p.player_id + '">' +
-        '<div style="display:flex;align-items:baseline;gap:8px"><span class="at-nm">' + (h ? '<span title="' + esc(h.tip) + '">' + (h.tag === "hot" ? "🔥" : "🧊") + "</span> " : "") + esc(p.name) + '</span><span class="at-sub">' + esc(p.position || "bench") + " · " + (+p.overall || 0) + "★</span>" +
-        (ns ? '<span class="at-sub" style="margin-left:auto" title="Compared with the teammates already at ' + ns.star + '★: about this many skill points short. A rough guide, not the site\'s formula.">≈' + ns.gap + " to " + ns.star + "★</span>" : "") + "</div>" +
-        '<div style="display:flex;align-items:center;gap:8px;margin:8px 0 6px"><div style="flex:1">' + tpBar(tp) + '</div><b style="font-size:12px;white-space:nowrap;' + (tp >= 95 ? "color:#4ade80" : "") + '">' + tp + " TP" + (tp >= 95 ? " ⚡" : "") + "</b></div>" + rows +
-        (tot.u ? '<div class="at-sub" style="margin:2px 6px" title="TP spent in a drill that has not paid off yet. It moves to a skill the next time one of his skills goes up.">+ ' + tot.u + " TP in a drill, waiting on a gain</div>" : "") + todayLine +
-        '<input class="at-note" type="text" data-note value="' + esc(P.note || "") + '" maxlength="120" placeholder="Note: e.g. Bat Power to 90, then Bat Contact">' +
-        '<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px"><label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" data-done ' + (P.done === today || td.tp >= 5 ? "checked" : "") + (td.tp >= 5 && P.done !== today ? ' disabled title="The kit saw TP spent today"' : "") + "> Trained today</label>" +
-        (f.length ? '<span class="at-sub" style="margin-left:auto">Counting since ' + esc(P.since || "today") + ' <button type="button" data-reset style="border:0;background:rgba(255,255,255,.12);color:inherit;border-radius:6px;padding:1px 7px;cursor:pointer;font-size:11.5px" title="Start counting TP from today">↺</button></span>' : "") + "</div></div>";
-    }).join("");
-    const sum = '<div class="at-sum"><span>Team TP <b>' + tpSum + "</b></span><span>⚡ Full <b>" + ready + "</b></span><span>✓ Trained today <b>" + done + " of " + roster.length + "</b></span><span>Last 7 days <b>+" + wkGain + "</b> skill points for <b>" + wkTp + " TP</b></span></div>";
-    return { cards, sum };
+  // ───────── 📋 Assistant Trainer ClipBoard (Lithodora, Dec 2026) ─────────
+  // One place to plan training, shared by the Standard and Deluxe Trainers, opened from the club page, the Standard
+  // Trainer and the Deluxe Trainer. Four sheets: Training Plan (each man's baseballs: an optional team default plus each
+  // man's own), Weekly Schedule (which saved plan each day uses), Player Record (his skills, long-term targets, notes)
+  // and Training Results (his sessions, from the kit's existing logs). The rules live in clipboard-core.js (SBXCB).
+  //
+  // Nothing here trains. "Take it to the field" is the one explicit hand-off: it carries the configuration on screen,
+  // unsaved edits included, to THIS tab's trainer for THIS club (sessionStorage, 10 minutes, used once). The Deluxe
+  // Trainer puts it on DT's own ClipBoard with the bridge's "sched" call, reads every man back, and only then, if
+  // ⚾ AutoTrain is ON, presses DT's own AutoTrain. The Standard Trainer shows it as a guide. Opening the ClipBoard,
+  // picking men or the trainer's own Train button never changes anyone's baseballs.
+  //
+  // Storage (this device only; in Backup): localStorage "sbx-clipboard" = { [teamId]: {
+  //   plans:  [{ id, name, def, men: { pid: spread }, from, at }]   saved plans (def = team default or null)
+  //   week:   { 0-6: planId }                                       weekly schedule (0 = Sunday)
+  //   pick:   { id, day: "YYYY-MM-DD", at } | null                  the plan chosen for today (beats the schedule)
+  //   drafts: { planId: plan }                                      unsaved edits, per plan
+  //   session:{ mode: "dt"|"st", at, day, planId, name, dirty, req: { pid: spread }, auto, check } | null
+  //   mig, migNote, migSeen }                                       the one-time import from the old planners
+  // A spread = { pen, gun, lane, track, skill, power, contY } (DT station names, P C T R BS BP BC). docs/CLIPBOARD.md.
+  // (var and function declarations: the club page, tpLog and the trainer reach these from code above this section)
+  var CB_KEY = "sbx-clipboard", CB_LOG = "sbx-cb-logloc", CB_AUTO = "sbx-cb-autotrain", CB_XFER = "sbx-cb-xfer", CB_XFER_MS = 10 * 60e3;
+  var CB_DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  function cbAll() { try { return JSON.parse(localStorage.getItem(CB_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  function cbClub(team) { const a = cbAll()[team] || {}; return { plans: Array.isArray(a.plans) ? a.plans : [], week: a.week || {}, pick: a.pick || null, drafts: a.drafts || {}, session: a.session || null, mig: a.mig || 0, migNote: a.migNote || "", migSeen: a.migSeen || 0 }; }
+  function cbPut(team, C) { const a = cbAll(); a[team] = C; try { localStorage.setItem(CB_KEY, JSON.stringify(a)); } catch (_) {} }
+  function cbLogLoc() { try { const v = localStorage.getItem(CB_LOG); return v === "team" || v === "clip" ? v : "both"; } catch (_) { return "both"; } }
+  function cbAutoOn() { try { return localStorage.getItem(CB_AUTO) === "1"; } catch (_) { return false; } }
+  function cbNow() { const d = new Date(); return { day: d.toLocaleDateString("en-CA"), dow: d.getDay() }; }
+  function cbToday(C) { const n = cbNow(); return SBXCB.today(C, n.day, n.dow); }
+  const cbNewId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const cbRoster = (team) => { const c = PROF[team]; return ((c && c.data && c.data.roster) || []).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || POS9.indexOf(a.position) - POS9.indexOf(b.position) || String(a.name).localeCompare(String(b.name))); };
+  const cbSk = (p) => SKL.map(([, f]) => Math.round(+(p || {})[f] || 0));
+  const cbCanon = (p) => !p ? "" : JSON.stringify([p.name, p.def ? SBXCB.key(p.def) : null, Object.keys(p.men || {}).sort().map((k) => k + ":" + SBXCB.key(p.men[k]))]);
+  const cbSpr = (S) => (!S ? "Not set" : !SBXCB.tot(S) ? "0 baseballs" : SBXCB.SK.filter(([id]) => S[id]).map(([id, L]) => L + " " + S[id]).join(" · "));
+  const cbWho = (pid, R) => { const p = R.find((x) => String(x.player_id) === String(pid)); return p ? p.name : "#" + pid; };
+  // Once per club: the old day plans and the DT TP-plan saves become saved plans. The old keys are left as they were.
+  function cbMigrateClub(team) {
+    const C = cbClub(team); if (C.mig) return C;
+    const R = cbRoster(team); if (!R.length) return C;
+    const m = SBXCB.migrate((pwAll() || {})[team], (dtPlans() || {})[team], R.map((p) => ({ pid: p.player_id, s: cbSk(p) })));
+    for (const p of m.plans) if (!C.plans.some((x) => x.id === p.id)) C.plans.push(Object.assign(p, { at: Date.now() }));
+    for (const [d, id] of Object.entries(m.week)) if (C.week[d] == null) C.week[d] = id;
+    C.mig = 1; C.migNote = m.plans.length ? "Brought over " + m.plans.length + " plan" + (m.plans.length > 1 ? "s" : "") + " from the old planners (the old ones are kept as they were)." + (m.notes.length ? " Players those plans didn't list are Not set: " + m.notes.join("; ") + "." : "") : "";
+    if (!C.plans.length) C.plans.push({ id: cbNewId(), name: "Team plan", def: null, men: {}, from: "new", at: Date.now() });
+    cbPut(team, C); return C;
   }
-  function mountPlanner() {
-    const mine = [...ownIds()].map(Number);
-    if (!AT.team || !mine.includes(AT.team)) AT.team = tplanTeam() || mine[0] || 0;
-    const team = AT.team; if (!team) return;
-    const c = PROF[team];
-    if (!c || Date.now() - c.at > 120000) { if (!AT.loading) { AT.loading = true; profileOf(team, 120000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } }
-    let el = document.getElementById("sbx-at");
-    if (!el) { el = document.createElement("div"); el.id = "sbx-at"; document.body.appendChild(el); if (!AT.keyed) AT.keyed = 1, document.addEventListener("keydown", (e) => { if (e.key === "Escape" && AT.open && !/input|textarea/i.test((e.target || {}).tagName || "")) { AT.open = false; atRedraw(); } }); }
-    const T = ttrkAll()[team];
-    const sig = JSON.stringify([team, c ? c.at : 0, T && T.snap ? T.snap.at : 0, tplanAll()[team] || {}, todayKey(), mine]);
-    if (el.dataset.sig === sig) return;
-    el.dataset.sig = sig;
-    const clubs = '<div class="at-clubs">' + mine.map((id) => '<button type="button" data-club="' + id + '" class="' + (id === team ? "on" : "") + '">' + esc(nameOfClub(id)) + "</button>").join("") + "</div>";
-    const head = '<div class="at-top"><h2>📋 Asst. Trainer Kit</h2><span class="at-sub">Plan what each man works on and how much TP to spend. Open the trainer and the live board under the game tracks it as you go.</span><a class="at-x" href="/training?team=' + team + '" style="background:#2563eb;color:#fff;text-decoration:none" title="Open the trainer for this club, with the live board under the game">⚾ Take it to the field</a><button type="button" class="at-x" style="margin-left:0" data-close>✕ Close</button></div>' + clubs;
-    if (!c || !c.data) { el.innerHTML = head + '<div class="at-help">Reading the club…</div>'; atWire(el); return; }
-    const { cards, sum } = atCards(team, c.data);
-    const sc = el.scrollTop;
-    el.innerHTML = head + '<div id="sbx-dtpw" class="nat inpage"></div>' + '<details class="at-adv"' + (AT.advOpen ? " open" : "") + '><summary>🎯 Each man: focus skills, TP budgets and notes <span>(for the Standard trainer\'s live board)</span></summary>' + sum + '<div class="at-grid">' + cards + "</div>" +
-      '<div class="at-help">🎯 Click a skill to put it in his plan, then set how much TP to spend on it. Green numbers are what he gained in the last 7 days. The kit tracks TP and gains each time it reads your club, and live on the trainer. It never trains for you.</div>';
-    el.scrollTop = sc;
-    atWire(el, team);
-    { const ad = el.querySelector("details.at-adv"); if (ad) { ad.ontoggle = () => { AT.advOpen = ad.open; }; const hl = el.querySelector(".at-help"); if (hl && hl.parentElement === el) ad.appendChild(hl); } }
-    pwMountTeam(team);
-  }
-  function atWire(el, team, onClose) {
-    const cx = el.querySelector("[data-close]"); if (cx) cx.onclick = onClose || (() => { AT.open = false; atRedraw(); });
-    el.querySelectorAll("[data-club]").forEach((b) => (b.onclick = () => { AT.team = Number(b.dataset.club); el.dataset.sig = ""; atRedraw(); }));
-    if (!team) return;
-    const upd = (pid, fn) => { const all = tplanAll(), t = all[team] || {}, x = t[pid] || {}; fn(x); t[pid] = x; tplanSave(team, t); };
-    el.querySelectorAll(".at-card").forEach((card) => {
-      const pid = card.dataset.pid;
-      card.querySelectorAll(".at-sk").forEach((r) => (r.onclick = () => { upd(pid, (x) => { const f = new Set(x.focus || []); f.has(r.dataset.sk) ? f.delete(r.dataset.sk) : f.add(r.dataset.sk); x.focus = SKL.map(([k]) => k).filter((k) => f.has(k)); if (x.focus.length && !x.since) x.since = todayKey(); }); atRedraw(); }));
-      card.querySelectorAll("[data-bud]").forEach((i) => { i.onclick = (e) => e.stopPropagation(); i.onchange = () => { upd(pid, (x) => { const B = x.budget || {}; const v = Math.round(+i.value || 0); if (v > 0) B[i.dataset.bud] = v; else delete B[i.dataset.bud]; x.budget = B; if (!x.since) x.since = todayKey(); }); atRedraw(); }; });
-      const n = card.querySelector("[data-note]"); n.onchange = () => upd(pid, (x) => { x.note = n.value.trim(); });
-      const d = card.querySelector("[data-done]"); d.onchange = () => { upd(pid, (x) => { x.done = d.checked ? todayKey() : ""; }); atRedraw(); };
-      const rs = card.querySelector("[data-reset]"); if (rs) rs.onclick = () => { upd(pid, (x) => { x.since = todayKey(); }); atRedraw(); };
-    });
+  // The plan as shown: your unsaved edits if there are any, else the saved plan.
+  const cbSaved = (C, id) => C.plans.find((p) => p.id === id) || null;
+  const cbShown = (C, id) => C.drafts[id] || cbSaved(C, id);
+  const cbDirty = (C, id) => !!C.drafts[id];
+  // Every change to a plan goes to its draft; Save writes it. A draft that ends up the same as the saved plan goes away.
+  function cbDraft(team, id, fn) {
+    const C = cbClub(team), base = cbShown(C, id); if (!base) return;
+    const np = fn(JSON.parse(JSON.stringify(base))); if (!np) return;
+    if (cbCanon(np) === cbCanon(cbSaved(C, id))) delete C.drafts[id]; else C.drafts[id] = np;
+    cbPut(team, C);
   }
 
+  // ── The ClipBoard window ──
+  const CB = { team: 0, sheet: "plan", planId: "", sel: [], pid: "", per: "last", sess: -1, msg: "", saveAs: false, delAsk: "" };
+  const CB_BALL = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='9' fill='%23fff' stroke='%23b9ad93'/%3E%3Cpath d='M5.2 3.6c2 2.2 2 10.6 0 12.8M14.8 3.6c-2 2.2-2 10.6 0 12.8' fill='none' stroke='%23c8102e' stroke-width='1.3' stroke-dasharray='1.6 1.2'/%3E%3C/svg%3E\")";
+  function cbCss() {
+    if (document.getElementById("sbx-cb-css")) return;
+    const H = "'Arial Black','Franklin Gothic Heavy',Impact,sans-serif", HAND = "'Segoe Print','Bradley Hand','Comic Sans MS','Chalkboard SE',cursive";
+    const st = document.createElement("style"); st.id = "sbx-cb-css";
+    st.textContent = [
+      "#sbx-cb{position:fixed;inset:0;z-index:2147483400;background:rgba(9,14,26,.74);overflow:auto;padding:22px 12px 60px;font:13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f2430;-webkit-overflow-scrolling:touch;text-align:left}",
+      "#sbx-cb *{box-sizing:border-box}",
+      "#sbx-cb .cb-board{position:relative;max-width:1180px;margin:10px auto 0;padding:34px 12px 14px;border-radius:16px;background:linear-gradient(135deg,#a8743f,#8a5a2b 55%,#7a4e24);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.08)}",
+      "#sbx-cb .cb-clip{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:180px;height:42px;border-radius:10px 10px 14px 14px;background:linear-gradient(180deg,#eef1f5,#9aa3ae 55%,#6c7480);box-shadow:0 4px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;font:900 12px/1 " + H + ";letter-spacing:.16em;color:#3a414b}",
+      "#sbx-cb .cb-x{position:absolute;top:7px;right:10px;border:0;background:rgba(0,0,0,.3);color:#fff;border-radius:7px;padding:4px 10px;font:800 12.5px system-ui,sans-serif;cursor:pointer}",
+      "#sbx-cb .cb-top{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin:-6px 8px 6px;color:#fff;font:800 12px system-ui,sans-serif}",
+      "#sbx-cb .cb-tabs{display:flex;gap:3px;padding:0 8px;flex-wrap:wrap}",
+      "#sbx-cb .cb-tabs button{border:0;border-radius:8px 8px 0 0;padding:7px 12px 6px;background:#e3d7ba;color:#1d3f8f;font:900 12px/1 " + H + ";letter-spacing:.04em;text-transform:uppercase;cursor:pointer}",
+      "#sbx-cb .cb-tabs button[aria-selected=true]{background:#fbf7ea;color:#c8102e}",
+      "#sbx-cb .cb-paper{border-radius:3px 3px 8px 8px;padding:12px 14px 18px 48px;min-height:400px;background:linear-gradient(90deg,transparent 36px,#e8a3a3 36px,#e8a3a3 38px,transparent 38px),repeating-linear-gradient(180deg,#fbf7ea 0 25px,#d5e0f0 25px 26px);box-shadow:0 2px 0 #e9e0c8,0 4px 0 #ddd2b6}",
+      "#sbx-cb h3{margin:0;font:900 20px/1.1 " + H + ";color:#c8102e;letter-spacing:.02em;text-transform:uppercase}",
+      "#sbx-cb h4{margin:10px 0 4px;font:900 11.5px/1.1 " + H + ";color:#1d3f8f;letter-spacing:.06em;text-transform:uppercase}",
+      "#sbx-cb .cb-sub{color:#5b5546;font-size:12px}",
+      "#sbx-cb .cb-row{display:flex;flex-wrap:wrap;gap:5px 7px;align-items:center;margin:5px 0}",
+      "#sbx-cb select,#sbx-cb input[type=text],#sbx-cb input[type=number]{font:600 12.5px system-ui,sans-serif;color:#1f2430;background:#fff;border:1.5px solid #9fb0cf;border-radius:5px;padding:3px 6px;min-height:28px;max-width:100%}",
+      "#sbx-cb .cb-b{font:800 12px/1 system-ui,sans-serif;color:#1d3f8f;background:#fff;border:1.5px solid #1d3f8f;border-radius:5px;padding:5px 9px;cursor:pointer;min-height:28px;text-decoration:none;display:inline-flex;align-items:center;gap:4px}",
+      "#sbx-cb .cb-b:hover{background:#eef3ff}#sbx-cb .cb-b:disabled{opacity:.4;cursor:default}",
+      "#sbx-cb .cb-b.go{background:#c8102e;border-color:#c8102e;color:#fff}#sbx-cb .cb-b.go:hover{background:#a50d26}",
+      "#sbx-cb .cb-b.on{background:#1d3f8f;color:#fff}",
+      "#sbx-cb .cb-b.sm{padding:2px 6px;min-height:22px;font-size:11px}",
+      "#sbx-cb .cb-msg{margin:6px 0;padding:5px 9px;border-left:4px solid #1d3f8f;background:#eef3ff;font-size:12px}",
+      "#sbx-cb .cb-msg.warn{border-color:#c8102e;background:#fdecec}#sbx-cb .cb-msg.ok{border-color:#15803d;background:#e9f7ee}",
+      "#sbx-cb .cb-msg.dirty{border-color:#b45309;background:#fff4d6}",
+      "#sbx-cb .cb-today{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:6px 0;padding:5px 9px;border:2px dashed #1d3f8f;border-radius:7px;background:rgba(255,255,255,.55)}",
+      "#sbx-cb .cb-today b.pl{color:#c8102e}",
+      "#sbx-cb .cb-grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:14px;align-items:start}",
+      "#sbx-cb .cb-ed{background:rgba(255,255,255,.62);border:1.5px solid #cfc4a6;border-radius:7px;padding:7px 9px}",
+      "#sbx-cb .cb-sk{display:grid;grid-template-columns:78px 1fr auto;gap:5px;align-items:center;padding:2px 0;border-bottom:1px dotted #d8ceb3}",
+      "#sbx-cb .cb-sk .nm{font:800 11.5px system-ui,sans-serif;color:#1d3f8f}",
+      "#sbx-cb .cb-balls{display:flex;gap:2px;flex-wrap:nowrap}",
+      "#sbx-cb .cb-balls i{width:12px;height:12px;border-radius:50%;border:1.2px dashed #c3b99f;display:inline-block}",
+      "#sbx-cb .cb-balls i.f{border:0;background:" + CB_BALL + " center/100% 100% no-repeat}",
+      "#sbx-cb .cb-balls i.m{border:1.4px solid #c8102e}",
+      "#sbx-cb .cb-pm{display:flex;gap:3px;align-items:center}#sbx-cb .cb-pm b{min-width:30px;text-align:center;font:900 12.5px system-ui}#sbx-cb .cb-pm b.mx{color:#c8102e;font-size:11px}",
+      "#sbx-cb .cb-pre{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}",
+      "#sbx-cb .cb-wrap{overflow-x:auto}",
+      "#sbx-cb table.cb-t{width:100%;border-collapse:collapse;font-size:12px;background:rgba(255,255,255,.35)}",
+      "#sbx-cb table.cb-t th{font:900 10.5px/1 " + H + ";letter-spacing:.05em;color:#1d3f8f;text-transform:uppercase;padding:5px 3px;border-bottom:2px solid #1d3f8f;text-align:center;white-space:nowrap}",
+      "#sbx-cb table.cb-t th.l,#sbx-cb table.cb-t td.l{text-align:left}",
+      "#sbx-cb table.cb-t td{padding:3px;border-bottom:1px solid #d8ceb3;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}",
+      "#sbx-cb table.cb-t tr.pk{cursor:pointer}#sbx-cb table.cb-t tr.pk:hover td{background:#fff8d6}#sbx-cb table.cb-t tr.sel td{background:#ffeb99}",
+      "#sbx-cb table.cb-t tr.def td{background:rgba(29,63,143,.07);font-style:italic}",
+      "#sbx-cb table.cb-t td.z{color:#b3a98f}#sbx-cb table.cb-t td.n{font-weight:900}",
+      "#sbx-cb .cb-src{font-size:10.5px;color:#6b6453}#sbx-cb .cb-flag{color:#c8102e;font-weight:800;font-size:11px}",
+      "#sbx-cb .cb-hand{font-family:" + HAND + ";color:#23408e;font-size:14px;background:transparent;border:0;border-bottom:1.5px dashed #9fb0cf;border-radius:0;width:100%;padding:2px;resize:vertical;line-height:26px}",
+      "#sbx-cb textarea.cb-hand{min-height:54px}",
+      "#sbx-cb .cb-days td.today{background:#ffeb99}",
+      "#sbx-cb .cb-bar{height:6px;border-radius:3px;background:#e4dcc6;overflow:hidden;min-width:54px}#sbx-cb .cb-bar i{display:block;height:100%;background:#1d3f8f}",
+      "#sbx-cb .up{color:#15803d;font-weight:800}#sbx-cb .dn{color:#c8102e;font-weight:800}",
+      "#sbx-cb .cb-field{margin:10px 0 2px;padding:8px 10px;border:2px solid #c8102e;border-radius:8px;background:rgba(255,255,255,.7);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}",
+      "#sbx-cb .cb-field .cb-b.go{font:900 13px/1 " + H + ";letter-spacing:.04em;text-transform:uppercase;padding:8px 12px}",
+      "#sbx-cb .cb-auto{font:900 11.5px/1 " + H + ";letter-spacing:.05em;border:2px solid #1d3f8f;border-radius:5px;padding:5px 8px;background:#fff;color:#1d3f8f;cursor:pointer}",
+      "#sbx-cb .cb-auto[aria-pressed=true]{background:#15803d;border-color:#15803d;color:#fff}",
+      "#sbx-cb .cb-foot{margin-top:12px;font-size:11px;color:#6b6453}",
+      "@media (max-width:860px){#sbx-cb .cb-grid{grid-template-columns:minmax(0,1fr)}#sbx-cb .cb-paper{padding:10px 8px 16px 10px;background:repeating-linear-gradient(180deg,#fbf7ea 0 25px,#d5e0f0 25px 26px)}#sbx-cb{padding:14px 3px 50px}#sbx-cb .cb-board{padding:32px 5px 8px}#sbx-cb .cb-tabs button{padding:7px 8px 6px;font-size:11px}}",
+    ].join("\n");
+    (document.head || document.documentElement).appendChild(st);
+  }
+  const cbBalls = (n, hi) => '<span class="cb-balls" aria-hidden="true">' + Array.from({ length: 10 }, (_, i) => "<i" + (i < n ? ' class="f"' : hi && i < hi ? ' class="m"' : "") + "></i>").join("") + "</span>";
+  function cbOpen(team, sheet) {
+    const mine = [...ownIds()].map(Number); team = Number(team) || CB.team || Number(tplanTeam()) || mine[0] || 0; if (!team) return;
+    if (CB.team !== team) Object.assign(CB, { team, sel: [], planId: "", pid: "", sess: -1, msg: "", saveAs: false, delAsk: "" });
+    if (sheet) CB.sheet = sheet;
+    cbCss(); let el = document.getElementById("sbx-cb");
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-cb"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Assistant Trainer ClipBoard");
+      el.addEventListener("click", cbClick); el.addEventListener("change", cbChange);
+      el.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape" && !/input|textarea|select/i.test((e.target || {}).tagName || "")) cbClose(); });
+      el.addEventListener("keyup", (e) => e.stopPropagation());
+      document.body.appendChild(el);
+    }
+    cbDraw();
+  }
+  function cbClose() { document.getElementById("sbx-cb")?.remove(); }
+  function cbDraw() {
+    const el = document.getElementById("sbx-cb"); if (!el) return; const team = CB.team, c = PROF[team];
+    if ((!c || Date.now() - c.at > 120000) && !CB.loading) { CB.loading = true; profileOf(team, 120000).catch(() => {}).finally(() => { CB.loading = false; cbDraw(); }); }
+    const mine = [...ownIds()].map(Number); if (!mine.includes(team)) mine.unshift(team);
+    const log = cbLogLoc(); if (CB.sheet === "res" && log === "team") CB.sheet = "rec";
+    const tabs = [["plan", "Training Plan"], ["week", "Weekly Schedule"], ["rec", "Player Record"]].concat(log === "team" ? [] : [["res", "Training Results"]]);
+    const head = '<div class="cb-clip">CLIPBOARD</div><button type="button" class="cb-x" data-cb="close" title="Close (Esc)">✕ Close</button>' +
+      '<div class="cb-top"><label>Team <select data-cbteam aria-label="Team">' + mine.map((id) => '<option value="' + id + '"' + (id === team ? " selected" : "") + ">" + esc(nameOfClub(id) || "Club " + id) + "</option>").join("") + "</select></label>" +
+      '<span style="opacity:.85;font-weight:600">Assistant Trainer · plan, then take it to the field</span></div>' +
+      '<div class="cb-tabs" role="tablist">' + tabs.map(([k, l]) => '<button type="button" role="tab" data-cbsheet="' + k + '" aria-selected="' + (CB.sheet === k) + '">' + l + "</button>").join("") + "</div>";
+    let body;
+    if (!c || !c.data) body = "<h3>Reading your club…</h3>";
+    else { const C = cbMigrateClub(team); body = CB.sheet === "week" ? cbWeekHtml(team, C) : CB.sheet === "rec" ? cbRecHtml(team, C) : CB.sheet === "res" ? cbResHtml(team, C) : cbPlanHtml(team, C); }
+    const sc = el.scrollTop, ae = document.activeElement, keep = ae && el.contains(ae) && ae.matches && ae.matches("input[type=text],input[type=number],textarea") ? ae.getAttribute("data-cbkeep") : null;
+    el.innerHTML = '<div class="cb-board">' + head + '<div class="cb-paper">' + body + "</div></div>";
+    el.scrollTop = sc; if (keep) { const k = el.querySelector('[data-cbkeep="' + keep + '"]'); if (k) k.focus(); }
+  }
+  // Which plan the sheet opens on: in the trainer, the one taken to the field this session; else today's; else the first.
+  const cbPlanId = (C) => { if (!cbSaved(C, CB.planId)) { const S = C.session, T = cbToday(C); CB.planId = S && S.day === cbNow().day && cbHere(CB.team) === S.mode && cbSaved(C, S.planId) ? S.planId : ((T ? T.plan : C.plans[0] || {}).id || ""); } return CB.planId; };
+  function cbTodayHtml(team, C) {
+    const n = cbNow(), T = cbToday(C), sch = cbSaved(C, String((C.week || {})[n.dow] ?? ""));
+    if (!T) return '<div class="cb-today"><span><b>Today (' + CB_DAYS[n.dow] + "):</b> no plan chosen and nothing on the schedule.</span></div>";
+    const why = T.src === "pick" ? "you chose it for today" + (sch && sch.id !== T.plan.id ? " (in place of the schedule's " + esc(sch.name) + ")" : "") : CB_DAYS[n.dow] + "'s schedule";
+    return '<div class="cb-today"><span><b>Today:</b> <b class="pl">' + esc(T.plan.name) + "</b> · " + why + "</span>" + (T.src === "pick" ? '<button type="button" class="cb-b sm" data-cb="unpick" title="Go back to the weekly schedule for today">Use the schedule</button>' : "") + "</div>";
+  }
+  // The trainer that's open in this tab for this club, if any: "dt", "st" or "".
+  const cbHere = (team) => { if (!isTrainer()) return ""; if (dtOpen()) { const i = dtInfo(); return i && String(i.team) === String(team) ? "dt" : ""; } return String(tplanTeam()) === String(team) ? "st" : ""; };
+  function cbPlanHtml(team, C) {
+    const R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id); if (!plan) return "";
+    CB.sel = CB.sel.filter((x) => pids.includes(x));
+    const dirty = cbDirty(C, id), n = cbNow(), isPick = C.pick && C.pick.day === n.day && C.pick.id === id, sel = CB.sel, all = sel.length === pids.length && pids.length > 0;
+    const bar = '<div class="cb-row"><b style="color:#1d3f8f">Plan</b><select data-cbplan aria-label="Saved plan">' + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (p.id === id ? " selected" : "") + ">" + esc(cbShown(C, p.id).name) + (cbDirty(C, p.id) ? " ✎" : "") + "</option>").join("") + "</select>" +
+      '<input type="text" data-cbname data-cbkeep="name" maxlength="40" value="' + esc(plan.name) + '" aria-label="Plan name" style="width:160px">' +
+      '<button type="button" class="cb-b sm" data-cb="new">New</button><button type="button" class="cb-b sm" data-cb="dup">Duplicate</button>' +
+      (CB.delAsk === id ? '<span class="cb-flag">Delete “' + esc(plan.name) + '”?</span><button type="button" class="cb-b sm go" data-cb="delyes">Delete</button><button type="button" class="cb-b sm" data-cb="delno">Keep</button>' : '<button type="button" class="cb-b sm" data-cb="del"' + (C.plans.length > 1 ? "" : " disabled") + ">Delete</button>") +
+      '<button type="button" class="cb-b sm ' + (isPick ? "on" : "") + '" data-cb="pick" title="Today\'s plan, in place of the weekly schedule (the schedule itself stays as it is)">' + (isPick ? "✔ Today's plan" : "Use for today") + "</button></div>";
+    const save = dirty
+      ? '<div class="cb-msg dirty"><b>✎ Unsaved changes to “' + esc(cbSaved(C, id).name) + '”.</b> <button type="button" class="cb-b sm go" data-cb="save">Save</button> <button type="button" class="cb-b sm" data-cb="saveas">Save as…</button> <button type="button" class="cb-b sm" data-cb="discard">Discard</button>' +
+        (CB.saveAs ? ' <span style="white-space:nowrap">New name <input type="text" data-cbsaveas data-cbkeep="saveas" maxlength="40" value="' + esc((plan.name + " (2)").slice(0, 40)) + '" style="width:150px"> <button type="button" class="cb-b sm go" data-cb="saveasok">Save as new plan</button></span>' : "") + "</div>"
+      : '<div class="cb-sub">Saved' + (plan.at ? " " + new Date(plan.at).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "") + (plan.from && plan.from !== "new" && !/^preset/.test(plan.from) ? " · from the old " + esc(plan.from) : "") + ".</div>";
+    // The editor for the men you picked
+    const mx = SBXCB.mix(plan, sel), names = all ? "Everyone (" + sel.length + ")" : sel.length ? sel.map((x) => esc(cbWho(x, R))).join(", ") : "nobody yet";
+    const own = sel.filter((p) => SBXCB.hasOwn(plan, p)).length;
+    const ed = '<div class="cb-ed"><h4 style="margin-top:0">Editing: ' + names + "</h4>" +
+      '<div class="cb-row"><button type="button" class="cb-b sm' + (all ? " on" : "") + '" data-cb="all">Select everyone</button><button type="button" class="cb-b sm" data-cb="none"' + (sel.length ? "" : " disabled") + '>Clear selection</button></div>' +
+      (!sel.length ? '<div class="cb-sub">Pick men in the table (tick several, or Select everyone). Picking someone changes nothing.</div>' :
+        (mx.mixed ? '<div class="cb-msg warn">Mixed: these ' + sel.length + " men hold " + mx.kinds + " different set-ups" + (mx.unset ? " (" + mx.unset + " Not set)" : "") + ". − and + change each man's own baseballs by one. A preset replaces them for the men picked only.</div>" : "") +
+        SBXCB.SK.map(([sid, , nm]) => { const same = !mx.mixed || mx.lo[sid] === mx.hi[sid], v = mx.one ? mx.one[sid] : mx.lo[sid];
+          return '<div class="cb-sk"><span class="nm">' + nm + "</span>" + cbBalls(mx.mixed ? mx.lo[sid] : v, mx.mixed ? mx.hi[sid] : 0) + '<span class="cb-pm"><button type="button" class="cb-b sm" data-cbd="' + sid + '" aria-label="One less ' + nm + '">−</button><b class="' + (same ? "" : "mx") + '">' + (mx.unset === sel.length ? "–" : same ? v : mx.lo[sid] + "–" + mx.hi[sid]) + '</b><button type="button" class="cb-b sm" data-cbi="' + sid + '" aria-label="One more ' + nm + '">+</button></span></div>'; }).join("") +
+        '<div class="cb-sub" style="margin-top:4px">⚾ ' + (mx.one ? SBXCB.tot(mx.one) + " placed · " + (SBXCB.BAG - SBXCB.tot(mx.one)) + " in the bag" : mx.unset === sel.length ? "Not set" : "placed varies by man") + "</div>" +
+        '<div class="cb-pre">' + SBXCB.PRESETS.filter((p) => !p.k.startsWith("all_")).map((p) => '<button type="button" class="cb-b sm" data-cbpre="' + p.k + '"' + (p.each ? ' title="His three lowest skills, worked out now for each man picked (4 / 3 / 3)"' : "") + ">" + p.name + "</button>").join("") + "</div>" +
+        '<div class="cb-pre">' + SBXCB.PRESETS.filter((p) => p.k.startsWith("all_")).map((p) => '<button type="button" class="cb-b sm" data-cbpre="' + p.k + '">' + p.name + "</button>").join("") + "</div>" +
+        '<div class="cb-pre"><button type="button" class="cb-b sm" data-cb="zero" title="0 baseballs on every skill (what DT does with that is SmallBall\'s call)">0 baseballs</button>' +
+        (plan.def && own ? '<button type="button" class="cb-b sm" data-cb="usedef" title="Drop their own baseballs so they follow the team default">Follow team default</button>' : !plan.def && own ? '<button type="button" class="cb-b sm" data-cb="usedef" title="Drop their own baseballs (they show Not set)">Clear (Not set)</button>' : "") + "</div>" +
+        (all ? '<div class="cb-sub" style="margin-top:5px">With everyone picked, a preset or 0 baseballs sets the <b>team default</b>, which men who join later also follow.</div>' : "")) + "</div>";
+    // The whole team at once
+    const sum = (S) => (S ? '<td class="n">' + SBXCB.tot(S) + "</td>" : "<td></td>");
+    const defRow = '<tr class="def"><td></td><td class="l" colspan="2"><b>Team default</b></td>' + (plan.def ? SBXCB.IDS.map((k) => '<td class="' + (plan.def[k] ? "n" : "z") + '">' + (plan.def[k] || "·") + "</td>").join("") + sum(plan.def) + '<td class="l cb-src">' + (SBXCB.tot(plan.def) ? "" : "0 baseballs") + "</td>" : '<td colspan="9" class="l cb-src">none (men without their own baseballs are Not set)</td>') + "</tr>";
+    const rows = R.map((p) => { const pid = String(p.player_id), S = SBXCB.effective(plan, pid), ownS = SBXCB.hasOwn(plan, pid), on = sel.includes(pid), t = S ? SBXCB.tot(S) : 0;
+      return '<tr class="pk' + (on ? " sel" : "") + '" data-cbrow="' + esc(pid) + '"><td><input type="checkbox" data-cbtick="' + esc(pid) + '"' + (on ? " checked" : "") + ' aria-label="Pick ' + esc(p.name) + '"></td><td class="l"><b>' + esc(p.name) + "</b></td><td>" + esc(p.position || "–") + "</td>" +
+        (S ? SBXCB.IDS.map((k) => '<td class="' + (S[k] ? "n" : "z") + '">' + (S[k] || "·") + "</td>").join("") + sum(S) + '<td class="l cb-src">' + (t ? "" : "0 baseballs · ") + (ownS ? "own" : "team default") + "</td>"
+          : '<td colspan="8" class="cb-flag">Not set</td><td></td>') + "</tr>"; }).join("");
+    const table = '<div class="cb-wrap"><table class="cb-t"><thead><tr><th></th><th class="l">Player</th><th>Pos</th>' + SBXCB.SK.map(([, L, nm]) => '<th title="' + nm + '">' + L + "</th>").join("") + '<th title="Baseballs placed (out of 10)">⚾</th><th class="l"></th></tr></thead><tbody>' + defRow + rows + "</tbody></table></div>";
+    const st = SBXCB.status(plan, pids);
+    const stat = (st.unset.length ? '<div class="cb-msg warn"><b>' + st.unset.length + " Not set:</b> " + st.unset.map((x) => esc(cbWho(x, R))).join(", ") + ". Give them baseballs (or a team default). Taken to the field as it is, they keep whatever DT already holds for them.</div>" : '<div class="cb-msg ok">Every player has baseballs.</div>') +
+      (st.zero.length ? '<div class="cb-sub">0 baseballs: ' + st.zero.map((x) => esc(cbWho(x, R))).join(", ") + ".</div>" : "") +
+      '<div class="cb-sub">Baseballs are weights, like DT\'s own ClipBoard: 3 Pitching + 1 Throwing is about 75% / 25% of his TP. Fewer than 10 is fine; the bag just shows what\'s left.</div>';
+    return "<h3>Training Plan</h3>" + cbTodayHtml(team, C) + (C.migNote && !C.migSeen ? '<div class="cb-msg">' + esc(C.migNote) + ' <button type="button" class="cb-b sm" data-cb="migok">OK</button></div>' : "") + (CB.msg ? '<div class="cb-msg">' + CB.msg + "</div>" : "") +
+      bar + save + '<div class="cb-grid"><div>' + ed + "</div><div>" + table + stat + "</div></div>" + cbFieldHtml(team, C, id, plan, pids, dirty);
+  }
+  // ⚾ Take it to the field: what's on screen goes to the trainer, unsaved edits included.
+  function cbFieldHtml(team, C, id, plan, pids, dirty) {
+    const here = cbHere(team), req = SBXCB.resolve(plan, pids), n = Object.keys(req).length, unset = pids.length - n, auto = cbAutoOn();
+    const what = here === "dt" ? "Puts it on DT's ClipBoard now and reads every man back." : here === "st" ? "Shows it on the Standard Trainer as each man's guide." : "Opens the trainer for this club with it. In the Deluxe Trainer the kit puts it on DT's ClipBoard and reads every man back; in the Standard Trainer it's each man's guide.";
+    let live = "";
+    const S = C.session;
+    if (here === "dt" && S && S.mode === "dt") {
+      const D = dtMen(), R = cbRoster(team), chg = ((D && D.men) || []).filter((m) => S.req[String(m.pid)] && !SBXCB.same(SBXCB.norm(m.sched || {}), S.req[String(m.pid)]));
+      live = '<div class="cb-msg' + (chg.length ? " dirty" : "") + '"><b>In the trainer now:</b> ' + esc(S.name) + (S.dirty ? " (with unsaved edits)" : "") + ", taken to the field " + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "." +
+        (chg.length ? " Changed in DT since: " + chg.map((m) => esc(m.name || cbWho(m.pid, R))).join(", ") + '. <button type="button" class="cb-b sm" data-cb="pullchg" title="Copy what DT holds for these men into the plan on screen (as unsaved edits)">Copy these changes into the plan</button>' : " DT still matches it.") + "</div>";
+    }
+    return '<div class="cb-field"><button type="button" class="cb-b go" data-cb="field">⚾ Take it to the field</button>' +
+      '<button type="button" class="cb-auto" data-cb="auto" aria-pressed="' + auto + '" title="Deluxe Trainer only: after every man checks out, press DT\'s own AutoTrain. Only for Take it to the field.">⚾ AUTOTRAIN ' + (auto ? "ON" : "OFF") + "</button>" +
+      '<span class="cb-sub">' + n + " player" + (n === 1 ? "" : "s") + (unset ? " · " + unset + " Not set keep what DT holds" : "") + (dirty ? " · <b>includes your unsaved changes</b>" : "") + ". " + what + "</span></div>" + live;
+  }
+  function cbWeekHtml(team, C) {
+    const n = cbNow();
+    const rows = [1, 2, 3, 4, 5, 6, 0].map((d) => { const t = d === n.dow ? " today" : "";
+      return '<tr><td class="l' + t + '"><b>' + CB_DAYS[d] + "</b>" + (t ? " · today" : "") + '</td><td class="l' + t + '"><select data-cbday="' + d + '" aria-label="' + CB_DAYS[d] + '"><option value="">no plan</option>' + C.plans.map((p) => '<option value="' + esc(p.id) + '"' + (String(C.week[d]) === p.id ? " selected" : "") + ">" + esc(p.name) + "</option>").join("") + "</select></td></tr>"; }).join("");
+    return "<h3>Weekly Schedule</h3><div class=\"cb-sub\">Which saved plan each day uses. A plan you pick with “Use for today” wins for that day without changing the schedule. Only saved plans can go on the schedule, and they never recalculate on their own.</div>" + cbTodayHtml(team, C) +
+      '<table class="cb-t cb-days" style="max-width:520px"><thead><tr><th class="l">Day</th><th class="l">Saved plan</th></tr></thead><tbody>' + rows + "</tbody></table>" +
+      "<h4>Week presets</h4><div class=\"cb-sub\">Shortcuts that fill the whole week. Each kind of day becomes a saved plan (for example “Hitting day”, a team default for everyone; “Fix weak spots” is worked out for each man today). A plan with that name already made this way is reused as it is.</div><div class=\"cb-pre\">" +
+      PW_WEEKS.map(([k, l]) => '<button type="button" class="cb-b sm" data-cbweek="' + k + '">' + esc(l) + "</button>").join("") + '<button type="button" class="cb-b sm" data-cbweek="clear">Clear the week</button></div>';
+  }
+  function cbPidPick(R) {
+    if (!CB.pid || !R.some((p) => String(p.player_id) === CB.pid)) CB.pid = CB.sel[0] || (R[0] ? String(R[0].player_id) : "");
+    const i = R.findIndex((p) => String(p.player_id) === CB.pid);
+    return '<div class="cb-row"><button type="button" class="cb-b sm" data-cbstep="-1" aria-label="Previous player"' + (i > 0 ? "" : " disabled") + '>◀</button><select data-cbpid aria-label="Player">' + R.map((p) => '<option value="' + esc(String(p.player_id)) + '"' + (String(p.player_id) === CB.pid ? " selected" : "") + ">" + esc(p.name) + (p.position ? " (" + esc(p.position) + ")" : "") + "</option>").join("") + '</select><button type="button" class="cb-b sm" data-cbstep="1" aria-label="Next player"' + (i < R.length - 1 ? "" : " disabled") + ">▶</button></div>";
+  }
+  function cbRecHtml(team, C) {
+    const R = cbRoster(team), pick = cbPidPick(R), p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return "<h3>Player Record</h3>" + pick;
+    const pid = CB.pid, P = (tplanAll()[team] || {})[pid] || {}, f = P.focus || [], bud = P.budget || {}, tot = ttrkSum(team, pid, P.since || ""), wk = ttrkSum(team, pid, daysAgo(6)), T = cbToday(C), E = cbShown(C, cbPlanId(C));
+    const alloc = (pl) => { const S = SBXCB.effective(pl, pid); return (S ? cbSpr(S) : '<span class="cb-flag">Not set</span>') + (S ? ' <span class="cb-src">(' + (SBXCB.hasOwn(pl, pid) ? "his own" : "team default") + ")</span>" : ""); };
+    const sess = C.session && C.session.day === cbNow().day ? C.session : null, sS = sess && sess.req[pid];
+    const skills = SKL.map(([k, , nm], i) => { const v = Math.round(+p[SKL[i][1]] || 0), on = f.includes(k), B = +bud[k] || 0, used = tot.a[i];
+      return '<tr><td class="l"><b>' + nm + "</b></td><td>" + v + '</td><td><div class="cb-bar"><i style="width:' + Math.min(100, v) + '%"></i></div></td><td class="up">' + (wk.g[i] ? "+" + wk.g[i] : "") + '</td><td><input type="checkbox" data-cbfocus="' + k + '"' + (on ? " checked" : "") + ' aria-label="Long-term target: ' + nm + '"></td><td class="l">' +
+        (on ? '<input type="number" min="0" max="9999" step="5" data-cbbud="' + k + '" data-cbkeep="bud' + k + '" value="' + (B || "") + '" placeholder="TP" style="width:66px"> ' + (B ? '<span class="' + (used >= B ? "up" : "") + '">' + used + " / " + B + " (est.)</span>" : used ? used + " est. so far" : "") : "") + "</td></tr>"; }).join("");
+    return "<h3>Player Record</h3>" + pick +
+      '<div class="cb-row" style="font-size:13.5px"><b style="font-size:16px">' + esc(p.name) + "</b><span>" + esc(p.position || "Bench") + " · " + (+p.overall || 0) + "★ · <b>" + Math.round(+p.tp || 0) + " TP</b>" + (p.mood != null ? " · Mood " + Math.round(+p.mood) : "") + "</span></div>" +
+      '<div class="cb-row"><span><b style="color:#1d3f8f">Today (' + (T ? esc(T.plan.name) : "no plan") + "):</b> " + (T ? alloc(cbShown(C, T.plan.id)) : "–") + "</span></div>" +
+      (E && (!T || E.id !== T.plan.id) ? '<div class="cb-row cb-sub">On the Training Plan sheet (' + esc(E.name) + "): " + alloc(E) + "</div>" : "") +
+      (sess ? '<div class="cb-row cb-sub">This session (' + esc(sess.name) + ", " + (sess.mode === "dt" ? "Deluxe Trainer" : "Standard Trainer") + "): " + (sS ? cbSpr(sS) : "Not set") + "</div>" : "") +
+      '<div class="cb-row"><button type="button" class="cb-b sm" data-cb="editman">Change his baseballs</button>' + (cbLogLoc() === "team" ? "" : '<button type="button" class="cb-b sm" data-cbsheet="res">His training results ▶</button>') + "</div>" +
+      "<h4>Skills and long-term targets</h4><div class=\"cb-sub\">Long-term targets are separate from any day's baseballs, and plans never change them. Tick a skill and set how much TP you want on it over time (counted since " + esc(P.since || "you set one") + "; TP per skill is the kit's estimate).</div>" +
+      '<div class="cb-wrap"><table class="cb-t"><thead><tr><th class="l">Skill</th><th>Now</th><th></th><th title="Rises the kit saw in the last 7 days">7 days</th><th>Target</th><th class="l">TP goal</th></tr></thead><tbody>' + skills + "</tbody></table></div>" +
+      (f.length ? '<div class="cb-row"><button type="button" class="cb-b sm" data-cb="since">Count targets from today</button></div>' : "") +
+      '<h4>Notes</h4><textarea class="cb-hand" data-cbnote data-cbkeep="note" maxlength="400" placeholder="e.g. Bat Power to 90, then Contact">' + esc(P.note || "") + "</textarea>" +
+      '<h4>Club notes</h4><textarea class="cb-hand" data-cbclubnote data-cbkeep="club" maxlength="800" placeholder="What the club is working on">' + esc(((tplanAll()[team] || {})._club || {}).note || "") + "</textarea>";
+  }
+  // In DT, keep "In the trainer now" current while the ClipBoard is open (not while you're typing in it).
+  setInterval(() => { try {
+    const el = document.getElementById("sbx-cb"); if (!el || CB.sheet !== "plan" || cbHere(CB.team) !== "dt") return;
+    const ae = document.activeElement; if (ae && el.contains(ae) && /input|textarea|select/i.test(ae.tagName)) return;
+    const D = dtMen(), sig = JSON.stringify(((D && D.men) || []).map((m) => m.sched)); if (el.dataset.dtsig !== sig) { el.dataset.dtsig = sig; cbDraw(); }
+  } catch (_) {} }, 1500);
+  // Which trainer a logged session came from: recorded marks only (Deluxe / Standard), else Quick Train when the kit can
+  // tell, else "Trainer" when it only knows a trainer ran, else Unknown. Older sessions are never guessed at.
+  const cbTrainerName = (team, s) => (s.trainer === "dt" ? "Deluxe Trainer" : s.trainer === "st" ? "Standard Trainer" : ({ qt: "Quick Train", trainer: "Trainer (type not recorded)" })[sessionKind(team, s)] || "Unknown");
+  function cbResHtml(team, C) {
+    const R = cbRoster(team), pick = cbPidPick(R), p = R.find((x) => String(x.player_id) === CB.pid); if (!p) return "<h3>Training Results</h3>" + pick;
+    const pid = CB.pid, L = tpLogAll()[team] || {}, sess = (L.sessions || []).filter((s) => (s.spent && s.spent[pid] != null) || (s.before && s.after && s.before[pid] && s.after[pid] && s.after[pid].some((v, i) => v !== s.before[pid][i]))).slice().reverse();
+    const per = CB.per, pers = [["last", "Last session"], ["today", "Today"], ["7", "Last 7 days"], ["30", "Last 30 days"], ["all", "Sessions"]];
+    const perBtns = '<div class="cb-row">' + pers.map(([k, l]) => '<button type="button" class="cb-b sm' + (per === k ? " on" : "") + '" data-cbper="' + k + '">' + l + "</button>").join("") + "</div>";
+    const delta = (a, b) => { const d = b - a; return d > 0 ? '<span class="up">+' + d + "</span>" : d < 0 ? '<span class="dn">' + d + "</span>" : "0"; };
+    const when = (at) => new Date(at).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+    const sessView = (s) => { const b = s.before && s.before[pid], a = s.after && s.after[pid], tp = s.spent && s.spent[pid] != null ? s.spent[pid] + " TP (measured from his TP)" : "not measured";
+      const head = '<div class="cb-row"><b>' + when(s.at) + "</b><span>" + cbTrainerName(team, s) + " · TP spent <b>" + tp + "</b>" + (s.gapH > 12 ? " · the kit read your club " + s.gapH + " h apart, so this may cover more than one session" : "") + "</span></div>";
+      if (!b || !a) return head + '<div class="cb-sub">The kit has this session\'s TP but not his skills before and after.</div>';
+      const d = a.map((v, i) => v - b[i]), gain = d.reduce((x, y) => x + Math.max(0, y), 0), loss = d.reduce((x, y) => x + Math.min(0, y), 0), best = d.indexOf(Math.max(...d));
+      return head + '<div class="cb-wrap"><table class="cb-t" style="max-width:480px"><thead><tr><th class="l">Skill</th><th>Start</th><th>End</th><th>Change</th></tr></thead><tbody>' + SKL.map(([, , nm], i) => '<tr><td class="l">' + nm + "</td><td>" + b[i] + "</td><td>" + a[i] + "</td><td>" + delta(b[i], a[i]) + "</td></tr>").join("") + "</tbody></table></div>" +
+        '<div class="cb-row"><span>Up <b class="up">+' + gain + "</b></span>" + (loss ? '<span>Down <b class="dn">' + loss + "</b></span>" : "") + "<span>Net <b>" + (gain + loss) + "</b></span>" + (gain ? "<span>Most improved: <b>" + SKL[best][2] + "</b></span>" : "") + "<span>TP left now: <b>" + Math.round(+p.tp || 0) + "</b></span></div>"; };
+    let body = "";
+    if (per === "last") body = sess.length ? sessView(sess[0]) : '<div class="cb-msg">No session for him in the kit\'s log yet. Sessions show up after the kit has read your club before and after you train.</div>';
+    else if (per === "all") { const i = Math.max(0, Math.min(sess.length - 1, CB.sess));
+      body = sess.length ? '<div class="cb-wrap"><table class="cb-t"><thead><tr><th class="l">When</th><th class="l">Trainer</th><th>TP</th><th>Up</th><th>Down</th></tr></thead><tbody>' + sess.map((s, k) => { const b = s.before && s.before[pid], a = s.after && s.after[pid], d = b && a ? a.map((v, j) => v - b[j]) : null;
+        return '<tr class="pk' + (k === i && CB.sess >= 0 ? " sel" : "") + '" data-cbsess="' + k + '"><td class="l">' + when(s.at) + '</td><td class="l">' + cbTrainerName(team, s) + "</td><td>" + (s.spent && s.spent[pid] != null ? s.spent[pid] : "–") + '</td><td class="up">' + (d ? "+" + d.reduce((x, y) => x + Math.max(0, y), 0) : "–") + '</td><td class="dn">' + (d ? d.reduce((x, y) => x + Math.min(0, y), 0) || "" : "") + "</td></tr>"; }).join("") + "</tbody></table></div>" + (CB.sess >= 0 ? "<h4>Session</h4>" + sessView(sess[i]) : '<div class="cb-sub">Pick a session to see it.</div>') : '<div class="cb-msg">No sessions logged for him yet.</div>'; }
+    else {
+      const since = per === "today" ? todayKey() : daysAgo(+per - 1), o = ttrkSum(team, pid, since), sumG = o.g.reduce((a, b) => a + b, 0);
+      const K = L.skh || [], cut = per === "today" ? new Date(new Date().toDateString()).getTime() : Date.now() - +per * 864e5, base = K.filter((k) => k.at <= cut && k.sk[pid]).slice(-1)[0] || null, first = K.find((k) => k.at >= cut && k.sk[pid]) || null;
+      const from = base || (per !== "30" ? first : null), now = cbSk(p);
+      body = '<div class="cb-row"><span>TP spent (seen) <b>' + o.tp + '</b></span><span>Gains seen <b class="up">+' + sumG + "</b></span>" + (o.u ? '<span title="TP the kit saw spent that had not turned into a gain when it looked">TP not matched to a skill: ' + o.u + "</span>" : "") + "</div>" +
+        '<div class="cb-wrap"><table class="cb-t" style="max-width:560px"><thead><tr><th class="l">Skill</th><th title="Rises the kit saw happen">Gains seen</th><th title="The kit\'s estimate, from which skill rose after the TP went">TP (est.)</th><th title="Start of the period against now, losses included">Net change</th><th>Now</th></tr></thead><tbody>' +
+        SKL.map(([, , nm], i) => '<tr><td class="l">' + nm + '</td><td class="up">' + (o.g[i] ? "+" + o.g[i] : "") + "</td><td>" + (o.a[i] || "") + "</td><td>" + (from ? delta(from.sk[pid][i], now[i]) : "–") + "</td><td>" + now[i] + "</td></tr>").join("") + "</tbody></table></div>" +
+        (from ? '<div class="cb-sub">Net change since ' + when(from.at) + " (the kit keeps skill snapshots for 7 days).</div>" : '<div class="cb-sub">Net change: ' + (per === "30" ? "the kit keeps skill snapshots for 7 days, so there's no 30-day starting point." : "no snapshot from the start of this period yet.") + "</div>");
+    }
+    return "<h3>Training Results</h3>" + pick + perBtns + body + '<div class="cb-foot">From the same logs as the club page\'s 📜 Training log. Gains seen = rises the kit watched happen. Net change = start against end, losses included. TP per skill is an estimate. Nothing is filled in where the kit wasn\'t watching.' +
+      '<div class="cb-row">Training log location <select data-cblogloc aria-label="Training log location"><option value="both"' + (cbLogLoc() === "both" ? " selected" : "") + '>Club page and ClipBoard</option><option value="team"' + (cbLogLoc() === "team" ? " selected" : "") + '>Club page only</option><option value="clip"' + (cbLogLoc() === "clip" ? " selected" : "") + ">ClipBoard only</option></select> <span>(the kit keeps the history either way)</span></div></div>";
+  }
+  function cbClick(e) {
+    const t = e.target, team = CB.team; if (!t.closest) return;
+    const el = document.getElementById("sbx-cb"); if (t === el) { cbClose(); return; }
+    const C = cbClub(team), R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = CB.planId;
+    const sh = t.closest("[data-cbsheet]"); if (sh) { CB.sheet = sh.dataset.cbsheet; CB.msg = ""; cbDraw(); return; }
+    if (t.closest("[data-cbtick]")) { const x = t.closest("[data-cbtick]").dataset.cbtick; CB.sel = CB.sel.includes(x) ? CB.sel.filter((y) => y !== x) : CB.sel.concat(x); CB.pid = x; cbDraw(); return; }
+    const row = t.closest("[data-cbrow]"); if (row) { CB.sel = [row.dataset.cbrow]; CB.pid = row.dataset.cbrow; cbDraw(); return; }
+    const stp = t.closest("[data-cbstep]"); if (stp) { const i = R.findIndex((p) => String(p.player_id) === CB.pid), j = Math.max(0, Math.min(R.length - 1, i + +stp.dataset.cbstep)); if (R[j]) { CB.pid = String(R[j].player_id); CB.sess = -1; } cbDraw(); return; }
+    const ss = t.closest("[data-cbsess]"); if (ss) { CB.sess = +ss.dataset.cbsess; cbDraw(); return; }
+    const pr = t.closest("[data-cbper]"); if (pr) { CB.per = pr.dataset.cbper; CB.sess = -1; cbDraw(); return; }
+    const inc = t.closest("[data-cbi]"), dec = t.closest("[data-cbd]"), pre = t.closest("[data-cbpre]");
+    if ((inc || dec || pre) && id && CB.sel.length) {
+      const op = inc ? { kind: "inc", id: inc.dataset.cbi } : dec ? { kind: "dec", id: dec.dataset.cbd } : { kind: "preset", k: pre.dataset.cbpre, skills: Object.fromEntries(R.map((p) => [String(p.player_id), cbSk(p)])) };
+      cbDraft(team, id, (pl) => SBXCB.edit(pl, CB.sel, pids, op)); CB.msg = ""; cbDraw(); return;
+    }
+    const wk = t.closest("[data-cbweek]"); if (wk) { cbWeekPreset(team, wk.dataset.cbweek); cbDraw(); return; }
+    const a = t.closest("[data-cb]"); if (!a) return; const k = a.dataset.cb;
+    if (k !== "delyes" && k !== "del") CB.delAsk = "";
+    if (k === "close") { cbClose(); return; }
+    if (k === "all") CB.sel = pids.slice();
+    else if (k === "none") CB.sel = [];
+    else if (k === "zero" && CB.sel.length) cbDraft(team, id, (pl) => SBXCB.edit(pl, CB.sel, pids, { kind: "zero" }));
+    else if (k === "usedef" && CB.sel.length) cbDraft(team, id, (pl) => SBXCB.edit(pl, CB.sel, pids, { kind: "default" }));
+    else if (k === "save" && C.drafts[id]) { const i = C.plans.findIndex((p) => p.id === id); if (i >= 0) { C.plans[i] = Object.assign({}, C.drafts[id], { id, at: Date.now() }); delete C.drafts[id]; cbPut(team, C); CB.msg = "Saved “" + esc(C.plans[i].name) + "”."; } CB.saveAs = false; }
+    else if (k === "saveas") CB.saveAs = !CB.saveAs;
+    else if (k === "saveasok" && C.drafts[id]) { const inp = document.querySelector("#sbx-cb [data-cbsaveas]"), nm = ((inp && inp.value) || "").trim().slice(0, 40) || C.drafts[id].name + " (2)";
+      const p = Object.assign(JSON.parse(JSON.stringify(C.drafts[id])), { id: cbNewId(), name: nm, from: "new", at: Date.now() }); delete C.drafts[id]; C.plans.push(p); cbPut(team, C); CB.planId = p.id; CB.saveAs = false; CB.msg = "Saved as a new plan, “" + esc(nm) + "”. The plan you started from is as it was."; }
+    else if (k === "discard") { delete C.drafts[id]; cbPut(team, C); CB.saveAs = false; CB.msg = "Changes discarded."; }
+    else if (k === "new") { const p = { id: cbNewId(), name: "New plan " + (C.plans.length + 1), def: null, men: {}, from: "new", at: Date.now() }; C.plans.push(p); cbPut(team, C); CB.planId = p.id; CB.sel = pids.slice(); CB.msg = "New plan: everyone is Not set. Everyone is picked, so a preset sets the team default."; }
+    else if (k === "dup") { const src = cbShown(C, id); if (src) { const p = Object.assign(JSON.parse(JSON.stringify(src)), { id: cbNewId(), name: (src.name + " copy").slice(0, 40), from: "new", at: Date.now() }); C.plans.push(p); cbPut(team, C); CB.planId = p.id; CB.msg = "Copied" + (cbDirty(C, id) ? " (with the unsaved changes; the original still has them unsaved)" : "") + ". You're on the copy."; } }
+    else if (k === "del" && C.plans.length > 1) CB.delAsk = id;
+    else if (k === "delyes" && C.plans.length > 1) { const nm = (cbSaved(C, id) || {}).name || ""; C.plans = C.plans.filter((p) => p.id !== id); delete C.drafts[id]; for (const d of Object.keys(C.week)) if (String(C.week[d]) === id) delete C.week[d]; if (C.pick && C.pick.id === id) C.pick = null; cbPut(team, C); CB.planId = ""; CB.delAsk = ""; CB.msg = "Deleted “" + esc(nm) + "”. Days that used it now have no plan."; }
+    else if (k === "pick" && id) { const n = cbNow(); C.pick = C.pick && C.pick.id === id && C.pick.day === n.day ? null : { id, day: n.day, at: Date.now() }; cbPut(team, C); }
+    else if (k === "unpick") { C.pick = null; cbPut(team, C); }
+    else if (k === "migok") { C.migSeen = 1; cbPut(team, C); }
+    else if (k === "editman") { CB.sel = [CB.pid]; CB.sheet = "plan"; }
+    else if (k === "since") cbTplan(team, CB.pid, (x) => { x.since = todayKey(); });
+    else if (k === "auto") { try { localStorage.setItem(CB_AUTO, cbAutoOn() ? "0" : "1"); } catch (_) {} }
+    else if (k === "field") { cbField(team); return; }
+    else if (k === "pullchg") { const S = C.session, D = dtMen(); if (S && D) cbDraft(team, id, (pl) => { for (const m of D.men || []) { const p = String(m.pid); if (S.req[p] && !SBXCB.same(SBXCB.norm(m.sched || {}), S.req[p])) (pl.men || (pl.men = {}))[p] = SBXCB.norm(m.sched || {}); } return pl; }); CB.msg = "Copied DT's changes into the plan as unsaved edits. Save to keep them."; }
+    cbDraw();
+  }
+  function cbTplan(team, pid, fn) { const all = tplanAll(), T = all[team] || {}, x = T[pid] || {}; fn(x); T[pid] = x; tplanSave(team, T); }
+  function cbChange(e) {
+    const t = e.target, team = CB.team, C = cbClub(team);
+    if (t.matches("[data-cbteam]")) { cbOpen(Number(t.value)); return; }
+    if (t.matches("[data-cbplan]")) { CB.planId = t.value; CB.msg = ""; CB.saveAs = false; CB.delAsk = ""; cbDraw(); return; }
+    if (t.matches("[data-cbname]")) { const nm = t.value.trim().slice(0, 40); if (nm) cbDraft(team, CB.planId, (pl) => Object.assign(pl, { name: nm })); cbDraw(); return; }
+    if (t.matches("[data-cbday]")) { if (t.value) C.week[t.dataset.cbday] = t.value; else delete C.week[t.dataset.cbday]; cbPut(team, C); cbDraw(); return; }
+    if (t.matches("[data-cbpid]")) { CB.pid = t.value; CB.sess = -1; cbDraw(); return; }
+    if (t.matches("[data-cbfocus]")) { cbTplan(team, CB.pid, (x) => { const f = new Set(x.focus || []); t.checked ? f.add(t.dataset.cbfocus) : f.delete(t.dataset.cbfocus); x.focus = SKL.map(([k]) => k).filter((k) => f.has(k)); if (x.focus.length && !x.since) x.since = todayKey(); }); cbDraw(); return; }
+    if (t.matches("[data-cbbud]")) { cbTplan(team, CB.pid, (x) => { const B = x.budget || {}, v = Math.round(+t.value || 0); if (v > 0) B[t.dataset.cbbud] = v; else delete B[t.dataset.cbbud]; x.budget = B; if (!x.since) x.since = todayKey(); }); cbDraw(); return; }
+    if (t.matches("[data-cbnote]")) { cbTplan(team, CB.pid, (x) => { x.note = t.value.trim(); }); return; }
+    if (t.matches("[data-cbclubnote]")) { cbTplan(team, "_club", (x) => { x.note = t.value.trim(); }); return; }
+    if (t.matches("[data-cblogloc]")) { try { localStorage.setItem(CB_LOG, t.value); } catch (_) {} cbLogApply(); atRedraw(); cbDraw(); }
+  }
+  function cbWeekPreset(team, key) {
+    const C = cbClub(team);
+    if (key === "clear") { C.week = {}; cbPut(team, C); CB.msg = ""; return; }
+    const W = PW_WEEKS.find((x) => x[0] === key); if (!W) return;
+    const R = cbRoster(team), pids = R.map((p) => String(p.player_id)), skills = Object.fromEntries(R.map((p) => [String(p.player_id), cbSk(p)]));
+    C.week = {};
+    for (const [day, k] of Object.entries(W[2])) {
+      const P = SBXCB.presetOf(k); if (!P) continue;
+      let p = C.plans.find((x) => x.from === "preset:" + k);
+      if (!p) { p = SBXCB.edit({ id: cbNewId(), name: P.name, def: null, men: {}, from: "preset:" + k, at: Date.now() }, pids, pids, { kind: "preset", k, skills }); C.plans.push(p); }
+      C.week[day] = p.id;
+    }
+    cbPut(team, C);
+  }
+  // 📜 Training log location: the club page's log button and view follow the setting; the history is kept either way.
+  function cbLogApply() {
+    if (cbLogLoc() !== "clip") return;
+    try { if (localStorage.getItem("sbx-squad-view") === "recap") { localStorage.setItem("sbx-squad-view", localStorage.getItem("sbx-squad-prev") || "skills"); const t = document.querySelector("main table.squad"); if (t) squadView(t); } } catch (_) {}
+    document.querySelectorAll("main .th-btns [data-atlog]").forEach((b) => b.remove());
+  }
+
+  // ── ⚾ Take it to the field ──
+  // The configuration on screen (unsaved edits included) goes to this tab's trainer for this club, once, for 10 minutes.
+  function cbField(team) {
+    const C = cbClub(team), R = cbRoster(team), pids = R.map((p) => String(p.player_id)), id = cbPlanId(C), plan = cbShown(C, id); if (!plan) return;
+    const X = { id: cbNewId(), team: String(team), at: Date.now(), planId: id, name: plan.name, dirty: cbDirty(C, id), req: SBXCB.resolve(plan, pids), auto: cbAutoOn(), names: Object.fromEntries(R.map((p) => [String(p.player_id), p.name])) };
+    try { sessionStorage.setItem(CB_XFER, JSON.stringify(X)); } catch (_) { CB.msg = "Couldn't hand the plan to the trainer (this browser blocked it)."; cbDraw(); return; }
+    const here = cbHere(team);
+    if (here === "dt") { try { sessionStorage.removeItem(CB_XFER); } catch (_) {} cbClose(); cbDtApply(team, X); return; }
+    if (here === "st") { cbStTake(team, X); CB.msg = "On the Standard Trainer now: each man's card shows his plan as a guide."; cbDraw(); return; }
+    cbClose(); location.href = "/training?team=" + encodeURIComponent(team);
+  }
+  const cbXfer = () => { try { return JSON.parse(sessionStorage.getItem(CB_XFER) || "null"); } catch (_) { return null; } };
+  const cbSession = (team, X, mode, extra) => { const C = cbClub(team); C.session = Object.assign({ mode, at: Date.now(), day: cbNow().day, planId: X.planId, name: X.name, dirty: !!X.dirty, req: X.req, auto: !!X.auto, xfer: X.id }, extra || {}); cbPut(team, C); return C.session; };
+  // Standard Trainer: the plan is a guide on each man's card (the ST has no baseballs to set). The hand-off stays for DT.
+  function cbStTake(team, X) { const C = cbClub(team); if (C.session && C.session.xfer === X.id) return; cbSession(team, X, "st"); }
+  // Deluxe Trainer: put it on DT's ClipBoard, read it back, then (AutoTrain ON, all matching) press DT's own AutoTrain.
+  const CBD = { busy: false, said: "" };
+  async function cbDtApply(team, X) {
+    if (CBD.busy) return; CBD.busy = true; document.getElementById("sbx-cbdt")?.remove();
+    try {
+      const D0 = dtMen(), here = new Set(((D0 && D0.men) || []).map((m) => String(m.pid))), req = {}, out = [];
+      for (const [pid, S] of Object.entries(X.req || {})) { if (here.has(pid)) req[pid] = S; else out.push(pid); }
+      const fail = [];
+      for (const [pid, S] of Object.entries(req)) { const r = await dtCmd({ op: "sched", pid, sched: S }); if (!r || !r.ok) fail.push({ pid, msg: (r && r.msg) || "no answer" }); }
+      await new Promise((r) => setTimeout(r, 1100));   // the bridge republishes every man twice a second
+      const D = dtMen() || D0, v = SBXCB.verify(req, (D && D.men) || []);
+      const ok = v.match && !out.length && !fail.length, name = (pid) => (X.names || {})[pid] || ((D.men || []).find((m) => String(m.pid) === pid) || {}).name || "#" + pid;
+      let auto = "";
+      if (X.auto) {
+        if (!ok) auto = "not started (not every player matched)";
+        else if (D && D.auto) auto = "was already running, so DT keeps the split it started with until AutoTrain starts again";
+        else { const r = await dtCmd({ op: "auto", on: true }); auto = r && r.ok ? "started" : "didn't start: " + ((r && r.msg) || "no answer"); }
+      }
+      cbSession(team, X, "dt", { check: { ok: v.ok.length, bad: v.bad.map((b) => b.pid), missing: out.concat(v.missing), at: Date.now() }, autoSays: auto });
+      if (ok) { DTU.toast = "📋 " + X.name + " is on DT's ClipBoard · " + v.ok.length + " checked ✔" + (auto ? " · AutoTrain " + auto : ""); DTU.toastAt = Date.now(); }
+      else cbDtPanel(team, '<b>⚠️ ' + esc(X.name) + " didn't fully load.</b>" +
+        '<ul style="margin:6px 0 6px 18px;padding:0">' + v.bad.map((b) => "<li>" + esc(name(b.pid)) + ": wanted " + esc(cbSpr(b.want)) + ", DT holds " + esc(cbSpr(b.got)) + "</li>").join("") +
+        out.concat(v.missing).map((pid) => "<li>" + esc(name(pid)) + ": not in the Deluxe Trainer</li>").join("") + fail.map((f) => "<li>" + esc(name(f.pid)) + ": " + esc(f.msg) + "</li>").join("") + "</ul>" +
+        (X.auto ? "AutoTrain " + esc(auto) + ". " : "") + "The others are set. Try again, or set these men in DT's own ClipBoard.", true);
+    } finally { CBD.busy = false; }
+  }
+  function cbDtPanel(team, html, retry) {
+    let P = document.getElementById("sbx-cbdt");
+    if (!P) { P = document.createElement("div"); P.id = "sbx-cbdt"; P.setAttribute("role", "alert");
+      P.style.cssText = "position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:2147483300;max-width:min(520px,94vw);background:#fbf7ea;color:#1f2430;border-left:6px solid #c8102e;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 12px;font:13px/1.4 system-ui,sans-serif";
+      P.addEventListener("click", (e) => { const b = e.target.closest("[data-cbdtp]"); if (!b) return; const k = b.dataset.cbdtp; P.remove();
+        if (k === "retry") { const S = cbClub(team).session; if (S && S.mode === "dt") cbDtApply(team, { id: cbNewId(), planId: S.planId, name: S.name, dirty: S.dirty, req: S.req, auto: S.auto }); }
+        if (k === "open") cbOpen(Number(team), "plan"); });
+      document.body.appendChild(P); }
+    const btn = "border:1.5px solid #1d3f8f;background:#fff;color:#1d3f8f;border-radius:5px;padding:4px 9px;font:800 12px system-ui,sans-serif;cursor:pointer;margin-right:6px";
+    P.innerHTML = "<div>" + html + '</div><div style="margin-top:8px">' + (retry ? '<button type="button" data-cbdtp="retry" style="' + btn + ';background:#c8102e;color:#fff;border-color:#c8102e">Try again</button>' : "") + '<button type="button" data-cbdtp="open" style="' + btn + '">📋 Open the ClipBoard</button><button type="button" data-cbdtp="x" style="' + btn + '">Dismiss</button></div>';
+  }
+  // The hand-off arriving in the trainer. DT uses it once (so nothing is put back over changes you make there); a club
+  // mismatch or a stale hand-off is reported and nothing is loaded.
+  setInterval(() => { try {
+    if (!isTrainer()) return; const X = cbXfer(); if (!X) return;
+    if (dtOpen()) {
+      const i = dtInfo(), D = dtMen(); if (!i || !i.team || !D || !(D.men || []).length || CBD.busy) return;
+      try { sessionStorage.removeItem(CB_XFER); } catch (_) {}
+      if (String(i.team) !== String(X.team)) { cbDtPanel(String(i.team), "<b>Nothing was loaded.</b> The plan you took to the field (" + esc(X.name) + ") was for " + esc(nameOfClub(Number(X.team)) || "another club") + ", and the Deluxe Trainer opened " + esc(nameOfClub(Number(i.team)) || "a different club") + ".", false); return; }
+      if (Date.now() - X.at > CB_XFER_MS) { cbDtPanel(String(i.team), "<b>Nothing was loaded.</b> The plan you took to the field (" + esc(X.name) + ") was more than 10 minutes old by the time the Deluxe Trainer opened. Take it to the field again from the ClipBoard.", false); return; }
+      cbDtApply(String(i.team), X); return;
+    }
+    const team = String(tplanTeam() || ""); if (team && team === String(X.team) && Date.now() - X.at < CB_XFER_MS) cbStTake(team, X);
+  } catch (_) {} }, 1000);
+  // Without a hand-off the trainer is left exactly as SmallBall has it. Once a day per club, DT mentions today's plan.
+  setInterval(() => { try {
+    if (!isTrainer() || !dtOpen() || cbXfer()) return; const i = dtInfo(); if (!i || !i.team) return;
+    const team = String(i.team), C = cbClub(team), T = cbToday(C), k = cbNow().day + "|" + team; if (!T || CBD.said === k) return;
+    CBD.said = k; if (C.session && C.session.day === cbNow().day && C.session.mode === "dt") return;
+    DTU.toast = "📋 Today's plan is " + T.plan.name + ". To use it: 📋 ClipBoard ▸ Take it to the field."; DTU.toastAt = Date.now();
+  } catch (_) {} }, 2500);
+  // What this session is meant to train, man by man, for on-plan / off-plan: DT's own baseballs while DT is open, else
+  // the plan taken to the Standard Trainer today. Null for a man = not known, and he's left out of the comparison.
+  function cbIntent(team) {
+    if (dtOpen()) { const D = dtMen(), i = dtInfo(); if (D && i && String(i.team) === String(team)) { const men = {}; for (const m of D.men || []) if (m.sched && SBXCB.tot(m.sched)) men[String(m.pid)] = SBXCB.norm(m.sched); return { src: "dt", label: "DT's ClipBoard", men }; } return null; }
+    const S = cbClub(team).session; if (S && S.mode === "st" && S.day === cbNow().day) { const men = {}; for (const [p, x] of Object.entries(S.req || {})) if (SBXCB.tot(x)) men[p] = x; return { src: "st", label: S.name, men }; }
+    return null;
+  }
+  // Standard Trainer card line: his planned skills, the TP each would get from his TP at the start (by weight), and
+  // what he's spent. The targets are estimates of a split, not something the ST does by itself.
+  function cbStLine(team, p, base, spent) {
+    const I = cbIntent(team); if (!I || I.src !== "st") return "";
+    const S = I.men[String(p.player_id)];
+    if (!S) { const ses = cbClub(team).session, x = ses && ses.req[String(p.player_id)]; return '<div class="tg cbst">📋 ' + (x ? "0 baseballs" : "Not set") + "</div>"; }
+    const T = SBXCB.targets(S, base.tp);
+    return '<div class="tg cbst" title="From ' + esc(I.label) + ": his TP at the start split by baseballs (estimated targets). Spent so far: " + spent + ' TP.">📋 ' + SBXCB.SK.map(([id, L], i) => (S[id] ? L + " ≈" + T[i] : "")).filter(Boolean).join(" · ") + " TP</div>";
+  }
+  // Which trainer is open, for the TP log: a mark per stretch of time on a trainer page, kept in the club's existing
+  // sbx-tplog-v1 entry (trk). tpLog tags a new session "dt" or "st" only when one kind of mark covers it.
+  setInterval(() => { try {
+    if (!isTrainer() || document.hidden) return; let team = "", k = "";
+    if (dtOpen()) { const i = dtInfo(); team = i && i.team ? String(i.team) : ""; k = "dt"; }
+    else if (document.getElementById("sbx-dock") || document.querySelector(".stage-wrap")) { team = String(tplanTeam() || ""); k = "st"; }
+    if (!team || !ownIds().has(team)) return;
+    const all = tpLogAll(), L = all[team] || (all[team] = { sessions: [] }), M = L.trk || (L.trk = []), now = Date.now(), last = M[M.length - 1];
+    if (last && last.k === k && now - last.b < 5 * 6e4) last.b = now; else M.push({ a: now, b: now, k });
+    L.trk = M.filter((x) => now - x.b < 45 * 864e5).slice(-300);
+    localStorage.setItem(TPLOG_KEY, JSON.stringify(all));
+  } catch (_) {} }, 30000);
   // ── Live board under the trainer ──
   // ───────── 📡 SmallCast: a game cast under the player when you watch a game ─────────
   // Everything it shows is read off the player as it plays (the scoreboard and the play-by-play), so it
@@ -7605,32 +7827,33 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const srt = atSort(), order = atOrder(roster, srt);
     if (tbOn) { document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); document.getElementById("sbx-selbug")?.remove(); mountTBoard(team, c, roster, selP, S, plan, srt); }
     else { tbRemove(); if (on("tboard")) mountTBTab(); else document.getElementById("sbx-tb-tab")?.remove(); if (on("trails")) mountRails(team, roster, selP, S); else document.querySelectorAll(".sbx-rail").forEach((r) => r.remove()); }
-    const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
+    const dsig = srt + "|" + c.at + "|" + JSON.stringify(plan) + "|" + JSON.stringify(cbIntent(team)) + "|" + atEv.length + "|" + mode + "|" + pl + "|" + hot + "|" + view + "|" + weakOpen + "|" + (selP ? selP.player_id : "") + "|" + selRaw + selOn;
     if (!tbOn) mountSelBug(team, c, roster, S, plan, selP);
     try { mountBatBoard(team, roster, selP); } catch (_) {}
     if (el.dataset.sig === dsig || atSortBusy(el)) return;
     el.dataset.sig = dsig;
     let spent = 0, gains = 0, onPlan = 0, offPlan = 0, planned = 0;
+    const I = cbIntent(team);   // 📋 what this session was set to train (DT's baseballs, or the plan taken to the ST); null = not known
     const tiles = order.map((p) => {
       const b = S.base[p.player_id] || { tp: +p.tp || 0, s: SKL.map(() => 0) };
       const tp = Math.round(+p.tp || 0), sp = Math.max(0, Math.round(b.tp - (+p.tp || 0)));
       const g = SKL.map(([, k], i) => Math.max(0, Math.round(+p[k] || 0) - b.s[i])); spent += sp; gains += g.reduce((x, y) => x + y, 0);
-      const P = plan[p.player_id] || {}, f = P.focus || [], bud = P.budget || {}, tot = ttrkSum(team, p.player_id, P.since || "");
-      if (f.length) planned++;
-      g.forEach((x, i) => { if (f.includes(SKL[i][0])) onPlan += x; else offPlan += x; });
+      const P = plan[p.player_id] || {}, f = P.focus || [], bud = P.budget || {}, tot = ttrkSum(team, p.player_id, P.since || ""), W = I && I.men[String(p.player_id)], inW = (i) => !!(W && W[SBXCB.IDS[i]]);
+      if (W) planned++;
+      g.forEach((x, i) => { if (W) { if (inW(i)) onPlan += x; else offPlan += x; } });
       const fl = AT.flash[p.player_id] && Date.now() - AT.flash[p.player_id] < 4000;
-      const chips = SKL.map(([k, , nm], i) => (g[i] ? '<i class="' + (cmp && f.includes(k) ? "pl" : cmp && f.length ? "off" : "") + '" title="' + (cmp ? (f.includes(k) ? "In his plan" : f.length ? "Not in his plan" : "") : "") + '">' + nm + " +" + g[i] + "</i>" : "")).join("");
+      const chips = SKL.map(([k, , nm], i) => (g[i] ? '<i class="' + (cmp && W ? (inW(i) ? "pl" : "off") : "") + '" title="' + (cmp && W ? (inW(i) ? "In this session's plan" : "Not in this session's plan") : "") + '">' + nm + " +" + g[i] + "</i>" : "")).join("");
       const tg = !cmp ? "" : f.filter((k) => +bud[k]).map((k) => { const i = SKL.findIndex((x) => x[0] === k), B = +bud[k], u = tot.a[i]; return '<div class="tg">🎯 ' + SKL[i][2] + " " + u + "/" + B + " TP " + (u >= B ? "✓" : "") + '<div class="at-bar" style="height:4px;margin-top:2px"><i style="width:' + Math.min(100, Math.round((100 * u) / B)) + "%;background:" + (u >= B ? "#16a34a" : "#facc15") + '"></i></div></div>'; }).join("");
       const plain = cmp && !tg && f.length ? '<div class="tg">🎯 ' + f.map((k) => SKL.find((x) => x[0] === k)[2]).join(", ") + "</div>" : "";
       return '<div class="dk-m' + (fl ? " fl" : "") + (selP && selP.player_id === p.player_id ? " sel" : "") + '" data-atman="' + esc(p.name) + '" data-atpid="' + esc(String(p.player_id)) + '" title="Click to select him in the trainer"><div class="n">' + esc(p.name) + badges(team, p, roster) + ' <span class="p">' + esc(p.position || "bench") + "</span></div>" +
         '<div class="tp">' + tpBar(tp) + "<span><b>" + tp + "</b>" + (sp ? ' <span style="color:#f87171">−' + sp + "</span>" : "") + "</span></div>" +
-        (chips ? '<div class="gn">' + chips + "</div>" : "") + tg + plain + "</div>";
+        (chips ? '<div class="gn">' + chips + "</div>" : "") + (cmp ? cbStLine(team, p, b, sp) : "") + tg + plain + "</div>";
     }).join("");
     const feed = atEv.filter((e) => e.team === team && e.at >= S.at).slice(-40).reverse().map((e) => "<div>" + fmtT(e.at) + " · " + esc(e.name) + ": " + esc(e.k) + " " + e.from + " → <b>" + e.to + "</b></div>").join("") || '<div style="opacity:.6">Gains show up here as they land.</div>';
     const sortBtn = atSortPick(srt);
     const doneBtn = on("builder") ? '<button type="button" data-atdone class="dk-finish" title="Done training: see what this session did, then sort out your lineup">✅ Finish training</button>' : "";
     const rallBtn = isTrainer() ? '<button type="button" data-atrall class="dk-rall" title="Send every man to the rest area (Finish training can put your lineup back)">😴 All to rest</button><button type="button" data-atfall class="dk-rall" title="Send every resting man back out to an open field spot">🏃 All to field</button>' : "";
-    const modes = doneBtn + rallBtn + sortBtn + '<span class="dk-mode"><button type="button" data-mode="plan" class="' + (cmp ? "on" : "") + '" title="Gold = gains in his plan, grey = gains outside it, with his TP targets">🎯 Compare to plan</button><button type="button" data-mode="gains" class="' + (cmp ? "" : "on") + '" title="Just TP and gains, no plan">📈 Just track gains</button></span>';
+    const modes = doneBtn + rallBtn + sortBtn + '<span class="dk-mode"><button type="button" data-mode="plan" class="' + (cmp ? "on" : "") + '" title="Gold = gains on skills this session\'s plan trains, grey = gains outside it (only when the kit knows the session\'s plan), with his long-term TP targets">🎯 Compare to plan</button><button type="button" data-mode="gains" class="' + (cmp ? "" : "on") + '" title="Just TP and gains, no plan">📈 Just track gains</button></span>';
     if (MOBILE) {
       // 📱 Phone: just the men, two columns: name, spot, TP bar and today's gains. Tap one to pick him (the short panel
       // above the field shows his skills and Send to). Only two buttons: All to rest and Finish.
@@ -7674,7 +7897,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return;
     }
     el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer · ' + esc(c.data.name || "") + "</b><span>Since " + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</span><span>TP spent <b>" + spent + "</b></span><span>Skill gains <b>+" + gains + "</b></span>" +
-      (cmp && planned ? '<span title="Gains in the skills you planned, and gains outside them">On plan <b>+' + onPlan + "</b> · off plan <b>+" + offPlan + "</b></span>" : cmp ? '<span style="opacity:.75">No plan yet: open 📋 Training plan</span>' : "") + modes + '<button type="button" class="dk-plan" data-atplan="' + team + '">📋 Open the plan</button><span class="dk-view"><button type="button" data-atview="session" class="' + (view === "session" ? "on" : "") + '" title="TP and gains this session">🃏 Session</button><button type="button" data-atview="skills" class="' + (view === "skills" ? "on" : "") + '" title="Every man\'s skills side by side, his weakest in amber">📊 Skill board</button></span>' + atPlaceBtns(pl, true) + '</div>' +
+      (cmp && planned ? '<span title="Gains on the skills the session plan trains, and gains outside them">On plan <b>+' + onPlan + "</b> · off plan <b>+" + offPlan + "</b></span>" : cmp ? '<span style="opacity:.75">No session plan: 📋 ClipBoard ▸ Take it to the field</span>' : "") + modes + '<button type="button" class="dk-plan" data-atplan="' + team + '">📋 ClipBoard</button><span class="dk-view"><button type="button" data-atview="session" class="' + (view === "session" ? "on" : "") + '" title="TP and gains this session">🃏 Session</button><button type="button" data-atview="skills" class="' + (view === "skills" ? "on" : "") + '" title="Every man\'s skills side by side, his weakest in amber">📊 Skill board</button></span>' + atPlaceBtns(pl, true) + '</div>' +
       '<div class="dk-body">' + (view === "skills" ? (function () {
         // 📊 The skill board: every man, every SmallBall skill, this session's gains beside them, his weakest in amber.
         const arrow = (k) => (srt === "s" + k ? " ▼" : srt === "S" + k ? " ▲" : "");
@@ -8487,7 +8710,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ${row("Streak", streak || "—")}
       <div class="chips" title="Last 10 games, newest first">${last10.map((g) => `<i class="${res(g)}">${res(g).toUpperCase()}</i>`).join("")}</div>
       <div class="sbx-cdc" title="Timed games: a club can start its next official game once its last one has aired"></div>
-      <div class="acts"><button type="button" class="play" data-play="${team}" title="Pick this club and open the site's Games page">▶ Play</button><a class="trn c-train" href="/training?team=${team}" title="Open the site's training page for this club">🏋️ Training</a><button type="button" class="trn c-plan" data-atplan="${team}" title="Plan this club's training (Asst. Trainer Kit)">📋 Plan</button><button type="button" class="trn c-lineup" data-lineup="${team}" title="Jump to this club's lineup editor">🧢 Lineup</button></div>
+      <div class="acts"><button type="button" class="play" data-play="${team}" title="Pick this club and open the site's Games page">▶ Play</button><a class="trn c-train" href="/training?team=${team}" title="Open the site's training page for this club">🏋️ Training</a><button type="button" class="trn c-plan" data-atplan="${team}" title="Assistant Trainer ClipBoard: plan this club's training">📋 ClipBoard</button><button type="button" class="trn c-lineup" data-lineup="${team}" title="Jump to this club's lineup editor">🧢 Lineup</button></div>
     </div>`;
     noteTab(team, prof, html);
     return html;
@@ -9916,7 +10139,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       };
     }
     const mineHere = ownIds().has(String((location.hash.match(/^#\/team\/(\d+)/) || [])[1]));
-    if ((view === "pitch" && !on("pitching")) || (view === "compare" && !on("compare")) || (view === "recap" && (!on("recap") || !mineHere))) view = "skills";
+    if ((view === "pitch" && !on("pitching")) || (view === "compare" && !on("compare")) || (view === "recap" && (!on("recap") || !mineHere || cbLogLoc() === "clip"))) view = "skills";
     for (const b of seg.querySelectorAll("button")) b.classList.toggle("on", b.dataset.v === view);
     // Pitching swaps the squad table for the season pitching table.
     const host = t.closest(".scroll") || t;
@@ -14459,7 +14682,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     const it = (k, ico, l, cls, extra) => '<button type="button" data-tb="' + k + '" class="' + (cls || "") + '"' + (extra || "") + '><span class="ti">' + ico + '</span><span class="tl">' + l + "</span></button>";
     // 🧢 the club switcher reads like a dropdown: the club's ID (its logo or a cap), a ▾, and "Switch club" under it
     bar.innerHTML = '<button type="button" data-tb="club" class="club' + (dOpen ? " on" : "") + '" title="' + esc(name) + ' (tap to switch club)"><span class="cid">' + (lg ? '<img src="' + esc(lg) + '" alt="">' : "🧢") + "<b>#" + team + '</b><i>' + (dOpen ? "▴" : "▾") + '</i></span><span class="tl">' + (TABLET ? esc(name) : "Switch club") + "</span></button>" +
-      '<button type="button" data-tb="plan" data-atplan="' + team + '" title="Plan this club\'s training"><span class="ti">📋</span><span class="tl">Plan</span></button>' +
+      '<button type="button" data-tb="plan" data-atplan="' + team + '" title="Assistant Trainer ClipBoard (opening it changes nobody\'s baseballs)"><span class="ti">📋</span><span class="tl">ClipBoard</span></button>' +
       '<a data-tb="train" class="' + (onTrn ? "on" : "") + '" href="/training?team=' + team + '" title="Open the trainer for this club"><span class="ti">🏋️</span><span class="tl">Train</span></a>' +
       it("log", "📜", "Log", "") + it("lineup", "🧩", "Lineup", sec === "lineup" ? "on" : "") + it("play", "▶️", "Play", onPlay ? "on" : "");
   }

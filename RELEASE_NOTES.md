@@ -14,7 +14,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📋 **Assistant Trainer ClipBoard** (Club Kit 1.152.0, on Lithodora's fork for testing, not released yet): one place to plan training for both the Standard and Deluxe Trainers, opened from 📋 ClipBoard on your club page, club cards and both trainers. Four sheets: **Training Plan** (baseballs for everyone, a few men or one, with an optional team default), **Weekly Schedule** (saved plans per day, week presets), **Player Record** (skills, long-term targets, notes) and **Training Results** (each man's sessions). Edits stay unsaved until **Save** or **Save as**. **⚾ Take it to the field** takes exactly what's on screen to that club's trainer: the Deluxe Trainer gets it on its own ClipBoard and the kit checks every man; with **⚾ AUTOTRAIN ON** it then presses DT's own AutoTrain, only if every man matches. Old day plans, the week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is retired. Opening a trainer or the ClipBoard never changes anyone's baseballs. A Training log location setting picks the club page, the ClipBoard or both.
 
 ## December 12, 2026 (💬 Phone chat) · Club Kit 1.151.4
 
