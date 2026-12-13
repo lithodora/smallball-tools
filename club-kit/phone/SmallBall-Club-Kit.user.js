@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.174.0
+// @version      1.175.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.174.0";   // filled in by the build
+  const KIT_VERSION = "1.175.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -998,7 +998,10 @@ const SBX_MOBILE = true;
       #sbx-cmenu .col { overflow: auto; max-height: calc(100vh - 110px); }
       #sbx-cmenu .sub { border-left: 1px solid #2a3c66; padding-left: 6px; }
       #sbx-clubnav { cursor: pointer; white-space: nowrap; }
-      #sbx-clubnav .car { font-size: .75em; opacity: .8; margin-left: 4px; }
+      #sbx-clubnav .car { display: inline-grid; place-items: center; box-sizing: border-box; width: 18px; height: 18px; margin-left: 6px; border-radius: 50%; border: 1.5px solid currentColor; font-size: 0; vertical-align: middle; position: relative; top: -2px; transition: transform .15s ease; }
+      #sbx-clubnav .car::before { content: ""; width: 5px; height: 5px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-1.5px) rotate(45deg); }
+      html:has(#sbx-cmenu) #sbx-clubnav .car { transform: rotate(180deg); }
+      html:has(#sbx-cmenu) #sbx-clubnav { text-decoration: underline; text-underline-offset: 4px; }
       #sbx-clubnav .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sbx-c-live); margin-left: 6px; vertical-align: middle; animation: sbxCmDot 1.2s infinite; }
       @keyframes sbxCmDot { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
       @media (max-width: 760px) { #sbx-cmenu { grid-template-columns: 1fr; width: calc(100vw - 16px); left: 8px !important; } #sbx-cmenu .sub { border-left: 0; border-top: 1px solid #2a3c66; padding: 6px 0 0; } }
@@ -3637,6 +3640,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.175.0", d: "Dec 13", items: ["🌐 <b>SmallBall.club ▾ drops down on hover:</b> point at it and the menu opens; move away and it closes. Its ▾ is now a round arrow badge that flips while the menu is open, so it reads as a drop-down. On an iPad, tap to open and close."], mob: ["🌐 <b>SmallBall.club ▾ (iPad):</b> its ▾ is now a round arrow badge that flips while the menu is open."] },
     { v: "1.174.0", d: "Dec 13", items: ["🏋️ <b>Trainer toolbar, trimmed:</b> the kit's toolbar in the trainer keeps just ⤢ Fit. The gold <b>🧰 Club Kit</b> button stays at the bottom left in the trainer too, as on every page; its menu has the Radio, Skins, Multiview, My Clan and the settings (opening at the 🏋️ Trainer part).", "⛰️ <b>Hill in two places:</b> the small Hill and Farm cards at the bottom right now open the full Hill page (⛰️ Hill page ›) instead of a bigger card. With the Hill page switched off, ▸ Full works as before."], mob: ["⛰️ <b>Hill in two places:</b> the small Hill and Farm cards now open the full Hill page (⛰️ Hill page ›) instead of a bigger card."] },
     { v: "1.173.0", d: "Dec 13", items: ["🎛 <b>Game page controls in one bar:</b> ⤢ Fit to screen moved off the floating corner pill into the watch bar under the game, beside 📺 View and ⚾ Baseball only. The SmallCast wings no longer repeat Fit and Layout, and their ✏️ Edit layout buttons open 📺 View (with ✏️ Fine-tune inside)."], mob: [] },
     { v: "1.172.0", d: "Dec 13", items: ["⚙️ <b>Settings, tidied:</b> the settings page is grouped by where things show: 🌐 Every page, 🏠 Club page, 🧢 Squad & lineup, 📋 Games, Season & Explorer, 📰 Box scores, 🏋️ Trainer, 📺 Game player, ⛰️ Hill & tournaments, 🕰️ 2005 look, 🖼️ Logos & badges and 📣 Pop-ups & seasonal. Every switch has an icon and a plain name, and six that had no home (Trainer Board, side rails, pitcher chips, star list rank, star badges, the Tonight promo) are in it now. Your saved choices are unchanged.", "⚙ <b>The ⚙ beside your club tabs</b> keeps your club picks and now opens the settings page right at the part for the page you're on (the long switch list moved to the settings page).", "📣 <b>One pop-up at a time:</b> What's new, the Tonight promo, the CFB sign-up, the clan note and the logo note no longer stack. One per visit; the rest wait for the next. SBSN's live reminder waits until nothing else is open."] },
@@ -15649,7 +15653,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (!a) {
       a = document.createElement("a"); a.id = "sbx-clubnav"; a.href = "#"; a.setAttribute("role", "button"); a.setAttribute("aria-haspopup", "menu");
       a.title = "SmallBall.club: My SBTC, the Hill, tournaments, your clubs and tickets, clans, SBSN and every page on smallball.club (added by the Club Kit)";
-      a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); clubMenu(a); });
+      a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); if (document.getElementById("sbx-cmenu") && Date.now() - CMH.at < 900) return; clubMenu(a); });   // a tap (iPad) opens and closes it
+      a.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") cmHoverOpen(a); });   // a mouse: it drops down on hover
+      a.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") cmHoverClose(); });
     }
     const cls = ref ? String(ref.className || "").replace(/\bon\b/g, "").trim() : "", act = !!sbxRouteOf();
     if (a.className.replace(/\bon\b/g, "").trim() !== cls) a.className = cls;
@@ -15658,6 +15664,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (a.dataset.sig !== sig) { a.dataset.sig = sig; a.innerHTML = 'SmallBall.club<span class="car">▾</span>' + (live ? '<i class="dot" title="SBSN is live"></i>' : ""); }
     if (ref ? ref.nextElementSibling !== a : a.parentNode !== nav) { if (ref) ref.after(a); else nav.appendChild(a); }
   }
+  const CMH = { t: 0, at: 0 };
+  function cmHoverOpen(a) { clearTimeout(CMH.t); if (!document.getElementById("sbx-cmenu")) { clubMenu(a); CMH.at = Date.now(); } }
+  function cmHoverClose() { clearTimeout(CMH.t); CMH.t = setTimeout(() => { const m = document.getElementById("sbx-cmenu"), a = document.getElementById("sbx-clubnav"); if (m && !m.matches(":hover") && !(a && a.matches(":hover"))) m.remove(); }, 350); }
   function clubMenu(btn) {
     let m = document.getElementById("sbx-cmenu");
     if (m) { m.remove(); return; }
@@ -15682,6 +15691,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       m.querySelectorAll("[data-cm]").forEach((x) => x.classList.toggle("on", Number(x.dataset.cm) === i));
       sub.innerHTML = '<div class="hd">' + esc(mm.label || "") + "</div>" + (mm.groups || []).map(([t, items]) => (t ? '<div class="hd">' + esc(t) + "</div>" : "") + (items || []).map((x) => row(ext(cmUrl(x[3])), x[0], x[1], x[2])).join("")).join("");
     };
+    m.addEventListener("pointerenter", () => clearTimeout(CMH.t)); m.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") cmHoverClose(); });
     m.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest("[data-cm]"); if (b && e.pointerType === "mouse" && Number(b.dataset.cm) !== CM.i) show(Number(b.dataset.cm)); });
     m.addEventListener("click", (e) => {
       const b = e.target.closest("a"); if (!b) return;
