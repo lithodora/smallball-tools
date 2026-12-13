@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.163.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.163.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.163.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.163.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.164.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.164.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.164.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.164.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🖼 Full art skins) · Club Kit 1.164.0
+
+- 🖼 **Full art skins:** a stadium skin painted at the game player's own shape (953×600 for most parks, 891×561 for the Training field) now fills the strips on each side of the park with the maker's art, instead of the blur. The middle lines up with the field like any skin. The Gallery takes both sizes and tags full art skins 🖼 Full art.
+- 🍌 **AI Skin Prompt Maker:** new 🖼 Full art shape: the wide stencil, a prompt that paints the stadium out to the edges (and makes the scoreboard spot part of the art), and the final crop at full art size.
 
 ## December 13, 2026 (📺 Softer SBSN live reminder) · Club Kit 1.163.0
 
