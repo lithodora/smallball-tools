@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.156.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.156.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.156.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.156.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.157.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.157.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.157.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.157.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🌈 ClipBoard skill numbers) · Club Kit 1.157.0
+
+- 🌈 **Skill numbers beside the baseballs in the ClipBoard:** on the 📋 Assistant Trainer ClipBoard's Training plan page, each station row (Power cage, Skill cage, Bullpen…) now shows the man's number for the skill that station trains, coloured by star level like the Scouting report above it. You can see where he's weak right where you deal the balls, on computer, phone and iPad.
 
 ## December 12, 2026 (🌈 Phone DT skill board) · Club Kit 1.156.1
 
