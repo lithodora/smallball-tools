@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.176.0";   // filled in by the build
+  const KIT_VERSION = "1.177.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1868,10 +1868,6 @@
       html:not(.sbx-m) #sbx-logo-ctl.open .sbx-lmenu-p { display: flex; }
       html:not(.sbx-m) #sbx-logo-ctl .sbx-lmenu-p > button { font-size: 12.5px !important; }
       /* 🆕 Newest club pill (beside the season countdown) */
-      #sbx-npill { display: inline-flex; align-items: center; gap: 5px; flex: none; max-width: 230px; margin-left: 8px; padding: 5px 11px; border-radius: 999px; border: 1px solid color-mix(in srgb, #22c55e 55%, var(--line, #334155)); background: color-mix(in srgb, #22c55e 12%, var(--panel, #141c31)); color: var(--ink, #e5e7eb) !important; text-decoration: none !important; font: 600 12.5px system-ui, sans-serif; white-space: nowrap; }
-      #sbx-npill b { overflow: hidden; text-overflow: ellipsis; font-weight: 800; }
-      #sbx-npill i { font-style: normal; font-size: 11px; font-weight: 800; padding: 1px 6px; border-radius: 999px; background: rgba(34,197,94,.22); color: #4ade80; }
-      html.sbx-lt #sbx-npill i { color: #15803d; }
       html.sbx-lt #sbx-spill.warm { color: #92400e !important; } html.sbx-lt #sbx-spill.hot { color: #b91c1c !important; }
       /* 🔭 Team Explorer: New clubs strip (any look) and the kit look (html.sbx-expl) */
       #sbx-newstrip { max-width: 1240px; margin: 14px auto 10px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line, #e2e5ee); background: linear-gradient(135deg, color-mix(in srgb, var(--good, #1f8a4c) 16%, var(--panel, #fff)), var(--panel, #fff)); color: var(--ink, #14182b); box-sizing: border-box; }
@@ -3346,6 +3342,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.177.0", d: "Dec 13", items: ["🧹 <b>Tidy-up:</b> old code that no longer did anything is gone (the retired 🆕 newest-club header pill), and the website's Club Kit page now shows where everything lives: 🧰 Club Kit bottom left, SmallBall.club ▾ in the top menu, ⚙ for this page's settings."] },
     { v: "1.176.0", d: "Dec 13", items: ["🧹 <b>Matching shortcuts:</b> on your club page's dashboard and the Games page, the Master Team List shortcut is now a plain \"📋 Master Team List ›\" link (its own button stays on the club bar), and ↻ Refresh uses the kit's small button style."] },
     { v: "1.175.0", d: "Dec 13", items: ["🌐 <b>SmallBall.club ▾ drops down on hover:</b> point at it and the menu opens; move away and it closes. Its ▾ is now a round arrow badge that flips while the menu is open, so it reads as a drop-down. On an iPad, tap to open and close."], mob: ["🌐 <b>SmallBall.club ▾ (iPad):</b> its ▾ is now a round arrow badge that flips while the menu is open."] },
     { v: "1.174.0", d: "Dec 13", items: ["🏋️ <b>Trainer toolbar, trimmed:</b> the kit's toolbar in the trainer keeps just ⤢ Fit. The gold <b>🧰 Club Kit</b> button stays at the bottom left in the trainer too, as on every page; its menu has the Radio, Skins, Multiview, My Clan and the settings (opening at the 🏋️ Trainer part).", "⛰️ <b>Hill in two places:</b> the small Hill and Farm cards at the bottom right now open the full Hill page (⛰️ Hill page ›) instead of a bigger card. With the Hill page switched off, ▸ Full works as before."], mob: ["⛰️ <b>Hill in two places:</b> the small Hill and Farm cards now open the full Hill page (⛰️ Hill page ›) instead of a bigger card."] },
@@ -10072,21 +10069,6 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   const newcToday = (c) => c && c.day === new Date().toISOString().slice(0, 10);   // SmallBall's days run on UTC
   const newcDay = (c) => newcToday(c) ? "today" : new Date(c.day + "T12:00:00Z").toLocaleDateString([], { month: "short", day: "numeric" });
-  function mountNewPill() {
-    let p = document.getElementById("sbx-npill");
-    const H = document.querySelector("header.top .wrap");
-    p?.remove(); return;   // Slip (Dec 1): newest clubs show only in the Team Explorer now, not in the header
-    if (!on("newclub") || MOBILE || !H) { p?.remove(); return; }
-    newcLoad();
-    const c = newcGet(), top = c && c.list && c.list[0]; if (!top) { p?.remove(); return; }
-    if (!p) { p = document.createElement("a"); p.id = "sbx-npill"; }
-    const sp = document.getElementById("sbx-spill");
-    if (sp && sp.parentNode === H) { if (sp.nextElementSibling !== p) sp.after(p); } else if (p.parentNode !== H) H.appendChild(p);
-    const n = c.list.length, html = '🆕 <b>' + esc(top.name) + "</b>" + (newcToday(c) && n > 1 ? '<i>+' + (n - 1) + "</i>" : "");
-    if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
-    p.href = "#/team/" + top.id;
-    p.title = "Newest club: " + top.name + " (#" + top.id + ")" + (top.owner ? ", by " + top.owner : "") + ", founded " + newcDay(c) + "." + (newcToday(c) ? " " + n + " new club" + (n === 1 ? "" : "s") + " today." : "") + " Open the Team Explorer to see them all.";
-  }
   // 🔭 Team Explorer (/explorer): its own page with a light look only. The kit carries over your SmallBall look
   // (Dark mode, or your site colors), tidies it up (sticky filters, card table) and adds a New clubs today strip.
   const EXPL_DARK = { "--bg": "#0c1222", "--panel": "#141c31", "--ink": "#e7ebf5", "--muted": "#8f99b3", "--line": "#26314d", "--chip": "#1b2540", "--bar": "#22305a", "--blue": "#7aa2ff", "--blue-ink": "#0c1222", "--gold": "#facc15", "--good": "#4ade80", "--red": "#f87171", "--shadow": "0 10px 40px rgba(0,0,0,.5)" };
@@ -16539,7 +16521,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       safe(kitSwap);
       safe(logoNudge);
       safe(storeMove);
-      safe(mountSeasonPill); safe(mountNewPill); safe(explLook);
+      safe(mountSeasonPill); safe(explLook);
       safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountHonorBadge); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
