@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.159.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.159.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.159.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.159.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.160.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.160.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.160.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.160.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🎛 Watch bar + 📺 View) · Club Kit 1.160.0
+
+- 🎛 **Watch bar under the game:** SmallBall's speed and size buttons, 🔊 Sound and 📼 Clip moved off the field into one bar right under the player, so nothing sits over the outfield. There's also a little room between the site header and the game now.
+- 📺 **View:** one button in that bar, with a picture of each layout, picks how SmallCast sits around the game: 🪽 wide wings, 🪽 narrow wings, 🏟 Jumbotron, ⬇ below, ⬆ above, 🪟 floating or 🚫 off. ✏️ Fine-tune is still there for text size and wing widths.
+- ⚾ **Baseball only** is now a big ON / OFF switch at the right end of the bar, and in 📺 View.
 
 ## December 13, 2026 (⚾ No hanging Ks in Baseball only) · Club Kit 1.159.3
 
