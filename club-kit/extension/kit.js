@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.183.0";   // filled in by the build
+  const KIT_VERSION = "1.184.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2570,11 +2570,11 @@
     document.documentElement.classList.add("sbx-wbar-on");
   }
   // 📺 View: every SmallCast layout in one picker with pictures (Slip: "make the layout settings more obvious").
-  const WV_NAMES = { wide: "Game Center", narrow: "Game Center (slim)", jumbo: "Jumbotron", below: "Below", above: "Above", float: "Float", off: "Off" };
+  const WV_NAMES = { wide: "Game Center", narrow: "Game Center (slim)", rot: "Rotating wings", jumbo: "Jumbotron", below: "Below", above: "Above", float: "Float", off: "Off" };
   function wviewCur() {
     if (!on("cast")) return "off";
     const v = wlGet();
-    if (v.mode === "full" && on("castwings")) return ((+v.wl || 1) + (+v.wr || 1)) / 2 > 0.75 ? "wide" : "narrow";
+    if (v.mode === "full" && on("castwings")) return wingStyle() === "rot" ? "rot" : ((+v.wl || 1) + (+v.wr || 1)) / 2 > 0.75 ? "wide" : "narrow";
     if (v.mode !== "cast") return "jumbo";
     const p = castPlace(); return p === "above" || p === "float" ? p : "below";
   }
@@ -2583,7 +2583,7 @@
     if (k === "off") feat("cast", false);
     else {
       if (!on("cast")) feat("cast", true);
-      if (k === "wide" || k === "narrow") { if (!on("castwings")) feat("castwings", true); const x = k === "wide" ? 1 : 0.55; wlSet({ mode: "full", wl: x, wr: x }); }
+      if (k === "wide" || k === "narrow" || k === "rot") { if (!on("castwings")) feat("castwings", true); try { localStorage.setItem("sbx-wing-style", k === "rot" ? "rot" : "gc"); } catch (_) {} const x = k === "narrow" ? 0.55 : 1; wlSet({ mode: "full", wl: x, wr: x }); }
       else if (k === "jumbo") wlSet({ mode: "board" });
       else castSetPlace(k);
     }
@@ -2596,8 +2596,9 @@
     P = document.createElement("div"); P.id = "sbx-wview"; P.setAttribute("role", "dialog"); P.setAttribute("aria-label", "How to watch");
     const sk = (parts) => `<div class="sk">${parts.map(([c, l, tp, w, h]) => `<i class="${c}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%"></i>`).join("")}</div>`;
     const T = [
-      ["wide", "🎛 Game Center", "catch-up, key moments and stats beside the game, plus the league", [["c", 4, 6, 24, 88], ["f", 28, 6, 44, 88], ["c", 72, 6, 24, 88]]],
+      ["wide", "🎛 Game Center", "key moments and catch-up on the left; this game and chat on the right", [["c", 4, 6, 24, 88], ["f", 28, 6, 44, 88], ["c", 72, 6, 24, 88]]],
       ["narrow", "🎛 Game Center slim", "narrower side panels", [["c", 16, 6, 12, 88], ["f", 28, 6, 44, 88], ["c", 72, 6, 12, 88]]],
+      ["rot", "🪽 Rotating wings", "the old wings: scores, standings, clubs and chat that rotate", [["c", 2, 6, 24, 88], ["f", 28, 6, 44, 88], ["c", 74, 6, 24, 88]]],
       ["jumbo", "🏟 Jumbotron", "SmallCast on the stadium scoreboard", [["f", 22, 6, 56, 88], ["c", 36, 10, 28, 22]]],
       ["below", "⬇ Below", "SmallCast under the game", [["f", 22, 6, 56, 58], ["c", 22, 68, 56, 26]]],
       ["above", "⬆ Above", "SmallCast over the game", [["c", 22, 6, 56, 26], ["f", 22, 36, 56, 58]]],
@@ -3356,6 +3357,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.184.0", d: "Dec 13", items: ["🎛 <b>Game Center is all about the game on screen:</b> the left wing is the key moments (⏪ Catch me up, 🎬 Highlights, every moment with ▶), the right wing is this game on top and the game or community chat below. No tabs, nothing rotating. Both wings run exactly as tall as the player (plus the box score on top with ⚾ Baseball only) and stay with it when you scroll; the box score now sits between them.", "🪽 Like the old wings? 📺 View → <b>🪽 Rotating wings</b> brings back scores, standings, clubs and the Hill.", "📺 The Multiview and Add game buttons are gone from the wings (the bar under the player has speed and size)."], mob: [] },
     { v: "1.183.0", d: "Dec 13", items: ["🧢 <b>Switch clubs right on the Games page:</b> double-click a club tab at the top and the Games page switches to playing as that club, without leaving the page. Everywhere else, double-click still opens the club's page."], mob: ["🧢 <b>Switch clubs right on the Games page:</b> tap a club tab at the top and the Games page switches to that club, without leaving the page."] },
     { v: "1.182.1", d: "Dec 13", items: ["⚙️ <b>Game due</b> is in ⚙ All settings → 📋 Games, Season &amp; Explorer, so you can switch the Games page bar off if you like."] },
     { v: "1.182.0", d: "Dec 13", items: ["🎛 <b>Game Center:</b> the 📺 View wings beside the game now carry the game itself. Left: <b>⏪ Catch me up</b> plays the big moments from before you tuned in right in the player, then takes you back to live; <b>🎬 Highlights</b> plays the top 5; and every key moment is listed and tagged (🔥 game-changer, ⭐ big play, 🧤 gem) with ▶ to watch it again. Right: the line score, a 📈 win-chance graph, team totals and who's hot. It reads the whole game, even when you come in halfway.", "🧲 The wings now sit right against the edges of the game, like the box score on top. 📺 View calls them 🎛 Game Center (and Game Center slim)."], mob: [] },
@@ -6714,6 +6716,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut.sbx-dash.flush.r{border-radius:0 14px 14px 0;box-shadow:inset 2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
 .sbx-dash #sbx-gm,.sbx-dash #sbx-gs{display:flex;flex-direction:column;gap:6px;overflow:hidden!important;border-top:3px solid #ffc23d;background:radial-gradient(120% 40% at 0% 0%,rgba(255,194,61,.1),transparent 60%),linear-gradient(180deg,#151b2e,#0a1016)!important}
 .sbx-dash #sbx-gs{border-top-color:#22d3ee;background:radial-gradient(120% 40% at 100% 0%,rgba(34,211,238,.1),transparent 60%),linear-gradient(180deg,#0d1a26,#0a1016)!important;overflow:auto!important;scrollbar-width:thin}
+.sbx-dash .gc-split{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}.sbx-dash .gc-split > .box{flex:1 1 0;min-height:0;margin:0!important}.sbx-dash .gc-split > #sbx-gs{flex:1.1 1 0}.sbx-dash .gc-split.one > .box{flex:1}
+.sbx-dash #sbx-gm{flex:1;min-height:0}
 .sbx-dash #sbx-gm h4,.sbx-dash #sbx-gs h4{display:flex;align-items:center;gap:6px;color:#fde68a;flex:none;margin:0}.sbx-dash #sbx-gs h4{color:#a5f3fc}
 .sbx-gut .gc-n{font:900 10px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;background:#ffc23d;color:#1b1300}
 .sbx-gut .gc-cu,.sbx-gut .gc-hl{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;flex:none;padding:9px 12px;border-radius:10px;font:900 15px/1.15 system-ui,sans-serif;color:#1b1300;background:linear-gradient(135deg,#fcd34d,#f59e0b);box-shadow:0 3px 14px rgba(245,158,11,.35)}
@@ -6957,7 +6961,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       (C.final && C.gid ? `<button type="button" data-cbox="${C.gid}">📰 Box score</button>` : "") +
       `<span class="cpl" title="Where SmallCast sits">${[["above", "⬆ Above"], ["below", "⬇ Below"], ["float", "🪟 Float"], ["board", "🏟 With the board"], ["jumbo", "📺 Jumbotron"]].map(([k, l]) => `<button type="button" data-cplace="${k}" class="${place === k ? "on" : ""}">${l}</button>`).join("")}</span>` +
       `<button type="button" data-cfold title="${fold ? "Show" : "Hide"} SmallCast">${fold ? "▾ Show" : "▴ Hide"}</button></div>`;
-    if (fold && place !== "board" && place !== "jumbo") { castWings(null); el.innerHTML = head; return; }
+    // 🎛 Game Center (the wings) stays up wherever SmallCast itself ends up (no room on the board, folded, Baseball only)
+    const gcKeep = castMode() === "full" ? A : null;
+    if (fold && place !== "board" && place !== "jumbo") { castWings(gcKeep); el.innerHTML = head; return; }
     // Line score: the halves we've seen, plus any played before you tuned in (read from the play-by-play).
     const runsIn = {}, hits = [0, 0], ks = [0, 0];
     for (const e of C.ev) {
@@ -7017,7 +7023,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       return;
     }
     if (place === "board") {
-      castWings(null);
+      castWings(gcKeep);
       const last = evs[evs.length - 1], cur = C.batter ? `${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)} ${(day[C.batter] || []).map(pillOf).join("")}` : "";
       // What the board leaves out: who's up and how his day's gone, the last few plays, the strikeouts.
       const more = fold, recent = evs.slice(-(more ? 12 : 4)).reverse();
@@ -7027,7 +7033,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         `<div class="ob-k">Strikeouts pitched: ${esc(A)} ${ks[1]} · ${esc(H)} ${ks[0]}${C.fast ? ` · fastest ${C.fast} mph` : ""}</div>`;
       return;
     }
-    castWings(null);
+    castWings(gcKeep);
     el.innerHTML = head + `<div class="body"><div class="grid"><div><div class="box">${ls}${situ}${staff}</div>${cin}</div><div class="box">${tabs}${pane}</div></div></div>`;
   }
   // 📡 SmallCast wings: when SmallCast lives in the picture (Jumbotron or With the board), the empty page beside the
@@ -7135,8 +7141,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   setInterval(() => { if (onWatch()) chPoll(); }, 5000);
   const chatOn = () => !!document.getElementById("lchat");
-  // 🎛 Game Center: this game's panes come first in each wing
-  const wpanOf = (side) => [side === "l" ? ["gm", "🎛 Moments"] : ["gs", "📈 This game"]].concat(side === "r" && (chatOn() || on("cchat")) ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side]);
+  const wpanOf = (side) => side === "r" && (chatOn() || on("cchat")) ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  // 🎛 Game Center or 🪽 Rotating wings (Dec 13, Slip: "rotating wings is just too much going on. So lets truly make it the Game Center
+  // (we can keep a rotating wings option for folks who want it)"). Game Center: the left wing is the key moments, the right wing
+  // this game on top and the game/community chat below, both as tall as the player (and the box score on top), no tabs, no rotating.
+  const wingStyle = () => { try { return localStorage.getItem("sbx-wing-style") === "rot" ? "rot" : "gc"; } catch (_) { return "gc"; } };
   // ⚾ Game chat or 🌐 Community chat in the wing's Chat tab (remembered). No game chat on the page = Community.
   const chMode = () => { if (!chatOn()) return "comm"; if (!on("cchat")) return "game"; try { return localStorage.getItem("sbx-wch-mode") === "comm" ? "comm" : "game"; } catch (_) { return "game"; } };
   const ccWing = () => onWatch() && on("cchat") && chMode() === "comm";
@@ -7221,13 +7230,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const P = wpanOf(side), n = P.length, i = mod(ROT["w" + side] || 0, n), [k, label] = P[i];
     return `<div class="wtabs"><span class="wt-n">${P.map(([, lb], j) => `<button type="button" data-wtab="${side}:${j}" class="${j === i ? "on" : ""}" style="--tc:${WP_COL[P[j][0]]}"${P[j][0] === "ch" && j !== i && CHAT.unread ? ` data-unread="${Math.min(99, CHAT.unread)}"` : ""}>${lb}</button>`).join("")}</span>${arrows("w" + side, "", n, i).replace(/<span class="lg-dots">[\s\S]*?<\/span>/, "")}</div>` + WING_PANES[k]().replace('class="box', 'class="box wp');
   }
-  function wingTools() {
+  function wingTools(gcw) {
     const has = (id) => !!document.getElementById(id), q = document.getElementById("tk-qthis"), radio = document.getElementById("sbx-radio-launch");
-    const b = [["sbx-fit", fitOn() ? "⤡" : "⤢", fitOn() ? "Full size" : "Fit", fitOn() ? "on" : ""], ["sbx-radio-launch", "📻", "Radio", radio && radio.classList.contains("on") ? "on" : ""], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"],
-      ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-wl-btn", "✏️", "Layout"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
+    const b = [["sbx-fit", fitOn() ? "⤡" : "⤢", fitOn() ? "Full size" : "Fit", fitOn() ? "on" : ""], ["sbx-radio-launch", "📻", "Radio", radio && radio.classList.contains("on") ? "on" : ""], ["sbx-skin-launch", "🏟", "Skins"], ["rv-share", "🔗", "Share"], ["sbx-wl-btn", "✏️", "Layout"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
     const radioOn = document.documentElement.dataset.sbxRadioOn === "1";
     return (radioOn ? `<div class="wvol" id="sbx-wvol"><span class="wv-l">📻</span><button type="button" data-wvol="mute" class="wv-m" title="Mute or unmute the announcers"></button><button type="button" data-wvol="-" title="Quieter">−</button><input type="range" min="0" max="100" step="5" data-wvol="set" aria-label="Announcer volume"><button type="button" data-wvol="+" title="Louder">+</button><b class="wv-p"></b></div>` : "") +
-      `<div class="wtools">${b.filter(([id]) => has(id) && !(document.documentElement.classList.contains("sbx-wbar-on") && (id === "sbx-fit" || id === "sbx-wl-btn"))).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${wingSize()}</div>`;
+      `<div class="wtools">${b.filter(([id]) => has(id) && !(document.documentElement.classList.contains("sbx-wbar-on") && (id === "sbx-fit" || id === "sbx-wl-btn"))).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${gcw && document.getElementById("sbx-wbar") ? "" : wingSize()}</div>`;
   }
   // 🔇 Mute SmallBall's own game sound (bat, crowd, organ…) with one click; SmallBall Radio keeps talking. The
   // setting is the 🔊 SmallBall Audio one ("sbx-audio" on this site), so it stays muted from game to game until
@@ -7772,7 +7780,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (t.hasAttribute("data-gchl")) { gcPlay(gcTop(B.M, 5), 0); return; }
     const ck = +t.dataset.gcw, j = B.M.findIndex((m) => m.ck === ck); if (j >= 0) gcPlay([B.M[j]], 0);
   }, true);
-  const gcNames = () => { const M = (CAST && CAST.meta) || {}; return [M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim()]; };
+  // a club with no name on SmallBall shows as "no name": call it by its number instead
+  const gcNames = () => { const M = (CAST && CAST.meta) || {}, nm = (n, id, d) => { n = String(n || "").trim(); return !n || /^(no name|null|undefined)$/i.test(n) ? (id ? "Club #" + id : d) : n; };
+    return [nm(M.away || ((document.querySelector("#name-a") || {}).textContent || ""), M.aid, "Away"), nm(M.home || ((document.querySelector("#name-b") || {}).textContent || ""), M.hid, "Home")]; };
   const gcShort = (n) => String(n || "").replace(/\s*-XsT-\s*$/, "");
   function gmHtml() {
     if (!GC.has) return `<h4>🎛 Key moments</h4><div class="muted gc-e">Reading the game…</div>`;
@@ -7827,10 +7837,17 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const R = GC.rp, m = R.list[R.i], h = `<b>⏪ REPLAY</b><span class="h">${esc(castHalfName(m.h))}</span><span class="t">${m.tags.join("")} ${esc(String(m.t).replace(/^\*\s*/, ""))}</span>${R.list.length > 1 ? `<span class="n">${R.i + 1}/${R.list.length}</span>` : ""}${R.i + 1 < R.list.length ? '<button type="button" data-gcnext>⏭</button>' : ""}<button type="button" class="go" data-gcback>${R.back.live ? "● Live" : "↩ Back"}</button>`;
     if (bn.dataset.h !== h) { bn.dataset.h = h; bn.innerHTML = h; }
   }
+  // with 🎛 Game Center the box score on top (Baseball only) sits between the wings, over the park only
+  function gcBoxFit(l, r) {
+    const bx = document.getElementById("sbx-bstop"); if (!bx) return;
+    const v = l || r ? [l + "px", r + "px", `calc(100% - ${l + r}px)`] : ["", "", ""];
+    if (bx.style.marginLeft !== v[0]) { bx.style.marginLeft = v[0]; bx.style.marginRight = v[1]; bx.style.flexBasis = v[2]; }
+    else if (bx.style.marginRight !== v[1]) { bx.style.marginRight = v[1]; bx.style.flexBasis = v[2]; }
+  }
   function castWings(A) {
     const sw = document.querySelector(".stage-wrap"), r0 = sw && sw.getBoundingClientRect();
     wlPencil(sw); chWatch();
-    const gone = () => { for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); document.documentElement.classList.remove("sbx-wdash"); chatFit(null); return "none"; };
+    const gone = () => { gcBoxFit(0, 0); for (const id of ["sbx-cw-l", "sbx-cw-r", "sbx-cw-strip"]) document.getElementById(id)?.remove(); document.documentElement.classList.remove("sbx-wdash"); chatFit(null); return "none"; };
     if (A == null || !on("castwings") || !r0 || r0.width < 300) return gone();
     const vw = document.documentElement.clientWidth || innerWidth, pe = picEdges(r0);
     // SmallBall's side column, when it shows to the right of the player, stays clear
@@ -7863,10 +7880,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       // both wings the same height: your wing top (a share of the player's height) and wing height
       const T0 = Math.max(cap.l[0], cap.r[0]), B0 = Math.min(cap.l[1], cap.r[1]), H0 = B0 - T0;
       // the wings can start above the player (up to the top of the page) and run taller than it
-      const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(3, LY.ht == null ? 1 : LY.ht)));
+      let wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(3, LY.ht == null ? 1 : LY.ht)));
+      const GCW = wingStyle() === "gc";
+      // 🎛 Game Center: from the top of the box score (Baseball only) or the player, down to the player's bottom edge
+      if (GCW) { const bx = document.getElementById("sbx-bstop"), bt = bx && bx.offsetHeight ? bx.getBoundingClientRect().top : r0.top; wt = Math.max(4 - scrollY, Math.min(r0.top, bt)); wb = r0.bottom; }
+      gcBoxFit(GCW ? Math.max(0, Math.round(pe.L - r0.left)) : 0, GCW && !sideL ? Math.max(0, Math.round(r0.right - pe.R)) : 0);
       cap.l = cap.r = [wt, wb];
       const eb = document.documentElement.classList.contains("sbx-wbar-on") ? `<button type="button" class="wl-edit" data-wview title="📺 View: wings, Jumbotron, below, above, floating or off, and ✏️ Fine-tune">📺 View</button>` : `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
-      for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>🎛 GAME CENTER</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📈 <span>THIS GAME · THE LEAGUE</span>${eb}</div>`]]) {
+      for (const [id, k, head] of (GCW ? [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>🎛 GAME CENTER</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📈 <span>THIS GAME · CHAT</span>${eb}</div>`]]
+        : [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]])) {
         const w = wingBox(id, "sbx-gut sbx-dash" + (sideL && k === "r" ? "" : " flush " + k) + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
         // your width (a share of the room, held at the screen edge) and text size for this zoom
         const width = Math.max(150, avail * Math.max(0.3, Math.min(1, LY["w" + k] || 1))), x0 = k === "l" ? zone.l[1] - width : sideL ? zone.r[1] - width : zone.r[0];   // held against the player
@@ -7878,13 +7900,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         w.dataset.avail = String(avail); w.dataset.side = k; w.dataset.h0 = String(H0);
         // a short wing keeps the panel first: the ad goes when there's no room for it, then the toolbar shrinks to icons
         const room = height / sc;
-        const h = head + wingPanel(k) + (k === "l" ? (room >= 640 ? WING_PANES.ad() : "") + wingTools().replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`) : "") + (edit ? `<div class="wdrag ${k}" title="Drag to change the width"><i>⇔</i></div><div class="wdrag b" title="Drag to change the height"><i>⇕</i></div>` : "");
+        const gcBody = k === "l" ? WING_PANES.gm().replace('class="box', 'class="box wp') + wingTools(true).replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`)
+          : `<div class="gc-split${chatOn() || on("cchat") ? "" : " one"}">${WING_PANES.gs().replace('class="box', 'class="box wp')}${chatOn() || on("cchat") ? WING_PANES.ch() : ""}</div>`;
+        const h = head + (GCW ? gcBody : wingPanel(k) + (k === "l" ? (room >= 640 ? WING_PANES.ad() : "") + wingTools().replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`) : "")) + (edit ? `<div class="wdrag ${k}" title="Drag to change the width"><i>⇔</i></div><div class="wdrag b" title="Drag to change the height"><i>⇕</i></div>` : "");
         if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; gcPaint(); }
-        wingFill(w, k); if (k === "l") wvolSync();
+        if (!GCW) wingFill(w, k); if (k === "l") wvolSync();
       }
       return "side";
     }
     // Not enough room even over the blur: one strip right under the player.
+    gcBoxFit(0, 0);
     document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); document.documentElement.classList.remove("sbx-wdash"); chatFit(null);
     const main = sw.closest(".main") || sw.parentNode, host = main.parentNode, cst = document.getElementById("sbx-cast");
     const after = cst && main.nextElementSibling === cst ? cst : main;

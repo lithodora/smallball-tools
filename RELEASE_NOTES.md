@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.183.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.183.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.183.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.183.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.184.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.184.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.184.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.184.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🎛 Game Center, focused) · Club Kit 1.184.0
+
+- 🎛 **Club Kit 1.184.0: Game Center is all about the game on screen.** Left wing: the key moments (⏪ Catch me up, 🎬 Highlights, every moment with ▶). Right wing: this game on top, the game or community chat below. No tabs, nothing rotating. Both wings are exactly as tall as the player (plus the box score on top with ⚾ Baseball only), stay with it when you scroll, and the box score now sits between them. Clubs with no name show as "Club #number". Prefer the old wings? 📺 View → 🪽 Rotating wings. The Multiview and Add game buttons are gone from the wings.
 
 ## December 13, 2026 (🧢 Switch clubs on the Games page) · Club Kit 1.183.0
 
