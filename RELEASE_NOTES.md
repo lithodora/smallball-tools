@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.177.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.177.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.177.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.177.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.178.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.178.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.178.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.178.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🏆 Tournament tags) · Club Kit 1.178.0
+
+- 🏆 **Club Kit 1.178.0: tournament tags match the bracket pages.** The 🏆 Tournaments page and the tournament cards use the same tags as every bracket on SmallBall.Club: red LIVE, blue UP NEXT, grey FINAL.
+- 🏆 **SmallBall.Club tournament pages share one look:** the same tab row, status colours and buttons on every bracket (Friday Night Lights and the Scramble keep their own colours and title fonts), and only one floating card at a time (the CFB sign-up card moves the Prize Vault pill aside while it shows).
 
 ## December 13, 2026 (🧹 Tidy-up) · Club Kit 1.177.0
 
