@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.165.0
+// @version      1.165.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.165.0";   // filled in by the build
+  const KIT_VERSION = "1.165.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2892,6 +2892,19 @@ const SBX_TABLET = true;
     let maxInn = 9; for (const k of Object.keys(runs)) maxInn = Math.max(maxInn, +k.slice(1));
     return { runs, est, hits, ks, maxInn };
   }
+  // SmallBall's own line score (Slip, Dec 13: "doesn't populate previous innings when you come in mid-game"): the game
+  // keeps every half inning's runs in its own scoreboard (.sb-line, hidden by Baseball only but still drawn), including
+  // the innings played before you tuned in. Read straight from there: inning numbers, runs per half, R/H/E, current cell.
+  function bxNative() {
+    const t = document.querySelector('.stage-wrap .sb[aria-label="Scoreboard"] .sb-line table, .stage-wrap .sb .sb-line table'); if (!t) return null;
+    const tr = t.querySelectorAll("tr"); if (tr.length < 3) return null;
+    const cols = [...tr[0].children].filter((c) => !c.classList.contains("tm") && !c.classList.contains("r") && !c.classList.contains("h")).map((c) => +c.textContent.trim() || 0);
+    const rd = (r) => { const td = [...r.querySelectorAll("td")], inn = td.filter((c) => !c.classList.contains("r") && !c.classList.contains("h"));
+      const num = (c) => { const v = (c && c.textContent || "").trim(); return v === "" ? null : +v; };
+      return { cells: inn.map(num), now: inn.map((c) => c.classList.contains("now")), R: num(td.find((c) => c.classList.contains("r"))), H: num(td.find((c) => c.classList.contains("h") && !c.classList.contains("e"))), E: num(td.find((c) => c.classList.contains("e"))) }; };
+    const a = rd(tr[1]), b = rd(tr[2]); if (!cols.length || a.R == null || b.R == null) return null;
+    return { cols, rows: [a, b], sig: t.textContent + [...t.querySelectorAll("td.now")].length };
+  }
   function bxPaint() {
     let el = document.getElementById("sbx-bstop");
     const C = CAST, sw = document.querySelector(".stage-wrap");
@@ -2904,11 +2917,13 @@ const SBX_TABLET = true;
     const w = Math.round(sw.getBoundingClientRect().width); if (w > 100 && el.style.width !== w + "px") el.style.width = w + "px";
     let fold = false; try { fold = localStorage.getItem(BXFOLD) === "1"; } catch (_) {}
     const dia = [...document.querySelectorAll("#diamond i")].map((i) => i.dataset.on === "1");
-    const sig = [fold, MOBILE, C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, dia, !!C.meta, !!C.coming, !!C.potg, logoVer].join("|");
+    const NL = bxNative();
+    const sig = [fold, MOBILE, NL ? NL.sig : "", C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, dia, !!C.meta, !!C.coming, !!C.potg, logoVer].join("|");
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.classList.toggle("fold", fold); el.classList.toggle("m", !!MOBILE);
     const M = C.meta || {}, A = M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), H = M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim();
     const L = bxLine(C), hk = castHalfKey(C.inn), top = hk ? hk[0] === "T" : null, innN = hk ? +hk.slice(1) : 0;
+    const sc = NL ? [NL.rows[0].R, NL.rows[1].R] : C.score;   // the game's own R column when we have it
     const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
     const outs = Math.min(3, +((/\d/.exec(C.outs || "") || [0])[0])), cm = /(\d)\s*-\s*(\d)/.exec(C.count || ""), balls = cm ? +cm[1] : 0, strikes = cm ? +cm[2] : 0;
     const dots = (n, of, c) => Array.from({ length: of }, (_, i) => `<b class="${i < n ? c : ""}"></b>`).join("");
@@ -2918,20 +2933,21 @@ const SBX_TABLET = true;
     const sub = (id, x) => [id ? "#" + id : "", rec(x)].filter(Boolean).join(" · ");
     const evs = C.ev.filter((e) => e.p.k !== "end" && !/^foul/i.test(e.t));
     if (fold) {
-      el.innerHTML = `<div class="f1">${logo(M.aid, A, 0)}<b>${esc(A)}</b><em>${C.score[0]}</em><span class="sep">·</span>${logo(M.hid, H, 1)}<b>${esc(H)}</b><em>${C.score[1]}</em><span class="st">${C.final ? "FINAL" : esc(C.inn || "") + (C.final ? "" : ` · ${outs} out${outs === 1 ? "" : "s"}`)}</span><button type="button" data-bxfold title="Show the box score">▾</button></div>`;
+      el.innerHTML = `<div class="f1">${logo(M.aid, A, 0)}<b>${esc(A)}</b><em>${sc[0]}</em><span class="sep">·</span>${logo(M.hid, H, 1)}<b>${esc(H)}</b><em>${sc[1]}</em><span class="st">${C.final ? "FINAL" : esc(C.inn || "") + (C.final ? "" : ` · ${outs} out${outs === 1 ? "" : "s"}`)}</span><button type="button" data-bxfold title="Show the box score">▾</button></div>`;
       return;
     }
     const inns = MOBILE ? Math.min(L.maxInn, 9) : L.maxInn, first = Math.max(1, L.maxInn - inns + 1);
     const row = (s, name, id, x) => { let h = `<tr class="${!C.final && top === (s === 0) ? "bat" : ""}"><td class="tm">${logo(id, name, s)}<span class="nm"><b>${esc(name)}</b>${MOBILE ? "" : `<small>${esc(sub(id, x))}</small>`}</span></td>`;
+      if (NL) { const r = NL.rows[s]; r.cells.forEach((v, i) => { h += `<td class="${r.now[i] && !C.final ? "now" : ""}">${v == null ? "" : v}</td>`; }); return h + `<td class="r">${r.R}</td><td class="rh">${r.H == null ? L.hits[s] : r.H}</td><td class="rh">${r.E == null ? "" : r.E}</td></tr>`; }
       for (let n = first; n <= L.maxInn; n++) { const k = (s ? "B" : "T") + n; h += `<td class="${k === hk && !C.final ? "now" : ""}${L.est[k] ? " est" : ""}">${k in L.runs ? L.runs[k] : ""}</td>`; }
       return h + `<td class="r">${C.score[s]}</td><td class="rh">${L.hits[s]}</td><td class="rh">${C.errs && C.errs.length === 2 ? C.errs[s] : ""}</td></tr>`; };
-    let ls = `<table><tr><th></th>`; for (let n = first; n <= L.maxInn; n++) ls += `<th>${n}</th>`; ls += `<th>R</th><th>H</th><th>E</th></tr>${row(0, A, M.aid, CI && CI.a)}${row(1, H, M.hid, CI && CI.h)}</table>`;
+    let ls = `<table><tr><th></th>`; if (NL) NL.cols.forEach((n) => { ls += `<th>${n}</th>`; }); else for (let n = first; n <= L.maxInn; n++) ls += `<th>${n}</th>`; ls += `<th>R</th><th>H</th><th>E</th></tr>${row(0, A, M.aid, CI && CI.a)}${row(1, H, M.hid, CI && CI.h)}</table>`;
     const kind = { big: "BigLeague", pro: "ProLeague", exhibition: "Exhibition" }[M.kind] || "";
     const ctx = [kind, CI ? (CI.h2hN ? `Season series: ${esc(A)} ${CI.h2h[0]}–${CI.h2h[1]}` : "First meeting") : "", `Ks: ${esc(A)} ${L.ks[1]} · ${esc(H)} ${L.ks[0]}`].filter(Boolean).join(" · ");
     const day = {}; for (const e of C.ev) { const who = e.p.name || e.who; if (!who) continue; (day[who] = day[who] || []).push(castShort(e)); }
     const pill = (x) => `<span class="pl ${/^(1B|2B|3B|HR)$/.test(x) ? "g" : x === "K" ? "r" : /^(BB|HBP)$/.test(x) ? "y" : ""}">${x}</span>`;
     const mid = C.final
-      ? `<div class="inn">FINAL<small>${innN > 9 ? innN + " innings" : ""}</small></div><div class="ab">${C.potg ? `⭐ Player of the game: <b>${esc(C.potg.n || "#" + C.potg.p)}</b> (${esc(C.potg.club)}), ${C.potg.h} H${C.potg.hr ? `, ${C.potg.hr} HR` : ""}` : `${esc(A)} ${C.score[0]}, ${esc(H)} ${C.score[1]}`}</div>`
+      ? `<div class="inn">FINAL<small>${innN > 9 ? innN + " innings" : ""}</small></div><div class="ab">${C.potg ? `⭐ Player of the game: <b>${esc(C.potg.n || "#" + C.potg.p)}</b> (${esc(C.potg.club)}), ${C.potg.h} H${C.potg.hr ? `, ${C.potg.hr} HR` : ""}` : `${esc(A)} ${sc[0]}, ${esc(H)} ${sc[1]}`}</div>`
       : `<div class="inn">${top === null ? "–" : (top ? "▲" : "▼") + " " + innN}<small>${top === null ? "" : (top ? "TOP " : "BOT ") + ord(innN).toUpperCase()}</small></div>` +
         `<div class="dia" title="Runners on base"><i class="${dia[1] ? "on" : ""}" style="left:21px;top:2px"></i><i class="${dia[0] ? "on" : ""}" style="left:40px;top:21px"></i><i class="${dia[2] ? "on" : ""}" style="left:2px;top:21px"></i></div>` +
         `<div class="cnt"><span>B ${dots(balls, 4, "g")}</span><span>S ${dots(strikes, 3, "y")}</span><span>O ${dots(outs, 3, "r")}</span></div>` +
@@ -3533,6 +3549,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.165.1", d: "Dec 13", items: ["📋 <b>Box score on top</b> (⚾ Baseball only) now reads SmallBall's own line score, so tuning in mid-game shows every inning already played and the right score."] },
     { v: "1.165.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory:</b> a new page with every ticket on every club you own. Open it from 🎟 Tickets beside SmallBall's club picker (or the Master Team List, or All clubs ↗ in the trainer's tray). 🎁 Gift a ticket to any club or owner (or one of your own clubs), 🏦 Donate it to the Prize Vault, or 📣 Drop it in the Community chat, right there: each one asks you to confirm first. 🏋️ Use in trainer opens that club's Standard trainer, where SmallBall's tray uses it.", "🎟 <b>The ticket tray stays in view:</b> in Fun mode the Hitting Derby leaders sit above your tickets instead of covering them."], mob: ["🎟 <b>Ticket inventory:</b> every ticket on every club you own on one page (🧢 Clubs → 🎟 Tickets). Gift a ticket, 🏦 Donate it to the Prize Vault or 📣 Drop it in the Community chat right there, with a confirm each time. 🏋️ Use in trainer opens that club's trainer.", "🎟 <b>The ticket tray stays in view in the trainer:</b> it sits right under the field (above the Asst. Trainer), and 🎯 Focus mode no longer hides it."] },
     { v: "1.164.0", d: "Dec 13", items: ["🖼 <b>Full art skins:</b> a skin painted at the game player's own shape (953×600 for most parks) now fills the strips beside the park with the maker's art instead of the blur. Pick one in 🏟 Skins like any skin; the Gallery tags them 🖼 Full art. Makers: the 🍌 AI Skin Prompt Maker has a new 🖼 Full art shape."] },
     { v: "1.163.0", d: "Dec 13", items: ["📺 <b>Softer SBSN live reminder:</b> the big purple \"SBSN is live\" pop-up is now a small card that slides out of the bottom-left corner, at most once every 6 hours, and tucks itself away after a few seconds. The red LIVE chip still sits in the bottom chips for the whole show."] },
