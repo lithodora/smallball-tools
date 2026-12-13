@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.180.0
+// @version      1.181.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.180.0";   // filled in by the build
+  const KIT_VERSION = "1.181.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -356,6 +356,7 @@ const SBX_MOBILE = true;
     ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
+    ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
     ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
@@ -372,7 +373,7 @@ const SBX_MOBILE = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -1547,7 +1548,7 @@ const SBX_MOBILE = true;
       html.sbx-gsec-wide #sbx-gsec button:hover { color: var(--ink, #fff); background: color-mix(in srgb, var(--blue, #7cb2e6) 18%, transparent); }
       html.sbx-gsec-wide #sbx-gsec button.on { background: var(--blue, #7cb2e6); color: #fff; }
       html[data-sbx-gsec="big"] main [data-sbxgs]:not([data-sbxgs~="big"]), html[data-sbx-gsec="pro"] main [data-sbxgs]:not([data-sbxgs~="pro"]), html[data-sbx-gsec="ex"] main [data-sbxgs]:not([data-sbxgs~="ex"]),
-      html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]) { display: none !important; }
+      html[data-sbx-gsec="tour"] main [data-sbxgs]:not([data-sbxgs~="tour"]), html[data-sbx-gsec="live"] main [data-sbxgs]:not([data-sbxgs~="live"]), html[data-sbx-gsec="lg"] main [data-sbxgs]:not([data-sbxgs~="lg"]) { display: none !important; }
       html[data-sbx-gsec="big"] main .gp-find [data-ex], html[data-sbx-gsec="ex"] main .gp-find [data-play] { display: none !important; }
       html[data-sbx-gsec="pro"] main .gp-fix { margin-top: 0 !important; }
       #sbx-ssec button.on { background: var(--blue-dark, #2563eb); border-color: var(--blue, #60a5fa); color: #fff; }
@@ -3648,6 +3649,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.181.0", d: "Dec 13", items: ["⚡ <b>Game due? The Games page tells you.</b> When any of your clubs has a game it can start (an SBTC tournament match, a Hill charge, the MLB Lockout League or the CFB Playoff), a small bar sits just above the Games tabs with <b>▶ Play as</b> that club. One click switches to the right club and opens the opponent with SmallBall's Play outlined; you press Play. The 🏆 Tournaments tab shows a count too, and there's a new <b>🏟 Leagues</b> tab with the Lockout League and the CFB Playoff for your clubs (⚙ switch: Game due)."], mob: ["⚡ <b>Game due? The Games page tells you.</b> A small bar above the Games tabs shows any tournament, Hill, Lockout League or CFB Playoff game your clubs can start, with <b>▶ Play as</b> that club: it switches club and opens the opponent, and you tap Play. New 🏟 Leagues tab too."] },
     { v: "1.180.0", d: "Dec 13", items: ["🧹 <b>One look across the kit:</b> the kit's text now uses one set of sizes (17 instead of 36), corners one set of roundings (11 instead of 23), and colours that were nearly the same are now the same. You may notice slightly crisper, more even buttons and cards; nothing moved.", "🔣 <b>Every switch has its own icon:</b> 13 settings that shared an icon with an unrelated one got their own (🌓 Day / night, 🌟 Player of the game, 🚥 Live games bar, 🌐 Around the league…).", "🏋️ The trainer counts your reps once for both ⏩ Speed and ⏱️ Train in Background (same limits as before)."], mob: ["🌐 <b>SmallBall.club in ☰ MENU:</b> one fold-out at the bottom of the menu with My SBTC, the Hill, tournaments, the Master Team List, Ticket inventory, your clan, SBSN and every page on SmallBall.club.", "🧹 <b>One look across the kit:</b> one set of text sizes, corners and colours, so buttons and cards look even. Nothing moved."] },
     { v: "1.179.0", d: "Dec 13", items: ["🖥️ <b>Stay out of full screen:</b> SmallBall's Deluxe Trainer was jumping into full screen when it opened and on taps on the field. That's now skipped (on to start). Its own ⛶ Full screen button still works when you press it. Turn it off in ⚙ Settings → 🏋️ Trainer."] },
     { v: "1.178.0", d: "Dec 13", items: ["🏆 <b>Tournament tags match the bracket pages:</b> the 🏆 Tournaments page and the tournament cards now use the same four tags as every bracket on SmallBall.Club: red <b>LIVE</b>, blue <b>UP NEXT</b>, grey <b>FINAL</b>."] },
@@ -15948,6 +15950,159 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     paintCdn();
   }
 
+  // ⚡ Game due (Slip, Dec 13): on the Games page, a small bar just above the tabs when any club of yours has a game it
+  // can start now (SBTC tournament, Hold the Hill / Farm charge, MLB Lockout League, CFB Playoff), a count on the
+  // 🏆 Tournaments / 🏟 Leagues tab, and a 🏟 Leagues tab. ▶ Play as … switches SmallBall's own club picker to the right
+  // club, opens the opponent's page and outlines SmallBall's Play. Read-only: you still press Play; the kit never starts a game.
+  const DUE = { lg: null, cfb: null, at: 0, busy: false, open: false, list: [] };
+  function dueLoad() {
+    if (DUE.busy || Date.now() - DUE.at < 300000) return;
+    DUE.busy = true;
+    Promise.all([liveGet("docs/league/league.json"), liveGet("docs/playoff/cfb.json")]).then(([L, C]) => { if (L) DUE.lg = L; if (C) DUE.cfb = C; })
+      .catch(() => {}).finally(() => { DUE.at = Date.now(); DUE.busy = false; try { mountGamesDue(); } catch (_) {} });
+  }
+  const dueNm = (id) => { const sel = document.getElementById("who-team"), o = sel && [...sel.options].find((x) => x.value === String(id)); return o ? o.textContent.replace(/\s*-[A-Za-z]{2,4}-\s*$/, "").trim() : "club " + id; };
+  // ⚾ MLB Lockout League: each club of yours that reps a team, its series today and who it can still start a game against
+  function dueLeague(mine) {
+    const D = DUE.lg, out = [], DAY = 864e5; if (!D || !D.cities) return out;
+    const cap = D.perDay || 3;
+    D.cities.forEach((c) => (c.reps || []).forEach((r) => {
+      const me = String(r.id); if (!mine.has(me)) return;
+      const row = { me, team: c.team, s: null, opps: [], left: 0, ends: 0, day: 0, note: "" };
+      const s = (D.series || []).find((x) => (x.status === "open" || x.status === "drawn") && (x.home === c.city || x.away === c.city));
+      if (!s) { row.note = "off this series"; out.push(row); return; }
+      const home = s.home === c.city, oc = D.cities.find((x) => x.city === (home ? s.away : s.home)) || { team: home ? s.away : s.home, reps: [] };
+      row.s = s; row.oppTeam = oc.team;
+      const nd = (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)), di = Math.min(nd - 1, Math.floor((Date.now() - s.start) / DAY));
+      if (s.status === "drawn" || di < 0) { row.note = "vs the " + oc.team + " from " + etWhen(s.start, { weekday: "short" }); out.push(row); return; }
+      if (s.rost && (s.rost.h || []).concat(s.rost.a || []).map(String).indexOf(me) < 0) { row.note = "plays from the next series (rosters locked at the draw)"; out.push(row); return; }
+      const d = (s.days || [])[di] || {}, used = d.used || {}, pairs = d.pairs || [], lock = s.rost ? (home ? s.rost.a : s.rost.h).map(String) : null;
+      const reps = (oc.reps || []).filter((x) => !lock || lock.indexOf(String(x.id)) >= 0), per = Math.ceil(cap / Math.max(1, lock ? lock.length : reps.length));
+      row.day = di + 1; row.left = Math.max(0, cap - (used[me] || 0)); row.ends = Math.min(s.start + (di + 1) * DAY, s.end || Infinity);
+      if (row.left) row.opps = reps.filter((x) => pairs.filter((p) => p === me + "-" + x.id).length < per).map((x) => ({ id: String(x.id), n: x.name, st: x.stars }));
+      out.push(row);
+    }));
+    return out;
+  }
+  // 🏈 CFB Playoff: your clubs' playoff games; due = window open and your club has started fewer than its 2 games
+  function dueCfb(mine) {
+    const D = DUE.cfb, out = []; if (!D || !D.games) return out;
+    D.games.forEach((g) => ["a", "b"].forEach((k) => {
+      const S = g[k] || {}, O = g[k === "a" ? "b" : "a"] || {}, me = (S.clubs || []).find((c) => mine.has(String(c.id))); if (!me) return;
+      const starts = (g.q || []).filter((q) => q.by === k).length, opp = (O.clubs || [])[0], need = D.starts || 2;
+      out.push({ me: String(me.id), g, school: S.school, oppSchool: O.school, opp, starts, need, due: g.status === "open" && !!opp && starts < need });
+    }));
+    return out;
+  }
+  function dueList() {
+    const mine = ownIds(), out = [], seen = new Set();
+    const add = (x) => { const k = x.me + ">" + x.opp; if (seen.has(k)) return; seen.add(k); out.push(x); };
+    (LIVE.items || []).forEach((x) => (x.lines || []).forEach((l) => {
+      const m = !l.ext && /[?&]sbx_as=(\d+)#\/team\/(\d+)/.exec(l.go || ""); if (!m || !mine.has(m[1])) return;
+      add({ tab: x.hill || x.farm ? "hill" : "tour", me: m[1], opp: m[2], what: x.title, line: /\bvs\b|charged/.test(l.t) ? l.t : x.sub || l.t });
+    }));
+    const D = DUE.lg;
+    dueLeague(mine).filter((r) => r.opps.length).forEach((r) => { const o = r.opps[0];
+      add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the 🏟 Leagues tab" : "") + cdn(new Date(r.ends).toISOString()) }); });
+    dueCfb(mine).filter((x) => x.due).forEach((x) => add({ tab: "lg", me: x.me, opp: String(x.opp.id), what: "🏈 CFB Playoff · " + x.school + " vs " + x.oppSchool, line: "<b>" + esc(dueNm(x.me)) + "</b> vs " + esc(tOwn(x.opp)) + " <code>" + esc(x.opp.id) + "</code> · you've started " + x.starts + " of " + x.need + (x.g.air ? " · play by <b>" + esc(etWhen(x.g.air, { weekday: "short" })) + "</b>" + cdn(new Date(x.g.air).toISOString()) : "") }));
+    out.forEach((x) => { if (x.tab === "hill") x.tab = "tour"; });   // Hill cards live on the 🏆 Tournaments tab
+    return out;
+  }
+  function dueGo(me, opp) {
+    const sel = document.getElementById("who-team");
+    if (!sel || ![...sel.options].some((o) => o.value === me)) { location.href = liveStart(me, opp); return; }
+    if (sel.value !== me) { sel.value = me; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
+    CHARGE.as = me; CHARGE.vs = opp; CHARGE.closed = false;   // the ✅ "You're playing as …" banner on the opponent's page
+    setTimeout(() => {
+      location.hash = "#/team/" + opp;
+      let n = 0; const t = setInterval(() => { const pb = document.getElementById("mu-play");
+        if (pb || ++n > 40) { clearInterval(t); if (pb) { pb.scrollIntoView({ block: "center", behavior: "smooth" }); pb.classList.add("sbx-flash"); setTimeout(() => pb.classList.remove("sbx-flash"), 3200); } } }, 150);
+    }, 350);
+  }
+  function dueClick(e) {
+    if (e.target.closest("[data-gdx]")) { try { sessionStorage.setItem("sbx-gdue-x", DUE.list.map((x) => x.me + ">" + x.opp).join(",")); } catch (_) {} mountGamesDue(); return; }
+    if (e.target.closest("[data-gdm]")) { DUE.open = !DUE.open; mountGamesDue(); return; }
+    const a = e.target.closest("[data-due]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); const [me, opp] = a.dataset.due.split(":"); dueGo(me, opp);
+  }
+  const duePlay = (me, opp, lbl) => '<a class="sbx-k-btn sm" href="' + esc(liveStart(me, opp)) + '" data-due="' + esc(me) + ":" + esc(opp) + '" title="Switches to ' + esc(dueNm(me)) + " and opens the opponent's page. You press SmallBall's Play (BigLeague, not Exhibition).\">" + lbl + "</a>";
+  function dueCss() {
+    if (document.getElementById("sbx-gdue-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-gdue-css";
+    st.textContent = `
+#sbx-gdue{box-sizing:border-box;max-width:820px;margin:0 0 10px;padding:8px 10px 8px 12px;border-radius:var(--sbx-r-card);border:1px solid color-mix(in srgb,var(--sbx-c-warn) 55%,transparent);border-left:4px solid var(--sbx-c-warn);background:color-mix(in srgb,var(--sbx-c-warn) 9%,transparent);color:var(--ink,inherit);font:500 var(--sbx-fs-2)/1.35 var(--f-body,system-ui,sans-serif);text-align:left}
+#sbx-gdue .gd-h{display:flex;align-items:center;gap:10px;font-size:var(--sbx-fs-3)}
+#sbx-gdue .gd-h>b{margin-right:auto}
+#sbx-gdue .gd-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--sbx-c-warn);animation:sbxCmDot 1.6s infinite}
+#sbx-gdue :is(.gd-more,.gd-x){all:unset;cursor:pointer;font:700 var(--sbx-fs-2)/1 var(--f-body,system-ui,sans-serif);color:var(--sbx-c-act)}
+#sbx-gdue .gd-x{opacity:.6;padding:2px 4px}#sbx-gdue .gd-x:hover{opacity:1}
+#sbx-gdue .gd-r{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line,rgba(127,127,127,.25))}
+#sbx-gdue .gd-w{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}#sbx-gdue .gd-w>span{opacity:.85}
+:is(#sbx-gdue,#sbx-glg) code{font:700 11px ui-monospace,monospace;opacity:.8}
+:is(#sbx-gdue,#sbx-glg) .sbx-k-btn{flex:none;background:var(--sbx-c-on)}
+:is(#sbx-gdue,#sbx-glg) .sbx-k-btn small{font-weight:600;opacity:.85}
+html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
+#sbx-gsec button .sbx-gdn{display:inline-grid;place-items:center;box-sizing:border-box;min-width:17px;height:17px;margin-left:6px;padding:0 4px;border-radius:999px;background:var(--sbx-c-warn);color:#fff;font:800 11px/1 system-ui,sans-serif;font-style:normal;vertical-align:1px}
+#sbx-gsec button.due:not(.on){box-shadow:inset 0 0 0 1.5px var(--sbx-c-warn)}
+#sbx-glg{margin:4px 0 14px}
+#sbx-glg .gl-h{font:800 12px system-ui,sans-serif;letter-spacing:.7px;text-transform:uppercase;color:var(--ink-3,#94a3b8);margin:0 2px 8px}
+#sbx-glg .gl-w{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+#sbx-glg .gl-c{display:flex;flex-direction:column;gap:6px;padding:10px 12px;border-radius:var(--sbx-r-card);border:1px solid var(--line,rgba(127,127,127,.35));background:var(--panel,transparent);color:var(--ink,inherit);font:500 var(--sbx-fs-2)/1.4 var(--f-body,system-ui,sans-serif);text-align:left}
+#sbx-glg .gl-t{font-weight:800;font-size:var(--sbx-fs-3)}
+#sbx-glg .gl-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+`;
+    document.head.appendChild(st);
+  }
+  // 🏟 Leagues tab: the Lockout League and the CFB Playoff for your clubs (with Play buttons when a game is due), and
+  // where to find more leagues. Without the Games page tabs it only shows when one of your clubs is in a league.
+  function mountGamesLeagues(main, acts) {
+    let el = document.getElementById("sbx-glg");
+    const mine = ownIds(), LG = dueLeague(mine), CF = dueCfb(mine).filter((x) => x.g.status !== "final"), D = DUE.lg, C = DUE.cfb;
+    if (!document.getElementById("sbx-gsec") && !LG.length && !CF.length) { el?.remove(); return; }
+    if (!el) { el = document.createElement("section"); el.id = "sbx-glg"; el.addEventListener("click", dueClick); }
+    const ref = document.getElementById("sbx-gcards") || acts;
+    if (el.previousElementSibling !== ref) ref.insertAdjacentElement("afterend", el);
+    let h = '<div class="gl-h">🏟 Leagues</div><div class="gl-w"><div class="gl-c"><div class="gl-t">⚾ ' + esc((D && D.name) || "MLB Lockout League") + "</div>";
+    if (!D) h += '<div class="gl-l">Reading the league…</div>';
+    else if (!LG.length) h += '<div class="gl-l">None of your clubs rep a team yet.' + (D.opening > Date.now() ? " Opening Day is <b>" + esc(etWhen(D.opening, { weekday: "short", month: "short", day: "numeric" })) + "</b>." : "") + " Rep up to 3 MLB cities, a different club on each.</div>" +
+      '<div class="gl-b"><a class="sbx-k-btn sm" href="' + SBX_SITE + 'league/join/" target="_blank" rel="noopener">📧 Join the league</a></div>';
+    else LG.forEach((r) => {
+      h += '<div class="gl-l"><b>' + esc(dueNm(r.me)) + "</b> reps the <b>" + esc(r.team) + "</b> · " + (r.note ? esc(r.note) : "Game " + r.day + " vs the <b>" + esc(r.oppTeam) + "</b> · " + r.left + " of " + (D.perDay || 3) + " left today" + cdn(new Date(r.ends).toISOString())) + "</div>";
+      if (r.opps.length) h += '<div class="gl-b">' + r.opps.map((o) => duePlay(r.me, o.id, "▶ " + esc(tOwn({ o: o.n })) + " <small>" + esc(o.id) + (o.st != null ? " · " + esc(o.st) + "★" : "") + "</small>")).join("") + "</div>";
+      else if (!r.note) h += '<div class="gl-l">✅ Done for today. Back tomorrow at noon ET.</div>';
+    });
+    h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'league/" target="_blank" rel="noopener">Series &amp; standings ›</a></div></div>';
+    if (C) {
+      h += '<div class="gl-c"><div class="gl-t">🏈 College Football Playoff</div>';
+      if (!CF.length) h += '<div class="gl-l">No playoff game coming up for your clubs. Claim a school: 4 BigLeague games on real playoff game days, each club starts 2.</div><div class="gl-b"><a class="sbx-k-btn sm" href="' + SBX_SITE + 'playoff/#claim" target="_blank" rel="noopener">🏈 Claim a school</a></div>';
+      else CF.forEach((x) => {
+        h += '<div class="gl-l"><b>' + esc(dueNm(x.me)) + "</b> plays for <b>" + esc(x.school) + "</b> vs " + esc(x.oppSchool) + " · " + (x.g.status === "open" ? "you've started " + x.starts + " of " + x.need + (x.g.air ? cdn(new Date(x.g.air).toISOString()) : "") : x.g.open ? "window opens " + esc(etWhen(x.g.open, { weekday: "short" })) : "waiting on the draw") + "</div>";
+        if (x.due) h += '<div class="gl-b">' + duePlay(x.me, String(x.opp.id), "▶ Play vs " + esc(tOwn(x.opp)) + " <small>" + esc(x.opp.id) + "</small>") + "</div>";
+      });
+      h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'playoff/" target="_blank" rel="noopener">Bracket ›</a></div></div>';
+    }
+    h += '<div class="gl-c"><div class="gl-t">🌐 More leagues</div><div class="gl-l">Leagues run by other groups around SmallBall.</div><div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'featured/?k=league" target="_blank" rel="noopener">See the list ›</a></div></div></div>';
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; paintCdn(); }
+  }
+  function mountGamesDue() {
+    const main = /^#\/games\b/.test(location.hash) ? document.querySelector("main") : null, acts = main && main.querySelector(".gp-acts");
+    let el = document.getElementById("sbx-gdue");
+    if (!on("gamedue") || !acts) { el?.remove(); document.getElementById("sbx-glg")?.remove(); DUE.list = []; return; }
+    dueCss(); dueLoad();
+    const L = dueList(); DUE.list = L;
+    mountGamesLeagues(main, acts);
+    let hid = ""; try { hid = sessionStorage.getItem("sbx-gdue-x") || ""; } catch (_) {}
+    if (!L.length || hid === L.map((x) => x.me + ">" + x.opp).join(",")) { el?.remove(); return; }
+    const bar = document.getElementById("sbx-gsec"), anchor = bar && bar.parentElement === acts.parentElement ? bar : acts;
+    if (!el) { el = document.createElement("div"); el.id = "sbx-gdue"; el.setAttribute("role", "status"); el.addEventListener("click", dueClick); }
+    if (el.nextElementSibling !== anchor) anchor.insertAdjacentElement("beforebegin", el);
+    const row = (x) => '<div class="gd-r"><span class="gd-w"><b>' + esc(x.what) + "</b><span>" + x.line + "</span></span>" + duePlay(x.me, x.opp, "▶ Play as " + esc(dueNm(x.me))) + "</div>";
+    const h = '<div class="gd-h"><span class="gd-dot"></span><b>⚡ ' + L.length + (L.length === 1 ? " game due" : " games due") + "</b>" +
+      (L.length > 1 ? '<button type="button" class="gd-more" data-gdm>' + (DUE.open ? "Show less ▴" : "Show all " + L.length + " ▾") + "</button>" : "") +
+      '<button type="button" class="gd-x" data-gdx title="Hide until a new game is due">✕</button></div>' + (DUE.open ? L : L.slice(0, 1)).map(row).join("");
+    if (el.dataset.h !== h) { el.dataset.h = h; el.innerHTML = h; paintCdn(); }
+  }
+
   // 🏷️ SBTC branding: SmallBall Tournament Central's round badge, a title-panel tag and a Discord strip for the full pages
   const SBTC_ICON = SBX_SITE + "assets/sbtc/sbtc-icon-128.png", HTH_ICON = SBX_SITE + "assets/hill/hth-icon-128.png";
   const SB_CSS = `
@@ -16308,7 +16463,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // and the long page under them becomes one tab at a time. BigLeague shows the opponent list with only its Play
   // buttons, Exhibition the same list with only its Exhibition buttons. Starts on BigLeague; a tab you pick holds
   // while the page is open. Only hides SmallBall's own parts, never changes them.
-  const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"]];
+  const GSECS = [["big", "⚾ BigLeague"], ["pro", "⭐ ProLeague"], ["ex", "🎪 Exhibition"], ["tour", "🏆 Tournaments"], ["lg", "🏟 Leagues"]];
   const GSEC = { k: "big" };
   function gamesSections() {
     const H = document.documentElement, main = document.querySelector("main"), acts = main && main.querySelector(".gp-acts");
@@ -16318,8 +16473,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     H.classList.add("sbx-gsec-on"); H.classList.toggle("sbx-gsec-wide", wide);
     const tag = (el, k) => { if (el && el.dataset.sbxgs !== k) el.dataset.sbxgs = k; };
     [...acts.parentElement.children].forEach((c) => {
-      if (c === acts || c.id === "sbx-gsec" || c.id === "g-msg" || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
-      tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout") ? "pro" : c.id === "sbx-gcards" ? "tour" : "big");
+      if (c === acts || c.id === "sbx-gsec" || c.id === "sbx-gdue" || c.id === "g-msg" || /^(SCRIPT|STYLE)$/.test(c.tagName)) return;
+      tag(c, c.matches(".gp-rule") ? "big" : c.matches(".gp-find") ? "big ex" : c.matches(".gp-fix, #sbx-plscout") ? "pro" : c.id === "sbx-gcards" ? "tour" : c.id === "sbx-glg" ? "lg" : "big");
     });
     // SmallBall's right column (On the air) holds a live game player in a frame. It is never hidden: hiding that
     // player on an iPhone crashed Safari (Dec 5). On a phone it simply stays below the tabbed part, as before.
@@ -16333,7 +16488,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     let k = GSEC.k; if (!have.has(k)) k = "big";
     const fx = main.querySelector(".gp-fix summary"), fxn = fx && (fx.textContent.match(/(\d+)\s+of\s+(\d+)/) || []);
     const extra = { pro: fxn && fxn[2] ? fxn[1] + "/" + fxn[2] : "" };
-    const html = GSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + '">' + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + "</button>").join("");
+    const dn = {}; (DUE.list || []).forEach((x) => { dn[x.tab] = (dn[x.tab] || 0) + 1; });   // ⚡ games due: a count on the Tournaments / Leagues tab
+    const html = GSECS.filter(([id]) => have.has(id)).map(([id, l]) => '<button type="button" data-gsec="' + id + '" class="' + (id === k ? "on" : "") + (dn[id] ? " due" : "") + '"' + (dn[id] ? ' title="' + dn[id] + (dn[id] > 1 ? " games" : " game") + ' due"' : "") + ">" + l + (extra[id] ? "<small>" + esc(extra[id]) + "</small>" : "") + (dn[id] ? '<i class="sbx-gdn">' + dn[id] + "</i>" : "") + "</button>").join("");
     if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; const o = bar.querySelector(".on"); if (o) bar.scrollLeft = Math.max(0, o.offsetLeft - 40); }
     if (H.getAttribute("data-sbx-gsec") !== k) H.setAttribute("data-sbx-gsec", k);
   }
@@ -16852,7 +17008,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       safe(logoNudge);
       safe(storeMove);
       safe(mountSeasonPill); safe(explLook);
-      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountHonorBadge); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
+      safe(mountPlStatus); safe(mountPlqHead); safe(mountHonHead); safe(mountPeakHead); safe(mountHonorBadge); safe(mountStatTrends); safe(mountScoutGames); safe(gamesSections); safe(mountGamesDue); safe(mountChallengeAs); safe(mountGamesSwitch); safe(mountSafeBanner); safe(mountLeagues); safe(moveSprites);
       if (on("parks")) safe(mountParkRecords);
       if (on("achtidy")) safe(mountAchTidy);
       safe(mountSuspects);

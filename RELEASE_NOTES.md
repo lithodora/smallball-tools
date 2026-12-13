@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- ⚡ Club Kit 1.181.0: Game due bar on the Games page (tournament, Hill, Lockout League and CFB Playoff games your clubs can start, with ▶ Play as the right club) and a new 🏟 Leagues tab.
 
 ## December 13, 2026 (🌟 Homegrown call-ups and the Golden Knuckles) · Hold the Hill 3.83
 
