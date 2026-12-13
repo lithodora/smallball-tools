@@ -11,6 +11,9 @@ CHECK=0
 if [[ "${1:-}" == "--check" ]]; then OUT=$(mktemp -d); CHECK=1; fi
 mkdir -p "$OUT"
 
+# The website's top-menu list as JSON, for the Club Kit's SmallBall.club ▾ menu (reads it once a day)
+if [[ $CHECK -eq 0 ]]; then node scripts/menus-json.mjs; fi
+
 ver_manifest() { python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$1"; }
 ver_userjs()   { grep -m1 -oP '@version\s+\K\S+' "$1"; }
 

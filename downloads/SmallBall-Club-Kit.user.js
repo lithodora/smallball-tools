@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.169.0
+// @version      1.170.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.169.0";   // filled in by the build
+  const KIT_VERSION = "1.170.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -981,6 +981,27 @@ const SBX_MOBILE = true;
       .sbx-k-cnt i { font-style: normal; font-size: 11px; background: var(--sbx-c-live); color: #fff; border-radius: var(--sbx-r-pill); padding: 2px 7px; }
       .sbx-k-cnt.live { background: var(--sbx-c-live); }
       html.sbx-t :is(.sbx-k-btn, .sbx-k-sw, .sbx-k-cnt):not(.sm), html.sbx-m :is(.sbx-k-btn, .sbx-k-sw, .sbx-k-cnt):not(.sm) { height: 44px; }
+      /* 🧰 one Club Kit button bottom left (Radio, Skins, Multiview, My Clan, settings…) and the SmallBall.club ▾ menu in SmallBall's top menu */
+      html.sbx-kitb :is(#sbx-radio-launch, #sbx-skin-launch, #tk-launch, #tt-launch) { display: none !important; }
+      :is(#sbx-kitmenu, #sbx-cmenu) { position: fixed; z-index: 2147483001; box-sizing: border-box; background: #0e1b33; color: #f4ebd9; border: 1px solid #2a3c66; border-radius: var(--sbx-r-page); padding: 6px; box-shadow: 0 14px 34px rgba(0,0,0,.5); font: 600 var(--sbx-fs-3)/1.25 var(--f-body, system-ui, sans-serif); text-align: left; letter-spacing: normal; text-transform: none; }
+      #sbx-kitmenu { left: 16px; width: 262px; max-height: calc(100vh - 90px); overflow: auto; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .hd { font: 800 var(--sbx-fs-1)/1 system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: #8ea0c7; padding: 9px 10px 6px; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 8px; cursor: pointer; color: #f4ebd9; font: 600 var(--sbx-fs-3)/1.25 var(--f-body, system-ui, sans-serif); }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it:is(:hover, :focus-visible, .on) { background: #15264a; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it .ic { width: 22px; flex: none; text-align: center; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it .tx { flex: 1; min-width: 0; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it small { display: block; margin-top: 2px; font-weight: 500; font-size: var(--sbx-fs-2); color: #aab5cd; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it .car { flex: none; opacity: .7; font-size: 12px; }
+      :is(#sbx-kitmenu, #sbx-cmenu) .it.live { background: var(--sbx-c-live); color: #fff; } :is(#sbx-kitmenu, #sbx-cmenu) .it.live small { color: #fee2e2; }
+      :is(#sbx-kitmenu, #sbx-cmenu) hr { border: 0; border-top: 1px solid #2a3c66; margin: 5px 4px; }
+      #sbx-cmenu { display: grid; grid-template-columns: 262px 300px; gap: 6px; }
+      #sbx-cmenu .col { overflow: auto; max-height: calc(100vh - 110px); }
+      #sbx-cmenu .sub { border-left: 1px solid #2a3c66; padding-left: 6px; }
+      #sbx-clubnav { cursor: pointer; white-space: nowrap; }
+      #sbx-clubnav .car { font-size: .75em; opacity: .8; margin-left: 4px; }
+      #sbx-clubnav .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--sbx-c-live); margin-left: 6px; vertical-align: middle; animation: sbxCmDot 1.2s infinite; }
+      @keyframes sbxCmDot { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+      @media (max-width: 760px) { #sbx-cmenu { grid-template-columns: 1fr; width: calc(100vw - 16px); left: 8px !important; } #sbx-cmenu .sub { border-left: 0; border-top: 1px solid #2a3c66; padding: 6px 0 0; } }
 `;
   // 1. Readable club selector: give dropdown lists the system's own background and text colours,
   //    which follow the page's light or dark theme, so the list is never white text on white.
@@ -3298,8 +3319,10 @@ const SBX_MOBILE = true;
   // ⚙️ Club Kit: a settings chip at the very bottom of the left-hand stack; Multiview's button
   // (and the old Tournament Kit's) move up one place to make room.
   if (!MOBILE) {
-    const kb = document.createElement("button"); kb.id = "sbx-set-launch"; kb.type = "button"; kb.textContent = "⚙️ Club Kit Settings"; kb.title = "Every Club Kit setting on one page";
-    kb.onclick = () => openSettings();
+    const kb = document.createElement("button"); kb.id = "sbx-set-launch"; kb.type = "button"; kb.textContent = "🧰 Club Kit"; kb.title = "🧰 Club Kit: Radio, Skins, Multiview, My Clan, all settings, What's new and the Tour";
+    kb.setAttribute("aria-haspopup", "menu"); document.documentElement.classList.add("sbx-kitb");   // the old Radio · Skins · Multiview buttons fold into this one
+    // a click from the trainer or SmallCast toolbars (they press this button for you) still goes straight to the settings
+    kb.onclick = (e) => { if (!e.isTrusted || !kb.getClientRects().length) { document.getElementById("sbx-kitmenu")?.remove(); return openSettings(); } kitMenu(kb); };
     const lift = () => {
       if (!kb.isConnected) document.body.appendChild(kb);
       let y = 16 + Math.round(kb.getBoundingClientRect().height || 34) + 10;
@@ -3307,6 +3330,34 @@ const SBX_MOBILE = true;
     };
     lift(); setInterval(lift, 2000);
   }
+  // 🧰 The Club Kit menu (opens above the button): the things that used to be their own floating buttons, plus settings
+  function kitMenu(kb) {
+    let m = document.getElementById("sbx-kitmenu");
+    if (m) { m.remove(); return; }
+    document.getElementById("sbx-cmenu")?.remove();
+    m = document.createElement("div"); m.id = "sbx-kitmenu"; m.setAttribute("role", "menu");
+    const it = (k, ic, tx, note, href) => (href ? '<a class="it" role="menuitem" data-k="' + k + '" href="' + esc(href) + '" target="_blank" rel="noopener">' : '<button type="button" class="it" role="menuitem" data-k="' + k + '">') +
+      '<span class="ic">' + ic + '</span><span class="tx">' + esc(tx) + (note ? "<small>" + esc(note) + "</small>" : "") + "</span>" + (href ? "</a>" : "</button>");
+    const radio = document.getElementById("sbx-radio-launch"), rows = [];
+    if (radio) rows.push(it("radio", "📻", "Radio", radio.classList.contains("on") ? "On the air now" : "Mack and Dewey call your games"));
+    if (on("skinbtn")) rows.push(it("skins", "🏟", "Stadium skins", "Your own picture for each park"));
+    if (document.getElementById("tk-launch")) rows.push(it("mv", "📺", "Multiview", "Watch several games at once"));
+    if (document.getElementById("tt-launch")) rows.push(it("tt", "🏆", "Tournament Kit", "The old tournament tools"));
+    if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); rows.push(it("clan", "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new", mem ? clanMeUrl(st) : CLAN_HQ)); }
+    m.innerHTML = '<div class="hd">🧰 Club Kit ' + esc(KIT_VERSION) + "</div>" + rows.join("") + (rows.length ? "<hr>" : "") +
+      it("set", "⚙️", "All settings", "Every switch, with a search box") + it("new", "✨", "What's new", "Everything that changed lately") + it("tour", "🎓", "Take the tour", "A quick walk around the kit");
+    m.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-k]"); if (!b) return;
+      const k = b.dataset.k; m.remove(); if (k === "clan") return;
+      if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
+      else if (k === "skins") openSkins(); else if (k === "set") openSettings(); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0);
+    });
+    document.body.appendChild(m);
+    const r = kb.getBoundingClientRect(); m.style.bottom = Math.round(window.innerHeight - r.top + 8) + "px"; m.style.left = Math.max(8, Math.round(r.left)) + "px";
+  }
+  document.addEventListener("click", (e) => { const t = e.target; if (!t.closest) return; if (!t.closest("#sbx-kitmenu, #sbx-set-launch")) document.getElementById("sbx-kitmenu")?.remove(); if (!t.closest("#sbx-cmenu, #sbx-clubnav")) document.getElementById("sbx-cmenu")?.remove(); }, true);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { document.getElementById("sbx-kitmenu")?.remove(); document.getElementById("sbx-cmenu")?.remove(); } });
+  window.addEventListener("hashchange", () => { document.getElementById("sbx-kitmenu")?.remove(); document.getElementById("sbx-cmenu")?.remove(); });
 
   // The ⚙ picker: tick the clubs you want; order follows the order you tick them in.
   function togglePicker(sel, bar) {
@@ -3571,6 +3622,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.170.0", d: "Dec 13", items: ["🧰 <b>One Club Kit button:</b> the floating Radio, Skins, Multiview and Settings buttons at the bottom left are now one gold <b>🧰 Club Kit</b> button. Its menu has 📻 Radio, 🏟 Stadium skins, 📺 Multiview, 🛡️ My Clan, ⚙️ All settings, ✨ What's new and the 🎓 Tour.", "🌐 <b>SmallBall.club ▾ in SmallBall's top menu:</b> one button for My SBTC, the Hill, Tournaments, the 📋 Master Team List, 🎟 Ticket inventory, My Clan and SBSN, plus every page on smallball.club with side menus (the same list as the website's menu). It gets a red dot when SBSN is live, and the red 🔴 SBSN LIVE button still shows in the menu bar while a show is on.", "Forums and Explorer now look like SmallBall's own menu links."], mob: [] },
     { v: "1.169.0", d: "Dec 13", items: ["🎟 <b>Tickets folded on your club page:</b> the Inventory on a club page starts as one bar (\"🎟 12 tickets in this club's tray ▸ Show\"). Tap it to open the tickets, ▾ Hide tickets to fold them again; the kit remembers your choice. 🎟 All clubs › beside it opens the Ticket inventory."], mob: ["🎟 <b>Tickets folded on your club page</b> (when the club page tabs are off): one bar with the count, tap ▸ Show to open them. 🎟 All clubs › opens the Ticket inventory."] },
     { v: "1.168.0", d: "Dec 13", items: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🧰 Trainer Board and Asst. Trainer (was 📋), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved.", "📋 <b>Master Team List and 🎟 Ticket inventory</b> buttons beside SmallBall's club picker now use their full names and one matching style; the trainer's ticket tray link reads 🎟 Ticket inventory ›."], mob: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved."] },
     { v: "1.167.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory: 📦 Send all and 🔍 search.</b> Open a ticket line and press 📦 Send all to gift every one of them (from all your clubs) to a club, an owner or one of your own clubs, or donate them all to the 🏦 Prize Vault. A club's ticket box has 📦 Send all for just that club. You pick who gets them, then a second ✋ Are you sure? box, and only then are they sent, one at a time. The search box finds a ticket or a club."] },
@@ -4155,7 +4207,7 @@ const SBX_MOBILE = true;
     { t: "🏆 Tournaments & 🏦 Prize Vault", f: ["live"], sel: ["#sbx-live [data-home]"], b: "The <b>🏆 Tournaments</b> button lists what's coming up; once you're signed up, a card shows your match, its deadline and a <b>Start</b> button. Winners get tickets from the <b>🏦 Prize Vault</b>, filled by the community: gift a ticket to club 1008 to add to it." },
     { t: "🔔 Alerts", f: ["alerts"], sel: ["#sbx-inbox"], b: "The <b>🔔</b> top right lights up when something is waiting on you: you've been charged, the Bell is ringing, a wager came in, your tournament match is open. Turn on <b>desktop pop-ups</b> in it to hear about them with SmallBall closed (Chrome)." },
     { t: "👀 Easy to miss", f: [], go: "mine", b: "<b>⬆</b> (bottom right) takes you back up to your clubs. <b>Explorer</b> in the top menu searches every club. On your club page: <b>Squad views</b> (Skills / Stats), <b>Pitching</b>, <b>Compare</b> two date ranges, <b>Training</b> effectiveness and <b>📝 Team notes</b>. In the game player: <b>📻 Radio</b> calls the game out loud. <b>🏟 Skins</b> (bottom left) put your own picture on each park." },
-    { t: "⚙️ Make it yours", f: [], sel: ["#sbx-set-launch", "#sbx-tabs .gear"], b: "The gold <b>⚙️ Club Kit Settings</b> button (bottom left) or <b>⚙ → ⚙️ All settings</b> opens a full page with every feature as a switch and a search box. There's also <b>💾 Back up / restore</b> (one code moves your setup to another device), <b>🩺 Health check</b>, and <b>✨ What's new</b> for the full list of changes. Enjoy the kit! ⚾" },
+    { t: "⚙️ Make it yours", f: [], sel: ["#sbx-set-launch", "#sbx-tabs .gear"], b: "The gold <b>🧰 Club Kit</b> button (bottom left) holds the Radio, Skins, Multiview and My Clan; its <b>⚙️ All settings</b> (or <b>⚙ → ⚙️ All settings</b>) opens a full page with every feature as a switch and a search box. There's also <b>💾 Back up / restore</b> (one code moves your setup to another device), <b>🩺 Health check</b>, and <b>✨ What's new</b> for the full list of changes. Enjoy the kit! ⚾" },
   ];
   // Steps can take you to the page they're about: "mine" is your first club's page, "other" is the club you
   // played last (for the scouting report), "home" is the front page. Off the front page's address (Explorer,
@@ -9079,7 +9131,6 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const a = document.createElement("a");
     a.id = "sbx-explorer"; a.href = "/explorer"; a.textContent = "Explorer";
     a.title = "Team explorer: search and filter every club in SmallBall (added by the Club Kit)";
-    a.style.cssText = "opacity:.6";
     nav.appendChild(a);
   }
 
@@ -11732,7 +11783,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (a.dataset.sig !== sig) {
       a.dataset.sig = sig; a.textContent = txt; a.href = href;
       a.title = st.live ? "SBSN is live on Twitch" + (name ? ": " + name : "") + ". Click to watch (added by the Club Kit)" : "The SmallBall Sports Network goes live at this time" + (name ? ": " + name : "") + ". Click for the countdown (added by the Club Kit)";
-      a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none;animation:sbxSbsnGlow 1.6s ease-in-out infinite" : "white-space:nowrap;opacity:.6";
+      a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none;animation:sbxSbsnGlow 1.6s ease-in-out infinite" : MOBILE ? "white-space:nowrap;opacity:.6" : "display:none";   // computer + iPad: the countdown sits in SmallBall.club ▾; only LIVE shows here
     }
     sbsnCss();
     const was = SBSN.live; SBSN.live = !!st.live;
@@ -12134,13 +12185,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const nav = document.getElementById("nav");
     if (!nav || nav.querySelector("#sbx-forums")) return;
     const a = document.createElement("a");
-    a.id = "sbx-forums"; a.href = FORUMS; a.target = "_blank"; a.rel = "noopener"; a.textContent = "🗣️ Forums";
-    a.title = "The SmallBall community forums: talk shop, ask questions, share your club (added by the Club Kit)"; a.style.cssText = "opacity:.6";
+    a.id = "sbx-forums"; a.href = FORUMS; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Forums";
+    a.title = "The SmallBall community forums: talk shop, ask questions, share your club (added by the Club Kit)";
     const after = nav.querySelector("#sbx-clanhq"), ex = nav.querySelector("#sbx-explorer");
     if (after) after.after(a); else if (ex) nav.insertBefore(a, ex); else nav.appendChild(a);
   }
   function mountClanLink() {
     const nav = document.getElementById("nav"); if (!nav) return;
+    if (!MOBILE) { nav.querySelector("#sbx-clanhq")?.remove(); return; }   // computer + iPad: My Clan lives in SmallBall.club ▾ and the 🧰 Club Kit menu
     const st = clanGet(), mem = !!(st && st.slug && st.mt), key = mem ? "t:" + st.slug + ":" + (st.owner || "") : "hq";
     let a = nav.querySelector("#sbx-clanhq");
     if (a && a.dataset.k === key) return;
@@ -15528,7 +15580,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     let after = ref;
     want.forEach(([k, label, href, ok]) => {
       let a = nav.querySelector('a[data-sbx-nav="' + k + '"]');
-      if (!ok) { if (a) a.remove(); return; }
+      if (!ok || !MOBILE) { if (a) a.remove(); return; }   // computer + iPad: these are in SmallBall.club ▾
       if (!a) { a = document.createElement("a"); a.setAttribute("data-sbx-nav", k); a.href = href; a.textContent = label; a.title = k === "hill" ? "Hold the Hill (Club Kit)" : k === "sbtc" ? "My SBTC: your clubs, Hill, tournaments and Brawl Bucks (Club Kit)" : "Tournaments (Club Kit)"; }
       a.className = ref ? String(ref.className || "").replace(/\bon\b/g, "").trim() : "";
       const act = r && ((k === "hill" && r.kind === "hill") || (k === "tourneys" && r.kind === "tour") || (k === "sbtc" && r.kind === "sbtc"));
@@ -15541,6 +15593,73 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const com = [...nav.querySelectorAll("a")].find((a) => !a.hasAttribute("data-sbx-nav") && /#\/community/.test(a.getAttribute("href") || ""));
     if (com) { com.style.opacity = ""; if (ref && /#\/shop/.test(ref.getAttribute("href") || "") && com.nextElementSibling !== ref && ref.compareDocumentPosition(com) & Node.DOCUMENT_POSITION_FOLLOWING) ref.before(com); }
     const ex = nav.querySelector("#sbx-explorer"); if (ex && ex.nextSibling) nav.appendChild(ex);
+  }
+  // 🌐 SmallBall.club ▾: one button in SmallBall's top menu for the kit's own pages and every smallball.club page.
+  // The site part is the same list as the website's top menu (docs/assets/menus.json, built from menus.js at release),
+  // read once a day, with a built-in copy if the site can't be reached.
+  const CM_KEY = "sbx-menus", CM = { d: null, busy: false, i: 0 };
+  const CM_BUILTIN = [{"home":"club-kit/","label":"Club Home","sbsn":false,"groups":[["",[["🧰","Get the Club Kit","Free add-on for play.smallball.com","club-kit/"],["📲","Install guide","Other browsers, phones and iPads","guides/club-kit.html"],["⬆️","Update on phone or iPad","Get the newest version","update/"],["🏟️","Skin gallery","Ballparks made by players","skins/"],["🎨","Logo maker","Make a logo for your club","logos/maker/"],["🎖️","Honor List","Honor and SBPR for every club","honor/"],["👥","Active Owners","Every active owner + SmallBall Health","owners/"],["⚾","Hitting Derby","Fun modes and their leaderboard","fun/"],["📺","Multiview","Watch several games at once","broadcast-kit/"]]]]},{"home":"hill/","label":"User Leagues","sbsn":false,"groups":[["Our leagues",[["⛰️","Hold the Hill","Live leaderboard, the Bell and the sportsbook","hill/"],["⚾","MLB Lockout League","Rep up to 3 teams: Mon–Wed & Thu–Sun series","league/"],["📧","Lockout League sign-up","Join with email, link Discord, alerts","league/join/"],["🌱","The Farm Hill","The ladder for clubs 6★ and under","hill/#farm"],["🎓","How to hold the Hill","Join, charge and earn Brawl Bucks","guides/hill.html"]]],["Other leagues",[["🌐","Leagues around SmallBall","Run by other groups, picked by Slip","featured/?k=league"],["➕","Submit your league","Get it listed here","featured/submit/?k=league"]]]]},{"home":"tournaments/","label":"Tournaments","sbsn":false,"groups":[["SBTC tournaments",[["🏆","SBTC tournaments","Sign-ups, brackets and champions","tournaments/"],["🏈","College Football Playoff","Claim a school · Dec 18 to Jan 25","playoff/"],["🎓","How to enter","Sign up and play your match","guides/tournaments.html"],["🔔","Email alerts","Get an email when your match opens","alerts/"],["🏦","Prize Vault","Donate a ticket for the winners","vault/"],["🗣️","Forum Desk","Tournament talk and write-ups","forum/"],["🧰","Tournament Kit","Run your own bracket","tournament-kit/"]]],["Outside SBTC",[["🌐","Other tournaments","Run by other groups, picked by Slip","featured/?k=tournament"],["➕","Submit a tournament","Get it listed here","featured/submit/?k=tournament"]]]]},{"home":"clans/","label":"Clan HQ","sbsn":false,"groups":[["",[["🛡️","All clans","Every clan and the heritage spots","clans/"],["🪪","My Clan","Your clan at a glance","clans/me/"],["✨","Start or claim a clan","New clans and old forum clans","clans/apply/"],["🔑","Leaders","Sign in to edit your clan","clans/edit/"],["🎓","Clan guide","Join with a code or start one","guides/clans.html"]]]]},{"home":"live/","label":"SBSN","sbsn":true,"groups":[["",[["📺","About SBSN","Next broadcast and what's on","live/"],["🎰","Live Companion","Watch, chat and bet Dingers in one place","sbsnlive/"],["🟣","Watch on Twitch","twitch.tv/smallballsportsnetwork","https://www.twitch.tv/smallballsportsnetwork"],["🎓","How to bet Dingers","Three taps, play money only","sbsnlive/guide/"],["📖","Watching guide","Chat commands, requests and more","guides/sbsn.html"],["🎙️","Write for the booth","Send lines for Mack and Dewey","booth/"]]]]},{"home":"forums/","label":"Forums","sbsn":false,"groups":[["",[["🗣️","Forums","Longer talk, strategy and write-ups","forums/"],["💬","Discord","Sign-ups, the Hill, trash talk and help","https://discord.gg/DH6KxXHgR"],["📜","Lore","The stories, the characters, the Commish","lore/"],["🧭","Find the community","Where everything is","guides/community.html"]]]]},{"home":"guides/","label":"Guides","sbsn":false,"groups":[["",[["📚","All guides","Start here","guides/"],["🧰","Install the Club Kit","Every browser, phone and iPad","guides/club-kit.html"],["⛰️","Hold the Hill","Join the ladder, make your first charge","guides/hill.html"],["🏆","Enter an SBTC tournament","Sign up, learn the two paces","guides/tournaments.html"],["🛡️","Join or start a clan","Invite codes and heritage clans","guides/clans.html"],["📺","Watch SBSN","Requests, chat and Dingers","guides/sbsn.html"],["🧭","Find the community","Discord, forums, lore and more","guides/community.html"]]]]}];
+  function cmMenus() {
+    if (!CM.d) { try { const c = JSON.parse(localStorage.getItem(CM_KEY) || "null"); if (c && Array.isArray(c.menus) && c.menus.length) CM.d = c; } catch (_) {} }
+    if (!(CM.d && Date.now() - (CM.d.at || 0) < 86400000) && !CM.busy) {
+      CM.busy = true;
+      liveGet("docs/assets/menus.json").then((d) => { if (d && Array.isArray(d.menus) && d.menus.length) { CM.d = { at: Date.now(), menus: d.menus }; try { localStorage.setItem(CM_KEY, JSON.stringify(CM.d)); } catch (_) {} } }).catch(() => {}).then(() => { CM.busy = false; });
+    }
+    return (CM.d && CM.d.menus) || CM_BUILTIN;
+  }
+  const cmUrl = (p) => (/^https:\/\//.test(p) ? p : "https://smallball.club/" + String(p || "").replace(/^\/+/, ""));
+  function mountClubNav() {
+    const nav = document.querySelector("header #nav") || document.getElementById("nav");
+    let a = document.getElementById("sbx-clubnav");
+    if (MOBILE || !nav) { a?.remove(); return; }
+    const own = [...nav.querySelectorAll("a")].filter((x) => !x.id && !x.hasAttribute("data-sbx-nav"));
+    const ref = own.find((x) => /#\/shop/.test(x.getAttribute("href") || "")) || own.find((x) => /#\/community/.test(x.getAttribute("href") || "")) || own[own.length - 1];
+    if (!a) {
+      a = document.createElement("a"); a.id = "sbx-clubnav"; a.href = "#"; a.setAttribute("role", "button"); a.setAttribute("aria-haspopup", "menu");
+      a.title = "SmallBall.club: My SBTC, the Hill, tournaments, your clubs and tickets, clans, SBSN and every page on smallball.club (added by the Club Kit)";
+      a.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); clubMenu(a); });
+    }
+    const cls = ref ? String(ref.className || "").replace(/\bon\b/g, "").trim() : "", act = !!sbxRouteOf();
+    if (a.className.replace(/\bon\b/g, "").trim() !== cls) a.className = cls;
+    if (a.classList.contains("on") !== act) a.classList.toggle("on", act);
+    const live = !!(on("sbsn") && SBSN.live), sig = live ? "1" : "0";
+    if (a.dataset.sig !== sig) { a.dataset.sig = sig; a.innerHTML = 'SmallBall.club<span class="car">▾</span>' + (live ? '<i class="dot" title="SBSN is live"></i>' : ""); }
+    if (ref ? ref.nextElementSibling !== a : a.parentNode !== nav) { if (ref) ref.after(a); else nav.appendChild(a); }
+  }
+  function clubMenu(btn) {
+    let m = document.getElementById("sbx-cmenu");
+    if (m) { m.remove(); return; }
+    document.getElementById("sbx-kitmenu")?.remove();
+    const menus = cmMenus();
+    const row = (attrs, ic, tx, note, car, cls) => '<a class="it' + (cls ? " " + cls : "") + '" role="menuitem" ' + attrs + '><span class="ic">' + esc(ic || "•") + '</span><span class="tx">' + esc(tx) + (note ? "<small>" + esc(note) + "</small>" : "") + "</span>" + (car ? '<span class="car">▸</span>' : "") + "</a>";
+    const ext = (u) => 'href="' + esc(u) + '" target="_blank" rel="noopener"', kit = [];
+    if (on("hillpage") || on("tourpage")) kit.push(row('href="#/sbtc"', "🗂️", "My SBTC", "Your clubs, the Hill, tournaments, Brawl Bucks"));
+    if (on("hillpage")) kit.push(row('href="#/hill"', "⛰️", "Hold the Hill", "The ladder, charges and the Bell"));
+    if (on("tourpage")) kit.push(row('href="#/tourneys"', "🏆", "Tournaments", "Every SBTC tournament"));
+    if (on("allclubs")) kit.push(row('href="#/myclubs"', "📋", "Master Team List", "All your clubs in one table"));
+    if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
+    if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); kit.push(row(ext(mem ? clanMeUrl(st) : CLAN_HQ), "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new")); }
+    const sa = document.getElementById("sbx-sbsn");
+    if (on("sbsn") && sa && sa.href) kit.push(SBSN.live ? row(ext(sa.href), "🔴", "SBSN is LIVE", "Watch on Twitch", false, "live") : row(ext(sa.href), "📺", "SBSN", String(sa.textContent || "").replace(/^📺\s*SBSN\s*/, "Next show: ")));
+    const site = menus.map((mm, i) => { const f = mm.groups && mm.groups[0] && mm.groups[0][1] && mm.groups[0][1][0]; return row(ext(cmUrl(mm.home)) + ' data-cm="' + i + '"', f ? f[0] : "•", mm.label || "", "", true); });
+    m = document.createElement("div"); m.id = "sbx-cmenu"; m.setAttribute("role", "menu");
+    m.innerHTML = '<div class="col">' + (kit.length ? '<div class="hd">On SmallBall · Club Kit</div>' + kit.join("") + "<hr>" : "") + '<div class="hd">SmallBall.club</div>' + site.join("") + '</div><div class="col sub"></div>';
+    const sub = m.querySelector(".sub");
+    const show = (i) => {
+      const mm = menus[i]; if (!mm) return; CM.i = i;
+      m.querySelectorAll("[data-cm]").forEach((x) => x.classList.toggle("on", Number(x.dataset.cm) === i));
+      sub.innerHTML = '<div class="hd">' + esc(mm.label || "") + "</div>" + (mm.groups || []).map(([t, items]) => (t ? '<div class="hd">' + esc(t) + "</div>" : "") + (items || []).map((x) => row(ext(cmUrl(x[3])), x[0], x[1], x[2])).join("")).join("");
+    };
+    m.addEventListener("pointerover", (e) => { const b = e.target.closest && e.target.closest("[data-cm]"); if (b && e.pointerType === "mouse" && Number(b.dataset.cm) !== CM.i) show(Number(b.dataset.cm)); });
+    m.addEventListener("click", (e) => {
+      const b = e.target.closest("a"); if (!b) return;
+      if (b.dataset.cm != null && Number(b.dataset.cm) !== CM.i) { e.preventDefault(); show(Number(b.dataset.cm)); return; }   // a tap opens its side menu first; a second tap opens the page
+      setTimeout(() => m.remove(), 0);
+    });
+    document.body.appendChild(m);
+    show(Math.min(CM.i, menus.length - 1));
+    const r = btn.getBoundingClientRect(); m.style.top = Math.round(r.bottom + 6) + "px";
+    m.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - m.offsetWidth - 8)) + "px";
   }
   function sbxRoute() {
     sbxNav();
@@ -16688,6 +16807,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       safe(mountGamesCards);
       if (on("explorer")) safe(mountExplorer);
       safe(mountForumLink);
+      safe(mountClubNav);
       if (on("sbsn")) safe(mountSbsn);
       if (on("cfbpop")) safe(mountCfbPop);
       if (on("tnpromo")) safe(mountTnPromo);
