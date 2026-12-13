@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.156.1";   // filled in by the build
+  const KIT_VERSION = "1.157.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2952,6 +2952,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.157.0", d: "Dec 13", items: ["🌈 <b>Skill numbers beside the baseballs in the ClipBoard:</b> on the Training plan page, every station row now shows his number for the skill it trains, coloured by star level like the Scouting report, so you can deal balls without scrolling back up to see where he's weak."] },
     { v: "1.156.1", d: "Dec 12", items: [], mob: ["🌈 <b>Colour-coded skill board on the phone DT:</b> the kit's skill card (every skill as a coloured number by star level, his baseballs under each, tap a skill to send him there) now sits above DT's own man card, in place of its star list. DT's ClipBoard, AutoTrain and Positions buttons stay where they were."] },
     { v: "1.156.0", d: "Dec 12", items: ["🎄 <b>Christmas lights!</b> A string of twinkling lights runs around the edge of SmallBall, with holly in the top corners, until the day after Christmas. They stay at the very edge and never block a button. Don't want them? ⚙ → 📻 Extras → 🎄 Christmas lights."] },
     { v: "1.155.2", d: "Dec 12", items: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the game shows a strip on each side of the park, which SmallBall fills with copies of the picture's edges. With a skin on, those strips are now softly blurred and darkened, so the repeated slice is gone."], mob: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the strips on each side of the park are now softly blurred and darkened instead of showing a repeated slice of your skin. Update the SmallBall Skins script too (Userscripts updates it by itself)."] },
@@ -5189,7 +5190,8 @@
       ".atc-bagb i{font:500 13px " + INT + ";font-style:normal;color:#c9dbb9}",
       ".atc-left{font:700 22px/1 " + HAND + ";color:#ffd23a;white-space:nowrap}",
       ".atc-sch{display:grid;gap:2px;margin:4px 0 6px}",
-      ".atc-ball{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(130px,290px) 44px;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid " + RULE + ";padding:2px 4px;border-radius:8px}",
+      ".atc-ball em.atc-num{justify-self:center;min-width:38px;text-align:center;font:800 16px/1 " + INT + ";font-style:normal;color:" + INK + ";padding:5px 6px;border-radius:7px;background:color-mix(in srgb,var(--c) 30%,#fff);border:1px solid color-mix(in srgb,var(--c) 75%,#000 5%)}",
+      ".atc-ball{display:grid;grid-template-columns:minmax(0,1fr) 46px 44px minmax(130px,290px) 44px;align-items:center;gap:8px;min-height:52px;border-bottom:1px solid " + RULE + ";padding:2px 4px;border-radius:8px}",
       ".atc-ball:nth-child(odd){background:" + ALT + "}",
       ".atc-stn{display:block;font:italic 400 18px/1.1 " + IMP + ";color:" + INK + ";letter-spacing:.02em;background:none;border:0;padding:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
       ".atc-stn small{display:block;font:500 12px " + INT + ";font-style:normal;color:" + MUT + ";letter-spacing:0}",
@@ -5252,7 +5254,7 @@
       ".atc-arr{width:44px;height:44px;font-size:28px}",
       ".atc-name{font-size:28px}.atc-title{font-size:26px}.atc-sub{font-size:11.5px}",
       ".atc-sk{grid-template-columns:1fr}",
-      ".atc-ball{grid-template-columns:minmax(0,1fr) 36px 98px 36px;gap:5px;padding:2px}",
+      ".atc-ball{grid-template-columns:minmax(0,1fr) 40px 36px 98px 36px;gap:5px;padding:2px}.atc-ball em.atc-num{min-width:34px;font-size:14px;padding:4px 4px}",
       ".atc-pm{width:36px;height:36px;font-size:20px}",
       ".atc-balls .atc-bi{width:18px;height:18px}",
       ".atc-bag{gap:6px;padding:8px}.atc-bag .atc-bi{width:18px;height:18px}.atc-bag>span{font-size:14px}.atc-left{font-size:19px}",
@@ -5411,8 +5413,12 @@
     const pid = CB.pid, id = cbPlanId(C), plan = cbShown(C, id), S = SBXCB.effective(plan, pid), n = S ? SBXCB.tot(S) : 0, left = SBXCB.BAG - n;
     const presets = '<select data-cbpreset aria-label="Use a preset for him"><option value="">Preset…</option>' + SBXCB.PRESETS.map((x) => '<option value="' + x.k + '">' + x.name + "</option>").join("") + "</select>";
     const bag = '<div class="atc-bag"><span>Ball bag</span><div class="atc-bagb">' + (left ? CB_BALLSVG.repeat(left) : "<i>empty: every ball is dealt</i>") + '</div><b class="atc-left">' + (!S ? "Not set" : left ? left + " to deal" : "All dealt") + "</b></div>";
-    const rows = CB_STN.map(([sid, nm, sk]) => { const v = S ? S[sid] : 0;
-      return '<div class="atc-ball"><span class="atc-stn">' + nm + "<small>" + sk + '</small></span><button type="button" class="atc-pm atc-minus" data-cbd="' + sid + '" aria-label="Put a ball from ' + nm + ' back in the bag"' + (v ? "" : " disabled") + '>−</button><b class="atc-balls" aria-label="' + v + (v === 1 ? " ball" : " balls") + '">' + cbBallsHtml(v) + '</b><button type="button" class="atc-pm atc-plus" data-cbi="' + sid + '" aria-label="Deal a ball to ' + nm + '"' + (v >= SBXCB.BAG ? " disabled" : "") + ">+</button></div>"; }).join("");
+    // 🌈 his skill number on each station row (Slip, Dec 12: "see skill rankings in same window as selecting baseballs"),
+    // in the same star-coloured chip as the Scouting report, so you deal balls while looking at what each one trains
+    const skv = cbSk(p), SKI = { pen: 0, gun: 1, lane: 2, track: 3, skill: 4, power: 5, contY: 6 };
+    const rows = CB_STN.map(([sid, nm, sk]) => { const v = S ? S[sid] : 0, si = SKI[sid], sv = si == null ? null : skv[si];
+      const chip = sv == null ? "<span></span>" : '<em class="atc-num" title="' + esc(sk) + " " + sv + '" style="--c:' + tierColor(Math.max(1, Math.min(10, Math.floor(sv / 10)))) + '">' + sv + "</em>";
+      return '<div class="atc-ball"><span class="atc-stn">' + nm + "<small>" + sk + "</small></span>" + chip + '<button type="button" class="atc-pm atc-minus" data-cbd="' + sid + '" aria-label="Put a ball from ' + nm + ' back in the bag"' + (v ? "" : " disabled") + '>−</button><b class="atc-balls" aria-label="' + v + (v === 1 ? " ball" : " balls") + '">' + cbBallsHtml(v) + '</b><button type="button" class="atc-pm atc-plus" data-cbi="' + sid + '" aria-label="Deal a ball to ' + nm + '"' + (v >= SBXCB.BAG ? " disabled" : "") + ">+</button></div>"; }).join("");
     const isWeak = cbWeakNow(id, pid, S, p);
     const give = '<button type="button" class="atc-btn atc-blue" data-cb="giveall"' + (S ? "" : " disabled") + ' title="' + (isWeak ? "Every man gets his own weak spots, worked out from his own skills" : "Every man on the roster gets these same balls") + '">' + (isWeak ? "Give everyone their weak spots" : "Give everyone these balls") + "</button>";
     const note = ((tplanAll()[team] || {})[pid] || {}).note || "";
