@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.165.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.165.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.165.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.165.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.166.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.166.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.166.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.166.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -14,6 +14,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- Nothing yet.
+
+## December 13, 2026 (🎟 Ticket inventory, tidier) · Club Kit 1.166.0
 
 - 🎟 **Club Kit 1.166.0: Ticket inventory, tidier.** Tickets are grouped by kind: every Quick Train in one box with a line per skill (plus Balance and Batting Camp), stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, tap a club to gift, donate, drop or use it. 🧢 By club shows one line per club.
 - 🎟 **Ticket tray shows again with the Asst. Trainer on** in SmallBall's new Standard trainer (the Trainer Board's right column was covering it).
