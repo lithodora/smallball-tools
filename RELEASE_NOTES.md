@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🎟 **Club Kit 1.169.0: Tickets folded on your club page.** The Inventory starts as one bar with the count; tap ▸ Show to open it (remembered). 🎟 All clubs › opens the Ticket inventory.
 
 ## December 13, 2026 (🧹 Tidier names and icons) · Club Kit 1.168.0
 
