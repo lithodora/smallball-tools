@@ -410,13 +410,10 @@
   // 🚦 Rep limit: SmallBall's server meters training (config drill_reps_per_sec 6, drill_burst_seconds 30). The catch-up
   // below counts the reps the trainer queues (link.queue, rest excluded) and stops for this tick once the last second or
   // the last 30 s is near that limit; the rest of the time waits for the next tick. SmallBall's own pace is never held back.
-  const BGOV = { log: [], link: null };
-  function bgGovHook(D) {
-    const L = D && D.link; if (!L || BGOV.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; BGOV.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { BGOV.log.push([performance.now(), Number(n) || 0]); if (BGOV.log.length > 2000) BGOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
-  }
-  function bgReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = BGOV.log.length - 1; i >= 0 && BGOV.log[i][0] >= t; i--) n += BGOV.log[i][1]; return n; }
+  // One rep counter for the whole trainer (cleanup round 2): this uses the 🚦 Rep governor further down (GOV, govHook,
+  // govReps) instead of wrapping link.queue a second time. Until that part has loaded, catch-up waits (Infinity).
+  function bgGovHook(D) { try { govHook(D); } catch (_) {} }
+  function bgReps(ms) { try { return govReps(ms); } catch (_) { return Infinity; } }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
   setInterval(() => { try { const D = window.smallballPractice; if (D && D.link) bgGovHook(D); } catch (_) {} }, 1000);
   // DT rails (Slip, Dec 4): the bridge publishes every man in the Deluxe Trainer (live card, TP, where he is, his gains
