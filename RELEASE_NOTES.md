@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.172.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.172.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.172.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.172.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.173.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.173.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.173.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.173.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🎛 Game page controls in one bar) · Club Kit 1.173.0
+
+- 🎛 **Club Kit 1.173.0: game page controls in one bar.** ⤢ Fit to screen moved from the floating corner pill into the watch bar under the game, beside 📺 View and ⚾ Baseball only. The SmallCast wings no longer repeat Fit and Layout; their ✏️ Edit layout opens 📺 View. Computer.
 
 ## December 13, 2026 (⚙️ Settings tidied, one pop-up at a time) · Club Kit 1.172.0
 
