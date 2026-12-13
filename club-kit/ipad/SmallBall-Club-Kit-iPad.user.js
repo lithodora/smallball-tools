@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.156.0
+// @version      1.156.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.156.0";   // filled in by the build
+  const KIT_VERSION = "1.156.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3247,6 +3247,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.156.1", d: "Dec 12", items: [], mob: ["🌈 <b>Colour-coded skill board on the phone DT:</b> the kit's skill card (every skill as a coloured number by star level, his baseballs under each, tap a skill to send him there) now sits above DT's own man card, in place of its star list. DT's ClipBoard, AutoTrain and Positions buttons stay where they were."] },
     { v: "1.156.0", d: "Dec 12", items: ["🎄 <b>Christmas lights!</b> A string of twinkling lights runs around the edge of SmallBall, with holly in the top corners, until the day after Christmas. They stay at the very edge and never block a button. Don't want them? ⚙ → 📻 Extras → 🎄 Christmas lights."] },
     { v: "1.155.2", d: "Dec 12", items: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the game shows a strip on each side of the park, which SmallBall fills with copies of the picture's edges. With a skin on, those strips are now softly blurred and darkened, so the repeated slice is gone."], mob: ["🌫 <b>Stadium skins look cleaner at the edges:</b> the strips on each side of the park are now softly blurred and darkened instead of showing a repeated slice of your skin. Update the SmallBall Skins script too (Userscripts updates it by itself)."] },
     { v: "1.155.1", d: "Dec 12", items: [], mob: ["🏟 <b>No more \"storage is full\" with skins on your phone:</b> skins are saved lighter on phones and iPads, and if space still runs out the kit squeezes your saved skins and tries again. A whole skin set (like ✨ Modern by TRD, 10 parks) fits now."] },
@@ -4493,6 +4494,7 @@ const SBX_TABLET = true;
         "#sbx-dtrow{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:5px 10px;background:#0d1a08;border-bottom:1px solid #ffffff1a;font:13px Inter,system-ui,sans-serif;color:#e8f0e2;position:relative;z-index:3}" +
         "#sbx-dtrow #sbx-dtbar{margin:0;padding:0;border:0;flex-wrap:wrap}#sbx-dtrow button{min-height:32px!important;font-size:13px!important;padding:0 11px!important}" +
         "#sbx-dtph{display:flex;flex-direction:column;gap:6px;margin:6px 8px 0}#sbx-dtph #sbx-dtrow{border:1px solid #ffffff1f;border-radius:12px;padding:6px 8px}#sbx-dtph #sbx-dtbar{gap:5px}" +
+        "html.sbx-dtk-flow #dt-pcard .dt-pc-g,html.sbx-dtk-flow #dt-pcard .dt-pc-h{display:none!important}#sbx-dtph #sbx-dtk .kg{min-height:104px}#sbx-dtph #sbx-dtk .body{overflow:visible}" +
         "#sbx-dtph .sbx-dtrail,#sbx-dtph #sbx-dtft{position:static!important;inset:auto!important;width:auto!important;height:auto!important;pointer-events:auto}#sbx-dtph #sbx-dtl .body{max-height:none}";
       document.head.appendChild(st); } }
   // the Standard trainer's switch: at the end of SmallBall's own button row (computer, iPad and phone)
@@ -4894,6 +4896,7 @@ const SBX_TABLET = true;
   function dtFtMark() { const F = document.getElementById("sbx-dtft"); if (F) F.querySelectorAll("[data-dtft]").forEach((b) => { const p = String(b.dataset.dtft === "lu" ? !!document.getElementById("sbx-dtlu") : DTU.board && (DTU.tab === b.dataset.dtft || (b.dataset.dtft === "loss" && DTU.tab === "fact"))); if (b.getAttribute("aria-pressed") !== p) b.setAttribute("aria-pressed", p); }); }
   function dtRails() {
     const D = dtMen(), stage = document.querySelector("#dt .dt-stage"), cv = document.getElementById("dt-cv");
+    document.documentElement.classList.toggle("sbx-dtk-flow", !!(D && stage && cv && (D.men || []).length && !atOff("dt") && dtFlow()));
     if (!D || !stage || !cv || !(D.men || []).length || atOff("dt")) { document.getElementById("sbx-dtl")?.remove(); document.getElementById("sbx-dtr")?.remove(); document.getElementById("sbx-dtk")?.remove(); document.getElementById("sbx-dtbp")?.remove(); document.getElementById("sbx-dtft")?.remove(); document.getElementById("sbx-dtst")?.remove(); document.getElementById("sbx-dtlu")?.remove(); document.getElementById("sbx-dtpw")?.remove(); return; }
     dtCss();
     const L = dtRail("sbx-dtl"), R = dtRail("sbx-dtr"); if (!L || !R) return;
@@ -4915,7 +4918,12 @@ const SBX_TABLET = true;
     if (flow) { const ph = dtPh(); if (ph) for (const n of [F, R, L]) if (n && n.parentElement !== ph) ph.appendChild(n); } else for (const n of [F, R, L]) if (n && n.parentElement !== stage) stage.appendChild(n);
     dtBpRender(stage, D, D.men.find((m) => m.act) || null);
     let K = document.getElementById("sbx-dtk");
-    if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
+    // 🌈 Upright phone (Slip, Dec 12: "It can replace the one that commish has with the stars"): the kit's colour-coded skill
+    // card sits at the bottom of the kit's column, right above DT's man card, whose star grid and name line step aside
+    // (html.sbx-dtk-flow); DT's own buttons (ClipBoard, AutoTrain, Positions…) stay.
+    if (flow) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); K.classList.remove("kflow0"); const ph = dtPh(); if (ph && (K.parentElement !== ph || ph.lastElementChild !== K)) ph.appendChild(K);
+      if (K.dataset.stk !== "flow") { K.dataset.stk = "flow"; K.style.top = K.style.bottom = K.style.height = ""; K.style.setProperty("--kf", "30px"); } }
+    else if (stack && kH >= 56) { K = dtRail("sbx-dtk"); K.classList.add("stk", "dock", "open"); const kc = "top:" + Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px;height:" + kH + "px"; if (K.dataset.stk !== kc) { K.dataset.stk = kc; K.style.top = Math.max(52, (menBot ? cTop : cTop - 72) - 6 - kH) + "px"; K.style.bottom = "auto"; K.style.height = kH + "px"; K.style.setProperty("--kf", kH >= 150 ? "34px" : kH >= 120 ? "28px" : "22px"); } }
     else if (dock) { K = dtRail("sbx-dtk"); K.classList.add("dock", "open"); K.classList.remove("stk"); const kc = "d" + w + ":" + kHd;
       if (K.dataset.stk !== kc) { K.dataset.stk = kc; Object.assign(K.style, { left: "auto", right: "8px", top: "8px", bottom: "auto", width: w + "px", height: kHd + "px" }); K.style.setProperty("--kf", w >= 300 ? "26px" : "22px"); } }
     else if (K) { K.remove(); K = null; }
