@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.179.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.82 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -20,6 +20,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## December 13, 2026 (🖥️ Stay out of full screen) · Club Kit 1.179.0
 
 - 🖥️ **Club Kit 1.179.0: stay out of full screen.** SmallBall's Deluxe Trainer was jumping into full screen on its own when it opened and when you tapped the field. The kit now skips that (on to start). DT's own ⛶ Full screen button still works when you press it. Turn it off in ⚙ Settings → 🏋️ Trainer → 🖥️ Stay out of full screen.
+
+## December 13, 2026 (🧭 Tournament pages keep their look) · Tournament Central 3.45
+
+- 🧭 **Tournament Central 3.45:** bracket pages the script writes or rebuilds now come out in the shared SmallBall.Club tournament look (site header, the same tags and buttons as every other bracket). No change to how tournaments run.
 
 ## December 13, 2026 (🏆 Tournament tags) · Club Kit 1.178.0
 
