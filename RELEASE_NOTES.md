@@ -9,13 +9,17 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.81 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.82 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (📉 Reach high, risk more) · Hold the Hill 3.82
+
+- 📉 **Losing a charge costs as many spots as you reached.** Charge a club 3 spots above you and lose, and you drop 3 spots. Charge the club right above you and lose, and you still drop 1. The Discord result post says how far you fell. Charges at the Ace and the Farm Hill work the same as before (the Farm still drops 1).
 
 ## December 13, 2026 (🚶 Sprite on the DT man card) · Club Kit 1.158.2
 
