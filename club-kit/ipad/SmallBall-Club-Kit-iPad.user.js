@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.175.0
+// @version      1.176.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.175.0";   // filled in by the build
+  const KIT_VERSION = "1.176.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3641,6 +3641,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.176.0", d: "Dec 13", items: ["🧹 <b>Matching shortcuts:</b> on your club page's dashboard and the Games page, the Master Team List shortcut is now a plain \"📋 Master Team List ›\" link (its own button stays on the club bar), and ↻ Refresh uses the kit's small button style."] },
     { v: "1.175.0", d: "Dec 13", items: ["🌐 <b>SmallBall.club ▾ drops down on hover:</b> point at it and the menu opens; move away and it closes. Its ▾ is now a round arrow badge that flips while the menu is open, so it reads as a drop-down. On an iPad, tap to open and close."], mob: ["🌐 <b>SmallBall.club ▾ (iPad):</b> its ▾ is now a round arrow badge that flips while the menu is open."] },
     { v: "1.174.0", d: "Dec 13", items: ["🏋️ <b>Trainer toolbar, trimmed:</b> the kit's toolbar in the trainer keeps just ⤢ Fit. The gold <b>🧰 Club Kit</b> button stays at the bottom left in the trainer too, as on every page; its menu has the Radio, Skins, Multiview, My Clan and the settings (opening at the 🏋️ Trainer part).", "⛰️ <b>Hill in two places:</b> the small Hill and Farm cards at the bottom right now open the full Hill page (⛰️ Hill page ›) instead of a bigger card. With the Hill page switched off, ▸ Full works as before."], mob: ["⛰️ <b>Hill in two places:</b> the small Hill and Farm cards now open the full Hill page (⛰️ Hill page ›) instead of a bigger card."] },
     { v: "1.173.0", d: "Dec 13", items: ["🎛 <b>Game page controls in one bar:</b> ⤢ Fit to screen moved off the floating corner pill into the watch bar under the game, beside 📺 View and ⚾ Baseball only. The SmallCast wings no longer repeat Fit and Layout, and their ✏️ Edit layout buttons open 📺 View (with ✏️ Fine-tune inside)."], mob: [] },
@@ -10084,7 +10085,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     if (!GMS.open) { pop?.remove(); return; }
     if (!pop) { pop = document.createElement("div"); pop.id = "sbx-gmsel"; pop.setAttribute("role", "menu"); document.body.appendChild(pop); }
-    const h = '<div class="gms-l">🧢 Play as</div><div class="chx-ch">' + chasChips(sel, null) + "</div>" + (on("allclubs") ? '<a class="gms-mtl" href="#/myclubs">📋 Master Team List</a>' : "");
+    const h = '<div class="gms-l">🧢 Play as</div><div class="chx-ch">' + chasChips(sel, null) + "</div>" + (on("allclubs") ? '<a class="gms-mtl" href="#/myclubs">📋 Master Team List ›</a>' : "");
     if (pop.dataset.h !== h) { pop.dataset.h = h; pop.innerHTML = h; }
     const r = me.getBoundingClientRect(), w = pop.offsetWidth || 280;
     const left = Math.max(8, Math.min(r.right - w, innerWidth - w - 8)), top = r.bottom + 6;
@@ -10276,7 +10277,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     wrap.id = "sbx-dash-wrap";
     let folded = false; if (MOBILE) try { folded = localStorage.getItem(DASH_FOLD) === "1"; } catch (_) {}
     if (folded) wrap.classList.add("collapsed");
-    wrap.innerHTML = `<div id="sbx-dash-head"><b class="tog" title="Show or hide">Your clubs <span class="arrow">${folded ? "▸" : "▾"}</span></b><span class="right"><span id="sbx-season"></span>${goodToggle()}${on("allclubs") ? `<a href="#/myclubs" id="sbx-dash-all" title="Master Team List: every club you own on one page: stars, TP, when to train, ProLeague status">📋 Master Team List</a>` : ""}<button type="button" id="sbx-dash-refresh">Refresh</button></span></div><div id="sbx-dash"></div>`;
+    wrap.innerHTML = `<div id="sbx-dash-head"><b class="tog" title="Show or hide">Your clubs <span class="arrow">${folded ? "▸" : "▾"}</span></b><span class="right"><span id="sbx-season"></span>${goodToggle()}${on("allclubs") ? `<a href="#/myclubs" id="sbx-dash-all" class="sbx-k-link" title="Master Team List: every club you own on one page: stars, TP, when to train, ProLeague status">📋 Master Team List ›</a>` : ""}<button type="button" id="sbx-dash-refresh" class="sbx-k-btn alt sm">↻ Refresh</button></span></div><div id="sbx-dash"></div>`;
     if (dk0) dk0.appendChild(wrap); else main.insertAdjacentElement("afterbegin", wrap);
     wrap.querySelector("#sbx-dash-refresh").onclick = () => buildDash(true);
     wrap.querySelector(".tog").onclick = () => {
@@ -15080,7 +15081,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] .ac-top h1{font-size:30px}
 #sbx-mdock .hd a.mtl{margin-left:auto;margin-right:8px;font:700 12px system-ui,sans-serif;color:inherit;text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(127,127,127,.45)}
 html.sbx-m #sbx-hpage[data-kind="clubs"] td.c{max-width:150px}
 html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clubs"] th button{padding:7px 8px}
-#sbx-dash-all{display:inline-flex;align-items:center;padding:4px 10px;margin-right:6px;border-radius:999px;border:1px solid var(--line,rgba(255,255,255,.2));color:inherit;text-decoration:none;font-weight:700;font-size:12px;white-space:nowrap}
+#sbx-dash-all{margin-right:6px}
 `;
   // 📋 SmallBall's own club picker gets a "Master Team List" choice at the bottom, and a 📋 button beside it. Picking the
   // choice never reaches SmallBall: the kit catches it first, puts the picker back on your club and opens the page.
