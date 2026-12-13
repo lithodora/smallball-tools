@@ -57,7 +57,7 @@
   } catch (_) {} }, 1000);
   setInterval(() => { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }, 250);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
-  // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
+  // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
   const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
@@ -383,7 +383,7 @@
       if (D && D.field && typeof D.field.sitOut === "function") { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
     } catch (_) {}
   }, 300);
-  // 🌙 Train in Background (a switch beside the other trainer buttons, off to start): browsers freeze the trainer when
+  // ⏱️ Train in Background (a switch beside the other trainer buttons, off to start): browsers freeze the trainer when
   // its tab is hidden or the window is minimized, because SmallBall's clock runs on the screen's frame timer, and on
   // return SmallBall counts only a split second of the time you were gone. With this on, while the tab is hidden the
   // kit moves SmallBall's own trainer forward by the real time that passed, in its own 16 ms steps, so the drill you
@@ -536,7 +536,7 @@
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
-      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "🌙 Train in Background";
+      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "⏱️ Train in Background";
       b.addEventListener("click", () => { try { localStorage.setItem(BG.key, bgOn() ? "0" : "1"); } catch (_) {} bgButton(); });
     }
     kitPlace(b);
@@ -544,7 +544,7 @@
     let last = ""; try { const r = JSON.parse(sessionStorage.getItem("sbx-bgtrain-last") || "null"); if (r && r.ms >= 60000) last = " Last time away: " + Math.round(r.ms / 60000) + " min of training kept going."; } catch (_) {}
     const t = v === "true" ? "Train in Background is ON: when this tab is hidden or the window is minimized, the drill you set up keeps going at the normal pace until TP runs out (quietly). It never starts drills, moves men or finishes training. Tip: in Chrome, Settings → Performance → add play.smallball.com to \"Always keep these sites active\" so Memory Saver doesn't unload the tab. On a phone or iPad the page sleeps while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit)." + last + " Click to turn it off."
       : "Train in Background is off: SmallBall's trainer stops when this tab is hidden or the window is minimized. Click to keep your drill going while you do other things (until TP runs out).";
-    const lbl = v === "true" && BG.owed >= BG_STEP ? "🌙 Catching up " + (BG.owed >= 60000 ? Math.ceil(BG.owed / 60000) + " min" : Math.ceil(BG.owed / 1000) + " s") : "🌙 Train in Background";
+    const lbl = v === "true" && BG.owed >= BG_STEP ? "⏱️ Catching up " + (BG.owed >= 60000 ? Math.ceil(BG.owed / 60000) + " min" : Math.ceil(BG.owed / 1000) + " s") : "⏱️ Train in Background";
     if (b.textContent !== lbl) b.textContent = lbl;
     if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
     if (b.title !== t) b.title = t;
@@ -838,7 +838,7 @@
     const club = otClub(D);
     if (club !== OT.club) { OT.club = club; OT.since = Date.now(); }   // a club switch in this tab counts as opening it now
     if (!otOn() || !club) { if (OT.paused) { OT.paused = false; otPaint(); } otSend({ t: "hb" }); return; }
-    // A hidden tab that isn't really training (the browser freezes it; 🌙 Train in Background off) gives up its claim,
+    // A hidden tab that isn't really training (the browser freezes it; ⏱️ Train in Background off) gives up its claim,
     // so a new trainer for the club isn't left paused behind it for hours (Slip, Dec 6: "none of my men are moving").
     // Back in view it counts as opened now: if another tab took the club meanwhile, this one pauses with Train here instead.
     OT.live = document.visibilityState === "visible" || bgOn();
@@ -1368,7 +1368,7 @@
   window.addEventListener("pagehide", () => { try { if (FUN.recs) cageSave(true); } catch (_) {} });
   // 🚦 Rep governor: SmallBall's server meters training (config drill_reps_per_sec 6, drill_burst_seconds 30), so the
   // kit never pushes reps faster than that. It counts the reps the trainer queues (link.queue, rest excluded) and the
-  // kit's extra steps (⏩ Speed, 🌙 Train in Background catch-up) only run while the last second and the last 30 s are
+  // kit's extra steps (⏩ Speed, ⏱️ Train in Background catch-up) only run while the last second and the last 30 s are
   // under the limit. SmallBall's own 1× pace is never held back.
   const GOV = { log: [], link: null };
   function govHook(D) {
