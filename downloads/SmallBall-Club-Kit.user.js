@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.158.2
+// @version      1.159.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.158.2";   // filled in by the build
+  const KIT_VERSION = "1.159.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1021,6 +1021,8 @@ const SBX_MOBILE = true;
       #sbx-skins .sksteps .big { display: block; margin: 8px 0 6px; padding: 12px 14px; border-radius: 10px; background: #f59e0b; color: #111827 !important; font-weight: 900; font-size: 15px; text-align: center; text-decoration: none; }
       #sbx-skins .sksteps .how { display: block; font-size: 13px; opacity: .85; } #sbx-skins .sksteps .how a { color: #fcd34d; }
       #sbx-skins .skon { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 4px 0 14px; }
+      #sbx-skins .skon.bonly { margin-top: -8px; } #sbx-skins .skon.bonly small { font-weight: 400; opacity: .75; }
+      html.sbx-bonly .sb[aria-label="Scoreboard"] { visibility: hidden !important; }   /* ⚾ Baseball only: SmallBall's scoreboard off the wall while watching */
       #sbx-skins .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
       #sbx-skins .skrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; padding: 8px; }
       #sbx-skins .thumb { grid-column: 1 / -1; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: repeating-linear-gradient(45deg, #111827 0 10px, #0b1220 10px 20px); display: grid; place-items: center; }
@@ -2678,6 +2680,13 @@ const SBX_MOBILE = true;
   // browser's storage for play.smallball.com, where the player page (skins.js) picks it up.
   const SKIN_KEY = "sbx-skins", SKIN_OFF = "sbx-skins-off";
   const skinsGet = () => { try { return JSON.parse(localStorage.getItem(SKIN_KEY) || "{}") || {}; } catch (_) { return {}; } };
+  // ⚾ Baseball only (Dec 13, Slip's ask): hides SmallBall's own scoreboard (the box it lays over the top of the park) while
+  // watching a game, so the whole stadium skin shows. Only hidden on screen; nothing in the game changes. Off to start.
+  // Best with skins that have real art in that spot (some Gallery skins painted an empty board there).
+  const BONLY = "sbx-bonly";
+  const bonlyOn = () => { try { return localStorage.getItem(BONLY) === "1"; } catch (_) { return false; } };
+  const bonlyApply = () => document.documentElement.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search));
+  bonlyApply();
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   // 📱 Phones/iPads give a site far less storage (Safari ~5 MB, counted double for text), and every skin is kept as a
   // picture in it, so there they're saved lighter (Slip hit "storage is full" switching on a 10-park set, Dec 12).
@@ -2948,6 +2957,7 @@ const SBX_MOBILE = true;
       <p class="muted"${MOBILE ? " hidden" : ""}>Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       ${MOBILE || TABLET ? skinSteps() : ""}
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
+      <label class="skon bonly" title="Hides SmallBall's scoreboard on the wall while you watch a game, so the whole stadium shows. The score isn't shown there while this is on."><input type="checkbox" data-bonly ${bonlyOn() ? "checked" : ""}> ⚾ Baseball only <small>no SmallBall scoreboard over the park</small></label>
       <div class="sksets"></div>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
@@ -2960,6 +2970,7 @@ const SBX_MOBILE = true;
       if (gal) paintGallery(ov); else paintSkins(ov);
     }));
     paintSkins(ov); paintSets(ov);
+    const bo = ov.querySelector("input[data-bonly]"); if (bo) bo.onchange = () => { try { localStorage.setItem(BONLY, bo.checked ? "1" : "0"); } catch (_) {} bonlyApply(); };
     if ((MOBILE || TABLET) && !Object.keys(skinsGet()).length) ov.querySelector('[data-skt="gal"]')?.click();   // nothing picked yet: start where the skins are
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
@@ -3246,6 +3257,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.159.0", d: "Dec 13", items: ["⚾ <b>Baseball only:</b> a new switch in 🏟 Skins hides SmallBall's scoreboard over the park while you watch a game, so the whole stadium skin shows. Off to start. Works best with skins that have real art up there."] },
     { v: "1.158.2", d: "Dec 13", items: ["🚶 <b>His walking sprite on the man card:</b> pick a man in the Deluxe Trainer and the kit's skill card shows him walking (or swinging, or resting) beside his name, the same sprite SmallBall draws for him."] },
     { v: "1.158.1", d: "Dec 13", items: ["🧢 <b>Your men list is back in the Deluxe Trainer,</b> beside the new player cards. New switch at the bottom of it: <b>🃏 SmallBall's roster: shown / hidden</b> tucks SmallBall's roster under the field away."] },
     { v: "1.158.0", d: "Dec 13", items: ["🃏 <b>Player cards under the Deluxe Trainer:</b> SmallBall's new roster table under the DT field is now one card per man: star-coloured skill numbers with their names, his baseballs, and SmallBall's own buttons. The running sprite shows only for the man you picked (or the card under your mouse), and the station lights show just his. Tap a name or his baseballs to open the Assistant Trainer ClipBoard on him."] },
