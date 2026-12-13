@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.162.0
+// @version      1.163.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.162.0";   // filled in by the build
+  const KIT_VERSION = "1.163.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3522,6 +3522,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.163.0", d: "Dec 13", items: ["📺 <b>Softer SBSN live reminder:</b> the big purple \"SBSN is live\" pop-up is now a small card that slides out of the bottom-left corner, at most once every 6 hours, and tucks itself away after a few seconds. The red LIVE chip still sits in the bottom chips for the whole show."] },
     { v: "1.162.0", d: "Dec 13", items: ["📋 <b>Box score on top with ⚾ Baseball only:</b> with SmallBall's scoreboard off the park, a box score now sits right above the game: line score with logos, runs, hits and errors, the inning, runners on base, balls, strikes and outs, who's batting (his day so far) and the pitch count, plus SmallCast's last plays. It only shows what the game has already played. ▴ folds it to one line; 📺 View has a switch to turn it off."], mob: ["📋 <b>Box score on top with ⚾ Baseball only:</b> a compact box score (line score, inning, runners, count, batter, last play) sits right above the game. ▴ folds it to one line.", "📱 <b>Bigger park in Baseball only:</b> the park is zoomed to fill the player's full width, and the blurred strips at its sides are gone."] },
     { v: "1.161.0", d: "Dec 13", items: ["🌐 <b>Pick what the wings cover:</b> in 📺 View, <b>Wings show</b> ⭐ what matters to you (as before), 🌐 all of SmallBall (every latest final and full lists) or 🧢 just your clubs (your games, the standings and Hill rungs around your clubs, your tournaments)."], mob: [] },
     { v: "1.160.0", d: "Dec 13", items: ["🎛 <b>Watch bar under the game:</b> speed, size, 🔊 Sound and 📼 Clip moved off the field into one bar right under the player, with a little room under the site header.", "📺 <b>View:</b> one button with pictures picks how SmallCast sits around the game: wide wings, narrow wings, Jumbotron, below, above, floating or off.", "⚾ <b>Baseball only</b> is now a big ON / OFF switch at the end of the bar (and in 📺 View)."], mob: ["🎛 <b>Watch bar under the game:</b> speed, size and the ⚾ Baseball only ON / OFF switch moved off the field into one bar right under the player."] },
@@ -11631,7 +11632,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // 🔴 The Producer Desk's "Tell the Club Kits" button: the bot's GET /live (read on the same two-minute beat) says
   // live true (on now, whatever the show file says), false (off now) or null (nothing pressed lately: the file decides).
   // Only ever links to the SBSN Twitch channel below; the bot only sends a show title.
-  const SBSN_PAGE = "https://slipnsliders.github.io/smallball-tools/live/", SBSN_SEEN = "sbx-sbsn-seen", SBSN_TW = "https://www.twitch.tv/SmallBallSportsNetwork";
+  const SBSN_PAGE = "https://slipnsliders.github.io/smallball-tools/live/", SBSN_SEEN = "sbx-sbsn-seen", SBSN_NUDGE = "sbx-sbsn-nudge-at", SBSN_TW = "https://www.twitch.tv/SmallBallSportsNetwork";
   const SBSN_BOT = "https://smallball-bot.bamafan425.workers.dev/live";
   // 📺 Where SBSN links go (Slip, Dec 7: "should go to the viewing companion by default"): the SBSN Companion
   // (watch, chat and bet Dingers in one page) unless you pick Twitch in ⚙ → 🔘 Chips → 📺 Watch SBSN on. localStorage "sbx-sbsn-dest".
@@ -11671,16 +11672,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const was = SBSN.live; SBSN.live = !!st.live;
     if (was !== SBSN.live) { try { if (on("live")) mountLive(); } catch (_) {} }
     if (st.live) {
-      // One pop-up per show: a new show key, and none in the 12 hours after the last one (so the desk's button and the
-      // show file can't both pop up for the same night, and a show that runs all day only pops up once a day).
       // Never on /training (the trainer and the game player, where On Air itself runs): the chip waits for the next page.
       if (location.pathname.indexOf("/training") === 0) { sbsnMiniOff(); return; }
       const key = st.key || String(st.d.start || "live");
-      if (sbsnMiniGet().k === key) sbsnMini(key); else sbsnMiniOff(); let seen = "", seenAt = 0; try { seen = localStorage.getItem(SBSN_SEEN) || ""; seenAt = +localStorage.getItem(SBSN_SEEN + "-at") || 0; } catch (_) {}
-      // Back on every visit while the show is live, until you press Hide for this show (or Watch). ✕ only closes it on
-      // this page. A hide also holds 12 hours, so an all-day show (its switch is renewed every few hours) doesn't nag.
-      const hid = seen === key || Date.now() - seenAt < 12 * 3600e3;
-      if (!hid && SBSN.closed !== key && !document.getElementById("sbx-sbsn-pop")) sbsnPop(tw, name, key);
+      if (sbsnMiniGet().k === key) sbsnMini(key); else sbsnMiniOff();
+      // Slip, Dec 13: "might be a little much. Make it a slide out reminder every 6 hours or so". A small card slides out
+      // of the bottom-left corner at most once every 6 hours in this browser (counted from when it showed, whatever you
+      // press), tucks itself away after a few seconds, and the red LIVE chip stays for the rest of the show.
+      let nAt = 0; try { nAt = +localStorage.getItem(SBSN_NUDGE) || 0; } catch (_) {}
+      if (Date.now() - nAt >= 6 * 3600e3 && !document.getElementById("sbx-sbsn-pop")) sbsnPop(tw, name, key);
     } else { const pop = document.getElementById("sbx-sbsn-pop"); if (pop) pop.remove(); sbsnMiniOff(); }
   }
   // 📺 Mini player (Slip, Dec 8: "a floating frame with the stream when it's live"): a small Twitch player you drag anywhere,
@@ -11723,19 +11723,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     box.querySelector("[data-x]").addEventListener("click", () => { sbsnMiniSet(null); box.remove(); });
     sbsnCss(); document.body.appendChild(box);
   }
-  // 📺 The live pop-up: a big Twitch-purple card at the top of the page with a pulsing LIVE badge, the show's title and
-  // ▶ Watch on Twitch. It stays until you press Watch or Not now (only once a show). Only a link; nothing plays here.
   function sbsnCss() {
     if (document.getElementById("sbx-sbsn-css")) return;
     const st = document.createElement("style"); st.id = "sbx-sbsn-css";
     st.textContent = "@keyframes sbxSbsnGlow{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.7)}50%{box-shadow:0 0 0 6px rgba(239,68,68,0)}}@keyframes sbxSbsnDot{0%,100%{opacity:1}50%{opacity:.25}}@keyframes sbxSbsnIn{from{transform:translate(-50%,-24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}" +
-      "#sbx-sbsn-pop{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top,0px));transform:translate(-50%,0);z-index:2147483600;width:min(520px,calc(100vw - 20px));box-sizing:border-box;background:linear-gradient(135deg,#7c3aed 0%,#4c1d95 55%,#1e1038 100%);color:#fff;border-radius:18px;padding:16px 18px 16px 18px;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 2px #a78bfa,0 0 0 6px rgba(220,38,38,.55);font:15px/1.4 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;animation:sbxSbsnIn .35s ease-out;letter-spacing:normal;text-transform:none}" +
+      "@keyframes sbxSbsnSlide{from{transform:translateX(calc(-100% - 30px));opacity:0}to{transform:none;opacity:1}}" +
+      "#sbx-sbsn-pop{position:fixed;left:14px;bottom:calc(64px + env(safe-area-inset-bottom,0px));z-index:2147483600;width:min(310px,calc(100vw - 28px));box-sizing:border-box;background:linear-gradient(135deg,#6d28d9 0%,#3b1a78 100%);color:#fff;border-radius:14px;padding:10px 10px 10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px #a78bfa;font:13px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-align:left;animation:sbxSbsnSlide .45s cubic-bezier(.2,.9,.3,1.1);transition:transform .45s ease-in,opacity .45s ease-in;letter-spacing:normal;text-transform:none}" +
+      "#sbx-sbsn-pop.out{transform:translateX(calc(-100% - 30px));opacity:0;pointer-events:none}" +
       "#sbx-sbsn-pop *{font-family:inherit;letter-spacing:normal;text-transform:none;box-sizing:border-box}" +
-      "#sbx-sbsn-pop .sp-top{display:flex;align-items:center;gap:10px}#sbx-sbsn-pop .sp-live{flex:none;display:inline-flex;align-items:center;gap:6px;background:#dc2626;color:#fff;font:900 13px/1 system-ui,sans-serif;letter-spacing:.08em;border-radius:6px;padding:6px 9px;animation:sbxSbsnGlow 1.6s ease-in-out infinite}" +
-      "#sbx-sbsn-pop .sp-live i{width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite}#sbx-sbsn-pop .sp-net{font:900 20px/1.15 system-ui,sans-serif;color:#fff}" +
-      "#sbx-sbsn-pop .sp-x{all:unset;margin-left:auto;cursor:pointer;color:#ddd6fe;font-size:20px;line-height:1;padding:2px 6px}#sbx-sbsn-pop .sp-t{margin-top:8px;font-weight:800;font-size:16px;color:#fde68a}#sbx-sbsn-pop .sp-s{margin-top:4px;color:#ede9fe;font-size:14px}" +
-      "#sbx-sbsn-pop .sp-b{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}#sbx-sbsn-pop .sp-go{flex:1;min-width:170px;text-align:center;background:#facc15;color:#1b1300!important;text-decoration:none!important;font:900 16px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px}#sbx-sbsn-pop .sp-go:hover{filter:brightness(1.08)}" +
-      "#sbx-sbsn-pop .sp-mini{all:unset;cursor:pointer;text-align:center;color:#fff;font:800 14px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px;background:rgba(255,255,255,.14);border:1px solid rgba(237,233,254,.6)}#sbx-sbsn-pop .sp-b .sp-go{flex:1 1 100%}#sbx-sbsn-pop .sp-mini,#sbx-sbsn-pop .sp-no{flex:1}#sbx-sbsn-pop .sp-no{all:unset;cursor:pointer;text-align:center;color:#ede9fe;font:700 14px/1 system-ui,sans-serif;border-radius:999px;padding:13px 16px;border:1px solid rgba(237,233,254,.45)}" +
+      "#sbx-sbsn-pop .sp-top{display:flex;align-items:center;gap:8px}#sbx-sbsn-pop .sp-live{flex:none;display:inline-flex;align-items:center;gap:5px;background:#dc2626;color:#fff;font:900 11px/1 system-ui,sans-serif;letter-spacing:.06em;border-radius:5px;padding:4px 6px}" +
+      "#sbx-sbsn-pop .sp-live i{width:7px;height:7px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite}#sbx-sbsn-pop .sp-net{flex:1;min-width:0;font:800 14px/1.2 system-ui,sans-serif;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      "#sbx-sbsn-pop .sp-x{all:unset;flex:none;cursor:pointer;color:#ddd6fe;font-size:15px;line-height:1;padding:2px 4px}#sbx-sbsn-pop .sp-t{margin-top:4px;font-weight:700;font-size:12px;color:#fde68a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+      "#sbx-sbsn-pop .sp-b{display:flex;gap:6px;margin-top:8px}#sbx-sbsn-pop .sp-go{flex:1;text-align:center;background:#facc15;color:#1b1300!important;text-decoration:none!important;font:800 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 10px}#sbx-sbsn-pop .sp-go:hover{filter:brightness(1.08)}" +
+      "#sbx-sbsn-pop .sp-mini{all:unset;flex:none;cursor:pointer;text-align:center;color:#fff;font:700 12px/1 system-ui,sans-serif;border-radius:999px;padding:8px 10px;background:rgba(255,255,255,.14);border:1px solid rgba(237,233,254,.5)}" +
+      "html.sbx-appbar #sbx-sbsn-pop{left:10px;bottom:calc(118px + env(safe-area-inset-bottom,0px));width:min(310px,calc(100vw - 20px))}" +
+      "@media (prefers-reduced-motion:reduce){#sbx-sbsn-pop{animation:none;transition:none}#sbx-sbsn-pop .sp-live i{animation:none}}" +
       "html.sbx-focus #sbx-sbsn-pop,html.sbx-focus #sbx-sbsn-mini{display:none!important}" +
       "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live{background:#dc2626!important;color:#fff!important;border:1px solid #fca5a5!important;padding:6px 12px!important;gap:6px!important;animation:sbxSbsnGlow 1.6s ease-in-out infinite}" +
       "html.sbx-appbar #sbx-live>div:last-child>.sbx-tab.live .tl{display:inline!important;font:900 14px/1 system-ui,sans-serif!important;color:#fff!important;letter-spacing:.04em}" +
@@ -11743,21 +11745,26 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     (document.head || document.documentElement).appendChild(st);
   }
   const sbsnKey = (st) => (st && st.live ? st.key || String(st.d.start || "live") : "");
-  function sbsnHide(key) { try { localStorage.setItem(SBSN_SEEN, key); localStorage.setItem(SBSN_SEEN + "-at", String(Date.now())); } catch (_) {} }
+  // 📺 The live reminder (Slip, Dec 13): a small card that slides out of the bottom-left corner, at most once every 6 hours
+  // per browser (localStorage "sbx-sbsn-nudge-at"), and slides back in by itself after 15 seconds (it waits while the mouse
+  // is on it). ▶ Watch, 📺 Mini player and ✕. Only a link; nothing plays here unless you open the mini player.
   function sbsnPop(tw, name, key) {
     sbsnCss(); let el = document.getElementById("sbx-sbsn-pop"); if (el) el.remove();
-    el = document.createElement("div"); el.id = "sbx-sbsn-pop"; el.setAttribute("role", "alert");
-    el.innerHTML = '<div class="sp-top"><span class="sp-live"><i></i>LIVE</span><span class="sp-net">📺 SBSN is live now</span><button type="button" class="sp-x" title="Close">✕</button></div>' +
+    try { localStorage.setItem(SBSN_NUDGE, String(Date.now())); } catch (_) {}
+    el = document.createElement("div"); el.id = "sbx-sbsn-pop"; el.setAttribute("role", "status");
+    el.innerHTML = '<div class="sp-top"><span class="sp-live"><i></i>LIVE</span><span class="sp-net">📺 SBSN is live now</span><button type="button" class="sp-x" title="Close (the red LIVE chip stays while SBSN is live)" aria-label="Close">✕</button></div>' +
       (name ? '<div class="sp-t">' + esc(name) + "</div>" : "") +
-      '<div class="sp-s">The SmallBall Sports Network: live games, the booth on the call, the Hill and tournaments.</div>' +
-      '<div class="sp-b"><a class="sp-go" target="_blank" rel="noopener" href="' + esc(tw) + '">' + (sbsnToTw() ? "▶ Watch on Twitch" : "▶ Watch, chat and bet") + '</a><button type="button" class="sp-mini" title="Watch in a small player you can drag anywhere on SmallBall (starts muted)">📺 Mini player</button><button type="button" class="sp-no">Hide for this show</button></div>';
-    const shut = () => el.remove();
-    el.querySelector(".sp-go").addEventListener("click", () => { sbsnHide(key); setTimeout(shut, 50); });
-    el.querySelector(".sp-no").addEventListener("click", () => { sbsnHide(key); shut(); });
-    el.querySelector(".sp-mini").addEventListener("click", () => { sbsnHide(key); shut(); sbsnMiniSet({ k: key }); sbsnMini(key); });
-    el.querySelector(".sp-x").title = "Close for now (it comes back on your next visit while SBSN is live)";
-    el.querySelector(".sp-x").addEventListener("click", () => { SBSN.closed = key; shut(); });
-    document.body.appendChild(el);
+      '<div class="sp-b"><a class="sp-go" target="_blank" rel="noopener" href="' + esc(tw) + '">' + (sbsnToTw() ? "▶ Watch on Twitch" : "▶ Watch, chat and bet") + '</a><button type="button" class="sp-mini" title="Watch in a small player you can drag anywhere on SmallBall (starts muted)">📺 Mini</button></div>';
+    let tm = 0;
+    const shut = () => { clearTimeout(tm); el.remove(); };
+    const tuck = () => { el.classList.add("out"); setTimeout(() => el.remove(), 500); };
+    const later = (ms) => { clearTimeout(tm); tm = setTimeout(tuck, ms); };
+    el.addEventListener("mouseenter", () => clearTimeout(tm)); el.addEventListener("mouseleave", () => later(6000));
+    el.addEventListener("focusin", () => clearTimeout(tm));
+    el.querySelector(".sp-go").addEventListener("click", () => setTimeout(shut, 50));
+    el.querySelector(".sp-mini").addEventListener("click", () => { shut(); sbsnMiniSet({ k: key }); sbsnMini(key); });
+    el.querySelector(".sp-x").addEventListener("click", shut);
+    document.body.appendChild(el); later(15000);
   }
   // 🔴 While the show is live, a red LIVE chip sits at the front of the bottom chips (Hill · Farm · Tournaments),
   // so it's there on every page and on phones too, even after the pop-up is closed.

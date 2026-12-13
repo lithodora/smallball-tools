@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.162.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.162.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.162.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.162.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.163.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.163.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.163.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.163.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (📺 Softer SBSN live reminder) · Club Kit 1.163.0
+
+- 📺 **Softer SBSN live reminder:** when SBSN is live on Twitch, the big purple pop-up is gone. A small card now slides out of the bottom-left corner instead, at most once every 6 hours, and tucks itself away after a few seconds (✕ closes it sooner). ▶ Watch and 📺 Mini player are still on it, and the red LIVE chip stays in the bottom chips for the whole show. Same on SmallBall.Club.
 
 ## December 13, 2026 (📋 Box score on top) · Club Kit 1.162.0
 
