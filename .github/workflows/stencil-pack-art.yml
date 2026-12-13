@@ -37,6 +37,7 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 scripts/stencil-pack-art.py /tmp/art
+          python3 scripts/stencil-pack-fullart.py   # 🖼 rebuild the full-art/ copies from the fresh park pictures
       - name: Push the branch
         run: |
           git config user.name "github-actions[bot]"

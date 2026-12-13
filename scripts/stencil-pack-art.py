@@ -23,8 +23,8 @@ assert len(names) == 12, names
 buf = io.BytesIO()
 out = zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED)
 for info in old.infolist():
-    if info.filename.endswith("-original.jpg"):
-        continue   # replaced below
+    if info.filename.endswith("-original.jpg") and "/" not in info.filename:
+        continue   # replaced below (the full-art/ copies are stencil-pack-fullart.py's)
     data = old.read(info.filename)
     if info.filename == "README.txt":
         t = data.decode("utf-8")
