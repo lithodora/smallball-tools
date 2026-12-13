@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.159.0";   // filled in by the build
+  const KIT_VERSION = "1.159.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2393,6 +2393,20 @@
   const bonlyOn = () => { try { return localStorage.getItem(BONLY) === "1"; } catch (_) { return false; } };
   const bonlyApply = () => document.documentElement.classList.toggle("sbx-bonly", bonlyOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search));
   bonlyApply();
+  // ⚾ On the game page itself (Slip, Dec 13: "so I can turn it on and off while watching"): a button in SmallBall's own
+  // speed/size row (#stage-ctl), in its button look. No data-speed/data-size on it, so SmallBall's own wiring ignores it.
+  function bonlyBtn() {
+    const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
+    let g = document.getElementById("sbx-bonly-grp");
+    if (!g) {
+      g = document.createElement("div"); g.className = "sc-grp"; g.id = "sbx-bonly-grp"; g.title = "⚾ Baseball only: hide SmallBall's scoreboard over the park so the whole stadium shows (press again to bring it back)";
+      g.innerHTML = '<button type="button" aria-pressed="false">⚾ Baseball only</button>';
+      g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); };
+      ctl.appendChild(g);
+    }
+    const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) g.firstChild.setAttribute("aria-pressed", v);
+  }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { const go = () => { try { bonlyBtn(); } catch (_) {} }; go(); setInterval(go, 1500); }
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   // 📱 Phones/iPads give a site far less storage (Safari ~5 MB, counted double for text), and every skin is kept as a
   // picture in it, so there they're saved lighter (Slip hit "storage is full" switching on a 10-park set, Dec 12).
@@ -2676,7 +2690,7 @@
       if (gal) paintGallery(ov); else paintSkins(ov);
     }));
     paintSkins(ov); paintSets(ov);
-    const bo = ov.querySelector("input[data-bonly]"); if (bo) bo.onchange = () => { try { localStorage.setItem(BONLY, bo.checked ? "1" : "0"); } catch (_) {} bonlyApply(); };
+    const bo = ov.querySelector("input[data-bonly]"); if (bo) bo.onchange = () => { try { localStorage.setItem(BONLY, bo.checked ? "1" : "0"); } catch (_) {} bonlyApply(); try { bonlyBtn(); } catch (_) {} };
     if ((MOBILE || TABLET) && !Object.keys(skinsGet()).length) ov.querySelector('[data-skt="gal"]')?.click();   // nothing picked yet: start where the skins are
   }
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.getElementById("sbx-skins")?.remove(); });
@@ -2963,6 +2977,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.159.1", d: "Dec 13", items: ["⚾ <b>Baseball only button on the game page:</b> it sits beside SmallBall's speed and size buttons under the field, so you can switch SmallBall's scoreboard off and on while you watch."] },
     { v: "1.159.0", d: "Dec 13", items: ["⚾ <b>Baseball only:</b> a new switch in 🏟 Skins hides SmallBall's scoreboard over the park while you watch a game, so the whole stadium skin shows. Off to start. Works best with skins that have real art up there."] },
     { v: "1.158.2", d: "Dec 13", items: ["🚶 <b>His walking sprite on the man card:</b> pick a man in the Deluxe Trainer and the kit's skill card shows him walking (or swinging, or resting) beside his name, the same sprite SmallBall draws for him."] },
     { v: "1.158.1", d: "Dec 13", items: ["🧢 <b>Your men list is back in the Deluxe Trainer,</b> beside the new player cards. New switch at the bottom of it: <b>🃏 SmallBall's roster: shown / hidden</b> tucks SmallBall's roster under the field away."] },
