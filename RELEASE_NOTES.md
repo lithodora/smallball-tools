@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🖼 **Stencil Pack:** a new **full-art** folder with a wide guide, overlay and starting picture for every park that has side strips (all but Letterbox Park), plus a Full art section in the README.
 
 ## December 13, 2026 (🖼 Full art skins) · Club Kit 1.164.0
 
