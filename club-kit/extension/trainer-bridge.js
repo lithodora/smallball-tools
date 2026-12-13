@@ -1493,4 +1493,33 @@
   }
   requestAnimationFrame(dtSpFrame);
   setInterval(() => { try { const D = trainer(); if (D) { govHook(D); spHook(D.field); } spButton(); } catch (_) {} }, 500);
+  // 🖥️ Stay out of full screen (Slip, Dec 13): SmallBall's new Deluxe Trainer (root #dt) asks the browser for full screen
+  // by itself when it opens and on taps on the field and the desk, so a click could throw the whole window into full
+  // screen. With this on (kit ⚙ switch "nofs", mirrored to localStorage "sbx-nofs", "0" = off, on to start), those
+  // asks from inside #dt are quietly skipped. DT's own ⛶ Full screen button (#dt-fs) still works when you press it, and
+  // nothing else on the page is touched (videos, Twitch, other sites). If full screen starts anyway, it's undone.
+  (() => {
+    const E = window.Element && Element.prototype; if (!E || E.__sbxNoFs) return; E.__sbxNoFs = true;
+    const nofsOn = () => { try { return localStorage.getItem("sbx-nofs") !== "0"; } catch (_) { return true; } };
+    const inDt = (el) => { try { return !!(el && el.closest && el.closest("#dt")); } catch (_) { return false; } };
+    let okUntil = 0, wanted = false;
+    // A press on DT's ⛶ button (yours, or SmallBall's own keyboard shortcut that clicks it) is the one ask let through.
+    document.addEventListener("click", (e) => { try { if (e.target && e.target.closest && e.target.closest("#dt-fs")) okUntil = Date.now() + 1000; } catch (_) {} }, true);
+    const wrap = (name) => {
+      const orig = E[name]; if (typeof orig !== "function") return;
+      E[name] = function (...a) {
+        if (inDt(this) && nofsOn() && Date.now() > okUntil) return name === "requestFullscreen" ? Promise.resolve() : undefined;
+        if (inDt(this)) { wanted = true; okUntil = 0; }
+        return orig.apply(this, a);
+      };
+    };
+    wrap("requestFullscreen"); wrap("webkitRequestFullscreen");
+    const undo = () => {
+      const fe = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fe) { wanted = false; return; }
+      if (wanted || !nofsOn() || !inDt(fe)) return;
+      try { (document.exitFullscreen || document.webkitExitFullscreen).call(document)?.catch?.(() => {}); } catch (_) {}
+    };
+    document.addEventListener("fullscreenchange", undo); document.addEventListener("webkitfullscreenchange", undo);
+  })();
 })();

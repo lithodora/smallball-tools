@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.178.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.178.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.178.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.178.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.179.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.179.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.179.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.179.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🖥️ Stay out of full screen) · Club Kit 1.179.0
+
+- 🖥️ **Club Kit 1.179.0: stay out of full screen.** SmallBall's Deluxe Trainer was jumping into full screen on its own when it opened and when you tapped the field. The kit now skips that (on to start). DT's own ⛶ Full screen button still works when you press it. Turn it off in ⚙ Settings → 🏋️ Trainer → 🖥️ Stay out of full screen.
 
 ## December 13, 2026 (🏆 Tournament tags) · Club Kit 1.178.0
 
