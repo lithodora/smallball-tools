@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.167.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.167.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.167.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.167.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.168.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.168.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.168.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.168.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🧹 Tidier names and icons) · Club Kit 1.168.0
+
+- 🧹 **Club Kit 1.168.0: tidier names and icons** (cleanup step 1). Each icon now means one thing: ⏱️ Train in Background (was 🌙), 🧰 Trainer Board and Asst. Trainer (was 📋), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved.
+- 📋 **Master Team List and 🎟 Ticket inventory** buttons beside SmallBall's club picker use their full names and one matching style.
 
 ## December 13, 2026 (🎟 Ticket inventory: Send all + search) · Club Kit 1.167.0
 

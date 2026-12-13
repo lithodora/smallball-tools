@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.167.0
+// @version      1.168.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.167.0";   // filled in by the build
+  const KIT_VERSION = "1.168.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -357,16 +357,16 @@ const SBX_MOBILE = true;
     ["gmsel", "🧢 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
     ["challas", "⚔️ Challenge as: on another club's page, a row of your clubs under SmallBall's matchup to switch who you play as without leaving the page (✓ same stars, ⏳ when each can play), and a 🧢 Playing as pill that follows you down the page"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
-    ["plscout", "🔭 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔭 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
-    ["nohit", "🚫 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
-    ["leagues", "🏆 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
-    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "📼 2005 look button on team pages: one click between the 📼 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
-    ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: a Clan HQ link in the top menu, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "📋 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
+    ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
+    ["nohit", "🏅 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
+    ["leagues", "📊 League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
+    ["tabs", "Quick tabs"], ["selector", "Club selector: readable, recent first"], ["logos", "Club logos"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "Hide country flags next to club names (off to start)"], ["nokits", "Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
+    ["dash", "Club dashboard"], ["season", "Season clock"], ["tier", "Tier watch"], ["train", "Train times"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: a Clan HQ link in the top menu, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
     ["alert", "Tab title alert when ready to train"], ["parks", "Stadium records"], ["hillcard", "⛰️ Hold the Hill card (bottom right): your ladder spot, who you can charge, your Brawl Bucks"], ["hillmini", "🃏 Mini Hill & Farm cards: one line and one button each, ▸ Full for the whole card"], ["hillpage", "⛰️ Hold the Hill full page: the whole Hill inside SmallBall (your spot and who you can charge, the ladder, results, Brawl Bucks, the book). Opens from the Hill cards' 📊 links and the Hill menu link"], ["tourpage", "🏆 Tournaments full page: live brackets inside SmallBall (your matches with ▶ Start, who's in, the whole bracket, scramble scorecards). Opens from the tournament cards' 🗂️ links, the 🏆 chip and the Tournaments menu link"], ["achtidy", "Tidy the Achievements section: medals on your stadium cards, Country tour shows where you've played, Earned badges first"], ["games", "Season games views"],
     ["opps", "Most played opponents"], ["squadtp", "TP column in the squad"], ["squadview", "Squad: Skills / Stats views"], ["mood", "Mood faces"], ["pitching", "Pitching stats"], ["compare", "Compare two date ranges"], ["recap", "Training Effectiveness (your clubs)"], ["notes", "Team notes"], ["livebar", "Live games bar: stack, row or hide"], ["grades", "Player grade colors"], ["sqcards", "📱 Phone & iPad squad: names stay put while you scroll the numbers, stats colored on the star scale (ranked in the squad)"], ["mdock", "📱 Phone: your club tabs and club cards float in a 🧢 Clubs dock you can minimize"],
     ["cd", "Game countdown: when each club can play again"], ["cdding", "Chime when a club can play again (off to start)"], ["cdhide", "Hide scores of games still on the air behind their countdown (click to reveal)"],
     ["freeze", "Freeze records and stats until a game's report airs (off to start)"], ["skinbtn", "🏟 Skins button (stadium skins in their own window)"], ["radio", "📻 SmallBall Radio (Mack and Dewey on the air all over SmallBall: games, training, scores and league news)"], ["optimizer", "🧪 PlayerOptimizer III by Jon2s (AUTO-OPTIMIZE next to Save)"], ["rotate", "🔁 Rotate Bench for Passive Training (next to Save)"], ["builder", "🧩 Lineup Builder: drag-and-drop lineup and your own optimizer (above the lineup editor)"],
-    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌙 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "📼 SmallCast wings in the 2005 look while 📼 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "📋 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🌙 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "⏩ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "🌙 Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
+    ["box", "📰 Box scores after each game, with an alert when one's ready"], ["mcast", "📡 Phones: mini SmallCast above the game (score, at bat, last play) in place of the live ticker, and the game and community chat below the game"], ["cast", "📡 SmallCast under the game player: line score, at bat, play by play, batters (no spoilers)"], ["daynite", "🌙 Day / night button in SmallBall's header while the 2005 look is on (it flips SmallBall's own Auto / Light / Dark switch, which the 2005 look follows)"], ["vinwings", "🕰️ SmallCast wings in the 2005 look while 🕰️ 2005 Classic or 🌙 2005 Night is on (off = today's dark wings)"], ["castwings", "📡 Around the league with the game: final scores, standings, the Hill ladder, your clubs and SBTC spots, beside the player when there's room or in a strip under it"], ["gstars", "★ Games lists: each club's star row shrinks to one small badge (4★)"], ["ptags", "⚾ Pitcher chips on your men: the club page, the Lineup Builder, the trainer and the Asst. Trainer"], ["tboard", "🧰 Trainer Board: the Asst. Trainer as one band across the top of the trainer (lineup, the man you picked, a field to send him to, Finish training)"], ["trails", "🧢 Trainer side rails: your lineup on the left black bar, send-to spots on the right"], ["tnames", "🏷️ Name tags in the trainer: every man's name stays over his head (gold on the man you picked)"], ["trnlook", "🎨 Trainer and game pages in your SmallBall look: Dark mode carries over and the header stays tidy; on computers and iPad, Radio · Skins · Multiview · Settings also sit in the trainer's toolbar"], ["fitscreen", "⤢ Fit to my screen button on the trainer and the game page (computer and iPad): shows when the field or game is taller than your window; one click fits it, one more goes back to full size"], ["nochase", "🚫 Don't Chase Balls button in the trainer (beside A-Bat and Field Balls): when you turn it on, nobody runs after a batted ball and it goes straight back to the pitcher"], ["bumprest", "🪑 Replaced Man Rests button in the trainer: when you turn it on, the man you replace goes to the rest area instead of running to the spot your man left"], ["keeprest", "😴 Keep tired men resting: when SmallBall ends its OUT OF TP rest, men still under 5 TP stay in the rest area (📌 pinned men always stay)"], ["pinall", "📌 Pin everyone to start: when a club's trainer opens, every man starts pinned (a magnet won't move him, resting men stay resting); unpin anyone with 📌 (off to start)"], ["fun", "🎮 Fun mode button in the trainer (Batting Cage): when you turn it on, batting practice swings score points per 10 swings, with rings on the field, high scores for every man and a brag card for Discord. It only watches"], ["trnzoom", "🔍 Trainer size on phones: a 🔍 Size button in the trainer's toolbar shrinks or grows the whole trainer to fit your screen (a slider, Fit and 100%), remembered on the phone. Computers and iPads use ⤢ Fit instead"], ["batstats", "🏏 Batting stats in the trainer: each man's live average (fair balls per swing), hard hits, home runs and how far he hits (average, longest, last) this practice, on his card and in a 🏏 Batting list, plus a quick distance flash after each hit"], ["keepp", "⚾ Keep Player at Pitcher button in the trainer: when you turn it on, whoever is on the mound stays there throwing, even with no TP, when the team goes to rest"], ["speed", "⏩ Trainer Speed button: Rational · Silent film comedy · Businessman · Star Trek · Insane; faster only uses your TP sooner, held under SmallBall's training limit (shared by all your trainer tabs)"], ["onetab", "⏸ One trainer per club: if the same club's trainer is open in two tabs, only one trains (the newer tab pauses, with a Train here instead button)"], ["bgtrain", "⏱️ Train in Background button in the trainer: when you turn it on, your drill keeps going while the tab is hidden or the window is minimized, until TP runs out. On a phone or iPad the time you were away is played back when you come back"], ["kcards", "🅺 K Korner: hang a K on the stadium for every home strikeout (backwards K for called third strikes)"], ["kboth", "🅺 K Korner for both teams: the visiting club gets its own row (navy cards, gold K) (off to start)"], ["bobble", "🎈 Bobble heads: a 🎈 button beside S · M · L in the game player and the trainer gives every man a small body and a big head, only on your screen (computer only) (off to start)"], ["charge", "🥊 Challenge links: shows which club you're playing as, with a one-click switch"], ["live", "🏆 Tournaments button, with a card for each tournament you're in (your match, deadline, Start button)"], ["cchat", "💬 Community chat on every page: a 💬 Chat chip beside Hill · Farm · Tournaments opens SmallBall's chat roll, with an unread count"], ["boxding", "Chime when a box score is ready (off to start)"], ["boxnote", "Desktop notification when a box score is ready (off to start)"]
   ];
   let FEAT = {}; try { FEAT = JSON.parse(localStorage.getItem("sbx-features") || "{}"); } catch (_) {}
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
@@ -461,11 +461,11 @@ const SBX_MOBILE = true;
     solar: { bg: "#002b36", panel: "#073642", ink: "#e4ddc8", accent: "#5cb8e6" }, campfire: { bg: "#282828", panel: "#353230", ink: "#ebdbb2", accent: "#fabd2f" },
     black: { bg: "#000000", panel: "#121214", ink: "#e8e8e8", accent: "#8ab4f8" }, sepia: { bg: "#f1e7d0", panel: "#fbf5e6", ink: "#3a3024", accent: "#8a4f0f" },
     paper: { bg: "#eceff3", panel: "#ffffff", ink: "#1e293b", accent: "#1d5fd6" } };
-  const PAL_NAMES = { classic: "📼 2005 Classic", classicnight: "🌙 2005 Night", smallball: "SmallBall", dugout: "Dugout", navygold: "Navy & gold", harbor: "Harbor", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
+  const PAL_NAMES = { classic: "🕰️ 2005 Classic", classicnight: "🌙 2005 Night", smallball: "SmallBall", dugout: "Dugout", navygold: "Navy & gold", harbor: "Harbor", midnight: "Slate", dim: "Dim", nord: "Nord", ballpark: "Ballpark", solar: "Solar", campfire: "Campfire", black: "Pitch black", sepia: "Sepia", paper: "Paper", custom: "Your own" };
   const PAL_OLD = { crimson: "dim", sunset: "campfire", ocean: "solar" };   // retired looks move to the nearest new one
   const palGet = () => { try { const p = JSON.parse(localStorage.getItem(PAL_KEY) || "{}") || {}; if (PAL_OLD[p.preset]) p.preset = PAL_OLD[p.preset]; return p; } catch (_) { return {}; } };
   const palSet = (p) => { try { localStorage.setItem(PAL_KEY, JSON.stringify(p)); } catch (_) {} palApply(); };
-  // 📼 2005 Classic (the default look since 1.128.0): SmallBall's 2005 colors on every page, from the kit's VIN_CSS
+  // 🕰️ 2005 Classic (the default look since 1.128.0): SmallBall's 2005 colors on every page, from the kit's VIN_CSS
   // (see vinApply). It sets no color variables of its own here: vinApply does the rest. Computer and iPad; phones skip it.
   // 🌙 2005 Night (preset "classicnight") is the same look with the lights down: VIN_CSS with its colors swapped for dark ones.
   function palCl(k) { return k === "classic" || k === "classicnight"; }
@@ -959,12 +959,35 @@ const SBX_MOBILE = true;
     setTimeout(tick, 0);
   }
 
+  // 🎨 Shared style sheet (Club Kit cleanup, step 1, Dec 13): one set of text sizes, corners and colours by meaning, and the
+  // five chip kinds every new button should use: .sbx-k-btn (action; .alt = outlined, .sm = small), .sbx-k-sw (switch,
+  // with <i>ON</i>/<i>OFF</i>, aria-pressed), .sbx-k-link (shortcut to a feature's one home), .sbx-k-tag (info tag) and
+  // .sbx-k-cnt (count chip, <i> = red count). Plan: https://claude.ai/artifact/HokWTEVdnaAgyj34K4CCHE
+  const SBX_DS_CSS = `
+      :root { --sbx-fs-1: 11px; --sbx-fs-2: 12.5px; --sbx-fs-3: 14px; --sbx-fs-4: 18px; --sbx-fs-5: 24px; --sbx-r-pill: 999px; --sbx-r-card: 10px; --sbx-r-page: 14px;
+        --sbx-c-act: #2563eb; --sbx-c-on: #16a34a; --sbx-c-off: #64748b; --sbx-c-live: #dc2626; --sbx-c-warn: #d97706; --sbx-c-gold: #ca8a04; --sbx-c-link: #93b4ff; }
+      html.sbx-lt { --sbx-c-act: #1d4ed8; --sbx-c-on: #15803d; --sbx-c-live: #b91c1c; --sbx-c-warn: #92400e; --sbx-c-gold: #a16207; --sbx-c-link: #1d4ed8; }
+      .sbx-k-btn { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 32px; padding: 0 14px; border-radius: var(--sbx-r-pill); border: 1px solid transparent; background: var(--sbx-c-act); color: #fff; font: 700 var(--sbx-fs-2)/1 var(--f-body, system-ui, sans-serif); text-decoration: none; white-space: nowrap; cursor: pointer; vertical-align: middle; }
+      .sbx-k-btn.alt { background: var(--panel-2, transparent); color: var(--ink, inherit); border-color: var(--line, rgba(127,127,127,.4)); }
+      .sbx-k-btn.sm { height: 26px; padding: 0 10px; font-size: 12px; }
+      .sbx-k-btn:hover { filter: brightness(1.08); } .sbx-k-btn.alt:hover { filter: none; border-color: var(--sbx-c-act); }
+      .sbx-k-sw { display: inline-flex; align-items: center; gap: 8px; box-sizing: border-box; height: 32px; padding: 0 6px 0 13px; border-radius: var(--sbx-r-pill); border: 0; background: var(--sbx-c-off); color: #fff; font: 700 var(--sbx-fs-2)/1 var(--f-body, system-ui, sans-serif); cursor: pointer; white-space: nowrap; }
+      .sbx-k-sw[aria-pressed="true"] { background: var(--sbx-c-on); }
+      .sbx-k-sw i { font-style: normal; font-size: 10.5px; background: #fff; color: #334155; border-radius: var(--sbx-r-pill); padding: 3px 8px; }
+      .sbx-k-link { font: 700 var(--sbx-fs-2)/1.3 var(--f-body, system-ui, sans-serif); color: var(--sbx-c-link); text-decoration: none; white-space: nowrap; }
+      .sbx-k-link:hover { text-decoration: underline; }
+      .sbx-k-tag { display: inline-flex; align-items: center; border-radius: 6px; padding: 2px 7px; font: 700 var(--sbx-fs-1)/1.3 var(--f-body, system-ui, sans-serif); white-space: nowrap; }
+      .sbx-k-cnt { display: inline-flex; align-items: center; gap: 6px; box-sizing: border-box; height: 32px; padding: 0 12px; border-radius: var(--sbx-r-pill); background: #1d3a8a; color: #fff; font: 700 var(--sbx-fs-2)/1 var(--f-body, system-ui, sans-serif); text-decoration: none; white-space: nowrap; }
+      .sbx-k-cnt i { font-style: normal; font-size: 11px; background: var(--sbx-c-live); color: #fff; border-radius: var(--sbx-r-pill); padding: 2px 7px; }
+      .sbx-k-cnt.live { background: var(--sbx-c-live); }
+      html.sbx-t :is(.sbx-k-btn, .sbx-k-sw, .sbx-k-cnt):not(.sm), html.sbx-m :is(.sbx-k-btn, .sbx-k-sw, .sbx-k-cnt):not(.sm) { height: 44px; }
+`;
   // 1. Readable club selector: give dropdown lists the system's own background and text colours,
   //    which follow the page's light or dark theme, so the list is never white text on white.
   if (!document.getElementById("sbx-style")) {
     const st = document.createElement("style");
     st.id = "sbx-style";
-    st.textContent = `
+    st.textContent = SBX_DS_CSS + `
       .sbx-sel #who-team option, .sbx-sel #who-team optgroup, .sbx-sel select.sel option { background-color: Canvas; color: CanvasText; }
       #sbx-tabs { display: inline-flex; gap: 8px; margin: 6px 0 6px 10px; vertical-align: middle; flex-wrap: wrap; }
       /* The site's club row doesn't wrap, so let the tabs shrink and stack onto more rows instead of running off screen. */
@@ -1369,7 +1392,7 @@ const SBX_MOBILE = true;
       html.sbx-m main h2 .sbx-seg button { flex: 1 1 auto; min-height: 36px; padding: 8px 10px; font-size: 13.5px; }
       html.sbx-m main h2 .sbx-good { margin-top: 6px; }
       html.sbx-m body { padding-bottom: calc(var(--sbx-live-h, 60px) + 64px); }
-      /* 📱 Phone app bar: one full-width bar at the bottom (🧢 Clubs · 🥊 Hill · 🌱 Farm · 🏆 · 💬), cards open above it */
+      /* 📱 Phone app bar: one full-width bar at the bottom (🧢 Clubs · ⛰️ Hill · 🌱 Farm · 🏆 · 💬), cards open above it */
       html.sbx-appbar body { padding-bottom: calc(var(--sbx-live-h, 60px) + 8px); }
       html.sbx-appbar #sbx-live { left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; gap: 6px !important; }
       html.sbx-appbar #sbx-live > div:not(:last-child) { margin: 0 8px; }
@@ -2149,7 +2172,7 @@ const SBX_MOBILE = true;
       html.sbx-m main h2 > .sbx-seg button { flex: 1 1 0 !important; min-width: 0; white-space: nowrap; padding: 8px 6px !important; font-size: 13px !important; }
       html.sbx-m main h2 > .sbx-good { flex: 1 1 100%; order: 6; margin: 0 !important; }
       /* SmallBall's section headings are a light blue band in Dark mode: the kit's switches on them use dark ink there */
-      /* (not in 📼 2005 Classic: its 🌙 Night headings are dark stripes, so the switches keep the heading's light ink there) */
+      /* (not in 🕰️ 2005 Classic: its 🌙 Night headings are dark stripes, so the switches keep the heading's light ink there) */
       html[data-theme="dark"]:not(.sbx-vin) main h2 > .sbx-seg button:not(.on), html[data-theme="dark"]:not(.sbx-vin) main h2 > label.sbx-good { color: #0b1220 !important; opacity: 1 !important; }
       html[data-theme="dark"]:not(.sbx-vin) main h2 > .sbx-seg { border-color: rgba(11,18,32,.35) !important; }
       html.sbx-vin main h2 > .sbx-seg button:not(.on), html.sbx-vin main h2 > label.sbx-good { color: inherit !important; opacity: 1 !important; }
@@ -2628,7 +2651,7 @@ const SBX_MOBILE = true;
     }
     if (!d) {
       d = document.createElement("div"); d.id = "sbx-mdock";
-      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master list</a>' : "") + (on("tixinv") ? '<a class="mtl" href="#/tickets" title="Every ticket on every club you own">🎟 Tickets</a>' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
+      d.innerHTML = '<button type="button" class="pill" title="Your clubs">🧢 Clubs <span>▴</span></button><div class="pan"><div class="hd"><b>🧢 Your clubs</b>' + (on("allclubs") ? '<a class="mtl" href="#/myclubs" title="Every club you own on one page">📋 Master Team List</a>' : "") + (on("tixinv") ? '<a class="mtl" href="#/tickets" title="Every ticket on every club you own">🎟 Ticket inventory</a>' : "") + '<button type="button" class="min" title="Minimize">▾ Minimize</button></div><div class="body"></div></div>';
       const set = (v) => { try { localStorage.setItem(MDOCK_KEY, v ? "1" : "0"); } catch (_) {} d.classList.toggle("open", v); };
       d.querySelector(".pill").onclick = () => set(true);
       d.querySelector(".min").onclick = () => set(false);
@@ -3457,7 +3480,7 @@ const SBX_MOBILE = true;
     const opts = match("time zone eastern times clock alerts pop-ups desktop chime sound asst trainer mode notes compare gains") ? '<section id="ss-options"><h3>🎛️ Options</h3><p>Finer settings for features above. These save as you change them.</p>' +
       '<div class="s-row"><b style="min-width:140px">🔔 Alerts</b><label><input type="checkbox" data-o="pop"' + (ao.pop ? " checked" : "") + "> Desktop pop-ups</label><label><input type=\"checkbox\" data-o=\"sound\"" + (ao.sound ? " checked" : "") + "> Chime with new alerts</label></div>" +
       '<div class="s-row"><b style="min-width:140px">🕐 Times</b><label>Show tournament, Hill and SBSN times in <select data-tz>' + TZ_LIST.map(([v, l]) => '<option value="' + v + '"' + (tzPick() === v ? " selected" : "") + ">" + esc(l) + "</option>").join("") + '</select></label><span class="muted">Eastern shows your own time beside it when you aren\'t on Eastern.</span></div>' +
-      '<div class="s-row"><b style="min-width:140px">📋 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
+      '<div class="s-row"><b style="min-width:140px">🧰 Asst. Trainer</b><label>Live board starts in <select data-atm><option value="plan"' + (atm === "plan" ? " selected" : "") + '>🎯 Compare to plan</option><option value="gains"' + (atm === "gains" ? " selected" : "") + '>📈 Just track gains</option></select></label><label><input type="checkbox" data-atn' + (ats.n ? " checked" : "") + "> 📝 Training notes open beside the trainer</label><label><input type=\"checkbox\" data-atr" + (atRestFirst() ? " checked" : "") + "> 😴 Start each practice with everyone in the rest area</label></div></section>" : "";
     const clubs = !q || match("clubs tabs dashboard order") ? '<section id="ss-clubs"><h3>⭐ Your clubs</h3><p>The clubs in your tabs and dashboard (as many as you like), in this order. Saves as you change it.</p><div data-clubs>' + setClubsHtml() + "</div></section>" : "";
     const kit = !q || match("kit version what's new health backup restore") ? '<section id="ss-kit"><h3>🧰 Kit</h3><p>Club Kit ' + esc(KIT_VERSION) + " · " + esc(kitEdition()) + '</p><div class="s-row"><button type="button" class="s-btn" data-t="tour">🎓 Take the tour</button><button type="button" class="s-btn" data-t="new">✨ What\'s new</button><button type="button" class="s-btn" data-t="health">🩺 Health check</button><button type="button" class="s-btn" data-t="backup">💾 Back up / restore</button>' + (MOBILE ? "" : '<button type="button" class="s-btn" data-t="skins">🏟 Stadium skins</button>') + '<button type="button" class="s-btn" data-t="defaults" title="Every switch back to how the kit ships">↺ All switches to default</button></div></section>' : "";
     // 📻 SmallBall Radio: every booth setting lives in its own section here; radio.js paints it (the same settings and engine as the panel)
@@ -3548,6 +3571,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.168.0", d: "Dec 13", items: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🧰 Trainer Board and Asst. Trainer (was 📋), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved.", "📋 <b>Master Team List and 🎟 Ticket inventory</b> buttons beside SmallBall's club picker now use their full names and one matching style; the trainer's ticket tray link reads 🎟 Ticket inventory ›."], mob: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved."] },
     { v: "1.167.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory: 📦 Send all and 🔍 search.</b> Open a ticket line and press 📦 Send all to gift every one of them (from all your clubs) to a club, an owner or one of your own clubs, or donate them all to the 🏦 Prize Vault. A club's ticket box has 📦 Send all for just that club. You pick who gets them, then a second ✋ Are you sure? box, and only then are they sent, one at a time. The search box finds a ticket or a club."] },
     { v: "1.166.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory, tidier:</b> tickets are grouped by kind. All your Quick Trains sit in one box with a line per skill (plus Balance and Batting Camp), stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, tap a club for 🎁 Gift, 🏦 Donate, 📣 Drop or 🏋️ Use in trainer. 🧢 By club lists your clubs one line each instead.", "🎟 <b>The ticket tray shows again with the Asst. Trainer on:</b> in SmallBall's new Standard trainer the Trainer Board's right column was sitting on top of the tray. It now stays inside the field."], mob: ["🎟 <b>Ticket inventory, tidier:</b> tickets are grouped by kind. All your Quick Trains sit in one box with a line per skill, stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, then a club for 🎁 Gift, 🏦 Donate or 🏋️ Use in trainer. 🧢 By club lists your clubs one line each."] },
     { v: "1.165.1", d: "Dec 13", items: ["📋 <b>Box score on top</b> (⚾ Baseball only) now reads SmallBall's own line score, so tuning in mid-game shows every inning already played and the right score."] },
@@ -4122,7 +4146,7 @@ const SBX_MOBILE = true;
     { t: "👋 Welcome to the Club Kit", f: [], b: "A one-minute tour of what the kit adds to SmallBall, including a few things that are easy to miss. Click <b>Next</b> to go through it, or <b>Skip</b>. You can reopen it any time: ⚙ → 🎓 Tour." },
     { t: "⭐ Your clubs, one click away", f: ["tabs", "dash"], go: "home", sel: ["#sbx-tabs", "#sbx-dash-wrap"], b: "The <b>quick tabs</b> along the top switch clubs in one click, and the <b>club cards</b> show each club's record, TP and when it can play again. Each card has <b>▶ Play</b>, <b>Training</b>, <b>📋 Plan</b> and <b>🧢 Lineup</b>. Pick your clubs and their order with the <b>⚙</b> button next to the tabs." },
     { t: "🧩 Lineup Builder", f: ["builder"], go: "mine", sel: ["#sbx-build"], b: "On your club page, above SmallBall's lineup editor: <b>drag and drop</b> men between spots, the bench and the batting order, or let <b>⚡ Optimize my way</b> do it with your own presets and sliders. <b>💾 Save this lineup</b> keeps lineups to reload later. It fills SmallBall's form; nothing is saved until you press Save, and then it checks the save stuck." },
-    { t: "📋 Asst. Trainer Kit", f: ["tplan"], go: "mine", sel: ["main .th-btns [data-atplan]"], b: "<b>📋 ClipBoard</b> (on your club page, club cards and in both trainers) is your Assistant Trainer: a <b>Training Plan</b> (baseballs for everyone, a few men or one, with a team default), a <b>Weekly Schedule</b>, each man's <b>Player Record</b> and his <b>Training Results</b>. <b>⚾ Take it to the field</b> opens the trainer with what's on the ClipBoard; in the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man, and the <b>live board</b> shows TP draining and gains landing as you train." },
+    { t: "🧰 Asst. Trainer Kit", f: ["tplan"], go: "mine", sel: ["main .th-btns [data-atplan]"], b: "<b>📋 ClipBoard</b> (on your club page, club cards and in both trainers) is your Assistant Trainer: a <b>Training Plan</b> (baseballs for everyone, a few men or one, with a team default), a <b>Weekly Schedule</b>, each man's <b>Player Record</b> and his <b>Training Results</b>. <b>⚾ Take it to the field</b> opens the trainer with what's on the ClipBoard; in the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man, and the <b>live board</b> shows TP draining and gains landing as you train." },
     { t: "📰 Box scores, countdowns, no spoilers", f: ["box", "cd"], b: "A <b>box score</b> after each game (with an alert when one is ready), a <b>⏱ countdown</b> for when each club can play again, and spoiler switches in ⚙ settings to hide scores of games still on the air." },
     { t: "📡 SmallCast", f: ["cast"], b: "When you <b>watch a game</b>, SmallCast turns the stadium scoreboard into a <b>jumbotron</b>: who's up and his day so far, the latest plays, a video board that goes wild on big plays, and K cards for home strikeouts. Its buttons move it under the board, below or above the player, or floating beside it, where the full view adds a line score that fills in inning by inning, who's at bat and how his day is going, the count and pitch count, play by play, scoring plays and each lineup's day, plus how both clubs came in. It reads the game as it plays, so it never spoils what's coming. 📻 Radio and 📺 Multiview are one click away in its header." },
     { t: "🔎 Scouting other clubs", f: ["scout", "hotcold"], go: "other", sel: ["#sbx-scout"], b: "On another club's page, the <b>🔎 Scouting report</b>: their record, a lineup card with career numbers, who's <b>🔥 hot or 🧊 cold</b>, their pitching, and your <b>⚔️ head-to-head</b> record. Just numbers; the decisions are yours." },
@@ -4504,7 +4528,7 @@ const SBX_MOBILE = true;
     const need = Math.min(...up.map(avg)) - avg(p);
     return { star: o + 1, gap: Math.max(0, Math.round(need * SKL.length)) };   // in total skill points
   }
-  // ───────── 📋 Asst. Trainer Kit ─────────
+  // ───────── 🧰 Asst. Trainer Kit ─────────
   // Off the trainer: a full-page planner for one of your clubs (📋 button on your club page).
   // On the trainer: a live board under the game with every man, his TP and his gains as they land.
   // Read-only: the kit never trains for you. Plans are kept in this browser (and in 💾 backups).
@@ -4876,7 +4900,7 @@ const SBX_MOBILE = true;
     { const D0 = dtMen(), lv = (D0 && D0.sp) || 0, sb = el.querySelector("[data-dtspeed]"), [x, nm] = DT_SPL[lv] || DT_SPL[0], st = "⏩ " + (innerWidth <= 640 || !lv ? "" : nm + " ") + x + "×" + (lv && D0.held ? " ⏸" : "");
       if (sb) { if (sb.textContent !== st) sb.textContent = st; const p = String(!!lv); if (sb.getAttribute("aria-pressed") !== p) sb.setAttribute("aria-pressed", p); } }
     let bg = false; try { bg = localStorage.getItem("sbx-bgtrain") === "1"; } catch (_) {}
-    const nar = innerWidth <= 640, b = el.querySelector("[data-dtbg]"), bt = nar ? "🌙" : bg ? "🌙 Background: on" : "🌙 Background";
+    const nar = innerWidth <= 640, b = el.querySelector("[data-dtbg]"), bt = nar ? "⏱️" : bg ? "⏱️ Background: on" : "⏱️ Background";
     if (b.getAttribute("aria-pressed") !== String(bg)) b.setAttribute("aria-pressed", String(bg)); if (b.textContent !== bt) b.textContent = bt;
     const fb = el.querySelector("[data-dtfin]"), ft = nar ? "✅ Finish" : "✅ Finish training"; if (fb.textContent !== ft) fb.textContent = ft;
     
@@ -8014,8 +8038,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (/^pro\d$/.test(k)) { const lv = +k.slice(3), names = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh"];
       return hd("🏆 ProLeague · " + names[lv]) + (S && S.pro && S.pro[lv] ? tbl(S.pro[lv], (r) => `<td class="lg-s">${r.wins}–${r.losses}</td><td class="lg-s lg-d">${r.runs_for - r.runs_against > 0 ? "+" : ""}${r.runs_for - r.runs_against}</td>`) : wait); }
     if (k === "nohit") { const D = honLoad(), mine = ownIds();
-      if (!on("nohit")) return hd("🚫 No-hitters") + '<div class="muted">Turned off in ⚙ Settings.</div>';
-      return hd("🚫 No-hitters · 🏆 perfect games") + (D ? `<table class="lg-t">${D.nh.slice(0, 10).map((x) => `<tr class="${mine.has(String(x.t)) ? "me" : ""}" title="${esc((x.pn || "Pitcher") + " · " + honKind(x) + " · vs " + honClub(x.on) + " · " + x.bb + " BB, " + x.k + " K")}"><td class="lg-r">${x.perfect ? "🏆" : "🚫"}</td><td>${teamA(x.t, x.tn)}</td><td class="lg-s">${x.r}–${x.ra}</td><td class="lg-s lg-d">${honDay(x.at)}</td></tr>`).join("")}</table><div class="muted" style="font-size:11px;margin-top:4px">${D.nh.length} since the relaunch, ${D.nh.filter((x) => x.perfect).length} perfect · all of them in 🏅 Honors on the Season page</div>` : wait); }
+      if (!on("nohit")) return hd("🏅 No-hitters") + '<div class="muted">Turned off in ⚙ Settings.</div>';
+      return hd("🏅 No-hitters · 🏆 perfect games") + (D ? `<table class="lg-t">${D.nh.slice(0, 10).map((x) => `<tr class="${mine.has(String(x.t)) ? "me" : ""}" title="${esc((x.pn || "Pitcher") + " · " + honKind(x) + " · vs " + honClub(x.on) + " · " + x.bb + " BB, " + x.k + " K")}"><td class="lg-r">${x.perfect ? "🏆" : "🚫"}</td><td>${teamA(x.t, x.tn)}</td><td class="lg-s">${x.r}–${x.ra}</td><td class="lg-s lg-d">${honDay(x.at)}</td></tr>`).join("")}</table><div class="muted" style="font-size:11px;margin-top:4px">${D.nh.length} since the relaunch, ${D.nh.filter((x) => x.perfect).length} perfect · all of them in 🏅 Honors on the Season page</div>` : wait); }
     if (k === "big") return hd("📈 BigLeague top 10") + (S && S.big ? tbl(S.big, (r) => `<td class="lg-s">${r.wins}–${r.losses}</td><td class="lg-s lg-d">${r.star10 ? r.star10 + "★" : ""}</td>`) : wait);
     const st = +k.slice(4), L = lgStars(st);
     if (L) { const N = L.length, mine = ownIds();
@@ -8650,7 +8674,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return (h ? '<i class="sbx-bd ' + h.tag + '" title="' + esc(h.tip) + '">' + (h.tag === "hot" ? "🔥" : "🧊") + "</i>" : "") + pChip(team, p, roster) + (isLefty(p) ? '<i class="sbx-bd lt" title="Lefty">L</i>' : "");
   }
   const tidyNm = (n) => { const a = String(n || "").replace(/\s*\(P\)\s*/gi, " ").replace(/\*+/g, "").trim(), b = a.replace(/^\s*\d+\s*\.\s*/, "").trim(); return /[a-z0-9]/i.test(b.replace(/\([^)]*\)/g, "")) ? b : a; };
-  // 📋 Trainer Board: the whole Asst. Trainer in one band across the top of the trainer picture, over the stadium
+  // 🧰 Trainer Board: the whole Asst. Trainer in one band across the top of the trainer picture, over the stadium
   // scoreboard and the full width, like SmallCast. Lineup | the man you picked | a field to send him to | the
   // session and Finish training. It locks onto #stage in page coordinates, so it scales with the picture at any
   // window size or zoom, and the field below stays clear. ▴ tucks it away (the old dock and side rails come back).
@@ -8862,7 +8886,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<rect x="373" y="181" width="14" height="14" fill="#f1efe8" transform="rotate(45 380 188)"/><rect x="303" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 310 244)"/><rect x="443" y="237" width="14" height="14" fill="#f1efe8" transform="rotate(45 450 244)"/>' +
         '<path d="M372 312 L388 312 L388 320 L380 326 L372 320 Z" fill="#f1efe8"/>' +
         ["CF", "LF", "RF", "SS", "2B", "P", "3B", "1B", "C", "BOX", "REST"].map(spot).join("") + "</svg>" + '<div style="font-size:11px;opacity:.75;text-align:center;margin-top:4px">👆👆 Double-tap a spot to send him running</div>' + "</div>";
-      const A = '<div class="az"><div class="zh">📋 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
+      const A = '<div class="az"><div class="zh">🧰 Asst. Trainer <button type="button" data-tb="hide" title="Hide the Trainer Board (show the scoreboard)" style="all:unset;cursor:pointer;color:#94a3b8">▴</button></div>' +
         '<div class="st">Since <b>' + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</b> · <b>" + spent + "</b> TP · <b>+" + gains + "</b> skill</div>" +
         (on("tplan") ? '<button type="button" class="b fin" data-tb="fin" title="See what this session did, then sort out your lineup">✅ Finish training</button>' : "") +
         '<button type="button" class="b rall" data-tb="restall" title="Send every man to the rest area (pinned men stay; Finish training can put your lineup back)">😴 Send all to rest area</button>' +
@@ -8880,7 +8904,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function mountTBTab() {
     tbCss(); tbRemove();
     let t = document.getElementById("sbx-tb-tab");
-    if (!t) { t = document.createElement("button"); t.type = "button"; t.id = "sbx-tb-tab"; t.textContent = "📋 Trainer Board ▾"; t.title = "Show the Trainer Board across the top"; t.onclick = () => { try { localStorage.setItem(AT_TB, "1"); } catch (_) {} t.remove(); atRedraw(); }; document.body.appendChild(t); }
+    if (!t) { t = document.createElement("button"); t.type = "button"; t.id = "sbx-tb-tab"; t.textContent = "🧰 Trainer Board ▾"; t.title = "Show the Trainer Board across the top"; t.onclick = () => { try { localStorage.setItem(AT_TB, "1"); } catch (_) {} t.remove(); atRedraw(); }; document.body.appendChild(t); }
     placeTB();
   }
   function mountDock(team) {
@@ -8911,7 +8935,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     const c = PROF[team];
-    if (!c) { if (!AT.loading) { AT.loading = true; profileOf(team, 4000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } if (!el.innerHTML) el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span>Reading your club…</span></div>'; return; }
+    if (!c) { if (!AT.loading) { AT.loading = true; profileOf(team, 4000).catch(() => {}).finally(() => { AT.loading = false; atRedraw(); }); } if (!el.innerHTML) el.innerHTML = '<div class="dk-h"><b class="t">🧰 Asst. Trainer</b><span>Reading your club…</span></div>'; return; }
     const roster = (c.data.roster || []).slice().sort((a, b) => (b.position ? 1 : 0) - (a.position ? 1 : 0) || (+a.bats || 99) - (+b.bats || 99));
     // The session starts when you open the trainer: everything on the board is since then.
     if (!AT.sess || AT.sess.team !== team) {
@@ -8994,7 +9018,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           (g || sp ? '<span class="mg">' + (g ? "<em>+" + g + "</em>" : "") + (sp ? "<s>−" + sp + "</s>" : "") + "</span>" : "") + '<span class="mb">' + tpBar(tp) + "<span>" + tp + " TP</span></span></div>" +
           '<div class="mk">' + cells + "</div></div>";
       }).join("");
-      el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer</b><span class="ms">' + (spent ? "−" + spent + " TP · " : "") + "+" + gains + " skill</span></div>" +
+      el.innerHTML = '<div class="dk-h"><b class="t">🧰 Asst. Trainer</b><span class="ms">' + (spent ? "−" + spent + " TP · " : "") + "+" + gains + " skill</span></div>" +
         '<div class="ma">' + rallBtn + doneBtn + "</div>" + sorts + '<div class="mgrid">' + tl + "</div>";
       el.querySelectorAll("[data-atdone]").forEach((b) => (b.onclick = () => atWrapUp(team)));
       el.querySelectorAll("[data-atrall]").forEach((b) => (b.onclick = () => atRestAll())); el.querySelectorAll("[data-atfall]").forEach((b) => (b.onclick = () => atFieldAll()));
@@ -9026,7 +9050,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (hot) setTimeout(() => { el.dataset.sig = ""; atRedraw(); }, 6200);
       return;
     }
-    el.innerHTML = '<div class="dk-h"><b class="t">📋 Asst. Trainer · ' + esc(c.data.name || "") + "</b><span>Since " + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</span><span>TP spent <b>" + spent + "</b></span><span>Skill gains <b>+" + gains + "</b></span>" +
+    el.innerHTML = '<div class="dk-h"><b class="t">🧰 Asst. Trainer · ' + esc(c.data.name || "") + "</b><span>Since " + new Date(S.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + "</span><span>TP spent <b>" + spent + "</b></span><span>Skill gains <b>+" + gains + "</b></span>" +
       (cmp && planned ? '<span title="Gains on the skills the session plan trains, and gains outside them">On plan <b>+' + onPlan + "</b> · off plan <b>+" + offPlan + "</b></span>" : cmp ? '<span style="opacity:.75">No session plan: 📋 ClipBoard ▸ Take it to the field</span>' : "") + modes + '<button type="button" class="dk-plan" data-atplan="' + team + '">📋 ClipBoard</button><span class="dk-view"><button type="button" data-atview="session" class="' + (view === "session" ? "on" : "") + '" title="TP and gains this session">🃏 Session</button><button type="button" data-atview="skills" class="' + (view === "skills" ? "on" : "") + '" title="Every man\'s skills side by side, his weakest in amber">📊 Skill board</button></span>' + atPlaceBtns(pl, true) + '</div>' +
       '<div class="dk-body">' + (view === "skills" ? (function () {
         // 📊 The skill board: every man, every SmallBall skill, this session's gains beside them, his weakest in amber.
@@ -12441,7 +12465,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       (rows.length ? rows.map((r) => '<a href="#/team/' + r.id + '" class="' + r.cls + '"><b>' + esc(r.nm) + "</b><span>" + r.txt + "</span></a>").join("") : '<div class="pe">Loading your clubs…</div>');
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
   }
-  // 🏆 League center (Season page): every ProLeague, the BigLeague and every Star League behind one row of
+  // 📊 League center (Season page): every ProLeague, the BigLeague and every Star League behind one row of
   // buttons, the whole table (not just the top ten), each club's ProLeague status (going up, dropping, staying,
   // heading into the ProLeague), a filter (▲ / ▼ / = / mine) and a finder for any club or owner. Read-only:
   // the same lists SmallBall's Season page reads (/season, /season/standings, /season/stars), cached 5 minutes.
@@ -12546,7 +12570,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // ⭐ Player leaders: the whole season's top players across SmallBall (from the Player leaders robot, which reads
   // every BigLeague and ProLeague box score), with each man's sprite drawn bigger and smoother, and his club's
   // logo by the club name. Read-only.
-  // 🚫 No-hitters and 🏆 perfect games, all time since the relaunch (docs/players/honors.json, kept by the Player
+  // 🏅 No-hitters and 🏆 perfect games, all time since the relaunch (docs/players/honors.json, kept by the Player
   // leaders robot, which looks at every box score). Read-only. A no-hitter: the other club got no hits; perfect:
   // no walks and no errors behind the pitcher either.
   const HONS = { d: null, at: 0, busy: 0 };
@@ -12708,7 +12732,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div class="lc-t">🏅 No-hitters &amp; perfect games<span>since the relaunch · ' + all.length + " in all</span></div>" + sum + body +
       '<div class="lc-k">No-hitter: the other club got no hits. 🏆 Perfect game: no hits, no walks and no errors. Every kind of game counts (exhibitions are marked). Updated ' + esc(when) + ".</div>";
   }
-  // 🔭 PL Scout: your ProLeague fixtures in the League center, with each opponent's stars, ProLeague record and
+  // 🔎 PL Scout: your ProLeague fixtures in the League center, with each opponent's stars, ProLeague record and
   // last-10 form, and a click-open scouting card (their park, record, last 10 games, last season, stat trends,
   // lineup and pitcher, and your games against them). Read-only: fixtures, profiles and game lists SmallBall
   // already shows you, cached a few minutes.
@@ -12800,11 +12824,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         "<td>" + (form ? '<span class="sc-f">' + form.map((g) => '<i class="' + g.w + '">' + g.w + "</i>").join("") + "</span> <small>" + fw + "–" + (form.length - fw) + "</small>" : "…") + "</td><td>" + st + '</td><td class="sc-chev">' + (open ? "▴" : "▾") + "</td></tr>" +
         (open ? '<tr class="sc-x"><td colspan="8">' + scCard(x, cur.id, oid, r, cur.lg) + "</td></tr>" : "");
     }).join("");
-    return pick + '<div class="lc-t">🔭 PL Scout · ' + esc(honClub(cur.name)) + "<span>" + esc(cur.lg.name) + " League · " + rows.length + " fixtures · " + rec.W + "–" + rec.L + (rec.T ? "–" + rec.T : "") + " so far" + (next ? " · next: round " + next.round : "") + "</span></div>" +
+    return pick + '<div class="lc-t">🔎 PL Scout · ' + esc(honClub(cur.name)) + "<span>" + esc(cur.lg.name) + " League · " + rows.length + " fixtures · " + rec.W + "–" + rec.L + (rec.T ? "–" + rec.T : "") + " so far" + (next ? " · next: round " + next.round : "") + "</span></div>" +
       '<div class="lc-tw"><table class="lc-tab sc-tab"><thead><tr><th>Rd</th><th></th><th>Opponent</th><th>★</th><th>' + esc(cur.lg.name) + '</th><th>Last 10</th><th>Result</th><th></th></tr></thead><tbody>' + body + "</tbody></table></div>" +
       '<div class="lc-k">Click a fixture to scout the club: their park, ProLeague record, last 10 games, last season, stat trends, lineup and pitcher, and your games against them. 🏠 home · ✈️ away.</div>';
   }
-  // 🔭 PL Scout on the Games page, right under SmallBall's Play / Good match / ProLeague / Exhibition buttons, in
+  // 🔎 PL Scout on the Games page, right under SmallBall's Play / Good match / ProLeague / Exhibition buttons, in
   // SmallBall's own look (its panels, Impact headings, gold stars). Only when the club you're playing as is in a
   // ProLeague. Uses the same cached reads as above.
   const scSrow = (n) => '<span class="stars sbx-sc-stars" title="' + (n || 0) + '-star club"><span class="srow">' + Array.from({ length: 10 }, (_, i) => '<i class="' + (i < (n || 0) ? "on" : "off") + '">★</i>').join("") + "</span></span>";
@@ -12841,8 +12865,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div class="gp-label scg-lab">🧢 Lineup in batting order' + (pit ? " · pitcher in gold" : "") + "</div>" + '<div class="scg-lu">' + order.map((x, i) => man(x, i + 1)).join("") + (pit && !order.includes(pit) ? man(pit, 0) : "") + "</div>" +
       '<div class="scg-note">Player numbers are career totals, as SmallBall shows them.</div></div>';
   }
-  // 🔭 PL Scout lives in SmallBall's own ProLeague fixtures table, where the Play buttons are: each fixture shows the
-  // opponent's stars, ProLeague record and last-10 form under their name, and a 🔭 Scout button next to Play opens the
+  // 🔎 PL Scout lives in SmallBall's own ProLeague fixtures table, where the Play buttons are: each fixture shows the
+  // opponent's stars, ProLeague record and last-10 form under their name, and a 🔎 Scout button next to Play opens the
   // full report right under that row. A small summary card sits just above the table. Only adds to the table; the
   // Play buttons stay SmallBall's own.
   function scUnfix() {
@@ -12875,7 +12899,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     }
     const F = scGet("f" + me, "/teams/" + me + "/fixtures", 120000);
     let h;
-    if (!F) h = '<div class="gp-label">🔭 PL Scout</div><div class="scg-wait">⏳ Loading your opponents…</div>';
+    if (!F) h = '<div class="gp-label">🔎 PL Scout</div><div class="scg-wait">⏳ Loading your opponents…</div>';
     else if (F._fail || !Array.isArray(F) || !F.length) { h = ""; scUnfix(); }
     else {
       const lg = F[0].league_id, lgName = F[0].league_name || "ProLeague";
@@ -12885,7 +12909,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const next = rows.find((x) => !x.game_id && !x.live);
       const done = rows.filter((x) => x.game_id && x.home_runs != null), live = rows.filter((x) => x.live);
       const rec = done.reduce((t, x) => { const r = scRes(x, me); t[r.w]++; return t; }, { W: 0, L: 0, T: 0 });
-      h = '<div class="scg-top"><div><div class="gp-label">🔭 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Stars, streak and records for each opponent are in the fixtures below. 🔭 Scout opens the full report.</div></div>' +
+      h = '<div class="scg-top"><div><div class="gp-label">🔎 PL Scout · ' + esc(lgName) + ' League</div><h2>Know your opponents</h2><div class="scg-wait">Stars, streak and records for each opponent are in the fixtures below. 🔎 Scout opens the full report.</div></div>' +
         '<div class="scg-sum"><span><b>' + rec.W + "–" + rec.L + "</b><small>Fixtures so far</small></span>" + (mine ? "<span><b>#" + mine.rank + "</b><small>of " + ((ST.rows || []).length) + " in " + esc(lgName) + "</small></span>" : "") +
         "<span><b>" + (rows.length - done.length) + "</b><small>Left to play</small></span>" + (live.length ? '<span class="lv"><b>' + live.length + "</b><small>Live now</small></span>" : "") + "</div></div>";
       const byKey = {}; for (const x of rows) byKey[x.round + "|" + x.away_team_id + "|" + x.home_team_id] = x;
@@ -12930,7 +12954,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const l1 = mine4[0].querySelector(".sbx-fxl1");
         let bt = l1.querySelector("button.sbx-fxsc");
         if (!bt) { bt = document.createElement("button"); bt.type = "button"; bt.className = "sbx-fxsc"; l1.appendChild(bt); }
-        bt.dataset.scx = fid; const lab = open ? "🔭 Close" : "🔭 Scout"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
+        bt.dataset.scx = fid; const lab = open ? "🔎 Close" : "🔎 Scout"; if (bt.textContent !== lab) bt.textContent = lab; bt.setAttribute("aria-expanded", String(open));
         bt.title = "Scouting report on " + oname;
         tr.classList.toggle("sbx-fxopen", open); tr.classList.toggle("sbx-fxnx", x === next);
         let rt = tr.nextElementSibling && tr.nextElementSibling.classList.contains("sbx-fxrep") ? tr.nextElementSibling : null;
@@ -13151,7 +13175,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const mine = ownIds();
     if (!el) {
       el = document.createElement("div"); el.id = "sbx-lc";
-      el.innerHTML = '<div class="lc-h"><b>🏆 League center</b><span>Every league, the whole table, and where each club is headed</span><input class="lc-q" type="search" placeholder="🔎 Find any club or owner…" aria-label="Find a club or owner"></div><div class="lc-ss"></div><div class="lc-body"></div>';
+      el.innerHTML = '<div class="lc-h"><b>📊 League center</b><span>Every league, the whole table, and where each club is headed</span><input class="lc-q" type="search" placeholder="🔎 Find any club or owner…" aria-label="Find a club or owner"></div><div class="lc-ss"></div><div class="lc-body"></div>';
       el.querySelector(".lc-q").addEventListener("input", (e) => { U.q = e.target.value; U.all = false; mountLeagues(); });
       el.addEventListener("click", (e) => {
         const tr = !e.target.closest("a, button") && e.target.closest("tr[data-scx]");
@@ -13193,8 +13217,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const cnt = (k) => { const R = (LC.t[k] || {}).rows || []; return { n: R.length, u: R.filter((r) => r.outlook === "up" || r.outlook === "in").length, d: R.filter((r) => r.outlook === "down").length, me: R.some((r) => mine.has(String(r.team_id))) }; };
     const chip = (k, label, extra, me) => '<button type="button" data-lcs="' + k + '" class="' + (k === sel && !U.q ? "on" : "") + (me ? " mine" : "") + '"' + (me ? ' title="One of your clubs is here"' : "") + ">" + label + (extra ? " <small>" + extra + "</small>" : "") + "</button>";
     const qRows = lcQual(L, mine), qn = qRows.filter((r) => r._s.cls === "in").length, qc = qRows.filter((r) => r._s.cls === "close").length;
-    const scMy = [];   // 🔭 PL Scout moved to the Games page
-    const proRow = (scMy.length ? chip("scout", "🔭 PL Scout", scMy.length > 1 ? scMy.length + " clubs" : esc(scMy[0].lg.name), true) : "") + chip("q", "🎯 Qualifying", (LC.t.big ? qn + ' <span class="u">▲</span> · ' + qc + " close" : ""), qRows.some((r) => mine.has(String(r.team_id)))) + chip("big", "BigLeague", (() => { const c = cnt("big"); return c.n ? c.n + (c.u ? ' · <span class="u">▲' + c.u + "</span>" : "") : ""; })(), cnt("big").me) +
+    const scMy = [];   // 🔎 PL Scout moved to the Games page
+    const proRow = (scMy.length ? chip("scout", "🔎 PL Scout", scMy.length > 1 ? scMy.length + " clubs" : esc(scMy[0].lg.name), true) : "") + chip("q", "🎯 Qualifying", (LC.t.big ? qn + ' <span class="u">▲</span> · ' + qc + " close" : ""), qRows.some((r) => mine.has(String(r.team_id)))) + chip("big", "BigLeague", (() => { const c = cnt("big"); return c.n ? c.n + (c.u ? ' · <span class="u">▲' + c.u + "</span>" : "") : ""; })(), cnt("big").me) +
       L.map((x) => { const c = cnt("p" + x.league_id); return chip("p" + x.league_id, x.name, x.teams + (c.u ? ' · <span class="u">▲' + c.u + "</span>" : "") + (c.d ? ' <span class="d">▼' + c.d + "</span>" : ""), c.me); }).join("");
     const counts = LC.t.counts || [];
     const starRow = Array.from({ length: 10 }, (_, i) => { const n = i + 1, c = counts.find((x) => +x.star === n); return chip("s" + n, n + "★", c ? String(c.clubs) : "", cnt("s" + n).me); }).join("");
@@ -14960,8 +14984,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage[data-kind="clubs"] .ac-empty{padding:18px;text-align:center;color:var(--ink-3,#8791ab)}
 html.sbx-lt #sbx-hpage[data-kind="clubs"] .ac-rd{color:#15803d}
 html.sbx-m #sbx-hpage[data-kind="clubs"] .ac-top h1{font-size:30px}
-#sbx-mtl-btn{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.4));background:var(--panel-2,transparent);color:var(--ink,inherit);text-decoration:none;font:700 12px/1.2 var(--f-body,system-ui,sans-serif);white-space:nowrap;vertical-align:middle}
-#sbx-mtl-btn:hover{border-color:var(--blue,#7aa2ff)}
+#sbx-mtl-btn{margin-left:6px}
 #sbx-gmsel a.gms-mtl,#sbx-tclubs a.mtl{display:block;margin-top:6px;padding:9px 12px;border-radius:12px;border-top:1px solid var(--line,rgba(255,255,255,.15));color:var(--ink,#e6e9ef);text-decoration:none;font:700 13.5px system-ui,sans-serif}
 #sbx-tclubs a.mtl{color:#e5e7eb;min-height:44px;font-size:15px}
 #sbx-mdock .hd a.mtl{margin-left:auto;margin-right:8px;font:700 12px system-ui,sans-serif;color:inherit;text-decoration:none;padding:4px 9px;border-radius:999px;border:1px solid rgba(127,127,127,.45)}
@@ -14982,7 +15005,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     if (!o) { o = document.createElement("option"); o.value = "sbx-mtl"; o.textContent = "📋 Master Team List"; }
     if (sel.lastElementChild !== o) sel.appendChild(o);
     const chip = sel.closest(".clubchip") || sel;
-    if (!b) { b = document.createElement("a"); b.id = "sbx-mtl-btn"; b.href = "#/myclubs"; b.textContent = "📋 Master List"; b.title = "Master Team List: every club you own on one page"; b.setAttribute("aria-label", "Master Team List"); }
+    if (!b) { b = document.createElement("a"); b.id = "sbx-mtl-btn"; b.href = "#/myclubs"; b.textContent = "📋 Master Team List"; b.className = "sbx-k-btn alt sm"; b.title = "Master Team List: every club you own on one page"; b.setAttribute("aria-label", "Master Team List"); }
     if (chip.nextElementSibling !== b) chip.insertAdjacentElement("afterend", b);
   }
   ["input", "change"].forEach((ev) => addEventListener(ev, (e) => {
@@ -15445,8 +15468,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const mo = sel.querySelector('option[value="sbx-mtl"]');   // the Master Team List choice stays last
     if (mo) { if (o.nextElementSibling !== mo) mo.before(o); } else if (sel.lastElementChild !== o) sel.appendChild(o);
     const chip = sel.closest(".clubchip") || sel, after = document.getElementById("sbx-mtl-btn") || chip;
-    if (!b) { b = document.createElement("a"); b.id = "sbx-tix-btn"; b.className = "tx"; b.href = "#/tickets"; b.textContent = "🎟 Tickets"; b.title = "Ticket inventory: every ticket on every club you own"; b.setAttribute("aria-label", "Ticket inventory");
-      b.style.cssText = "display:inline-flex;align-items:center;gap:4px;margin-left:4px;padding:4px 10px;border-radius:999px;border:1px solid var(--line,rgba(127,127,127,.4));background:var(--panel-2,transparent);color:var(--ink,inherit);text-decoration:none;font:700 12px/1.2 var(--f-body,system-ui,sans-serif);white-space:nowrap;vertical-align:middle"; }
+    if (!b) { b = document.createElement("a"); b.id = "sbx-tix-btn"; b.className = "tx sbx-k-btn alt sm"; b.href = "#/tickets"; b.textContent = "🎟 Ticket inventory"; b.title = "Ticket inventory: every ticket on every club you own"; b.setAttribute("aria-label", "Ticket inventory");
+      b.style.cssText = "margin-left:6px"; }
     if (after.nextElementSibling !== b) after.insertAdjacentElement("afterend", b);
   }
   ["input", "change"].forEach((ev) => addEventListener(ev, (e) => {
@@ -15458,7 +15481,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   function mountTixLink() {
     if (!on("tixinv") || !isTrainer()) return;
     const hd = document.querySelector("#inv .inv-head"); if (!hd || hd.querySelector("#sbx-tixlink")) return;
-    const a = document.createElement("a"); a.id = "sbx-tixlink"; a.href = "/#/tickets"; a.textContent = "All clubs ↗"; a.title = "Club Kit: every ticket on every club you own, on one page";
+    const a = document.createElement("a"); a.id = "sbx-tixlink"; a.href = "/#/tickets"; a.textContent = "🎟 Ticket inventory ›"; a.title = "Club Kit: every ticket on every club you own, on one page";
     hd.appendChild(a);
   }
   setInterval(() => { try { if (!document.hidden) { mountTixPick(); mountTixLink(); } } catch (_) {} }, 2000); setTimeout(() => { try { mountTixPick(); mountTixLink(); } catch (_) {} }, 900);
@@ -15821,7 +15844,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // The 🏆 Tournaments button (always there: it opens the Tournaments page) with a card above it for each
   // tournament you're in. ▾ on the button folds the cards away; the button then shows how many are waiting.
   const TOURNEY_HOME = "https://slipnsliders.github.io/smallball-tools/tournaments/";
-  // Three chips at the bottom right, one per kind of card: 🥊 Hill, 🌱 Farm and 🏆 Tournaments. Each one shows or
+  // Three chips at the bottom right, one per kind of card: ⛰️ Hill, 🌱 Farm and 🏆 Tournaments. Each one shows or
   // hides its own cards (this tab remembers). They start minimized everywhere: a chip whose cards are hidden shows
   // how many there are on a red badge (with a yellow ring when something on them changed since you last looked).
   // On a phone each card also opens on its own (▸ Open), so nothing covers the page you came to see.
@@ -15987,7 +16010,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const c = chipsCfg(), st = sbsnState(), lk = sbsnKey(st);
     const pos = [["br", "↘ Bottom right"]].concat(MOBILE || TABLET ? [["bl", "↙ Bottom left"]] : [], [["tr", "↗ Top right"], ["tl", "↖ Top left"]]);
     const list = [["live", "🔴 SBSN LIVE", lk ? "Shows while SBSN is live on Twitch. Hiding it lasts for this show only." : "Shows while SBSN is live on Twitch (it isn't right now). Hiding it lasts for one show."],
-      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "🥊 Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"]];
+      ["chat", "💬 Chat", "SmallBall's Community chat"], ["hill", "⛰️ Hill", "Your Hold the Hill cards (when you have some)"], ["farm", "🌱 Farm", "Your Farm Hill cards (when you have some)"], ["tour", "🏆 Tournaments", "Tournaments and your tournament cards"]];
     return '<section id="ss-chips"><h3>🔘 Chips</h3><p>The round buttons at the bottom of the page: pick the ones you want and where they sit. Saves as you change it.</p>' +
       '<div class="s-row"><b style="min-width:140px">📺 Watch SBSN on</b><select data-sbsndest><option value="comp"' + (sbsnToTw() ? "" : " selected") + '>The SBSN Companion (watch, chat and bet Dingers)</option><option value="tw"' + (sbsnToTw() ? " selected" : "") + ">Twitch</option></select></div>" +
       '<div class="s-row"><b style="min-width:140px">📍 Where</b><select data-chippos>' + pos.map(([v, l]) => '<option value="' + v + '"' + (c.pos === v ? " selected" : "") + ">" + l + "</option>").join("") + "</select></div>" +
@@ -16060,9 +16083,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const tourChip = by.tour.length ? chip("tour", "🏆", "Tournaments", "#7c2d12", "#fde68a", "#f59e0b", mob ? "" : undefined)
       : '<a data-home href="' + (on("tourpage") ? "#/tourneys" : TOURNEY_HOME) + '"' + (on("tourpage") ? "" : ' target="_blank" rel="noopener"') + ' title="SmallBall tournaments: brackets, sign-ups, the Hall of Champions" style="' + pill + ';background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;border:1px solid #f59e0b">🏆' + (mob ? "" : " Tournaments") + suTag + "</a>";
     // 🏆 the tournament cards open with a way to Tournament Central's home page (every open and played tournament)
-    const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 Tournament Central · all tournaments ▸</a>' : "";
+    const tcHome = go.tour && by.tour.length && on("tourpage") ? '<a href="#/tourneys" data-tchome style="pointer-events:auto;align-self:flex-end;display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#b45309,#f59e0b);color:#1c1917;text-decoration:none;font:900 13px/1 system-ui,sans-serif;border-radius:999px;padding:8px 13px;box-shadow:0 6px 16px rgba(0,0,0,.4)">🏆 All tournaments ▸</a>' : "";
     const cardsBox = cards || tcHome ? '<div style="pointer-events:auto;max-height:calc(100vh - ' + (mob ? 110 : 90) + 'px);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain">' + tcHome + cards + "</div>" : "";
-    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + chip("hill", "🥊", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
+    el.innerHTML = cardsBox + '<div style="display:flex;justify-content:flex-end;gap:' + (mob ? 4 : 6) + 'px;flex-wrap:nowrap;margin-top:' + (su ? 6 : 0) + 'px">' + sbsnChip(pill, mob) + (chipOn("chat") ? ccChip(pill, badge, mob) : "") + chip("hill", "⛰️", "Hill", "#7a1f2b", "#fecaca", "#ef4444") + chip("farm", "🌱", "Farm", "#14532d", "#bbf7d0", "#22c55e") + (chipOn("tour") ? tourChip : "") + "</div>";
     el.querySelectorAll("[data-cchat]").forEach((b) => { b.onclick = (e) => { e.stopPropagation(); ccToggle(); }; });
     el.querySelectorAll("[data-grp]").forEach((b) => { b.onclick = () => { const g = b.dataset.grp; setGrpOpen(g, !grpOpen()[g]); mountLive(); }; });
     el.querySelectorAll("[data-min]").forEach((b) => { b.onclick = (e) => { if (e.target.closest("a")) return; e.stopPropagation(); const x = items[Number(b.dataset.min)]; setCardMin(x.k, !cardMin()[x.k]); mountLive(); }; });
@@ -16397,7 +16420,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const dk = document.getElementById("sbx-mdock");
     // the chips sit in the page right under SmallBall's header; cards open under them
     if (el.parentNode !== document.body) document.body.appendChild(el);   // the chips sit at the bottom, right above the team bar
-    const names = { hill: ["🥊", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
+    const names = { hill: ["⛰️", "Hill"], farm: ["🌱", "Farm"], tour: ["🏆", "Tourneys"] };
     [...row.children].forEach((b) => {
       const g = b.dataset.grp, [ico, lbl] = b.hasAttribute("data-sbxset") ? ["⚙️", "Settings"] : b.hasAttribute("data-clubs") ? ["🧢", "Clubs"] : b.hasAttribute("data-sbsn") ? ["🔴", "LIVE"] : b.hasAttribute("data-cchat") ? ["💬", "Chat"] : g ? names[g] : b.hasAttribute("data-home") ? ["🏆", "Tourneys"] : [b.textContent.trim().slice(0, 2), ""];
       const bd = [...b.querySelectorAll("span")].find((s) => /#dc2626|220, 38, 38/.test(s.getAttribute("style") || "")), su = /✍️/.test(b.textContent);
@@ -16707,10 +16730,10 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     }
     return { team: String(S.team), name: String(c.data.name || ""), at: S.at, spent, gains, left: Math.round(left), dry: dry.slice(0, 9) };
   }
-  // 📼 2005 Classic look: SmallBall's 2005 colors (white page, red stripe, lavender menu and ID bar, red-striped stat
+  // 🕰️ 2005 Classic look: SmallBall's 2005 colors (white page, red stripe, lavender menu and ID bar, red-striped stat
   // tables, Arial) on every page but the trainer and game player. It is the site-colors preset "classic" (🎨 Site colors),
   // the default since 1.128.0. Style only: one style sheet plus html.sbx-vin and data-theme="light"; nothing on SmallBall
-  // is changed. The 📼 button on team pages (switch "vintage") flips between it and the colors you had before (p.prev).
+  // is changed. The 🕰️ button on team pages (switch "vintage") flips between it and the colors you had before (p.prev).
   const VIN_CSS = `html.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#eef0f8 !important; --line:#b4b8de !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#eef0f8 !important; --bar:#dfe2f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --blue-ink:#fff !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#2b3990 !important; --navy-2:#3b49a8 !important; --navy-ink:#fff !important; --f-display:Arial,Helvetica,sans-serif !important; --f-word:"Arial Black",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --shadow:none !important; --r:6px !important; color-scheme: light; }
 html.sbx-vin, html.sbx-vin body { background: #fff !important; color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }
 html.sbx-vin body { background: linear-gradient(#cc0000 0 10px, #fff 10px) no-repeat !important; overflow-x: clip; }
@@ -16909,7 +16932,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (nb.hidden !== !use) nb.hidden = !use;
     const nl = night ? "☀️ Day" : "🌙 Night";
     if (nb.textContent !== nl) { nb.textContent = nl; nb.title = night ? "2005 look with the lights on" : "2005 look with the lights down (🌙 2005 Night)"; nb.setAttribute("aria-pressed", String(night)); }
-    const lbl = use ? "📼 Today's look" : "📼 2005 look", tip = use ? "Back to the site colors you had before (🎨 Site colors has them all)" : "SmallBall's 2005 look (only the look changes)";
+    const lbl = use ? "🕰️ Today's look" : "🕰️ 2005 look", tip = use ? "Back to the site colors you had before (🎨 Site colors has them all)" : "SmallBall's 2005 look (only the look changes)";
     if (b.textContent !== lbl) { b.textContent = lbl; b.title = tip; b.setAttribute("aria-pressed", String(use)); }
   }
   { let q = 0; const vq = () => { if (!q) q = requestAnimationFrame(() => { q = 0; try { vinApply(); } catch (_) {} }); };
@@ -17690,7 +17713,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   } catch (_) {} }, 1000);
   setInterval(() => { try { const D = trainer(), f = D && D.field && D.field.focus, v = f && !f.gone ? String(f.pid) : "", r = document.documentElement; if (r.dataset.sbxFocus !== v) r.dataset.sbxFocus = v; } catch (_) {} }, 250);
   // 🧰 The kit's trainer buttons sit in their own row under SmallBall's (#sbx-trnkit), in fixed labeled groups:
-  // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · 🌙 Train in Background)
+  // Drill (Don't Chase Balls · Replaced Man Rests · Keep Player at Pitcher) · Clock (⏩ Speed · ⏱️ Train in Background)
   // · Fun (🎮 Fun mode) · ⚙️ Options (a small menu: Don't Chase Balls, Replaced Man Rests, Keep Player at Pitcher).
   // Every kit button is placed through kitPlace, so none of them push the others around.
   const KIT_GRP = [["Drill", ["sbx-glovearm", "sbx-drill"]], ["Clock", ["sbx-speed"]], ["Fun", ["sbx-fun"]], ["Options", ["sbx-oh-fort", "sbx-keepp", "sbx-keepall", "sbx-bumprest", "sbx-bgtrain", "sbx-oh-ball", "sbx-nochase"]]];
@@ -18016,7 +18039,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
       if (D && D.field && typeof D.field.sitOut === "function") { const pins = pinSet(); if (pins.size) for (const m of D.field.men || []) if (!m.sat && !m.gone && m !== D.field.held && m.spot !== "BENCH" && pins.has(String(m.pid)) && isResting(m)) satOut(D.field, m); }
     } catch (_) {}
   }, 300);
-  // 🌙 Train in Background (a switch beside the other trainer buttons, off to start): browsers freeze the trainer when
+  // ⏱️ Train in Background (a switch beside the other trainer buttons, off to start): browsers freeze the trainer when
   // its tab is hidden or the window is minimized, because SmallBall's clock runs on the screen's frame timer, and on
   // return SmallBall counts only a split second of the time you were gone. With this on, while the tab is hidden the
   // kit moves SmallBall's own trainer forward by the real time that passed, in its own 16 ms steps, so the drill you
@@ -18169,7 +18192,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     if (!after || !after.parentElement) return;
     let b = have;
     if (!b) {
-      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "🌙 Train in Background";
+      b = document.createElement("button"); b.id = "sbx-bgtrain"; b.type = "button"; b.textContent = "⏱️ Train in Background";
       b.addEventListener("click", () => { try { localStorage.setItem(BG.key, bgOn() ? "0" : "1"); } catch (_) {} bgButton(); });
     }
     kitPlace(b);
@@ -18177,7 +18200,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     let last = ""; try { const r = JSON.parse(sessionStorage.getItem("sbx-bgtrain-last") || "null"); if (r && r.ms >= 60000) last = " Last time away: " + Math.round(r.ms / 60000) + " min of training kept going."; } catch (_) {}
     const t = v === "true" ? "Train in Background is ON: when this tab is hidden or the window is minimized, the drill you set up keeps going at the normal pace until TP runs out (quietly). It never starts drills, moves men or finishes training. Tip: in Chrome, Settings → Performance → add play.smallball.com to \"Always keep these sites active\" so Memory Saver doesn't unload the tab. On a phone or iPad the page sleeps while you're away, so the time you were gone is played back when you come back (up to an hour, under SmallBall's training limit)." + last + " Click to turn it off."
       : "Train in Background is off: SmallBall's trainer stops when this tab is hidden or the window is minimized. Click to keep your drill going while you do other things (until TP runs out).";
-    const lbl = v === "true" && BG.owed >= BG_STEP ? "🌙 Catching up " + (BG.owed >= 60000 ? Math.ceil(BG.owed / 60000) + " min" : Math.ceil(BG.owed / 1000) + " s") : "🌙 Train in Background";
+    const lbl = v === "true" && BG.owed >= BG_STEP ? "⏱️ Catching up " + (BG.owed >= 60000 ? Math.ceil(BG.owed / 60000) + " min" : Math.ceil(BG.owed / 1000) + " s") : "⏱️ Train in Background";
     if (b.textContent !== lbl) b.textContent = lbl;
     if (b.getAttribute("aria-pressed") !== v) b.setAttribute("aria-pressed", v);
     if (b.title !== t) b.title = t;
@@ -18471,7 +18494,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const club = otClub(D);
     if (club !== OT.club) { OT.club = club; OT.since = Date.now(); }   // a club switch in this tab counts as opening it now
     if (!otOn() || !club) { if (OT.paused) { OT.paused = false; otPaint(); } otSend({ t: "hb" }); return; }
-    // A hidden tab that isn't really training (the browser freezes it; 🌙 Train in Background off) gives up its claim,
+    // A hidden tab that isn't really training (the browser freezes it; ⏱️ Train in Background off) gives up its claim,
     // so a new trainer for the club isn't left paused behind it for hours (Slip, Dec 6: "none of my men are moving").
     // Back in view it counts as opened now: if another tab took the club meanwhile, this one pauses with Train here instead.
     OT.live = document.visibilityState === "visible" || bgOn();
@@ -19001,7 +19024,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   window.addEventListener("pagehide", () => { try { if (FUN.recs) cageSave(true); } catch (_) {} });
   // 🚦 Rep governor: SmallBall's server meters training (config drill_reps_per_sec 6, drill_burst_seconds 30), so the
   // kit never pushes reps faster than that. It counts the reps the trainer queues (link.queue, rest excluded) and the
-  // kit's extra steps (⏩ Speed, 🌙 Train in Background catch-up) only run while the last second and the last 30 s are
+  // kit's extra steps (⏩ Speed, ⏱️ Train in Background catch-up) only run while the last second and the last 30 s are
   // under the limit. SmallBall's own 1× pace is never held back.
   const GOV = { log: [], link: null };
   function govHook(D) {
