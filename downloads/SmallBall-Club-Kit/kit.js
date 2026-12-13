@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.158.0";   // filled in by the build
+  const KIT_VERSION = "1.158.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2952,6 +2952,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.158.1", d: "Dec 13", items: ["🧢 <b>Your men list is back in the Deluxe Trainer,</b> beside the new player cards. New switch at the bottom of it: <b>🃏 SmallBall's roster: shown / hidden</b> tucks SmallBall's roster under the field away."] },
     { v: "1.158.0", d: "Dec 13", items: ["🃏 <b>Player cards under the Deluxe Trainer:</b> SmallBall's new roster table under the DT field is now one card per man: star-coloured skill numbers with their names, his baseballs, and SmallBall's own buttons. The running sprite shows only for the man you picked (or the card under your mouse), and the station lights show just his. Tap a name or his baseballs to open the Assistant Trainer ClipBoard on him."] },
     { v: "1.157.0", d: "Dec 13", items: ["🌈 <b>Skill numbers beside the baseballs in the ClipBoard:</b> on the Training plan page, every station row now shows his number for the skill it trains, coloured by star level like the Scouting report, so you can deal balls without scrolling back up to see where he's weak."] },
     { v: "1.156.1", d: "Dec 12", items: [], mob: ["🌈 <b>Colour-coded skill board on the phone DT:</b> the kit's skill card (every skill as a coloured number by star level, his baseballs under each, tap a skill to send him there) now sits above DT's own man card, in place of its star list. DT's ClipBoard, AutoTrain and Positions buttons stay where they were."] },
@@ -4398,6 +4399,7 @@
     if (t.closest('[data-dtx="tix"]')) { dtTickets(); return; }
     if (t.closest('[data-dtx="st"]')) { dtToST(); return; }
     if (t.closest('[data-dtx="dir"]')) { try { localStorage.setItem("sbx-dt-direct-off", dtDirOn() ? "1" : "0"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
+    if (t.closest('[data-dtx="dkh"]')) { try { localStorage.setItem("sbx-dk-hide", dkHide() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtCards(); dtRails(); return; }
     if (t.closest('[data-dtx="ra"]')) { try { localStorage.setItem("sbx-dt-restall", dtRaOn() ? "0" : "1"); } catch (_) {} rail.dataset.sig = ""; dtRails(); return; }
     const bs = t.closest("[data-dtbstep]"), be = t.closest('[data-dtx="beven"]');
     if (bs || be) { const act = (D.men || []).find((m) => m.act); if (!act) return; let S; if (be) S = Object.assign({}, DT_DEF); else { const [id, n] = bs.dataset.dtbstep.split(":"), S0 = dtBpSched(act); S = dtStep(S0, id, n); }
@@ -4644,7 +4646,7 @@
     else if (SS) SS.remove();
     const fm = D.fm || 100, act = D.men.find((m) => m.act) || null, sum = (a) => (a || []).reduce((x, y) => x + y, 0);
     const men = D.men.slice(); if (DTU.sort === "tp") men.sort((a, b) => b.tp - a.tp); else if (DTU.sort === "gain") men.sort((a, b) => sum(b.g) - sum(a.g));
-    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn()]);
+    const lsig = JSON.stringify([dock, DTU.openL, DTU.sort, men, dtRaOn(), dtDirOn(), dkHide(), !!document.querySelector("#dt .dt-desk .dk-rows")]);
     if (L.dataset.sig !== lsig) { L.dataset.sig = lsig;
       L.querySelector(".tab").textContent = DTU.openL ? "✕ Men" : "☰ Men";
       L.querySelector(".body").innerHTML = '<h5>🧢 Your men <button type="button" data-dtx="sort" title="Change the order">↕ ' + ({ order: "Club order", tp: "TP left", gain: "Gains" })[DTU.sort] + "</button></h5>" +
@@ -4654,7 +4656,8 @@
         '<button type="button" class="mrow" data-dtx="board" style="text-align:center">📊 Board · 🏭 Factory</button>' +
         '<button type="button" class="mrow" data-dtx="tix" style="text-align:center">🎟 Tickets</button><button type="button" class="mrow" data-dtx="st" style="text-align:center">🧢 Standard trainer</button>' +
         '<button type="button" class="mrow" data-dtx="dir" style="text-align:center;font-size:12px!important" title="Kit Train buttons open the Deluxe Trainer for clubs that have it">🏋️ Train opens DT: <b>' + (dtDirOn() ? "on" : "off") + "</b></button>" +
-        '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>";
+        '<button type="button" class="mrow" data-dtx="ra" style="text-align:center;font-size:12px!important" title="When DT opens a club, everyone starts in the rest area (DT\'s own Rest All)">😴 Start DT with Rest All: <b>' + (dtRaOn() ? "on" : "off") + "</b></button>" +
+        (document.querySelector("#dt .dt-desk .dk-rows") ? '<button type="button" class="mrow" data-dtx="dkh" style="text-align:center;font-size:12px!important" title="SmallBall\'s roster under the field (the player cards): show it or tuck it away">🃏 SmallBall\'s roster: <b>' + (dkHide() ? "hidden" : "shown") + "</b></button>" : "");
     }
     const fresh = Date.now() - DTU.toastAt < 6000 ? DTU.toast : "";
     if (K) { if (act) act.sched = dtBpSched(act); const ksig = JSON.stringify([act, fm, kH, kHd, w, D.auto, dock && vbar ? fresh : ""]);
@@ -4869,7 +4872,9 @@
   // a time or put on cards"). SmallBall 0.8.69 put a roster table (.dk-rows) under the DT field. With the kit on, each row is a
   // card: star-coloured skill numbers with names, his balls, his buttons (all still SmallBall's own). The running sprite shows
   // only for the man you picked (or the card under the mouse), in his card and in the station lights. A name or his balls open
-  // the kit's ClipBoard on him. The kit's own men list steps aside (the cards are the men list now).
+  // the kit's ClipBoard on him. The kit's men list stays (Slip, Dec 13); "🃏 SmallBall's roster: hide" in it
+  // tucks the whole roster away (cards, key and station lights; DT's club banner and buttons stay).
+  const dkHide = () => { try { return localStorage.getItem("sbx-dk-hide") === "1"; } catch (_) { return false; } };
   const DK_SKN = ["Pitch", "Catch", "Throw", "Run", "Skill", "Power", "Contact"];
   let dkObs = null;
   function dkPaint(rows) {
@@ -4903,13 +4908,13 @@
       C + ".dk-sch i{width:13px;height:13px}",
       C + ".dk-act{grid-column:1/-1;grid-row:5;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}",
       C + ".dk-act button{min-height:30px;padding:0 10px;font-size:12.5px}",
-      "html.sbx-dkcards #sbx-dtl .mrow[data-dtpick],html.sbx-dkcards #sbx-dtl h5{display:none}",
+      "html.sbx-dkhide #dt .dt-desk .dk-sheet,html.sbx-dkhide #dt .dt-desk .dk-key,html.sbx-dkhide #dt .dt-desk .dk-l{display:none}",
     ].join("\n");
     document.head.appendChild(st);
   }
   function dtCards() {
     const desk = document.querySelector("#dt-desk, #dt .dt-desk"), rows = desk && desk.querySelector(".dk-rows"), on = !!rows && !atOff("dt");
-    document.documentElement.classList.toggle("sbx-dkcards", on);
+    document.documentElement.classList.toggle("sbx-dkcards", on); document.documentElement.classList.toggle("sbx-dkhide", on && dkHide());
     let one = document.getElementById("sbx-dkone");
     if (!on) { if (dkObs) { dkObs.disconnect(); dkObs = null; } one?.remove(); return; }
     dkCss();
