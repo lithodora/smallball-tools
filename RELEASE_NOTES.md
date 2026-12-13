@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.182.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.182.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.182.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.182.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.183.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.183.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.183.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.183.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🧢 Switch clubs on the Games page) · Club Kit 1.183.0
+
+- 🧢 **Switch clubs right on the Games page.** Double-click a club tab at the top (tap on phones) and the Games page switches to playing as that club instead of jumping to the club's page. Everywhere else it still opens the club's page.
 
 ## December 13, 2026 (⭐ Real stars on the Farm board) · Hold the Hill 3.84
 
