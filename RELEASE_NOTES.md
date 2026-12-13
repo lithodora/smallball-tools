@@ -15,6 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🎟 **Club Kit 1.165.0: Ticket inventory.** A new page with every ticket on every club you own (🎟 Tickets beside SmallBall's club picker, the Master Team List, the phone 🧢 Clubs list, or All clubs ↗ in the trainer's tray). Gift a ticket to any club or owner, 🏦 donate it to the Prize Vault, or 📣 drop it in the Community chat, right there, with a confirm each time. 🏋️ Use in trainer opens that club's Standard trainer. In the trainer the ticket tray stays in view: on phones it sits right under the field and 🎯 Focus mode keeps it; in Fun mode the Derby leaders sit above it.
 - 🖼 **Stencil Pack:** a new **full-art** folder with a wide guide, overlay and starting picture for every park that has side strips (all but Letterbox Park), plus a Full art section in the README.
 
 ## December 13, 2026 (🖼 Full art skins) · Club Kit 1.164.0
