@@ -9,13 +9,19 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.82 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.83 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🌟 Homegrown call-ups and the Golden Knuckles) · Hold the Hill 3.83
+
+- 🌟 **Farm promotions work again.** The Hill now reads each club's real SmallBall stars. Before, it could fall back to the stars typed at sign-up, so a 7★ Farm club still looked like 3★ and never moved up.
+- 🥇 **Golden Knuckles:** every club promoted from the Farm Hill earns one (never sold). Charge the Ace from anywhere on the ladder, any time, and any win takes the hill. One use, and it carries over to the next season.
+- 🌱 **HOMEGROWN chip:** clubs that came up through the Farm wear it on the Hold the Hill leaderboard for good, and a big 🌟 CALLED UP banner shows on the leaderboard for 3 days after each promotion, with a big post in the Hill feed.
 
 ## December 13, 2026 (🧹 One look across the kit) · Club Kit 1.180.0
 
