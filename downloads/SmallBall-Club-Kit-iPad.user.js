@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.168.0
+// @version      1.169.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.168.0";   // filled in by the build
+  const KIT_VERSION = "1.169.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3572,6 +3572,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.169.0", d: "Dec 13", items: ["🎟 <b>Tickets folded on your club page:</b> the Inventory on a club page starts as one bar (\"🎟 12 tickets in this club's tray ▸ Show\"). Tap it to open the tickets, ▾ Hide tickets to fold them again; the kit remembers your choice. 🎟 All clubs › beside it opens the Ticket inventory."], mob: ["🎟 <b>Tickets folded on your club page</b> (when the club page tabs are off): one bar with the count, tap ▸ Show to open them. 🎟 All clubs › opens the Ticket inventory."] },
     { v: "1.168.0", d: "Dec 13", items: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🧰 Trainer Board and Asst. Trainer (was 📋), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved.", "📋 <b>Master Team List and 🎟 Ticket inventory</b> buttons beside SmallBall's club picker now use their full names and one matching style; the trainer's ticket tray link reads 🎟 Ticket inventory ›."], mob: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved."] },
     { v: "1.167.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory: 📦 Send all and 🔍 search.</b> Open a ticket line and press 📦 Send all to gift every one of them (from all your clubs) to a club, an owner or one of your own clubs, or donate them all to the 🏦 Prize Vault. A club's ticket box has 📦 Send all for just that club. You pick who gets them, then a second ✋ Are you sure? box, and only then are they sent, one at a time. The search box finds a ticket or a club."] },
     { v: "1.166.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory, tidier:</b> tickets are grouped by kind. All your Quick Trains sit in one box with a line per skill (plus Balance and Batting Camp), stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, tap a club for 🎁 Gift, 🏦 Donate, 📣 Drop or 🏋️ Use in trainer. 🧢 By club lists your clubs one line each instead.", "🎟 <b>The ticket tray shows again with the Asst. Trainer on:</b> in SmallBall's new Standard trainer the Trainer Board's right column was sitting on top of the tray. It now stays inside the field."], mob: ["🎟 <b>Ticket inventory, tidier:</b> tickets are grouped by kind. All your Quick Trains sit in one box with a line per skill, stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, then a club for 🎁 Gift, 🏦 Donate or 🏋️ Use in trainer. 🧢 By club lists your clubs one line each."] },
@@ -15457,6 +15458,32 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       finally { TX.busySend = false; }
     };
   }
+  // 🎟 Tickets folded on your club page (Slip, Dec 13: "collapsible ... minimized by default but obvious that you can
+  // open it up"). SmallBall's Inventory card (#t-tickets) hides behind a big bar with the count; one tap opens it, and
+  // the choice is remembered on this device. Phones/iPads with the team tabs on show it in full on the 🎒 tab.
+  const TXF_KEY = "sbx-inv-open";
+  function mountInvFold() {
+    const tk = document.getElementById("t-tickets"), card = tk && tk.closest(".card"), h2 = card && card.previousElementSibling;
+    let bar = document.getElementById("sbx-invfold");
+    const m = /^#\/team\/(\d+)/.exec(location.hash || ""), id = m && m[1];
+    if (!on("tixinv") || !tk || !card || !id || document.documentElement.classList.contains("sbx-tsec-on")) { bar?.remove(); if (card && card.dataset.sbxfold) { card.style.display = ""; delete card.dataset.sbxfold; } return; }
+    let open = false; try { open = localStorage.getItem(TXF_KEY) === "1"; } catch (_) {}
+    if (!bar || bar.nextElementSibling !== card) {
+      bar?.remove(); bar = document.createElement("div"); bar.id = "sbx-invfold"; card.insertAdjacentElement("beforebegin", bar);
+      bar.addEventListener("click", (e) => { if (e.target.closest("a")) return; const b = e.target.closest("[data-ifo]"); if (!b) return; try { localStorage.setItem(TXF_KEY, open ? "0" : "1"); } catch (_) {} mountInvFold(); });
+    }
+    const c = TX.inv[id]; if ((!c || Date.now() - c.at > 300000) && !TX.fl) { TX.fl = true; txLoadOne(id).finally(() => { TX.fl = false; mountInvFold(); }); }
+    const n = c && c.t ? c.t.length : null;
+    const html = '<button type="button" data-ifo="1" aria-expanded="' + open + '">' + (open ? "▾ Hide tickets" : "🎟 " + (n == null ? "Tickets" : n + " ticket" + (n === 1 ? "" : "s")) + " in this club's tray <b>▸ Show</b>") + "</button>" +
+      '<a href="#/tickets" title="Every ticket on every club you own">🎟 All clubs ›</a>';
+    if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; }
+    const want = open ? "" : "none"; if (card.style.display !== want) card.style.display = want; card.dataset.sbxfold = "1";
+    if (!document.getElementById("sbx-invfold-css")) { const st = document.createElement("style"); st.id = "sbx-invfold-css";
+      st.textContent = "#sbx-invfold{display:flex;gap:8px;align-items:stretch;margin:6px 0 10px}#sbx-invfold button{flex:1;text-align:left;cursor:pointer;border:2px dashed var(--line,#94a3b8);background:var(--panel,#fff);color:var(--ink,#1f2937);border-radius:var(--r,12px);padding:12px 14px;font:700 14.5px var(--f-body,system-ui,sans-serif)}#sbx-invfold button b{float:right;color:var(--blue,#2b6cb0)}#sbx-invfold button[aria-expanded=true]{border-style:solid;padding:8px 14px;font-size:13px}#sbx-invfold button:hover{border-color:var(--blue,#2b6cb0)}#sbx-invfold a{display:flex;align-items:center;padding:0 14px;border:1px solid var(--line,#94a3b8);border-radius:var(--r,12px);color:var(--ink,#1f2937);text-decoration:none;font:700 13px var(--f-body,system-ui,sans-serif);white-space:nowrap}";
+      document.head.appendChild(st); }
+  }
+  setInterval(() => { try { if (!document.hidden) mountInvFold(); } catch (_) {} }, 1500);
+  addEventListener("hashchange", () => setTimeout(() => { try { mountInvFold(); } catch (_) {} }, 400));
   // 🎟 Ways in: SmallBall's club picker (a choice at the bottom and a 🎟 button beside it), the Master Team List,
   // the phone Clubs list, a link in the trainer's tray head and the DT 🎟 Tickets box.
   function mountTixPick() {
