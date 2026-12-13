@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.171.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.171.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.171.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.171.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.172.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.172.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.172.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.172.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (⚙️ Settings tidied, one pop-up at a time) · Club Kit 1.172.0
+
+- ⚙️ **Club Kit 1.172.0: settings tidied.** The settings page is grouped by where things show (Every page, Club page, Squad, Games/Season/Explorer, Box scores, Trainer, Game player, Hill & tournaments, 2005 look, Logos & badges, Pop-ups & seasonal), every switch has an icon and a plain name, and your saved choices are unchanged.
+- ⚙ The ⚙ beside your club tabs keeps your club picks and opens the settings page at the part for the page you're on.
+- 📣 One pop-up at a time: What's new, Tonight, CFB, clan and logo notes no longer stack; one per visit.
 
 ## December 13, 2026 (🔴 SBSN live in one place) · Club Kit 1.171.0
 
