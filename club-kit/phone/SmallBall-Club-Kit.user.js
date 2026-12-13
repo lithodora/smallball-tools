@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.161.0
+// @version      1.162.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.161.0";   // filled in by the build
+  const KIT_VERSION = "1.162.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1024,6 +1024,52 @@ const SBX_MOBILE = true;
       #sbx-skins .skon.bonly { margin-top: -8px; } #sbx-skins .skon.bonly small { font-weight: 400; opacity: .75; }
       html.sbx-bonly .sb[aria-label="Scoreboard"], html.sbx-bonly #outcome { visibility: hidden !important; }   /* ⚾ Baseball only: SmallBall's scoreboard and its big pitch/play calls (CALLED STRIKE…) off the wall while watching */
       html.sbx-bonly #sbx-cast, html.sbx-bonly #sbx-mcast, html.sbx-bonly #sbx-kk { display: none !important; }
+      /* 📋 Box score on top (Baseball only): a strip right above the field */
+      .stage-col:has(> #sbx-bstop) { flex-wrap: wrap; }
+      #sbx-bstop { flex-basis: 100%; box-sizing: border-box; display: grid; grid-template-columns: minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr); background: linear-gradient(#0f1a33,#0a1226); color: #e8edf7; border-radius: 12px 12px 0 0; box-shadow: inset 0 0 0 1px #1e2d52; font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; overflow: hidden; margin: 0; }
+      #sbx-bstop > div { padding: 9px 12px; min-width: 0; }
+      #sbx-bstop table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+      #sbx-bstop th { color: #8fa2c7; font-weight: 600; font-size: 11px; padding: 0 3px 3px; text-align: center; }
+      #sbx-bstop td { padding: 3px; text-align: center; font-size: 14px; }
+      #sbx-bstop td.tm { text-align: left; white-space: nowrap; max-width: 0; width: 46%; }
+      #sbx-bstop td.tm .nm { display: inline-block; vertical-align: middle; max-width: calc(100% - 40px); overflow: hidden; text-overflow: ellipsis; }
+      #sbx-bstop td.tm b { font-size: 15px; font-weight: 800; } #sbx-bstop td.tm small { display: block; color: #9fb0cc; font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+      #sbx-bstop tr.bat td.tm b::before { content: "▶ "; color: #fde047; font-size: 10px; }
+      #sbx-bstop .lg { display: inline-block; width: 26px; height: 26px; border-radius: 6px; vertical-align: middle; margin-right: 8px; object-fit: contain; text-align: center; line-height: 26px; font-size: 11px; font-weight: 900; color: #fff; background: #0e7490; }
+      #sbx-bstop .lg.t1 { background: #7c2d12; } #sbx-bstop img.lg { background: none; }
+      #sbx-bstop td.now { background: #1d4ed8; color: #fff; border-radius: 4px; } #sbx-bstop td.est { opacity: .8; }
+      #sbx-bstop td.r { font-weight: 900; font-size: 18px; color: #fde047; border-left: 1px solid #22345e; } #sbx-bstop td.rh { color: #cbd5e1; }
+      #sbx-bstop .ctx { font-size: 11.5px; color: #9fb0cc; margin-top: 5px; }
+      #sbx-bstop .mid { border-left: 1px solid #22345e; border-right: 1px solid #22345e; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
+      #sbx-bstop .inn { font-size: 26px; font-weight: 900; color: #fde047; line-height: 1; } #sbx-bstop .inn small { display: block; font-size: 11px; color: #9fb0cc; font-weight: 600; margin-top: 3px; }
+      #sbx-bstop .dia { width: 58px; height: 58px; position: relative; flex: none; }
+      #sbx-bstop .dia i { position: absolute; width: 15px; height: 15px; transform: rotate(45deg); border: 2px solid #64748b; background: #0f1a33; }
+      #sbx-bstop .dia i.on { background: #fde047; border-color: #fde047; }
+      #sbx-bstop .cnt { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
+      #sbx-bstop .cnt b { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #334155; margin-left: 3px; }
+      #sbx-bstop .cnt b.g { background: #22c55e; } #sbx-bstop .cnt b.y { background: #f59e0b; } #sbx-bstop .cnt b.r { background: #ef4444; }
+      #sbx-bstop .ab { flex-basis: 100%; font-size: 13px; } #sbx-bstop .ab b { color: #fff; }
+      #sbx-bstop .pl { display: inline-block; font-size: 10.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #334155; margin-left: 3px; }
+      #sbx-bstop .pl.g { background: #166534; } #sbx-bstop .pl.r { background: #991b1b; } #sbx-bstop .pl.y { background: #854d0e; }
+      #sbx-bstop .mu { color: #8fa2c7; }
+      #sbx-bstop .pbp h4 { margin: 0 0 5px; font-size: 11px; letter-spacing: .1em; color: #fbbf24; display: flex; align-items: center; gap: 4px; } #sbx-bstop .pbp h4 b { color: #fff; }
+      #sbx-bstop .pbp > div { font-size: 13px; padding: 3px 0; border-bottom: 1px solid #1b2a4d; display: flex; gap: 8px; } #sbx-bstop .pbp > div i { color: #8fa2c7; font-style: normal; flex: none; width: 26px; }
+      #sbx-bstop .pbp .hot span { color: #fde047; font-weight: 800; } #sbx-bstop .pbp em { color: #4ade80; font-style: normal; font-weight: 800; }
+      #sbx-bstop button[data-bxfold] { margin-left: auto; border: 0; border-radius: 999px; background: #1e293b; color: #cbd5e1; font: 800 12px/1 system-ui, sans-serif; padding: 4px 9px; cursor: pointer; }
+      #sbx-bstop.fold { display: block; } #sbx-bstop .f1 { display: flex; align-items: center; gap: 8px; padding: 6px 12px; white-space: nowrap; overflow: hidden; }
+      #sbx-bstop .f1 .lg { margin-right: 0; width: 22px; height: 22px; line-height: 22px; } #sbx-bstop .f1 em { font-style: normal; font-weight: 900; color: #fde047; font-size: 16px; } #sbx-bstop .f1 .st { color: #9fb0cc; font-size: 12px; margin-left: 6px; }
+      #sbx-bstop.m { grid-template-columns: minmax(0,1fr) auto; border-radius: 10px 10px 0 0; font-size: 12px; }
+      #sbx-bstop.m > div { padding: 6px 8px; }
+      #sbx-bstop.m .ls { grid-column: 1 / -1; padding-bottom: 2px; } #sbx-bstop.m td { font-size: 12.5px; padding: 2px; } #sbx-bstop.m th { font-size: 10px; padding: 0 2px 2px; }
+      #sbx-bstop.m td.tm b { font-size: 13px; } #sbx-bstop.m .lg { width: 20px; height: 20px; line-height: 20px; margin-right: 5px; font-size: 9px; } #sbx-bstop.m td.r { font-size: 15px; }
+      #sbx-bstop.m .mid { grid-column: 1 / -1; border: 0; border-top: 1px solid #22345e; gap: 4px 10px; flex-wrap: nowrap; }
+      #sbx-bstop.m .inn { font-size: 20px; } #sbx-bstop.m .dia { transform: scale(.7); margin: -9px -6px; } #sbx-bstop.m .ab { flex: 1 1 auto; font-size: 12px; min-width: 0; }
+      #sbx-bstop.m .pbp { grid-column: 1 / -1; border-top: 1px solid #22345e; } #sbx-bstop.m .pbp > div { border: 0; font-size: 12px; }
+      html.sbx-bonly.sbx-wbar-on #sbx-bstop:not(.m) + .stage-wrap { border-radius: 0; }
+      /* 📱 Phone, Baseball only: the park zoomed to the player's full width, side strips cut off (bxZoom) */
+      html.sbx-bzoom .stage-wrap { overflow: hidden !important; }
+      html.sbx-bzoom .stage-wrap > #stage, html.sbx-bzoom .stage-wrap > #overlay { height: calc(100% / var(--sbx-bz, 1)) !important; transform: scale(var(--sbx-bz, 1)); transform-origin: 50% 0; }
+      html.sbx-bzoom #sbx-skin-sides { display: none !important; }
       /* 🎛 Watch bar (Dec 13, Slip): SmallBall's speed/size row and the kit's Sound, Clip, 📺 View and ⚾ Baseball only, under the field */
       html.sbx-wpg:not(.sbx-onair) .stage-col { padding-top: 12px; }   /* a little room under the site header */
       .stage-col:has(> #sbx-wbar) { flex-wrap: wrap; }
@@ -1054,6 +1100,7 @@ const SBX_MOBILE = true;
       #sbx-wview .bo q { width: 38px; height: 21px; border-radius: 999px; background: #94a3b8; position: relative; flex: none; } #sbx-wview .bo q::before, #sbx-wview .bo q::after { content: none; }
       #sbx-wview .bo q b { position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; } #sbx-wview .bo.on q { background: #16a34a; } #sbx-wview .bo.on q b { left: 20px; }
       #sbx-wview .bo small { font-weight: 400; color: #475569; }
+      #sbx-wview .bo.bx { margin-top: 6px; } #sbx-wview .bo.dim { opacity: .6; }
       #sbx-wview .wsc { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; font-size: 13px; } #sbx-wview .wsc b { margin-right: 4px; }
       #sbx-wview .wsc button { border: 2px solid #e2e8f0; background: #fff; color: #0f172a; border-radius: 999px; padding: 5px 10px; font: 700 12.5px/1 system-ui, sans-serif; cursor: pointer; } #sbx-wview .wsc button.on { border-color: #2563eb; background: #eff6ff; }
       #sbx-wview .ft { display: flex; gap: 14px; margin-top: 10px; } #sbx-wview .ft button { border: 0; background: none; color: #2563eb; font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }   /* ⚾ …and the kit's SmallCast and hanging K cards over the field (Slip, Dec 13) */
@@ -2729,13 +2776,13 @@ const SBX_MOBILE = true;
     if (!g) {
       g = document.createElement("div"); g.className = "sc-grp"; g.id = "sbx-bonly-grp"; g.title = "⚾ Baseball only: hide SmallBall's scoreboard, its big pitch calls, SmallCast and the hanging Ks over the park so the whole stadium shows (press again to bring it back)";
       g.innerHTML = '<button type="button" aria-pressed="false">⚾ Baseball only <i>OFF</i></button>';
-      g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); };
+      g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); try { castTick(); bxPaint(); bxZoom(); } catch (_) {} };
       ctl.appendChild(g);
     }
     const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
     const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} try { bxPaint(); } catch (_) {} try { bxZoom(); } catch (_) {} }; setTimeout(go, 0); setInterval(go, 1000); }
   // 🎛 The watch bar (Dec 13, Slip: "move this bar below the game player"): SmallBall's own speed/size row (#stage-ctl) is
   // moved, as it is, out of the field into a bar right under it, with the kit's 📺 View and ⚾ Baseball only at its end.
   // SmallBall's buttons keep their own wiring (nothing is pressed for it). Not on the On Air tab, which hides the row.
@@ -2797,6 +2844,7 @@ const SBX_MOBILE = true;
         `<div class="tiles">${T.map(([k, n, d, s]) => `<button type="button" class="tile${k === cur ? " on" : ""}" data-wv="${k}">${sk(s)}${n}<small>${d}</small></button>`).join("")}</div>` +
         `<div class="wsc"><b>Wings show</b>${[["matter", "⭐ What matters to me"], ["all", "🌐 All of SmallBall"], ["mine", "🧢 Just my clubs"]].map(([k, l]) => `<button type="button" data-wvsc="${k}" class="${wingScope() === k ? "on" : ""}">${l}</button>`).join("")}</div>` +
         `<div class="bo${bo ? " on" : ""}" data-wvbo role="switch" aria-checked="${bo}" tabindex="0"><q><b></b></q>⚾ Baseball only <small>no scoreboard, pitch calls, SmallCast or Ks on the park</small></div>` +
+        `<div class="bo bx${bxOn() ? " on" : ""}${bo ? "" : " dim"}" data-wvbx role="switch" aria-checked="${bxOn()}" tabindex="0"><q><b></b></q>📋 Box score on top <small>with Baseball only: line score, bases, count and SmallCast above the game</small></div>` +
         `<div class="ft"><button type="button" data-wvfine>✏️ Fine-tune this layout (text size, wing widths)…</button><button type="button" data-wvtour>🎓 Tour</button></div>`;
     };
     paint(); document.body.appendChild(P);
@@ -2807,12 +2855,101 @@ const SBX_MOBILE = true;
       e.stopPropagation();
       const t = e.target.closest("[data-wv]"); if (t) { wviewSet(t.dataset.wv); paint(); return; }
       const sc = e.target.closest("[data-wvsc]"); if (sc) { try { localStorage.setItem("sbx-wing-scope", sc.dataset.wvsc); } catch (_) {} for (const k of ["sc", "lg", "hl", "tr"]) { try { wingsRepaint(k); } catch (_) {} } paint(); return; }
-      if (e.target.closest("[data-wvbo]")) { try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); paint(); return; }
+      if (e.target.closest("[data-wvbo]")) { try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); try { castTick(); bxPaint(); } catch (_) {} paint(); return; }
+      if (e.target.closest("[data-wvbx]")) { try { localStorage.setItem(BXTOP, bxOn() ? "0" : "1"); } catch (_) {} try { castTick(); bxPaint(); } catch (_) {} paint(); return; }
       if (e.target.closest("[data-wvfine]")) { P.remove(); try { wlEditor(true); } catch (_) {} return; }
       if (e.target.closest("[data-wvtour]")) { P.remove(); try { watchTour(0); } catch (_) {} return; }
       if (e.target.closest("[data-x]")) P.remove();
     });
     setTimeout(() => { const close = (e) => { if (!P.isConnected) return document.removeEventListener("pointerdown", close, true); if (!P.contains(e.target) && !btn.contains(e.target)) { P.remove(); document.removeEventListener("pointerdown", close, true); } }; document.addEventListener("pointerdown", close, true); }, 0);
+  }
+  // 📋 Box score on top (Dec 13, Slip: "with Baseball only we need a scoreboard SOMEWHERE … above the game, between the SB
+  // header and the game player"): while ⚾ Baseball only is on, a box score strip sits right above the field. Same reading as
+  // SmallCast (only what the player has shown so far, never ahead of it). "sbx-bstop" = "0" turns it off (📺 View);
+  // "sbx-bstop-fold" = "1" folds it to one line. Phones get a compact version.
+  const BXTOP = "sbx-bstop", BXFOLD = "sbx-bstop-fold";
+  const bxOn = () => { try { return localStorage.getItem(BXTOP) !== "0"; } catch (_) { return true; } };
+  const bxWant = () => bonlyOn() && bxOn() && location.pathname === "/training" && /[?&]watch=\d/.test(location.search) && !document.documentElement.classList.contains("sbx-onair");
+  function bxLine(C) {   // runs by half (the halves seen, plus earlier ones read off the play-by-play), hits and Ks: as in castPaint
+    const runsIn = {}, hits = [0, 0], ks = [0, 0];
+    for (const e of C.ev) {
+      const side = e.h[0] === "B" ? 1 : 0;
+      if (["1b", "2b", "3b", "hr"].includes(e.p.k)) hits[side]++;
+      if (e.p.k === "k") ks[side]++;
+      if (!C.half[e.h]) { const r = e.p.scored || (e.p.k === "hr" ? 1 : 0); runsIn[e.h] = (runsIn[e.h] || 0) + r; }
+    }
+    const runs = {}, est = {};
+    for (const [k, r] of Object.entries(runsIn)) { runs[k] = r; est[k] = true; }
+    for (const k of C.order) { const h = C.half[k]; runs[k] = Math.max(0, (h.end || 0) - (h.start || 0)); }
+    for (const s of [0, 1]) {
+      const pre = Object.keys(est).filter((k) => (k[0] === "T") === (s === 0)).sort((a, b) => +a.slice(1) - +b.slice(1));
+      if (!pre.length) continue;
+      const firstLive = C.order.find((k) => (k[0] === "T") === (s === 0)), before = firstLive ? C.half[firstLive].start : C.score[s];
+      const got = pre.reduce((x, k) => x + runs[k], 0); if (got !== before) runs[pre[pre.length - 1]] = Math.max(0, runs[pre[pre.length - 1]] + before - got);
+    }
+    let maxInn = 9; for (const k of Object.keys(runs)) maxInn = Math.max(maxInn, +k.slice(1));
+    return { runs, est, hits, ks, maxInn };
+  }
+  function bxPaint() {
+    let el = document.getElementById("sbx-bstop");
+    const C = CAST, sw = document.querySelector(".stage-wrap");
+    if (!bxWant() || !C || !sw || !sw.parentNode) { el?.remove(); return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "sbx-bstop"; el.setAttribute("aria-label", "Box score");
+      el.addEventListener("click", (e) => { const b = e.target.closest("[data-bxfold]"); if (!b) return; e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BXFOLD, localStorage.getItem(BXFOLD) === "1" ? "0" : "1"); } catch (_) {} el.dataset.sig = ""; bxPaint(); });
+    }
+    if (el.nextElementSibling !== sw) sw.before(el);
+    const w = Math.round(sw.getBoundingClientRect().width); if (w > 100 && el.style.width !== w + "px") el.style.width = w + "px";
+    let fold = false; try { fold = localStorage.getItem(BXFOLD) === "1"; } catch (_) {}
+    const dia = [...document.querySelectorAll("#diamond i")].map((i) => i.dataset.on === "1");
+    const sig = [fold, MOBILE, C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, dia, !!C.meta, !!C.coming, !!C.potg, logoVer].join("|");
+    if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+    el.classList.toggle("fold", fold); el.classList.toggle("m", !!MOBILE);
+    const M = C.meta || {}, A = M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), H = M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim();
+    const L = bxLine(C), hk = castHalfKey(C.inn), top = hk ? hk[0] === "T" : null, innN = hk ? +hk.slice(1) : 0;
+    const ord = (n) => n + (n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th");
+    const outs = Math.min(3, +((/\d/.exec(C.outs || "") || [0])[0])), cm = /(\d)\s*-\s*(\d)/.exec(C.count || ""), balls = cm ? +cm[1] : 0, strikes = cm ? +cm[2] : 0;
+    const dots = (n, of, c) => Array.from({ length: of }, (_, i) => `<b class="${i < n ? c : ""}"></b>`).join("");
+    const ini = (s) => esc((String(s).match(/[A-Za-z0-9]+/g) || ["?"]).slice(0, 2).map((x) => x[0]).join("").toUpperCase());
+    const logo = (id, name, s) => { const src = id ? logoSrc(id) : ""; return src ? `<img class="lg" src="${src}" alt="">` : `<span class="lg t${s}">${ini(name)}</span>`; };
+    const CI = C.coming, rec = (x) => x ? `L10 ${x.l10[0]}–${x.l10[1]}${x.st ? " · " + x.st : ""}` : "";
+    const sub = (id, x) => [id ? "#" + id : "", rec(x)].filter(Boolean).join(" · ");
+    const evs = C.ev.filter((e) => e.p.k !== "end" && !/^foul/i.test(e.t));
+    if (fold) {
+      el.innerHTML = `<div class="f1">${logo(M.aid, A, 0)}<b>${esc(A)}</b><em>${C.score[0]}</em><span class="sep">·</span>${logo(M.hid, H, 1)}<b>${esc(H)}</b><em>${C.score[1]}</em><span class="st">${C.final ? "FINAL" : esc(C.inn || "") + (C.final ? "" : ` · ${outs} out${outs === 1 ? "" : "s"}`)}</span><button type="button" data-bxfold title="Show the box score">▾</button></div>`;
+      return;
+    }
+    const inns = MOBILE ? Math.min(L.maxInn, 9) : L.maxInn, first = Math.max(1, L.maxInn - inns + 1);
+    const row = (s, name, id, x) => { let h = `<tr class="${!C.final && top === (s === 0) ? "bat" : ""}"><td class="tm">${logo(id, name, s)}<span class="nm"><b>${esc(name)}</b>${MOBILE ? "" : `<small>${esc(sub(id, x))}</small>`}</span></td>`;
+      for (let n = first; n <= L.maxInn; n++) { const k = (s ? "B" : "T") + n; h += `<td class="${k === hk && !C.final ? "now" : ""}${L.est[k] ? " est" : ""}">${k in L.runs ? L.runs[k] : ""}</td>`; }
+      return h + `<td class="r">${C.score[s]}</td><td class="rh">${L.hits[s]}</td><td class="rh">${C.errs && C.errs.length === 2 ? C.errs[s] : ""}</td></tr>`; };
+    let ls = `<table><tr><th></th>`; for (let n = first; n <= L.maxInn; n++) ls += `<th>${n}</th>`; ls += `<th>R</th><th>H</th><th>E</th></tr>${row(0, A, M.aid, CI && CI.a)}${row(1, H, M.hid, CI && CI.h)}</table>`;
+    const kind = { big: "BigLeague", pro: "ProLeague", exhibition: "Exhibition" }[M.kind] || "";
+    const ctx = [kind, CI ? (CI.h2hN ? `Season series: ${esc(A)} ${CI.h2h[0]}–${CI.h2h[1]}` : "First meeting") : "", `Ks: ${esc(A)} ${L.ks[1]} · ${esc(H)} ${L.ks[0]}`].filter(Boolean).join(" · ");
+    const day = {}; for (const e of C.ev) { const who = e.p.name || e.who; if (!who) continue; (day[who] = day[who] || []).push(castShort(e)); }
+    const pill = (x) => `<span class="pl ${/^(1B|2B|3B|HR)$/.test(x) ? "g" : x === "K" ? "r" : /^(BB|HBP)$/.test(x) ? "y" : ""}">${x}</span>`;
+    const mid = C.final
+      ? `<div class="inn">FINAL<small>${innN > 9 ? innN + " innings" : ""}</small></div><div class="ab">${C.potg ? `⭐ Player of the game: <b>${esc(C.potg.n || "#" + C.potg.p)}</b> (${esc(C.potg.club)}), ${C.potg.h} H${C.potg.hr ? `, ${C.potg.hr} HR` : ""}` : `${esc(A)} ${C.score[0]}, ${esc(H)} ${C.score[1]}`}</div>`
+      : `<div class="inn">${top === null ? "–" : (top ? "▲" : "▼") + " " + innN}<small>${top === null ? "" : (top ? "TOP " : "BOT ") + ord(innN).toUpperCase()}</small></div>` +
+        `<div class="dia" title="Runners on base"><i class="${dia[1] ? "on" : ""}" style="left:21px;top:2px"></i><i class="${dia[0] ? "on" : ""}" style="left:40px;top:21px"></i><i class="${dia[2] ? "on" : ""}" style="left:2px;top:21px"></i></div>` +
+        `<div class="cnt"><span>B ${dots(balls, 4, "g")}</span><span>S ${dots(strikes, 3, "y")}</span><span>O ${dots(outs, 3, "r")}</span></div>` +
+        `<div class="ab">${C.batter ? `🏏 <b>${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)}</b> ${(day[C.batter] || []).map(pill).join("") || '<span class="mu">first time up</span>'}` : ""}${C.pitches || C.mph ? `<div>⚾ ${C.pitches ? `<b>${C.pitches}</b> pitches` : ""}${C.mph ? ` · last <b>${C.mph}</b> mph` : ""}${C.fast ? ` · ⚡ ${C.fast} today` : ""}</div>` : ""}</div>`;
+    const n = MOBILE ? 1 : 3, pbp = evs.slice(-n).reverse().map((e, i) => `<div class="${i === 0 && (e.p.scored || e.p.k === "hr") ? "hot" : ""}"><i>${castHalfName(e.h)}</i><span>${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</span></div>`).join("") || '<div class="mu">First pitch coming up.</div>';
+    el.innerHTML = `<div class="ls">${ls}${MOBILE ? "" : `<div class="ctx">${ctx}</div>`}</div><div class="mid">${mid}</div>` +
+      `<div class="pbp"><h4><span>📡 SMALL<b>CAST</b></span>${MOBILE ? "" : " · PLAY BY PLAY"}<button type="button" data-bxfold title="Fold the box score to one line">▴</button></h4>${pbp}</div>`;
+  }
+  // 📱 Phones, Baseball only (Slip, Dec 13: "zoom to fit the full game player and remove the blurred strips on the side"):
+  // the park picture is zoomed to the full width of the player and the side strips (copies of the picture's edge, which the
+  // Skins script blurs) are cut off. The player gets taller to match, so the park keeps its top and bottom. On screen only.
+  function bxZoom() {
+    const de = document.documentElement, sw = document.querySelector(".stage-wrap"), cv = document.getElementById("stage");
+    let want = MOBILE && bonlyOn() && de.classList.contains("sbx-wpg") && !de.classList.contains("sbx-onair"); try { if (localStorage.getItem("sbx-bzoom") === "0") want = false; } catch (_) {}
+    if (!want || !sw || !cv) { if (sw && sw.dataset.bz) { sw.style.removeProperty("height"); sw.style.removeProperty("aspect-ratio"); delete sw.dataset.bz; } de.classList.remove("sbx-bzoom"); return; }
+    const park = CAST && CAST.meta && CAST.meta.park, [aw, ah] = SKIN_SIZE[park] || [800, 600];
+    const cw = cv.width || 1160, ch = cv.height || 730, k = cw / Math.min(cw, ch * aw / ah);
+    de.style.setProperty("--sbx-bz", k.toFixed(4)); de.classList.add("sbx-bzoom");
+    const W = sw.offsetWidth, h = Math.round(W * ch / cw * k);
+    if (W > 50 && sw.dataset.bz !== String(h)) { sw.dataset.bz = String(h); sw.style.setProperty("aspect-ratio", "auto", "important"); sw.style.setProperty("height", h + "px", "important"); }
   }
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   // 📱 Phones/iPads give a site far less storage (Safari ~5 MB, counted double for text), and every skin is kept as a
@@ -3384,6 +3521,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.162.0", d: "Dec 13", items: ["📋 <b>Box score on top with ⚾ Baseball only:</b> with SmallBall's scoreboard off the park, a box score now sits right above the game: line score with logos, runs, hits and errors, the inning, runners on base, balls, strikes and outs, who's batting (his day so far) and the pitch count, plus SmallCast's last plays. It only shows what the game has already played. ▴ folds it to one line; 📺 View has a switch to turn it off."], mob: ["📋 <b>Box score on top with ⚾ Baseball only:</b> a compact box score (line score, inning, runners, count, batter, last play) sits right above the game. ▴ folds it to one line.", "📱 <b>Bigger park in Baseball only:</b> the park is zoomed to fill the player's full width, and the blurred strips at its sides are gone."] },
     { v: "1.161.0", d: "Dec 13", items: ["🌐 <b>Pick what the wings cover:</b> in 📺 View, <b>Wings show</b> ⭐ what matters to you (as before), 🌐 all of SmallBall (every latest final and full lists) or 🧢 just your clubs (your games, the standings and Hill rungs around your clubs, your tournaments)."], mob: [] },
     { v: "1.160.0", d: "Dec 13", items: ["🎛 <b>Watch bar under the game:</b> speed, size, 🔊 Sound and 📼 Clip moved off the field into one bar right under the player, with a little room under the site header.", "📺 <b>View:</b> one button with pictures picks how SmallCast sits around the game: wide wings, narrow wings, Jumbotron, below, above, floating or off.", "⚾ <b>Baseball only</b> is now a big ON / OFF switch at the end of the bar (and in 📺 View)."], mob: ["🎛 <b>Watch bar under the game:</b> speed, size and the ⚾ Baseball only ON / OFF switch moved off the field into one bar right under the player."] },
     { v: "1.159.3", d: "Dec 13", items: ["⚾ <b>Baseball only hides the hanging Ks too:</b> the K Korner strikeout cards come down while it's on and go back up when you turn it off."] },
@@ -6330,7 +6468,7 @@ const SBX_MOBILE = true;
     if (onWatch() && !document.getElementById("sbx-guard-css")) { const st = document.createElement("style"); st.id = "sbx-guard-css"; st.textContent = 'html.sbx-rvhide #review{display:none!important}html.sbx-spdhide #sc-speed,html.sbx-spdhide .wsz[title="Replay speed"]{display:none!important}'; (document.head || document.documentElement).appendChild(st); }   // ⏮ SmallBall's inning buttons under the player: hidden unless switched on (Slip, Dec 9)   // watching a game: no Hill or tournament cards (the dashboard has the Hill)
     const mini = MOBILE && on("mcast");   // 📡 phones: SmallCast's data feeds the mini SmallCast (mcastPaint) instead of the desktop panels
     if (!mini) mcastOff();
-    if (!(on("cast") || mini) || !onWatch()) { mcastOff(); if (CAST) { document.getElementById("sbx-cast")?.remove(); document.getElementById("sbx-kk")?.remove(); CAST = null; } document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); return; }
+    if (!(on("cast") || mini || bxWant()) || !onWatch()) { mcastOff(); document.getElementById("sbx-bstop")?.remove(); if (CAST) { document.getElementById("sbx-cast")?.remove(); document.getElementById("sbx-kk")?.remove(); CAST = null; } document.getElementById("sbx-cw-l")?.remove(); document.getElementById("sbx-cw-r")?.remove(); return; }
     const pl = document.getElementById("playlog"); if (!pl) return;
     const gid = Number(new URLSearchParams(location.search).get("watch") || new URLSearchParams(location.search).get("game") || 0);
     if (!CAST || CAST.gid !== gid) { CAST = castNew(gid); castMeta(gid); }
@@ -6367,7 +6505,8 @@ const SBX_MOBILE = true;
     // Tuning in mid-half: the runs already scored this half are in the play-by-play, not in our snapshot.
     if (!C.primed && hk && C.half[hk]) { const pre = C.ev.filter((e) => e.h === hk).reduce((x, e) => x + (e.p.scored || (e.p.k === "hr" ? 1 : 0)), 0); C.half[hk].start = Math.max(0, C.half[hk].start - pre); }
     C.keys = keys; C.primed = true;
-    castPaint();
+    if (on("cast") || mini) castPaint(); else { document.getElementById("sbx-cast")?.remove(); document.getElementById("sbx-kk")?.remove(); }
+    try { bxPaint(); } catch (_) {}
   }
   // 📺 The jumbotron: a big play gets the video-board treatment for a few seconds.
   const JUMBO = {
