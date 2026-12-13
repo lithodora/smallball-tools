@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.170.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.170.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.170.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.170.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.171.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.171.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.171.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.171.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🔴 SBSN live in one place) · Club Kit 1.171.0
+
+- 🔴 **Club Kit 1.171.0: SBSN live in one place.** During a show the red LIVE chip in the bottom-right chip row is the one signal, plus a red dot on SmallBall.club ▾. The red LIVE link left SmallBall's top menu (computer and iPad; phones unchanged).
 
 ## December 13, 2026 (🧰 One Club Kit button + SmallBall.club menu) · Club Kit 1.170.0
 
