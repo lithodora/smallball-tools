@@ -9,13 +9,18 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.83 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.84 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (⭐ Real stars on the Farm board) · Hold the Hill 3.84
+
+- ⭐ **The Farm Hill board shows every club's real SmallBall stars.** It used to show the stars from sign-up until an hourly check reached that club, a few clubs at a time.
+- 🐕 **A 7★ Farm Dog goes up right away.** The Farm Dog's stars are checked every minute, not once an hour.
 
 ## December 13, 2026 (⚙️ Game due switch) · Club Kit 1.182.1
 
