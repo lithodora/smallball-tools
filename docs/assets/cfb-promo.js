@@ -34,9 +34,11 @@
       '<div class="k">🏈 SBTC · Claims are open</div><div class="h">SmallBall College Football Playoff</div>' +
       '<div class="s">One SmallBall club per school. <b>' + n + ' of 12</b> schools still open' + (when ? ', first games ' + when : '') + '. First come, first served.</div>' +
       '<div class="b"><a class="go" href="' + root + 'playoff/#claim">Claim your school →</a><button class="no">Not now</button></div></div>';
-    sh.querySelector('.x').onclick = function () { host.remove(); };
-    sh.querySelector('.no').onclick = function () { hide(3); host.remove(); };
+    // One floating card at a time (cleanup Phase 7): the Prize Vault pill on tournament pages steps aside while this shows.
+    var de = document.documentElement; function gone() { host.remove(); de.classList.remove('sb-floatcard'); }
+    sh.querySelector('.x').onclick = gone;
+    sh.querySelector('.no').onclick = function () { hide(3); gone(); };
     sh.querySelector('.go').onclick = function () { hide(14); };
-    document.body.appendChild(host);
+    document.body.appendChild(host); de.classList.add('sb-floatcard');
   }).catch(function () { });
 })();
