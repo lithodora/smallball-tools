@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.158.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.158.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.158.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.158.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.159.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.159.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.159.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.159.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (⚾ Baseball only) · Club Kit 1.159.0
+
+- ⚾ **Baseball only:** a new switch in 🏟 Skins (under "Show my skins") hides SmallBall's scoreboard box over the top of the park while you watch a game, so your whole stadium skin shows. It's off to start, and it only hides the box on your screen. The score isn't shown there while it's on, so it suits skins with real art in that spot. Phone, iPad and computer.
 
 ## December 13, 2026 (📉 Reach high, risk more) · Hold the Hill 3.82
 
