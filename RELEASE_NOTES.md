@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.164.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.164.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.164.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.164.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.165.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.165.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.165.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.165.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 13, 2026 (📋 Box score fix + 🎟 Tickets) · Club Kit 1.165.1
+
+- 📋 **Box score on top** (⚾ Baseball only) now reads SmallBall's own line score, so tuning in mid-game shows every inning already played and the right live score.
 - 🎟 **Club Kit 1.165.0: Ticket inventory.** A new page with every ticket on every club you own (🎟 Tickets beside SmallBall's club picker, the Master Team List, the phone 🧢 Clubs list, or All clubs ↗ in the trainer's tray). Gift a ticket to any club or owner, 🏦 donate it to the Prize Vault, or 📣 drop it in the Community chat, right there, with a confirm each time. 🏋️ Use in trainer opens that club's Standard trainer. In the trainer the ticket tray stays in view: on phones it sits right under the field and 🎯 Focus mode keeps it; in Fun mode the Derby leaders sit above it.
 - 🖼 **Stencil Pack:** a new **full-art** folder with a wide guide, overlay and starting picture for every park that has side strips (all but Letterbox Park), plus a Full art section in the README.
 

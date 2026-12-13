@@ -1197,11 +1197,11 @@
     return [`⚾ **Hitting Derby** · ${club} · ${day}`, ...(lines.length ? lines : ["(nobody has swung yet)"]), "Club Kit Fun modes · <https://slipnsliders.github.io/smallball-tools/fun/>"].join("\n");
   }
   function derbyBoard(D, host) {
-    // While Fun mode is on, the leaders take the place of SmallBall's 🎟️ Inventory column (#inv); 🎟️ peeks at the
-    // tickets and a pill brings the leaders back. Without that column they drop open under the scoreboard (tap it).
+    // While Fun mode is on, the leaders sit at the top of SmallBall's 🎟️ Inventory column (#inv), with the tickets still
+    // showing under them; 🎟️ hides the leaders and a pill brings them back. Without that column they drop open under the scoreboard (tap it).
     const inv = document.getElementById("inv"), inInv = !!inv && !FUN.invPeek;
     if (inv) {
-      if (!document.getElementById("sbx-derby-inv-css")) { const st = document.createElement("style"); st.id = "sbx-derby-inv-css"; st.textContent = "#inv.sbx-derby-on>:not(#sbx-derby-lb){display:none!important}"; (document.head || document.body).appendChild(st); }
+      if (!document.getElementById("sbx-derby-inv-css")) { const st = document.createElement("style"); st.id = "sbx-derby-inv-css"; st.textContent = "#inv.sbx-derby-on>#inv-code,#inv.sbx-derby-on>#inv-code-msg,#inv.sbx-derby-on>#inv-gift{display:none!important}#inv.sbx-derby-on>#sbx-derby-lb{flex:0 1 auto;max-height:55%;overflow:auto;margin-bottom:8px}"; (document.head || document.body).appendChild(st); }
       inv.classList.toggle("sbx-derby-on", inInv);
       let pk = document.getElementById("sbx-inv-peek");
       if (!inInv) {
