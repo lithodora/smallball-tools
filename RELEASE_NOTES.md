@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.158.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.158.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.158.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.158.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.158.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.158.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.158.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.158.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🧢 DT men list back) · Club Kit 1.158.1
+
+- 🧢 **Your men list is back in the Deluxe Trainer:** the kit's men list on the left stays, next to SmallBall's roster cards under the field. A new switch at the bottom of the list, **🃏 SmallBall's roster: shown / hidden**, tucks the roster away (the cards, their key and the station lights; DT's club banner and buttons stay). It remembers your choice.
 
 ## December 13, 2026 (🃏 DT player cards) · Club Kit 1.158.0
 
