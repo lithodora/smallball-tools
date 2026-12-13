@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.166.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.166.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.166.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.166.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.167.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.167.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.167.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.167.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -14,6 +14,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- Nothing yet.
+
+## December 13, 2026 (🎟 Ticket inventory: Send all + search) · Club Kit 1.167.0
 
 - 🎟 **Club Kit 1.167.0: Ticket inventory 📦 Send all and 🔍 search.** Gift every ticket of one kind (from all your clubs, or from one club) to a club or owner, or donate them all to the 🏦 Prize Vault. You pick who gets them, then confirm a second time before anything is sent. A search box finds a ticket or a club.
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.166.0
+// @version      1.167.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.166.0";   // filled in by the build
+  const KIT_VERSION = "1.167.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3549,6 +3549,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.167.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory: 📦 Send all and 🔍 search.</b> Open a ticket line and press 📦 Send all to gift every one of them (from all your clubs) to a club, an owner or one of your own clubs, or donate them all to the 🏦 Prize Vault. A club's ticket box has 📦 Send all for just that club. You pick who gets them, then a second ✋ Are you sure? box, and only then are they sent, one at a time. The search box finds a ticket or a club."] },
     { v: "1.166.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory, tidier:</b> tickets are grouped by kind. All your Quick Trains sit in one box with a line per skill (plus Balance and Batting Camp), stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, tap a club for 🎁 Gift, 🏦 Donate, 📣 Drop or 🏋️ Use in trainer. 🧢 By club lists your clubs one line each instead.", "🎟 <b>The ticket tray shows again with the Asst. Trainer on:</b> in SmallBall's new Standard trainer the Trainer Board's right column was sitting on top of the tray. It now stays inside the field."], mob: ["🎟 <b>Ticket inventory, tidier:</b> tickets are grouped by kind. All your Quick Trains sit in one box with a line per skill, stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, then a club for 🎁 Gift, 🏦 Donate or 🏋️ Use in trainer. 🧢 By club lists your clubs one line each."] },
     { v: "1.165.1", d: "Dec 13", items: ["📋 <b>Box score on top</b> (⚾ Baseball only) now reads SmallBall's own line score, so tuning in mid-game shows every inning already played and the right score."] },
     { v: "1.165.0", d: "Dec 13", items: ["🎟 <b>Ticket inventory:</b> a new page with every ticket on every club you own. Open it from 🎟 Tickets beside SmallBall's club picker (or the Master Team List, or All clubs ↗ in the trainer's tray). 🎁 Gift a ticket to any club or owner (or one of your own clubs), 🏦 Donate it to the Prize Vault, or 📣 Drop it in the Community chat, right there: each one asks you to confirm first. 🏋️ Use in trainer opens that club's Standard trainer, where SmallBall's tray uses it.", "🎟 <b>The ticket tray stays in view:</b> in Fun mode the Hitting Derby leaders sit above your tickets instead of covering them."], mob: ["🎟 <b>Ticket inventory:</b> every ticket on every club you own on one page (🧢 Clubs → 🎟 Tickets). Gift a ticket, 🏦 Donate it to the Prize Vault or 📣 Drop it in the Community chat right there, with a confirm each time. 🏋️ Use in trainer opens that club's trainer.", "🎟 <b>The ticket tray stays in view in the trainer:</b> it sits right under the field (above the Asst. Trainer), and 🎯 Focus mode no longer hides it."] },
@@ -15211,6 +15212,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-hpage[data-kind="tix"] .tx-clist{max-width:760px}
 #sbx-modal .tx-pa{justify-content:flex-start}#sbx-modal .tx-pa a.b{text-decoration:none;border-radius:999px;padding:9px 15px;font:700 13px/1 system-ui,sans-serif}
 #inv .inv-head:has(#sbx-tixlink){flex-wrap:wrap}
+#sbx-hpage[data-kind="tix"] .tx-q{flex:0 1 240px;min-width:150px;border:1px solid var(--line,#2b3654);background:var(--panel,#141c31);color:var(--ink,#e5e7eb);border-radius:999px;padding:7px 12px;font:600 13px var(--f-body,system-ui,sans-serif)}
+#sbx-hpage[data-kind="tix"] .tx-cc.bulk{padding-left:10px;border-style:dashed;color:var(--ink-2,#b3bcd3)}
 #sbx-modal .tx-in{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#13254a;color:#f4ebd9;font:14px system-ui,sans-serif;padding:9px 10px}
 #sbx-modal .tx-pick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 #sbx-modal .tx-pick button{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:inherit;border-radius:10px;padding:7px 10px;font:600 13px system-ui,sans-serif;cursor:pointer;text-align:left}
@@ -15229,19 +15232,21 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   const txGroupOf = (t) => t.kind === "qt" || t.kind === "balance" || t.kind === "batting_camp" ? ["qt", "⚡", "Quick Train"] : t.kind === "stadium" ? ["stadium", "🏟", "Stadiums"] : TX_TRAYONLY.includes(t.kind) ? ["mail", "✉️", "Notes & manuals"] : ["other", "🎟", "Other tickets"];
   const txSubOf = (t) => t.kind === "qt" ? (t.mix && Object.keys(t.mix).length ? "Crafted mix" : TX_SK[t.arg] || t.arg || "?") : t.kind === "stadium" ? txName(t) : TX_TRAYONLY.includes(t.kind) ? txIcon(t) + " " + (t.kind === "notebox" ? "Box of Notes" : t.kind === "note" ? "Notes" : txName(t)) : txIcon(t) + " " + txName(t);
   try { TX.view = localStorage.getItem("sbx-tix-view") || "ticket"; } catch (_) { TX.view = "ticket"; }
-  TX.open = new Set();
+  TX.open = new Set(); TX.q = ""; TX.subs = new Map();
+  const txHit = (q, ...xs) => xs.some((x) => String(x || "").toLowerCase().includes(q));
   function txRender() {
     const el = document.getElementById("sbx-hpage"); if (!el || el.dataset.kind !== "tix") return;
     txCss();
-    const ids = [...ownIds()], all = [];
-    ids.forEach((id) => { const c = TX.inv[id]; ((c && c.t) || []).forEach((t) => all.push([id, t])); });
+    const ids = [...ownIds()], all = [], q = TX.q.trim().toLowerCase();
+    ids.forEach((id) => { const c = TX.inv[id]; ((c && c.t) || []).forEach((t) => { if (!q || txHit(q, txName(t), txGroupOf(t)[2], txSubOf(t), txClub(id), "#" + id, String(id))) all.push([id, t]); }); });
+    TX.subs = new Map();
     // group → sub → club → tickets
     const G = new Map();
     for (const [id, t] of all) {
       const [gk, gi, gn] = txGroupOf(t), sk = txSubOf(t);
       if (!G.has(gk)) G.set(gk, { k: gk, ic: gi, nm: gn, n: 0, subs: new Map() });
       const g = G.get(gk); g.n++;
-      if (!g.subs.has(sk)) g.subs.set(sk, { k: gk + "|" + sk, nm: sk, n: 0, clubs: new Map() });
+      if (!g.subs.has(sk)) { g.subs.set(sk, { k: gk + "|" + sk, nm: sk, n: 0, clubs: new Map(), t0: t }); TX.subs.set(gk + "|" + sk, g.subs.get(sk)); }
       const s = g.subs.get(sk); s.n++;
       if (!s.clubs.has(id)) s.clubs.set(id, []); s.clubs.get(id).push(t);
     }
@@ -15252,7 +15257,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     let h = '<div class="tx-top"><h1>🎟 Ticket inventory<small>Every ticket on every club you own. Tap a line to see which clubs have it, then tap a club to 🎁 gift, 🏦 donate or 🏋️ use it (nothing is sent until you confirm).</small></h1>' +
       '<span class="st">' + (TX.busy ? "Reading " + loaded + " of " + ids.length + " clubs…" : TX.at ? "Updated " + new Date(TX.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "") + "</span>" +
       (on("allclubs") ? '<a href="#/myclubs">📋 Master Team List</a>' : "") + '<button type="button" class="tx-rf" data-txr="1">↻ Refresh</button></div>';
-    h += '<div class="tx-bar"><span class="tx-seg"><button type="button" data-txv="ticket" class="' + (TX.view === "ticket" ? "on" : "") + '">🎟 By ticket</button><button type="button" data-txv="club" class="' + (TX.view === "club" ? "on" : "") + '">🧢 By club</button></span>' +
+    h += '<div class="tx-bar"><span class="tx-seg"><button type="button" data-txv="ticket" class="' + (TX.view === "ticket" ? "on" : "") + '">🎟 By ticket</button><button type="button" data-txv="club" class="' + (TX.view === "club" ? "on" : "") + '">🧢 By club</button></span><input type="search" class="tx-q" data-txq placeholder="🔍 Search tickets or clubs" value="' + esc(TX.q) + '">' +
       (TX.view === "ticket" ? '<span class="tx-chips">' + chip("all", "All", all.length) + groups.map((g) => chip(g.k, g.ic + " " + esc(g.nm), g.n)).join("") + "</span>" : "") + "</div>";
     const clubChips = (s) => [...s.clubs].sort((a, b) => b[1].length - a[1].length || txClub(a[0]).localeCompare(txClub(b[0]))).map(([id, L]) =>
       '<button type="button" class="tx-cc" data-txpick="' + id + '" data-tid="' + L[0].ticket_id + '" title="' + esc(txName(L[0])) + " on " + nmOf(id) + '">' + logoImg(id, "tx-lg") + "<span>" + nmOf(id) + "</span><small>#" + id + "</small>" + (L.length > 1 ? "<b>×" + L.length + "</b>" : "") + "</button>").join("");
@@ -15261,13 +15266,14 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       h += show.length ? '<div class="tx-grid">' + show.map((g) => {
         const subs = [...g.subs.values()].sort((a, b) => b.n - a.n || a.nm.localeCompare(b.nm));
         return '<div class="tx-grp"><div class="tx-gh"><span class="ic">' + g.ic + "</span><b>" + esc(g.nm) + '</b><span class="n">×' + g.n + "</span></div>" +
-          subs.map((s) => { const op = TX.open.has(s.k);
+          subs.map((s) => { const op = TX.open.has(s.k) || !!q;
             return '<div class="tx-sub' + (op ? " op" : "") + '"><button type="button" class="tx-sl" data-txo="' + esc(s.k) + '"><span class="nm">' + esc(s.nm) + '</span><span class="cl">' + s.clubs.size + " club" + (s.clubs.size > 1 ? "s" : "") + '</span><b>×' + s.n + '</b><i>' + (op ? "▾" : "▸") + "</i></button>" +
-              (op ? '<div class="tx-ccs">' + clubChips(s) + "</div>" : "") + "</div>"; }).join("") + "</div>"; }).join("") + "</div>"
+              (op ? '<div class="tx-ccs">' + clubChips(s) + (s.n > 1 && !TX_TRAYONLY.includes(s.t0.kind) ? '<button type="button" class="tx-cc bulk" data-txbulk="' + esc(s.k) + '" title="Gift or donate every one of these, from all your clubs (two confirms first)">📦 Send all ×' + s.n + "</button>" : "") + "</div>" : "") + "</div>"; }).join("") + "</div>"; }).join("") + "</div>"
         : '<div class="tx-empty">' + (!ids.length ? "Sign in to SmallBall to see your clubs." : TX.busy ? "Reading your tickets…" : "No tickets on your clubs.") + "</div>";
     } else {
-      h += '<div class="tx-clist">' + ids.map((id) => {
-        const c = TX.inv[id], T = (c && c.t) || [], op = TX.open.has("c|" + id);
+      const cq = (id) => !q || txHit(q, txClub(id), "#" + id, String(id));
+      h += '<div class="tx-clist">' + ids.filter((id) => cq(id) || all.some(([x]) => x === id)).map((id) => {
+        const c = TX.inv[id], T = ((c && c.t) || []).filter((t) => cq(id) || all.some(([x, y]) => x === id && y === t)), op = TX.open.has("c|" + id) || (!!q && !cq(id));
         const by = new Map(); T.forEach((t) => { const k = txIcon(t) + " " + txName(t); if (!by.has(k)) by.set(k, []); by.get(k).push(t); });
         return '<div class="tx-crow' + (op ? " op" : "") + '"><button type="button" class="tx-sl" data-txo="c|' + id + '">' + logoImg(id, "tx-lg") + '<span class="nm">' + nmOf(id) + " <small>#" + id + '</small></span><span class="cl">' + (!c ? "reading…" : c.err && !c.t ? "couldn't read" : by.size + " kind" + (by.size === 1 ? "" : "s")) + "</span><b>" + (c && c.t ? "×" + T.length : "") + "</b><i>" + (op ? "▾" : "▸") + "</i></button>" +
           (op ? '<div class="tx-ccs">' + (T.length ? [...by].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([k, L]) => '<button type="button" class="tx-cc" data-txpick="' + id + '" data-tid="' + L[0].ticket_id + '"><span>' + esc(k) + "</span>" + (L.length > 1 ? "<b>×" + L.length + "</b>" : "") + "</button>").join("") : '<span class="tx-none">No tickets on this club.</span>') +
@@ -15275,12 +15281,16 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     }
     h += '<div class="tx-note">Tickets are read from SmallBall (kept 5 minutes; ↻ Refresh reads them again). A given ticket can\'t be taken back. Using a ticket happens in SmallBall\'s tray in the trainer.</div>';
     if (el.dataset.txh === h) return;
+    const qf = document.activeElement && document.activeElement.matches && document.activeElement.matches("[data-txq]");
     el.dataset.txh = h; el.innerHTML = h;
+    if (qf) { const qi = el.querySelector("[data-txq]"); if (qi) { qi.focus(); qi.setSelectionRange(qi.value.length, qi.value.length); } }
     if (!el.dataset.txw) {
       el.dataset.txw = "1";
+      el.addEventListener("input", (e) => { const qi = e.target.closest("[data-txq]"); if (!qi) return; clearTimeout(TX.qt); TX.qt = setTimeout(() => { TX.q = qi.value; txRender(); }, 150); });
       el.addEventListener("click", (e) => {
         if (el.dataset.kind !== "tix") return;
-        const f = e.target.closest("[data-txf]"), rf = e.target.closest("[data-txr]"), v = e.target.closest("[data-txv]"), o = e.target.closest("[data-txo]"), pk = e.target.closest("[data-txpick]");
+        const f = e.target.closest("[data-txf]"), rf = e.target.closest("[data-txr]"), v = e.target.closest("[data-txv]"), o = e.target.closest("[data-txo]"), pk = e.target.closest("[data-txpick]"), bk = e.target.closest("[data-txbulk]");
+        if (bk) { const s = TX.subs.get(bk.dataset.txbulk); if (s) txBulk([...s.clubs].flatMap(([id, L]) => L.map((t) => [id, t])), txIcon(s.t0) + " " + txName(s.t0)); return; }
         if (f) { TX.f = f.dataset.txf; txRender(); return; }
         if (v) { TX.view = v.dataset.txv; try { localStorage.setItem("sbx-tix-view", TX.view); } catch (_) {} txRender(); return; }
         if (rf) { txLoad(true); return; }
@@ -15295,8 +15305,72 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const ov = sbxModal(esc(txIcon(t) + " " + txName(t)), '<p><b>' + esc(txClub(id)) + "</b> (#" + id + ") has " + L.length + (L.length > 1 ? " of these" : "") + '.</p><p class="muted" style="margin-top:-4px">' + esc(txWhat(t)) + "</p>" +
       (L.some((x) => x.gift_from_name) ? '<p class="muted">🎁 from ' + esc([...new Set(L.map((x) => x.gift_from_name).filter(Boolean))].join(", ")) + "</p>" : "") +
       '<div class="acts tx-pa">' + (tray ? '<a class="b go" href="/training?team=' + id + '&sbxst=1">Open in SmallBall\'s tray</a>' :
-        '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>') + "</div>");
-    ov.querySelector(".box").addEventListener("click", (e) => { const b = e.target.closest("[data-pa]"); if (b) txAct(b.dataset.pa, id, t); });
+        (L.length > 1 ? '<button class="b" type="button" data-pa="bulk" title="Gift or donate all ' + L.length + ' from this club (two confirms first)">📦 Send all ' + L.length + "</button>" : "") + '<button class="b" type="button" data-pa="gift">🎁 Gift</button><button class="b" type="button" data-pa="vault" title="Give it to the Prize Vault (club #' + TX_VAULT + ')">🏦 Donate</button><button class="b" type="button" data-pa="drop">📣 Drop in chat</button><a class="b go" href="/training?team=' + id + '&sbxst=1" title="Use it in SmallBall\'s tray in this club\'s Standard trainer">🏋️ Use in trainer</a>') + "</div>");
+    ov.querySelector(".box").addEventListener("click", (e) => { const b = e.target.closest("[data-pa]"); if (!b) return; if (b.dataset.pa === "bulk") txBulk(L.map((x) => [id, x]), txIcon(t) + " " + txName(t)); else txAct(b.dataset.pa, id, t); });
+  }
+  // 📦 Send all (Slip, Dec 13: "have a double confirm on sending all if sending somewhere"). Gift or donate every ticket
+  // of one kind (from all your clubs, or from one club) in a row: 1) pick who gets them, 2) a second "are you sure" box,
+  // then the kit sends them one at a time (2 s apart) with SmallBall's own give call, and stops at the first "no".
+  function txBulk(list, title) {
+    list = list.slice(); if (!list.length) return;
+    const by = new Map(); list.forEach(([id]) => by.set(id, (by.get(id) || 0) + 1));
+    const from = [...by].map(([id, n]) => esc(txClub(id)) + (n > 1 ? " ×" + n : "")).join(", ");
+    const ov = sbxModal("📦 Send all", ""), box = ov.querySelector(".box");
+    let to = null, look = 0, tmr = 0;
+    const mine = [...ownIds()];
+    box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>📦 Send all ' + list.length + " × " + esc(title) + '</h3><p class="muted">From ' + from + '.</p>' +
+      '<div class="tx-pick" data-dest><button type="button" data-vault="1"><b>🏦 Prize Vault</b><small>donate them (club #' + TX_VAULT + ")</small></button></div>" +
+      '<label class="muted" style="display:block;margin-top:6px">Or give to: team number, team name or owner<input class="tx-in" data-to placeholder="team name, team number, or owner" autocomplete="off" spellcheck="false"></label><div class="tx-pick" data-sug></div>' +
+      (mine.length > 1 ? '<p class="muted" style="margin:8px 0 2px">Or one of your clubs (its own tickets stay put):</p><div class="tx-pick" data-mine>' + mine.slice(0, 40).map((x) => '<button type="button" data-team="' + x + '" data-label="' + esc(txClub(x)) + '">' + esc(txClub(x)) + "<small>#" + x + "</small></button>").join("") + "</div>" : "") +
+      '<div class="tx-to" data-tobox></div><div class="msg" data-msg></div><div class="acts"><button class="b" type="button" data-no>Cancel</button><button class="b go" type="button" data-go disabled>Next ›</button></div>';
+    const go = box.querySelector("[data-go]"), inp = box.querySelector("[data-to]"), sug = box.querySelector("[data-sug]"), tob = box.querySelector("[data-tobox]");
+    const sends = () => to ? list.filter(([id]) => to.vault || to.owner || String(id) !== String(to.team)) : [];
+    const setTo = (x) => { to = x;
+      box.querySelectorAll(".tx-pick button").forEach((b) => b.classList.toggle("on", !!(x && ((x.vault && b.dataset.vault) || (x.team && !x.owner && !x.vault && b.dataset.team === String(x.team)) || (x.owner && b.dataset.owner === String(x.owner))))));
+      const n = sends().length; go.disabled = !x || !n;
+      tob.innerHTML = !x ? "" : !n ? "Those are all on that club already." : "Send <b>" + n + "</b> to " + (x.vault ? "the <b>🏦 Prize Vault</b>" : x.owner ? "owner <b>" + esc(x.label) + "</b>" : "<b>" + esc(x.label) + "</b> (#" + x.team + ")") + "?"; };
+    box.querySelector("[data-no]").onclick = () => ov.remove();
+    box.querySelector("[data-dest]").onclick = () => setTo({ vault: true, team: TX_VAULT, label: "Prize Vault" });
+    box.querySelector("[data-mine]")?.addEventListener("click", (e) => { const b = e.target.closest("[data-team]"); if (b) setTo({ team: Number(b.dataset.team), label: b.dataset.label }); });
+    sug.onclick = (e) => { const b = e.target.closest("[data-i]"); if (b) setTo(TX.sugs[Number(b.dataset.i)]); };
+    inp.oninput = () => { clearTimeout(tmr); setTo(null); tmr = setTimeout(async () => {
+      const q = inp.value.trim(), my = ++look; sug.innerHTML = ""; if (!q) return;
+      const n = Number(q.replace(/^#/, ""));
+      if (Number.isInteger(n) && n > 0) { tob.textContent = "looking…";
+        try { const o = await txCall("/teams/" + n); if (my !== look) return; setTo({ team: o.team_id || n, label: o.name || "Club " + n }); } catch (_) { if (my === look) tob.textContent = "No team #" + n + "."; }
+        return; }
+      if (q.length < 2) return;
+      try { const r = await fetch("/notes/suggest?q=" + encodeURIComponent(q), { credentials: "include" }); const j = await r.json(); if (my !== look) return;
+        TX.sugs = j.items || [];
+        sug.innerHTML = TX.sugs.length ? TX.sugs.slice(0, 12).map((x, i) => '<button type="button" data-i="' + i + '"' + (x.owner ? ' data-owner="' + esc(x.owner) + '"' : ' data-team="' + esc(x.team) + '"') + ">" + esc(x.label) + "<small>" + esc(x.sub || "") + "</small></button>").join("") : '<span class="muted">No team or owner by that name. A team number always works.</span>';
+      } catch (_) { if (my === look) sug.innerHTML = '<span class="muted">Couldn\'t search names. A team number always works.</span>'; }
+    }, 250); };
+    // ✋ the second confirm
+    go.onclick = () => {
+      const S = sends(); if (!to || !S.length) return;
+      const dest = to.vault ? "the 🏦 Prize Vault (club #" + TX_VAULT + ")" : to.owner ? "owner " + esc(to.label) : esc(to.label) + " (#" + to.team + ")";
+      box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>✋ Are you sure?</h3><p>Send <b>' + S.length + " × " + esc(title) + "</b> to <b>" + dest + '</b>?</p><div class="tx-warn"><b>This can\'t be taken back.</b> Every one of these tickets leaves your clubs.</div>' +
+        '<div class="msg" data-msg></div><div class="acts"><button class="b" type="button" data-back>‹ Back</button><button class="b" type="button" data-no>Cancel</button><button class="b go" type="button" data-yes>Yes, send all ' + S.length + "</button></div>";
+      box.querySelector("[data-no]").onclick = () => ov.remove();
+      box.querySelector("[data-back]").onclick = () => { ov.remove(); txBulk(list, title); };
+      box.querySelector("[data-yes]").onclick = async () => {
+        if (TX.busySend) return; TX.busySend = true;
+        const msg = box.querySelector("[data-msg]"); box.querySelectorAll(".acts button").forEach((b) => (b.disabled = true));
+        let ok = 0, err = "";
+        const touched = new Set();
+        for (const [id, t] of S) {
+          msg.textContent = "Sending " + (ok + 1) + " of " + S.length + "…";
+          try { await txCall("/teams/" + id + "/tickets/" + t.ticket_id + "/give", to.owner ? { to_owner: to.owner } : { to: to.team }); ok++; touched.add(id);
+            const c = TX.inv[id]; if (c && c.t) c.t = c.t.filter((x) => x.ticket_id !== t.ticket_id); }
+          catch (e) { err = String((e && e.message) || e); break; }
+          if (ok < S.length) await sleep(2000);
+        }
+        TX.busySend = false;
+        box.innerHTML = '<button class="x" type="button" title="Close">✕</button><h3>' + (err ? "⚠️ Stopped" : "📦 All sent") + "</h3><p>Sent <b>" + ok + " of " + S.length + "</b> × " + esc(title) + " to " + dest + ".</p>" + (err ? '<p class="muted">SmallBall said: ' + esc(err) + ". The rest are still on your clubs.</p>" : "") + '<div class="acts"><button class="b go" type="button" data-ok>OK</button></div>';
+        box.querySelector("[data-ok]").onclick = () => ov.remove();
+        txRender(); setTimeout(async () => { for (const id of touched) { await txLoadOne(id); await sleep(300); } txRender(); }, 1200);
+      };
+    };
   }
   // One box per action (gift, vault, drop): the button in the box is the only thing that sends.
   async function txAct(kind, id, t) {
