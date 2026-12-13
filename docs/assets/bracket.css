@@ -45,3 +45,62 @@ html.t-park footer{max-width:1240px;margin:0 auto}
 
 /* ----- Scramble (golf look kept) ----- */
 html.t-golf .k-bar{top:0}
+
+/* ===== Cleanup Phase 7 (Dec 13): one look for every bracket page =====
+   Same tab row, same header eyebrow, four status tags (LIVE red · UP NEXT blue · FINAL grey · BYE dashed),
+   the Club Kit's button styles and Barlow text. A themed event (Scramble, Friday Night Lights) may change only
+   its colours and its title font. Colours match the kit: live #dc2626, action #2563eb, off #64748b. */
+html.t-park,html.t-golf{--t-live:#dc2626;--t-next:#2563eb;--t-fin:#475569;--t-fin-ink:#e2e8f0}
+/* the tab row (Now · Bracket · Standings · Clubs · Rules) */
+html.t-park .k-bar,html.t-golf .k-bar{font:600 15px/1 Barlow,system-ui,sans-serif;gap:4px}
+html.t-park .k-bar a,html.t-golf .k-bar a{border-radius:0;padding:9px 10px 7px;border-bottom:2px solid transparent}
+html.t-park .k-bar a:hover,html.t-golf .k-bar a:hover{background:none;color:var(--k-barink);border-bottom-color:var(--k-accent)}
+/* header: ← All tournaments, gold eyebrow, title */
+html.t-park header .home,html.t-golf .home{color:#93b4ff;font:700 15px/1 Barlow,system-ui,sans-serif}
+html.t-park h1 small{font:800 13px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.14em;color:#f2b705;text-transform:uppercase;margin-bottom:4px}
+/* status counts above the bracket become the four status tags */
+html.t-park .nb{background:transparent;gap:8px;padding:10px 22px 6px}
+html.t-park .nb button,html.t-park .nb a{font:800 14px/1 Barlow,system-ui,sans-serif;letter-spacing:.02em;padding:8px 14px;border-radius:999px;border:0;color:#fff}
+html.t-park .nb .lv{background:var(--t-live);color:#fff}
+html.t-park .nb .lv:has(.dt.off){background:transparent;color:#fca5a5;box-shadow:inset 0 0 0 1.5px rgba(220,38,38,.6)}
+html.t-park .nb .lv .dt{background:#fff;animation:none;box-shadow:0 0 0 0 rgba(255,255,255,.7)}
+html.t-park .nb .lv .dt.off{background:#fca5a5}
+html.t-park .nb button[data-v="live"]:not(.lv){background:var(--t-next)}
+html.t-park .nb button[data-v="full"]{background:var(--t-fin);color:var(--t-fin-ink)}
+html.t-park .nb .me{background:#f2b705;color:#1b1400}
+html.t-park .nb a.go{background:#16a34a;color:#fff;box-shadow:none}
+/* the view switch (My games · Live · Full bracket) = the kit's buttons: blue when picked, outlined otherwise */
+html.t-park .vw{gap:8px;padding:4px 22px 12px}
+html.t-park .vw button{flex:0 0 auto;max-width:none;padding:10px 18px;border-radius:999px;font:700 15px/1 Barlow,system-ui,sans-serif;background:transparent;border:1.5px solid #2a3c66;color:#f4ebd9}
+html.t-park .vw button:hover{border-color:#93b4ff}
+html.t-park .vw button.on{background:var(--t-next);border-color:var(--t-next);color:#fff}
+html.t-park .vw button.odt.on{background:#f2b705;border-color:#f2b705;color:#1b1400}
+/* header buttons (Discord, Save as image) */
+html.t-park .btn{border-radius:999px;background:transparent;border:1.5px solid #2a3c66;color:#f4ebd9}
+html.t-park .btn:hover{border-color:#93b4ff}
+html.t-park .btn.go,html.t-park .k-btn{background:var(--t-next);border-color:var(--t-next);color:#fff}
+/* match card: the label strip carries the status */
+html.t-park .m.live{border-color:var(--t-live);box-shadow:0 0 0 1px var(--t-live)}
+html.t-park .m.live .lab{background:var(--t-live);color:#fff}
+html.t-park .m.open .lab{background:var(--t-next);color:#fff}
+html.t-park .m.bye{border-style:dashed;opacity:.85}
+html.t-park .tg{font:800 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.06em;padding:4px 9px}
+html.t-park .tg.l{background:var(--t-live);color:#fff}
+html.t-park .tg.l .dt{background:#fff;animation:none}
+html.t-park .rp button{font:700 13px/1 Barlow,system-ui,sans-serif;padding:7px 12px}
+html.t-park .rp button.on{background:#f2b705;color:#1b1400}
+html.t-park .now .k-btn{border-radius:999px;box-shadow:none;font-family:Barlow,system-ui,sans-serif}
+
+/* ----- Friday Night Lights theme: the shared page, under the lights (its own title font + a light glow) ----- */
+html.t-fnl body{background:#0b1530 radial-gradient(ellipse 60% 260px at 18% -40px,rgba(255,236,170,.22),transparent 70%) no-repeat,radial-gradient(ellipse 60% 260px at 82% -40px,rgba(255,236,170,.22),transparent 70%) no-repeat;background-color:#0b1530}
+html.t-fnl h1,html.t-fnl .bb,html.t-fnl .k-bar b,html.t-fnl .sec h2,html.t-fnl .champ{font-family:"Bebas Neue",Oswald,sans-serif;letter-spacing:.03em}
+html.t-fnl h1.bb,html.t-fnl h1{font-size:clamp(36px,5vw,64px)}
+html.t-fnl header{border-bottom-color:#f2b705}
+
+/* ----- Scramble: keeps its golf colours and Playfair titles; shared text, tabs and buttons ----- */
+html.t-golf body{font-family:Barlow,system-ui,-apple-system,"Segoe UI",sans-serif}
+html.t-golf .btn{font:700 15px/1 Barlow,system-ui,sans-serif;padding:10px 18px}
+html.t-golf .k-btn{border-radius:999px;box-shadow:none;font-family:Barlow,system-ui,sans-serif}
+
+/* only one floating card at a time: the CFB sign-up card tucks the Prize Vault pill away while it shows */
+html.sb-floatcard #vault-pill{display:none!important}
