@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.173.0";   // filled in by the build
+  const KIT_VERSION = "1.174.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1941,7 +1941,7 @@
       html.sbx-trnpg header.sitenav .sn-nav img.sbx-logo-inl { display: none !important; }
       html.sbx-trnpg header.sitenav .sn-club { flex: none !important; margin-left: auto; align-items: center !important; flex-wrap: nowrap; gap: 8px !important; padding: 6px 10px 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--panel); white-space: nowrap; font-size: 13px; }
       html.sbx-trnpg header.sitenav .sn-club > span:first-child { max-width: 200px; overflow: hidden; text-overflow: ellipsis; }
-      html.sbx-trnd :is(#sbx-radio-launch, #sbx-skin-launch, #tk-launch, #sbx-set-launch) { display: none !important; }
+      html.sbx-trnd :is(#sbx-radio-launch, #sbx-skin-launch, #tk-launch) { display: none !important; }
       /* 📡 Mini SmallCast + 💬 chat below the game (phones) */
       html.sbx-m.sbx-mcast-on:not(.sbx-chfield) :is(#lchat, #lchat-btn) { display: none !important; }
       #sbx-mcast { margin: 8px 8px 10px; padding: 10px 12px; border-radius: 16px; background: linear-gradient(180deg, #0d1b33, #0a1222); color: #e5e7eb; border: 1px solid #1e3a5f; box-shadow: 0 6px 18px rgba(0,0,0,.3); font: 14px/1.3 system-ui, -apple-system, sans-serif; }
@@ -3058,12 +3058,14 @@
       const b = e.target.closest("[data-k]"); if (!b) return;
       const k = b.dataset.k; m.remove(); if (k === "clan") return;
       if (k === "radio") document.getElementById("sbx-radio-launch")?.click(); else if (k === "mv") document.getElementById("tk-launch")?.click(); else if (k === "tt") document.getElementById("tt-launch")?.click();
-      else if (k === "skins") openSkins(); else if (k === "set") openSettings(); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0);
+      else if (k === "skins") openSkins(); else if (k === "set") openSettings(setSecHere()); else if (k === "new") whatsNew(true); else if (k === "tour") openTour(0);
     });
     document.body.appendChild(m);
-    const r = kb.getBoundingClientRect(); m.style.bottom = Math.round(window.innerHeight - r.top + 8) + "px"; m.style.left = Math.max(8, Math.round(r.left)) + "px";
+    const r = kb.getBoundingClientRect();
+    if (r.top < window.innerHeight / 2) m.style.top = Math.round(r.bottom + 6) + "px"; else m.style.bottom = Math.round(window.innerHeight - r.top + 8) + "px";
+    m.style.left = Math.max(8, Math.min(Math.round(r.left), window.innerWidth - m.offsetWidth - 8)) + "px";
   }
-  document.addEventListener("click", (e) => { const t = e.target; if (!t.closest) return; if (!t.closest("#sbx-kitmenu, #sbx-set-launch")) document.getElementById("sbx-kitmenu")?.remove(); if (!t.closest("#sbx-cmenu, #sbx-clubnav")) document.getElementById("sbx-cmenu")?.remove(); }, true);
+  document.addEventListener("click", (e) => { const t = e.target; if (!t.closest) return; if (!t.closest("#sbx-kitmenu, #sbx-set-launch, #sbx-trntools [data-ttool='sbx-set-launch']")) document.getElementById("sbx-kitmenu")?.remove(); if (!t.closest("#sbx-cmenu, #sbx-clubnav")) document.getElementById("sbx-cmenu")?.remove(); }, true);
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") { document.getElementById("sbx-kitmenu")?.remove(); document.getElementById("sbx-cmenu")?.remove(); } });
   window.addEventListener("hashchange", () => { document.getElementById("sbx-kitmenu")?.remove(); document.getElementById("sbx-cmenu")?.remove(); });
 
@@ -3341,6 +3343,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.174.0", d: "Dec 13", items: ["🏋️ <b>Trainer toolbar, trimmed:</b> the kit's toolbar in the trainer keeps just ⤢ Fit. The gold <b>🧰 Club Kit</b> button stays at the bottom left in the trainer too, as on every page; its menu has the Radio, Skins, Multiview, My Clan and the settings (opening at the 🏋️ Trainer part).", "⛰️ <b>Hill in two places:</b> the small Hill and Farm cards at the bottom right now open the full Hill page (⛰️ Hill page ›) instead of a bigger card. With the Hill page switched off, ▸ Full works as before."], mob: ["⛰️ <b>Hill in two places:</b> the small Hill and Farm cards now open the full Hill page (⛰️ Hill page ›) instead of a bigger card."] },
     { v: "1.173.0", d: "Dec 13", items: ["🎛 <b>Game page controls in one bar:</b> ⤢ Fit to screen moved off the floating corner pill into the watch bar under the game, beside 📺 View and ⚾ Baseball only. The SmallCast wings no longer repeat Fit and Layout, and their ✏️ Edit layout buttons open 📺 View (with ✏️ Fine-tune inside)."], mob: [] },
     { v: "1.172.0", d: "Dec 13", items: ["⚙️ <b>Settings, tidied:</b> the settings page is grouped by where things show: 🌐 Every page, 🏠 Club page, 🧢 Squad & lineup, 📋 Games, Season & Explorer, 📰 Box scores, 🏋️ Trainer, 📺 Game player, ⛰️ Hill & tournaments, 🕰️ 2005 look, 🖼️ Logos & badges and 📣 Pop-ups & seasonal. Every switch has an icon and a plain name, and six that had no home (Trainer Board, side rails, pitcher chips, star list rank, star badges, the Tonight promo) are in it now. Your saved choices are unchanged.", "⚙ <b>The ⚙ beside your club tabs</b> keeps your club picks and now opens the settings page right at the part for the page you're on (the long switch list moved to the settings page).", "📣 <b>One pop-up at a time:</b> What's new, the Tonight promo, the CFB sign-up, the clan note and the logo note no longer stack. One per visit; the rest wait for the next. SBSN's live reminder waits until nothing else is open."] },
     { v: "1.171.0", d: "Dec 13", items: ["🔴 <b>SBSN live in one place:</b> while SBSN is on the air, the red 🔴 SBSN LIVE chip in the bottom-right chip row is the one signal, with a red dot on <b>SmallBall.club ▾</b> (its menu has the Watch link). The red LIVE link in SmallBall's top menu is gone, so the menu bar stays steady."], mob: [] },
@@ -15929,7 +15932,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       if (x.mini && on("hillmini") && !opn[x.k]) {
         return '<div style="pointer-events:auto;background:' + bg + ';color:#f4efe2;border-radius:12px;padding:8px 10px 8px 12px;box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.1);border-left:4px solid ' + edge + '">' +
           '<div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.title) + "</b>" +
-          '<button data-open="' + i + '" title="Show the full card" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit">▸ Full</button>' + hideB + '</div>' +
+          (on("hillpage") && x.hill ? '<a href="' + (x.farm ? "#/hill/farm" : "#/hill") + '" title="Open the Hill page" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit;text-decoration:none">' + (x.farm ? "🌱" : "⛰️") + " Hill page ›</a>"
+            : '<button data-open="' + i + '" title="Show the full card" style="flex:none;border:0;border-radius:999px;padding:4px 9px;font:800 11.5px/1 system-ui,sans-serif;cursor:pointer;background:rgba(255,255,255,.16);color:inherit">▸ Full</button>') + hideB + '</div>' +
           '<div style="display:flex;align-items:center;gap:8px;margin-top:4px"><div style="flex:1;min-width:0;font-size:12.5px;line-height:1.35"><div style="opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + x.mini.top + "</div><div>" + (x.mini.s || "") + "</div></div>" +
           (x.mini.go ? '<a href="' + esc(x.mini.go) + '"' + (x.mini.ext ? ' target="_blank" rel="noopener"' : "") + ' style="flex:none;background:#facc15;color:#1b1300;text-decoration:none;font-weight:800;font-size:12.5px;border-radius:999px;padding:5px 10px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis">' + x.mini.btn + "</a>" : "") + "</div></div>";
       }
@@ -16350,7 +16354,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // SmallBall look (Dark mode carries over), tidies its header (no logo in the menu, one-line club pill) and gathers the
   // floating Radio · Skins · Multiview · Settings buttons into the trainer's own toolbar so they stop covering your lineup.
   const TRN_DARK = { "--ground": "#0c1222", "--panel": "#141c31", "--panel-2": "#1b2540", "--line": "#2b3654", "--ink": "#e7ebf5", "--ink-2": "#b4bdd3", "--ink-3": "#8791ab", "--blue": "#7aa2ff", "--blue-dark": "#2563eb", "--chalk": "#e7ebf5" };
-  const TRN_TOOLS = [["sbx-fit", "⤢", "Fit"], ["sbx-radio-launch", "📻", "Radio"], ["sbx-skin-launch", "🏟", "Skins"], ["tk-launch", "📺", "Multiview"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
+  const TRN_TOOLS = [["sbx-fit", "⤢", "Fit"]];   // the 🧰 Club Kit button (Radio, Skins, Multiview, My Clan, settings) stays bottom left, as on every page
   function trnLook() {
     // 🏟 slim site header on the game pages (SmallBall 0.8.62); computers and iPad (the phone has its own ☰ header)
     document.documentElement.classList.toggle("sbx-gamehd", location.pathname === "/training" && !MOBILE && !!document.querySelector("body > header.top"));
@@ -16369,7 +16373,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const have = TRN_TOOLS.filter(([id]) => document.getElementById(id)).map((x) => (x[0] === "sbx-fit" ? (fitOn() ? ["sbx-fit", "⤡", "Full size", "on"] : x) : x)), sig = have.map(([id, , lb]) => id + lb).join(",");
     let t = document.getElementById("sbx-trntools");
     if (t && t.dataset.sig === sig && t.parentElement === bar) return;
-    if (!t) { t = document.createElement("div"); t.id = "sbx-trntools"; t.addEventListener("click", (e) => { const b = e.target.closest("[data-ttool]"); if (b) document.getElementById(b.dataset.ttool)?.click(); }); }
+    if (!t) { t = document.createElement("div"); t.id = "sbx-trntools"; t.addEventListener("click", (e) => { const b = e.target.closest("[data-ttool]"); if (!b) return; if (b.dataset.ttool === "sbx-set-launch") kitMenu(b); else document.getElementById(b.dataset.ttool)?.click(); }); }
     t.dataset.sig = sig;
     t.innerHTML = have.map(([id, ic, lb, c]) => `<button type="button" data-ttool="${id}" class="${c || ""}" title="${id === "sbx-fit" ? FIT_TIP() : lb}">${ic} ${lb}</button>`).join("");
     if (help && help.parentElement === bar) bar.insertBefore(t, help); else bar.appendChild(t);
