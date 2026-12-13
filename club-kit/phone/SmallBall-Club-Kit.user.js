@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.182.1
+// @version      1.183.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.182.1";   // filled in by the build
+  const KIT_VERSION = "1.183.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2743,6 +2743,7 @@ const SBX_MOBILE = true;
     }
     bar.querySelector(".gear").onclick = (e) => { e.stopPropagation(); togglePicker(sel, bar); };
     const goTeam = (id) => {
+      if (/^#\/games\b/.test(location.hash) && typeof gmsPick === "function") { gmsPick(id); return; }   // 🎮 Games page: switch who you play as and stay there (Slip, Dec 13)
       if (sel.value !== id) { sel.value = id; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); }
       setTimeout(() => { location.hash = "#/team/" + id; }, sel.value === id ? 0 : 120);
     };
@@ -2750,7 +2751,7 @@ const SBX_MOBILE = true;
       if (MOBILE || !on("dash")) {
         // Phone (and dashboard off): a tab switches club, a second tap opens its page, as before.
         b.onclick = MOBILE ? () => { goTeam(b.dataset.club); const d = document.getElementById("sbx-mdock"); if (d) { try { localStorage.setItem(MDOCK_KEY, "0"); } catch (_) {} d.classList.remove("open"); } }
-          : () => { const id = b.dataset.club; if (sel.value === id) { location.hash = "#/team/" + id; return; } sel.value = id; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); };
+          : () => { const id = b.dataset.club; if (sel.value === id) { if (!/^#\/games\b/.test(location.hash)) location.hash = "#/team/" + id; return; } sel.value = id; sel.dispatchEvent(new Event("input", { bubbles: true })); sel.dispatchEvent(new Event("change", { bubbles: true })); };
         return;
       }
       // Computer: a tab is the club's card, minimized. Click opens or closes the card; double-click goes to the team page.
@@ -3649,6 +3650,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.183.0", d: "Dec 13", items: ["🧢 <b>Switch clubs right on the Games page:</b> double-click a club tab at the top and the Games page switches to playing as that club, without leaving the page. Everywhere else, double-click still opens the club's page."], mob: ["🧢 <b>Switch clubs right on the Games page:</b> tap a club tab at the top and the Games page switches to that club, without leaving the page."] },
     { v: "1.182.1", d: "Dec 13", items: ["⚙️ <b>Game due</b> is in ⚙ All settings → 📋 Games, Season &amp; Explorer, so you can switch the Games page bar off if you like."] },
     { v: "1.182.0", d: "Dec 13", items: ["🎛 <b>Game Center:</b> the 📺 View wings beside the game now carry the game itself. Left: <b>⏪ Catch me up</b> plays the big moments from before you tuned in right in the player, then takes you back to live; <b>🎬 Highlights</b> plays the top 5; and every key moment is listed and tagged (🔥 game-changer, ⭐ big play, 🧤 gem) with ▶ to watch it again. Right: the line score, a 📈 win-chance graph, team totals and who's hot. It reads the whole game, even when you come in halfway.", "🧲 The wings now sit right against the edges of the game, like the box score on top. 📺 View calls them 🎛 Game Center (and Game Center slim)."], mob: [] },
     { v: "1.181.0", d: "Dec 13", items: ["⚡ <b>Game due? The Games page tells you.</b> When any of your clubs has a game it can start (an SBTC tournament match, a Hill charge, the MLB Lockout League or the CFB Playoff), a small bar sits just above the Games tabs with <b>▶ Play as</b> that club. One click switches to the right club and opens the opponent with SmallBall's Play outlined; you press Play. The 🏆 Tournaments tab shows a count too, and there's a new <b>🏟 Leagues</b> tab with the Lockout League and the CFB Playoff for your clubs (⚙ switch: Game due)."], mob: ["⚡ <b>Game due? The Games page tells you.</b> A small bar above the Games tabs shows any tournament, Hill, Lockout League or CFB Playoff game your clubs can start, with <b>▶ Play as</b> that club: it switches club and opens the opponent, and you tap Play. New 🏟 Leagues tab too."] },
