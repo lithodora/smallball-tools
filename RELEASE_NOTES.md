@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 
+- 🧩 **SBSN Companion Mod tab says "Segments"** (website): the 🌐 Cutaways group is now 🧩 Segments (SBSN's new name for ads, promos and features; SmallBall Tonight is a Show built from them), with new buttons for 🩺 State of SmallBall (`!owners`) and 🎨 The Paint Shop (`!skins`), and Auto segments on/off.
 - ⚾ **Active Owners says "games started" everywhere** (website): a note above the list explains that activity means games started, the column is now "Last game started", the filter is "Started a game today", and the daily goal reads "owners start a game every day".
 
 - 🟢 **Active means games they started** (website): the Active range on the owners list now counts only games the owner started (as the away club), not games other owners started against them, matching the "active = started a game" rule.
