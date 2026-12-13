@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🎟 **Club Kit 1.167.0: Ticket inventory 📦 Send all and 🔍 search.** Gift every ticket of one kind (from all your clubs, or from one club) to a club or owner, or donate them all to the 🏦 Prize Vault. You pick who gets them, then confirm a second time before anything is sent. A search box finds a ticket or a club.
 
 ## December 13, 2026 (🎟 Ticket inventory, tidier) · Club Kit 1.166.0
 
