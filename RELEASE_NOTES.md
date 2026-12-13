@@ -15,7 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🎟 **Club Kit 1.166.0: Ticket inventory, tidier.** Tickets are grouped by kind: every Quick Train in one box with a line per skill (plus Balance and Batting Camp), stadiums in another, the rest under Other tickets. Tap a line to see which clubs have it, tap a club to gift, donate, drop or use it. 🧢 By club shows one line per club.
+- 🎟 **Ticket tray shows again with the Asst. Trainer on** in SmallBall's new Standard trainer (the Trainer Board's right column was covering it).
 
 ## December 13, 2026 (📋 Box score fix + 🎟 Tickets) · Club Kit 1.165.1
 
