@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.172.0";   // filled in by the build
+  const KIT_VERSION = "1.173.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -836,7 +836,9 @@
       #sbx-wbar #sbx-bonly-grp button i { font-style: normal; font-size: 11px; background: #fff; color: #334155; border-radius: 999px; padding: 3px 7px; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
       #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
-      html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }   /* 📺 View does their job now */
+      html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }
+      #sbx-wbar #sbx-fit { position: static !important; inset: auto !important; display: inline-flex !important; align-items: center; border-radius: 999px; padding: 7px 14px; border: 1px solid #334155; background: #1e293b; color: #fff; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: none; }
+      #sbx-wbar #sbx-fit.on { border-color: #facc15; color: #fde68a; }   /* 📺 View does their job now */
       #sbx-wview { position: fixed; z-index: 2147483000; width: min(560px, calc(100vw - 20px)); background: #fff; color: #0f172a; border-radius: 14px; box-shadow: 0 14px 40px rgba(15,23,42,.3); padding: 14px 16px; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; box-sizing: border-box; }
       #sbx-wview h3 { margin: 0 0 2px; font-size: 17px; display: flex; align-items: center; } #sbx-wview h3 button { margin-left: auto; border: 0; background: #e2e8f0; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; }
       #sbx-wview p { margin: 0 0 10px; color: #475569; font-size: 13px; }
@@ -3339,6 +3341,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.173.0", d: "Dec 13", items: ["🎛 <b>Game page controls in one bar:</b> ⤢ Fit to screen moved off the floating corner pill into the watch bar under the game, beside 📺 View and ⚾ Baseball only. The SmallCast wings no longer repeat Fit and Layout, and their ✏️ Edit layout buttons open 📺 View (with ✏️ Fine-tune inside)."], mob: [] },
     { v: "1.172.0", d: "Dec 13", items: ["⚙️ <b>Settings, tidied:</b> the settings page is grouped by where things show: 🌐 Every page, 🏠 Club page, 🧢 Squad & lineup, 📋 Games, Season & Explorer, 📰 Box scores, 🏋️ Trainer, 📺 Game player, ⛰️ Hill & tournaments, 🕰️ 2005 look, 🖼️ Logos & badges and 📣 Pop-ups & seasonal. Every switch has an icon and a plain name, and six that had no home (Trainer Board, side rails, pitcher chips, star list rank, star badges, the Tonight promo) are in it now. Your saved choices are unchanged.", "⚙ <b>The ⚙ beside your club tabs</b> keeps your club picks and now opens the settings page right at the part for the page you're on (the long switch list moved to the settings page).", "📣 <b>One pop-up at a time:</b> What's new, the Tonight promo, the CFB sign-up, the clan note and the logo note no longer stack. One per visit; the rest wait for the next. SBSN's live reminder waits until nothing else is open."] },
     { v: "1.171.0", d: "Dec 13", items: ["🔴 <b>SBSN live in one place:</b> while SBSN is on the air, the red 🔴 SBSN LIVE chip in the bottom-right chip row is the one signal, with a red dot on <b>SmallBall.club ▾</b> (its menu has the Watch link). The red LIVE link in SmallBall's top menu is gone, so the menu bar stays steady."], mob: [] },
     { v: "1.170.0", d: "Dec 13", items: ["🧰 <b>One Club Kit button:</b> the floating Radio, Skins, Multiview and Settings buttons at the bottom left are now one gold <b>🧰 Club Kit</b> button. Its menu has 📻 Radio, 🏟 Stadium skins, 📺 Multiview, 🛡️ My Clan, ⚙️ All settings, ✨ What's new and the 🎓 Tour.", "🌐 <b>SmallBall.club ▾ in SmallBall's top menu:</b> one button for My SBTC, the Hill, Tournaments, the 📋 Master Team List, 🎟 Ticket inventory, My Clan and SBSN, plus every page on smallball.club with side menus (the same list as the website's menu). It gets a red dot when SBSN is live, and the red 🔴 SBSN LIVE button still shows in the menu bar while a show is on.", "Forums and Explorer now look like SmallBall's own menu links."], mob: [] },
@@ -7012,6 +7015,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const wlv = e.target.closest("[data-wlive]"); if (wlv) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap .sbws-live")].find((x) => x.offsetWidth)?.click(); return; }
     const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    const wvo = e.target.closest("[data-wview]"); if (wvo) { e.preventDefault(); wviewOpen(document.querySelector("#sbx-wbar .wb-view") || wvo); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const chm = e.target.closest("[data-chm]");
     if (chm) { e.preventDefault(); try { localStorage.setItem("sbx-wch-mode", chm.dataset.chm); } catch (_) {} const box = document.getElementById("sbx-ch"); if (box) { box.innerHTML = chShell(); chPaint(); } return; }
@@ -7168,7 +7172,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       ["tk-qthis", q && /In the Multiview/.test(q.textContent) ? "✅" : "➕", q && /In the Multiview/.test(q.textContent) ? "Queued" : "Add game"], ["rv-share", "🔗", "Share"], ["sbx-wl-btn", "✏️", "Layout"], ["sbx-set-launch", "⚙️", "Settings", "gold"]];
     const radioOn = document.documentElement.dataset.sbxRadioOn === "1";
     return (radioOn ? `<div class="wvol" id="sbx-wvol"><span class="wv-l">📻</span><button type="button" data-wvol="mute" class="wv-m" title="Mute or unmute the announcers"></button><button type="button" data-wvol="-" title="Quieter">−</button><input type="range" min="0" max="100" step="5" data-wvol="set" aria-label="Announcer volume"><button type="button" data-wvol="+" title="Louder">+</button><b class="wv-p"></b></div>` : "") +
-      `<div class="wtools">${b.filter(([id]) => has(id)).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${wingSize()}</div>`;
+      `<div class="wtools">${b.filter(([id]) => has(id) && !(document.documentElement.classList.contains("sbx-wbar-on") && (id === "sbx-fit" || id === "sbx-wl-btn"))).map(([id, ic, lb, c]) => `<button type="button" data-wtool="${id}" class="${c || ""}" title="${lb}"><i>${ic}</i><span>${lb}</span></button>`).join("")}${wingSize()}</div>`;
   }
   // 🔇 Mute SmallBall's own game sound (bat, crowd, organ…) with one click; SmallBall Radio keeps talking. The
   // setting is the 🔊 SmallBall Audio one ("sbx-audio" on this site), so it stays muted from game to game until
@@ -7652,7 +7656,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       // the wings can start above the player (up to the top of the page) and run taller than it
       const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(3, LY.ht == null ? 1 : LY.ht)));
       cap.l = cap.r = [wt, wb];
-      const eb = `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
+      const eb = document.documentElement.classList.contains("sbx-wbar-on") ? `<button type="button" class="wl-edit" data-wview title="📺 View: wings, Jumbotron, below, above, floating or off, and ✏️ Fine-tune">📺 View</button>` : `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
       for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
         const w = wingBox(id, "sbx-gut sbx-dash" + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
         // your width (a share of the room, held at the screen edge) and text size for this zoom
@@ -16392,7 +16396,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       if (want) { st.style.maxWidth = want + "px"; st.style.marginLeft = st.style.marginRight = "auto"; } else st.style.maxWidth = st.style.marginLeft = st.style.marginRight = "";
       dispatchEvent(new Event("resize"));
     }
-    if (!(fitOn() || tooTall)) { b?.remove(); return; }
+    const wb = isTrainer() ? null : document.getElementById("sbx-wbar");   // 🎛 game page: ⤢ Fit sits in the watch bar
+    if (!(fitOn() || tooTall || wb)) { b?.remove(); return; }
     if (!b) {
       b = document.createElement("button"); b.id = "sbx-fit"; b.type = "button";
       b.onclick = () => {
@@ -16404,6 +16409,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       };
       document.body.appendChild(b);
     }
+    if (wb) { const vb = wb.querySelector(".wb-view"); if (b.parentNode !== wb || (vb && b.nextElementSibling !== vb)) { if (vb) wb.insertBefore(b, vb); else wb.appendChild(b); } }
+    else if (b.parentNode !== document.body) document.body.appendChild(b);
     const lbl = fitOn() ? "⤡ Full size" : "⤢ Fit to screen";
     if (b.textContent !== lbl) b.textContent = lbl;
     b.title = FIT_TIP(); b.classList.toggle("on", fitOn());
