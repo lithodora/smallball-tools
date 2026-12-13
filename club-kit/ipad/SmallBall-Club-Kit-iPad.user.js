@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.159.3
+// @version      1.160.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.159.3";   // filled in by the build
+  const KIT_VERSION = "1.160.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -1024,7 +1024,38 @@ const SBX_TABLET = true;
       #sbx-skins .skon { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 4px 0 14px; }
       #sbx-skins .skon.bonly { margin-top: -8px; } #sbx-skins .skon.bonly small { font-weight: 400; opacity: .75; }
       html.sbx-bonly .sb[aria-label="Scoreboard"], html.sbx-bonly #outcome { visibility: hidden !important; }   /* ⚾ Baseball only: SmallBall's scoreboard and its big pitch/play calls (CALLED STRIKE…) off the wall while watching */
-      html.sbx-bonly #sbx-cast, html.sbx-bonly #sbx-mcast, html.sbx-bonly #sbx-kk { display: none !important; }   /* ⚾ …and the kit's SmallCast and hanging K cards over the field (Slip, Dec 13) */
+      html.sbx-bonly #sbx-cast, html.sbx-bonly #sbx-mcast, html.sbx-bonly #sbx-kk { display: none !important; }
+      /* 🎛 Watch bar (Dec 13, Slip): SmallBall's speed/size row and the kit's Sound, Clip, 📺 View and ⚾ Baseball only, under the field */
+      html.sbx-wpg:not(.sbx-onair) .stage-col { padding-top: 12px; }   /* a little room under the site header */
+      .stage-col:has(> #sbx-wbar) { flex-wrap: wrap; }
+      #sbx-wbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex-basis: 100%; box-sizing: border-box; background: #0b1220; padding: 7px 10px; border-radius: 0 0 10px 10px; margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+      #sbx-wbar #stage-ctl { position: static !important; inset: auto !important; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1 1 auto; margin: 0; }
+      #sbx-wbar #stage-ctl .sc-grp { background: #1e293b; border: 1px solid #334155; }
+      #sbx-wbar #stage-ctl button { font-size: 12px; padding: 6px 9px; }
+      #sbx-wbar .wb-view { border: 0; border-radius: 999px; padding: 7px 14px; background: #1d4ed8; color: #fff; font: 800 13px/1 system-ui, sans-serif; cursor: pointer; box-shadow: inset 0 0 0 2px #60a5fa; white-space: nowrap; }
+      #sbx-wbar .wb-view.new { animation: sbxWbPulse 1.6s ease-in-out infinite; }
+      @keyframes sbxWbPulse { 50% { box-shadow: inset 0 0 0 2px #60a5fa, 0 0 0 6px rgba(96,165,250,.35); } }
+      #sbx-wbar #sbx-bonly-grp { border: 0; background: transparent; overflow: visible; }
+      #sbx-wbar #sbx-bonly-grp button { display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 6px 7px 6px 13px; background: #475569; color: #fff; font: 800 13px/1 system-ui, sans-serif; white-space: nowrap; }
+      #sbx-wbar #sbx-bonly-grp button i { font-style: normal; font-size: 11px; background: #fff; color: #334155; border-radius: 999px; padding: 3px 7px; }
+      #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] { background: #15803d; }
+      #sbx-wbar #sbx-bonly-grp button[aria-pressed="true"] i { color: #15803d; }
+      html.sbx-wbar-on #sbx-cast .cpl, html.sbx-wbar-on #sbx-wl-btn { display: none !important; }   /* 📺 View does their job now */
+      #sbx-wview { position: fixed; z-index: 2147483000; width: min(560px, calc(100vw - 20px)); background: #fff; color: #0f172a; border-radius: 14px; box-shadow: 0 14px 40px rgba(15,23,42,.3); padding: 14px 16px; font: 14px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif; box-sizing: border-box; }
+      #sbx-wview h3 { margin: 0 0 2px; font-size: 17px; display: flex; align-items: center; } #sbx-wview h3 button { margin-left: auto; border: 0; background: #e2e8f0; border-radius: 999px; width: 28px; height: 28px; cursor: pointer; }
+      #sbx-wview p { margin: 0 0 10px; color: #475569; font-size: 13px; }
+      #sbx-wview .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      #sbx-wview .tile { border: 2px solid #e2e8f0; border-radius: 10px; padding: 6px; text-align: center; font-weight: 700; font-size: 12.5px; background: #fff; color: #0f172a; cursor: pointer; }
+      #sbx-wview .tile:hover { border-color: #93c5fd; } #sbx-wview .tile.on { border-color: #2563eb; background: #eff6ff; }
+      #sbx-wview .tile small { display: block; font-weight: 400; color: #64748b; font-size: 11px; margin-top: 2px; }
+      #sbx-wview .sk { position: relative; height: 46px; background: #e2e8f0; border-radius: 6px; margin-bottom: 5px; overflow: hidden; }
+      #sbx-wview .sk i { position: absolute; border-radius: 3px; } #sbx-wview .sk .f { background: #22c55e; } #sbx-wview .sk .c { background: #1e3a8a; }
+      #sbx-wview .bo { display: flex; align-items: center; gap: 10px; margin-top: 10px; border: 2px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; cursor: pointer; font-weight: 700; }
+      #sbx-wview .bo.on { border-color: #16a34a; background: #f0fdf4; }
+      #sbx-wview .bo q { width: 38px; height: 21px; border-radius: 999px; background: #94a3b8; position: relative; flex: none; } #sbx-wview .bo q::before, #sbx-wview .bo q::after { content: none; }
+      #sbx-wview .bo q b { position: absolute; top: 3px; left: 3px; width: 15px; height: 15px; border-radius: 50%; background: #fff; } #sbx-wview .bo.on q { background: #16a34a; } #sbx-wview .bo.on q b { left: 20px; }
+      #sbx-wview .bo small { font-weight: 400; color: #475569; }
+      #sbx-wview .ft { display: flex; gap: 14px; margin-top: 10px; } #sbx-wview .ft button { border: 0; background: none; color: #2563eb; font-weight: 700; cursor: pointer; padding: 0; font-size: 13px; }   /* ⚾ …and the kit's SmallCast and hanging K cards over the field (Slip, Dec 13) */
       #sbx-skins .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
       #sbx-skins .skrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; padding: 8px; }
       #sbx-skins .thumb { grid-column: 1 / -1; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: repeating-linear-gradient(45deg, #111827 0 10px, #0b1220 10px 20px); display: grid; place-items: center; }
@@ -2696,13 +2727,90 @@ const SBX_TABLET = true;
     let g = document.getElementById("sbx-bonly-grp");
     if (!g) {
       g = document.createElement("div"); g.className = "sc-grp"; g.id = "sbx-bonly-grp"; g.title = "⚾ Baseball only: hide SmallBall's scoreboard, its big pitch calls, SmallCast and the hanging Ks over the park so the whole stadium shows (press again to bring it back)";
-      g.innerHTML = '<button type="button" aria-pressed="false">⚾ Baseball only</button>';
+      g.innerHTML = '<button type="button" aria-pressed="false">⚾ Baseball only <i>OFF</i></button>';
       g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); };
       ctl.appendChild(g);
     }
-    const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) g.firstChild.setAttribute("aria-pressed", v);
+    const bar = document.getElementById("sbx-wbar"); if (bar && g.parentNode !== bar) bar.appendChild(g);   // 🎛 the watch bar's right end
+    const v = String(bonlyOn()); if (g.firstChild.getAttribute("aria-pressed") !== v) { g.firstChild.setAttribute("aria-pressed", v); const i = g.firstChild.querySelector("i"); if (i) i.textContent = bonlyOn() ? "ON" : "OFF"; }
   }
-  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { const go = () => { try { bonlyBtn(); } catch (_) {} }; go(); setInterval(go, 1500); }
+  if (location.pathname === "/training" && /[?&]watch=\d/.test(location.search)) { document.documentElement.classList.add("sbx-wpg"); const go = () => { try { wbar(); } catch (_) {} try { bonlyBtn(); } catch (_) {} }; go(); setInterval(go, 1000); }
+  // 🎛 The watch bar (Dec 13, Slip: "move this bar below the game player"): SmallBall's own speed/size row (#stage-ctl) is
+  // moved, as it is, out of the field into a bar right under it, with the kit's 📺 View and ⚾ Baseball only at its end.
+  // SmallBall's buttons keep their own wiring (nothing is pressed for it). Not on the On Air tab, which hides the row.
+  function wbar() {
+    if (document.documentElement.classList.contains("sbx-onair")) return;
+    const sw = document.querySelector(".stage-wrap"), ctl = document.getElementById("stage-ctl"); if (!sw || !ctl || !sw.parentNode) return;
+    let bar = document.getElementById("sbx-wbar");
+    if (!bar) { bar = document.createElement("div"); bar.id = "sbx-wbar"; }
+    if (bar.previousElementSibling !== sw) sw.after(bar);
+    if (ctl.parentNode !== bar) bar.prepend(ctl);
+    const w = Math.round(sw.getBoundingClientRect().width); if (w > 100 && bar.style.width !== w + "px") bar.style.width = w + "px";
+    if (!MOBILE) {
+      let vb = bar.querySelector(".wb-view");
+      if (!vb) { vb = document.createElement("button"); vb.type = "button"; vb.className = "wb-view"; vb.title = "📺 How SmallCast sits around the game: wings, Jumbotron, below, above, floating or off"; vb.onclick = (e) => { e.preventDefault(); e.stopPropagation(); wviewOpen(vb); }; }
+      const bo = document.getElementById("sbx-bonly-grp"); if (vb.parentNode !== bar || vb.nextElementSibling !== bo) { if (bo && bo.parentNode === bar) bar.insertBefore(vb, bo); else bar.appendChild(vb); }
+      const lbl = "📺 View: " + WV_NAMES[wviewCur()] + " ▾"; if (vb.textContent !== lbl) vb.textContent = lbl;
+      let seen = false; try { seen = localStorage.getItem("sbx-wview-seen") === "1"; } catch (_) {} vb.classList.toggle("new", !seen);
+    }
+    document.documentElement.classList.add("sbx-wbar-on");
+  }
+  // 📺 View: every SmallCast layout in one picker with pictures (Slip: "make the layout settings more obvious").
+  const WV_NAMES = { wide: "Wide wings", narrow: "Narrow wings", jumbo: "Jumbotron", below: "Below", above: "Above", float: "Float", off: "Off" };
+  function wviewCur() {
+    if (!on("cast")) return "off";
+    const v = wlGet();
+    if (v.mode === "full" && on("castwings")) return ((+v.wl || 1) + (+v.wr || 1)) / 2 > 0.75 ? "wide" : "narrow";
+    if (v.mode !== "cast") return "jumbo";
+    const p = castPlace(); return p === "above" || p === "float" ? p : "below";
+  }
+  function wviewSet(k) {
+    const feat = (f, v) => { FEAT[f] = v; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all[f] = v; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} };
+    if (k === "off") feat("cast", false);
+    else {
+      if (!on("cast")) feat("cast", true);
+      if (k === "wide" || k === "narrow") { if (!on("castwings")) feat("castwings", true); const x = k === "wide" ? 1 : 0.55; wlSet({ mode: "full", wl: x, wr: x }); }
+      else if (k === "jumbo") wlSet({ mode: "board" });
+      else castSetPlace(k);
+    }
+    if (CAST) CAST.sig = ""; try { castTick(); } catch (_) {} try { if (CAST) castPaint(); } catch (_) {} try { castWings(k === "off" ? null : CAST ? 1 : null); } catch (_) {}
+    try { wbar(); } catch (_) {}
+  }
+  function wviewOpen(btn) {
+    let P = document.getElementById("sbx-wview"); if (P) { P.remove(); return; }
+    try { localStorage.setItem("sbx-wview-seen", "1"); } catch (_) {}
+    P = document.createElement("div"); P.id = "sbx-wview"; P.setAttribute("role", "dialog"); P.setAttribute("aria-label", "How to watch");
+    const sk = (parts) => `<div class="sk">${parts.map(([c, l, tp, w, h]) => `<i class="${c}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%"></i>`).join("")}</div>`;
+    const T = [
+      ["wide", "🪽 Wide wings", "scores, clubs and chat out to the edges", [["c", 2, 6, 24, 88], ["f", 28, 6, 44, 88], ["c", 74, 6, 24, 88]]],
+      ["narrow", "🪽 Narrow wings", "slimmer side panels", [["c", 14, 6, 12, 88], ["f", 28, 6, 44, 88], ["c", 74, 6, 12, 88]]],
+      ["jumbo", "🏟 Jumbotron", "SmallCast on the stadium scoreboard", [["f", 22, 6, 56, 88], ["c", 36, 10, 28, 22]]],
+      ["below", "⬇ Below", "SmallCast under the game", [["f", 22, 6, 56, 58], ["c", 22, 68, 56, 26]]],
+      ["above", "⬆ Above", "SmallCast over the game", [["c", 22, 6, 56, 26], ["f", 22, 36, 56, 58]]],
+      ["float", "🪟 Float", "a box you can drag", [["f", 22, 6, 56, 88], ["c", 56, 14, 18, 36]]],
+      ["off", "🚫 Off", "just SmallBall's player", [["f", 22, 6, 56, 88]]],
+    ];
+    const paint = () => {
+      const cur = wviewCur(), bo = bonlyOn();
+      P.innerHTML = `<h3>📺 How do you want to watch?<button type="button" data-x aria-label="Close">✕</button></h3><p>Pick a layout. It's kept for this screen size and zoom.</p>` +
+        `<div class="tiles">${T.map(([k, n, d, s]) => `<button type="button" class="tile${k === cur ? " on" : ""}" data-wv="${k}">${sk(s)}${n}<small>${d}</small></button>`).join("")}</div>` +
+        `<div class="bo${bo ? " on" : ""}" data-wvbo role="switch" aria-checked="${bo}" tabindex="0"><q><b></b></q>⚾ Baseball only <small>no scoreboard, pitch calls, SmallCast or Ks on the park</small></div>` +
+        `<div class="ft"><button type="button" data-wvfine>✏️ Fine-tune this layout (text size, wing widths)…</button><button type="button" data-wvtour>🎓 Tour</button></div>`;
+    };
+    paint(); document.body.appendChild(P);
+    const r = btn.getBoundingClientRect(), w = P.offsetWidth, h = P.offsetHeight;
+    P.style.left = Math.max(10, Math.min(innerWidth - w - 10, r.right - w)) + "px";
+    P.style.top = (r.top - h - 8 > 10 ? r.top - h - 8 : Math.min(innerHeight - h - 10, r.bottom + 8)) + "px";
+    P.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const t = e.target.closest("[data-wv]"); if (t) { wviewSet(t.dataset.wv); paint(); return; }
+      if (e.target.closest("[data-wvbo]")) { try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); paint(); return; }
+      if (e.target.closest("[data-wvfine]")) { P.remove(); try { wlEditor(true); } catch (_) {} return; }
+      if (e.target.closest("[data-wvtour]")) { P.remove(); try { watchTour(0); } catch (_) {} return; }
+      if (e.target.closest("[data-x]")) P.remove();
+    });
+    setTimeout(() => { const close = (e) => { if (!P.isConnected) return document.removeEventListener("pointerdown", close, true); if (!P.contains(e.target) && !btn.contains(e.target)) { P.remove(); document.removeEventListener("pointerdown", close, true); } }; document.addEventListener("pointerdown", close, true); }, 0);
+  }
   const skinsOn = () => { try { return localStorage.getItem(SKIN_OFF) !== "1"; } catch (_) { return true; } };
   // 📱 Phones/iPads give a site far less storage (Safari ~5 MB, counted double for text), and every skin is kept as a
   // picture in it, so there they're saved lighter (Slip hit "storage is full" switching on a 10-park set, Dec 12).
@@ -3273,6 +3381,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.160.0", d: "Dec 13", items: ["🎛 <b>Watch bar under the game:</b> speed, size, 🔊 Sound and 📼 Clip moved off the field into one bar right under the player, with a little room under the site header.", "📺 <b>View:</b> one button with pictures picks how SmallCast sits around the game: wide wings, narrow wings, Jumbotron, below, above, floating or off.", "⚾ <b>Baseball only</b> is now a big ON / OFF switch at the end of the bar (and in 📺 View)."], mob: ["🎛 <b>Watch bar under the game:</b> speed, size and the ⚾ Baseball only ON / OFF switch moved off the field into one bar right under the player."] },
     { v: "1.159.3", d: "Dec 13", items: ["⚾ <b>Baseball only hides the hanging Ks too:</b> the K Korner strikeout cards come down while it's on and go back up when you turn it off."] },
     { v: "1.159.2", d: "Dec 13", items: ["⚾ <b>Baseball only hides more:</b> SmallBall's big pitch and play calls (CALLED STRIKE and the like) and the SmallCast panel over the field are hidden too, so it's just the ballpark and the players."] },
     { v: "1.159.1", d: "Dec 13", items: ["⚾ <b>Baseball only button on the game page:</b> it sits beside SmallBall's speed and size buttons under the field, so you can switch SmallBall's scoreboard off and on while you watch."] },
@@ -6919,8 +7028,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const wv = e.target.closest("[data-wvol]"); if (wv && wv.tagName !== "INPUT") { e.preventDefault(); document.dispatchEvent(new CustomEvent("sbx-radio-vol", { detail: wv.dataset.wvol })); return; }
     const d = e.target.closest("[data-href]"); if (d) { e.preventDefault(); e.stopPropagation(); window.open(d.dataset.href, "_blank", "noopener"); return; }
     const wlv = e.target.closest("[data-wlive]"); if (wlv) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap .sbws-live")].find((x) => x.offsetWidth)?.click(); return; }
-    const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
-    const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll(".stage-wrap [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    const wq = e.target.closest("[data-wspeed]"); if (wq) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-speed]")].find((x) => x.offsetWidth && x.dataset.speed === wq.dataset.wspeed)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
+    const wz = e.target.closest("[data-wsize]"); if (wz) { e.preventDefault(); [...document.querySelectorAll("#stage-ctl [data-size]")].find((x) => x.offsetWidth && x.dataset.size === wz.dataset.wsize)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const tl = e.target.closest("[data-wtool]"); if (tl) { e.preventDefault(); document.getElementById(tl.dataset.wtool)?.click(); setTimeout(() => { if (CAST) { CAST.sig = ""; try { castPaint(); } catch (_) {} } }, 300); return; }
     const chm = e.target.closest("[data-chm]");
     if (chm) { e.preventDefault(); try { localStorage.setItem("sbx-wch-mode", chm.dataset.chm); } catch (_) {} const box = document.getElementById("sbx-ch"); if (box) { box.innerHTML = chShell(); chPaint(); } return; }
@@ -7091,7 +7200,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // next to the player's own size buttons, under the field
   function mountMute() {
     let g = document.getElementById("sbx-mute-grp");
-    const sizeGrp = MUTE_OK && /^\/training/.test(location.pathname) && /[?&]watch=\d/.test(location.search) ? document.querySelector('.stage-wrap .sc-grp [data-size]')?.closest(".sc-grp") : null;
+    const sizeGrp = MUTE_OK && /^\/training/.test(location.pathname) && /[?&]watch=\d/.test(location.search) ? document.querySelector('#stage-ctl .sc-grp [data-size]')?.closest(".sc-grp") : null;
     if (!sizeGrp) { g?.remove(); return; }
     if (!g) { g = document.createElement("div"); g.id = "sbx-mute-grp"; g.className = "sc-grp"; }
     if (g.previousElementSibling !== sizeGrp) sizeGrp.after(g);
@@ -7114,7 +7223,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const t = Date.now(), g = CL.t ? Math.min(t - CL.t, 1000) : 0; CL.t = t;
     if (clipLive()) { if (document.visibilityState === "hidden") CL.lag += g * 1.6; else if (g > 500) CL.lag += g * 1.6 - 400; return; }   // a stalled page falls behind live
     if (document.visibilityState === "hidden" || !document.querySelector(".stage-wrap canvas")) return;   // a hidden page draws nothing, so its game stands still
-    const p = document.querySelector('.stage-wrap [data-speed][aria-pressed="true"]') || document.querySelector('[data-speed][aria-pressed="true"]');
+    const p = document.querySelector('#stage-ctl [data-speed][aria-pressed="true"]') || document.querySelector('[data-speed][aria-pressed="true"]');
     CL.clk += Math.min(g, 500) * 1.6 * (Number(p && p.dataset.speed) || 1);
   }, 250);
   async function clipGame() {
@@ -7368,8 +7477,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }, true);
   function mountClip() {
     let g = document.getElementById("sbx-clip-grp");
-    const grps = clipOk() ? [...document.querySelectorAll(".stage-wrap .sc-grp")].filter((x) => x.id !== "sbx-clip-grp") : [];
-    const after = document.getElementById("sbx-mute-grp") || (document.querySelector('.stage-wrap .sc-grp [data-size]') || {}).closest?.(".sc-grp") || grps[grps.length - 1];
+    const grps = clipOk() ? [...document.querySelectorAll("#stage-ctl .sc-grp")].filter((x) => x.id !== "sbx-clip-grp") : [];
+    const after = document.getElementById("sbx-mute-grp") || (document.querySelector('#stage-ctl .sc-grp [data-size]') || {}).closest?.(".sc-grp") || grps[grps.length - 1];
     if (!after) { g?.remove(); return; }
     if (!document.getElementById("sbx-clip-css")) { const st = document.createElement("style"); st.id = "sbx-clip-css"; st.textContent = "#sbx-clip-grp{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}#sbx-clip-grp button.on{outline:2px solid #facc15}#sbx-clip-grp .cl-l{opacity:.8;font-size:.85em;margin:0 2px}"; document.head.appendChild(st); }
     if (!g) { g = document.createElement("div"); g.id = "sbx-clip-grp"; g.className = "sc-grp"; }
@@ -7425,8 +7534,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   if (clipGid()) setInterval(mountClip, 1000);
   function wingSize() {
-    const sz = [...document.querySelectorAll(".stage-wrap [data-size]")].filter((x) => x.offsetWidth);
-    const sp = [...document.querySelectorAll(".stage-wrap [data-speed]")].filter((x) => x.offsetWidth);
+    const sz = [...document.querySelectorAll("#stage-ctl [data-size]")].filter((x) => x.offsetWidth);
+    const sp = [...document.querySelectorAll("#stage-ctl [data-speed]")].filter((x) => x.offsetWidth);
     const spd = sp.length ? `<div class="wsz" title="Replay speed">${sp.map((x) => `<button type="button" data-wspeed="${esc(x.dataset.speed)}" class="${x.getAttribute("aria-pressed") === "true" ? "on" : ""}" title="Replay speed ${esc(x.textContent.trim())}">${esc(x.textContent.trim())}</button>`).join("")}${[...document.querySelectorAll(".stage-wrap .sbws-live")].some((x) => x.offsetWidth) ? '<button type="button" data-wlive="1" title="Jump to where the live game is now">⏩ Live</button>' : ""}</div>` : "";
     const mu = MUTE_OK ? `<div class="wsz wmute" title="Game sound">${muteBtn("")}</div>` : "";
     const cw = clipWing();
@@ -7458,7 +7567,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     { t: "🏆 Tournament games in lights", sel: "#sbx-lg-sc", b: "Tournament games wear their tournament's colors. <b>🔴 ON AIR</b> cards have a Watch button, and <b>⏳ Up next</b> shows open matches." },
     { t: "🧢 Your clubs and the Hill", sel: "#sbx-cw-r", b: "The right wing shows each of your clubs: record, last 10, league spot, Hill or Farm spot and tournaments. Its other tab is the <b>Hold the Hill ladder</b>." },
     { t: "🧰 The toolbar", sel: ".sbx-dash .wtools", b: "Radio, Skins, Multiview, Add this game, Share and Settings all live here while you watch." },
-    { t: "✏️ Make it fit your screen", sel: "#sbx-cw-l .wl-edit, #sbx-wl-btn", b: "<b>✏️ Edit layout</b> is always on screen. Pick a layout, size the boxes, the text and each wing, or drag the wing edges. <b>Each zoom level keeps its own layout</b>, so 75% and 100% can look different.", open: true },
+    { t: "✏️ Make it fit your screen", sel: "#sbx-wbar .wb-view, #sbx-cw-l .wl-edit, #sbx-wl-btn", b: "<b>📺 View</b> under the game picks a layout (wide or narrow wings, Jumbotron, below, above, float). <b>✏️ Edit layout</b> fine-tunes it: size the boxes, the text and each wing, or drag the wing edges. <b>Each zoom level keeps its own layout</b>, so 75% and 100% can look different.", open: true },
   ];
   function watchTour(start) {
     let i = start || 0, lit = null; document.getElementById("sbx-wtour")?.remove();
