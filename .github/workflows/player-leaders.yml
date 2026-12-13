@@ -67,6 +67,12 @@ jobs:
           path: .owners-work.json
           key: owners-work-${{ github.run_id }}
           restore-keys: owners-work-
+      # Old accounts list from the weekly "Old SmallBall accounts" robot (owners-old.yml).
+      - uses: actions/cache/restore@v4
+        with:
+          path: .owners-old.json
+          key: owners-old-none
+          restore-keys: owners-old-
       - name: Active owners
         continue-on-error: true
         env:

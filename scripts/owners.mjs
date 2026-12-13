@@ -54,6 +54,11 @@ export function ownerName(s) {
   const w = t.split(" ");
   return w.length >= 2 && w.length <= 4 && w.every((x) => /^\p{L}[\p{L}'’.-]*$/u.test(x)) && !/^(the|el|la|los|las|le|da|de|del|der|mr|mrs|ms|dr|big|lil|little|old|young|king|queen|sir|lord|captain|capt|coach|team|club|mister|uncle|aunt|papa|mama|doc)\.?$/i.test(w[0]) ? w[0] : t;
 }
+// Old accounts (scripts/owners-old.mjs, weekly, in the Actions cache): owner names used before the relaunch.
+let OLD = null; try { OLD = JSON.parse(fs.readFileSync(arg("old", ".owners-old.json"), "utf8")); } catch (_) {}
+// Last account number made before the relaunch (the old game's newest club, ~716883 from July 2019).
+const LAST_OLD = OLD && OLD.lastOld > 700000 && OLD.lastOld < 720000 ? OLD.lastOld : 716900;
+const normNick = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[\s_.\-]+/g, "").trim();
 const ms = (s) => { const t = Date.parse(s || ""); return isFinite(t) ? t : 0; };
 const plainClub = (n) => String(n || "").replace(/\s*-XsT-\s*$/, "").trim();
 
@@ -269,9 +274,16 @@ function build(ex, GW, now, KIT) {
     }).sort((a, b) => (b.sg || 0) - (a.sg || 0) || b.st - a.st || a.id - b.id);
     const asleep = 0;   // only awake clubs are read
     const cc = (o.teams.find((r) => r.country_a2) || {}).country_a2 || "";
-    const legacy = o.teams.some(isLegacy) || +oid < 716000;
+    // Old-timer: an old club on the account, an account made before the relaunch, or (new account, only new
+    // clubs) the same owner name as exactly one old account that isn't itself playing now: "back on a new account".
+    const oldClub = o.teams.some(isLegacy), oldAcct = +oid <= LAST_OLD;
+    const nm = OLD && OLD.nicks ? OLD.nicks[normNick(o.nick)] : null;
+    const back = !oldClub && !oldAcct && nm ? (nm[0] === 1 && !nm[1].some((x) => O[x] && O[x].teams.some(awake)) ? 2 : 1) : 0;
+    const legacy = oldClub || oldAcct || back === 2;
     const kit = KIT && (KIT.owners.has(oid) || o.teams.some((r) => KIT.clubs.has(+r.team_id) || hillOf[+r.team_id] || KIT.names.has(String(r.name || "").trim().toLowerCase())) || KIT.names.has(String(o.nick || "").trim().toLowerCase()));
     const ow = { k: oid, n: ownerName(o.nick) || "Owner " + oid, cc, sg: st, g: pl, lt: lt ? Math.round(lt / 1000) : 0, la, z: asleep, ret: legacy ? 1 : 0, teams };
+    if (back) ow.bk = back;   // 2 = same name as one old account (counted as an old-timer), 1 = name shared with several old accounts (maybe)
+    if (oldAcct && !oldClub) ow.oa = 1;   // old account, only new clubs
     if (kit) ow.kit = 1;
     owners.push(ow);
   }
@@ -303,6 +315,8 @@ function build(ex, GW, now, KIT) {
     clubs: totalClubs, awake: aw.length, asleep: asleepAll,
     fresh: SM.fresh || newC.length, freshAwake: newC.length, fresh7: new7, legAwake: legAwake.length, legAsleep, woke7,
     owners: owners.length, ownersAll, ownersNew: ownersNewOnly, ownersBack: owners.length - ownersNewOnly,
+    ownersOldClub: owners.filter((o) => o.ret && !o.oa && o.bk !== 2).length, ownersOldAcct: owners.filter((o) => o.oa).length,
+    ownersBackName: owners.filter((o) => o.bk === 2).length, ownersNewMaybe: owners.filter((o) => o.bk === 1).length, oldScan: OLD ? OLD.at : null,
     activeClubs: activeClubs.size, t24: trained(DAY), t7: trained(7 * DAY),
     gamesSeason: S.all_games || null, perDay: Math.round((S.all_games || 0) / days), prevPerDay, prevName: prevS ? prevS.name : "",
     last14, plTeams: plFill[0], plCap: plFill[1], startedSeason: haveGames ? Object.keys(GW.g).length : null,

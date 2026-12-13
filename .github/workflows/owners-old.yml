@@ -1,0 +1,33 @@
+# 👥 Old SmallBall accounts for the Active Owners page: once a week, reads every club in SmallBall's Team Explorer
+# (~12 minutes) and keeps which owner names were used before the relaunch, so the page can tell brand-new owners
+# from old-timers who came back on a new account. Saves .owners-old.json in the Actions cache (never committed);
+# the Player leaders robot's "Active owners" step reads it. Read-only on SmallBall; needs SB_COOKIE.
+name: Old SmallBall accounts
+
+on:
+  schedule:
+    - cron: "23 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  old:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read every club
+        env:
+          SB_COOKIE: ${{ secrets.SB_COOKIE }}
+        run: |
+          if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE"; exit 1; fi
+          node scripts/owners-old.mjs
+      - uses: actions/cache/save@v4
+        with:
+          path: .owners-old.json
+          key: owners-old-${{ github.run_id }}

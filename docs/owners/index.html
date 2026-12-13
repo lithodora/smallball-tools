@@ -115,6 +115,7 @@ footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}foote
   <li><b>ProLeague:</b> which ProLeague the club is in, its place, and ↑ / ↓ if it's on course to go up or down.</li>
   <li><b>Trophies:</b> SBTC tournament champions and runners-up, last season's league champions, no-hitters and perfect games (BigLeague and ProLeague), and Hold the Hill reigns.</li>
   <li><b>🆕 / 🕰:</b> a club founded since the relaunch, or an old club from before it.</li>
+  <li><b>New owner vs old-timer:</b> an old-timer has a club from before the relaunch, an account made before it, or a new account under the same name as exactly one old account. Everyone else counts as new.</li>
   <li><b>🧰 Club Kit:</b> owners we've seen using the SmallBall Club Kit: a shared logo, a clan joined from the Kit, a 📼 clip, or a Hold the Hill club.</li>
   <li><b>Names:</b> a real first and last name shows as the first name only.</li>
   <li><b>Tap an owner</b> to open their whole résumé: every club with its ProLeague, BigLeague, SBPR, Honor, games and when it last played, plus trophies and events.</li>
@@ -178,7 +179,7 @@ function health(){
 }
 function thoughts(H){
   var out=[],O=D.owners||[];
-  if(H.owners&&H.ownersBack!=null)out.push('<b>'+Math.round(100*H.ownersBack/H.owners)+'%</b> of active owners are old-timers who came back with a club from before the relaunch; <b>'+num(H.ownersNew)+'</b> found SmallBall fresh.');
+  if(H.owners&&H.ownersBack!=null)out.push('<b>'+Math.round(100*H.ownersBack/H.owners)+'%</b> of active owners are old-timers'+(H.ownersOldClub!=null?' ('+num(H.ownersOldClub)+' brought back an old club, '+num(H.ownersOldAcct)+' kept an old account but started new clubs'+(H.oldScan?', '+num(H.ownersBackName)+' came back on a new account under their old name':'')+')':'')+'; <b>'+num(H.ownersNew)+'</b> found SmallBall fresh'+(H.ownersNewMaybe?' ('+num(H.ownersNewMaybe)+' of them share a common name with old accounts, so some may be old-timers too)':'')+'.');
   if(H.legAsleep)out.push('<b>'+num(H.legAsleep)+'</b> old clubs are still asleep. Every one is a former owner who could come back: a good target for word of mouth.');
   var quiet=O.filter(function(o){return o.la&&Date.now()/1e3-o.la>7*86400}).length;
   if(quiet)out.push('<b>'+num(quiet)+'</b> active owners haven\'t started a game in over a week. A nudge could bring them back.');
@@ -230,7 +231,7 @@ function resume(o){
     if(t.lg)ev.push('⚾ Lockout League: <b>'+esc(t.lg)+'</b> <small>('+esc(t.n)+')</small>');
     if(t.hill)ev.push((t.hill.ace?(t.hill.k==='farm'?'🐕 <b>The Farm Dog</b>':'♠️ <b>The Ace</b> on the Hill'):(t.hill.k==='farm'?'🌱 Farm Hill <b>#'+t.hill.rk+'</b>':'⛰️ Hold the Hill <b>#'+t.hill.rk+'</b>'))+' <small>('+esc(t.n)+')</small>');
   });
-  var sum='<div class="evs"><span>⚾ <b>'+num(o.sg)+'</b> games started'+(o.g?' · <b>'+num(o.g)+'</b> played':'')+'</span><span>Last game started <b>'+act(o.la)+'</b></span><span>'+(o.ret?'🕰 Old-timer':'🆕 New since the relaunch')+'</span>'+(o.kit?'<span>🧰 Club Kit user</span>':'')+'</div>';
+  var sum='<div class="evs"><span>⚾ <b>'+num(o.sg)+'</b> games started'+(o.g?' · <b>'+num(o.g)+'</b> played':'')+'</span><span>Last game started <b>'+act(o.la)+'</b></span><span>'+(o.bk===2?'🕰 Old-timer, back on a new account':o.oa?'🕰 Old-timer, account from before the relaunch':o.ret?'🕰 Old-timer':'🆕 New since the relaunch')+'</span>'+(o.kit?'<span>🧰 Club Kit user</span>':'')+'</div>';
   var clubs='<table class="clubs"><tr><th>★</th><th>Club</th><th>ProLeague</th><th>BigLeague</th><th>SBPR</th><th class="hide-s">Honor</th><th>Games</th><th>Last started</th><th class="hide-s">Club since</th></tr>'+
     T.map(function(t){
       var pl=t.pl?'<span class="pl" title="'+esc(plName(t.pl[0]))+'">'+plShort(t.pl[0])+' #'+t.pl[1]+'/'+t.pl[2]+(t.pl[3]==='up'?' <span class="up">↑</span>':t.pl[3]==='down'?' <span class="dn">↓</span>':'')+'</span>'+(t.pl[4]!=null?' <small>'+t.pl[4]+'–'+t.pl[5]+'</small>':''):'<small>–</small>';
