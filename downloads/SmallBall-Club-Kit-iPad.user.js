@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.163.0
+// @version      1.164.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.163.0";   // filled in by the build
+  const KIT_VERSION = "1.164.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2961,12 +2961,28 @@ const SBX_TABLET = true;
     const c = document.createElement("canvas"); c.width = img.naturalWidth; c.height = img.naturalHeight; c.getContext("2d").drawImage(img, 0, 0);
     const out = c.toDataURL("image/jpeg", q); return out.length < src.length ? out : src;
   }
+  // 🖼 Full art (wide) skins (Slip, Dec 13): a skin painted at the game player's own shape (about 1.59 : 1, e.g. 953×600
+  // for an 800×600 park) also fills the strips beside the park. The middle, at the park's size, is what SmallBall gets;
+  // the whole wide picture is kept as "wide" and skins.js lays its edges into the strips (where the blur goes otherwise).
+  // A picture the park's own shape is an ordinary skin, as before. Park 10 is wider than the player, so it has no strips.
+  const PLAYER_AR = 1160 / 730;
+  const skinWideSize = (park) => { const [W, H] = SKIN_SIZE[park] || [800, 600], WW = Math.round(H * PLAYER_AR); return WW > W + 8 ? [WW, H] : null; };
+  function skinPack(img, park) {
+    const [W, H] = SKIN_SIZE[park] || [800, 600], ws = skinWideSize(park), iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+    const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d");
+    if (ws && Math.abs(iw / ih / (ws[0] / ws[1]) - 1) < 0.03) {
+      const cw = ih * W / H; g.drawImage(img, (iw - cw) / 2, 0, cw, ih, 0, 0, W, H);
+      const d = document.createElement("canvas"); d.width = ws[0]; d.height = ws[1]; d.getContext("2d").drawImage(img, 0, 0, ws[0], ws[1]);
+      return { src: c.toDataURL("image/jpeg", SKIN_Q), wide: d.toDataURL("image/jpeg", MOBILE || TABLET ? 0.55 : 0.8) };
+    }
+    g.drawImage(img, 0, 0, W, H); return { src: c.toDataURL("image/jpeg", SKIN_Q) };
+  }
   // Save the skins list; if storage is full, squeeze every saved skin lighter once and try again before giving up.
   async function skinsPut(all) {
     try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); return; } catch (e) { if (!e || e.name !== "QuotaExceededError") throw e; }
     const was = localStorage.getItem(SKIN_KEY);
     try { localStorage.removeItem(SKIN_KEY); } catch (_) {}   // make room while we squeeze
-    for (const k of Object.values(all)) { if (k && typeof k.src === "string" && k.src.length > 60000) { try { k.src = await skinShrink(k.src, 0.45); } catch (_) {} } }
+    for (const k of Object.values(all)) { if (k && typeof k.src === "string" && k.src.length > 60000) { try { k.src = await skinShrink(k.src, 0.45); } catch (_) {} } if (k && typeof k.wide === "string" && k.wide.length > 60000) { try { k.wide = await skinShrink(k.wide, 0.4); } catch (_) {} } }
     try { localStorage.setItem(SKIN_KEY, JSON.stringify(all)); }
     catch (e) { try { if (was) localStorage.setItem(SKIN_KEY, was); } catch (_) {} throw e; }   // still too big: keep what was saved before
   }
@@ -3002,11 +3018,9 @@ const SBX_TABLET = true;
         img.onload = async () => {
           // Fit to that park's own view size (most are 800×600), then keep it as a JPEG to stay small.
           const [W, H] = SKIN_SIZE[id] || [800, 600];
-          const c = document.createElement("canvas"); c.width = W; c.height = H;
-          c.getContext("2d").drawImage(img, 0, 0, W, H);
-          const src = c.toDataURL("image/jpeg", SKIN_Q);
-          const all = skinsGet(); all[id] = { src, name: f.name, at: Date.now() };
-          try { await skinsPut(all); paintSkins(pop); skinToast(`✓ Saved: your picture is now ${PARKS[id]}.`); msg(`Saved for ${PARKS[id]}${img.width !== W || img.height !== H ? ` (resized from ${img.width}×${img.height} to ${W}×${H})` : ""}. Open a game at that park to see it.`); }
+          const pk = skinPack(img, id), ws = pk.wide ? skinWideSize(id) : null;
+          const all = skinsGet(); all[id] = Object.assign(pk, { name: f.name, at: Date.now() });
+          try { await skinsPut(all); paintSkins(pop); skinToast(`✓ Saved: your picture is now ${PARKS[id]}.`); msg(`Saved for ${PARKS[id]}${ws ? " as a 🖼 full art skin (it fills the strips beside the park too)" : img.width !== W || img.height !== H ? ` (resized from ${img.width}×${img.height} to ${W}×${H})` : ""}. Open a game at that park to see it.`); }
           catch (_) { skinToast("Couldn't save: storage is full. Remove a skin and try again.", true); msg("Couldn't save: the browser's storage for this site is full. Remove a skin and try again."); }
         };
         img.onerror = () => msg("That file didn't open as an image.");
@@ -3129,10 +3143,8 @@ const SBX_TABLET = true;
         const blob = await (await fetch(k.img, { cache: "no-store" })).blob();
         const url = URL.createObjectURL(blob), img = new Image();
         await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
-        const [W, H] = SKIN_SIZE[k.park] || [800, 600];
-        const c = document.createElement("canvas"); c.width = W; c.height = H;
-        c.getContext("2d").drawImage(img, 0, 0, W, H); URL.revokeObjectURL(url);
-        const all = skinsGet(); all[k.park] = { src: c.toDataURL("image/jpeg", SKIN_Q), name: k.name, at: Date.now(), gal: k.id };
+        const pk = skinPack(img, k.park); URL.revokeObjectURL(url);
+        const all = skinsGet(); all[k.park] = Object.assign(pk, { name: k.name, at: Date.now(), gal: k.id });
         await skinsPut(all);
         fetch(SKIN_BOT + "use", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: k.id }) }).catch(() => {});   // "🧢 N using" for the maker
         paintSkins(pop); await paintGallery(pop);
@@ -3153,9 +3165,7 @@ const SBX_TABLET = true;
     const blob = await (await fetch(k.img, { cache: "no-store" })).blob();
     const url = URL.createObjectURL(blob), img = new Image();
     try { await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; }); } finally { URL.revokeObjectURL(url); }
-    const [W, H] = SKIN_SIZE[k.park] || [800, 600], c = document.createElement("canvas"); c.width = W; c.height = H;
-    c.getContext("2d").drawImage(img, 0, 0, W, H);
-    return { src: c.toDataURL("image/jpeg", SKIN_Q), name: k.name, at: Date.now(), gal: k.id };
+    return Object.assign(skinPack(img, k.park), { name: k.name, at: Date.now(), gal: k.id });
   }
   // 🎨 Skin sets: one switch dresses every park a maker has done in one style, using the newest share for each park
   // (Slip, Dec 10: TRD's "Modern" parks). The set is read from the gallery each time it's switched on, so parks TRD
@@ -3522,6 +3532,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.164.0", d: "Dec 13", items: ["🖼 <b>Full art skins:</b> a skin painted at the game player's own shape (953×600 for most parks) now fills the strips beside the park with the maker's art instead of the blur. Pick one in 🏟 Skins like any skin; the Gallery tags them 🖼 Full art. Makers: the 🍌 AI Skin Prompt Maker has a new 🖼 Full art shape."] },
     { v: "1.163.0", d: "Dec 13", items: ["📺 <b>Softer SBSN live reminder:</b> the big purple \"SBSN is live\" pop-up is now a small card that slides out of the bottom-left corner, at most once every 6 hours, and tucks itself away after a few seconds. The red LIVE chip still sits in the bottom chips for the whole show."] },
     { v: "1.162.0", d: "Dec 13", items: ["📋 <b>Box score on top with ⚾ Baseball only:</b> with SmallBall's scoreboard off the park, a box score now sits right above the game: line score with logos, runs, hits and errors, the inning, runners on base, balls, strikes and outs, who's batting (his day so far) and the pitch count, plus SmallCast's last plays. It only shows what the game has already played. ▴ folds it to one line; 📺 View has a switch to turn it off."], mob: ["📋 <b>Box score on top with ⚾ Baseball only:</b> a compact box score (line score, inning, runners, count, batter, last play) sits right above the game. ▴ folds it to one line.", "📱 <b>Bigger park in Baseball only:</b> the park is zoomed to fill the player's full width, and the blurred strips at its sides are gone."] },
     { v: "1.161.0", d: "Dec 13", items: ["🌐 <b>Pick what the wings cover:</b> in 📺 View, <b>Wings show</b> ⭐ what matters to you (as before), 🌐 all of SmallBall (every latest final and full lists) or 🧢 just your clubs (your games, the standings and Hill rungs around your clubs, your tournaments)."], mob: [] },

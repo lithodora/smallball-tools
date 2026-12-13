@@ -737,7 +737,9 @@ async function skinRoute(req, env, ctx, url) {
     if (bytes.length > SKIN_MAX) return out({ error: 'That picture is too big (1.5 MB at most). Save it as a JPG.' }, 413);
     const sz = imgSize(bytes), [W, H] = SKIN_SIZE[park];
     if (!sz) return out({ error: 'Skins have to be a JPG or PNG picture.' }, 400);
-    if (sz.w !== W || sz.h !== H) return out({ error: `A ${SKIN_PARKS[park]} skin has to be exactly ${W}×${H}. This one is ${sz.w}×${sz.h}.` }, 400);
+    // 🖼 Full art (wide) skins: the game player's own shape (1160:730) at the park's height also fills the strips beside the park.
+    const WW = Math.round(H * 1160 / 730), wideOk = WW > W + 8 && sz.w === WW && sz.h === H;
+    if ((sz.w !== W || sz.h !== H) && !wideOk) return out({ error: `A ${SKIN_PARKS[park]} skin has to be exactly ${W}×${H}${WW > W + 8 ? ` (or ${WW}×${H} for a full art skin)` : ''}. This one is ${sz.w}×${sz.h}.` }, 400);
     const me = await skinWho(req), rk = 'skin:rl:' + me, n = Number(await kv.get(rk)) || 0;
     if (n >= SKIN_PER_HOUR) return out({ error: 'That\'s a lot of skins for one hour. Try again later.' }, 429);
     await kv.put(rk, String(n + 1), { expirationTtl: 3600 });

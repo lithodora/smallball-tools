@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Skins (phone and iPad)
 // @namespace    slipnsliders.smallball.skins
-// @version      1.163.0
+// @version      1.164.0
 // @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.
 // @match        https://play.smallball.com/training*
 // @run-at       document-start
@@ -53,7 +53,7 @@
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
         const s = id && skins[id];
-        if (s && s.src) { v = s.src; skinImg = this; sides(); }
+        if (s && s.src) { v = s.src; skinImg = this; skinWide = typeof s.wide === "string" ? s.wide : ""; sides(); }
       }
       desc.set.call(this, v);
     }
@@ -62,9 +62,11 @@
   // the strips left and right of the park with copies of the picture's edges. On its own art that blends in; on a skin
   // it shows as a repeated slice (Slip, Dec 12, on his phone). While a skin is showing, those strips get a soft blur and
   // a darker tint laid over them (nothing on the field moves). localStorage "sbx-skin-sides" = "off" leaves them as they are.
-  let skinImg = null, sideBox = null, sideCv = null;
+  // 🖼 A full art (wide) skin brings its own strips: the edges of its wide picture are laid in there instead of the blur
+  // (Slip, Dec 13). Those show even with "sbx-skin-sides" off, since they're the maker's art.
+  let skinImg = null, skinWide = "", wideAR = 0, wideFor = "", sideBox = null, sideCv = null;
   function sides() {
-    try { if (localStorage.getItem("sbx-skin-sides") === "off") return; } catch (_) {}
+    try { if (localStorage.getItem("sbx-skin-sides") === "off" && !skinWide) return; } catch (_) {}
     if (sides.on) return; sides.on = true;
     const tick = () => { try { place(); } catch (_) {} };
     const start = () => { tick(); setInterval(tick, 1500); addEventListener("resize", tick); };
@@ -92,9 +94,23 @@
       cv.insertAdjacentElement("afterend", sideBox);   // right after the canvas: above the field, under the game's own buttons
     }
     sideBox.style.display = "";
+    // wide art: the whole wide picture spans the player's height, centered on the park (its middle is the park itself)
+    if (skinWide && wideFor !== skinWide) { wideFor = skinWide; wideAR = 0; const t = new Image(), was = skinWide; t.onload = () => { if (wideFor === was) { wideAR = t.naturalWidth / t.naturalHeight; place(); } }; t.src = skinWide; }
+    const ww = skinWide && wideAR ? Math.round(ah * wideAR) : 0, wd = ww ? `${ww}|${W}|${H}` : "";
+    if (sideBox.dataset.wd !== wd) {
+      sideBox.dataset.wd = wd;
+      const wl = (W - ww) / 2;
+      for (const el of sideBox.children) {
+        el.style.backdropFilter = el.style.webkitBackdropFilter = wd ? "none" : "blur(9px) brightness(.62) saturate(.8)";
+        el.style.background = wd ? `url("${skinWide}") no-repeat` : "rgba(8,14,28,.28)";
+        el.style.backgroundSize = wd ? `${ww}px ${Math.round(ah)}px` : "";
+        el.dataset.wl = wd ? String(wl) : "";
+      }
+    }
     sideBox.style.left = cv.offsetLeft + "px"; sideBox.style.top = cv.offsetTop + "px"; sideBox.style.width = W + "px"; sideBox.style.height = H + "px";
     const [a, b] = sideBox.children, put = (el, l, t, w, h) => { el.style.left = l + "px"; el.style.top = t + "px"; el.style.width = Math.max(0, w) + "px"; el.style.height = Math.max(0, h) + "px"; };
-    if (sx >= 2) { put(a, 0, 0, Math.ceil(sx), H); put(b, Math.floor(sx + aw), 0, Math.ceil(W - sx - aw), H); }
+    if (sx >= 2) { put(a, 0, 0, Math.ceil(sx), H); put(b, Math.floor(sx + aw), 0, Math.ceil(W - sx - aw), H);
+      if (wd) { const wl = +a.dataset.wl; a.style.backgroundPosition = `${Math.round(wl)}px ${Math.round(sy)}px`; b.style.backgroundPosition = `${Math.round(wl - Math.floor(sx + aw))}px ${Math.round(sy)}px`; } }
     else if (sy >= 2) { put(a, 0, 0, W, Math.ceil(sy)); put(b, 0, Math.floor(sy + ah), W, Math.ceil(H - sy - ah)); }
     else { put(a, 0, 0, 0, 0); put(b, 0, 0, 0, 0); }
   }
