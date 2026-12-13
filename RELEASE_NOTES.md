@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.157.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.157.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.157.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.157.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.158.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.158.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.158.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.158.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🃏 DT player cards) · Club Kit 1.158.0
+
+- 🃏 **Player cards under the Deluxe Trainer:** SmallBall's new roster table under the DT field is now a grid of cards, one per man. Each card has his skill numbers coloured by star level (with the skill names), his baseballs, and SmallBall's own Send to / Auto / Home / Bat / Rest buttons. The running sprite now shows only for the man you picked (or the card under your mouse), in his card and in the station lights. Tap a name or his baseballs to open the 📋 Assistant Trainer ClipBoard on him. The kit's own men list steps aside, since the cards do that job now. Works on computer, phone and iPad. Turn the kit off in DT (🧰 Kit) to get SmallBall's table back.
 
 ## December 13, 2026 (🌈 ClipBoard skill numbers) · Club Kit 1.157.0
 

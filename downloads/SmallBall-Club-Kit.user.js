@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.157.0
+// @version      1.158.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.157.0";   // filled in by the build
+  const KIT_VERSION = "1.158.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3246,6 +3246,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.158.0", d: "Dec 13", items: ["🃏 <b>Player cards under the Deluxe Trainer:</b> SmallBall's new roster table under the DT field is now one card per man: star-coloured skill numbers with their names, his baseballs, and SmallBall's own buttons. The running sprite shows only for the man you picked (or the card under your mouse), and the station lights show just his. Tap a name or his baseballs to open the Assistant Trainer ClipBoard on him."] },
     { v: "1.157.0", d: "Dec 13", items: ["🌈 <b>Skill numbers beside the baseballs in the ClipBoard:</b> on the Training plan page, every station row now shows his number for the skill it trains, coloured by star level like the Scouting report, so you can deal balls without scrolling back up to see where he's weak."] },
     { v: "1.156.1", d: "Dec 12", items: [], mob: ["🌈 <b>Colour-coded skill board on the phone DT:</b> the kit's skill card (every skill as a coloured number by star level, his baseballs under each, tap a skill to send him there) now sits above DT's own man card, in place of its star list. DT's ClipBoard, AutoTrain and Positions buttons stay where they were."] },
     { v: "1.156.0", d: "Dec 12", items: ["🎄 <b>Christmas lights!</b> A string of twinkling lights runs around the edge of SmallBall, with holly in the top corners, until the day after Christmas. They stay at the very edge and never block a button. Don't want them? ⚙ → 📻 Extras → 🎄 Christmas lights."] },
@@ -5148,7 +5149,7 @@ const SBX_MOBILE = true;
   }
   let fxAt = 0;
   setInterval(() => { try { if (document.getElementById("dt") && Date.now() - fxAt > 60e3) { const D0 = dtMen(); if (D0 && D0.men && D0.men.length) { fxAt = Date.now(); fxSkh(D0); } } } catch (_) {} }, 5000);
-  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); dtClipSwap(); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
+  setInterval(() => { try { if (document.getElementById("dt")) { dtRails(); dtBoard(false); dtClipSwap(); dtCards(); } else { document.getElementById("sbx-dtboard")?.remove(); } } catch (_) {} }, 600);
   // 📋 Between the two ClipBoards (Slip, Dec 12): SmallBall's own DT ClipBoard gets a small button to the kit's Assistant
   // Trainer ClipBoard, beside its Done (Done saves and closes DT's sheet first, the usual way). The kit's one has the way back.
   function dtClipSwap() {
@@ -5158,6 +5159,69 @@ const SBX_MOBILE = true;
     b.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); const i = dtInfo(); dn.click(); if (i && i.team) cbOpen(Number(i.team), "plan"); });
     dn.parentNode.insertBefore(b, dn.nextSibling);
   }
+  // 🃏 Player cards (Slip, Dec 13: "clean it up and work all together… the running sprite is kinda cool, but maybe just one at
+  // a time or put on cards"). SmallBall 0.8.69 put a roster table (.dk-rows) under the DT field. With the kit on, each row is a
+  // card: star-coloured skill numbers with names, his balls, his buttons (all still SmallBall's own). The running sprite shows
+  // only for the man you picked (or the card under the mouse), in his card and in the station lights. A name or his balls open
+  // the kit's ClipBoard on him. The kit's own men list steps aside (the cards are the men list now).
+  const DK_SKN = ["Pitch", "Catch", "Throw", "Run", "Skill", "Power", "Contact"];
+  let dkObs = null;
+  function dkPaint(rows) {
+    for (const r of rows.children) { let i = 0; for (const s of r.querySelectorAll(":scope>.dk-sk")) { const v = parseInt((s.querySelector("b") || s).textContent, 10);
+      if (!s.dataset.sbxn) s.dataset.sbxn = DK_SKN[i] || ""; i++;
+      if (!isNaN(v) && s.dataset.sbxv !== String(v)) { s.dataset.sbxv = String(v); s.style.setProperty("--c", tierColor(Math.max(1, Math.min(10, Math.floor(v / 10))))); } } }
+  }
+  function dkCss() {
+    if (document.getElementById("sbx-dkcss")) return;
+    const C = "html.sbx-dkcards #dt .dk-rows ", st = document.createElement("style"); st.id = "sbx-dkcss";
+    st.textContent = [
+      "html.sbx-dkcards #dt .dk-h{display:none}",
+      "html.sbx-dkcards #dt .dk-sheet{border:0;border-radius:0;overflow:visible}",
+      "html.sbx-dkcards #dt .dk-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}",
+      C + ".dk-row{position:relative;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:none;gap:6px 4px;padding:10px 10px 9px;min-height:0;border:1px solid #ffffff1f;border-radius:14px;background:#ffffff08;box-shadow:none;align-items:center}",
+      C + ".dk-row:hover{background:#ffffff12}",
+      C + ".dk-row.sel{background:#1d4fbf30;border-color:#ffd23a;box-shadow:0 0 0 1px #ffd23a}",
+      C + ".dk-who{grid-column:1/6;grid-row:1;min-width:0}",
+      C + ".dk-who b{font-size:16px}",
+      C + ".dk-tpc{grid-column:6;grid-row:1}" + C + ".dk-md{grid-column:7;grid-row:1}",
+      C + ".dk-pie{width:28px;height:28px}",
+      C + ".dk-where{grid-column:1/-1;grid-row:2;display:flex;align-items:center;gap:6px;min-height:46px}",
+      C + ".dk-wc{flex-direction:row;align-items:center;gap:10px}",
+      C + "canvas.dk-spr{order:2;margin-left:auto;width:46px;height:46px;visibility:hidden}",
+      C + ".dk-row.sel canvas.dk-spr," + C + ".dk-row:hover canvas.dk-spr{visibility:visible}",
+      C + ".dk-row>.dk-sk{grid-row:3;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0 3px;border-radius:8px;background:color-mix(in srgb,var(--c,#6b7280) 32%,#0d1a08);border:1px solid color-mix(in srgb,var(--c,#6b7280) 75%,transparent)}",
+      C + ".dk-row>.dk-sk::before{content:attr(data-sbxn);font:600 9.5px/1 Inter,sans-serif;color:#e8f0e2;opacity:.8}",
+      C + ".dk-row>.dk-sk b{font:800 18px/1 Inter,sans-serif}",
+      C + ".dk-row>.dk-sk s{font-size:9.5px;margin:0}",
+      C + ".dk-sch{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:repeat(10,13px);justify-content:center;gap:5px;cursor:pointer}",
+      C + ".dk-sch i{width:13px;height:13px}",
+      C + ".dk-act{grid-column:1/-1;grid-row:5;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:5px}",
+      C + ".dk-act button{min-height:30px;padding:0 10px;font-size:12.5px}",
+      "html.sbx-dkcards #sbx-dtl .mrow[data-dtpick],html.sbx-dkcards #sbx-dtl h5{display:none}",
+    ].join("\n");
+    document.head.appendChild(st);
+  }
+  function dtCards() {
+    const desk = document.querySelector("#dt-desk, #dt .dt-desk"), rows = desk && desk.querySelector(".dk-rows"), on = !!rows && !atOff("dt");
+    document.documentElement.classList.toggle("sbx-dkcards", on);
+    let one = document.getElementById("sbx-dkone");
+    if (!on) { if (dkObs) { dkObs.disconnect(); dkObs = null; } one?.remove(); return; }
+    dkCss();
+    if (!dkObs || dkObs.rows !== rows) { dkObs?.disconnect(); dkObs = new MutationObserver(() => dkPaint(rows)); dkObs.rows = rows; dkObs.observe(rows, { childList: true }); }
+    dkPaint(rows);
+    // one sprite at a time in the station lights too: only the picked man's
+    const sel = rows.querySelector(".dk-row.sel canvas.dk-spr"), pid = sel ? String(sel.dataset.pid).replace(/[^\w-]/g, "") : "";
+    const css = "html.sbx-dkcards #dt .dk-l canvas.dk-spr" + (pid ? ':not([data-pid="' + pid + '"])' : "") + "{display:none}";
+    if (!one) { one = document.createElement("style"); one.id = "sbx-dkone"; document.head.appendChild(one); }
+    if (one.textContent !== css) one.textContent = css;
+  }
+  // A name (or his balls) on a card opens the kit's ClipBoard on that man; SmallBall's own is one tap away inside it.
+  document.addEventListener("click", (e) => {
+    const t = e.target && e.target.closest && e.target.closest('html.sbx-dkcards #dt .dk-rows [data-do^="sched:"]'); if (!t) return;
+    const cv = t.closest(".dk-row")?.querySelector("canvas.dk-spr"), i = dtInfo(); if (!cv || !i || !i.team || atOff("dt")) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    cbOpen(Number(i.team), "plan"); CB.pid = String(cv.dataset.pid); CB.menu = false; CB.top = true; cbDraw();
+  }, true);
   async function dtFinish() {
     const info = dtInfo(); if (!info || !info.team) return;
     const team = info.team;
