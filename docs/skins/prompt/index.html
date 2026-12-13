@@ -55,7 +55,8 @@ input[type=range]{width:100%;accent-color:var(--gold)}
     <h2>Your skin</h2>
     <div class="row"><label for="park">Park</label><select id="park"></select></div>
     <div class="row"><label for="shape">Shape</label><select id="shape"><option value="std">Regular (the park's size)</option><option value="wide">🖼 Full art (fills the side strips too)</option></select></div>
-    <p class="note" id="shapenote" hidden>🖼 <b>Full art:</b> painted at the game player's own shape, so your stadium also fills the strips beside the park, and the scoreboard spot is part of your art (with ⚾ Baseball only it isn't covered). <a href="../#fullart">More about full art skins</a>.</p>
+    <div class="row" id="sbrow" hidden><label for="sbspot">Scoreboard</label><select id="sbspot"><option value="art">Part of the art (shows with ⚾ Baseball only)</option><option value="board">Plain dark board (SmallBall's scoreboard sits on it)</option></select></div>
+    <p class="note" id="shapenote" hidden>🖼 <b>Full art:</b> painted at the game player's own shape, so your stadium also fills the strips beside the park, and you choose what goes in the scoreboard spot: your own art (with ⚾ Baseball only it isn't covered) or a plain board for SmallBall's scoreboard. <a href="../#fullart">More about full art skins</a>.</p>
     <div class="row"><label for="start">Start from</label><select id="start"><option value="stencil">AI stencil (flat colors)</option><option value="guide">Stencil Pack guide (labelled lines)</option><option value="orig">SmallBall's own park picture</option></select></div>
     <div class="row"><label for="theme">Theme</label><select id="theme"></select></div>
     <div class="row"><label for="idea">Your idea</label><textarea id="idea" placeholder="Optional. e.g. a fishing village park on a foggy harbor, lighthouse beyond left field"></textarea></div>
@@ -174,7 +175,7 @@ function drawStencil(){
   const L=layout(),p=L.p,G=geo(p),c=$("st"),x=c.getContext("2d");
   c.width=L.W; c.height=L.H;
   const md=$("start").value;
-  $("shapenote").hidden=!L.wide;
+  $("shapenote").hidden=!L.wide; $("sbrow").hidden=!L.wide; const artSB=L.wide&&$("sbspot").value==="art";
   if(md!=="stencil"&&L.wide){x.fillStyle="#6b7280"; x.fillRect(0,0,L.W,L.H); const im=new Image(); im.onload=()=>{const N=layout(); if(N.k===L.k&&N.wide&&$("start").value===md){const z=T(L,0,0); x.drawImage(im,z[0],z[1],p.w*L.S,p.h*L.S);}}; im.src=md==="guide"?guideFile(+L.k):origFile(+L.k);
     $("stinfo").textContent=`${L.W}×${L.H} (${L.ar})`; $("ar").textContent=L.ar;
     $("stnote").innerHTML=`${md==="guide"?"The Stencil Pack guide":"SmallBall's own "+p.name+" picture"} in the middle of a 🖼 full art canvas. The gray at the sides${L.oy?" (and the top and bottom)":""} is blank: the prompt asks Nano Banana to paint the stadium out to the edges there. Download this picture (not the plain file) for Nano Banana.`;
@@ -217,11 +218,11 @@ function drawStencil(){
   {const z=t(p.home[0],p.home[1]),s=5*L.S; x.beginPath(); x.moveTo(z[0]-s,z[1]-s*.6); x.lineTo(z[0]+s,z[1]-s*.6); x.lineTo(z[0]+s,z[1]+s*.1); x.lineTo(z[0],z[1]+s*.7); x.lineTo(z[0]-s,z[1]+s*.1); x.closePath(); x.fill();}
   {const z=t(p.mound[0],p.mound[1]); x.fillRect(z[0]-3*L.S,z[1]-L.S,6*L.S,2*L.S);}
   // scoreboard (full art: no box, that spot is part of the picture)
-  if(!L.wide){const sb=p.sb,a=t(sb[0],sb[1]),b=t(sb[2],sb[3]); x.fillStyle="#111418"; x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
+  if(!artSB){const sb=p.sb,a=t(sb[0],sb[1]),b=t(sb[2],sb[3]); x.fillStyle="#111418"; x.fillRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);
   x.strokeStyle="#5b6270"; x.lineWidth=2*L.S; x.strokeRect(a[0],a[1],b[0]-a[0],b[1]-a[1]);}
   $("stinfo").textContent=L.ar?`${L.W}×${L.H} (${L.ar})`:`${L.W}×${L.H}`;
   $("ar").textContent=L.ar||ratioName(p);
-  $("stnote").innerHTML=L.ar?`Flat colors are a map, not the look: light blue = sky and scenery, dark band = outfield wall, bright green = the field, tan = dirt, white = bases and foul lines, yellow = foul poles, ${L.wide?"":"black box = scoreboard."}${L.wide?` 🖼 Full art: the field is the middle ${p.w*L.S} px; everything out to the sides is stadium art.`:""}${(L.ox||L.oy)?" The extra strip at the "+(L.ox?"sides":"top and bottom")+" is there so Nano Banana gets a shape it can make; step 4 trims it off.":""}`
+  $("stnote").innerHTML=L.ar?`Flat colors are a map, not the look: light blue = sky and scenery, dark band = outfield wall, bright green = the field, tan = dirt, white = bases and foul lines, yellow = foul poles, ${artSB?"":"black box = scoreboard."}${L.wide?` 🖼 Full art: the field is the middle ${p.w*L.S} px; everything out to the sides is stadium art.`:""}${(L.ox||L.oy)?" The extra strip at the "+(L.ox?"sides":"top and bottom")+" is there so Nano Banana gets a shape it can make; step 4 trims it off.":""}`
     :`Use <b>park${pad2(+L.k)}-…-original.jpg</b> from the Stencil Pack zip (it's ${p.w}×${p.h}, SmallBall's own ${p.name}). The prompt asks Nano Banana to restyle it without moving anything.`;
 }
 function ratioName(p){let best=RAT[0],bd=9; RAT.forEach(a=>{const d=Math.abs(Math.log(a[0]/a[1]/(p.w/p.h))); if(d<bd){bd=d;best=a;}}); return best.join(":");}
@@ -267,7 +268,7 @@ function makePrompt(){
   out.push(`- Foul lines: two straight white chalk lines from home plate to the left-field foul pole at ${at(p.lf)} and the right-field foul pole at ${at(p.rf)}. Keep them perfectly straight and in place. The foul poles stand at those two points.`);
   out.push(`- Bottom of the outfield wall (where the grass meets the wall), left pole to right pole: ${wallBase}. Keep this curve exactly; it is where fly balls hit the wall.`);
   out.push(`- Top of the outfield wall, same points left to right: ${wallTop}. Home runs clear this line, so keep the wall the same height. Scenery, stands and sky go above it.`);
-  if(L.wide) out.push(`- Scoreboard spot: the rectangle from ${`(${s1[0]}, ${s1[1]})`} to ${`(${s2[0]}, ${s2[1]})`} is NOT covered by the game in this mode, so paint a real part of the stadium there that fits the theme: a decorative scoreboard or video board face (no letters or numbers), or the stands and scenery carrying on. Never an empty black box.`); else
+  if(L.wide&&$("sbspot").value==="art") out.push(`- Scoreboard spot: the rectangle from ${`(${s1[0]}, ${s1[1]})`} to ${`(${s2[0]}, ${s2[1]})`} is NOT covered by the game in this mode, so paint a real part of the stadium there that fits the theme: a decorative scoreboard or video board face (no letters or numbers), or the stands and scenery carrying on. Never an empty black box.`); else
   out.push(`- Scoreboard: the rectangle from ${`(${s1[0]}, ${s1[1]})`} to ${`(${s2[0]}, ${s2[1]})`} [${(s1[0]/L.W*100).toFixed(1)}%–${(s2[0]/L.W*100).toFixed(1)}% across, ${(s1[1]/L.H*100).toFixed(1)}%–${(s2[1]/L.H*100).toFixed(1)}% down]. Paint it as a plain, dark scoreboard panel with a frame that fits the theme. Leave its face empty and dark: the game writes the count, line score, play-by-play and lineup there. No letters or numbers on it.`);
   out.push("- Keep one diamond only, the same size and shape. Base paths, bases, mound and plate stay exactly on the points above.");
   out.push("");
@@ -283,7 +284,7 @@ function makePrompt(){
 }
 
 function refresh(){drawStencil(); makePrompt(); if(RES) fit();}
-["park","shape","start","theme","time","crowd","look","c1","c2","usec"].forEach(id=>$(id).addEventListener("change",refresh));
+["park","shape","sbspot","start","theme","time","crowd","look","c1","c2","usec"].forEach(id=>$(id).addEventListener("change",refresh));
 ["idea","sign"].forEach(id=>$(id).addEventListener("input",makePrompt));
 $("park").addEventListener("change",()=>{$("ov").src=`../builder/stencils/park${pad2(+$("park").value)}.png`;});
 $("copy").onclick=async()=>{const t=$("prompt"); try{await navigator.clipboard.writeText(t.value);}catch(_){t.select(); document.execCommand("copy");} $("copied").textContent="Copied. Paste it into Gemini with the stencil."; setTimeout(()=>$("copied").textContent="",4000);};

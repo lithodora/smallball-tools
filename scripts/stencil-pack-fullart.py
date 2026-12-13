@@ -67,8 +67,9 @@ FULL ART SKINS (the full-art folder)
                                               gold lines where the field's picture ends
   full-art/parkNN-name-full-art-overlay.png   the overlay at full art size (see-through sides)
   full-art/parkNN-name-full-art-original.jpg  SmallBall's own picture in the middle, gray sides to paint
-  The scoreboard box: with Baseball only on (Club Kit and SBSN) SmallBall's scoreboard is hidden, so paint
-  that spot as part of your stadium (your own board face, a video board, a sign, scenery), not a black box.
+  The scoreboard box is your call: with Baseball only on (Club Kit and SBSN) SmallBall's scoreboard is
+  hidden, so you can paint that spot as part of your stadium (your own board face, a video board, a sign,
+  scenery), or keep a plain dark board there for SmallBall's scoreboard, like a regular skin.
   Share full art skins in the Gallery like any skin: https://smallball.club/skins/#fullart
 """
 buf = io.BytesIO(); out = zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED)
