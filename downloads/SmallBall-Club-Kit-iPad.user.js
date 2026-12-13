@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.170.0
+// @version      1.171.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.170.0";   // filled in by the build
+  const KIT_VERSION = "1.171.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3623,6 +3623,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.171.0", d: "Dec 13", items: ["🔴 <b>SBSN live in one place:</b> while SBSN is on the air, the red 🔴 SBSN LIVE chip in the bottom-right chip row is the one signal, with a red dot on <b>SmallBall.club ▾</b> (its menu has the Watch link). The red LIVE link in SmallBall's top menu is gone, so the menu bar stays steady."], mob: [] },
     { v: "1.170.0", d: "Dec 13", items: ["🧰 <b>One Club Kit button:</b> the floating Radio, Skins, Multiview and Settings buttons at the bottom left are now one gold <b>🧰 Club Kit</b> button. Its menu has 📻 Radio, 🏟 Stadium skins, 📺 Multiview, 🛡️ My Clan, ⚙️ All settings, ✨ What's new and the 🎓 Tour.", "🌐 <b>SmallBall.club ▾ in SmallBall's top menu:</b> one button for My SBTC, the Hill, Tournaments, the 📋 Master Team List, 🎟 Ticket inventory, My Clan and SBSN, plus every page on smallball.club with side menus (the same list as the website's menu). It gets a red dot when SBSN is live, and the red 🔴 SBSN LIVE button still shows in the menu bar while a show is on.", "Forums and Explorer now look like SmallBall's own menu links."], mob: [] },
     { v: "1.169.0", d: "Dec 13", items: ["🎟 <b>Tickets folded on your club page:</b> the Inventory on a club page starts as one bar (\"🎟 12 tickets in this club's tray ▸ Show\"). Tap it to open the tickets, ▾ Hide tickets to fold them again; the kit remembers your choice. 🎟 All clubs › beside it opens the Ticket inventory."], mob: ["🎟 <b>Tickets folded on your club page</b> (when the club page tabs are off): one bar with the count, tap ▸ Show to open them. 🎟 All clubs › opens the Ticket inventory."] },
     { v: "1.168.0", d: "Dec 13", items: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🧰 Trainer Board and Asst. Trainer (was 📋), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved.", "📋 <b>Master Team List and 🎟 Ticket inventory</b> buttons beside SmallBall's club picker now use their full names and one matching style; the trainer's ticket tray link reads 🎟 Ticket inventory ›."], mob: ["🧹 <b>Tidier names and icons (Club Kit cleanup, step 1):</b> each icon now means one thing. ⏱️ Train in Background (was 🌙), 🕰️ 2005 look (📼 is just for clips now), 📊 League center, 🔎 PL Scout, 🏅 No-hitters and the ⛰️ Hill chip (was 🥊). Nothing moved."] },
@@ -11784,7 +11785,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (a.dataset.sig !== sig) {
       a.dataset.sig = sig; a.textContent = txt; a.href = href;
       a.title = st.live ? "SBSN is live on Twitch" + (name ? ": " + name : "") + ". Click to watch (added by the Club Kit)" : "The SmallBall Sports Network goes live at this time" + (name ? ": " + name : "") + ". Click for the countdown (added by the Club Kit)";
-      a.style.cssText = st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none;animation:sbxSbsnGlow 1.6s ease-in-out infinite" : MOBILE ? "white-space:nowrap;opacity:.6" : "display:none";   // computer + iPad: the countdown sits in SmallBall.club ▾; only LIVE shows here
+      a.style.cssText = !MOBILE ? "display:none" : st.live ? "white-space:nowrap;opacity:1;background:#dc2626;color:#fff;font-weight:800;border-radius:999px;padding:3px 10px;text-decoration:none;animation:sbxSbsnGlow 1.6s ease-in-out infinite" : "white-space:nowrap;opacity:.6";   // computer + iPad: hidden; the countdown and LIVE sit in SmallBall.club ▾, LIVE also as the bottom red chip
     }
     sbsnCss();
     const was = SBSN.live; SBSN.live = !!st.live;
