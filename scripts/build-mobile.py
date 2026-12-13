@@ -38,7 +38,7 @@ EDITIONS = {
         "file": "SmallBall-Club-Kit-iPad.user.js",
         "flag": "const SBX_TABLET = true;",
         "note": "// First built for rgbartley and The Usual Suspects (TUS). Round 'em up.\n",
-        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "kit.js", "rotate.js", "builder.js", "trainer-bridge.js"],
+        "parts": ["freeze.js", "FLAG", "clipboard-core.js", "kit.js", "rotate.js", "builder.js", "trainer-bridge.js", "gc-bridge.js"],
     },
 }
 

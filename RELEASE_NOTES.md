@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.180.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.180.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.180.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.180.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.182.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.182.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.182.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.182.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 13, 2026 (🎛 Game Center) · Club Kit 1.181.0 and 1.182.0
+
+- 🎛 **Club Kit 1.182.0: Game Center.** The 📺 View wings beside the game now carry the game itself. Left wing: ⏪ **Catch me up** plays the big moments from before you tuned in right in the player and then goes back to live, 🎬 **Highlights** plays the top 5, and every key moment is listed with a tag (🔥 game-changer, ⭐ big play, 🧤 gem) and a ▶ to watch it again. Right wing: the line score, a 📈 win-chance graph, team totals and who's hot. It reads the whole game from SmallBall's own player, even when you come in halfway, and replays rewind the player in place (no reload). The wings now sit right against the edges of the game, like the box score on top. Computer and iPad.
 - ⚡ Club Kit 1.181.0: Game due bar on the Games page (tournament, Hill, Lockout League and CFB Playoff games your clubs can start, with ▶ Play as the right club) and a new 🏟 Leagues tab.
 
 ## December 13, 2026 (🌟 Homegrown call-ups and the Golden Knuckles) · Hold the Hill 3.83

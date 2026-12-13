@@ -1,5 +1,5 @@
 {
-"version": "1.180.0",
+"version": "1.182.0",
 "files": [
 {
 "p": "PlayerOptimizer-III-README.txt",
@@ -62,6 +62,11 @@
 "s": 28639
 },
 {
+"p": "gc-bridge.js",
+"h": "49e62facf19fed2e9c27455088bedfa671471e4ca658c78c0606da325a2a187d",
+"s": 5514
+},
+{
 "p": "icons/icon-128.png",
 "h": "d6d0a4ac4c088879e16ebf0745bd2ca1156e46ae10f0b47be4c2713294feaf46",
 "s": 5288
@@ -83,8 +88,8 @@
 },
 {
 "p": "kit.js",
-"h": "5172d72dbda0db0356694ca2fc4e6df47c089716a0865dec31e283631e652bb1",
-"s": 2021066
+"h": "fa9dded300d9de299ca70acc10b44936880edee1d9b67ad77b3cd1458ba3e0f9",
+"s": 2061878
 },
 {
 "p": "kokoro/README.md",
@@ -153,8 +158,8 @@
 },
 {
 "p": "manifest.json",
-"h": "4c145912e13d9a32d4b7c97474b50e6563d794f4020218ebe70893634a44e43d",
-"s": 3524
+"h": "ea99d3a1ab5ba036a33fc459f1bee28f398599e91a0c69528909533af7999820",
+"s": 3654
 },
 {
 "p": "po3-content.js",

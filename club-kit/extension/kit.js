@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.181.0";   // filled in by the build
+  const KIT_VERSION = "1.182.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -2569,7 +2569,7 @@
     document.documentElement.classList.add("sbx-wbar-on");
   }
   // 📺 View: every SmallCast layout in one picker with pictures (Slip: "make the layout settings more obvious").
-  const WV_NAMES = { wide: "Wide wings", narrow: "Narrow wings", jumbo: "Jumbotron", below: "Below", above: "Above", float: "Float", off: "Off" };
+  const WV_NAMES = { wide: "Game Center", narrow: "Game Center (slim)", jumbo: "Jumbotron", below: "Below", above: "Above", float: "Float", off: "Off" };
   function wviewCur() {
     if (!on("cast")) return "off";
     const v = wlGet();
@@ -2595,8 +2595,8 @@
     P = document.createElement("div"); P.id = "sbx-wview"; P.setAttribute("role", "dialog"); P.setAttribute("aria-label", "How to watch");
     const sk = (parts) => `<div class="sk">${parts.map(([c, l, tp, w, h]) => `<i class="${c}" style="left:${l}%;top:${tp}%;width:${w}%;height:${h}%"></i>`).join("")}</div>`;
     const T = [
-      ["wide", "🪽 Wide wings", "scores, clubs and chat out to the edges", [["c", 2, 6, 24, 88], ["f", 28, 6, 44, 88], ["c", 74, 6, 24, 88]]],
-      ["narrow", "🪽 Narrow wings", "slimmer side panels", [["c", 14, 6, 12, 88], ["f", 28, 6, 44, 88], ["c", 74, 6, 12, 88]]],
+      ["wide", "🎛 Game Center", "catch-up, key moments and stats beside the game, plus the league", [["c", 4, 6, 24, 88], ["f", 28, 6, 44, 88], ["c", 72, 6, 24, 88]]],
+      ["narrow", "🎛 Game Center slim", "narrower side panels", [["c", 16, 6, 12, 88], ["f", 28, 6, 44, 88], ["c", 72, 6, 12, 88]]],
       ["jumbo", "🏟 Jumbotron", "SmallCast on the stadium scoreboard", [["f", 22, 6, 56, 88], ["c", 36, 10, 28, 22]]],
       ["below", "⬇ Below", "SmallCast under the game", [["f", 22, 6, 56, 58], ["c", 22, 68, 56, 26]]],
       ["above", "⬆ Above", "SmallCast over the game", [["c", 22, 6, 56, 26], ["f", 22, 36, 56, 58]]],
@@ -3355,6 +3355,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.182.0", d: "Dec 13", items: ["🎛 <b>Game Center:</b> the 📺 View wings beside the game now carry the game itself. Left: <b>⏪ Catch me up</b> plays the big moments from before you tuned in right in the player, then takes you back to live; <b>🎬 Highlights</b> plays the top 5; and every key moment is listed and tagged (🔥 game-changer, ⭐ big play, 🧤 gem) with ▶ to watch it again. Right: the line score, a 📈 win-chance graph, team totals and who's hot. It reads the whole game, even when you come in halfway.", "🧲 The wings now sit right against the edges of the game, like the box score on top. 📺 View calls them 🎛 Game Center (and Game Center slim)."], mob: [] },
     { v: "1.181.0", d: "Dec 13", items: ["⚡ <b>Game due? The Games page tells you.</b> When any of your clubs has a game it can start (an SBTC tournament match, a Hill charge, the MLB Lockout League or the CFB Playoff), a small bar sits just above the Games tabs with <b>▶ Play as</b> that club. One click switches to the right club and opens the opponent with SmallBall's Play outlined; you press Play. The 🏆 Tournaments tab shows a count too, and there's a new <b>🏟 Leagues</b> tab with the Lockout League and the CFB Playoff for your clubs (⚙ switch: Game due)."], mob: ["⚡ <b>Game due? The Games page tells you.</b> A small bar above the Games tabs shows any tournament, Hill, Lockout League or CFB Playoff game your clubs can start, with <b>▶ Play as</b> that club: it switches club and opens the opponent, and you tap Play. New 🏟 Leagues tab too."] },
     { v: "1.180.0", d: "Dec 13", items: ["🧹 <b>One look across the kit:</b> the kit's text now uses one set of sizes (17 instead of 36), corners one set of roundings (11 instead of 23), and colours that were nearly the same are now the same. You may notice slightly crisper, more even buttons and cards; nothing moved.", "🔣 <b>Every switch has its own icon:</b> 13 settings that shared an icon with an unrelated one got their own (🌓 Day / night, 🌟 Player of the game, 🚥 Live games bar, 🌐 Around the league…).", "🏋️ The trainer counts your reps once for both ⏩ Speed and ⏱️ Train in Background (same limits as before)."], mob: ["🌐 <b>SmallBall.club in ☰ MENU:</b> one fold-out at the bottom of the menu with My SBTC, the Hill, tournaments, the Master Team List, Ticket inventory, your clan, SBSN and every page on SmallBall.club.", "🧹 <b>One look across the kit:</b> one set of text sizes, corners and colours, so buttons and cards look even. Nothing moved."] },
     { v: "1.179.0", d: "Dec 13", items: ["🖥️ <b>Stay out of full screen:</b> SmallBall's Deluxe Trainer was jumping into full screen when it opened and on taps on the field. That's now skipped (on to start). Its own ⛶ Full screen button still works when you press it. Turn it off in ⚙ Settings → 🏋️ Trainer."] },
@@ -6706,6 +6707,32 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-dash #sbx-tr{border-top:3px solid #8b5cf6;background:radial-gradient(120% 50% at 100% 0%,rgba(139,92,246,.15),transparent 60%),repeating-linear-gradient(45deg,rgba(196,181,253,.03) 0 1px,transparent 1px 10px),linear-gradient(180deg,#160f2e,#0a1016)!important}
 .sbx-dash #sbx-rv{border-top:3px solid #f97316;background:repeating-linear-gradient(135deg,rgba(249,115,22,.05) 0 3px,transparent 3px 11px),linear-gradient(180deg,#1f1708,#0a1016)!important}
 .sbx-dash #sbx-tr h4{color:#c4b5fd}.sbx-dash #sbx-rv h4{color:#fdba74}
+.sbx-gut.sbx-dash.flush.l{border-radius:14px 0 0 14px;box-shadow:inset -2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
+.sbx-gut.sbx-dash.flush.r{border-radius:0 14px 14px 0;box-shadow:inset 2px 0 0 rgba(255,194,61,.55),inset 0 0 0 1px #23304d,0 10px 30px rgba(0,0,0,.35)}
+.sbx-dash #sbx-gm,.sbx-dash #sbx-gs{display:flex;flex-direction:column;gap:6px;overflow:hidden!important;border-top:3px solid #ffc23d;background:radial-gradient(120% 40% at 0% 0%,rgba(255,194,61,.1),transparent 60%),linear-gradient(180deg,#151b2e,#0a1016)!important}
+.sbx-dash #sbx-gs{border-top-color:#22d3ee;background:radial-gradient(120% 40% at 100% 0%,rgba(34,211,238,.1),transparent 60%),linear-gradient(180deg,#0d1a26,#0a1016)!important;overflow:auto!important;scrollbar-width:thin}
+.sbx-dash #sbx-gm h4,.sbx-dash #sbx-gs h4{display:flex;align-items:center;gap:6px;color:#fde68a;flex:none;margin:0}.sbx-dash #sbx-gs h4{color:#a5f3fc}
+.sbx-gut .gc-n{font:900 10px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;background:#ffc23d;color:#1b1300}
+.sbx-gut .gc-cu,.sbx-gut .gc-hl{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;flex:none;padding:9px 12px;border-radius:10px;font:900 15px/1.15 system-ui,sans-serif;color:#1b1300;background:linear-gradient(135deg,#fcd34d,#f59e0b);box-shadow:0 3px 14px rgba(245,158,11,.35)}
+.sbx-gut .gc-hl{color:#e0f2fe;background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 3px 14px rgba(124,58,237,.3)}.sbx-gut .gc-hl.sm{font-size:12.5px;padding:7px 12px}
+.sbx-gut .gc-cu small,.sbx-gut .gc-hl small{font:700 11px/1.2 system-ui,sans-serif;opacity:.8}.sbx-gut .gc-cu:hover,.sbx-gut .gc-hl:hover{filter:brightness(1.08)}
+.sbx-gut .gc-rpb{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none;padding:8px 10px;border-radius:10px;background:#3b0d0d;box-shadow:inset 0 0 0 1px #7f1d1d;color:#fecaca;font-size:12px}.sbx-gut .gc-rpb b{color:#fff}
+.sbx-gut .gc-rpb button,#sbx-gc-rp button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff}.sbx-gut .gc-rpb button.go,#sbx-gc-rp button.go{background:#dc2626}.sbx-gut .gc-rpb .go{margin-left:auto}
+.sbx-gut .gc-f{display:flex;gap:4px;flex:none}.sbx-gut .gc-f button{all:unset;cursor:pointer;font:800 11px/1 system-ui,sans-serif;padding:5px 8px;border-radius:999px;background:#111a2e;color:#94a3b8;box-shadow:inset 0 0 0 1px #1e293b}.sbx-gut .gc-f button.on{background:#ffc23d;color:#1b1300;box-shadow:none}
+.sbx-gut .gc-l{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column;gap:3px}
+.sbx-gut .gc-m{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;font-size:12px;line-height:1.3;color:#cbd5e1;background:rgba(255,255,255,.03)}.sbx-gut .gc-m.miss{box-shadow:inset 3px 0 0 #f59e0b}.sbx-gut .gc-m.on{background:rgba(220,38,38,.25)}
+.sbx-gut .gc-m .h{flex:none;font:800 11px ui-monospace,monospace;color:#ffc23d;min-width:24px}.sbx-gut .gc-m .tg{flex:none;font-size:12px}.sbx-gut .gc-m .t{flex:1;min-width:0}.sbx-gut .gc-m .t i{color:#93c5fd;font-style:normal}.sbx-gut .gc-m em{font-style:normal;font-weight:900;color:#fca5a5}
+.sbx-gut .gc-m b{flex:none;font:800 12px ui-monospace,monospace;color:#f8fafc}.sbx-gut .gc-m button{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:10px;background:#dc2626;color:#fff}.sbx-gut .gc-m button:hover{filter:brightness(1.15)}
+.sbx-gut .gc-e{padding:10px 4px}.sbx-gut .gc-tip{font-size:10.5px;flex:none}
+.sbx-gut table.gc-ls,.sbx-gut table.gc-tt{width:100%;border-collapse:collapse;font:12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}.sbx-gut .gc-ls th,.sbx-gut .gc-tt th{color:#64748b;font-weight:700;font-size:10.5px;padding:2px}.sbx-gut .gc-ls td,.sbx-gut .gc-tt td{text-align:center;padding:3px 2px;color:#e2e8f0;border-top:1px solid #13213f}
+.sbx-gut .gc-ls td.n,.sbx-gut .gc-tt td.n{text-align:left;font:800 11.5px system-ui,sans-serif;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbx-gut .gc-ls td.r{color:#facc15;font-weight:900}.sbx-gut .gc-ls td.now{background:rgba(255,194,61,.18);color:#fde68a}
+.sbx-gut .gc-wp{flex:none}.sbx-gut .gc-wph{display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-bottom:3px}.sbx-gut .gc-wph b{color:#a5f3fc}
+.sbx-gut .gc-wp svg{display:block;width:100%;height:76px;border-radius:8px;overflow:hidden}.sbx-gut .gc-wp .hm{fill:rgba(34,211,238,.08)}.sbx-gut .gc-wp .aw{fill:rgba(251,146,60,.07)}.sbx-gut .gc-wp .mid{stroke:#334155;stroke-dasharray:3 3}
+.sbx-gut .gc-wp .ln{fill:none;stroke:#22d3ee;stroke-width:2;vector-effect:non-scaling-stroke}.sbx-gut .gc-wp .dot{fill:#fff}.sbx-gut .gc-wp .tk line{stroke:rgba(255,255,255,.06)}.sbx-gut .gc-wp .tk text{fill:#475569;font:7px system-ui,sans-serif}
+.sbx-gut .gc-wpl{display:flex;justify-content:space-between;font-size:10px;color:#64748b;margin-top:2px}
+.sbx-gut #sbx-gs h5{margin:4px 0 0;font:900 11px system-ui,sans-serif;color:#fca5a5;letter-spacing:.03em}.sbx-gut .gc-p{display:flex;align-items:center;gap:6px;font-size:12px;color:#cbd5e1}.sbx-gut .gc-p .n{font-weight:800;color:#f8fafc;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbx-gut .gc-p .c{font-size:10.5px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.sbx-gut .gc-p b{margin-left:auto;flex:none;color:#fde68a;font-size:11.5px}
+#sbx-gc-rp{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:8px;max-width:calc(100% - 24px);padding:7px 8px 7px 12px;border-radius:999px;background:rgba(10,14,24,.88);box-shadow:0 0 0 1px rgba(220,38,38,.6),0 6px 20px rgba(0,0,0,.45);color:#e2e8f0;font:12.5px/1.2 system-ui,sans-serif;backdrop-filter:blur(4px)}
+#sbx-gc-rp > b{color:#fff;background:#dc2626;padding:3px 8px;border-radius:999px;font-size:11px;letter-spacing:.06em;flex:none}#sbx-gc-rp .h{color:#ffc23d;font-weight:800;flex:none}#sbx-gc-rp .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-gc-rp .n{color:#94a3b8;flex:none}
 .sbx-gut .tr-c{font-size:10px;margin-left:6px;padding:2px 7px;border-radius:999px;background:#8b5cf6;color:#fff;letter-spacing:0}
 .sbx-gut .tr-none{text-align:center;color:#94a3b8;padding:18px 6px;line-height:1.6}.sbx-gut .tr-none a{color:#c4b5fd;font-weight:800;text-decoration:none}
 .sbx-gut .trc{position:relative;margin-top:8px;border-radius:12px;padding:10px 12px;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--t1) 38%,#0b1220),color-mix(in srgb,var(--t2) 26%,#0b1220));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--t1) 55%,transparent),0 4px 14px rgba(0,0,0,.3)}
@@ -7021,6 +7048,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     tr: () => `<div class="box grow" id="sbx-tr">${trHtml()}</div>`,
     rv: () => `<div class="box grow" id="sbx-rv">${rvHtml()}</div>`,
     ch: () => `<div class="box grow" id="sbx-ch">${chShell()}</div>`,
+    gm: () => `<div class="box grow" id="sbx-gm"></div>`,   // 🎛 Game Center (filled by gcPaint)
+    gs: () => `<div class="box grow" id="sbx-gs"></div>`,
   };
   // 📻 The radio's volume, right in the wing while it's on air (the radio owns the level; this row just drives it).
   function wvolSync() {
@@ -7074,12 +7103,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const used = [...wp.children].reduce((n, c) => n + c.offsetHeight, 0) + 24;
     if (used > wp.clientHeight - 150) return;
     const P = wpanOf(k), cur = P[mod(ROT["w" + k] || 0, P.length)][0];
-    if (cur === "ch") return;
+    if (cur === "ch" || cur === "gm" || cur === "gs") return;
     const ci = P.findIndex((x) => x[0] === cur), others = P.length > 1 ? [P[(ci + 1) % P.length][0]] : []; if (!others.length) return;
     wp.classList.add("fitc");
     wp.insertAdjacentHTML("afterend", others.map((x) => WING_PANES[x]().replace('class="box', 'class="box wfill')).join(""));
   }
-  const WP_COL = { sc: "#3b82f6", lg: "#f59e0b", cl: "#14b8a6", hl: "#e11d48", tr: "#8b5cf6", rv: "#f97316", ch: "#22c55e" };
+  const WP_COL = { gm: "#f59e0b", gs: "#0891b2", sc: "#3b82f6", lg: "#f59e0b", cl: "#14b8a6", hl: "#e11d48", tr: "#8b5cf6", rv: "#f97316", ch: "#22c55e" };
   // 💬 SmallBall's live chat (#lchat: bubbles that fade on the field, and a Send form). When it's on the page the
   // right wing gets a Chat tab first: the whole conversation (nothing fades), names in their club colors, unread
   // count on the tab, and a Send box that hands your words to SmallBall's own form.
@@ -7103,7 +7132,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   }
   setInterval(() => { if (onWatch()) chPoll(); }, 5000);
   const chatOn = () => !!document.getElementById("lchat");
-  const wpanOf = (side) => side === "r" && (chatOn() || on("cchat")) ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side];
+  // 🎛 Game Center: this game's panes come first in each wing
+  const wpanOf = (side) => [side === "l" ? ["gm", "🎛 Moments"] : ["gs", "📈 This game"]].concat(side === "r" && (chatOn() || on("cchat")) ? [["ch", "💬 Chat"]].concat(WPAN.r) : WPAN[side]);
   // ⚾ Game chat or 🌐 Community chat in the wing's Chat tab (remembered). No game chat on the page = Community.
   const chMode = () => { if (!chatOn()) return "comm"; if (!on("cchat")) return "game"; try { return localStorage.getItem("sbx-wch-mode") === "comm" ? "comm" : "game"; } catch (_) { return "game"; } };
   const ccWing = () => onWatch() && on("cchat") && chMode() === "comm";
@@ -7644,6 +7674,156 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); wlPaintEd(); };
     hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up);
   }, true);
+  // 🎛 Game Center (Dec 13, Slip: "the full wings View becomes the new game center mode", "for when you come into a game
+  // midway through so that you could get caught up quickly"). The wings beside the player carry this game too. Left:
+  // ⏪ Catch me up (the big moments from before you tuned in, played back in the player itself), 🎬 Highlights, and every
+  // key moment tagged by how much it mattered (🔥 game-changer, ⭐ big play, 🧤 gem). Right: the line score, a win-chance
+  // graph, team totals and who's hot. The plays come from SmallBall's own engine through gc-bridge.js, which has run the
+  // whole game up to now even when you open it in the middle. ▶ on a moment rewinds the player to it with SmallBall's own
+  // replay scrubber (no reload); ● Back to live (↩ Back on a replay) goes forward again.
+  const GC = { gid: 0, gen: 0, lines: [], gems: [], st: null, join: null, mk: "", M: null, filt: "all", rp: null, has: false };
+  const GC_PRE = 4 * 1600, GC_POST = 3 * 1600;   // game clock: 1600 a second
+  document.addEventListener("sbx-gc-data", (e) => {
+    let d; try { d = JSON.parse(e.detail || "{}"); } catch (_) { return; }
+    const gid = clipGid(); if (GC.gid !== gid) { GC.gid = gid; GC.lines = []; GC.join = null; GC.mk = ""; }
+    if (d.gen !== GC.gen || d.from === 0) { GC.gen = d.gen; GC.lines = (d.lines || []).slice(); }
+    else if (d.from === GC.lines.length) GC.lines = GC.lines.concat(d.lines || []);
+    GC.gems = d.gems || []; GC.st = d; GC.has = true;
+    if (GC.join == null && d.mode === "watch" && d.clock > 0 && !GC.rp) GC.join = d.clock;   // where you tuned in
+    try { gcPaint(); } catch (_) {}
+  });
+  const gcAsk = () => document.dispatchEvent(new CustomEvent("sbx-gc-get", { detail: JSON.stringify({ from: GC.lines.length, gen: GC.gen }) }));
+  setInterval(() => { if (onWatch()) gcAsk(); }, 1500);
+  // the home side's chance to win: runs ahead, plus what the men on base are worth, over the innings left
+  function gcWp(a, h, inn, top, outs, bases, over) {
+    if (over) return h > a ? 1 : h < a ? 0 : 0.5;
+    inn = Math.max(1, inn || 1); outs = Math.max(0, Math.min(3, outs || 0));
+    const last = Math.max(9, inn);
+    if (!top && inn >= 9 && h > a) return 1;
+    const awayRem = Math.max(0, top ? last - inn + 1 - outs / 3 : last - inn), homeRem = Math.max(0, top ? last - inn + 1 : last - inn + 1 - outs / 3);
+    if (awayRem + homeRem < 0.01) return h > a ? 1 : h < a ? 0 : 0.5;
+    const b = bases || [], re = ((b[0] ? 0.45 : 0) + (b[1] ? 0.65 : 0) + (b[2] ? 0.85 : 0)) * [1, 0.7, 0.35, 0][outs];
+    const z = (h - a + (top ? -re : re) + 0.15) / Math.sqrt(0.95 * (awayRem + homeRem) + 0.05);
+    return Math.min(0.995, Math.max(0.005, 1 / (1 + Math.exp(-1.702 * z))));
+  }
+  const GC_GEM = { "diving-stop": "🧤", "leaping-catch": "🧤", rundown: "🧤", pickoff: "🧤", "double-play": "🧤", "triple-play": "🧤", "struck-out-side": "⭐", "four-hit-game": "⭐", "big-inning": "⭐", "grand-slam": "🔥", "bases-loaded-walk": "⭐", shutout: "⭐", "no-hitter": "⭐", "perfect-game": "⭐", "home-run": "⭐", triple: "⭐" };
+  function gcBuild() {
+    const key = GC.gen + ":" + GC.lines.length + ":" + GC.gems.length + ":" + !!(GC.st && GC.st.over); if (GC.mk === key && GC.M) return GC.M; GC.mk = key;
+    const M = [], wp = [], sc = [0, 0], tm = [{ r: 0, h: 0, hr: 0, bb: 0, k: 0 }, { r: 0, h: 0, hr: 0, bb: 0, k: 0 }], ppl = {}, runsIn = {};
+    let last = gcWp(0, 0, 1, true, 0, null, false);
+    for (const L of GC.lines) {
+      const p = castParse(L.t); if (p.k === "end") continue;
+      const side = L.h ? (L.h[0] === "B" ? 1 : 0) : L.top ? 0 : 1, before = sc.slice();
+      const r = p.scored || (p.k === "hr" ? 1 : 0), hit = ["1b", "2b", "3b", "hr"].includes(p.k);
+      sc[side] += r; if (L.sc) { sc[0] = Math.max(sc[0], +L.sc[0] || 0); sc[1] = Math.max(sc[1], +L.sc[1] || 0); }
+      const ran = sc[side] - before[side]; if (ran && L.h) runsIn[L.h] = (runsIn[L.h] || 0) + ran;
+      tm[side].r = sc[side]; if (hit) tm[side].h++; if (p.k === "hr") tm[side].hr++; if (p.k === "bb" || p.k === "hbp") tm[side].bb++; if (p.k === "k") tm[side].k++;
+      if (p.name) { const id = side + "|" + p.name, P = ppl[id] = ppl[id] || { n: p.name, s: side, h: 0, hr: 0, rbi: 0, bb: 0, k: 0 }; if (hit) P.h++; if (p.k === "hr") P.hr++; P.rbi += ran; if (p.k === "bb" || p.k === "hbp") P.bb++; if (p.k === "k") P.k++; }
+      if (L.ck < 0) continue;
+      const w = gcWp(sc[0], sc[1], L.inn, L.top, L.o, L.b, false), swing = w - last; last = w; wp.push([L.ck, w, L.h]);
+      const ld = Math.sign(sc[1] - sc[0]), was = Math.sign(before[1] - before[0]), tags = [];
+      let why = "";
+      if (ran && ld !== was) { tags.push("🔥"); why = ld === 0 ? "Ties it" : "Takes the lead"; }
+      else if (Math.abs(swing) >= 0.15) tags.push("🔥");
+      if (p.k === "hr" || p.k === "3b" || ran >= 2) tags.push("⭐");
+      if (p.k === "dp") tags.push("🧤");
+      if (tags.length) M.push({ ck: L.ck, h: L.h, t: L.t, tags, why, sc: sc.slice(), pts: (tags.includes("🔥") ? 50 : 0) + Math.abs(swing) * 200 + (p.k === "hr" ? 40 : p.k === "3b" ? 25 : 0) + ran * 15 + (p.k === "dp" ? 20 : 0) });
+    }
+    for (const g of GC.gems) {
+      const ic = GC_GEM[g.k]; if (!ic || g.ck < 0) continue;
+      if ((g.k === "home-run" || g.k === "triple") && GC.lines.length) continue;   // the play-by-play has these already
+      const m = M.find((x) => Math.abs(x.ck - g.ck) < 2400 && (!g.h || x.h === g.h));
+      if (m) { if (!m.tags.includes(ic)) m.tags.push(ic); m.pts += 20; if (!m.gem) m.gem = g.t; continue; }
+      M.push({ ck: g.ck, h: g.h, t: g.t, tags: [ic], why: "", sc: null, gem: g.t, pts: g.tier === "rare" ? 80 : g.tier === "notable" ? 35 : 22 });
+    }
+    M.sort((a, b) => a.ck - b.ck);
+    if (GC.st && GC.st.over && wp.length) wp.push([wp[wp.length - 1][0] + 1, sc[1] > sc[0] ? 1 : sc[1] < sc[0] ? 0 : 0.5, ""]);
+    return (GC.M = { M, wp, tm, ppl, sc, runsIn });
+  }
+  const gcTop = (list, n) => list.slice().sort((a, b) => b.pts - a.pts).slice(0, n).sort((a, b) => a.ck - b.ck);
+  const gcCanSeek = () => !!(GC.st && GC.st.seekable && GC.st.hooked);
+  const gcSpeed = () => { const p = document.querySelector('#stage-ctl [data-speed][aria-pressed="true"]') || document.querySelector('[data-speed][aria-pressed="true"]'); return Number(p && p.dataset.speed) || 1; };
+  function gcSeek(clk) { try { CL.clk = clk; } catch (_) {} document.dispatchEvent(new CustomEvent("sbx-gc-seek", { detail: JSON.stringify({ clk }) })); }
+  function gcPlay(list, i) {
+    if (!list.length) return;
+    if (!GC.rp) { const st = GC.st || {}; GC.rp = { back: { clk: st.clock || 0, t: Date.now(), live: clipLive() } }; }
+    clearTimeout(GC.rp.tm);
+    if (i >= list.length) return gcBack();
+    GC.rp.list = list; GC.rp.i = i;
+    gcSeek(Math.max(0, list[i].ck - GC_PRE));
+    GC.rp.tm = setTimeout(() => gcPlay(list, i + 1), (GC_PRE + GC_POST) / 1.6 / gcSpeed() + 400);
+    gcPaint(true);
+  }
+  function gcBack() {
+    const R = GC.rp; if (!R) return; clearTimeout(R.tm); GC.rp = null;
+    gcSeek(R.back.live ? Math.round(R.back.clk + (Date.now() - R.back.t) * 1.6) : R.back.clk); gcPaint(true);
+  }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest && e.target.closest("[data-gcw],[data-gccu],[data-gchl],[data-gcnext],[data-gcback],[data-gcf]"); if (!t) return;
+    e.preventDefault(); e.stopPropagation();
+    const B = gcBuild();
+    if (t.dataset.gcf) { GC.filt = t.dataset.gcf; gcPaint(true); return; }
+    if (t.hasAttribute("data-gcnext")) { if (GC.rp) gcPlay(GC.rp.list, GC.rp.i + 1); return; }
+    if (t.hasAttribute("data-gcback")) { gcBack(); return; }
+    if (t.hasAttribute("data-gccu")) { gcPlay(gcTop(B.M.filter((m) => m.ck < (GC.join ?? -1)), 5), 0); return; }
+    if (t.hasAttribute("data-gchl")) { gcPlay(gcTop(B.M, 5), 0); return; }
+    const ck = +t.dataset.gcw, j = B.M.findIndex((m) => m.ck === ck); if (j >= 0) gcPlay([B.M[j]], 0);
+  }, true);
+  const gcNames = () => { const M = (CAST && CAST.meta) || {}; return [M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim()]; };
+  const gcShort = (n) => String(n || "").replace(/\s*-XsT-\s*$/, "");
+  function gmHtml() {
+    if (!GC.has) return `<h4>🎛 Key moments</h4><div class="muted gc-e">Reading the game…</div>`;
+    const B = gcBuild(), join = GC.join ?? -1, seek = gcCanSeek(), R = GC.rp, playing = R ? R.list[R.i] : null;
+    const missed = B.M.filter((m) => m.ck < join), cu = gcTop(missed, 5), hl = gcTop(B.M, 5);
+    const secs = (n) => Math.round(n * (GC_PRE + GC_POST) / 1600 / gcSpeed());
+    let top = "";
+    if (R) top = `<div class="gc-rpb"><b>⏪ Replay ${R.i + 1} of ${R.list.length}</b><span>${esc(castHalfName(playing.h))}</span>${R.i + 1 < R.list.length ? '<button type="button" data-gcnext>⏭ Next</button>' : ""}<button type="button" class="go" data-gcback>${R.back.live ? "● Back to live" : "↩ Back"}</button></div>`;
+    else if (seek) top = (cu.length ? `<button type="button" class="gc-cu" data-gccu>⏪ Catch me up<small>${cu.length} big moment${cu.length === 1 ? "" : "s"} from before you tuned in · about ${secs(cu.length)} s</small></button>` : "") +
+      (hl.length ? `<button type="button" class="gc-hl${cu.length ? " sm" : ""}" data-gchl>🎬 Highlights<small>the top ${hl.length} so far · about ${secs(hl.length)} s</small></button>` : "");
+    const F = [["all", "All"], ["🔥", "🔥"], ["⭐", "⭐"], ["🧤", "🧤"]], f = GC.filt;
+    const chips = `<div class="gc-f">${F.map(([k, l]) => `<button type="button" data-gcf="${k}" class="${f === k ? "on" : ""}" title="${{ all: "Every key moment", "🔥": "Game-changers: took the lead, tied it, or swung the win chance", "⭐": "Big plays: homers, triples, multi-run hits", "🧤": "Gems: diving stops, leaping catches, double plays, pickoffs" }[k]}">${l}${k === "all" ? "" : " " + B.M.filter((m) => m.tags.includes(k)).length}</button>`).join("")}</div>`;
+    const list = B.M.filter((m) => f === "all" || m.tags.includes(f)).slice().reverse();
+    const row = (m) => `<div class="gc-m${m.ck < join ? " miss" : ""}${playing === m ? " on" : ""}"><span class="h">${esc(castHalfName(m.h))}</span><span class="tg">${m.tags.join("")}</span><span class="t">${esc(String(m.t).replace(/^\*\s*/, ""))}${m.gem && m.gem !== m.t ? ` <i>· ${esc(m.gem)}</i>` : ""}${m.why ? ` <em>${m.why}</em>` : ""}</span>${m.sc ? `<b>${m.sc[0]}-${m.sc[1]}</b>` : ""}${seek ? `<button type="button" data-gcw="${m.ck}" title="Watch it again">▶</button>` : ""}</div>`;
+    const empty = B.M.length ? '<div class="muted gc-e">None of those yet.</div>' : `<div class="muted gc-e">${GC.lines.length ? "No big moments yet. They show here as they happen." : "Waiting for the first pitch…"}</div>`;
+    return `<h4>🎛 Key moments<span class="gc-n">${B.M.length}</span></h4>${top}${chips}<div class="gc-l">${list.map(row).join("") || empty}</div>` +
+      (!seek && GC.lines.length ? '<div class="muted gc-tip">▶ replays work on SmallBall\'s game page with the computer Club Kit.</div>' : "");
+  }
+  function gsHtml() {
+    const [A, H] = gcNames(), B = GC.has ? gcBuild() : null, NL = typeof bxNative === "function" ? bxNative() : null;
+    // line score: SmallBall's own (every half inning, even ones before you tuned in), or ours from the plays
+    let ls = "";
+    if (NL) ls = `<table class="gc-ls"><tr><th></th>${NL.cols.map((n) => `<th>${n}</th>`).join("")}<th>R</th><th>H</th><th>E</th></tr>${[0, 1].map((s) => `<tr><td class="n">${esc(gcShort(s ? H : A))}</td>${NL.rows[s].cells.map((v, j) => `<td class="${NL.rows[s].now === j ? "now" : ""}">${esc(v)}</td>`).join("")}<td class="r">${NL.rows[s].R}</td><td>${NL.rows[s].H ?? ""}</td><td>${NL.rows[s].E ?? ""}</td></tr>`).join("")}</table>`;
+    else if (B) { let mx = 9; for (const k of Object.keys(B.runsIn)) mx = Math.max(mx, +k.slice(1)); const seen = new Set(GC.lines.map((l) => l.h));
+      ls = `<table class="gc-ls"><tr><th></th>${Array.from({ length: mx }, (_, j) => `<th>${j + 1}</th>`).join("")}<th>R</th><th>H</th></tr>${[0, 1].map((s) => `<tr><td class="n">${esc(gcShort(s ? H : A))}</td>${Array.from({ length: mx }, (_, j) => { const k = (s ? "B" : "T") + (j + 1); return `<td>${seen.has(k) ? B.runsIn[k] || 0 : ""}</td>`; }).join("")}<td class="r">${B.sc[s]}</td><td>${B.tm[s].h}</td></tr>`).join("")}</table>`; }
+    let g = "";
+    if (B && B.wp.length > 1) {
+      const P = B.wp, n = P.length, x = (j) => (j / (n - 1)) * 296 + 2, y = (w) => 4 + (1 - w) * 64;
+      const pts = P.map(([, w], j) => `${x(j).toFixed(1)},${y(w).toFixed(1)}`).join(" "), cur = P[n - 1][1], lead = cur >= 0.5 ? H : A, pc = Math.round(Math.max(cur, 1 - cur) * 100);
+      const ticks = []; P.forEach(([, , h], j) => { if (j && h && h[0] === "T" && P[j - 1][2] !== h) ticks.push(`<line x1="${x(j).toFixed(1)}" x2="${x(j).toFixed(1)}" y1="2" y2="70"/><text x="${(x(j) + 2).toFixed(1)}" y="70">${h.slice(1)}</text>`); });
+      g = `<div class="gc-wp"><div class="gc-wph"><span>📈 Win chance</span><b>${esc(gcShort(lead))} ${pc}%</b></div><svg viewBox="0 0 300 72" preserveAspectRatio="none" aria-label="Win chance through the game"><rect x="0" y="0" width="300" height="36" class="hm"/><rect x="0" y="36" width="300" height="36" class="aw"/><g class="tk">${ticks.join("")}</g><line x1="0" x2="300" y1="36" y2="36" class="mid"/><polyline points="${pts}" class="ln"/><circle cx="${x(n - 1).toFixed(1)}" cy="${y(cur).toFixed(1)}" r="3" class="dot"/></svg><div class="gc-wpl"><span>▲ ${esc(gcShort(H))}</span><span>▼ ${esc(gcShort(A))}</span></div></div>`;
+    }
+    let tot = "", hot = "";
+    if (B && GC.lines.length) {
+      tot = `<table class="gc-tt"><tr><th></th><th title="Runs">R</th><th title="Hits">H</th><th title="Home runs">HR</th><th title="Walks and hit by pitch">BB</th><th title="Struck out">K</th></tr>${[0, 1].map((s) => `<tr><td class="n">${esc(gcShort(s ? H : A))}</td><td>${NL ? NL.rows[s].R : B.sc[s]}</td><td>${B.tm[s].h}</td><td>${B.tm[s].hr}</td><td>${B.tm[s].bb}</td><td>${B.tm[s].k}</td></tr>`).join("")}</table>`;
+      const best = Object.values(B.ppl).map((p) => ({ ...p, v: p.h + p.hr * 2 + p.rbi + p.bb * 0.3 })).filter((p) => p.h || p.rbi).sort((a, b) => b.v - a.v).slice(0, 4);
+      if (best.length) hot = `<h5>🔥 Who's hot</h5>${best.map((p) => `<div class="gc-p"><span class="n">${esc(p.n)}</span><span class="c">${esc(gcShort(p.s ? H : A))}</span><b>${p.h} H${p.hr ? ` · ${p.hr} HR` : ""}${p.rbi ? ` · ${p.rbi} RBI` : ""}</b></div>`).join("")}`;
+    }
+    return `<h4>📈 This game</h4>${ls || '<div class="muted gc-e">The line score shows once the game starts.</div>'}${g}${tot}${hot}`;
+  }
+  // repaint the Game Center panes and the replay banner over the player (only what changed; the moment list keeps its scroll)
+  function gcPaint() {
+    for (const [id, fn] of [["sbx-gm", gmHtml], ["sbx-gs", gsHtml]]) {
+      const el = document.getElementById(id); if (!el) continue;
+      const h = fn(); if (el.dataset.h === h) continue;
+      const l = el.querySelector(".gc-l"), top = l ? l.scrollTop : 0; el.dataset.h = h; el.innerHTML = h; const l2 = el.querySelector(".gc-l"); if (l2) l2.scrollTop = top;
+    }
+    const sw = document.querySelector(".stage-wrap"); let bn = document.getElementById("sbx-gc-rp");
+    if (!GC.rp || !sw) { bn?.remove(); return; }
+    if (!bn) { bn = document.createElement("div"); bn.id = "sbx-gc-rp"; }
+    if (bn.parentNode !== sw) sw.appendChild(bn);
+    const R = GC.rp, m = R.list[R.i], h = `<b>⏪ REPLAY</b><span class="h">${esc(castHalfName(m.h))}</span><span class="t">${m.tags.join("")} ${esc(String(m.t).replace(/^\*\s*/, ""))}</span>${R.list.length > 1 ? `<span class="n">${R.i + 1}/${R.list.length}</span>` : ""}${R.i + 1 < R.list.length ? '<button type="button" data-gcnext>⏭</button>' : ""}<button type="button" class="go" data-gcback>${R.back.live ? "● Live" : "↩ Back"}</button>`;
+    if (bn.dataset.h !== h) { bn.dataset.h = h; bn.innerHTML = h; }
+  }
   function castWings(A) {
     const sw = document.querySelector(".stage-wrap"), r0 = sw && sw.getBoundingClientRect();
     wlPencil(sw); chWatch();
@@ -7653,7 +7833,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // SmallBall's side column, when it shows to the right of the player, stays clear
     const side = document.querySelector(".main > .side"), sr = side && side.offsetWidth && getComputedStyle(side).display !== "none" ? side.getBoundingClientRect() : null;
     const sideL = sr && sr.left >= r0.right - 4 && sr.height > 40 ? sr : null;
-    const zone = { l: [8, pe.L - 6], r: [sideL ? sideL.right + 8 : pe.R + 6, vw - 8] };
+    // 🎛 Game Center (Slip: wings "attached"/seamless to the edge of the player, like the box score on top): no gap at the park's edges
+    const zone = { l: [8, pe.L], r: [sideL ? sideL.right + 8 : pe.R, vw - 8] };
     if (sideL) zone.r[0] = Math.max(zone.r[0], sideL.right + 8);
     // the player's own controls in the blur (speed, size, live badge…) stay uncovered: the wing stops above or below them
     const cap = { l: [r0.top, r0.bottom], r: [r0.top, r0.bottom] }, ctl = [];
@@ -7682,10 +7863,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const wt = Math.max(4 - scrollY, T0 + H0 * Math.max(-0.8, Math.min(0.6, LY.top || 0))), wb = wt + Math.max(200, H0 * Math.max(0.3, Math.min(3, LY.ht == null ? 1 : LY.ht)));
       cap.l = cap.r = [wt, wb];
       const eb = document.documentElement.classList.contains("sbx-wbar-on") ? `<button type="button" class="wl-edit" data-wview title="📺 View: wings, Jumbotron, below, above, floating or off, and ✏️ Fine-tune">📺 View</button>` : `<button type="button" class="wl-edit" data-wtool="sbx-wl-btn" title="Pick SmallCast, Scoreboard or Full and size it for this zoom">✏️ Edit layout</button>`;
-      for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>AROUND THE LEAGUE</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📊 <span>THE LEAGUE · YOUR CLUBS</span>${eb}</div>`]]) {
-        const w = wingBox(id, "sbx-gut sbx-dash" + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
+      for (const [id, k, head] of [["sbx-cw-l", "l", `<div class="cw-h">${castLogo("sm")}<span>🎛 GAME CENTER</span>${eb}</div>`], ["sbx-cw-r", "r", `<div class="cw-h">📈 <span>THIS GAME · THE LEAGUE</span>${eb}</div>`]]) {
+        const w = wingBox(id, "sbx-gut sbx-dash" + (sideL && k === "r" ? "" : " flush " + k) + (edit ? " wedit" : ""), document.body), avail = zone[k][1] - zone[k][0];
         // your width (a share of the room, held at the screen edge) and text size for this zoom
-        const width = Math.max(150, avail * Math.max(0.3, Math.min(1, LY["w" + k] || 1))), x0 = k === "l" ? zone.l[0] : zone.r[1] - width;
+        const width = Math.max(150, avail * Math.max(0.3, Math.min(1, LY["w" + k] || 1))), x0 = k === "l" ? zone.l[1] - width : sideL ? zone.r[1] - width : zone.r[0];   // held against the player
         const top = cap[k][0], height = cap[k][1] - cap[k][0];
         // laid out for a 340px panel, scaled to the room times your text size; past the limits it reflows instead
         let sc = Math.max(0.5, Math.min(1.3, width / 340)) * Math.max(0.6, Math.min(1.6, LY.text || 1)); sc = Math.max(0.45, Math.min(2, sc)); const BASE = width / sc;
@@ -7695,7 +7876,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         // a short wing keeps the panel first: the ad goes when there's no room for it, then the toolbar shrinks to icons
         const room = height / sc;
         const h = head + wingPanel(k) + (k === "l" ? (room >= 640 ? WING_PANES.ad() : "") + wingTools().replace('class="wtools"', `class="wtools${room < 460 ? " ico" : ""}"`) : "") + (edit ? `<div class="wdrag ${k}" title="Drag to change the width"><i>⇔</i></div><div class="wdrag b" title="Drag to change the height"><i>⇕</i></div>` : "");
-        if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; }
+        if (w.dataset.h !== h) { w.dataset.h = h; w.innerHTML = h; gcPaint(); }
         wingFill(w, k); if (k === "l") wvolSync();
       }
       return "side";
