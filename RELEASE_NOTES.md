@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.182.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.182.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.182.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.182.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.182.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.182.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.182.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.182.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (⚙️ Game due switch) · Club Kit 1.182.1
+
+- ⚙️ **Game due** (the Games page bar from 1.181.0) now has its switch in ⚙ All settings → 📋 Games, Season & Explorer.
 
 ## December 13, 2026 (🎛 Game Center) · Club Kit 1.181.0 and 1.182.0
 
