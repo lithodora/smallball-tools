@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.177.0
+// @version      1.178.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.177.0";   // filled in by the build
+  const KIT_VERSION = "1.178.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3636,6 +3636,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.178.0", d: "Dec 13", items: ["🏆 <b>Tournament tags match the bracket pages:</b> the 🏆 Tournaments page and the tournament cards now use the same four tags as every bracket on SmallBall.Club: red <b>LIVE</b>, blue <b>UP NEXT</b>, grey <b>FINAL</b>."] },
     { v: "1.177.0", d: "Dec 13", items: ["🧹 <b>Tidy-up:</b> old code that no longer did anything is gone (the retired 🆕 newest-club header pill), and the website's Club Kit page now shows where everything lives: 🧰 Club Kit bottom left, SmallBall.club ▾ in the top menu, ⚙ for this page's settings."] },
     { v: "1.176.0", d: "Dec 13", items: ["🧹 <b>Matching shortcuts:</b> on your club page's dashboard and the Games page, the Master Team List shortcut is now a plain \"📋 Master Team List ›\" link (its own button stays on the club bar), and ↻ Refresh uses the kit's small button style."] },
     { v: "1.175.0", d: "Dec 13", items: ["🌐 <b>SmallBall.club ▾ drops down on hover:</b> point at it and the menu opens; move away and it closes. Its ▾ is now a round arrow badge that flips while the menu is open, so it reads as a drop-down. On an iPad, tap to open and close."], mob: ["🌐 <b>SmallBall.club ▾ (iPad):</b> its ▾ is now a round arrow badge that flips while the menu is open."] },
@@ -8052,7 +8053,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const tName = (x) => esc(String((x && x.n) || "TBD").replace(/\s*-XsT-\s*$/, ""));
   function tourOnAir() {
     const G = tourGames(), gid = CAST ? String(CAST.gid) : "", out = [];
-    for (const L of G.live.slice(0, 3)) out.push(`<div class="tcard" style="${tStyle(L.tag)}"><div class="tc-k"><span class="tc-dot"></span>${L.g === gid ? "YOU'RE WATCHING" : "ON AIR NOW"} · ${L.tag.icon} ${esc(L.tag.name)}</div>` +
+    for (const L of G.live.slice(0, 3)) out.push(`<div class="tcard" style="${tStyle(L.tag)}"><div class="tc-k"><span class="tc-dot"></span>${L.g === gid ? "YOU'RE WATCHING" : "LIVE"} · ${L.tag.icon} ${esc(L.tag.name)}</div>` +
       `<div class="tc-m">${tName(L.tag.a)} <i>vs</i> ${tName(L.tag.z)}</div><div class="tc-f"><span>${esc(L.tag.lbl)}</span>${L.g === gid ? "" : `<a class="tc-go" href="/training?watch=${L.g}" target="_blank" rel="noopener">📺 Watch</a>`}</div></div>`);
     for (const N of G.next.slice(0, Math.max(0, 3 - out.length))) out.push(`<a class="tcard next" style="${tStyle(N.tag)}" href="${esc(N.tag.url || SBX_SITE + "tournaments/")}" target="_blank" rel="noopener"><div class="tc-k">⏳ UP NEXT · ${N.tag.icon} ${esc(N.tag.name)}</div>` +
       `<div class="tc-m">${tName(N.tag.a)} <i>vs</i> ${tName(N.tag.z)}</div><div class="tc-f"><span>${esc(N.tag.lbl)}${N.dl ? " · play by " + esc(etWhen(N.dl, { weekday: "short" })) : ""}</span><span class="tc-go">🗂️ Bracket</span></div></a>`);
@@ -14762,7 +14763,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
 #sbx-hpage .tl-s.me{background:rgba(250,204,21,.08)}
 #sbx-hpage .tl-f{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:5px 9px 6px;font-size:11.5px;color:var(--ink-3,#94a3b8);background:rgba(0,0,0,.2)}
 #sbx-hpage .tl-tag{display:inline-flex;align-items:center;gap:5px;font:800 10.5px system-ui;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.12);color:var(--ink,#e5e7eb)}
-#sbx-hpage .tl-tag.l{background:#7f1d1d;color:#fecaca}#sbx-hpage .tl-tag.j{background:#14532d;color:#bbf7d0}#sbx-hpage .tl-tag.f{background:transparent;color:var(--ink-2,#cbd5e1);font-size:11.5px}
+#sbx-hpage .tl-tag.l{background:#dc2626;color:#fff}#sbx-hpage .tl-tag.n{background:#2563eb;color:#fff}#sbx-hpage .tl-tag.fin{background:#475569;color:#e2e8f0}#sbx-hpage .tl-tag.l .tl-dot{background:#fff}#sbx-hpage .tl-tag.j{background:#14532d;color:#bbf7d0}#sbx-hpage .tl-tag.f{background:transparent;color:var(--ink-2,#cbd5e1);font-size:11.5px}
 #sbx-hpage .tl-play{display:flex;flex-wrap:wrap;gap:6px;padding:6px 9px 8px;background:rgba(250,204,21,.07);border-top:1px solid rgba(250,204,21,.25)}
 #sbx-hpage .tl-pl{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;border-radius:999px;background:#facc15;color:#1b1300 !important;text-decoration:none;font:800 12.5px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #sbx-hpage .tl-pl.wait{background:transparent;color:var(--ink-2,#cbd5e1) !important;border:1px dashed var(--line,#475569);box-shadow:none}
@@ -14814,8 +14815,8 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const my = tpHas(mine, m.a) || tpHas(mine, m.z), w = m.w, just = tlJust(slug, m), live = !w && (m.live || m.g);
     const side = (x, bye) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";
       return '<div class="tl-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + "</span>" + tlLogo(bye ? null : x, 1) + '<span class="n">' + (bye ? "<small>bye</small>" : tlNm(x)) + (won ? " ✓" : "") + '</span><span class="sc">' + esc(sc == null ? "" : sc) + "</span></div>"; };
-    const st = m.v ? '<span class="tl-tag f">void</span>' : w ? (just ? '<span class="tl-tag j">✨ JUST IN</span>' : '<span class="tl-tag f">' + (m.mp && m.mp.res ? esc(m.mp.res) : m.how ? esc(m.how) : "✅ final") + "</span>")
-      : live ? '<span class="tl-tag l"><i class="tl-dot"></i>AIRING</span>' : m.open ? cdn(tpIso(m.dl)) : '<span class="tl-tag f">' + (m.a && m.z ? "waiting" : "TBD") + "</span>";
+    const st = m.v ? '<span class="tl-tag f">void</span>' : w ? (just ? '<span class="tl-tag j">✨ JUST IN</span>' : '<span class="tl-tag fin">' + (m.mp && m.mp.res ? esc(m.mp.res) : m.how ? esc(m.how) : "FINAL") + "</span>")
+      : live ? '<span class="tl-tag l"><i class="tl-dot"></i>LIVE</span>' : m.open ? '<span class="tl-tag n">UP NEXT</span>' + cdn(tpIso(m.dl)) : '<span class="tl-tag f">' + (m.a && m.z ? "waiting" : "TBD") + "</span>";
     let h = '<div class="tl-m' + (my ? " mine" : "") + (live ? " live" : "") + (just ? " just" : "") + '" id="tl-m-' + esc(m.id) + '">' + side(m.a, m.byeA) + side(m.z, m.byeZ) + (TL.sp[slug] && m.a && m.z && !m.byeA && !m.byeZ ? tlGames(m) : "") + '<div class="tl-f"><span>' + esc(tlShort(m.l)) + "</span>" + st + "</div>" + (my ? tlPills(m) : "");
     if (scr && m.mp && m.mp.a) {
       // ⛳ Scramble scorecards by score to par (sd: each hole's score in sa/sb): ◯ birdie, ◎ eagle, ● albatross, – par, □ bogey
