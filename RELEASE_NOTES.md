@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.161.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.161.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.161.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.161.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.162.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.162.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.162.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.162.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.44 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (📋 Box score on top) · Club Kit 1.162.0
+
+- 📋 **Box score on top with ⚾ Baseball only:** with SmallBall's scoreboard off the park, a box score now sits right between the site header and the game: line score with logos, runs, hits and errors, the inning, runners on base, balls, strikes and outs, who's batting and the pitch count, and SmallCast's last plays. It only shows what the game has already played (no spoilers). ▴ folds it to one line; a switch in 📺 View turns it off.
+- 📱 **Bigger park on phones:** in Baseball only, the park is zoomed to fill the player's full width and the blurred strips at its sides are gone. The phone gets a compact box score too.
 
 ## December 13, 2026 (🌐 What the wings cover) · Club Kit 1.161.0
 
