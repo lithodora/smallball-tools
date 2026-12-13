@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.159.1";   // filled in by the build
+  const KIT_VERSION = "1.159.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -728,7 +728,8 @@
       #sbx-skins .sksteps .how { display: block; font-size: 13px; opacity: .85; } #sbx-skins .sksteps .how a { color: #fcd34d; }
       #sbx-skins .skon { display: flex; gap: 8px; align-items: center; font-weight: 700; margin: 4px 0 14px; }
       #sbx-skins .skon.bonly { margin-top: -8px; } #sbx-skins .skon.bonly small { font-weight: 400; opacity: .75; }
-      html.sbx-bonly .sb[aria-label="Scoreboard"] { visibility: hidden !important; }   /* ⚾ Baseball only: SmallBall's scoreboard off the wall while watching */
+      html.sbx-bonly .sb[aria-label="Scoreboard"], html.sbx-bonly #outcome { visibility: hidden !important; }   /* ⚾ Baseball only: SmallBall's scoreboard and its big pitch/play calls (CALLED STRIKE…) off the wall while watching */
+      html.sbx-bonly #sbx-cast, html.sbx-bonly #sbx-mcast { display: none !important; }   /* ⚾ …and the kit's SmallCast over the field (Slip, Dec 13: "hide all small casts") */
       #sbx-skins .skins { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
       #sbx-skins .skrow { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; align-items: center; background: #0f172a; border: 1px solid #1f2937; border-radius: 12px; padding: 8px; }
       #sbx-skins .thumb { grid-column: 1 / -1; aspect-ratio: 4 / 3; border-radius: 8px; overflow: hidden; background: repeating-linear-gradient(45deg, #111827 0 10px, #0b1220 10px 20px); display: grid; place-items: center; }
@@ -2399,7 +2400,7 @@
     const ctl = document.getElementById("stage-ctl"); if (!ctl) return;
     let g = document.getElementById("sbx-bonly-grp");
     if (!g) {
-      g = document.createElement("div"); g.className = "sc-grp"; g.id = "sbx-bonly-grp"; g.title = "⚾ Baseball only: hide SmallBall's scoreboard over the park so the whole stadium shows (press again to bring it back)";
+      g = document.createElement("div"); g.className = "sc-grp"; g.id = "sbx-bonly-grp"; g.title = "⚾ Baseball only: hide SmallBall's scoreboard, its big pitch calls and SmallCast over the park so the whole stadium shows (press again to bring it back)";
       g.innerHTML = '<button type="button" aria-pressed="false">⚾ Baseball only</button>';
       g.firstChild.onclick = (e) => { e.preventDefault(); e.stopPropagation(); try { localStorage.setItem(BONLY, bonlyOn() ? "0" : "1"); } catch (_) {} bonlyApply(); bonlyBtn(); const cb = document.querySelector("#sbx-skins input[data-bonly]"); if (cb) cb.checked = bonlyOn(); };
       ctl.appendChild(g);
@@ -2677,7 +2678,7 @@
       <p class="muted"${MOBILE ? " hidden" : ""}>Give any park your own picture in SmallBall's game player. Paint at the park's own size (shown on each card); the free <a href="${STENCILS}" target="_blank" rel="noopener">Skin Maker Stencil Pack</a> has a guide and a see-through overlay for every park. Skins stay in this browser only and show the next time a game opens.</p>
       ${MOBILE || TABLET ? skinSteps() : ""}
       <label class="skon"><input type="checkbox" data-skins-on ${skinsOn() ? "checked" : ""}> Show my skins in the game player</label>
-      <label class="skon bonly" title="Hides SmallBall's scoreboard on the wall while you watch a game, so the whole stadium shows. The score isn't shown there while this is on."><input type="checkbox" data-bonly ${bonlyOn() ? "checked" : ""}> ⚾ Baseball only <small>no SmallBall scoreboard over the park</small></label>
+      <label class="skon bonly" title="Hides SmallBall's scoreboard on the wall while you watch a game, so the whole stadium shows. The score isn't shown there while this is on."><input type="checkbox" data-bonly ${bonlyOn() ? "checked" : ""}> ⚾ Baseball only <small>no scoreboard, pitch calls or SmallCast over the park</small></label>
       <div class="sksets"></div>
       <div class="sktabs"><button type="button" data-skt="mine" class="on">My skins</button><button type="button" data-skt="gal">🖼 Gallery</button></div>
       <div class="mine"><div class="skins"></div></div><div class="gal" hidden></div></div>`;
@@ -2977,6 +2978,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.159.2", d: "Dec 13", items: ["⚾ <b>Baseball only hides more:</b> SmallBall's big pitch and play calls (CALLED STRIKE and the like) and the SmallCast panel over the field are hidden too, so it's just the ballpark and the players."] },
     { v: "1.159.1", d: "Dec 13", items: ["⚾ <b>Baseball only button on the game page:</b> it sits beside SmallBall's speed and size buttons under the field, so you can switch SmallBall's scoreboard off and on while you watch."] },
     { v: "1.159.0", d: "Dec 13", items: ["⚾ <b>Baseball only:</b> a new switch in 🏟 Skins hides SmallBall's scoreboard over the park while you watch a game, so the whole stadium skin shows. Off to start. Works best with skins that have real art up there."] },
     { v: "1.158.2", d: "Dec 13", items: ["🚶 <b>His walking sprite on the man card:</b> pick a man in the Deluxe Trainer and the kit's skill card shows him walking (or swinging, or resting) beside his name, the same sprite SmallBall draws for him."] },
