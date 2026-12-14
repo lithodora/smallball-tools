@@ -3,7 +3,7 @@
 const API = "https://smallball-bot.bamafan425.workers.dev/league/web";
 const APP = "https://smallball.club/alerts/?app=1";
 const ICON = "https://smallball.club/alerts/img/app-192.png";
-const C = { bg: new Color("#0e1b33"), row: new Color("#0b1730"), text: new Color("#f4ebd9"), dim: new Color("#aab5cd"), gold: new Color("#f2b705"), red: new Color("#ef4444"), chip: new Color("#4a1020"), chipT: new Color("#ffb4b4"), win: new Color("#22c55e") };
+const C = { bg: new Color("#0e1b33"), row: new Color("#0b1730"), text: new Color("#f4ebd9"), dim: new Color("#aab5cd"), gold: new Color("#f2b705"), red: new Color("#ef4444"), chip: new Color("#4a1020"), chipT: new Color("#ffb4b4"), win: new Color("#22c55e"), pill: new Color("#15264a"), edge: new Color("#2a3c66"), dueBg: new Color("#4a3a05"), dueT: new Color("#fcd34d") };
 const fm = FileManager.local(), CACHE = fm.joinPath(fm.cacheDirectory(), "smallball-widget.json"), ICACHE = fm.joinPath(fm.cacheDirectory(), "smallball-icon.png");
 
 const link = (u) => (SAFARI && /^https:\/\//.test(u || "") ? "x-safari-" + u : u);
@@ -25,7 +25,7 @@ const lineShort = (ln, n) => String(ln || "").replace(/^Your\s+\d+\s+/i, "").rep
 async function load() {
   const [due, live] = await Promise.all([call("due"), call("live")]);
   if (due && due.ok) {
-    const d = { due: due.due || [], live: (live && live.ok && live.live) || [], at: Date.now() };
+    const d = { due: due.due || [], deck: due.deck || [], gm: due.gm || [], live: (live && live.ok && live.live) || [], at: Date.now() };
     d.quiet = await quiet();   // 🔁 each club's last 10 + quick links, in the rotation (Slip, Dec 14: "Rotate with those things even when stuff is due")
     fm.writeString(CACHE, JSON.stringify(d)); return d;
   }
@@ -51,22 +51,42 @@ async function last10(id) {
 }
 async function quiet() {
   const me = await call("me"); const clubs = (me && me.ok && me.clubs) || []; if (!clubs.length) return null;
-  const turn = Math.floor(Date.now() / 6e5), n = Math.min(3, clubs.length), pick = [];
+  const turn = Math.floor(Date.now() / 6e5), n = Math.min(4, clubs.length), pick = [];
   for (let i = 0; i < n; i++) pick.push(String(clubs[(turn + i) % clubs.length]));
   const out = (await Promise.all(pick.map(last10))).filter(Boolean);
   return out.length ? out : null;
 }
-function clubCard(st, q, compact) {
-  const c = st.addStack(); c.layoutVertically(); c.backgroundColor = C.row; c.cornerRadius = 8; c.setPadding(5, 8, 5, 8); c.url = appLink();
-  const t = c.addStack(); t.centerAlignContent(); const wins = q.res.filter((x) => x.w).length;
-  txt(t, q.name, 12, C.text, "b", 1); t.addSpacer(); txt(t, wins + "–" + (q.res.length - wins), 12, C.gold, "h");
-  c.addSpacer(3); const d = c.addStack(); d.spacing = compact ? 2 : 3;
-  q.res.forEach((x) => { const b = d.addStack(); b.size = new Size(compact ? 9 : 12, compact ? 9 : 12); b.cornerRadius = compact ? 4.5 : 6; b.backgroundColor = x.w ? C.win : C.red; });
-  const L = q.res[q.res.length - 1]; c.addSpacer(3); txt(c, "Last: " + (L.w ? "W " : "L ") + L.s + " vs " + L.opp, 10, C.dim, "s", 1);
+function clubCard(st, q) {
+  const c = st.addStack(); c.backgroundColor = C.row; c.cornerRadius = 8; c.url = appLink(); c.centerAlignContent();
+  const bar = c.addStack(); bar.size = new Size(3, 30); bar.backgroundColor = C.gold; bar.cornerRadius = 1.5;
+  const in_ = c.addStack(); in_.layoutVertically(); in_.setPadding(4, 7, 4, 8); in_.spacing = 1;
+  const t = in_.addStack(); t.centerAlignContent(); const wins = q.res.filter((x) => x.w).length;
+  txt(t, q.name, 12.5, C.text, "b", 1); t.addSpacer();
+  const d = t.addStack(); d.spacing = 2; q.res.forEach((x) => { const b = d.addStack(); b.size = new Size(8, 8); b.cornerRadius = 4; b.backgroundColor = x.w ? C.win : C.red; });
+  t.addSpacer(6); txt(t, wins + "–" + (q.res.length - wins), 12.5, C.gold, "h");
+  const L = q.res[q.res.length - 1]; let k = 0; for (let i = q.res.length - 1; i >= 0 && q.res[i].w === L.w; i--) k++;
+  const l2 = in_.addStack(); l2.centerAlignContent(); txt(l2, "Last: " + (L.w ? "W " : "L ") + L.s + " vs " + L.opp, 10.5, C.dim, "s", 1); l2.addSpacer(5); txt(l2, (L.w ? "W" : "L") + k, 10.5, L.w ? C.win : C.red, "h"); l2.addSpacer();
+}
+function sec(st, s) { txt(st, s.toUpperCase(), 9.5, C.dim, "h"); }
+function inT(by) { if (!by) return ""; const m = Math.round((by - Date.now()) / 60000); if (m <= 0) return "now"; return m < 60 ? "in " + m + "m" : m < 36 * 60 ? "in " + Math.round(m / 60) + "h" : new Date(by).toLocaleDateString([], { weekday: "short" }); }
+function line(st, main, right, edge) {
+  const r = st.addStack(); r.backgroundColor = C.row; r.cornerRadius = 8; r.setPadding(4, 7, 4, 7); r.centerAlignContent(); r.url = appLink();
+  const bar = r.addStack(); bar.size = new Size(3, 14); bar.backgroundColor = edge || C.edge; bar.cornerRadius = 1.5; r.addSpacer(6);
+  txt(r, main, 11.5, C.text, "b", 1); r.addSpacer(); if (right) txt(r, right, 10, C.dim, "b", 1);
+}
+function strip(w, img, D) {
+  const h = w.addStack(); h.centerAlignContent();
+  if (img) { const i = h.addImage(img); i.imageSize = new Size(15, 15); i.cornerRadius = 4; h.addSpacer(5); }
+  txt(h, "SMALLBALL", 11, C.gold, "h"); h.addSpacer();
+  [[D.live.length, "🔴 " + D.live.length + " live", C.chip, C.chipT], [D.due.length, "⚡ " + D.due.length + " due", C.dueBg, C.dueT]].forEach(([n, s, bg, fg]) => {
+    const p = h.addStack(); p.setPadding(2, 7, 2, 7); p.cornerRadius = 9; p.backgroundColor = n ? bg : C.pill; txt(p, s, 10.5, n ? fg : C.dim, "h"); h.addSpacer(4); });
+  txt(h, (D.stale ? "⚠︎ " : "") + new Date(D.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }), 9, C.dim, "s");
 }
 function quick(w) {
-  const q = w.addStack(); q.spacing = 6; q.centerAlignContent();
-  QUICK.forEach(([i, u]) => { const b = q.addStack(); b.size = new Size(30, 26); b.cornerRadius = 8; b.backgroundColor = C.row; b.centerAlignContent(); b.url = u ? link(u) : appLink(); const t = b.addText(i); t.font = Font.systemFont(14); });
+  const q = w.addStack(); q.centerAlignContent(); const L = ["Play", "Train", "Tourneys", "Hill", "SBSN", "Alerts"];
+  QUICK.forEach(([i, u], n) => { if (n) q.addSpacer(); const b = q.addStack(); b.layoutVertically(); b.size = new Size(48, 36); b.cornerRadius = 9; b.backgroundColor = C.pill; b.url = u ? link(u) : appLink();
+    const r1 = b.addStack(); r1.addSpacer(); const t = r1.addText(i); t.font = Font.systemFont(15); r1.addSpacer();
+    const r2 = b.addStack(); r2.addSpacer(); txt(r2, L[n], 8.5, C.dim, "h", 1); r2.addSpacer(); });
 }
 
 function txt(st, s, size, color, weight, lines) {
@@ -116,15 +136,25 @@ async function build(fam) {
     else if (!D.live[0] && !nx) txt(w, "Nothing due. 😎", 12, C.dim, "b");
     w.addSpacer(); return w;
   }
-  head(w, img, D, true); w.addSpacer(6);
-  const body = w.addStack(); body.spacing = 10;
-  const l = body.addStack(); l.layoutVertically(); l.size = new Size(fam === "medium" ? 62 : 70, 0); nums(l, D, true);
-  const r = body.addStack(); r.layoutVertically(); r.spacing = 4;
-  const R = rows(D, fam === "medium" ? 4 : fam === "large" ? 9 : 12);
-  if (CLUBS) { D.quiet.slice(0, fam === "medium" ? 1 : 3).forEach((q) => clubCard(r, q, fam === "medium")); r.addSpacer(2); quick(r); }
-  else if (!R.length) { txt(r, "Nothing due or live right now. 😎", 12, C.dim, "b"); r.addSpacer(4); quick(r); }
-  else R.forEach((x) => row(r, x.i, x.m, x.r, x.red, x.u, x.live));
-  w.addSpacer(); return w;
+  // 📐 Slip, Dec 14 ("make this size widget and bigger look better/use space more efficiently", OK'd the mockup): counts in a slim strip,
+  // full-width club cards with a streak, the empty space filled (Feeling frisky? when quiet; Due up + On Deck + a club when busy), quick links along the bottom.
+  strip(w, img, D); w.addSpacer(6);
+  const big = fam !== "medium", R = rows(D, 4), Q = D.quiet || [], body = w.addStack(); body.layoutVertically(); body.spacing = 4;
+  const gm = (D.gm || []).slice(0, 2), deck = (D.deck || []).slice(0, 2), gmL = (x) => line(body, "🎯 " + lineShort(x.line, 2), x.q || "", C.gold);
+  if (!big) {
+    if (CLUBS || !R.length) { if (Q[0]) clubCard(body, Q[0]); else txt(body, "Nothing due or live right now. 😎", 12, C.dim, "b"); w.addSpacer(); quick(w); return w; }
+    R.forEach((x) => row(body, x.i, x.m, x.r, x.red, x.u, x.live));
+  } else if (CLUBS || !R.length) {
+    Q.slice(0, R.length ? 3 : 4).forEach((q) => clubCard(body, q));
+    if (R.length) { sec(body, "⚡ Next up"); row(body, R[0].i, R[0].m, R[0].r, R[0].red, R[0].u, R[0].live); }
+    else if (gm.length) { sec(body, "😎 Feeling frisky?"); gm.forEach(gmL); }
+    else if (!Q.length) txt(body, "Nothing due or live right now. 😎", 12, C.dim, "b");
+  } else {
+    sec(body, "⚡ Due up"); R.forEach((x) => row(body, x.i, x.m, x.r, x.red, x.u, x.live));
+    if (deck.length) { sec(body, "⚾ On deck"); deck.forEach((x) => line(body, evShort(x.ev).split(" · ").slice(0, 2).join(" · "), inT(x.by))); }
+    if (Q[0]) { sec(body, "Your clubs"); Q.slice(0, fam === "extraLarge" ? 3 : deck.length ? 1 : 2).forEach((q) => clubCard(body, q)); }
+  }
+  w.addSpacer(); if (big) quick(w); return w;
 }
 
 const fam = config.widgetFamily || "medium";
