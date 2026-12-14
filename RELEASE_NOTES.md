@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.184.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.184.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.184.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.184.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.185.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.185.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.185.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.185.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (⛰️ Hill charges show up fast) · Club Kit 1.185.0
+
+- ⛰️ **Hill charges show up fast.** A new charge, result or ladder move reaches your Hill cards, the ⚡ Game due bar and ▶ Start within about a minute (it could take up to 8). The kit checks the Hill every 45 seconds while the page is open and one of your clubs is on a Hill.
 
 ## December 13, 2026 (🎛 Game Center, focused) · Club Kit 1.184.0
 

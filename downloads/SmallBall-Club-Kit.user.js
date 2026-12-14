@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.184.0
+// @version      1.185.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.184.0";   // filled in by the build
+  const KIT_VERSION = "1.185.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3651,6 +3651,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.185.0", d: "Dec 13", items: ["⛰️ <b>Hill charges show up fast.</b> A new charge, result or ladder move now reaches your Hill cards, the Game due bar and ▶ Start within about a minute, instead of up to 8. The kit checks the Hill every 45 seconds while the page is open and one of your clubs is on a Hill."] },
     { v: "1.184.0", d: "Dec 13", items: ["🎛 <b>Game Center is all about the game on screen:</b> the left wing is the key moments (⏪ Catch me up, 🎬 Highlights, every moment with ▶), the right wing is this game on top and the game or community chat below. No tabs, nothing rotating. Both wings run exactly as tall as the player (plus the box score on top with ⚾ Baseball only) and stay with it when you scroll; the box score now sits between them.", "🪽 Like the old wings? 📺 View → <b>🪽 Rotating wings</b> brings back scores, standings, clubs and the Hill.", "📺 The Multiview and Add game buttons are gone from the wings (the bar under the player has speed and size)."], mob: [] },
     { v: "1.183.0", d: "Dec 13", items: ["🧢 <b>Switch clubs right on the Games page:</b> double-click a club tab at the top and the Games page switches to playing as that club, without leaving the page. Everywhere else, double-click still opens the club's page."], mob: ["🧢 <b>Switch clubs right on the Games page:</b> tap a club tab at the top and the Games page switches to that club, without leaving the page."] },
     { v: "1.182.1", d: "Dec 13", items: ["⚙️ <b>Game due</b> is in ⚙ All settings → 📋 Games, Season &amp; Explorer, so you can switch the Games page bar off if you like."] },
@@ -14269,11 +14270,34 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const LIVE = { at: 0, busy: false, items: [], key: "" };
   const LIVE_REPO = "slipnsliders/smallball-tools";
   const LIVE_PAIRS = [{ nine: "Front", a: 0, b: 0, tee: "A" }, { nine: "Front", a: 1, b: 1, tee: "B" }, { nine: "Back", a: 0, b: 1, tee: "B" }, { nine: "Back", a: 1, b: 0, tee: "A" }];
+  // ⛰️ The Hill board, fresh (Slip, Dec 13: "the Club Kit lags behind on Hill charges"). raw.githubusercontent keeps a
+  // copy up to 5 minutes and ignores the ?t= buster, so a new charge could take 5–8 minutes to show. The Hill reads
+  // come from the GitHub API instead: the browser asks "changed since?" (ETag) and an unchanged answer (304) doesn't
+  // count against GitHub's 60-an-hour limit, so only real board changes cost anything. Rate-limited: raw for 15 min.
+  const HFR = { off: 0, busy: false };
+  async function hillApiGet() {
+    if (Date.now() < HFR.off) return null;
+    try {
+      const r = await fetch("https://api.github.com/repos/" + LIVE_REPO + "/contents/docs/hill/board.json?ref=main", { cache: "no-cache", credentials: "omit", headers: { Accept: "application/vnd.github.raw+json" } });
+      if (r.status === 403 || r.status === 429) { HFR.off = Date.now() + 15 * 60000; return null; }
+      return r.ok ? await r.json() : null;
+    } catch (_) { return null; }
+  }
+  // never step back to an older board than the one we already have
+  const hillNewer = (H) => (H && LIVE.H && LIVE.H.updated && H.updated && Date.parse(LIVE.H.updated) > Date.parse(H.updated) ? LIVE.H : H);
+  // every 45 s while the page is in view and one of your clubs is on a Hill: a new charge or result redraws the cards
+  setInterval(async () => {
+    if (HFR.busy || document.hidden || !on("live") || !on("hillcard") || !LIVE.H) return;
+    const mine = ownIds(); if (!mine.size || !hillViews(LIVE.H).some((V) => (V.ace ? [V.ace] : []).concat(V.ladder).some((x) => mine.has(String(x.clubId))))) return;
+    HFR.busy = true;
+    try { const H = await hillApiGet(); if (H && H.updated && H.updated !== LIVE.H.updated && hillNewer(H) === H) { LIVE.H = H; LIVE.Hat = Date.now(); liveRefresh(true); } } finally { HFR.busy = false; }
+  }, 45000);
   async function liveGet(path) {
+    if (path === "docs/hill/board.json") { const H = await hillApiGet(); if (H) return hillNewer(H); }
     // raw.githubusercontent first (no rate limit; a few minutes behind at most), the GitHub API as a backup
     const urls = ["https://raw.githubusercontent.com/" + LIVE_REPO + "/main/" + path + "?t=" + Math.floor(Date.now() / 60000), "https://api.github.com/repos/" + LIVE_REPO + "/contents/" + path + "?ref=main"];
     for (let i = 0; i < urls.length; i++) {
-      try { const r = await fetch(urls[i], { cache: "no-store", credentials: "omit", headers: i ? { Accept: "application/vnd.github.raw+json" } : {} }); if (r.ok) return await r.json(); } catch (_) {}
+      try { const r = await fetch(urls[i], { cache: "no-store", credentials: "omit", headers: i ? { Accept: "application/vnd.github.raw+json" } : {} }); if (r.ok) { const j = await r.json(); return path === "docs/hill/board.json" ? hillNewer(j) : j; } } catch (_) {}
     }
     return null;
   }
