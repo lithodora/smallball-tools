@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.185.1
+// @version      1.186.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.185.1";   // filled in by the build
+  const KIT_VERSION = "1.186.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3651,6 +3651,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.186.0", d: "Dec 13", items: ["🔔 <b>Desktop Hill alerts, faster.</b> With desktop pop-ups on (🔔 inbox), a new charge against you, your last 30 minutes, the Bell or a wager now pops up within about a minute, even with SmallBall closed (it could take up to 8)."], mob: [] },
     { v: "1.185.1", d: "Dec 13", items: ["🛠 Game Center's line score no longer shows \"null\" in innings not played yet, and the inning being played is lit up again."], mob: [] },
     { v: "1.185.0", d: "Dec 13", items: ["⛰️ <b>Hill charges show up fast.</b> A new charge, result or ladder move now reaches your Hill cards, the Game due bar and ▶ Start within about a minute, instead of up to 8. The kit checks the Hill every 45 seconds while the page is open and one of your clubs is on a Hill."] },
     { v: "1.184.0", d: "Dec 13", items: ["🎛 <b>Game Center is all about the game on screen:</b> the left wing is the key moments (⏪ Catch me up, 🎬 Highlights, every moment with ▶), the right wing is this game on top and the game or community chat below. No tabs, nothing rotating. Both wings run exactly as tall as the player (plus the box score on top with ⚾ Baseball only) and stay with it when you scroll; the box score now sits between them.", "🪽 Like the old wings? 📺 View → <b>🪽 Rotating wings</b> brings back scores, standings, clubs and the Hill.", "📺 The Multiview and Add game buttons are gone from the wings (the bar under the player has speed and size)."], mob: [] },

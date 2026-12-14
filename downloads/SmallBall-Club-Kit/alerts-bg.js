@@ -3,8 +3,23 @@
 // Hill Leaderboard uses) and pops up a notification when one of your clubs is charged, your charge is about to run
 // out, the Bell rings, or a wager comes in. Your clubs come from the kit (it saves them when SmallBall is open).
 // It shares a "seen" list with the kit, so you never get the same alert twice. Read-only; nothing is sent anywhere.
-const SBX_BG = { alarm: "sbx-alerts", min: 3 };
+const SBX_BG = { alarm: "sbx-alerts", min: 1 };   // every minute (Dec 13: charges were reaching the pop-ups late)
 const RAW = "https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/docs/hill/board.json";
+// ⛰️ raw.githubusercontent keeps a copy up to 5 minutes, so the board is read from the GitHub API first: the browser asks
+// "changed since?" (ETag) and an unchanged answer (304) doesn't count against GitHub's 60-an-hour limit. Refused: raw for 15 min.
+const API = "https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main";
+let sbxApiOff = 0;
+async function sbxBoard() {
+  if (Date.now() > sbxApiOff) {
+    try {
+      const r = await fetch(API, { cache: "no-cache", credentials: "omit", headers: { Accept: "application/vnd.github.raw+json" } });
+      if (r.ok) return await r.json();
+      if (r.status === 403 || r.status === 429) sbxApiOff = Date.now() + 15 * 60000;
+    } catch (_) {}
+  }
+  const r = await fetch(RAW + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
+  return r.ok ? await r.json() : null;
+}
 const BOARD = "https://slipnsliders.github.io/smallball-tools/hill/";
 
 chrome.runtime.onInstalled.addListener(() => chrome.alarms.create(SBX_BG.alarm, { periodInMinutes: SBX_BG.min }));
@@ -44,9 +59,8 @@ async function sbxCheck() {
   const st = await chrome.storage.local.get(["sbxAlertCfg", "sbxAlertSeen", "sbxAlertPop", "sbxAlertUrls"]);
   const cfg = st.sbxAlertCfg;
   if (!cfg || !Array.isArray(cfg.own) || !cfg.own.length || st.sbxAlertPop !== true) return;   // only when you turned on desktop pop-ups in the 🔔 inbox
-  const r = await fetch(RAW + "?t=" + Math.floor(Date.now() / 60000), { cache: "no-store" });
-  if (!r.ok) return;
-  const H = await r.json(), ev = sbxEvents(H, new Set(cfg.own.map(String)));
+  const H = await sbxBoard(); if (!H) return;
+  const ev = sbxEvents(H, new Set(cfg.own.map(String)));
   const seen = st.sbxAlertSeen || {}, urls = st.sbxAlertUrls || {};
   let changed = false;
   for (const e of ev) {
