@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.154.0
+// @version      1.154.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.154.0";   // filled in by the build
+  const KIT_VERSION = "1.154.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3145,6 +3145,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.154.1", d: "Dec 14", items: [], mob: [] },
     { v: "1.154.0", d: "Dec 12", items: ["🔢 <b>Numbers on the ClipBoard\u2019s scouting report:</b> every skill now shows its number beside the stars, in a chip coloured by its star level (the same colours as your squad cards and the Deluxe Trainer). Easier to read at a glance than a column of stars.", "📋 Fixed: the kit\u2019s <b>ClipBoard</b> button inside the Deluxe Trainer did nothing (the ClipBoard opened behind the trainer). It now opens on top. SmallBall\u2019s own ClipBoard button still opens SmallBall\u2019s ClipBoard, and each one now has a small button to the other: <b>📋 Asst. Trainer ClipBoard</b> beside DT\u2019s Done, and <b>Switch to SmallBall\u2019s ClipBoard</b> at the top of the kit\u2019s."] },
     { v: "1.153.1", d: "Dec 12", items: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own Deluxe Trainer ClipBoard, ready before you go to the field. Open 📋 ClipBoard from your club page, club cards, the Standard Trainer or the Deluxe Trainer: one man's sheet at a time, with the big ‹ › arrows (tap his name for the whole roster), his scouting report, his career line, the ball bag and the seven stations. Deal his balls with − and +, or pick a preset.", "<b>Give everyone these balls</b> gives the whole team the balls on screen; then walk to the men who need something different and change theirs. After Fix weak spots it gives every man his own weak spots. <b>Whole team</b> (under his notes) shows everyone's balls at once; tap a man to open his sheet.", "<b>Take it to the field</b> takes exactly what's on the ClipBoard, saved or not. In the Deluxe Trainer the kit puts it on DT's own ClipBoard and checks every man; with <b>AutoTrain ON</b> it then presses DT's own AutoTrain, only if every man matches, and names anyone who doesn't.", "<b>Player Record</b> (long-term objectives, notes) and <b>Training Results</b> (his sessions, Deluxe or Standard Trainer when the kit saw which). Your old day plans, week and DT TP-plan saves come over by themselves; the old 🗓 Plans planner is gone. Opening the trainer or the ClipBoard never changes anyone's balls.", "Optional extras: <b>Save team plan</b>, <b>Save changes</b> (it tells you which days use the plan), <b>Save as new plan</b>, <b>Undo changes</b> and <b>Start over</b>; a <b>Weekly Schedule</b> that takes training presets or your saved plans (Fix weak spots is worked out fresh each day), and Weekly presets to fill the week. <a href=\"https://slipnsliders.github.io/smallball-tools/club-kit/clipboard.html\" target=\"_blank\" rel=\"noopener\">How to use the ClipBoard</a>."], mob: ["📋 <b>Assistant Trainer ClipBoard:</b> SmallBall's own DT ClipBoard, before you go to the field: one man at a time with ‹ ›, deal his balls, Give everyone these balls, then change the men who need something different. Weekly Schedule, Player Record and Training Results sheets. Take it to the field takes what's on the ClipBoard to the trainer; in the Deluxe Trainer it's checked, and AutoTrain ON starts DT's AutoTrain once every man matches."] },
     { v: "1.151.4", d: "Dec 12", items: [], mob: ["💬 <b>Chat made for your phone:</b> the 💬 chip opens the Community chat full screen, the typing box stays above the keyboard with a big Send, the page no longer zooms when you tap in, and a clear ✕ Close takes you back."] },
@@ -16606,6 +16607,13 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     return part.length === 1 ? part[0] : null;
   }
   function trainer() { const D = window.smallballPractice; return D && D.active && D.field && !D.dtPaused ? D : null; }
+  // Rep hooks (rep limit, Cleats Off, drills) wrap the Standard Trainer's link.queue. When queue comes from the link's
+  // prototype, each call looks it up there again instead of keeping the copy from when the kit hooked in, so every rep
+  // still goes through the trainer's current queue, whatever changes it later.
+  function queueNext(L) {
+    const own = Object.prototype.hasOwnProperty.call(L, "queue"), q = L.queue;
+    return (self) => { if (own) return q; try { const p = Object.getPrototypeOf(self); const f = p && p.queue; if (typeof f === "function") return f; } catch (_) {} return q; };
+  }
   // 🏋️ Deluxe Trainer (SmallBall v0.8.22, Dec 4): window.__sbDt while open (<html class="dt-open">, root #dt). The bridge
   // notes each man's TP and skills when DT opens and publishes the club, the start and that base on <html data-sbx-dt>,
   // plus a running total on data-sbx-dt-sum, so the Club Kit's ✅ Finish training can wrap up a DT session.
@@ -17003,8 +17011,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const BGOV = { log: [], link: null };
   function bgGovHook(D) {
     const L = D && D.link; if (!L || BGOV.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; BGOV.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { BGOV.log.push([performance.now(), Number(n) || 0]); if (BGOV.log.length > 2000) BGOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); BGOV.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { BGOV.log.push([performance.now(), Number(n) || 0]); if (BGOV.log.length > 2000) BGOV.log.splice(0, 1000); } return qn(this).call(this, pid, skill, n, ...more); };
   }
   function bgReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = BGOV.log.length - 1; i >= 0 && BGOV.log[i][0] >= t; i--) n += BGOV.log[i][1]; return n; }
   const bgGovOk = () => bgReps(1000) < 8 && bgReps(30000) < 170;
@@ -17209,8 +17217,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const gaOn = () => { try { return localStorage.getItem(GA.key) === "1"; } catch (_) { return false; } };
   function gaHook(D) {
     const L = D && D.link; if (!L || GA.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; GA.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); GA.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return qn(this).call(this, pid, skill, n, ...more); };
   }
   function gaButton() {
     const have = document.getElementById("sbx-glovearm");
@@ -17963,8 +17971,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const GOV = { log: [], link: null };
   function govHook(D) {
     const L = D && D.link; if (!L || GOV.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; GOV.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); GOV.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return qn(this).call(this, pid, skill, n, ...more); };
   }
   function govReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = GOV.log.length - 1; i >= 0 && GOV.log[i][0] >= t; i--) n += GOV.log[i][1]; return n; }
   function spGovOk(perSec, per30) { return govReps(1000) < perSec && govReps(30000) < per30; }
