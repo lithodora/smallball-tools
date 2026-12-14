@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.189.1
+// @version      1.189.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.189.1";   // filled in by the build
+  const KIT_VERSION = "1.189.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3653,6 +3653,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.189.2", d: "Dec 14", items: ["👥 <b>Two clubs on the Hill:</b> a Hill fight (Game in, You charged, charged you) now shows only on the club that's in it, not on your other Hill club too. Needs the Hill's next leaderboard update."] },
     { v: "1.189.1", d: "Dec 13", items: ["🧹 <b>No more \"Brawl Bucks waiting for you\" notice.</b> Owners who won Brawl Bucks in tournaments but aren't on Hold the Hill no longer get the 💸 card in the live chips or the Needs you now box. Their Brawl Bucks are still held for them."] },
     { v: "1.189.0", d: "Dec 13", mob: [], items: ["📺 <b>SBSN reports on club pages:</b> besides game recaps, the From SBSN strip on a club page now shows the network's written reports about that club: the ⛰️ Hill Report, a 🏆 Tournament Rundown, or a 🗂️ League Update for the club's league."] },
     { v: "1.188.0", d: "Dec 13", items: ["📋 <b>Game Center before the first big moment:</b> while Key moments is still empty, the left wing shows each club's last 5 results (W/L, score, opponent), their last-10 record and streak, and the season series. Click a game to watch it."], mob: [] },
@@ -8432,10 +8433,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const H = LIVE.H, views = [["hill", "⛰️ Hold the Hill", H], ["farm", "🌱 Farm Hill", H && H.farm]].filter((v) => v[2] && v[2].ladder);
     if (!views.length) return '<h4>⛰️ Hold the Hill</h4><div class="muted">Loading the ladder…</div>';
     const n = views.length, i = mod(ROT.hl, n), [, title, V] = views[i], mine = ownIds();
-    const busy = (nm) => (V.charges || []).some((c) => (c.ch === nm || c.df === nm) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
+    const busy = (q) => (V.charges || []).some((c) => hcIn(c, q) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
     let rows = (V.ace ? [V.ace] : []).concat(V.ladder);
     if (wingScope() === "mine" && rows.some((p) => mine.has(String(p.clubId)))) { const near = new Set(nearMine(rows, (p) => p.clubId, 2).map(([p]) => p)); rows = rows.filter((p, j) => j === 0 || near.has(p)); }   // 🧢 the Ace + the rungs around your clubs
-    return `<h4 class="lg-h"><span>${title} ladder</span>${n > 1 ? arrows("hl", "", n, i) : ""}</h4><table class="lg-t">` + rows.map((p) => `<tr class="${mine.has(String(p.clubId)) ? "me" : ""}"><td class="lg-r">${Number(p.rank) === 0 ? "♠" : p.rank}</td><td>${teamA(p.clubId, p.club || p.name)}<span class="lg-o">${esc(p.name)}</span></td><td class="lg-sc">${busy(p.name) ? "⚔️" : ""}</td><td class="lg-s lg-d">${p.w}–${p.l}</td></tr>`).join("") + `</table><a class="cl-open" href="${SBX_SITE}hill/${i ? "#farm" : ""}" target="_blank" rel="noopener">Full leaderboard ↗</a>`;
+    return `<h4 class="lg-h"><span>${title} ladder</span>${n > 1 ? arrows("hl", "", n, i) : ""}</h4><table class="lg-t">` + rows.map((p) => `<tr class="${mine.has(String(p.clubId)) ? "me" : ""}"><td class="lg-r">${Number(p.rank) === 0 ? "♠" : p.rank}</td><td>${teamA(p.clubId, p.club || p.name)}<span class="lg-o">${esc(p.name)}</span></td><td class="lg-sc">${busy(p) ? "⚔️" : ""}</td><td class="lg-s lg-d">${p.w}–${p.l}</td></tr>`).join("") + `</table><a class="cl-open" href="${SBX_SITE}hill/${i ? "#farm" : ""}" target="_blank" rel="noopener">Full leaderboard ↗</a>`;
   }
   // 🏆 Every open tournament, each in its own colors: status, format, who can play, prizes, your entries, buttons.
   function trHtml() {
@@ -8552,7 +8553,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     for (const [V, ic] of [[LIVE.H, "⛰️ Hill"], [LIVE.H && LIVE.H.farm, "🌱 Farm"]]) {
       if (!V || !V.ladder) continue;
       const q = (V.ace ? [V.ace] : []).concat(V.ladder).find((x) => String(x.clubId) === id); if (!q) continue;
-      const fight = (V.charges || []).some((c) => (c.ch === q.name || c.df === q.name) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
+      const fight = (V.charges || []).some((c) => hcIn(c, q) && !/report|done|final|forfeit|closed|void|cancel/i.test(c.status || ""));
       chips.push(`<span class="ch hill">${ic} ${Number(q.rank) === 0 ? "♠ Ace" : "#" + q.rank} · ${q.w}–${q.l}${fight ? " · ⚔️" : ""}</span>`);
     }
     chips.push(...clTours(id));
@@ -14307,7 +14308,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const tgt = all.find((p) => String(p.clubId) === id);
     if (!tgt || mine.has(id)) { if (el) el.remove(); return; }
     const reach = H.isFarm ? 999 : Number(H.reach) || 3, openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0, B = H.bell || null, t = Number(tgt.rank), isAce = H.ace && String(H.ace.clubId) === id;
-    const busy = (n) => (H.charges || []).find((c) => c.ch === n || c.df === n);
+    const busy = (q) => (H.charges || []).find((c) => hcIn(c, q));
     const opts = [], notes = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
       const r = Number(me.rank);
@@ -14315,12 +14316,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       let ok = false, need = "";
       if (isAce) { if (r === 1 || (openTo && r <= openTo)) { ok = true; need = "title shot, any win"; } else if (B && B.open) { ok = true; need = "🔔 Bell: win by " + (B.margin || 3) + "+ for the title"; } }
       else if (r - t >= 1 && r - t <= reach) { ok = true; const n = hillNeed(r - t, H.isFarm); need = n > 1 ? "win by " + n + "+" : "just win"; }
-      if (ok && busy(me.name)) notes.push(esc(me.club) + " already has a Hill fight going.");
+      if (ok && busy(me)) notes.push(esc(me.club) + " already has a Hill fight going.");
       else if (ok) opts.push({ me, need });
       else notes.push(esc(me.club) + " is #" + r + ": " + (isAce ? "the Ace is open to " + (openTo > 1 ? "#1–#" + openTo : "#1 only") + " right now" : t > r ? "they're below you" : "#" + t + " is out of reach (up to " + reach + " spots up)") + ".");
     });
-    const tb = busy(tgt.name);
-    const fightTxt = tb ? ' <span style="display:inline-block">⚔️ In a challenge with <b>' + esc(tb.ch === tgt.name ? tb.df : tb.ch) + "</b>" + (/reported|airing/i.test(tb.status || "") ? " · 📡 game in" : cdn(tb.deadline)) + "</span>" : "";
+    const tb = busy(tgt);
+    const fightTxt = tb ? ' <span style="display:inline-block">⚔️ In a challenge with <b>' + esc(hcOpp(tb, tgt)) + "</b>" + (/reported|airing/i.test(tb.status || "") ? " · 📡 game in" : cdn(tb.deadline)) + "</span>" : "";
     const key = id + "|" + JSON.stringify(opts.map((o) => o.me.clubId + o.need)) + notes.join("") + (H.updated || "") + fightTxt;
     if (el && el.dataset.k === key && el.isConnected) return;
     if (!el) { el = document.createElement("div"); el.id = "sbx-hillbar"; }
@@ -14509,36 +14510,42 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
   }
   setInterval(() => { if (!document.hidden && document.querySelector(".sbx-cdn[data-until]")) paintCdn(); }, 1000);
+  // 👥 Hill charges carry club IDs (chId/dfId, Hill 3.85+): an owner can hold two clubs on the Hill, so a fight belongs to
+  // the club in it, not to every club with that owner's name. Older boards (no IDs) still match by name.
+  function hcIs(c, side, p) { const id = c && c[side + "Id"]; return id ? String(id) === String(p.clubId) : !!c && c[side] === p.name; }
+  function hcIn(c, p) { return hcIs(c, "ch", p) || hcIs(c, "df", p); }
+  function hcOpp(c, p) { return hcIs(c, "ch", p) ? c.df : c.ch; }
+  function hcOppP(c, p, all) { return all.find((q) => hcIs(c, hcIs(c, "ch", p) ? "df" : "ch", q)); }
   function hillItems(H, mine) {
     if (!H || !H.ladder) return [];
     const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Ace" : "the Ace";
     const all = (H.ace ? [H.ace] : []).concat(H.ladder), reach = H.isFarm ? 999 : Number(H.reach) || 3, form = H.formLink || HILL_BOARD;
     const wal = {}; (H.wallet || []).forEach((w) => { wal[w.name] = w; });
     // ⚔️ Who's in a challenge right now, with the time left to play it (or 📡 once the game is in).
-    const chs = (H.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const chs = (H.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
     const inGame = (c) => /reported|airing/i.test(c.status || "");
     // A club that's busy can't be charged: its row says so in plain words, with the clock on its challenge.
-    const fightTag = (n) => { const c = fightOf(n); if (!c) return ""; const o = c.ch === n ? c.df : c.ch;
+    const fightTag = (q) => { const c = fightOf(q); if (!c) return ""; const o = hcOpp(c, q);
       return '<div style="margin-top:3px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.35);font-size:12.5px">🔒 <b>Can\'t charge yet</b>: in a challenge with <b>' + esc(o) + "</b>" +
         (inGame(c) ? " · 📡 game played, frees up when the result posts" : " · ⏱" + cdn(c.deadline)) + "</div>"; };
-    const lockOf = (n) => { const c = fightOf(n); return c ? "In a challenge with " + (c.ch === n ? c.df : c.ch) + " right now" : ""; };
+    const lockOf = (q) => { const c = fightOf(q); return c ? "In a challenge with " + hcOpp(c, q) + " right now" : ""; };
     const out = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
       const r = Number(me.rank), w = wal[me.name];
       const sub = "<b>" + clubA(me.name, me.clubId) + "</b> · " + esc(me.club) + " · " + me.w + "–" + me.l +
         (w ? " · 💰 <b>" + w.bank + "</b> BB" + (w.streak ? " · 🔥 " + w.streak : "") + (w.items && w.items.length ? " · " + w.items.join(" ") : "") : "");
       const lines = [], B = H.bell || null, bellUntil = B && B.until ? esc(liveWhen(Date.parse(B.until))) : "", bellAt = B && B.next ? esc(liveWhen(Date.parse(B.next))) : "";
-      const ch = (H.charges || []).find((c) => c.ch === me.name || c.df === me.name);
+      const ch = (H.charges || []).find((c) => hcIn(c, me));
       const mini = { s: "", go: "", btn: "" };   // 🃏 the mini card: one status line and at most one button
       if (ch) {
-        const opp = all.find((p) => p.name === (ch.ch === me.name ? ch.df : ch.ch));
+        const opp = hcOppP(ch, me, all);
         const by = ch.deadline ? " · play by <b>" + esc(liveWhen(Date.parse(ch.deadline))) + "</b>" + cdn(ch.deadline) : "";
-        const oN = ch.ch === me.name ? ch.df : ch.ch;
+        const oN = hcOpp(ch, me);
         if (/reported|airing/i.test(ch.status || "")) mini.s = "📡 Game in vs <b>" + esc(oN) + "</b> · result posts when it airs";
-        else if (ch.ch === me.name) { mini.s = "🥊 You charged <b>" + esc(oN) + "</b> · ⏱" + cdn(ch.deadline); mini.go = opp ? liveStart(me.clubId, opp.clubId) : ""; mini.btn = "▶ Start"; }
+        else if (hcIs(ch, "ch", me)) { mini.s = "🥊 You charged <b>" + esc(oN) + "</b> · ⏱" + cdn(ch.deadline); mini.go = opp ? liveStart(me.clubId, opp.clubId) : ""; mini.btn = "▶ Start"; }
         else mini.s = "🛡️ <b>" + esc(oN) + "</b> charged you · ⏱" + cdn(ch.deadline);
         if (/reported|airing/i.test(ch.status || "")) lines.push({ t: "📡 Your " + (H.isFarm ? "Farm" : "Hill") + " game is in. The result posts once it has aired." });
-        else if (ch.ch === me.name) lines.push({ t: "🥊 You charged <b>" + (opp ? clubA(ch.df, opp.clubId) : esc(ch.df)) + "</b>" + (opp ? " <code>" + esc(opp.clubId) + "</code>" : "") + by + ". Start a BigLeague game as the visitor.", go: opp ? liveStart(me.clubId, opp.clubId) : "" });
+        else if (hcIs(ch, "ch", me)) lines.push({ t: "🥊 You charged <b>" + (opp ? clubA(ch.df, opp.clubId) : esc(ch.df)) + "</b>" + (opp ? " <code>" + esc(opp.clubId) + "</code>" : "") + by + ". Start a BigLeague game as the visitor.", go: opp ? liveStart(me.clubId, opp.clubId) : "" });
         else lines.push({ t: "🛡️ <b>" + (opp ? clubA(ch.ch, opp.clubId) : esc(ch.ch)) + "</b> charged you" + by + ". They start the game; be ready." });
       } else if (r === 0) {
         mini.s = (B && B.open ? "🔔 Bell ringing · " : "") + (H.isFarm ? "🌱 Defend the Farm mound" : "♠ Defend the mound") + (me.next ? " · next defense <b>+" + me.next + "</b>" : "");
@@ -14554,23 +14561,23 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const openTo = H.isFarm ? 999 : Number(H.moundOpenTo) || 0;
         if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 <b>THE BELL IS RINGING</b> until <b>" + bellUntil + "</b>" + cdn(B.until) + "! Charge ♠ <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> <code>" + esc(H.ace.clubId) + "</code>: win by " + (B.margin || 3) + "+ for the title, a smaller win makes you #1 contender. First one in.", go: chargeUrl(H, H.ace, true, me.clubId), btn: "🔔 Charge", ext: 1 });
         else if (H.ace && B && B.soon && !(r === 1 || (openTo && r <= openTo))) lines.push({ t: "🔔 The Bell rings at <b>" + bellAt + "</b>: for an hour, anyone can charge the Ace." });
-        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + fightTag(H.ace.name), go: fightOf(H.ace.name) ? "" : chargeUrl(H, H.ace, true, me.clubId), lock: lockOf(H.ace.name), btn: "🥊 Charge", ext: 1 });
+        if (H.ace && (r === 1 || (openTo && r <= openTo))) tg.push({ t: (H.isFarm ? "🌱" : "♠") + " <b>" + clubA(H.ace.name, H.ace.clubId) + "</b> (" + ACEW + ") <code>" + esc(H.ace.clubId) + "</code> · title shot" + fightTag(H.ace), go: fightOf(H.ace.name) ? "" : chargeUrl(H, H.ace, true, me.clubId), lock: lockOf(H.ace), btn: "🥊 Charge", ext: 1 });
         H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank).forEach((p) => {
-          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + fightTag(p.name), go: fightOf(p.name) ? "" : chargeUrl(H, p, false, me.clubId), lock: lockOf(p.name), btn: "🥊 Charge", ext: 1 });
+          const n = hillNeed(r - Number(p.rank), H.isFarm); tg.push({ t: "#" + p.rank + " <b>" + clubA(p.name, p.clubId) + "</b> <code>" + esc(p.clubId) + "</code> · " + (n > 1 ? "win by " + n + "+" : "just win") + fightTag(p), go: fightOf(p) ? "" : chargeUrl(H, p, false, me.clubId), lock: lockOf(p), btn: "🥊 Charge", ext: 1 });
         });
         const j = H.ladder.find((p) => r - Number(p.rank) === reach + 1);
         if (j) tg.push({ t: "🪜 #" + j.rank + " <b>" + clubA(j.name, j.clubId) + "</b> with a Ladder Jump" });
         // mini: who's in reach, 🔒 on the busy ones, one Charge button for the first free one
         const reachable = (H.ace && (r === 1 || (openTo && r <= openTo)) ? [H.ace] : []).concat(H.ladder.filter((p) => r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank));
-        const free = reachable.find((p) => !fightOf(p.name));
+        const free = reachable.find((p) => !fightOf(p));
         if (H.ace && B && B.open && !(r === 1 || (openTo && r <= openTo))) { mini.s = "🔔 <b>Bell ringing</b>: charge the Ace" + cdn(B.until); mini.go = chargeUrl(H, H.ace, true, me.clubId); mini.btn = "🔔 Charge"; }
-        else if (reachable.length) { mini.s = "🎯 " + reachable.map((p) => (fightOf(p.name) ? "🔒 " : "") + (Number(p.rank) === 0 ? "♠ " : "#" + p.rank + " ") + esc(p.name)).join(" · ");
+        else if (reachable.length) { mini.s = "🎯 " + reachable.map((p) => (fightOf(p) ? "🔒 " : "") + (Number(p.rank) === 0 ? "♠ " : "#" + p.rank + " ") + esc(p.name)).join(" · ");
           if (free) { mini.go = chargeUrl(H, free, Number(free.rank) === 0, me.clubId); mini.btn = "🥊 " + esc(free.name); } }
         else mini.s = "Nobody in reach right now";
         if (tg.length) { lines.push({ t: "You can charge:" }); tg.forEach((x) => lines.push(x)); lines.push({ t: '<span style="opacity:.75;font-size:12px">🥊 Charge opens the Master Form with that charge filled in. Its 🔎 Who can I charge? has the exact list (cooldowns, items).</span>' }); }
         else lines.push({ t: "Nobody in reach right now. Win a defense or wait for the ladder to move." });
       }
-      const others = chs.filter((c) => c.ch !== me.name && c.df !== me.name);
+      const others = chs.filter((c) => !hcIn(c, me));
       if (others.length) { lines.push({ t: '<span style="opacity:.8;font-size:12px;font-weight:700;letter-spacing:.3px">⚔️ CHALLENGES ON NOW</span>' });
         others.forEach((c) => lines.push({ t: '<span style="font-size:13px">#' + esc(c.chr != null ? c.chr : "?") + " <b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "#" + esc(c.dfr != null ? c.dfr : "?") + " ") + "<b>" + esc(c.df) + "</b>" + (inGame(c) ? " · 📡 game in" : cdn(c.deadline)) + "</span>" })); }
       lines.push({ t: '<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px"><a href="' + esc(form) + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📝 Master Form</a><a href="' + HILL_BOARD + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📊 Live Hold the Hill Leaderboard</a></span>' });
@@ -14645,7 +14652,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const hpOdds = (o) => (o == null || o === "" ? "" : (Number(o) > 0 ? "+" : "−") + Math.abs(Number(o)));
   function hpSpot(V, me, mine) {
     const r = Number(me.rank), all = (V.ace ? [V.ace] : []).concat(V.ladder), reach = V.isFarm ? 999 : Number(V.reach) || 3;
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
     const w = (V.wallet || []).find((x) => x.name === me.name), fut = !V.isFarm && HP.H && HP.H.futures && (HP.H.futures.rows || []).find((x) => x.name === me.name);
     const B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0, canAce = r === 1 || (openTo && r <= openTo);
     let h = '<div class="hp-card hp-me"><div class="r"><div class="big">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</div><div style="min-width:0"><div class="nm">' + clubA(me.name, me.clubId) + " · " + esc(me.club) + '</div><div class="hp-sub">' + me.w + "–" + me.l +
@@ -14654,11 +14661,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (w) { pills.push("💰 " + Number(w.bank).toLocaleString() + " BB"); if (w.streak) pills.push("🔥 " + w.streak + "-day streak"); if (w.items && w.items.length) pills.push("🎒 " + w.items.join(" ")); }
     if (fut) pills.push("🔮 " + fut.pct + "% to be Ace (" + hpOdds(fut.odds) + ")");
     if (pills.length) h += '<div class="hp-pills">' + pills.map((p) => '<span class="hp-pill">' + esc(p) + "</span>").join("") + "</div>";
-    const ch = fightOf(me.name);
+    const ch = fightOf(me);
     if (ch) {
-      const oN = ch.ch === me.name ? ch.df : ch.ch, opp = all.find((p) => p.name === oN);
+      const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
       if (/reported|airing/i.test(ch.status || "")) h += '<div class="hp-msg">📡 Your game vs <b>' + esc(oN) + "</b> is in. The result posts once it has aired.</div>";
-      else if (ch.ch === me.name) h += '<div class="hp-tgt"><div class="w"><b>🥊 You charged ' + esc(oN) + '</b><span class="hp-sub">Start a BigLeague game as the visitor · ⏱' + cdn(ch.deadline) + "</span></div>" + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") + "</div>";
+      else if (hcIs(ch, "ch", me)) h += '<div class="hp-tgt"><div class="w"><b>🥊 You charged ' + esc(oN) + '</b><span class="hp-sub">Start a BigLeague game as the visitor · ⏱' + cdn(ch.deadline) + "</span></div>" + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") + "</div>";
       else h += '<div class="hp-msg">🛡️ <b>' + esc(oN) + "</b> charged you. They start the game · ⏱" + cdn(ch.deadline) + "</div>";
     } else if (r === 0) {
       h += '<div class="hp-msg">' + (V.isFarm ? "🌱 You hold the Farm mound." : "♠ You hold the mound.") + " Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + ".</div>";
@@ -14673,8 +14680,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const n = hillNeed(r - Number(p.rank), V.isFarm); tg.push({ p, t: p.w + "–" + p.l + " · " + (n > 1 ? "win by " + n + "+" : "just win") }); });
       h += '<div class="hp-lbl" style="margin-top:12px"><span>You can charge</span><span>' + (V.isFarm ? "anyone above you" : "reach " + reach) + "</span></div>";
       if (!tg.length) h += '<div class="hp-msg">Nobody in reach right now. Win a defense or wait for the ladder to move.</div>';
-      tg.forEach((x) => { const busy = fightOf(x.p.name);
-        h += '<div class="hp-tgt"><div class="w"><b>' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + clubA(x.p.name, x.p.clubId) + " · " + esc(x.p.club) + '</b><span class="hp-sub">' + x.t + (busy ? " · 🔒 in a challenge with " + esc(busy.ch === x.p.name ? busy.df : busy.ch) : "") + "</span></div>" +
+      tg.forEach((x) => { const busy = fightOf(x.p);
+        h += '<div class="hp-tgt"><div class="w"><b>' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + clubA(x.p.name, x.p.clubId) + " · " + esc(x.p.club) + '</b><span class="hp-sub">' + x.t + (busy ? " · 🔒 in a challenge with " + esc(hcOpp(busy, x.p)) : "") + "</span></div>" +
           (busy ? '<span class="hp-btn lk" title="Busy in a challenge right now">🔒 Busy</span>' : '<a class="hp-btn" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener">' + (x.btn || "🥊 Charge") + "</a>") + "</div>"; });
       const j = V.ladder.find((p) => r - Number(p.rank) === reach + 1);
       if (j && !V.isFarm) h += '<div class="hp-note">🪜 #' + j.rank + " " + esc(j.name) + " is one past your reach: a Ladder Jump gets you there.</div>";
@@ -14683,12 +14690,12 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return h + "</div>";
   }
   function hpLadder(V, mine) {
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
     const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
-    const rows = (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p.name);
+    const rows = (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
       return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</div><div class="w"><b>' + clubA(p.name, p.clubId) +
         (r === 0 ? '<span class="hp-tag y">ACE</span>' : "") + (my ? '<span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r !== 0 ? '<span class="hp-tag">▲</span>' : "") + (p.stars ? '<span class="hp-tag">' + esc(p.stars) + "★</span>" : "") +
-        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(f.ch === p.name ? f.df : f.ch) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
+        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(hcOpp(f, p)) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
     return '<div class="hp-lbl"><span>' + (V.isFarm ? "The Farm Climb" : "The Climb") + "</span><span>" + (chs.length ? "⚔️ " + chs.length + " challenge" + (chs.length > 1 ? "s" : "") + " on" : "no challenges on") + '</span></div><div class="hp-card">' + rows + '<div class="hp-note">Tap a name to open that club in SmallBall.</div></div>';
   }
   function hpResults(V) {
@@ -14797,11 +14804,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // Everyone one of your clubs can charge right now (plus the one a 🪜 Ladder Jump reaches), or what it's doing instead.
   function hhTargets(V, me) {
     const r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n), all = (V.ace ? [V.ace] : []).concat(V.ladder);
-    const ch = fightOf(me.name);
-    if (ch) { const oN = ch.ch === me.name ? ch.df : ch.ch, opp = all.find((p) => p.name === oN);
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q)), all = (V.ace ? [V.ace] : []).concat(V.ladder);
+    const ch = fightOf(me);
+    if (ch) { const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
       if (/reported|airing/i.test(ch.status || "")) return { msg: "📡 Your game vs <b>" + esc(oN) + "</b> is in. The result posts once it airs." };
-      if (ch.ch === me.name) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
+      if (hcIs(ch, "ch", me)) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
       return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
     if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
     if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: "🩹 Recovering from your last charge at the Ace. Back" + cdn(me.rest) };
@@ -14813,7 +14820,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     V.ladder.filter((p) => p.name !== me.name && r - Number(p.rank) >= 1 && r - Number(p.rank) <= reach).sort((a, b) => a.rank - b.rank)
       .forEach((p) => { const n = hillNeed(r - Number(p.rank), V.isFarm); list.push({ p, t: (n > 1 ? "win by " + n + "+" : "just win") + " · " + p.w + "–" + p.l }); });
     if (!V.isFarm) { const j = V.ladder.find((p) => p.name !== me.name && r - Number(p.rank) === reach + 1); if (j) list.push({ p: j, cls: "jump", t: "🪜 with a Ladder Jump" }); }
-    list.forEach((x) => { const f = fightOf(x.p.name); if (f) { x.busy = 1; x.t = "🔒 busy vs " + (f.ch === x.p.name ? f.df : f.ch); } });
+    list.forEach((x) => { const f = fightOf(x.p); if (f) { x.busy = 1; x.t = "🔒 busy vs " + hcOpp(f, x.p); } });
     return { list, msg: list.length ? "" : "Nobody in reach right now. Win a defense or wait for the ladder to move." };
   }
   function hhBoard(V, mine, noNote) {
@@ -14827,11 +14834,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       (noNote ? "" : '<div class="hp-note">🥊 opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list with cooldowns and items.</div>') + "</div>";
   }
   function hhClimb(V, mine) {
-    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (n) => chs.find((c) => c.ch === n || c.df === n);
+    const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q));
     const up = {}; (V.matches || []).filter((m) => Date.now() - Date.parse(m.date) < 6 * 3600e3 && /takes/i.test(m.outcome || "")).forEach((m) => { up[m.w] = 1; });
-    return '<div class="hh-box">' + (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p.name);
+    return '<div class="hh-box">' + (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
       return '<div class="hh-lr' + (my ? " mine" : "") + (r === 0 ? " acer" : "") + '"><span class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</span><span class="w"><b>' + clubA(p.name, p.clubId) + "</b>" + (my ? ' <span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r ? ' <span class="hp-tag">▲</span>' : "") + "<small>" + esc(p.club) + "</small>" +
-        (f ? ' <span class="ch">⚔️ ' + esc(f.ch === p.name ? f.df : f.ch) + "</span>" : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
+        (f ? ' <span class="ch">⚔️ ' + esc(hcOpp(f, p)) + "</span>" : "") + (p.rest && Date.parse(p.rest) > Date.now() ? ' <span class="ch">🩹</span>' : "") + '</span><span class="rc">' + p.w + "–" + p.l + (r === 0 ? " · " + (p.defenses || 0) + "🛡️" : "") + "</span></div>"; }).join("") + "</div>";
   }
   function hhResults(V) {
     const chs = (V.charges || []).filter((c) => c.ch && c.df), ms = (V.matches || []).slice(0, 8);

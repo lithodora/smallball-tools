@@ -2,19 +2,25 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.189.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.189.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.189.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.189.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.189.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.189.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.48 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.86 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.87 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 14, 2026 (👥 Hill fights on the right club) · Club Kit 1.189.2 · Hold the Hill 3.87
+
+- 👥 **Two clubs on the Hill:** the Club Kit's Hill cards (📡 Game in, 🥊 You charged, 🛡️ charged you, 🔒 busy) now show a fight only on the club that's in it. Before, an owner's other Hill club got the same card.
+- ⛰️ **Hold the Hill 3.87:** the HtH Leaderboard lists both club IDs on every charge, which is what the Club Kit now goes by.
 - 💸 **Hold the Hill 3.86:** the Tournament payday post in Discord no longer lists "Unclaimed, waiting for you" Brawl Bucks for owners who aren't on the Hill. Their Brawl Bucks are still held for them.
 
 ## December 13, 2026 (🧹 Brawl Bucks notice) · Club Kit 1.189.1 · Tournament Central 3.48
