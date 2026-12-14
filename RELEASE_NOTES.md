@@ -9,13 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.48 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.85 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.86 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 💸 **Hold the Hill 3.86:** the Tournament payday post in Discord no longer lists "Unclaimed, waiting for you" Brawl Bucks for owners who aren't on the Hill. Their Brawl Bucks are still held for them.
 
 ## December 13, 2026 (🧹 Brawl Bucks notice) · Club Kit 1.189.1 · Tournament Central 3.48
 
