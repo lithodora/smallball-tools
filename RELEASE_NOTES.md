@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📧 **Emails from alerts@smallball.club:** league, CFB Playoff, tournament alert and Hill emails can now come from alerts@smallball.club instead of a personal Google address (Tournament Central 3.49, Hold the Hill 3.88, Discord bot `/mail`). Off until the Cloudflare email setup is done; until then, nothing changes.
 
 ## December 14, 2026 (👥 Hill fights on the right club) · Club Kit 1.189.2 · Hold the Hill 3.87
 

@@ -131,6 +131,7 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
+    if (url.pathname === '/mail') return mailRoute(req, env);   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
@@ -1120,6 +1121,46 @@ async function ownersGoalsRoute(req, env) {
   const cfg = { v: 2, phases, at: Date.now() };
   await kv.put('ownersgoals', JSON.stringify(cfg));
   return out({ ok: true, cfg });
+}
+
+// 📧 SmallBall.club emails (Slip, Dec 13): the two Apps Scripts send every email through here, so it comes from
+// alerts@smallball.club instead of Slip's Google address. Needs Cloudflare Email Service: smallball.club added as a sending
+// domain, and a "Send email" binding named EMAIL on this Worker. Optional plain-text settings: MAIL_FROM (default
+// alerts@smallball.club), MAIL_REPLY_TO. On the Workers Free plan Cloudflare only delivers to verified addresses; anything
+// else comes back E_RECIPIENT_NOT_ALLOWED and the script sends that one through Google instead.
+// GET /mail?key=<SHARED_SECRET> → { ready, from }.  POST { secret, to, subject, html?, text?, name?, replyTo?, inReplyTo?,
+// references?, unsub? } → { ok: true, id } or { ok: false, code, why }.
+async function mailRoute(req, env) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+  const from = String(env.MAIL_FROM || 'alerts@smallball.club').trim();
+  if (req.method === 'GET') {
+    if (!env.SHARED_SECRET || new URL(req.url).searchParams.get('key') !== env.SHARED_SECRET) return out({ ok: false, why: 'not allowed' }, 403);
+    return out({ ready: !!(env.EMAIL && env.EMAIL.send), from });
+  }
+  if (req.method !== 'POST') return out({ ok: false, why: 'POST only' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (!env.SHARED_SECRET || !o.secret || o.secret !== env.SHARED_SECRET) return out({ ok: false, why: 'not allowed' }, 403);
+  if (!env.EMAIL || !env.EMAIL.send) return out({ ok: false, code: 'NO_BINDING', why: 'The bot has no EMAIL binding yet.' }, 503);
+  const isMail = (e) => /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/.test(String(e || ''));
+  const to = String(o.to || '').trim().toLowerCase();
+  if (!isMail(to)) return out({ ok: false, code: 'BAD_TO', why: 'Not an email address.' }, 400);
+  const subject = String(o.subject || '').replace(/[\r\n]+/g, ' ').slice(0, 250);
+  if (!subject || !(o.html || o.text)) return out({ ok: false, code: 'BAD_MESSAGE', why: 'Needs a subject and a body.' }, 400);
+  const msg = { from: { email: from, name: String(o.name || 'SmallBall.club').replace(/[\r\n"<>]+/g, ' ').slice(0, 80) }, to, subject };
+  if (o.html) msg.html = String(o.html);
+  if (o.text) msg.text = String(o.text);
+  const rt = String(o.replyTo || env.MAIL_REPLY_TO || '').trim(); if (isMail(rt)) msg.replyTo = rt;
+  const H = {}, mid = (v) => String(v || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 2000);
+  if (o.inReplyTo) H['In-Reply-To'] = mid(o.inReplyTo);   // threads a follow-up (a final score) under the first email
+  if (o.references) H['References'] = mid(o.references);
+  if (/^https:\/\/[^\s<>]+$/.test(String(o.unsub || ''))) H['List-Unsubscribe'] = '<' + String(o.unsub) + '>';
+  if (Object.keys(H).length) msg.headers = H;
+  try {
+    const r = await env.EMAIL.send(msg);
+    return out({ ok: true, id: (r && r.messageId) || '' });
+  } catch (e) {
+    return out({ ok: false, code: String((e && e.code) || 'ERROR'), why: String((e && e.message) || e).slice(0, 300) }, 502);
+  }
 }
 
 async function liveRoute(req, env) {
