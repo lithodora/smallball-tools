@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🌤 **Diamond in the Sky page:** until every spot on the field is taken, the first men up fill in anywhere, and empty spots hold a faded "forgotten ballplayer, known but to his owner" stand-in.
 
 ## December 14, 2026 (🌤 Name changes aren't rookies) · Club Kit 1.195.7
 
@@ -919,7 +919,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## December 5, 2026 · Club Kit 1.119.0
 
 - 🏪 **The Club Kit is in the Chrome Web Store** ([Add to Chrome](https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee)). Same kit, installed and kept up to date by Chrome: no Developer mode, nothing to unzip. If you use the download version, it invites you over now and then; once the store version is added, the old copy hands over your logos, clubs and notes and offers to remove itself, so nothing shows up twice. Works in Chrome, Edge, Brave and Opera. (Club Kit 1.119.0)
-- Nothing yet.
+- 🌤 **Diamond in the Sky page:** until every spot on the field is taken, the first men up fill in anywhere, and empty spots hold a faded "forgotten ballplayer, known but to his owner" stand-in.
 - 🚪 **New home page** (website, live now): the site is now the **SmallBall Club Kit**, with one front door. A live scoreboard shows the Ace, this week's tournaments, clans and SBSN; step-by-step **guides** live at `/guides/`; and "Everything in the ballpark" lists every page. The Live Hold the Hill Leaderboard, Tournament Central, the Prize Vault and the broadcast pages carry the same top menu. Old `/preview/` links forward to the new pages. (No kit change.)
 - 🎰 **Home page, smoothed out** (website, live now): "Come for the Club Kit. Stay for the rest." The kit leads, the scoreboard and the sections after it are smaller and calmer, and Watch SBSN and its guide now explain **the Dinger Line** (bet Dingers in Twitch chat before the first pitch).
 - 🏪 **Getting the kit** (website, live now): the home page leads with **Add to Chrome**; the install guide covers Chrome, Brave, Vivaldi, Chromebooks, Edge (allow other stores), Opera, Firefox (manual until Firefox Add-ons) and Safari; a new **Move to the store version** guide (`/guides/store.html`) walks download-edition players over, with a backup route for kits older than 1.119.0.

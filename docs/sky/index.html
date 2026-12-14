@@ -196,6 +196,17 @@ function man(m,x,y,extra){
   ${extra?`<text class="more" data-more="${esc(m.pos)}" x="${x}" y="${y+44}" text-anchor="middle">${esc(extra)}</text>`:""}
   </g>`;
 }
+/* a faded stand-in for a spot no rookied man holds yet (plain white SmallBall sprite, like the Unknown Rookie) */
+function ghost(p,x,y){
+  const m={hat:0,uni:0,skin:0,pos:p};
+  return `<g class="pl ghost" tabindex="0" role="button" aria-label="A forgotten ballplayer at ${p}, known but to his owner" data-ghost="1" opacity=".42">
+  <g class="bob" style="animation-delay:${(x%7)/3}s"><ellipse cx="${x}" cy="${y+2}" rx="22" ry="6" fill="#000" opacity=".1"/>
+  <image href="${spr(p==="P"?"windup":"cap",m,2)}" x="${x-36}" y="${y-70}" width="72" height="72" style="image-rendering:pixelated;filter:grayscale(1) brightness(1.25)" onerror="this.remove()"/>
+  <ellipse cx="${x}" cy="${y-72}" rx="15" ry="5" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/></g>
+  <rect class="tag" x="${x-82}" y="${y+10}" width="164" height="40" rx="13"/>
+  <text x="${x}" y="${y+28}" text-anchor="middle">A forgotten ballplayer</text>
+  <text class="more" x="${x}" y="${y+44}" text-anchor="middle">known but to his owner</text></g>`;
+}
 const fmtD=s=>{const [y,mo,d]=String(s).split("-").map(Number);return new Date(y,mo-1,d).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"})};
 const avg=c=>c.ab?(c.h/c.ab).toFixed(3).replace(/^0/,""):"–";
 const era=c=>c.ip?(c.er*9/c.ip).toFixed(2):"–";
@@ -205,18 +216,28 @@ function draw(){
   const L=list();
   $("nMen").textContent=L.length;$("nClubs").textContent=new Set(L.map(m=>m.cid)).size;
   $("nHr").textContent=L.reduce((a,m)=>a+(m.c.hr||0),0);
-  let g="";const starters=new Set();
+  let g="";const starters=new Set(),open1=new Set(POS.map(p=>p[0]));
   for(const [p,x,y] of POS){
     if(S.pos&&S.pos!==p&&S.pos!=="Bench")continue;
     const at=L.filter(m=>m.pos===p).sort((a,b)=>b.sc-a.sc);
     if(!at.length)continue;
-    starters.add(at[0].pid);
+    starters.add(at[0].pid);open1.delete(p);
     g+=man(at[0],x,y,at.length>1?"+"+(at.length-1)+" more here":"");
+  }
+  /* Slip (Dec 14): until the field is full, the first men up take any open spot, whatever their position;
+     a spot nobody fills yet holds a faded stand-in, a forgotten ballplayer known but to his owner. */
+  if(!S.pos){
+    const spare=L.filter(m=>!starters.has(m.pid)).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+    for(const [p,x,y] of POS){if(!open1.has(p))continue;
+      const m=spare.shift();
+      if(m){starters.add(m.pid);open1.delete(p);g+=man(m,x,y,"a "+(m.pos==="Bench"?"bench man":m.pos)+", filling in at "+p);continue}
+      if(!S.club&&!S.tix&&!S.q)g+=ghost(p,x,y);
+    }
   }
   $("players").innerHTML=g||`<text x="500" y="380" text-anchor="middle" style="font:800 22px Barlow,sans-serif;fill:#14213d">No one up here matches that yet.</text>`;
   const rest=L.filter(m=>!starters.has(m.pid)&&(!S.pos||m.pos===S.pos)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
   $("cloudsTitle").textContent=S.pos?"Everyone at "+(S.pos==="Bench"?"the bench":S.pos):"The clouds";
-  $("cloudsSub").textContent=S.pos?"The man on the diamond has the best Sky Score at this spot. The rest wait in the clouds.":"Everyone not on the diamond right now, newest first.";
+  $("cloudsSub").textContent=S.pos?"The man on the diamond has the best Sky Score at this spot. The rest wait in the clouds.":"Everyone not on the diamond right now, newest first. Until every spot is taken, the first men up fill in anywhere.";
   $("clouds").innerHTML=rest.length?rest.map(m=>`<button class="mini" data-id="${esc(m.pid)}">${mini(m)}<span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${num(m.st)}★ · up ${fmtD(m.at)}</small></span></button>`).join(""):`<div class="empty">Nobody else matches.</div>`;
   $("hall").innerHTML=[...L].sort((a,b)=>b.sc-a.sc).slice(0,5).map((m,i)=>`<li><button data-id="${esc(m.pid)}"><span class="rk">${i+1}</span><span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${statLine(m)}</small></span><span class="sc">${m.sc}</span></button></li>`).join("")||`<li class="empty">Nobody yet.</li>`;
 }
@@ -257,8 +278,8 @@ $("chips").onclick=e=>{const b=e.target.closest("button");if(b)setPos(b.dataset.
 $("fClub").onchange=e=>{S.club=e.target.value;draw()};
 $("fTix").onchange=e=>{S.tix=e.target.value;draw()};
 $("fQ").oninput=e=>{S.q=e.target.value.trim().toLowerCase();draw()};
-document.addEventListener("click",e=>{const mo=e.target.closest("[data-more]");if(mo){setPos(mo.dataset.more);return}const t=e.target.closest("[data-id]");if(t)open(t.dataset.id);else if(e.target.id==="veil")close()});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pl")){e.preventDefault();open(e.target.dataset.id)}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-ghost]")){openBefore();return}const mo=e.target.closest("[data-more]");if(mo){setPos(mo.dataset.more);return}const t=e.target.closest("[data-id]");if(t)open(t.dataset.id);else if(e.target.id==="veil")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pl")){e.preventDefault();e.target.dataset.ghost?openBefore():open(e.target.dataset.id)}});
 const getJ=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
 Promise.all([getJ("sky.json"),getJ("https://smallball-bot.bamafan425.workers.dev/sky/hidden")]).then(async([d,h])=>{
   if(!d||!Array.isArray(d.men)||!d.men.length){d=await getJ("sample.json");if(d)d.sample=true}
