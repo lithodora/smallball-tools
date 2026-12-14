@@ -17,6 +17,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - Nothing yet.
 
+## December 14, 2026 (🌤 Missed one? + the Unknown Rookie) · Club Kit 1.195.1
+
+- 🌤 **Missed one?** If you used a Rookie ticket before updating to the Diamond in the Sky kit, the kit now finds that man: the first time it sees each of your clubs, it checks the club's last game (past two weeks) and asks if you'd like to send up anyone who has left since. His card shows his name, spot and look; his career line wasn't saved because the kit never saw him.
+- 🪦 **The Unknown Rookie** now stands in the sky on a marble tomb, for every man rookied before the Diamond opened on December 14, 2026: "known but to his owner". The page's tagline: *Playing extra innings since December 14, 2026.*
+
 ## December 14, 2026 (🏆 One-tap sign-up for every SBTC tournament) · Club Kit 1.195.2 · Tournament Central 3.72
 
 - 🏆 **smallball.club/signup works for every SBTC tournament**, not only Slow Pitch: sign in with your email and tap **🏆 Sign me up** (or **Withdraw**) for any of your clubs in any tournament taking sign-ups. No Discord needed. The alerts app's **🏆 Tournament sign-ups** card does the same (Tournament Central 3.72).

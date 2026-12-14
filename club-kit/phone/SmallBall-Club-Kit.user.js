@@ -3674,6 +3674,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.1", d: "Dec 14", k: "fix", items: ["🌤 <b>Diamond in the Sky: missed one?</b> If you rookied a man just before updating the kit, it now finds him: the first time it sees each of your clubs, it compares the roster with the club's last game (past two weeks), and asks if you'd like to send up anyone who has left since. His card has his name, spot and look (no career line, since the kit never saw him)."] },
     { v: "1.195.2", d: "Dec 14", k: "fix", items: ["🔁 The <b>Sign up again</b> nudge on My SmallBall now shows for every SBTC tournament your club played last time, not only Slow Pitch."] },
     { v: "1.195.1", d: "Dec 14", k: "fix", items: ["🔁 Slow Pitch: a signed-up club shows <b>🔁 every season?</b> on its card. Tap it to have that club signed up for every Slow Pitch automatically (off to start). Sign-ups now close at 9 AM Eastern the morning after each new SmallBall season starts."] },
     { v: "1.195.0", d: "Dec 14", k: "big", t: "🌤 DIAMOND IN THE SKY", items: ["🌤 <b>Diamond in the Sky:</b> when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send him up to <a href=\"https://smallball.club/sky/\" target=\"_blank\" rel=\"noopener\">smallball.club/sky/</a>, one ballpark in the clouds for every Club Kit owner's retired men. He stands at his spot as his own SmallBall sprite with a halo, with his career card, why he went and a short farewell from you.", "✋ <b>Only on your yes:</b> 🌤 Send him up, Not this one, or Never ask (or tick Always send). His exact skills show publicly only if you tick the box; otherwise just his stars. The kit only reads your roster; it never uses a ticket or moves a man. Switch: ⚙ → 🏋️ Trainer → 🌤 Diamond in the Sky."] },
@@ -15713,7 +15714,32 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
         skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800);
       }
     }
+    skyLate(team, d, now);   // once per club (it keeps its own list)
     S[team] = { at: Date.now(), men: now }; skyPut("sbx-sky-snap", S);
+  }
+  // Missed one (Slip, Dec 14: he rookied a man on 3249 before updating the kit). The first time the kit sees a club, it
+  // compares the roster with the club's last game in the past two weeks: a man in that game's lineup who is no longer on
+  // the club was rookied since. His card comes from that box score (name, spot, look; no career line or skills, since
+  // the kit never saw him). Once per club. Still only sent on the owner's yes; the robot still checks he really left.
+  async function skyLate(team, d, now) {
+    const done = skyGet("sbx-sky-late", []); if (done.includes(String(team))) return;
+    done.push(String(team)); skyPut("sbx-sky-late", done.slice(-200));
+    try {
+      const L = await getJSON(`/games/all?club=${team}`, true), cut = Date.now() - 14 * 864e5;
+      const g0 = ((L && L.rows) || []).filter((r) => r.finished_at && Date.parse(r.finished_at) > cut && (String(r.home_team_id) === String(team) || String(r.away_team_id) === String(team))).sort((a, b) => b.game_id - a.game_id)[0];
+      if (!g0) return;
+      const g = await getJSON(`/games/${g0.game_id}`), ro = g && g.rosters; if (!ro) return;
+      const M = [ro.away, ro.home].find((x) => x && String(x.team_id) === String(team)); if (!M) return;
+      const ids = (M.player_ids || []).map(String), sent = new Set(skyGet("sbx-sky-sent", [])), Q = skyGet("sbx-sky-ask", []);
+      const fresh = Object.values(now).filter((m) => !ids.includes(m.pid));
+      ids.forEach((id, i) => {
+        if (now[id] || sent.has(id) || Q.some((x) => x.pid === id)) return;
+        const c = (M.cards || [])[i] || {}, pos = SKY_POS.includes((M.positions || [])[i]) ? M.positions[i] : "Bench", nu = fresh.find((f) => f.pos === pos) || fresh[0];
+        Q.push({ pid: id, cid: Number(team), n: String(c.name || "Player " + id), pos, st: Number(c.overall || c.stars) || 0, hat: Number((M.kit || {}).hat ?? d.hat) || 0, uni: Number((M.kit || {}).uni ?? d.uni) || 0,
+          skin: Number(c.skin) || 0, lefty: c.lefty ? 1 : 0, tp: 0, sk: null, c: {}, cn: String(d.name || "").replace(/\s*-XsT-\s*$/, "").trim(), tix: nu && nu.st >= 5 ? "super_rookie" : "rookie", late: 1 });
+      });
+      skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800);
+    } catch (_) {}
   }
   async function skySend(man) {
     const r = await fetch(SKY_BOT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "add", man }) });
@@ -15727,7 +15753,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
     const m = Q[0], tk = m.tix === "super_rookie" ? "🌟 Super Rookie" : "🌱 Rookie";
     if (localStorage.getItem("sbx-sky-mode") === "always") { try { await skySend(Object.assign({}, m, { pub: localStorage.getItem("sbx-sky-pub") === "1" ? 1 : 0 })); } catch (_) {} skyDrop(m.pid); return setTimeout(skyNext, 1500); }
     const esc2 = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-    const ov = sbxModal("🌤 Send him to the Diamond in the Sky?", `<div style="display:flex;gap:14px;align-items:center"><img id="sbx-sky-spr" alt="" style="width:72px;height:72px;image-rendering:pixelated;flex:none"><div><b style="font-size:17px">${esc2(m.n)}</b><br>${esc2(m.pos)} · ${"★".repeat(Math.min(9, m.st))} · ${esc2(m.cn)}<br><span class="muted">Replaced by a ${tk} ticket.</span></div></div>
+    const ov = sbxModal("🌤 Send him to the Diamond in the Sky?", `<div style="display:flex;gap:14px;align-items:center"><img id="sbx-sky-spr" alt="" style="width:72px;height:72px;image-rendering:pixelated;flex:none"><div><b style="font-size:17px">${esc2(m.n)}</b><br>${esc2(m.pos)} · ${"★".repeat(Math.min(9, m.st))} · ${esc2(m.cn)}<br><span class="muted">Replaced by a ${tk} ticket${m.late ? " (before the kit was watching, so no career line)" : ""}.</span></div></div>
       <p>Club Kit owners can send the men they rookie up to <a href="https://smallball.club/sky/" target="_blank" rel="noopener">smallball.club/sky/</a>, a ballpark in the clouds with each man's card, career and a halo. Nothing changes on SmallBall.</p>
       <p><select id="sbx-sky-why" style="width:100%;padding:8px;border-radius:10px;background:#13254a;color:#f4ebd9;border:1px solid rgba(255,255,255,.25);font:14px system-ui">${SKY_WHY.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></p>
       <p><input id="sbx-sky-note" maxlength="80" placeholder="A short farewell (optional)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;background:#13254a;color:#f4ebd9;border:1px solid rgba(255,255,255,.25);font:14px system-ui"></p>
