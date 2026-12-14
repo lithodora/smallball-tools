@@ -53,3 +53,14 @@ Repo **slipnsliders/smallball-tools → Settings → Secrets and variables → A
 **GitHub → Actions → Deploy Apps Script → Run workflow → both**. Each step prints ✅ code saved and 🚀 deployment moved (or a ❌ line saying what's wrong).
 
 The pasted code in Apps Script gets replaced by what's on GitHub, so from now on make changes on GitHub (or ask Claude), not in the Apps Script editor.
+
+## Discord bot (Cloudflare Worker): no more pasting
+
+`.github/workflows/deploy-bot.yml` puts `discord-bot/worker.js` live on Cloudflare whenever it changes on `main` (or Actions → **Deploy Discord bot** → Run workflow). It uploads the code only, so the Worker's bindings (KV, R2, Send email), secrets and variables stay as they are. It reads the bindings before and after and fails if any went missing.
+
+One-time setup (works from a phone):
+1. Cloudflare → profile icon → **My Profile → API Tokens → Create Token** → template **Edit Cloudflare Workers** → Use template. Under Account Resources pick your account; under Zone Resources pick **All zones** (or smallball.club). Continue → Create Token → copy it (it's shown once).
+2. GitHub → the repo → **Settings → Secrets and variables → Actions → New repository secret** → Name `CF_API_TOKEN`, Secret = the token → Add secret.
+3. Actions → **Deploy Discord bot** → Run workflow. The log names the Worker it found and says "The bot is live".
+
+The account and Worker are found by themselves. If the log says it can't tell which Worker is the bot, add a repository variable `CF_WORKER` = the bot Worker's name (if several accounts: secret `CF_ACCOUNT_ID`).

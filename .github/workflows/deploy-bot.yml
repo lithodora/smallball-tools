@@ -1,0 +1,32 @@
+# 🤖 Puts the Discord bot (discord-bot/worker.js) live on Cloudflare whenever it changes on main
+# (or by hand: Actions → "Deploy Discord bot" → Run workflow). No more pasting the bot file.
+# Code only: the Worker's bindings, secrets and variables are left as they are (tools/deploy-bot.mjs checks).
+# One-time setup: repo secret CF_API_TOKEN (see docs/DEPLOY-SETUP.md, "Discord bot"). Optional CF_ACCOUNT_ID / CF_WORKER.
+name: Deploy Discord bot
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'discord-bot/worker.js'
+      - 'tools/deploy-bot.mjs'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-bot
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Upload the bot's code to Cloudflare
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_WORKER: ${{ vars.CF_WORKER || secrets.CF_WORKER }}
+        run: node tools/deploy-bot.mjs

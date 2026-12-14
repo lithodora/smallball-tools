@@ -16,6 +16,9 @@ Players are identified by their Discord user ID:
 
 ## Setup (once)
 
+
+> 🤖 **No more pasting (Dec 14, 2026):** once the `CF_API_TOKEN` repo secret is set (docs/DEPLOY-SETUP.md, "Discord bot"), every change to `worker.js` on main goes live by itself through the **Deploy Discord bot** robot. The "paste the new worker.js" steps below are only needed without it. Bindings and secrets are still added by hand in Cloudflare.
+
 1. **Discord app**
    1. Go to discord.com/developers → New Application.
    2. On the **Bot** tab, click Reset Token and copy it.
