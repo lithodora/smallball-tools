@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.194.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.194.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.194.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.194.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.70 |
@@ -15,7 +15,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🌤 **Diamond in the Sky preview** (website, smallball.club/sky/): a cloud ballpark where men sent off for a Rookie ticket play on, drawn as SmallBall's own sprites in their club colours. Tap a man for his career card; filter by club, ticket or spot; Sky Hall of the best careers. Sample men only for now: the Club Kit doesn't send real ones yet.
+- Nothing yet.
+
+## December 14, 2026 (🌤 Diamond in the Sky) · Club Kit 1.195.0
+
+- 🌤 **Diamond in the Sky** (smallball.club/sky/, in the Club Home menu): one ballpark in the clouds for every Club Kit owner's retired men. Each man stands at his spot as his own SmallBall sprite in his club's colours, with a halo, swinging, pitching or tipping his cap. Tap him for his career card, why he went and his owner's farewell. Filter by club, ticket or spot; the 🏆 Sky Hall shows the best careers.
+- 🧢 **Club Kit 1.195.0:** when you use a 🌱 Rookie or 🌟 Super Rookie ticket, the kit notices the man who left and asks once: **🌤 Send him up**, **Not this one** or **Never ask** (or tick *Always send*). Pick why he went and add a short farewell if you like. His exact skills show on his public card only if you tick the box; otherwise just his stars. The kit only reads your roster; it never uses a ticket or moves a man. Switch: ⚙ → 🏋️ Trainer → 🌤 Diamond in the Sky.
+- ✅ Every man is checked against SmallBall before he appears (about every half hour), and each is listed once. Until the first real men arrive, the page shows sample men.
 
 ## December 14, 2026 (🗂 Desk report now) · Tournament Central 3.70
 

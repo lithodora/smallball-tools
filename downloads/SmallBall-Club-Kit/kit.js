@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.194.0";   // filled in by the build
+  const KIT_VERSION = "1.195.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -78,6 +78,7 @@
     ["dlgclub", "🎮 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
     ["sbsnvids", "📺 SBSN videos on club pages: game recaps the SmallBall Sports Network made of a club's games, right on its page"],
     ["sbsnout", "🙈 Keep my clubs out of SBSN videos: the network won't put recaps of your clubs' games on the website (your choice is sent for every club you own)"],
+    ["sky", "🌤 Diamond in the Sky: when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send his card up to smallball.club/sky/, a ballpark in the clouds for retired men. Only on your yes; turn this off to never be asked"],
     ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"],
     ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
@@ -99,7 +100,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3177,7 +3178,7 @@
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
-    ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
+    ["trainer", "🏋️ Trainer", "The trainer page and the Asst. Trainer Kit.", ["tplan", "tboard", "trails", "tnames", "tcodes", "sky", "nochase", "bumprest", "keeprest", "bgtrain", "onetab", "pinall", "keepp", "batstats", "speed", "fun", "trnlook", "trnzoom", "fitscreen", "nofs"]],
     ["player", "📺 Game player", "The game you're watching: SmallCast, clips, sizes and speeds.", ["cast", "castwings", "mcast", "clip", "wspeed", "spdhide", "rvinn", "bigp", "smooth", "sprfx", "bobble", "kcards", "kboth"]],
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
@@ -3379,6 +3380,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.0", d: "Dec 14", k: "big", t: "🌤 DIAMOND IN THE SKY", items: ["🌤 <b>Diamond in the Sky:</b> when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send him up to <a href=\"https://smallball.club/sky/\" target=\"_blank\" rel=\"noopener\">smallball.club/sky/</a>, one ballpark in the clouds for every Club Kit owner's retired men. He stands at his spot as his own SmallBall sprite with a halo, with his career card, why he went and a short farewell from you.", "✋ <b>Only on your yes:</b> 🌤 Send him up, Not this one, or Never ask (or tick Always send). His exact skills show publicly only if you tick the box; otherwise just his stars. The kit only reads your roster; it never uses a ticket or moves a man. Switch: ⚙ → 🏋️ Trainer → 🌤 Diamond in the Sky."] },
     { v: "1.194.0", d: "Dec 14", k: "big", t: "🐢 SLOW PITCH: ONCE A SEASON", items: ["🐢 <b>Slow Pitch now runs once every SmallBall season</b>, and nobody is signed up automatically any more. When a new one opens, a club that played last time gets a <b>🔁 Sign up again</b> nudge under ⚡ Needs you now on your My SmallBall page.", "↩ <b>Withdrawing is easy:</b> a club you signed up shows <b>↩ withdraw</b> on its card while sign-ups are open (or tap Withdraw on the sign-up card in Discord)."] },
     { v: "1.193.2", d: "Dec 14", k: "fix", items: ["🛠 Your saved club order is kept for each SmallBall account: saving your clubs while signed in to one account no longer wipes the order you saved on another. 🕰️ 2005 Classic: ticket prices show again in SmallBall's Shop (they were white on white)."] },
     { v: "1.193.1", d: "Dec 14", k: "fix", items: [], mob: [] },
@@ -9954,6 +9956,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (c && Date.now() - c.at < maxAge) return c.data;
     const d = await getJSON(`/teams/${team}/profile`);
     PROF[team] = { at: Date.now(), data: d };
+    try { skySeen(team, d); } catch (_) {}   // 🌤 Diamond in the Sky: notice a man who left for a Rookie ticket
     return d;
   }
 
@@ -15381,6 +15384,79 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
         if (tr) location.hash = "#/team/" + tr.dataset.acid;
       });
     }
+  }
+
+  // 🌤 Diamond in the Sky (Slip, Dec 14): "a single Diamond in the Sky for all the Club Kit users' rookied players".
+  // Read-only on SmallBall: the kit never uses a ticket or moves a man. It keeps a small copy of each of your clubs'
+  // rosters (the same /teams/<id>/profile it already reads). When a man's player ID is gone and a new man stands in
+  // his place, a Rookie ticket was used: the kit asks once (🌤 Send him up / Not this one / Never ask) and, only on a
+  // yes, sends his card to the bot (POST …/sky): player ID, name, spot, stars, his seven skills, TP, batting hand,
+  // look (cap, uniform, skin), career line, club. His exact skills show on the public page only if you tick the box.
+  // The Player leaders robot checks each man against SmallBall before he appears on smallball.club/sky/.
+  const SKY_BOT = "https://smallball-bot.bamafan425.workers.dev/sky";
+  const SKY_POS = ["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"];
+  const SKY_WHY = [["", "Why did he go? (optional)"], ["slow", "🐢 Slow learner"], ["forget", "📉 Forgetting too fast"], ["fit", "🎯 Wrong fit for his spot"], ["rest", "🧓 Long career, time to rest"], ["super", "🌟 Making room for a Super Rookie"], ["other", "🤷 Other"]];
+  const skyGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (_) { return d; } };
+  const skyPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+  function skyCard(team, d, m) {
+    const pos = SKY_POS.includes(m.position) ? m.position : "Bench";
+    return { pid: String(m.player_id), cid: Number(team), n: String(m.name || ""), pos, st: Number(m.overall) || 0, hat: Number(d.hat) || 0, uni: Number(d.uni) || 0, skin: Number(m.skin) || 0,
+      lefty: m.lefty ? 1 : 0, tp: Number(m.tp) || 0, sk: [m.pitch_skill, m.catch_skill, m.pass_power, m.run_speed, m.swing_skill, m.swing_power, m.contact_odds].map((v) => Math.round((+v || 0) * 1000) / 1000),
+      c: m.career && typeof m.career === "object" ? m.career : {}, cn: String(d.name || "").replace(/\s*-XsT-\s*$/, "").trim() };
+  }
+  function skySeen(team, d) {
+    if (!on("sky") || !d || !Array.isArray(d.roster) || d.roster.length < 9 || !ownIds().has(String(team))) return;
+    const S = skyGet("sbx-sky-snap", {}), prev = S[team], now = {};
+    for (const m of d.roster) if (m && m.player_id != null) now[m.player_id] = skyCard(team, d, m);
+    if (prev && prev.men && Date.now() - prev.at < 120 * 864e5) {
+      const gone = Object.keys(prev.men).filter((id) => !now[id]), fresh = Object.keys(now).filter((id) => !prev.men[id]);
+      if (gone.length && fresh.length && gone.length <= 4) {
+        const sent = new Set(skyGet("sbx-sky-sent", [])), Q = skyGet("sbx-sky-ask", []);
+        gone.forEach((id, i) => { const nu = now[fresh[Math.min(i, fresh.length - 1)]]; if (sent.has(id) || Q.some((x) => x.pid === id)) return;
+          Q.push(Object.assign({}, prev.men[id], { tix: nu && nu.st >= 5 ? "super_rookie" : "rookie" })); });
+        skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800);
+      }
+    }
+    S[team] = { at: Date.now(), men: now }; skyPut("sbx-sky-snap", S);
+  }
+  async function skySend(man) {
+    const r = await fetch(SKY_BOT, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "add", man }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "The sky is cloudy (" + r.status + ")");
+    const sent = skyGet("sbx-sky-sent", []); sent.push(man.pid); skyPut("sbx-sky-sent", sent.slice(-300));
+  }
+  const skyDrop = (pid) => skyPut("sbx-sky-ask", skyGet("sbx-sky-ask", []).filter((x) => x.pid !== pid));
+  async function skyNext() {
+    if (!on("sky") || document.getElementById("sbx-modal")) return;
+    const Q = skyGet("sbx-sky-ask", []); if (!Q.length) return;
+    const m = Q[0], tk = m.tix === "super_rookie" ? "🌟 Super Rookie" : "🌱 Rookie";
+    if (localStorage.getItem("sbx-sky-mode") === "always") { try { await skySend(Object.assign({}, m, { pub: localStorage.getItem("sbx-sky-pub") === "1" ? 1 : 0 })); } catch (_) {} skyDrop(m.pid); return setTimeout(skyNext, 1500); }
+    const esc2 = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const ov = sbxModal("🌤 Send him to the Diamond in the Sky?", `<div style="display:flex;gap:14px;align-items:center"><img id="sbx-sky-spr" alt="" style="width:72px;height:72px;image-rendering:pixelated;flex:none"><div><b style="font-size:17px">${esc2(m.n)}</b><br>${esc2(m.pos)} · ${"★".repeat(Math.min(9, m.st))} · ${esc2(m.cn)}<br><span class="muted">Replaced by a ${tk} ticket.</span></div></div>
+      <p>Club Kit owners can send the men they rookie up to <a href="https://smallball.club/sky/" target="_blank" rel="noopener">smallball.club/sky/</a>, a ballpark in the clouds with each man's card, career and a halo. Nothing changes on SmallBall.</p>
+      <p><select id="sbx-sky-why" style="width:100%;padding:8px;border-radius:10px;background:#13254a;color:#f4ebd9;border:1px solid rgba(255,255,255,.25);font:14px system-ui">${SKY_WHY.map(([v, t]) => `<option value="${v}">${t}</option>`).join("")}</select></p>
+      <p><input id="sbx-sky-note" maxlength="80" placeholder="A short farewell (optional)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;background:#13254a;color:#f4ebd9;border:1px solid rgba(255,255,255,.25);font:14px system-ui"></p>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sbx-sky-pub"${localStorage.getItem("sbx-sky-pub") === "1" ? " checked" : ""}> Show his exact skills on his public card (otherwise just his stars)</label>
+      <label style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="sbx-sky-always"> Always send my rookied men without asking</label>
+      <div class="msg" id="sbx-sky-msg"></div>
+      <div class="acts"><button class="b" type="button" data-a="never">Never ask</button><button class="b" type="button" data-a="skip">Not this one</button><button class="b go" type="button" data-a="send">🌤 Send him up</button></div>`);
+    try { sprEnh("cap", m.hat, m.uni, m.skin).then((u) => { const im = document.getElementById("sbx-sky-spr"); if (u && im) im.src = u; }); } catch (_) {}
+    const act = (a) => ov.querySelector(`[data-a="${a}"]`);
+    act("skip").onclick = () => { skyDrop(m.pid); ov.remove(); setTimeout(skyNext, 1500); };
+    act("never").onclick = () => { FEAT.sky = false; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all.sky = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} skyPut("sbx-sky-ask", []); ov.remove(); };
+    act("send").onclick = async () => {
+      const pub = ov.querySelector("#sbx-sky-pub").checked, msg = ov.querySelector("#sbx-sky-msg");
+      try { localStorage.setItem("sbx-sky-pub", pub ? "1" : "0"); if (ov.querySelector("#sbx-sky-always").checked) localStorage.setItem("sbx-sky-mode", "always"); } catch (_) {}
+      act("send").disabled = true; msg.textContent = "Sending him up…";
+      try { await skySend(Object.assign({}, m, { pub: pub ? 1 : 0, why: ov.querySelector("#sbx-sky-why").value, note: ov.querySelector("#sbx-sky-note").value.trim().slice(0, 80) }));
+        skyDrop(m.pid); msg.innerHTML = '🌤 He\'s on his way. He shows up on <a href="https://smallball.club/sky/" target="_blank" rel="noopener">the Diamond in the Sky</a> within the hour.'; act("skip").remove(); act("never").remove(); act("send").textContent = "Done"; act("send").disabled = false; act("send").onclick = () => { ov.remove(); setTimeout(skyNext, 1500); };
+      } catch (e) { msg.textContent = "⚠ " + e.message; act("send").disabled = false; }
+    };
+  }
+  if (on("sky")) {
+    setTimeout(skyNext, 6000); setInterval(skyNext, 20e3);
+    // On the trainer (where Rookie tickets are used), look at the club's roster every 30 seconds while the page is in view.
+    const skyLook = () => { if (!isTrainer() || document.visibilityState !== "visible") return; const id = Number(new URLSearchParams(location.search).get("team") || (document.getElementById("who-team") || {}).value); if (id) profileOf(id, 25e3).catch(() => {}); };
+    setTimeout(skyLook, 2500); setInterval(skyLook, 30e3);
   }
 
   // 🎟 Ticket inventory (#/tickets; Slip, Dec 13: "a standalone ticket inventory page that takes tickets from every team
