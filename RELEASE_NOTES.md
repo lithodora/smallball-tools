@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.187.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.187.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.187.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.187.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.188.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.188.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.188.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.188.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.46 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (📋 Coming in) · Club Kit 1.188.0
+
+- 📋 **Club Kit 1.188.0:** until the first key moment happens, Game Center's left wing shows each club's last 5 results, their last-10 record and streak, and the season series between them. Click any of those games to watch it.
 
 ## December 13, 2026 (📺 SBSN on club pages) · Club Kit 1.187.0
 
