@@ -8,12 +8,17 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.192.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.54 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.55 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.88 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (🐞 One Round-Up a day) · Tournament Central 3.55
+
+- 🐞 **One Morning Round-Up a day:** after signing up, some readers got the Round-Up (and On Deck) again every 10 minutes. Fixed: once a day, at your hour.
+- 📧 **Email alerts in the website menus:** Club Home and Tournaments → 📧 Email alerts. No Club Kit needed: anyone can sign up with their email and club IDs.
 
 ## December 14, 2026 (📧 Email alerts are back) · Club Kit 1.192.0
 
