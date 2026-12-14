@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.5 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.5 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.5 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.5 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.6 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.6 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.6 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.6 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🌤 Sky spots rookied men properly) · Club Kit 1.195.6
+
+- 🌤 **Diamond in the Sky:** a Rookie ticket keeps the man's player ID and just gives him a new name, so the kit now watches for that. The send-up pop-up shows up right after you rookie a man.
 
 ## December 14, 2026 (🌤 Missed one? keeps his skills) · Club Kit 1.195.5
 

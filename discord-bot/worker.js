@@ -1187,12 +1187,14 @@ async function skyRoute(req, env, url) {
   if (o.do !== 'add') return out({ error: 'Unknown action.' }, 400);
   if (!(await clanLimit(env, req, 'skyadd', 30))) return out({ error: 'Too many for now. Try again in an hour.' }, 429);
   const m = skyClean(o.man || {}); if (!m) return out({ error: 'Needs a player ID and a club ID.' }, 400);
-  if (await kv.get('skysnap:' + m.pid)) return out({ ok: true, dup: true });
+  // A Rookie ticket keeps the player ID (Dec 14: Storyteller -> Jerry, same ID), so key by ID + name.
+  const sk1 = 'skysnap:' + m.pid + ':' + m.n.toLowerCase().replace(/[^a-z0-9]+/g, '').slice(0, 24);
+  if (await kv.get(sk1) || await kv.get('skysnap:' + m.pid).then((x) => x && JSON.parse(x).n === m.n)) return out({ ok: true, dup: true });
   const dk = 'skyday:' + m.cid + ':' + m.at, nd = Number(await kv.get(dk)) || 0;
   if (nd >= 12) return out({ error: 'That club already sent 12 men today.' }, 429);
   await kv.put(dk, String(nd + 1), { expirationTtl: 2 * 864e5 });
-  await kv.put('skysnap:' + m.pid, JSON.stringify(m));
-  const q = (await get('skyq', [])).filter((x) => x.pid !== m.pid);
+  await kv.put(sk1, JSON.stringify(m));
+  const q = (await get('skyq', [])).filter((x) => !(x.pid === m.pid && x.n === m.n));
   await kv.put('skyq', JSON.stringify([m].concat(q).slice(0, 400)));
   return out({ ok: true });
 }

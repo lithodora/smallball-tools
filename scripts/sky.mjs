@@ -109,7 +109,8 @@ async function byHand(have) {
     try {
       const cid = Number(h.cid), P = await sb("/teams/" + cid + "/profile"); await sleep(400);
       if (!P || !Array.isArray(P.roster)) continue;
-      const on = new Set(P.roster.map((x) => String(x.player_id)));
+      const on = new Map(P.roster.map((x) => [String(x.player_id), String(x.name || "").trim().toLowerCase()]));
+      const left = (c, id) => !on.has(String(id)) || on.get(String(id)) !== String(c.name || "").trim().toLowerCase();
       const A = await sb("/games/all?club=" + cid); await sleep(400);
       const cut = Date.now() - 14 * 864e5;
       const rows = ((A && A.rows) || []).filter((r) => r.finished_at && Date.parse(r.finished_at) > cut && (String(r.home_team_id) === String(cid) || String(r.away_team_id) === String(cid))).sort((a, b) => b.game_id - a.game_id).slice(0, 30);
@@ -117,9 +118,9 @@ async function byHand(have) {
       for (const r of rows) {
         const g = await sb("/games/" + r.game_id); await sleep(400);
         const M = g && g.rosters && [g.rosters.away, g.rosters.home].find((x) => x && String(x.team_id) === String(cid)); if (!M) continue;
-        (M.cards || []).forEach((c, k) => { if (c && !on.has(String((M.player_ids || [])[k]))) gone.add(String(c.name || c.first || "?") + " #" + (M.player_ids || [])[k]); });
+        (M.cards || []).forEach((c, k) => { if (c && left(c, (M.player_ids || [])[k])) gone.add(String(c.name || c.first || "?") + " #" + (M.player_ids || [])[k]); });
         const nm = (c) => [c.name, c.first, c.last, [c.first, c.last].filter(Boolean).join(" ")].map((x) => String(x || "").trim().toLowerCase());
-        const i = (M.cards || []).findIndex((c, k) => c && !on.has(String((M.player_ids || [])[k])) && nm(c).some((x) => x && (x === want || x.split(/\s+/).includes(want))));
+        const i = (M.cards || []).findIndex((c, k) => c && left(c, (M.player_ids || [])[k]) && nm(c).some((x) => x && (x === want || x.split(/\s+/).includes(want))));
         if (i < 0) continue;
         const c = M.cards[i], pos = (M.positions || [])[i] || "Bench";
         man = { pid: String(M.player_ids[i]), cid, n: h.n, pos: ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].includes(pos) ? pos : "Bench", st: Number(c.overall || c.stars) || 0,
@@ -128,7 +129,7 @@ async function byHand(have) {
         break;
       }
       if (!man) { console.log("by hand: " + h.n + " not found in club " + cid + "'s last " + rows.length + " games (of " + (((A && A.rows) || []).length) + " listed); men gone from the roster seen there: " + ([...gone].join(", ") || "none")); continue; }
-      if (have.has(man.pid)) continue;
+      if (have.has(String(man.pid) + ":" + String(man.n).toLowerCase())) continue;
       const nu = h.by && P.roster.find((x) => String(x.name || "").trim().toLowerCase() === String(h.by).toLowerCase());
       if (nu && Array.isArray(h.loss)) {
         const K = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
@@ -145,22 +146,24 @@ async function main() {
   if (!COOKIE) { console.log("No SB_COOKIE: skipping the Diamond in the Sky."); return; }
   let doc = { v: 1, men: [] }; try { doc = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (_) {}
   if (!Array.isArray(doc.men)) doc.men = [];
-  const have = new Set(doc.men.map((m) => m.pid));
+  const key = (m) => String(m.pid) + ":" + String(m.n || "").toLowerCase();
+  const have = new Set(doc.men.map(key));
   const [q, hid] = await Promise.all([bot("/sky/queue"), bot("/sky/hidden").catch(() => ({ hide: [] }))]);
   const hide = new Set((hid && hid.hide) || []);
-  const todo = ((q && q.men) || []).filter((m) => m && m.pid && !have.has(m.pid)).slice(0, MAX);
+  const todo = ((q && q.men) || []).filter((m) => m && m.pid && !have.has(key(m))).slice(0, MAX);
   for (const h of await byHand(have)) todo.push(h);
   let added = 0;
   for (const m of todo) {
     const P = await sb("/teams/" + Number(m.cid) + "/profile"); await sleep(400);
     if (!P || !Array.isArray(P.roster) || P.roster.length < 9) { console.log("club " + m.cid + " not found; " + m.pid + " waits"); continue; }
-    if (P.roster.some((x) => String(x.player_id) === String(m.pid))) { console.log(m.pid + " is still on club " + m.cid + "; not up yet"); continue; }
+    // A Rookie ticket keeps the player ID and renames the man, so he's up when the ID left OR carries a new name.
+    if (P.roster.some((x) => String(x.player_id) === String(m.pid) && String(x.name || "").trim().toLowerCase() === String(m.n || "").trim().toLowerCase())) { console.log(m.pid + " (" + m.n + ") is still on club " + m.cid + "; not up yet"); continue; }
     const man = { pid: String(m.pid), n: m.n, pos: m.pos, st: m.st, tix: m.tix, at: m.at, own: ownerName(P.owner_nick), cid: Number(m.cid), cn: m.cn || String(P.name || ""),
       hat: m.hat, uni: m.uni, skin: m.skin, lefty: m.lefty, why: m.why || "", note: m.note || "", c: m.c || {} };
     if (m.pub && Array.isArray(m.sk)) man.sk = m.sk;
     const R = await reels();
     if (R) { try { const s = strip(R, man.pos, +man.hat || 0, +man.uni || 0, +man.skin || 0); if (s) { fs.mkdirSync(ANIM, { recursive: true }); fs.writeFileSync(path.join(ANIM, man.pid.replace(/\D/g, "") + ".png"), s.png); man.anim = { w: s.w, h: s.h, n: s.n }; } } catch (e) { console.log("animation for " + man.pid + ": " + e.message); } }
-    doc.men.unshift(man); have.add(man.pid); added++;
+    doc.men.unshift(man); have.add(key(man)); added++;
     console.log("🌤 " + man.n + " (" + man.pos + ", club " + man.cid + ") is up");
   }
   const before = doc.men.length;
