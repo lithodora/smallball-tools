@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.7 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.7 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.7 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.7 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.8 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.8 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.8 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.8 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -14,6 +14,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- Nothing yet.
+
+## December 14, 2026 (🎟 Phone tickets under the Asst. Trainer) · Club Kit 1.195.8
 
 - 🎟 **Club Kit 1.195.8 (phones):** in the Standard trainer the ticket tray now sits below the Asst. Trainer panels instead of between them and the field.
 - 🛡 **Safer uploads** (Discord bot, needs the Cloudflare paste): clip videos are now checked by what the file really is (MP4, MOV or WebM from its first bytes), not by what the sender says, and saved as that type. Every uploaded file the bot hands back (logos, skins, clan emblems, featured pictures, clip videos) tells browsers not to guess its type, so nothing uploaded can ever open as a web page.

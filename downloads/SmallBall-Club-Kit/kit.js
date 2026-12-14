@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.7";   // filled in by the build
+  const KIT_VERSION = "1.195.8";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3388,6 +3388,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.8", d: "Dec 14", k: "fix", items: ["🎟 Phones: the ticket tray in the Standard trainer now sits under the Asst. Trainer panels."], mob: ["🎟 <b>Tickets under the Asst. Trainer:</b> in the Standard trainer the ticket tray now sits below the Asst. Trainer panels (the man's card and your men), not between them and the field."] },
     { v: "1.195.7", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky no longer mistakes a ✏️ Name Changer ticket for a rookied man: it only asks when the man's career and skills were wiped too."] },
     { v: "1.195.6", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky now notices a rookied man properly: SmallBall keeps his player ID and gives him a new name, so the kit watches for that (his old card goes up, not the new kid)."] },
     { v: "1.195.5", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky, missed one: a man found from your club's last game now carries his last skills from the kit's own training log, so his card can show them (if you tick the box).", "🌤 New reason in the send-up pop-up: 🪑 Not enough playing time."] },
@@ -9168,11 +9169,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (tbOn) { }
     else if (floating) { if (el.parentNode !== document.body) document.body.appendChild(el); }
     else if (pl === "above") { if (el.nextElementSibling !== main) main.insertAdjacentElement("beforebegin", el); }
-    else if (MOBILE && main.querySelector(":scope > .stage-col")) {   // 📱 phone: right under the field; SmallBall's ticket tray sits between them so it's always in view (Slip, Dec 13)
+    else if (MOBILE && main.querySelector(":scope > .stage-col")) {   // 📱 phone: right under the field (and the picked man's card); SmallBall's ticket tray comes right after the Asst. Trainer panels (Slip, Dec 14)
       const sc = main.querySelector(":scope > .stage-col"), sel = document.getElementById("sbx-selbug") || document.getElementById("sbx-sendbar"), after0 = sel && sel.parentNode === main && sel.previousElementSibling === sc ? sel : sc;
-      const inv = main.querySelector(":scope > #inv"); if (inv && after0.nextElementSibling !== inv) after0.insertAdjacentElement("afterend", inv);
-      const after = inv || after0;
-      if (el.previousElementSibling !== after) after.insertAdjacentElement("afterend", el); el.style.gridColumn = "1 / -1"; el.style.width = "auto"; el.style.margin = "12px 0";
+      if (el.previousElementSibling !== after0) after0.insertAdjacentElement("afterend", el); el.style.gridColumn = "1 / -1"; el.style.width = "auto"; el.style.margin = "12px 0";
+      const inv = main.querySelector(":scope > #inv"); if (inv && el.nextElementSibling !== inv) el.insertAdjacentElement("afterend", inv);
     }
     else if (el.previousElementSibling !== main) main.insertAdjacentElement("afterend", el);
     const c = PROF[team];
