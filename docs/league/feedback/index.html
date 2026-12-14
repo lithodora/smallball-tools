@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lockout League feedback</title>
+<meta property="og:title" content="💬 SmallBall MLB Lockout League: tell us what you think">
+<meta property="og:description" content="Good, bad, confusing, or a wild idea. Every note gets read.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+a{color:var(--gold)}
+.kick{font:700 13px/1 Barlow,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:6px 0 6px}
+h1{margin:0 0 14px;font:800 clamp(26px,6vw,36px)/1.1 Barlow,system-ui,sans-serif}
+.lead{margin:-6px 0 16px;color:var(--muted)}.lead b{color:var(--ink)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:16px;margin:0 0 14px}
+.card h2{margin:0 0 10px;font:800 20px/1.2 Barlow,system-ui,sans-serif}
+label{display:block;font-weight:700;margin:12px 0 4px}
+label small{font-weight:400;color:var(--muted)}
+input,select,textarea{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
+textarea{min-height:150px;resize:vertical}
+.moods{display:flex;gap:6px;flex-wrap:wrap}
+.moods button{margin:0;padding:8px 0;flex:1;min-width:52px;font-size:26px;background:#15264a;border:2px solid var(--edge);border-radius:12px;cursor:pointer}
+.moods button[aria-pressed="true"]{border-color:var(--gold);background:#2a2410}
+button.go{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;margin-top:14px;background:var(--red);color:#fff}
+button.go:disabled{opacity:.6;cursor:wait}
+.count{float:right;font-weight:400;color:var(--muted);font-size:13px}
+.err{color:#ff8a8a;margin:10px 0 0;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.thanks{text-align:center}.thanks .big{font-size:54px;line-height:1}
+</style><script src="../../assets/sitebar.js" defer></script></head>
+<body>
+<div class="wrap">
+<p class="kick"><a href="../" style="color:inherit;text-decoration:none">⚾ SmallBall MLB Lockout League</a></p>
+<h1>💬 Tell us what you think</h1>
+<p class="lead">The league is brand new, and the early weeks will be slow while we work out the kinks. <b>Good, bad, confusing, or a wild idea</b>: every note gets read.</p>
+
+<div class="card" id="v-form">
+  <label>How's the league going for you? <small>(optional)</small></label>
+  <div class="moods" id="moods">
+    <button type="button" data-m="1" aria-pressed="false" title="Not good">😞</button>
+    <button type="button" data-m="2" aria-pressed="false" title="Meh">😕</button>
+    <button type="button" data-m="3" aria-pressed="false" title="OK">😐</button>
+    <button type="button" data-m="4" aria-pressed="false" title="Good">🙂</button>
+    <button type="button" data-m="5" aria-pressed="false" title="Love it">🤩</button>
+  </div>
+  <label for="topic">What's it about?</label>
+  <select id="topic">
+    <option>General</option><option>Rules and scoring</option><option>Sign-up and teams</option>
+    <option>Emails and Discord</option><option>Bug</option><option>Idea</option>
+  </select>
+  <label for="msg">Your feedback <span class="count" id="count">0 / 640</span></label>
+  <textarea id="msg" maxlength="640" placeholder="What's working, what isn't, what would make it more fun?"></textarea>
+  <label for="from">Your name or club ID <small>(optional)</small></label>
+  <input id="from" maxlength="80" placeholder="like Slip · 465942">
+  <label for="email">Your email <small>(optional, only if you'd like a reply; never shown)</small></label>
+  <input id="email" type="email" autocomplete="email" placeholder="you@example.com">
+  <button class="go" id="send">💬 Send feedback</button>
+  <div class="err" id="err"></div>
+  <p class="muted">Rather talk it out? Find us in the <a href="https://discord.gg/DH6KxXHgR">SmallBall Discord</a>.</p>
+</div>
+
+<div class="card thanks" id="v-done" hidden>
+  <div class="big">🙌</div>
+  <h2>Thanks! We got it.</h2>
+  <p class="muted">Want to help the league grow? You can rep up to 3 teams, and every squad does better with more owners.</p>
+  <p><a href="../join/">🤝 Join another squad</a> · <a href="../">⚾ League page</a> · <a href="#" id="again">Send another note</a></p>
+</div>
+<p class="muted" style="margin-top:22px">Fan-run SmallBall community league, not affiliated with or endorsed by Major League Baseball.</p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var API = 'https://smallball-bot.bamafan425.workers.dev/league/web';
+  function $(id) { return document.getElementById(id); }
+  var mood = '';
+  Array.prototype.forEach.call($('moods').querySelectorAll('button'), function (b) {
+    b.addEventListener('click', function () {
+      mood = mood === b.getAttribute('data-m') ? '' : b.getAttribute('data-m');
+      Array.prototype.forEach.call($('moods').querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x.getAttribute('data-m') === mood ? 'true' : 'false'); });
+    });
+  });
+  var m = /[#&]topic=([^&]+)/.exec(location.hash); if (m) { var t = decodeURIComponent(m[1]); Array.prototype.forEach.call($('topic').options, function (o) { if (o.text.toLowerCase() === t.toLowerCase()) $('topic').value = o.text; }); }
+  try { var saved = JSON.parse(localStorage.getItem('sbc-lgfb') || '{}'); if (saved.from) $('from').value = saved.from; if (saved.email) $('email').value = saved.email; } catch (e) { }
+  $('msg').addEventListener('input', function () { $('count').textContent = $('msg').value.length + ' / 640'; });
+  $('send').addEventListener('click', function () {
+    var msg = $('msg').value.trim(), email = $('email').value.trim(), from = $('from').value.trim(), btn = this;
+    $('err').textContent = '';
+    if (msg.length < 3) { $('err').textContent = 'Type a few words first.'; return; }
+    if (email && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(email)) { $('err').textContent = 'That email doesn\'t look right (or leave it blank).'; return; }
+    // The league's web route passes short fields along, so the note rides in four 160-character pieces (msg is for newer bots).
+    var body = { do: 'feedback', city: 'feedback:' + $('topic').value + '|' + mood, club: from, email: email, msg: msg,
+      code: msg.slice(0, 160), k: msg.slice(160, 320), emailOn: msg.slice(320, 480), discordOn: msg.slice(480, 640) };
+    btn.disabled = true;
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json(); })
+      .catch(function () { return { ok: false, error: 'Couldn\'t reach the league. Try again in a minute.' }; })
+      .then(function (o) {
+        btn.disabled = false;
+        if (!o || !o.ok) { $('err').textContent = (o && o.error) || 'Something went wrong.'; return; }
+        try { localStorage.setItem('sbc-lgfb', JSON.stringify({ from: from, email: email })); } catch (e) { }
+        $('v-form').hidden = true; $('v-done').hidden = false; window.scrollTo(0, 0);
+      });
+  });
+  $('again').addEventListener('click', function (e) {
+    e.preventDefault(); $('msg').value = ''; $('count').textContent = '0 / 640'; $('v-done').hidden = true; $('v-form').hidden = false;
+  });
+})();
+</script>
+</body></html>
