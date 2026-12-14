@@ -45,6 +45,7 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-area-inset-top))}html.app .kick{display:none}
 .sechead{display:flex;align-items:center;gap:8px;margin:0 0 10px}.sechead h2{margin:0}.cnt{background:#c8102e;color:#fff;border-radius:999px;font:800 13px/1 Barlow,system-ui,sans-serif;padding:5px 9px}.cnt.dim{background:#15264a;color:var(--muted);border:1px solid var(--edge)}
 .due{display:flex;gap:12px;align-items:flex-start;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:12px;margin:0 0 10px}
+.frisky{margin:12px 0 10px}.frisky b{display:block;font:800 20px/1.2 Barlow,system-ui,sans-serif}.frisky span{color:var(--muted);font-size:15px}.qb{display:inline-block;margin:6px 0 2px;padding:4px 10px;border-radius:999px;background:#3a2a05;border:1px solid #f2b705;color:#fcd34d;font:800 13px/1.2 Barlow,system-ui,sans-serif}.qb.ok{background:#0b2e1a;border-color:#22c55e;color:#86efac}
 .due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
 .due .ic{flex:0 0 38px;height:38px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:20px}
 .due .t{flex:1;min-width:0}
@@ -361,7 +362,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var chip = x.by ? '<span class="dl' + heat + '">' + (play ? '⏰ <b>' + esc(left(x.by)) + ' left</b>' : '⏳ <b>in ' + esc(left(x.by)) + '</b>') + ' · ' + esc(at) + '</span>' : '';
     var kind = /^🎯/.test(ev) ? ' gm' : /^🏆/.test(ev) ? ' pl' : '';
     return '<div class="due' + (play ? kind : ' deck') + '"><div class="ic">' + esc(icon) + '</div><div class="t"><div class="ev">' + esc(name) + '</div>' +
-      '<div class="ln">' + esc(main) + (more ? '<small>' + esc(more) + '</small>' : '') + '</div><div class="ft">' + chip +
+      '<div class="ln">' + esc(main) + (more ? '<small>' + esc(more) + '</small>' : '') + '</div>' + (x.q ? '<div class="qb' + (/^▲/.test(x.q) ? ' ok' : '') + '">' + esc(x.q) + '</div>' : '') + '<div class="ft">' + chip +
       (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open ›</a>' : '') + '</div></div></div>';
   }
   function loadDue() {
@@ -374,7 +375,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function dueDraw(o) {
     ME.dueDrawn = 1; (function () {
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
-      $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
+      $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>' +
+        (o.gm && o.gm.length ? '<div class="frisky"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('') : '');   // 🎯 Slip, Dec 14: good matches only when nothing's due
       var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
