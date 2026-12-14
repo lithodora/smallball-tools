@@ -77,6 +77,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:#0b1120
 ul.log{list-style:none;margin:0;padding:0}ul.log li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;padding:12px 0;border-top:1px solid #23304e}ul.log li:first-child{border-top:0}
 ul.log b{font:800 20px/1.2 "Barlow Condensed",sans-serif;color:var(--gold)}ul.log span{color:var(--muted);font-size:16px;min-width:0;overflow-wrap:anywhere}
 .more.two{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:900px){.more.two{grid-template-columns:minmax(0,1fr)}}ul.log em{font-style:normal;font-weight:700;color:var(--ink)}
+h3.logh{margin:14px 0 2px;font:800 22px/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}details.logfold>summary{cursor:pointer;padding:14px 0;font:800 20px/1.2 "Barlow Condensed",sans-serif;color:var(--ink)}details.logfold>summary .muted{color:var(--muted);font-weight:600}details.logfold[open]>summary{border-bottom:1px solid #23304e}
 footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;border-top:1px solid #1d2842}
 @media(max-width:900px){.hero,.feat,.feat.flip,.get{grid-template-columns:minmax(0,1fr)}.feat.flip .txt{order:0}.more{grid-template-columns:minmax(0,1fr)}.lede{max-width:none}}
 @media(max-width:600px){.tiers{grid-template-columns:repeat(6,minmax(0,1fr))}.btn{padding:13px 18px}}
@@ -90,7 +91,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
     <a class="btn line" id="nav-download" href="https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee" rel="noopener">🏪 Add to Chrome</a>
   </nav>
   <aside class="release" aria-label="Latest version">
-    <div class="rtop"><span class="tag">Latest</span><h2>Version <span data-kit-ver>1.189.2</span> is out</h2><a class="btn go" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download v<span data-kit-ver>1.189.2</span></a></div>
+    <div class="rtop"><span class="tag">Latest</span><h2>Version <span data-kit-ver>1.190.0</span> is out</h2><a class="btn go" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download v<span data-kit-ver>1.190.0</span></a></div>
     <ul id="rel-new">
       <li><b>1.143.1</b> 📼 Clip that? A walk-off, grand slam or late lead change pops up a one-tap offer to clip it for SmallBall Tonight. The Clip button is in the wings too.</li>
       <li><b>1.143.0</b> 📼 Clip: a button under every game marks a great play for SmallBall Tonight on SBSN. The top clips air as the Viewers' pick.</li>
@@ -133,41 +134,84 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
 <section class="band alt" id="new">
   <div class="wrap">
     <h2>What's new</h2>
-    <p class="lede" style="margin-bottom:18px;max-width:760px">The latest releases, newest first. Grab <span data-kit-ver>1.189.2</span> from the button up top or the steps below.</p>
+    <p class="lede" style="margin-bottom:18px;max-width:760px">The big features, newest first. Smaller features and fixes are folded away below. Grab <span data-kit-ver>1.190.0</span> from the button up top or the steps below.</p>
+    <!-- Three lists (Slip, Dec 14): a release adds ONE line to the list it belongs in, newest at the top.
+         ⭐ log-big = a major feature (same as k: "big" in kit.js's CHANGELOG); ✨ log-small = a small feature or change;
+         🛠 log-fix = a fix or tidy-up (k: "fix"). The "Latest" box up top copies the newest five ⭐ lines. -->
     <div class="card" style="padding:6px 22px">
-      <ul class="log">
-        <li><b>1.189.2</b><span>👥 Two clubs on the Hill: a Hill fight shows only on the club that's in it, not on your other club too.</span></li>
-        <li><b>1.189.1</b><span>🧹 The 💸 "Brawl Bucks waiting for you" notice is gone for owners who aren't on the Hill (their Brawl Bucks are still held).</span></li>
+      <h3 class="logh">⭐ Major features</h3>
+      <ul class="log" id="log-big">
+        <li><b>1.187.0</b><span>📺 SBSN game recaps on club pages (and a switch to keep your clubs out).</span></li>
+        <li><b>1.182.0</b><span>🎛 Game Center: the wings beside the game get ⏪ Catch me up, 🎬 Highlights, tagged key moments with ▶ replays, a win-chance graph and stats, and sit right against the game.</span></li>
+        <li><b>1.181.0</b><span>⚡ Game due? The Games page tells you when any of your clubs has a game it can start.</span></li>
+        <li><b>1.172.0</b><span>⚙️ Settings tidied: grouped by where things show, an icon and plain name on every switch, the ⚙ opens at the part for the page you're on, and kit pop-ups no longer stack.</span></li>
+        <li><b>1.170.0</b><span>🧰 One gold Club Kit button (bottom left) holds the Radio, Skins, Multiview, My Clan and settings, and a new SmallBall.club ▾ button in SmallBall's top menu opens the Hill, tournaments, your clubs, tickets, SBSN and every smallball.club page.</span></li>
+        <li><b>1.165.0</b><span>🎟 Ticket inventory: every ticket on every club you own on one page. Gift, donate to the Prize Vault or drop in chat right there.</span></li>
+        <li><b>1.159.0</b><span>⚾ Baseball only: hide SmallBall's scoreboard over the park so the whole skin shows (🏟 Skins).</span></li>
+        <li><b>1.154.0</b><span>🏟 Stadium skins on your phone and iPad (☰ MENU → 🏟 Skins), plus the small <a href="#phone-skins">SmallBall Skins script</a> that shows them in games.</span></li>
+        <li><b>1.146.0</b><span>✂ Clip trimmer: 📼 Clip marks the plays on a timeline, drag two handles to pick exactly what to keep, add a note, and ▶ Preview it. 🎥 Recorded it yourself? <a href="../tonight/submit/">Send your clip</a>.</span></li>
+        <li><b>1.144.0</b><span>🎖️ Honor is back: every club's page shows its SBPR (SmallBall Power Rating, with 🥇🥈🥉 tiers) and career Honor, plus the new <a href="../honor/">Honor List</a>.</span></li>
+        <li><b>1.143.0</b><span>📼 Clip: a button under every game marks a great play for SmallBall Tonight on SBSN. The top clips air as the Viewers' pick.</span></li>
+        <li><b>1.142.0</b><span>📋 Master Team List: every club you own on one page (stars, TP, when to train, ProLeague status), from the bottom of SmallBall's club picker or the 📋 button beside it.</span></li>
+        <li><b>1.141.0</b><span>⏩ Watch games faster: 3×, 5× and 8× beside SmallBall's 1×, 2×, 4×, live games too (computer).</span></li>
+        <li><b>1.137.0</b><span>📺 A bet and game panel right on the SBSN Twitch page: one-tap Dinger bets, Request a game, Blowout vote (computers).</span></li>
+        <li><b>1.129.0</b><span>🌙 2005 Night: the 2005 look with the lights down.</span></li>
+        <li><b>1.128.0</b><span>📼 2005 Classic is the new look: SmallBall's 2005 colors on every page (old colors one click away).</span></li>
+        <li><b>1.121.0</b><span>📋 Training plan: your week, to the field.</span></li>
+        <li><b>1.119.0</b><span>🏪 The Club Kit is in the Chrome Web Store: Add to Chrome, and your old copy hands everything over.</span></li>
+        <li><b>1.116.0</b><span>🗓 TP Plan Wizard: day plans for your week.</span></li>
+        <li><b>1.113.0</b><span>🔭 PL Scout for your ProLeague fixtures.</span></li>
+        <li><b>1.111.0</b><span>🏋️ Finish training and Background in the Deluxe Trainer.</span></li>
+        <li><b>1.103.0</b><span>📻 A smarter, funnier radio booth (Lithodora).</span></li>
+        <li><b>1.102.0</b><span>📈 Stat trends on club pages.</span></li>
+        <li><b>1.101.0</b><span>🚫 No-hitters, 🏆 perfect games and 🏅 Honors.</span></li>
+        <li><b>1.96.0</b><span>⭐ Player leaders across SmallBall in the League center.</span></li>
+        <li><b>1.91.0</b><span>🎮 Batting Cage is the fun mode; the old exhibition Fun modes are retired.</span></li>
+        <li><b>1.88.0</b><span>🏆 League center + 🎯 ProLeague qualifying on the Season page.</span></li>
+        <li><b>1.84.0</b><span>⏩ Trainer Speed is back: Rational to Insane, under SmallBall's training limit.</span></li>
+        <li><b>1.79.0</b><span>🌙 Train in Background: your drill keeps going while the trainer tab is hidden.</span></li>
+        <li><b>1.77.0</b><span>🚫 Don't Chase Balls button in the trainer: batted balls go straight back to the pitcher.</span></li>
+        <li><b>1.73.0</b><span>📱 Phone app layout: team bar, ☰ menu, team page sections.</span></li>
+        <li><b>1.72.0</b><span>🎨 Site colors, Hill/Tournaments/My SBTC pages inside SmallBall, phone redesign.</span></li>
+        <li><b>1.71.4</b><span>📌 Pin players so the magnet won't move them; tournament card fix; phone cleanup; logos hourly.</span></li>
+        <li><b>1.70.0</b><span>⬆️ The computer kit updates itself from new releases.</span></li>
+        <li><b>1.63.0</b><span>⛳ The Range: Topgolf-style scoring at League field.</span></li>
+        <li><b>1.62.0</b><span>💬 Community chat on every page, and Gallery skins can link to their event.</span></li>
+        <li><b>1.61.0</b><span>🖼 Skin Gallery: ready-made stadium skins in the 🏟 Skins window, one click to use.</span></li>
+        <li><b>1.34.0</b><span><em>New: iPad edition (beta).</em> The full Club Kit as a Safari userscript for iPad, updating itself; everything but the Skins window, the Radio and PlayerOptimizer III. See <a href="#phone">On your phone</a>.</span></li>
+        <li><b>1.32.0</b><span><em>⛰️ Hold the Hill card:</em> your ladder spot, Brawl Bucks and streak, who you can charge (club IDs, how much you need to win by) and a 🥊 Charge button, in the bottom-right stack. In a charge it shows who and the deadline. Tournament cards are bolder, and the ▾ Hide cards button is labeled.</span></li>
+        <li><b>1.26.0</b><span><em>New:</em> 🧪 PlayerOptimizer III by Jon2s is built in (AUTO-OPTIMIZE next to Save), and 🔁 Rotate Bench for Passive Training clubs. Both fill the form; you press Save. Training Effectiveness now tells ⚡ Quick Trains from 🏋️ trainer sessions.</span></li>
+        <li><b>1.25.0</b><span><em>New:</em> 📻 SmallBall Radio in the site's own game player. A Radio button at the bottom left (above 🏟 Skins) turns on Mack Ramsey and Dewey Seeds, who call the game you're watching out loud, in step with the picture. Same booth as Multiview, sharing its settings.</span></li>
+        <li><b>1.23.1</b><span><em>New:</em> 📰 box scores. SmallBall has no box score page, so every game in the game lists now shows its game number and a Box score button next to Watch: line score with R/H/E, both batting orders, the pitchers, the highlights, and Copy for Discord. Spoiler-safe: 🔒 until the report airs, and a "Box score ready" toast (plus an optional chime or desktop notification) tells you when.</span></li>
+        <li><b>1.18.0</b><span><em>New:</em> stadium skins are back. In ⚙ → Stadium skins, give any park your own picture and the game player shows it whenever a game is at that park. Skins stay in your browser; you bring your own.</span></li>
+        <li><b>1.17.0</b><span><em>New:</em> quick tabs and club cards are one thing. Each tab is its club's card, minimized, with its star tier, ⚡ when ready to train and ⚠ for a warning. Click a tab to open or close its card; double-click for the full team page. Cards start open on Team pages and minimized everywhere else.</span></li>
+        <li><b>1.14.2</b><span><em>New:</em> Training opens with a Skill board (every man and skill as a color grid, last session outlined, TP for each man) and ends with Skill progress charts. Built for brand-new clubs: no games needed.</span></li>
+        <li><b>1.13.0</b><span><em>New:</em> Training Recap. A Training button (your own clubs) lists every training session found in the box scores, newest first: a name like "Catching Quick Train", bars for each man's trained skill (before, gained, faded since), and win %, runs and the stat that skill drives over the same number of games before and after.</span></li>
+        <li><b>1.9.0</b><span><em>New:</em> the phone edition, plus a phone layout for everything.</span></li>
+        <li><b>1.8.0</b><span><em>New:</em> TP column for each man, ready-to-train alerts in the tab title, season clock, tier watch, player grade colours, and switches to turn any feature off. <em>Fix:</em> the dashboard now always shows the clubs you picked.</span></li>
+      </ul>
+    </div>
+    <details class="card logfold" style="padding:6px 22px;margin-top:14px">
+      <summary>✨ Smaller features and changes <span class="muted">(302)</span></summary>
+      <ul class="log" id="log-small">
+        <li><b>1.190.0</b><span>✨ What's new pops up only for major features; smaller features and fixes are folded below it (and sorted the same way on this page).</span></li>
         <li><b>1.189.0</b><span>📺 Club pages show SBSN's written reports (Hill Report, Tournament Rundown, League Update) beside the recap videos.</span></li>
         <li><b>1.188.0</b><span>📋 Game Center shows each club's recent results until the first key moment.</span></li>
-        <li><b>1.187.0</b><span>📺 SBSN game recaps on club pages (and a switch to keep your clubs out).</span></li>
         <li><b>1.186.2</b><span>🎛 Game Center shows which team made each key moment.</span></li>
         <li><b>1.186.1</b><span>🧤 Game Center words glove plays a few different ways and says what the play was.</span></li>
         <li><b>1.186.0</b><span>🔔 Desktop Hill alerts (charges, the Bell, wagers) pop up within about a minute.</span></li>
-        <li><b>1.185.1</b><span>🛠 Game Center's line score no longer shows "null" in innings not played yet.</span></li>
         <li><b>1.185.0</b><span>⛰️ Hill charges and results reach your cards and ▶ Start within about a minute.</span></li>
         <li><b>1.184.0</b><span>🎛 Game Center is about the game on screen: key moments on the left, this game plus chat on the right, pinned to the player. 🪽 Rotating wings stays as an option.</span></li>
         <li><b>1.183.0</b><span>🧢 Double-click a club tab on the Games page to switch who you play as, right there.</span></li>
         <li><b>1.182.1</b><span>⚙️ The Game due bar on the Games page has its own switch in All settings.</span></li>
-        <li><b>1.182.0</b><span>🎛 Game Center: the wings beside the game get ⏪ Catch me up, 🎬 Highlights, tagged key moments with ▶ replays, a win-chance graph and stats, and sit right against the game.</span></li>
-        <li><b>1.181.0</b><span>⚡ Game due? The Games page tells you when any of your clubs has a game it can start.</span></li>
-        <li><b>1.180.0</b><span>🧹 One look across the kit (even text sizes, corners and colours), every switch has its own icon, and phones get a 🌐 SmallBall.club fold-out in ☰ MENU.</span></li>
         <li><b>1.179.0</b><span>🖥️ Stay out of full screen: the Deluxe Trainer no longer jumps into full screen on its own when you tap (its ⛶ button still works).</span></li>
         <li><b>1.178.0</b><span>🏆 Tournament tags match the bracket pages: red LIVE, blue UP NEXT, grey FINAL.</span></li>
-        <li><b>1.177.0</b><span>🧹 Tidy-up: old unused code removed, and this page now shows where everything lives in the kit.</span></li>
-        <li><b>1.176.0</b><span>🧹 Matching shortcuts on the club page dashboard and the Games page.</span></li>
         <li><b>1.175.0</b><span>🌐 SmallBall.club ▾ in the top menu now drops down when you point at it, with a clearer arrow badge.</span></li>
         <li><b>1.174.0</b><span>🏋️ Trainer toolbar trimmed (the 🧰 Club Kit button stays bottom left in the trainer too), and the small Hill and Farm cards now open the full Hill page.</span></li>
         <li><b>1.173.0</b><span>🎛 Game page controls in one bar: ⤢ Fit to screen now sits in the watch bar under the game, beside 📺 View and ⚾ Baseball only.</span></li>
-        <li><b>1.172.0</b><span>⚙️ Settings tidied: grouped by where things show, an icon and plain name on every switch, the ⚙ opens at the part for the page you're on, and kit pop-ups no longer stack.</span></li>
         <li><b>1.171.0</b><span>🔴 SBSN live in one place: the red LIVE chip at the bottom right plus a red dot on SmallBall.club ▾. The top menu stays steady during shows.</span></li>
-        <li><b>1.170.0</b><span>🧰 One gold Club Kit button (bottom left) holds the Radio, Skins, Multiview, My Clan and settings, and a new SmallBall.club ▾ button in SmallBall's top menu opens the Hill, tournaments, your clubs, tickets, SBSN and every smallball.club page.</span></li>
-        <li><b>1.169.0</b><span>🎟 Tickets folded on your club page: the Inventory starts as one bar with the count. Tap ▸ Show to open it (the kit remembers), and 🎟 All clubs › opens the Ticket inventory.</span></li>
-        <li><b>1.168.0</b><span>🧹 Tidier names and icons (cleanup step 1): each icon means one thing, and the 📋 Master Team List and 🎟 Ticket inventory buttons match.</span></li>
         <li><b>1.167.0</b><span>🎟 Ticket inventory: 📦 Send all (gift or donate a whole pile, with two confirms) and a 🔍 search box.</span></li>
         <li><b>1.166.0</b><span>🎟 Ticket inventory grouped by kind (Quick Trains with a line per skill), and the trainer's ticket tray shows again with the Asst. Trainer on.</span></li>
-        <li><b>1.165.0</b><span>🎟 Ticket inventory: every ticket on every club you own on one page. Gift, donate to the Prize Vault or drop in chat right there.</span></li>
-        <li><b>1.165.1</b><span>📋 Baseball only box score shows every inning when you tune in mid-game.</span></li>
         <li><b>1.164.0</b><span>🖼 Full art skins fill the strips beside the park with the maker's art.</span></li>
         <li><b>1.163.0</b><span>📺 The SBSN live pop-up is now a small reminder that slides out of the corner, at most every 6 hours.</span></li>
         <li><b>1.162.0</b><span>📋 Box score above the game in ⚾ Baseball only; on phones the park fills the player.</span></li>
@@ -176,7 +220,6 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.159.3</b><span>⚾ Baseball only also takes down the hanging K cards.</span></li>
         <li><b>1.159.2</b><span>⚾ Baseball only also hides the big pitch calls and SmallCast over the park.</span></li>
         <li><b>1.159.1</b><span>⚾ Baseball only button on the game page, beside the speed and size buttons.</span></li>
-        <li><b>1.159.0</b><span>⚾ Baseball only: hide SmallBall's scoreboard over the park so the whole skin shows (🏟 Skins).</span></li>
         <li><b>1.158.2</b><span>🚶 Deluxe Trainer: the man card shows his walking sprite.</span></li>
         <li><b>1.158.1</b><span>🧢 Deluxe Trainer: your men list is back, plus a switch to hide SmallBall's roster under the field.</span></li>
         <li><b>1.158.0</b><span>🃏 Deluxe Trainer: the new roster under the field is now player cards with coloured skill numbers, one running sprite at a time.</span></li>
@@ -184,100 +227,58 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.156.1</b><span>🌈 Phones: the colour-coded skill board is back in the Deluxe Trainer, in place of DT's star list.</span></li>
         <li><b>1.156.0</b><span>🎄 Christmas lights around the edge of SmallBall until Dec 26 (off switch: ⚙ → 📻 Extras).</span></li>
         <li><b>1.155.2</b><span>🌫 Cleaner stadium skin edges: the strips beside the park are softly blurred.</span></li>
-        <li><b>1.155.1</b><span>🏟 No more "storage is full" with skins on your phone: a whole 10-park skin set fits.</span></li>
         <li><b>1.155.0</b><span>🔢 Numbers beside the stars on the ClipBoard's scouting report; the Deluxe Trainer's ClipBoard button works again.</span></li>
-        <li><b>1.154.3</b><span>📜 The Training log fits your phone: the Loss Factory, Skill board and Trends tables no longer run off the screen.</span></li>
         <li><b>1.154.2</b><span>🦊 The Club Kit is on Firefox Add-ons: it stays installed and updates itself.</span></li>
         <li><b>1.154.1</b><span>🏟 Phone skins made easy: a 2-step guide, a Park list, big Use this buttons and a ✓ Saved note.</span></li>
-        <li><b>1.154.0</b><span>🏟 Stadium skins on your phone and iPad (☰ MENU → 🏟 Skins), plus the small <a href="#phone-skins">SmallBall Skins script</a> that shows them in games.</span></li>
         <li><b>1.153.4</b><span>📇 Hide the big player card under the trainer with one tap; the Send to card shows skills in the star colours again.</span></li>
-        <li><b>1.153.3</b><span>📱 The phone trainer, tidied: one header, the buttons in ⚾ Field and 🧰 Club Kit groups, and the Asst. Trainer list under the field with every man's skills in the star colours.</span></li>
         <li><b>1.153.2</b><span>🎰 500 Dingers is the most on one SBSN bet, in the 🎰 Twitch bet panel too.</span></li>
         <li><b>1.153.1</b><span>📋 The Assistant Trainer ClipBoard (by Lithodora): plan each man's baseballs on SmallBall's own DT ClipBoard sheet, save team plans and a weekly schedule, then Take it to the field.</span></li>
         <li><b>1.151.4</b><span>💬 The phone chat opens full screen: typing box above the keyboard, big Send, no zoom, clear ✕ Close.</span></li>
-        <li><b>1.151.3</b><span>📱 The game page fits phones and iPads again: slim header, full-width club bar, chat clear of it.</span></li>
-        <li><b>1.151.2</b><span>📺 The game page fits again after SmallBall 0.8.62's new header: a slim one-line header there, and Multiview tiles hide it.</span></li>
-        <li><b>1.151.1</b><span>🌈 The Deluxe Trainer's skill numbers are coloured by star level again, like your squad cards.</span></li>
         <li><b>1.151.0</b><span>📼 Short clips first: the trimmer opens on 8 s with a zoomed-in timeline, slide the middle to move it, write a note to go up to 2 min. The "Clip that?" pop-up has one-tap tag buttons.</span></li>
-        <li><b>1.150.0</b><span>🏋️ The kit is back in SmallBall's new Deluxe Trainer (its own row above the field; under the field on phones), and a 🧰 switch on each trainer turns the Asst. Trainer off or on.</span></li>
-        <li><b>1.149.1</b><span>🎨 2005 Night: the Squad heading's Skills · Stats · All · Pitching switch is readable again, and phone club tabs fade at the edge when there are more to swipe to.</span></li>
         <li><b>1.149.0</b><span>🌙 SmallBall Tonight now and then: the new 47-second open every 3 days, and a quick card with the crew tossing a ball on the days between.</span></li>
         <li><b>1.148.1</b><span>🌙 The SmallBall Tonight promo is now just the video first, with a big Tap for sound button and Skip. The clip how-to and links show after.</span></li>
         <li><b>1.148.0</b><span>🌙 SmallBall Tonight promo: a one-time pop-up plays the new SmallBall Tonight open (the crew dancing to the theme song) and explains how to send in your clips and the plan for the nightly show.</span></li>
         <li><b>1.147.0</b><span>🎥 One-tap clip videos: in the 📼 Clip trimmer, 🎥 Make a video replays your stretch, records just the field and sends it to SmallBall Tonight. No screen recorder needed.</span></li>
-        <li><b>1.146.0</b><span>✂ Clip trimmer: 📼 Clip marks the plays on a timeline, drag two handles to pick exactly what to keep, add a note, and ▶ Preview it. 🎥 Recorded it yourself? <a href="../tonight/submit/">Send your clip</a>.</span></li>
         <li><b>1.145.0</b><span>🎨 Skin sets: one switch in 🏟 Skins puts TRD's ✨ Modern skin on every park he has made one for.</span></li>
-        <li><b>1.144.3</b><span>📋 Master Team List fits again: SBPR and Honor share one column.</span></li>
         <li><b>1.144.2</b><span>📋 Master Team List: SBPR and Honor columns for every club you own.</span></li>
         <li><b>1.144.1</b><span>🎖️ SBPR &amp; Honor in the League center: rank every club by SBPR or career Honor, or see just your clubs.</span></li>
-        <li><b>1.144.0</b><span>🎖️ Honor is back: every club's page shows its SBPR (SmallBall Power Rating, with 🥇🥈🥉 tiers) and career Honor, plus the new <a href="../honor/">Honor List</a>.</span></li>
         <li><b>1.143.2</b><span>📼 Clips from the Clip that? pop-up now tell SmallBall Tonight what happened (walk-off, grand slam, late lead change) and the score.</span></li>
         <li><b>1.143.1</b><span>📼 Clip that? A walk-off, grand slam or late lead change pops up a one-tap offer to clip it for SmallBall Tonight. The Clip button is in the wings too.</span></li>
-        <li><b>1.143.0</b><span>📼 Clip: a button under every game marks a great play for SmallBall Tonight on SBSN. The top clips air as the Viewers' pick.</span></li>
         <li><b>1.142.3</b><span>📋 Master Team List: a DT chip on each club that has SmallBall's Deluxe Trainer, plus DT / No DT filters.</span></li>
-        <li><b>1.142.2</b><span>⏩ Jump to live: a ⏩ Live button after the speed buttons takes you to where a live game is now (computer).</span></li>
         <li><b>1.142.1</b><span>🛡️ Spoiler Guard: Full, Half or Off in ⚙ → 📰 Games. The inning buttons under the game are tucked away unless you pick Off.</span></li>
-        <li><b>1.142.0</b><span>📋 Master Team List: every club you own on one page (stars, TP, when to train, ProLeague status), from the bottom of SmallBall's club picker or the 📋 button beside it.</span></li>
-        <li><b>1.141.0</b><span>⏩ Watch games faster: 3×, 5× and 8× beside SmallBall's 1×, 2×, 4×, live games too (computer).</span></li>
-        <li><b>1.139.1</b><span>⚾ The SBSN panel on Twitch drags with a mouse or a finger, stays put, and one tap really sends the bet.</span></li>
-        <li><b>1.137.0</b><span>📺 A bet and game panel right on the SBSN Twitch page: one-tap Dinger bets, Request a game, Blowout vote (computers).</span></li>
         <li><b>1.136.0</b><span>🌙 Day and night follow SmallBall's own Auto / Light / Dark switch, plus a one-tap 🌙 / ☀️ button in the header.</span></li>
-        <li><b>1.135.1</b><span>📼 Fixed: the game page now wears the 2005 look too.</span></li>
         <li><b>1.135.0</b><span>📡 SmallCast wings in the 2005 look (switch back in ⚙ → Games & box scores).</span></li>
-        <li><b>1.131.1</b><span>🏅 Peak badges: under the training buttons, retro number with a spinning star, bigger ProLeague logos.</span></li>
         <li><b>1.130.0</b><span>🏅 Peak badges: best-ever 9★/10★ and highest ProLeague on team pages.</span></li>
-        <li><b>1.129.1</b><span>🖼 Fixed: your logo no longer shows on the other club's side of the Scouting box.</span></li>
-        <li><b>1.129.0</b><span>🌙 2005 Night: the 2005 look with the lights down.</span></li>
         <li><b>1.128.3</b><span>📼 2005 Classic comes to phones (and the iPad team bar).</span></li>
-        <li><b>1.128.2</b><span>📼 2005 Classic touch-ups (last-10 record, ? buttons).</span></li>
         <li><b>1.128.1</b><span>🧢 A clear ⇄ Change club button on the Games page's PLAYING AS card.</span></li>
-        <li><b>1.128.0</b><span>📼 2005 Classic is the new look: SmallBall's 2005 colors on every page (old colors one click away).</span></li>
         <li><b>1.127.0</b><span>🧢 Switch clubs from the Games page: click the PLAYING AS card and pick a club.</span></li>
         <li><b>1.126.0</b><span>📼 A 2005 look button on team pages: SmallBall's old colors, one click on and off.</span></li>
         <li><b>1.125.0</b><span>🏟 Skins: 🛠 Edit original and ⬇ Original start a skin from SmallBall's own park picture.</span></li>
         <li><b>1.124.1</b><span>🕐 Pick your own time zone (or Automatic) in ⚙ Options.</span></li>
         <li><b>1.124.0</b><span>🕐 Tournament, Hill and SBSN times read Eastern first, with your time beside it.</span></li>
-        <li><b>1.123.8</b><span>🐞 Scout report shows the right ★.</span></li>
-        <li><b>1.123.6</b><span>📐 ProLeague fixtures table: lined-up columns that fit.</span></li>
         <li><b>1.123.7</b><span>⛳ Scramble scorecard note matches tonight's scoring.</span></li>
-        <li><b>1.123.5</b><span>⏸ Fixed: men standing still in a new trainer when an old trainer tab sat in the background.</span></li>
         <li><b>1.123.4</b><span>🔭 ProLeague fixtures table: ★ badge, streak, BL and PL records, small links.</span></li>
         <li><b>1.123.1</b><span>🔭 PL Scout inside the ProLeague fixtures, right next to Play.</span></li>
         <li><b>1.123.3</b><span>⛳ Scramble scorecards ready for the new scoring (bogeys for blank holes).</span></li>
-        <li><b>1.123.2</b><span>🏭 Training log Loss Factory: aligned Club row, shaded cells, total bars.</span></li>
         <li><b>1.123.0</b><span>📈📉 Gains Factory and Loss Factory: cleaner look and truer numbers.</span></li>
-        <li><b>1.121.3</b><span>📋 Training plan look fix.</span></li>
-        <li><b>1.121.2</b><span>📱 Phone Training plan fix.</span></li>
         <li><b>1.121.1</b><span>📱 Phone Training plan: just the builder.</span></li>
-        <li><b>1.121.0</b><span>📋 Training plan: your week, to the field.</span></li>
         <li><b>1.120.0</b><span>🎺 SmallBall SFX pack: wood bat, mitt, organ, recorded crowd (Lithodora).</span></li>
         <li><b>1.119.1</b><span>🏪 A slim Add to Chrome pill until you move to the Chrome Web Store version.</span></li>
-        <li><b>1.119.0</b><span>🏪 The Club Kit is in the Chrome Web Store: Add to Chrome, and your old copy hands everything over.</span></li>
-        <li><b>1.118.1</b><span>🧹 Crash report banner removed.</span></li>
         <li><b>1.118.0</b><span>🏟 Skin Gallery: player-made and vintage skins.</span></li>
         <li><b>1.117.2</b><span>⚾ Lineup Builder: ballpark field.</span></li>
         <li><b>1.117.1</b><span>⭐ Lineup Builder: 5 custom presets.</span></li>
         <li><b>1.117.0</b><span>🎚 Optimize: weight each position.</span></li>
         <li><b>1.116.2</b><span>📊 Skill boxes on every lineup card.</span></li>
         <li><b>1.116.1</b><span>🎯 TP Plan Wizard: all-in presets per skill.</span></li>
-        <li><b>1.116.0</b><span>🗓 TP Plan Wizard: day plans for your week.</span></li>
-        <li><b>1.115.10</b><span>📱 Fixed the Games page crash on iPhone.</span></li>
-        <li><b>1.115.9</b><span>🛟 Sharper crash recorder.</span></li>
-        <li><b>1.115.8</b><span>📱 Fixed the iPhone crashes (moving players off on phones).</span></li>
-        <li><b>1.115.7</b><span>🛟 Crash recorder with a Copy report button.</span></li>
         <li><b>1.115.6</b><span>🎬 Moving players lighter again for iPhone.</span></li>
-        <li><b>1.115.5</b><span>🛟 Crash guard and lighter moving players for iPhone.</span></li>
         <li><b>1.115.4</b><span>📱 DT lineup: skills on phone cards.</span></li>
         <li><b>1.115.3</b><span>⚾ DT lineup: a real ballpark field.</span></li>
         <li><b>1.115.2</b><span>🧩 DT lineup: Lineup Builder look.</span></li>
         <li><b>1.115.1</b><span>🧩 DT lineup: tap to swap, Optimize, Save.</span></li>
         <li><b>1.115.0</b><span>🧩 Change your lineup inside DT.</span></li>
-        <li><b>1.114.11</b><span>🛟 Fixed the Games page crash on iPhone.</span></li>
-        <li><b>1.114.10</b><span>🧢 Switch clubs in the Play box, and a ⚠️ star gap check.</span></li>
         <li><b>1.114.9</b><span>⚔️ Challenge as any of your clubs from another club's page.</span></li>
         <li><b>1.114.8</b><span>🎄 Merry Christmas: try the Deluxe Trainer.</span></li>
         <li><b>1.114.7</b><span>🎄 Merry Christmas: try the Deluxe Trainer.</span></li>
-        <li><b>1.114.6</b><span>🐛 Keep it as it is finishes training.</span></li>
         <li><b>1.114.5</b><span>📑 Games page tabs on the computer too.</span></li>
         <li><b>1.114.4</b><span>💾 DT: saved baseball plans.</span></li>
         <li><b>1.114.3</b><span>🖥 DT: − ⚾ + per skill, station stats.</span></li>
@@ -287,9 +288,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.113.5</b><span>🔭 PL Scout moves to the Games page.</span></li>
         <li><b>1.113.4</b><span>🤖 DT: Save & AutoTrain one man.</span></li>
         <li><b>1.113.3</b><span>🏋️ Train → Deluxe Trainer; 🎟 Tickets in DT.</span></li>
-        <li><b>1.113.2</b><span>🐛 DT Finish wrap-up shows on top.</span></li>
         <li><b>1.113.1</b><span>⚾ DT baseball panel: slider + − / +.</span></li>
-        <li><b>1.113.0</b><span>🔭 PL Scout for your ProLeague fixtures.</span></li>
         <li><b>1.112.3</b><span>📱 DT phone: skill graph + baseballs up top.</span></li>
         <li><b>1.112.2</b><span>📱 DT phone layout: thumb row of Send buttons.</span></li>
         <li><b>1.112.1</b><span>📅 Past seasons in the League center.</span></li>
@@ -297,16 +296,11 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.111.3</b><span>🖱️ DT Send bar beside the men list.</span></li>
         <li><b>1.111.2</b><span>📱 Deluxe Trainer fits phones.</span></li>
         <li><b>1.111.1</b><span>🏋️ DT rails: men, Send, live Skill board, factory.</span></li>
-        <li><b>1.111.0</b><span>🏋️ Finish training and Background in the Deluxe Trainer.</span></li>
-        <li><b>1.110.4</b><span>🔧 Top menu fits on one row (two on narrow windows).</span></li>
-        <li><b>1.110.2</b><span>🖼 Sharing a logo asks you to confirm you made it or have permission to use it.</span></li>
         <li><b>1.110.1</b><span>🏪 Store edition for Chrome, Edge and Firefox add-on stores, and a 🔒 privacy page.</span></li>
         <li><b>1.110.0</b><span>📺 SBSN live button and pop-up.</span></li>
         <li><b>1.109.0</b><span>🐢 Slow Pitch cards show both games.</span></li>
         <li><b>1.108.0</b><span>🎯 Selection by player ID: look-alike names work.</span></li>
         <li><b>1.107.1</b><span>🗣️ Link to the SmallBall Forums.</span></li>
-        <li><b>1.107.0</b><span>🎯 The man you click stays selected (1 vs 11).</span></li>
-        <li><b>1.106.0</b><span>🎯 Picking a man picks the right one (1 vs 11).</span></li>
         <li><b>1.105.0</b><span>📊 Skill board back; 🏭 Loss Factory in the Training log.</span></li>
         <li><b>1.104.5</b><span>↕ Trainer Board sort menu stays open.</span></li>
         <li><b>1.104.4</b><span>🔇 Mute the game's sound.</span></li>
@@ -314,14 +308,9 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.104.2</b><span>⬆️ Self-update saves the whole kit; needs Chrome 121+.</span></li>
         <li><b>1.104.1</b><span>📻 Radio says player names cleanly.</span></li>
         <li><b>1.104.0</b><span>🎈 Bobble heads in the game player and trainer.</span></li>
-        <li><b>1.103.0</b><span>📻 A smarter, funnier radio booth (Lithodora).</span></li>
-        <li><b>1.102.0</b><span>📈 Stat trends on club pages.</span></li>
         <li><b>1.101.1</b><span>🧢 No limit on the tab bar.</span></li>
-        <li><b>1.101.0</b><span>🚫 No-hitters, 🏆 perfect games and 🏅 Honors.</span></li>
-        <li><b>1.100.13</b><span>🧮 Game summary counts the whole season.</span></li>
         <li><b>1.100.12</b><span>↕ Trainer Board sort list easier to use.</span></li>
         <li><b>1.100.11</b><span>🏃 Send all to the field button.</span></li>
-        <li><b>1.100.10</b><span>🔧 Keep at Pitcher, Keep Everyone and Replaced Man Rests fixed for SmallBall v0.8.14.</span></li>
         <li><b>1.100.9</b><span>🎨 New Navy &amp; gold and Harbor looks.</span></li>
         <li><b>1.100.8</b><span>🎨 New Dugout look.</span></li>
         <li><b>1.100.7</b><span>⚙️ Trainer Options next to Muted.</span></li>
@@ -341,9 +330,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.99.6</b><span>🧮 One good-match record everywhere.</span></li>
         <li><b>1.99.5</b><span>👤 Player size in the SmallCast wings.</span></li>
         <li><b>1.99.4</b><span>🅺 K Korner keeps hanging Ks.</span></li>
-        <li><b>1.99.3</b><span>🔧 SmallCast wings stay off the player-size buttons.</span></li>
         <li><b>1.99.2</b><span>🧢 Up to 12 clubs on the tab bar.</span></li>
-        <li><b>1.99.1</b><span>📱 Phones & iPads: team bar fixed on the game page.</span></li>
         <li><b>1.99.0</b><span>🎨 Modern finish on the game's players.</span></li>
         <li><b>1.98.1</b><span>🔄 Phones: rotating panels in the mini SmallCast.</span></li>
         <li><b>1.98.0</b><span>🔍 XL players and ✨ smooth players in the game.</span></li>
@@ -351,12 +338,9 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.97.2</b><span>📡 Phones: mini SmallCast above the game; chat below it.</span></li>
         <li><b>1.97.1</b><span>🎬 Moving players in the Squad and on player cards.</span></li>
         <li><b>1.97.0</b><span>🎬 Moving players on the Player leaders board.</span></li>
-        <li><b>1.96.2</b><span>🧢 Phones: Switch club works in the trainer.</span></li>
         <li><b>1.96.1</b><span>⏳ Season countdown on every page.</span></li>
-        <li><b>1.96.0</b><span>⭐ Player leaders across SmallBall in the League center.</span></li>
         <li><b>1.95.1</b><span>🖼 Club logos in the Explorer and standings; 📻 radio on the trainer.</span></li>
         <li><b>1.94.0</b><span>⭐ Player of the game on SmallCast, box scores and your Squad.</span></li>
-        <li><b>1.93.1</b><span>↩️ Exhibition 3× and 5× off again for now.</span></li>
         <li><b>1.93.0</b><span>⏩ A short test of exhibition speeds (taken back out).</span></li>
         <li><b>1.92.7</b><span>⚙️ Trainer options in one menu.</span></li>
         <li><b>1.92.5</b><span>🧢 Toolbar icons for the Club Kit, Multiview and the Tournament Kit.</span></li>
@@ -365,25 +349,20 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.92.2</b><span>🦓 Striped League center tables.</span></li>
         <li><b>1.92.1</b><span>🎯 Good-match record on the ProLeague qualifying list.</span></li>
         <li><b>1.92.0</b><span>🏏 Batting board in the trainer: practice, last 10 games, career.</span></li>
-        <li><b>1.91.0</b><span>🎮 Batting Cage is the fun mode; the old exhibition Fun modes are retired.</span></li>
         <li><b>1.90.3</b><span>🏆 Derby Leaders in the trainer's Inventory column.</span></li>
-        <li><b>1.90.2</b><span>⚾ Send board emojis; Derby Leaders open from the scoreboard.</span></li>
         <li><b>1.90.1</b><span>💪 Hitting Derby: hard hits +10 and called out.</span></li>
         <li><b>1.90.0</b><span>🏏 Batting stats in the trainer: live average and distances.</span></li>
         <li><b>1.89.0</b><span>🌙 Train in Background, ⏩ Speed and 📌 pins on phones and iPads.</span></li>
         <li><b>1.88.1</b><span>🧢 Phones: team header chips wrap onto rows.</span></li>
-        <li><b>1.88.0</b><span>🏆 League center + 🎯 ProLeague qualifying on the Season page.</span></li>
         <li><b>1.87.3</b><span>🏆 Hitting Derby boards stay clear of the Trainer Board.</span></li>
         <li><b>1.87.2</b><span>🏆 Derby Leaders moved to the bottom right of the field.</span></li>
         <li><b>1.87.1</b><span>🎯 Hitting Derby: deep outfield rings for big points.</span></li>
         <li><b>1.87.0</b><span>🏆 Derby Leaders on the field; distance counts in the Hitting Derby.</span></li>
         <li><b>1.86.0</b><span>🧰 Tidier trainer toolbar; ⚾ Fun mode is the Hitting Derby.</span></li>
         <li><b>1.85.3</b><span>🆕 New clubs only in the Team Explorer.</span></li>
-        <li><b>1.85.2</b><span>🔧 Trainer buttons stay put (no more shuffling behind the scenes).</span></li>
         <li><b>1.85.1</b><span>⏩ Trainer Speed: resting men rest at real time.</span></li>
         <li><b>1.85.0</b><span>📈 Team trends in the Training log.</span></li>
         <li><b>1.84.1</b><span>🔍 Trainer size slider on phones.</span></li>
-        <li><b>1.84.0</b><span>⏩ Trainer Speed is back: Rational to Insane, under SmallBall's training limit.</span></li>
         <li><b>1.83.0</b><span>⤢ Fit to my screen on the trainer and the game page.</span></li>
         <li><b>1.82.2</b><span>🎮 Fun mode in the trainer: the Batting Cage (scores per 10 swings, records, brag card).</span></li>
         <li><b>1.82.1</b><span>🚦 Train in Background: catch-up stays under SmallBall's training limit.</span></li>
@@ -392,9 +371,6 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.81.1</b><span>✂️ White boxes trimmed off logos (round patches, badges).</span></li>
         <li><b>1.81.0</b><span>⚾ Keep Player at Pitcher: a no-TP pitcher keeps throwing when the team rests.</span></li>
         <li><b>1.80.0</b><span>⏸ One trainer per club; 📌 option to pin everyone to start.</span></li>
-        <li><b>1.79.2</b><span>🏋️ Fix: the top-menu Training link opens the club whose page you are on.</span></li>
-        <li><b>1.79.1</b><span>🧹 Tidy-up pass: one-line menu links, icon buttons on narrow windows, game page Dark mode, phone trainer rows.</span></li>
-        <li><b>1.79.0</b><span>🌙 Train in Background: your drill keeps going while the trainer tab is hidden.</span></li>
         <li><b>1.78.0</b><span>😴 Tired men stay resting; 🪑 Replaced Man Rests button in the trainer.</span></li>
         <li><b>1.77.6</b><span>👆 Phone & iPad: tap a kit tag to see what it means.</span></li>
         <li><b>1.77.5</b><span>🌙 Trainer page in your SmallBall look; 🎨 easier reading in light looks; 💬 chat opens upward.</span></li>
@@ -402,10 +378,8 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.77.3</b><span>📱 iPad: Season page sections; icon chips in portrait.</span></li>
         <li><b>1.77.2</b><span>📱 iPad: team bar, team page tabs, ✕ Close on pop-ups.</span></li>
         <li><b>1.77.1</b><span>👆 iPad: finger-sized buttons; 🧩 Lineup Builder switch on phones.</span></li>
-        <li><b>1.77.0</b><span>🚫 Don't Chase Balls button in the trainer: batted balls go straight back to the pitcher.</span></li>
         <li><b>1.76.1</b><span>🔊 SmallBall Audio and Radio booth (Lithodora); 🧢 tidier computer team header.</span></li>
         <li><b>1.75.6</b><span>🧢 Computer team header: the logo leads, less clutter.</span></li>
-        <li><b>1.75.5</b><span>📱 Fixed: stuck on a player's highlights on phones (✕ Close always works).</span></li>
         <li><b>1.75.4</b><span>💡 Logo tips and a ready-made ChatGPT prompt by your logo buttons.</span></li>
         <li><b>1.75.3</b><span>🎨 The Logo Maker, one tap from your club page.</span></li>
         <li><b>1.75.2</b><span>📱 Team pages open on Squad; 📤 Share button glows after you add a logo.</span></li>
@@ -422,30 +396,20 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.74.0</b><span>🏆 Tournament home; 📱 menu, team bar and tabs pinned at the top.</span></li>
         <li><b>1.73.3</b><span>📱 Bottom stack (team bar, tabs, chips), trainer banner, bigger menu.</span></li>
         <li><b>1.73.1</b><span>📱 Phone trainer: skill cards and one-tap Send to; sticky header.</span></li>
-        <li><b>1.73.0</b><span>📱 Phone app layout: team bar, ☰ menu, team page sections.</span></li>
         <li><b>1.72.1</b><span>📱 Phones hide live scores by default; squad cards stay put.</span></li>
-        <li><b>1.72.0</b><span>🎨 Site colors, Hill/Tournaments/My SBTC pages inside SmallBall, phone redesign.</span></li>
         <li><b>1.71.6</b><span>📱 Phone app bar, one-panel Asst. Trainer with 🎯 Focus, update-nag fix.</span></li>
-        <li><b>1.71.4</b><span>📌 Pin players so the magnet won't move them; tournament card fix; phone cleanup; logos hourly.</span></li>
         <li><b>1.70.2</b><span>😴 Every practice starts with your team in the rest area (you can turn it off).</span></li>
-        <li><b>1.70.1</b><span>📱 Phone chips fit: 🏆 is icon-only so 💬 Chat stays on the row.</span></li>
-        <li><b>1.70.0</b><span>⬆️ The computer kit updates itself from new releases.</span></li>
         <li><b>1.69.8</b><span>🏋️ Home field is now Training field, with its own Training Ground skin.</span></li>
-        <li><b>1.69.7</b><span>⛳ Fun modes score World Park and Jurassic Park with their own targets.</span></li>
         <li><b>1.69.6</b><span>⛳ No fun modes in the home page's live player.</span></li>
         <li><b>1.69.5</b><span>🥊 Hill, Farm and Tournaments chips start minimized with count badges.</span></li>
         <li><b>1.69.3</b><span>🎟 Ticket drop cards in the chat.</span></li>
         <li><b>1.69.2</b><span>🎮 Fun modes only in your own exhibition games.</span></li>
         <li><b>1.69.1</b><span>💬 SmallCast Game / Community chat switch; readable Community chat window.</span></li>
-        <li><b>1.68.2</b><span>💬 Community chat fixes: proper styling, no ALL CAPS, giveaway cards.</span></li>
         <li><b>1.68.1</b><span>🖼 Shared club logos: share your club's logo and see everyone else's.</span></li>
         <li><b>1.67.0</b><span>🏆 Fun modes leaderboards on the website.</span></li>
         <li><b>1.66.0</b><span>🎮 A one-tap Fun modes on/off strip in the game player.</span></li>
         <li><b>1.65.0</b><span>⛳ Long Range at World Park, and 🎯 Jurassic Darts plays 301.</span></li>
         <li><b>1.64.0</b><span>🎯 Jurassic Darts: dartboard scoring at Jurassic Park.</span></li>
-        <li><b>1.63.0</b><span>⛳ The Range: Topgolf-style scoring at League field.</span></li>
-        <li><b>1.62.0</b><span>💬 Community chat on every page, and Gallery skins can link to their event.</span></li>
-        <li><b>1.61.0</b><span>🖼 Skin Gallery: ready-made stadium skins in the 🏟 Skins window, one click to use.</span></li>
         <li><b>1.60.0</b><span>📻 SmallBall Radio becomes a whole station (by Lithodora), and 🏟 stadium skins work again.</span></li>
         <li><b>1.59.4</b><span>🔊 Easier radio volume (a big row, the mouse wheel, and the game-cast toolbar) and 👥 who's chatting in the Chat tab.</span></li>
         <li><b>1.59.2</b><span>💬 A live chat tab in the game cast, built on SmallBall's new chat: no doubles, earlier messages included, and the chat moves off the field in the Full layout.</span></li>
@@ -497,63 +461,115 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
         <li><b>1.37.0</b><span>💾 Saved lineups; ✨ What's new, 🩺 Health check and 💾 Back up / restore in ⚙ settings.</span></li>
         <li><b>1.36.2</b><span>⛰️ Hill card: 🔔 the Bell (gold card and a Charge button while it rings, a heads-up before). 1.36.1: after you press Save, the Lineup Builder checks with SmallBall that it kept your lineup and says so. 1.36.0: 🧩 Lineup Builder: drag-and-drop lineup and batting order, and ⚡ Optimize my way with presets, sliders, rules and 🔒 locks. Every edition.</span></li>
         <li><b>1.35.2</b><span>🕵️ A case file on The Usual Suspects TUS club page: rotating lines from the movie and a one-guess Find Keyser Söze game. Hold the Hill card: club names open their club pages; links to the 📝 Master Form and the 📊 Live Hold the Hill Leaderboard. "Hill form" is now the Master Form everywhere.</span></li>
-        <li><b>1.34.0</b><span><em>New: iPad edition (beta).</em> The full Club Kit as a Safari userscript for iPad, updating itself; everything but the Skins window, the Radio and PlayerOptimizer III. See <a href="#phone">On your phone</a>.</span></li>
         <li><b>1.33.1</b><span><em>Phone:</em> the phone script now updates itself (Tampermonkey checks daily; the Userscripts app can fetch new versions too), and it includes the ⛰️ Hold the Hill card and tournament match cards.</span></li>
-        <li><b>1.32.0</b><span><em>⛰️ Hold the Hill card:</em> your ladder spot, Brawl Bucks and streak, who you can charge (club IDs, how much you need to win by) and a 🥊 Charge button, in the bottom-right stack. In a charge it shows who and the deadline. Tournament cards are bolder, and the ▾ Hide cards button is labeled.</span></li>
         <li><b>1.31.0</b><span><em>Achievements, tidied:</em> SmallBall's new Achievements section, rearranged. Earned badges first; each stadium's medal and next goal sit on its card in Stadiums (next to your Club Kit record), so the duplicate stadium wall folds away; the Country tour shows only countries you've played, best first, with a one-line summary and a Show all button. Off switch in settings.</span></li>
         <li><b>1.30.0</b><span><em>🏆 Tournaments button:</em> the live tournament chip becomes a 🏆 Tournaments button at the bottom right that opens the Tournaments page (with a "sign-ups open" tag when one is taking entries), and your match cards stack above it. ▾ folds them away and the button shows how many are waiting.</span></li>
         <li><b>1.29.1</b><span>The 🏆 Live tournament chip moves to the bottom right corner, out of the way of the Skins and broadcast buttons. Box-score pop-ups stack just above it.</span></li>
         <li><b>1.29.0</b><span><em>🏆 Live tournament chip:</em> when one of your clubs is in a tournament (the Brawl, the Sunday Sandlot Scramble…), a small card at the bottom right shows your open match, your opponent's club ID, the deadline and a ▶ Start button when it's your turn. In a ⛳ Scramble it lists both your games and which one you tee off. No spoilers: results show only once Discord has posted them.</span></li>
         <li><b>1.28.0</b><span><em>🥊 Challenge links:</em> Hold the Hill, the Black Friday Brawl and head-to-head wagers post a "Start the game" link that opens SmallBall on your opponent. The kit shows which of your clubs you're about to play as, with a one-click switch if it's the wrong one. You still press Play yourself.</span></li>
         <li><b>1.26.1</b><span><em>New radio defaults:</em> 📻 Play-by-play with every pitch called, score updates every half, Nonstop (no dead air) and Mack down the middle. Settings you've changed stay yours.</span></li>
-        <li><b>1.26.0</b><span><em>New:</em> 🧪 PlayerOptimizer III by Jon2s is built in (AUTO-OPTIMIZE next to Save), and 🔁 Rotate Bench for Passive Training clubs. Both fill the form; you press Save. Training Effectiveness now tells ⚡ Quick Trains from 🏋️ trainer sessions.</span></li>
         <li><b>1.25.3</b><span><em>New home:</em> the kit's links now point to github.com/slipnsliders.</span></li>
         <li><b>1.25.2</b><span><em>Moved:</em> the Club Kit now lives on GitHub. Downloads, the phone script and the Skin Maker Stencil Pack all come from there, and this page is its new home.</span></li>
         <li><b>1.25.1</b><span><em>New:</em> radio booth settings. Score updates at every change of half-inning (or every full inning), situation updates (inning, outs and score) before every batter or now and then, a Dead air setting (Some quiet, Steady or Nonstop), and Mack as a home-team homer or down the middle. The booth now fills the quiet between plays, and "How the show goes" lays out the broadcast.</span></li>
-        <li><b>1.25.0</b><span><em>New:</em> 📻 SmallBall Radio in the site's own game player. A Radio button at the bottom left (above 🏟 Skins) turns on Mack Ramsey and Dewey Seeds, who call the game you're watching out loud, in step with the picture. Same booth as Multiview, sharing its settings.</span></li>
         <li><b>1.24.0</b><span><em>New:</em> ⛰️ Report to Hold the Hill. On your club's page, BigLeague games get a Report button that opens the Hold the Hill form with the game ID and both scores already filled in. Just press Submit.</span></li>
-        <li><b>1.23.1</b><span><em>New:</em> 📰 box scores. SmallBall has no box score page, so every game in the game lists now shows its game number and a Box score button next to Watch: line score with R/H/E, both batting orders, the pitchers, the highlights, and Copy for Discord. Spoiler-safe: 🔒 until the report airs, and a "Box score ready" toast (plus an optional chime or desktop notification) tells you when.</span></li>
-        <li><b>1.22.1</b><span><em>Fix:</em> the game countdown only counts down for games a club started. A club that was challenged can still play, so it gets no countdown (its score stays hidden and its record frozen while it airs, if those are on).</span></li>
         <li><b>1.22.0</b><span><em>New:</em> freeze records and stats while a game is on the air. A club's W-L and runs, its BigLeague and Pro League rows, and the Club Kit's own cards read as they did before first pitch until the report airs. Off to start: turn it on in ⚙, ideally with "Hide scores".</span></li>
         <li><b>1.21.0</b><span><em>New:</em> stadium skins get their own window. A green 🏟 Skins button at the bottom left (above the Multiview and Tournament buttons, if you have them) opens a card for every park with its size and your skin.</span></li>
         <li><b>1.20.0</b><span><em>New:</em> hide the score of a game that's still on the air. In the game list and the live bar its score turns into its countdown (⏳ 4:12); click to peek, and it comes back when the report airs. Off to start: turn it on in ⚙.</span></li>
         <li><b>1.19.0</b><span><em>New:</em> a game countdown for timed games. Each club's tab shows ⏳ and the time until its last game has aired and it can play again, the card says "Next game in 5:42" above ▶ Play, and both turn to ✓ ready at zero. Optional chime in ⚙.</span></li>
         <li><b>1.18.1</b><span><em>New:</em> a free Skin Maker Stencil Pack, with a labelled guide and a see-through overlay for every park, drawn from the game's own layout. Skins now fit each park's true size: most are 800×600, but Home field, Homerun stadium, Letterbox Park and Jurassic Park are a little different. <a href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Skin-Maker-Stencils.zip" rel="noopener">Download the stencil pack</a>.</span></li>
-        <li><b>1.18.0</b><span><em>New:</em> stadium skins are back. In ⚙ → Stadium skins, give any park your own picture and the game player shows it whenever a game is at that park. Skins stay in your browser; you bring your own.</span></li>
-        <li><b>1.17.7</b><span><em>Fixed:</em> the Passive chip updates as soon as you flip SmallBall's Passive Training switch, no page refresh needed.</span></li>
         <li><b>1.17.6</b><span><em>Changed:</em> club cards start closed on every page, Team pages included. Click a tab to open its card.</span></li>
         <li><b>1.17.5</b><span><em>New:</em> every club card shows <b>Passive ON</b> or <b>Passive off</b>. Click it to jump straight to SmallBall's Passive Training switch (it lives in Settings at the bottom of each club's page); the kit scrolls there and flashes it, and you flip it yourself.</span></li>
         <li><b>1.17.4</b><span><em>Changed:</em> opening a club now always starts its squad on Skills. The Good matches switch stays as you left it across clubs and visits.</span></li>
         <li><b>1.17.3</b><span><em>Changed:</em> each quick tab is now the header of its club card, and the card drops down attached to the tab. The tabs have their own full-width row under SmallBall's header, three equal columns across.</span></li>
         <li><b>1.17.1</b><span><em>New:</em> a Stack / Row / Hide switch for SmallBall's live games bar, so several live games sit in one scrolling line or fold away instead of stacking down the page.</span></li>
-        <li><b>1.17.0</b><span><em>New:</em> quick tabs and club cards are one thing. Each tab is its club's card, minimized, with its star tier, ⚡ when ready to train and ⚠ for a warning. Click a tab to open or close its card; double-click for the full team page. Cards start open on Team pages and minimized everywhere else.</span></li>
         <li><b>1.16.0</b><span><em>New:</em> a <b>Passive ON</b> chip on the dashboard cards of clubs with Passive Training switched on, with a warning when the starters are out of TP and games aren't training them.</span></li>
         <li><b>1.15.3</b><span><em>Changed:</em> on a computer, quick tabs sit three to a row with the ⚙ beside them, so six clubs stack 3 and 3 instead of running off the screen.</span></li>
         <li><b>1.15.1</b><span><em>Changed:</em> the dashboard on a computer shows at most three club cards across (two on a narrow window, one on a phone).</span></li>
         <li><b>1.15.0</b><span><em>New:</em> a trimmed phone edition: club cards, quick tabs and the season clock only, with big <b>▶ Play</b> and <b>Training</b> buttons on every card. <em>New:</em> the same Play and Training buttons on the computer's dashboard cards.</span></li>
         <li><b>1.14.5</b><span><em>New:</em> lineup check on the dashboard cards: an amber warning when a weak man is pitching and a much better pitcher is on the bench or playing the field. Training the bench can move bench men into the lineup, and club stars follow the nine who start.</span></li>
         <li><b>1.14.4</b><span><em>New:</em> the Skill board shows each man's change in the last 24 hours as a small green + or amber − badge on every skill.</span></li>
-        <li><b>1.14.3</b><span><em>Fixed:</em> team notes picked up a stray blue edge from the site's styles; small wording fixes in Pitching and Compare.</span></li>
-        <li><b>1.14.2</b><span><em>New:</em> Training opens with a Skill board (every man and skill as a color grid, last session outlined, TP for each man) and ends with Skill progress charts. Built for brand-new clubs: no games needed.</span></li>
         <li><b>1.14.1</b><span><em>New:</em> Training sessions show even without enough games: "Gains only" cards with TP used, skill points bought and each man's before → after. The game checks fill in after 3 games on each side.</span></li>
         <li><b>1.14.0</b><span><em>New:</em> Training Effectiveness: TP used, skill points per 100 TP, and a check on every stat the trained skill should move, before vs after. <em>New:</em> Team notes on every club page.</span></li>
         <li><b>1.13.2</b><span><em>New:</em> Good matches only now reaches the squad's Stats columns too: with the switch on they show this season's good-match numbers (in green) instead of the site's career totals, and switch back when it's off.</span></li>
-        <li><b>1.13.1</b><span><em>Fix:</em> on club pages the squad buttons, TP column and player grades went missing in 1.13.0. A bug in the new Good matches switch stopped them loading. Each part of the kit now runs on its own, so one problem can't take the others down.</span></li>
-        <li><b>1.13.0</b><span><em>New:</em> Training Recap. A Training button (your own clubs) lists every training session found in the box scores, newest first: a name like "Catching Quick Train", bars for each man's trained skill (before, gained, faded since), and win %, runs and the stat that skill drives over the same number of games before and after.</span></li>
         <li><b>1.12.0</b><span><em>New:</em> Good matches only. One switch on the dashboard, the games heading and the squad heading makes every tool count only games between clubs with the same star rating.</span></li>
         <li><b>1.11.0</b><span><em>New:</em> Compare. A fifth squad button puts two ranges side by side (since last training, the training before, last 24 hours, 3/7/10 days and the days before, last 25 games, this season, or custom dates): win %, runs for and against, each batter's AVG/OBP/SLG/HR/K% and each pitcher's RA/9, WHIP, K/9 and BB/9, with changes in green or red. On your own clubs it finds each training in the box scores and shows each man's skill change. Box scores are now saved once and shared by Pitching and Compare.</span></li>
         <li><b>1.10.0</b><span><em>New:</em> Pitching stats. A fourth squad button shows each pitcher's season line, worked out from the public box scores: G, W–L, IP, runs allowed per 9, WHIP, H/9, BB/9, K/9, HR/9, strikeouts, complete games, shutouts and pitches per game. Works on any club's page.</span></li>
-        <li><b>1.9.3</b><span><em>Fix:</em> sorting the squad table by a column now sorts that column. The kit's TP column had shifted the site's columns, so headers sorted the wrong data. TP now sits at the end of the row.</span></li>
-        <li><b>1.9.2</b><span><em>Fix:</em> the gear menu shows your clubs in the order the tabs and dashboard use, numbered, with arrows to move them.</span></li>
-        <li><b>1.9.1</b><span><em>Fix:</em> the phone script runs inside the page, so Safari loads it reliably.</span></li>
-        <li><b>1.9.0</b><span><em>New:</em> the phone edition, plus a phone layout for everything.</span></li>
-        <li><b>1.8.4</b><span><em>Fix:</em> skill stars in the squad table show their level colours, and each row gets its colour stripe.</span></li>
         <li><b>1.8.3</b><span><em>New:</em> mood faces. <em>Fix:</em> the Skills and Stats views no longer mix the two (the stats' own TP column, triple plays, confused the split).</span></li>
         <li><b>1.8.2</b><span><em>New:</em> Skills, Stats and All buttons on the squad.</span></li>
         <li><b>1.8.1</b><span><em>New:</em> the Overall star row becomes one coloured number, so the table is narrower.</span></li>
-        <li><b>1.8.0</b><span><em>New:</em> TP column for each man, ready-to-train alerts in the tab title, season clock, tier watch, player grade colours, and switches to turn any feature off. <em>Fix:</em> the dashboard now always shows the clubs you picked.</span></li>
       </ul>
-    </div>
+    </details>
+    <details class="card logfold" style="padding:6px 22px;margin-top:14px">
+      <summary>🛠 Fixes and tidy-ups <span class="muted">(66)</span></summary>
+      <ul class="log" id="log-fix">
+        <li><b>1.189.2</b><span>👥 Two clubs on the Hill: a Hill fight shows only on the club that's in it, not on your other club too.</span></li>
+        <li><b>1.189.1</b><span>🧹 The 💸 "Brawl Bucks waiting for you" notice is gone for owners who aren't on the Hill (their Brawl Bucks are still held).</span></li>
+        <li><b>1.185.1</b><span>🛠 Game Center's line score no longer shows "null" in innings not played yet.</span></li>
+        <li><b>1.180.0</b><span>🧹 One look across the kit (even text sizes, corners and colours), every switch has its own icon, and phones get a 🌐 SmallBall.club fold-out in ☰ MENU.</span></li>
+        <li><b>1.177.0</b><span>🧹 Tidy-up: old unused code removed, and this page now shows where everything lives in the kit.</span></li>
+        <li><b>1.176.0</b><span>🧹 Matching shortcuts on the club page dashboard and the Games page.</span></li>
+        <li><b>1.169.0</b><span>🎟 Tickets folded on your club page: the Inventory starts as one bar with the count. Tap ▸ Show to open it (the kit remembers), and 🎟 All clubs › opens the Ticket inventory.</span></li>
+        <li><b>1.168.0</b><span>🧹 Tidier names and icons (cleanup step 1): each icon means one thing, and the 📋 Master Team List and 🎟 Ticket inventory buttons match.</span></li>
+        <li><b>1.165.1</b><span>📋 Baseball only box score shows every inning when you tune in mid-game.</span></li>
+        <li><b>1.155.1</b><span>🏟 No more "storage is full" with skins on your phone: a whole 10-park skin set fits.</span></li>
+        <li><b>1.154.3</b><span>📜 The Training log fits your phone: the Loss Factory, Skill board and Trends tables no longer run off the screen.</span></li>
+        <li><b>1.153.3</b><span>📱 The phone trainer, tidied: one header, the buttons in ⚾ Field and 🧰 Club Kit groups, and the Asst. Trainer list under the field with every man's skills in the star colours.</span></li>
+        <li><b>1.151.3</b><span>📱 The game page fits phones and iPads again: slim header, full-width club bar, chat clear of it.</span></li>
+        <li><b>1.151.2</b><span>📺 The game page fits again after SmallBall 0.8.62's new header: a slim one-line header there, and Multiview tiles hide it.</span></li>
+        <li><b>1.151.1</b><span>🌈 The Deluxe Trainer's skill numbers are coloured by star level again, like your squad cards.</span></li>
+        <li><b>1.150.0</b><span>🏋️ The kit is back in SmallBall's new Deluxe Trainer (its own row above the field; under the field on phones), and a 🧰 switch on each trainer turns the Asst. Trainer off or on.</span></li>
+        <li><b>1.149.1</b><span>🎨 2005 Night: the Squad heading's Skills · Stats · All · Pitching switch is readable again, and phone club tabs fade at the edge when there are more to swipe to.</span></li>
+        <li><b>1.144.3</b><span>📋 Master Team List fits again: SBPR and Honor share one column.</span></li>
+        <li><b>1.142.2</b><span>⏩ Jump to live: a ⏩ Live button after the speed buttons takes you to where a live game is now (computer).</span></li>
+        <li><b>1.139.1</b><span>⚾ The SBSN panel on Twitch drags with a mouse or a finger, stays put, and one tap really sends the bet.</span></li>
+        <li><b>1.135.1</b><span>📼 Fixed: the game page now wears the 2005 look too.</span></li>
+        <li><b>1.131.1</b><span>🏅 Peak badges: under the training buttons, retro number with a spinning star, bigger ProLeague logos.</span></li>
+        <li><b>1.129.1</b><span>🖼 Fixed: your logo no longer shows on the other club's side of the Scouting box.</span></li>
+        <li><b>1.128.2</b><span>📼 2005 Classic touch-ups (last-10 record, ? buttons).</span></li>
+        <li><b>1.123.8</b><span>🐞 Scout report shows the right ★.</span></li>
+        <li><b>1.123.6</b><span>📐 ProLeague fixtures table: lined-up columns that fit.</span></li>
+        <li><b>1.123.5</b><span>⏸ Fixed: men standing still in a new trainer when an old trainer tab sat in the background.</span></li>
+        <li><b>1.123.2</b><span>🏭 Training log Loss Factory: aligned Club row, shaded cells, total bars.</span></li>
+        <li><b>1.121.3</b><span>📋 Training plan look fix.</span></li>
+        <li><b>1.121.2</b><span>📱 Phone Training plan fix.</span></li>
+        <li><b>1.118.1</b><span>🧹 Crash report banner removed.</span></li>
+        <li><b>1.115.10</b><span>📱 Fixed the Games page crash on iPhone.</span></li>
+        <li><b>1.115.9</b><span>🛟 Sharper crash recorder.</span></li>
+        <li><b>1.115.8</b><span>📱 Fixed the iPhone crashes (moving players off on phones).</span></li>
+        <li><b>1.115.7</b><span>🛟 Crash recorder with a Copy report button.</span></li>
+        <li><b>1.115.5</b><span>🛟 Crash guard and lighter moving players for iPhone.</span></li>
+        <li><b>1.114.11</b><span>🛟 Fixed the Games page crash on iPhone.</span></li>
+        <li><b>1.114.10</b><span>🧢 Switch clubs in the Play box, and a ⚠️ star gap check.</span></li>
+        <li><b>1.114.6</b><span>🐛 Keep it as it is finishes training.</span></li>
+        <li><b>1.113.2</b><span>🐛 DT Finish wrap-up shows on top.</span></li>
+        <li><b>1.110.4</b><span>🔧 Top menu fits on one row (two on narrow windows).</span></li>
+        <li><b>1.110.2</b><span>🖼 Sharing a logo asks you to confirm you made it or have permission to use it.</span></li>
+        <li><b>1.107.0</b><span>🎯 The man you click stays selected (1 vs 11).</span></li>
+        <li><b>1.106.0</b><span>🎯 Picking a man picks the right one (1 vs 11).</span></li>
+        <li><b>1.100.13</b><span>🧮 Game summary counts the whole season.</span></li>
+        <li><b>1.100.10</b><span>🔧 Keep at Pitcher, Keep Everyone and Replaced Man Rests fixed for SmallBall v0.8.14.</span></li>
+        <li><b>1.99.3</b><span>🔧 SmallCast wings stay off the player-size buttons.</span></li>
+        <li><b>1.99.1</b><span>📱 Phones & iPads: team bar fixed on the game page.</span></li>
+        <li><b>1.96.2</b><span>🧢 Phones: Switch club works in the trainer.</span></li>
+        <li><b>1.93.1</b><span>↩️ Exhibition 3× and 5× off again for now.</span></li>
+        <li><b>1.90.2</b><span>⚾ Send board emojis; Derby Leaders open from the scoreboard.</span></li>
+        <li><b>1.85.2</b><span>🔧 Trainer buttons stay put (no more shuffling behind the scenes).</span></li>
+        <li><b>1.79.2</b><span>🏋️ Fix: the top-menu Training link opens the club whose page you are on.</span></li>
+        <li><b>1.79.1</b><span>🧹 Tidy-up pass: one-line menu links, icon buttons on narrow windows, game page Dark mode, phone trainer rows.</span></li>
+        <li><b>1.75.5</b><span>📱 Fixed: stuck on a player's highlights on phones (✕ Close always works).</span></li>
+        <li><b>1.70.1</b><span>📱 Phone chips fit: 🏆 is icon-only so 💬 Chat stays on the row.</span></li>
+        <li><b>1.69.7</b><span>⛳ Fun modes score World Park and Jurassic Park with their own targets.</span></li>
+        <li><b>1.68.2</b><span>💬 Community chat fixes: proper styling, no ALL CAPS, giveaway cards.</span></li>
+        <li><b>1.22.1</b><span><em>Fix:</em> the game countdown only counts down for games a club started. A club that was challenged can still play, so it gets no countdown (its score stays hidden and its record frozen while it airs, if those are on).</span></li>
+        <li><b>1.17.7</b><span><em>Fixed:</em> the Passive chip updates as soon as you flip SmallBall's Passive Training switch, no page refresh needed.</span></li>
+        <li><b>1.14.3</b><span><em>Fixed:</em> team notes picked up a stray blue edge from the site's styles; small wording fixes in Pitching and Compare.</span></li>
+        <li><b>1.13.1</b><span><em>Fix:</em> on club pages the squad buttons, TP column and player grades went missing in 1.13.0. A bug in the new Good matches switch stopped them loading. Each part of the kit now runs on its own, so one problem can't take the others down.</span></li>
+        <li><b>1.9.3</b><span><em>Fix:</em> sorting the squad table by a column now sorts that column. The kit's TP column had shifted the site's columns, so headers sorted the wrong data. TP now sits at the end of the row.</span></li>
+        <li><b>1.9.2</b><span><em>Fix:</em> the gear menu shows your clubs in the order the tabs and dashboard use, numbered, with arrows to move them.</span></li>
+        <li><b>1.9.1</b><span><em>Fix:</em> the phone script runs inside the page, so Safari loads it reliably.</span></li>
+        <li><b>1.8.4</b><span><em>Fix:</em> skill stars in the squad table show their level colours, and each row gets its colour stripe.</span></li>
+      </ul>
+    </details>
   </div>
 </section>
 
@@ -819,7 +835,7 @@ footer{padding-block:28px 40px;color:var(--muted);font-size:15px;display:flex;fl
       <p style="margin-bottom:12px">It never plays games, buys anything, changes lineups or saves anything for you. The Lineup Builder fills in SmallBall's form, and you press Save. It reads your own clubs' pages, the same ones you can open yourself.</p>
       <p style="margin-bottom:12px">In the trainer, a few switches change how practice runs, and only after you turn them on: 🚫 Don't Chase Balls, 🪑 Replaced Man Rests, ⚾ Keep Player at Pitcher, ⏩ Speed and 🌙 Train in Background. They work inside SmallBall's own trainer, under its own limits. None of them starts, switches or finishes a drill for you, and TP is still the cap.</p>
       <p style="margin-bottom:18px">Your settings and logos stay in your browser. Only what you choose to send ever leaves it: a logo you 📤 share, chat messages, and clips or clip videos you send to SmallBall Tonight.</p>
-      <a class="btn go" id="get-download" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download v<span data-kit-ver>1.189.2</span></a>
+      <a class="btn go" id="get-download" href="https://github.com/slipnsliders/smallball-tools/raw/main/downloads/SmallBall-Club-Kit.zip" rel="noopener">Download v<span data-kit-ver>1.190.0</span></a>
     </div>
   </div>
 </section>
@@ -854,9 +870,9 @@ document.querySelectorAll('.release a.btn.go').forEach(function(b){b.href="#phon
 </script>
 <script>
 /* Keep the version labels and the "Latest" box current: the version comes from the same version.json the kits
-   update from, and the box shows the newest five lines of the What's new log below. */
+   update from, and the box shows the newest five ⭐ Major features lines of the What's new log below. */
 (function () {
-  var log = document.querySelectorAll('#new .log > li'), box = document.getElementById('rel-new');
+  var log = document.querySelectorAll('#log-big > li'), box = document.getElementById('rel-new');
   if (box && log.length) { box.innerHTML = ''; for (var i = 0; i < Math.min(5, log.length); i++) { var b = log[i].querySelector('b'), t = log[i].querySelector('span'); if (!b || !t) continue; var li = document.createElement('li'), v = document.createElement('b'); v.textContent = b.textContent; li.appendChild(v); li.appendChild(document.createTextNode(' ' + t.textContent)); box.appendChild(li); } }
   fetch('https://raw.githubusercontent.com/slipnsliders/smallball-tools/main/downloads/version.json', { cache: 'no-store' })
     .then(function (r) { return r.json(); }).then(function (j) {
