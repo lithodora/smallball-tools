@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.191.0
+// @version      1.192.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.191.0";   // filled in by the build
+  const KIT_VERSION = "1.192.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3654,6 +3654,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.192.0", d: "Dec 14", k: "big", t: "📧 EMAIL ALERTS ARE BACK", items: ["📧 <b>Email alerts are back!</b> SmallBall used to email you when your club was challenged. Now SmallBall.club does, and more. Free, all optional, and you pick which of your clubs each one covers.", "⚔ <b>Challenged + box score:</b> when another club starts a game against yours, an email tells you, with a 📺 Watch it live link. Once the game has aired, the final score, line score, top hitters and home runs arrive as a reply in the same email.", "☀ <b>The Morning Round-Up:</b> your own SmallBall newspaper every morning at the hour you pick (5 AM Eastern to start): games due today, a card for each of your clubs, and the news around SmallBall. Here's how it looks:<br><img src=\"https://slipnsliders.github.io/smallball-tools/alerts/img/roundup-example.jpg\" alt=\"The SmallBall Morning Round-Up: a cream newspaper page with a card for each of your clubs\" style=\"display:block;width:100%;max-width:420px;margin:8px 0 2px;border-radius:8px;border:1px solid rgba(255,255,255,.15)\" loading=\"lazy\">", "✍️ <b>Sign up in a minute:</b> <b>1</b> Open <b>SmallBall.club ▾ → 📧 Email alerts</b> in the top menu (or press the button below); your clubs are filled in. <b>2</b> Type your email and press 📧 Email me a code, then type the code from your inbox. <b>3</b> Tick ⚔ Challenged and ☀ Morning Round-Up (and ⚾ On Deck if you'd like a heads-up when a game is due), and pick your clubs.<br><a data-wn-alerts href=\"https://slipnsliders.github.io/smallball-tools/alerts/\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;margin-top:8px;background:#facc15;color:#111;font-weight:800;border-radius:999px;padding:8px 16px;text-decoration:none\">📧 Sign me up</a>"], mob: ["📧 <b>Email alerts are back!</b> SmallBall.club can email you when your club is challenged (with the final score and box score as a reply), plus ☀ a Morning Round-Up newspaper for your clubs every morning. Free and optional.<br><img src=\"https://slipnsliders.github.io/smallball-tools/alerts/img/roundup-example.jpg\" alt=\"The SmallBall Morning Round-Up\" style=\"display:block;width:100%;margin:8px 0 2px;border-radius:8px\" loading=\"lazy\">", "✍️ <b>Sign up:</b> ☰ MENU → 🌐 SmallBall.club → 📧 Email alerts (or the button below), type your email, enter the code we send, then tick ⚔ Challenged and ☀ Morning Round-Up.<br><a data-wn-alerts href=\"https://slipnsliders.github.io/smallball-tools/alerts/\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;margin-top:8px;background:#facc15;color:#111;font-weight:800;border-radius:999px;padding:8px 16px;text-decoration:none\">📧 Sign me up</a>"] },
     { v: "1.191.0", d: "Dec 14", k: "big", items: ["📧 <b>SmallBall.club emails, right from the kit:</b> SmallBall.club ▾ → 📧 Email alerts opens the emails page with your clubs already filled in. Pick ☀ the Morning Round-Up (your SmallBall newspaper every morning), ⚾ On Deck (games due), ⚔ Challenged (someone started a game against your club, with the final as a reply) and 🔔 match alerts."], mob: ["📧 <b>SmallBall.club emails:</b> ☰ MENU → SmallBall.club → 📧 Email alerts opens the emails page with your clubs filled in: ☀ the Morning Round-Up, ⚾ On Deck, ⚔ Challenged and 🔔 match alerts."] },
     { v: "1.190.0", d: "Dec 14", items: ["✨ <b>What's new, trimmed:</b> this card now pops up only for major features. Smaller features and fixes wait here, folded, under ✨ Recent smaller features and 🛠 Recent fixes &amp; tidy-ups. The website's Every update page is sorted the same way.", "🔕 <b>Rather not get these pop-ups?</b> Press 🔕 Don't pop these up on the card, or switch off ✨ What's new pop-up in ⚙ settings → 📣 Pop-ups &amp; seasonal. This list is always here in ⚙ → ✨ What's new."] },
     { v: "1.189.2", d: "Dec 14", k: "fix", items: ["👥 <b>Two clubs on the Hill:</b> a Hill fight (Game in, You charged, charged you) now shows only on the club that's in it, not on your other Hill club too. Needs the Hill's next leaderboard update."] },
@@ -4248,7 +4249,8 @@ const SBX_MOBILE = true;
       if (!seen) { markSeen(); return; }   // first install: no pop-up
       if (verNum(seen) >= verNum(KIT_VERSION)) return;
       if (!on("wnpop")) { markSeen(); return; }   // ✨ switched off in ⚙ (or 🔕 on the card): no pop-ups, ⚙ → ✨ What's new still has them
-      if (tnpPending()) { markSeen(); return; }   // 🌙 the Tonight promo shows instead of the update notes (⚙ → ✨ What's new still has them)
+      const head = CHANGELOG.find((c) => c.k === "big" && c.t && verNum(c.v) <= verNum(KIT_VERSION) && verNum(c.v) > verNum(seen));   // 📣 a headline update (t:) shows even if the Tonight promo is due
+      if (!head && tnpPending()) { markSeen(); return; }   // 🌙 the Tonight promo shows instead of the update notes (⚙ → ✨ What's new still has them)
     }
     const forEd = (c) => (MOBILE && c.phone ? Object.assign({}, c, { items: c.phone }) : TABLET && c.ipad ? Object.assign({}, c, { items: c.ipad }) : (MOBILE || TABLET) && c.mob ? Object.assign({}, c, { items: c.mob }) : c);   // mob: what phone/iPad players see ([] = computer only, hidden); ipad: iPad-only wording (wins over mob on the iPad)
     // ⭐ Kinds (Slip, Dec 14): k: "big" = a major feature, the only kind that pops up after an update; k: "fix" = a fix or
@@ -4265,13 +4267,14 @@ const SBX_MOBILE = true;
       ? (big.length ? `<div style="font-weight:700;margin:2px 0 4px">⭐ Major features</div>` + big.map(one).join("") : "") + fold("small", "✨ Recent smaller features") + fold("fix", "🛠 Recent fixes &amp; tidy-ups")
       : big.map(one).join("") + (nRest ? `<div class="muted">Plus ${nRest} smaller update${nRest === 1 ? "" : "s"} and fixes: ⚙ settings → ✨ What's new.</div>` : "") +
         `<div class="muted" style="margin-top:6px"><button type="button" data-wnoff style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">🔕 Don't pop these up after updates</button> (switch them back on in ⚙ settings → 📣 Pop-ups &amp; seasonal)</div>`;
-    const ov = sbxModal("✨ What's new in the Club Kit", body +
+    const ov = sbxModal((!force && big[0] && big[0].t) || "✨ What's new in the Club Kit", body +
       `<div class="muted">You're on ${esc(KIT_VERSION)} (${esc(kitEdition())}). Reopen this any time: ⚙ settings → ✨ What's new.</div>` +
       `<div class="acts"><button class="b" type="button" data-tour>🎓 Tour</button><a class="b" href="https://slipnsliders.github.io/smallball-tools/club-kit/#new" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 6px">Every update →</a><button class="b go" type="button" data-ok>Got it</button></div>`);
     const done = () => { markSeen(); ov.remove(); };
     ov.querySelector("[data-ok]").onclick = done;
     ov.querySelector("[data-tour]").onclick = () => { done(); openTour(0); };
     ov.querySelector(".x").addEventListener("click", done);
+    ov.querySelectorAll("[data-wn-alerts]").forEach((a) => { try { const ids = [...ownIds()].slice(0, 10); if (ids.length) a.href += "#clubs=" + ids.join(","); } catch (_) {} a.addEventListener("click", () => done()); });   // 📧 your clubs filled in
     const off = ov.querySelector("[data-wnoff]");
     if (off) off.onclick = () => { FEAT.wnpop = false; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all.wnpop = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} done(); };
   }

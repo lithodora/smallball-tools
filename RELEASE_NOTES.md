@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.191.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.191.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.191.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.191.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.192.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.192.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.192.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.192.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.54 |
@@ -14,6 +14,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (📧 Email alerts are back) · Club Kit 1.192.0
+
+- 📧 **EMAIL ALERTS ARE BACK:** the Club Kit's next What's new card shows how to sign up for ⚔ Challenged emails (with the final score and box score as a reply) and ☀ the Morning Round-Up, with an example of the Round-Up. Its 📧 Sign me up button opens the [emails page](https://slipnsliders.github.io/smallball-tools/alerts/) with your clubs filled in.
 
 ## December 14, 2026 (🏟 Round-Up club cards) · Tournament Central 3.54
 
