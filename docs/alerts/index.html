@@ -85,6 +85,10 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 /* ↻ Slip, Dec 14: a Home Screen app has no refresh button, so one floats above Open SmallBall (app only). */
 #b-reload{flex:none;width:54px;height:54px;margin:0 0 0 10px;align-self:center;padding:0;border-radius:50%;background:#15264a;border:1px solid var(--edge);color:var(--ink);font:800 26px/1 system-ui;box-shadow:0 6px 18px rgba(0,0,0,.5)}
 html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin .7s linear infinite}
+.nudge{background:linear-gradient(160deg,#c8102e,#7a0a1c);border:2px solid #f2b705;border-radius:16px;padding:14px 16px;margin:0 0 14px;box-shadow:0 8px 24px rgba(200,16,46,.35);animation:nudge 2.4s ease-in-out infinite}
+.nudge b{display:block;font:800 20px/1.2 Barlow,system-ui,sans-serif}.nudge span{display:block;margin:4px 0 0;color:#ffe4e8}.nudge button{width:100%;margin-top:12px;background:#f2b705;color:#0b1428;font-size:18px}
+@keyframes nudge{0%,100%{box-shadow:0 8px 24px rgba(200,16,46,.35)}50%{box-shadow:0 8px 34px rgba(242,183,5,.55)}}
+#b-push.pulse{animation:nudge 2.4s ease-in-out infinite;outline:3px solid #f2b705;outline-offset:2px}
 .myclubs{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:2px;scrollbar-width:none}.myclubs::-webkit-scrollbar{display:none}
 .myclubs a{flex:none;text-decoration:none;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;font:700 13px/1 Barlow,system-ui,sans-serif}
 </style><script>
@@ -99,6 +103,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 <h1>🔔 SmallBall.club alerts</h1>
 <div class="apponly">
   <div class="apphead"><img src="img/app-192.png" alt=""><div><b>SmallBall.club</b><span id="hello">Your games, alerts and every spot in one place</span></div></div>
+  <div class="nudge" id="nudge" hidden><b>📲 One more step</b><span>Turn on alerts for this phone so games due, challenges and TP can buzz you.</span><button class="go big" id="b-nudge">📲 Turn on phone alerts</button></div>
   <div class="card dash" id="c-dash"><div class="dh fold-h" id="dh-sb">SmallBall</div><div class="tiles" id="sb-tiles"><a class="tile sb" href="https://play.smallball.com/"><i>⚾</i>Play</a><a class="tile sb" href="https://play.smallball.com/training"><i>🏋️</i>Training</a><a class="tile sb" href="https://play.smallball.com/season"><i>📅</i>Season</a><a class="tile sb" href="../club-kit/"><i>🧰</i>Club Kit</a></div>
     <div class="myclubs" id="myclubs" hidden></div>
     <button class="more" id="b-more" aria-expanded="false"><span class="mt"><b>SmallBall.club</b><span class="mi">🏆 ⛰️ ⚾ 🏈 📺 📖 🎖️</span></span><span class="mv">12 spots <i>▾</i></span></button><div class="tiles" id="club-tiles" hidden><a class="tile" href="../tournaments/"><i>🏆</i>Tourneys</a><a class="tile" href="../hill/"><i>⛰️</i>The Hill</a><a class="tile" href="../league/"><i>⚾</i>Lockout League</a><a class="tile" href="../playoff/"><i>🏈</i>CFB Playoff</a><a class="tile" href="../sbsnlive/"><i>📺</i>SBSN Live</a><a class="tile" href="../records/"><i>📖</i>Record Book</a><a class="tile" href="../honor/"><i>🎖️</i>Honor List</a><a class="tile" href="../clans/"><i>🛡️</i>Clans</a><a class="tile" href="https://discord.gg/DH6KxXHgR"><i>💬</i>Discord</a><a class="tile" href="../forums/"><i>🗣️</i>Forums</a><a class="tile" href="../guides/"><i>📚</i>Guides</a><a class="tile" href="../"><i>🌐</i>SmallBall .club</a></div></div>
@@ -413,12 +418,15 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     if (!SW) return;
     SW.pushManager.getSubscription().then(function (sub) {
       ME.sub = sub; $('b-push').hidden = !!sub; $('b-ptest').hidden = !sub; $('b-poff').hidden = !sub;
+      // 📲 Slip, Dec 14: make the Turn on button obvious while setting up: a banner up top + a glowing button, until this phone is on.
+      var need = !sub && Notification.permission !== 'denied' && (STANDALONE || AND); $('nudge').hidden = !need; $('b-push').classList.toggle('pulse', need);
       var n = ME.devices || 0;
       $('ph-state').textContent = sub ? '✅ Alerts are on for this phone' + (n > 1 ? ' (and ' + (n - 1) + ' more device' + (n > 2 ? 's' : '') + ')' : '') + '.' :
         Notification.permission === 'denied' ? 'Alerts are blocked for this app. Turn them on in your phone\'s Settings → Notifications, then come back.' :
         n ? 'Alerts are on for ' + n + ' other device' + (n > 1 ? 's' : '') + '. Turn them on here too?' : 'Get a buzz on this phone for the alerts you tick below.';
     });
   }
+  $('b-nudge').onclick = function () { $('b-push').click(); };
   $('b-push').onclick = function () {
     var btn = this; $('e-ph').textContent = ''; $('ok-ph').textContent = ''; busy(btn, true);
     var done = function () { busy(btn, false); };
