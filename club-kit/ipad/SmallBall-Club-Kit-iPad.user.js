@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.190.0
+// @version      1.191.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.190.0";   // filled in by the build
+  const KIT_VERSION = "1.191.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3655,6 +3655,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.191.0", d: "Dec 14", k: "big", items: ["📧 <b>SmallBall.club emails, right from the kit:</b> SmallBall.club ▾ → 📧 Email alerts opens the emails page with your clubs already filled in. Pick ☀ the Morning Round-Up (your SmallBall newspaper every morning), ⚾ On Deck (games due), ⚔ Challenged (someone started a game against your club, with the final as a reply) and 🔔 match alerts."], mob: ["📧 <b>SmallBall.club emails:</b> ☰ MENU → SmallBall.club → 📧 Email alerts opens the emails page with your clubs filled in: ☀ the Morning Round-Up, ⚾ On Deck, ⚔ Challenged and 🔔 match alerts."] },
     { v: "1.190.0", d: "Dec 14", items: ["✨ <b>What's new, trimmed:</b> this card now pops up only for major features. Smaller features and fixes wait here, folded, under ✨ Recent smaller features and 🛠 Recent fixes &amp; tidy-ups. The website's Every update page is sorted the same way.", "🔕 <b>Rather not get these pop-ups?</b> Press 🔕 Don't pop these up on the card, or switch off ✨ What's new pop-up in ⚙ settings → 📣 Pop-ups &amp; seasonal. This list is always here in ⚙ → ✨ What's new."] },
     { v: "1.189.2", d: "Dec 14", k: "fix", items: ["👥 <b>Two clubs on the Hill:</b> a Hill fight (Game in, You charged, charged you) now shows only on the club that's in it, not on your other Hill club too. Needs the Hill's next leaderboard update."] },
     { v: "1.189.1", d: "Dec 13", k: "fix", items: ["🧹 <b>No more \"Brawl Bucks waiting for you\" notice.</b> Owners who won Brawl Bucks in tournaments but aren't on Hold the Hill no longer get the 💸 card in the live chips or the Needs you now box. Their Brawl Bucks are still held for them."] },
@@ -16039,6 +16040,9 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (on("tourpage")) kit.push(row('href="#/tourneys"', "🏆", "Tournaments", "Every SBTC tournament"));
     if (on("allclubs")) kit.push(row('href="#/myclubs"', "📋", "Master Team List", "All your clubs in one table"));
     if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
+    // 📧 SmallBall.club emails (Slip, Dec 13: "these email options should be right in the ClubKit"): opens the emails page with your clubs filled in
+    { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
+      kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "📧", "Email alerts", "Morning Round-Up, On Deck, Challenged, match alerts")); }
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); kit.push(row(ext(mem ? clanMeUrl(st) : CLAN_HQ), "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new")); }
     const sa = document.getElementById("sbx-sbsn");
     if (on("sbsn") && sa && sa.href) kit.push(SBSN.live ? row(ext(sa.href), "🔴", "SBSN is LIVE", "Watch on Twitch", false, "live") : row(ext(sa.href), "📺", "SBSN", String(sa.textContent || "").replace(/^📺\s*SBSN\s*/, "Next show: ")));
