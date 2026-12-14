@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 📖 **SmallBall Record Book** on SmallBall.club (Club Home menu → Record Book): Pro League history from hogziller's SB Game Stats, with his OK. Season 484 standings, every PL1 champion since season 13, all-time leaders, owner rankings, the Temporary Pro League, Footy and the old forum games, with search and a page for every club. More seasons are coming.
 
 ## December 13, 2026 (📰 SBSN reports) · Club Kit 1.189.0
 

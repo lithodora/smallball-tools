@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<title>📖 SmallBall Record Book</title>
+<meta property="og:title" content="📖 SmallBall Record Book"><meta property="og:description" content="SmallBall Pro League history: standings, champions, all-time leaders, Footy and forum games. Stats by hogziller.">
+<meta name="claude:search" content="A SmallBall stats record book. Browse season standings, club pages, all-time leaderboards, Pro League 1 champions, owner rankings, a user-run league, Footy stats and forum-game stats, with instant search. Green ballpark header with scoreboard-style tables.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F4F6F3,#0E1512);--card:light-dark(#FFFFFF,#16201B);--ink:light-dark(#15201A,#E7EEE9);--mute:light-dark(#55625A,#A3B2A9);--line:light-dark(#DFE5E0,#26332C);--field:#14432F;--field2:#0F3424;--chalk:#F5F1E6;--red:light-dark(#B8321D,#F07B63);--gold:light-dark(#8A5A00,#F2B84B);--tint:light-dark(#EEF4EF,#1B2A22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--red)}
+h1,h2,h3{font-family:'Barlow Condensed',sans-serif;line-height:1.05;margin:0}
+.scroll{overflow-x:auto}
+header{background:var(--field);color:var(--chalk)}
+.top{max-width:1240px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.brand{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.brand b{font-family:'Barlow Condensed',sans-serif;font-size:30px;letter-spacing:.01em}
+.brand span{font-size:14px;color:#CFE0D4}
+.brand .pill{background:var(--chalk);color:var(--field);border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700}
+.search{flex:1 1 280px;position:relative}
+.search input{width:100%;min-height:44px;border-radius:10px;border:0;padding:0 14px;font:inherit;font-size:16px;background:var(--field2);color:var(--chalk)}
+.search input::placeholder{color:#A9C3B2}
+.search input:focus{outline:3px solid #F2B84B}
+#hits{position:absolute;left:0;right:0;top:48px;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);z-index:5;max-height:60vh;overflow:auto;display:none}
+#hits a{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;text-decoration:none;color:inherit;border-bottom:1px solid var(--line)}
+#hits a:hover,#hits a:focus{background:var(--tint)}
+#hits small{color:var(--mute)}
+nav{background:var(--field2)}
+nav div{max-width:1240px;margin:0 auto;padding:0 12px;display:flex;overflow-x:auto}
+nav a{flex:none;color:#D9E7DD;text-decoration:none;padding:12px 12px;font-weight:600;font-size:15px;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:#fff;border-bottom-color:#F2B84B}
+main{max-width:1240px;margin:0 auto;padding:24px 20px 56px;display:flex;flex-direction:column;gap:24px}
+.lead{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between}
+.lead h1{font-size:44px}
+.lead p{margin:4px 0 0;color:var(--mute);max-width:70ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--field);color:#fff;border-color:var(--field)}
+.chips button[aria-pressed=true] .own{color:#CFE0D4}
+.stat b.sm{font-size:24px}
+.chips button:focus-visible,nav a:focus-visible,.card a:focus-visible{outline:3px solid #F2B84B;outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h2{font-size:24px;margin-bottom:2px}
+.card .note{color:var(--mute);font-size:13px;margin:0 0 10px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:12px;color:var(--mute);font-weight:600;background:var(--tint)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr:last-child td{border-bottom:0}
+.own{color:var(--mute);font-size:13px}
+.club{font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat b{display:block;font-family:'Barlow Condensed',sans-serif;font-size:36px;line-height:1}
+.stat span{font-size:13px;color:var(--mute)}
+.mark{display:inline-block;min-width:22px;text-align:center;border-radius:6px;font-size:12px;font-weight:700;padding:1px 6px}
+.mC{background:#F2B84B;color:#3A2600}.mP{background:light-dark(#DCEFE2,#1F3D2C);color:light-dark(#14432F,#BFE5CB)}.mR{background:light-dark(#F8E0DA,#4A2219);color:light-dark(#8A2412,#F6B9AA)}
+.bar{height:8px;border-radius:4px;background:var(--red)}
+.tl{display:flex;flex-direction:column;gap:6px}
+.tl div{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:13px;padding-top:16px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+.empty{color:var(--mute)}
+@media(max-width:600px){.lead h1{font-size:34px}table{font-size:13px}th,td{padding:7px 6px}.tl div{grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.5em}}
+@media(prefers-reduced-motion:no-preference){#hits a,nav a{transition:background .15s}}
+</style>
+<script src="../assets/sitebar.js" defer></script>
+</head>
+<body>
+<header>
+<div class="top">
+<div class="brand"><b>SmallBall Record Book</b><span>stats by hogziller</span></div>
+<div class="search"><label for="q" style="position:absolute;left:-9999px">Search clubs and owners</label><input id="q" type="search" autocomplete="off" placeholder="Search a club, owner, or team ID"><div id="hits" role="listbox"></div></div>
+</div>
+<nav aria-label="Sections"><div id="nav">
+<a href="#seasons">Season 484</a><a href="#leaders">Leaders</a><a href="#champions">Champions</a><a href="#owners">Owners</a><a href="#tpl">Temporary Pro League</a><a href="#footy">Footy</a><a href="#forum">Forum games</a><a href="#about">About the data</a>
+</div></nav>
+</header>
+<main id="view"><p>Loading the record book…</p></main>
+<script src="season484.js"></script>
+<script src="boards.js"></script>
+<script src="champions.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tsv=s=>s.split('\n').filter(Boolean).map(l=>l.split('\t'));
+const LG={PL1:'Pro League 1',PL2:'Pro League 2',PL3:'Pro League 3',PL4:'Pro League 4',PL5:'Pro League 5',PL6:'Pro League 6',PL7:'Pro League 7',PLQ:'Qualification'};
+const S=tsv(RB.s484).map(r=>({pos:r[0],id:r[1],name:r[2],own:r[3],w:r[4],l:r[5],lg:r[6],fin:r[7]}));
+const C=tsv(RB.champs).map(r=>({s:r[0],name:r[1],id:r[2],tr:r[3]}));
+const F=tsv(RB.footy444).map(r=>({pos:r[0],id:r[1],name:r[2],w:r[3],d:r[4],l:r[5],pts:r[6],lg:r[7],fin:r[8]}));
+const B=RB.boards.map(b=>({...b,rows:tsv(b.r)}));
+const T=RB.tpl.map(t=>({s:t.s,l:t.l.map(([n,r])=>({n,rows:tsv(r)}))}));
+// club index by team id
+const clubs=new Map();
+const add=(id,name,own,sport)=>{if(!id||!/^\d+$/.test(id))return;const k=sport+':'+id;let c=clubs.get(k);if(!c){c={id,sport,names:new Set(),owners:new Set()};clubs.set(k,c)}if(name)c.names.add(name);if(own&&own!=='N/A')c.owners.add(own)};
+S.forEach(r=>add(r.id,r.name,r.own,'b'));C.forEach(r=>add(r.id,r.name,r.tr,'b'));
+B.forEach(b=>{const i=b.c.indexOf('ID');if(i<0)return;const sp=b.g==='footy'?'f':'b';const oi=b.c.indexOf('Owner');b.rows.forEach(r=>add(r[i],r[i+1],oi>=0?r[oi]:'',sp))});
+T.forEach(t=>t.l.forEach(l=>l.rows.forEach(r=>add(r[2],r[3],r[9],'b'))));
+F.forEach(r=>add(r.id,r.name,'','f'));
+const nm=c=>[...c.names][0];
+const clubLink=(id,name,sp='b')=>`<a class="club" href="#${sp==='f'?'footy':'club'}-${esc(id)}">${esc(name)}</a>`;
+// Slip's owner-name rule: a real first + last name shows the first name only; handles show as typed.
+const HANDLE=/^(c ret|sure|bat|parnassus|the|old|big|patty|salvage|fearless|new|stan|lil|mr|tza|sphere|tim's|pvt|xst|country|tight|sonic|dan|ice|sb)\b/i;
+const REAL_LC=new Set(['nelson almodovar','marc gorecki','randy madril','rob lew','kurt j','mikey herrada','alex mcloud']);
+const ownerName=o=>{o=String(o||'').replace(/\s*\([^)]*\)\s*$/,'').trim();const w=o.split(/\s+/);
+if(w.length>=2&&w.length<=3&&!HANDLE.test(o)&&(REAL_LC.has(o.toLowerCase())||w.every(x=>/^[A-Z][a-z]+\.?$|^[A-Z]\.?$/.test(x))))return w[0];return o};
+const ownSpan=o=>o?` <span class="own">${esc(ownerName(o))}</span>`:'';
+const view=document.getElementById('view');
+const card=(h,note,body)=>`<section class="card"><h2>${esc(h)}</h2>${note?`<p class="note">${esc(note)}</p>`:''}${body}</section>`;
+const board=b=>{const id=b.c.indexOf('ID'),oi=b.c.indexOf('Owner');const cols=b.c.map((c,i)=>({c,i})).filter(x=>x.c!=='ID'&&x.c!=='Owner');const num=x=>/^[-+]?[\d,.]+%?$/.test(x)||x==='';
+const head=cols.map(x=>`<th scope="col"${x.i>2&&x.c!=='Club'&&x.c!=='Poster'&&x.c!=='Word'&&x.c!=='Date'&&x.c!=='Era'?' class="n"':''}>${esc(x.c==='#'?'':x.c)}</th>`).join('');
+const rows=b.rows.map(r=>'<tr>'+cols.map(x=>{const v=r[x.i]??'';if(x.c==='Club')return `<td>${id>=0?clubLink(r[id],v,b.g==='footy'?'f':'b'):esc(v)}${oi>=0?ownSpan(r[oi]):''}</td>`;const isN=x.i>2&&num(v)&&x.c!=='Era';return `<td${isN?' class="n"':''}>${esc(v)}</td>`}).join('')+'</tr>').join('');
+return card(b.t,b.n,`<div class="scroll"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`)};
+let league='PL1';
+const pages={
+seasons(){const lgs=['PL1','PL2','PL3','PL4','PL5','PL6','PL7','PLQ'];const rows=S.filter(r=>r.lg===league);const counts=lgs.map(l=>S.filter(r=>r.lg===l).length);
+return `<div class="lead"><div><h1>Season 484 standings</h1><p>The first season after the November 2026 reboot: ${S.length} clubs ranked across seven Pro Leagues and Qualification.</p></div></div>
+<div class="stats"><div class="stat"><b>${S.length}</b><span>clubs ranked</span></div><div class="stat"><b>${new Set(S.map(r=>r.own).filter(Boolean)).size}</b><span>owners listed</span></div><div class="stat"><b class="sm">${esc(S[0].name)}</b><span>top of Pro League 1</span></div><div class="stat"><b>462</b><span>seasons in hogziller's full archive</span></div></div>
+<div class="chips" role="group" aria-label="League">${lgs.map((l,i)=>`<button data-lg="${l}" aria-pressed="${l===league}">${LG[l]} <span class="own">${counts[i]}</span></button>`).join('')}</div>
+${card(LG[league],league==='PLQ'?'Qualification clubs have no record yet. Pos is their qualification spot.':'',`<div class="scroll"><table class="stack"><thead><tr><th scope="col">Pos</th><th scope="col">Club</th><th scope="col" class="n">W</th><th scope="col" class="n">L</th><th scope="col" class="n">Win %</th><th scope="col" class="n">Overall</th></tr></thead><tbody>${rows.map(r=>{const g=(+r.w)+(+r.l);return `<tr><td>${esc(r.pos)}</td><td>${clubLink(r.id,r.name)}${ownSpan(r.own)}</td><td class="n">${esc(r.w)}</td><td class="n">${esc(r.l)}</td><td class="n">${g?(r.w/g).toFixed(3).replace(/^0/,''):''}</td><td class="n">${esc(r.fin)}</td></tr>`}).join('')}</tbody></table></div>`)}`},
+leaders(){return `<div class="lead"><div><h1>All-time leaders</h1><p>Power rankings, titles, finishes and wins from seasons 21 to 484. Tap a club for everything the record book knows about it.</p></div></div><div class="grid">${B.filter(b=>b.g==='baseball').map(board).join('')}</div>`},
+champions(){const cnt={};C.forEach(r=>{cnt[r.id]=(cnt[r.id]||0)+1});const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,12);const max=top[0][1];
+return `<div class="lead"><div><h1>Pro League 1 champions</h1><p>Every PL1 winner from season 13 to 483, ${C.length} seasons. Seasons 1 to 12 have no data on hogziller's site.</p></div></div>
+${card('Most PL1 titles in this list','Counted by team ID across the champions list.',`<div class="tl">${top.map(([id,n])=>`<div>${clubLink(id,nm(clubs.get('b:'+id)))}<span class="bar" style="width:${(n/max*100).toFixed(1)}%"></span><b class="n">${n}</b></div>`).join('')}</div>`)}
+${card('Champions by season','Newest first.',`<div class="scroll"><table class="stack"><thead><tr><th scope="col">Season</th><th scope="col">Club</th><th scope="col">Trainer</th></tr></thead><tbody>${C.slice().reverse().map(r=>`<tr><td>${esc(r.s)}</td><td>${clubLink(r.id,r.name)}</td><td>${esc(ownerName(r.tr))}</td></tr>`).join('')}</tbody></table></div>`)}`},
+owners(){return `<div class="lead"><div><h1>Owner rankings</h1><p>Power points rolled up by owner over the last 10 seasons, as hogziller's site lists them.</p></div></div><div class="grid">${B.filter(b=>b.g==='owners').map(board).join('')}</div>`},
+tpl(){return `<div class="lead"><div><h1>Temporary Pro League</h1><p>The user-run stand-in Pro League from before the reboot. C champion, P promoted, R relegated. hogziller's page doesn't label which season each table is, so they're shown in his order.</p></div></div>
+${T.map(t=>`<h2 style="font-size:28px">${esc(t.s)}</h2><div class="grid">${t.l.map(l=>card(l.n,'',`<div class="scroll"><table><thead><tr><th scope="col"></th><th scope="col">Club</th><th scope="col" class="n">W</th><th scope="col" class="n">L</th><th scope="col" class="n">RD</th></tr></thead><tbody>${l.rows.map(r=>`<tr><td>${esc(r[0])} ${r[1]?`<span class="mark m${esc(r[1])}">${esc(r[1])}</span>`:''}</td><td>${clubLink(r[2],r[3])}${ownSpan(r[9])}</td><td class="n">${esc(r[4])}</td><td class="n">${esc(r[5])}</td><td class="n">${esc(r[8])}</td></tr>`).join('')}</tbody></table></div>`)).join('')}</div>`).join('')}`},
+footy(){const divs=['Div 1','Div 2','Div 3'];return `<div class="lead"><div><h1>Footy</h1><p>SmallBall Footy (soccer), seasons 4 to 444. Season 444 standings plus the all-time boards. Points are per game.</p></div></div>
+<div class="grid">${divs.map(d=>card(`Season 444, ${d.replace('Div','Division')}`,'',`<div class="scroll"><table><thead><tr><th scope="col">Pos</th><th scope="col">Club</th><th scope="col" class="n">W</th><th scope="col" class="n">D</th><th scope="col" class="n">L</th><th scope="col" class="n">Pts/G</th></tr></thead><tbody>${F.filter(r=>r.lg===d).map(r=>`<tr><td>${esc(r.pos)}</td><td>${clubLink(r.id,r.name,'f')}</td><td class="n">${esc(r.w)}</td><td class="n">${esc(r.d)}</td><td class="n">${esc(r.l)}</td><td class="n">${esc(r.pts)}</td></tr>`).join('')}</tbody></table></div>`)).join('')}</div>
+<div class="grid">${B.filter(b=>b.g==='footy').map(board).join('')}</div>`},
+forum(){return `<div class="lead"><div><h1>Forum games</h1><p>Counts from the old SmallBall forum games: Word Association, Last User to Post, and First / Last Word.</p></div></div><div class="grid">${B.filter(b=>b.g==='forum').map(board).join('')}</div>`},
+about(){return `<div class="lead"><div><h1>About the data</h1><p>Everything here comes from <a href="http://www.sbgamestats.somee.com/">SB Game Stats</a>, built and kept by hogziller. Hosted here with his OK. Thank you, hogziller!</p></div></div>
+<div class="grid">${card('On this page now','Copied from his site on Dec 13, 2026.',`<ul><li>Season 484 standings, all ${S.length} clubs</li><li>Every PL1 champion, seasons 13 to 483</li><li>All the baseball, owner, Footy and forum leaderboards (top 10s)</li><li>Four Temporary Pro League tables</li><li>Footy season 444 standings</li></ul>`)}
+${card('Waiting on hogziller’s export','',`<ul><li>Every season from 21 to 483 (about 460 seasons)</li><li>Full club careers: seasons, W-L, titles and finish by league</li><li>Footy seasons 4 to 443</li><li>Full leaderboards past the top 10</li></ul><p class="note">Club pages fill in automatically once that data lands.</p>`)}
+${card('Known gaps on his site','',`<ul><li>Seasons 156 and 174 are missing</li><li>Seasons 1 to 12 have no champion data</li><li>Owner names are joined to club names in some tables; they’ve been split here by hand</li><li>Real full names show as first names only</li></ul>`)}</div>`},
+club(id){const c=clubs.get('b:'+id);if(!c)return `<p class="empty">No club with ID ${esc(id)} in the record book yet.</p>`;
+const s=S.find(r=>r.id===id);const ch=C.filter(r=>r.id===id);const tpl=[];T.forEach(t=>t.l.forEach(l=>l.rows.forEach(r=>{if(r[2]===id)tpl.push({t:t.s,l:l.n,r})})));
+const on=B.filter(b=>b.g!=='footy').map(b=>{const i=b.c.indexOf('ID');if(i<0)return null;const row=b.rows.find(r=>r[i]===id);if(!row)return null;return {b,row}}).filter(Boolean);
+const names=[...c.names];
+return `<div class="lead"><div><p class="own">Club #${esc(id)}</p><h1>${esc(names[0])}</h1><p>${c.owners.size?'Owner'+(c.owners.size>1?'s':'')+' / trainers: '+[...new Set([...c.owners].map(ownerName))].map(esc).join(', '):''}${names.length>1?'<br>Also listed as: '+names.slice(1).map(esc).join(', '):''}</p></div></div>
+<div class="stats"><div class="stat"><b>${ch.length}</b><span>PL1 titles (13 to 483)</span></div><div class="stat"><b>${s?esc(s.w+'-'+s.l):'–'}</b><span>${s?'season 484, '+LG[s.lg]:'not ranked in 484'}</span></div><div class="stat"><b>${s?esc(s.fin):'–'}</b><span>overall rank, season 484</span></div><div class="stat"><b>${on.length}</b><span>leaderboard spots</span></div></div>
+<div class="grid">
+${card('Leaderboard spots','',on.length?`<table><tbody>${on.map(({b,row})=>`<tr><td>${esc(b.t)}</td><td class="n">${esc(row[0])}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Not in any top 10.</p>')}
+${card('PL1 championships','',ch.length?`<p>${ch.map(r=>esc(r.s)).join(', ')}</p>`:'<p class="empty">None in the champions list.</p>')}
+${tpl.length?card('Temporary Pro League','',`<table><tbody>${tpl.map(x=>`<tr><td>${esc(x.t)}, ${esc(x.l)}</td><td class="n">${esc(x.r[0])}${x.r[1]?` <span class="mark m${esc(x.r[1])}">${esc(x.r[1])}</span>`:''}</td><td class="n">${esc(x.r[4])}-${esc(x.r[5])}</td></tr>`).join('')}</tbody></table>`):''}
+${card('Full career','Season-by-season history arrives with hogziller’s export.','<p class="empty">Coming soon.</p>')}
+</div>`},
+footyclub(id){const c=clubs.get('f:'+id);if(!c)return `<p class="empty">No Footy club with ID ${esc(id)} yet.</p>`;const s=F.find(r=>r.id===id);const on=B.filter(b=>b.g==='footy').map(b=>{const row=b.rows.find(r=>r[1]===id);return row?{b,row}:null}).filter(Boolean);
+return `<div class="lead"><div><p class="own">Footy club #${esc(id)}</p><h1>${esc(nm(c))}</h1></div></div><div class="stats"><div class="stat"><b>${s?esc(s.w+'-'+s.d+'-'+s.l):'–'}</b><span>${s?'season 444, W-D-L':'not in season 444'}</span></div><div class="stat"><b>${on.length}</b><span>leaderboard spots</span></div></div>
+${card('Leaderboard spots','',on.length?`<table><tbody>${on.map(({b,row})=>`<tr><td>${esc(b.t)}</td><td class="n">${esc(row[0])}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Not in any top 10.</p>')}`}
+};
+const foot=`<footer><span>Data by hogziller · <a href="http://www.sbgamestats.somee.com/">SB Game Stats</a></span><span>Copied Dec 13, 2026 \u00b7 more seasons coming</span></footer>`;
+function route(){const h=location.hash.slice(1)||'seasons';let html,cur=h;
+if(h.startsWith('club-')){html=pages.club(h.slice(5));cur=''}else if(h.startsWith('footy-')){html=pages.footyclub(h.slice(6));cur='footy'}else html=(pages[h]||pages.seasons)();
+view.innerHTML=html+foot;document.querySelectorAll('#nav a').forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')==='#'+cur)&&a.setAttribute('aria-current','page'));
+view.querySelectorAll('[data-lg]').forEach(b=>b.addEventListener('click',()=>{league=b.dataset.lg;try{localStorage.setItem('rb-lg',league)}catch(e){}route()}));window.scrollTo(0,0)}
+try{league=localStorage.getItem('rb-lg')||'PL1'}catch(e){}
+window.addEventListener('hashchange',route);route();
+// search
+const q=document.getElementById('q'),hits=document.getElementById('hits');
+const list=[...clubs.values()].map(c=>({c,txt:([...c.names].join(' ')+' '+[...c.owners].join(' ')+' '+c.id).toLowerCase()}));
+q.addEventListener('input',()=>{const v=q.value.trim().toLowerCase();if(v.length<2){hits.style.display='none';return}
+const res=list.filter(x=>x.txt.includes(v)).slice(0,12);hits.innerHTML=res.length?res.map(({c})=>`<a href="#${c.sport==='f'?'footy':'club'}-${esc(c.id)}"><span>${esc(nm(c))} <small>#${esc(c.id)}${c.sport==='f'?' · Footy':''}</small></span><small>${esc([...new Set([...c.owners].map(ownerName))].slice(0,2).join(', '))}</small></a>`).join(''):'<p style="padding:10px 14px;margin:0" class="empty">No match yet.</p>';hits.style.display='block'});
+hits.addEventListener('click',()=>{hits.style.display='none';q.value=''});
+document.addEventListener('click',e=>{if(!e.target.closest('.search'))hits.style.display='none'});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const a=hits.querySelector('a');if(a){location.hash=a.getAttribute('href');hits.style.display='none';q.value=''}}if(e.key==='Escape'){hits.style.display='none'}});
+}
+</script>
+</body>
+</html>

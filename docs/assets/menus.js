@@ -15,6 +15,7 @@
       ['🎨', 'Logo maker', 'Make a logo for your club', 'logos/maker/'],
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
+      ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['⚾', 'Hitting Derby', 'Fun modes and their leaderboard', 'fun/'],
       ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]]] },
     'hill/': { label: 'User Leagues', groups: [
