@@ -15,6 +15,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+## December 14, 2026 (🗂 Desk report now) · Tournament Central 3.61
+
+- 🗂 **Tournament Central 3.61:** sends the organizer one desk report right away. Players don't see anything new.
+
 - Nothing yet.
 
 ## December 14, 2026 (🐢 Slow Pitch once a season, 🔁 sign up again in one tap) · Club Kit 1.194.0 · Tournament Central 3.69
