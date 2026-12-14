@@ -8,12 +8,16 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.192.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.56 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.88 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.57 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (📧 alerts@smallball.club for real) · Tournament Central 3.57 · Hold the Hill 3.89
+
+- 📧 **Every SmallBall.club email now comes from alerts@smallball.club:** both scripts switch themselves over once (no menu tap needed). Google still sends any email the bot can't.
 
 ## December 14, 2026 (🗂 Desk report) · Tournament Central 3.56
 
