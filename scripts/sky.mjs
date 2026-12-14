@@ -102,7 +102,7 @@ function png(w, h, rgba) {
 
 // Men added by hand (scripts/sky-manual.json): the owner asked in chat because the kit missed him.
 // His player ID comes from the club's newest game in the last 14 days: a man in that lineup, named as asked, no longer on the roster.
-async function byHand(have) {
+async function byHand(have, doc) {
   let L = []; try { L = JSON.parse(fs.readFileSync(arg("manual", "scripts/sky-manual.json"), "utf8")).men || []; } catch (_) { return []; }
   const out = [];
   for (const h of L) {
@@ -129,12 +129,14 @@ async function byHand(have) {
         break;
       }
       if (!man) { console.log("by hand: " + h.n + " not found in club " + cid + "'s last " + rows.length + " games (of " + (((A && A.rows) || []).length) + " listed); men gone from the roster seen there: " + ([...gone].join(", ") || "none")); continue; }
-      if (have.has(String(man.pid) + ":" + String(man.n).toLowerCase())) continue;
-      const nu = h.by && P.roster.find((x) => String(x.name || "").trim().toLowerCase() === String(h.by).toLowerCase());
+      // The man who took his place: same player ID (a Rookie ticket keeps it), else by name.
+      const nu = P.roster.find((x) => String(x.player_id) === man.pid) || (h.by && P.roster.find((x) => String(x.name || "").trim().toLowerCase().split(/\s+/)[0] === String(h.by).toLowerCase()));
       if (nu && Array.isArray(h.loss)) {
         const K = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
         man.sk = K.map((k, j) => Math.min(100, Math.round(((Number(nu[k]) || 0) + Math.abs(Number(h.loss[j]) || 0)) * 10) / 10));
       }
+      const old = doc.men.find((x) => String(x.pid) + ":" + String(x.n || "").toLowerCase() === String(man.pid) + ":" + String(man.n).toLowerCase());
+      if (old) { if (!old.sk && man.sk && man.pub) { old.sk = man.sk; out.push({ fixed: 1 }); console.log("by hand: " + h.n + " skills added " + man.sk.join("/")); } continue; }
       console.log("by hand: " + h.n + " is player " + man.pid + " (" + man.pos + ")" + (man.sk ? ", skills " + man.sk.join("/") : ""));
       out.push(man);
     } catch (e) { console.log("by hand " + h.n + ": " + e.message); }
@@ -151,7 +153,8 @@ async function main() {
   const [q, hid] = await Promise.all([bot("/sky/queue"), bot("/sky/hidden").catch(() => ({ hide: [] }))]);
   const hide = new Set((hid && hid.hide) || []);
   const todo = ((q && q.men) || []).filter((m) => m && m.pid && !have.has(key(m))).slice(0, MAX);
-  for (const h of await byHand(have)) todo.push(h);
+  let fixed = 0;
+  for (const h of await byHand(have, doc)) { if (h.fixed) fixed++; else todo.push(h); }
   let added = 0;
   for (const m of todo) {
     const P = await sb("/teams/" + Number(m.cid) + "/profile"); await sleep(400);
@@ -168,7 +171,7 @@ async function main() {
   }
   const before = doc.men.length;
   doc.men = doc.men.filter((m) => !hide.has(m.pid) && !hide.has("c" + m.cid));
-  if (!added && before === doc.men.length) { console.log("Diamond in the Sky: nothing new."); return; }
+  if (!added && !fixed && before === doc.men.length) { console.log("Diamond in the Sky: nothing new."); return; }
   doc.v = 1; doc.updated_at = new Date().toISOString(); delete doc.sample;
   fs.mkdirSync(path.dirname(OUT), { recursive: true });
   fs.writeFileSync(OUT, JSON.stringify(doc));
