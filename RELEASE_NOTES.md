@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.186.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.186.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.186.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.186.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.187.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.187.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.187.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.187.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.46 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (📺 SBSN on club pages) · Club Kit 1.187.0
+
+- 📺 **Club Kit 1.187.0:** game recaps made by the SmallBall Sports Network now show on the club page of both clubs in the game (under 📈 Stat trends). Tournament bracket pages and the Hill page on SmallBall.club show the recaps from their games too, in a 📺 Latest from SBSN strip.
+- 🙈 **Keep my clubs out of SBSN videos** (⚙ settings, 🏠 Club page, off to start): turn it on and the network won't put recaps of your clubs' games on the website, and any already there stop showing.
 
 ## December 13, 2026 (💬 League feedback) · Tournament Central 3.46
 

@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.186.2";   // filled in by the build
+  const KIT_VERSION = "1.187.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -58,6 +58,8 @@
     ["pog", "🌟 Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
     ["dlgclub", "🎮 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
+    ["sbsnvids", "📺 SBSN videos on club pages: game recaps the SmallBall Sports Network made of a club's games, right on its page"],
+    ["sbsnout", "🙈 Keep my clubs out of SBSN videos: the network won't put recaps of your clubs' games on the website (your choice is sent for every club you own)"],
     ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"],
     ["allclubs", "📋 Master Team List: a full page (in SmallBall's club picker, and a 📋 button beside it) with every club you own in one table: stars, TP, when each can train, good-match record and ProLeague status. Sort by any column"],
     ["gmsel", "🔁 Playing as switch on the Games page: click SmallBall's PLAYING AS card to switch to another of your clubs"],
@@ -80,7 +82,7 @@
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
   const MOBILE_KEEP = ["gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
+  const OFF_TO_START = ["sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -3151,7 +3153,7 @@
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn"]],
-    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "games", "stattrends", "pog", "nohit", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
+    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
@@ -3357,6 +3359,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.187.0", d: "Dec 13", items: ["📺 <b>SBSN videos on club pages:</b> when the SmallBall Sports Network makes a recap of one of a club's games, it shows on that club's page, under the stat trends. Tournament bracket pages and the Hill page on SmallBall.club show them too.", "🙈 Rather your clubs weren't in SBSN videos? Turn on <b>Keep my clubs out of SBSN videos</b> (⚙ settings, Club page). It's off to start."], mob: [] },
     { v: "1.186.2", d: "Dec 13", items: ["🎛 <b>Game Center shows whose moment it is:</b> every key moment has the team's short name and a team-colored stripe (orange = away, blue = home), so the list is easier to read at a glance. A rundown now reads \"… caught in a rundown\" without a wrong line under it."], mob: [] },
     { v: "1.186.1", d: "Dec 13", items: ["🧤 <b>Gems read better in 🎛 Game Center:</b> SmallBall says \"dives to his left\" and \"goes up and gets it\" for every glove play; the kit now says it several different ways and adds what the play was underneath (\"Groundout to short, ends the inning, 2 left on\")."], mob: [] },
     { v: "1.186.0", d: "Dec 13", items: ["🔔 <b>Desktop Hill alerts, faster.</b> With desktop pop-ups on (🔔 inbox), a new charge against you, your last 30 minutes, the Bell or a wager now pops up within about a minute, even with SmallBall closed (it could take up to 8)."], mob: [] },
@@ -13916,6 +13919,41 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div class="st-g">' + tiles + "</div>" + pastHtml +
       '<div class="st-note">Big number = last 10 games. The arrow compares them with the 10 before; the line is the whole season in 10-game steps. Every BigLeague and ProLeague game counts (not exhibitions). Updated ' + esc(when) + ".</div>";
   }
+  // 📺 SBSN videos on club pages (Dec 13, SBSN show rebuild phase 3): game recaps Slip publishes from the SBSN desk, listed
+  // by the bot (GET /recaps?club=<id>), under the club's stat trends. 🙈 sbsnout (off to start) tells the bot to keep the
+  // owner's clubs out of SBSN videos; turning it off again lets them back in. Read-only on SmallBall.
+  const RCV_API = "https://smallball-bot.bamafan425.workers.dev/recaps", RCV = { d: {}, at: {}, busy: {} };
+  function mountSbsnVids() {
+    const id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], anchor = document.getElementById("sbx-strend") || document.querySelector("main .sbx-gsum-wrap");
+    let el = document.getElementById("sbx-sbsnv");
+    if (!id || !anchor || !on("sbsnvids")) { el?.remove(); return; }
+    if (!RCV.busy[id] && Date.now() - (RCV.at[id] || 0) > 300000) {
+      RCV.busy[id] = 1;
+      fetch(RCV_API + "?n=6&club=" + id, { cache: "no-store", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((j) => { RCV.d[id] = (j && j.recaps) || []; }).catch(() => {}).finally(() => { RCV.busy[id] = 0; RCV.at[id] = Date.now(); setTimeout(mountSbsnVids, 0); });
+    }
+    const L = RCV.d[id] || [];
+    if (!L.length) { el?.remove(); return; }
+    const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
+    const html = '<div class="sv-h"><b>📺 From SBSN</b><span>Game recaps from the SmallBall Sports Network</span></div><div class="sv-r">' + L.map((x) => '<div class="sv-c' + (x.shape === "tall" ? " tall" : "") + '"><video src="' + esc(x.url) + '#t=0.1" preload="metadata" controls playsinline data-k="' + esc(x.k) + '"></video><div class="sv-t"><b>' + esc(x.title || "Game recap") + "</b><small>" + esc(x.ctx || "") + (x.ctx ? " · " : "") + ago(x.t) + "</small></div></div>").join("") + "</div>";
+    if (!el) { el = document.createElement("section"); el.id = "sbx-sbsnv";
+      el.addEventListener("play", (e) => { const v = e.target; if (!v || !v.dataset || !v.dataset.k || v.dataset.cnt) return; v.dataset.cnt = "1"; try { fetch(RCV_API + "/play", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: v.dataset.k }), credentials: "omit" }); } catch (_) {} }, true); }
+    if (el.previousElementSibling !== anchor) anchor.insertAdjacentElement("afterend", el);
+    if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
+    if (!document.getElementById("sbx-sbsnv-css")) { const st = document.createElement("style"); st.id = "sbx-sbsnv-css";
+      st.textContent = "#sbx-sbsnv{margin:12px 0;padding:10px 12px 12px;border-radius:var(--sbx-r-lg,12px);background:#0e1b33;border:2px solid #c8102e;color:#F4EBD9}#sbx-sbsnv .sv-h{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}#sbx-sbsnv .sv-h b{font:800 16px/1.2 system-ui,sans-serif;color:#ffd166}#sbx-sbsnv .sv-h span{font-size:12px;opacity:.75}#sbx-sbsnv .sv-r{display:flex;align-items:flex-start;gap:10px;overflow-x:auto}#sbx-sbsnv .sv-c{flex:0 0 260px;background:#07101f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden}#sbx-sbsnv .sv-c.tall{flex-basis:150px}#sbx-sbsnv video{display:block;width:100%;aspect-ratio:16/9;background:#000}#sbx-sbsnv .tall video{aspect-ratio:9/16}#sbx-sbsnv .sv-t{padding:6px 8px 8px}#sbx-sbsnv .sv-t b{display:block;font-size:13px}#sbx-sbsnv .sv-t small{display:block;font-size:11px;opacity:.7}";
+      document.head.appendChild(st); }
+  }
+  setInterval(() => { try { if (!document.hidden) mountSbsnVids(); } catch (_) {} }, 2000);
+  // 🙈 the switch's choice goes to the bot for every club the owner has (sent again when it changes or the clubs change)
+  async function sbsnOutSync() {
+    const want = on("sbsnout"); let was = ""; try { was = localStorage.getItem("sbx-sbsnout-sent") || ""; } catch (_) {}
+    if (!want && !was) return;
+    const ids = [...ownIds()].filter(Boolean).map(String).sort(); if (!ids.length) return;
+    const sig = (want ? "1:" : "0:") + ids.join(","); if (sig === was) return;
+    try { const r = await fetch(RCV_API + "/optout", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ clubs: ids, out: want }), credentials: "omit" });
+      if (r.ok) { try { if (want) localStorage.setItem("sbx-sbsnout-sent", sig); else localStorage.removeItem("sbx-sbsnout-sent"); } catch (_) {} } } catch (_) {}
+  }
+  setTimeout(() => { sbsnOutSync(); setInterval(sbsnOutSync, 60000); }, 8000);
   function mountStatTrends() {
     const id = (location.hash.match(/^#\/team\/(\d+)/) || [])[1], anchor = document.querySelector("main .sbx-gsum-wrap");
     let el = document.getElementById("sbx-strend");

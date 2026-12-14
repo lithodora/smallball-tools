@@ -136,6 +136,7 @@ export default {
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
     if (url.pathname.indexOf('/clips/') === 0) return vidRoute(req, env, url);   // 🎥 players' own screen-recorded clips (R2)
+    if (url.pathname === '/recaps' || url.pathname.indexOf('/recaps/') === 0) return recapRoute(req, env, url);   // 🌐 SBSN recaps on the web (R2, private kit publishes)
     if (req.method !== 'POST') return new Response('SmallBall bot relay is up.', { status: 200 });
     const body = await req.text();
     if (!(await verify(env, req, body))) return new Response('bad signature', { status: 401 });
@@ -1266,6 +1267,99 @@ async function vidRoute(req, env, url) {
     if (o.do === 'ok') x.st = 'ok'; else if (o.do === 'hide') x.st = 'wait'; else if (o.do === 'del') x.st = 'del'; else return out({ error: 'list, ok, hide or del' }, 400);
     await save(L); if (x.st === 'del') L = await tidy(L);
     return out({ ok: true });
+  }
+  return out({ error: 'Not found.' }, 404);
+}
+// 🌐 SBSN recaps on the web (Dec 13, Slip's show rebuild phase 3: "clips that will be uploaded to league pages, team pages").
+// Slip presses 🌐 Publish on a made recap (private kit desk); the video goes to the same R2 bucket as players' clips (CLIPVIDS,
+// under r/) and its label to the Clan HQ KV (key "recaps", newest 300, kept 45 days). Pages ask for the ones about them: the
+// Club Kit's club page (club=), bracket pages (tour=<slug>), the Hill page (hill=1). A club can keep itself out
+// (POST /recaps/optout from the Club Kit's switch): its recaps stop listing at once, and new ones can't be published.
+//   POST /recaps/publish?key=<secret>&game=&a=&h=&tour=&hill=&fmt=&title=&ctx=&shape=&secs=&rid=   body = the MP4/WebM
+//   GET  /recaps?club=|tour=|hill=1|game=&n=   { recaps: [{ k, url, game, a, h, tour, hill, fmt, title, ctx, shape, secs, t, plays }] }
+//   GET  /recaps/v/<k>                        the video (Range for seeking)
+//   POST /recaps/play { k }                   one play (counted once per address per video per day)
+//   POST /recaps/optout { clubs: [ids], out: true|false }
+//   POST /recaps/admin { key, do: list | del | out, k }   (out = the opted-out club list)
+const RC_MAX = 60 * 1024 * 1024, RC_DAYS = 45;
+async function recapRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env), R2 = env.CLIPVIDS, p = url.pathname, now = Date.now();
+  if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  if (!R2) return out({ error: 'Videos aren\'t switched on yet (the bot needs its R2 bucket).' }, 503);
+  const load = async (k, d) => { let v = null; try { v = JSON.parse((await kv.get(k)) || 'null'); } catch (e) { v = null; } return v == null ? d : v; };
+  const L0 = async () => { const L = await load('recaps', []); return Array.isArray(L) ? L : []; };
+  const save = (L) => kv.put('recaps', JSON.stringify(L.slice(-300)));
+  const optOut = async () => { const o = await load('recapOut', []); return new Set((Array.isArray(o) ? o : []).map(String)); };
+  const tidy = async (L) => { const old = L.filter((x) => now - x.t > RC_DAYS * 86400e3 || x.st === 'del'); if (!old.length) return L;
+    for (const x of old) { try { await R2.delete('r/' + x.k); } catch (e) { /* gone */ } } const keep = L.filter((x) => old.indexOf(x) < 0); await save(keep); return keep; };
+  const pub = (x) => ({ k: x.k, url: url.origin + '/recaps/v/' + x.k, game: x.game, a: x.a, h: x.h, tour: x.tour || '', hill: !!x.hill, fmt: x.fmt || 'recap', title: x.title, ctx: x.ctx, shape: x.shape, secs: x.secs, t: x.t, plays: x.plays || 0 });
+  const boss = () => env.SHARED_SECRET && url.searchParams.get('key') === env.SHARED_SECRET;
+  if (p === '/recaps' && req.method === 'GET') {
+    const L = await tidy(await L0()), O = await optOut(), q = url.searchParams, n = Math.max(1, Math.min(30, Number(q.get('n')) || 8));
+    const club = String(q.get('club') || '').replace(/\D/g, ''), tour = String(q.get('tour') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''), game = Number(q.get('game')) || 0, hill = q.get('hill') === '1';
+    const R = L.filter((x) => x.st === 'ok' && !O.has(String(x.a)) && !O.has(String(x.h))
+      && (club ? String(x.a) === club || String(x.h) === club : true) && (tour ? x.tour === tour : true) && (game ? x.game === game : true) && (hill ? x.hill : true));
+    return out({ recaps: R.slice(-n).reverse().map(pub) }, 200, { 'cache-control': 'public, max-age=120' });
+  }
+  if (p.indexOf('/recaps/v/') === 0 && (req.method === 'GET' || req.method === 'HEAD')) {
+    const k = p.slice(10).replace(/[^a-z0-9]/g, ''), x = (await L0()).find((y) => y.k === k);
+    if (!x || x.st !== 'ok') return new Response('Not found', { status: 404, headers: LOGO_CORS });
+    const O = await optOut(); if (O.has(String(x.a)) || O.has(String(x.h))) return new Response('Not found', { status: 404, headers: LOGO_CORS });
+    const obj = await R2.get('r/' + k, { range: req.headers });
+    if (!obj) return new Response('Not found', { status: 404, headers: LOGO_CORS });
+    const h = new Headers(LOGO_CORS); obj.writeHttpMetadata(h); h.set('etag', obj.httpEtag); h.set('accept-ranges', 'bytes'); h.set('cache-control', 'public, max-age=86400');
+    if (obj.range && req.headers.get('range')) {
+      const r = obj.range, start = r.offset != null ? r.offset : obj.size - r.suffix, len = r.length != null ? r.length : obj.size - start;
+      h.set('content-range', `bytes ${start}-${start + len - 1}/${obj.size}`); h.set('content-length', String(len));
+      return new Response(req.method === 'HEAD' ? null : obj.body, { status: 206, headers: h });
+    }
+    h.set('content-length', String(obj.size));
+    return new Response(req.method === 'HEAD' ? null : obj.body, { headers: h });
+  }
+  if (p === '/recaps/play' && req.method === 'POST') {
+    const o = await req.json().catch(() => ({})), k = String(o.k || '').replace(/[^a-z0-9]/g, '');
+    const who = 'rp:' + k + ':' + (await sha((req.headers.get('cf-connecting-ip') || 'x') + new Date().toISOString().slice(0, 10))).slice(0, 12);
+    if (!k || await kv.get(who)) return out({ ok: true });
+    await kv.put(who, '1', { expirationTtl: 2 * 86400 });
+    const L = await L0(), x = L.find((y) => y.k === k); if (!x) return out({ ok: true });
+    x.plays = (x.plays || 0) + 1; await save(L); return out({ ok: true, plays: x.plays });
+  }
+  if (p === '/recaps/optout' && req.method === 'POST') {
+    if (!(await clanLimit(env, req, 'rcout', 20))) return out({ error: 'Too many changes for one hour. Try again later.' }, 429);
+    const o = await req.json().catch(() => ({})), ids = clanIds(o.clubs).slice(0, 40); if (!ids.length) return out({ error: 'Which clubs?' }, 400);
+    const O = await optOut(); for (const id of ids) { if (o.out === false) O.delete(id); else O.add(id); }
+    await kv.put('recapOut', JSON.stringify([...O].slice(-5000))); return out({ ok: true, out: o.out !== false });
+  }
+  if (p === '/recaps/publish' && req.method === 'POST') {
+    if (!boss()) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const type = String(req.headers.get('content-type') || '').split(';')[0].trim().toLowerCase(), ext = VID_TYPES[type];
+    if (!ext) return out({ error: 'Send an MP4 or WebM video.' }, 415);
+    const q = url.searchParams, game = Number(q.get('game')) || 0, a = String(q.get('a') || '').replace(/\D/g, '').slice(0, 9), h = String(q.get('h') || '').replace(/\D/g, '').slice(0, 9);
+    if (!(game > 0)) return out({ error: 'Which game is it?' }, 400);
+    const O = await optOut(); if (O.has(a) || O.has(h)) return out({ error: 'One of these clubs asked to be left out of SBSN videos, so this one stays off the website.' }, 409);
+    const buf = await req.arrayBuffer(); if (!buf.byteLength) return out({ error: 'The video was empty.' }, 400);
+    if (buf.byteLength > RC_MAX) return out({ error: 'That video is too big (60 MB at most).' }, 413);
+    let L = await tidy(await L0()); const shape = q.get('shape') === 'tall' ? 'tall' : 'wide';
+    const old = L.find((x) => x.game === game && x.shape === shape && x.st === 'ok'); if (old) old.st = 'del';   // a new cut replaces the old one
+    const k = [...crypto.getRandomValues(new Uint8Array(9))].map((v) => v.toString(36).padStart(2, '0')).join('').slice(0, 14);
+    await R2.put('r/' + k, buf, { httpMetadata: { contentType: type } });
+    const x = { k, game, a, h, tour: String(q.get('tour') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80), hill: q.get('hill') === '1', fmt: clanTxt(q.get('fmt'), 20) || 'recap',
+      title: clanTxt(q.get('title'), 120), ctx: clanTxt(q.get('ctx'), 120), shape, secs: Math.max(0, Math.min(600, Math.round(Number(q.get('secs')) || 0))), rid: clanTxt(q.get('rid'), 20), size: buf.byteLength, t: now, st: 'ok', plays: 0 };
+    L.push(x); await save(L); L = await tidy(L);
+    return out({ ok: true, k, url: url.origin + '/recaps/v/' + k });
+  }
+  if (p === '/recaps/admin' && req.method === 'POST') {
+    const o = await req.json().catch(() => ({}));
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    let L = await tidy(await L0());
+    if (o.do === 'list') return out({ ok: true, recaps: L.filter((x) => x.st === 'ok').reverse().map((x) => Object.assign(pub(x), { rid: x.rid || '' })) });
+    if (o.do === 'out') return out({ ok: true, out: [...(await optOut())] });
+    const x = L.find((y) => y.k === String(o.k || '')); if (!x) return out({ error: 'No recap by that name.' }, 404);
+    if (o.do === 'del') { x.st = 'del'; await save(L); await tidy(L); return out({ ok: true }); }
+    return out({ error: 'list, del or out' }, 400);
   }
   return out({ error: 'Not found.' }, 404);
 }
