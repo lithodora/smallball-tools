@@ -1,0 +1,7 @@
+{
+  "_about": "Men put in the Diamond in the Sky by hand (owner asked in chat; the kit missed him). The sky robot finds his player ID from the club's last game (a man in that lineup who is no longer on the roster, matched by name). Skills: 'loss' is the Club Kit Gains board's loss for the new man who took his slot, so old skill = new man's skill now + loss (capped 100).",
+  "men": [
+    { "cid": 8897, "n": "Storyteller", "by": "Jerry", "loss": [0, 84, 92, 72, 68, 75, 77], "pub": 1, "tix": "rookie", "at": "2026-12-14",
+      "why": "bench", "note": "He just didn't get much playing time, and it was time for him to go." }
+  ]
+}

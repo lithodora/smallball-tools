@@ -1142,7 +1142,7 @@ async function ownersGoalsRoute(req, env) {
 //   GET  /sky/export?key=…              Slip: every full snapshot ever sent (skills to the decimal, player ID), for the Commish.
 // KV (Clan HQ KV): skyq (queue, newest 400), skysnap:<player id> (full snapshot, kept), skyhide, skyday:<club>:<date>.
 const SKY_POS = ['P', 'C', '1B', '2B', 'SS', '3B', 'LF', 'CF', 'RF', 'Bench'];
-const SKY_WHY = ['slow', 'forget', 'fit', 'rest', 'super', 'other'];
+const SKY_WHY = ['slow', 'forget', 'fit', 'bench', 'rest', 'super', 'other'];
 function skyClean(m) {
   const n = (v, lo, hi, dp) => { const x = Number(v); if (!isFinite(x)) return 0; const c = Math.max(lo, Math.min(hi, x)); return dp ? Math.round(c * 1e3) / 1e3 : Math.round(c); };
   const t = (v, k) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>{}\[\]\\`]/g, '').replace(/\s+/g, ' ').trim().slice(0, k);

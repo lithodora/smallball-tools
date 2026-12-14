@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.4 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.4 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.4 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.4 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.5 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.5 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.5 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.5 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🌤 Missed one? keeps his skills) · Club Kit 1.195.5
+
+- 🌤 **Diamond in the Sky:** when the kit finds a man you rookied before updating, it now brings along his last skills from its own training log, so his card can show them (only if you tick the box).
+- 🌤 New reason to pick when you send a man up: 🪑 Not enough playing time.
 
 ## December 14, 2026 (🏟 Game page header, 🎟 ticket list IDs) · Club Kit 1.195.4
 

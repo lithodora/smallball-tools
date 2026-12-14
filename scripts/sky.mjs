@@ -100,6 +100,45 @@ function png(w, h, rgba) {
   return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", ihdr), chunk("IDAT", zlib.deflateSync(raw, { level: 9 })), chunk("IEND", Buffer.alloc(0))]);
 }
 
+// Men added by hand (scripts/sky-manual.json): the owner asked in chat because the kit missed him.
+// His player ID comes from the club's newest game in the last 14 days: a man in that lineup, named as asked, no longer on the roster.
+async function byHand(have) {
+  let L = []; try { L = JSON.parse(fs.readFileSync(arg("manual", "scripts/sky-manual.json"), "utf8")).men || []; } catch (_) { return []; }
+  const out = [];
+  for (const h of L) {
+    try {
+      const cid = Number(h.cid), P = await sb("/teams/" + cid + "/profile"); await sleep(400);
+      if (!P || !Array.isArray(P.roster)) continue;
+      const on = new Set(P.roster.map((x) => String(x.player_id)));
+      const A = await sb("/games/all?club=" + cid); await sleep(400);
+      const cut = Date.now() - 14 * 864e5;
+      const rows = ((A && A.rows) || []).filter((r) => r.finished_at && Date.parse(r.finished_at) > cut && (String(r.home_team_id) === String(cid) || String(r.away_team_id) === String(cid))).sort((a, b) => b.game_id - a.game_id).slice(0, 6);
+      let man = null;
+      for (const r of rows) {
+        const g = await sb("/games/" + r.game_id); await sleep(400);
+        const M = g && g.rosters && [g.rosters.away, g.rosters.home].find((x) => x && String(x.team_id) === String(cid)); if (!M) continue;
+        const i = (M.cards || []).findIndex((c, k) => c && String(c.name || "").trim().toLowerCase() === String(h.n).toLowerCase() && !on.has(String((M.player_ids || [])[k])));
+        if (i < 0) continue;
+        const c = M.cards[i], pos = (M.positions || [])[i] || "Bench";
+        man = { pid: String(M.player_ids[i]), cid, n: h.n, pos: ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].includes(pos) ? pos : "Bench", st: Number(c.overall || c.stars) || 0,
+          hat: Number((M.kit || {}).hat ?? P.hat) || 0, uni: Number((M.kit || {}).uni ?? P.uni) || 0, skin: Number(c.skin) || 0, lefty: c.lefty ? 1 : 0,
+          tix: h.tix || "rookie", at: h.at, why: h.why, note: h.note, c: {}, cn: String(P.name || "").replace(/\s*-XsT-\s*$/, "").trim(), pub: h.pub ? 1 : 0 };
+        break;
+      }
+      if (!man) { console.log("by hand: " + h.n + " not found in club " + cid + "'s recent games"); continue; }
+      if (have.has(man.pid)) continue;
+      const nu = h.by && P.roster.find((x) => String(x.name || "").trim().toLowerCase() === String(h.by).toLowerCase());
+      if (nu && Array.isArray(h.loss)) {
+        const K = ["pitch_skill", "catch_skill", "pass_power", "run_speed", "swing_skill", "swing_power", "contact_odds"];
+        man.sk = K.map((k, j) => Math.min(100, Math.round(((Number(nu[k]) || 0) + Math.abs(Number(h.loss[j]) || 0)) * 10) / 10));
+      }
+      console.log("by hand: " + h.n + " is player " + man.pid + " (" + man.pos + ")" + (man.sk ? ", skills " + man.sk.join("/") : ""));
+      out.push(man);
+    } catch (e) { console.log("by hand " + h.n + ": " + e.message); }
+  }
+  return out;
+}
+
 async function main() {
   if (!COOKIE) { console.log("No SB_COOKIE: skipping the Diamond in the Sky."); return; }
   let doc = { v: 1, men: [] }; try { doc = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (_) {}
@@ -108,6 +147,7 @@ async function main() {
   const [q, hid] = await Promise.all([bot("/sky/queue"), bot("/sky/hidden").catch(() => ({ hide: [] }))]);
   const hide = new Set((hid && hid.hide) || []);
   const todo = ((q && q.men) || []).filter((m) => m && m.pid && !have.has(m.pid)).slice(0, MAX);
+  for (const h of await byHand(have)) todo.push(h);
   let added = 0;
   for (const m of todo) {
     const P = await sb("/teams/" + Number(m.cid) + "/profile"); await sleep(400);

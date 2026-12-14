@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.4";   // filled in by the build
+  const KIT_VERSION = "1.195.5";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3388,6 +3388,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.5", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky, missed one: a man found from your club's last game now carries his last skills from the kit's own training log, so his card can show them (if you tick the box).", "🌤 New reason in the send-up pop-up: 🪑 Not enough playing time."] },
     { v: "1.195.4", d: "Dec 14", k: "fix", items: ["🏟 <b>Game page header tidied:</b> the logo, ⏳ season countdown, your club box and account links sit on one row above the menu again (the countdown had dropped under the logo and the logo sat on the red stripe), and the Games live dot no longer covers the S.", "🎟 <b>Ticket inventory, 🧢 By club:</b> each club's ID number sits after its name again instead of on top of it."], mob: ["🎟 <b>Ticket inventory, 🧢 By club:</b> each club's ID number sits after its name again instead of on top of it."] },
     { v: "1.195.3", d: "Dec 14", k: "fix", items: ["🌤 <b>Diamond in the Sky: missed one?</b> If you rookied a man just before updating the kit, it now finds him: the first time it sees each of your clubs, it compares the roster with the club's last game (past two weeks), and asks if you'd like to send up anyone who has left since. His card has his name, spot and look (no career line, since the kit never saw him)."] },
     { v: "1.195.2", d: "Dec 14", k: "fix", items: ["🔁 The <b>Sign up again</b> nudge on My SmallBall now shows for every SBTC tournament your club played last time, not only Slow Pitch."] },
@@ -15407,7 +15408,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
   // The Player leaders robot checks each man against SmallBall before he appears on smallball.club/sky/.
   const SKY_BOT = "https://smallball-bot.bamafan425.workers.dev/sky";
   const SKY_POS = ["P", "C", "1B", "2B", "SS", "3B", "LF", "CF", "RF"];
-  const SKY_WHY = [["", "Why did he go? (optional)"], ["slow", "🐢 Slow learner"], ["forget", "📉 Forgetting too fast"], ["fit", "🎯 Wrong fit for his spot"], ["rest", "🧓 Long career, time to rest"], ["super", "🌟 Making room for a Super Rookie"], ["other", "🤷 Other"]];
+  const SKY_WHY = [["", "Why did he go? (optional)"], ["slow", "🐢 Slow learner"], ["forget", "📉 Forgetting too fast"], ["fit", "🎯 Wrong fit for his spot"], ["bench", "🪑 Not enough playing time"], ["rest", "🧓 Long career, time to rest"], ["super", "🌟 Making room for a Super Rookie"], ["other", "🤷 Other"]];
   const skyGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || "null") || d; } catch (_) { return d; } };
   const skyPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
   function skyCard(team, d, m) {
@@ -15436,6 +15437,14 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
   // compares the roster with the club's last game in the past two weeks: a man in that game's lineup who is no longer on
   // the club was rookied since. His card comes from that box score (name, spot, look; no career line or skills, since
   // the kit never saw him). Once per club. Still only sent on the owner's yes; the robot still checks he really left.
+  // His last known skills from the kit's own TP log (it notes every man's skills each time it reads your club).
+  function skyOldSk(team, id) {
+    try { const L = tpLogAll()[team] || {}, ok = (a) => Array.isArray(a) && a.length === 7 ? a.map((v) => +v || 0) : null;
+      let v = ok(L.snap && L.snap.sk && L.snap.sk[id]); if (v) return v;
+      for (const x of (L.sessions || []).slice().reverse()) { v = ok(x.after && x.after[id]) || ok(x.before && x.before[id]); if (v) return v; }
+    } catch (_) {}
+    return null;
+  }
   async function skyLate(team, d, now) {
     const done = skyGet("sbx-sky-late", []); if (done.includes(String(team))) return;
     done.push(String(team)); skyPut("sbx-sky-late", done.slice(-200));
@@ -15451,7 +15460,7 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
         if (now[id] || sent.has(id) || Q.some((x) => x.pid === id)) return;
         const c = (M.cards || [])[i] || {}, pos = SKY_POS.includes((M.positions || [])[i]) ? M.positions[i] : "Bench", nu = fresh.find((f) => f.pos === pos) || fresh[0];
         Q.push({ pid: id, cid: Number(team), n: String(c.name || "Player " + id), pos, st: Number(c.overall || c.stars) || 0, hat: Number((M.kit || {}).hat ?? d.hat) || 0, uni: Number((M.kit || {}).uni ?? d.uni) || 0,
-          skin: Number(c.skin) || 0, lefty: c.lefty ? 1 : 0, tp: 0, sk: null, c: {}, cn: String(d.name || "").replace(/\s*-XsT-\s*$/, "").trim(), tix: nu && nu.st >= 5 ? "super_rookie" : "rookie", late: 1 });
+          skin: Number(c.skin) || 0, lefty: c.lefty ? 1 : 0, tp: 0, sk: skyOldSk(team, id), c: {}, cn: String(d.name || "").replace(/\s*-XsT-\s*$/, "").trim(), tix: nu && nu.st >= 5 ? "super_rookie" : "rookie", late: 1 });
       });
       skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800);
     } catch (_) {}
