@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.6 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.6 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.6 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.6 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.7 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.7 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.7 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.7 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🌤 Name changes aren't rookies) · Club Kit 1.195.7
+
+- 🌤 **Diamond in the Sky:** renaming men with a ✏️ Name Changer ticket no longer brings up the send-up pop-up. It only comes when a man's career and skills were wiped by a Rookie ticket.
 
 ## December 14, 2026 (🌤 Sky spots rookied men properly) · Club Kit 1.195.6
 

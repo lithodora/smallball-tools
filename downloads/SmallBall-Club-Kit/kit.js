@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.6";   // filled in by the build
+  const KIT_VERSION = "1.195.7";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3388,6 +3388,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.7", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky no longer mistakes a ✏️ Name Changer ticket for a rookied man: it only asks when the man's career and skills were wiped too."] },
     { v: "1.195.6", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky now notices a rookied man properly: SmallBall keeps his player ID and gives him a new name, so the kit watches for that (his old card goes up, not the new kid)."] },
     { v: "1.195.5", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky, missed one: a man found from your club's last game now carries his last skills from the kit's own training log, so his card can show them (if you tick the box).", "🌤 New reason in the send-up pop-up: 🪑 Not enough playing time."] },
     { v: "1.195.4", d: "Dec 14", k: "fix", items: ["🏟 <b>Game page header tidied:</b> the logo, ⏳ season countdown, your club box and account links sit on one row above the menu again (the countdown had dropped under the logo and the logo sat on the red stripe), and the Games live dot no longer covers the S.", "🎟 <b>Ticket inventory, 🧢 By club:</b> each club's ID number sits after its name again instead of on top of it."], mob: ["🎟 <b>Ticket inventory, 🧢 By club:</b> each club's ID number sits after its name again instead of on top of it."] },
@@ -15431,10 +15432,13 @@ html.sbx-m #sbx-hpage[data-kind="clubs"] td,html.sbx-m #sbx-hpage[data-kind="clu
         skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800);
       }
       // A Rookie ticket keeps the player ID and gives the man a new name (Dec 14: Storyteller became Jerry), so a
-      // same-ID name change with his stars falling is a man who went up. His card is the one from before.
+      // same-ID name change is a man who went up, but only if he was wiped too: a ✏️ Name Changer ticket renames men
+      // and keeps everything (Slip, Dec 14), while a Rookie resets his career and skills. His card is the one from before.
+      const csum = (c) => Object.values(c || {}).reduce((a, v) => a + (+v > 0 ? +v : 0), 0);
+      const wiped = (o, nu) => (csum(o.c) > 0 && csum(nu.c) < csum(o.c) / 2) || (o.sk || []).reduce((a, v, j) => a + Math.abs((+v || 0) - (+(nu.sk || [])[j] || 0)), 0) >= 60;
       const sent = new Set(skyGet("sbx-sky-sent", [])), Q = skyGet("sbx-sky-ask", []); let add = 0;
       for (const id of Object.keys(now)) { const o = prev.men[id], nu = now[id];
-        if (!o || !o.n || !nu.n || o.n === nu.n || nu.st > o.st || sent.has(id + ":" + o.n) || Q.some((x) => x.pid === id && x.n === o.n)) continue;
+        if (!o || !o.n || !nu.n || o.n === nu.n || !wiped(o, nu) || sent.has(id + ":" + o.n) || Q.some((x) => x.pid === id && x.n === o.n)) continue;
         Q.push(Object.assign({}, o, { tix: nu.st >= 5 ? "super_rookie" : "rookie" })); add++; }
       if (add && add <= 4) { skyPut("sbx-sky-ask", Q.slice(-12)); setTimeout(skyNext, 800); }
     }

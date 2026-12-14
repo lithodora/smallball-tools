@@ -161,6 +161,9 @@ async function main() {
     if (!P || !Array.isArray(P.roster) || P.roster.length < 9) { console.log("club " + m.cid + " not found; " + m.pid + " waits"); continue; }
     // A Rookie ticket keeps the player ID and renames the man, so he's up when the ID left OR carries a new name.
     if (P.roster.some((x) => String(x.player_id) === String(m.pid) && String(x.name || "").trim().toLowerCase() === String(m.n || "").trim().toLowerCase())) { console.log(m.pid + " (" + m.n + ") is still on club " + m.cid + "; not up yet"); continue; }
+    // Same ID, new name: a Rookie wipes his career, a ✏️ Name Changer ticket doesn't. With a career line to compare, require the wipe.
+    const csum = (c) => Object.values(c || {}).reduce((a, v) => a + (+v > 0 ? +v : 0), 0), now1 = P.roster.find((x) => String(x.player_id) === String(m.pid));
+    if (now1 && csum(m.c) > 0 && csum(now1.career) >= csum(m.c) / 2) { console.log(m.pid + " (" + m.n + ") was renamed, not rookied; skipped"); continue; }
     const man = { pid: String(m.pid), n: m.n, pos: m.pos, st: m.st, tix: m.tix, at: m.at, own: ownerName(P.owner_nick), cid: Number(m.cid), cn: m.cn || String(P.name || ""),
       hat: m.hat, uni: m.uni, skin: m.skin, lefty: m.lefty, why: m.why || "", note: m.note || "", c: m.c || {} };
     if (m.pub && Array.isArray(m.sk)) man.sk = m.sk;
