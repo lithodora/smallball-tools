@@ -131,7 +131,8 @@ export default {
     if (url.pathname.indexOf('/featured/') === 0) return featRoute(req, env, ctx, url);   // 🌐 featured tournaments and leagues
     if (url.pathname === '/league/web') return leagueWeb(req, env);   // ⚾ Lockout League sign-up on the website
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
-    if (url.pathname === '/mail') return mailRoute(req, env);   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
+    if (url.pathname === '/mail') return mailRoute(req, env);
+    if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
@@ -1163,6 +1164,128 @@ async function mailRoute(req, env) {
   } catch (e) {
     return out({ ok: false, code: String((e && e.code) || 'ERROR'), why: String((e && e.message) || e).slice(0, 300) }, 502);
   }
+}
+
+// 📲 SmallBall.club phone alerts (Slip, Dec 14): the alerts page (docs/alerts/) is also a Home Screen app. A phone that turns
+// alerts on gives us a Web Push address; the two Apps Scripts then send each alert as an email, a phone push, or both,
+// through POST /push/send. Works on iPhone (iOS 16.4+, once the page is added to the Home Screen) and Android/computers.
+// Nothing to set up in Cloudflare: the VAPID key pair (our push identity) is made on first use and kept in KV ('vapid');
+// the private half never leaves the bot. Storage: 'pu:<email>' = { subs: [{ ep, p, a, at, ua }], log: [{ at, t, b, u, k }] }.
+// The page signs in with the same key the alerts page uses (sha256(email|SHARED_SECRET|alerts), 22 chars), so no new login.
+//   GET  /push/key                                  → { key }            (public key for subscribing)
+//   POST /push/me    { email, k }                   → { ok, devices, log } (also marks this address as an app user)
+//   POST /push/sub   { email, k, sub, ua }          → { ok, devices }
+//   POST /push/unsub { email, k, ep }               → { ok, devices }
+//   POST /push/test  { email, k }                   → { ok, sent }
+//   POST /push/send  { secret, to, title, body, url, tag, kind, badge, push } → { ok, sent, gone, app }
+const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(push\.apple\.com|fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.api\.chromium\.org)\//i;
+const b64u = (buf) => { const b = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = (s) => { s = String(s || '').replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const r = atob(s), o = new Uint8Array(r.length); for (let i = 0; i < r.length; i++) o[i] = r.charCodeAt(i); return o; };
+const cat = (...a) => { const n = a.reduce((x, y) => x + y.length, 0), o = new Uint8Array(n); let i = 0; a.forEach((x) => { o.set(x, i); i += x.length; }); return o; };
+const utf8 = (s) => new TextEncoder().encode(s);
+async function pushKeyKey(email, env) {   // the alerts page's sign-in key, same as the Tournament script's lgKey_(email, 'alerts')
+  const d = await crypto.subtle.digest('SHA-256', utf8(String(email).trim().toLowerCase() + '|' + String(env.SHARED_SECRET || '').trim() + '|alerts'));
+  return b64u(d).slice(0, 22);
+}
+let vapidMem = null;
+async function vapid(env) {
+  if (vapidMem) return vapidMem;
+  const kv = clanKV(env); let v = null;
+  try { v = JSON.parse((await kv.get('vapid')) || 'null'); } catch (e) { v = null; }
+  if (!v || !v.jwk || !v.pub) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    v = { jwk: await crypto.subtle.exportKey('jwk', kp.privateKey), pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), at: Date.now() };
+    await kv.put('vapid', JSON.stringify(v));
+  }
+  vapidMem = { pub: v.pub, key: await crypto.subtle.importKey('jwk', v.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) };
+  return vapidMem;
+}
+async function vapidAuth(env, endpoint) {
+  const V = await vapid(env), aud = new URL(endpoint).origin;
+  const head = b64u(utf8(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), body = b64u(utf8(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'mailto:' + String(env.MAIL_FROM || 'alerts@smallball.club').trim() })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, V.key, utf8(head + '.' + body));
+  return 'vapid t=' + head + '.' + body + '.' + b64u(sig) + ', k=' + V.pub;
+}
+async function hkdf(salt, ikm, info, bytes) {
+  const k = await crypto.subtle.importKey('raw', ikm, 'HKDF', false, ['deriveBits']);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: 'HKDF', hash: 'SHA-256', salt, info }, k, bytes * 8));
+}
+// RFC 8291 (aes128gcm) message encryption for one phone.
+async function pushEncrypt(p256dh, auth, text) {
+  const ua = unb64u(p256dh), sec = unb64u(auth);
+  const eph = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', eph.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, eph.privateKey, 256));
+  const ikm = await hkdf(sec, shared, cat(utf8('WebPush: info\0'), ua, asPub), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, utf8('Content-Encoding: aes128gcm\0'), 16), nonce = await hkdf(salt, ikm, utf8('Content-Encoding: nonce\0'), 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(utf8(text), new Uint8Array([2]))));
+  const rs = new Uint8Array([0, 0, 16, 0]);   // record size 4096
+  return cat(salt, rs, new Uint8Array([asPub.length]), asPub, ct);
+}
+// One push to one phone → 'ok' | 'gone' (the phone dropped it: forget it) | 'fail'
+async function pushOne(env, s, msg) {
+  try {
+    if (!PUSH_HOSTS.test(s.ep)) return 'gone';
+    const body = await pushEncrypt(s.p, s.a, JSON.stringify(msg));
+    const h = { Authorization: await vapidAuth(env, s.ep), TTL: '86400', Urgency: 'high', 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream' };
+    const topic = String(msg.tag || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32); if (topic) h.Topic = topic;   // a newer push with the same tag replaces an undelivered one
+    const r = await fetch(s.ep, { method: 'POST', body, headers: h });
+    if (r.status === 404 || r.status === 410) return 'gone';
+    return r.ok ? 'ok' : 'fail';
+  } catch (e) { return 'fail'; }
+}
+async function pushRec(env, email) { try { return JSON.parse((await clanKV(env).get('pu:' + email)) || 'null'); } catch (e) { return null; } }
+const pushPut = (env, email, rec) => clanKV(env).put('pu:' + email, JSON.stringify(rec));
+const pushTxt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f]+/g, ' ').trim().slice(0, n);
+async function pushSendTo(env, email, rec, m, ctx) {
+  const msg = { t: pushTxt(m.title, 120) || 'SmallBall.club', b: pushTxt(m.body, 400), u: /^https:\/\/[^\s<>"]+$/.test(String(m.url || '')) ? String(m.url).slice(0, 600) : 'https://smallball.club/alerts/?app=1', tag: pushTxt(m.tag, 60), k: pushTxt(m.kind, 4) };
+  if (m.badge != null && isFinite(Number(m.badge))) msg.n = Math.max(0, Math.min(99, Math.round(Number(m.badge))));
+  let sent = 0; const keep = [];
+  for (const s of rec.subs || []) { const r = await pushOne(env, s, msg); if (r === 'ok') sent++; if (r !== 'gone') keep.push(s); }
+  const gone = (rec.subs || []).length - keep.length; rec.subs = keep;
+  return { sent, gone, msg };
+}
+async function pushRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json' };
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ ok: false, error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const what = url.pathname.slice(6);
+  if (what === 'key') return out({ ok: true, key: (await vapid(env)).pub });
+  if (req.method !== 'POST') return out({ ok: false, error: 'POST only' }, 405);
+  const o = await req.json().catch(() => ({}));
+  if (what === 'send') {   // from the Apps Scripts
+    if (!env.SHARED_SECRET || o.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
+    const email = pushTxt(o.to, 200).toLowerCase(), rec = await pushRec(env, email);
+    if (!rec) return out({ ok: true, app: false, sent: 0 });   // not an app user: nothing to log or send
+    let r = { sent: 0, gone: 0, msg: { t: pushTxt(o.title, 120), b: pushTxt(o.body, 400), u: String(o.url || ''), k: pushTxt(o.kind, 4) } };
+    if (o.push !== false && o.push !== 'false' && (rec.subs || []).length) r = await pushSendTo(env, email, rec, o);
+    rec.log = [{ at: Date.now(), t: r.msg.t, b: r.msg.b, u: r.msg.u, k: r.msg.k, p: r.sent ? 1 : 0 }].concat(rec.log || []).slice(0, 30);
+    await pushPut(env, email, rec);
+    return out({ ok: true, app: true, sent: r.sent, gone: r.gone });
+  }
+  const email = pushTxt(o.email, 200).toLowerCase();
+  if (!/^[^\s@<>"']{1,64}@[^\s@<>"']{1,190}\.[a-z]{2,}$/i.test(email) || String(o.k || '') !== await pushKeyKey(email, env)) return out({ ok: false, error: 'Sign in again: your link ran out.' }, 403);
+  const rec = (await pushRec(env, email)) || { subs: [], log: [], at: Date.now() };
+  const view = () => ({ ok: true, devices: (rec.subs || []).length, log: (rec.log || []).slice(0, 20) });
+  if (what === 'me') { if (!rec.seen || Date.now() - rec.seen > 864e5) { rec.seen = Date.now(); await pushPut(env, email, rec); } return out(view()); }
+  if (what === 'sub') {
+    const s = o.sub || {}, ep = String(s.endpoint || ''), p = String((s.keys || {}).p256dh || ''), a = String((s.keys || {}).auth || '');
+    if (!PUSH_HOSTS.test(ep) || ep.length > 1000 || !/^[A-Za-z0-9_-]{80,100}$/.test(p) || !/^[A-Za-z0-9_-]{16,32}$/.test(a)) return out({ ok: false, error: 'This phone gave a push address we don\'t know. Try again, or tell Slip which phone it is.' }, 400);
+    rec.subs = (rec.subs || []).filter((x) => x.ep !== ep).concat([{ ep, p, a, at: Date.now(), ua: pushTxt(o.ua, 60) }]).slice(-6);
+    await pushPut(env, email, rec); return out(view());
+  }
+  if (what === 'unsub') { rec.subs = (rec.subs || []).filter((x) => x.ep !== String(o.ep || '')); await pushPut(env, email, rec); return out(view()); }
+  if (what === 'test') {
+    if (!(await clanLimit(env, req, 'pushtest', 10))) return out({ ok: false, error: 'That\'s a lot of tests. Wait an hour and try again.' }, 429);
+    if (!(rec.subs || []).length) return out({ ok: false, error: 'Turn on phone alerts first.' }, 400);
+    const r = await pushSendTo(env, email, rec, { title: '🔔 SmallBall.club alerts', body: 'Phone alerts work! This is what a game alert will look like.', url: 'https://smallball.club/alerts/?app=1', tag: 'test', kind: 't' });
+    await pushPut(env, email, rec); return out({ ok: true, sent: r.sent, devices: rec.subs.length });
+  }
+  return out({ ok: false, error: 'Unknown request.' }, 404);
 }
 
 async function liveRoute(req, env) {

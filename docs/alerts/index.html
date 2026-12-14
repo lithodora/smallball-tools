@@ -1,8 +1,13 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmallBall.club emails</title>
-<meta property="og:title" content="🔔 SBTC email alerts">
-<meta property="og:description" content="Get an email when your SBTC tournament match opens: who you play, a Play button and the deadline.">
+<title>SmallBall.club alerts</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/app-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SB Alerts"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1428">
+<meta property="og:title" content="🔔 SmallBall.club alerts">
+<meta property="og:description" content="Your games due, phone alerts and emails in one spot: matches opening, On Deck, Challenged, finals and TP.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#1d4ed8;--ok:#22c55e}
@@ -31,12 +36,44 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 .squad .you{border:2px dashed var(--gold);border-radius:8px;padding:6px 8px;margin-top:6px;color:var(--gold);font-weight:800}
 .rep{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--edge);padding:10px 0}.rep button{margin:0;padding:7px 12px;font-size:13px}
 .club{display:inline-flex;gap:6px;align-items:center;background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:5px 6px 5px 12px;margin:4px 6px 0 0;font-weight:700}.club button{margin:0;padding:2px 9px;font-size:13px;background:#0b1428;color:var(--ink)}
+/* 📲 the alerts app (Dec 14) */
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.openbar{position:fixed;left:0;right:0;bottom:0;z-index:50;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(11,20,40,0),#0b1428 30%);display:flex;justify-content:center}
+.openbar a{display:block;width:100%;max-width:532px;text-align:center;background:#c8102e;color:#fff;text-decoration:none;font:800 19px/1 Barlow,system-ui,sans-serif;padding:16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-area-inset-top))}html.app .kick{display:none}
+.sechead{display:flex;align-items:center;gap:8px;margin:0 0 10px}.sechead h2{margin:0}.cnt{background:#c8102e;color:#fff;border-radius:999px;font:800 13px/1 Barlow,system-ui,sans-serif;padding:5px 9px}.cnt.dim{background:#15264a;color:var(--muted);border:1px solid var(--edge)}
+.due{display:flex;gap:12px;align-items:flex-start;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:12px;margin:0 0 10px}
+.due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
+.due .ic{flex:0 0 38px;height:38px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:20px}
+.due .t{flex:1;min-width:0}
+.due .ev{font:700 12px/1.25 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:1px 0 3px}
+.due .ln{font-weight:700;font-size:16px;line-height:1.3;margin:0 0 6px;overflow-wrap:anywhere}
+.due .ln small{display:block;font-weight:500;color:var(--muted);font-size:14px}
+.due .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.due .dl{display:inline-flex;align-items:center;gap:4px;background:#15264a;border-radius:999px;padding:4px 9px;font-size:13px;color:var(--muted);white-space:nowrap}.due .dl b{color:var(--ink)}
+.due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
+.due a.play{background:#c8102e;color:#fff;text-decoration:none;font-weight:800;padding:8px 14px;border-radius:999px;white-space:nowrap;margin-left:auto}
+.due a.go2{color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none;margin-left:auto}
+.deckhead{display:flex;align-items:center;gap:8px;margin:16px 0 10px;font:800 17px/1.2 Barlow,system-ui,sans-serif}
+.way{width:100%;border-collapse:collapse;font-size:15px}.way td{padding:8px 4px;border-top:1px solid var(--edge)}.way td.c{text-align:center;width:64px}.way input{width:22px;height:22px}
+.way tr.h td{border-top:0;color:var(--gold);font-weight:700;font-size:14px}
+.steps{margin:6px 0 0;padding-left:22px}.steps li{margin:6px 0}
+.log{padding:8px 0;border-top:1px solid var(--edge)}.log:first-of-type{border-top:0}.log b{display:block}.log span{color:var(--muted);font-size:13px;white-space:pre-line}
+.big{font-size:18px;padding:14px 22px}
 </style><script src="../assets/sitebar.js" defer></script></head>
 <body>
 <div class="wrap">
 <p class="kick"><a href="../tournaments/" style="color:inherit;text-decoration:none">🏆 SBTC tournaments</a></p>
-<h1>📧 SmallBall.club emails</h1>
-<p class="lead">Sign up once with your club IDs, then pick what you want: <b>🔔 match alerts</b> when an SBTC match opens, <b>⚾ On Deck</b> when games are due, <b>☀ the Morning Round-Up</b> newspaper every morning, and <b>⚔ Challenged</b> when someone starts a game against your club. Discord pings keep working as before.</p>
+<h1>🔔 SmallBall.club alerts</h1>
+<p class="lead">Your games due, <b>📲 phone alerts</b> and emails, all in one spot. Sign up once with your club IDs, then pick what you want: <b>🔔 match alerts</b> when an SBTC match opens, <b>⚾ On Deck</b> when games are due, <b>☀ the Morning Round-Up</b> newspaper every morning, and <b>⚔ Challenged</b> when someone starts a game against your club. Discord pings keep working as before.</p>
+
+<div class="card" id="c-install" hidden><h2>📲 Put it on your Home Screen</h2>
+  <div id="i-ios" hidden><p style="margin:0 0 4px">On iPhone and iPad, phone alerts work once this page is on your Home Screen (iOS 16.4 or newer):</p>
+    <ol class="steps"><li>Tap the <b>Share</b> button <span class="muted">(the square with an arrow, at the bottom or top of Safari)</span>.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>SB Alerts</b> from your Home Screen and sign in there.</li></ol>
+    <p class="muted" style="margin:6px 0 0">Using Chrome on iPhone? Use its Share button the same way, or open this page in Safari.</p></div>
+  <div id="i-and" hidden><p style="margin:0 0 4px">On Android, tap <b>Install</b> (or Chrome's ⋮ menu → <b>Add to Home screen</b>) to get the <b>SB Alerts</b> icon.</p>
+    <button class="go" id="b-install" hidden>📲 Install SB Alerts</button></div>
+</div>
 
 <div class="card" id="v-start">
   <h2>📧 Turn on email alerts</h2>
@@ -63,10 +100,30 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 </div>
 
 <div id="v-me" hidden>
+  <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
+    <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
+    <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
+  </div>
+  <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
+    <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
+    <div class="row"><button class="go big" id="b-push">📲 Turn on alerts on this phone</button><button class="sec" id="b-ptest" hidden>🔔 Send a test</button><button class="sec" id="b-poff" hidden>Turn off on this phone</button></div>
+    <span class="ok" id="ok-ph"></span><div class="err" id="e-ph"></div>
+    <label style="margin-top:16px">How you get each alert</label>
+    <table class="way" id="way"></table>
+    <p class="muted" style="margin:6px 0 0">Each alert still needs its own switch on below (and its clubs ticked). Untick 📧 to stop that email and keep only the phone alert.</p>
+    <span class="ok" id="ok-way"></span><div class="err" id="e-way"></div>
+  </div>
+  <div class="card" id="c-tp"><h2>🔋 TP alerts</h2>
+    <p class="muted" style="margin:0 0 6px">An alert when a club's team TP fills up to your mark, so you know it's time to train. Checked every 30 minutes. Pick which clubs in the 🔋 column of the table below.</p>
+    <label for="s-tp">Alert me when team TP reaches</label><select id="s-tp"><option value="0">Off</option><option value="50">50% full</option><option value="60">60% full (bench full, default)</option><option value="75">75% full</option><option value="90">90% full</option><option value="100">100% (full)</option></select>
+    <div id="tp-seen" class="muted" style="font-size:14px;margin-top:8px"></div>
+    <span class="ok" id="ok-tp"></span><div class="err" id="e-tp"></div>
+  </div>
+  <div class="card" id="c-log" hidden><h2>🔔 Recent alerts</h2><div id="log-list"></div></div>
   <div class="card"><h2>✅ Alerts for <span id="me-email"></span></h2>
     <div id="me-clubs"></div>
     <label for="add">Add a club</label><div class="row"><input id="add" inputmode="numeric" placeholder="club ID" style="flex:1"><button class="go" id="b-add" style="margin-top:0">➕ Add</button></div>
-    <label class="tog"><input type="checkbox" id="t-on"> 📧 Email me when a match opens for these clubs</label>
+    <label class="tog"><input type="checkbox" id="t-on"> 🔔 Tell me when an SBTC match opens for these clubs</label>
     <span class="ok" id="ok-me"></span>
     <div class="err" id="e-me"></div>
     <div class="row"><button class="sec" id="b-out">Sign out on this device</button></div>
@@ -77,7 +134,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     <label for="s-hour">Send it at <small>(Eastern time)</small></label><select id="s-hour"></select>
     <label>Which clubs, for what</label>
     <table id="me-prefs" style="width:100%;border-collapse:collapse;font-size:14px"></table>
-    <p class="muted" style="margin:8px 0 0"><b>Games due</b> = On Deck and the match-open emails above. <b>Sign-ups</b> = sign-ups closing soon in On Deck. <b>☀</b> = in your Morning Round-Up, <b>⚔</b> = Challenged emails (both below).</p>
+    <p class="muted" style="margin:8px 0 0"><b>Games due</b> = On Deck and the match-open emails above. <b>Sign-ups</b> = sign-ups closing soon in On Deck. <b>☀</b> = in your Morning Round-Up, <b>⚔</b> = Challenged alerts (both below), <b>🔋</b> = TP alerts (above).</p>
     <span class="ok" id="ok-deck"></span><div class="err" id="e-deck"></div>
   </div>
   <div class="card" id="c-ru"><h2>☀ Morning Round-Up</h2>
@@ -114,8 +171,9 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     <span class="ok" id="ok-chal"></span><div class="err" id="e-chal"></div>
   </div>
 </div>
-<p class="fine muted" style="margin-top:22px">Your email is only used for your codes, match alerts, On Deck, the Morning Round-Up and Challenged emails, and every email has an unsubscribe link.</p>
+<p class="fine muted" style="margin-top:22px">Your email is only used for your codes and the alerts you pick, and every email has an unsubscribe link. Phone alerts go only to phones you turn on here.</p>
 </div>
+<div class="openbar"><a href="https://play.smallball.com/" id="b-open" target="_blank" rel="noopener">⚾ Open SmallBall</a></div>
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, pend = '';
@@ -128,23 +186,28 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
       .catch(function () { if (btn) btn.disabled = false; if (err) err.textContent = 'Couldn\'t reach SBTC. Try again in a minute.'; return null; });
   }
   function paint(o) {
-    ME = { e: o.email, k: o.k, clubs: o.clubs }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
-    show('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
+    ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
+    show('me'); document.documentElement.classList.add('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
     $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
-    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td></tr>' +
+    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td></tr>' +
       o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700">' + c + '</td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':s"' + (P.s === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':r"' + (P.r === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
-        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':c"' + (P.c === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':c"' + (P.c === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
+    if (!ME.loaded) { ME.loaded = 1; loadDue(); pushMe(); }
+    if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
   }
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
     $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
+    P._px = ME.push || '-'; P._ex = ME.noMail || '-'; P._tp = Number($('s-tp').value) || 0; ['way', 'tp'].forEach(function (k) { $('ok-' + k).textContent = ''; });
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
   (function () { var h = ''; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + ((i % 12) || 12) + ':00 ' + (i < 12 ? 'AM' : 'PM') + ' ET</option>'; $('s-hour').innerHTML = h; $('s-ruh').innerHTML = h; })();
@@ -163,10 +226,129 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
   $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added'); };
   $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
-  $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
+  $('b-out').onclick = function () { ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
+  // 📲 The app part (Dec 14): Due Up, phone alerts, how each alert goes out, 🔋 TP, recent alerts, the install card.
+  var PUSH = 'https://smallball-bot.bamafan425.workers.dev/push/', SW = null;
+  var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/.test(navigator.userAgent);
+  if (STANDALONE || /[?&]app=1/.test(location.search)) document.documentElement.classList.add('app');
+  if (!STANDALONE && (IOS || AND)) { $('c-install').hidden = false; $(IOS ? 'i-ios' : 'i-and').hidden = false; }
+  var deferred = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('b-install').hidden = false; });
+  $('b-install').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; this.hidden = true; } };
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { SW = r; phState(); }).catch(function () { });
+  try { if (navigator.clearAppBadge) navigator.clearAppBadge(); } catch (x) { }
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function safeUrl(u) { return /^https:\/\/[^\s"<>]+$/.test(String(u || '')) ? u : ''; }
+  function when(ms) { if (!ms) return ''; var d = new Date(ms); return d.toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }); }
+  function pcall(what, body, err) {
+    if (err) err.textContent = '';
+    return fetch(PUSH + what, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ email: ME.e, k: ME.k }, body || {})) }).then(function (r) { return r.json(); })
+      .then(function (o) { if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
+      .catch(function () { if (err) err.textContent = 'Couldn\'t reach SmallBall.club. Try again in a minute.'; return null; });
+  }
+  // One game as a small card: icon · event (gold caps) · the matchup in big type, any extra on its own line · a time chip + ▶ Play.
+  function left(ms) { var m = Math.round((ms - Date.now()) / 60000); if (m <= 0) return 'now'; if (m < 60) return m + ' min'; var h = Math.round(m / 60); return h < 48 ? h + 'h' : Math.round(h / 24) + 'd'; }
+  function dueRow(x, play) {
+    var p = play && safeUrl(x.play), u = safeUrl(x.url), ev = String(x.ev || ''), mi = /^([^A-Za-z0-9]+?)\s+(.*)$/.exec(ev), icon = mi ? mi[1] : '⚾', name = mi ? mi[2] : ev;
+    var parts = String(x.line || '').split(' · '), main = parts.slice(0, 2).join(' · '), more = parts.slice(2).join(' · ');
+    var hrs = x.by ? (x.by - Date.now()) / 3600000 : 99, heat = play && hrs < 3 ? ' hot' : play && hrs < 12 ? ' warm' : '';
+    var today = x.by && new Date(x.by).toDateString() === new Date().toDateString(), at = !x.by ? '' : today ? new Date(x.by).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : when(x.by);
+    var chip = x.by ? '<span class="dl' + heat + '">' + (play ? '⏰ <b>' + esc(left(x.by)) + ' left</b>' : '⏳ <b>in ' + esc(left(x.by)) + '</b>') + ' · ' + esc(at) + '</span>' : '';
+    var kind = /^🎯/.test(ev) ? ' gm' : /^🏆/.test(ev) ? ' pl' : '';
+    return '<div class="due' + (play ? kind : ' deck') + '"><div class="ic">' + esc(icon) + '</div><div class="t"><div class="ev">' + esc(name) + '</div>' +
+      '<div class="ln">' + esc(main) + (more ? '<small>' + esc(more) + '</small>' : '') + '</div><div class="ft">' + chip +
+      (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open ›</a>' : '') + '</div></div></div>';
+  }
+  function loadDue() {
+    api({ do: 'due', email: ME.e, k: ME.k }, null, null).then(function (o) {
+      if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
+      $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
+      var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
+      $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
+      try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
+    });
+  }
+  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up']];
+  function wayPaint() {
+    $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' + WAYS.map(function (w) {
+      return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
+        '<td class="c"><input type="checkbox" data-w="p' + w[0] + '"' + (ME.push.indexOf(w[0]) >= 0 ? ' checked' : '') + '></td></tr>'; }).join('');
+    [].forEach.call($('way').querySelectorAll('input'), function (b) { b.onchange = function () {
+      var k = b.getAttribute('data-w'), ch = k[1];
+      if (k[0] === 'e') ME.noMail = b.checked ? ME.noMail.replace(ch, '') : ME.noMail + ch; else ME.push = b.checked ? (ME.push.indexOf(ch) < 0 ? ME.push + ch : ME.push) : ME.push.replace(ch, '');
+      if (k[0] === 'p' && b.checked && !ME.devices) $('ok-way').textContent = '';
+      saveDeck('✓ Saved', 'way');
+      if (k[0] === 'p' && b.checked && !ME.devices) setTimeout(function () { $('e-way').textContent = 'Turn on alerts on this phone (button above) so phone alerts have somewhere to go.'; }, 900);
+    }; });
+  }
+  function tpSeen(S) {
+    var none = Object.keys(S).filter(function (k) { return S[k] === 'none'; }), read = Object.keys(S).filter(function (k) { return typeof S[k] === 'number'; });
+    $('tp-seen').innerHTML = (read.length ? 'Last check: ' + read.map(function (k) { return esc(k) + ' ' + S[k] + '%'; }).join(' · ') : '') + (none.length ? '<br>SmallBall didn\'t show TP for ' + none.map(esc).join(', ') + ' yet.' : '');
+  }
+  $('s-tp').onchange = function () { saveDeck(Number(this.value) ? '✓ TP alerts at ' + this.value + '%' : '✓ TP alerts off', 'tp'); };
+  function logPaint(L) {
+    $('c-log').hidden = !L.length;
+    $('log-list').innerHTML = L.map(function (x) { var u = safeUrl(x.u);
+      return '<div class="log">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' : '') + '<b>' + esc(x.t) + '</b>' + (u ? '</a>' : '') + '<span>' + esc(x.b) + '\n' + esc(when(x.at)) + (x.p ? ' · 📲' : '') + '</span></div>'; }).join('');
+  }
+  function pushMe() { pcall('me', {}, null).then(function (o) { if (!o) return; ME.devices = o.devices; logPaint(o.log || []); phState(); }); }
+  function phState() {
+    if (!ME || !ME.e) return;
+    var can = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
+    if (!can) { $('ph-state').innerHTML = IOS && !STANDALONE ? 'On iPhone, add this page to your Home Screen first (steps at the top), then open it from there.' : 'This browser can\'t do phone alerts. Try Safari on iPhone (from the Home Screen) or Chrome on Android.'; $('b-push').hidden = true; return; }
+    if (!SW) return;
+    SW.pushManager.getSubscription().then(function (sub) {
+      ME.sub = sub; $('b-push').hidden = !!sub; $('b-ptest').hidden = !sub; $('b-poff').hidden = !sub;
+      var n = ME.devices || 0;
+      $('ph-state').textContent = sub ? '✅ Alerts are on for this phone' + (n > 1 ? ' (and ' + (n - 1) + ' more device' + (n > 2 ? 's' : '') + ')' : '') + '.' :
+        Notification.permission === 'denied' ? 'Alerts are blocked for this app. Turn them on in your phone\'s Settings → Notifications, then come back.' :
+        n ? 'Alerts are on for ' + n + ' other device' + (n > 1 ? 's' : '') + '. Turn them on here too?' : 'Get a buzz on this phone for the alerts you tick below.';
+    });
+  }
+  $('b-push').onclick = function () {
+    var btn = this; $('e-ph').textContent = ''; $('ok-ph').textContent = ''; btn.disabled = true;
+    var done = function () { btn.disabled = false; };
+    if (!SW) { $('e-ph').textContent = 'Still starting up. Try again in a second.'; return done(); }
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { $('e-ph').textContent = 'Alerts weren\'t allowed. You can turn them on in your phone\'s Settings → Notifications.'; done(); phState(); return; }
+      return fetch(PUSH + 'key').then(function (r) { return r.json(); }).then(function (k) {
+        var raw = atob(k.key.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((k.key.length + 3) % 4)), key = new Uint8Array(raw.length); for (var i = 0; i < raw.length; i++) key[i] = raw.charCodeAt(i);
+        return SW.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+      }).then(function (sub) {
+        var ua = IOS ? 'iPhone' : AND ? 'Android' : 'Computer';
+        return pcall('sub', { sub: sub.toJSON(), ua: ua }, $('e-ph'));
+      }).then(function (o) {
+        done(); if (!o) return; ME.devices = o.devices; $('ok-ph').textContent = '✓ Phone alerts on';
+        if (!ME.push) { ME.push = 'mdcft'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
+        phState();
+      });
+    }).catch(function () { done(); $('e-ph').textContent = 'This phone wouldn\'t turn alerts on. On iPhone, open the app from your Home Screen and try again.'; });
+  };
+  $('b-ptest').onclick = function () { var b = this; b.disabled = true; pcall('test', {}, $('e-ph')).then(function (o) { b.disabled = false; if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
+  $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); pushMe(); } });   // fresh every time the app comes back up
+  // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
+  // and saved once the player has confirmed their email code.
+  var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
+  function wzApply() {
+    var w = WZ.want || '', phone = /p/.test(WZ.ways || ''), mail = /e/.test(WZ.ways || 'e');
+    $('t-on').checked = true; $('t-deck').checked = w.indexOf('d') >= 0; $('t-ru').checked = w.indexOf('r') >= 0;
+    $('t-chal').checked = w.indexOf('c') >= 0 || w.indexOf('f') >= 0;
+    [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { if (b.getAttribute('data-m') === 'f') b.checked = w.indexOf('f') >= 0; });
+    $('s-tp').value = String(w.indexOf('t') >= 0 ? (WZ.tp || 60) : 0);
+    var mine = 'mdcft'.split('').filter(function (k) { return w.indexOf(k) >= 0; }).join('');
+    ME.push = phone ? mine : ''; ME.noMail = mail ? (w.indexOf('c') < 0 && w.indexOf('f') >= 0 ? 'c' : '') : 'mdcft';
+    if (w.indexOf('c') < 0 && w.indexOf('f') >= 0) ME.push = ME.push.replace('c', '');
+    if (w.indexOf('m') < 0 && ME.noMail.indexOf('m') < 0) ME.noMail += 'm';   // no match-open alerts: kept on (it's also the master switch) but sent nowhere
+    wayPaint(); saveDeck('✓ Your picks from the Club Kit are saved', 'way');
+    try { sessionStorage.removeItem('sbx-wz'); } catch (x) { }
+    if (phone) setTimeout(function () { $('c-phone').scrollIntoView({ behavior: 'smooth' }); $('ok-ph').textContent = STANDALONE ? 'Last step: tap 📲 Turn on alerts on this phone.' : 'Last step: on your phone, add this page to your Home Screen, open it from there and turn alerts on.'; }, 600);
+  }
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
-  show('new'); if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
+  if (h.wz) { WZ = { want: String(h.want || '').replace(/[^dcfmrt]/g, ''), ways: String(h.ways || 'e').replace(/[^ep]/g, '') || 'e', tp: Math.min(100, Number(h.tp) || 0) }; try { sessionStorage.setItem('sbx-wz', JSON.stringify(WZ)); } catch (x) { }  try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
+  show('new'); if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
+  if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
   if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } });
 })();
 </script>

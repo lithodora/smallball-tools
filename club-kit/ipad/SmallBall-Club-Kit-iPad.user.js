@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.192.1
+// @version      1.193.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.192.1";   // filled in by the build
+  const KIT_VERSION = "1.193.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3655,6 +3655,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.193.0", d: "Dec 14", items: ["🔔 <b>Want alerts?</b> A short walk-through (for two days, in place of these update notes) sets up SmallBall.club alerts: games due, challenges, final scores, 🔋 full TP and more, by email or a 📲 buzz on your phone, with step-by-step phone setup. Skipped if your clubs already get alerts. Any time: SmallBall.club ▾ (☰ MENU on phones) → 🔔 Alerts."] },
     { v: "1.192.1", d: "Dec 14", k: "fix", items: ["✕ <b>No more big red ✕ over the Deluxe Trainer:</b> SmallBall's round red close button in the top-right corner sat on top of the Club Kit's buttons and panels (Gains, Skill board) on phones. The kit now hides it. To leave, press ✅ Finish in the kit's Deluxe Trainer bar (or SmallBall's own Close button in its desk)."] },
     { v: "1.192.0", d: "Dec 14", k: "big", t: "📧 EMAIL ALERTS ARE BACK", items: ["📧 <b>Email alerts are back!</b> SmallBall used to email you when your club was challenged. Now SmallBall.club does, and more. Free, all optional, and you pick which of your clubs each one covers.", "⚔ <b>Challenged + box score:</b> when another club starts a game against yours, an email tells you, with a 📺 Watch it live link. Once the game has aired, the final score, line score, top hitters and home runs arrive as a reply in the same email.", "☀ <b>The Morning Round-Up:</b> your own SmallBall newspaper every morning at the hour you pick (5 AM Eastern to start): games due today, a card for each of your clubs, and the news around SmallBall. Here's how it looks:<br><img src=\"https://slipnsliders.github.io/smallball-tools/alerts/img/roundup-example.jpg\" alt=\"The SmallBall Morning Round-Up: a cream newspaper page with a card for each of your clubs\" style=\"display:block;width:100%;max-width:420px;margin:8px 0 2px;border-radius:8px;border:1px solid rgba(255,255,255,.15)\" loading=\"lazy\">", "✍️ <b>Sign up in a minute:</b> <b>1</b> Open <b>SmallBall.club ▾ → 📧 Email alerts</b> in the top menu (or press the button below); your clubs are filled in. <b>2</b> Type your email and press 📧 Email me a code, then type the code from your inbox. <b>3</b> Tick ⚔ Challenged and ☀ Morning Round-Up (and ⚾ On Deck if you'd like a heads-up when a game is due), and pick your clubs.<br><a data-wn-alerts href=\"https://slipnsliders.github.io/smallball-tools/alerts/\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;margin-top:8px;background:#facc15;color:#111;font-weight:800;border-radius:999px;padding:8px 16px;text-decoration:none\">📧 Sign me up</a>"], mob: ["📧 <b>Email alerts are back!</b> SmallBall.club can email you when your club is challenged (with the final score and box score as a reply), plus ☀ a Morning Round-Up newspaper for your clubs every morning. Free and optional.<br><img src=\"https://slipnsliders.github.io/smallball-tools/alerts/img/roundup-example.jpg\" alt=\"The SmallBall Morning Round-Up\" style=\"display:block;width:100%;margin:8px 0 2px;border-radius:8px\" loading=\"lazy\">", "✍️ <b>Sign up:</b> ☰ MENU → 🌐 SmallBall.club → 📧 Email alerts (or the button below), type your email, enter the code we send, then tick ⚔ Challenged and ☀ Morning Round-Up.<br><a data-wn-alerts href=\"https://slipnsliders.github.io/smallball-tools/alerts/\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;margin-top:8px;background:#facc15;color:#111;font-weight:800;border-radius:999px;padding:8px 16px;text-decoration:none\">📧 Sign me up</a>"] },
     { v: "1.191.0", d: "Dec 14", k: "big", items: ["📧 <b>SmallBall.club emails, right from the kit:</b> SmallBall.club ▾ → 📧 Email alerts opens the emails page with your clubs already filled in. Pick ☀ the Morning Round-Up (your SmallBall newspaper every morning), ⚾ On Deck (games due), ⚔ Challenged (someone started a game against your club, with the final as a reply) and 🔔 match alerts."], mob: ["📧 <b>SmallBall.club emails:</b> ☰ MENU → SmallBall.club → 📧 Email alerts opens the emails page with your clubs filled in: ☀ the Morning Round-Up, ⚾ On Deck, ⚔ Challenged and 🔔 match alerts."] },
@@ -4251,6 +4252,7 @@ const SBX_TABLET = true;
       if (!seen) { markSeen(); return; }   // first install: no pop-up
       if (verNum(seen) >= verNum(KIT_VERSION)) return;
       if (!on("wnpop")) { markSeen(); return; }   // ✨ switched off in ⚙ (or 🔕 on the card): no pop-ups, ⚙ → ✨ What's new still has them
+      try { if (alwTurn()) return; } catch (_) {}   // 🔔 "Want alerts?" takes What's new's turn for its two days (the notes wait, not marked seen)
       const head = CHANGELOG.find((c) => c.k === "big" && c.t && verNum(c.v) <= verNum(KIT_VERSION) && verNum(c.v) > verNum(seen));   // 📣 a headline update (t:) shows even if the Tonight promo is due
       if (!head && tnpPending()) { markSeen(); return; }   // 🌙 the Tonight promo shows instead of the update notes (⚙ → ✨ What's new still has them)
     }
@@ -4279,6 +4281,94 @@ const SBX_TABLET = true;
     ov.querySelectorAll("[data-wn-alerts]").forEach((a) => { try { const ids = [...ownIds()].slice(0, 10); if (ids.length) a.href += "#clubs=" + ids.join(","); } catch (_) {} a.addEventListener("click", () => done()); });   // 📧 your clubs filled in
     const off = ov.querySelector("[data-wnoff]");
     if (off) off.onclick = () => { FEAT.wnpop = false; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all.wnpop = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} done(); };
+  }
+
+
+  // ───────── 🔔 "Want alerts?" (Slip, Dec 14): a short walk-through of SmallBall.club alerts (email + 📲 phone push) ─────────
+  // For two days from when a player first gets this version it shows INSTEAD of the What's new pop-up (What's new waits and
+  // shows after). Never again once the player finishes or says no thanks, and never if any of their clubs already gets alerts
+  // (the bot's /league/web 'has' check). ✕ = ask again tomorrow (still inside the two days). Picks travel to the alerts page in
+  // its address (#clubs, want, ways, tp, em), where the player confirms their email code and the picks are saved.
+  const ALW_KEY = "sbx-alw-v1", ALW_DAYS = 2, ALW_PAGE = "https://smallball.club/alerts/";
+  function alwState() { try { return JSON.parse(localStorage.getItem(ALW_KEY) || "{}") || {}; } catch (_) { return {}; } }
+  function alwSave(o) { try { localStorage.setItem(ALW_KEY, JSON.stringify(Object.assign(alwState(), o))); } catch (_) {} }
+  // true when the wizard should take What's new's turn this visit (and it has been started)
+  function alwTurn() {
+    if (location.pathname === "/training") return false;
+    const S = alwState(), now = Date.now();
+    if (S.done) return false;
+    if (!S.first) { alwSave({ first: now }); S.first = now; }
+    if (now - S.first > ALW_DAYS * 864e5) return false;
+    if (S.later && now - S.later < 20 * 3600e3) return false;
+    const ids = [...ownIds()].slice(0, 10); if (!ids.length) return false;
+    if (!popTurn("new")) return true;   // another pop-up is up: What's new waits too
+    fetch("https://smallball-bot.bamafan425.workers.dev/league/web", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "has", city: "alerts:", club: ids.join(" ") }) })
+      .then((r) => r.json()).then((o) => { if (o && o.ok && o.on && o.on.length) { alwSave({ done: "signed-up" }); return; } openAlertsWizard(ids); }).catch(() => {});
+    return true;
+  }
+  function openAlertsWizard(ids) {
+    ids = ids || [...ownIds()].slice(0, 10);
+    const W = { step: 0, want: "dcfmt", ways: "ep", tp: 60, clubs: ids.slice(), em: "" };
+    const OPTS = [["d", "⚡ <b>Games due</b>", "On Deck: once a day when one of your clubs has a tournament, Hill, league or ProLeague game to start, with ▶ Play"],
+      ["c", "⚔ <b>Challenged</b>", "the moment another club starts a game against yours, with a 📺 Watch link"],
+      ["f", "📦 <b>Final scores</b>", "the final score and box score once your game has aired"],
+      ["m", "🔔 <b>SBTC match opens</b>", "when your tournament match is ready to play"],
+      ["t", "🔋 <b>TP filled up</b>", "when a club's team TP is full enough to train"],
+      ["r", "☀ <b>Morning Round-Up</b>", "your SmallBall newspaper every morning (email)"]];
+    const css = `<style>#sbx-modal .alw-o{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08);cursor:pointer}#sbx-modal .alw-o input{margin-top:3px;width:18px;height:18px;flex:none}
+      #sbx-modal .alw-dots{display:flex;gap:6px;justify-content:center;margin:2px 0 12px}#sbx-modal .alw-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)}#sbx-modal .alw-dots i.on{background:#facc15}
+      #sbx-modal .alw-way{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#sbx-modal .alw-way button{flex:1;min-width:120px;border:2px solid rgba(255,255,255,.18);background:#13254a;color:inherit;border-radius:12px;padding:12px 8px;font:700 14px/1.3 system-ui,sans-serif;cursor:pointer}
+      #sbx-modal .alw-way button.on{border-color:#facc15;background:#2a2410}#sbx-modal .alw-in{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:#13254a;color:#f4ebd9;font:15px system-ui,sans-serif;padding:10px 12px;margin:6px 0}
+      #sbx-modal .alw-steps{margin:6px 0 4px;padding-left:22px}#sbx-modal .alw-steps li{margin:7px 0}#sbx-modal .alw-big{font-size:15px}</style>`;
+    const dots = (n) => '<div class="alw-dots">' + [0, 1, 2, 3].map((i) => '<i class="' + (i <= n ? "on" : "") + '"></i>').join("") + "</div>";
+    const ov = sbxModal("🔔 Want alerts?", '<div id="alw-body"></div>');
+    const done = (why) => { alwSave({ done: why || "yes" }); ov.remove(); };
+    ov.querySelector(".x").addEventListener("click", () => { if (!alwState().done) alwSave({ later: Date.now() }); });
+    const url = () => ALW_PAGE + "#clubs=" + W.clubs.join(",") + "&wz=1&want=" + W.want + "&ways=" + W.ways + "&tp=" + (W.want.indexOf("t") >= 0 ? W.tp : 0) + (W.em ? "&em=" + encodeURIComponent(W.em) : "");
+    const paint = () => {
+      const B = ov.querySelector("#alw-body"), h3 = ov.querySelector("h3"); let h = css + dots(W.step);
+      if (W.step === 0) {
+        h3.textContent = "🔔 Want alerts?";
+        h += '<p class="alw-big">SmallBall.club can tell you when something needs you: a game due, a challenge, a final score, full TP. By <b>email</b>, a <b>📲 buzz on your phone</b>, or both. Free, and every alert is optional.</p>' +
+          '<ul>' + OPTS.map((o) => "<li>" + o[1] + ": " + o[2] + "</li>").join("") + "</ul>" +
+          '<div class="acts"><button class="b" type="button" data-no>No thanks</button><button class="b go" type="button" data-next>Yes, set me up →</button></div>';
+      } else if (W.step === 1) {
+        h3.textContent = "1 · What do you want to hear about?";
+        h += OPTS.map((o) => '<label class="alw-o"><input type="checkbox" data-w="' + o[0] + '"' + (W.want.indexOf(o[0]) >= 0 ? " checked" : "") + "><span>" + o[1] + '<br><span class="muted">' + o[2] + "</span></span></label>").join("") +
+          '<div id="alw-tp" style="margin:8px 0 0' + (W.want.indexOf("t") < 0 ? ";display:none" : "") + '">🔋 Alert me at <select data-tp class="alw-in" style="width:auto;display:inline-block;margin:0 4px">' + [50, 60, 75, 90, 100].map((v) => '<option value="' + v + '"' + (v === W.tp ? " selected" : "") + ">" + (v === 100 ? "full" : v + "%") + "</option>").join("") + "</select> team TP</div>" +
+          '<p style="margin:12px 0 4px"><b>For which clubs?</b></p><div>' + ids.map((id) => '<label class="alw-o" style="padding:5px 0"><input type="checkbox" data-c="' + id + '"' + (W.clubs.indexOf(id) >= 0 ? " checked" : "") + "><span>" + esc(clubName(id) || "Club") + ' <span class="muted">· ' + id + "</span></span></label>").join("") + "</div>" +
+          '<div class="acts"><button class="b" type="button" data-back>← Back</button><button class="b go" type="button" data-next>Next →</button></div><div class="msg" id="alw-msg"></div>';
+      } else if (W.step === 2) {
+        h3.textContent = "2 · How should we reach you?";
+        h += '<div class="alw-way">' + [["e", "📧 Email"], ["p", "📲 Phone"], ["ep", "📧 + 📲 Both"]].map((x) => '<button type="button" data-way="' + x[0] + '" class="' + (W.ways === x[0] ? "on" : "") + '">' + x[1] + "</button>").join("") + "</div>" +
+          '<p class="muted" style="margin:4px 0 10px">Phone alerts work on iPhone (iOS 16.4+) and Android. The ☀ Round-Up always comes by email.</p>' +
+          '<label><b>Your email</b> <span class="muted">(for your sign-in code' + (W.ways === "p" ? "" : " and alerts") + '; never shown)</span><input class="alw-in" type="email" data-em placeholder="you@example.com" value="' + esc(W.em) + '"></label>' +
+          '<div class="acts"><button class="b" type="button" data-back>← Back</button><button class="b go" type="button" data-next>Next →</button></div><div class="msg" id="alw-msg"></div>';
+      } else {
+        const phone = W.ways !== "e";
+        h3.textContent = "3 · " + (phone ? "Last step: your phone" : "Last step: confirm your email");
+        h += '<ol class="alw-steps alw-big"><li>Tap <b>Open the alerts page</b> below and press <b>📧 Email me a code</b> (your clubs and picks are already filled in).</li><li>Type the 6-digit code from your email. Your picks are saved.</li></ol>' +
+          (phone ? '<p style="margin:12px 0 4px"><b>📲 Then, on your phone:</b></p><ol class="alw-steps"><li>Open <b>smallball.club/alerts</b> in <b>Safari</b> (iPhone) or <b>Chrome</b> (Android).</li><li>iPhone: tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>. Android: tap <b>Install</b>.</li><li>Open the new <b>SB Alerts</b> icon, sign in with the same email, and tap <b>📲 Turn on alerts on this phone</b> → <b>Allow</b>.</li><li>Tap <b>🔔 Send a test</b>. Your phone should buzz.</li></ol>' +
+            '<p class="muted">The SB Alerts icon opens straight to your games due, with ▶ Play buttons and an ⚾ Open SmallBall button.</p>' : "") +
+          '<div class="acts"><button class="b" type="button" data-back>← Back</button><a data-open href="' + esc(url()) + '" target="_blank" rel="noopener" style="text-decoration:none;padding:10px 16px;border-radius:999px;background:#facc15;color:#1b1300;font:800 14px/1 system-ui,sans-serif">Open the alerts page →</a></div>';
+      }
+      B.innerHTML = h;
+      const q = (s) => B.querySelector(s), msg = (t) => { const m = q("#alw-msg"); if (m) m.textContent = t; };
+      q("[data-no]") && (q("[data-no]").onclick = () => done("no"));
+      q("[data-back]") && (q("[data-back]").onclick = () => { W.step--; paint(); });
+      B.querySelectorAll("[data-w]").forEach((b) => (b.onchange = () => { const k = b.dataset.w; W.want = b.checked ? W.want + k : W.want.replace(k, ""); const t = q("#alw-tp"); if (t) t.style.display = W.want.indexOf("t") >= 0 ? "" : "none"; }));
+      q("[data-tp]") && (q("[data-tp]").onchange = (e) => { W.tp = +e.target.value; });
+      B.querySelectorAll("[data-c]").forEach((b) => (b.onchange = () => { const c = b.dataset.c; W.clubs = b.checked ? W.clubs.concat([c]) : W.clubs.filter((x) => x !== c); }));
+      B.querySelectorAll("[data-way]").forEach((b) => (b.onclick = () => { W.em = (q("[data-em]") || {}).value || W.em; W.ways = b.dataset.way; paint(); }));
+      q("[data-open]") && (q("[data-open]").onclick = () => done("yes"));
+      q("[data-next]") && (q("[data-next]").onclick = () => {
+        if (W.step === 1 && !W.want) return msg("Tick at least one alert.");
+        if (W.step === 1 && !W.clubs.length) return msg("Tick at least one club.");
+        if (W.step === 2) { W.em = (q("[data-em]").value || "").trim(); if (!/^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(W.em)) return msg("Type your email (it's where your sign-in code goes)."); }
+        W.step++; paint();
+      });
+    };
+    paint();
   }
 
 
@@ -16049,7 +16139,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (on("tixinv")) kit.push(row('href="#/tickets"', "🎟", "Ticket inventory", "Every ticket on every club you own"));
     // 📧 SmallBall.club emails (Slip, Dec 13: "these email options should be right in the ClubKit"): opens the emails page with your clubs filled in
     { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
-      kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "📧", "Email alerts", "Morning Round-Up, On Deck, Challenged, match alerts")); }
+      kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "🔔", "Alerts", "Games due, challenges, finals, TP · email or 📲 phone")); }
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); kit.push(row(ext(mem ? clanMeUrl(st) : CLAN_HQ), "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new")); }
     const sa = document.getElementById("sbx-sbsn");
     if (on("sbsn") && sa && sa.href) kit.push(SBSN.live ? row(ext(sa.href), "🔴", "SBSN is LIVE", "Watch on Twitch", false, "live") : row(ext(sa.href), "📺", "SBSN", String(sa.textContent || "").replace(/^📺\s*SBSN\s*/, "Next show: ")));
