@@ -8,12 +8,16 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.51 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.52 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.88 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (☀ Morning Round-Up) · Tournament Central 3.52
+
+- ☀ **Morning Round-Up (Tournament Central 3.52):** your daily SmallBall paper, opt-in on the [email alerts page](https://slipnsliders.github.io/smallball-tools/alerts/). Every morning at the hour you pick (5 AM Eastern to start): games due today with ▶ Play and what's coming up, how each of your clubs is doing (record, ProLeague place, Hill rank, Lockout League team, events), and the news around SmallBall (new champions, the Hill's #1, the State of SmallBall). Pick which clubs it covers.
 
 ## December 14, 2026 (⚔ Challenged emails) · Tournament Central 3.51
 
