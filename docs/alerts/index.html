@@ -150,6 +150,9 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
+  <div class="card" id="c-sp" hidden><div class="sechead"><h2>🐢 Slow Pitch sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
+    <p class="muted" style="margin:0 0 6px">Once a SmallBall season. Nobody is signed up automatically: tap to get back in, or withdraw.</p>
+    <div id="sp-list"></div><p class="err" id="e-sp"></p><p class="ok" id="ok-sp"></p></div>
   <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
     <div class="row"><button class="go big" id="b-push" data-busy="Turning on…">📲 Turn on alerts on this phone</button><button class="sec" id="b-ptest" hidden data-busy="Sending…">🔔 Send a test</button><button class="sec" id="b-poff" hidden>Turn off on this phone</button></div>
@@ -285,7 +288,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); pushMe(); }
+    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); pushMe(); loadSp(); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -401,6 +404,29 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     api({ do: 'live', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; ME.liveDrawn = 1; cput('live', { e: ME.e, o: o }); liveDraw(o); });
   }
   setInterval(function () { if (!document.hidden && ME && ME.e && ME.loaded) loadLive(); }, 60000);
+  // 🐢 Slow Pitch sign-ups (Slip, Dec 14: once a season, no auto re-sign-up, "make it easy to resign up"): your clubs in each
+  // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
+  function spDraw(o) {
+    var T = ((o && o.open) || []).filter(function (t) { return (t.clubs || []).length; }), again = 0;
+    $('c-sp').hidden = !T.length;
+    $('sp-list').innerHTML = T.map(function (t) {
+      var cl = t.close ? new Date(t.close).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+      return '<div class="deckhead">' + esc(t.name) + (cl ? ' <span class="cnt dim">closes ' + esc(cl) + '</span>' : '') + '</div>' + t.clubs.map(function (c) {
+        if (c.s === 'again') again++;
+        var act = c.s === 'in' ? (c.out ? '<button class="sec" data-sp="spout" data-c="' + esc(c.id) + '">Withdraw</button>' : '<span class="muted">withdraw in Discord</span>')
+          : c.s === 'again' ? '<button class="go" data-sp="spin" data-c="' + esc(c.id) + '">🔁 Sign up again</button>'
+          : t.chat ? '<a class="go2" href="' + esc(safeUrl(t.chat)) + '" target="_blank" rel="noopener">Sign up in Discord ›</a>' : '';
+        return '<div class="rep"><span><b>' + esc(c.n) + '</b> <span class="muted">' + (c.st != null ? esc(c.st) + '★ · ' : '') + (c.s === 'in' ? '✓ in' : '#' + esc(c.id)) + '</span></span>' + act + '</div>';
+      }).join('');
+    }).join('');
+    $('sp-n').hidden = !again; $('sp-n').textContent = again;
+    [].forEach.call($('sp-list').querySelectorAll('button[data-sp]'), function (b) {
+      b.setAttribute('data-busy', b.getAttribute('data-sp') === 'spin' ? 'Signing up…' : 'Withdrawing…');
+      b.onclick = function () { var d = b.getAttribute('data-sp'); $('ok-sp').textContent = '';
+        api({ do: d, email: ME.e, k: ME.k, club: b.getAttribute('data-c') }, b, $('e-sp')).then(function (o) { if (!o) return; spDraw(o); $('ok-sp').textContent = d === 'spin' ? '✓ You\'re in!' : '✓ Withdrawn. Sign up again any time before the close.'; }); };
+    });
+  }
+  function loadSp() { api({ do: 'sp', email: ME.e, k: ME.k }, null, null).then(function (o) { if (o) spDraw(o); }); }
   function dueDraw(o) {
     ME.dueDrawn = 1; (function () {
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
@@ -472,7 +498,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); pushMe(); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); pushMe(); loadSp(); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
