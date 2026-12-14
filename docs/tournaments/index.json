@@ -1,5 +1,5 @@
 {
- "updated": 1797133549208,
+ "updated": 1797213095475,
  "list": [
   {
    "slug": "sbtc-weekly-slow-pitch-tournament-2",
@@ -58,10 +58,18 @@
    "signupClose": 1796881500000,
    "start": 1796881800000,
    "clubs": 14,
-   "status": "live",
-   "finished": 0,
-   "champ": null,
-   "runner": null
+   "status": "done",
+   "finished": 1797213088905,
+   "champ": {
+    "n": "Chattanooga Lookouts -XsT-",
+    "o": "Slip",
+    "id": 406751
+   },
+   "runner": {
+    "n": "Del Tech Roadrunners",
+    "o": "Ike",
+    "id": 603963
+   }
   },
   {
    "slug": "sunday-sandlot-scramble-2",
