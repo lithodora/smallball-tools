@@ -109,6 +109,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
     <div class="row"><button class="go big" id="b-push" data-busy="Turning on…">📲 Turn on alerts on this phone</button><button class="sec" id="b-ptest" hidden data-busy="Sending…">🔔 Send a test</button><button class="sec" id="b-poff" hidden>Turn off on this phone</button></div>
     <span class="ok" id="ok-ph"></span><div class="err" id="e-ph"></div>
+    <label class="tog" id="r-safari" hidden><input type="checkbox" id="t-safari" checked> 🧭 Open SmallBall in <b>Safari</b> (where the Club Kit runs), even if Chrome is your default browser</label>
     <label style="margin-top:16px">How you get each alert</label>
     <table class="way" id="way"></table>
     <p class="muted" style="margin:6px 0 0">Each alert still needs its own switch on below (and its clubs ticked). Untick 📧 to stop that email and keep only the phone alert.</p>
@@ -239,6 +240,16 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   var PUSH = 'https://smallball-bot.bamafan425.workers.dev/push/', SW = null;
   var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
   var IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), AND = /Android/.test(navigator.userAgent);
+  // 🧭 Slip, Dec 14: "make [the] button open with Safari even if my default is Chrome". On iPhone/iPad (iOS 17+), an
+  // x-safari-https:// link always opens in Safari, where the Club Kit's userscript runs. On by default; the box turns it off.
+  var SAF = IOS && (function () { try { return localStorage.getItem('sbx-open-safari') !== 'no'; } catch (x) { return true; } })();
+  if (IOS) { $('r-safari').hidden = false; $('t-safari').checked = SAF;
+    $('t-safari').onchange = function () { SAF = this.checked; try { localStorage.setItem('sbx-open-safari', SAF ? 'yes' : 'no'); } catch (x) { } }; }
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href^="https://play.smallball.com"]');
+    if (!a || !SAF) return;
+    e.preventDefault(); location.href = 'x-safari-' + a.href;
+  }, true);
   if (STANDALONE || /[?&]app=1/.test(location.search)) document.documentElement.classList.add('app');
   if (!STANDALONE && (IOS || AND)) { $('c-install').hidden = false; $(IOS ? 'i-ios' : 'i-and').hidden = false; }
   var deferred = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('b-install').hidden = false; });
