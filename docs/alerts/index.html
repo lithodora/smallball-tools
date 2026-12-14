@@ -167,12 +167,12 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <span class="ok" id="ok-tp"></span><div class="err" id="e-tp"></div>
   </div>
   <div class="card" id="c-wid" data-fold><h2>📱 Home Screen widget</h2>
-    <p class="muted" style="margin:0 0 6px">See your 🔴 live and ⚡ due games right on your iPhone or iPad Home Screen, without opening anything. It uses the free <b>Scriptable</b> app and refreshes every 10 to 15 minutes. Tap the widget to open this app; on the bigger sizes each game is its own link (📺 watch, ▶ play as the right club).</p>
+    <p class="muted" style="margin:0 0 6px">See your 🔴 live and ⚡ due games right on your iPhone or iPad Home Screen, without opening anything. It uses the free <b>Scriptable</b> app and refreshes every 10 to 15 minutes. Every other refresh it shows a club's last 10 results (taking turns through your clubs) with quick-link icons. A tap anywhere else opens this page (in Safari: iPhone won't let a widget open a Home Screen app).</p>
     <ol class="steps"><li>Install <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a> (free) from the App Store.</li><li>Tap <b>📋 Copy widget script</b> below. Your sign-in is already inside.</li><li>Open Scriptable, tap <b>+</b> (top right), paste, then tap the title at the top and name it <b>SmallBall</b>. Tap <b>Done</b>.</li><li>On your Home Screen, press and hold an empty spot, tap <b>+</b> or <b>Edit → Add Widget</b>, pick <b>Scriptable</b>, choose small, medium or large and tap <b>Add Widget</b>.</li><li>Press and hold the new widget, tap <b>Edit Widget</b>, and set <b>Script</b> to <b>SmallBall</b>.</li></ol>
     <div class="row" style="margin-top:8px"><button class="go" id="b-wid" data-busy="Copying…">📋 Copy widget script</button></div>
     <span class="ok" id="ok-wid"></span><div class="err" id="e-wid"></div>
     <textarea id="wid-txt" readonly hidden style="width:100%;height:120px;margin-top:8px;font:12px ui-monospace,monospace;background:#0b1730;color:#f4ebd9;border:1px solid var(--edge);border-radius:8px"></textarea>
-    <p class="muted" style="margin:8px 0 0;font-size:13px">The script carries your alerts sign-in, like your sign-in link, so don't share it. Works on the Lock Screen too (a one-line count). Signed in with a new email? Copy it again.</p>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">The script carries your alerts sign-in, like your sign-in link, so don't share it. Works on the Lock Screen too (a one-line count). Updates to the widget arrive by themselves. Added it before Dec 14, 7:45 PM ET, or signed in with a new email? Copy it again and paste it over the old script.</p>
   </div>
   <div class="card" id="c-log" hidden><h2>🔔 Recent alerts</h2><div id="log-list"></div></div>
   <div class="card" id="c-me"><h2>✅ Alerts for <span id="me-email"></span></h2>
