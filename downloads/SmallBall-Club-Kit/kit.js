@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.185.0";   // filled in by the build
+  const KIT_VERSION = "1.185.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3357,6 +3357,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.185.1", d: "Dec 13", items: ["🛠 Game Center's line score no longer shows \"null\" in innings not played yet, and the inning being played is lit up again."], mob: [] },
     { v: "1.185.0", d: "Dec 13", items: ["⛰️ <b>Hill charges show up fast.</b> A new charge, result or ladder move now reaches your Hill cards, the Game due bar and ▶ Start within about a minute, instead of up to 8. The kit checks the Hill every 45 seconds while the page is open and one of your clubs is on a Hill."] },
     { v: "1.184.0", d: "Dec 13", items: ["🎛 <b>Game Center is all about the game on screen:</b> the left wing is the key moments (⏪ Catch me up, 🎬 Highlights, every moment with ▶), the right wing is this game on top and the game or community chat below. No tabs, nothing rotating. Both wings run exactly as tall as the player (plus the box score on top with ⚾ Baseball only) and stay with it when you scroll; the box score now sits between them.", "🪽 Like the old wings? 📺 View → <b>🪽 Rotating wings</b> brings back scores, standings, clubs and the Hill.", "📺 The Multiview and Add game buttons are gone from the wings (the bar under the player has speed and size)."], mob: [] },
     { v: "1.183.0", d: "Dec 13", items: ["🧢 <b>Switch clubs right on the Games page:</b> double-click a club tab at the top and the Games page switches to playing as that club, without leaving the page. Everywhere else, double-click still opens the club's page."], mob: ["🧢 <b>Switch clubs right on the Games page:</b> tap a club tab at the top and the Games page switches to that club, without leaving the page."] },
@@ -7806,7 +7807,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const [A, H] = gcNames(), B = GC.has ? gcBuild() : null, NL = typeof bxNative === "function" ? bxNative() : null;
     // line score: SmallBall's own (every half inning, even ones before you tuned in), or ours from the plays
     let ls = "";
-    if (NL) ls = `<table class="gc-ls"><tr><th></th>${NL.cols.map((n) => `<th>${n}</th>`).join("")}<th>R</th><th>H</th><th>E</th></tr>${[0, 1].map((s) => `<tr><td class="n">${esc(gcShort(s ? H : A))}</td>${NL.rows[s].cells.map((v, j) => `<td class="${NL.rows[s].now === j ? "now" : ""}">${esc(v)}</td>`).join("")}<td class="r">${NL.rows[s].R}</td><td>${NL.rows[s].H ?? ""}</td><td>${NL.rows[s].E ?? ""}</td></tr>`).join("")}</table>`;
+    if (NL) ls = `<table class="gc-ls"><tr><th></th>${NL.cols.map((n) => `<th>${n}</th>`).join("")}<th>R</th><th>H</th><th>E</th></tr>${[0, 1].map((s) => `<tr><td class="n">${esc(gcShort(s ? H : A))}</td>${NL.rows[s].cells.map((v, j) => `<td class="${NL.rows[s].now[j] ? "now" : ""}">${v == null ? "" : esc(v)}</td>`).join("")}<td class="r">${NL.rows[s].R}</td><td>${NL.rows[s].H ?? ""}</td><td>${NL.rows[s].E ?? ""}</td></tr>`).join("")}</table>`;
     else if (B) { let mx = 9; for (const k of Object.keys(B.runsIn)) mx = Math.max(mx, +k.slice(1)); const seen = new Set(GC.lines.map((l) => l.h));
       ls = `<table class="gc-ls"><tr><th></th>${Array.from({ length: mx }, (_, j) => `<th>${j + 1}</th>`).join("")}<th>R</th><th>H</th></tr>${[0, 1].map((s) => `<tr><td class="n">${esc(gcShort(s ? H : A))}</td>${Array.from({ length: mx }, (_, j) => { const k = (s ? "B" : "T") + (j + 1); return `<td>${seen.has(k) ? B.runsIn[k] || 0 : ""}</td>`; }).join("")}<td class="r">${B.sc[s]}</td><td>${B.tm[s].h}</td></tr>`).join("")}</table>`; }
     let g = "";
