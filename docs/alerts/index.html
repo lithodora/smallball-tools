@@ -23,7 +23,8 @@ label{display:block;font-weight:700;margin:10px 0 4px}
 label small{font-weight:400;color:var(--muted)}
 input,select{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--edge);background:#15264a;color:var(--ink)}
 input.code{font-size:28px;letter-spacing:8px;text-align:center;font-weight:800}
-button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;margin-top:14px}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 18px;cursor:pointer;margin-top:14px;transition:transform .08s,opacity .15s}
+button:active{transform:scale(.95)}button:disabled{cursor:progress}button.busy{opacity:.75}button.busy::before{content:'';display:inline-block;width:12px;height:12px;margin-right:7px;vertical-align:-1px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .go{background:var(--red);color:#fff}.sec{background:#15264a;color:var(--ink);border:1px solid var(--edge)}
 .err{color:#ff8a8a;margin:10px 0 0;font-weight:700}.ok{color:var(--ok);font-weight:700}
 .muted{color:var(--muted);font-size:14px}
@@ -79,7 +80,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   <h2>📧 Turn on email alerts</h2>
   <label for="clubs">Your club IDs <small>(the number on each SmallBall club page; up to 10, spaces between)</small></label><input id="clubs" inputmode="numeric" placeholder="like 465942 1064">
   <label for="email">Your email <small>(for your code and alerts; never shown)</small></label><input id="email" type="email" autocomplete="email" placeholder="you@example.com">
-  <button class="go" id="b-start">📧 Email me a code</button>
+  <button class="go" id="b-start" data-busy="Sending your code…">📧 Email me a code</button>
   <p class="muted">Works for every SBTC tournament: Quick Draw, Slow Pitch and the Sunday Scramble. The <a href="../league/join/">Lockout League</a> and the <a href="../playoff/#claim">College Football Playoff</a> have their own alerts when you sign up there.</p>
   <div class="err" id="e-start"></div>
 </div>
@@ -87,7 +88,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 <div class="card" id="v-login">
   <h2>Already signed up?</h2>
   <label for="email2">Your email</label><input id="email2" type="email" autocomplete="email">
-  <button class="sec" id="b-login">Email me a sign-in code</button>
+  <button class="sec" id="b-login" data-busy="Sending your code…">Email me a sign-in code</button>
   <div class="err" id="e-login"></div>
 </div>
 
@@ -95,7 +96,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   <h2>Check your email</h2>
   <p>We sent a 6-digit code to <b id="code-to"></b>. It works for 30 minutes (check spam too).</p>
   <input class="code" id="code" inputmode="numeric" maxlength="6" placeholder="000000">
-  <div class="row"><button class="go" id="b-code">✅ Confirm</button><button class="sec" id="b-back">Back</button></div>
+  <div class="row"><button class="go" id="b-code" data-busy="Checking…">✅ Confirm</button><button class="sec" id="b-back">Back</button></div>
   <div class="err" id="e-code"></div>
 </div>
 
@@ -106,7 +107,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   </div>
   <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
-    <div class="row"><button class="go big" id="b-push">📲 Turn on alerts on this phone</button><button class="sec" id="b-ptest" hidden>🔔 Send a test</button><button class="sec" id="b-poff" hidden>Turn off on this phone</button></div>
+    <div class="row"><button class="go big" id="b-push" data-busy="Turning on…">📲 Turn on alerts on this phone</button><button class="sec" id="b-ptest" hidden data-busy="Sending…">🔔 Send a test</button><button class="sec" id="b-poff" hidden>Turn off on this phone</button></div>
     <span class="ok" id="ok-ph"></span><div class="err" id="e-ph"></div>
     <label style="margin-top:16px">How you get each alert</label>
     <table class="way" id="way"></table>
@@ -122,7 +123,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   <div class="card" id="c-log" hidden><h2>🔔 Recent alerts</h2><div id="log-list"></div></div>
   <div class="card"><h2>✅ Alerts for <span id="me-email"></span></h2>
     <div id="me-clubs"></div>
-    <label for="add">Add a club</label><div class="row"><input id="add" inputmode="numeric" placeholder="club ID" style="flex:1"><button class="go" id="b-add" style="margin-top:0">➕ Add</button></div>
+    <label for="add">Add a club</label><div class="row"><input id="add" inputmode="numeric" placeholder="club ID" style="flex:1"><button class="go" id="b-add" style="margin-top:0" data-busy="Adding…">➕ Add</button></div>
     <label class="tog"><input type="checkbox" id="t-on"> 🔔 Tell me when an SBTC match opens for these clubs</label>
     <span class="ok" id="ok-me"></span>
     <div class="err" id="e-me"></div>
@@ -179,11 +180,18 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, pend = '';
   function $(i) { return document.getElementById(i); }
   function show(v) { ['v-start', 'v-login', 'v-code', 'v-me'].forEach(function (k) { $(k).hidden = k === 'v-me' ? v !== 'me' : k === 'v-code' ? v !== 'code' : v !== 'new'; }); }
+  // Slip, Dec 14: a pressed button has to look pressed ("feels like the click doesn't go through... could lead to double clicks"):
+  // while it works it's greyed out with a spinner and says what it's doing (data-busy), then goes back.
+  function busy(btn, on) {
+    if (!btn) return; btn.disabled = !!on;
+    if (on) { if (btn.getAttribute('data-was') == null) btn.setAttribute('data-was', btn.innerHTML); btn.classList.add('busy'); btn.textContent = btn.getAttribute('data-busy') || 'Working…'; }
+    else if (btn.getAttribute('data-was') != null) { btn.innerHTML = btn.getAttribute('data-was'); btn.removeAttribute('data-was'); btn.classList.remove('busy'); }
+  }
   function api(body, btn, err) {
-    if (err) err.textContent = ''; if (btn) btn.disabled = true; body.city = 'alerts:';
+    if (err) err.textContent = ''; busy(btn, true); body.city = 'alerts:';
     return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }).then(function (r) { return r.json(); })
-      .then(function (o) { if (btn) btn.disabled = false; if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
-      .catch(function () { if (btn) btn.disabled = false; if (err) err.textContent = 'Couldn\'t reach SBTC. Try again in a minute.'; return null; });
+      .then(function (o) { busy(btn, false); if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
+      .catch(function () { busy(btn, false); if (err) err.textContent = 'Couldn\'t reach SBTC. Try again in a minute.'; return null; });
   }
   function paint(o) {
     ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
@@ -219,12 +227,12 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   $('s-ruh').onchange = function () { saveDeck('✓ Saved', 'ru'); };
   [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'ru'); }; });
   $('t-chal').onchange = function () { saveDeck(this.checked ? '✓ Challenged on' : '✓ Challenged off', 'chal'); };
-  function save(clubs, on, msg) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
+  function save(clubs, on, msg, btn) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, btn || null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
   $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
   $('b-login').onclick = function () { var em = $('email2').value.trim(); api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); } }); };
   $('b-back').onclick = function () { show('new'); };
   $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
-  $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added'); };
+  $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added', this); };
   $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
   $('b-out').onclick = function () { ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
   // 📲 The app part (Dec 14): Due Up, phone alerts, how each alert goes out, 🔋 TP, recent alerts, the install card.
@@ -306,8 +314,8 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     });
   }
   $('b-push').onclick = function () {
-    var btn = this; $('e-ph').textContent = ''; $('ok-ph').textContent = ''; btn.disabled = true;
-    var done = function () { btn.disabled = false; };
+    var btn = this; $('e-ph').textContent = ''; $('ok-ph').textContent = ''; busy(btn, true);
+    var done = function () { busy(btn, false); };
     if (!SW) { $('e-ph').textContent = 'Still starting up. Try again in a second.'; return done(); }
     Notification.requestPermission().then(function (perm) {
       if (perm !== 'granted') { $('e-ph').textContent = 'Alerts weren\'t allowed. You can turn them on in your phone\'s Settings → Notifications.'; done(); phState(); return; }
@@ -324,7 +332,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
       });
     }).catch(function () { done(); $('e-ph').textContent = 'This phone wouldn\'t turn alerts on. On iPhone, open the app from your Home Screen and try again.'; });
   };
-  $('b-ptest').onclick = function () { var b = this; b.disabled = true; pcall('test', {}, $('e-ph')).then(function (o) { b.disabled = false; if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
+  $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); pushMe(); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,

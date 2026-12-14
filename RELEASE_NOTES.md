@@ -25,6 +25,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🏆 **ProLeague fixtures in Due Up:** each club in a ProLeague shows its next fixture still to play, with ▶ Play and how many are left.
 - 🎯 **A good match pick in Due Up:** for each BigLeague club, a random club at the same stars whose owner played in the last 3 days, with ▶ Play.
 - 🔔 **Club Kit 1.193.0: "Want alerts?"** A short walk-through in the kit (for two days, in place of the update notes) lets you pick your alerts, email or phone, and walks you through phone setup. Your picks are filled in on the alerts page, so you just confirm your email code. It doesn't show if your clubs already get alerts. The kit's SmallBall.club ▾ menu now says 🔔 Alerts.
+- 👆 Alerts page buttons now look pressed while they work (spinner + "Sending your code…", "Checking…", "Turning on…") so nobody taps twice.
 - 🔋 **TP alerts start on at 60% full** (about when the bench fills up). Pick 50, 60, 75, 90 or 100%, or Off, on the alerts page or in the walk-through.
 - 🤖 Needs the new bot file pasted once (discord-bot/README step 16). Tournament Central 3.64 deploys by itself.
 
