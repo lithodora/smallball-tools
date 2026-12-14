@@ -223,10 +223,25 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
       .then(function (o) { busy(btn, false); if (!o || !o.ok) { if (err) err.textContent = (o && o.error) || 'That didn\'t work. Try again.'; return null; } return o; })
       .catch(function () { busy(btn, false); if (err) err.textContent = 'Couldn\'t reach SBTC. Try again in a minute.'; return null; });
   }
+  // 👋 Slip, Dec 14: a personal hello in the top banner. The owner's name comes from the public Active Owners list (owners.json),
+  // matched by your club IDs; a real "First Last" shows the first name only (Slip's owner-name rule). Club chips get club names too.
+  var OWN = null;
+  function hello(ids) {
+    if (!ids.length) return;
+    (OWN ? Promise.resolve(OWN) : fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { OWN = d; return d; })).then(function (d) {
+      var want = {}, best = null, names = {}; ids.forEach(function (c) { want[String(c)] = 1; });
+      (d.owners || []).forEach(function (w) { var n = 0; (w.teams || []).forEach(function (t) { if (want[String(t.id)]) { n++; names[String(t.id)] = t.n; } }); if (n && (!best || n > best.n)) best = { n: n, w: w }; });
+      [].forEach.call(document.querySelectorAll('#myclubs a[data-cid]'), function (a) { var nm = names[a.getAttribute('data-cid')]; if (nm) { a.textContent = '⚾ ' + nm; a.title = a.getAttribute('data-cid'); } });
+      if (!best || !best.w.n) return;
+      var nm = String(best.w.n).trim(), first = /^[A-Z][a-z'’-]+ [A-Z][A-Za-z'’-]+$/.test(nm) ? nm.split(' ')[0] : nm;
+      var h = new Date().getHours(); $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + first + ' 👋 · ' + new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    }).catch(function () { });
+  }
   function paint(o) {
     ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
     show('me'); document.documentElement.classList.add('me');
-    try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { } $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
+    try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
+    hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
     $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td></tr>' +
