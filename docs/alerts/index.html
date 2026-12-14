@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SmallBall.club alerts</title>
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&display=swap">
 <link rel="apple-touch-icon" href="img/app-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SB Alerts"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -61,11 +62,34 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .steps{margin:6px 0 0;padding-left:22px}.steps li{margin:6px 0}
 .log{padding:8px 0;border-top:1px solid var(--edge)}.log:first-of-type{border-top:0}.log b{display:block}.log span{color:var(--muted);font-size:13px;white-space:pre-line}
 .big{font-size:18px;padding:14px 22px}
-</style><script src="../assets/sitebar.js" defer></script></head>
+
+/* 🏠 the app's own top + dashboard (Slip, Dec 14: "remove the normal SB.club header and create a nice dashboard [with] common spots for SmallBall and the ecosystem"). App only; the website keeps the site header. */
+.apponly{display:none}html.app .apponly{display:block}html.app #sbk-bar{display:none!important}html.app h1{display:none}
+.apphead{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.apphead img{width:44px;height:44px;border-radius:11px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.apphead b{display:block;font:400 24px/1 "Alfa Slab One",Rockwell,Georgia,serif;letter-spacing:.01em}.apphead span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+.dash{padding:14px 12px 6px}.dash .dh{font:800 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:2px 4px 10px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin:0 0 12px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:700 12px/1.15 Barlow,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
+.tile i{font-style:normal;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;font-size:24px;background:linear-gradient(160deg,#1b3060,#12224a);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .08s}
+.tile:active i{transform:scale(.92)}.tile.sb i{background:linear-gradient(160deg,#c8102e,#8f0b20);border-color:#e0394f}
+.myclubs{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:2px;scrollbar-width:none}.myclubs::-webkit-scrollbar{display:none}
+.myclubs a{flex:none;text-decoration:none;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;font:700 13px/1 Barlow,system-ui,sans-serif}
+</style><script>
+// 🏠 In the app (Home Screen or ?app=1) the site header and its pop-ups (league / CFB / SBSN banners) stay out: the app has its own top.
+(function () { var app = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true || /[?&]app=1/.test(location.search);
+  if (app) { document.documentElement.classList.add('app'); return; }
+  document.addEventListener('DOMContentLoaded', function () { var s = document.createElement('script'); s.src = '../assets/sitebar.js'; document.head.appendChild(s); }); })();
+</script></head>
 <body>
 <div class="wrap">
 <p class="kick"><a href="../tournaments/" style="color:inherit;text-decoration:none">🏆 SBTC tournaments</a></p>
 <h1>🔔 SmallBall.club alerts</h1>
+<div class="apponly">
+  <div class="apphead"><img src="img/app-192.png" alt=""><div><b>SmallBall.club</b><span id="hello">Your games, alerts and every spot in one place</span></div></div>
+  <div class="card dash"><div class="dh">SmallBall</div><div class="tiles"><a class="tile sb" href="https://play.smallball.com/"><i>⚾</i>Play</a><a class="tile sb" href="https://play.smallball.com/training"><i>🏋️</i>Training</a><a class="tile sb" href="https://play.smallball.com/season"><i>📅</i>Season</a><a class="tile sb" href="../club-kit/"><i>🧰</i>Club Kit</a></div>
+    <div class="myclubs" id="myclubs" hidden></div>
+    <div class="dh">SmallBall.club</div><div class="tiles"><a class="tile" href="../tournaments/"><i>🏆</i>Tourneys</a><a class="tile" href="../hill/"><i>⛰️</i>The Hill</a><a class="tile" href="../league/"><i>⚾</i>Lockout League</a><a class="tile" href="../playoff/"><i>🏈</i>CFB Playoff</a><a class="tile" href="../sbsnlive/"><i>📺</i>SBSN Live</a><a class="tile" href="../records/"><i>📖</i>Record Book</a><a class="tile" href="../honor/"><i>🎖️</i>Honor List</a><a class="tile" href="../clans/"><i>🛡️</i>Clans</a><a class="tile" href="https://discord.gg/DH6KxXHgR"><i>💬</i>Discord</a><a class="tile" href="../forums/"><i>🗣️</i>Forums</a><a class="tile" href="../guides/"><i>📚</i>Guides</a><a class="tile" href="../"><i>🌐</i>SmallBall .club</a></div></div>
+</div>
 <p class="lead">Your games due, <b>📲 phone alerts</b> and emails, all in one spot. Sign up once with your club IDs, then pick what you want: <b>🔔 match alerts</b> when an SBTC match opens, <b>⚾ On Deck</b> when games are due, <b>☀ the Morning Round-Up</b> newspaper every morning, and <b>⚔ Challenged</b> when someone starts a game against your club. Discord pings keep working as before.</p>
 
 <div class="card" id="c-install" hidden><h2>📲 Put it on your Home Screen</h2>
@@ -196,7 +220,8 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   }
   function paint(o) {
     ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
-    show('me'); document.documentElement.classList.add('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
+    show('me'); document.documentElement.classList.add('me');
+    try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { } $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
     $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td></tr>' +
@@ -251,6 +276,8 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     e.preventDefault(); location.href = 'x-safari-' + a.href;
   }, true);
   if (STANDALONE || /[?&]app=1/.test(location.search)) document.documentElement.classList.add('app');
+  (function () { var h = new Date().getHours(), d = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+    $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + d; })();
   if (!STANDALONE && (IOS || AND)) { $('c-install').hidden = false; $(IOS ? 'i-ios' : 'i-and').hidden = false; }
   var deferred = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('b-install').hidden = false; });
   $('b-install').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; this.hidden = true; } };
