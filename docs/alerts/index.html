@@ -76,6 +76,11 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .more .mt b{display:block;font:800 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}.more .mi{font-size:18px;letter-spacing:2px;white-space:nowrap}
 .more .mv{flex:none;background:#c8102e;color:#fff;border-radius:999px;padding:7px 12px;font:800 13px/1 Barlow,system-ui,sans-serif}.more .mv i{font-style:normal;display:inline-block;transition:transform .2s}
 #club-tiles[hidden]{display:none}.more .mt{min-width:0;overflow:hidden}.more .mi{display:block;overflow:hidden;text-overflow:clip}.more[aria-expanded=true] .mi{display:none}.more[aria-expanded=true] .mv i{transform:rotate(180deg)}
+.fold-h{cursor:pointer;-webkit-tap-highlight-color:transparent;position:relative;padding-right:34px;user-select:none}
+.fold-h::after{content:"▾";position:absolute;right:0;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;background:#15264a;border:1px solid var(--edge);color:var(--muted);display:grid;place-items:center;font:800 13px/1 system-ui;transition:transform .2s}
+.folded > .fold-h::after,.card.folded .sechead.fold-h::after,.dash.sbfold #dh-sb::after{transform:translateY(-50%) rotate(-90deg);color:var(--gold)}
+.card.folded > :not(.fold-h){display:none!important}.card.folded{padding-bottom:16px}.card.folded > .fold-h,.card.folded > .fold-h h2{margin-bottom:0}
+.dash.sbfold #sb-tiles,.dash.sbfold #myclubs{display:none!important}
 .myclubs{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:2px;scrollbar-width:none}.myclubs::-webkit-scrollbar{display:none}
 .myclubs a{flex:none;text-decoration:none;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;font:700 13px/1 Barlow,system-ui,sans-serif}
 </style><script>
@@ -90,7 +95,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 <h1>🔔 SmallBall.club alerts</h1>
 <div class="apponly">
   <div class="apphead"><img src="img/app-192.png" alt=""><div><b>SmallBall.club</b><span id="hello">Your games, alerts and every spot in one place</span></div></div>
-  <div class="card dash"><div class="dh">SmallBall</div><div class="tiles"><a class="tile sb" href="https://play.smallball.com/"><i>⚾</i>Play</a><a class="tile sb" href="https://play.smallball.com/training"><i>🏋️</i>Training</a><a class="tile sb" href="https://play.smallball.com/season"><i>📅</i>Season</a><a class="tile sb" href="../club-kit/"><i>🧰</i>Club Kit</a></div>
+  <div class="card dash" id="c-dash"><div class="dh fold-h" id="dh-sb">SmallBall</div><div class="tiles" id="sb-tiles"><a class="tile sb" href="https://play.smallball.com/"><i>⚾</i>Play</a><a class="tile sb" href="https://play.smallball.com/training"><i>🏋️</i>Training</a><a class="tile sb" href="https://play.smallball.com/season"><i>📅</i>Season</a><a class="tile sb" href="../club-kit/"><i>🧰</i>Club Kit</a></div>
     <div class="myclubs" id="myclubs" hidden></div>
     <button class="more" id="b-more" aria-expanded="false"><span class="mt"><b>SmallBall.club</b><span class="mi">🏆 ⛰️ ⚾ 🏈 📺 📖 🎖️</span></span><span class="mv">12 spots <i>▾</i></span></button><div class="tiles" id="club-tiles" hidden><a class="tile" href="../tournaments/"><i>🏆</i>Tourneys</a><a class="tile" href="../hill/"><i>⛰️</i>The Hill</a><a class="tile" href="../league/"><i>⚾</i>Lockout League</a><a class="tile" href="../playoff/"><i>🏈</i>CFB Playoff</a><a class="tile" href="../sbsnlive/"><i>📺</i>SBSN Live</a><a class="tile" href="../records/"><i>📖</i>Record Book</a><a class="tile" href="../honor/"><i>🎖️</i>Honor List</a><a class="tile" href="../clans/"><i>🛡️</i>Clans</a><a class="tile" href="https://discord.gg/DH6KxXHgR"><i>💬</i>Discord</a><a class="tile" href="../forums/"><i>🗣️</i>Forums</a><a class="tile" href="../guides/"><i>📚</i>Guides</a><a class="tile" href="../"><i>🌐</i>SmallBall .club</a></div></div>
 </div>
@@ -151,7 +156,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     <span class="ok" id="ok-tp"></span><div class="err" id="e-tp"></div>
   </div>
   <div class="card" id="c-log" hidden><h2>🔔 Recent alerts</h2><div id="log-list"></div></div>
-  <div class="card"><h2>✅ Alerts for <span id="me-email"></span></h2>
+  <div class="card" id="c-me"><h2>✅ Alerts for <span id="me-email"></span></h2>
     <div id="me-clubs"></div>
     <label for="add">Add a club</label><div class="row"><input id="add" inputmode="numeric" placeholder="club ID" style="flex:1"><button class="go" id="b-add" style="margin-top:0" data-busy="Adding…">➕ Add</button></div>
     <label class="tog"><input type="checkbox" id="t-on"> 🔔 Tell me when an SBTC match opens for these clubs</label>
@@ -300,6 +305,19 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   (function () { var b = $('b-more'), t = $('club-tiles'), set = function (o) { t.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.querySelector('.mv').firstChild.nodeValue = o ? 'Hide ' : '12 spots '; };
     var o = false; try { o = localStorage.getItem('sbx-dash-more') === '1'; } catch (x) { } set(o);
     b.onclick = function () { o = !o; set(o); try { localStorage.setItem('sbx-dash-more', o ? '1' : '0'); } catch (x) { } }; })();
+  // 🗂 Slip, Dec 14: every section folds and unfolds by tapping its heading, and stays the way you left it (localStorage sbx-fold).
+  (function () {
+    var F = {}; try { F = JSON.parse(localStorage.getItem('sbx-fold') || '{}') || {}; } catch (x) { F = {}; }
+    var keep = function () { try { localStorage.setItem('sbx-fold', JSON.stringify(F)); } catch (x) { } };
+    var tap = function (el, fn) { el.addEventListener('click', function (e) { if (e.target.closest('button,a,input,select,label') && e.target.closest('button,a,input,select,label') !== el) return; fn(); }); };
+    [].forEach.call(document.querySelectorAll('.card[id]:not(.dash)'), function (c) {
+      var h = c.querySelector(':scope > .sechead') || c.querySelector(':scope > h2'); if (!h) return;
+      h.classList.add('fold-h'); if (F[c.id]) c.classList.add('folded');
+      tap(h, function () { var f = c.classList.toggle('folded'); if (f) F[c.id] = 1; else delete F[c.id]; keep(); });
+    });
+    var d = $('c-dash'); if (F['sb']) d.classList.add('sbfold');
+    tap($('dh-sb'), function () { var f = d.classList.toggle('sbfold'); if (f) F['sb'] = 1; else delete F['sb']; keep(); });
+  })();
   (function () { var h = new Date().getHours(), d = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + d; })();
   // Slip, Dec 14: the Home Screen card goes away once it's done. Safari can't see the Home Screen app (separate storage on iPhone),
