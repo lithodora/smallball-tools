@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.2";   // filled in by the build
+  const KIT_VERSION = "1.195.3";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3380,7 +3380,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.195.1", d: "Dec 14", k: "fix", items: ["🌤 <b>Diamond in the Sky: missed one?</b> If you rookied a man just before updating the kit, it now finds him: the first time it sees each of your clubs, it compares the roster with the club's last game (past two weeks), and asks if you'd like to send up anyone who has left since. His card has his name, spot and look (no career line, since the kit never saw him)."] },
+    { v: "1.195.3", d: "Dec 14", k: "fix", items: ["🌤 <b>Diamond in the Sky: missed one?</b> If you rookied a man just before updating the kit, it now finds him: the first time it sees each of your clubs, it compares the roster with the club's last game (past two weeks), and asks if you'd like to send up anyone who has left since. His card has his name, spot and look (no career line, since the kit never saw him)."] },
     { v: "1.195.2", d: "Dec 14", k: "fix", items: ["🔁 The <b>Sign up again</b> nudge on My SmallBall now shows for every SBTC tournament your club played last time, not only Slow Pitch."] },
     { v: "1.195.1", d: "Dec 14", k: "fix", items: ["🔁 Slow Pitch: a signed-up club shows <b>🔁 every season?</b> on its card. Tap it to have that club signed up for every Slow Pitch automatically (off to start). Sign-ups now close at 9 AM Eastern the morning after each new SmallBall season starts."] },
     { v: "1.195.0", d: "Dec 14", k: "big", t: "🌤 DIAMOND IN THE SKY", items: ["🌤 <b>Diamond in the Sky:</b> when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send him up to <a href=\"https://smallball.club/sky/\" target=\"_blank\" rel=\"noopener\">smallball.club/sky/</a>, one ballpark in the clouds for every Club Kit owner's retired men. He stands at his spot as his own SmallBall sprite with a halo, with his career card, why he went and a short farewell from you.", "✋ <b>Only on your yes:</b> 🌤 Send him up, Not this one, or Never ask (or tick Always send). His exact skills show publicly only if you tick the box; otherwise just his stars. The kit only reads your roster; it never uses a ticket or moves a man. Switch: ⚙ → 🏋️ Trainer → 🌤 Diamond in the Sky."] },

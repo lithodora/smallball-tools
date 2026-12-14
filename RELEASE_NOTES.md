@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -17,7 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - Nothing yet.
 
-## December 14, 2026 (🌤 Missed one? + the Unknown Rookie) · Club Kit 1.195.1
+## December 14, 2026 (🌤 Missed one? + the Unknown Rookie) · Club Kit 1.195.3
 
 - 🌤 **Missed one?** If you used a Rookie ticket before updating to the Diamond in the Sky kit, the kit now finds that man: the first time it sees each of your clubs, it checks the club's last game (past two weeks) and asks if you'd like to send up anyone who has left since. His card shows his name, spot and look; his career line wasn't saved because the kit never saw him.
 - 🪦 **The Unknown Rookie** now stands in the sky on a marble tomb, for every man rookied before the Diamond opened on December 14, 2026: "known but to his owner". The page's tagline: *Playing extra innings since December 14, 2026.*
