@@ -15,6 +15,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ✕ **Club Kit 1.192.1: SmallBall's big red ✕ in the Deluxe Trainer is hidden** (it covered the kit's buttons on phones). Leave with ✅ Finish in the kit's bar, or SmallBall's own Close in its desk.
+
 ## December 14, 2026 (🗂 Quieter desk report) · Tournament Central 3.60
 
 - 🗂 **Tournament Central 3.60: the organizer's desk report stops flagging things that fixed themselves** (a website deploy GitHub retried, a quiet night on the Hill). Players don't see anything new.
