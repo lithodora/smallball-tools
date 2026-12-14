@@ -96,7 +96,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     <span class="ok" id="ok-ru"></span><div class="err" id="e-ru"></div>
   </div>
   <div class="card" id="c-chal"><h2>⚔ Challenged</h2>
-    <p class="muted" style="margin:0 0 6px">An email the moment another club starts a game against one of yours, with a link to watch it live. Once the game has aired, the final score and box score come as a reply in the same email thread, so nothing gets spoiled.</p>
+    <p class="muted" style="margin:0 0 6px">An email the moment another club starts a game against one of yours, with a link to watch it live. Once the game has aired, the final score and box score come as a reply in the same email thread, so nothing gets spoiled. Games your own clubs start can send their box score too.</p>
     <label class="tog"><input type="checkbox" id="t-chal"> ⚔ Email me when my clubs are challenged</label>
     <label>Which games</label>
     <div id="chal-kinds">
@@ -104,6 +104,11 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
       <label class="tog"><input type="checkbox" data-k="e"> 🎯 Tournament, Hill, Lockout League and CFB games</label>
       <label class="tog"><input type="checkbox" data-k="b"> ⚾ Other BigLeague games</label>
       <label class="tog"><input type="checkbox" data-k="x"> 🎪 Exhibitions</label>
+    </div>
+    <label>Games my clubs start</label>
+    <div id="chal-mine">
+      <label class="tog"><input type="checkbox" data-m="f"> 📦 Final score and box score when it's over</label>
+      <label class="tog"><input type="checkbox" data-m="s"> 📺 An email when it starts too (the final then comes as a reply)</label>
     </div>
     <p class="muted" style="margin:6px 0 0">Every email says what kind of game it is. Pick which clubs in the ⚔ column of the table above.</p>
     <span class="ok" id="ok-chal"></span><div class="err" id="e-chal"></div>
@@ -126,7 +131,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     ME = { e: o.email, k: o.k, clubs: o.clubs }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
     show('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
-    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
+    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td></tr>' +
       o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700">' + c + '</td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
@@ -139,13 +144,14 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   }
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
-    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
+    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._chk = [].filter.call($('chal-kinds').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-k'); }).join('') || '-'; P._mine = [].filter.call($('chal-mine').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-m'); }).join('') || '-'; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
   (function () { var h = ''; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + ((i % 12) || 12) + ':00 ' + (i < 12 ? 'AM' : 'PM') + ' ET</option>'; $('s-hour').innerHTML = h; $('s-ruh').innerHTML = h; })();
   $('t-deck').onchange = function () { saveDeck(this.checked ? '✓ On Deck on' : '✓ On Deck off'); };
   $('s-hour').onchange = function () { saveDeck('✓ Saved'); };
   [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'chal'); }; });
+  [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'chal'); }; });
   $('t-ru').onchange = function () { saveDeck(this.checked ? '✓ Round-Up on' : '✓ Round-Up off', 'ru'); };
   $('s-ruh').onchange = function () { saveDeck('✓ Saved', 'ru'); };
   [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'ru'); }; });

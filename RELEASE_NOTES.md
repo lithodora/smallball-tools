@@ -8,12 +8,17 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.192.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.58 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.59 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (⚔ Box scores for games you start) · Tournament Central 3.59
+
+- 📦 **Box scores for games your own clubs start:** with ⚔ Challenged on, a game one of your clubs starts now sends its final score and box score once it has aired too (on to start; untick it on the [email alerts page](https://slipnsliders.github.io/smallball-tools/alerts/)).
+- 📺 **A start email for your own games, if you want it:** tick it on the same page and you get a watch link when your game starts, with the final as a reply in that thread (off to start).
 
 ## December 14, 2026 (⚔ Challenged: what kind of game) · Tournament Central 3.58
 
