@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.193.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.66 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.67 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -27,6 +27,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 🔔 **Club Kit 1.193.0: "Want alerts?"** A short walk-through in the kit (for two days, in place of the update notes) lets you pick your alerts, email or phone, and walks you through phone setup. Your picks are filled in on the alerts page, so you just confirm your email code. It doesn't show if your clubs already get alerts. The kit's SmallBall.club ▾ menu now says 🔔 Alerts.
 - 🏠 The alerts app opens to its own **SmallBall.club dashboard**: one-tap tiles for SmallBall (Play, Training, Season, Club Kit, and each of your clubs) and the SmallBall.club spots (Tournaments, the Hill, Lockout League, CFB Playoff, SBSN Live, Record Book, Honor List, Clans, Discord, Forums, Guides). The website's header and pop-ups stay out of the app.
 - 🧭 On iPhone/iPad the alerts app's ⚾ Open SmallBall and ▶ Play buttons open in **Safari** (where the Club Kit runs), even if Chrome is your default. A box in 📲 Phone alerts turns it off.
+- 🔴 **LIVE now** in the alerts app: a folded card with the number of your clubs' games airing right now; tap it for the list with 📺 Watch buttons (Tournament Central 3.67).
 - 😎 **Feeling frisky?** When nothing is due, the alerts app suggests a good BigLeague match for each of your clubs, and marks clubs chasing the ProLeague: ▲ on track, or how many more wins they need (Tournament Central 3.66).
 - 🏆 Due Up's ProLeague line only shows fixtures **your club starts**, not ones the other club starts against you (Tournament Central 3.65).
 - 👆 Alerts page buttons now look pressed while they work (spinner + "Sending your code…", "Checking…", "Turning on…") so nobody taps twice.

@@ -53,6 +53,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .due .ft{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:5px}
 .due .dl{display:inline-flex;align-items:center;gap:4px;background:#15264a;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--muted);white-space:nowrap}.due .dl b{color:var(--ink)}
 .frisky{margin:12px 0 10px}.frisky b{display:block;font:800 20px/1.2 Barlow,system-ui,sans-serif}.frisky span{color:var(--muted);font-size:15px}.qb{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2a05;border:1px solid #f2b705;color:#fcd34d;font:800 12px/1.2 Barlow,system-ui,sans-serif}.qb.ok{background:#0b2e1a;border-color:#22c55e;color:#86efac}
+.due.live{border-left-color:#ef4444;background:#1f0b12}.due.live .ev{color:#fca5a5}#c-live .cnt{background:#ef4444;animation:nudge 2.4s ease-in-out infinite}
 .due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
 .due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
 .due a.play{flex:none;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
@@ -144,6 +145,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 </div>
 
 <div id="v-me" hidden>
+  <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
@@ -275,7 +277,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadDue(); pushMe(); }
+    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); pushMe(); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -302,7 +304,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
   $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added', this); };
   $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
-  $('b-out').onclick = function () { ['me', 'due', 'pme', 'hi'].forEach(function (k) { try { localStorage.removeItem('sbx-ac-' + k); } catch (x) { } }); ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
+  $('b-out').onclick = function () { ['me', 'due', 'pme', 'hi', 'live'].forEach(function (k) { try { localStorage.removeItem('sbx-ac-' + k); } catch (x) { } }); ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
   // 📲 The app part (Dec 14): Due Up, phone alerts, how each alert goes out, 🔋 TP, recent alerts, the install card.
   var PUSH = 'https://smallball-bot.bamafan425.workers.dev/push/', SW = null;
   var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -329,8 +331,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var tap = function (el, fn) { el.addEventListener('click', function (e) { if (e.target.closest('button,a,input,select,label') && e.target.closest('button,a,input,select,label') !== el) return; fn(); }); };
     [].forEach.call(document.querySelectorAll('.card[id]:not(.dash)'), function (c) {
       var h = c.querySelector(':scope > .sechead') || c.querySelector(':scope > h2'); if (!h) return;
-      h.classList.add('fold-h'); if (F[c.id]) c.classList.add('folded');
-      tap(h, function () { var f = c.classList.toggle('folded'); if (f) F[c.id] = 1; else delete F[c.id]; keep(); });
+      h.classList.add('fold-h'); if (F[c.id] === 1 || (F[c.id] == null && c.hasAttribute('data-fold'))) c.classList.add('folded');   // data-fold = starts folded (🔴 LIVE)
+      tap(h, function () { F[c.id] = c.classList.toggle('folded') ? 1 : 0; keep(); });
     });
     var d = $('c-dash'); if (F['sb']) d.classList.add('sbfold');
     tap($('dh-sb'), function () { var f = d.classList.toggle('sbfold'); if (f) F['sb'] = 1; else delete F['sb']; keep(); });
@@ -377,6 +379,20 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       if (o) cput('due', { e: ME.e, o: o }); dueDraw(o);
     });
   }
+  // 🔴 LIVE now (Slip, Dec 14): your clubs' games airing right now; the card starts folded with just the count, tap for the list.
+  function liveDraw(o) {
+    var L = (o && o.live) || []; $('c-live').hidden = !L.length; $('live-n').textContent = L.length;
+    $('live-list').innerHTML = L.map(function (g) {
+      var end = g.ends ? new Date(g.ends).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+      return '<div class="due live"><div class="ic">📺</div><div class="t"><div class="ev">' + (g.side === 'started' ? 'You started' : 'You were challenged') + (end ? ' · ends ' + esc(end) : '') + '</div><div class="ln">' + esc(g.my || g.me) + ' vs ' + esc(g.opp || 'Club') + ' · ' + esc(g.oid) + '</div></div>' +
+        '<a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener">📺 Watch</a></div>';
+    }).join('');
+  }
+  function loadLive() {
+    var c = cget('live'); if (c && c.e === ME.e && !ME.liveDrawn) liveDraw(c.o);
+    api({ do: 'live', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; ME.liveDrawn = 1; cput('live', { e: ME.e, o: o }); liveDraw(o); });
+  }
+  setInterval(function () { if (!document.hidden && ME && ME.e && ME.loaded) loadLive(); }, 60000);
   function dueDraw(o) {
     ME.dueDrawn = 1; (function () {
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
@@ -448,7 +464,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); pushMe(); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); pushMe(); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
