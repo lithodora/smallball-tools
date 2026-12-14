@@ -23,6 +23,9 @@ button,select,input{font:inherit;color:inherit}
 .wrap{max-width:1240px;margin:0 auto}
 .top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
 .top h1{font-size:clamp(32px,5vw,50px);text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.est{font:italic 700 17px/1.3 Barlow,sans-serif;color:#ffe48a;margin-top:6px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.before{cursor:pointer}.before:hover .halo,.before:focus .halo{fill:#ffe48a}
+.before text{font:800 14px Barlow,sans-serif;fill:#14213d}.before .sub{font:700 12px Barlow,sans-serif;fill:#3b4a6b}
 .top p{margin:6px 0 0;max-width:60ch;opacity:.95}
 .count{display:flex;gap:18px}
 .count div{text-align:center}.count b{display:block;font:400 30px/1 "Alfa Slab One",serif}.count span{font-size:13px;opacity:.9}
@@ -88,6 +91,7 @@ dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
     <div class="top">
       <div>
         <h1>Diamond in the Sky</h1>
+        <div class="est">Playing extra innings since December 14, 2026</div>
         <p>Every SmallBall man who was sent off for a Rookie ticket plays on up here. Tap a player for his card. Tap a crowded spot to see everyone who played it.</p>
       </div>
       <div class="count"><div><b id="nMen">0</b><span>men in the sky</span></div><div><b id="nClubs">0</b><span>clubs</span></div><div><b id="nHr">0</b><span>career homers</span></div></div>
@@ -109,6 +113,19 @@ dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
     <g id="cloudfield"></g>
     <path d="M500 610 L665 445 L500 280 L335 445 Z" fill="none" stroke="#f5d27a" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".9"/>
     <g id="bases"></g>
+    <g class="before" id="before" tabindex="0" role="button" aria-label="The Unknown Rookie: every man rookied before December 14, 2026">
+      <g filter="url(#soft)"><ellipse cx="120" cy="684" rx="110" ry="22" fill="var(--cloud)" opacity=".95"/><ellipse cx="70" cy="676" rx="50" ry="18" fill="var(--cloud)"/><ellipse cx="170" cy="678" rx="50" ry="18" fill="var(--cloud)"/></g>
+      <ellipse cx="120" cy="556" rx="58" ry="58" fill="url(#glow)"/>
+      <g><g class="fig"><rect x="109" y="568" width="22" height="26" rx="8" fill="#e8ecf6"/><circle cx="120" cy="558" r="10" fill="#f2c6a0"/></g>
+      <image id="beforeSpr" href="https://play.smallball.com/sprite/cap.png?hat=0&amp;uni=0&amp;skin=1&amp;z=2" data-a="https://play.smallball.com/sprite/clap.png?hat=0&amp;uni=0&amp;skin=1&amp;z=2" data-b="https://play.smallball.com/sprite/cap.png?hat=0&amp;uni=0&amp;skin=1&amp;z=2" x="80" y="520" width="80" height="80" opacity=".9" style="image-rendering:pixelated" onerror="this.remove()" onload="const f=this.previousElementSibling;if(f&amp;&amp;f.classList.contains('fig'))f.remove()"/>
+      <ellipse class="halo" cx="120" cy="518" rx="17" ry="5.5" fill="none" stroke="#ffd34d" stroke-width="4"/></g>
+      <path d="M44 604h152l8 14v58H36v-58z" fill="#eef0f4" stroke="#b9c0cf" stroke-width="2"/>
+      <rect x="30" y="674" width="180" height="10" rx="2" fill="#d5dae5" stroke="#b9c0cf" stroke-width="2"/>
+      <path d="M52 616h136" stroke="#c9cfdc" stroke-width="2"/>
+      <text x="120" y="636" text-anchor="middle" style="font:400 12.5px 'Alfa Slab One',Georgia,serif;letter-spacing:.04em;fill:#4a5366">HERE PLAYS ON</text>
+      <text x="120" y="652" text-anchor="middle" style="font:700 11px Barlow,sans-serif;fill:#4a5366">A BALLPLAYER</text>
+      <text x="120" y="666" text-anchor="middle" style="font:italic 700 11px Barlow,sans-serif;fill:#4a5366">known but to his owner</text>
+    </g>
     <g id="players"></g>
   </svg>
   <div class="mark" id="sample">Nobody has gone up yet, so these are sample men and made-up clubs (club IDs 9001xx) in real SmallBall colours. Real men arrive as Club Kit owners send them.</div>
@@ -203,6 +220,15 @@ function draw(){
   $("clouds").innerHTML=rest.length?rest.map(m=>`<button class="mini" data-id="${esc(m.pid)}">${mini(m)}<span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${num(m.st)}★ · up ${fmtD(m.at)}</small></span></button>`).join(""):`<div class="empty">Nobody else matches.</div>`;
   $("hall").innerHTML=[...L].sort((a,b)=>b.sc-a.sc).slice(0,5).map((m,i)=>`<li><button data-id="${esc(m.pid)}"><span class="rk">${i+1}</span><span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${statLine(m)}</small></span><span class="sc">${m.sc}</span></button></li>`).join("")||`<li class="empty">Nobody yet.</li>`;
 }
+function openBefore(){
+  $("cardx").innerHTML=`<div class="hd"><button class="x" id="cx" aria-label="Close">✕</button><h3 id="cName">The Unknown Rookie</h3><p>Every spot · Every club · 2002 to December 13, 2026</p></div>
+  <div class="bd"><p class="fare" style="font-style:normal;font-weight:800;letter-spacing:.03em">HERE PLAYS ON IN HONORED GLORY<br>A SMALLBALL BALLPLAYER<br>KNOWN BUT TO HIS OWNER</p>
+  <p>He stands for every man sent off for a Rookie ticket before the Diamond in the Sky opened on <b>December 14, 2026</b>: from the first season in 2002, through the long quiet years and the relaunch, right up to opening day.</p>
+  <p>Nobody kept their cards, so no name, no number and no stats. He holds his cap for all of them.</p></div>`;
+  $("veil").classList.add("on");$("cx").focus();$("cx").onclick=close;
+}
+$("before").addEventListener("click",e=>{e.stopPropagation();openBefore()});
+$("before").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();e.stopPropagation();openBefore()}});
 function open(id){
   const m=MEN.find(x=>x.pid===id);if(!m)return;
   const cells=isP(m)?[["G",m.c.g],["IP",m.c.ip],["ERA",era(m.c)],["K",m.c.k]]:[["AVG",avg(m.c)],["HR",m.c.hr],["RBI",m.c.rbi],["H",m.c.h]];
