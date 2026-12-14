@@ -8,12 +8,16 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.191.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.53 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.54 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.88 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (🏟 Round-Up club cards) · Tournament Central 3.54
+
+- 🏟 **Your clubs in the Morning Round-Up, dressed up (Tournament Central 3.54):** a scoreboard strip (clubs, yesterday's record, leagues, tournaments, Hill & Farm), then a card for each club in its team colours with yesterday's W/L chips. Lockout League teams and CFB Playoff schools show as coloured team badges with the series or window and what's due, plus the ProLeague place (▲ promotion zone), Hill or Farm rank, tournaments (👑 defending champion) and the trophy case.
 
 ## December 14, 2026 (📧 Emails in the Club Kit) · Club Kit 1.191.0
 
