@@ -27,7 +27,7 @@ if (!account) {
 let name = process.env.CF_WORKER;
 if (!name) {
   const scripts = (await cf('/accounts/' + account + '/workers/scripts')).map((s) => s.id);
-  const pick = scripts.length === 1 ? scripts : scripts.filter((s) => /bot|discord|sbtc|smallball/i.test(s));
+  const pick = scripts.length === 1 ? scripts : [/bot/i, /discord/i].map((re) => scripts.filter((s) => re.test(s))).find((l) => l.length === 1) || [];
   if (pick.length !== 1) throw new Error('Could not tell which Worker is the bot. Workers found: ' + scripts.join(', ') + '. Set the repo variable or secret CF_WORKER to its name.');
   name = pick[0];
 }
@@ -36,6 +36,8 @@ console.log('🤖 Worker: ' + name);
 const base = '/accounts/' + account + '/workers/scripts/' + encodeURIComponent(name);
 const names = async () => ((await cf(base + '/settings')).bindings || []).map((b) => b.type + ':' + b.name).sort();
 const before = await names();
+// Guard: the bot Worker has the bot's secrets (BOT_TOKEN, SHARED_SECRET); refuse to overwrite any other Worker.
+if (!before.some((b) => /:(BOT_TOKEN|SHARED_SECRET)$/.test(b))) throw new Error('Worker "' + name + '" has no BOT_TOKEN or SHARED_SECRET, so it does not look like the Discord bot. Nothing was uploaded. Set CF_WORKER to the bot Worker\'s name.');
 console.log('Bindings before (' + before.length + '): ' + before.join(', '));
 
 const code = readFileSync('discord-bot/worker.js', 'utf8');
