@@ -16,6 +16,7 @@
       ['🎖️', 'Honor List', 'Honor and SBPR for every club', 'honor/'],
       ['👥', 'Active Owners', 'Every active owner + SmallBall Health', 'owners/'],
       ['📧', 'Email alerts', 'Morning Round-Up, On Deck, Challenged · no Club Kit needed', 'alerts/'],
+      ['🌤', 'Diamond in the Sky', 'Where rookied men play on', 'sky/'],
       ['📖', 'Record Book', 'Pro League history by hogziller', 'records/'],
       ['⚾', 'Hitting Derby', 'Fun modes and their leaderboard', 'fun/'],
       ['📺', 'Multiview', 'Watch several games at once', 'broadcast-kit/']]]] },

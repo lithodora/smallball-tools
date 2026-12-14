@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>🌤 Diamond in the Sky · admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e1b33;--panel:#15264a;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 48px}
+h1{font:400 34px/1.05 "Alfa Slab One",Georgia,serif;margin:0 0 6px}
+h2{font:400 22px/1.1 "Alfa Slab One",Georgia,serif;margin:26px 0 8px}
+p{color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:14px 16px;margin:12px 0}
+input{font:16px Barlow,sans-serif;min-height:44px;border-radius:10px;border:1px solid var(--edge);background:#0f1f3d;color:var(--ink);padding:0 12px;width:100%}
+button{font:700 15px Barlow,sans-serif;min-height:44px;border-radius:999px;border:0;padding:0 18px;cursor:pointer;background:rgba(255,255,255,.12);color:inherit}
+button.go{background:var(--gold);color:#1b1300}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.row input{flex:1 1 200px;width:auto}
+ul{list-style:none;padding:0;margin:8px 0}li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--edge)}
+.msg{min-height:1.4em;font-weight:700;color:var(--gold)}
+textarea{width:100%;min-height:140px;border-radius:10px;border:1px solid var(--edge);background:#0f1f3d;color:var(--ink);font:12px/1.35 ui-monospace,monospace;padding:8px}
+a{color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🌤 Diamond in the Sky · admin</h1>
+  <p>Take a man down (his SmallBall player ID) or a whole club (c + its club ID, like c465942). The page skips them right away; the robot drops them from the list within half an hour. <a href="../">Back to the sky ›</a></p>
+  <div class="card">
+    <label for="key">Admin key</label>
+    <div class="row"><input id="key" type="password" autocomplete="current-password"><button id="chk">Check</button></div>
+    <div class="msg" id="kmsg"></div>
+  </div>
+  <div class="card">
+    <label for="id">Player ID, or c + club ID</label>
+    <div class="row"><input id="id" placeholder="3076142 or c465942"><button class="go" id="hide">Take down</button><button id="show">Put back</button></div>
+    <div class="msg" id="msg"></div>
+    <h2>Taken down</h2><ul id="list"><li>Loading…</li></ul>
+  </div>
+  <div class="card">
+    <h2>For the Commish</h2>
+    <p>Every full snapshot owners sent (player ID, skills to the decimal, TP, look, career, reason). Nothing here can change SmallBall.</p>
+    <div class="row"><button id="exp">Load the full list</button><button id="cp">Copy</button></div>
+    <div class="msg" id="emsg"></div>
+    <textarea id="out" readonly aria-label="Full list"></textarea>
+  </div>
+</div>
+<script>
+{
+const BOT="https://smallball-bot.bamafan425.workers.dev/sky";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+try{$("key").value=sessionStorage.getItem("skykey")||""}catch(_){}
+const key=()=>{const k=$("key").value.trim();try{sessionStorage.setItem("skykey",k)}catch(_){}return k};
+const post=o=>fetch(BOT,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(o)}).then(r=>r.json());
+function paint(h){$("list").innerHTML=(h||[]).length?h.map(x=>`<li><span>${esc(x)}</span><button data-show="${esc(x)}">Put back</button></li>`).join(""):"<li>Nobody.</li>"}
+fetch(BOT+"/hidden").then(r=>r.json()).then(j=>paint(j.hide)).catch(()=>{$("list").innerHTML="<li>Couldn't reach the bot.</li>"});
+$("chk").onclick=async()=>{const j=await post({do:"check",key:key()}).catch(()=>({}));$("kmsg").textContent=j.ok?"✅ Key works.":"❌ Wrong key."};
+async function act(d,id){id=String(id||$("id").value).trim();if(!id){$("msg").textContent="Type an ID first.";return}
+  const j=await post({do:d,key:key(),id}).catch(()=>({error:"Couldn't reach the bot."}));
+  if(j.ok){paint(j.hide);$("msg").textContent=(d==="hide"?"Taken down: ":"Put back: ")+id;$("id").value=""}else $("msg").textContent="⚠ "+(j.error||"No.")}
+$("hide").onclick=()=>act("hide");$("show").onclick=()=>act("show");
+$("list").onclick=e=>{const b=e.target.closest("[data-show]");if(b)act("show",b.dataset.show)};
+$("exp").onclick=async()=>{$("emsg").textContent="Loading…";
+  const r=await fetch(BOT+"/export?key="+encodeURIComponent(key())).catch(()=>null);const j=r&&await r.json().catch(()=>null);
+  if(!r||!r.ok||!j){$("emsg").textContent="⚠ "+((j&&j.error)||"Couldn't load it.");return}
+  $("out").value=JSON.stringify(j,null,1);$("emsg").textContent=j.men.length+" men."};
+$("cp").onclick=()=>{navigator.clipboard.writeText($("out").value).then(()=>$("emsg").textContent="Copied.",()=>{$("out").select()})};
+}
+</script>
+</body>
+</html>

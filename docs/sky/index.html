@@ -74,6 +74,7 @@ h2{font-size:30px;margin-bottom:6px}
 .line b{display:block;font-size:20px}.line span{font-size:13px;color:var(--ink2)}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 14px}
 dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
+.sk{display:grid;gap:4px;margin:0 0 14px}.sk div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:13px}.sk i{height:8px;border-radius:4px;background:var(--bg);overflow:hidden}.sk i b{display:block;height:100%;background:linear-gradient(90deg,#79b4ef,var(--gold))}.sk em{font-style:normal;font-weight:800;text-align:end}
 .fare{border-left:4px solid var(--gold);padding:6px 12px;font-style:italic;color:var(--ink2);margin:0 0 14px}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .acts button{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px;font-weight:800;cursor:pointer}
@@ -110,7 +111,7 @@ dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
     <g id="bases"></g>
     <g id="players"></g>
   </svg>
-  <div class="mark" id="sample">Preview: these are sample men and made-up clubs (club IDs 9001xx), wearing real SmallBall colours. Real ones arrive once the Club Kit starts sending them.</div>
+  <div class="mark" id="sample">Nobody has gone up yet, so these are sample men and made-up clubs (club IDs 9001xx) in real SmallBall colours. Real men arrive as Club Kit owners send them.</div>
 </header>
 
 <main class="wrap">
@@ -138,6 +139,8 @@ dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
 const SB="https://play.smallball.com";
 const POS=[["P",500,450],["C",500,640],["1B",690,410],["2B",592,305],["SS",408,305],["3B",310,410],["LF",215,190],["CF",500,110],["RF",785,190]];
 const PCOL={P:"#d6453d",C:"#7c4dd6","1B":"#1d8a5b","2B":"#e07b1a",SS:"#1d6fd6","3B":"#c2387f",LF:"#2a9d8f",CF:"#3b5bdb",RF:"#b8860b",Bench:"#6b7280"};
+const WHY={slow:"🐢 Slow learner",forget:"📉 Forgetting too fast",fit:"🎯 Wrong fit for his spot",rest:"🧓 Long career, time to rest",super:"🌟 Making room for a Super Rookie",other:"🤷 Other"};
+const SKN=["Pitching","Catching","Throwing","Running","Bat Skill","Bat Power","Bat Contact"];
 const FARE=["Tip your cap. He gave you {y} seasons and never once asked for a day off.","They say the grass up there never needs mowing.","Somewhere above the clouds, he's still taking the extra base.","Every rookie gets a locker. He gets a cloud.","Long ball, long career, long goodbye.","He made room for the kid. The kid has big cleats to fill."];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const $=id=>document.getElementById(id);
@@ -167,7 +170,8 @@ function man(m,x,y,extra){
   <g class="bob" style="animation-delay:${(x%7)/3}s">
   <ellipse cx="${x}" cy="${y+2}" rx="22" ry="6" fill="#000" opacity=".14"/>
   <g class="fig"><rect x="${x-11}" y="${y-22}" width="22" height="24" rx="8" fill="${col}"/><circle cx="${x}" cy="${y-31}" r="10" fill="#f2c6a0"/></g>
-  <image class="spr" href="${spr(pose(m),m,2)}" data-a="${spr(alt[pose(m)],m,2)}" data-b="${spr(pose(m),m,2)}" x="${x-36}" y="${y-70}" width="72" height="72" style="image-rendering:pixelated" onerror="if(this.getAttribute('href')===this.dataset.a){this.dataset.a=this.dataset.b;this.setAttribute('href',this.dataset.b)}else this.remove()" onload="const f=this.previousElementSibling;if(f&&f.classList.contains('fig'))f.remove()"/>
+  ${m.anim?`<svg class="anim" data-n="${num(m.anim.n)}" data-w="${num(m.anim.w)}" x="${x-40}" y="${y-70}" width="80" height="${Math.round(80*num(m.anim.h)/Math.max(1,num(m.anim.w)))}" viewBox="0 0 ${num(m.anim.w)} ${num(m.anim.h)}" overflow="hidden"><image href="anim/${esc(m.pid.replace(/\D/g,""))}.png" width="${num(m.anim.w)*num(m.anim.n)}" height="${num(m.anim.h)}" style="image-rendering:pixelated" onload="const f=this.parentNode.parentNode.querySelector('.fig');if(f)f.remove()"/></svg>`:""}
+  ${m.anim?"":`<image class="spr" href="${spr(pose(m),m,2)}" data-a="${spr(alt[pose(m)],m,2)}" data-b="${spr(pose(m),m,2)}" x="${x-36}" y="${y-70}" width="72" height="72" style="image-rendering:pixelated" onerror="if(this.getAttribute('href')===this.dataset.a){this.dataset.a=this.dataset.b;this.setAttribute('href',this.dataset.b)}else this.remove()" onload="const f=this.previousElementSibling;if(f&&f.classList.contains('fig'))f.remove()"/>`}
   <ellipse class="halo" cx="${x}" cy="${y-72}" rx="15" ry="5" fill="none" stroke="#ffd34d" stroke-width="4"/>
   </g>
   <rect class="tag" x="${x-76}" y="${y+10}" width="152" height="${extra?40:26}" rx="13"/>
@@ -208,9 +212,10 @@ function open(id){
   <h3 id="cName">${esc(m.n)}</h3><p>${m.pos==="Bench"?"Bench":esc(m.pos)} · <span class="stars" aria-label="${num(m.st)} stars">${stars(num(m.st))}</span>${hall.has(m.pid)?'<span class="badge">Sky Hall</span>':""}</p></div>
   <div class="bd"><div class="line">${cells.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>
   <dl><dt>Played for</dt><dd>${club(m)} (${esc(m.cn)})</dd>
-  <dt>Seasons</dt><dd>${num(m.yrs)}</dd><dt>Went up</dt><dd>${fmtD(m.at)} · ${m.tix==="super_rookie"?"🌟 Super Rookie":"🌱 Rookie"} ticket</dd>
-  <dt>Sky Score</dt><dd>${m.sc}</dd></dl>
-  <p class="fare">${esc(m.fare)}</p>
+  ${m.yrs?`<dt>Seasons</dt><dd>${num(m.yrs)}</dd>`:m.c.g?`<dt>Games</dt><dd>${m.c.g}</dd>`:""}${m.lefty?`<dt>Bats</dt><dd>Left</dd>`:""}<dt>Went up</dt><dd>${fmtD(m.at)} · ${m.tix==="super_rookie"?"🌟 Super Rookie":"🌱 Rookie"} ticket</dd>
+  ${WHY[m.why]?`<dt>Why he went</dt><dd>${WHY[m.why]}</dd>`:""}<dt>Sky Score</dt><dd>${m.sc}</dd></dl>
+  ${m.sk?`<div class="sk">${SKN.map((k,i)=>`<div><span>${k}</span><i><b style="width:${Math.min(100,Math.max(0,+m.sk[i]||0))}%"></b></i><em>${(+m.sk[i]||0).toFixed(1)}</em></div>`).join("")}</div>`:""}
+  <p class="fare">${m.note?"“"+esc(m.note)+"” · "+esc(m.own):esc(m.fare)}</p>
   <div class="acts"><button id="cClub">⚾ More from this club</button><button id="cPos">📍 Everyone at ${m.pos==="Bench"?"the bench":esc(m.pos)}</button></div></div>`;
   $("veil").classList.add("on");$("cx").focus();
   const big=$("cardx").querySelector(".big");
@@ -228,10 +233,15 @@ $("fTix").onchange=e=>{S.tix=e.target.value;draw()};
 $("fQ").oninput=e=>{S.q=e.target.value.trim().toLowerCase();draw()};
 document.addEventListener("click",e=>{const mo=e.target.closest("[data-more]");if(mo){setPos(mo.dataset.more);return}const t=e.target.closest("[data-id]");if(t)open(t.dataset.id);else if(e.target.id==="veil")close()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pl")){e.preventDefault();open(e.target.dataset.id)}});
-fetch("sky.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+const getJ=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([getJ("sky.json"),getJ("https://smallball-bot.bamafan425.workers.dev/sky/hidden")]).then(async([d,h])=>{
+  if(!d||!Array.isArray(d.men)||!d.men.length){d=await getJ("sample.json");if(d)d.sample=true}
+  if(!d)throw new Error("no data");
+  const hide=new Set((h&&h.hide)||[]);d.men=(d.men||[]).filter(m=>m&&!hide.has(String(m.pid))&&!hide.has("c"+m.cid));
   const ok=new Set(["P","C","1B","2B","SS","3B","LF","CF","RF","Bench"]);
-  MEN=(d.men||[]).filter(m=>m&&ok.has(m.pos)).map((m,i)=>{const c={};for(const k of ["g","ab","h","hr","rbi","ip","er","k"])c[k]=num((m.c||{})[k]);
-    const x=Object.assign({},m,{c,st:Math.min(9,num(m.st)),n:String(m.n||"").slice(0,24),own:String(m.own||"").slice(0,24),cn:String(m.cn||"").slice(0,40),pid:String(m.pid||i),fare:FARE[i%FARE.length].replace("{y}",num(m.yrs))});x.sc=score(x);return x});
+  MEN=(d.men||[]).filter(m=>m&&ok.has(m.pos)).map((m,i)=>{const c={};const C=m.c||{},pick=(...ks)=>{for(const k of ks)if(C[k]!=null)return C[k];return 0};
+    Object.assign(c,{g:num(pick("g","games","games_played")),ab:num(pick("ab","at_bats")),h:num(pick("h","hits")),hr:num(pick("hr","home_runs")),rbi:num(pick("rbi","runs_batted_in")),ip:+pick("ip","innings_pitched")||0,er:num(pick("er","earned_runs")),k:num(pick("k","pitch_strikeouts","strikeouts_pitched","pitching_strikeouts","strikeouts"))});
+    const x=Object.assign({},m,{c,st:Math.min(9,num(m.st)),n:String(m.n||"").slice(0,24),own:String(m.own||"").slice(0,24),cn:String(m.cn||"").slice(0,40),pid:String(m.pid||i),why:String(m.why||""),note:String(m.note||"").slice(0,80),sk:Array.isArray(m.sk)&&m.sk.length===7?m.sk:null,anim:m.anim&&num(m.anim.n)?m.anim:null,fare:FARE[i%FARE.length].replace("{y}",num(m.yrs))});x.sc=score(x);return x});
   hall=new Set([...MEN].sort((a,b)=>b.sc-a.sc).slice(0,5).map(m=>m.pid));
   const cl=new Map();MEN.forEach(m=>cl.set(String(m.cid),m));
   $("fClub").innerHTML='<option value="">All clubs</option>'+[...cl.values()].sort((a,b)=>a.own.localeCompare(b.own)).map(m=>`<option value="${num(m.cid)}">${club(m)}</option>`).join("");
@@ -239,6 +249,7 @@ fetch("sky.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   draw();
   /* 🎬 each man on the diamond trades between his two poses (windup/stretch, stance/swing, cap/clap), out of step with each other */
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    let fr=0;setInterval(()=>{fr++;document.querySelectorAll("#players svg.anim").forEach((a,i)=>{const n=+a.dataset.n,w=+a.dataset.w,h=a.viewBox.baseVal.height;a.setAttribute("viewBox",((fr+i*5)%n)*w+" 0 "+w+" "+h)})},83);
     const pre=new Set();let tick=0;
     setInterval(()=>{tick++;document.querySelectorAll("#players image.spr").forEach((im,i)=>{const a=im.dataset.a;if(!pre.has(a)){pre.add(a);new Image().src=a}
       if((tick+i)%3===0)im.setAttribute("href",im.getAttribute("href")===im.dataset.a?im.dataset.b:im.dataset.a)})},700);

@@ -133,6 +133,7 @@ export default {
     if (url.pathname === '/live') return liveRoute(req, env);   // 🔴 SBSN live alert for the Club Kits
     if (url.pathname === '/mail') return mailRoute(req, env);
     if (url.pathname.indexOf('/push/') === 0) return pushRoute(req, env, url);   // 📲 phone alerts (Web Push) for the alerts app   // 📧 SmallBall.club emails from alerts@smallball.club (the scripts, shared secret)
+    if (url.pathname === '/sky' || url.pathname.indexOf('/sky/') === 0) return skyRoute(req, env, url);   // 🌤 Diamond in the Sky: men owners sent up after a Rookie ticket
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
@@ -1124,6 +1125,73 @@ async function ownersGoalsRoute(req, env) {
   const cfg = { v: 2, phases, at: Date.now() };
   await kv.put('ownersgoals', JSON.stringify(cfg));
   return out({ ok: true, cfg });
+}
+
+// 🌤 Diamond in the Sky (Slip, Dec 14): when a Club Kit owner uses a Rookie or Super Rookie ticket and says yes, the kit
+// sends the man who left (his card as SmallBall showed it to his owner). Nothing here touches SmallBall.
+//   POST /sky { do: 'add', man }        from the kit, one man; same man (player ID) twice = ignored. 12 per club a day,
+//                                       30 per address an hour. JSON only, fixed fields, numbers clamped, text cut short.
+//   GET  /sky/queue                     public: men sent in the last 21 days (skills only where the owner said show them).
+//                                       The Player leaders robot (scripts/sky.mjs) checks each one against SmallBall and
+//                                       writes the checked ones to docs/sky/sky.json, which the page reads.
+//   GET  /sky/hidden                    public: player IDs and clubs ("c<club id>") Slip has taken down; the page skips them.
+//   POST /sky { key, do: 'hide'|'show', id }   Slip (admin key = SHARED_SECRET): take a man (player ID) or a whole club down.
+//   GET  /sky/export?key=…              Slip: every full snapshot ever sent (skills to the decimal, player ID), for the Commish.
+// KV (Clan HQ KV): skyq (queue, newest 400), skysnap:<player id> (full snapshot, kept), skyhide, skyday:<club>:<date>.
+const SKY_POS = ['P', 'C', '1B', '2B', 'SS', '3B', 'LF', 'CF', 'RF', 'Bench'];
+const SKY_WHY = ['slow', 'forget', 'fit', 'rest', 'super', 'other'];
+function skyClean(m) {
+  const n = (v, lo, hi, dp) => { const x = Number(v); if (!isFinite(x)) return 0; const c = Math.max(lo, Math.min(hi, x)); return dp ? Math.round(c * 1e3) / 1e3 : Math.round(c); };
+  const t = (v, k) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>{}\[\]\\`]/g, '').replace(/\s+/g, ' ').trim().slice(0, k);
+  const pid = String(m && m.pid || '').replace(/\D/g, '').slice(0, 12), cid = n(m && m.cid, 0, 1e8);
+  if (!pid || !cid) return null;
+  const c = {}; let ck = 0;
+  for (const [k, v] of Object.entries((m && m.c) || {})) { if (ck >= 30) break; const kk = String(k).replace(/[^a-z0-9_]/gi, '').slice(0, 24); if (kk && isFinite(Number(v))) { c[kk] = n(v, 0, 1e6, 1); ck++; } }
+  const sk = Array.isArray(m.sk) ? m.sk.slice(0, 7).map((v) => n(v, 0, 1000, 1)) : null;
+  return { pid, cid, n: t(m.n, 24) || 'Player', pos: SKY_POS.includes(m.pos) ? m.pos : 'Bench', st: n(m.st, 0, 9),
+    tix: m.tix === 'super_rookie' ? 'super_rookie' : 'rookie', at: new Date().toISOString().slice(0, 10),
+    hat: n(m.hat, 0, 255), uni: n(m.uni, 0, 255), skin: n(m.skin, 0, 3), lefty: m.lefty ? 1 : 0, tp: n(m.tp, 0, 1e5),
+    cn: t(m.cn, 40), why: SKY_WHY.includes(m.why) ? m.why : '', note: t(m.note, 80), pub: m.pub ? 1 : 0, sk: sk && sk.length === 7 ? sk : null, c };
+}
+async function skyRoute(req, env, url) {
+  const H = { ...LOGO_CORS, 'content-type': 'application/json', 'x-content-type-options': 'nosniff' };
+  const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: LOGO_CORS });
+  const kv = clanKV(env); if (!kv) return out({ error: 'Storage isn\'t connected to the bot yet.' }, 503);
+  const get = async (k, d) => { try { return JSON.parse((await kv.get(k)) || 'null') || d; } catch (e) { return d; } };
+  const pub = (m) => { const o = Object.assign({}, m); if (!o.pub) delete o.sk; delete o.tp; return o; };
+  if (req.method === 'GET' && url.pathname === '/sky/queue') {
+    const cut = new Date(Date.now() - 21 * 864e5).toISOString().slice(0, 10);
+    return out({ v: 1, men: (await get('skyq', [])).filter((m) => m.at >= cut).map(pub) }, 200, { 'cache-control': 'public, max-age=60' });
+  }
+  if (req.method === 'GET' && url.pathname === '/sky/hidden') return out({ hide: await get('skyhide', []) }, 200, { 'cache-control': 'public, max-age=60' });
+  if (req.method === 'GET' && url.pathname === '/sky/export') {
+    if (!env.SHARED_SECRET || url.searchParams.get('key') !== env.SHARED_SECRET) return out({ error: 'not allowed' }, 403);
+    const men = []; let cur;
+    do { const l = await kv.list({ prefix: 'skysnap:', cursor: cur }); for (const k of l.keys) { const m = await get(k.name, null); if (m) men.push(m); } cur = l.list_complete ? null : l.cursor; } while (cur && men.length < 5000);
+    return out({ v: 1, at: new Date().toISOString(), men });
+  }
+  if (req.method !== 'POST' || url.pathname !== '/sky') return out({ error: 'Not here.' }, 404);
+  const raw = await req.text(); if (raw.length > 4096) return out({ error: 'Too big.' }, 413);
+  let o; try { o = JSON.parse(raw); } catch (e) { return out({ error: 'Not JSON.' }, 400); }
+  if (o.do === 'hide' || o.do === 'show') {
+    if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'skyadmin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const id = String(o.id || '').trim(); if (!/^(c?\d{1,12})$/.test(id)) return out({ error: 'A player ID, or c + a club ID.' }, 400);
+    let hide = (await get('skyhide', [])).filter((x) => x !== id); if (o.do === 'hide') hide = [id].concat(hide).slice(0, 2000);
+    await kv.put('skyhide', JSON.stringify(hide)); return out({ ok: true, hide });
+  }
+  if (o.do === 'check') return out({ ok: !!(env.SHARED_SECRET && o.key === env.SHARED_SECRET) });
+  if (o.do !== 'add') return out({ error: 'Unknown action.' }, 400);
+  if (!(await clanLimit(env, req, 'skyadd', 30))) return out({ error: 'Too many for now. Try again in an hour.' }, 429);
+  const m = skyClean(o.man || {}); if (!m) return out({ error: 'Needs a player ID and a club ID.' }, 400);
+  if (await kv.get('skysnap:' + m.pid)) return out({ ok: true, dup: true });
+  const dk = 'skyday:' + m.cid + ':' + m.at, nd = Number(await kv.get(dk)) || 0;
+  if (nd >= 12) return out({ error: 'That club already sent 12 men today.' }, 429);
+  await kv.put(dk, String(nd + 1), { expirationTtl: 2 * 864e5 });
+  await kv.put('skysnap:' + m.pid, JSON.stringify(m));
+  const q = (await get('skyq', [])).filter((x) => x.pid !== m.pid);
+  await kv.put('skyq', JSON.stringify([m].concat(q).slice(0, 400)));
+  return out({ ok: true });
 }
 
 // 📧 SmallBall.club emails (Slip, Dec 13): the two Apps Scripts send every email through here, so it comes from
