@@ -38,6 +38,10 @@ jobs:
         run: |
           if [ -z "$SB_COOKIE" ]; then echo "No SB_COOKIE secret yet: add it in Settings → Secrets and variables → Actions."; exit 0; fi
           node scripts/player-leaders.mjs --max 700 --pause 350
+      # 📈 Sim Watch: last week against the four before (docs/players/simwatch.json), for the Producer Desk. No SmallBall calls.
+      - name: Sim Watch
+        continue-on-error: true
+        run: node scripts/sim-watch.mjs
       - uses: actions/cache/save@v4
         if: always() && hashFiles('.players-work.json') != ''
         with:

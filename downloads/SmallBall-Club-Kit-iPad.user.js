@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.188.0
+// @version      1.189.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.188.0";   // filled in by the build
+  const KIT_VERSION = "1.189.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3654,6 +3654,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.189.0", d: "Dec 13", mob: [], items: ["📺 <b>SBSN reports on club pages:</b> besides game recaps, the From SBSN strip on a club page now shows the network's written reports about that club: the ⛰️ Hill Report, a 🏆 Tournament Rundown, or a 🗂️ League Update for the club's league."] },
     { v: "1.188.0", d: "Dec 13", items: ["📋 <b>Game Center before the first big moment:</b> while Key moments is still empty, the left wing shows each club's last 5 results (W/L, score, opponent), their last-10 record and streak, and the season series. Click a game to watch it."], mob: [] },
     { v: "1.187.0", d: "Dec 13", items: ["📺 <b>SBSN videos on club pages:</b> when the SmallBall Sports Network makes a recap of one of a club's games, it shows on that club's page, under the stat trends. Tournament bracket pages and the Hill page on SmallBall.club show them too.", "🙈 Rather your clubs weren't in SBSN videos? Turn on <b>Keep my clubs out of SBSN videos</b> (⚙ settings, Club page). It's off to start."], mob: [] },
     { v: "1.186.2", d: "Dec 13", items: ["🎛 <b>Game Center shows whose moment it is:</b> every key moment has the team's short name and a team-colored stripe (orange = away, blue = home), so the list is easier to read at a glance. A rundown now reads \"… caught in a rundown\" without a wrong line under it."], mob: [] },
@@ -14241,18 +14242,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!id || !anchor || !on("sbsnvids")) { el?.remove(); return; }
     if (!RCV.busy[id] && Date.now() - (RCV.at[id] || 0) > 300000) {
       RCV.busy[id] = 1;
-      fetch(RCV_API + "?n=6&club=" + id, { cache: "no-store", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((j) => { RCV.d[id] = (j && j.recaps) || []; }).catch(() => {}).finally(() => { RCV.busy[id] = 0; RCV.at[id] = Date.now(); setTimeout(mountSbsnVids, 0); });
+      fetch(RCV_API + "?n=6&cards=1&club=" + id, { cache: "no-store", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)).then((j) => { RCV.d[id] = (j && j.recaps) || []; }).catch(() => {}).finally(() => { RCV.busy[id] = 0; RCV.at[id] = Date.now(); setTimeout(mountSbsnVids, 0); });
     }
     const L = RCV.d[id] || [];
     if (!L.length) { el?.remove(); return; }
     const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " d ago"; };
-    const html = '<div class="sv-h"><b>📺 From SBSN</b><span>Game recaps from the SmallBall Sports Network</span></div><div class="sv-r">' + L.map((x) => '<div class="sv-c' + (x.shape === "tall" ? " tall" : "") + '"><video src="' + esc(x.url) + '#t=0.1" preload="metadata" controls playsinline data-k="' + esc(x.k) + '"></video><div class="sv-t"><b>' + esc(x.title || "Game recap") + "</b><small>" + esc(x.ctx || "") + (x.ctx ? " · " : "") + ago(x.t) + "</small></div></div>").join("") + "</div>";
+    const FI = { hill: "⛰️ Hill Report", tour: "🏆 Tournament Rundown", league: "🗂️ League Update" };   // 📰 written packages (phase 5)
+    const card = (x) => '<div class="sv-c sv-k"><div class="sv-kh">' + esc(FI[x.fmt] || "📰 From SBSN") + '</div><div class="sv-t"><b>' + esc(x.title || "") + "</b>" + (x.sub ? "<small>" + esc(x.sub) + "</small>" : "") + (x.lines || []).map((l) => "<p>" + esc(l) + "</p>").join("")
+      + ((x.rows || []).length ? "<table>" + x.rows.map((r) => "<tr>" + r.map((c, i) => "<td" + (i === r.length - 1 && r.length > 1 ? ' class="v"' : "") + ">" + esc(c) + "</td>").join("") + "</tr>").join("") + "</table>" : "") + "<small>" + ago(x.t) + "</small></div></div>";
+    const html = '<div class="sv-h"><b>📺 From SBSN</b><span>Recaps and reports from the SmallBall Sports Network</span></div><div class="sv-r">' + L.map((x) => x.type === "card" ? card(x) : '<div class="sv-c' + (x.shape === "tall" ? " tall" : "") + '"><video src="' + esc(x.url) + '#t=0.1" preload="metadata" controls playsinline data-k="' + esc(x.k) + '"></video><div class="sv-t"><b>' + esc(x.title || "Game recap") + "</b><small>" + esc(x.ctx || "") + (x.ctx ? " · " : "") + ago(x.t) + "</small></div></div>").join("") + "</div>";
     if (!el) { el = document.createElement("section"); el.id = "sbx-sbsnv";
       el.addEventListener("play", (e) => { const v = e.target; if (!v || !v.dataset || !v.dataset.k || v.dataset.cnt) return; v.dataset.cnt = "1"; try { fetch(RCV_API + "/play", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ k: v.dataset.k }), credentials: "omit" }); } catch (_) {} }, true); }
     if (el.previousElementSibling !== anchor) anchor.insertAdjacentElement("afterend", el);
     if (el.dataset.h !== html) { el.dataset.h = html; el.innerHTML = html; }
     if (!document.getElementById("sbx-sbsnv-css")) { const st = document.createElement("style"); st.id = "sbx-sbsnv-css";
-      st.textContent = "#sbx-sbsnv{margin:12px 0;padding:10px 12px 12px;border-radius:var(--sbx-r-lg,12px);background:#0e1b33;border:2px solid #c8102e;color:#F4EBD9}#sbx-sbsnv .sv-h{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}#sbx-sbsnv .sv-h b{font:800 16px/1.2 system-ui,sans-serif;color:#ffd166}#sbx-sbsnv .sv-h span{font-size:12px;opacity:.75}#sbx-sbsnv .sv-r{display:flex;align-items:flex-start;gap:10px;overflow-x:auto}#sbx-sbsnv .sv-c{flex:0 0 260px;background:#07101f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden}#sbx-sbsnv .sv-c.tall{flex-basis:150px}#sbx-sbsnv video{display:block;width:100%;aspect-ratio:16/9;background:#000}#sbx-sbsnv .tall video{aspect-ratio:9/16}#sbx-sbsnv .sv-t{padding:6px 8px 8px}#sbx-sbsnv .sv-t b{display:block;font-size:13px}#sbx-sbsnv .sv-t small{display:block;font-size:11px;opacity:.7}";
+      st.textContent = "#sbx-sbsnv{margin:12px 0;padding:10px 12px 12px;border-radius:var(--sbx-r-lg,12px);background:#0e1b33;border:2px solid #c8102e;color:#F4EBD9}#sbx-sbsnv .sv-h{display:flex;gap:10px;align-items:baseline;margin-bottom:8px}#sbx-sbsnv .sv-h b{font:800 16px/1.2 system-ui,sans-serif;color:#ffd166}#sbx-sbsnv .sv-h span{font-size:12px;opacity:.75}#sbx-sbsnv .sv-r{display:flex;align-items:flex-start;gap:10px;overflow-x:auto}#sbx-sbsnv .sv-c{flex:0 0 260px;background:#07101f;border:1px solid #1e3a5f;border-radius:10px;overflow:hidden}#sbx-sbsnv .sv-c.tall{flex-basis:150px}#sbx-sbsnv video{display:block;width:100%;aspect-ratio:16/9;background:#000}#sbx-sbsnv .tall video{aspect-ratio:9/16}#sbx-sbsnv .sv-t{padding:6px 8px 8px}#sbx-sbsnv .sv-t b{display:block;font-size:13px}#sbx-sbsnv .sv-t small{display:block;font-size:11px;opacity:.7}#sbx-sbsnv .sv-k{flex-basis:290px}#sbx-sbsnv .sv-kh{background:#c8102e;color:#fff;font:800 13px/1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:7px 9px}#sbx-sbsnv .sv-t p{margin:5px 0 0;font-size:12px;line-height:1.35}#sbx-sbsnv table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px}#sbx-sbsnv td{padding:2px 3px;border-top:1px solid #1e3a5f}#sbx-sbsnv td.v{text-align:right;color:#ffd166;font-weight:700}";
       document.head.appendChild(st); }
   }
   setInterval(() => { try { if (!document.hidden) mountSbsnVids(); } catch (_) {} }, 2000);

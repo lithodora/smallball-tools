@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.188.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.188.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.188.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.188.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.189.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.189.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.189.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.46 |
@@ -16,6 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (📰 SBSN reports) · Club Kit 1.189.0
+
+- 📰 **SBSN reports on SmallBall.club:** besides game recaps, the network now writes short reports: the ⛰️ **Hill Report** shows on the Hill page, a 🏆 **Tournament Rundown** on its bracket page, and a 🗂️ **League Update** on the club pages of the clubs in that league.
+- 📺 **Club Kit 1.189.0:** the From SBSN strip on a club page shows those reports about the club beside its recap videos (computer).
+- 📈 **Sim Watch (behind the scenes):** the Player leaders robot now adds up every league game by day (`docs/players/sim.json`) and once a week compares last week with the four before (`docs/players/simwatch.json`). It only flags a number that moved a lot, and the network reads it before anything airs.
 
 ## December 14, 2026 (👥 Owners with two Hill clubs) · Hold the Hill 3.85
 

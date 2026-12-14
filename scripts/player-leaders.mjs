@@ -18,6 +18,7 @@
 //        [--out docs/players/leaders.json] [--max 700] [--pause 350]
 import fs from "fs";
 import path from "path";
+import { simDays } from "./sim-watch.mjs";   // 📈 Sim Watch: league totals by day (docs/players/sim.json)
 
 const arg = (k, d) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const BASE = arg("base", "https://play.smallball.com").replace(/\/$/, "");
@@ -265,6 +266,9 @@ async function main() {
     for (let st = 1; st <= 10 && !authFail; st++) { try { for (const r of (await getJSON("/season/stars?star=" + st, true)).rows || []) star[r.team_id] = +r.star10 || st; } catch (e) { if (e.auth) authFail = e; } await sleep(150); }
   }
   const teamFiles = writeTeams(W, star);
+  // 📈 Sim Watch: the whole league's totals by day, for scripts/sim-watch.mjs (past days carried over from the old file)
+  try { const SIMF = path.join(path.dirname(OUT), "sim.json"); let ps = null; try { ps = JSON.parse(fs.readFileSync(SIMF, "utf8")); } catch (_) {}
+    const ns = simDays(W, ps); if (!ps || JSON.stringify(ps.days) !== JSON.stringify(ns.days)) fs.writeFileSync(SIMF, JSON.stringify(ns)); } catch (e) { console.log("sim.json: " + (e.message || e)); }
   // owners of any club in the no-hitter list we haven't looked up yet (a few at most per run)
   for (const x of H.nh) for (const t of [x.t, x.o]) if (t && H.own[t] == null && !authFail) {
     try { const pr = await getJSON("/teams/" + t + "/profile", true); H.own[t] = pr.owner_nick || ""; ownNew++; } catch (e) { if (e.auth) authFail = e; else H.own[t] = ""; }

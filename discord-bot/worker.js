@@ -1281,6 +1281,10 @@ async function vidRoute(req, env, url) {
 //   POST /recaps/play { k }                   one play (counted once per address per video per day)
 //   POST /recaps/optout { clubs: [ids], out: true|false }
 //   POST /recaps/admin { key, do: list | del | out, k }   (out = the opted-out club list)
+// 📰 Phase 5 (Dec 13): written packages too, no video: ⛰️ Hill Report (hill), 🏆 Tournament Rundown (tour=<slug>),
+// 🗂️ League Update (lg=<league>, and on the club pages of the clubs in it). A newer card on the same topic replaces the old one.
+//   POST /recaps/card?key=<secret>   { fmt: hill|tour|league, title, sub, lines: [≤5], rows: [[…]] (≤10), tour, hill, lg, clubs: [ids], rid }
+//   GET  /recaps?…&cards=1 (videos + cards) or cards=only. Without it, videos only (older pages and kits draw only videos).
 const RC_MAX = 60 * 1024 * 1024, RC_DAYS = 45;
 async function recapRoute(req, env, url) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
@@ -1295,13 +1299,16 @@ async function recapRoute(req, env, url) {
   const optOut = async () => { const o = await load('recapOut', []); return new Set((Array.isArray(o) ? o : []).map(String)); };
   const tidy = async (L) => { const old = L.filter((x) => now - x.t > RC_DAYS * 86400e3 || x.st === 'del'); if (!old.length) return L;
     for (const x of old) { try { await R2.delete('r/' + x.k); } catch (e) { /* gone */ } } const keep = L.filter((x) => old.indexOf(x) < 0); await save(keep); return keep; };
-  const pub = (x) => ({ k: x.k, url: url.origin + '/recaps/v/' + x.k, game: x.game, a: x.a, h: x.h, tour: x.tour || '', hill: !!x.hill, fmt: x.fmt || 'recap', title: x.title, ctx: x.ctx, shape: x.shape, secs: x.secs, t: x.t, plays: x.plays || 0 });
+  const pub = (x) => x.type === 'card' ? { k: x.k, type: 'card', fmt: x.fmt, title: x.title, sub: x.sub || '', lines: x.lines || [], rows: x.rows || [], tour: x.tour || '', hill: !!x.hill, lg: x.lg == null ? null : x.lg, t: x.t } : ({ k: x.k, type: 'video', url: url.origin + '/recaps/v/' + x.k, game: x.game, a: x.a, h: x.h, tour: x.tour || '', hill: !!x.hill, fmt: x.fmt || 'recap', title: x.title, ctx: x.ctx, shape: x.shape, secs: x.secs, t: x.t, plays: x.plays || 0 });
   const boss = () => env.SHARED_SECRET && url.searchParams.get('key') === env.SHARED_SECRET;
   if (p === '/recaps' && req.method === 'GET') {
     const L = await tidy(await L0()), O = await optOut(), q = url.searchParams, n = Math.max(1, Math.min(30, Number(q.get('n')) || 8));
     const club = String(q.get('club') || '').replace(/\D/g, ''), tour = String(q.get('tour') || '').toLowerCase().replace(/[^a-z0-9-]/g, ''), game = Number(q.get('game')) || 0, hill = q.get('hill') === '1';
-    const R = L.filter((x) => x.st === 'ok' && !O.has(String(x.a)) && !O.has(String(x.h))
-      && (club ? String(x.a) === club || String(x.h) === club : true) && (tour ? x.tour === tour : true) && (game ? x.game === game : true) && (hill ? x.hill : true));
+    const cards = q.get('cards'), lg = q.has('lg') ? Number(q.get('lg')) : null;
+    const R = L.filter((x) => x.st === 'ok' && (x.type === 'card'
+      ? cards && (club ? (x.clubs || []).indexOf(club) >= 0 && !O.has(club) : true) && (tour ? x.tour === tour : true) && !game && (hill ? x.hill : true) && (lg != null ? x.lg === lg : true)
+      : cards !== 'only' && lg == null && !O.has(String(x.a)) && !O.has(String(x.h))
+      && (club ? String(x.a) === club || String(x.h) === club : true) && (tour ? x.tour === tour : true) && (game ? x.game === game : true) && (hill ? x.hill : true)));
     return out({ recaps: R.slice(-n).reverse().map(pub) }, 200, { 'cache-control': 'public, max-age=120' });
   }
   if (p.indexOf('/recaps/v/') === 0 && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -1351,11 +1358,28 @@ async function recapRoute(req, env, url) {
     L.push(x); await save(L); L = await tidy(L);
     return out({ ok: true, k, url: url.origin + '/recaps/v/' + k });
   }
+  if (p === '/recaps/card' && req.method === 'POST') {
+    if (!boss()) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
+    const o = await req.json().catch(() => null); if (!o) return out({ error: 'Send the card as JSON.' }, 400);
+    const fmt = ['hill', 'tour', 'league'].indexOf(o.fmt) >= 0 ? o.fmt : '';
+    if (!fmt) return out({ error: 'Which kind: hill, tour or league?' }, 400);
+    const lines = (Array.isArray(o.lines) ? o.lines : []).map((t) => clanTxt(t, 300)).filter(Boolean).slice(0, 5);
+    if (!lines.length) return out({ error: 'The card has no words.' }, 400);
+    const rows = (Array.isArray(o.rows) ? o.rows : []).slice(0, 10).map((r) => (Array.isArray(r) ? r : []).slice(0, 4).map((c) => clanTxt(c, 48)));
+    const tour = String(o.tour || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80), hill = !!o.hill, lg = o.lg == null || o.lg === '' ? null : Math.max(0, Math.min(99, Math.round(Number(o.lg)) || 0));
+    if (fmt === 'tour' && !tour) return out({ error: 'Which tournament?' }, 400);
+    let L = await tidy(await L0());
+    for (const y of L) if (y.type === 'card' && y.st === 'ok' && y.fmt === fmt && y.tour === tour && !!y.hill === hill && y.lg === lg) y.st = 'del';   // the newest card on a topic replaces the old one
+    const k = 'c' + [...crypto.getRandomValues(new Uint8Array(9))].map((v) => v.toString(36).padStart(2, '0')).join('').slice(0, 13);
+    const x = { k, type: 'card', fmt, title: clanTxt(o.title, 120) || 'From SBSN', sub: clanTxt(o.sub, 160), lines, rows, tour, hill, lg, clubs: clanIds(o.clubs).slice(0, 40), rid: clanTxt(o.rid, 30), t: now, st: 'ok', plays: 0 };
+    L.push(x); await save(L); await tidy(L);
+    return out({ ok: true, k });
+  }
   if (p === '/recaps/admin' && req.method === 'POST') {
     const o = await req.json().catch(() => ({}));
     if (!env.SHARED_SECRET || o.key !== env.SHARED_SECRET) { await clanLimit(env, req, 'admin', 20); return out({ error: 'Wrong admin key.' }, 403); }
     let L = await tidy(await L0());
-    if (o.do === 'list') return out({ ok: true, recaps: L.filter((x) => x.st === 'ok').reverse().map((x) => Object.assign(pub(x), { rid: x.rid || '' })) });
+    if (o.do === 'list') return out({ ok: true, recaps: L.filter((x) => x.st === 'ok').reverse().map((x) => Object.assign(pub(x), { rid: x.rid || '', clubs: x.clubs || undefined })) });
     if (o.do === 'out') return out({ ok: true, out: [...(await optOut())] });
     const x = L.find((y) => y.k === String(o.k || '')); if (!x) return out({ error: 'No recap by that name.' }, 404);
     if (o.do === 'del') { x.st = 'del'; await save(L); await tidy(L); return out({ ok: true }); }
