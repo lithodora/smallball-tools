@@ -98,6 +98,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     <p class="muted" style="margin:6px 0 0">Using Chrome on iPhone? Use its Share button the same way, or open this page in Safari.</p></div>
   <div id="i-and" hidden><p style="margin:0 0 4px">On Android, tap <b>Install</b> (or Chrome's ⋮ menu → <b>Add to Home screen</b>) to get the <b>SB Alerts</b> icon.</p>
     <button class="go" id="b-install" hidden>📲 Install SB Alerts</button></div>
+  <button class="sec" id="b-instdone">✓ I've done this, hide it</button>
 </div>
 
 <div class="card" id="v-start">
@@ -278,7 +279,12 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   if (STANDALONE || /[?&]app=1/.test(location.search)) document.documentElement.classList.add('app');
   (function () { var h = new Date().getHours(), d = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + d; })();
-  if (!STANDALONE && (IOS || AND)) { $('c-install').hidden = false; $(IOS ? 'i-ios' : 'i-and').hidden = false; }
+  // Slip, Dec 14: the Home Screen card goes away once it's done. Safari can't see the Home Screen app (separate storage on iPhone),
+  // so it hides when: opened from the Home Screen, ✓ I've done this was tapped, or this address already has a phone with alerts on.
+  var INST_DONE = function () { try { return localStorage.getItem('sbx-inst-done') === '1'; } catch (x) { return false; } };
+  if (!STANDALONE && (IOS || AND) && !INST_DONE()) { $('c-install').hidden = false; $(IOS ? 'i-ios' : 'i-and').hidden = false; }
+  if (STANDALONE) try { localStorage.setItem('sbx-inst-done', '1'); } catch (x) { }
+  $('b-instdone').onclick = function () { try { localStorage.setItem('sbx-inst-done', '1'); } catch (x) { } $('c-install').hidden = true; };
   var deferred = null; window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; $('b-install').hidden = false; });
   $('b-install').onclick = function () { if (deferred) { deferred.prompt(); deferred = null; this.hidden = true; } };
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(function (r) { SW = r; phState(); }).catch(function () { });
@@ -337,7 +343,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     $('log-list').innerHTML = L.map(function (x) { var u = safeUrl(x.u);
       return '<div class="log">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' : '') + '<b>' + esc(x.t) + '</b>' + (u ? '</a>' : '') + '<span>' + esc(x.b) + '\n' + esc(when(x.at)) + (x.p ? ' · 📲' : '') + '</span></div>'; }).join('');
   }
-  function pushMe() { pcall('me', {}, null).then(function (o) { if (!o) return; ME.devices = o.devices; logPaint(o.log || []); phState(); }); }
+  function pushMe() { pcall('me', {}, null).then(function (o) { if (!o) return; ME.devices = o.devices; if (o.devices > 0) $('c-install').hidden = true; logPaint(o.log || []); phState(); }); }
   function phState() {
     if (!ME || !ME.e) return;
     var can = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
