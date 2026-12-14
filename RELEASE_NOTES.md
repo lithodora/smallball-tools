@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.186.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.186.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.186.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.186.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.186.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.186.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.186.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.186.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🎛 Whose moment is it) · Club Kit 1.186.2
+
+- 🎛 **Club Kit 1.186.2:** each key moment in Game Center now shows the team that made it (its short name, with an orange stripe for the away team and blue for home), so the moments are easier to tell apart. Rundowns read "… caught in a rundown" and no longer get a wrong line underneath.
 
 ## December 13, 2026 (🧤 Gems read better) · Club Kit 1.186.1
 
