@@ -72,6 +72,10 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .tile{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font:700 12px/1.15 Barlow,system-ui,sans-serif;text-align:center;-webkit-tap-highlight-color:transparent}
 .tile i{font-style:normal;display:grid;place-items:center;width:50px;height:50px;border-radius:14px;font-size:24px;background:linear-gradient(160deg,#1b3060,#12224a);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);transition:transform .08s}
 .tile:active i{transform:scale(.92)}.tile.sb i{background:linear-gradient(160deg,#c8102e,#8f0b20);border-color:#e0394f}
+.more{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:linear-gradient(160deg,#1b3060,#12224a);border:1px solid var(--edge);color:var(--ink);text-align:left}
+.more .mt b{display:block;font:800 12px/1 Barlow,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:6px}.more .mi{font-size:18px;letter-spacing:2px;white-space:nowrap}
+.more .mv{flex:none;background:#c8102e;color:#fff;border-radius:999px;padding:7px 12px;font:800 13px/1 Barlow,system-ui,sans-serif}.more .mv i{font-style:normal;display:inline-block;transition:transform .2s}
+#club-tiles[hidden]{display:none}.more .mt{min-width:0;overflow:hidden}.more .mi{display:block;overflow:hidden;text-overflow:clip}.more[aria-expanded=true] .mi{display:none}.more[aria-expanded=true] .mv i{transform:rotate(180deg)}
 .myclubs{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:2px;scrollbar-width:none}.myclubs::-webkit-scrollbar{display:none}
 .myclubs a{flex:none;text-decoration:none;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;font:700 13px/1 Barlow,system-ui,sans-serif}
 </style><script>
@@ -88,7 +92,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
   <div class="apphead"><img src="img/app-192.png" alt=""><div><b>SmallBall.club</b><span id="hello">Your games, alerts and every spot in one place</span></div></div>
   <div class="card dash"><div class="dh">SmallBall</div><div class="tiles"><a class="tile sb" href="https://play.smallball.com/"><i>⚾</i>Play</a><a class="tile sb" href="https://play.smallball.com/training"><i>🏋️</i>Training</a><a class="tile sb" href="https://play.smallball.com/season"><i>📅</i>Season</a><a class="tile sb" href="../club-kit/"><i>🧰</i>Club Kit</a></div>
     <div class="myclubs" id="myclubs" hidden></div>
-    <div class="dh">SmallBall.club</div><div class="tiles"><a class="tile" href="../tournaments/"><i>🏆</i>Tourneys</a><a class="tile" href="../hill/"><i>⛰️</i>The Hill</a><a class="tile" href="../league/"><i>⚾</i>Lockout League</a><a class="tile" href="../playoff/"><i>🏈</i>CFB Playoff</a><a class="tile" href="../sbsnlive/"><i>📺</i>SBSN Live</a><a class="tile" href="../records/"><i>📖</i>Record Book</a><a class="tile" href="../honor/"><i>🎖️</i>Honor List</a><a class="tile" href="../clans/"><i>🛡️</i>Clans</a><a class="tile" href="https://discord.gg/DH6KxXHgR"><i>💬</i>Discord</a><a class="tile" href="../forums/"><i>🗣️</i>Forums</a><a class="tile" href="../guides/"><i>📚</i>Guides</a><a class="tile" href="../"><i>🌐</i>SmallBall .club</a></div></div>
+    <button class="more" id="b-more" aria-expanded="false"><span class="mt"><b>SmallBall.club</b><span class="mi">🏆 ⛰️ ⚾ 🏈 📺 📖 🎖️</span></span><span class="mv">12 spots <i>▾</i></span></button><div class="tiles" id="club-tiles" hidden><a class="tile" href="../tournaments/"><i>🏆</i>Tourneys</a><a class="tile" href="../hill/"><i>⛰️</i>The Hill</a><a class="tile" href="../league/"><i>⚾</i>Lockout League</a><a class="tile" href="../playoff/"><i>🏈</i>CFB Playoff</a><a class="tile" href="../sbsnlive/"><i>📺</i>SBSN Live</a><a class="tile" href="../records/"><i>📖</i>Record Book</a><a class="tile" href="../honor/"><i>🎖️</i>Honor List</a><a class="tile" href="../clans/"><i>🛡️</i>Clans</a><a class="tile" href="https://discord.gg/DH6KxXHgR"><i>💬</i>Discord</a><a class="tile" href="../forums/"><i>🗣️</i>Forums</a><a class="tile" href="../guides/"><i>📚</i>Guides</a><a class="tile" href="../"><i>🌐</i>SmallBall .club</a></div></div>
 </div>
 <p class="lead">Your games due, <b>📲 phone alerts</b> and emails, all in one spot. Sign up once with your club IDs, then pick what you want: <b>🔔 match alerts</b> when an SBTC match opens, <b>⚾ On Deck</b> when games are due, <b>☀ the Morning Round-Up</b> newspaper every morning, and <b>⚔ Challenged</b> when someone starts a game against your club. Discord pings keep working as before.</p>
 
@@ -277,6 +281,10 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     e.preventDefault(); location.href = 'x-safari-' + a.href;
   }, true);
   if (STANDALONE || /[?&]app=1/.test(location.search)) document.documentElement.classList.add('app');
+  // 🌐 SmallBall.club tiles start folded (Slip, Dec 14); the bar shows their icons and a red "12 spots ▾"; open/closed is remembered.
+  (function () { var b = $('b-more'), t = $('club-tiles'), set = function (o) { t.hidden = !o; b.setAttribute('aria-expanded', o ? 'true' : 'false'); b.querySelector('.mv').firstChild.nodeValue = o ? 'Hide ' : '12 spots '; };
+    var o = false; try { o = localStorage.getItem('sbx-dash-more') === '1'; } catch (x) { } set(o);
+    b.onclick = function () { o = !o; set(o); try { localStorage.setItem('sbx-dash-more', o ? '1' : '0'); } catch (x) { } }; })();
   (function () { var h = new Date().getHours(), d = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + d; })();
   // Slip, Dec 14: the Home Screen card goes away once it's done. Safari can't see the Home Screen app (separate storage on iPhone),
