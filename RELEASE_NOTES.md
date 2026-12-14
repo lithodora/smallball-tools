@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🏋️ **Standard Trainer rep hooks** (Club Kit 1.193.1): the kit's rep limit, Cleats Off and drill switches now hand each Standard Trainer rep to the trainer's current rep queue instead of a copy saved when the kit started. Nothing changes in how you train.
 
 ## December 14, 2026 (🔔 SmallBall.club alerts app: phone alerts + 🔋 TP alerts) · Club Kit 1.193.0 · Tournament Central 3.64
 

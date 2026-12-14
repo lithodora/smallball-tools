@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.193.0
+// @version      1.193.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.193.0";   // filled in by the build
+  const KIT_VERSION = "1.193.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3655,6 +3655,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.193.1", d: "Dec 14", k: "fix", items: [], mob: [] },
     { v: "1.193.0", d: "Dec 14", items: ["🔔 <b>Want alerts?</b> A short walk-through (for two days, in place of these update notes) sets up SmallBall.club alerts: games due, challenges, final scores, 🔋 full TP and more, by email or a 📲 buzz on your phone, with step-by-step phone setup. Skipped if your clubs already get alerts. Any time: SmallBall.club ▾ (☰ MENU on phones) → 🔔 Alerts."] },
     { v: "1.192.1", d: "Dec 14", k: "fix", items: ["✕ <b>No more big red ✕ over the Deluxe Trainer:</b> SmallBall's round red close button in the top-right corner sat on top of the Club Kit's buttons and panels (Gains, Skill board) on phones. The kit now hides it. To leave, press ✅ Finish in the kit's Deluxe Trainer bar (or SmallBall's own Close button in its desk)."] },
     { v: "1.192.0", d: "Dec 14", k: "big", t: "📧 EMAIL ALERTS ARE BACK", items: ["📧 <b>Email alerts are back!</b> SmallBall used to email you when your club was challenged. Now SmallBall.club does, and more. Free, all optional, and you pick which of your clubs each one covers.", "⚔ <b>Challenged + box score:</b> when another club starts a game against yours, an email tells you, with a 📺 Watch it live link. Once the game has aired, the final score, line score, top hitters and home runs arrive as a reply in the same email.", "☀ <b>The Morning Round-Up:</b> your own SmallBall newspaper every morning at the hour you pick (5 AM Eastern to start): games due today, a card for each of your clubs, and the news around SmallBall. Here's how it looks:<br><img src=\"https://slipnsliders.github.io/smallball-tools/alerts/img/roundup-example.jpg\" alt=\"The SmallBall Morning Round-Up: a cream newspaper page with a card for each of your clubs\" style=\"display:block;width:100%;max-width:420px;margin:8px 0 2px;border-radius:8px;border:1px solid rgba(255,255,255,.15)\" loading=\"lazy\">", "✍️ <b>Sign up in a minute:</b> <b>1</b> Open <b>SmallBall.club ▾ → 📧 Email alerts</b> in the top menu (or press the button below); your clubs are filled in. <b>2</b> Type your email and press 📧 Email me a code, then type the code from your inbox. <b>3</b> Tick ⚔ Challenged and ☀ Morning Round-Up (and ⚾ On Deck if you'd like a heads-up when a game is due), and pick your clubs.<br><a data-wn-alerts href=\"https://slipnsliders.github.io/smallball-tools/alerts/\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;margin-top:8px;background:#facc15;color:#111;font-weight:800;border-radius:999px;padding:8px 16px;text-decoration:none\">📧 Sign me up</a>"], mob: ["📧 <b>Email alerts are back!</b> SmallBall.club can email you when your club is challenged (with the final score and box score as a reply), plus ☀ a Morning Round-Up newspaper for your clubs every morning. Free and optional.<br><img src=\"https://slipnsliders.github.io/smallball-tools/alerts/img/roundup-example.jpg\" alt=\"The SmallBall Morning Round-Up\" style=\"display:block;width:100%;margin:8px 0 2px;border-radius:8px\" loading=\"lazy\">", "✍️ <b>Sign up:</b> ☰ MENU → 🌐 SmallBall.club → 📧 Email alerts (or the button below), type your email, enter the code we send, then tick ⚔ Challenged and ☀ Morning Round-Up.<br><a data-wn-alerts href=\"https://slipnsliders.github.io/smallball-tools/alerts/\" target=\"_blank\" rel=\"noopener\" style=\"display:inline-block;margin-top:8px;background:#facc15;color:#111;font-weight:800;border-radius:999px;padding:8px 16px;text-decoration:none\">📧 Sign me up</a>"] },
@@ -18608,6 +18609,13 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     return part.length === 1 ? part[0] : null;
   }
   function trainer() { const D = window.smallballPractice; return D && D.active && D.field && !D.dtPaused ? D : null; }
+  // Rep hooks (rep limit, Cleats Off, drills) wrap the Standard Trainer's link.queue. When queue comes from the link's
+  // prototype, each call looks it up there again instead of keeping the copy from when the kit hooked in, so every rep
+  // still goes through the trainer's current queue, whatever changes it later.
+  function queueNext(L) {
+    const own = Object.prototype.hasOwnProperty.call(L, "queue"), q = L.queue;
+    return (self) => { if (own) return q; try { const p = Object.getPrototypeOf(self); const f = p && p.queue; if (typeof f === "function") return f; } catch (_) {} return q; };
+  }
   // 🏋️ Deluxe Trainer (SmallBall v0.8.22, Dec 4): window.__sbDt while open (<html class="dt-open">, root #dt). The bridge
   // notes each man's TP and skills when DT opens and publishes the club, the start and that base on <html data-sbx-dt>,
   // plus a running total on data-sbx-dt-sum, so the Club Kit's ✅ Finish training can wrap up a DT session.
@@ -19208,8 +19216,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const gaOn = () => { try { return localStorage.getItem(GA.key) === "1"; } catch (_) { return false; } };
   function gaHook(D) {
     const L = D && D.link; if (!L || GA.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; GA.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); GA.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return qn(this).call(this, pid, skill, n, ...more); };
   }
   function gaButton() {
     const have = document.getElementById("sbx-glovearm");
@@ -19962,8 +19970,8 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
   const GOV = { log: [], link: null };
   function govHook(D) {
     const L = D && D.link; if (!L || GOV.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; GOV.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); GOV.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return qn(this).call(this, pid, skill, n, ...more); };
   }
   function govReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = GOV.log.length - 1; i >= 0 && GOV.log[i][0] >= t; i--) n += GOV.log[i][1]; return n; }
   function spGovOk(perSec, per30) { return govReps(1000) < perSec && govReps(30000) < per30; }
