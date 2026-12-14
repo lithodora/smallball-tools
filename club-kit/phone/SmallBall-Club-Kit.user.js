@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.193.1
+// @version      1.193.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,9 +300,26 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.193.1";   // filled in by the build
+  const KIT_VERSION = "1.193.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
+  // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
+  // signed in to one account no longer wipes the order saved on another. An account's set is the one holding its clubs.
+  let PICK_SETS = [];
+  const setsOf = (v) => (Array.isArray(v) ? v : []).map((x) => (Array.isArray(x) ? x.map(Number).filter(Boolean) : [])).filter((x) => x.length).slice(0, 12);
+  function ownNow() { const sel = document.getElementById("who-team"); const o = sel ? Array.from(sel.options).map((x) => Number(x.value)).filter(Boolean) : []; return o.length ? o : ownCached(); }
+  function pickedFor(own) {
+    let best = [];
+    for (const x of PICK_SETS) { const f = x.filter((id) => own.includes(id)); if (f.length > best.length) best = f; }
+    return best.length ? best : PICKED.filter((id) => own.includes(id));
+  }
+  function savePicks(list) {
+    const own = ownNow().concat(list);
+    PICK_SETS = PICK_SETS.filter((x) => !x.some((id) => own.includes(id)));
+    if (list.length) PICK_SETS.unshift(list.slice());
+    PICK_SETS = PICK_SETS.slice(0, 12);
+    if (hasChromeStorage) chrome.storage.local.set({ sbxClubs: list, sbxClubSets: PICK_SETS }); else lsSet({ sbxClubs: list, sbxClubSets: PICK_SETS });
+  }
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
   // The game player (/training?watch=) is its own page without SmallBall's club picker, so the kit keeps the last
   // list of your clubs it saw on the main site and uses that there.
@@ -313,7 +330,7 @@ const SBX_MOBILE = true;
     const own = sel ? Array.from(sel.options).map((o) => Number(o.value)).filter(Boolean) : ownCached();
     if (sel && own.length) { try { const j = JSON.stringify(own); if (localStorage.getItem(OWN_CACHE) !== j) localStorage.setItem(OWN_CACHE, j); } catch (_) {} }
     const byId = own.slice().sort((a, b) => a - b);
-    const chosen = PICKED.filter((id) => own.includes(id)).slice(0, MAX_TABS);
+    const chosen = pickedFor(own).slice(0, MAX_TABS);
     if (chosen.length) return chosen;
     const dflt = DEFAULT_CLUBS.filter((id) => own.includes(id));
     if (dflt.length) return dflt;
@@ -625,13 +642,15 @@ const SBX_MOBILE = true;
       const r = lsGet();
       LOGOS = r.sbxLogos || {};
       PICKED = Array.isArray(r.sbxClubs) ? r.sbxClubs.map(Number) : [];
+      PICK_SETS = setsOf(r.sbxClubSets); if (!PICK_SETS.length && PICKED.length) PICK_SETS = [PICKED.slice()];
       logoVer++; setTimeout(onLogosChanged, 0);
       setTimeout(() => { try { trimSavedLogos(); } catch (_) {} }, 1500);
       return;
     }
-    chrome.storage.local.get(["sbxLogos", "sbxClubs"], (r) => {
+    chrome.storage.local.get(["sbxLogos", "sbxClubs", "sbxClubSets"], (r) => {
       LOGOS = (r && r.sbxLogos) || {};
       PICKED = (r && Array.isArray(r.sbxClubs)) ? r.sbxClubs.map(Number) : [];
+      PICK_SETS = setsOf(r && r.sbxClubSets); if (!PICK_SETS.length && PICKED.length) PICK_SETS = [PICKED.slice()];
       logoVer++; onLogosChanged();
       setTimeout(() => { try { trimSavedLogos(); } catch (_) {} }, 1500);
     });
@@ -3431,7 +3450,7 @@ const SBX_MOBILE = true;
       const changed = JSON.stringify(next) !== JSON.stringify(FEAT);
       if (changed) { try { localStorage.setItem("sbx-features", JSON.stringify(next)); } catch (_) {} }
       PICKED = list;
-      if (hasChromeStorage) chrome.storage.local.set({ sbxClubs: list }); else lsSet({ sbxClubs: list });
+      savePicks(list);
       pop.remove();
       bar.dataset.key = "";
       dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
@@ -3639,7 +3658,7 @@ const SBX_MOBILE = true;
   function wireSetClubs(box) {
     const save = (list) => {
       PICKED = list;
-      if (hasChromeStorage) chrome.storage.local.set({ sbxClubs: list }); else lsSet({ sbxClubs: list });
+      savePicks(list);
       const bar = document.getElementById("sbx-tabs"); if (bar) bar.dataset.key = "";
       dashState.at = 0; try { sessionStorage.removeItem("sbx-dash-cache"); } catch (_) {}
       document.getElementById("sbx-dash-wrap")?.remove();
@@ -3654,6 +3673,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.193.2", d: "Dec 14", k: "fix", items: ["🛠 Your saved club order is kept for each SmallBall account: saving your clubs while signed in to one account no longer wipes the order you saved on another. 🕰️ 2005 Classic: ticket prices show again in SmallBall's Shop (they were white on white)."] },
     { v: "1.193.1", d: "Dec 14", k: "fix", items: [], mob: [] },
     { v: "1.193.0", d: "Dec 14", items: ["🔔 <b>Want alerts?</b> A short walk-through (for two days, in place of these update notes) sets up SmallBall.club alerts: games due, challenges, final scores, 🔋 full TP and more, by email or a 📲 buzz on your phone, with step-by-step phone setup. Skipped if your clubs already get alerts. Any time: SmallBall.club ▾ (☰ MENU on phones) → 🔔 Alerts."] },
     { v: "1.192.1", d: "Dec 14", k: "fix", items: ["✕ <b>No more big red ✕ over the Deluxe Trainer:</b> SmallBall's round red close button in the top-right corner sat on top of the Club Kit's buttons and panels (Gains, Skill board) on phones. The kit now hides it. To leave, press ✅ Finish in the kit's Deluxe Trainer bar (or SmallBall's own Close button in its desk)."] },
@@ -4520,7 +4540,7 @@ const SBX_MOBILE = true;
     }
     let ext = null;
     if (hasChromeStorage) {
-      ext = await csGet(["sbxClubs", "sbxNotes", "sbxLogos"]);
+      ext = await csGet(["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"]);
       if (!withPics) delete ext.sbxLogos;
     } else if (!withPics && ls[LS_STORE]) {
       try { const o = JSON.parse(ls[LS_STORE]); delete o.sbxLogos; ls[LS_STORE] = JSON.stringify(o); } catch (_) {}
@@ -4559,8 +4579,8 @@ const SBX_MOBILE = true;
       try {
         Object.keys(d.ls).forEach((k) => { if (/^sbx/.test(k)) localStorage.setItem(k, d.ls[k]); });
         const ext = d.ext || {};
-        if (hasChromeStorage) { const put = {}; ["sbxClubs", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) await new Promise((res) => chrome.storage.local.set(put, res)); }
-        else { const put = {}; ["sbxClubs", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) lsSet(put); }
+        if (hasChromeStorage) { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) await new Promise((res) => chrome.storage.local.set(put, res)); }
+        else { const put = {}; ["sbxClubs", "sbxClubSets", "sbxNotes", "sbxLogos"].forEach((k) => { if (ext[k] != null) put[k] = ext[k]; }); if (Object.keys(put).length) lsSet(put); }
         msg("✅ Restored. Reloading…"); setTimeout(() => location.reload(), 700);
       } catch (e) { msg("❌ Couldn't restore: " + esc(e.message || e)); }
     };
@@ -12794,7 +12814,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const FFX = /Firefox\//.test(navigator.userAgent);
   const STORE_URL = FFX ? "https://addons.mozilla.org/firefox/addon/smallball-club-kit/" : "https://chromewebstore.google.com/detail/smallball-club-kit/fkhbfckgfhmlakmdmciohkggjiibijee";
   const STORE_ADD = FFX ? "Add to Firefox ›" : "Add to Chrome ›";
-  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxClubs", "sbxNotes", "sbxAlertCfg"];
+  const STORE_MARK = "sbx-store-ed", MIG_KEY = "sbx-migrate", MOVE_KEY = "sbx-store-move", MIG_KEYS = ["sbxLogos", "sbxClubs", "sbxClubSets", "sbxNotes", "sbxAlertCfg"];
   const kitEd = (() => { if (TABLET || MOBILE) return "mobile"; try { return (chrome.runtime.getManifest().permissions || []).includes("downloads") ? "download" : "store"; } catch (_) { return "mobile"; } })();
   const lsJ = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } };
   const handOver = (cb) => { try { chrome.storage.local.get(MIG_KEYS, (r) => { try { localStorage.setItem(MIG_KEY, JSON.stringify({ at: Date.now(), data: r || {} })); } catch (_) {} chrome.storage.local.set({ sbxHandedAt: Date.now() }); if (cb) cb(); }); } catch (_) { if (cb) cb(); } };
@@ -17559,7 +17579,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // tables, Arial) on every page but the trainer and game player. It is the site-colors preset "classic" (🎨 Site colors),
   // the default since 1.128.0. Style only: one style sheet plus html.sbx-vin and data-theme="light"; nothing on SmallBall
   // is changed. The 🕰️ button on team pages (switch "vintage") flips between it and the colors you had before (p.prev).
-  const VIN_CSS = `html.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#eef0f8 !important; --line:#b4b8de !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#eef0f8 !important; --bar:#dfe2f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --blue-ink:#fff !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#2b3990 !important; --navy-2:#3b49a8 !important; --navy-ink:#fff !important; --f-display:Arial,Helvetica,sans-serif !important; --f-word:"Arial Black",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --shadow:none !important; --r:6px !important; color-scheme: light; }
+  const VIN_CSS = `html.sbx-vin { --bg:#fff !important; --ground:#fff !important; --panel:#fff !important; --panel-2:#eef0f8 !important; --line:#b4b8de !important; --ink:#111 !important; --ink-2:#333 !important; --ink-3:#666 !important; --chalk:#111 !important; --muted:#555 !important; --chip:#eef0f8 !important; --bar:#dfe2f3 !important; --red:#cc0000 !important; --red-dark:#990000 !important; --blue:#2233cc !important; --blue-dark:#1a2799 !important; --blue-ink:#fff !important; --gold:#b8860b !important; --good:#1d7a35 !important; --tint-warn:#fff6dc !important; --tint-red:#fde8e8 !important; --tint-good:#e6f5ea !important; --navy:#2b3990 !important; --navy-2:#3b49a8 !important; --navy-ink:#1a2266 !important; --f-display:Arial,Helvetica,sans-serif !important; --f-word:"Arial Black",Arial,Helvetica,sans-serif !important; --f-body:Arial,Helvetica,sans-serif !important; --shadow-1:none !important; --shadow-2:none !important; --shadow:none !important; --r:6px !important; color-scheme: light; }
 html.sbx-vin, html.sbx-vin body { background: #fff !important; color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }
 html.sbx-vin body { background: linear-gradient(#cc0000 0 10px, #fff 10px) no-repeat !important; overflow-x: clip; }
 html.sbx-vin main.wrap *:not(i):not(em), html.sbx-vin header.top *:not(i):not(em) { font-style: normal !important; }
@@ -17705,7 +17725,7 @@ html.sbx-vin #sbx-pc-bar button.on, html.sbx-vin #sbx-pc-bar button[aria-pressed
     const B = { "#fff": "#12163a", "#eef0f8": "#1b2050", "#efefef": "#171b44", "#e6e8f6": "#252b66", "#e3e5f3": "#272d60", "#c9cce6": "#3a4180", "#dfe1f2": "#1b2050", "#dfe2f3": "#1e2354", "#b5b9e2": "#2e3577", "#f4f5fb": "#1c2150", "#fff3c4": "#3d3720", "#fde8e8": "#4a1a22", "#fff6dc": "#3d3720", "#e6f5ea": "#173a24", "#a3a6cf": "#4b5096", "#7f83b9": "#30366f", "#8f94c8": "#4a5096", "#b4b8de": "#3d437f", "#6c70a8": "#5a60a8" };
     return VIN_CSS.replace(/(^|[{;]\s*)([\w-]+)(\s*:\s*)([^;}]*)/g, (m, a, prop, c, val) => {
       if (prop === "color-scheme") return a + prop + c + "dark";
-      const M = prop === "color" || /^--(ink|chalk|muted|blue$)/.test(prop) ? T : B;
+      const M = prop === "color" || /^--(ink|chalk|muted|blue$|navy-ink$)/.test(prop) ? T : B;
       return a + prop + c + val.replace(/#[0-9a-f]{3,6}\b/gi, (h) => M[h.toLowerCase()] || h);
     });
   })();

@@ -16,6 +16,13 @@
     return part.length === 1 ? part[0] : null;
   }
   function trainer() { const D = window.smallballPractice; return D && D.active && D.field && !D.dtPaused ? D : null; }
+  // Rep hooks (rep limit, Cleats Off, drills) wrap the Standard Trainer's link.queue. When queue comes from the link's
+  // prototype, each call looks it up there again instead of keeping the copy from when the kit hooked in, so every rep
+  // still goes through the trainer's current queue, whatever changes it later.
+  function queueNext(L) {
+    const own = Object.prototype.hasOwnProperty.call(L, "queue"), q = L.queue;
+    return (self) => { if (own) return q; try { const p = Object.getPrototypeOf(self); const f = p && p.queue; if (typeof f === "function") return f; } catch (_) {} return q; };
+  }
   // 🏋️ Deluxe Trainer (SmallBall v0.8.22, Dec 4): window.__sbDt while open (<html class="dt-open">, root #dt). The bridge
   // notes each man's TP and skills when DT opens and publishes the club, the start and that base on <html data-sbx-dt>,
   // plus a running total on data-sbx-dt-sum, so the Club Kit's ✅ Finish training can wrap up a DT session.
@@ -616,8 +623,8 @@
   const gaOn = () => { try { return localStorage.getItem(GA.key) === "1"; } catch (_) { return false; } };
   function gaHook(D) {
     const L = D && D.link; if (!L || GA.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; GA.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); GA.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill === "run_speed" && gaOn()) { GA.dropped += Number(n) || 0; return; } try { if (drlDrop(pid, skill)) { DRL.held += Number(n) || 0; return; } } catch (_) {} return qn(this).call(this, pid, skill, n, ...more); };
   }
   function gaButton() {
     const have = document.getElementById("sbx-glovearm");
@@ -1370,8 +1377,8 @@
   const GOV = { log: [], link: null };
   function govHook(D) {
     const L = D && D.link; if (!L || GOV.link === L || typeof L.queue !== "function") return;
-    const q = L.queue; GOV.link = L;
-    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return q.call(this, pid, skill, n, ...more); };
+    const qn = queueNext(L); GOV.link = L;
+    L.queue = function (pid, skill, n, ...more) { if (skill !== "rest") { GOV.log.push([performance.now(), Number(n) || 0]); if (GOV.log.length > 2000) GOV.log.splice(0, 1000); } return qn(this).call(this, pid, skill, n, ...more); };
   }
   function govReps(ms) { const t = performance.now() - ms; let n = 0; for (let i = GOV.log.length - 1; i >= 0 && GOV.log[i][0] >= t; i--) n += GOV.log[i][1]; return n; }
   function spGovOk(perSec, per30) { return govReps(1000) < perSec && govReps(30000) < per30; }
