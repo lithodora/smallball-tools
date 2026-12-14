@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.193.2
+// @version      1.194.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.193.2";   // filled in by the build
+  const KIT_VERSION = "1.194.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3673,6 +3673,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.194.0", d: "Dec 14", k: "big", t: "🐢 SLOW PITCH: ONCE A SEASON", items: ["🐢 <b>Slow Pitch now runs once every SmallBall season</b>, and nobody is signed up automatically any more. When a new one opens, a club that played last time gets a <b>🔁 Sign up again</b> nudge under ⚡ Needs you now on your My SmallBall page.", "↩ <b>Withdrawing is easy:</b> a club you signed up shows <b>↩ withdraw</b> on its card while sign-ups are open (or tap Withdraw on the sign-up card in Discord)."] },
     { v: "1.193.2", d: "Dec 14", k: "fix", items: ["🛠 Your saved club order is kept for each SmallBall account: saving your clubs while signed in to one account no longer wipes the order you saved on another. 🕰️ 2005 Classic: ticket prices show again in SmallBall's Shop (they were white on white)."] },
     { v: "1.193.1", d: "Dec 14", k: "fix", items: [], mob: [] },
     { v: "1.193.0", d: "Dec 14", items: ["🔔 <b>Want alerts?</b> A short walk-through (for two days, in place of these update notes) sets up SmallBall.club alerts: games due, challenges, final scores, 🔋 full TP and more, by email or a 📲 buzz on your phone, with step-by-step phone setup. Skipped if your clubs already get alerts. Any time: SmallBall.club ▾ (☰ MENU on phones) → 🔔 Alerts."] },
@@ -16353,6 +16354,17 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const alerts = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (!D || !D.matches) return; let it = []; try { it = liveItems(D, t, mine); } catch (_) {} it.forEach((x) => (x.lines || []).forEach((l) => { if (l.go) alerts.push('<div class="ms-alert"><span>🏆 <b>' + esc(t.name) + "</b>: " + l.t + '</span><a class="ms-a g" href="' + esc(l.go) + '">▶ Play</a></div>'); })); });
     [H, F].forEach((V) => { if (!V) return; (V.charges || []).filter((c) => c.ch && c.df && (c.ch === myName || c.df === myName)).forEach((c) => alerts.push('<div class="ms-alert"><span>' + (V.isFarm ? "🌱" : "⛰️") + " " + (c.ch === myName ? "You charged <b>" + esc(c.df) + "</b>" : "<b>" + esc(c.ch) + "</b> charged you") + cdn(c.deadline) + '</span><a class="ms-a r" href="#/hill' + (V.isFarm ? "/farm" : "") + '">Open</a></div>')); });
+    // 🔁 Slow Pitch runs once a SmallBall season and nobody is carried over (Slip, Dec 14): a club from last time gets a nudge
+    // to sign up again in the open one its stars fit (bracket.json back = last time's club IDs).
+    try {
+      const openT = list.filter((t) => t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) && TP.D[t.slug]), backAll = {};
+      openT.forEach((t) => tpArr(TP.D[t.slug].back).forEach((id) => { backAll[String(id)] = 1; }));
+      const inAny = (id) => openT.some((t) => tStatus(t, TP.D[t.slug], id));
+      openT.forEach((t) => { const D = TP.D[t.slug], [lo, hi] = tStarRange(t);
+        clubs.filter((c) => backAll[c.id] && !inAny(c.id) && (c.st == null || (c.st >= lo - 0.0001 && c.st <= hi + 0.0001))).forEach((c) =>
+          alerts.push('<div class="ms-alert"><span>🔁 <b>' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</b>: new season! <b>" + esc(c.name) + "</b> played last time and isn't signed up automatically any more." + (t.signupClose ? " Closes" + cdn(new Date(t.signupClose).toISOString()) : "") +
+            '</span><a class="ms-a g" href="' + esc(signUrl(t, D, c)) + '" target="_blank" rel="noopener" title="' + (D && D.pf ? "The sign-up form opens filled in. " : "") + 'Or tap 🏆 Sign me up in the Slow Pitch Discord channel">🔁 Sign up again</a></div>')); });
+    } catch (_) {}
     if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
     // 🧢 one card per club
     h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
@@ -16378,7 +16390,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
         else if (!onHill) acts.push('<a class="ms-a r" href="' + esc(hillForm(H, "register", c)) + '" target="_blank" rel="noopener" title="Opens the Master Form\'s Register my club, filled in. One Hill club per owner.">➕ Join the Hill</a>');
       }
       list.forEach((t) => { const D = TP.D[t.slug], s = tStatus(t, D, c.id); if (!s) return;
-        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + "</small></div>"); });
+        const wd = s.k === "in" && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) ? ' · <a href="https://smallball.club/signup/#c=' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" title="Withdraw before sign-ups close. Signed up in Discord? Tap Withdraw on the sign-up card there, or /withdraw">↩ withdraw</a>' : "";   // Slip, Dec 14: withdrawing should be easy
+        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + wd + "</small></div>"); });
       if (!rows.length) rows.push('<div class="ms-row q"><span class="k">💤</span><span class="v">' + (hr || fr ? "" : onHill && !(c.st != null && c.st <= farmMax + 0.0001) ? "Off the ladders · your Hill club is " + esc(hillRows[0].club) : "Not on a ladder or in a tournament yet") + "</span></div>");
       const nm = String(c.name || "Club"), ini = nm.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
       const lg = tlLogo({ id: Number(c.id), n: nm }) || '<span class="ms-mono" style="--tc:' + tierColor(Math.ceil(Number(c.st)) || 0) + '">' + esc(ini) + "</span>";

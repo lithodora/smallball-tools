@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.193.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.193.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.193.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.193.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.194.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.194.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.194.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.194.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.68 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.69 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,14 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🐢 Slow Pitch once a season, 🔁 sign up again in one tap) · Club Kit 1.194.0 · Tournament Central 3.69
+
+- 🐢 **Slow Pitch now runs once every SmallBall season** instead of every week. The next one opens for sign-ups when the next SmallBall season starts, and sign-ups stay open 48 hours (Tournament Central 3.69).
+- 🚫 **Nobody is signed up automatically any more.** Clubs from last time are invited back instead: a 🔁 post in the Slow Pitch channel tags them, and owners with an email on file (or SmallBall.club alerts with sign-ups on for that club) get an email with a **🔁 Sign me up again** button per club.
+- 🔁 **Sign up again in one tap:** the new **smallball.club/signup** page (from that email, or sign in with your email) puts a club from last time back in, or withdraws a club you entered. The **🐢 Slow Pitch sign-ups** card in the alerts app does the same. In Discord, the 🏆 Sign me up and Withdraw buttons work as before.
+- 🧢 **Club Kit 1.194.0:** a club that played last time gets a **🔁 Sign up again** nudge under ⚡ Needs you now on My SmallBall, and a signed-up club shows **↩ withdraw** on its card while sign-ups are open.
+- This week's two Slow Pitch tournaments keep the clubs already in them (anyone can still withdraw before the close).
 
 ## December 14, 2026 (👥 Club order kept per account, 🕰️ Shop prices in 2005 Classic) · Club Kit 1.193.2
 
