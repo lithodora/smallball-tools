@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.0";   // filled in by the build
+  const KIT_VERSION = "1.195.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3380,6 +3380,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.1", d: "Dec 14", k: "fix", items: ["🔁 Slow Pitch: a signed-up club shows <b>🔁 every season?</b> on its card. Tap it to have that club signed up for every Slow Pitch automatically (off to start). Sign-ups now close at 9 AM Eastern the morning after each new SmallBall season starts."] },
     { v: "1.195.0", d: "Dec 14", k: "big", t: "🌤 DIAMOND IN THE SKY", items: ["🌤 <b>Diamond in the Sky:</b> when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send him up to <a href=\"https://smallball.club/sky/\" target=\"_blank\" rel=\"noopener\">smallball.club/sky/</a>, one ballpark in the clouds for every Club Kit owner's retired men. He stands at his spot as his own SmallBall sprite with a halo, with his career card, why he went and a short farewell from you.", "✋ <b>Only on your yes:</b> 🌤 Send him up, Not this one, or Never ask (or tick Always send). His exact skills show publicly only if you tick the box; otherwise just his stars. The kit only reads your roster; it never uses a ticket or moves a man. Switch: ⚙ → 🏋️ Trainer → 🌤 Diamond in the Sky."] },
     { v: "1.194.0", d: "Dec 14", k: "big", t: "🐢 SLOW PITCH: ONCE A SEASON", items: ["🐢 <b>Slow Pitch now runs once every SmallBall season</b>, and nobody is signed up automatically any more. When a new one opens, a club that played last time gets a <b>🔁 Sign up again</b> nudge under ⚡ Needs you now on your My SmallBall page.", "↩ <b>Withdrawing is easy:</b> a club you signed up shows <b>↩ withdraw</b> on its card while sign-ups are open (or tap Withdraw on the sign-up card in Discord)."] },
     { v: "1.193.2", d: "Dec 14", k: "fix", items: ["🛠 Your saved club order is kept for each SmallBall account: saving your clubs while signed in to one account no longer wipes the order you saved on another. 🕰️ 2005 Classic: ticket prices show again in SmallBall's Shop (they were white on white)."] },
@@ -16173,7 +16174,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       }
       list.forEach((t) => { const D = TP.D[t.slug], s = tStatus(t, D, c.id); if (!s) return;
         const wd = s.k === "in" && t.status === "signups" && !(t.signupClose && t.signupClose < Date.now()) ? ' · <a href="https://smallball.club/signup/#c=' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" title="Withdraw before sign-ups close. Signed up in Discord? Tap Withdraw on the sign-up card there, or /withdraw">↩ withdraw</a>' : "";   // Slip, Dec 14: withdrawing should be easy
-        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + wd + "</small></div>"); });
+        const au = D && tpArr(D.auto).some((x) => String(x) === c.id), ev = s.k === "in" && D && D.seasonal ? ' · <a href="https://smallball.club/signup/#c=' + encodeURIComponent(c.id) + '" target="_blank" rel="noopener" title="' + (au ? "Signed up for every Slow Pitch automatically. Tap to turn it off (or /autosignup on:Off in Discord)" : "Sign this club up for every Slow Pitch automatically (or /autosignup in Discord)") + '">' + (au ? "🔁 every season ✓" : "🔁 every season?") + "</a>" : "";   // Slip, Dec 14: opt-in auto sign-up
+        rows.push('<div class="ms-row t-' + esc(s.k) + '"><span class="k">🏆</span><span class="v"><a href="#/tourneys/' + encodeURIComponent(t.slug) + '">' + esc(String(t.name).replace(/^SBTC\s+/i, "")) + "</a></span><small>" + esc(s.t) + wd + ev + "</small></div>"); });
       if (!rows.length) rows.push('<div class="ms-row q"><span class="k">💤</span><span class="v">' + (hr || fr ? "" : onHill && !(c.st != null && c.st <= farmMax + 0.0001) ? "Off the ladders · your Hill club is " + esc(hillRows[0].club) : "Not on a ladder or in a tournament yet") + "</span></div>");
       const nm = String(c.name || "Club"), ini = nm.replace(/[^A-Za-z0-9 ]/g, "").split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "?";
       const lg = tlLogo({ id: Number(c.id), n: nm }) || '<span class="ms-mono" style="--tc:' + tierColor(Math.ceil(Number(c.st)) || 0) + '">' + esc(ini) + "</span>";

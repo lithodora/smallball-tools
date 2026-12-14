@@ -30,11 +30,12 @@ button:disabled{opacity:.6;cursor:progress}
 .in{color:var(--ok);font-weight:800;white-space:nowrap}
 .err{color:#ff8a8a;font-weight:700;margin:10px 0 0}.ok{color:var(--ok);font-weight:700;margin:10px 0 0}
 .muted{color:var(--muted);font-size:14px}
+.tog{display:flex;align-items:center;gap:10px;border-top:1px solid #1d2d52;padding:10px 0;font-weight:700}.tog:first-of-type{border-top:0}.tog input{width:22px;height:22px;flex:none}.tog small{display:block;color:var(--muted);font-weight:500}
 .st{background:#3a2a00;color:#ffd75e;border-radius:5px;padding:0 5px;font-size:12px;font-weight:700;margin-left:4px}
 </style></head><body><div class="wrap">
 <div class="kick">🐢 SBTC Slow Pitch</div>
 <h1>🔁 Sign up again</h1>
-<p class="lead">Slow Pitch runs <b>once every SmallBall season</b>. Nobody is signed up automatically, so tap to put your club back in. Changed your mind? Withdraw here too, any time before sign-ups close.</p>
+<p class="lead">Slow Pitch runs <b>once every SmallBall season</b>. Sign-ups open as soon as the last one has a champion and close at <b>9 AM Eastern the morning after the new season starts</b>; your stars then decide main Slow Pitch or Minor League. Tap to put your club back in, or turn on <b>🔁 every season</b> and never think about it again. Changed your mind? Withdraw here too, any time before sign-ups close.</p>
 
 <div class="card" id="v-in" hidden>
   <h2>Sign in with your email</h2>
@@ -67,8 +68,10 @@ button:disabled{opacity:.6;cursor:progress}
     $('v-in').hidden = true; var box = $('v-list'); box.hidden = false;
     $('who').hidden = false; $('who').innerHTML = 'Signed in as ' + esc(ME.e) + ' · <a href="#" id="out">not you?</a>';
     $('out').onclick = function (e) { e.preventDefault(); try { localStorage.removeItem('sbx-signup-me'); } catch (x) { } ME = null; box.hidden = true; $('who').hidden = true; $('v-in').hidden = false; };
-    var open = o.open || [];
-    if (!open.length) { box.innerHTML = '<div class="card"><h2>No sign-ups open right now</h2><p class="sub">The next Slow Pitch opens when the next SmallBall season starts. We\'ll email you then.</p></div>'; return; }
+    var open = o.open || [], au = o.auto || [];
+    var autoCard = au.length ? '<div class="card"><h2>🔁 Sign me up every season</h2><p class="sub">Off to start. Turned on, the club is signed up for each new Slow Pitch by itself (main or Minor League by its stars). You can still withdraw from any one.</p>' +
+      au.map(function (c) { return '<label class="tog"><input type="checkbox" data-auto="' + esc(c.id) + '"' + (c.on ? ' checked' : '') + '><span>' + esc(c.n) + '<small>#' + esc(c.id) + (c.on ? ' · on' : '') + '</small></span></label>'; }).join('') + '</div>' : '';
+    if (!open.length) { box.innerHTML = '<div class="card"><h2>No sign-ups open right now</h2><p class="sub">A Slow Pitch is being played. Sign-ups for the next one open as soon as it has a champion. We\'ll email you then.</p></div>' + autoCard; wire(box); return; }
     box.innerHTML = open.map(function (t) {
       var cl = t.clubs || [];
       if (FOCUS) cl = cl.slice().sort(function (a, b) { return (b.id === FOCUS) - (a.id === FOCUS); });
@@ -80,7 +83,14 @@ button:disabled{opacity:.6;cursor:progress}
             : (t.chat ? '<a href="' + esc(t.chat) + '" target="_blank" rel="noopener">Sign up in Discord</a>' : t.form ? '<a href="' + esc(t.form) + '" target="_blank" rel="noopener">Sign-up form</a>' : '');
           return '<div class="club"><div class="n">' + esc(c.n) + (c.st != null ? '<span class="st">' + esc(c.st) + '★</span>' : '') + '<small>#' + esc(c.id) + '</small></div>' + act + '</div>';
         }).join('') : '<p class="muted">None of your clubs fit this one.</p>') + '</div>';
-    }).join('');
+    }).join('') + autoCard;
+    wire(box);
+  }
+  function wire(box) {
+    [].forEach.call(box.querySelectorAll('input[data-auto]'), function (x) {
+      x.onchange = function () { var on = x.checked; x.disabled = true; $('ok-list').textContent = '';
+        api({ do: 'spauto', email: ME.e, k: ME.k, club: x.getAttribute('data-auto'), auto: on ? 'on' : 'off' }, null, $('e-list')).then(function (o) { if (o) { paint(o); $('ok-list').textContent = on ? '✓ Signed up every season from now on.' : '✓ Auto sign-up is off.'; } else { x.checked = !on; x.disabled = false; } }); };
+    });
     [].forEach.call(box.querySelectorAll('button[data-do]'), function (b) {
       b.onclick = function () {
         var d = b.getAttribute('data-do'), c = b.getAttribute('data-c'); $('ok-list').textContent = '';

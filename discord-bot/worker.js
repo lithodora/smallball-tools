@@ -46,6 +46,9 @@ const COMMANDS = [
   { name: 'withdraw', description: '👋 Take your club out of the tournament in this channel', options: [
     { type: STR, name: 'club_id', description: 'Which club (only if you have two in)', required: false, max_length: 12, autocomplete: true },
     { type: STR, name: 'tournament', description: 'Which tournament (only outside its channel)', required: false, max_length: 60 }] },
+  { name: 'autosignup', description: '🔁 Sign a club up for every Slow Pitch automatically (or turn it off)', options: [
+    { type: STR, name: 'club_id', description: 'Which club (pick from your clubs)', required: false, max_length: 12, autocomplete: true },
+    { type: STR, name: 'on', description: 'On or off', required: false, choices: [{ name: 'On', value: 'on' }, { name: 'Off', value: 'off' }] }] },
   { name: 'entry', description: '🎟️ See which tournaments you\'re signed up for' },
   // 🎟️ get in: save every club once (tournaments), and step onto the Hill
   { name: 'join', description: '🎟️ Save your clubs once, and join Hold the Hill if you want', options: [
@@ -97,7 +100,7 @@ const COMMANDS = [
       { name: '🎟️ Getting started', value: 'start' }, { name: '⛰️ Hold the Hill', value: 'hill' }, { name: '🎰 Betting', value: 'bet' },
       { name: '🏆 Tournaments', value: 'tourney' }, { name: '🪪 My account', value: 'account' }, { name: '⌨️ Every command', value: 'commands' }] }] },
 ];
-const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
+const ROUTE = { help: 'local', clan: 'clan',  signup: 'tourney', withdraw: 'tourney', autosignup: 'tourney', entry: 'tourney', join: 'tourney', myclubs: 'tourney', name: 'tourney', fan: 'tourney', squad: 'tourney', league: 'tourney', bracket: 'bracket', challenges: 'bracket', charge: 'hill', item: 'hill', bet: 'hill', reach: 'hill', me: 'hill', gang: 'hill' };
 
 export default {
   async scheduled(ev, env, ctx) { ctx.waitUntil(refreshPanels(env, {})); ctx.waitUntil(syncCommands(env)); },
@@ -316,7 +319,7 @@ const HELP = {
   start: ['🎟️ Getting started', '**One time:** in **#🪪・my-sbtc-account** press the `🎟️ New here? Join` button. Type every club ID you might play with (the number on each SmallBall club page). Want in on ⛰️ Hold the Hill? Add which club and its stars (6★ and under start on the 🌱 Farm).\n\nThat\'s your SBTC account. From then on everything is a tap, and **only you see the replies**.\n\nAlready on the Hill from the Master Form? Press the `🪪 My Account` button. If it says you\'re not on the Hill, send the form once with **🔔 Update my Discord ID** to link this Discord.'],
   hill: ['⛰️ Hold the Hill', '**🥊 Charge:** press the `🥊 Charge` button on the Hill panel (or `/charge`). You get buttons for everyone in reach (and ♠ the Ace when the mound\'s open to you). Pick one; if you hold items it asks whether to use one. Then start the BigLeague game in SmallBall as the visitor, within the hour. The Hill finds the game by itself.\n\n**🔎 Who can I charge?** `/reach`\n**🛒 Items:** press the `🛒 Shop` button or `/item`.\n**💰 Your spot, Brawl Bucks, items, recovery:** press the `💰 Me` button or `/me`.\n\n-# Same rules as the Master Form (which still works).'],
   bet: ['🎰 Betting', 'Press the `🎰 Bet` button (Hill panel, or the button on a charge card) and pick a line, then type a stake.\n\n🎟️ **Stake 0 = your daily free bet**: it pays if you win and costs nothing if you lose.\n🎯 The **Prop of the Hour** (25% boosted) has its own button in the Hill feed.\nTyping? `/bet`, start typing in the pick box and choose from the list.\n\n-# Play money only: Brawl Bucks.'],
-  tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
+  tourney: ['🏆 Tournaments', 'In a tournament\'s channel, press the `🏆 Sign me up` button and pick your club (first time, type its club ID: it\'s saved for next time).\n\n🎟️ **My entry** shows what you\'re in. **Withdraw** takes you out until the bracket is drawn.\nTyping? `/signup`, `/entry`, `/withdraw`.\n🔁 **Slow Pitch every season, automatically?** `/autosignup` (off to start; `/autosignup on:Off` stops it).\n\n-# One club per owner unless the tournament says otherwise. Match calls @tag you, so keep your Discord linked.'],
   account: ['🪪 My account', 'Press the `🪪 My Account` button in **#🪪・my-sbtc-account** (or **💰 Me** on the Hill panel). One private card with your clubs, Hill spot, Brawl Bucks, items, open fight, recovery timer and tournament entries.\n\n**➕ Add club / ➖ Remove club** edit your saved clubs (they become your pick list for 🏆 sign-ups). **⛰️ Join the Hill** shows if you\'re not on it yet.\n\n🏷️ **Your name:** SBTC shows you by your SmallBall owner name. Got an old SmallBall username you\'d rather use? `/name name:<your name>` (or `/name name:reset` to go back).'],
   commands: ['⌨️ Every command', '`/join` save your clubs, join the Hill\n`/fan` declare your college football school\n`/squad` join a school\'s squad\n`/league` rep your big-league team in the SmallBall MLB Lockout League\n`/myclubs` your saved clubs (or remove one)\n`/name` your SBTC display name\n`/signup` `/entry` `/withdraw` tournaments\n`/charge` `/reach` `/bet` `/item` `/me` Hold the Hill\n`/challenges` who\'s in a challenge now, with the clock\n`/clan` join your clan\'s private channel with its invite code\n`/bracket` the live bracket\n`/help` this\n\nStart typing in any box and pick from the list. Replies say *thinking…* for a few seconds while things wake up.'],
 };
@@ -356,7 +359,7 @@ async function leagueWeb(req, env) {
   if (req.method !== 'POST') return new Response(JSON.stringify({ ok: false, error: 'POST only' }), { status: 405, headers: H });
   let b = {}; try { b = await req.json(); } catch (e) { }
   if (['start', 'login', 'verify'].indexOf(String(b.do)) >= 0 && !(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
-  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
+  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
   ['deck', 'deckHour'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 10); });   // ⚾ On Deck settings (alerts page)
   if (b.prefs != null) pick.prefs = String(typeof b.prefs === 'string' ? b.prefs : JSON.stringify(b.prefs)).slice(0, 1200);   // per-club picks, as JSON text
   const o = await call(env, 'tourney', Object.assign(pick, { via: 'web' }));
@@ -390,7 +393,7 @@ async function suggest(i, env) {
     if (!typed || 'waiting list free agent any'.indexOf(typed) >= 0) list.unshift({ name: '🎲 Waiting list: put my club where it\'s needed', value: 'Waiting list' });
     return list.slice(0, 25);
   }
-  if (['signup', 'withdraw', 'myclubs', 'squad', 'league'].indexOf(i.data.name) >= 0) {   // your own clubs
+  if (['signup', 'withdraw', 'autosignup', 'myclubs', 'squad', 'league'].indexOf(i.data.name) >= 0) {   // your own clubs
     const user = (i.member && i.member.user) || i.user || {};
     (await myClubs(env, user.id)).forEach((c) => list.push({ name: c.name + ' · ' + c.id + (c.stars !== '' && c.stars != null ? ' · ' + c.stars + '★' : ''), value: String(c.id) }));
     if (/^\d{2,9}$/.test(typed) && !list.some((c) => c.value === typed)) list.unshift({ name: 'Club ID ' + typed, value: typed });
