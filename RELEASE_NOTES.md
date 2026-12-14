@@ -8,18 +8,18 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.194.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.69 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.70 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-## December 14, 2026 (🗂 Desk report now) · Tournament Central 3.61
-
-- 🗂 **Tournament Central 3.61:** sends the organizer one desk report right away. Players don't see anything new.
-
 - Nothing yet.
+
+## December 14, 2026 (🗂 Desk report now) · Tournament Central 3.70
+
+- 🗂 **Tournament Central 3.70:** sends the organizer one desk report right away. Players don't see anything new.
 
 ## December 14, 2026 (🐢 Slow Pitch once a season, 🔁 sign up again in one tap) · Club Kit 1.194.0 · Tournament Central 3.69
 
