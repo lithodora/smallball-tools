@@ -8,12 +8,17 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.192.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.57 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.58 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (⚔ Challenged: what kind of game) · Tournament Central 3.58
+
+- ⚔ **Challenged emails say what kind of game it is:** 🏆 ProLeague (your league and place), an SBTC tournament match, a ⛰️ Hill or 🌱 Farm charge (who's charging whom, 👑 title shots), ⚾ Lockout League, 🏈 CFB Playoff, a BigLeague game or an exhibition, up top and in the subject line.
+- 🎯 **Pick which games you hear about:** on the [email alerts page](https://slipnsliders.github.io/smallball-tools/alerts/), tick ProLeague games, tournament/Hill/league/CFB games, other BigLeague games and exhibitions, in any mix.
 
 ## December 14, 2026 (📧 alerts@smallball.club for real) · Tournament Central 3.57 · Hold the Hill 3.89
 
