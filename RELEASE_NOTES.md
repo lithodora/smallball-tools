@@ -8,13 +8,20 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.46 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.47 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.85 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 13, 2026 (📧 Lockout League emails) · Tournament Central 3.47
+
+- 📧 **Tournament Central 3.47: Lockout League emails, one per owner for all their teams.** 🆕 When a series opens: your games today with ▶ Play buttons, 3 simple steps and the day-by-day calendar. ⚾ Each later game day (12:30 PM ET): the series score, yesterday's result, your games today (✅ with scores once played) and how your squad is doing today. ⏰ 4 hours before a day ends: a reminder, only if your club hasn't played yet. 🏁 When a series ends: game by game, your squad, your division's standings and what's next. Up to 3 games a day is the most that counts, never a must.
+- 📧 **Team page:** a new switch turns the daily emails and reminders off and keeps only the series open and final emails.
+- 🛠 Menu **⚾ League: preview the series emails** sends all four to you (with made-up games before Opening Day).
 - 📖 **SmallBall Record Book** on SmallBall.club (Club Home menu → Record Book): Pro League history from hogziller's SB Game Stats, with his OK. Season 484 standings, every PL1 champion since season 13, all-time leaders, owner rankings, the Temporary Pro League, Footy and the old forum games, with search and a page for every club. More seasons are coming.
 
 ## December 13, 2026 (📰 SBSN reports) · Club Kit 1.189.0

@@ -74,7 +74,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   </div>
   <div class="card" id="me-dc"></div>
   <div class="card"><h2>Alerts</h2>
-    <label class="tog"><input type="checkbox" id="t-email"> 📧 Email me when my series opens</label>
+    <label class="tog"><input type="checkbox" id="t-email"> 📧 Email me when my series opens and ends</label>
+    <label class="tog" style="margin-left:26px"><input type="checkbox" id="t-daily"> ⚾ Plus a game-day email each day (score + my games) and a reminder if I haven't played</label>
     <label class="tog"><input type="checkbox" id="t-dc"> 💬 Ping me in Discord when my series opens</label>
     <button class="go" id="b-prefs">Save</button> <span class="ok" id="ok-prefs"></span>
     <div class="err" id="e-prefs"></div>
@@ -156,7 +157,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     if (WANT && !all.some(function (x) { return x.city === WANT; })) { $('team2').value = WANT; WANT = ''; squad('team2', 'sq2'); }
     $('me-dc').innerHTML = r.discord ? '<h2>💬 Discord</h2><p class="ok">✓ Linked. You\'ll get pinged in the league channel.</p>'
       : '<h2>💬 Link Discord</h2><p>In our Discord, type this (it\'s just for you):</p><p><code>/league link:' + esc(r.link) + '</code></p><p class="muted">Then your series pings and <code>/league</code> work with your Discord account for all your teams. <a href="https://discord.gg/DH6KxXHgR">Open Discord</a></p>';
-    $('t-email').checked = !!r.emailOn; $('t-dc').checked = !!r.discordOn;
+    $('t-email').checked = !!r.emailOn; $('t-daily').checked = !!r.emailOn && r.emailDaily !== false; $('t-daily').disabled = !r.emailOn; $('t-dc').checked = !!r.discordOn;
     Array.prototype.forEach.call(document.querySelectorAll('[data-leave]'), function (btn) {
       var arm = 0;
       btn.onclick = function () {
@@ -176,7 +177,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     if (!club) { $('e-add').textContent = 'Type the club\'s ID.'; return; }
     api({ do: 'add', email: ME.e, k: ME.k, city: team, club: club }, this, $('e-add')).then(function (o) { if (o) { $('club2').value = ''; $('team2').value = ''; paintMe(o.rep, o.reps, o.max); $('ok-add').textContent = '✓ You now rep the ' + teamName(team); } });
   };
-  $('b-prefs').onclick = function () { $('ok-prefs').textContent = ''; api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-email').checked, discordOn: $('t-dc').checked }, this, $('e-prefs')).then(function (o) { if (o) { paintMe(o.rep, o.reps, o.max); $('ok-prefs').textContent = '✓ Saved'; } }); };
+  $('t-email').addEventListener('change', function () { $('t-daily').disabled = !this.checked; if (this.checked) $('t-daily').checked = true; });
+  $('b-prefs').onclick = function () { $('ok-prefs').textContent = ''; api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: !$('t-email').checked ? false : $('t-daily').checked ? true : 'series', discordOn: $('t-dc').checked }, this, $('e-prefs')).then(function (o) { if (o) { paintMe(o.rep, o.reps, o.max); $('ok-prefs').textContent = '✓ Saved'; } }); };
   $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sblg_me'); } catch (e) { } start(); };
   function start() { show(['v-start', 'v-login']); $('title').textContent = 'Join up with your team\'s squad'; }
   // Links from emails: #e=<email>&k=<key>[&unsub=1]; from Discord /league email: #verify=<email>
