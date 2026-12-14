@@ -9,13 +9,21 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.46 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.84 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.85 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (👥 Owners with two Hill clubs) · Hold the Hill 3.85
+
+- 👥 **Two clubs on the Hill? Pick which one is charging.** On the Master Form, put the club ID in **Charging with** (it used to say Farm only). In Discord, `/charge` takes `club:`, and the 🥊 **Charge** buttons show which of your clubs each charge is from (like `406751 ▸ #7 …`). If only one of your clubs can make that charge, the Hill picks it for you.
+- 🩹 **Rest, rank and reach are checked for the club that's charging,** not your other one.
+- 🚫 **You can't charge your own club,** the Ace included. Your own clubs don't show up on your Charge buttons.
+- 🥇 **Golden Knuckles go with the club that came up from the Farm.** Your other club can't throw them.
+- 🔎 **Who can I charge?** and **🔔 Update my Discord ID** now cover every one of your clubs.
 
 ## December 13, 2026 (📋 Coming in) · Club Kit 1.188.0
 

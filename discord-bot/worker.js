@@ -75,7 +75,7 @@ const COMMANDS = [
   { name: 'charge', description: '🥊 Charge the Hill (same rules as the Master Form)', options: [
     { type: STR, name: 'opponent', description: 'Who you\'re charging (start typing)', required: true, autocomplete: true },
     { type: STR, name: 'item', description: 'Use an item on this charge', required: false, choices: ITEM_CHOICES },
-    { type: STR, name: 'club', description: 'Charging with (Farm club ID, only if you have several)', required: false, max_length: 12 }] },
+    { type: STR, name: 'club', description: 'Charging with: your club ID, only if you have 2+ clubs on that ladder', required: false, max_length: 12 }] },
   { name: 'item', description: '🛒 Buy an item with Brawl Bucks', options: [
     { type: STR, name: 'item', description: 'What to buy', required: true, choices: SHOP_CHOICES }] },
   { name: 'bet', description: '🎰 Place a sportsbook bet (play money)', options: [
