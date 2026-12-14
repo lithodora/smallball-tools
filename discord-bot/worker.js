@@ -355,6 +355,8 @@ async function leagueWeb(req, env) {
   let b = {}; try { b = await req.json(); } catch (e) { }
   if (['start', 'login', 'verify'].indexOf(String(b.do)) >= 0 && !(await clanLimit(env, req, 'league', 20))) return new Response(JSON.stringify({ ok: false, error: 'Too many tries. Wait an hour and try again.' }), { status: 429, headers: H });
   const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
+  ['deck', 'deckHour'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 10); });   // ⚾ On Deck settings (alerts page)
+  if (b.prefs != null) pick.prefs = String(typeof b.prefs === 'string' ? b.prefs : JSON.stringify(b.prefs)).slice(0, 1200);   // per-club picks, as JSON text
   const o = await call(env, 'tourney', Object.assign(pick, { via: 'web' }));
   return new Response(JSON.stringify(o || { ok: false, error: 'The league didn\'t answer. Try again in a minute.' }), { headers: H });
 }

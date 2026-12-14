@@ -71,8 +71,17 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     <div class="err" id="e-me"></div>
     <div class="row"><button class="sec" id="b-out">Sign out on this device</button></div>
   </div>
+  <div class="card" id="c-deck"><h2>⚾ On Deck</h2>
+    <p class="muted" style="margin:0 0 6px">One email a day, only when a game is due: <b>Due up</b> (games your clubs start, with ▶ Play and the deadline) and <b>On deck</b> (what's coming next). Covers SBTC tournaments, Hold the Hill and the Farm, the Lockout League and the CFB Playoff.</p>
+    <label class="tog"><input type="checkbox" id="t-deck"> ⚾ Send me On Deck</label>
+    <label for="s-hour">Send it at <small>(Eastern time)</small></label><select id="s-hour"></select>
+    <label>Which clubs, for what</label>
+    <table id="me-prefs" style="width:100%;border-collapse:collapse;font-size:14px"></table>
+    <p class="muted" style="margin:8px 0 0"><b>Games due</b> = On Deck and the match-open emails above. <b>Sign-ups</b> = sign-ups closing soon in On Deck.</p>
+    <span class="ok" id="ok-deck"></span><div class="err" id="e-deck"></div>
+  </div>
 </div>
-<p class="fine muted" style="margin-top:22px">Your email is only used for your codes and match alerts, and every alert has an unsubscribe link.</p>
+<p class="fine muted" style="margin-top:22px">Your email is only used for your codes, match alerts and On Deck, and every email has an unsubscribe link.</p>
 </div>
 <script>
 (function () {
@@ -88,9 +97,24 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   function paint(o) {
     ME = { e: o.email, k: o.k, clubs: o.clubs }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
     show('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
+    ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
+    $('t-deck').checked = ME.deck; $('s-hour').value = String(ME.hour);
+    $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td></tr>' +
+      o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700">' + c + '</td>' +
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
+        '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':s"' + (P.s === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
+    [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
   }
+  function saveDeck(msg) {
+    var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
+    $('ok-deck').textContent = ''; $('e-deck').textContent = '';
+    api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-deck')).then(function (o) { if (o) { paint(o); $('ok-deck').textContent = msg; } });
+  }
+  (function () { var h = ''; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + ((i % 12) || 12) + ':00 ' + (i < 12 ? 'AM' : 'PM') + ' ET</option>'; $('s-hour').innerHTML = h; })();
+  $('t-deck').onchange = function () { saveDeck(this.checked ? '✓ On Deck on' : '✓ On Deck off'); };
+  $('s-hour').onchange = function () { saveDeck('✓ Saved'); };
   function save(clubs, on, msg) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
   $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
   $('b-login').onclick = function () { var em = $('email2').value.trim(); api({ do: 'login', email: em }, this, $('e-login')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); } }); };
