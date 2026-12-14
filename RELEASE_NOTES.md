@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.70 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.71 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🐢 Slow Pitch sign-ups close 9 AM ET after the season change, 🔁 opt-in every-season sign-up) · Club Kit 1.195.1 · Tournament Central 3.71
+
+- 🗓 **Slow Pitch sign-ups now stay open between tournaments.** They reopen as soon as a champion is crowned and close at **9 AM Eastern the morning after the next SmallBall season starts**. That's when the bracket starts, and each club's stars at that moment decide main Slow Pitch or Minor League (Tournament Central 3.71).
+- ⏳ This round's main and Minor League Slow Pitch sign-ups were moved to that close too: **Saturday Dec 19, 9 AM ET**.
+- 🔁 **Opt in to every season:** turn on auto sign-up for a club and it's signed up for each new Slow Pitch by itself (off to start; forfeits, gone clubs and star limits still apply, and you can withdraw from any one). Set it on **smallball.club/signup**, in the alerts app's 🐢 Slow Pitch card, with **`/autosignup`** in Discord, or from the **🔁 every season?** link on a signed-up club's card in the Club Kit (1.195.1).
 
 ## December 14, 2026 (🌤 Diamond in the Sky) · Club Kit 1.195.0
 

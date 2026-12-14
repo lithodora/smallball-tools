@@ -151,7 +151,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🐢 Slow Pitch sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
-    <p class="muted" style="margin:0 0 6px">Once a SmallBall season. Nobody is signed up automatically: tap to get back in, or withdraw.</p>
+    <p class="muted" style="margin:0 0 6px">Once a SmallBall season: sign-ups close 9 AM ET the morning after the new season starts. Tap to get back in or withdraw, or tick 🔁 to be signed up every season.</p>
     <div id="sp-list"></div><p class="err" id="e-sp"></p><p class="ok" id="ok-sp"></p></div>
   <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
@@ -407,8 +407,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // 🐢 Slow Pitch sign-ups (Slip, Dec 14: once a season, no auto re-sign-up, "make it easy to resign up"): your clubs in each
   // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
   function spDraw(o) {
-    var T = ((o && o.open) || []).filter(function (t) { return (t.clubs || []).length; }), again = 0;
-    $('c-sp').hidden = !T.length;
+    var T = ((o && o.open) || []).filter(function (t) { return (t.clubs || []).length; }), again = 0, AU = (o && o.auto) || [];
+    $('c-sp').hidden = !T.length && !AU.length;
     $('sp-list').innerHTML = T.map(function (t) {
       var cl = t.close ? new Date(t.close).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : '';
       return '<div class="deckhead">' + esc(t.name) + (cl ? ' <span class="cnt dim">closes ' + esc(cl) + '</span>' : '') + '</div>' + t.clubs.map(function (c) {
@@ -418,7 +418,11 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
           : t.chat ? '<a class="go2" href="' + esc(safeUrl(t.chat)) + '" target="_blank" rel="noopener">Sign up in Discord ›</a>' : '';
         return '<div class="rep"><span><b>' + esc(c.n) + '</b> <span class="muted">' + (c.st != null ? esc(c.st) + '★ · ' : '') + (c.s === 'in' ? '✓ in' : '#' + esc(c.id)) + '</span></span>' + act + '</div>';
       }).join('');
-    }).join('');
+    }).join('') + (AU.length ? '<div class="deckhead">🔁 Sign me up every season</div>' + AU.map(function (c) { return '<label class="tog"><input type="checkbox" data-spa="' + esc(c.id) + '"' + (c.on ? ' checked' : '') + '> ' + esc(c.n) + ' <span class="muted">#' + esc(c.id) + '</span></label>'; }).join('') : '');
+    [].forEach.call($('sp-list').querySelectorAll('input[data-spa]'), function (x) {
+      x.onchange = function () { var on = x.checked; x.disabled = true; $('ok-sp').textContent = '';
+        api({ do: 'spauto', email: ME.e, k: ME.k, club: x.getAttribute('data-spa'), auto: on ? 'on' : 'off' }, null, $('e-sp')).then(function (o) { if (o) { spDraw(o); $('ok-sp').textContent = on ? '✓ Signed up every season from now on.' : '✓ Auto sign-up is off.'; } else { x.checked = !on; x.disabled = false; } }); };
+    });
     $('sp-n').hidden = !again; $('sp-n').textContent = again;
     [].forEach.call($('sp-list').querySelectorAll('button[data-sp]'), function (b) {
       b.setAttribute('data-busy', b.getAttribute('data-sp') === 'spin' ? 'Signing up…' : 'Withdrawing…');
