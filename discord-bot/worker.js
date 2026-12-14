@@ -952,7 +952,15 @@ Rules for every line:
 - One or two short sentences, at most 25 words. Written to be heard: no emoji, hashtags, stage directions, brackets or abbreviations a voice would stumble on.
 - Use only the facts on the card. Never invent scores, stats, names, records or streaks.
 - Keep each speaker in character, and make the lines on a card read as a conversation in order.
-- Fresh wording: don't repeat the card's current lines.`;
+- Fresh wording: don't repeat the card's current lines.
+
+SBSN house style (Slip, Dec 13: one style for every writer and every package):
+- Lead with what happened, then why it matters (the Hill, a tournament bracket, a league race).
+- Owners: first name only, exactly as given. Never add or guess a last name.
+- Players: by name only. Never put a uniform number in front of a name.
+- Clubs: the plain club name. Drop clan tags and anything in brackets or between dashes (e.g. "-XsT-", "[TAG]", "(DaM)"), emoji and odd capitals.
+- Scores: the winner's runs first, said in words ("nine to eight"). Only facts on the card.
+- SmallBall's simulator: say what the numbers show ("we're seeing more homers this week"). Never say the game is broken, unfair or rigged, and never blame the developers.`;
 async function tnAiRoute(req, env) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: H });
