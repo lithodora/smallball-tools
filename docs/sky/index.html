@@ -167,7 +167,7 @@ function man(m,x,y,extra){
   <g class="bob" style="animation-delay:${(x%7)/3}s">
   <ellipse cx="${x}" cy="${y+2}" rx="22" ry="6" fill="#000" opacity=".14"/>
   <g class="fig"><rect x="${x-11}" y="${y-22}" width="22" height="24" rx="8" fill="${col}"/><circle cx="${x}" cy="${y-31}" r="10" fill="#f2c6a0"/></g>
-  <image href="${spr(pose(m),m,2)}" x="${x-36}" y="${y-70}" width="72" height="72" style="image-rendering:pixelated" onerror="this.remove()" onload="this.previousElementSibling.remove()"/>
+  <image class="spr" href="${spr(pose(m),m,2)}" data-a="${spr(alt[pose(m)],m,2)}" data-b="${spr(pose(m),m,2)}" x="${x-36}" y="${y-70}" width="72" height="72" style="image-rendering:pixelated" onerror="if(this.getAttribute('href')===this.dataset.a){this.dataset.a=this.dataset.b;this.setAttribute('href',this.dataset.b)}else this.remove()" onload="const f=this.previousElementSibling;if(f&&f.classList.contains('fig'))f.remove()"/>
   <ellipse class="halo" cx="${x}" cy="${y-72}" rx="15" ry="5" fill="none" stroke="#ffd34d" stroke-width="4"/>
   </g>
   <rect class="tag" x="${x-76}" y="${y+10}" width="152" height="${extra?40:26}" rx="13"/>
@@ -237,6 +237,12 @@ fetch("sky.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
   $("fClub").innerHTML='<option value="">All clubs</option>'+[...cl.values()].sort((a,b)=>a.own.localeCompare(b.own)).map(m=>`<option value="${num(m.cid)}">${club(m)}</option>`).join("");
   $("sample").hidden=!d.sample;
   draw();
+  /* 🎬 each man on the diamond trades between his two poses (windup/stretch, stance/swing, cap/clap), out of step with each other */
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const pre=new Set();let tick=0;
+    setInterval(()=>{tick++;document.querySelectorAll("#players image.spr").forEach((im,i)=>{const a=im.dataset.a;if(!pre.has(a)){pre.add(a);new Image().src=a}
+      if((tick+i)%3===0)im.setAttribute("href",im.getAttribute("href")===im.dataset.a?im.dataset.b:im.dataset.a)})},700);
+  }
 }).catch(()=>{$("players").innerHTML=`<text x="500" y="380" text-anchor="middle" style="font:800 22px Barlow,sans-serif;fill:#14213d">The sky is cloudy right now. Try again in a minute.</text>`});
 }
 </script>
