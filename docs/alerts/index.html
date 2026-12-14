@@ -150,8 +150,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
-  <div class="card" id="c-sp" hidden><div class="sechead"><h2>🐢 Slow Pitch sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
-    <p class="muted" style="margin:0 0 6px">Once a SmallBall season: sign-ups close 9 AM ET the morning after the new season starts. Tap to get back in or withdraw, or tick 🔁 to be signed up every season.</p>
+  <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
+    <p class="muted" style="margin:0 0 6px">Every SBTC tournament taking sign-ups: tap to sign up or withdraw. Slow Pitch runs once a SmallBall season (sign-ups close 9 AM ET the morning after the new season starts); tick 🔁 to be signed up every season.</p>
     <div id="sp-list"></div><p class="err" id="e-sp"></p><p class="ok" id="ok-sp"></p></div>
   <div class="card" id="c-phone"><h2>📲 Phone alerts</h2>
     <p class="muted" id="ph-state" style="margin:0 0 6px"></p>
@@ -414,7 +414,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       return '<div class="deckhead">' + esc(t.name) + (cl ? ' <span class="cnt dim">closes ' + esc(cl) + '</span>' : '') + '</div>' + t.clubs.map(function (c) {
         if (c.s === 'again') again++;
         var act = c.s === 'in' ? (c.out ? '<button class="sec" data-sp="spout" data-c="' + esc(c.id) + '">Withdraw</button>' : '<span class="muted">withdraw in Discord</span>')
-          : c.s === 'again' ? '<button class="go" data-sp="spin" data-c="' + esc(c.id) + '">🔁 Sign up again</button>'
+          : c.s === 'again' ? '<button class="go" data-sp="spin" data-t="' + esc(t.t || '') + '" data-c="' + esc(c.id) + '">🔁 Sign up again</button>'
+          : o.v >= 2 ? '<button class="go" data-sp="spin" data-t="' + esc(t.t || '') + '" data-c="' + esc(c.id) + '">🏆 Sign up</button>'
           : t.chat ? '<a class="go2" href="' + esc(safeUrl(t.chat)) + '" target="_blank" rel="noopener">Sign up in Discord ›</a>' : '';
         return '<div class="rep"><span><b>' + esc(c.n) + '</b> <span class="muted">' + (c.st != null ? esc(c.st) + '★ · ' : '') + (c.s === 'in' ? '✓ in' : '#' + esc(c.id)) + '</span></span>' + act + '</div>';
       }).join('');
@@ -427,7 +428,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     [].forEach.call($('sp-list').querySelectorAll('button[data-sp]'), function (b) {
       b.setAttribute('data-busy', b.getAttribute('data-sp') === 'spin' ? 'Signing up…' : 'Withdrawing…');
       b.onclick = function () { var d = b.getAttribute('data-sp'); $('ok-sp').textContent = '';
-        api({ do: d, email: ME.e, k: ME.k, club: b.getAttribute('data-c') }, b, $('e-sp')).then(function (o) { if (!o) return; spDraw(o); $('ok-sp').textContent = d === 'spin' ? '✓ You\'re in!' : '✓ Withdrawn. Sign up again any time before the close.'; }); };
+        api({ do: d, email: ME.e, k: ME.k, club: b.getAttribute('data-c'), t: b.getAttribute('data-t') || '' }, b, $('e-sp')).then(function (o) { if (!o) return; spDraw(o); $('ok-sp').textContent = d === 'spin' ? '✓ You\'re in!' : '✓ Withdrawn. Sign up again any time before the close.'; }); };
     });
   }
   function loadSp() { api({ do: 'sp', email: ME.e, k: ME.k }, null, null).then(function (o) { if (o) spDraw(o); }); }

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sign up again · SBTC Slow Pitch</title>
+<title>Sign up · SBTC tournaments</title>
 <meta name="theme-color" content="#0b1428">
-<meta property="og:title" content="🔁 Sign up again · SBTC Slow Pitch">
-<meta property="og:description" content="Slow Pitch runs once a SmallBall season. Sign your club back up, or withdraw, in one tap.">
+<meta property="og:title" content="🏆 Sign up · SBTC tournaments">
+<meta property="og:description" content="Sign your clubs up for SBTC tournaments, or withdraw, in one tap. No Discord needed.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%A2%3C/text%3E%3C/svg%3E">
 <style>
 :root{--bg:#0b1428;--panel:#0e1b33;--edge:#2a3c66;--ink:#f4ebd9;--muted:#aab5cd;--gold:#f2b705;--red:#c8102e;--ok:#22c55e}
@@ -33,13 +33,13 @@ button:disabled{opacity:.6;cursor:progress}
 .tog{display:flex;align-items:center;gap:10px;border-top:1px solid #1d2d52;padding:10px 0;font-weight:700}.tog:first-of-type{border-top:0}.tog input{width:22px;height:22px;flex:none}.tog small{display:block;color:var(--muted);font-weight:500}
 .st{background:#3a2a00;color:#ffd75e;border-radius:5px;padding:0 5px;font-size:12px;font-weight:700;margin-left:4px}
 </style></head><body><div class="wrap">
-<div class="kick">🐢 SBTC Slow Pitch</div>
-<h1>🔁 Sign up again</h1>
-<p class="lead">Slow Pitch runs <b>once every SmallBall season</b>. Sign-ups open as soon as the last one has a champion and close at <b>9 AM Eastern the morning after the new season starts</b>; your stars then decide main Slow Pitch or Minor League. Tap to put your club back in, or turn on <b>🔁 every season</b> and never think about it again. Changed your mind? Withdraw here too, any time before sign-ups close.</p>
+<div class="kick">🏆 SBTC tournaments</div>
+<h1>🏆 Sign up in one tap</h1>
+<p class="lead">Every SBTC tournament taking sign-ups, with your clubs: tap to sign up or withdraw, no Discord needed. <b>Slow Pitch</b> runs <b>once every SmallBall season</b>. Sign-ups open as soon as the last one has a champion and close at <b>9 AM Eastern the morning after the new season starts</b>; your stars then decide main Slow Pitch or Minor League. Tap to put your club back in, or turn on <b>🔁 every season</b> and never think about it again. Changed your mind? Withdraw here too, any time before sign-ups close.</p>
 
 <div class="card" id="v-in" hidden>
   <h2>Sign in with your email</h2>
-  <p class="sub">The email you used for tournament sign-ups or SmallBall.club alerts. We'll send a 6-digit code.</p>
+  <p class="sub">The email you used for tournament sign-ups or SmallBall.club alerts. We'll send a 6-digit code. New here? Sign up for <a href="../alerts/">SmallBall.club alerts</a> with your club IDs first.</p>
   <label for="em">Email</label><input id="em" type="email" autocomplete="email" placeholder="you@example.com">
   <button class="go" id="b-send">Send my code</button>
   <div id="code-box" hidden><label for="code">Code</label><input id="code" class="code" inputmode="numeric" maxlength="6" placeholder="······"><button class="go" id="b-code">Sign in</button></div>
@@ -71,7 +71,7 @@ button:disabled{opacity:.6;cursor:progress}
     var open = o.open || [], au = o.auto || [];
     var autoCard = au.length ? '<div class="card"><h2>🔁 Sign me up every season</h2><p class="sub">Off to start. Turned on, the club is signed up for each new Slow Pitch by itself (main or Minor League by its stars). You can still withdraw from any one.</p>' +
       au.map(function (c) { return '<label class="tog"><input type="checkbox" data-auto="' + esc(c.id) + '"' + (c.on ? ' checked' : '') + '><span>' + esc(c.n) + '<small>#' + esc(c.id) + (c.on ? ' · on' : '') + '</small></span></label>'; }).join('') + '</div>' : '';
-    if (!open.length) { box.innerHTML = '<div class="card"><h2>No sign-ups open right now</h2><p class="sub">A Slow Pitch is being played. Sign-ups for the next one open as soon as it has a champion. We\'ll email you then.</p></div>' + autoCard; wire(box); return; }
+    if (!open.length) { box.innerHTML = '<div class="card"><h2>No sign-ups open right now</h2><p class="sub">Nothing is taking sign-ups right now. Slow Pitch reopens as soon as the one being played has a champion. We\'ll email you then.</p></div>' + autoCard; wire(box); return; }
     box.innerHTML = open.map(function (t) {
       var cl = t.clubs || [];
       if (FOCUS) cl = cl.slice().sort(function (a, b) { return (b.id === FOCUS) - (a.id === FOCUS); });
@@ -79,7 +79,8 @@ button:disabled{opacity:.6;cursor:progress}
         (t.page ? ' · <a href="' + esc(t.page) + '" target="_blank" rel="noopener">see who\'s in</a>' : '') + '</p>' +
         (cl.length ? cl.map(function (c) {
           var act = c.s === 'in' ? (c.out ? '<span class="in">✓ In</span><button class="sec" data-do="spout" data-c="' + esc(c.id) + '">Withdraw</button>' : '<span class="in">✓ In</span><small class="muted">withdraw in Discord</small>')
-            : c.s === 'again' ? '<button class="go" data-do="spin" data-c="' + esc(c.id) + '">🔁 Sign me up again</button>'
+            : c.s === 'again' ? '<button class="go" data-do="spin" data-t="' + esc(t.t || '') + '" data-c="' + esc(c.id) + '">🔁 Sign me up again</button>'
+            : o.v >= 2 ? '<button class="go" data-do="spin" data-t="' + esc(t.t || '') + '" data-c="' + esc(c.id) + '">🏆 Sign me up</button>'
             : (t.chat ? '<a href="' + esc(t.chat) + '" target="_blank" rel="noopener">Sign up in Discord</a>' : t.form ? '<a href="' + esc(t.form) + '" target="_blank" rel="noopener">Sign-up form</a>' : '');
           return '<div class="club"><div class="n">' + esc(c.n) + (c.st != null ? '<span class="st">' + esc(c.st) + '★</span>' : '') + '<small>#' + esc(c.id) + '</small></div>' + act + '</div>';
         }).join('') : '<p class="muted">None of your clubs fit this one.</p>') + '</div>';
@@ -95,7 +96,7 @@ button:disabled{opacity:.6;cursor:progress}
       b.onclick = function () {
         var d = b.getAttribute('data-do'), c = b.getAttribute('data-c'); $('ok-list').textContent = '';
         b.textContent = d === 'spin' ? 'Signing up…' : 'Withdrawing…';
-        api({ do: d, email: ME.e, k: ME.k, club: c }, b, $('e-list')).then(function (o) { if (o) { paint(o); $('ok-list').textContent = d === 'spin' ? '✓ You\'re in! See you on the field.' : '✓ Withdrawn. Sign up again any time before the close.'; } else load(); });
+        api({ do: d, email: ME.e, k: ME.k, club: c, t: b.getAttribute('data-t') || '' }, b, $('e-list')).then(function (o) { if (o) { paint(o); $('ok-list').textContent = d === 'spin' ? '✓ You\'re in! See you on the field.' : '✓ Withdrawn. Sign up again any time before the close.'; } else load(); });
       };
     });
   }

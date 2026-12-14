@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.71 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.89 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🏆 One-tap sign-up for every SBTC tournament) · Club Kit 1.195.2 · Tournament Central 3.72
+
+- 🏆 **smallball.club/signup works for every SBTC tournament**, not only Slow Pitch: sign in with your email and tap **🏆 Sign me up** (or **Withdraw**) for any of your clubs in any tournament taking sign-ups. No Discord needed. The alerts app's **🏆 Tournament sign-ups** card does the same (Tournament Central 3.72).
+- 🔁 **Sign me up again emails for every tournament:** when a new tournament opens (or a weekly one repeats), last time's players get a one-tap **🔁 Sign me up again** button by email and a tag in Discord.
+- 🧢 Club Kit 1.195.2: the **🔁 Sign up again** nudge shows for any SBTC tournament your club played last time.
 
 ## December 14, 2026 (🐢 Slow Pitch sign-ups close 9 AM ET after the season change, 🔁 opt-in every-season sign-up) · Club Kit 1.195.1 · Tournament Central 3.71
 
