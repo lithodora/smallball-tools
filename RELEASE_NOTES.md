@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.193.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.193.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.193.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.193.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.193.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.193.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.193.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.193.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.68 |
@@ -15,6 +15,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 14, 2026 (👥 Club order kept per account, 🕰️ Shop prices in 2005 Classic) · Club Kit 1.193.2
+
+- 👥 **Your saved club order is kept for each SmallBall account.** If you play on more than one SmallBall account, the clubs and order you save in ⚙ (or ⭐ Your clubs) are now remembered per account. Before, the kit kept one list for everyone, so saving it on one account wiped the order you'd saved on the other.
+- 🕰️ **2005 Classic: ticket prices are back in SmallBall's Shop.** The 2005 look turned SmallBall's dark price text white, on a white card (🌙 2005 Night had the same problem the other way round). The same fix brings back a few other SmallBall numbers drawn in that color.
 - 🏋️ **Standard Trainer rep hooks** (Club Kit 1.193.1): the kit's rep limit, Cleats Off and drill switches now hand each Standard Trainer rep to the trainer's current rep queue instead of a copy saved when the kit started. Nothing changes in how you train.
 
 ## December 14, 2026 (🔔 SmallBall.club alerts app: phone alerts + 🔋 TP alerts) · Club Kit 1.193.0 · Tournament Central 3.64
