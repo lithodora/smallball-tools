@@ -234,18 +234,26 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   // 👋 Slip, Dec 14: a personal hello in the top banner. The owner's name comes from the public Active Owners list (owners.json),
   // matched by your club IDs; a real "First Last" shows the first name only (Slip's owner-name rule). Club chips get club names too.
   var OWN = null;
+  function hiDraw(first, names) {
+    [].forEach.call(document.querySelectorAll('#myclubs a[data-cid]'), function (a) { var nm = names[a.getAttribute('data-cid')]; if (nm) { a.textContent = '⚾ ' + nm; a.title = a.getAttribute('data-cid'); } });
+    if (!first) return; var h = new Date().getHours(); $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + first + ' 👋 · ' + new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+  }
   function hello(ids) {
     if (!ids.length) return;
+    var c = cget('hi'); if (c && c.ids === ids.join(' ')) hiDraw(c.first, c.names || {});
     (OWN ? Promise.resolve(OWN) : fetch('../owners/owners.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { OWN = d; return d; })).then(function (d) {
       var want = {}, best = null, names = {}; ids.forEach(function (c) { want[String(c)] = 1; });
       (d.owners || []).forEach(function (w) { var n = 0; (w.teams || []).forEach(function (t) { if (want[String(t.id)]) { n++; names[String(t.id)] = t.n; } }); if (n && (!best || n > best.n)) best = { n: n, w: w }; });
-      [].forEach.call(document.querySelectorAll('#myclubs a[data-cid]'), function (a) { var nm = names[a.getAttribute('data-cid')]; if (nm) { a.textContent = '⚾ ' + nm; a.title = a.getAttribute('data-cid'); } });
-      if (!best || !best.w.n) return;
-      var nm = String(best.w.n).trim(), first = /^[A-Z][a-z'’-]+ [A-Z][A-Za-z'’-]+$/.test(nm) ? nm.split(' ')[0] : nm;
-      var h = new Date().getHours(); $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ', ' + first + ' 👋 · ' + new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+      var nm = best && best.w.n ? String(best.w.n).trim() : '', first = nm && /^[A-Z][a-z'’-]+ [A-Z][A-Za-z'’-]+$/.test(nm) ? nm.split(' ')[0] : nm;
+      hiDraw(first, names); cput('hi', { ids: ids.join(' '), first: first, names: names });
     }).catch(function () { });
   }
+  // ⚡ Slip, Dec 14: "Snappyness please". The last answers are kept on this device and drawn the moment the app opens, then
+  // replaced by fresh ones a second later (signed-in view, Due Up, recent alerts all load at the same time, not one after another).
+  function cget(k) { try { return JSON.parse(localStorage.getItem('sbx-ac-' + k) || 'null'); } catch (x) { return null; } }
+  function cput(k, v) { try { localStorage.setItem('sbx-ac-' + k, JSON.stringify(v)); } catch (x) { } }
   function paint(o) {
+    cput('me', o);
     ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
     show('me'); document.documentElement.classList.add('me');
     try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
@@ -288,7 +296,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this, $('e-code')).then(function (o) { if (o) paint(o); }); };
   $('b-add').onclick = function () { var add = $('add').value.replace(/\D/g, ''); if (!add) return; $('add').value = ''; save(ME.clubs.concat([add]), true, '✓ Added', this); };
   $('t-on').onchange = function () { save(ME.clubs, this.checked, this.checked ? '✓ Alerts on' : '✓ Alerts off'); };
-  $('b-out').onclick = function () { ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
+  $('b-out').onclick = function () { ['me', 'due', 'pme', 'hi'].forEach(function (k) { try { localStorage.removeItem('sbx-ac-' + k); } catch (x) { } }); ME = null; document.documentElement.classList.remove('me'); try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
   // 📲 The app part (Dec 14): Due Up, phone alerts, how each alert goes out, 🔋 TP, recent alerts, the install card.
   var PUSH = 'https://smallball-bot.bamafan425.workers.dev/push/', SW = null;
   var STANDALONE = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
@@ -357,13 +365,20 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open ›</a>' : '') + '</div></div></div>';
   }
   function loadDue() {
+    var c = cget('due'); if (c && c.e === ME.e && !ME.dueDrawn) dueDraw(c.o);
     api({ do: 'due', email: ME.e, k: ME.k }, null, null).then(function (o) {
+      if (!o && ME.dueDrawn) return;
+      if (o) cput('due', { e: ME.e, o: o }); dueDraw(o);
+    });
+  }
+  function dueDraw(o) {
+    ME.dueDrawn = 1; (function () {
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
       $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
       var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
-    });
+    })();
   }
   var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up']];
   function wayPaint() {
@@ -388,7 +403,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     $('log-list').innerHTML = L.map(function (x) { var u = safeUrl(x.u);
       return '<div class="log">' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">' : '') + '<b>' + esc(x.t) + '</b>' + (u ? '</a>' : '') + '<span>' + esc(x.b) + '\n' + esc(when(x.at)) + (x.p ? ' · 📲' : '') + '</span></div>'; }).join('');
   }
-  function pushMe() { pcall('me', {}, null).then(function (o) { if (!o) return; ME.devices = o.devices; if (o.devices > 0) $('c-install').hidden = true; logPaint(o.log || []); phState(); }); }
+  function pushMe() { var c = cget('pme'); if (c && c.e === ME.e && !ME.pmeDrawn) { ME.devices = c.o.devices; logPaint(c.o.log || []); } pcall('me', {}, null).then(function (o) { if (!o) return; ME.pmeDrawn = 1; cput('pme', { e: ME.e, o: o }); ME.devices = o.devices; if (o.devices > 0) $('c-install').hidden = true; logPaint(o.log || []); phState(); }); }
   function phState() {
     if (!ME || !ME.e) return;
     var can = 'PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator;
@@ -444,9 +459,10 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
   if (h.wz) { WZ = { want: String(h.want || '').replace(/[^dcfmrt]/g, ''), ways: String(h.ways || 'e').replace(/[^ep]/g, '') || 'e', tp: Math.min(100, Number(h.tp) || 0) }; try { sessionStorage.setItem('sbx-wz', JSON.stringify(WZ)); } catch (x) { }  try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
-  show('new'); if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
+  var cv = me && me.e && cget('me'); if (cv && cv.email === me.e && !h.unsub) { try { paint(cv); } catch (x) { show('new'); } } else if (me && me.e && me.k) show(''); else show('new');
+  if (h.em) { $('email').value = h.em; $('email2').value = h.em; }
   if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
-  if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } });
+  if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } else if (!ME || !ME.e) show('new'); });
 })();
 </script>
 </body></html>
