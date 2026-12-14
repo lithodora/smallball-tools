@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.186.0
+// @version      1.186.1
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.186.0";   // filled in by the build
+  const KIT_VERSION = "1.186.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3652,6 +3652,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.186.1", d: "Dec 13", items: ["🧤 <b>Gems read better in 🎛 Game Center:</b> SmallBall says \"dives to his left\" and \"goes up and gets it\" for every glove play; the kit now says it several different ways and adds what the play was underneath (\"Groundout to short, ends the inning, 2 left on\")."], mob: [] },
     { v: "1.186.0", d: "Dec 13", items: ["🔔 <b>Desktop Hill alerts, faster.</b> With desktop pop-ups on (🔔 inbox), a new charge against you, your last 30 minutes, the Bell or a wager now pops up within about a minute, even with SmallBall closed (it could take up to 8)."], mob: [] },
     { v: "1.185.1", d: "Dec 13", items: ["🛠 Game Center's line score no longer shows \"null\" in innings not played yet, and the inning being played is lit up again."], mob: [] },
     { v: "1.185.0", d: "Dec 13", items: ["⛰️ <b>Hill charges show up fast.</b> A new charge, result or ladder move now reaches your Hill cards, the Game due bar and ▶ Start within about a minute, instead of up to 8. The kit checks the Hill every 45 seconds while the page is open and one of your clubs is on a Hill."] },
@@ -7028,7 +7029,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 .sbx-gut .gc-m{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:8px;font-size:12px;line-height:1.3;color:#cbd5e1;background:rgba(255,255,255,.03)}.sbx-gut .gc-m.miss{box-shadow:inset 3px 0 0 #f59e0b}.sbx-gut .gc-m.on{background:rgba(220,38,38,.25)}
 .sbx-gut .gc-m .h{flex:none;font:800 11px ui-monospace,monospace;color:#ffc23d;min-width:24px}.sbx-gut .gc-m .tg{flex:none;font-size:12px}.sbx-gut .gc-m .t{flex:1;min-width:0}.sbx-gut .gc-m .t i{color:#93c5fd;font-style:normal}.sbx-gut .gc-m em{font-style:normal;font-weight:900;color:#fca5a5}
 .sbx-gut .gc-m b{flex:none;font:800 12px ui-monospace,monospace;color:#f8fafc}.sbx-gut .gc-m button{all:unset;cursor:pointer;flex:none;width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:10px;background:#dc2626;color:#fff}.sbx-gut .gc-m button:hover{filter:brightness(1.15)}
-.sbx-gut .gc-e{padding:10px 4px}.sbx-gut .gc-tip{font-size:10.5px;flex:none}
+.sbx-gut .gc-m .t small.cx{display:block;color:#94a3b8;font-size:11px;margin-top:1px}.sbx-gut .gc-e{padding:10px 4px}.sbx-gut .gc-tip{font-size:10.5px;flex:none}
 .sbx-gut table.gc-ls,.sbx-gut table.gc-tt{width:100%;border-collapse:collapse;font:12px/1.3 ui-monospace,monospace;font-variant-numeric:tabular-nums}.sbx-gut .gc-ls th,.sbx-gut .gc-tt th{color:#64748b;font-weight:700;font-size:10.5px;padding:2px}.sbx-gut .gc-ls td,.sbx-gut .gc-tt td{text-align:center;padding:3px 2px;color:#e2e8f0;border-top:1px solid #13213f}
 .sbx-gut .gc-ls td.n,.sbx-gut .gc-tt td.n{text-align:left;font:800 11.5px system-ui,sans-serif;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sbx-gut .gc-ls td.r{color:#facc15;font-weight:900}.sbx-gut .gc-ls td.now{background:rgba(255,194,61,.18);color:#fde68a}
 .sbx-gut .gc-wp{flex:none}.sbx-gut .gc-wph{display:flex;justify-content:space-between;font-size:11.5px;color:#94a3b8;margin-bottom:3px}.sbx-gut .gc-wph b{color:#a5f3fc}
@@ -8016,6 +8017,34 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return Math.min(0.995, Math.max(0.005, 1 / (1 + Math.exp(-1.702 * z))));
   }
   const GC_GEM = { "diving-stop": "🧤", "leaping-catch": "🧤", rundown: "🧤", pickoff: "🧤", "double-play": "🧤", "triple-play": "🧤", "struck-out-side": "⭐", "four-hit-game": "⭐", "big-inning": "⭐", "grand-slam": "🔥", "bases-loaded-walk": "⭐", shutout: "⭐", "no-hitter": "⭐", "perfect-game": "⭐", "home-run": "⭐", triple: "⭐" };
+  // SmallBall words every glove play the same way ("dives to his left", "goes up and gets it"): say it a few different
+  // ways (the same moment always reads the same), and add what the play was from the play-by-play line it belongs to
+  // (Slip, Dec 13: "vary the language a bit so its not repetitive … provide more context on the actual play").
+  const GC_SAY = {
+    "diving-stop": ["{n} dives to his {s} and knocks it down", "{n} lays out to his {s}", "Diving stop by {n}, going to his {s}", "{n} goes full stretch to his {s}", "{n} hits the dirt to his {s} and smothers it", "Big dive to the {s} by {n}"],
+    "leaping-catch": ["{n} goes up and gets it", "{n} leaps and hauls it in", "{n} climbs the ladder for it", "Leaping grab by {n}", "{n} skies for it", "{n} times the jump and snares it"],
+  };
+  const gcHash = (n) => { let h = 2166136261; for (const c of String(n)) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return h; };
+  const GC_POS = { "1B": "first", "2B": "second", "3B": "third", SS: "short", P: "the pitcher", C: "the catcher", LF: "left", CF: "center", RF: "right" };
+  function gcGemSay(g) {
+    let t = String(g.t || ""), ctx = "";
+    const V = GC_SAY[g.k], m = /^(.+?) (?:dives to his (left|right)|goes up and gets it)/i.exec(t);
+    if (V && m) t = V[gcHash(g.ck + g.k) % V.length].replace("{n}", m[1]).replace("{s}", m[2] || "left");
+    // the play it was part of: the first play-by-play line at or just after it, in the same half inning
+    const L = GC.lines, j = L.findIndex((l) => l.ck >= g.ck - 400 && l.ck <= g.ck + 8000 && (!g.h || !l.h || l.h === g.h));
+    if (j >= 0) {
+      const l = L[j], p = castParse(l.t), prev = j > 0 && L[j - 1].h === l.h ? L[j - 1] : null, on = prev && prev.b ? prev.b.filter(Boolean).length : 0;
+      const ends = l.o >= 3 || (L[j + 1] && L[j + 1].h && L[j + 1].h !== l.h), outs = prev && prev.o != null ? prev.o : null;
+      const how = p.k === "out" ? (/double play/i.test(p.how) ? "turns two" : /fly|flies/i.test(p.how) ? `flyout to ${GC_POS[p.pos] || p.pos}` : /line/i.test(p.how) ? `lineout to ${GC_POS[p.pos] || p.pos}` : /pop/i.test(p.how) ? `popout to ${GC_POS[p.pos] || p.pos}` : `groundout to ${GC_POS[p.pos] || p.pos}`)
+        : p.k === "dp" ? "turns two" : ["1b", "2b", "3b"].includes(p.k) ? "can't stop the hit" : "";
+      const bits = [how && (p.k === "out" || p.k === "dp") ? how.charAt(0).toUpperCase() + how.slice(1) : how ? "But he " + how : ""];
+      if (ends && (p.k === "out" || p.k === "dp")) bits.push(on ? `ends the inning, ${on} left on` : "ends the inning");
+      else if (outs != null && (p.k === "out" || p.k === "dp")) bits.push(on ? `${on === 1 ? "a man" : on + " men"} on, ${outs + 1} out` : `${outs + 1} out`);
+      if (prev && prev.b && prev.b[2] && !ends && (p.k === "out" || p.k === "dp") && !p.scored) bits.push("keeps the runner at third");
+      ctx = bits.filter(Boolean).join(", ");
+    }
+    return { t, ctx };
+  }
   function gcBuild() {
     const key = GC.gen + ":" + GC.lines.length + ":" + GC.gems.length + ":" + !!(GC.st && GC.st.over); if (GC.mk === key && GC.M) return GC.M; GC.mk = key;
     const M = [], wp = [], sc = [0, 0], tm = [{ r: 0, h: 0, hr: 0, bb: 0, k: 0 }, { r: 0, h: 0, hr: 0, bb: 0, k: 0 }], ppl = {}, runsIn = {};
@@ -8042,13 +8071,15 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const ic = GC_GEM[g.k]; if (!ic || g.ck < 0) continue;
       if ((g.k === "home-run" || g.k === "triple") && GC.lines.length) continue;   // the play-by-play has these already
       const m = M.find((x) => Math.abs(x.ck - g.ck) < 2400 && (!g.h || x.h === g.h));
-      if (m) { if (!m.tags.includes(ic)) m.tags.push(ic); m.pts += 20; if (!m.gem) m.gem = g.t; continue; }
-      M.push({ ck: g.ck, h: g.h, t: g.t, tags: [ic], why: "", sc: null, gem: g.t, pts: g.tier === "rare" ? 80 : g.tier === "notable" ? 35 : 22 });
+      const say = gcGemSay(g);
+      if (m) { if (!m.tags.includes(ic)) m.tags.push(ic); m.pts += 20; if (!m.gem) m.gem = say.t; continue; }
+      M.push({ ck: g.ck, h: g.h, t: say.t, ctx: say.ctx, tags: [ic], why: "", sc: null, gem: say.t, pts: g.tier === "rare" ? 80 : g.tier === "notable" ? 35 : 22 });
     }
     M.sort((a, b) => a.ck - b.ck);
     if (GC.st && GC.st.over && wp.length) wp.push([wp[wp.length - 1][0] + 1, sc[1] > sc[0] ? 1 : sc[1] < sc[0] ? 0 : 0.5, ""]);
     return (GC.M = { M, wp, tm, ppl, sc, runsIn });
   }
+  try { globalThis.sbxGcMoments = () => { const B = gcBuild(); return { M: B.M, names: gcNames(), join: GC.join, has: GC.has, sc: B.sc }; }; } catch (_) {}
   const gcTop = (list, n) => list.slice().sort((a, b) => b.pts - a.pts).slice(0, n).sort((a, b) => a.ck - b.ck);
   const gcCanSeek = () => !!(GC.st && GC.st.seekable && GC.st.hooked);
   const gcSpeed = () => { const p = document.querySelector('#stage-ctl [data-speed][aria-pressed="true"]') || document.querySelector('[data-speed][aria-pressed="true"]'); return Number(p && p.dataset.speed) || 1; };
@@ -8094,7 +8125,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const F = [["all", "All"], ["🔥", "🔥"], ["⭐", "⭐"], ["🧤", "🧤"]], f = GC.filt;
     const chips = `<div class="gc-f">${F.map(([k, l]) => `<button type="button" data-gcf="${k}" class="${f === k ? "on" : ""}" title="${{ all: "Every key moment", "🔥": "Game-changers: took the lead, tied it, or swung the win chance", "⭐": "Big plays: homers, triples, multi-run hits", "🧤": "Gems: diving stops, leaping catches, double plays, pickoffs" }[k]}">${l}${k === "all" ? "" : " " + B.M.filter((m) => m.tags.includes(k)).length}</button>`).join("")}</div>`;
     const list = B.M.filter((m) => f === "all" || m.tags.includes(f)).slice().reverse();
-    const row = (m) => `<div class="gc-m${m.ck < join ? " miss" : ""}${playing === m ? " on" : ""}"><span class="h">${esc(castHalfName(m.h))}</span><span class="tg">${m.tags.join("")}</span><span class="t">${esc(String(m.t).replace(/^\*\s*/, ""))}${m.gem && m.gem !== m.t ? ` <i>· ${esc(m.gem)}</i>` : ""}${m.why ? ` <em>${m.why}</em>` : ""}</span>${m.sc ? `<b>${m.sc[0]}-${m.sc[1]}</b>` : ""}${seek ? `<button type="button" data-gcw="${m.ck}" title="Watch it again">▶</button>` : ""}</div>`;
+    const row = (m) => `<div class="gc-m${m.ck < join ? " miss" : ""}${playing === m ? " on" : ""}"><span class="h">${esc(castHalfName(m.h))}</span><span class="tg">${m.tags.join("")}</span><span class="t">${esc(String(m.t).replace(/^\*\s*/, ""))}${m.gem && m.gem !== m.t ? ` <i>· ${esc(m.gem)}</i>` : ""}${m.why ? ` <em>${m.why}</em>` : ""}${m.ctx ? `<small class="cx">${esc(m.ctx)}</small>` : ""}</span>${m.sc ? `<b>${m.sc[0]}-${m.sc[1]}</b>` : ""}${seek ? `<button type="button" data-gcw="${m.ck}" title="Watch it again">▶</button>` : ""}</div>`;
     const empty = B.M.length ? '<div class="muted gc-e">None of those yet.</div>' : `<div class="muted gc-e">${GC.lines.length ? "No big moments yet. They show here as they happen." : "Waiting for the first pitch…"}</div>`;
     return `<h4>🎛 Key moments<span class="gc-n">${B.M.length}</span></h4>${top}${chips}<div class="gc-l">${list.map(row).join("") || empty}</div>` +
       (!seek && GC.lines.length ? '<div class="muted gc-tip">▶ replays work on SmallBall\'s game page with the computer Club Kit.</div>' : "");
