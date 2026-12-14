@@ -8,7 +8,7 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.186.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.46 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.84 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (💬 League feedback) · Tournament Central 3.46
+
+- 💬 **Lockout League feedback page:** [smallball.club/league/feedback/](https://smallball.club/league/feedback/) lets any owner send a note (a mood, a topic, the note, and a name or email only if they want a reply). Notes land on a League Feedback tab in Tournament Central and in Slip's inbox. The league page and the team page link to it.
+- 📣 **Tournament Central 3.46:** menu **⚾ League: email every owner a note** sends a one-time note to every Lockout League rep with email on: rep up to 3 teams, join other squads, email is the league's main way to keep everyone in the loop, the early weeks will be slow while kinks get worked out, and a feedback button. It shows the count first and can send a preview to you.
 
 ## December 13, 2026 (🎛 Whose moment is it) · Club Kit 1.186.2
 
