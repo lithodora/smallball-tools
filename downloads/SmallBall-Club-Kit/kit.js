@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.189.0";   // filled in by the build
+  const KIT_VERSION = "1.189.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   const MAX_DEFAULT = 4, MAX_TABS = Infinity;   // no limit on the tab bar: it just adds rows (6 across)
@@ -3359,6 +3359,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.189.1", d: "Dec 13", items: ["🧹 <b>No more \"Brawl Bucks waiting for you\" notice.</b> Owners who won Brawl Bucks in tournaments but aren't on Hold the Hill no longer get the 💸 card in the live chips or the Needs you now box. Their Brawl Bucks are still held for them."] },
     { v: "1.189.0", d: "Dec 13", mob: [], items: ["📺 <b>SBSN reports on club pages:</b> besides game recaps, the From SBSN strip on a club page now shows the network's written reports about that club: the ⛰️ Hill Report, a 🏆 Tournament Rundown, or a 🗂️ League Update for the club's league."] },
     { v: "1.188.0", d: "Dec 13", items: ["📋 <b>Game Center before the first big moment:</b> while Key moments is still empty, the left wing shows each club's last 5 results (W/L, score, opponent), their last-10 record and streak, and the season series. Click a game to watch it."], mob: [] },
     { v: "1.187.0", d: "Dec 13", items: ["📺 <b>SBSN videos on club pages:</b> when the SmallBall Sports Network makes a recap of one of a club's games, it shows on that club's page, under the stat trends. Tournament bracket pages and the Hill page on SmallBall.club show them too.", "🙈 Rather your clubs weren't in SBSN videos? Turn on <b>Keep my clubs out of SBSN videos</b> (⚙ settings, Club page). It's off to start."], mob: [] },
@@ -15896,7 +15897,6 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const W = H && myName ? (H.wallet || []).find((w) => w.name === myName) : null;
     const awards = H ? (H.awards || []).filter((a) => a.who && a.who === myName) : [];
     const champs = ((TP.idx && TP.idx.list) || []).filter((t) => t.champ && (mine.has(String(t.champ.id)) || tpArr(t.champ.clubs).some((c) => mine.has(String(c.id)))));
-    const unclaimed = H ? (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))) : [];
     const wag = H && H.wagers ? (H.wagers.open || []).concat(H.wagers.live || []).filter((w) => JSON.stringify(w).includes(myName)) : [];
     const farmMax = (F && F.max) || 6, onHill = hillRows.length > 0;
     const chip = (cls, t) => '<span class="hh-chip ' + cls + '">' + t + "</span>";
@@ -15912,7 +15912,6 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const alerts = [];
     list.forEach((t) => { const D = TP.D[t.slug]; if (!D || !D.matches) return; let it = []; try { it = liveItems(D, t, mine); } catch (_) {} it.forEach((x) => (x.lines || []).forEach((l) => { if (l.go) alerts.push('<div class="ms-alert"><span>🏆 <b>' + esc(t.name) + "</b>: " + l.t + '</span><a class="ms-a g" href="' + esc(l.go) + '">▶ Play</a></div>'); })); });
     [H, F].forEach((V) => { if (!V) return; (V.charges || []).filter((c) => c.ch && c.df && (c.ch === myName || c.df === myName)).forEach((c) => alerts.push('<div class="ms-alert"><span>' + (V.isFarm ? "🌱" : "⛰️") + " " + (c.ch === myName ? "You charged <b>" + esc(c.df) + "</b>" : "<b>" + esc(c.ch) + "</b> charged you") + cdn(c.deadline) + '</span><a class="ms-a r" href="#/hill' + (V.isFarm ? "/farm" : "") + '">Open</a></div>')); });
-    unclaimed.forEach((u) => alerts.push('<div class="ms-alert"><span>💸 <b>' + u.bb + " Brawl Bucks</b> of tournament winnings are waiting for <b>" + esc(u.name) + "</b>. Join the Hill to collect them.</span></div>"));
     if (alerts.length) h += '<div class="hh-h">⚡ Needs you now <span>' + alerts.length + "</span></div>" + alerts.join("");
     // 🧢 one card per club
     h += '<div class="hh-h">🧢 Your clubs <span>' + clubs.length + (MY.busy ? " · reading stars…" : "") + "</span></div>";
@@ -16206,9 +16205,6 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
         if (D && D.name) { try { items.push(...liveItems(D, t, mine)); } catch (_) {} }
       }
       if (on("hillcard") && mine.size) { try { const H = await liveGet("docs/hill/board.json"); LIVE.H = H; LIVE.Hat = Date.now(); items.unshift(...hillViews(H).flatMap((V) => hillItems(V, mine)));
-          // 💸 Tournament winnings waiting for an owner who isn't on the Hill yet
-          (H.unclaimed || []).filter((u) => (u.clubs || []).some((id) => mine.has(String(id)))).forEach((u) => items.unshift({ k: "unclaimed:" + u.name, hill: true, bell: true, title: "💸 " + u.bb + " Brawl Bucks waiting for you", sub: "Tournament winnings for <b>" + esc(u.name) + "</b>, held until you join Hold the Hill.", url: HILL_BOARD,
-            lines: [{ t: "Join the Hill and they land in your wallet: in Discord type <code>/join</code> with your club IDs and pick your Hill club. Spend them on items and the sportsbook." }] }));
         } catch (_) {} }
       LIVE.items = items; LIVE.at = Date.now(); mountLive(); try { mountGamesCards(); } catch (_) {}
       try { alertsRun(); } catch (_) {}

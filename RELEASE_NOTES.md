@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.189.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.189.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.189.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.189.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.189.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.189.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.48 |
@@ -15,6 +15,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 13, 2026 (🧹 Brawl Bucks notice) · Club Kit 1.189.1 · Tournament Central 3.48
+
+- 🧹 **No more "Brawl Bucks waiting for you" notice:** owners who won Brawl Bucks in tournaments but aren't on Hold the Hill no longer see the 💸 card in the Club Kit. Their Brawl Bucks are still held for them.
 - 🚫 **Tournament Central 3.48: weekly sign-ups reopen with a check.** When the weekly Slow Pitch (or Minor League) reopens and carries everyone over, a club that **forfeited** a game last time (didn't start its game, or a no-show) isn't carried over; it can `/signup` again. Stars are read fresh from SmallBall, so a club that has grown past the **Minor League's 6★** moves up to the main Slow Pitch (or comes out if none fits). Clubs SmallBall no longer has, duplicates, and an owner's clubs past the per-owner limit aren't carried either. The carry-over post lists who wasn't carried and why.
 - ⭐ **Tournament Central stars:** when the script's SmallBall login can't read a club, it uses SmallBall's real stars from the Season snapshot instead of an old stored number.
 
