@@ -112,12 +112,14 @@ async function byHand(have) {
       const on = new Set(P.roster.map((x) => String(x.player_id)));
       const A = await sb("/games/all?club=" + cid); await sleep(400);
       const cut = Date.now() - 14 * 864e5;
-      const rows = ((A && A.rows) || []).filter((r) => r.finished_at && Date.parse(r.finished_at) > cut && (String(r.home_team_id) === String(cid) || String(r.away_team_id) === String(cid))).sort((a, b) => b.game_id - a.game_id).slice(0, 6);
-      let man = null;
+      const rows = ((A && A.rows) || []).filter((r) => r.finished_at && Date.parse(r.finished_at) > cut && (String(r.home_team_id) === String(cid) || String(r.away_team_id) === String(cid))).sort((a, b) => b.game_id - a.game_id).slice(0, 30);
+      let man = null; const gone = new Set(), want = String(h.n).trim().toLowerCase();
       for (const r of rows) {
         const g = await sb("/games/" + r.game_id); await sleep(400);
         const M = g && g.rosters && [g.rosters.away, g.rosters.home].find((x) => x && String(x.team_id) === String(cid)); if (!M) continue;
-        const i = (M.cards || []).findIndex((c, k) => c && String(c.name || "").trim().toLowerCase() === String(h.n).toLowerCase() && !on.has(String((M.player_ids || [])[k])));
+        (M.cards || []).forEach((c, k) => { if (c && !on.has(String((M.player_ids || [])[k]))) gone.add(String(c.name || c.first || "?") + " #" + (M.player_ids || [])[k]); });
+        const nm = (c) => [c.name, c.first, c.last, [c.first, c.last].filter(Boolean).join(" ")].map((x) => String(x || "").trim().toLowerCase());
+        const i = (M.cards || []).findIndex((c, k) => c && !on.has(String((M.player_ids || [])[k])) && nm(c).some((x) => x && (x === want || x.split(/\s+/).includes(want))));
         if (i < 0) continue;
         const c = M.cards[i], pos = (M.positions || [])[i] || "Bench";
         man = { pid: String(M.player_ids[i]), cid, n: h.n, pos: ["P", "C", "1B", "2B", "3B", "SS", "LF", "CF", "RF"].includes(pos) ? pos : "Bench", st: Number(c.overall || c.stars) || 0,
@@ -125,7 +127,7 @@ async function byHand(have) {
           tix: h.tix || "rookie", at: h.at, why: h.why, note: h.note, c: {}, cn: String(P.name || "").replace(/\s*-XsT-\s*$/, "").trim(), pub: h.pub ? 1 : 0 };
         break;
       }
-      if (!man) { console.log("by hand: " + h.n + " not found in club " + cid + "'s recent games"); continue; }
+      if (!man) { console.log("by hand: " + h.n + " not found in club " + cid + "'s last " + rows.length + " games (of " + (((A && A.rows) || []).length) + " listed); men gone from the roster seen there: " + ([...gone].join(", ") || "none")); continue; }
       if (have.has(man.pid)) continue;
       const nu = h.by && P.roster.find((x) => String(x.name || "").trim().toLowerCase() === String(h.by).toLowerCase());
       if (nu && Array.isArray(h.loss)) {
