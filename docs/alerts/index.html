@@ -166,6 +166,14 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     <div id="tp-seen" class="muted" style="font-size:14px;margin-top:8px"></div>
     <span class="ok" id="ok-tp"></span><div class="err" id="e-tp"></div>
   </div>
+  <div class="card" id="c-wid" data-fold><h2>📱 Home Screen widget</h2>
+    <p class="muted" style="margin:0 0 6px">See your 🔴 live and ⚡ due games right on your iPhone or iPad Home Screen, without opening anything. It uses the free <b>Scriptable</b> app and refreshes every 10 to 15 minutes. Tap the widget to open this app; on the bigger sizes each game is its own link (📺 watch, ▶ play as the right club).</p>
+    <ol class="steps"><li>Install <a href="https://apps.apple.com/app/scriptable/id1405459188" target="_blank" rel="noopener"><b>Scriptable</b></a> (free) from the App Store.</li><li>Tap <b>📋 Copy widget script</b> below. Your sign-in is already inside.</li><li>Open Scriptable, tap <b>+</b> (top right), paste, then tap the title at the top and name it <b>SmallBall</b>. Tap <b>Done</b>.</li><li>On your Home Screen, press and hold an empty spot, tap <b>+</b> or <b>Edit → Add Widget</b>, pick <b>Scriptable</b>, choose small, medium or large and tap <b>Add Widget</b>.</li><li>Press and hold the new widget, tap <b>Edit Widget</b>, and set <b>Script</b> to <b>SmallBall</b>.</li></ol>
+    <div class="row" style="margin-top:8px"><button class="go" id="b-wid" data-busy="Copying…">📋 Copy widget script</button></div>
+    <span class="ok" id="ok-wid"></span><div class="err" id="e-wid"></div>
+    <textarea id="wid-txt" readonly hidden style="width:100%;height:120px;margin-top:8px;font:12px ui-monospace,monospace;background:#0b1730;color:#f4ebd9;border:1px solid var(--edge);border-radius:8px"></textarea>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">The script carries your alerts sign-in, like your sign-in link, so don't share it. Works on the Lock Screen too (a one-line count). Signed in with a new email? Copy it again.</p>
+  </div>
   <div class="card" id="c-log" hidden><h2>🔔 Recent alerts</h2><div id="log-list"></div></div>
   <div class="card" id="c-me"><h2>✅ Alerts for <span id="me-email"></span></h2>
     <div id="me-clubs"></div>
@@ -262,7 +270,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function cput(k, v) { try { localStorage.setItem('sbx-ac-' + k, JSON.stringify(v)); } catch (x) { } }
   function paint(o) {
     cput('me', o);
-    ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
+    ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { } try { widPrep(); } catch (x) { }
     show('me'); document.documentElement.classList.add('me');
     try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
     hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
@@ -482,6 +490,21 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     try { sessionStorage.removeItem('sbx-wz'); } catch (x) { }
     if (phone) setTimeout(function () { $('c-phone').scrollIntoView({ behavior: 'smooth' }); $('ok-ph').textContent = STANDALONE ? 'Last step: tap 📲 Turn on alerts on this phone.' : 'Last step: on your phone, add this page to your Home Screen, open it from there and turn alerts on.'; }, 600);
   }
+  // 📱 Home Screen widget (Slip, Dec 14: "Let's go with just scriptable on iPhone now"): docs/alerts/widget.js with this sign-in filled in.
+  // Fetched ahead so the copy runs straight from the tap (Safari only allows clipboard writes inside the tap itself).
+  var WID = '';
+  function widPrep() {
+    if (AND) { $('c-wid').hidden = true; return; }
+    if (WID || !ME || !ME.e) return;
+    fetch('widget.js', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { WID = t; }).catch(function () { });
+  }
+  function widText() { return WID && ME && ME.e ? WID.replace('__SBX_EMAIL__', String(ME.e).replace(/["\\]/g, '')).replace('__SBX_KEY__', String(ME.k).replace(/["\\]/g, '')) : ''; }
+  $('b-wid').onclick = function () {
+    var t = widText(), ok = $('ok-wid'), er = $('e-wid'), ta = $('wid-txt'); ok.textContent = ''; er.textContent = '';
+    if (!t) { er.textContent = 'Still loading the script. Try again in a second.'; widPrep(); return; }
+    var shown = function () { ta.hidden = false; ta.value = t; ta.focus(); ta.select(); ta.setSelectionRange(0, t.length); er.textContent = 'Couldn\'t copy by itself: the script is selected below, so tap Copy.'; };
+    try { navigator.clipboard.writeText(t).then(function () { ok.textContent = '✓ Copied. Now open Scriptable, tap +, and paste.'; ta.hidden = true; }, shown); } catch (x) { shown(); }
+  };
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
   if (h.wz) { WZ = { want: String(h.want || '').replace(/[^dcfmrt]/g, ''), ways: String(h.ways || 'e').replace(/[^ep]/g, '') || 'e', tp: Math.min(100, Number(h.tp) || 0) }; try { sessionStorage.setItem('sbx-wz', JSON.stringify(WZ)); } catch (x) { }  try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
