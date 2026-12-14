@@ -81,6 +81,9 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .folded > .fold-h::after,.card.folded .sechead.fold-h::after,.dash.sbfold #dh-sb::after{transform:translateY(-50%) rotate(-90deg);color:var(--gold)}
 .card.folded > :not(.fold-h){display:none!important}.card.folded{padding-bottom:16px}.card.folded > .fold-h,.card.folded > .fold-h h2{margin-bottom:0}
 .dash.sbfold #sb-tiles,.dash.sbfold #myclubs{display:none!important}
+/* ↻ Slip, Dec 14: a Home Screen app has no refresh button, so one floats above Open SmallBall (app only). */
+#b-reload{flex:none;width:54px;height:54px;margin:0 0 0 10px;align-self:center;padding:0;border-radius:50%;background:#15264a;border:1px solid var(--edge);color:var(--ink);font:800 26px/1 system-ui;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin .7s linear infinite}
 .myclubs{display:flex;gap:8px;overflow-x:auto;margin:-4px 0 14px;padding-bottom:2px;scrollbar-width:none}.myclubs::-webkit-scrollbar{display:none}
 .myclubs a{flex:none;text-decoration:none;color:var(--ink);background:#15264a;border:1px solid var(--edge);border-radius:999px;padding:7px 12px;font:700 13px/1 Barlow,system-ui,sans-serif}
 </style><script>
@@ -209,7 +212,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 </div>
 <p class="fine muted" style="margin-top:22px">Your email is only used for your codes and the alerts you pick, and every email has an unsubscribe link. Phone alerts go only to phones you turn on here.</p>
 </div>
-<div class="openbar"><a href="https://play.smallball.com/" id="b-open" target="_blank" rel="noopener">⚾ Open SmallBall</a></div>
+<div class="openbar"><a href="https://play.smallball.com/" id="b-open" target="_blank" rel="noopener">⚾ Open SmallBall</a><button id="b-reload" class="apponly" aria-label="Refresh">↻</button></div>
 <script>
 (function () {
   var API = 'https://smallball-bot.bamafan425.workers.dev/league/web', ME = null, pend = '';
@@ -318,6 +321,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
     var d = $('c-dash'); if (F['sb']) d.classList.add('sbfold');
     tap($('dh-sb'), function () { var f = d.classList.toggle('sbfold'); if (f) F['sb'] = 1; else delete F['sb']; keep(); });
   })();
+  $('b-reload').onclick = function () { this.classList.add('spin'); this.disabled = true; setTimeout(function () { location.reload(); }, 150); };
   (function () { var h = new Date().getHours(), d = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     $('hello').textContent = (h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening') + ' · ' + d; })();
   // Slip, Dec 14: the Home Screen card goes away once it's done. Safari can't see the Home Screen app (separate storage on iPhone),
