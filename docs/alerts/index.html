@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SBTC email alerts</title>
+<title>SmallBall.club emails</title>
 <meta property="og:title" content="🔔 SBTC email alerts">
 <meta property="og:description" content="Get an email when your SBTC tournament match opens: who you play, a Play button and the deadline.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%94%3C/text%3E%3C/svg%3E">
@@ -35,8 +35,8 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
 <body>
 <div class="wrap">
 <p class="kick"><a href="../tournaments/" style="color:inherit;text-decoration:none">🏆 SBTC tournaments</a></p>
-<h1>🔔 Email me when my match opens</h1>
-<p class="lead">Rather get an <b>email</b> than watch Discord? Sign up once with your club IDs. Whenever an SBTC tournament opens a match for one of your clubs, you get an email with <b>who you play</b>, a <b>▶ Play</b> button and <b>the deadline</b>. Discord pings keep working as before.</p>
+<h1>📧 SmallBall.club emails</h1>
+<p class="lead">Sign up once with your club IDs, then pick what you want: <b>🔔 match alerts</b> when an SBTC match opens, <b>⚾ On Deck</b> when games are due, <b>☀ the Morning Round-Up</b> newspaper every morning, and <b>⚔ Challenged</b> when someone starts a game against your club. Discord pings keep working as before.</p>
 
 <div class="card" id="v-start">
   <h2>📧 Turn on email alerts</h2>
@@ -81,9 +81,17 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     <span class="ok" id="ok-deck"></span><div class="err" id="e-deck"></div>
   </div>
   <div class="card" id="c-ru"><h2>☀ Morning Round-Up</h2>
-    <p class="muted" style="margin:0 0 6px">Your daily SmallBall paper, every morning: games due today with ▶ Play, what's coming up, how each of your clubs is doing (record, ProLeague place, Hill rank, events), and the news around SmallBall (new champions, the Hill's #1, the State of SmallBall).</p>
+    <p class="muted" style="margin:0 0 6px">Your SmallBall newspaper on the front step every morning: the big story of the day, then the sections you pick below.</p>
     <label class="tog"><input type="checkbox" id="t-ru"> ☀ Send me the Morning Round-Up</label>
     <label for="s-ruh">Send it at <small>(Eastern time)</small></label><select id="s-ruh"></select>
+    <label>What's in your paper</label>
+    <div id="ru-secs">
+      <label class="tog"><input type="checkbox" data-s="d"> ⚡ Your games today <small class="muted">(due games with ▶ Play, what's coming up)</small></label>
+      <label class="tog"><input type="checkbox" data-s="c"> 🏟 Your clubs <small class="muted">(yesterday's scores, record, ProLeague, Hill, events)</small></label>
+      <label class="tog"><input type="checkbox" data-s="n"> 📰 Around SmallBall <small class="muted">(champions, the Hill, no-hitters)</small></label>
+      <label class="tog"><input type="checkbox" data-s="l"> 📊 Leaders <small class="muted">(home runs, average, strikeouts)</small></label>
+      <label class="tog"><input type="checkbox" data-s="h"> 🩺 State of SmallBall <small class="muted">(community goals, days left)</small></label>
+    </div>
     <p class="muted" style="margin:6px 0 0">Pick which clubs in the ☀ column of the table above.</p>
     <span class="ok" id="ok-ru"></span><div class="err" id="e-ru"></div>
   </div>
@@ -111,7 +119,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
     ME = { e: o.email, k: o.k, clubs: o.clubs }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { }
     show('me'); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
-    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; $('t-ru').checked = o.ru === true; $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
+    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td></tr>' +
       o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700">' + c + '</td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
@@ -124,7 +132,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   }
   function saveDeck(msg, w) {
     var P = {}; [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { var a = b.getAttribute('data-p').split(':'); P[a[0]] = P[a[0]] || {}; P[a[0]][a[1]] = b.checked ? 1 : 0; });
-    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value);
+    $('ok-deck').textContent = ''; $('e-deck').textContent = ''; $('ok-chal').textContent = ''; $('ok-ru').textContent = ''; P._chal = $('t-chal').checked ? 1 : 0; P._ru = $('t-ru').checked ? 1 : 0; P._ruh = Number($('s-ruh').value); P._rus = [].filter.call($('ru-secs').querySelectorAll('input'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-s'); }).join('') || '-';
     api({ do: 'prefs', email: ME.e, k: ME.k, emailOn: $('t-on').checked, deck: $('t-deck').checked, deckHour: Number($('s-hour').value), prefs: JSON.stringify(P) }, null, $('e-' + (w || 'deck'))).then(function (o) { if (o) { paint(o); $('ok-' + (w || 'deck')).textContent = msg; } });
   }
   (function () { var h = ''; for (var i = 0; i < 24; i++) h += '<option value="' + i + '">' + ((i % 12) || 12) + ':00 ' + (i < 12 ? 'AM' : 'PM') + ' ET</option>'; $('s-hour').innerHTML = h; $('s-ruh').innerHTML = h; })();
@@ -132,6 +140,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   $('s-hour').onchange = function () { saveDeck('✓ Saved'); };
   $('t-ru').onchange = function () { saveDeck(this.checked ? '✓ Round-Up on' : '✓ Round-Up off', 'ru'); };
   $('s-ruh').onchange = function () { saveDeck('✓ Saved', 'ru'); };
+  [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved', 'ru'); }; });
   $('t-chal').onchange = function () { saveDeck(this.checked ? '✓ Challenged on' : '✓ Challenged off', 'chal'); };
   function save(clubs, on, msg) { api({ do: 'prefs', email: ME.e, k: ME.k, club: clubs.join(' '), emailOn: on }, null, $('e-me')).then(function (o) { if (o) { paint(o); $('ok-me').textContent = msg; } }); }
   $('b-start').onclick = function () { var em = $('email').value.trim(); api({ do: 'start', email: em, club: $('clubs').value }, this, $('e-start')).then(function (o) { if (o) { pend = em; $('code-to').textContent = em; show('code'); $('code').focus(); } }); };
@@ -143,7 +152,7 @@ code{background:#15264a;border:1px solid var(--edge);border-radius:6px;padding:2
   $('b-out').onclick = function () { ME = null; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } show('new'); };
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
-  show('new');
+  show('new'); if (h.clubs) $('clubs').value = h.clubs.split(/[^\d]+/).filter(String).slice(0, 10).join(' ');   // the Club Kit's 📧 button fills in your clubs
   if (me && me.e && me.k) api({ do: h.unsub ? 'unsub' : 'me', email: me.e, k: me.k }, null, $('e-start')).then(function (o) { if (o) { paint(o); if (h.unsub) $('ok-me').textContent = '✓ Emails turned off'; } });
 })();
 </script>
