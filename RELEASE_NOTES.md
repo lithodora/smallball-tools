@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.185.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.185.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.185.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.185.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.186.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.186.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.186.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.186.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.45 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 13, 2026 (🔔 Desktop Hill alerts, faster) · Club Kit 1.186.0
+
+- 🔔 **Desktop Hill alerts, faster.** With desktop pop-ups on (🔔 inbox), a new charge against you, your last 30 minutes, the Bell or a wager now pops up within about a minute, even with SmallBall closed (it could take up to 8).
 
 ## December 13, 2026 (🛠 Game Center line score) · Club Kit 1.185.1
 
