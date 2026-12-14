@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.3 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.3 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.3 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.3 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.4 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.4 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.4 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.4 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🏟 Game page header, 🎟 ticket list IDs) · Club Kit 1.195.4
+
+- 🏟 **Game page header tidied (computer):** on the game page the logo, ⏳ season countdown, your club box and account links sit on one row above the menu again. The countdown had dropped under the logo, the logo sat on the 2005 look's red stripe, and the Games live dot covered the S.
+- 🎟 **Ticket inventory, 🧢 By club:** each club's ID number sits after its name again instead of on top of it (SmallBall's own name-pill style was reaching the kit's list).
 
 ## December 14, 2026 (🌤 Missed one? + the Unknown Rookie) · Club Kit 1.195.3
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.195.3
+// @version      1.195.4
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.3";   // filled in by the build
+  const KIT_VERSION = "1.195.4";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -2260,6 +2260,14 @@ const SBX_TABLET = true;
       html.sbx-gamehd body > header.top .ver { order: 1; flex: none !important; margin: 0 !important; align-self: center !important; font-size: 10px !important; }
       html.sbx-gamehd body > header.top :is(#who,#sn-club) { order: 2; flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; align-items: center !important; justify-content: flex-end !important; gap: 4px 8px !important; margin: 0 !important; padding: 0 !important; }
       html.sbx-gamehd body > header.top #sbx-daynite, html.sbx-gamehd body > header.top #sbx-spill { order: 2; flex: none !important; margin: 0 !important; }
+      /* Dec 14 (Slip's Chromebook): the account row was wider than SmallBall's 1120px .wrap, so ⏳ dropped under the logo and the
+         logo sat on the 2005 look's red top stripe. Row 1 now uses the page's width, the club box shrinks instead of wrapping,
+         ⏳ sits by the logo, and the Games live dot gets room of its own. */
+      html.sbx-gamehd body > header.top > .wrap { max-width: 1560px !important; width: 100% !important; margin-left: auto !important; margin-right: auto !important; box-sizing: border-box !important; padding-left: 16px !important; padding-right: 16px !important; }
+      html.sbx-gamehd body > header.top :is(#who,#sn-club) { flex: 1 1 0 !important; }
+      html.sbx-gamehd body > header.top #sbx-spill { order: 1; }
+      html.sbx-gamehd.sbx-vin body > header.top { padding-top: 12px !important; }
+      html.sbx-gamehd body > header.top nav#nav.main > a.has-live { padding-right: 15px !important; }
       html.sbx-gamehd body > header.top #sbx-tabs { display: none !important; }
       html.sbx-gamehd body > header.top nav#nav.main { order: 3; flex: 1 0 100% !important; width: auto !important; margin: 2px 0 0 !important; padding: 2px 6px !important; min-height: 0 !important; display: flex !important; flex-wrap: wrap !important; justify-content: center !important; gap: 0 4px !important; }
       html.sbx-gamehd body > header.top nav#nav.main > a { padding: 5px 6px !important; }
@@ -3675,6 +3683,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.195.4", d: "Dec 14", k: "fix", items: ["🏟 <b>Game page header tidied:</b> the logo, ⏳ season countdown, your club box and account links sit on one row above the menu again (the countdown had dropped under the logo and the logo sat on the red stripe), and the Games live dot no longer covers the S.", "🎟 <b>Ticket inventory, 🧢 By club:</b> each club's ID number sits after its name again instead of on top of it."], mob: ["🎟 <b>Ticket inventory, 🧢 By club:</b> each club's ID number sits after its name again instead of on top of it."] },
     { v: "1.195.3", d: "Dec 14", k: "fix", items: ["🌤 <b>Diamond in the Sky: missed one?</b> If you rookied a man just before updating the kit, it now finds him: the first time it sees each of your clubs, it compares the roster with the club's last game (past two weeks), and asks if you'd like to send up anyone who has left since. His card has his name, spot and look (no career line, since the kit never saw him)."] },
     { v: "1.195.2", d: "Dec 14", k: "fix", items: ["🔁 The <b>Sign up again</b> nudge on My SmallBall now shows for every SBTC tournament your club played last time, not only Slow Pitch."] },
     { v: "1.195.1", d: "Dec 14", k: "fix", items: ["🔁 Slow Pitch: a signed-up club shows <b>🔁 every season?</b> on its card. Tap it to have that club signed up for every Slow Pitch automatically (off to start). Sign-ups now close at 9 AM Eastern the morning after each new SmallBall season starts."] },
@@ -10781,7 +10790,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const html = "⏳ " + (MOBILE ? "" : esc(s.name || "Season") + " · ") + "<b>" + t + "</b>" + (MOBILE || left <= 0 ? "" : " left");
     if (p.dataset.h !== html) { p.dataset.h = html; p.innerHTML = html; }
     if (p.dataset.lvl !== lvl) { p.dataset.lvl = lvl; p.classList.remove("warm", "hot"); if (lvl) p.classList.add(lvl); }
-    p.title = (s.name || "Season") + " changes " + etWhen(Date.parse(s.closes_at), { weekday: "short", month: "short", day: "numeric" });
+    const ttl = (s.name || "Season") + " changes " + etWhen(Date.parse(s.closes_at), { weekday: "short", month: "short", day: "numeric" }); if (p.title !== ttl) p.title = ttl;
   }
 
   // 🆕 Newest club. SmallBall's Team Explorer lists new clubs by founding day (a date, no time). New clubs reuse old,
@@ -15894,7 +15903,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
 #sbx-hpage[data-kind="tix"] .tx-sub:last-child,#sbx-hpage[data-kind="tix"] .tx-crow:last-child{border-bottom:0}
 #sbx-hpage[data-kind="tix"] .tx-sl{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:8px 12px;cursor:pointer;font:600 14px var(--f-body,system-ui,sans-serif);color:var(--ink,#e5e7eb)}
 #sbx-hpage[data-kind="tix"] .tx-sl:hover{background:rgba(124,178,230,.1)}
-#sbx-hpage[data-kind="tix"] .tx-sl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+#sbx-hpage[data-kind="tix"] .tx-sl .nm{display:block;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;padding:0;border:0;border-radius:0}
 #sbx-hpage[data-kind="tix"] .tx-sl .nm small{color:var(--ink-3,#8791ab);font-weight:600}
 #sbx-hpage[data-kind="tix"] .tx-sl .cl{font-size:12px;color:var(--ink-3,#8791ab);white-space:nowrap}
 #sbx-hpage[data-kind="tix"] .tx-sl b{min-width:34px;text-align:right;font-weight:800}
