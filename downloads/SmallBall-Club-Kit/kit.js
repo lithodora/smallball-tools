@@ -42,6 +42,7 @@
   const FEATURES = [
     ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
+    ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
@@ -81,7 +82,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3162,7 +3163,7 @@
     ["hill", "⛰️ Hill & tournaments", "Hold the Hill and tournaments: the kit's own pages and cards.", ["hillcard", "hillmini", "hillpage", "tourpage", "charge", "live"]],
     ["look", "🕰️ 2005 look", "The 🕰️ 2005 Classic look (the default) and 🌙 2005 Night.", ["vintage", "daynite", "vinwings"]],
     ["badges", "🖼️ Logos & badges", "Logos, flags and badges next to club names.", ["logos", "logoshare", "logotrim", "kitlogos", "noflags", "nokits", "srank", "honor", "peaks"]],
-    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["clipnudge", "tnpromo", "cfbpop", "xmas"]],
+    ["pops", "📣 Pop-ups & seasonal", "One kit pop-up at a time, and only one announcement per visit (What's new, Tonight, SBSN, CFB, clans, logos); the rest wait for your next visit. Seasonal items end by themselves.", ["wnpop", "clipnudge", "tnpromo", "cfbpop", "xmas"]],
   ];
   const ST = { pend: null, q: "", sec: "" };
   // ⚙ opens the settings page at the part for the page you're on
@@ -3359,7 +3360,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
-    { v: "1.190.0", d: "Dec 14", items: ["✨ <b>What's new, trimmed:</b> this card now pops up only for major features. Smaller features and fixes wait here, folded, under ✨ Recent smaller features and 🛠 Recent fixes &amp; tidy-ups. The website's Every update page is sorted the same way."] },
+    { v: "1.190.0", d: "Dec 14", items: ["✨ <b>What's new, trimmed:</b> this card now pops up only for major features. Smaller features and fixes wait here, folded, under ✨ Recent smaller features and 🛠 Recent fixes &amp; tidy-ups. The website's Every update page is sorted the same way.", "🔕 <b>Rather not get these pop-ups?</b> Press 🔕 Don't pop these up on the card, or switch off ✨ What's new pop-up in ⚙ settings → 📣 Pop-ups &amp; seasonal. This list is always here in ⚙ → ✨ What's new."] },
     { v: "1.189.2", d: "Dec 14", k: "fix", items: ["👥 <b>Two clubs on the Hill:</b> a Hill fight (Game in, You charged, charged you) now shows only on the club that's in it, not on your other Hill club too. Needs the Hill's next leaderboard update."] },
     { v: "1.189.1", d: "Dec 13", k: "fix", items: ["🧹 <b>No more \"Brawl Bucks waiting for you\" notice.</b> Owners who won Brawl Bucks in tournaments but aren't on Hold the Hill no longer get the 💸 card in the live chips or the Needs you now box. Their Brawl Bucks are still held for them."] },
     { v: "1.189.0", d: "Dec 13", mob: [], items: ["📺 <b>SBSN reports on club pages:</b> besides game recaps, the From SBSN strip on a club page now shows the network's written reports about that club: the ⛰️ Hill Report, a 🏆 Tournament Rundown, or a 🗂️ League Update for the club's league."] },
@@ -3951,6 +3952,7 @@
     if (!force) {
       if (!seen) { markSeen(); return; }   // first install: no pop-up
       if (verNum(seen) >= verNum(KIT_VERSION)) return;
+      if (!on("wnpop")) { markSeen(); return; }   // ✨ switched off in ⚙ (or 🔕 on the card): no pop-ups, ⚙ → ✨ What's new still has them
       if (tnpPending()) { markSeen(); return; }   // 🌙 the Tonight promo shows instead of the update notes (⚙ → ✨ What's new still has them)
     }
     const forEd = (c) => (MOBILE && c.phone ? Object.assign({}, c, { items: c.phone }) : TABLET && c.ipad ? Object.assign({}, c, { items: c.ipad }) : (MOBILE || TABLET) && c.mob ? Object.assign({}, c, { items: c.mob }) : c);   // mob: what phone/iPad players see ([] = computer only, hidden); ipad: iPad-only wording (wins over mob on the iPad)
@@ -3966,7 +3968,8 @@
     const nRest = rest.length;
     const body = force
       ? (big.length ? `<div style="font-weight:700;margin:2px 0 4px">⭐ Major features</div>` + big.map(one).join("") : "") + fold("small", "✨ Recent smaller features") + fold("fix", "🛠 Recent fixes &amp; tidy-ups")
-      : big.map(one).join("") + (nRest ? `<div class="muted">Plus ${nRest} smaller update${nRest === 1 ? "" : "s"} and fixes: ⚙ settings → ✨ What's new.</div>` : "");
+      : big.map(one).join("") + (nRest ? `<div class="muted">Plus ${nRest} smaller update${nRest === 1 ? "" : "s"} and fixes: ⚙ settings → ✨ What's new.</div>` : "") +
+        `<div class="muted" style="margin-top:6px"><button type="button" data-wnoff style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;cursor:pointer;font:inherit">🔕 Don't pop these up after updates</button> (switch them back on in ⚙ settings → 📣 Pop-ups &amp; seasonal)</div>`;
     const ov = sbxModal("✨ What's new in the Club Kit", body +
       `<div class="muted">You're on ${esc(KIT_VERSION)} (${esc(kitEdition())}). Reopen this any time: ⚙ settings → ✨ What's new.</div>` +
       `<div class="acts"><button class="b" type="button" data-tour>🎓 Tour</button><a class="b" href="https://slipnsliders.github.io/smallball-tools/club-kit/#new" target="_blank" rel="noopener" style="text-decoration:none;padding:9px 6px">Every update →</a><button class="b go" type="button" data-ok>Got it</button></div>`);
@@ -3974,6 +3977,8 @@
     ov.querySelector("[data-ok]").onclick = done;
     ov.querySelector("[data-tour]").onclick = () => { done(); openTour(0); };
     ov.querySelector(".x").addEventListener("click", done);
+    const off = ov.querySelector("[data-wnoff]");
+    if (off) off.onclick = () => { FEAT.wnpop = false; try { const all = JSON.parse(localStorage.getItem("sbx-features") || "{}") || {}; all.wnpop = false; localStorage.setItem("sbx-features", JSON.stringify(all)); } catch (_) {} done(); };
   }
 
 
