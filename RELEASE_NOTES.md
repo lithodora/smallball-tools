@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.189.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.189.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.189.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.190.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.190.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.190.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.190.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.52 |
@@ -14,6 +14,11 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (✨ What's new, major features only) · Club Kit 1.190.0
+
+- ✨ **What's new, trimmed:** the Club Kit's What's new card now pops up only when there's a major feature. Smaller features and fixes are folded underneath it (⚙ → ✨ What's new). The website's What's new list is split the same way: ⭐ Major features up front, ✨ Smaller features and 🛠 Fixes folded away.
+- 🔕 **Skip the pop-ups if you like:** a 🔕 Don't pop these up button on the card, or the ✨ What's new pop-up switch in ⚙ settings → 📣 Pop-ups & seasonal. The full list stays in ⚙ → ✨ What's new.
 
 ## December 14, 2026 (☀ Morning Round-Up) · Tournament Central 3.52
 
