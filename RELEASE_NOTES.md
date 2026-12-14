@@ -8,12 +8,16 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.189.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.50 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.51 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.88 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+## December 14, 2026 (⚔ Challenged emails) · Tournament Central 3.51
+
+- ⚔ **Challenged emails (Tournament Central 3.51):** turn them on at the [email alerts page](https://slipnsliders.github.io/smallball-tools/alerts/) and pick your clubs. When another club starts a game against one of yours, you get an email with a 📺 Watch it live link. Once the game has aired, the final score, line score, top hitters and home runs come as a reply in the same email thread, with a ▶ replay link.
 
 ## December 14, 2026 (⚾ On Deck emails) · Tournament Central 3.50
 
