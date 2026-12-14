@@ -236,7 +236,7 @@ function open(id){
   $("cardx").innerHTML=`<div class="hd"><button class="x" id="cx" aria-label="Close">✕</button>
   <img class="big" alt="" src="${spr(p,m,4)}" data-a="${spr(alt[p],m,4)}" data-b="${spr(p,m,4)}" onerror="this.remove()">
   <h3 id="cName">${esc(m.n)}</h3><p>${m.pos==="Bench"?"Bench":esc(m.pos)} · <span class="stars" aria-label="${num(m.st)} stars">${stars(num(m.st))}</span>${hall.has(m.pid)?'<span class="badge">Sky Hall</span>':""}</p></div>
-  <div class="bd"><div class="line">${cells.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+  <div class="bd">${Object.values(m.c).some(v=>+v)?`<div class="line">${cells.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>`:`<p class="sub" style="margin:0 0 12px">He went up before the Club Kit was watching, so his career line wasn't saved.</p>`}
   <dl><dt>Played for</dt><dd>${club(m)} (${esc(m.cn)})</dd>
   ${m.yrs?`<dt>Seasons</dt><dd>${num(m.yrs)}</dd>`:m.c.g?`<dt>Games</dt><dd>${m.c.g}</dd>`:""}${m.lefty?`<dt>Bats</dt><dd>Left</dd>`:""}<dt>Went up</dt><dd>${fmtD(m.at)} · ${m.tix==="super_rookie"?"🌟 Super Rookie":"🌱 Rookie"} ticket</dd>
   ${WHY[m.why]?`<dt>Why he went</dt><dd>${WHY[m.why]}</dd>`:""}<dt>Sky Score</dt><dd>${m.sc}</dd></dl>
