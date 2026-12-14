@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>🌤 SmallBall Diamond in the Sky</title>
+<meta property="og:title" content="🌤 SmallBall Diamond in the Sky"><meta property="og:description" content="Every SmallBall man sent off for a Rookie ticket plays on in the clouds. Tap a player for his career card.">
+<meta name="claude:search" content="A mockup of a shared ballpark in the clouds where every SmallBall player replaced by a Rookie ticket lives on. Players stand at their positions on a cloud diamond; tap one for his career card, and filter by club, position or ticket. Like a field of dreams or a baseball heaven, with a Sky Hall of the best careers.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky1:light-dark(#2f6fd0,#070d2b);--sky2:light-dark(#79b4ef,#18245c);--sky3:light-dark(#ffd59a,#3a2d6b);
+--cloud:light-dark(#ffffff,#d9def5);--cloud2:light-dark(#e8f1fb,#9aa4d4);
+--bg:light-dark(#f4f7fc,#0b1131);--card:light-dark(#ffffff,#141c45);--ink:light-dark(#14213d,#eef1ff);--ink2:light-dark(#4f5d7e,#aab3da);
+--gold:#f5b301;--line:light-dark(#dbe3f1,#28336a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+button,select,input{font:inherit;color:inherit}
+.hero{background:linear-gradient(180deg,var(--sky1),var(--sky2) 55%,var(--sky3));color:#fff;padding:22px 16px 0;position:relative;overflow:hidden}
+.wrap{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,50px);text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.top p{margin:6px 0 0;max-width:60ch;opacity:.95}
+.count{display:flex;gap:18px}
+.count div{text-align:center}.count b{display:block;font:400 30px/1 "Alfa Slab One",serif}.count span{font-size:13px;opacity:.9}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.bar select,.bar input{min-height:44px;border-radius:999px;border:0;padding:0 16px;background:rgba(255,255,255,.92);color:#14213d;font-size:16px}
+.bar input{flex:1 1 180px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 10px}
+.chips button{flex:none;min-height:40px;border-radius:999px;border:1.5px solid rgba(255,255,255,.65);background:rgba(255,255,255,.12);color:#fff;padding:0 14px;font-weight:800;cursor:pointer}
+.chips button[aria-pressed=true]{background:#fff;color:#1d4fa8;border-color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible,.pl:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+svg.field{display:block;width:100%;height:auto;max-height:74vh;margin:0 auto}
+.pl{cursor:pointer}
+.pl text{font:800 15px Barlow,sans-serif;fill:#14213d}
+.pl .tag{fill:rgba(255,255,255,.95)}
+.pl:hover .halo,.pl.sel .halo{fill:#ffe48a}
+.pl .more{font:800 12px Barlow,sans-serif;fill:#1d4fa8}
+.mark{font-size:13px;opacity:.85;text-align:center;padding:4px 0 14px}
+@media (prefers-reduced-motion:no-preference){.drift{animation:drift 60s linear infinite}@keyframes drift{from{transform:translateX(-8%)}to{transform:translateX(8%)}}.bob{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-4px)}}}
+main{padding:28px 16px 48px}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+h2{font-size:30px;margin-bottom:6px}
+.sub{color:var(--ink2);margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.mini{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer;text-align:start;width:100%}
+.mini:hover{border-color:#79b4ef}
+.mini img{flex:none;width:44px;height:44px;image-rendering:pixelated;object-fit:contain}
+.mini .pos{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px}
+.mini b{display:block;line-height:1.2}.mini small{color:var(--ink2);font-size:13px}
+.hall{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hall li button{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;cursor:pointer;text-align:start}
+.hall .rk{font:400 26px/1 "Alfa Slab One",serif;color:var(--gold)}
+.hall .sc{font-weight:800;font-size:20px}
+.hall small{color:var(--ink2);font-size:13px;display:block}
+.empty{color:var(--ink2);padding:12px 0}
+/* card */
+.veil{position:fixed;inset:0;background:rgba(7,13,43,.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.veil.on{display:flex}
+.cardx{background:var(--card);color:var(--ink);width:min(440px,100%);border-radius:22px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35);max-height:92vh;overflow-y:auto}
+.cardx .hd{background:linear-gradient(160deg,var(--sky2),var(--sky3));color:#14213d;padding:18px 20px 14px;position:relative}
+.cardx .hd .big{float:right;width:112px;height:112px;image-rendering:pixelated;margin:-6px 40px -10px 0}
+.cardx .hd h3{font-size:28px}
+.cardx .hd p{margin:4px 0 0;font-weight:700}
+.cardx .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.75);font-size:20px;cursor:pointer}
+.stars{color:var(--gold);font-size:20px;letter-spacing:1px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+.cardx .bd{padding:16px 20px 20px}
+.line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0 14px}
+.line div{background:var(--bg);border-radius:12px;padding:8px 4px;text-align:center}
+.line b{display:block;font-size:20px}.line span{font-size:13px;color:var(--ink2)}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 14px}
+dt{color:var(--ink2);font-size:14px}dd{margin:0;font-weight:700;font-size:15px}
+.fare{border-left:4px solid var(--gold);padding:6px 12px;font-style:italic;color:var(--ink2);margin:0 0 14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts button{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);padding:0 16px;font-weight:800;cursor:pointer}
+.badge{display:inline-block;background:var(--gold);color:#14213d;border-radius:999px;padding:1px 10px;font-size:13px;font-weight:800;margin-inline-start:6px;vertical-align:middle}
+.foot{color:var(--ink2);font-size:14px;border-top:1px solid var(--line);padding-top:16px;margin-top:32px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Diamond in the Sky</h1>
+        <p>Every SmallBall man who was sent off for a Rookie ticket plays on up here. Tap a player for his card. Tap a crowded spot to see everyone who played it.</p>
+      </div>
+      <div class="count"><div><b id="nMen">0</b><span>men in the sky</span></div><div><b id="nClubs">0</b><span>clubs</span></div><div><b id="nHr">0</b><span>career homers</span></div></div>
+    </div>
+    <div class="bar">
+      <select id="fClub" aria-label="Club"><option value="">All clubs</option></select>
+      <select id="fTix" aria-label="Ticket"><option value="">Any ticket</option><option value="rookie">🌱 Rookie</option><option value="super_rookie">🌟 Super Rookie</option></select>
+      <input id="fQ" type="search" placeholder="Find a man by name" aria-label="Find a man by name">
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Position"></div>
+  </div>
+  <svg class="field" id="field" viewBox="0 0 1000 712" role="img" aria-label="A baseball diamond made of clouds with players at each position">
+    <defs>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff8d6" stop-opacity=".9"/><stop offset="1" stop-color="#fff8d6" stop-opacity="0"/></radialGradient>
+      <filter id="soft"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <g class="drift" opacity=".55" id="farclouds"></g>
+    <ellipse cx="500" cy="130" rx="260" ry="90" fill="url(#glow)"/>
+    <g id="cloudfield"></g>
+    <path d="M500 610 L665 445 L500 280 L335 445 Z" fill="none" stroke="#f5d27a" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round" opacity=".9"/>
+    <g id="bases"></g>
+    <g id="players"></g>
+  </svg>
+  <div class="mark" id="sample">Preview: these are sample men and made-up clubs (club IDs 9001xx), wearing real SmallBall colours. Real ones arrive once the Club Kit starts sending them.</div>
+</header>
+
+<main class="wrap">
+  <div class="cols">
+    <section>
+      <h2 id="cloudsTitle">The clouds</h2>
+      <p class="sub" id="cloudsSub">Everyone else up here, newest first.</p>
+      <div class="grid" id="clouds"></div>
+    </section>
+    <section>
+      <h2>Sky Hall</h2>
+      <p class="sub">The best careers in the sky, by Sky Score (homers, hits and runs driven in for batters; innings, strikeouts and runs kept off the board for pitchers).</p>
+      <ol class="hall" id="hall"></ol>
+    </section>
+  </div>
+  <p class="foot">How men get here: when a Club Kit owner uses a 🌱 Rookie or 🌟 Super Rookie ticket in the trainer, the kit saves the outgoing man's card and sends it up, if the owner said yes. The kit only reads SmallBall; it never moves a player. Owners show as first name · club ID. Player pictures are SmallBall's own sprites in each club's colours.</p>
+</main>
+
+<div class="veil" id="veil" role="dialog" aria-modal="true" aria-labelledby="cName">
+  <div class="cardx" id="cardx"></div>
+</div>
+
+<script>
+{
+const SB="https://play.smallball.com";
+const POS=[["P",500,450],["C",500,640],["1B",690,410],["2B",592,305],["SS",408,305],["3B",310,410],["LF",215,190],["CF",500,110],["RF",785,190]];
+const PCOL={P:"#d6453d",C:"#7c4dd6","1B":"#1d8a5b","2B":"#e07b1a",SS:"#1d6fd6","3B":"#c2387f",LF:"#2a9d8f",CF:"#3b5bdb",RF:"#b8860b",Bench:"#6b7280"};
+const FARE=["Tip your cap. He gave you {y} seasons and never once asked for a day off.","They say the grass up there never needs mowing.","Somewhere above the clouds, he's still taking the extra base.","Every rookie gets a locker. He gets a cloud.","Long ball, long career, long goodbye.","He made room for the kid. The kid has big cleats to fill."];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=id=>document.getElementById(id);
+const S={club:"",tix:"",q:"",pos:""};
+let MEN=[],hall=new Set();
+const isP=m=>m.pos==="P";
+const num=v=>Math.max(0,Math.floor(+v||0));
+const score=m=>isP(m)?Math.round(m.c.ip/3+m.c.k/2-m.c.er/2):Math.round(m.c.hr*4+m.c.h*.6+m.c.rbi);
+const pose=m=>isP(m)?"windup":m.pos==="Bench"?"cap":"stance";
+const alt={windup:"stretch",stance:"swing",cap:"clap"};
+const spr=(p,m,z)=>SB+"/sprite/"+p+".png?hat="+num(m.hat)+"&uni="+num(m.uni)+"&skin="+(num(m.skin)&3)+"&z="+z;
+/* clouds drawn once */
+const puff=(cx,cy,r,n,col,op)=>{let s="";for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=r*(.55+.45*((i*37)%10)/10);s+=`<circle cx="${(cx+Math.cos(a)*r*.9).toFixed(1)}" cy="${(cy+Math.sin(a)*r*.45).toFixed(1)}" r="${rr.toFixed(1)}" fill="${col}" opacity="${op}"/>`}return s+`<ellipse cx="${cx}" cy="${cy}" rx="${r*1.2}" ry="${r*.6}" fill="${col}" opacity="${op}"/>`};
+$("farclouds").innerHTML=[[120,60,40],[860,80,46],[330,40,30],[700,30,28],[60,300,36],[950,320,40]].map(([x,y,r])=>puff(x,y,r,7,"#fff",.8)).join("");
+let field="";
+for(let a=-46;a<=46;a+=7){const t=a*Math.PI/180;for(let d=120;d<=520;d+=70){const x=500+Math.sin(t)*d,y=620-Math.cos(t)*d;field+=puff(x,y,46-d/26,6,"var(--cloud)",.92)}}
+field+=puff(500,640,70,8,"var(--cloud)",1)+puff(500,450,60,8,"var(--cloud2)",.9);
+$("cloudfield").innerHTML=`<g filter="url(#soft)">${field}</g>`+puff(500,450,34,7,"var(--cloud)",1);
+$("bases").innerHTML=[[500,610],[665,445],[500,280],[335,445]].map(([x,y],i)=>i?`<rect x="${x-11}" y="${y-11}" width="22" height="22" rx="3" transform="rotate(45 ${x} ${y})" fill="#ffd34d" stroke="#fff" stroke-width="3"/>`:`<path d="M${x-13} ${y-8}h26v10l-13 10l-13-10z" fill="#fff" stroke="#f5d27a" stroke-width="3"/>`).join("");
+const list=()=>MEN.filter(m=>(!S.club||String(m.cid)===S.club)&&(!S.tix||m.tix===S.tix)&&(!S.q||m.n.toLowerCase().includes(S.q)));
+const stars=n=>"★".repeat(Math.min(n,9));
+const club=m=>esc(m.own)+" · "+num(m.cid);
+/* each man: a simple drawn figure in his club colours, covered by his real SmallBall sprite when it loads */
+function man(m,x,y,extra){
+  const col=PCOL[m.pos]||"#6b7280";
+  return `<g class="pl" tabindex="0" role="button" aria-label="${esc(m.n)}, ${esc(m.pos)}, ${num(m.st)} stars" data-id="${esc(m.pid)}">
+  <g class="bob" style="animation-delay:${(x%7)/3}s">
+  <ellipse cx="${x}" cy="${y+2}" rx="22" ry="6" fill="#000" opacity=".14"/>
+  <g class="fig"><rect x="${x-11}" y="${y-22}" width="22" height="24" rx="8" fill="${col}"/><circle cx="${x}" cy="${y-31}" r="10" fill="#f2c6a0"/></g>
+  <image href="${spr(pose(m),m,2)}" x="${x-36}" y="${y-70}" width="72" height="72" style="image-rendering:pixelated" onerror="this.remove()" onload="this.previousElementSibling.remove()"/>
+  <ellipse class="halo" cx="${x}" cy="${y-72}" rx="15" ry="5" fill="none" stroke="#ffd34d" stroke-width="4"/>
+  </g>
+  <rect class="tag" x="${x-76}" y="${y+10}" width="152" height="${extra?40:26}" rx="13"/>
+  <text x="${x}" y="${y+28}" text-anchor="middle">${esc(m.n)}</text>
+  ${extra?`<text class="more" data-more="${esc(m.pos)}" x="${x}" y="${y+44}" text-anchor="middle">${esc(extra)}</text>`:""}
+  </g>`;
+}
+const fmtD=s=>{const [y,mo,d]=String(s).split("-").map(Number);return new Date(y,mo-1,d).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"})};
+const avg=c=>c.ab?(c.h/c.ab).toFixed(3).replace(/^0/,""):"–";
+const era=c=>c.ip?(c.er*9/c.ip).toFixed(2):"–";
+const statLine=m=>isP(m)?`${era(m.c)} ERA, ${m.c.k} K`:`${avg(m.c)}, ${m.c.hr} HR`;
+const mini=m=>`<img alt="" loading="lazy" src="${spr(pose(m),m,1)}" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'pos',textContent:'${m.pos==="Bench"?"BN":esc(m.pos)}',style:'background:${PCOL[m.pos]||"#6b7280"}'}))">`;
+function draw(){
+  const L=list();
+  $("nMen").textContent=L.length;$("nClubs").textContent=new Set(L.map(m=>m.cid)).size;
+  $("nHr").textContent=L.reduce((a,m)=>a+(m.c.hr||0),0);
+  let g="";const starters=new Set();
+  for(const [p,x,y] of POS){
+    if(S.pos&&S.pos!==p&&S.pos!=="Bench")continue;
+    const at=L.filter(m=>m.pos===p).sort((a,b)=>b.sc-a.sc);
+    if(!at.length)continue;
+    starters.add(at[0].pid);
+    g+=man(at[0],x,y,at.length>1?"+"+(at.length-1)+" more here":"");
+  }
+  $("players").innerHTML=g||`<text x="500" y="380" text-anchor="middle" style="font:800 22px Barlow,sans-serif;fill:#14213d">No one up here matches that yet.</text>`;
+  const rest=L.filter(m=>!starters.has(m.pid)&&(!S.pos||m.pos===S.pos)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $("cloudsTitle").textContent=S.pos?"Everyone at "+(S.pos==="Bench"?"the bench":S.pos):"The clouds";
+  $("cloudsSub").textContent=S.pos?"The man on the diamond has the best Sky Score at this spot. The rest wait in the clouds.":"Everyone not on the diamond right now, newest first.";
+  $("clouds").innerHTML=rest.length?rest.map(m=>`<button class="mini" data-id="${esc(m.pid)}">${mini(m)}<span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${num(m.st)}★ · up ${fmtD(m.at)}</small></span></button>`).join(""):`<div class="empty">Nobody else matches.</div>`;
+  $("hall").innerHTML=[...L].sort((a,b)=>b.sc-a.sc).slice(0,5).map((m,i)=>`<li><button data-id="${esc(m.pid)}"><span class="rk">${i+1}</span><span><b>${esc(m.n)}</b><small>${esc(m.pos)} · ${club(m)} · ${statLine(m)}</small></span><span class="sc">${m.sc}</span></button></li>`).join("")||`<li class="empty">Nobody yet.</li>`;
+}
+function open(id){
+  const m=MEN.find(x=>x.pid===id);if(!m)return;
+  const cells=isP(m)?[["G",m.c.g],["IP",m.c.ip],["ERA",era(m.c)],["K",m.c.k]]:[["AVG",avg(m.c)],["HR",m.c.hr],["RBI",m.c.rbi],["H",m.c.h]];
+  const p=pose(m);
+  $("cardx").innerHTML=`<div class="hd"><button class="x" id="cx" aria-label="Close">✕</button>
+  <img class="big" alt="" src="${spr(p,m,4)}" data-a="${spr(alt[p],m,4)}" data-b="${spr(p,m,4)}" onerror="this.remove()">
+  <h3 id="cName">${esc(m.n)}</h3><p>${m.pos==="Bench"?"Bench":esc(m.pos)} · <span class="stars" aria-label="${num(m.st)} stars">${stars(num(m.st))}</span>${hall.has(m.pid)?'<span class="badge">Sky Hall</span>':""}</p></div>
+  <div class="bd"><div class="line">${cells.map(([k,v])=>`<div><b>${v}</b><span>${k}</span></div>`).join("")}</div>
+  <dl><dt>Played for</dt><dd>${club(m)} (${esc(m.cn)})</dd>
+  <dt>Seasons</dt><dd>${num(m.yrs)}</dd><dt>Went up</dt><dd>${fmtD(m.at)} · ${m.tix==="super_rookie"?"🌟 Super Rookie":"🌱 Rookie"} ticket</dd>
+  <dt>Sky Score</dt><dd>${m.sc}</dd></dl>
+  <p class="fare">${esc(m.fare)}</p>
+  <div class="acts"><button id="cClub">⚾ More from this club</button><button id="cPos">📍 Everyone at ${m.pos==="Bench"?"the bench":esc(m.pos)}</button></div></div>`;
+  $("veil").classList.add("on");$("cx").focus();
+  const big=$("cardx").querySelector(".big");
+  if(big){let t=0;big.dataset.iv=setInterval(()=>{if(!big.isConnected)return;t^=1;big.src=t?big.dataset.a:big.dataset.b},1400)}
+  $("cx").onclick=close;
+  $("cClub").onclick=()=>{S.club=String(m.cid);$("fClub").value=S.club;close();draw()};
+  $("cPos").onclick=()=>{setPos(m.pos);close()};
+}
+function close(){const big=$("cardx").querySelector(".big");if(big)clearInterval(+big.dataset.iv);$("veil").classList.remove("on")}
+function setPos(p){S.pos=p;document.querySelectorAll("#chips button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.p===p)));draw()}
+$("chips").innerHTML=[["","All spots"],...POS.map(p=>[p[0],p[0]]),["Bench","Bench"]].map(([p,l])=>`<button data-p="${p}" aria-pressed="${p===""}">${l}</button>`).join("");
+$("chips").onclick=e=>{const b=e.target.closest("button");if(b)setPos(b.dataset.p)};
+$("fClub").onchange=e=>{S.club=e.target.value;draw()};
+$("fTix").onchange=e=>{S.tix=e.target.value;draw()};
+$("fQ").oninput=e=>{S.q=e.target.value.trim().toLowerCase();draw()};
+document.addEventListener("click",e=>{const mo=e.target.closest("[data-more]");if(mo){setPos(mo.dataset.more);return}const t=e.target.closest("[data-id]");if(t)open(t.dataset.id);else if(e.target.id==="veil")close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close();if((e.key==="Enter"||e.key===" ")&&e.target.matches&&e.target.matches(".pl")){e.preventDefault();open(e.target.dataset.id)}});
+fetch("sky.json",{cache:"no-cache"}).then(r=>r.json()).then(d=>{
+  const ok=new Set(["P","C","1B","2B","SS","3B","LF","CF","RF","Bench"]);
+  MEN=(d.men||[]).filter(m=>m&&ok.has(m.pos)).map((m,i)=>{const c={};for(const k of ["g","ab","h","hr","rbi","ip","er","k"])c[k]=num((m.c||{})[k]);
+    const x=Object.assign({},m,{c,st:Math.min(9,num(m.st)),n:String(m.n||"").slice(0,24),own:String(m.own||"").slice(0,24),cn:String(m.cn||"").slice(0,40),pid:String(m.pid||i),fare:FARE[i%FARE.length].replace("{y}",num(m.yrs))});x.sc=score(x);return x});
+  hall=new Set([...MEN].sort((a,b)=>b.sc-a.sc).slice(0,5).map(m=>m.pid));
+  const cl=new Map();MEN.forEach(m=>cl.set(String(m.cid),m));
+  $("fClub").innerHTML='<option value="">All clubs</option>'+[...cl.values()].sort((a,b)=>a.own.localeCompare(b.own)).map(m=>`<option value="${num(m.cid)}">${club(m)}</option>`).join("");
+  $("sample").hidden=!d.sample;
+  draw();
+}).catch(()=>{$("players").innerHTML=`<text x="500" y="380" text-anchor="middle" style="font:800 22px Barlow,sans-serif;fill:#14213d">The sky is cloudy right now. Try again in a minute.</text>`});
+}
+</script>
+<script src="../assets/sitebar.js" defer></script>
+</body>
+</html>

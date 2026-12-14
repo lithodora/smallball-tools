@@ -15,7 +15,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🌤 **Diamond in the Sky preview** (website, smallball.club/sky/): a cloud ballpark where men sent off for a Rookie ticket play on, drawn as SmallBall's own sprites in their club colours. Tap a man for his career card; filter by club, ticket or spot; Sky Hall of the best careers. Sample men only for now: the Club Kit doesn't send real ones yet.
 
 ## December 14, 2026 (🗂 Desk report now) · Tournament Central 3.70
 
