@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.198.0
+// @version      1.199.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.198.0";   // filled in by the build
+  const KIT_VERSION = "1.199.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -355,6 +355,7 @@ const SBX_TABLET = true;
     ["xmas", "🎄 Christmas lights: a string of twinkling lights around the edge of SmallBall, with holly in the top corners (until the day after Christmas; it never covers a button you can press)"],
     ["tnpromo", "🌙 SmallBall Tonight promo: now and then (the video every few days, a small card with the crew tossing a ball on the days between), a small video player shows the SmallBall Tonight open (Rex, Doc and Hoss dancing to the show's theme) with how to send in your clips and what's coming for the show"],
     ["wnpop", "✨ What's new pop-up: after an update with a major new feature, one card shows what's new (⚙ → ✨ What's new always has every update, big and small)"],
+    ["sbsnch", "📺 SBSN Community Channel: an always-on SBSN page inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel) with the same game for every kit user, the SBSN Twitch chat and a 📌 corner box you can drag; it turns red and follows the stream when SBSN is live on Twitch"],
     ["sbsn", "📺 SBSN live: a red LIVE chip at the bottom, a red dot on SmallBall.club ▾ and a short slide-out reminder when the SmallBall Sports Network is live on Twitch"],
     ["cfbpop", "🏈 CFB Playoff sign-up: one pop-up while schools are still open to claim in the SmallBall College Football Playoff"],
     ["tcodes", "🎟 Old ticket codes: a 📋 Many codes button under SmallBall's Ticket code box in the trainer. Paste an old SmallBall email or a list, the kit finds the codes, and you press Redeem on each one yourself"],
@@ -395,7 +396,7 @@ const SBX_TABLET = true;
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3476,7 +3477,7 @@ const SBX_TABLET = true;
   // Opened from the ⚙ menu. Feature switches need a page reload to take effect, so they wait for
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
-    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn"]],
+    ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
     ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "gstars", "leagues", "livebar", "newclub", "explook"]],
@@ -3683,6 +3684,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.199.0", d: "Dec 15", k: "big", t: "📺 SBSN COMMUNITY CHANNEL", items: ["📺 <b>SBSN Community Channel:</b> an always-on SBSN page right inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel). Every kit user sees the same game at the same time, in their own browser, with the SBSN Twitch chat beside it.", "📌 <b>Corner box:</b> press 📌 Watch in a corner box and the channel keeps playing in a small box you can drag, on every SmallBall page but the trainer. ⤢ takes you back, ✕ closes it.", "🔴 When SBSN goes live on Twitch, the channel turns red, shows a \"Slip's in the booth\" banner and follows the stream. The rest of the time it runs on its own as 📺 SBSN COMMUNITY CHANNEL · AUTO."] },
     { v: "1.198.0", d: "Dec 15", items: ["📺 <b>Watch your game live in one click:</b> wherever the kit says your game is in or found (Hill and Farm cards, the Hill page, the Hill bar, tournament cards, Slow Pitch and Scramble games, the My SBTC page), there's now a 📺 Watch link that opens that game on SmallBall."] },
     { v: "1.197.2", d: "Dec 15", k: "fix", items: ["⛰️ Opening the full Hill page folds the ⛰️ Hill and 🌱 Farm chip cards, so they don't cover the page. 👥 Owners with two Hill clubs: a charge shows only on the club that's in it (Hold the Hill 3.93)."] },
     { v: "1.197.1", d: "Dec 15", k: "fix", items: ["⚡ One-tap Hill charges answer right away: the kit says the charge is sent, waits for the Hill in the background (it can take up to a minute while it runs its 1-minute check) and lines up your game as soon as the charge shows up."] },
@@ -12369,6 +12371,194 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<a data-sbsn href="' + esc(tw) + '" target="_blank" rel="noopener" title="SBSN is live. Click to watch (added by the Club Kit)" style="' + pill + ';background:#dc2626;color:#fff;border:1px solid #fca5a5;animation:sbxSbsnGlow 1.6s ease-in-out infinite"><span style="width:9px;height:9px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite"></span>' + (mob ? "LIVE" : "SBSN LIVE") + "</a>";
   }
   setInterval(() => { try { if (on("sbsn")) mountSbsn(); } catch (_) {} }, 30000);
+  // 📺 SBSN Community Channel (⚙ switch "sbsnch"; Slip, Dec 14: "a different way to have it always going instead of having
+  // to be streaming on twitch"). A page inside SmallBall (#/sbsn) that plays the same SBSN game for every kit user, right in
+  // their own browser: On Air sends the game it has on (number + when it started) to the public sbsn-live relay, and every
+  // channel opens that game in a frame here (a live game jumps to live by itself; a replay starts at the same moment as On Air's).
+  // Chat is the SBSN Twitch chat (open even when the stream is off). Two looks, decided by the bot's GET /live (it asks Twitch):
+  // 📺 SBSN COMMUNITY CHANNEL · AUTO (teal) when Twitch is off, 🔴 LIVE ON TWITCH (red, "Slip's in the booth" banner) when
+  // Slip is streaming: then the channel follows the stream's game (Slip's call: every channel tab follows it). The show never says
+  // LIVE unless Twitch is live. 📌 Corner player: the same game in a small box you can drag, on every SmallBall page but the
+  // trainer (localStorage "sbx-ch-corner" {on, x, y}). Read-only on SmallBall: it only opens SmallBall's own watch page.
+  const CH_RELAY = "https://sbsn-live.bamafan425.workers.dev/state", CH_CORNER = "sbx-ch-corner";
+  const CH_CHAT = "https://www.twitch.tv/embed/smallballsportsnetwork/chat?darkpopout&parent=" + encodeURIComponent(location.hostname);
+  const CH = { s: null, tw: false, twKnown: false, at: 0, botAt: 0, busy: false, t: 0, sting: 0, key: "" };
+  const chCornerGet = () => { try { return JSON.parse(localStorage.getItem(CH_CORNER) || "{}") || {}; } catch (_) { return {}; } };
+  const chCornerSet = (o) => { try { if (o) localStorage.setItem(CH_CORNER, JSON.stringify(o)); else localStorage.removeItem(CH_CORNER); } catch (_) {} };
+  const chOnPage = () => SBXR.kind === "ch" && !!document.getElementById("sbx-chpage");
+  const chCornerWanted = () => on("sbsnch") && !!chCornerGet().on && location.pathname.indexOf("/training") !== 0 && !chOnPage();
+  // What's on: the game On Air has up (ch = {id, t0, spd}), or nothing (On Air is off the air or the relay is quiet)
+  function chNow() {
+    const s = CH.s, c = s && s.live && s.ch && typeof s.ch === "object" ? s.ch : null;
+    const id = c && /^\d{1,9}$/.test(String(c.id)) ? Number(c.id) : 0;
+    if (!id) return null;
+    const g = s.game || {}, spd = [1, 2, 4].includes(Number(c.spd)) ? Number(c.spd) : 1, t0 = Number(c.t0) || 0;
+    return { id, t0, spd, live: c.live === true, away: String(g.away || "").slice(0, 40), home: String(g.home || "").slice(0, 40), tag: String(g.tag || "").slice(0, 60), title: String(s.title || "").slice(0, 80) };
+  }
+  // The frame's address: a replay starts where On Air's is now (SmallBall's game clock runs 1.6 game ms per real ms at 1×)
+  function chSrc(n) {
+    let at = 0; if (!n.live && n.t0) at = Math.max(0, Math.round((Date.now() - n.t0) * 1.6 * n.spd));
+    return "/training?watch=" + n.id + (at > 20000 ? "&at=" + at : "");
+  }
+  function chFrame(host, n, scale) {
+    let f = host.querySelector("iframe");
+    const key = n.id + "|" + n.t0;
+    if (f && f.dataset.key === key) return;
+    if (f) f.remove();
+    f = document.createElement("iframe"); f.dataset.key = key; f.title = "SBSN Community Channel: " + (n.away && n.home ? n.away + " at " + n.home : "game #" + n.id);
+    f.setAttribute("allow", "autoplay; fullscreen"); f.setAttribute("scrolling", "no");
+    f.style.cssText = scale ? "border:0;position:absolute;left:0;top:0;width:820px;height:560px;transform-origin:0 0;transform:scale(" + scale + ");background:#0b1d2a" : "border:0;width:100%;height:100%;display:block;background:#0b1d2a";
+    f.addEventListener("load", () => {
+      try {   // SmallBall's site header sits on the watch page since 0.8.62: hide it in our frame only
+        const d = f.contentDocument; if (!d || d.getElementById("sbx-ch-in")) return;
+        const st = d.createElement("style"); st.id = "sbx-ch-in"; st.textContent = "body>header.top,body>header.sitenav{display:none!important}body{padding-top:0!important}";
+        (d.head || d.documentElement).appendChild(st);
+        if (n.spd > 1 && !n.live) setTimeout(() => { try { const b = d.querySelector('#speeds [data-speed="' + n.spd + '"]'); if (b) b.click(); } catch (_) {} }, 3000);
+      } catch (_) {}
+    });
+    f.src = chSrc(n); host.appendChild(f);
+  }
+  function chCss() {
+    if (document.getElementById("sbx-ch-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-ch-css";
+    st.textContent =
+      "#sbx-chpage{--chA:#14857a;--chBg:#0b1d2a;--chP:#102a3a;--chL:#1d4257;--chT:#e8f1f5;--chM:#9db6c4;background:var(--chBg);color:var(--chT);border-radius:14px;padding:14px;font:15px/1.45 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;max-width:1500px;margin:10px auto}" +
+      "#sbx-chpage.tw{--chA:#d42a3a;--chBg:#1a0d12;--chP:#2a1219;--chL:#4d1d2a;--chM:#e3b8c0}" +
+      "#sbx-chpage *{box-sizing:border-box}#sbx-chpage a{color:inherit}" +
+      "#sbx-chpage .ch-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}" +
+      ".sbx-ch-bug{display:inline-flex;align-items:center;gap:7px;background:var(--chA,#14857a);color:#fff;border-radius:7px;padding:6px 11px;font:800 14px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}" +
+      ".sbx-ch-bug small{font:800 11px/1 system-ui,sans-serif;background:rgba(0,0,0,.3);border-radius:4px;padding:3px 5px}" +
+      ".sbx-ch-bug i{width:9px;height:9px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.3);animation:sbxSbsnDot 1.2s infinite}" +
+      "#sbx-chpage .ch-g{font-weight:700;min-width:0;flex:1 1 220px}#sbx-chpage .ch-g small{display:block;font-weight:400;color:var(--chM);font-size:13px}" +
+      "#sbx-chpage .ch-b{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;font:800 14px/1 system-ui,sans-serif;background:#facc15;color:#1b1300;text-decoration:none}" +
+      "#sbx-chpage .ch-b.alt{background:var(--chP);color:var(--chT);border:1px solid var(--chL)}#sbx-chpage .ch-b:focus-visible{outline:3px solid #fff;outline-offset:2px}" +
+      "#sbx-chpage .ch-ban{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#d42a3a;color:#fff;border-radius:10px;padding:10px 14px;margin-bottom:10px;font-weight:700}#sbx-chpage .ch-ban span{font-weight:400;opacity:.92;flex:1 1 240px}#sbx-chpage .ch-ban[hidden]{display:none}" +
+      "#sbx-chpage .ch-body{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:12px}" +
+      "#sbx-chpage .ch-v{position:relative;height:min(72vh,640px);min-height:320px;border-radius:10px;overflow:hidden;background:#000}" +
+      "#sbx-chpage .ch-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:var(--chP)}#sbx-chpage .ch-off b{font-size:20px}#sbx-chpage .ch-off span{color:var(--chM);max-width:420px}" +
+      "#sbx-chpage .ch-c{display:flex;flex-direction:column;background:var(--chP);border:1px solid var(--chL);border-radius:10px;overflow:hidden;height:min(72vh,640px);min-height:320px}" +
+      "#sbx-chpage .ch-ch{padding:9px 12px;font-weight:800;border-bottom:1px solid var(--chL)}#sbx-chpage .ch-ch small{font-weight:400;color:var(--chM)}#sbx-chpage .ch-c iframe{flex:1;border:0;width:100%}" +
+      "#sbx-chpage .ch-lines{flex:1;overflow:auto;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}#sbx-chpage .ch-lines b{margin-right:4px}" +
+      "#sbx-chpage .ch-tip{margin-top:8px;color:var(--chM);font-size:13px}" +
+      "#sbx-chpage .ch-sting,#sbx-chcorner .ch-sting{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;font:900 clamp(18px,3.4vw,40px)/1.15 system-ui,sans-serif;color:#fff;background:rgba(212,42,58,.94)}" +
+      "#sbx-chpage .ch-sting.back,#sbx-chcorner .ch-sting.back{background:rgba(20,133,122,.94)}" +
+      "@media (max-width:820px){#sbx-chpage{padding:10px;border-radius:0;margin:0}#sbx-chpage .ch-body{grid-template-columns:minmax(0,1fr)}#sbx-chpage .ch-v{height:auto;aspect-ratio:820/560;min-height:0}#sbx-chpage .ch-c{height:55vh;min-height:300px}}" +
+      "#sbx-chcorner{position:fixed;z-index:2147483500;background:#0b1d2a;border-radius:12px;overflow:hidden;box-shadow:0 14px 40px rgba(0,0,0,.55),0 0 0 2px var(--chA,#14857a);font:13px/1 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#fff}" +
+      "#sbx-chcorner.tw{--chA:#d42a3a;background:#1a0d12}#sbx-chcorner .bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 4px 0 6px;cursor:move;touch-action:none;user-select:none;background:var(--chA,#14857a)}" +
+      "#sbx-chcorner .bar .sbx-ch-bug{background:rgba(0,0,0,.25);padding:4px 7px;font-size:12px}#sbx-chcorner .bar .sp{flex:1}" +
+      "#sbx-chcorner .bar a,#sbx-chcorner .bar button{all:unset;cursor:pointer;color:#fff;font-weight:700;padding:8px 7px;font-size:13px}#sbx-chcorner .bar a:focus-visible,#sbx-chcorner .bar button:focus-visible{outline:2px solid #fff}" +
+      "#sbx-chcorner .v{position:relative;overflow:hidden;background:#000}#sbx-chcorner .v .ch-off{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:12px;line-height:1.35;color:#c7d8e1}" +
+      "html.sbx-focus #sbx-chcorner{display:none!important}@media (prefers-reduced-motion:reduce){.sbx-ch-bug i{animation:none}}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  const chBug = () => (CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 SBSN COMMUNITY CHANNEL <small>AUTO</small></span>');
+  const chGameLine = (n) => (n ? (n.away && n.home ? esc(n.away) + " at " + esc(n.home) : "Game #" + n.id) + (n.live ? " · live game" : " · ⟲ replay") : "");
+  // The channel page (#/sbsn), drawn into the kit's page box inside SmallBall
+  function chRender() {
+    const host = document.getElementById("sbx-hpage"); if (!host) return;
+    chCss();
+    let el = document.getElementById("sbx-chpage");
+    if (!el || el.parentNode !== host) {
+      host.innerHTML = "";
+      el = document.createElement("div"); el.id = "sbx-chpage";
+      el.innerHTML = '<div class="ch-ban" hidden>🎙 Slip\'s in the booth<span>SBSN is live on Twitch, and this channel is following the stream.</span><a class="ch-b" style="background:#fff;color:#a8121f" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '">▶ Watch on Twitch</a></div>' +
+        '<div class="ch-top"><span data-bug></span><div class="ch-g" data-g></div><button type="button" class="ch-b" data-corner title="Keep this channel playing in a small box you can drag, on every SmallBall page">📌 Watch in a corner box</button></div>' +
+        '<div class="ch-body"><div class="ch-v" data-v></div><div class="ch-c"><div class="ch-ch">💬 Chat <small>· SBSN Twitch chat</small></div><iframe data-chat title="SBSN Twitch chat"></iframe></div></div>' +
+        '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. Typing in chat needs a free Twitch account (Log in inside the chat). Bets are in Twitch chat while SBSN is live.</div>';
+      host.appendChild(el);
+      const chat = el.querySelector("[data-chat]");
+      const blocked = (e) => { if (!/twitch\.tv/.test(e.blockedURI || "")) return; document.removeEventListener("securitypolicyviolation", blocked); chat.replaceWith(Object.assign(document.createElement("div"), { className: "ch-lines", innerHTML: "" })); chPaint(); };
+      document.addEventListener("securitypolicyviolation", blocked);
+      chat.src = CH_CHAT;
+      el.querySelector("[data-corner]").addEventListener("click", () => { const c = chCornerGet(); c.on = true; chCornerSet(c); location.hash = SBXR.from && !/^#\/sbsn/.test(SBXR.from) ? SBXR.from : "#/"; });
+    }
+    chPaint();
+  }
+  function chPaint() {
+    const n = chNow(), el = document.getElementById("sbx-chpage");
+    if (el) {
+      el.classList.toggle("tw", CH.tw);
+      el.querySelector(".ch-ban").hidden = !CH.tw;
+      const bug = el.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = chBug(); }
+      el.querySelector("[data-g]").innerHTML = n ? chGameLine(n) + (n.tag || n.title ? "<small>" + esc(n.tag || n.title) + "</small>" : "") : "<small>Off the air right now</small>";
+      const v = el.querySelector("[data-v]");
+      if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, 0); }
+      else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off"><b>📺 The channel is resting</b><span>' + (CH.at ? "It comes back on its own when the SBSN booth is running. Chat is still open." : "Tuning in…") + "</span></div>"); }
+      const lines = el.querySelector(".ch-lines");
+      if (lines) { const L = (CH.s && Array.isArray(CH.s.chat) ? CH.s.chat : []).slice(-12); lines.innerHTML = (L.length ? L.map((x) => "<div><b>" + esc(String(x.n || "").slice(0, 25)) + "</b>" + esc(String(x.t || "").slice(0, 300)) + "</div>").join("") : "<div>Chat shows here while the booth is on.</div>") + '<a class="ch-b alt" style="align-self:flex-start;margin-top:6px" target="_blank" rel="noopener" href="' + esc(SBSN_TW) + '/chat">💬 Chat on Twitch</a>'; }
+    }
+    chCorner(n);
+    chStingPaint();
+  }
+  // 📌 The corner box: same game, small, draggable; ⤢ opens the channel page, ✕ turns it off
+  function chCorner(n) {
+    let box = document.getElementById("sbx-chcorner");
+    if (!chCornerWanted()) { if (box) box.remove(); return; }
+    chCss();
+    const W = () => Math.min(MOBILE ? 300 : 380, window.innerWidth - 12), H = () => Math.round(W() * 560 / 820);
+    if (!box) {
+      box = document.createElement("div"); box.id = "sbx-chcorner"; box.setAttribute("role", "region"); box.setAttribute("aria-label", "SBSN Community Channel corner box");
+      box.innerHTML = '<div class="bar"><span data-bug></span><span class="sp"></span><a href="#/sbsn" title="Open the full channel page" aria-label="Open the channel page">⤢</a><button type="button" data-x title="Close the corner box" aria-label="Close the corner box">✕</button></div><div class="v"></div>';
+      const place = (x, y) => {
+        const w = W(); box.style.width = w + "px"; box.querySelector(".v").style.height = H() + "px";
+        const f = box.querySelector(".v iframe"); if (f) f.style.transform = "scale(" + w / 820 + ")";
+        x = Math.max(4, Math.min(window.innerWidth - w - 4, isFinite(x) ? x : window.innerWidth - w - 16));
+        y = Math.max(4, Math.min(window.innerHeight - 38, isFinite(y) ? y : window.innerHeight - H() - (MOBILE ? 150 : 90)));
+        box.style.left = x + "px"; box.style.top = y + "px";
+      };
+      box._place = place;
+      const c0 = chCornerGet(); place(+c0.x, +c0.y);
+      const bar = box.querySelector(".bar"); let drag = null;
+      bar.addEventListener("pointerdown", (e) => { if (e.target.closest("a,button")) return; drag = { dx: e.clientX - box.offsetLeft, dy: e.clientY - box.offsetTop }; const f = box.querySelector("iframe"); if (f) f.style.pointerEvents = "none"; try { bar.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+      bar.addEventListener("pointermove", (e) => { if (drag) place(e.clientX - drag.dx, e.clientY - drag.dy); });
+      const drop = () => { if (!drag) return; drag = null; const f = box.querySelector("iframe"); if (f) f.style.pointerEvents = ""; chCornerSet({ on: true, x: box.offsetLeft, y: box.offsetTop }); };
+      bar.addEventListener("pointerup", drop); bar.addEventListener("pointercancel", drop);
+      window.addEventListener("resize", () => { if (box.isConnected) place(box.offsetLeft, box.offsetTop); });
+      box.querySelector("[data-x]").addEventListener("click", () => { chCornerSet(null); box.remove(); });
+      document.body.appendChild(box);
+    }
+    box.classList.toggle("tw", CH.tw);
+    const bug = box.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = CH.tw ? '<span class="sbx-ch-bug"><i></i>LIVE ON TWITCH</span>' : '<span class="sbx-ch-bug">📺 SBSN CHANNEL</span>'; }
+    const v = box.querySelector(".v");
+    if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, W() / 820); }
+    else { v.querySelector("iframe")?.remove(); if (!v.querySelector(".ch-off")) v.insertAdjacentHTML("beforeend", '<div class="ch-off">📺 The channel is resting. It comes back when the booth is on.</div>'); }
+  }
+  // 🔴 The switch-over: a 5-second card when Twitch goes live ("We're going LIVE") and when it ends ("Back to the channel")
+  function chStingPaint() {
+    const on2 = Date.now() < CH.sting;
+    [document.querySelector("#sbx-chpage [data-v]"), document.querySelector("#sbx-chcorner .v")].forEach((v) => {
+      if (!v) return; let s = v.querySelector(".ch-sting");
+      if (!on2) { if (s) s.remove(); return; }
+      if (!s) { s = document.createElement("div"); s.className = "ch-sting"; s.setAttribute("role", "status"); v.appendChild(s); }
+      s.classList.toggle("back", !CH.tw); s.textContent = CH.tw ? "🔴 We're going LIVE on Twitch" : "Thanks for watching! Back to the SBSN Community Channel";
+    });
+  }
+  async function chLoad() {
+    if (CH.busy) return; CH.busy = true;
+    try {
+      const s = await fetch(CH_RELAY, { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      if (s && typeof s === "object") CH.s = s;
+      if (Date.now() - CH.botAt > 25000) {
+        CH.botAt = Date.now();
+        const b = await fetch(SBSN_BOT, { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        if (b && "live" in b) {
+          const tw = b.tw === true || (b.tw == null && b.live === true);
+          if (CH.twKnown && tw !== CH.tw) { CH.sting = Date.now() + 5000; setTimeout(chStingPaint, 5100); }
+          CH.tw = tw; CH.twKnown = true;
+        }
+      }
+      CH.at = Date.now();
+    } finally { CH.busy = false; }
+  }
+  function chTick() {
+    if (!on("sbsnch")) { document.getElementById("sbx-chcorner")?.remove(); return; }
+    if (!chOnPage() && !chCornerWanted()) { document.getElementById("sbx-chcorner")?.remove(); return; }
+    if (document.hidden && CH.at) return;
+    chLoad().then(chPaint, chPaint);
+  }
+  setInterval(() => { try { chTick(); } catch (_) {} }, 10000);
+  setTimeout(() => { try { chTick(); } catch (_) {} }, 1500);
+  addEventListener("hashchange", () => setTimeout(() => { try { chPaint(); } catch (_) {} }, 50));
   // 🎟 Old ticket codes (⚙ switch "tcodes"; Slip, Dec 9: Commish brought back redeeming 1999–2019 ticket codes).
   // SmallBall's Ticket code box (#inv-code in the trainer's inventory) has no "check only": its Redeem POSTs the code and,
   // if it still works, the ticket lands in this club's tray. So the kit never sends a code by itself. It only finds codes
@@ -16304,7 +16494,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   // #/hill/book, #/tourneys, #/tourneys/<slug>) fill SmallBall's "Nothing here" page, under its own header and nav,
   // in its own colors. HILL and TOURNEYS sit in SmallBall's top nav; any other nav link (or Back) leaves.
   const SBXR = { kind: "", from: "#/", mo: null };
-  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|tickets)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
+  const sbxRouteOf = () => { const m = /^#\/(hill|tourneys|sbtc|myclubs|tickets|sbsn)(?:\/([^?#]*))?/.exec(location.hash || ""); return m ? { kind: m[1] === "hill" ? "hill" : m[1] === "sbtc" ? "sbtc" : m[1] === "myclubs" ? "clubs" : m[1] === "tickets" ? "tix" : m[1] === "sbsn" ? "ch" : "tour", arg: decodeURIComponent(m[2] || "") } : null; };
   const sbxMain = () => document.querySelector("main#view") || document.querySelector("main");
   function sbxHide(main) { [...main.children].forEach((c) => { if (c.id !== "sbx-hpage" && !c.hasAttribute("data-sbx-hid")) { c.setAttribute("data-sbx-hid", c.style.display || "-"); c.style.display = "none"; } }); }
   function sbxUnhide(main) { (main || document).querySelectorAll("[data-sbx-hid]").forEach((c) => { const v = c.getAttribute("data-sbx-hid"); c.style.display = v === "-" ? "" : v; c.removeAttribute("data-sbx-hid"); }); }
@@ -16378,6 +16568,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     { let ids = []; try { ids = [...ownIds()].slice(0, 10); } catch (_) {}
       kit.push(row(ext("https://slipnsliders.github.io/smallball-tools/alerts/" + (ids.length ? "#clubs=" + ids.join(",") : "")), "🔔", "Alerts", "Games due, challenges, finals, TP · email or 📲 phone")); }
     if (on("clans")) { const st = clanGet(), mem = !!(st && st.slug && st.mt); kit.push(row(ext(mem ? clanMeUrl(st) : CLAN_HQ), "🛡️", mem ? "My Clan [" + (st.tag || "") + "]" : "Clan HQ", mem ? "Your clan's spot on Clan HQ" : "SmallBall's clans, old and new")); }
+    if (on("sbsnch")) kit.push(row('href="#/sbsn"', "📺", "SBSN Community Channel", "Always-on SBSN, chat and a 📌 corner box", false, SBSN.live ? "live" : ""));
     const sa = document.getElementById("sbx-sbsn");
     if (on("sbsn") && sa && sa.href) kit.push(SBSN.live ? row(ext(sa.href), "🔴", "SBSN is LIVE", "Watch on Twitch", false, "live") : row(ext(sa.href), "📺", "SBSN", String(sa.textContent || "").replace(/^📺\s*SBSN\s*/, "Next show: ")));
     return kit;
@@ -16413,7 +16604,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
   function sbxRoute() {
     sbxNav();
     const r = sbxRouteOf(), main = sbxMain();
-    const okKind = r && (r.kind === "tix" ? on("tixinv") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
+    const okKind = r && (r.kind === "ch" ? on("sbsnch") : r.kind === "tix" ? on("tixinv") : r.kind === "clubs" ? on("allclubs") : r.kind === "hill" ? on("hillpage") : r.kind === "sbtc" ? (on("hillpage") || on("tourpage")) : on("tourpage"));
     if (!r || !okKind || !main) {
       if (!r && location.hash) SBXR.from = location.hash;
       if (SBXR.kind) { SBXR.kind = ""; if (SBXR.mo) { SBXR.mo.disconnect(); SBXR.mo = null; } const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) el.remove(); clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; sbxUnhide(main); }
@@ -16427,7 +16618,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.className = "in"; }
     if (el.parentNode !== main) main.appendChild(el);
     sbxHide(main);
-    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "tix" ? "Ticket inventory" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
+    el.dataset.kind = r.kind; el.setAttribute("aria-label", r.kind === "ch" ? "SBSN Community Channel" : r.kind === "tix" ? "Ticket inventory" : r.kind === "clubs" ? "Master Team List" : r.kind === "hill" ? "Hold the Hill" : r.kind === "sbtc" ? "My SBTC" : "Tournaments");
     // SmallBall redraws its page after the address changes: keep its "Nothing here" hidden and the Hill page in place
     if (!SBXR.mo) { SBXR.mo = new MutationObserver(() => { const m2 = sbxMain(), e2 = document.getElementById("sbx-hpage"); if (!sbxRouteOf() || !m2) return; if (e2 && e2.parentNode !== m2) m2.appendChild(e2); sbxHide(m2); });
       SBXR.mo.observe(main, { childList: true }); }
@@ -16435,6 +16626,8 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     if (r.kind === "hill") {
       clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
       if (kindChanged) hpFoldChips(); HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
+    } else if (r.kind === "ch") {
+      clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; chRender(); if (kindChanged) chLoad().then(chPaint, chPaint);
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
     } else if (r.kind === "clubs") {
