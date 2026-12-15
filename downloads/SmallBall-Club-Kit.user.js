@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.210.1
+// @version      1.210.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.210.1";   // filled in by the build
+  const KIT_VERSION = "1.210.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.210.2", d: "Dec 15", k: "fix", items: ["🏈 <b>CFB Playoff sign-up pop-up, calmer:</b> it shows at most once a day, ✕ or Not now hides it for a week, Claim for a month, and it never shows once one of your clubs has a school."] },
     { v: "1.210.1", d: "Dec 15", k: "small", items: ["📅 <b>Today's leaders: best single games.</b> Busy clubs play dozens of games a day, so the board now opens on the best ONE game (homers, hits, strikeouts in a game) with a 📺 Watch link to that game; the all-day totals are still there."] },
     { v: "1.210.0", d: "Dec 15", k: "big", t: "🎰 THE BET BOARD", items: ["🎰 <b>Bet Board:</b> every Hold the Hill bet on one page (Prop of the Hour, today's props, Ace at midnight, live charges, matchups, tournaments, futures). Pick a stake once, then tap any odds: one tap, one bet, with 3 seconds to undo and your wallet, biggest bet and 🎟️ free bet right there. Open it from 🎰 Bet on My SBTC or 🎰 Bet Board on the Hill page. The Master Form still takes bets too."] },
     { v: "1.209.0", d: "Dec 15", k: "big", items: ["📅 <b>Today's leaders:</b> a new board in the League center (⭐ Player leaders row → 📅 Today's leaders) with today's top hitters and pitchers so far, and yesterday's in full: hits, home runs, RBI, pitcher strikeouts, fastest pitch, shutout innings and wins. 📍 My clubs shows just your men. Days run on Eastern time. Yesterday's leaders are in the ☀ Morning Round-Up too (in the 📊 Leaders pick). Switch: ⚙ → 🏠 Club page → Today's leaders."] },
@@ -13352,8 +13353,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
 
   // 🏈 CFB Playoff sign-up pop-up (⚙ switch "cfbpop"; Slip, Dec 8: "a signup pop-up ... similar to lockout league").
   // Reads the website's playoff/cfb.json (public, nothing is sent). While a playoff school still has an open spot, one
-  // card offers Claim your school (smallball.club/playoff/). Not now hides it 3 days, Claim 14 days, ✕ until the next
-  // page load. Never on /training, and it waits while the SBSN pop-up or the kit tour is up. localStorage "sbx-cfb-pop" = hidden until.
+  // card offers Claim your school (smallball.club/playoff/). Calmer (Slip, Dec 15: "too frequent!"): at most once a day
+  // (showing it counts, even if ignored), ✕ or Not now hides it 7 days, Claim 30 days, and never once one of your
+  // clubs already has a school. Never on /training, and it waits while the SBSN pop-up or the kit tour is up. localStorage "sbx-cfb-pop" = hidden until.
   const CFB_PAGE = "https://smallball.club/playoff/#claim", CFB_POP = "sbx-cfb-pop", CFBP = { d: null, at: 0, busy: false, closed: false };
   function cfbOpen(d) {
     const out = { n: 0, first: 0 }; if (!d || !Array.isArray(d.games)) return out;
@@ -13373,7 +13375,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let el = document.getElementById("sbx-cfb-pop"), until = 0;
     try { until = +localStorage.getItem(CFB_POP) || 0; } catch (_) {}
     const o = cfbOpen(CFBP.d);
-    if (!o.n || CFBP.closed || Date.now() < until || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-tour") || !document.body) { if (el) el.remove(); return; }
+    let haveSchool = false;
+    try { const own = ownIds(); haveSchool = !!(CFBP.d && Array.isArray(CFBP.d.games) && CFBP.d.games.some((g) => g && g.event === "playoff" && [g.a, g.b].some((x) => x && (x.clubs || []).some((c) => own.has(String(c.id)))))); } catch (_) {}
+    if (!o.n || haveSchool || CFBP.closed || Date.now() < until || location.pathname.indexOf("/training") === 0 || document.getElementById("sbx-sbsn-pop") || document.getElementById("sbx-tour") || !document.body) { if (el) el.remove(); return; }
     if (el || !popTurn("cfb")) return;
     const hide = (days) => { try { localStorage.setItem(CFB_POP, String(Date.now() + days * 864e5)); } catch (_) {} };
     el = document.createElement("div"); el.id = "sbx-cfb-pop"; el.setAttribute("role", "dialog");
@@ -13384,10 +13388,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div style="opacity:.9;font-size:14px">One SmallBall club per school. <b>' + o.n + " of 12</b> schools still open" + (o.first ? ", first games " + esc(etWhen(o.first, { weekday: "short" })) : "") + ". First come, first served.</div>" +
       '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px"><a data-go target="_blank" rel="noopener" href="' + esc(CFB_PAGE) + '" style="background:#e8b931;color:#111;border-radius:999px;padding:8px 16px;font-weight:800;text-decoration:none">Claim your school →</a>' +
       '<button type="button" data-no style="background:none;border:0;color:#fff;cursor:pointer;font:inherit;font-size:14px;opacity:.8;padding:8px">Not now</button></div>';
-    el.querySelector("[data-x]").addEventListener("click", () => { CFBP.closed = true; el.remove(); });
-    el.querySelector("[data-no]").addEventListener("click", () => { hide(3); el.remove(); });
-    el.querySelector("[data-go]").addEventListener("click", () => { hide(14); setTimeout(() => el.remove(), 50); });
-    document.body.appendChild(el);
+    el.querySelector("[data-x]").addEventListener("click", () => { CFBP.closed = true; hide(7); el.remove(); });
+    el.querySelector("[data-no]").addEventListener("click", () => { hide(7); el.remove(); });
+    el.querySelector("[data-go]").addEventListener("click", () => { hide(30); setTimeout(() => el.remove(), 50); });
+    hide(1); document.body.appendChild(el);   // shown once: not again for a day, even if it's just left there
   }
   // 🌙 SmallBall Tonight promo (Slip, Dec 10: "push the mobile to mobile club kit and the regular to desktop club kit in a
   // video player advertising the show, with a reminder to send in clips"; then "a one time forced pop up ad with video is
