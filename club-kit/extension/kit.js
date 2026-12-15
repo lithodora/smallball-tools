@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.224.0";   // filled in by the build
+  const KIT_VERSION = "1.224.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -79,7 +79,7 @@
     ["pog", "🌟 Player of the game: on SmallCast when a game ends, in box scores and the Scores that matter list, and a ⭐ count by each man in your Squad"],
     ["stattrends", "📈 Stat trends on club pages: batting, pitching and fielding over the last 10 games against the 10 before, the season in 10-game steps, the club's rank among clubs at its star rating, and past seasons"],
     ["dlgclub", "🎮 Play dialog helper: in SmallBall's Official Game / Exhibition box, your clubs to switch to if you opened it with the wrong one, and a ⚠️ check before an official game with 3 or more stars between the clubs"],
-    ["sbsnvids", "📺 SBSN videos on club pages: game recaps the SmallBall Sports Network made of a club's games, right on its page"],
+    ["sbsnvids", "📺 SBSN videos on club pages: game recaps the SmallBall Sports Network made of a club's games, right on its page (off to start)"],
     ["sbsnout", "🙈 Keep my clubs out of SBSN videos: the network won't put recaps of your clubs' games on the website (your choice is sent for every club you own)"],
     ["sky", "🌤 Diamond in the Sky: when you rookie a man (a 🌱 Rookie or 🌟 Super Rookie ticket), the kit asks if you'd like to send his card up to smallball.club/sky/, a ballpark in the clouds for retired men. Only on your yes; turn this off to never be asked"],
     ["tixinv", "🎟 Ticket inventory: a full page (🎟 Tickets beside SmallBall's club picker, and in the Master Team List) with every ticket on every club you own. Gift a ticket or donate it to the Prize Vault right there, one confirm each; Use opens that club's trainer"],
@@ -104,7 +104,7 @@
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
   const MOBILE_KEEP = ["daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
-  const OFF_TO_START = ["sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
+  const OFF_TO_START = ["sbsnvids", "sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
   const TABLET_OFF = ["wspeed", "bigp", "smooth", "sprfx", "bobble", "radio", "optimizer", "trnzoom", "mcast"];   // bgtrain works on phones/iPads by making up the time away when you come back
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.224.1", d: "Dec 15", items: ["📺 <b>SBSN recaps are off on team pages.</b> The 📺 From SBSN box of recaps and reports no longer shows under a club's stat trends. Want it back? ⚙ Settings → 🏠 Club page → 📺 SBSN videos on club pages."] },
     { v: "1.224.0", d: "Dec 15", k: "small", items: ["✉️ <b>Message owner:</b> every other owner's team page has a ✉️ Message owner button in the club's header. It opens 💬 Chat → ✉️ Messages ready to write to them, from the club you're playing as.", "📲 <b>New-message alerts:</b> with SB Alerts, a new message pings your phone right away and emails you at most once every 6 hours. Turn either off on the alerts page under How you get each alert (✉️ New messages). Owners without the Club Kit hear about messages too, through their SB Alerts clubs."] },
     { v: "1.223.3", d: "Dec 15", k: "fix", items: ["📋 <b>Master Team List:</b> the 🏋️ Train button no longer gets cut off on the right. ▶ Play and 🏋️ Train now sit one above the other, and long club names wrap, so the whole table fits on a computer screen (zoomed in too)."] },
     { v: "1.223.2", d: "Dec 15", k: "fix", items: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) also scrolled the trainer page behind it, and the board slid up out of reach, so the only way out was the browser’s Back button. The kit’s panels now stay put on the screen and scroll on their own, their tabs and ✕ stay in view at the top, and <b>Esc</b> closes them. Kit pop-ups keep their ✕ in view too when they’re long."], mob: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) could also scroll the trainer behind it and slide the board out of reach. The panels now stay put and scroll on their own, with their tabs and ✕ always in view at the top."] },
