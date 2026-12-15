@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.202.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.202.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.202.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.202.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.202.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.202.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.202.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.202.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (📺 Watch SmallBall Together) · Club Kit 1.202.1
+
+- 📺 **Watch SmallBall Together:** the channel chip now says 📺 Watch Together (📺 Watch on phones), and a small banner on the Games page points to the SBSN Community Channel. ✕ hides the banner for a week.
 
 ## December 15, 2026 (🎬 SBSN Channel, broadcast look) · Club Kit 1.202.0 · Tournament Central 3.77
 
