@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.203.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.203.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.203.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.203.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.203.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.203.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.203.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.203.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (⚾ Game chat first) · Club Kit 1.203.1
+
+- ⚾ The SBSN Community Channel opens on the game's own chat now, so anyone can talk about the game without Twitch. 🟣 Twitch and 🌐 SmallBall are a tap away, and the one you pick is remembered.
 
 ## December 15, 2026 (📱 Watch the channel on your phone) · Club Kit 1.203.0
 
