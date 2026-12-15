@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.210.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.210.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.210.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.210.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.210.2 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.210.2 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.210.2 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.210.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
@@ -14,6 +14,10 @@
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- Nothing yet.
+
+## December 15, 2026 (🏈 Calmer CFB pop-up) · Club Kit 1.210.2
 
 - 📌 Alerts app: the ⚾ Open SmallBall bar can no longer float up the screen on iPhone (the app now scrolls above the bar instead of under it), and Hill charges show up on your cards within about half a minute instead of several (the app reads the Hill's board straight from GitHub).
 - 🏈 **CFB Playoff sign-up pop-up, calmer** (Club Kit 1.210.2 and the website): at most once a day, ✕ or Not now hides it for a week, Claim for a month, and the kit never shows it once one of your clubs has a school.
