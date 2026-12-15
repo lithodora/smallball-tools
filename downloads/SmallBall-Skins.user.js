@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Skins (phone and iPad)
 // @namespace    slipnsliders.smallball.skins
-// @version      1.219.0
+// @version      1.219.1
 // @description  Shows the stadium skins you picked in the Club Kit (🏟 Skins) in SmallBall's game player. Goes with the phone or iPad Club Kit. Nothing is sent anywhere.
 // @match        https://play.smallball.com/training*
 // @run-at       document-start
@@ -53,7 +53,7 @@
         if (m) id = m[1];
         else if (v.length > 20000 && v.startsWith("data:image/")) id = parkOf(v);   // built into the page (older site)
         const s = id && skins[id];
-        if (s && s.src) { v = s.src; skinImg = this; skinWide = typeof s.wide === "string" ? s.wide : ""; sides(); }
+        if (s && s.src) { v = s.src; skinImg = this; skinSrc = v; skinWide = typeof s.wide === "string" ? s.wide : ""; sides(); }
       }
       desc.set.call(this, v);
     }
@@ -64,7 +64,10 @@
   // a darker tint laid over them (nothing on the field moves). localStorage "sbx-skin-sides" = "off" leaves them as they are.
   // 🖼 A full art (wide) skin brings its own strips: the edges of its wide picture are laid in there instead of the blur
   // (Slip, Dec 13). Those show even with "sbx-skin-sides" off, since they're the maker's art.
-  let skinImg = null, skinWide = "", wideAR = 0, wideFor = "", sideBox = null, sideCv = null;
+  // 🌫 Dec 15 (Slip): the strips had gone plain black (the blur only softened whatever SmallBall drew there, and that's
+  // black now), so the blur is painted from the skin's own picture: the park stretched across the whole player, blurred
+  // and darkened, showing only in the strips. A full art (wide) skin still lays in its own edges instead.
+  let skinSrc = "", skinImg = null, skinWide = "", wideAR = 0, wideFor = "", sideBox = null, sideCv = null;
   function sides() {
     try { if (localStorage.getItem("sbx-skin-sides") === "off" && !skinWide) return; } catch (_) {}
     if (sides.on) return; sides.on = true;
@@ -87,24 +90,25 @@
       sideBox?.remove(); sideCv = cv;
       sideBox = document.createElement("div"); sideBox.id = "sbx-skin-sides"; sideBox.setAttribute("aria-hidden", "true");
       sideBox.style.cssText = "position:absolute;pointer-events:none;margin:0;padding:0;border:0;";
-      sideBox.innerHTML = '<i></i><i></i>';
-      const fx = "position:absolute;display:block;-webkit-backdrop-filter:blur(9px) brightness(.62) saturate(.8);backdrop-filter:blur(9px) brightness(.62) saturate(.8);background:rgba(8,14,28,.28);";
-      for (const el of sideBox.children) el.style.cssText = fx;
+      sideBox.innerHTML = '<i><b></b></i><i><b></b></i>';
+      for (const el of sideBox.children) { el.style.cssText = "position:absolute;display:block;overflow:hidden;background:#0b1220;";
+        el.firstChild.style.cssText = "position:absolute;display:block;background:no-repeat center / cover;filter:blur(14px) brightness(.6) saturate(.85);transform:scale(1.06);"; }
       if (getComputedStyle(cv.parentElement).position === "static") cv.parentElement.style.position = "relative";
       cv.insertAdjacentElement("afterend", sideBox);   // right after the canvas: above the field, under the game's own buttons
     }
     sideBox.style.display = "";
     // wide art: the whole wide picture spans the player's height, centered on the park (its middle is the park itself)
     if (skinWide && wideFor !== skinWide) { wideFor = skinWide; wideAR = 0; const t = new Image(), was = skinWide; t.onload = () => { if (wideFor === was) { wideAR = t.naturalWidth / t.naturalHeight; place(); } }; t.src = skinWide; }
-    const ww = skinWide && wideAR ? Math.round(ah * wideAR) : 0, wd = ww ? `${ww}|${W}|${H}` : "";
-    if (sideBox.dataset.wd !== wd) {
-      sideBox.dataset.wd = wd;
+    const ww = skinWide && wideAR ? Math.round(ah * wideAR) : 0, wd = ww ? `${ww}|${W}|${H}` : "", bl = wd ? "" : skinSrc;
+    if (sideBox.dataset.wd !== wd || sideBox.dataset.bl !== String(bl.length) + bl.slice(-40)) {
+      sideBox.dataset.wd = wd; sideBox.dataset.bl = String(bl.length) + bl.slice(-40);
       const wl = (W - ww) / 2;
       for (const el of sideBox.children) {
-        el.style.backdropFilter = el.style.webkitBackdropFilter = wd ? "none" : "blur(9px) brightness(.62) saturate(.8)";
-        el.style.background = wd ? `url("${skinWide}") no-repeat` : "rgba(8,14,28,.28)";
+        el.style.background = wd ? `url("${skinWide}") no-repeat` : "#0b1220";
         el.style.backgroundSize = wd ? `${ww}px ${Math.round(ah)}px` : "";
         el.dataset.wl = wd ? String(wl) : "";
+        el.firstChild.style.display = wd || !bl ? "none" : "block";
+        el.firstChild.style.backgroundImage = wd || !bl ? "none" : `url("${bl.replace(/"/g, "%22")}")`;
       }
     }
     sideBox.style.left = cv.offsetLeft + "px"; sideBox.style.top = cv.offsetTop + "px"; sideBox.style.width = W + "px"; sideBox.style.height = H + "px";
@@ -113,5 +117,7 @@
       if (wd) { const wl = +a.dataset.wl; a.style.backgroundPosition = `${Math.round(wl)}px ${Math.round(sy)}px`; b.style.backgroundPosition = `${Math.round(wl - Math.floor(sx + aw))}px ${Math.round(sy)}px`; } }
     else if (sy >= 2) { put(a, 0, 0, W, Math.ceil(sy)); put(b, 0, Math.floor(sy + ah), W, Math.ceil(H - sy - ah)); }
     else { put(a, 0, 0, 0, 0); put(b, 0, 0, 0, 0); }
+    // the blur layer spans the whole player from inside each strip, so both strips show one smooth, blurred park
+    if (!wd) for (const el of sideBox.children) { const f = el.firstChild.style; f.left = -parseFloat(el.style.left || 0) + "px"; f.top = -parseFloat(el.style.top || 0) + "px"; f.width = W + "px"; f.height = H + "px"; }
   }
 })();

@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.219.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.219.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.219.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.219.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.219.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.219.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.219.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.219.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.82 |
@@ -16,7 +16,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 🏟 **Skins: blurred side strips are back** (Club Kit 1.219.1). On a skin that isn't full art (wide), the strips beside the park show a soft, darkened blur of the skin again instead of plain black bars; full art skins still fill them with their own art.
 - 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
 - 🐞 **CFB Playoff: each quarter posts once** in Discord (it could post the same quarter again every few minutes). Tournament Central 3.83.
 - 📱 **The large Home Screen widget rotates SB Alerts panels:** ⚡ Due Up (every other turn while something's due, with ▶ Play and 📺 Watch buttons), 🥊 Charge the Hill (your rank, record and who you can charge), 📦 Recent scores, the ☀ Morning Round-Up's front page, 🏟 Your clubs, and 📋 a Master Team List with every club you own (all of them, not just the 10 on alerts, a page at a time). The quick buttons stay along the bottom; no re-paste needed (Tournament Central 3.82).
@@ -24,6 +23,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to vote 👍/👎 on, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (Club Kit 1.219.1)
+- 🏟 Skins: the blurred side strips are back. On a skin that isn't full art (wide), the strips beside the park show a soft, darkened blur of the skin again instead of plain black bars; full art skins still fill them with their own art.
 
 ## December 15, 2026 (Club Kit 1.219.0)
 - 💬 Community Channel chat: 🔮 who-wins picks (open through the 3rd, tally at the final), 🧾 half-inning recaps, 🏁 final score card, 📌 pinned line (channel mods), 👋 join lines, 🔥😂👏😱 reactions on chat lines.
