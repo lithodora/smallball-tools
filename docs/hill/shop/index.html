@@ -55,7 +55,14 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
 .sum{background:#fff;border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
 .row{display:flex;gap:10px}.row button{min-height:48px;border-radius:999px;font-size:16px;font-weight:600}
 .no{flex:1;border:2px solid #0E1B33;background:transparent;color:#0E1B33}.yes{flex:2;border:0;background:#C8102E;color:#fff}
-#toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#4ade80;color:#06260f;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:10;font-weight:600;white-space:pre-line}
+#wbar{position:sticky;top:0;z-index:8;background:#0E1B33;border-bottom:2px solid #ffd166;padding:8px 16px;display:none;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#wbar b{font:400 30px/1 Anton,sans-serif;color:#ffd166}#wbar small{display:block;font-size:12px;color:#c9d3e6}#wbar .bg{text-align:right;font-size:14px}
+@media(max-width:699px){html.me #wbar{display:flex}html.me #wal{display:none}.shop{order:-1}}
+#wb-bag{font-size:20px}
+.flash{animation:fl 1s}@keyframes fl{0%{color:#fff;transform:scale(1.12)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.flash{animation:none}}
+.card .hold i{font-style:normal;color:#b45309}
+#toast{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#4ade80;color:#06260f;border-radius:12px;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:10;font-weight:600;white-space:pre-line}
 #toast.bad{background:#fde68a;color:#3b2a00}#toast[hidden]{display:none}
 #toast button{background:#06260f;color:#fff;border:0;border-radius:999px;min-height:40px;padding:0 16px;flex:none}
 </style></head><body>
@@ -63,6 +70,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   <div><a class="back" href="../">← Live Hold the Hill Leaderboard</a><h1>🛒 Hill Shop</h1></div>
   <div class="wal" id="wal" hidden><small id="who">Your wallet</small><b id="bal">…</b></div>
 </div></header>
+<div id="wbar" aria-live="polite"><div><small id="wb-who">Your Brawl Bucks</small><b id="wb-bal">…</b></div><div class="bg" id="wb-bag"></div></div>
 <main>
   <aside>
     <div class="box" id="v-in" hidden>
@@ -117,6 +125,12 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
   function toast(txt, bad) { $('t-txt').textContent = txt; $('toast').className = bad ? 'bad' : ''; $('toast').hidden = false; }
   $('t-ok').onclick = function () { $('toast').hidden = true; };
   function items() { var L = ((B && B.items && B.items.items) || []).slice(); L.push(GOLD); return L; }
+  // ⚡ Slip, Dec 15 ("Buy gets hung up... Snappy!"): a buy shows as done the moment you confirm. The Hill can take up to a
+  // minute when its 1-minute check is running, so the answer is waited for in the background; if it never comes, the
+  // board (board.json) is checked until the item shows up there. A real "no" from the Hill puts everything back.
+  var PEND = [];   // [{k, price, t0, base}] buys sent, not yet confirmed
+  function pendN(k) { return PEND.filter(function (x) { return x.k === k; }).length; }
+  function pendBB() { return PEND.reduce(function (a, x) { return a + x.price; }, 0); }
   function mine(k) { var r = MY && (MY.items || []).filter(function (x) { return x.k === k; })[0]; return r || null; }
   function price(it) { var m = mine(it.k); return m ? m.price : it.price; }
   function draw() {
@@ -124,30 +138,36 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     var open = B && B.items && (!MY || MY.open !== false);
     if (!open) { $('grid').innerHTML = '<div class="box">The Brawl Bucks shop is closed right now.</div>'; return; }
     $('grid').innerHTML = items().filter(function (it) { return tab === 'all' || GRP[it.k] === tab; }).map(function (it) {
-      var gold = it.k === 'golden', p = price(it), m = mine(it.k), held = m ? m.n : 0, bal = MY ? MY.bank : null;
+      var gold = it.k === 'golden', p = price(it), m = mine(it.k), pn = pendN(it.k), held = (m ? m.n : 0) + pn, bal = MY ? MY.bank - pendBB() : null;
       var foot = gold ? '<div class="lock">Earned on Farm promotion</div>'
         : !MY ? '<button class="buy" data-k="' + it.k + '">Sign in to buy · ' + n(p) + ' BB</button>'
         : bal < p ? '<div class="need">Need ' + n(p - bal) + ' more BB</div>'
         : '<button class="buy" data-k="' + it.k + '">Buy · ' + n(p) + ' BB</button>';
       return '<div class="card"><div class="hd"><div class="ic">' + esc(it.icon) + '</div><div class="pr">' + (gold ? 'Not for sale' : n(p) + ' BB') + (MY && MY.isAce && !gold ? '<s>Ace price (' + esc(MY.aceX) + '×)</s>' : '') + '</div></div>' +
         '<h3>' + esc(it.name) + '</h3><div class="kd">' + esc(it.kind) + '</div><p>' + esc(it.what) + '.</p>' +
-        (MY ? '<div class="hold">You hold ' + held + '</div>' : '') + foot + '</div>';
+        (MY ? '<div class="hold">You hold ' + held + (pn ? ' <i>(locking in…)</i>' : '') + '</div>' : '') + foot + '</div>';
     }).join('');
     $('rules').innerHTML = 'Buy now, hold it, pick it when you charge. One item per side per charge; items used on a voided charge come back. The Ace pays ' + esc((B.items && B.items.aceX) || 2) + '× the price, so stock up on the way up.' +
       (B.items && B.items.play ? ' Every Hill game pays: +' + esc(B.items.play.played) + ' BB to play, +' + esc(B.items.play.win) + ' to win, +' + esc(B.items.play.charge) + ' for charging.' : '');
   }
   function drawMe() {
     $('v-in').hidden = !!ME; $('v-me').hidden = !ME; $('wal').hidden = !MY;
-    if (!MY) return;
-    $('bal').textContent = n(MY.bank) + ' BB'; $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
+    if (!MY) { document.documentElement.classList.remove('me'); return; }
+    var bb = MY.bank - pendBB(), was = $('wb-bal').textContent;
+    $('bal').textContent = n(bb) + ' BB'; $('who').textContent = MY.name ? MY.name + '\'s wallet' : 'Your wallet';
+    $('wb-bal').textContent = n(bb) + ' BB'; $('wb-who').textContent = (MY.name ? MY.name + '\'s ' : 'Your ') + 'Brawl Bucks';
+    if (was !== '…' && was !== $('wb-bal').textContent) { [$('wb-bal'), $('bal')].forEach(function (x) { x.classList.remove('flash'); void x.offsetWidth; x.classList.add('flash'); }); }
+    document.documentElement.classList.add('me');
     $('me-name').textContent = MY.name || 'You'; $('me-club').textContent = (MY.club || '') + (MY.isAce ? ' · ♠ the Ace' : '');
-    var all = items(), bag = (MY.items || []).filter(function (x) { return x.n > 0; });
+    var all = items(), bag = (MY.items || []).map(function (x) { return { k: x.k, n: x.n + pendN(x.k) }; }).filter(function (x) { return x.n > 0; });
+    $('wb-bag').innerHTML = bag.length ? '🎒 ' + bag.map(function (x) { var it = all.filter(function (i) { return i.k === x.k; })[0] || { icon: '' }; return esc(it.icon) + (x.n > 1 ? '×' + x.n : ''); }).join(' ') : '<span class="muted">🎒 empty</span>';
     $('bag').innerHTML = bag.length ? '<div style="font-weight:600;color:#fff"><span>Your bag</span><span></span></div>' + bag.map(function (x) { var it = all.filter(function (i) { return i.k === x.k; })[0] || { icon: '', name: x.k }; return '<div><span>' + esc(it.icon + ' ' + it.name) + '</span><span>' + x.n + '</span></div>'; }).join('') : '<div class="muted">Your bag is empty.</div>';
   }
   function loadMe() {
     if (!ME) { drawMe(); draw(); return; }
     api({ do: 'hshop', email: ME.e, k: ME.k }).then(function (o) {
-      if (o.ok && o.me) { MY = o.me; $('e-me').textContent = ''; }
+      if (!o.ok && MY && /reach|answer|busy/i.test(o.error || '')) return;   // keep what's drawn if the Hill is just slow
+      if (o.ok && o.me) { MY = o.me; $('e-me').textContent = ''; try { localStorage.setItem('sbx-shop-me', JSON.stringify({ e: ME.e, me: o.me })); } catch (x) { } }
       else { MY = null; $('e-me').innerHTML = o.form ? 'Your alerts email isn\'t the Google email you use on the Hill, so buy on the <a href="' + esc(form) + '" target="_blank" rel="noopener">Master Form</a> for now.' : esc(o.error || 'Sign in again.'); }
       drawMe(); draw();
     });
@@ -159,30 +179,57 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
     var it = items().filter(function (i) { return i.k === b.getAttribute('data-k'); })[0]; if (!it) return;
     pick = it; var p = price(it);
     $('sh-ic').textContent = it.icon; $('sh-t').textContent = 'Buy ' + it.name + '?'; $('sh-k').textContent = it.kind; $('sh-w').textContent = it.what + '.';
-    $('sh-p').textContent = n(p) + ' BB' + (MY.isAce ? ' (Ace price)' : ''); $('sh-b').textContent = n(MY.bank) + ' BB'; $('sh-a').textContent = n(MY.bank - p) + ' BB';
+    $('sh-p').textContent = n(p) + ' BB' + (MY.isAce ? ' (Ace price)' : ''); var bb = MY.bank - pendBB(); if (bb < p) { toast('That costs ' + n(p) + ' BB and you have ' + n(bb) + ' BB.', true); return; }
+    $('sh-b').textContent = n(bb) + ' BB'; $('sh-a').textContent = n(bb - p) + ' BB';
     $('sh-yes').textContent = 'Buy for ' + n(p) + ' BB'; $('sheet').hidden = false; $('sh-yes').focus();
   });
   $('sh-no').onclick = function () { $('sheet').hidden = true; };
   $('sheet').onclick = function (e) { if (e.target === this) this.hidden = true; };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('sheet').hidden = true; });
+  function boardHeld(H, k) {   // what the public board says this owner holds (by Discord name), or null
+    var h = ((H && H.items && H.items.holders) || []).filter(function (x) { return MY && x.name === MY.name; })[0];
+    if (!h) return H && H.items ? 0 : null; var r = (h.items || []).filter(function (x) { return x.k === k; })[0]; return r ? r.n : 0;
+  }
+  function settle(job, ok, msg) {
+    if (job.done) return; job.done = true; clearTimeout(job.slow); clearInterval(job.poll);
+    PEND = PEND.filter(function (x) { return x !== job; });
+    if (ok) { toast('✅ ' + job.it.icon + ' ' + job.it.name + ' is locked in.'); loadMe(); }
+    else { drawMe(); draw(); toast(msg, true); }
+  }
   $('sh-yes').onclick = function () {
-    var it = pick, btn = this; if (!it || !ME) return;
-    api({ do: 'hbuy', email: ME.e, k: ME.k, item: it.k }, btn).then(function (o) {
-      $('sheet').hidden = true;
-      if (o.ok) { var hd = /Holding (\d+)/.exec(o.content || ''); toast('✅ ' + it.icon + ' ' + it.name + ' is yours.' + (hd ? ' You hold ' + hd[1] + ' now.' : '')); loadMe(); }
-      else toast(plain(o.error || o.content || 'That didn\'t go through.'), true);
-    });
+    var it = pick; if (!it || !ME || !MY) return;
+    var job = { k: it.k, it: it, price: price(it), t0: Date.now(), base: boardHeld(B, it.k) };
+    PEND.push(job); $('sheet').hidden = true; drawMe(); draw();
+    toast('✅ ' + it.icon + ' ' + it.name + ' is yours. Locking it in with the Hill…');
+    job.slow = setTimeout(function () { if (!job.done) toast('✅ ' + it.icon + ' ' + it.name + ' is yours. The Hill is busy with its 1-minute check, so it may take up to a minute to show in Discord. No need to buy again.'); }, 8000);
+    // backup: watch the board for the item (it rebuilds right after the Hill posts)
+    job.poll = setInterval(function () {
+      if (job.base == null || Date.now() - job.t0 > 180000) { if (Date.now() - job.t0 > 180000) { clearInterval(job.poll); } return; }
+      fetch('../board.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (H) { var h = boardHeld(H, job.k); if (h != null && h > job.base) { B = H; settle(job, true); } }).catch(function () { });
+    }, 10000);
+    var ctl = window.AbortController ? new AbortController() : null; setTimeout(function () { if (ctl) ctl.abort(); }, 120000);
+    fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ do: 'hbuy', city: 'alerts:', email: ME.e, k: ME.k, item: it.k }), signal: ctl ? ctl.signal : undefined })
+      .then(function (r) { return r.json(); }).then(function (o) {
+        if (o && o.ok) return settle(job, true);
+        if (o && (o.error || o.content) && !/busy|try again in a minute/i.test(o.error || o.content)) return settle(job, false, '↩️ ' + it.name + ' didn\'t go through, nothing was taken: ' + plain(o.error || o.content));
+        // no clear answer: the board watch decides
+      }).catch(function () { });
   };
   var pend = '';
   $('b-login').onclick = function () { var em = $('em').value.trim(); if (!em) return; api({ do: 'login', email: em }, this).then(function (o) { if (!o.ok) { $('e-in').textContent = o.error || 'That didn\'t work.'; return; } pend = em; $('e-in').textContent = ''; $('to').textContent = em; $('s1').hidden = true; $('s2').hidden = false; $('code').focus(); }); };
   $('b-code').onclick = function () { api({ do: 'verify', email: pend, code: $('code').value.trim() }, this).then(function (o) { if (!o.ok || !o.k) { $('e-in').textContent = o.error || 'That code didn\'t work.'; return; } ME = { e: o.email, k: o.k }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify(ME)); } catch (x) { } loadMe(); }); };
-  $('b-out').onclick = function () { ME = null; MY = null; try { localStorage.removeItem('sbx-alerts-me'); } catch (x) { } $('s1').hidden = false; $('s2').hidden = true; drawMe(); draw(); };
+  $('b-out').onclick = function () { ME = null; MY = null; try { localStorage.removeItem('sbx-alerts-me'); localStorage.removeItem('sbx-shop-me'); } catch (x) { } $('s1').hidden = false; $('s2').hidden = true; drawMe(); draw(); };
   try { ME = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
   if (ME && !(ME.e && ME.k)) ME = null;
   // ?item=eraser (from the Club Kit or a Discord link) opens on that item's group
   var q = /[?&]item=(\w+)/.exec(location.search); if (q && GRP[q[1]]) tab = GRP[q[1]];
+  // ⚡ draw your wallet from last time right away (fixed up with the board's balance), then ask the Hill in the background
+  try { var c = JSON.parse(localStorage.getItem('sbx-shop-me') || 'null'); if (ME && c && c.e === ME.e && c.me) MY = c.me; } catch (x) { }
   drawMe();
-  fetch('../board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { B = d; form = d.formLink || ''; draw(); loadMe(); })
+  fetch('../board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { B = d; form = d.formLink || '';
+    if (MY) { var w = (d.wallet || []).filter(function (x) { return x.name === MY.name; })[0]; if (w) MY.bank = w.bank;
+      (MY.items || []).forEach(function (x) { var h = boardHeld(d, x.k); if (h != null) x.n = h; }); drawMe(); }
+    draw(); loadMe(); })
     .catch(function () { $('rules').textContent = 'Couldn\'t load the shop. Try again in a minute.'; });
 })();
 </script>

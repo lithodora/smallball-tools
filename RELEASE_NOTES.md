@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.197.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.197.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.197.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.197.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.197.1 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.197.1 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.197.1 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.197.1 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -15,6 +15,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 15, 2026 (⚡ Snappy Hill buys and charges) · Club Kit 1.197.1
+
+- ⚡ **Hill Shop buys are instant:** Buy shows the item in your bag and takes the Brawl Bucks off your wallet the moment you confirm, then locks it in with the Hill in the background (the Hill can take up to a minute while it runs its 1-minute check). If the Hill says no, everything goes back. On phones your Brawl Bucks and bag stay pinned at the top, and the items come first.
+- ⚡ **One-tap charges in the Club Kit answer right away** (Club Kit 1.197.1): the charge box says it's sent, waits for the Hill in the background and lines up your game as soon as the charge shows up on the board.
 - 🏷️ Hold the Hill club names now come from SmallBall itself, not the sign-up form: rename a club on SmallBall and the board and posts pick up the new name within about an hour, on both ladders (Hold the Hill 3.92).
 
 ## December 15, 2026 (🛒 The Hill Shop) · Club Kit 1.197.0
