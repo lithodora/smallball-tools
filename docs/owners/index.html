@@ -85,6 +85,7 @@ details summary{cursor:pointer;font-weight:700;font-size:17px}
 details li{margin:4px 0}
 footer{margin-top:34px;text-align:center;color:var(--muted);font-size:14px}footer a{margin:0 6px}
 @media (max-width:720px){.health{grid-template-columns:1fr}}
+.pmto{text-decoration:none;font-size:13px;opacity:.75}.pmto:hover{opacity:1}
 </style><script src="../assets/sitebar.js" defer></script></head><body><div class="wrap">
 <header><h1>👥 Active Owners</h1><p>Everyone who started a SmallBall game this season, with all their clubs, ProLeague spots, tournaments, leagues and trophies. Up top: how SmallBall is doing, and the goals we can hit together.</p></header>
 
@@ -237,7 +238,7 @@ function resume(o){
       var pl=t.pl?'<span class="pl" title="'+esc(plName(t.pl[0]))+'">'+plShort(t.pl[0])+' #'+t.pl[1]+'/'+t.pl[2]+(t.pl[3]==='up'?' <span class="up">↑</span>':t.pl[3]==='down'?' <span class="dn">↓</span>':'')+'</span>'+(t.pl[4]!=null?' <small>'+t.pl[4]+'–'+t.pl[5]+'</small>':''):'<small>–</small>';
       var bl=t.big?'#'+t.big[0]+' <small>'+t.big[1]+'–'+t.big[2]+'</small>':'<small>–</small>';
       var sb=t.sbpr?(t.sbpr[2]?['','🥉','🥈','🥇'][t.sbpr[2]]+' ':'')+t.sbpr[0]+(t.sbpr[1]?' <small>#'+t.sbpr[1]+'</small>':''):'<small>–</small>';
-      return'<tr><td class="st">'+(t.st?t.st+'★':'')+'</td><td class="nm"><a href="https://play.smallball.com/#/team/'+t.id+'" target="_blank" rel="noopener">'+esc(t.n||'Club '+t.id)+'</a> <small>· '+t.id+'</small>'+((t.tr||[]).length?' '+t.tr.map(function(x){return'<span title="'+esc(x.t)+'">'+esc(x.i)+'</span>'}).join(''):'')+'</td>'+
+      return'<tr><td class="st">'+(t.st?t.st+'★':'')+'</td><td class="nm"><a href="https://play.smallball.com/#/team/'+t.id+'" target="_blank" rel="noopener">'+esc(t.n||'Club '+t.id)+'</a> <small>· '+t.id+'</small> <a class="pmto" href="../inbox/#to='+t.id+'" title="Send this owner a message (SmallBall.club inbox)">✉️</a>'+((t.tr||[]).length?' '+t.tr.map(function(x){return'<span title="'+esc(x.t)+'">'+esc(x.i)+'</span>'}).join(''):'')+'</td>'+
         '<td>'+pl+'</td><td>'+bl+'</td><td>'+sb+'</td><td class="hide-s">'+(t.hon!=null?t.hon.toFixed(1):'<small>–</small>')+'</td>'+
         '<td>'+(t.sg?num(t.sg)+' <small>started</small>':'')+(t.g?' <small>· '+num(t.g)+' played</small>':'')+(!t.sg&&!t.g?'<small>–</small>':'')+'</td>'+
         '<td>'+act(t.la)+'</td>'+

@@ -142,6 +142,7 @@ export default {
     if (url.pathname === '/owners/goals') return ownersGoalsRoute(req, env);   // 🩺 SmallBall Health goals (website admin page, admin key)
     if (url.pathname === '/tonight/write') return tnAiRoute(req, env);   // ✨ SmallBall Tonight lines written by Claude (private kit, admin key)
     if (url.pathname === '/tonight/story') return tnStoryRoute(req, env);   // 📖 SmallBall Tonight's story file: running storylines night to night (private kit, admin key)
+    if (url.pathname === '/pm/note') return pmNoteRoute(req, env, ctx);   // ✉️ owner messages: the sbsn-live relay asks for a phone/email alert (service binding only)
     if (url.pathname.indexOf('/homers') === 0) return homerRoute(req, env, url);   // 🏆 Longest homers: Club Kits report the homers they watch
     if (url.pathname === '/clips') return clipRoute(req, env);   // 📼 moments marked in the Club Kit for SmallBall Tonight
     if (url.pathname.indexOf('/clips/') === 0) return vidRoute(req, env, url);   // 🎥 players' own screen-recorded clips (R2)
@@ -1574,6 +1575,34 @@ const CLIP_KINDS = ['clutch', 'funny', 'defense', 'milestone', 'wild'];
 // that game) before it goes on the board (docs/players/homers.json). Stored in the Clan HQ KV, key "hrin", 10 days.
 //   POST /homers/report { g: game id, l: [{ ck, n, side, ft, mph, la, peak, h, park }] }   (30 a post at most)
 //   GET  /homers/raw?since=<ms>   { list: [{ g, ck, n, side, ft, mph, la, peak, h, park, t, c }] }   (c = how many kits saw it)
+// ✉️ Owner messages (Slip, Dec 15: "Phone/Email ... for new messages"): when someone sends a message, the sbsn-live relay
+// (smallball.club/inbox, the Club Kit's 💬 Chat → ✉️ Messages) calls this through its BOT service binding. Only that binding can
+// reach it: the request's host is the bare name 'smallball-bot', which no request from the internet can have
+// (Cloudflare routes those by their real host). The sender's SB Alerts sign-in (e + k) is checked again here. Tournament Central then works out who gets
+// told and how (the ✉️ letter p in each address's Push / NoMail, at most one email every few hours), and sends it.
+//   POST /pm/note { e, k, to, toE, from, fromName, fromOwner, x, tk, active } → { ok }
+async function pmNoteRoute(req, env, ctx) {
+  const out = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json' } });
+  const url = new URL(req.url);
+  if (req.method !== 'POST' || url.hostname !== 'smallball-bot') return out({ ok: false, error: 'not allowed' }, 403);
+  const o = await req.json().catch(() => ({}));
+  const e = pushTxt(o.e, 200).toLowerCase();
+  if (!e || String(o.k || '') !== await pushKeyKey(e, env)) return out({ ok: false, error: 'bad sign-in' }, 403);
+  const kv = clanKV(env);
+  if (kv) {   // 40 alerts an hour per sender, whatever the relay allows
+    const rk = 'pmrl:' + e, n = Number(await kv.get(rk)) || 0;
+    if (n >= 40) return out({ ok: false, error: 'limit' }, 429);
+    await kv.put(rk, String(n + 1), { expirationTtl: 3600 });
+  }
+  const cid = (x) => String(x == null ? '' : x).replace(/\D/g, '').slice(0, 12);
+  const job = { via: 'pm', do: 'note', to: cid(o.to), toE: pushTxt(o.toE, 200).toLowerCase(), from: cid(o.from), fromName: pushTxt(o.fromName, 40),
+    fromOwner: pushTxt(o.fromOwner, 24), x: pushTxt(o.x, 160), tk: pushTxt(o.tk, 30), active: !!o.active, sender: e };
+  if (job.to.length < 3 || job.from.length < 3) return out({ ok: false, error: 'bad clubs' }, 400);
+  const run = call(env, 'tourney', job);
+  if (ctx && ctx.waitUntil) ctx.waitUntil(run); else await run;   // Tournament Central takes a few seconds: answer the relay now
+  return out({ ok: true });
+}
+
 async function homerRoute(req, env, url) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });

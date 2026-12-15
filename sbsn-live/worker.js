@@ -275,6 +275,16 @@ export class SbsnLive extends DurableObject {
     this.pmOk.set(e, rec); await this.ctx.storage.put('ok:' + e, rec);
     return { e, clubs: rec.clubs };
   }
+  // 📲📧 new-message alert (Dec 15, Slip: "Yeah Phone/Email"): hand it to the bot over the BOT service binding (no secret to
+  // keep here); the bot checks the sender's sign-in and Tournament Central sends the phone push / email by each owner's
+  // SB Alerts settings (letter p). Waits at most 3 s, never blocks or fails the send.
+  async pmNotify(n) {
+    if (!this.env || !this.env.BOT) return;
+    try {
+      const r = this.env.BOT.fetch('https://smallball-bot/pm/note', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(n) });
+      await Promise.race([r, new Promise((ok) => setTimeout(ok, 3000))]);
+    } catch (_) {}
+  }
   async pmUser(e) { return (await this.ctx.storage.get('u:' + e)) || { e, n: '', clubs: [], who: 'any', bl: [], t: 0 }; }
   pmTk(a, b) { return Number(a) < Number(b) ? a + '-' + b : b + '-' + a; }
   pmPrune(th, now) {   // 90 days for everything; 30 days for messages still waiting on a club nobody has claimed
@@ -302,6 +312,7 @@ export class SbsnLive extends DurableObject {
     }
     const A = await this.pmAuth(o); if (A.err) return J({ ok: false, error: A.err, out: !!A.out }, A.out ? 401 : 200);
     const e = A.e, U = await this.pmUser(e);
+    this.pmOn = this.pmOn || new Map(); if (['list', 'read', 'send'].includes(o.do)) this.pmOn.set(e, now);   // has Messages open (no alert while they're reading)
     const mine = new Set(U.clubs);
     const saveU = async () => { U.t = now; await S.put('u:' + e, U); };
     // the clubs this sign-in may use: claimed by this email
@@ -378,6 +389,7 @@ export class SbsnLive extends DurableObject {
       th.m.push(m); if (th.m.length > 200) th.m.splice(0, th.m.length - 200);
       th.r = th.r || {}; th.r[from] = th.seq;
       await S.put('th:' + tk, th); await saveU();
+      await this.pmNotify({ e, k: o.k, to, toE: C ? C.e : '', from, fromName: th.nm[from] || '', fromOwner: U.n || '', x, tk, active: !!(C && now - ((this.pmOn && this.pmOn.get(C.e)) || 0) < 180e3) });
       return J({ ok: true, tk, m: { s: m.s, f: m.f, x: m.x, t: m.t, g: m.g, w: !!m.w }, wait: !C });
     }
     if (o.do === 'block' || o.do === 'unblock') {

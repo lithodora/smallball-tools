@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.223.3
+// @version      1.224.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.223.3";   // filled in by the build
+  const KIT_VERSION = "1.224.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.224.0", d: "Dec 15", k: "small", items: ["✉️ <b>Message owner:</b> every other owner's team page has a ✉️ Message owner button in the club's header. It opens 💬 Chat → ✉️ Messages ready to write to them, from the club you're playing as.", "📲 <b>New-message alerts:</b> with SB Alerts, a new message pings your phone right away and emails you at most once every 6 hours. Turn either off on the alerts page under How you get each alert (✉️ New messages). Owners without the Club Kit hear about messages too, through their SB Alerts clubs."] },
     { v: "1.223.3", d: "Dec 15", k: "fix", items: ["📋 <b>Master Team List:</b> the 🏋️ Train button no longer gets cut off on the right. ▶ Play and 🏋️ Train now sit one above the other, and long club names wrap, so the whole table fits on a computer screen (zoomed in too)."] },
     { v: "1.223.2", d: "Dec 15", k: "fix", items: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) also scrolled the trainer page behind it, and the board slid up out of reach, so the only way out was the browser’s Back button. The kit’s panels now stay put on the screen and scroll on their own, their tabs and ✕ stay in view at the top, and <b>Esc</b> closes them. Kit pop-ups keep their ✕ in view too when they’re long."], mob: ["📊 <b>The Deluxe Trainer’s Skill board can’t get stuck any more.</b> Scrolling to the bottom of the kit’s Skill board (or Gains, Losses or Lineup) could also scroll the trainer behind it and slide the board out of reach. The panels now stay put and scroll on their own, with their tabs and ✕ always in view at the top."] },
     { v: "1.223.1", d: "Dec 15", k: "fix", items: ["👀 <b>Community Channel:</b> viewers keep their name in the watching list (someone could join by name and then show as “a fan”). Only “Show me as a fan” hides it."] },
@@ -19003,6 +19004,28 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   }
   window.addEventListener("hashchange", () => { pmComTab(); if (!pmOnCom() && PM.big && CC.open && !MOBILE) { PM.big = false; pmPaint(); } });
   setTimeout(pmComTab, 1500);
+  // 👤 team pages (Slip, Dec 15: "a Message button on team/owner pages"): a ✉️ Message owner button in the club's header
+  // (other owners' clubs only; it sits in the header, nowhere near the field)
+  function pmTeamBtn() {
+    const m = /^#\/team\/(\d+)/.exec(location.hash), head = document.querySelector("main .teamhead");
+    let b = document.getElementById("sbx-pmteam");
+    if (!on("cchat") || !m || !head || ownIds().has(m[1]) || !ownIds().size) { b?.remove(); return; }
+    if (b && b.dataset.id === m[1] && head.contains(b)) return;
+    b?.remove(); b = document.createElement("button"); b.type = "button"; b.id = "sbx-pmteam"; b.dataset.id = m[1];
+    b.style.cssText = "margin:6px 0 0 8px;padding:5px 12px;border-radius:999px;border:1px solid rgba(242,183,5,.6);background:rgba(242,183,5,.14);color:inherit;font:800 13px/1.2 system-ui,sans-serif;cursor:pointer;vertical-align:middle";
+    b.textContent = "✉️ Message owner"; b.title = "Send this club's owner a private message (💬 Chat → ✉️ Messages)";
+    head.appendChild(b);
+  }
+  document.addEventListener("click", async (e) => {
+    const b = e.target.closest && e.target.closest("#sbx-pmteam"); if (!b) return;
+    const id = b.dataset.id, h1 = document.querySelector("main .teamhead h1"), info = { n: h1 ? h1.textContent.replace(/\s+/g, " ").trim().slice(0, 40) : "", o: "" }, cur = String((document.getElementById("who-team") || {}).value || "");
+    if (ownIds().has(cur)) info.from = cur;   // from the club you're playing as
+    if (!hcLinked()) { try { sessionStorage.setItem("sbx-pm-back", "1"); } catch (_) {} location.href = "https://smallball.club/alerts/#kit=1"; return; }
+    try { const p = await getJSON("/teams/" + id + "/profile", true); info.o = String((p && p.owner_nick) || ""); if (p && p.name) info.n = String(p.name); } catch (_) {}
+    pmGo(id, info);
+  });
+  window.addEventListener("hashchange", () => setTimeout(pmTeamBtn, 600));
+  setInterval(pmTeamBtn, 2000);
   // 📰 box scores: "Send your opponent a message:" under the score (only when one of the two clubs is yours)
   function pmBoxRow(d, gid) {
     if (!on("cchat")) return "";
