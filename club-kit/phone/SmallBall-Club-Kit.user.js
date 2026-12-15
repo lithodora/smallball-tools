@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.215.0
+// @version      1.216.0
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.215.0";   // filled in by the build
+  const KIT_VERSION = "1.216.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.216.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel joins live games at the live moment:</b> a live game now opens where it is right now, not from the first pitch, and ⏩ <b>Catch up to LIVE</b> beside the LIVE chip jumps you back to now. 🚌 The top bar shows who’s driving the channel (the viewer whose kit picks the next game); if they leave, the next viewer takes the wheel by themselves. 📈 Win chance never says 100% before the final (it tops out at 99.99%) and swings less wildly, because there’s always a chance in SmallBall."] },
     { v: "1.215.0", d: "Dec 15", k: "big", items: ["📺 <b>Community Channel chat + who\u2019s watching:</b> the channel has its own chat now (📺 Channel, the first tab: everyone watching, no Twitch needed; click a name to hide that person). Tap 👀 watching to see who\u2019s here, with \u201cShow me as a fan\u201d to keep your name off the list. Also tidier: one channel name, a LIVE / ⟲ REPLAY chip, and the teams only on the scoreboard."] },
     { v: "1.214.1", d: "Dec 15", k: "fix", items: ["🏆 <b>Longest homers board easier to read:</b> batter names in white, the club and opponent on a second line, left-aligned."] },
     { v: "1.214.0", d: "Dec 15", k: "big", items: ["⏭ <b>Skip a game on the SBSN Community Channel:</b> tap ⏭ Skip in the reactions bar. When half the room agrees (or right away if you\u2019re watching alone), everyone gets <b>Pick the next game</b>: a game number, ⛰️ a Hill game, ⭐ a ProLeague game, 🎲 a Big League game (good matches first), or one from the live list. The first pick goes on for everyone; if nobody picks in 45 seconds the channel picks one."] },
@@ -8317,12 +8318,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (over) return h > a ? 1 : h < a ? 0 : 0.5;
     inn = Math.max(1, inn || 1); outs = Math.max(0, Math.min(3, outs || 0));
     const last = Math.max(9, inn);
-    if (!top && inn >= 9 && h > a) return 1;
+    if (!top && inn >= 9 && h > a) return 0.9999;
     const awayRem = Math.max(0, top ? last - inn + 1 - outs / 3 : last - inn), homeRem = Math.max(0, top ? last - inn + 1 : last - inn + 1 - outs / 3);
     if (awayRem + homeRem < 0.01) return h > a ? 1 : h < a ? 0 : 0.5;
     const b = bases || [], re = ((b[0] ? 0.45 : 0) + (b[1] ? 0.65 : 0) + (b[2] ? 0.85 : 0)) * [1, 0.7, 0.35, 0][outs];
-    const z = (h - a + (top ? -re : re) + 0.15) / Math.sqrt(0.95 * (awayRem + homeRem) + 0.05);
-    return Math.min(0.995, Math.max(0.005, 1 / (1 + Math.exp(-1.702 * z))));
+    // SmallBall games swing hard (big innings, huge comebacks), so the spread per half inning is wide (Slip, Dec 15: "There's
+    // always a chance in SmallBall… make it less likely to be THAT high"), and it never says 100% (or 0%) before the final.
+    const z = (h - a + (top ? -re : re) + 0.15) / Math.sqrt(2.0 * (awayRem + homeRem) + 0.1);
+    return Math.min(0.9999, Math.max(0.0001, 1 / (1 + Math.exp(-1.702 * z))));
+  }
+  // A win chance as text: whole numbers in the middle, up to two decimals near the ends, so it tops out at 99.99% (never
+  // 100%) and bottoms out at 0.01% until the game is over.
+  function gcPct(w, over) {
+    const p = 100 * w; if (over) return String(Math.round(p));
+    if (p >= 99.5) return String(Math.min(99.99, Math.floor(p * 100) / 100));
+    if (p <= 0.5) return String(Math.max(0.01, Math.ceil(p * 100) / 100));
+    return String(Math.min(99, Math.max(1, Math.round(p))));
   }
   const GC_GEM = { "diving-stop": "🧤", "leaping-catch": "🧤", rundown: "🧤", pickoff: "🧤", "double-play": "🧤", "triple-play": "🧤", "struck-out-side": "⭐", "four-hit-game": "⭐", "big-inning": "⭐", "grand-slam": "🔥", "bases-loaded-walk": "⭐", shutout: "⭐", "no-hitter": "⭐", "perfect-game": "⭐", "home-run": "⭐", triple: "⭐" };
   // SmallBall words every glove play the same way ("dives to his left", "goes up and gets it"): say it a few different
@@ -8466,7 +8477,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let g = "";
     if (B && B.wp.length > 1) {
       const P = B.wp, n = P.length, x = (j) => (j / (n - 1)) * 296 + 2, y = (w) => 4 + (1 - w) * 64;
-      const pts = P.map(([, w], j) => `${x(j).toFixed(1)},${y(w).toFixed(1)}`).join(" "), cur = P[n - 1][1], lead = cur >= 0.5 ? H : A, pc = Math.round(Math.max(cur, 1 - cur) * 100);
+      const pts = P.map(([, w], j) => `${x(j).toFixed(1)},${y(w).toFixed(1)}`).join(" "), cur = P[n - 1][1], lead = cur >= 0.5 ? H : A, pc = gcPct(Math.max(cur, 1 - cur), !!(GC.st && GC.st.over));
       const ticks = []; P.forEach(([, , h], j) => { if (j && h && h[0] === "T" && P[j - 1][2] !== h) ticks.push(`<line x1="${x(j).toFixed(1)}" x2="${x(j).toFixed(1)}" y1="2" y2="70"/><text x="${(x(j) + 2).toFixed(1)}" y="70">${h.slice(1)}</text>`); });
       g = `<div class="gc-wp"><div class="gc-wph"><span>📈 Win chance</span><b>${esc(gcShort(lead))} ${pc}%</b></div><svg viewBox="0 0 300 72" preserveAspectRatio="none" aria-label="Win chance through the game"><rect x="0" y="0" width="300" height="36" class="hm"/><rect x="0" y="36" width="300" height="36" class="aw"/><g class="tk">${ticks.join("")}</g><line x1="0" x2="300" y1="36" y2="36" class="mid"/><polyline points="${pts}" class="ln"/><circle cx="${x(n - 1).toFixed(1)}" cy="${y(cur).toFixed(1)}" r="3" class="dot"/></svg><div class="gc-wpl"><span>▲ ${esc(gcShort(H))}</span><span>▼ ${esc(gcShort(A))}</span></div></div>`;
     }
@@ -12582,6 +12593,25 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let at = 0; if (!n.live && n.t0) at = Math.max(0, Math.round((Date.now() - n.t0) * 1.6 * n.spd));
     return "/training?watch=" + n.id + (at > 20000 ? "&at=" + at : "");
   }
+  // ⏩ A live game opens where it is NOW, not from the first pitch (Slip, Dec 15: "defaulting to LIVE moments in a game"):
+  // the same live point SmallBall's watch page uses (⏩ Watch faster's Live button): /games/<id> finished_at − pregame,
+  // × 1.6 game ms per real ms, plus a few seconds for the page to load. Read-only (one same-site read, kept 15 s).
+  const CH_LV = new Map();
+  async function chLiveAt(id) {
+    const c = CH_LV.get(id); if (c && Date.now() - c.t < 15000) return c.clk == null ? null : c.clk + (Date.now() - c.t) * 1.6;
+    let clk = null;
+    try {
+      const g = await (await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" })).json();
+      const now = Date.parse(g.now || "") || Date.now();
+      if (g.live_until && Date.parse(g.live_until) > now + 15000 && g.finished_at) { const pre = Number.isFinite(Number(g.pregame_ms)) ? Number(g.pregame_ms) : 60000; clk = Math.max(0, Math.round((now - Date.parse(g.finished_at) - pre) * 1.6)); }
+    } catch (_) { return null; }
+    CH_LV.set(id, { clk, t: Date.now() }); return clk;
+  }
+  async function chSrcLive(n) {
+    if (!n || !n.live) return chSrc(n);
+    const clk = await Promise.race([chLiveAt(n.id), new Promise((r) => setTimeout(() => r(null), 3000))]);
+    return clk != null && clk > 20000 ? "/training?watch=" + n.id + "&at=" + Math.round(clk + 4000) : chSrc(n);
+  }
   function chFrame(host, n, scale) {
     let f = host.querySelector("iframe");
     const key = n.id + "|" + n.t0;
@@ -12616,8 +12646,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (n.spd > 1 && !n.live) setTimeout(() => { try { const b = d.querySelector('#speeds [data-speed="' + n.spd + '"]'); if (b) b.click(); } catch (_) {} }, 3000);
       } catch (_) {}
     });
-    f.src = chSrc(n); host.appendChild(f);
+    host.appendChild(f);
+    if (n.live) chSrcLive(n).then((u) => { if (f.isConnected && !f.src) f.src = u; }); else f.src = chSrc(n);
   }
+  // ⏩ Catch up to LIVE: reload the channel's game at the live point (the page, on a phone's game page)
+  async function chCatchUp() {
+    const n = chNow(); if (!n || !n.live) return; CH_LV.delete(n.id);
+    const u = await chSrcLive(n);
+    if (CH_WATCH) { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} location.replace(u + "&sbch=1"); return; }
+    const f = document.querySelector("#sbx-chpage [data-v] iframe, #sbx-chcorner iframe"); if (f) f.src = u;
+  }
+  document.addEventListener("click", (e) => {   // the phone card's ▶ Watch now: go in at the live point too
+    const a = e.target.closest && e.target.closest('#sbx-chpage a[href*="sbch=1"]'); if (!a) return;
+    const n = chNow(); if (!n || !n.live) return;
+    e.preventDefault(); chSrcLive(n).then((u) => location.assign(u + "&sbch=1"));
+  }, true);
   function chCard(v, n) {
     const key = n.id + "|" + n.t0 + "|" + n.live + "|" + n.away + "|" + n.home; let c = v.querySelector(".ch-card");
     if (c && c.dataset.key === key) { const a = c.querySelector("a"); if (a) a.href = chSrc(n) + "&sbch=1"; return; }
@@ -12787,7 +12830,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const v = el.querySelector("[data-v]");
       if (CH_WATCH) {
         const wb = document.querySelector(".sbx-chwbug span"), wt = CH.tw ? "LIVE ON TWITCH" : n && !n.live ? "⟲ REPLAY · COMMUNITY CHANNEL" : "COMMUNITY CHANNEL"; if (wb && wb.textContent !== wt) wb.textContent = wt;
-        if (n && n.id !== CH_WGID && !CH.go) { CH.go = Date.now() + 4000; CH.sting = CH.go; setTimeout(() => { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} location.replace(chSrc(n) + "&sbch=1"); }, 4000); }
+        if (n && n.id !== CH_WGID && !CH.go) { CH.go = Date.now() + 4000; CH.sting = CH.go; setTimeout(() => { try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} chSrcLive(n).then((u) => location.replace(u + "&sbch=1")); }, 4000); }
       } else if (n) { v.querySelector(".ch-off")?.remove(); if (CH_LITE) chCard(v, n); else chFrame(v, n, 0);
         v.querySelectorAll(":scope > .ch-vb, :scope > .ch-vt").forEach((x) => x.remove());   // (1.212 and older drew these on the park)
         crLayout(el); const vb = el.querySelector("[data-strip] .ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>LIVE" : "⟲ REPLAY"; if (vb && vb.innerHTML !== vbt) { vb.innerHTML = vbt; vb.parentElement.className = "ch-vb " + (CH.tw ? "tw" : n.live ? "lv" : "rp"); } }
@@ -13047,7 +13090,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           const j = await fetch(CH_BOT, { credentials: "omit", cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
           if (j && "pick" in j) { CH.pick = j.pick; CH.pickAt = Date.now(); }
         }
-        if (!(CH.pick && CH.pick.until > Date.now())) await chDirect(CH.pick && CH.pick.id); else await chCheck(CH.pick);
+        // 🚌 Only the kit driving the channel picks the next game and checks the pick is still live (the room says who); if
+        // no driver has checked in for 30 s, any kit does it, as before (the bot keeps just one pick either way).
+        if (crDriving()) { if (!(CH.pick && CH.pick.until > Date.now())) await chDirect(CH.pick && CH.pick.id); else await chCheck(CH.pick); }
       }
       CH.at = Date.now();
     } finally { CH.busy = false; }
@@ -13155,6 +13200,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-pick .pkn{display:flex;gap:4px;margin-left:auto}#sbx-chpage .ch-pick .pkn input{width:90px;background:#0b1220;color:#fff;border:1px solid var(--chL);border-radius:8px;padding:7px 8px;font:13px system-ui,sans-serif}#sbx-chpage .ch-pick .pkn button{all:unset;cursor:pointer;padding:0 12px;border-radius:8px;background:#f5b301;color:#1a1300;font:800 13px/1 system-ui,sans-serif;display:grid;place-items:center}" +
       "#sbx-chpage .sbx-pkhide{display:none!important}#sbx-chpage .ch-pick .pkm{margin-top:8px;color:#fde68a;font:700 12px/1.3 system-ui,sans-serif}" +
       // 📈 win chance + 🔊 switch
+      "#sbx-chpage .ch-cu{all:unset;cursor:pointer;flex:none;height:30px;display:inline-flex;align-items:center;padding:0 12px;border-radius:8px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.03em;color:#fff;background:linear-gradient(180deg,#dc2626,#991b1b);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset}#sbx-chpage .ch-cu:hover{filter:brightness(1.15)}#sbx-chpage .ch-cu[hidden]{display:none}" +
+      "#sbx-chpage .ch-drvn{position:absolute;z-index:30;width:300px;padding:12px 14px;border-radius:12px;background:#0f1b33;color:#e2e8f0;border:1px solid #fbbf24;box-shadow:0 12px 30px rgba(0,0,0,.5);font:13px/1.4 system-ui,sans-serif}#sbx-chpage .ch-drvn b{color:#fbbf24}#sbx-chpage .ch-drvn p{margin:6px 0 10px}#sbx-chpage .ch-drvn button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;background:#fbbf24;color:#0b1626;font-weight:800}" +
+      "#sbx-chpage .ch-drv{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font:700 12px/1 system-ui,sans-serif;color:#cbd5e1;background:rgba(148,163,184,.14);white-space:nowrap;cursor:help}#sbx-chpage .ch-drv.me{color:#0b1626;background:#fbbf24}#sbx-chpage .ch-drv.fl{animation:sbxChSw 1.4s ease 3}#sbx-chpage .ch-drv[hidden]{display:none}" +
       "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
       "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
       "#sbx-chpage .ch-wp.sw{animation:sbxChSw 1.4s ease}@keyframes sbxChSw{0%,100%{box-shadow:none}25%{box-shadow:0 0 0 2px #fde68a,0 0 18px rgba(253,230,138,.6)}}" +
@@ -13187,7 +13235,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // SBSN); "Show me as a fan" (localStorage sbx-ch-anon) sends none. Tap 👀 for the list.
   const crAnon = () => { try { return localStorage.getItem("sbx-ch-anon") === "1"; } catch (_) { return false; } };
   function crMe() {
+    // Your SmallBall owner name from the site's header (the same name everyone sees on SmallBall). Pages without that header
+    // (a phone's game page) use the last one the kit saw, kept on this device (sbx-ch-me).
     const a = document.querySelector(":is(#who,#sn-club) .who-me, a.who-me"); let nm = a ? a.textContent.replace(/\s+/g, " ").trim() : "";
+    try { if (nm) localStorage.setItem("sbx-ch-me", nm); else nm = localStorage.getItem("sbx-ch-me") || ""; } catch (_) {}
     if (/^[A-Z][a-z]+(?: [A-Z][a-z'’-]+){1,2}$/.test(nm)) nm = nm.split(" ")[0];   // real full name → first name
     return nm.slice(0, 24);
   }
@@ -13231,7 +13282,51 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const rx = (Array.isArray(j.rx) ? j.rx : []).filter((x) => Array.isArray(x) && x[2] !== CR.vid && CR_RX.includes(x[1]));
       if (CR.seq >= 0) rx.slice(-20).forEach((x, i, L) => setTimeout(() => crFloat(x[1]), Math.round((i * 5500) / Math.max(1, L.length))));
       CR.seq = Number(j.seq) || 0; crLines(j); CR.skip = j.skip || null; crSkipSeen(); if (Array.isArray(j.who)) CR.who = j.who;
+      if ("driver" in j) crDrvSet(j.driver);
     } finally { CR.busy = false; }
+  }
+  // 🚌 Driving the channel (Slip, Dec 15: "If a viewer is driving the bus… let them know… the hand off… if the first person
+  // leave"): the first kit with the channel open and in view checks in as the driver every 10 s and is the only one that
+  // picks the next game. Hide the tab or leave and it hands off at once (a goodbye check-in); a kit that just disappears is
+  // replaced after 25 s by the next viewer. Everyone sees who's driving; the new driver gets a "you're driving now" note.
+  const CRD = { at: 0, busy: false, got: 0, mine: false, was: "", flash: 0, prevName: "" };
+  function crDrvSet(d) {
+    const was = CR.driver, mine = !!(d && d.v === CR.vid);
+    if (mine && !CRD.mine && was && was.v !== CR.vid) { CRD.flash = Date.now() + 12000; CRD.prevName = was.name || ""; }
+    CR.driver = d || null; CRD.got = Date.now(); CRD.mine = mine;
+  }
+  function crDriving() { const d = CR.driver; if (!d || Date.now() - CRD.got > 30000) return true; return d.v === CR.vid; }
+  async function crDrive(leave) {
+    if (!CR.vid) return;
+    const body = JSON.stringify({ do: "drive", v: CR.vid, name: crAnon() ? "" : crMe(), leave: !!leave });
+    if (leave) { if (!CRD.mine) return; CRD.mine = false; try { navigator.sendBeacon(CH_ROOM, new Blob([body], { type: "text/plain" })); } catch (_) {} return; }
+    if (CRD.busy || Date.now() - CRD.at < 10000 || !on("sbsnch") || !chOnPage() || document.hidden) return;
+    CRD.busy = true; CRD.at = Date.now();
+    try { const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body }).then((r) => (r.ok ? r.json() : null)).catch(() => null); if (j && "driver" in j) crDrvSet(j.driver); }
+    finally { CRD.busy = false; }
+  }
+  document.addEventListener("visibilitychange", () => { if (document.hidden) crDrive(true); else { CRD.at = 0; crDrive(); } });
+  addEventListener("pagehide", () => crDrive(true));
+  addEventListener("hashchange", () => setTimeout(() => { if (!chOnPage()) crDrive(true); }, 400));
+  function crDrvPaint(el) {
+    const top = el.querySelector(".ch-top"); if (!top) return;
+    let b = el.querySelector("[data-drv]");
+    if (!b) { b = document.createElement("span"); b.className = "ch-drv"; b.dataset.drv = "1"; const n0 = top.querySelector("[data-n]"); if (n0) n0.after(b); else top.prepend(b); }
+    const d = CR.driver && Date.now() - CRD.got < 30000 ? CR.driver : null, fl = CRD.flash > Date.now();
+    let t = "", tip = "";
+    if (d && d.v === CR.vid) { t = fl ? "🚌 You're driving now" + (CRD.prevName ? " · " + CRD.prevName + " left" : "") : "🚌 You're driving"; tip = "Your kit picks the next game for everyone watching. Keep this tab open; if you leave, the next viewer takes the wheel by themselves."; }
+    else if (d) { t = "🚌 " + (d.name || "A fan") + " is driving"; tip = (d.name || "A fan") + "'s kit picks the next game for everyone. If they leave, the next viewer takes over by themselves (you, maybe)."; }
+    b.hidden = !t; b.classList.toggle("me", !!(d && d.v === CR.vid)); b.classList.toggle("fl", fl); b.title = tip;
+    if (b.textContent !== t) b.textContent = t;
+    // With great honor comes great responsibility (Slip, Dec 15): the first time you take the wheel each visit, a short note
+    // says what driving means. Off the field: it hangs under the top bar, and ✕ / Got it puts it away for this visit.
+    let nb = el.querySelector("[data-drvn]"), seen = false; try { seen = sessionStorage.getItem("sbx-ch-drvok") === "1"; } catch (_) {}
+    const want = !!(d && d.v === CR.vid) && !seen;
+    if (want && !nb) { nb = document.createElement("div"); nb.className = "ch-drvn"; nb.dataset.drvn = "1"; nb.setAttribute("role", "status");
+      nb.innerHTML = "<b>🚌 You're driving the SBSN Community Channel</b><p>With great honor comes great responsibility. Your kit picks the next game for everyone watching, so keep this tab open, skip only for good reasons, and pick games people will want to see. If you leave, the next viewer takes the wheel by themselves.</p><button type=\"button\" data-drvok>Got it, I'll drive safe</button>";
+      nb.addEventListener("click", (e) => { if (!e.target.closest("[data-drvok]")) return; try { sessionStorage.setItem("sbx-ch-drvok", "1"); } catch (_) {} nb.remove(); });
+      b.after(nb); }
+    if (nb) { if (!want) nb.remove(); else { nb.style.left = b.offsetLeft + "px"; nb.style.top = b.offsetTop + b.offsetHeight + 6 + "px"; } }
   }
   // 📰 The ticker: the other live games (and finals from the last hour) from SmallBall's own game list
   async function crTicker() {
@@ -13350,10 +13445,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const g = n && crGame();
     if (!g || !g.inn || g.over) { if (g && g.over) w.hidden = true; else { const m0 = Number(w.dataset.miss) || (w.dataset.miss = String(Date.now()), Date.now()); if (Date.now() - m0 > 8000) w.hidden = true; } return; }
     w.dataset.miss = "";
-    const p = Math.round(100 * gcWp(g.a, g.h, g.inn, g.top, g.outs, g.bases, false)), A = crShort(n.away) || "Away", H = crShort(n.home) || "Home";
-    const sig = p + "|" + A + "|" + H; w.hidden = false; if (w.dataset.sig === sig) return;
+    const wv = gcWp(g.a, g.h, g.inn, g.top, g.outs, g.bases, false), p = Math.round(100 * wv), A = crShort(n.away) || "Away", H = crShort(n.home) || "Home";
+    const sig = gcPct(wv) + "|" + A + "|" + H; w.hidden = false; if (w.dataset.sig === sig) return;
     const was = Number(w.dataset.p); w.dataset.sig = sig; w.dataset.p = String(p);
-    w.querySelector(".a").textContent = A + " " + (100 - p) + "%"; w.querySelector(".h").textContent = p + "% " + H;
+    w.querySelector(".a").textContent = A + " " + gcPct(1 - wv) + "%"; w.querySelector(".h").textContent = gcPct(wv) + "% " + H;
     w.querySelector(".br i").style.width = (100 - p) + "%";
     if (isFinite(was) && Math.abs(was - p) >= 15) { w.classList.remove("sw"); void w.offsetWidth; w.classList.add("sw"); }
   }
@@ -13540,6 +13635,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // 👀 watching
     const cnt = el.querySelector("[data-n]");
     if (cnt) { const show = CR.n > 0 && Date.now() - CR.at < 30000, t = "<i></i>👀 " + CR.n + " watching ▾"; cnt.hidden = !show; if (show && cnt.innerHTML !== t) cnt.innerHTML = t; crWho(el, cnt); }
+    crDrvPaint(el);
+    // ⏩ Catch up to LIVE, beside the LIVE chip while the game is live
+    { const sp = el.querySelector("[data-strip]"); let cu = el.querySelector("[data-cu]");
+      if (sp && !cu) { cu = document.createElement("button"); cu.type = "button"; cu.className = "ch-cu"; cu.dataset.cu = "1"; cu.textContent = "⏩ Catch up to LIVE"; cu.title = "Jump to where the game is right now"; cu.addEventListener("click", chCatchUp); const vb = sp.querySelector(".ch-vb"); if (vb) vb.after(cu); else sp.prepend(cu); }
+      if (cu) cu.hidden = !(n && n.live && !CH.tw && !(CH_LITE && !CH_WATCH)); }
     // 📻 SmallBall Radio, right in the channel's top bar (Slip, Dec 15: "more prominently fixed on the SBSN channel"): opens
     // the radio's own panel (radio.js is Lithodora's; this only presses its button) and shows ON AIR while it talks.
     const rl = document.getElementById("sbx-radio-launch"), top = el.querySelector(".ch-top");
@@ -13616,7 +13716,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else card.innerHTML = '<div class="in"><small>SBSN COMMUNITY CHANNEL</small><div class="up">UP NEXT</div><div class="m" style="margin-top:12px">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + '<div class="cd">' + Math.max(1, Math.ceil((CR.slate - now) / 1000)) + "</div>" +
       (CR.tk.length ? '<div class="ar">' + CR.tk.filter((x) => !/class="hd"/.test(x)).slice(0, 3).join(" &nbsp;·&nbsp; ") + "</div>" : "") + (CR.n > 1 ? '<div class="ar">👀 ' + CR.n + " watching with you</div>" : "") + "</div>";
   }
-  setInterval(() => { try { if (chOnPage() && !document.hidden) { crPoll(); crTicker(); if (CR.skip && CR.skip.pass && !CR.skip.done) crPaint(); } } catch (_) {} }, 1000);
+  setInterval(() => { try { if (chOnPage() && !document.hidden) { crDrive(); crPoll(); crTicker(); if (CR.skip && CR.skip.pass && !CR.skip.done) crPaint(); } } catch (_) {} }, 1000);
   // 🎟 Old ticket codes (⚙ switch "tcodes"; Slip, Dec 9: Commish brought back redeeming 1999–2019 ticket codes).
   // SmallBall's Ticket code box (#inv-code in the trainer's inventory) has no "check only": its Redeem POSTs the code and,
   // if it still works, the ticket lands in this club's tray. So the kit never sends a code by itself. It only finds codes

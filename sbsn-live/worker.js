@@ -13,6 +13,7 @@
      POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
      POST /room { do:'vote', v, for, pick }
      POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
+     POST /room { do:'drive', v, name, leave }   🚌 one kit "drives" the channel (picks the next game); stale after 25 s, then the next kit takes over
      POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
      POST /room { do:'skip-done', v, g, pick }   the picker's new game (so every kit swaps right away)
@@ -31,7 +32,7 @@ const VID = /^[a-z0-9]{6,20}$/;
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -56,7 +57,8 @@ export class SbsnLive extends DurableObject {
     if (sk) { const need = this.seen.size <= 1 ? 1 : Math.max(2, Math.ceil(this.seen.size / 2)), n = Object.keys(sk.by).filter((v) => this.seen.has(v)).length;
       if (!sk.passAt && n >= need) sk.passAt = now;
       skip = { g: sk.g, n, need, pass: !!sk.passAt, passAt: sk.passAt || 0, done: sk.done || 0, by: Object.keys(sk.by).slice(0, 50) }; }
-    return { who, skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
+    const dr = this.driver && now - this.driver.at < 25000 ? this.driver : null;
+    return { driver: dr ? { v: dr.v, name: dr.name, since: dr.since } : null, who, skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
       ln: lsince == null ? [] : this.lines.filter((l) => l.s > lsince).slice(-20).map((l) => ({ s: l.s, g: l.g, who: l.who, text: l.text, ck: l.ck, k: l.k, t: l.t })), now };
   }
   async chatLoad() {
@@ -105,6 +107,15 @@ export class SbsnLive extends DurableObject {
       if (L.indexOf(o.v) < 0) { if (L.length >= 3) return J({ ok: false, slow: true }, 429); L.push(o.v); }
       vt.by[o.v] = pick;
       return J({ ok: true, vote: this.roomOut(this.seq).vote });
+    }
+    if (o.do === 'drive') {
+      if (!VID.test(o.v || '') || !this.limit('d:' + o.v, 12, 60000)) return J({ ok: false }, 429);
+      const dr = this.driver && now - this.driver.at < 25000 ? this.driver : null;
+      const name = String(o.name || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
+      if (o.leave === true) { if (dr && dr.v === o.v) this.driver = null; }
+      else if (!dr || dr.v === o.v) this.driver = { v: o.v, name, at: now, since: dr && dr.v === o.v ? dr.since : now };
+      const cur = this.driver && now - this.driver.at < 25000 ? this.driver : null;
+      return J({ ok: true, driver: cur ? { v: cur.v, name: cur.name, since: cur.since } : null });
     }
     if (o.do === 'chat') {   // 📺 Community Channel chat: plain text, 280 chars, 4 per 10 s per viewer, 20 a minute per address
       const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);

@@ -9,6 +9,7 @@ broadcast every few seconds (score bar, line score, box score, open Dinger lines
 - `GET /room` / `POST /room`: the Club Kit's 📺 Community Channel room (1.204.0+): who's watching, crowd reactions, the next-game vote. Its own Durable Object instance, memory only, never cached.
 - `/room` also keeps the 📺 Community Channel chat (1.215.0+: `POST {do:"chat"}`, last 200 in the object's storage, `GET ?c=<n>`) and who's watching (`GET ?nm=<name>` → `who`).
 - `/room` also counts ⏭ skip votes (1.214.0+: `POST {do:"skip"}`, `{do:"skip-done"}`; passes at half the room, at least 2, or at once for a lone viewer).
+- `/room` also says who drives the channel (1.216.0+: `POST {do:"drive", v, name, leave}` every 10 s from the kit with the channel open; stale after 25 s, `leave:true` hands off at once; `GET` → `driver`). Only the driver picks the next game.
 - `/room` also holds the 📻 shared radio booth (1.212.0+): `POST {do:"booth"}` claims or keeps the booth (one kit at a time, stale after 25 s, `leave:true` hands it off), `POST {do:"line"}` (booth only) stores a radio line, `GET /room?l=<n>` returns lines after n. Text only, last 60 lines, 2 minutes.
 - Memory only, no storage. Free plan: Durable Objects (SQLite-backed) are included; one call per update and at most one
   read per Cloudflare location every 2 seconds.

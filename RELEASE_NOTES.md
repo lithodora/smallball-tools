@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.215.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.215.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.215.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.215.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.216.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.216.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.216.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.216.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.78 |
@@ -19,6 +19,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📋 **Hill Feedback form** on SmallBall.club (smallball.club/hill/feedback/, 📋 Feedback tab on the Live Hold the Hill Leaderboard): season length, rules you like and like less, favorite and useless items, and votes on new item ideas. No sign-in; see how everyone voted after you send.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (Club Kit 1.216.0)
+- 📺 Community Channel: live games open at the live moment (not the first pitch), plus a ⏩ Catch up to LIVE button.
+- 🚌 The channel shows who's driving (whose kit picks the next game), with a "drive responsibly" note for the driver; when they leave, the next viewer takes over by themselves.
+- 📈 Win chance never shows 100% before the final (tops out at 99.99%) and swings less wildly.
+- Chat names: the kit remembers your SmallBall owner name, so pages without SmallBall's header (a phone's game page) still use it.
 
 ## December 15, 2026 (📺 Channel chat) · Club Kit 1.215.0
 
