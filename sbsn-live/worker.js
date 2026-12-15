@@ -15,7 +15,7 @@
      POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
      POST /room { do:'pick', v, g, side:'a'|'h' }   🔮 who-wins picks (GET with g → pk {g,a,h,mine})
      POST /room { do:'rxm', v, s, e }   🔥 react to a chat line (GET with c → crx); GET → pin (📌 set by a mod: act 'pin' text / 'unpin')
-     POST /room { do:'mod', k, act:'bench'|'unbench'|'super'|'unsuper'|'del'|'pin'|'unpin', v, name, s, text }   🛡 mod key only (SHA-256 checked); GET &k= adds whoV + marks
+     POST /room { do:'mod', k | me+vk, act:'bench'|'unbench'|'super'|'unsuper'|'del'|'pin'|'unpin'|'mod'|'unmod', v, name, s, text }   key = Slip; me+vk = an appointed mod (no mod/unmod, can't touch mods)   🛡 mod key only (SHA-256 checked); GET &k= adds whoV + marks
      POST /room { do:'drive', v, name, leave }   🚌 one kit "drives" the channel (picks the next game); stale after 25 s, then the next kit takes over
      POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
@@ -33,6 +33,7 @@ import { DurableObject } from 'cloudflare:workers';
 const RX = ['🔥', '😱', '⚾', '👏', '😂', '💪'];
 const VID = /^[a-z0-9]{6,20}$/;
 const RXM = ['🔥', '😂', '👏', '😱'];
+const VK = /^[a-z0-9]{16,40}$/;   // each kit's private room key: viewer ids are seen by others, this never is
 // 🛡 Community Channel mods: only the SHA-256 of Slip's mod key lives here (the key itself is in his private kit only).
 const MOD_HASH = '047bec4e82e2d81140e4deae4f881c35fb4c34446183b9e099c4bb67edf4d4bc';
 async function modOk(k) {
@@ -43,7 +44,7 @@ async function modOk(k) {
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; this.picks = new Map(); }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; this.chat = null; this.cseq = 0; this.names = new Map(); this.driver = null; this.mods = null; this.cdel = []; this.picks = new Map(); this.vkb = new Map(); }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -81,12 +82,15 @@ export class SbsnLive extends DurableObject {
   // watching, skip without a vote), by viewer id; kept in the object's storage. Set only with the mod key.
   async modsLoad() {
     if (this.mods) return;
-    try { const m = this.ctx && this.ctx.storage ? await this.ctx.storage.get('mods') : null; this.mods = m && typeof m === 'object' ? { b: m.b || {}, s: m.s || {}, pin: m.pin || null } : { b: {}, s: {}, pin: null }; } catch (e) { this.mods = { b: {}, s: {} }; }
+    try { const m = this.ctx && this.ctx.storage ? await this.ctx.storage.get('mods') : null; this.mods = m && typeof m === 'object' ? { b: m.b || {}, s: m.s || {}, pin: m.pin || null, m: m.m || {}, root: m.root || '' } : { b: {}, s: {}, pin: null, m: {}, root: '' }; } catch (e) { this.mods = { b: {}, s: {} }; }
     try { const d = this.ctx && this.ctx.storage ? await this.ctx.storage.get('cdel') : null; this.cdel = Array.isArray(d) ? d : []; } catch (e) { this.cdel = []; }
     try { const pk = this.ctx && this.ctx.storage ? await this.ctx.storage.get('picks') : null; if (pk && typeof pk === 'object') for (const [g, P] of Object.entries(pk)) this.picks.set(Number(g), P); } catch (e) {}
   }
   async modsSave() { try { if (this.ctx && this.ctx.storage) { await this.ctx.storage.put('mods', this.mods); await this.ctx.storage.put('cdel', this.cdel); } } catch (e) {} }
-  isSuper(v) { return !!(this.mods && Object.prototype.hasOwnProperty.call(this.mods.s, v)); }
+  isSuper(v) { return !!(this.mods && (Object.prototype.hasOwnProperty.call(this.mods.s, v) || Object.prototype.hasOwnProperty.call(this.mods.m, v))); }
+  // 🛡 an appointed mod: the viewer id Slip appointed, asking with that kit's own private key (vk)
+  isModV(v, vk) { const x = this.mods && Object.prototype.hasOwnProperty.call(this.mods.m, v) ? this.mods.m[v] : null; return !!(x && x.vk && VK.test(vk || '') && x.vk === vk); }
+  isModMark(v) { return !!(this.mods && (Object.prototype.hasOwnProperty.call(this.mods.m, v) || (this.mods.root && this.mods.root === v))); }
   isBench(v) { return !!(this.mods && Object.prototype.hasOwnProperty.call(this.mods.b, v)); }
   chatOut(since) { return (this.chat || []).filter((m) => m.s > since).slice(-60); }
   async room(req) {
@@ -99,6 +103,7 @@ export class SbsnLive extends DurableObject {
         this.seen.set(v, now);   // 👀 who's watching: the name the kit sends (its SmallBall owner name), or none = "a fan"
         const nm = String(url.searchParams.get('nm') || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24);
         if (nm) this.names.set(v, nm); else this.names.delete(v);
+        const vk = url.searchParams.get('vk') || ''; if (VK.test(vk) && !this.vkb.has(v)) { this.vkb.set(v, vk); if (this.vkb.size > 10000) this.vkb.clear(); }
       }
       const l = url.searchParams.get('l');
       const out = this.roomOut(Number(url.searchParams.get('s')) || 0, l == null ? null : Number(l) || 0), c = url.searchParams.get('c');
@@ -108,11 +113,13 @@ export class SbsnLive extends DurableObject {
       out.pin = this.mods.pin || null;
       { const g = Number(url.searchParams.get('g')) || 0, P = this.picks.get(g);   // 🔮 who-wins picks for the channel's game
         if (g) { let a = 0, h = 0; if (P) for (const x of Object.values(P.by)) x === 'a' ? a++ : h++; out.pk = { g, a, h, mine: (P && P.by[v]) || '' }; } }
-      if (VID.test(v)) out.me = { b: this.isBench(v), s: this.isSuper(v) };
-      if (url.searchParams.get('k') && await modOk(url.searchParams.get('k'))) {   // 🛡 the mod's list: every viewer with their id and marks
-        out.mod = true;
-        out.whoV = [...this.seen.keys()].slice(0, 100).map((x) => ({ v: x, name: this.names.get(x) || '', b: this.isBench(x), s: this.isSuper(x) }));
-        out.marks = { b: Object.entries(this.mods.b).map(([x, n]) => ({ v: x, name: n })), s: Object.entries(this.mods.s).map(([x, n]) => ({ v: x, name: n })) };
+      const master = !!(url.searchParams.get('k') && await modOk(url.searchParams.get('k'))), amod = VID.test(v) && this.isModV(v, url.searchParams.get('vk'));
+      if (master && VID.test(v) && this.mods.root !== v) { this.mods.root = v; await this.modsSave(); }
+      if (VID.test(v)) out.me = { b: this.isBench(v), s: this.isSuper(v), m: amod };
+      if (master || amod) {   // 🛡 the mod's list: every viewer with their id and marks (m = appointed mod; only the key can appoint)
+        out.mod = true; out.master = master;
+        out.whoV = [...this.seen.keys()].slice(0, 100).map((x) => ({ v: x, name: this.names.get(x) || '', b: this.isBench(x), s: Object.prototype.hasOwnProperty.call(this.mods.s, x), m: Object.prototype.hasOwnProperty.call(this.mods.m, x), r: x === this.mods.root }));
+        out.marks = { b: Object.entries(this.mods.b).map(([x, n]) => ({ v: x, name: n })), s: Object.entries(this.mods.s).map(([x, n]) => ({ v: x, name: n })), m: Object.entries(this.mods.m).map(([x, o]) => ({ v: x, name: (o && o.name) || '' })) };
       }
       return J(out);
     }
@@ -197,9 +204,15 @@ export class SbsnLive extends DurableObject {
     }
     if (o.do === 'mod') {   // 🛡 mod actions, key only: bench / unbench / super / unsuper a viewer id, del a chat line
       if (!this.limit('m:' + ip, 60, 60000)) return J({ ok: false }, 429);
-      if (!(await modOk(o.k))) return J({ ok: false, error: 'Not a mod.' }, 403);
+      const master = await modOk(o.k), amod = this.isModV(o.me, o.vk);
+      if (!master && !amod) return J({ ok: false, error: 'Not a mod.' }, 403);
       const v = String(o.v || ''), nm = txt(o.name, 24), a = o.act;
-      if (['bench', 'unbench', 'super', 'unsuper'].includes(a) && !VID.test(v)) return J({ error: 'Bad viewer.' }, 400);
+      if (['bench', 'unbench', 'super', 'unsuper', 'mod', 'unmod'].includes(a) && !VID.test(v)) return J({ error: 'Bad viewer.' }, 400);
+      if (!master && (a === 'mod' || a === 'unmod')) return J({ ok: false, error: 'Only Slip can appoint mods.' }, 403);
+      if (!master && ['bench', 'unbench', 'super', 'unsuper'].includes(a) && this.isModMark(v)) return J({ ok: false, error: 'Mods can\'t change another mod.' }, 403);
+      if (a === 'mod') { const tvk = this.vkb.get(v); if (!tvk) return J({ ok: false, error: 'They need to update their Club Kit (and have the channel open) first.' }, 409); this.mods.m[v] = { name: nm || this.names.get(v) || '', vk: tvk }; delete this.mods.b[v]; }
+      else if (a === 'unmod') delete this.mods.m[v];
+      else
       if (a === 'bench') { this.mods.b[v] = nm || this.names.get(v) || ''; delete this.mods.s[v]; if (this.driver && this.driver.v === v) this.driver = null; if (this.skip && this.skip.by[v] && !this.skip.passAt) delete this.skip.by[v]; }
       else if (a === 'unbench') delete this.mods.b[v];
       else if (a === 'super') { this.mods.s[v] = nm || this.names.get(v) || ''; delete this.mods.b[v]; }

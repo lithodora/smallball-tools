@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.220.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.220.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.220.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.220.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.221.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.221.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.221.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.221.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.82 |
@@ -27,6 +27,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to vote 👍/👎 on, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (Club Kit 1.221.0)
+- 🗑 Community Channel chat: deleting a line takes two clicks ("Delete?" first), and the 🗑 only shows when you point at a line on a computer.
+- 🛡 Slip can appoint Community Channel mods from the 👀 watching list (bench, ⭐ super, delete, pin; mods drive like super drivers). Only Slip can appoint or remove mods.
 
 ## December 15, 2026 (Club Kit 1.220.0)
 - 📱 Phones and iPads: opening the game the Community Channel has on brings up the channel bar and chat under the player (▶ Follow when the channel moves on).
