@@ -20,6 +20,9 @@
      POST /room { do:'chat', v, name, text }   📺 the Community Channel's own chat (kept in this object's storage, last 200); GET /room?...&c=<cseq> answers cm: messages after cseq
      POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
      POST /room { do:'skip-done', v, g, pick }   the picker's new game (so every kit swaps right away)
+     POST /pm   { do:'hi'|'list'|'n'|'read'|'send'|'block'|'unblock'|'set'|'report', e, k, ... }   ✉️ owner-to-owner messages
+                                         (e + k = the SB Alerts sign-in; the bot checks it with Tournament Central through the BOT
+                                         service binding). { do:'reports'|'report-done', mk } = Slip's mod key: reported chats.
      POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
 
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
@@ -41,6 +44,7 @@ async function modOk(k) {
   const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(k));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('') === MOD_HASH;
 }
+async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''); }
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
@@ -243,8 +247,162 @@ export class SbsnLive extends DurableObject {
     }
     return J({ error: 'Unknown action.' }, 400);
   }
+  // ✉️ Owner-to-owner messages (Slip, Dec 15): the "post office" object ("pm"). Every request carries the owner's SB Alerts
+  // sign-in (email + key from smallball.club/alerts); the bot asks Tournament Central if it's real (once a week per key).
+  // Chats are club to club ("Dave · #512338"); a club belongs to the first signed-in email that claims it (a claim from the
+  // Club Kit, which reads SmallBall's own club list, beats one from the web inbox, which only has the clubs typed into SB Alerts).
+  // Messages to a club nobody has claimed yet wait for 30 days. Text only, 500 characters, kept 90 days.
+  async pmAuth(o) {
+    const e = String(o.e || '').trim().toLowerCase().slice(0, 160), k = String(o.k || '').slice(0, 160);
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) || k.length < 8) return { err: 'Sign in with your SB Alerts email first.' };
+    const h = await sha(e + '|' + k), now = Date.now();
+    this.pmOk = this.pmOk || new Map();
+    const hit = this.pmOk.get(e);
+    if (hit && hit.h === h && now - hit.at < 7 * 864e5) return { e, clubs: hit.clubs };
+    const st = await this.ctx.storage.get('ok:' + e);
+    if (st && st.h === h && now - st.at < 7 * 864e5) { this.pmOk.set(e, st); return { e, clubs: st.clubs || [] }; }
+    if (!this.limit('au:' + e, 6, 3600e3)) return { err: 'Too many sign-in checks. Try again in an hour.' };
+    let me = null;
+    try {
+      const body = JSON.stringify({ do: 'me', city: 'alerts:', email: e, k });
+      const init = { method: 'POST', headers: { 'content-type': 'application/json' }, body };
+      const r = this.env && this.env.BOT ? await this.env.BOT.fetch('https://smallball-bot/league/web', init) : await fetch('https://smallball-bot.bamafan425.workers.dev/league/web', init);
+      me = await r.json();
+    } catch (x) { me = null; }
+    if (!me) return { err: 'Couldn\'t check your sign-in just now. Try again in a minute.' };
+    if (!me.ok || String(me.email || '').toLowerCase() !== e) return { err: 'Sign in again: ' + String((me && me.error) || 'that sign-in didn\'t check out.'), out: true };
+    const rec = { h, at: now, clubs: (Array.isArray(me.clubs) ? me.clubs : []).map((c) => String(c).replace(/\D/g, '')).filter((c) => c.length >= 3).slice(0, 40) };
+    this.pmOk.set(e, rec); await this.ctx.storage.put('ok:' + e, rec);
+    return { e, clubs: rec.clubs };
+  }
+  async pmUser(e) { return (await this.ctx.storage.get('u:' + e)) || { e, n: '', clubs: [], who: 'any', bl: [], t: 0 }; }
+  pmTk(a, b) { return Number(a) < Number(b) ? a + '-' + b : b + '-' + a; }
+  pmPrune(th, now) {   // 90 days for everything; 30 days for messages still waiting on a club nobody has claimed
+    const before = th.m.length;
+    th.m = th.m.filter((m) => now - m.t < 90 * 864e5 && !(m.w && now - m.t > 30 * 864e5));
+    return th.m.length !== before;
+  }
+  async pm(req) {
+    const now = Date.now(), ip = req.headers.get('x-ip') || '?';
+    const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'content-type': 'application/json' } });
+    if (req.method !== 'POST') return J({ ok: true, what: 'SmallBall owner messages' });
+    let o = null; try { o = await req.json(); } catch (_) {}
+    if (!o || typeof o !== 'object') return J({ error: 'Bad request.' }, 400);
+    if (!this.limit('pi:' + ip, 120, 60000)) return J({ ok: false, error: 'Slow down a little.' }, 429);
+    const S = this.ctx.storage, cid = (x) => String(x == null ? '' : x).replace(/\D/g, '').slice(0, 12);
+    const clean = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, n);
+    // 🛡 Slip's mod key (same key and fingerprint as the Community Channel): the reported chats, newest first
+    if (o.do === 'reports' || o.do === 'report-done') {
+      if (!(await modOk(o.mk))) return J({ ok: false, error: 'Not a mod.' }, 403);
+      const R = (await S.get('reports')) || [];
+      if (o.do === 'report-done') { const i = R.findIndex((r) => r.id === o.id); if (i >= 0) { R.splice(i, 1); await S.put('reports', R); } return J({ ok: true }); }
+      const out = [];
+      for (const r of R.slice(-50).reverse()) { const th = await S.get('th:' + r.tk); out.push(Object.assign({}, r, { msgs: th ? th.m.slice(-40).map((m) => ({ f: m.f, x: m.x, t: m.t })) : [], names: th ? th.nm : {} })); }
+      return J({ ok: true, reports: out });
+    }
+    const A = await this.pmAuth(o); if (A.err) return J({ ok: false, error: A.err, out: !!A.out }, A.out ? 401 : 200);
+    const e = A.e, U = await this.pmUser(e);
+    const mine = new Set(U.clubs);
+    const saveU = async () => { U.t = now; await S.put('u:' + e, U); };
+    // the clubs this sign-in may use: claimed by this email
+    if (o.do === 'hi') {   // sign in: claim clubs (from the kit: SmallBall's own list; from the web inbox: the SB Alerts clubs)
+      const kit = o.kit === true, want = kit ? (Array.isArray(o.clubs) ? o.clubs : []) : A.clubs.map((id) => ({ id }));
+      const taken = [];
+      U.n = clean(o.name, 24) || U.n || '';
+      for (const c of want.slice(0, 40)) {
+        const id = cid(c && c.id); if (id.length < 3) continue;
+        const C = await S.get('c:' + id), s = kit ? 2 : 1, nm = clean(c && c.n, 40);
+        if (!C || C.e === e || (C.s || 1) < s) {
+          if (C && C.e !== e) { const V = await this.pmUser(C.e); V.clubs = V.clubs.filter((x) => x !== id); await S.put('u:' + C.e, V); }
+          await S.put('c:' + id, { e, s: Math.max(s, C && C.e === e ? C.s || 1 : 0), n: nm || (C && C.n) || '', o: U.n, at: now });
+          if (!mine.has(id)) { mine.add(id); U.clubs.push(id); }
+        } else taken.push(id);
+      }
+      if (taken.length) { const T = (await S.get('taken')) || []; T.push({ e: e.replace(/(.).*@/, '$1…@'), clubs: taken, t: now }); await S.put('taken', T.slice(-100)); }
+      await saveU();
+      return J({ ok: true, me: { name: U.n, clubs: U.clubs, who: U.who, bl: U.bl.length }, taken });
+    }
+    const myClubs = U.clubs.slice(0, 40);
+    if (o.do === 'list' || o.do === 'n') {   // your chats (newest first) and how many unread
+      let unread = 0; const rows = [], seen = new Set();
+      for (const c of myClubs) {
+        const ix = (await S.get('ix:' + c)) || [];
+        for (const tk of ix) {
+          if (seen.has(tk)) continue; seen.add(tk);
+          const th = await S.get('th:' + tk); if (!th) continue;
+          if (this.pmPrune(th, now)) await S.put('th:' + tk, th);
+          if (!th.m.length) continue;
+          const me = mine.has(th.a) && mine.has(th.b) ? th.a : mine.has(th.a) ? th.a : th.b, oth = me === th.a ? th.b : th.a;
+          const rd = (th.r && th.r[me]) || 0, n = th.m.filter((m) => m.s > rd && m.f !== me).length;
+          if (U.bl.includes(oth)) continue;
+          let ch = false; for (const m of th.m) if (m.w && m.f !== me) { delete m.w; ch = true; }   // delivered: no longer "waiting"
+          if (ch) await S.put('th:' + tk, th);
+          unread += n;
+          if (o.do === 'list') { const L = th.m[th.m.length - 1]; rows.push({ tk, me, oth, nm: th.nm || {}, ow: th.ow || {}, n, last: { x: L.x.slice(0, 90), t: L.t, f: L.f }, wait: !(await S.get('c:' + oth)) }); }
+        }
+      }
+      if (o.do === 'n') return J({ ok: true, unread });
+      rows.sort((x, y) => y.last.t - x.last.t);
+      return J({ ok: true, unread, rows: rows.slice(0, 100), me: { name: U.n, clubs: myClubs, who: U.who, bl: U.bl } });
+    }
+    if (o.do === 'read') {
+      const tk = String(o.tk || ''), th = await S.get('th:' + tk);
+      if (!th || !(mine.has(th.a) || mine.has(th.b))) return J({ ok: false, error: 'No such chat.' }, 404);
+      this.pmPrune(th, now);
+      const me = mine.has(th.a) ? th.a : th.b; th.r = th.r || {}; th.r[me] = th.seq || 0; for (const m of th.m) if (m.w && m.f !== me) delete m.w; await S.put('th:' + tk, th);
+      const oth = me === th.a ? th.b : th.a;
+      return J({ ok: true, tk, me, oth, nm: th.nm || {}, ow: th.ow || {}, msgs: th.m.map((m) => ({ s: m.s, f: m.f, x: m.x, t: m.t, g: m.g || 0, w: !!m.w })), wait: !(await S.get('c:' + oth)), blocked: U.bl.includes(oth) });
+    }
+    if (o.do === 'send') {
+      const from = cid(o.from), to = cid(o.to), x = clean(o.x, 500);
+      if (!mine.has(from)) return J({ ok: false, error: 'That club isn\'t signed in to Messages on this device. Open ✉️ Messages once to sign it in.' }, 403);
+      if (to.length < 3 || to === from) return J({ ok: false, error: 'Pick who to write to.' }, 400);
+      if (!x) return J({ ok: false, error: 'Say something first.' }, 400);
+      if (!this.limit('ps:' + e, 30, 3600e3)) return J({ ok: false, error: 'That\'s a lot of messages. Try again in a little while.' }, 429);
+      const C = await S.get('c:' + to);
+      if (C) { const V = await this.pmUser(C.e); if (V.who === 'none' || V.bl.includes(from)) return J({ ok: false, error: 'This owner isn\'t taking messages right now.' }, 403); }
+      const tk = this.pmTk(from, to); let th = await S.get('th:' + tk);
+      if (!th) {
+        if (!this.limit('pn:' + e, 10, 864e5)) return J({ ok: false, error: 'You can start 10 new chats a day. Try again tomorrow.' }, 429);
+        th = { tk, a: Number(from) < Number(to) ? from : to, b: Number(from) < Number(to) ? to : from, m: [], seq: 0, r: {}, nm: {}, ow: {} };
+        for (const c of [from, to]) { const ix = (await S.get('ix:' + c)) || []; if (!ix.includes(tk)) { ix.unshift(tk); await S.put('ix:' + c, ix.slice(0, 300)); } }
+      }
+      this.pmPrune(th, now);
+      // 📨 message requests: until they write back, you can send 3
+      if (!th.m.some((m) => m.f === to) && th.m.filter((m) => m.f === from).length >= 3) return J({ ok: false, error: 'They haven\'t written back yet. You can send more once they reply.' }, 429);
+      th.nm = th.nm || {}; th.ow = th.ow || {};
+      if (o.fromName) th.nm[from] = clean(o.fromName, 40); if (o.toName) th.nm[to] = clean(o.toName, 40);
+      th.ow[from] = U.n || th.ow[from] || ''; if (o.toOwner && !th.ow[to]) th.ow[to] = clean(o.toOwner, 24);
+      if (C && C.o) th.ow[to] = C.o;
+      const m = { s: ++th.seq, f: from, x, t: now, g: Number(o.g) || 0 }; if (!C) m.w = 1;
+      th.m.push(m); if (th.m.length > 200) th.m.splice(0, th.m.length - 200);
+      th.r = th.r || {}; th.r[from] = th.seq;
+      await S.put('th:' + tk, th); await saveU();
+      return J({ ok: true, tk, m: { s: m.s, f: m.f, x: m.x, t: m.t, g: m.g, w: !!m.w }, wait: !C });
+    }
+    if (o.do === 'block' || o.do === 'unblock') {
+      const c = cid(o.club); if (c.length < 3) return J({ error: 'Bad club.' }, 400);
+      U.bl = U.bl.filter((x) => x !== c); if (o.do === 'block') U.bl.push(c); U.bl = U.bl.slice(-300);
+      await saveU(); return J({ ok: true, bl: U.bl });
+    }
+    if (o.do === 'set') { if (['any', 'none'].includes(o.who)) U.who = o.who; await saveU(); return J({ ok: true, who: U.who }); }
+    if (o.do === 'report') {
+      const tk = String(o.tk || ''), th = await S.get('th:' + tk);
+      if (!th || !(mine.has(th.a) || mine.has(th.b))) return J({ ok: false, error: 'No such chat.' }, 404);
+      if (!this.limit('pr:' + e, 10, 864e5)) return J({ ok: false }, 429);
+      const me = mine.has(th.a) ? th.a : th.b, oth = me === th.a ? th.b : th.a;
+      const R = (await S.get('reports')) || []; R.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), tk, by: me, about: oth, why: clean(o.why, 200), t: now }); await S.put('reports', R.slice(-200));
+      if (o.block !== false && !U.bl.includes(oth)) { U.bl.push(oth); await saveU(); }
+      return J({ ok: true });
+    }
+    if (o.do === 'out') {   // sign out on this device: nothing to do on the server; the device forgets the key
+      return J({ ok: true });
+    }
+    return J({ error: 'Unknown action.' }, 400);
+  }
   async fetch(req) {
     if (new URL(req.url).pathname === '/room') return this.room(req);
+    if (new URL(req.url).pathname === '/pm') return this.pm(req);
     if (req.method === 'POST') { this.v = await req.text(); this.at = Date.now(); return new Response('ok'); }
     const fresh = this.v && Date.now() - this.at < STALE;
     return new Response(fresh ? this.v : JSON.stringify({ live: false, at: this.at || 0 }), { headers: { 'content-type': 'application/json' } });
@@ -269,6 +427,12 @@ export default {
       const stub = relay(env, 'room'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
       if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 4096) return out({ error: 'Too big.' }, 413);
       const r = await stub.fetch('https://relay/room' + url.search, { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 4096) : undefined });
+      return out(await r.text(), r.status, { 'cache-control': 'no-store' });
+    }
+    if (url.pathname === '/pm') {   // ✉️ owner-to-owner messages: its own object ("pm"), never cached
+      const stub = relay(env, 'pm'); if (!stub) return out({ error: 'The Durable Object binding is missing.' }, 503);
+      if (req.method === 'POST' && Number(req.headers.get('content-length') || 0) > 8192) return out({ error: 'Too big.' }, 413);
+      const r = await stub.fetch('https://relay/pm', { method: req.method === 'POST' ? 'POST' : 'GET', headers: { 'x-ip': req.headers.get('cf-connecting-ip') || '?' }, body: req.method === 'POST' ? (await req.text()).slice(0, 8192) : undefined });
       return out(await r.text(), r.status, { 'cache-control': 'no-store' });
     }
     if (url.pathname !== '/state') return out({ error: 'Not found' }, 404);
