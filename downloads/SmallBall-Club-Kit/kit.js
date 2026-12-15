@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.224.1";   // filled in by the build
+  const KIT_VERSION = "1.225.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.225.0", d: "Dec 15", k: "big", t: "📱 SBSN CHANNEL, MADE FOR PHONES", items: [], mob: ["📺 <b>Watch and chat at the same time:</b> on the SBSN Community Channel the game now stays pinned at the top of your screen and the chat sits right under it, so you can watch and read chat together.", "💬 <b>Easy typing:</b> tap the chat box and a big typing box pops up just above your keyboard, with the last lines of chat in it. Quick lines (👋 Hi all! 🔥 Let's go!) fill the box for you; you still press Send.", "🔍 <b>No more zoom:</b> tapping a text box on your iPhone or iPad no longer zooms the page in (you can still pinch to zoom)."] },
     { v: "1.224.1", d: "Dec 15", items: ["📺 <b>SBSN recaps are off on team pages.</b> The 📺 From SBSN box of recaps and reports no longer shows under a club's stat trends. Want it back? ⚙ Settings → 🏠 Club page → 📺 SBSN videos on club pages."] },
     { v: "1.224.0", d: "Dec 15", k: "small", items: ["✉️ <b>Message owner:</b> every other owner's team page has a ✉️ Message owner button in the club's header. It opens 💬 Chat → ✉️ Messages ready to write to them, from the club you're playing as.", "📲 <b>New-message alerts:</b> with SB Alerts, a new message pings your phone right away and emails you at most once every 6 hours. Turn either off on the alerts page under How you get each alert (✉️ New messages). Owners without the Club Kit hear about messages too, through their SB Alerts clubs."] },
     { v: "1.223.3", d: "Dec 15", k: "fix", items: ["📋 <b>Master Team List:</b> the 🏋️ Train button no longer gets cut off on the right. ▶ Play and 🏋️ Train now sit one above the other, and long club names wrap, so the whole table fits on a computer screen (zoomed in too)."] },
@@ -12543,10 +12544,95 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       sw.after(el); chWire(el);
       el.querySelector("[data-follow]").addEventListener("click", () => { const n = chNow(); if (!n) return; try { sessionStorage.setItem("sbx-ch-sw", String(Date.now())); } catch (_) {} chSrcLive(n).then((u) => location.replace(u + "&sbch=1")); });
     }
-    if (el.previousElementSibling !== sw) sw.after(el);
+    // under the game, after the 🎛 watch bar when it's there (both used to claim the spot right under the game and swapped
+    // places every second, which closed a phone's keyboard mid-message); never moved while you're typing in it
+    const at = sw.nextElementSibling && sw.nextElementSibling.id === "sbx-wbar" ? sw.nextElementSibling : sw;
+    if (el.previousElementSibling !== at && !el.contains(document.activeElement)) at.after(el);
     sw.querySelector(".sbx-chwbug")?.remove();   // 1.213.0: the SBSN bug lives in the strip under the game, not on the park
   }
   if (CH_WATCH) { setInterval(() => { try { chWatchMount(); } catch (_) {} }, 1000); setTimeout(() => { try { chWatchMount(); chTick(); } catch (_) {} }, 800); }
+
+  // 📱 The channel on a phone, made for phones (Slip, Dec 15: "chat on mobile needs to be below the game so you can watch both",
+  // a clear typing box, no zooming). While the channel's strip is under a game on a phone (html.sbx-chw): the game stays
+  // pinned at the top of the screen as you scroll, the chat comes right under it (sized so game + chat fit one screen), then
+  // reactions, LIVE / Catch up, the vote and radio captions. SmallBall's own small chat box (#sbx-mchat) steps aside there,
+  // since the channel chat has the same ⚾ Game and 🌐 SmallBall tabs. Typing opens a pop-up box just above the keyboard
+  // (html.sbx-chtype, placed from visualViewport) with the last lines of chat in it; Send keeps it open, tapping away closes it.
+  // Never over the field: the game is pinned above the chat, and the typing box sits at the bottom of the screen.
+  function chPhoneCss() {
+    if (document.getElementById("sbx-chm-css")) return;
+    const st = document.createElement("style"); st.id = "sbx-chm-css";
+    st.textContent =
+      "html.sbx-chw .stage-col{min-width:0;max-width:100%}html.sbx-chw .stage-wrap{position:sticky;top:var(--chw-top,0px);z-index:40;background:#0b1220}" +
+      "html.sbx-m.sbx-chw.sbx-chw header.top,html.sbx-m.sbx-chw.sbx-chw #sbx-tbar{position:relative!important;top:auto!important}" +
+      "html.sbx-chtype #sbx-live{display:none!important}html.sbx-chw #sbx-chpage.cw{margin-bottom:64px!important}" +
+      "html.sbx-chw #sbx-mchat{display:none!important}" +
+      "html.sbx-chw #sbx-chpage.cw{display:flex;flex-direction:column;box-sizing:border-box;max-width:100%;min-width:0;margin:6px 0 0;padding:8px;border-radius:10px}" +
+      "html.sbx-chw #sbx-chpage.cw>*{min-width:0}html.sbx-chw #sbx-chpage.cw>.ch-ban{order:0}" +
+      "html.sbx-chw #sbx-chpage.cw>.ch-top{order:1;flex-wrap:nowrap;overflow-x:auto;gap:6px;margin:0 0 6px;padding-bottom:2px;scrollbar-width:none}html.sbx-chw #sbx-chpage.cw>.ch-top::-webkit-scrollbar{display:none}" +
+      "html.sbx-chw #sbx-chpage.cw>.ch-top>*{flex:none;white-space:nowrap}html.sbx-chw #sbx-chpage.cw>.ch-top .ch-g{display:none}" +
+      "html.sbx-chw #sbx-chpage.cw>.ch-c{order:2;height:auto!important;min-height:0!important}" +
+      "html.sbx-chw #sbx-chpage.cw .ch-ol{flex:none;height:clamp(130px,calc(100svh - var(--chw-top,0px) - 63vw - 300px),420px)}" +
+      "html.sbx-chw #sbx-chpage.cw .ch-ch{gap:4px;padding:6px}html.sbx-chw #sbx-chpage.cw .ch-ch button{padding:8px 2px;font-size:12px}" +
+      "html.sbx-chw #sbx-chpage.cw>.ch-bar{order:3}html.sbx-chw #sbx-chpage.cw>.ch-strip{order:4;margin:8px 0 0}html.sbx-chw #sbx-chpage.cw>.ch-vote{order:5}html.sbx-chw #sbx-chpage.cw>.ch-capbar{order:6}html.sbx-chw #sbx-chpage.cw>.ch-hr{order:7}" +
+      "html.sbx-chw #sbx-chpage .ch-of input{font-size:16px;padding:10px 12px;border-radius:999px}html.sbx-chw #sbx-chpage .ch-of button{border-radius:999px;font-size:15px;padding:0 16px}" +
+      "#sbx-chpage .ch-qk{display:flex;gap:6px;overflow-x:auto;padding:6px 8px 0;scrollbar-width:none}#sbx-chpage .ch-qk::-webkit-scrollbar{display:none}" +
+      "#sbx-chpage .ch-qk button{all:unset;flex:none;cursor:pointer;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--chL,#1e2d45);color:#e2e8f0;font:700 13px/1 system-ui,sans-serif;white-space:nowrap}" +
+      "#sbx-chpage .ch-of .ch-tp{display:none}" +
+      "html.sbx-chtype #sbx-chpage .ch-of{position:fixed;left:0;right:0;z-index:2147483600;flex-wrap:wrap;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:#0b1d2a;border-top:2px solid var(--chA,#14857a);box-shadow:0 -10px 28px rgba(0,0,0,.55)}" +
+      "html.sbx-chtype #sbx-chpage .ch-of .ch-tp{display:flex;flex-direction:column;gap:3px;flex-basis:100%;order:-1;max-height:66px;overflow:hidden;justify-content:flex-end;margin:0 2px 6px;font:14px/1.3 system-ui,sans-serif;color:#e2e8f0}" +
+      "html.sbx-chtype #sbx-chpage .ch-of .ch-tp>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}html.sbx-chtype #sbx-chpage .ch-of .ch-tp b{margin-right:5px}html.sbx-chtype #sbx-chpage .ch-of .ch-tp>div>:not(b){display:none}" +
+      "html.sbx-chtype #sbx-chpage .ch-of .ch-tp .e{color:#94a3b8}html.sbx-chtype #sbx-chpage .ch-of .ch-tp .tph{font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;color:#5eead4;white-space:nowrap}" +
+      "html.sbx-chtype #sbx-chpage .ch-of input{min-height:44px;box-sizing:border-box}html.sbx-chtype #sbx-chpage .ch-of button[type=submit]{min-height:44px}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  const CH_QK = ["👋 Hi all!", "🔥 Let's go!", "⚾ What a play!", "😱 No way!", "💪 Come on!", "🙌 GG"];
+  function chTypePos() {
+    const H = document.documentElement, f = document.querySelector("#sbx-chpage .ch-of"); if (!f || !H.classList.contains("sbx-chtype")) return;
+    const vv = window.visualViewport, h = f.offsetHeight || 60, top = Math.max(0, Math.round((vv ? vv.offsetTop + vv.height : innerHeight) - h));
+    if (f.style.top !== top + "px") f.style.top = top + "px";
+  }
+  function chTypePrev() {   // the last two chat lines, so you can see what you're answering while the keyboard is up
+    const f = document.querySelector("#sbx-chpage .ch-of"), L = document.querySelector("#sbx-chpage .ch-ol"); if (!f || !L) return;
+    let tp = f.querySelector(".ch-tp"); if (!tp) { tp = document.createElement("div"); tp.className = "ch-tp"; tp.setAttribute("aria-hidden", "true"); f.prepend(tp); }
+    const rows = [...L.children].filter((x) => x.querySelector(":scope > b")).slice(-2);
+    const h = rows.length ? rows.map((x) => "<div>" + x.innerHTML + "</div>").join("") : '<div class="tph">💬 SAY HI TO EVERYONE WATCHING</div>';
+    if (tp.dataset.h !== h) { tp.dataset.h = h; tp.innerHTML = h; }
+  }
+  function chPhoneWire() {
+    const el = document.getElementById("sbx-chpage"); if (!el || el.dataset.ph === "1") return; el.dataset.ph = "1";
+    chPhoneCss();
+    const own = el.querySelector(".ch-own"), f = el.querySelector(".ch-of"), inp = f && f.querySelector("input"); if (!own || !f || !inp) return;
+    const qk = document.createElement("div"); qk.className = "ch-qk"; qk.setAttribute("aria-label", "Quick lines");
+    qk.innerHTML = CH_QK.map((t) => '<button type="button">' + esc(t) + "</button>").join("");
+    f.before(qk);
+    qk.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; inp.value = (inp.value ? inp.value.trim() + " " : "") + b.textContent; inp.focus(); });   // fills the box; you still press Send
+    const H = document.documentElement; let off = 0;
+    const open = () => { clearTimeout(off); if (H.classList.contains("sbx-chtype")) return; H.classList.add("sbx-chtype"); chTypePrev(); chTypePos();
+      setTimeout(() => { try { const top = el.getBoundingClientRect().top + scrollY - (document.querySelector(".stage-wrap")?.offsetHeight || 0); if (top > 0 && Math.abs(scrollY - top) > 4) scrollTo(0, top); chTypePos(); } catch (_) {} }, 320); };
+    const close = () => { clearTimeout(off); off = setTimeout(() => { if (f.contains(document.activeElement)) return; H.classList.remove("sbx-chtype"); f.style.top = ""; }, 250); };
+    inp.addEventListener("focus", open); inp.addEventListener("blur", close); f.addEventListener("focusout", close);
+    f.addEventListener("submit", () => { if (H.classList.contains("sbx-chtype")) setTimeout(() => { try { inp.focus(); } catch (_) {} }, 0); });
+    if (window.visualViewport) { visualViewport.addEventListener("resize", chTypePos); visualViewport.addEventListener("scroll", chTypePos); }
+    addEventListener("scroll", chTypePos, { passive: true });
+    setInterval(() => { try { if (H.classList.contains("sbx-chtype")) { chTypePrev(); chTypePos(); } } catch (_) {} }, 1000);
+  }
+  function chwTop() {   // the game pins just under whatever stays at the top of the screen (SmallBall's header, the kit's club bar)
+    const H = document.documentElement, sw = document.querySelector(".stage-wrap"); let b = 0;
+    for (const e0 of document.elementsFromPoint(Math.round(innerWidth / 2), 2)) {
+      if (sw && (sw === e0 || sw.contains(e0)) || e0 === H || e0 === document.body) continue;
+      for (let e = e0; e && e !== document.body && e !== H; e = e.parentElement) {
+        const ps = getComputedStyle(e).position; if (ps !== "fixed" && ps !== "sticky") continue;
+        const r = e.getBoundingClientRect(); if (r.top <= 2 && r.bottom > 0 && r.height < innerHeight * 0.4) b = Math.max(b, Math.round(r.bottom));
+      }
+    }
+    const v = b + "px"; if (H.style.getPropertyValue("--chw-top") !== v) H.style.setProperty("--chw-top", v);
+  }
+  if (MOBILE) setInterval(() => { try {
+    const el = document.getElementById("sbx-chpage"), cw = !!(el && el.classList.contains("cw") && el.isConnected);
+    document.documentElement.classList.toggle("sbx-chw", cw);
+    if (cw) { chPhoneWire(); if (!document.documentElement.classList.contains("sbx-chtype")) chwTop(); } else document.documentElement.classList.remove("sbx-chtype");
+  } catch (_) {} }, 1000);
   function chWire(el) {
     {
       const chat = el.querySelector("[data-chat]");
@@ -12681,7 +12767,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     el.querySelectorAll("[data-cm]").forEach((b) => { b.classList.toggle("on", b.dataset.cm === m); b.setAttribute("aria-selected", String(b.dataset.cm === m)); });
     const tw = el.querySelector(".ch-c iframe, .ch-c .ch-lines"); if (tw) tw.hidden = m !== "tw";
     const own = el.querySelector(".ch-own"); own.hidden = m === "tw";
-    const inp = own.querySelector("input"); inp.placeholder = m === "gm" ? "Say something about this game" : m === "ch" ? "Chat with everyone watching the channel" : "Say something to all of SmallBall";
+    const inp = own.querySelector("input"); inp.placeholder = MOBILE ? (m === "gm" ? "💬 Talk about this game" : m === "ch" ? "💬 Chat with everyone here" : "💬 Say hi to SmallBall") : m === "gm" ? "Say something about this game" : m === "ch" ? "Chat with everyone watching the channel" : "Say something to all of SmallBall";
     if (own.dataset.m !== m) { own.dataset.m = m; own.querySelector(".ch-ol").innerHTML = '<div class="e">Loading the chat…</div>'; own.querySelector(".ch-ol").dataset.n = ""; CHC.err = ""; }
     chChatDraw();
   }
@@ -19331,6 +19417,21 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
   // scale (the viewport tag, like a pinch), so taps on the field still land where the finger is; computers use
   // CSS zoom on the page. One value per device (sbx-trnzoom), 50–150%; Fit measures the page at 100% and picks the
   // size that shows the full width and the whole field.
+  // 📱 No surprise zoom (Slip, Dec 15: "on mobile the screen always seems to zoom in a bit"): iPhone/iPad Safari zooms into
+  // any text box whose letters are under 16px when you tap it (SmallBall's own boxes are 12-14px) and stays zoomed after.
+  // maximum-scale=1 on the viewport tag stops that auto zoom; Safari still lets you pinch to zoom (it ignores the tag for
+  // pinches). iPhone/iPad only: Android has no auto zoom and would lose pinch zoom. The 🔍 Trainer size owns the tag while
+  // it's not 100% (html.sbx-zoomed), and the tag it puts back (data-sbx-orig) gets the same fix.
+  const IOS_DEV = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  function noAutoZoom() {
+    if (!(MOBILE || TABLET) || !IOS_DEV || document.documentElement.classList.contains("sbx-zoomed")) return;
+    let m = document.querySelector('meta[name="viewport"]');
+    if (!m) { m = document.createElement("meta"); m.name = "viewport"; m.content = "width=device-width, initial-scale=1"; (document.head || document.documentElement).appendChild(m); }
+    const fix = (c) => (/maximum-scale/.test(c) ? c : (c ? c.replace(/[\s,]+$/, "") + ", " : "") + "maximum-scale=1");
+    const c = m.getAttribute("content") || "", nc = fix(c); if (nc !== c) m.setAttribute("content", nc);
+    if (m.dataset.sbxOrig != null) { const o = fix(m.dataset.sbxOrig); if (o !== m.dataset.sbxOrig) m.dataset.sbxOrig = o; }
+  }
+  if ((MOBILE || TABLET) && IOS_DEV) { try { noAutoZoom(); } catch (_) {} setInterval(() => { try { noAutoZoom(); } catch (_) {} }, 2000); }
   const ZKEY = "sbx-trnzoom";
   const zGet = () => { const v = Number(localStorage.getItem(ZKEY)); return v >= 50 && v <= 150 ? v : 100; };
   function zApply(pct) {
