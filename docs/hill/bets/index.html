@@ -160,7 +160,8 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
       if (seen[l]) return; seen[l] = 1;
       var s = SECS.filter(function (x) { return x.m.test(l); })[0]; if (!s) return;
       var body = noOdds(l), q, pk, sub = '';
-      if (s.k === 'today') { var m = /^🎲 TODAY · (.*): (YES|NO)$/.exec(body) || []; q = m[1] || body; pk = m[2] || body; }
+      if (s.k === 'today') { var m = /^🎲 TODAY · (.*): (YES|NO|OVER [\d.]+|UNDER [\d.]+)$/.exec(body) || []; q = m[1] || body; pk = m[2] || body;
+        var HR = B.day && B.day.hr; if (/^⚾ Home runs/.test(q) && HR) sub = HR.so + ' so far in ' + HR.n + ' game' + (HR.n === 1 ? '' : 's') + ' · about ' + HR.per + ' a game · OVER cashes the moment it\'s passed'; }
       else if (s.list) { q = s.k; pk = body.replace(/^[^·]*· /, '').replace(/ is the Ace at midnight$| finishes Season as the Ace$/, ''); if (s.k === 'hot') { q = body.replace(/^🎯 PROP OF THE HOUR · /, ''); pk = 'YES'; } }
       else { var i = body.lastIndexOf(' · '); q = body.slice(0, i); pk = body.slice(i + 3); }
       if (s.k === 'pot') { var tt = / \(title\)$/.test(q); sub = tt ? '♠ title shot' : ''; q = q.replace(/^🔮 /, '').replace(/ \(title\)$/, ''); pk = pk.replace(/ wins$/, ''); }
@@ -168,7 +169,7 @@ input{width:100%;font:16px Oswald,sans-serif;padding:10px 12px;border-radius:10p
       if (s.k === 'tour') { q = q.replace(/^🏆 /, ''); pk = pk.replace(/ wins$/, ''); }
       if (s.k === 'gaunt') q = 'The Gauntlet';
       var c = out[s.k].filter(function (x) { return x.q === q && !(s.k === 'pot' && x.picks.length >= 2); })[0];
-      if (!c) { c = { q: q, sub: sub, picks: [] }; out[s.k].push(c); }
+      if (!c) { c = { q: q, sub: sub, picks: [] }; if (s.k === 'today' && /^⚾ /.test(q)) out[s.k].unshift(c); else out[s.k].push(c); }
       c.picks.push({ label: l, name: pk, o: odds(l) });
     });
     return out;
