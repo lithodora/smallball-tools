@@ -61,7 +61,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .due .dl{display:inline-flex;align-items:center;gap:4px;background:#15264a;border-radius:999px;padding:2px 8px;font-size:12px;color:var(--muted);white-space:nowrap}.due .dl b{color:var(--ink)}
 .frisky{margin:12px 0 10px}.frisky b{display:block;font:800 20px/1.2 Barlow,system-ui,sans-serif}.frisky span{color:var(--muted);font-size:15px}.qb{display:inline-block;padding:2px 8px;border-radius:999px;background:#3a2a05;border:1px solid #f2b705;color:#fcd34d;font:800 12px/1.2 Barlow,system-ui,sans-serif}.qb.ok{background:#0b2e1a;border-color:#22c55e;color:#86efac}
 .due.live{border-left-color:#ef4444;background:#1f0b12}.due.live .ev{color:#fca5a5}#c-live .cnt{background:#ef4444;animation:nudge 2.4s ease-in-out infinite}
-.due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
+.due.deck{border-left-color:#3b5998;background:#0d1a35}.due.pl{border-left-color:#f2b705}.due a.play.watch,.hcf a.play.watch,.hcl a.play.watch,a.play.watch{background:#6d28d9}.due.gm{border-left-color:#16a34a;background:#0b1f24}.due.gm .ev{color:#4ade80}.due.gm a.play{background:#15803d}
 .due .dl.hot{background:#4a1020;color:#ffb4b4}.due .dl.hot b{color:#fff}.due .dl.warm{background:#3a2a00;color:#ffd75e}.due .dl.warm b{color:#fff3c4}
 .due a.play{flex:none;background:#c8102e;color:#fff;text-decoration:none;font-weight:800;font-size:14px;padding:8px 12px;border-radius:999px;white-space:nowrap}
 .due a.go2{flex:none;color:var(--gold);font-size:14px;font-weight:700;white-space:nowrap;text-decoration:none}
@@ -411,7 +411,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var kind = /^🎯/.test(ev) ? ' gm' : /^🏆/.test(ev) ? ' pl' : '';
     return '<div class="due' + (play ? kind : ' deck') + '"><div class="ic">' + esc(icon) + '</div><div class="t"><div class="ev">' + esc(name) + '</div>' +
       '<div class="ln">' + esc(main) + (more ? '<small>' + esc(more) + '</small>' : '') + '</div>' + (x.q || chip ? '<div class="ft">' + chip + (x.q ? '<span class="qb' + (/^▲/.test(x.q) ? ' ok' : '') + '">' + esc(x.q) + '</span>' : '') + '</div>' : '') + '</div>' +
-      (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open ›</a>' : '') + '</div>';   // compact (Slip, Dec 14): Play sits right of the text
+      (p ? '<a class="play" href="' + esc(p) + '" target="_blank" rel="noopener">▶ Play</a>' : x.watch && safeUrl(x.watch) ? '<a class="play watch" href="' + esc(safeUrl(x.watch)) + '" target="_blank" rel="noopener">📺 Watch</a>' : u ? '<a class="go2" href="' + esc(u) + '" target="_blank" rel="noopener">Open ›</a>' : '') + '</div>';   // compact (Slip, Dec 14): Play sits right of the text
   }
   function loadDue() {
     var c = cget('due'); if (c && c.e === ME.e && !ME.dueDrawn) dueDraw(c.o);
@@ -536,6 +536,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   // 📡 Slip, Dec 14 ("once we've played the game, what should show up? Like game is found, results soon"): your Hill/Farm
   // charge games that are found (either side) stay in Due Up as a quiet "game found" row until the result posts.
+  // 📺 Slip, Dec 14: "easy click to watch the game once it's going": a found game's watch page on SmallBall (Hill 3.97 boards carry c.game).
+  function hcWatch(g) { return /^\d+$/.test(String(g || '')) ? 'https://play.smallball.com/training?watch=' + g : ''; }
   function hillFound(H) {
     var mine = {}, out = []; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
     if (H) hillViews(H).forEach(function (V) {
@@ -543,7 +545,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         (V.charges || []).forEach(function (c) {
           if (!c.ch || !c.df || !hcIn(c, me) || !/reported|airing|commish/i.test(c.status || '')) return;
           var rev = /commish/i.test(c.status || '');
-          out.push({ ev: '📡 ' + (V.isFarm ? 'Farm Hill' : 'Hold the Hill') + ' · ' + (rev ? 'with the commish' : 'game found'), line: 'Your ' + me.clubId + ' vs ' + hcOpp(c, me) + (rev ? ' · the commish is checking it' : ' · result soon, once it airs'), url: '../hill/' });
+          out.push({ ev: '📡 ' + (V.isFarm ? 'Farm Hill' : 'Hold the Hill') + ' · ' + (rev ? 'with the commish' : 'game found'), line: 'Your ' + me.clubId + ' vs ' + hcOpp(c, me) + (rev ? ' · the commish is checking it' : ' · result soon, once it airs'), watch: hcWatch(c.game), url: '../hill/' });
         });
       });
     });
@@ -554,7 +556,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var chs = (V.charges || []).filter(function (c) { return c.ch && c.df; }), fightOf = function (q) { return chs.filter(function (c) { return hcIn(c, q); })[0]; };
     var ch = fightOf(me), when = function (iso) { return iso ? new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; };
     if (ch) { var o = hcOpp(ch, me);
-      if (/reported|airing/i.test(ch.status || '')) return { msg: '📡 Your game vs <b>' + esc(o) + '</b> is in. The result posts once it airs.' };
+      if (/reported|airing/i.test(ch.status || '')) return { msg: '📡 Your game vs <b>' + esc(o) + '</b> is in. The result posts once it airs.', watch: hcWatch(ch.game) };
       // ▶ Slip, Dec 14: "there should be a play button right exactly where I pressed charge"
       if (hcIs(ch, 'ch', me)) { var oid = hcOppId(V, ch, me); return { msg: '🥊 You charged <b>' + esc(o) + '</b>: start a BigLeague game as the visitor' + (ch.deadline ? ' by ' + esc(when(ch.deadline)) : '') + '. You press Play on SmallBall.', play: oid ? hcPlay(me.clubId, oid) : '' }; }
       return { msg: '🛡️ <b>' + esc(o) + '</b> charged you. They start the game.' }; }
@@ -576,7 +578,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc" title="' + (V.isFarm ? 'Farm Hill' : 'Hill') + ' record this season"><small>' + (V.isFarm ? 'Farm' : 'Hill') + ' season</small>' + esc(me.w) + '–' + esc(me.l) + '</span></div>' +
           (T.list && T.list.length ? '<div class="htg">' + T.list.map(function (x) { var nm = (x.ace ? (V.isFarm ? '🌱 ' : '♠ ') : '#' + x.p.rank + ' ') + esc(x.p.name);
             return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === 'jump' ? '' : ' data-hc="' + esc(x.ace ? (V.isFarm ? 'farm dog' : 'ace') : x.p.clubId) + '" data-me="' + esc(me.clubId) + '" data-nm="' + esc((x.ace ? (V.isFarm ? 'the Farm Dog ' : 'the Ace ') : '#' + x.p.rank + ' ') + x.p.name) + '" data-need="' + esc(x.t) + '" data-mine="' + esc(me.club) + '"') + '>🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
-          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + (T.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(T.play) + '" target="_blank" rel="noopener">▶ Play</a></div>' : '') + '<div class="hcf" hidden></div></div>';
+          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + (T.play ? '<div class="row" style="margin-top:6px"><a class="play" href="' + esc(T.play) + '" target="_blank" rel="noopener">▶ Play</a></div>' : T.watch ? '<div class="row" style="margin-top:6px"><a class="play watch" href="' + esc(T.watch) + '" target="_blank" rel="noopener">📺 Watch it live</a></div>' : '') + '<div class="hcf" hidden></div></div>';
       });
     });
     $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
@@ -635,7 +637,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       $('gm-wrap').innerHTML = !gmOn ? '' : gmOff ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' :
         '<div class="frisky" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div><button class="sec" data-gm="0" style="flex:none;padding:4px 10px;font-size:13px">✕ Hide</button></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('');
       [].forEach.call($('gm-wrap').querySelectorAll('[data-gm]'), function (b) { b.onclick = function (e) { e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } dueDraw(ME.dueO); }; });
-      var fd = HB ? hillFound(HB) : []; if (fd.length) $('due-list').insertAdjacentHTML('beforeend', fd.map(function (x) { return dueRow(x, false); }).join(''));
+      var fd = (HB ? hillFound(HB) : []).concat((o.found || []).map(function (x) { return { ev: x.ev, line: x.line, watch: x.watch, url: x.url }; })); if (fd.length) $('due-list').insertAdjacentHTML('beforeend', fd.map(function (x) { return dueRow(x, false); }).join(''));
       var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }

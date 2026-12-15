@@ -506,7 +506,7 @@ async function challengesReply(base) {
       const tgt = Number(c.dfr) === 0 || c.df === aceName ? '♠ ' : (c.dfr != null ? '#' + c.dfr + ' ' : '');
       const done = /reported|airing/i.test(c.status || ''), dl = Date.parse(c.deadline);
       return '⚔️ ' + (c.chr != null ? '#' + c.chr + ' ' : '') + '**' + c.ch + '** → ' + tgt + '**' + c.df + '**' +
-        (done ? ' · 📡 game played, result posts when it airs' : isFinite(dl) ? ' · ⏱ play by ' + tsR(dl) : '');
+        (done ? ' · 📡 game played, result posts when it airs' + (/^\d+$/.test(String(c.game || '')) ? ' · 📺 [watch](<https://play.smallball.com/training?watch=' + c.game + '>)' : '') : isFinite(dl) ? ' · ⏱ play by ' + tsR(dl) : '');
     }).join('\n');
   };
   const F = H.farm || {};

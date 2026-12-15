@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.197.2
+// @version      1.198.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.197.2";   // filled in by the build
+  const KIT_VERSION = "1.198.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3683,6 +3683,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.198.0", d: "Dec 15", items: ["📺 <b>Watch your game live in one click:</b> wherever the kit says your game is in or found (Hill and Farm cards, the Hill page, the Hill bar, tournament cards, Slow Pitch and Scramble games, the My SBTC page), there's now a 📺 Watch link that opens that game on SmallBall."] },
     { v: "1.197.2", d: "Dec 15", k: "fix", items: ["⛰️ Opening the full Hill page folds the ⛰️ Hill and 🌱 Farm chip cards, so they don't cover the page. 👥 Owners with two Hill clubs: a charge shows only on the club that's in it (Hold the Hill 3.93)."] },
     { v: "1.197.1", d: "Dec 15", k: "fix", items: ["⚡ One-tap Hill charges answer right away: the kit says the charge is sent, waits for the Hill in the background (it can take up to a minute while it runs its 1-minute check) and lines up your game as soon as the charge shows up."] },
     { v: "1.197.0", d: "Dec 15", k: "big", t: "🛒 THE HILL SHOP", items: ["🛒 <b>The Hill Shop:</b> buy Hold the Hill items (🧽 Margin Eraser, 🪜 Ladder Jumps, 🥊 Brass Knuckles, 🔁 Mulligan, 💰 Bounty Hunter, 🌧️ Rain Delay) with your Brawl Bucks in one tap, with your wallet and what you hold right there. <a href=\"https://smallball.club/hill/shop/\" target=\"_blank\" rel=\"noopener\">Open the shop</a> (also 🛒 Shop on My SBTC). Sign in once with your SmallBall alerts email (your Hill Google email)."] },
@@ -14482,7 +14483,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       else notes.push(esc(me.club) + " is #" + r + ": " + (isAce ? "the Ace is open to " + (openTo > 1 ? "#1–#" + openTo : "#1 only") + " right now" : t > r ? "they're below you" : "#" + t + " is out of reach (up to " + reach + " spots up)") + ".");
     });
     const tb = busy(tgt);
-    const fightTxt = tb ? ' <span style="display:inline-block">⚔️ In a challenge with <b>' + esc(hcOpp(tb, tgt)) + "</b>" + (/reported|airing/i.test(tb.status || "") ? " · 📡 game in" : cdn(tb.deadline)) + "</span>" : "";
+    const fightTxt = tb ? ' <span style="display:inline-block">⚔️ In a challenge with <b>' + esc(hcOpp(tb, tgt)) + "</b>" + (/reported|airing/i.test(tb.status || "") ? " · 📡 game in" + gWatch(tb.game) : cdn(tb.deadline)) + "</span>" : "";
     const key = id + "|" + JSON.stringify(opts.map((o) => o.me.clubId + o.need)) + notes.join("") + (H.updated || "") + fightTxt;
     if (el && el.dataset.k === key && el.isConnected) return;
     if (!el) { el = document.createElement("div"); el.id = "sbx-hillbar"; }
@@ -14614,21 +14615,21 @@ html.sbx-wdash #sbx-wl-btn{display:none}
           const ca = A.clubs[p.a], cb = B.clubs[p.b], me = side === "A" ? ca : cb, opp = side === "A" ? cb : ca;
           if (!has(me.id)) return;
           const g = (m.games || [])[i] || {}, iTee = p.tee === side;
-          const st = g.aired ? "✓ played" : g.g ? "📡 found, airing" : iTee ? "you tee off" : "they tee off";
-          lines.push({ t: p.nine + ": <b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code> · " + st, go: !g.g && iTee ? liveStart(me.id, opp.id) : "" });
+          const st = g.aired ? "✓ played" : g.g ? "📡 found, airing" + gWatch(g.g) : iTee ? "you tee off" : "they tee off";
+          lines.push({ w: g.g && !g.aired ? "/training?watch=" + g.g : "", t: p.nine + ": <b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code> · " + st, go: !g.g && iTee ? liveStart(me.id, opp.id) : "" });
         });
         out.push({ k: t.slug + ":" + m.id, scr, title: "⛳ " + D.name + " · " + m.l, sub: "Team " + esc((side === "A" ? A : B).n.replace(/^Team /, "")) + " vs " + esc((side === "A" ? B : A).n) + dl, lines, url: url + "#m=" + m.id });
       } else {
         const me = has(m.a.id) ? m.a : has(m.z.id) ? m.z : null; if (!me) continue;
         const opp = me === m.a ? m.z : m.a, starts = (me.s || 99) > (opp.s || 99);
         if (D.pace === "slowpitch") {   // 🐢 Slow Pitch: BOTH clubs start a game; total runs over the two games wins
-          const myK = me === m.a ? "A" : "B", opK = myK === "A" ? "B" : "A", sp = m.sp || {}, gst = (k) => { const g = sp[k]; if (!g) return ""; if (!g.aired) return "📡 found, airing"; const my = me === m.a ? g.ra : g.rb, op = me === m.a ? g.rb : g.ra; return "✓ played · " + (my > op ? "you won " : my < op ? "you lost " : "tied ") + Math.max(my, op) + "–" + Math.min(my, op); };
+          const myK = me === m.a ? "A" : "B", opK = myK === "A" ? "B" : "A", sp = m.sp || {}, gst = (k) => { const g = sp[k]; if (!g) return ""; if (!g.aired) return "📡 found, airing" + gWatch(g.g); const my = me === m.a ? g.ra : g.rb, op = me === m.a ? g.rb : g.ra; return "✓ played · " + (my > op ? "you won " : my < op ? "you lost " : "tied ") + Math.max(my, op) + "–" + Math.min(my, op); };
           out.push({ k: t.slug + ":" + m.id, scr, title: "🐢 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code>" + dl + " · ⚾ <b>2 games</b>: each club starts one, total runs wins",
             lines: [{ t: "⚾ <b>Your game</b>: you start it vs " + esc(tOwn(opp)) + (gst(myK) ? " · " + gst(myK) : " · not started yet"), go: sp[myK] ? "" : liveStart(me.id, opp.id), btn: "▶ Start your game" },
               { t: "⚾ <b>Their game</b>: " + esc(tOwn(opp)) + " starts it vs you" + (gst(opK) ? " · " + gst(opK) : " · be ready to play") }], url });
           continue;
         }
-        const line = m.live || m.g ? { t: "📡 Game found. The result posts once it has aired." }
+        const line = m.live || m.g ? { t: "📡 Game found. The result posts once it has aired." + gWatch(m.g, "📺 Watch it live"), w: m.g ? "/training?watch=" + m.g : "" }
           : starts ? { t: "🥊 You <b>start the game</b> (BigLeague, not Exhibition)", go: liveStart(me.id, opp.id) }
           : { t: "🛡️ " + esc(tOwn(opp)) + " starts the game. Be ready to play." };
         out.push({ k: t.slug + ":" + m.id, scr, title: "🏆 " + D.name + " · " + m.l, sub: "<b>" + esc(me.n) + "</b> vs " + esc(tOwn(opp)) + " <code>" + esc(opp.id) + "</code>" + dl, lines: [line], url });
@@ -14676,6 +14677,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function hcIs(c, side, p) { const id = c && c[side + "Id"]; return id ? String(id) === String(p.clubId) : !!c && c[side] === p.name; }
   function hcIn(c, p) { return hcIs(c, "ch", p) || hcIs(c, "df", p); }
   function hcOpp(c, p) { return hcIs(c, "ch", p) ? c.df : c.ch; }
+  // 📺 Slip, Dec 14: "anywhere it says your game is in vs xxx ... easy click to watch the game once it's going": a found game's
+  // watch link (Hill 3.97 board charges carry c.game; tournament matches m.g; Slow Pitch legs and Scramble games g).
+  function gWatch(g, txt) { return /^\d+$/.test(String(g || "")) ? ' · <a class="sbx-gw" href="/training?watch=' + g + '" target="_blank" rel="noopener" title="Watch it live on SmallBall" style="color:#facc15;font-weight:800;text-decoration:none;white-space:nowrap">' + (txt || "📺 Watch") + "</a>" : ""; }
   function hcOppP(c, p, all) { return all.find((q) => hcIs(c, hcIs(c, "ch", p) ? "df" : "ch", q)); }
   // 🥊 One-tap Hill charges (Slip, Dec 15: "one-touch charges... seamless charge then challenge/initiate the game"). Link your
   // SmallBall.club alerts sign-in once; then a 🥊 on the Hill page asks to confirm, the Hill takes the charge as you (bot →
@@ -14755,7 +14759,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // A club that's busy can't be charged: its row says so in plain words, with the clock on its challenge.
     const fightTag = (q) => { const c = fightOf(q); if (!c) return ""; const o = hcOpp(c, q);
       return '<div style="margin-top:3px;padding:4px 8px;border-radius:8px;background:rgba(0,0,0,.3);border:1px dashed rgba(255,255,255,.35);font-size:12.5px">🔒 <b>Can\'t charge yet</b>: in a challenge with <b>' + esc(o) + "</b>" +
-        (inGame(c) ? " · 📡 game played, frees up when the result posts" : " · ⏱" + cdn(c.deadline)) + "</div>"; };
+        (inGame(c) ? " · 📡 game played, frees up when the result posts" + gWatch(c.game) : " · ⏱" + cdn(c.deadline)) + "</div>"; };
     const lockOf = (q) => { const c = fightOf(q); return c ? "In a challenge with " + hcOpp(c, q) + " right now" : ""; };
     const out = [];
     all.filter((p) => mine.has(String(p.clubId))).forEach((me) => {
@@ -14769,10 +14773,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         const opp = hcOppP(ch, me, all);
         const by = ch.deadline ? " · play by <b>" + esc(liveWhen(Date.parse(ch.deadline))) + "</b>" + cdn(ch.deadline) : "";
         const oN = hcOpp(ch, me);
-        if (/reported|airing/i.test(ch.status || "")) mini.s = "📡 Game in vs <b>" + esc(oN) + "</b> · result posts when it airs";
+        if (/reported|airing/i.test(ch.status || "")) mini.s = "📡 Game in vs <b>" + esc(oN) + "</b> · result posts when it airs" + gWatch(ch.game);
         else if (hcIs(ch, "ch", me)) { mini.s = "🥊 You charged <b>" + esc(oN) + "</b> · ⏱" + cdn(ch.deadline); mini.go = opp ? liveStart(me.clubId, opp.clubId) : ""; mini.btn = "▶ Start"; }
         else mini.s = "🛡️ <b>" + esc(oN) + "</b> charged you · ⏱" + cdn(ch.deadline);
-        if (/reported|airing/i.test(ch.status || "")) lines.push({ t: "📡 Your " + (H.isFarm ? "Farm" : "Hill") + " game is in. The result posts once it has aired." });
+        if (/reported|airing/i.test(ch.status || "")) lines.push({ t: "📡 Your " + (H.isFarm ? "Farm" : "Hill") + " game is in. The result posts once it has aired." + gWatch(ch.game, "📺 Watch it live") });
         else if (hcIs(ch, "ch", me)) lines.push({ t: "🥊 You charged <b>" + (opp ? clubA(ch.df, opp.clubId) : esc(ch.df)) + "</b>" + (opp ? " <code>" + esc(opp.clubId) + "</code>" : "") + by + ". Start a BigLeague game as the visitor.", go: opp ? liveStart(me.clubId, opp.clubId) : "" });
         else lines.push({ t: "🛡️ <b>" + (opp ? clubA(ch.ch, opp.clubId) : esc(ch.ch)) + "</b> charged you" + by + ". They start the game; be ready." });
       } else if (r === 0) {
@@ -14807,7 +14811,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       }
       const others = chs.filter((c) => !hcIn(c, me));
       if (others.length) { lines.push({ t: '<span style="opacity:.8;font-size:12px;font-weight:700;letter-spacing:.3px">⚔️ CHALLENGES ON NOW</span>' });
-        others.forEach((c) => lines.push({ t: '<span style="font-size:13px">#' + esc(c.chr != null ? c.chr : "?") + " <b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "#" + esc(c.dfr != null ? c.dfr : "?") + " ") + "<b>" + esc(c.df) + "</b>" + (inGame(c) ? " · 📡 game in" : cdn(c.deadline)) + "</span>" })); }
+        others.forEach((c) => lines.push({ t: '<span style="font-size:13px">#' + esc(c.chr != null ? c.chr : "?") + " <b>" + esc(c.ch) + "</b> → " + (Number(c.dfr) === 0 ? "♠ " : "#" + esc(c.dfr != null ? c.dfr : "?") + " ") + "<b>" + esc(c.df) + "</b>" + (inGame(c) ? " · 📡 game in" + gWatch(c.game) : cdn(c.deadline)) + "</span>" })); }
       lines.push({ t: '<span style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px"><a href="' + esc(form) + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📝 Master Form</a><a href="' + HILL_BOARD + '" target="_blank" rel="noopener" style="color:#facc15;font-weight:700;text-decoration:none">📊 Live Hold the Hill Leaderboard</a></span>' });
       const mtop = "<b>" + esc(me.club) + "</b>" + (w ? " · 💰 " + w.bank + (w.streak ? " · 🔥" + w.streak : "") : "");
       out.push({ k: "hill:" + me.clubId, hill: true, farm: !!H.isFarm, bell: !!(B && B.open), mini: { top: mtop, s: mini.s, go: mini.go, btn: mini.btn, ext: mini.btn !== "▶ Start" }, title: r === 0 ? LBL + (H.isFarm ? " · 🌱 The Farm Ace" : " · ♠ The Ace") : LBL + " · #" + r + " of " + H.ladder.length, sub, lines, url: BURL });
@@ -14892,7 +14896,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const ch = fightOf(me);
     if (ch) {
       const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
-      if (/reported|airing/i.test(ch.status || "")) h += '<div class="hp-msg">📡 Your game vs <b>' + esc(oN) + "</b> is in. The result posts once it has aired.</div>";
+      if (/reported|airing/i.test(ch.status || "")) h += '<div class="hp-msg">📡 Your game vs <b>' + esc(oN) + "</b> is in. The result posts once it has aired." + gWatch(ch.game, "📺 Watch it live") + "</div>";
       else if (hcIs(ch, "ch", me)) h += '<div class="hp-tgt"><div class="w"><b>🥊 You charged ' + esc(oN) + '</b><span class="hp-sub">Start a BigLeague game as the visitor · ⏱' + cdn(ch.deadline) + "</span></div>" + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") + "</div>";
       else h += '<div class="hp-msg">🛡️ <b>' + esc(oN) + "</b> charged you. They start the game · ⏱" + cdn(ch.deadline) + "</div>";
     } else if (r === 0) {
@@ -14923,14 +14927,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const rows = (V.ace ? [V.ace] : []).concat(V.ladder).map((p) => { const r = Number(p.rank), my = mine.has(String(p.clubId)), f = fightOf(p);
       return '<div class="hp-row' + (my ? " mine" : "") + '"><div class="hp-rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : r) + '</div><div class="w"><b>' + clubA(p.name, p.clubId) +
         (r === 0 ? '<span class="hp-tag y">ACE</span>' : "") + (my ? '<span class="hp-tag y">YOU</span>' : "") + (up[p.name] && r !== 0 ? '<span class="hp-tag">▲</span>' : "") + (p.stars ? '<span class="hp-tag">' + esc(p.stars) + "★</span>" : "") +
-        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(hcOpp(f, p)) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
+        "</b><span>" + esc(p.club) + (f ? " · ⚔️ vs " + esc(hcOpp(f, p)) + (/reported|airing/i.test(f.status || "") ? " · 📡 game in" + gWatch(f.game) : cdn(f.deadline)) : "") + (p.rest && Date.parse(p.rest) > Date.now() ? " · 🩹 recovering" : "") + '</span></div><div class="hp-rec">' + p.w + "–" + p.l + "</div></div>"; }).join("");
     return '<div class="hp-lbl"><span>' + (V.isFarm ? "The Farm Climb" : "The Climb") + "</span><span>" + (chs.length ? "⚔️ " + chs.length + " challenge" + (chs.length > 1 ? "s" : "") + " on" : "no challenges on") + '</span></div><div class="hp-card">' + rows + '<div class="hp-note">Tap a name to open that club in SmallBall.</div></div>';
   }
   function hpResults(V) {
     const ms = (V.matches || []).slice(0, 10);
     const chs = (V.charges || []).filter((c) => c.ch && c.df);
     let h = "";
-    if (chs.length) h += '<div class="hp-lbl"><span>⚔️ Challenges on now</span><span>' + chs.length + '</span></div><div class="hp-card">' + chs.map((c) => '<div class="hp-row"><div class="w"><b>' + (c.chr != null ? "#" + esc(c.chr) + " " : "") + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : c.dfr != null ? "#" + esc(c.dfr) + " " : "") + esc(c.df) + "</b><span>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, result posts when it airs" : "play by " + esc(hpWhen(c.deadline)) + cdn(c.deadline)) + "</span></div></div>").join("") + "</div>";
+    if (chs.length) h += '<div class="hp-lbl"><span>⚔️ Challenges on now</span><span>' + chs.length + '</span></div><div class="hp-card">' + chs.map((c) => '<div class="hp-row"><div class="w"><b>' + (c.chr != null ? "#" + esc(c.chr) + " " : "") + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : c.dfr != null ? "#" + esc(c.dfr) + " " : "") + esc(c.df) + "</b><span>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, result posts when it airs" + gWatch(c.game) : "play by " + esc(hpWhen(c.deadline)) + cdn(c.deadline)) + "</span></div></div>").join("") + "</div>";
     h += '<div class="hp-lbl"><span>' + (V.isFarm ? "Farm results" : "Recent results") + '</span><span>newest first</span></div><div class="hp-card">' +
       (ms.length ? ms.map((m) => '<div class="hp-row"><div class="hp-sc">' + esc(m.wr) + "–" + esc(m.lr) + '</div><div class="w"><b>' + '<span class="hp-tag ' + (/title/i.test(m.type) ? "t" : "") + '" style="margin:0 6px 0 0">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;color:#cbd5e1">beat</span> ' + esc(m.l) + "</b><span>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
         (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '" style="color:#facc15;text-decoration:none">📺 Watch</a>' : "") + "</span></div></div>").join("") : '<div class="hp-msg">No games yet.</div>') + "</div>";
@@ -15035,7 +15039,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const chs = (V.charges || []).filter((c) => c.ch && c.df), fightOf = (q) => chs.find((c) => hcIn(c, q)), all = (V.ace ? [V.ace] : []).concat(V.ladder);
     const ch = fightOf(me);
     if (ch) { const oN = hcOpp(ch, me), opp = hcOppP(ch, me, all);
-      if (/reported|airing/i.test(ch.status || "")) return { msg: "📡 Your game vs <b>" + esc(oN) + "</b> is in. The result posts once it airs." };
+      if (/reported|airing/i.test(ch.status || "")) return { msg: "📡 Your game vs <b>" + esc(oN) + "</b> is in. The result posts once it airs." + gWatch(ch.game, "📺 Watch it live") };
       if (hcIs(ch, "ch", me)) return { msg: "🥊 You charged <b>" + esc(oN) + "</b>: start a BigLeague game as the visitor" + cdn(ch.deadline) + (opp ? '<a class="hp-btn" href="' + esc(liveStart(me.clubId, opp.clubId)) + '">▶ Start</a>' : "") };
       return { msg: "🛡️ <b>" + esc(oN) + "</b> charged you. They start the game" + cdn(ch.deadline) }; }
     if (r === 0) return { msg: (V.isFarm ? "🌱" : "♠") + " You hold the mound. Defend it" + (me.next ? ": the next defense is worth <b>+" + me.next + "</b>" : "") + "." + (B && B.open ? " 🔔 <b>The Bell is ringing</b>: anyone can charge you (win by " + (B.margin || 3) + "+)" + cdn(B.until) : "") };
@@ -15071,7 +15075,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function hhResults(V) {
     const chs = (V.charges || []).filter((c) => c.ch && c.df), ms = (V.matches || []).slice(0, 8);
     let h = "";
-    if (chs.length) h += '<div class="hh-h">⚔️ Challenges on <span>' + chs.length + '</span></div><div class="hh-box red">' + chs.map((c) => '<div class="hh-res"><div class="w"><b>' + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : "") + esc(c.df) + "</b><div>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, posts when it airs" : "play by " + esc(hpWhen(c.deadline))) + "</div></div>" + (/reported|airing/i.test(c.status || "") ? "" : cdn(c.deadline)) + "</div>").join("") + "</div>";
+    if (chs.length) h += '<div class="hh-h">⚔️ Challenges on <span>' + chs.length + '</span></div><div class="hh-box red">' + chs.map((c) => '<div class="hh-res"><div class="w"><b>' + esc(c.ch) + " → " + (Number(c.dfr) === 0 ? "♠ " : "") + esc(c.df) + "</b><div>" + (/reported|airing/i.test(c.status || "") ? "📡 game in, posts when it airs" + gWatch(c.game) : "play by " + esc(hpWhen(c.deadline))) + "</div></div>" + (/reported|airing/i.test(c.status || "") ? "" : cdn(c.deadline)) + "</div>").join("") + "</div>";
     h += '<div class="hh-h">📰 Results <span>newest first</span></div><div class="hh-box">' + (ms.length ? ms.map((m) => '<div class="hh-res"><span class="sc">' + esc(m.wr) + "–" + esc(m.lr) + '</span><div class="w"><b><span class="ty' + (/title/i.test(m.type) ? " t" : "") + '">' + esc(String(m.type || "").toUpperCase()) + "</span>" + esc(m.w) + ' <span style="font-weight:400;opacity:.75">beat</span> ' + esc(m.l) + "</b><div>" + esc(m.outcome || "") + " · " + esc(hpWhen(m.date)) +
       (m.game ? ' · <a href="/training?watch=' + encodeURIComponent(m.game) + '">📺 Watch</a>' : "") + "</div></div></div>").join("") : '<div class="hh-msg">No games yet.</div>') + "</div>";
     return h;
@@ -15233,7 +15237,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
     const side = (x, bye, k) => { const won = w && x && w === x.id, lost = w && x && w !== x.id, sc = !scr && m.sc && m.sc.length > 1 && w ? (won ? m.sc[0] : m.sc[1]) : "";   // scores are stored winner first
       return '<div class="tp-s' + (won ? " win" : lost ? " lose" : "") + (tpHas(mine, x) ? " me" : "") + '"><span class="sd">' + (x && x.s > 0 && x.s < 99 ? x.s : "") + '</span><span class="n">' + (bye ? "<small>bye</small>" : tpName(x)) + (won ? " ✓" : "") + '</span><span class="r">' + esc(sc == null ? "" : sc) + "</span></div>"; };
     const st = m.v ? "void" : m.bye ? "bye" : w ? (m.mp && m.mp.res ? "<b>" + esc(m.mp.res) + "</b>" : m.how ? esc(m.how) : "✅ final") + (m.prov ? " · provisional" : "")
-      : m.live || m.g ? "📡 game found, airing" : m.open ? "⏱ play by " + esc(liveWhen(m.dl)) + cdn(tpIso(m.dl)) : m.a && m.z ? "waiting" : "waiting for a winner";
+      : m.live || m.g ? "📡 game found, airing" + gWatch(m.g) : m.open ? "⏱ play by " + esc(liveWhen(m.dl)) + cdn(tpIso(m.dl)) : m.a && m.z ? "waiting" : "waiting for a winner";
     let h = '<div class="tp-m' + (my ? " mine" : "") + (!w && (m.live || m.g) ? " live" : "") + '">' + side(m.a, m.byeA, "a") + side(m.z, m.byeZ, "z") +
       '<div class="tp-f"><span>' + esc(String(m.l || "").replace(/^(Winners|Losers) round of \d+ · |^.*?· /, "")) + "</span><span>" + st + "</span></div>";
     if (scr && m.mp && m.mp.a) {
@@ -15389,6 +15393,7 @@ html:not([data-sbx-pal]) #sbx-hpage{--bg:#0c1222;--panel:#141c31;--panel-2:#1b25
       const meA = tpHas(mine, m.a), opN = String(((meA ? m.z : m.a) || {}).n || "").replace(/^Team /, "");
       out[mid] = (x.lines || []).map((l) => { const txt = String(l.t || "").replace(/<[^>]+>/g, ""), nine = (/^(Front|Back)\b/.exec(txt) || [])[1] || "";
         const vs = (/ vs ([^·]+?)\s+\d+\s*·/.exec(txt) || / vs ([^·]+)/.exec(txt) || [])[1] || (nine ? "" : opN);
+        if (!l.go && l.w) return { go: l.w, wait: false, label: (nine ? nine + ": " : "") + "📺 Watch", title: txt };   // 📺 a found game: watch it live
         return { go: l.go || "", wait: !l.go, label: l.go ? "▶ " + (nine ? nine + ": " : "") + "Start" + (vs ? " vs " + vs.trim() : "") : /found|airing|played/i.test(txt) ? (nine ? nine + ": " : "") + (/played/i.test(txt) ? "✓ played" : "📡 game found") : (nine ? nine + ": " : "") + (/they tee off|starts the game/i.test(txt) ? "🛡️ they start" : txt.slice(0, 40)), title: txt }; }); });
     return out;
   }
