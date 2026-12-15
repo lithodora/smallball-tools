@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.198.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.198.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.198.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.198.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.199.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.199.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.199.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.199.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.76 |
@@ -15,6 +15,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 15, 2026 (📺 SBSN Community Channel) · Club Kit 1.199.0 · Tournament Central 3.76 · Hold the Hill 3.98
+
+- 📺 **SBSN Community Channel:** an always-on SBSN page right inside SmallBall (SmallBall.club ▾ → 📺 SBSN Community Channel, phones too). Every kit user sees the same game at the same time, in their own browser, with the SBSN Twitch chat beside it.
+- 📌 **Corner box:** press 📌 Watch in a corner box and the channel keeps playing in a small box you can drag, on every SmallBall page but the trainer.
+- 🔴 When SBSN goes live on Twitch, the channel turns red, shows a "Slip's in the booth" banner and follows the stream. The rest of the time it runs on its own as 📺 SBSN COMMUNITY CHANNEL · AUTO.
 - 🗞 The Morning Round-Up in the alerts app now looks like a real newspaper: old-style masthead, a front-page lead with a big first letter, and the SBSN desk and news briefs in two columns (Tournament Central 3.76). The email keeps its simpler look.
 - ☀ **The Morning Round-Up is in the alerts app:** today's paper sits at the top of the app (tap 📖 Read it, then ✓ Read it), a 📲 phone alert can tell you it's arrived (turn it on in "How you get each alert"), and 📚 the picker opens any past edition. New section 📝 **From the SBSN desk**: SBSN's written recaps (Hill Report, Tournament Rundown, League Update), the ones about your clubs first, plus video recaps of your games (Tournament Central 3.75).
 - ⚡ Hill charges go in within seconds, even on a busy night: the Hill's every-minute check now steps aside for a waiting charge (one-tap, Discord or the Master Form) instead of making it wait until the whole check is done (Hold the Hill 3.98).
