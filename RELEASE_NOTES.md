@@ -9,13 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.91 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.92 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- Nothing yet.
+- 🏷️ Hold the Hill club names now come from SmallBall itself, not the sign-up form: rename a club on SmallBall and the board and posts pick up the new name within about an hour, on both ladders (Hold the Hill 3.92).
 
 ## December 15, 2026 (🛒 The Hill Shop) · Club Kit 1.197.0
 
