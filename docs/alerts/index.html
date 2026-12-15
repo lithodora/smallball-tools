@@ -282,6 +282,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function paint(o) {
     cput('me', o);
     ME = { e: o.email, k: o.k, clubs: o.clubs, loaded: ME && ME.e === o.email ? ME.loaded : 0 }; try { localStorage.setItem('sbx-alerts-me', JSON.stringify({ e: o.email, k: o.k })); } catch (x) { } try { widPrep(); } catch (x) { }
+    // 🔗 The Club Kit's one-tap Hill charges link this sign-in once: #kit=1 sends you back to SmallBall with it (it stays on your device).
+    try { if (sessionStorage.getItem('sbx-kitlink')) { sessionStorage.removeItem('sbx-kitlink'); location.href = 'https://play.smallball.com/#sbx-al=' + encodeURIComponent(o.email + '~' + o.k); } } catch (x) { }
     show('me'); document.documentElement.classList.add('me');
     try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
     hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
@@ -619,6 +621,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   var h = {}; location.hash.replace(/^#/, '').split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) h[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
   var me = h.e && h.k ? { e: h.e, k: h.k } : null; if (!me) try { me = JSON.parse(localStorage.getItem('sbx-alerts-me') || 'null'); } catch (x) { }
+  if (h.kit) try { sessionStorage.setItem('sbx-kitlink', '1'); } catch (x) { }
   if (h.wz) { WZ = { want: String(h.want || '').replace(/[^dcfmrt]/g, ''), ways: String(h.ways || 'e').replace(/[^ep]/g, '') || 'e', tp: Math.min(100, Number(h.tp) || 0) }; try { sessionStorage.setItem('sbx-wz', JSON.stringify(WZ)); } catch (x) { }  try { history.replaceState(null, '', location.pathname + location.search); } catch (x) { } }
   var cv = me && me.e && cget('me'); if (cv && cv.email === me.e && !h.unsub) { try { paint(cv); } catch (x) { show('new'); } } else if (me && me.e && me.k) show(''); else show('new');
   if (h.em) { $('email').value = h.em; $('email2').value = h.em; }

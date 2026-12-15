@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.195.8";   // filled in by the build
+  const KIT_VERSION = "1.196.0";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3388,6 +3388,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.196.0", d: "Dec 14", k: "big", items: ["🥊 <b>One-tap Hill charges.</b> On the ⛰️ Hill page, tap someone under 🥊 Who you can charge, confirm, and the Hill takes the charge right there. Then the kit switches to your club and opens your opponent with Play outlined (you press it). The first time, link your SmallBall.club alerts sign-in (one tap, it sends you straight back). If your alerts email isn't your Hill email, it opens the Master Form like before."] },
     { v: "1.195.8", d: "Dec 14", k: "fix", items: ["🎟 Phones: the ticket tray in the Standard trainer now sits under the Asst. Trainer panels."], mob: ["🎟 <b>Tickets under the Asst. Trainer:</b> in the Standard trainer the ticket tray now sits below the Asst. Trainer panels (the man's card and your men), not between them and the field."] },
     { v: "1.195.7", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky no longer mistakes a ✏️ Name Changer ticket for a rookied man: it only asks when the man's career and skills were wiped too."] },
     { v: "1.195.6", d: "Dec 14", k: "fix", items: ["🌤 Diamond in the Sky now notices a rookied man properly: SmallBall keeps his player ID and gives him a new name, so the kit watches for that (his old card goes up, not the new kid)."] },
@@ -14378,6 +14379,56 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   function hcIn(c, p) { return hcIs(c, "ch", p) || hcIs(c, "df", p); }
   function hcOpp(c, p) { return hcIs(c, "ch", p) ? c.df : c.ch; }
   function hcOppP(c, p, all) { return all.find((q) => hcIs(c, hcIs(c, "ch", p) ? "df" : "ch", q)); }
+  // 🥊 One-tap Hill charges (Slip, Dec 15: "one-touch charges... seamless charge then challenge/initiate the game"). Link your
+  // SmallBall.club alerts sign-in once; then a 🥊 on the Hill page asks to confirm, the Hill takes the charge as you (bot →
+  // Tournament Central checks the sign-in → the Hill checks every rule), and the kit switches to your club and opens the
+  // opponent with Play outlined. You still press Play. Not linked, or your alerts email isn't your Hill email → the Master Form.
+  const HC_LINK = "sbx-al", HC_API = "https://smallball-bot.bamafan425.workers.dev/league/web";
+  function hcLinked() { try { const o = JSON.parse(localStorage.getItem(HC_LINK) || "null"); return o && o.e && o.k ? o : null; } catch (_) { return null; } }
+  (function hcTakeLink() {   // the alerts app sends you back as #sbx-al=<email>~<key>; keep it, then clear the address bar
+    const m = /^#sbx-al=([^&]+)/.exec(location.hash || ""); if (!m) return;
+    try { const v = decodeURIComponent(m[1]), i = v.lastIndexOf("~"); if (i > 0) localStorage.setItem(HC_LINK, JSON.stringify({ e: v.slice(0, i), k: v.slice(i + 1) })); } catch (_) {}
+    try { history.replaceState(null, "", location.pathname + location.search + "#/"); } catch (_) { location.hash = "#/"; }
+    try { sessionStorage.setItem("sbx-al-new", "1"); } catch (_) {}
+  })();
+  function hcBox(a) {
+    const row = a.closest(".hh-tg") || a.parentNode; let b = row.nextElementSibling;
+    if (!b || !b.classList.contains("hh-cf")) { b = document.createElement("div"); b.className = "hh-cf"; b.style.cssText = "margin:8px 0 4px;padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.35);border:1px solid rgba(250,204,21,.45);font:600 14px/1.4 system-ui,sans-serif;color:#f8fafc"; row.after(b); }
+    return b;
+  }
+  const hcBtn = (t, k, main) => '<button type="button" data-hcb="' + k + '" style="margin:8px 8px 0 0;padding:8px 14px;border-radius:999px;border:0;cursor:pointer;font:800 14px system-ui,sans-serif;' + (main ? "background:#dc2626;color:#fff" : "background:#334155;color:#e2e8f0") + '">' + t + "</button>";
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a.hh-t[data-hc]"); if (!a || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+    e.preventDefault(); e.stopPropagation();
+    const d = a.dataset, L = hcLinked(), box = hcBox(a), form = a.href;
+    if (!L) {
+      box.innerHTML = "🔗 <b>One-tap charges</b>: link your SmallBall.club alerts sign-in once (the alerts app sends you straight back here). Or charge with the Master Form." +
+        "<div>" + hcBtn("🔗 Link my alerts sign-in", "link", 1) + hcBtn("Master Form", "form") + hcBtn("Cancel", "x") + "</div>";
+    } else {
+      box.innerHTML = "Charge <b>" + esc(d.hnm) + "</b> with <b>" + esc(d.hmine) + "</b>? <span style=\"opacity:.75\">(" + esc(d.hneed) + ")</span>" +
+        "<div>" + hcBtn("🥊 Charge", "go", 1) + hcBtn("Cancel", "x") + "</div>";
+    }
+    box.onclick = (ev) => {
+      const b = ev.target.closest("[data-hcb]"); if (!b) return; const k = b.dataset.hcb;
+      if (k === "x") { box.remove(); return; }
+      if (k === "form") { window.open(form, "_blank", "noopener"); box.remove(); return; }
+      if (k === "link") { location.href = "https://smallball.club/alerts/#kit=1"; return; }
+      if (k !== "go" || b.disabled) return;
+      b.disabled = true; b.textContent = "Charging…";
+      fetch(HC_API, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "hcharge", email: L.e, k: L.k, opp: d.hc, club: d.hme }) })
+        .then((r) => r.json()).then((o) => {
+          const msg = String((o && (o.content || o.error)) || "").replace(/\*\*/g, "").split("\n")[0];
+          if (o && o.ok) {
+            box.innerHTML = esc(msg || "✅ Charged.") + "<div style=\"margin-top:6px;opacity:.85\">▶ Lining up the game: switching to <b>" + esc(d.hmine) + "</b> and opening your opponent. Start a BigLeague game as the visitor; you press Play.</div>";
+            setTimeout(() => { const hp = document.getElementById("sbx-hpage"); if (hp && !hp.classList.contains("in")) hpClose(); dueGo(d.hme, d.hopp); }, 1400);
+            return;
+          }
+          if (o && o.form) { box.innerHTML = esc(msg) + "<div>" + hcBtn("Master Form", "form", 1) + hcBtn("Cancel", "x") + "</div>"; return; }
+          if (/sign in/i.test(msg)) { try { localStorage.removeItem(HC_LINK); } catch (_) {} }
+          box.innerHTML = "❌ " + esc(msg.replace(/^❌\s*/, "") || "That didn't work. Try again.") + "<div>" + hcBtn("Master Form", "form") + hcBtn("Close", "x") + "</div>";
+        }).catch(() => { b.disabled = false; b.textContent = "🥊 Charge"; box.insertAdjacentHTML("beforeend", "<div>Couldn't reach the Hill. Try again in a minute.</div>"); });
+    };
+  }, true);
   function hillItems(H, mine) {
     if (!H || !H.ladder) return [];
     const LBL = hillLbl(H), BURL = HILL_BOARD + (H.isFarm ? "#farm" : ""), ACEW = H.isFarm ? "the 🌱 Farm Ace" : "the Ace";
@@ -14691,7 +14742,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     return '<div class="hh-box ' + (V.isFarm ? "grn" : "red") + '">' + meRows.map((me, i) => { const T = hhTargets(V, me), r = Number(me.rank);
       return (i ? '<div class="hh-sep"></div>' : "") + '<div class="hh-who' + (V.isFarm ? " fm" : "") + (r === 0 ? " ace" : "") + '" id="hh-c-' + esc(me.clubId) + '"><b class="rk">' + (r === 0 ? (V.isFarm ? "🌱" : "♠") : "#" + r) + '</b><span class="nm">' + clubA(me.club, me.clubId) + '</span><span class="rc">' + me.w + "–" + me.l + "</span></div>" +
         (T.list && T.list.length ? '<div class="hh-tg">' + T.list.map((x) => x.busy ? '<span class="hh-t busy" title="In a challenge right now">' + (x.ace ? "♠ " : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + esc(x.t) + "</small></span>"
-          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener" title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
+          : '<a class="hh-t ' + (x.cls || "") + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener"' + (x.cls === "jump" ? "" : ' data-hc="' + esc(x.ace ? (V.isFarm ? "farm dog" : "ace") : x.p.clubId) + '" data-hme="' + esc(me.clubId) + '" data-hopp="' + esc(x.p.clubId) + '" data-hnm="' + esc((x.ace ? (V.isFarm ? "the Farm Dog " : "the Ace ") : "#" + x.p.rank + " ") + x.p.name) + '" data-hneed="' + esc(x.t) + '" data-hmine="' + esc(me.club) + '"') + ' title="Charge ' + esc(x.p.name) + ' (opens the Master Form, filled in)">🥊 ' + (x.ace ? (V.isFarm ? "🌱 " : "♠ ") : "#" + x.p.rank + " ") + esc(x.p.name) + "<small>" + x.t + "</small></a>").join("") + "</div>" : "") +
         (T.msg ? '<div class="hh-msg">' + T.msg + "</div>" : ""); }).join("") +
       (noNote ? "" : '<div class="hp-note">🥊 opens the Master Form with the charge filled in. Its 🔎 Who can I charge? has the exact list with cooldowns and items.</div>') + "</div>";
   }

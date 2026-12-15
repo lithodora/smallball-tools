@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.195.8 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.195.8 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.195.8 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.195.8 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.196.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.196.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.196.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.196.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
@@ -16,6 +16,11 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 14, 2026 (🥊 One-tap Hill charges) · Club Kit 1.196.0 · Hold the Hill 3.90
+
+- 🥊 **Club Kit 1.196.0: one-tap Hill charges.** On the ⛰️ Hill page, tap someone under 🥊 Who you can charge, confirm, and the Hill takes the charge. Then the kit switches to your club and opens your opponent with Play outlined; you press Play. The first time, link your SmallBall.club alerts sign-in with one tap. If your alerts email isn't your Hill email, the Master Form opens like before.
+- 🥊 The alerts app and Discord's Charge buttons do one-tap charges too, with a **▶ Start the game** button afterwards (Hold the Hill 3.90).
 
 ## December 14, 2026 (🎟 Phone tickets under the Asst. Trainer) · Club Kit 1.195.8
 
