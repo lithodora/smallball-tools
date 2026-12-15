@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.225.0
+// @version      1.225.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.225.0";   // filled in by the build
+  const KIT_VERSION = "1.225.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3685,6 +3685,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.225.1", d: "Dec 15", k: "small", items: ["⚾ <b>Lockout League is a trial run:</b> the 🏟 Leagues tab and the ⚡ Game due bar say so. Forgot to play, or still learning the ropes? That's fine: play when you remember and ask questions anytime. Before Opening Day (Thu Dec 17, noon ET) your team now shows when its first opponent is drawn instead of \"off this series\"."] },
     { v: "1.225.0", d: "Dec 15", k: "big", t: "📱 SBSN CHANNEL, MADE FOR PHONES", items: [], mob: ["📺 <b>Watch and chat at the same time:</b> on the SBSN Community Channel the game now stays pinned at the top of your screen and the chat sits right under it, so you can watch and read chat together.", "💬 <b>Easy typing:</b> tap the chat box and a big typing box pops up just above your keyboard, with the last lines of chat in it. Quick lines (👋 Hi all! 🔥 Let's go!) fill the box for you; you still press Send.", "🔍 <b>No more zoom:</b> tapping a text box on your iPhone or iPad no longer zooms the page in (you can still pinch to zoom)."] },
     { v: "1.224.1", d: "Dec 15", items: ["📺 <b>SBSN recaps are off on team pages.</b> The 📺 From SBSN box of recaps and reports no longer shows under a club's stat trends. Want it back? ⚙ Settings → 🏠 Club page → 📺 SBSN videos on club pages."] },
     { v: "1.224.0", d: "Dec 15", k: "small", items: ["✉️ <b>Message owner:</b> every other owner's team page has a ✉️ Message owner button in the club's header. It opens 💬 Chat → ✉️ Messages ready to write to them, from the club you're playing as.", "📲 <b>New-message alerts:</b> with SB Alerts, a new message pings your phone right away and emails you at most once every 6 hours. Turn either off on the alerts page under How you get each alert (✉️ New messages). Owners without the Club Kit hear about messages too, through their SB Alerts clubs."] },
@@ -18511,7 +18512,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
       const me = String(r.id); if (!mine.has(me)) return;
       const row = { me, team: c.team, s: null, opps: [], left: 0, ends: 0, day: 0, note: "" };
       const s = (D.series || []).find((x) => (x.status === "open" || x.status === "drawn") && (x.home === c.city || x.away === c.city));
-      if (!s) { row.note = "off this series"; out.push(row); return; }
+      if (!s) { row.note = D.opening > Date.now() ? "first opponent drawn " + etWhen(D.opening - 12 * 36e5, { weekday: "short" }) + " · Opening Day " + etWhen(D.opening, { weekday: "short" }) : "off this series"; out.push(row); return; }
       const home = s.home === c.city, oc = D.cities.find((x) => x.city === (home ? s.away : s.home)) || { team: home ? s.away : s.home, reps: [] };
       row.s = s; row.oppTeam = oc.team;
       const nd = (s.days && s.days.length) || Math.max(1, Math.round(((s.end || s.start + 3 * DAY) - s.start) / DAY)), di = Math.min(nd - 1, Math.floor((Date.now() - s.start) / DAY));
@@ -18544,7 +18545,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     }));
     const D = DUE.lg;
     dueLeague(mine).filter((r) => r.opps.length).forEach((r) => { const o = r.opps[0];
-      add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the 🏟 Leagues tab" : "") + cdn(new Date(r.ends).toISOString()) }); });
+      add({ tab: "lg", me: r.me, opp: o.id, what: "⚾ " + ((D && D.name) || "Lockout League") + " · " + r.team, line: "Game " + r.day + ": <b>" + esc(dueNm(r.me)) + "</b> vs " + esc(tOwn({ o: o.n })) + " <code>" + esc(o.id) + "</code> (the " + esc(r.oppTeam) + ") · " + r.left + " of " + ((D && D.perDay) || 3) + " left today" + (r.opps.length > 1 ? " · " + (r.opps.length - 1) + " more on the 🏟 Leagues tab" : "") + (D && D.trial !== false ? " · 🧪 trial run, play when you can" : "") + cdn(new Date(r.ends).toISOString()) }); });
     dueCfb(mine).filter((x) => x.due).forEach((x) => add({ tab: "lg", me: x.me, opp: String(x.opp.id), what: "🏈 CFB Playoff · " + x.school + " vs " + x.oppSchool, line: "<b>" + esc(dueNm(x.me)) + "</b> vs " + esc(tOwn(x.opp)) + " <code>" + esc(x.opp.id) + "</code> · you've started " + x.starts + " of " + x.need + (x.g.air ? " · play by <b>" + esc(etWhen(x.g.air, { weekday: "short" })) + "</b>" + cdn(new Date(x.g.air).toISOString()) : "") }));
     out.forEach((x) => { if (x.tab === "hill") x.tab = "tour"; });   // Hill cards live on the 🏆 Tournaments tab
     return out;
@@ -18612,6 +18613,7 @@ html.sbx-m #sbx-gdue .gd-r{flex-wrap:wrap}
       if (r.opps.length) h += '<div class="gl-b">' + r.opps.map((o) => duePlay(r.me, o.id, "▶ " + esc(tOwn({ o: o.n })) + " <small>" + esc(o.id) + (o.st != null ? " · " + esc(o.st) + "★" : "") + "</small>")).join("") + "</div>";
       else if (!r.note) h += '<div class="gl-l">✅ Done for today. Back tomorrow at noon ET.</div>';
     });
+    if (D && D.trial !== false) h += '<div class="gl-l" style="opacity:.9">🧪 <b>Trial run:</b> forgot to play, or still learning the ropes? That\'s fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.</div>';
     h += '<div class="gl-b"><a class="sbx-k-link" href="' + SBX_SITE + 'league/" target="_blank" rel="noopener">Series &amp; standings ›</a></div></div>';
     if (C) {
       h += '<div class="gl-c"><div class="gl-t">🏈 College Football Playoff</div>';

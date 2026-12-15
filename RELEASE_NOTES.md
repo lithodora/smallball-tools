@@ -16,6 +16,8 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🧪 **The Lockout League is a trial run, and it says so everywhere** (Club Kit 1.225.1 · Tournament Central 3.86): league emails, the series Discord posts, the league pages, the site banner and the Club Kit's 🏟 Leagues tab and ⚡ Game due bar all remind you: forgot to play or still getting the hang of it? That's fine. Play when you remember and ask questions anytime. The first few weeks are about getting our feet under us.
+- ⚾ Before Opening Day (Thu Dec 17, noon ET), the league page and the Club Kit say when your team's first opponent is drawn instead of "off this series", and the first series opens right on time at noon.
 - 🧹 The Live Hold the Hill Leaderboard no longer shows the 📺 Latest from SBSN box (Hill Report and recaps): it was too much and out of date. Tournament bracket pages keep theirs.
 - 🎫 **Your main club pays too** (HoldTheHill.gs 4.09): while you have Extra Hill Clubs, 25% of what your main Hold the Hill club earns in Hill games and bounties (50% with two extras) is shared across the other owners. Homegrown clubs, streak pay and tournament winnings aren't taxed.
 - 🎫 **Extra Hill Clubs last one season** (HoldTheHill.gs 4.08): a slot is good for the season it's bought in. When the next season opens, extra clubs step off Hold the Hill and unused slots lapse; buy again to bring a club back at the bottom. (A club holding the mound stays until it loses it.)

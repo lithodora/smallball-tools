@@ -65,6 +65,7 @@ details li{margin:0 0 6px}
 .opp .done{color:var(--ok);font-weight:700;white-space:nowrap}.opp .full{color:var(--muted);white-space:nowrap}
 table.st{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--edge);border-radius:12px;overflow:hidden}
 table.st th,table.st td{padding:6px 8px;text-align:right;border-top:1px solid #22345c}table.st th{color:var(--muted);font-weight:700;border-top:0}
+.trial{background:#10301d;border:1px solid #22c55e;border-left:5px solid #22c55e;border-radius:14px;padding:12px 16px;margin:0 0 14px;color:#e6ffe9}.trial b{color:#fff}.trial a{color:#f2b705}
 table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowrap}
 </style><script src="../assets/sitebar.js" defer></script></head>
 <body>
@@ -73,6 +74,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
 <h1>⚾ SmallBall MLB Lockout League</h1>
 <div class="chips" id="chips"><span class="chip">30 teams</span><span class="chip">Mon–Wed &amp; Thu–Sun series</span><span class="chip">Every day is a game</span><span class="chip">3 games per club a day</span></div>
 
+<div class="trial" id="trial"><b>🧪 This is a trial run.</b> Forgot to play, or still getting the hang of it? That's fine. <b>Play when you remember</b>, and ask questions anytime in our <a href="https://discord.gg/DH6KxXHgR">Discord</a> or on the <a href="feedback/">feedback page</a>. These first few weeks are about getting our feet under us.</div>
 <section class="now" id="now">
   <h3>Pick your team <em id="cd"></em></h3>
   <ol class="steps">
@@ -205,6 +207,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     var m = ME && teamOf(D, ME), box = $('mine');
     if (!m) { box.innerHTML = '<p class="fine">Pick your club to see who to play and when.</p>'; return; }
     var s = (D.series || []).filter(function (x) { return (x.status === 'open' || x.status === 'drawn') && (x.home === m.c.city || x.away === m.c.city); })[0];
+    if (!s && D.opening > Date.now()) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> learn their first opponent at the draw, ' + esc(etWhen(D.opening - 12 * 36e5)) + '. Opening Day is ' + esc(etWhen(D.opening)) + ': come back then for your Play buttons.</p>'; return; }
     if (!s) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> are off this series. Next draw: 12 hours before the next window opens.</p>'; return; }
     var home = s.home === m.c.city, opp = nm(D, home ? s.away : s.home), di = dayIdx(s), d = (s.days || [])[di] || { used: {}, pairs: [] };
     if (s.status === 'drawn' || di < 0) { box.innerHTML = '<p>The <b>' + esc(m.c.team) + '</b> play the <b>' + esc(opp.team) + '</b> from ' + esc(etWhen(s.start)) + '. Come back then for your Play buttons.</p>'; return; }
@@ -233,7 +236,7 @@ table.st td:first-child,table.st th:first-child{text-align:left;white-space:nowr
     }); });
     $('stand').innerHTML = html;
   }
-  function paint(D) { draw(D); if (!D) return; mineBox(D); series(D); standings(D); }
+  function paint(D) { draw(D); if (!D) return; $('trial').hidden = D.trial === false; mineBox(D); series(D); standings(D); }
   draw(null);
   fetch('league.json?t=' + Math.floor(Date.now() / 60000)).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) paint(d); }).catch(function () { });
 })();
