@@ -174,8 +174,14 @@ async function bigBuild(w, img, D) {
   if ((D.mtl || []).length) P.push(["📋 Master Team List", panelMtl]);
   if (!P.length) P.push(["😎 All quiet", (b) => txt(b, "Nothing due or live right now. 😎", 12, C.dim, "b")]);
   const TF = fm.joinPath(fm.cacheDirectory(), "smallball-turn.txt"); let n = 0; try { n = Number(fm.readString(TF)) || 0; } catch (e) { } if (config.runsInWidget) try { fm.writeString(TF, String(n + 1)); } catch (e) { }
-  const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length];
-  strip(w, img, D); w.addSpacer(6); dots(w, P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);
+  // 📌 Slip, Dec 15 ("rotate faster … every 10-15 seconds since we can't manually swipe"): iOS decides when widgets refresh, so
+  // instead each widget can be pinned to one panel with its Parameter (long-press the widget → Edit Widget → Parameter: due, hill,
+  // scores, paper, clubs or list). Stack several large widgets in a Smart Stack and swipe between them. No parameter = rotate.
+  const PIN = { due: panelDue, hill: panelHill, charge: panelHill, scores: panelRes, results: panelRes, paper: panelRu, roundup: panelRu, ru: panelRu, clubs: panelClubs, list: panelMtl, master: panelMtl, mtl: panelMtl, teams: panelMtl };
+  let want = ""; try { want = String((typeof args !== "undefined" && args.widgetParameter) || "").trim().toLowerCase().replace(/[^a-z]/g, ""); } catch (e) { }
+  const pinned = PIN[want] ? P.find((x) => x[1] === PIN[want]) || [{ due: "⚡ Due Up", hill: "🥊 Charge the Hill", charge: "🥊 Charge the Hill", scores: "📦 Recent scores", results: "📦 Recent scores", paper: "☀ Morning Round-Up", roundup: "☀ Morning Round-Up", ru: "☀ Morning Round-Up", clubs: "🏟 Your clubs", list: "📋 Master Team List", master: "📋 Master Team List", mtl: "📋 Master Team List", teams: "📋 Master Team List" }[want], (b) => txt(b, "Nothing here right now. 😎", 12, C.dim, "b")] : null;
+  const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = pinned || (due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length]);
+  strip(w, img, D); w.addSpacer(6); dots(w, pinned ? 0 : P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);
   const b = w.addStack(); b.layoutVertically(); b.spacing = pick[1] === panelMtl ? 3 : 5;
   let mp = 0; if (pick[1] === panelMtl) { const MF = fm.joinPath(fm.cacheDirectory(), "smallball-mtl-page.txt"); try { mp = Number(fm.readString(MF)) || 0; } catch (e) { } if (config.runsInWidget) try { fm.writeString(MF, String(mp + 1)); } catch (e) { } }
   pick[1](b, D, mp);

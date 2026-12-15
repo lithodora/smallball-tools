@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
 - 🐞 **CFB Playoff: each quarter posts once** in Discord (it could post the same quarter again every few minutes). Tournament Central 3.83.
 - 📱 **The large Home Screen widget rotates SB Alerts panels:** ⚡ Due Up (every other turn while something's due, with ▶ Play and 📺 Watch buttons), 🥊 Charge the Hill (your rank, record and who you can charge), 📦 Recent scores, the ☀ Morning Round-Up's front page, 🏟 Your clubs, and 📋 a Master Team List with every club you own (all of them, not just the 10 on alerts, a page at a time). The quick buttons stay along the bottom; no re-paste needed (Tournament Central 3.82).
 - 📋 **Hill Feedback form** on SmallBall.club (smallball.club/hill/feedback/, 📋 Feedback tab on the Live Hold the Hill Leaderboard): season length, rules you like and like less, favorite and useless items, and votes on new item ideas. No sign-in; see how everyone voted after you send.
