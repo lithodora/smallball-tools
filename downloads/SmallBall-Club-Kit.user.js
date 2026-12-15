@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.197.1
+// @version      1.197.2
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.197.1";   // filled in by the build
+  const KIT_VERSION = "1.197.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3682,6 +3682,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.197.2", d: "Dec 15", k: "fix", items: ["⛰️ Opening the full Hill page folds the ⛰️ Hill and 🌱 Farm chip cards, so they don't cover the page. 👥 Owners with two Hill clubs: a charge shows only on the club that's in it (Hold the Hill 3.93)."] },
     { v: "1.197.1", d: "Dec 15", k: "fix", items: ["⚡ One-tap Hill charges answer right away: the kit says the charge is sent, waits for the Hill in the background (it can take up to a minute while it runs its 1-minute check) and lines up your game as soon as the charge shows up."] },
     { v: "1.197.0", d: "Dec 15", k: "big", t: "🛒 THE HILL SHOP", items: ["🛒 <b>The Hill Shop:</b> buy Hold the Hill items (🧽 Margin Eraser, 🪜 Ladder Jumps, 🥊 Brass Knuckles, 🔁 Mulligan, 💰 Bounty Hunter, 🌧️ Rain Delay) with your Brawl Bucks in one tap, with your wallet and what you hold right there. <a href=\"https://smallball.club/hill/shop/\" target=\"_blank\" rel=\"noopener\">Open the shop</a> (also 🛒 Shop on My SBTC). Sign in once with your SmallBall alerts email (your Hill Google email)."] },
     { v: "1.196.0", d: "Dec 14", k: "big", items: ["🥊 <b>One-tap Hill charges.</b> On the ⛰️ Hill page, tap someone under 🥊 Who you can charge, confirm, and the Hill takes the charge right there. Then the kit switches to your club and opens your opponent with Play outlined (you press it). The first time, link your SmallBall.club alerts sign-in (one tap, it sends you straight back). If your alerts email isn't your Hill email, it opens the Master Form like before."] },
@@ -15123,6 +15124,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     try { if (!LIVE.H || Date.now() - (LIVE.Hat || 0) > 60000) { const H = await liveGet("docs/hill/board.json"); if (H) { LIVE.H = H; LIVE.Hat = Date.now(); } } } catch (_) {}
     if (LIVE.H) { HP.H = LIVE.H; hpRender(); }
   }
+  // ⛰️ Slip, Dec 14: opening the full Hill page folds the ⛰️ Hill / 🌱 Farm chip cards (the page shows the same thing, bigger).
+  function hpFoldChips() {
+    try { const g = grpOpen(); if (!g.hill && !g.farm) return; setGrpOpen("hill", false); setGrpOpen("farm", false); mountLive(); } catch (_) {}
+  }
   function hpKey(e) { if (e.key === "Escape") hpClose(); }
   function hpClose() {
     const el = document.getElementById("sbx-hpage"); if (el && el.classList.contains("in")) { location.hash = SBXR.from && !/^#\/(hill|tourneys)/.test(SBXR.from) ? SBXR.from : "#/"; return; }
@@ -15137,7 +15142,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!el) { el = document.createElement("div"); el.id = "sbx-hpage"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Hold the Hill"); document.body.appendChild(el);
       HP.ov = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden"; document.addEventListener("keydown", hpKey); }
     el.dataset.kind = "hill"; el.setAttribute("aria-label", "Hold the Hill"); clearTimeout(TP.t);
-    HP.H = LIVE.H || null; hpRender(); hpLoad();
+    HP.H = LIVE.H || null; hpFoldChips(); hpRender(); hpLoad();
     clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && document.getElementById("sbx-hpage")) hpLoad(); }, 120000);
   }
   // Any Hill leaderboard link in the kit opens the full page instead (Ctrl/⌘-click still opens the website).
@@ -16423,7 +16428,7 @@ html.sbx-m #sbx-hpage[data-kind="tix"] .tx-grid{grid-template-columns:1fr}
     const kindChanged = SBXR.kind !== r.kind; SBXR.kind = r.kind;
     if (r.kind === "hill") {
       clearTimeout(TP.t); HP.tab = ["farm", "bucks", "book"].includes(r.arg) ? r.arg : r.arg === "farm/charge" ? "farm" : "hill"; if (/charge$/.test(r.arg)) HP.jump = 1;
-      HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
+      if (kindChanged) hpFoldChips(); HP.H = LIVE.H || HP.H; hpRender(); if (kindChanged || !HP.t) { hpLoad(); clearInterval(HP.t); HP.t = setInterval(() => { if (!document.hidden && SBXR.kind === "hill") hpLoad(); }, 120000); }
     } else if (r.kind === "tix") {
       clearInterval(HP.t); HP.t = 0; clearTimeout(TP.t); clearInterval(AC.t); AC.t = 0; txRender(); if (kindChanged) txLoad(false);
     } else if (r.kind === "clubs") {
