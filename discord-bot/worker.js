@@ -1178,8 +1178,8 @@ async function ownersGoalsRoute(req, env) {
 //   GET  /hill/feedback                         vote counts only (no names, no written answers), for "how others voted"
 //   POST /hill/feedback { key, do: 'all' }      every answer, written ones included (admin key = SHARED_SECRET)
 // Optional: set Worker variable HILLFB_CHANNEL (a channel ID) and each new answer also posts there.
-const HFB_PICKS = ['season', 'plays', 'like', 'dislike', 'fav', 'okitems', 'useless', 'newitems'];
-const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'new_idea', 'other', 'name', 'club'];
+const HFB_PICKS = ['season', 'plays', 'like', 'dislike', 'fav', 'okitems', 'useless', 'newitems', 'newyes', 'newmaybe', 'newno'];
+const HFB_TEXT = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'newi_note', 'new_idea', 'other', 'name', 'club'];
 async function hillFbRoute(req, env, ctx) {
   const H = { ...LOGO_CORS, 'content-type': 'application/json' };
   const out = (o, status = 200, extra) => new Response(JSON.stringify(o), { status, headers: Object.assign({}, H, extra || {}) });
@@ -1210,7 +1210,7 @@ async function hillFbRoute(req, env, ctx) {
   if (old >= 0) { row.first = all[old].first || all[old].at; all.splice(old, 1); }
   all.push(row); await kv.put('hillfb', JSON.stringify(all.slice(-600)));
   if (env.HILLFB_CHANNEL && env.BOT_TOKEN) {
-    const txt = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'new_idea', 'other'].filter((k) => a[k]).map((k) => '**' + k.replace('_', ' ') + ':** ' + a[k]).join('\n').slice(0, 3500);
+    const txt = ['season_other', 'like_note', 'dislike_why', 'fav_why', 'useless_why', 'newi_note', 'new_idea', 'other'].filter((k) => a[k]).map((k) => '**' + k.replace('_', ' ') + ':** ' + a[k]).join('\n').slice(0, 3500);
     ctx.waitUntil(fetch(`${API}/channels/${env.HILLFB_CHANNEL}/messages`, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bot ' + env.BOT_TOKEN }, body: JSON.stringify({
       embeds: [{ title: '📋 Hill feedback' + (old >= 0 ? ' (updated)' : '') + (a.name ? ' · ' + a.name : ''), description: (txt || 'Votes only.'), color: 0xffd166, url: 'https://smallball.club/hill/feedback/results/' }], allowed_mentions: { parse: [] } }) }).catch(() => {}));
   }

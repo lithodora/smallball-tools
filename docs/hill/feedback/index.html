@@ -60,7 +60,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
 <header><div class="top">
   <a class="back" href="../">← Live Hold the Hill Leaderboard</a><a class="back" href="../shop/">🛒 Shop</a><a class="back" href="../bets/">🎰 Bet Board</a>
   <h1>📋 Hill Feedback</h1>
-  <p class="lede">Help shape the next Hold the Hill seasons. Skip anything you like: every question is optional. Takes about 3 minutes.</p>
+  <p class="lede">Help shape the next Hold the Hill seasons. Skip anything you like: every question is optional. Takes about 5 minutes.</p>
 </div></header>
 <main id="m">
   <div class="q" id="again" hidden></div>
@@ -90,7 +90,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
   </section>
 
   <section class="q"><h2><i>3</i>The rules: keep or change?</h2>
-    <div class="muted">Tap 👍 for rules you like, 👎 for ones you like less. Leave the rest blank.</div>
+    <div class="muted"><b style="color:#ffd166">Heads-up: this is a long list (19 rules).</b> Each one is explained in full so you know exactly what you're voting on. Tap 👍 for rules you like, 👎 for ones you like less, and skip any you don't care about.</div>
     <div class="rate" id="rules"></div>
     <label class="lb" for="dislike_why">What would you change about the 👎 ones, and why?</label>
     <textarea id="dislike_why" maxlength="1200" placeholder="e.g. the rematch wait is too long when only 6 clubs are active…"></textarea>
@@ -107,10 +107,11 @@ label.lb+textarea,label.lb+input{margin-top:4px}
     <textarea id="useless_why" maxlength="1200"></textarea>
   </section>
 
-  <section class="q"><h2><i>5</i>New item ideas: vote for up to 3</h2>
-    <div class="muted">None of these exist yet. The most wanted could land in the 🛒 Shop.</div>
-    <div class="opts" data-many="newitems" data-max="3" id="newitems"></div>
-    <div class="cnt" id="ni-cnt"></div>
+  <section class="q"><h2><i>5</i>New items coming to the Shop</h2>
+    <div class="muted">Six new items are on the way. Tell us which ones you'd buy: 🔥 want it, 🤔 maybe, 👎 pass. One item per side per charge and the Ace pays 2×, like today.</div>
+    <div class="rate" id="newi"></div>
+    <label class="lb" for="newi_note">Prices, bonuses, how they work: anything you'd change?</label>
+    <textarea id="newi_note" maxlength="1200" placeholder="e.g. the 4-Pack should be cheaper, Called Shot should cap at 6…"></textarea>
     <label class="lb" for="new_idea">Your own item idea (name it and say what it does)</label>
     <textarea id="new_idea" maxlength="1200" placeholder="e.g. 🧤 Golden Glove: your defense wins ties…"></textarea>
   </section>
@@ -133,49 +134,46 @@ label.lb+textarea,label.lb+input{margin-top:4px}
   var API = 'https://smallball-bot.bamafan425.workers.dev/hill/feedback';
   var KEY = 'sbx-hillfb';
   var RULES = [
-    ['reach', '🥊', 'Reach charges', 'Charge up to 3 spots up; the higher you reach, the bigger the win you need.'],
-    ['lossdrop', '📉', 'Lose a charge, drop as many spots as you reached', 'Reach 3 up and lose: drop 3. One up: drop 1.'],
-    ['nomove', '🤝', 'Win short of the margin = nobody moves', 'Ties go to the defender.'],
-    ['rematch', '⏳', 'Rematch wait', 'You can\'t replay the same club right away.'],
-    ['mound', '⏰', 'The open mound', 'Only #1 can charge the Ace at first; the title shot opens down the ladder over time.'],
-    ['limp', '🩹', 'Lose at the Ace: back to #5 and recover', '42 minutes of rest (3 hours if the Ace wore Brass Knuckles).'],
-    ['bell', '🔔', 'The Bell', 'A few random hours a week when anyone can charge the Ace.'],
-    ['defpts', '♠', 'Points per defense', 'Every title defense pays double the last, up to 320.'],
-    ['daily', '📅', 'Daily Brawl points', 'Paid every midnight for where you sit on the ladder.'],
-    ['revenge', '🔥', 'The Ace\'s Revenge', 'A big-reign Ace who loses gets one shot back.'],
-    ['knockout', '💥', 'Knockout Punch', 'Brass Knuckles at the Ace + a 4-run win sends the old Ace to the bottom.'],
-    ['ajax', '🗡️', 'The Ajax Assassins Rule', 'After 10 straight defenses, a gang can team up on the Ace.'],
-    ['rafters', '🏛️', 'The Rafters', 'The season\'s Ace retires that club for 5 seasons.'],
-    ['farm', '🌱', 'The Farm Hill and promotions', '6★ and under have their own ladder; grow past it and get called up.'],
-    ['streak', '🔥', 'Hill streaks', 'Brawl Bucks for playing a Hill game every day in a row.'],
-    ['book', '🎰', 'The sportsbook', 'Betting Brawl Bucks on charges, props and futures.'],
-    ['wagers', '🤝', 'Head-to-head wagers', 'Bet another owner straight up.'],
-    ['autofind', '🤖', 'Results post after the game airs', 'The Hill finds the game itself and waits so nobody gets spoiled.']
+    ['reach', '🥊', 'Reach charges', 'You can charge any club up to 3 spots above you. One spot up: any win takes their spot. Two up: you need to win by 3+. Three up: win by 4+. Reach higher, win bigger.'],
+    ['lossdrop', '📉', 'Lose a charge, drop as many spots as you reached', 'Charge 3 spots up and lose: you drop 3. Charge 1 up and lose: you drop 1. (On the Farm a loss is always 1.)'],
+    ['nomove', '🤝', 'Win short of the margin = nobody moves', 'Charge 3 up, win by 2: a win in the book, but nobody changes spots. A tie goes to the defender.'],
+    ['rematch', '⏳', 'Rematch wait (24 hours)', 'After two clubs play, they can\'t play each other again for 24 hours. (No wait on the Farm.)'],
+    ['mound', '⏰', 'The open mound', 'Only #1 can charge the Ace at first. If nobody does, the title shot opens to #2 after 4h 20m, then one more spot every 4h 20m, down to #5, day and night. Any win on the mound takes the hill: no margins.'],
+    ['limp', '🩹', 'Lose at the Ace: back to #5 and recover', 'Lose a title charge (title shot, Bell or Revenge) and you limp back to #5, then rest 42 minutes (3 hours if the Ace wore Brass Knuckles) before you can charge anyone.'],
+    ['bell', '🔔', 'The Bell', 'A few random hours a week (never at night, 30-minute heads-up in Discord) anyone on the climb can charge the Ace, first one in. Win by 3+ to take the hill; a smaller win makes you the #1 contender. If the Ace wins: +50 BB and two days off from the Bell.'],
+    ['defpts', '♠', 'Points per defense', 'Every title defense is worth double the last (10, 20, 40, 80, 160) up to 320. Hold it six times and every defense after that is worth 320.'],
+    ['daily', '📅', 'Daily Brawl points', 'Every midnight, clubs get paid for where they sit: the Ace 10, #1 5, #2 4, #3 3, #4–5 2, everyone else 1. Defense points + daily pay = Brawl points; most at season\'s end wins the Bench Clearer Cup.'],
+    ['revenge', '🔥', 'The Ace\'s Revenge', 'An Ace who built 500+ reign points and loses the hill gets one shot back, declared within 12 hours. The catch: they must win by more runs than they lost by. A dethroned Ace without revenge drops to #3.'],
+    ['knockout', '💥', 'Knockout Punch', 'Throw Brass Knuckles on your own charge at the Ace and win by 4+: the old Ace drops to the bottom of the ladder with no Revenge (only halfway down if the Ace wore Brass Knuckles too).'],
+    ['ajax', '🗡️', 'The Ajax Assassins Rule', 'After 10 straight defenses, two clubs can gang up on the Ace (more at 15, 20…). The gang buys in with 250+ BB, each plays the Ace once, and their combined runs go up against the Ace\'s (whose runs count 80% down to 50% as the pot grows). Outscore him and the gang plays off for the hill; hold them off and he\'s the Iron Ace and keeps the pot.'],
+    ['rafters', '🏛️', 'The Rafters', 'Finish a season as the Ace and that club is retired for 5 seasons; #1 inherits the mound. You can climb again with another club, and every 5 seasons the champions return for the Champions Ladder.'],
+    ['farm', '🌱', 'The Farm Hill and promotions', 'Clubs at 6★ and under get their own open ladder: charge anyone above you, any win counts, no rematch wait or recovery. Grow past 6★ and you\'re called up to the bottom of Hold the Hill the next time you hold the Farm mound, with 🥇 Golden Knuckles.'],
+    ['streak', '🔥', 'Hill streaks', 'Play a Hill or Farm game every day in a row and the daily Brawl Bucks grow, with bonuses at milestones. 🌧️ Rain Delay saves a streak once.'],
+    ['gamepay', '💵', 'Every Hill game pays', '+10 BB to play, +25 to win and +10 for charging, with no daily limit.'],
+    ['book', '🎰', 'The sportsbook', 'Bet Brawl Bucks on charges, matchup lines, today\'s props, Ace futures and tournament matches: up to 4.2% of your BB (250 tops) a bet, plus a daily free bet. You can bet on yourself to win (with 10% less payout), never against yourself.'],
+    ['wagers', '🤝', 'Head-to-head wagers', 'Challenge another owner straight up, at odds or on a run line, with Brawl Bucks on both sides.'],
+    ['autofind', '🤖', 'Results post after the game airs', 'Nothing to report: the Hill finds the game on SmallBall by itself and posts the result once it has aired (about 25 minutes), so nobody gets spoiled.']
   ];
-  var IDEAS = [
-    ['shield', '🛡️', 'Shield', 'Nobody can charge you for 6 hours (not for the Ace).'],
-    ['insurance', '🩹', 'Bench Insurance', 'Lose a ladder charge and don\'t drop. A Mulligan for the ladder.'],
-    ['rematch', '🎟️', 'Rematch Ticket', 'Skip the rematch wait against one club, once.'],
-    ['scout', '🔭', 'Scout Report', 'See your opponent\'s last 5 Hill games, margins and starters before you charge.'],
-    ['double', '🎲', 'Double or Nothing', 'Win your charge: double Brawl points and BB. Lose: drop one extra spot.'],
-    ['called', '🎯', 'Called Shot', 'Call your margin before the game. Win by that much or more for a big BB bonus.'],
-    ['trap', '🪤', 'Trap Card', 'Set it on your spot: the next club that charges you and loses drops 2 extra spots.'],
-    ['timeout', '⏸️', 'Time Out', 'Away for a day? Freeze your spot for 24 hours: you can\'t charge or be charged.'],
-    ['swap', '🔄', 'Spot Swap', 'Trade places with the club right above you if they haven\'t played in 48 hours.'],
-    ['hype', '📣', 'Hype Horn', 'Your next Hill game gets a big Discord call-out and a spot on SBSN.']
+  var NEWI = [
+    ['shield', '🛡️', 'Shield · 200 BB', 'Use it from your bag and nobody can charge you for 6 hours. Charging someone yourself drops it. Not for the Ace.'],
+    ['insurance', '🩹', 'Bench Insurance · 175 BB', 'Put it on your ladder charge: lose and you don\'t drop and don\'t rest. The ladder\'s Mulligan.'],
+    ['double', '🎲', 'Double or Nothing · 150 BB', 'Put it on your charge. Win: double Brawl points and a 300 BB bonus. Lose: drop 1 extra spot.'],
+    ['called', '🎯', 'Called Shot · 150 BB', 'Call your margin (1 to 8 runs) when you charge. Win by that much or more: 100 BB × the runs you called (call 5, win by 5+ = +500 BB).'],
+    ['trap', '🪤', 'Trap Card · 200 BB', 'Set it on your spot: the next club that charges you and loses drops 2 extra spots. Not for the Ace.'],
+    ['walk', '🚶', 'Intentional Walk · 175 BB (4-Pack 650 BB)', 'Name a club: their next charge on you is walked (the 4-Pack names four). Only before the game is found; the Ace can\'t walk. The walked club takes its base: no drop, no rest, item back, +25 BB and +1 reach next charge. Walk the same club 3 times in a season and they\'re immune to your walks.']
   ];
   var GOLD = { k: 'golden', icon: '🥇', name: 'Golden Knuckles', what: 'Earned on Farm promotion (never sold)' };
-  var A = { like: [], dislike: [], fav: [], useless: [], newitems: [] }, RATE = { rules: {}, items: {} }, SID = '';
+  var A = { like: [], dislike: [], fav: [], useless: [] }, RATE = { rules: {}, items: {}, newi: {} }, SID = '';
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  var TXT = ['season_other', 'dislike_why', 'like_note', 'fav_why', 'useless_why', 'new_idea', 'other', 'name', 'club'];
+  var TXT = ['season_other', 'dislike_why', 'like_note', 'fav_why', 'useless_why', 'newi_note', 'new_idea', 'other', 'name', 'club'];
 
   function rateRow(kind, k, icon, name, what, btns) {
     return '<div class="rr"><div class="nm"><b>' + esc(icon + ' ' + name) + '</b><span>' + esc(what) + '</span></div><div class="seg" data-kind="' + kind + '" data-k="' + esc(k) + '">' +
       btns.map(function (b) { return '<button type="button" class="' + b[0] + '" data-r="' + b[1] + '" aria-pressed="false" title="' + esc(b[3]) + '">' + b[2] + '</button>'; }).join('') + '</div></div>';
   }
   $('rules').innerHTML = RULES.map(function (r) { return rateRow('rules', r[0], r[1], r[2], r[3], [['g', 'up', '👍', 'I like it'], ['b', 'down', '👎', 'I like it less']]); }).join('');
-  $('newitems').innerHTML = IDEAS.map(function (r) { return '<button class="opt" data-v="' + r[0] + '"><span class="ic">' + r[1] + '</span><div><b>' + esc(r[2]) + '</b><span>' + esc(r[3]) + '</span></div></button>'; }).join('');
+  $('newi').innerHTML = NEWI.map(function (r) { return rateRow('newi', r[0], r[1], r[2], r[3], [['g', 'yes', '🔥', 'Want it'], ['m', 'maybe', '🤔', 'Maybe'], ['b', 'no', '👎', 'Pass']]); }).join('');
   function drawItems(list) {
     $('items').innerHTML = list.map(function (it) { return rateRow('items', it.k, it.icon, it.name, it.what, [['g', 'fav', '❤️', 'A favorite'], ['m', 'ok', '😐', 'It\'s fine'], ['b', 'useless', '🗑️', 'Useless / never worth it']]); }).join('');
     paint();
@@ -191,21 +189,21 @@ label.lb+textarea,label.lb+input{margin-top:4px}
     document.querySelectorAll('[data-one]').forEach(function (g) { var q = g.getAttribute('data-one'); g.querySelectorAll('.opt').forEach(function (b) { var on = A[q] === b.getAttribute('data-v'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
     document.querySelectorAll('[data-many]').forEach(function (g) { var q = g.getAttribute('data-many'); g.querySelectorAll('.opt').forEach(function (b) { var on = A[q].indexOf(b.getAttribute('data-v')) >= 0; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
     document.querySelectorAll('.seg').forEach(function (s) { var v = RATE[s.getAttribute('data-kind')][s.getAttribute('data-k')]; s.querySelectorAll('button').forEach(function (b) { var on = b.getAttribute('data-r') === v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); });
-    $('ni-cnt').textContent = A.newitems.length ? A.newitems.length + ' of 3 picked' : '';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('.opt'), s = e.target.closest('.seg button');
     if (b) {
       var one = b.parentNode.getAttribute('data-one'), many = b.parentNode.getAttribute('data-many'), v = b.getAttribute('data-v');
       if (one) { A[one] = A[one] === v ? '' : v; if (one === 'season' && v === 'other' && A.season) $('season_other').focus(); }
-      if (many) { var L = A[many], i = L.indexOf(v), max = +b.parentNode.getAttribute('data-max') || 99; if (i >= 0) L.splice(i, 1); else if (L.length < max) L.push(v); else { $('ni-cnt').textContent = 'Only 3 votes: tap one of yours to swap it out.'; return; } }
+      if (many) { var L = A[many], i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else L.push(v); }
       paint(); return;
     }
     if (s) { var seg = s.parentNode, kind = seg.getAttribute('data-kind'), k = seg.getAttribute('data-k'), r = s.getAttribute('data-r'); RATE[kind][k] = RATE[kind][k] === r ? '' : r; paint(); }
   });
 
   function collect() {
-    var a = { plays: A.plays || '', season: A.season || '', newitems: A.newitems.slice(), like: [], dislike: [], fav: [], useless: [] };
+    var a = { plays: A.plays || '', season: A.season || '', like: [], dislike: [], fav: [], useless: [], newyes: [], newmaybe: [], newno: [] };
+    Object.keys(RATE.newi).forEach(function (k) { var v = RATE.newi[k]; if (v) a['new' + v].push(k); });
     Object.keys(RATE.rules).forEach(function (k) { if (RATE.rules[k] === 'up') a.like.push(k); if (RATE.rules[k] === 'down') a.dislike.push(k); });
     Object.keys(RATE.items).forEach(function (k) { if (RATE.items[k] === 'fav') a.fav.push(k); if (RATE.items[k] === 'useless') a.useless.push(k); if (RATE.items[k] === 'ok') (a.okitems = a.okitems || []).push(k); });
     TXT.forEach(function (k) { var v = $(k).value.trim(); if (v) a[k] = v; });
@@ -216,7 +214,8 @@ label.lb+textarea,label.lb+input{margin-top:4px}
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (saved && saved.id) {
       SID = saved.id; var s = saved.a || {};
-      A.plays = s.plays || ''; A.season = s.season || ''; A.newitems = (s.newitems || []).slice(0, 3);
+      A.plays = s.plays || ''; A.season = s.season || '';
+      ['yes', 'maybe', 'no'].forEach(function (v) { (s['new' + v] || []).forEach(function (k) { RATE.newi[k] = v; }); });
       (s.like || []).forEach(function (k) { RATE.rules[k] = 'up'; }); (s.dislike || []).forEach(function (k) { RATE.rules[k] = 'down'; });
       (s.fav || []).forEach(function (k) { RATE.items[k] = 'fav'; }); (s.useless || []).forEach(function (k) { RATE.items[k] = 'useless'; }); (s.okitems || []).forEach(function (k) { RATE.items[k] = 'ok'; });
       TXT.forEach(function (k) { if (s[k]) $(k).value = s[k]; });
@@ -248,7 +247,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
   }
   function thanks(updated) {
     var SEAS = {}; document.querySelectorAll('[data-one=season] .opt').forEach(function (b) { SEAS[b.getAttribute('data-v')] = b.querySelector('b').textContent; });
-    var NI = {}; IDEAS.forEach(function (r) { NI[r[0]] = r[1] + ' ' + r[2]; });
+    var NI = {}; NEWI.forEach(function (r) { NI[r[0]] = r[1] + ' ' + r[2].split(' · ')[0]; });
     var IT = {}; document.querySelectorAll('.seg[data-kind=items]').forEach(function (s) { IT[s.getAttribute('data-k')] = s.parentNode.querySelector('.nm b').textContent; });
     var RU = {}; RULES.forEach(function (r) { RU[r[0]] = r[1] + ' ' + r[2]; });
     $('m').innerHTML = '<div class="done"><h2>🙌 Thanks! ' + (updated ? 'Your feedback was updated.' : 'Your feedback is in.') + '</h2>Changed your mind? Open this page again: your answers will be waiting, and sending again replaces them.<br><a href="../" style="color:#06260f;font-weight:600">← Back to the Live Hold the Hill Leaderboard</a></div><div class="q bars" id="res"><h2>📊 How everyone voted so far</h2><div class="muted">Loading…</div></div>';
@@ -256,7 +255,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
     fetch(API, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) {
       var t = (o && o.t) || {};
       $('res').innerHTML = '<h2>📊 How everyone voted so far</h2><div class="muted">' + (o.n || 0) + ' players have answered. Written answers stay private.</div>' +
-        bars('Season length', t.season, SEAS) + bars('Most wanted new items', t.newitems, NI) + bars('❤️ Favorite items', t.fav, IT) + bars('🗑️ Useless items', t.useless, IT) + bars('👍 Rules players like', t.like, RU) + bars('👎 Rules players like less', t.dislike, RU);
+        bars('Season length', t.season, SEAS) + bars('🔥 New items players want', t.newyes, NI) + bars('❤️ Favorite items', t.fav, IT) + bars('🗑️ Useless items', t.useless, IT) + bars('👍 Rules players like', t.like, RU) + bars('👎 Rules players like less', t.dislike, RU);
     }).catch(function () { $('res').innerHTML = '<div class="muted">Couldn\'t load the counts right now.</div>'; });
   }
 })();

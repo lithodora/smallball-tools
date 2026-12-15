@@ -34,11 +34,11 @@ input{font:15px Oswald,sans-serif;padding:9px 12px;border-radius:10px;border:1px
   var L = {
     plays: { hill: '⛰️ Hold the Hill', farm: '🌱 Farm Hill', both: '🤝 Both', not: '👀 Not yet / watch and bet' },
     season: { sb1: '📅 Tied to the SmallBall season', sb2shuffle: '🔀 2 SB seasons + halftime shuffle (Ace stays)', sb2seed: '📊 2 SB seasons + halftime re-seed by points', sb2: '🏔️ 2 SB seasons, no halftime change', sb1carry: '🎟️ SB season, top 5 keep spots', month: '🗓️ Calendar month', forever: '♾️ Never reset, monthly awards', other: '✏️ Something else' },
-    rules: { reach: '🥊 Reach charges', lossdrop: '📉 Drop as many spots as you reached', nomove: '🤝 Short of margin = nobody moves', rematch: '⏳ Rematch wait', mound: '⏰ Open mound', limp: '🩹 Lose at the Ace: #5 + recover', bell: '🔔 The Bell', defpts: '♠ Points per defense', daily: '📅 Daily Brawl points', revenge: '🔥 Ace\'s Revenge', knockout: '💥 Knockout Punch', ajax: '🗡️ Ajax Assassins Rule', rafters: '🏛️ The Rafters', farm: '🌱 Farm Hill + promotions', streak: '🔥 Hill streaks', book: '🎰 Sportsbook', wagers: '🤝 Wagers', autofind: '🤖 Results after the game airs' },
+    rules: { reach: '🥊 Reach charges', lossdrop: '📉 Drop as many spots as you reached', nomove: '🤝 Short of margin = nobody moves', rematch: '⏳ Rematch wait', mound: '⏰ Open mound', limp: '🩹 Lose at the Ace: #5 + recover', bell: '🔔 The Bell', defpts: '♠ Points per defense', daily: '📅 Daily Brawl points', revenge: '🔥 Ace\'s Revenge', knockout: '💥 Knockout Punch', ajax: '🗡️ Ajax Assassins Rule', rafters: '🏛️ The Rafters', farm: '🌱 Farm Hill + promotions', streak: '🔥 Hill streaks', book: '🎰 Sportsbook', wagers: '🤝 Wagers', autofind: '🤖 Results after the game airs', gamepay: '💵 Every Hill game pays' },
     items: { knuckles: '🥊 Brass Knuckles', eraser: '🧽 Margin Eraser', jump: '🪜 Ladder Jump', jumpplus: '🪜 Ladder Jump+', mulligan: '🔁 Mulligan', bounty: '💰 Bounty Hunter', rain: '🌧️ Rain Delay', golden: '🥇 Golden Knuckles' },
-    newitems: { shield: '🛡️ Shield', insurance: '🩹 Bench Insurance', rematch: '🎟️ Rematch Ticket', scout: '🔭 Scout Report', double: '🎲 Double or Nothing', called: '🎯 Called Shot', trap: '🪤 Trap Card', timeout: '⏸️ Time Out', swap: '🔄 Spot Swap', hype: '📣 Hype Horn' }
+    newitems: { shield: '🛡️ Shield', insurance: '🩹 Bench Insurance', rematch: '🎟️ Rematch Ticket', scout: '🔭 Scout Report', double: '🎲 Double or Nothing', called: '🎯 Called Shot', trap: '🪤 Trap Card', timeout: '⏸️ Time Out', swap: '🔄 Spot Swap', hype: '📣 Hype Horn', walk: '🚶 Intentional Walk' }
   };
-  var TXT = [['season_other', 'Season idea'], ['dislike_why', 'Change the 👎 rules'], ['like_note', 'Never touch'], ['fav_why', 'Why favorites'], ['useless_why', 'Fix the 🗑️ items'], ['new_idea', 'Own item idea'], ['other', 'Anything else']];
+  var TXT = [['season_other', 'Season idea'], ['dislike_why', 'Change the 👎 rules'], ['like_note', 'Never touch'], ['fav_why', 'Why favorites'], ['useless_why', 'Fix the 🗑️ items'], ['newi_note', 'New items: changes'], ['new_idea', 'Own item idea'], ['other', 'Anything else']];
   var ALL = [];
   function $(i) { return document.getElementById(i); }
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -51,12 +51,12 @@ input{font:15px Oswald,sans-serif;padding:9px 12px;border-radius:10px;border:1px
   }
   function draw() {
     var h = '<div class="box"><h2>' + ALL.length + ' answer sheet' + (ALL.length === 1 ? '' : 's') + '</h2><div class="muted">Newest first below. A player who sends again replaces their old sheet.</div></div><div class="grid">' +
-      bars('📅 Season length', 'season', 'season') + bars('✨ Most wanted new items', 'newitems', 'newitems') + bars('❤️ Favorite items', 'fav', 'items') + bars('🗑️ Useless items', 'useless', 'items', 1) +
+      bars('📅 Season length', 'season', 'season') + bars('🔥 New items: want it', 'newyes', 'newitems') + bars('🤔 New items: maybe', 'newmaybe', 'newitems') + bars('👎 New items: pass', 'newno', 'newitems', 1) + bars('✨ Early votes (old idea list)', 'newitems', 'newitems') + bars('❤️ Favorite items', 'fav', 'items') + bars('🗑️ Useless items', 'useless', 'items', 1) +
       bars('👍 Rules liked', 'like', 'rules') + bars('👎 Rules liked less', 'dislike', 'rules', 1) + bars('🎮 Where they play', 'plays', 'plays') + '</div>';
     h += '<div class="box"><h2>✍️ Every answer</h2>' + ALL.slice().reverse().map(function (r) {
       var a = r.a, who = [a.name, a.club ? 'club ' + a.club : ''].filter(Boolean).join(' · ') || 'Anonymous';
       var picks = [['Season', a.season ? lab('season', a.season) : ''], ['Plays', a.plays ? lab('plays', a.plays) : ''], ['👍', (a.like || []).map(function (v) { return lab('rules', v); }).join(', ')], ['👎', (a.dislike || []).map(function (v) { return lab('rules', v); }).join(', ')],
-        ['❤️', (a.fav || []).map(function (v) { return lab('items', v); }).join(', ')], ['🗑️', (a.useless || []).map(function (v) { return lab('items', v); }).join(', ')], ['New items', (a.newitems || []).map(function (v) { return lab('newitems', v); }).join(', ')]];
+        ['❤️', (a.fav || []).map(function (v) { return lab('items', v); }).join(', ')], ['🗑️', (a.useless || []).map(function (v) { return lab('items', v); }).join(', ')], ['New items 🔥', (a.newyes || []).map(function (v) { return lab('newitems', v); }).join(', ')], ['New items 🤔', (a.newmaybe || []).map(function (v) { return lab('newitems', v); }).join(', ')], ['New items 👎', (a.newno || []).map(function (v) { return lab('newitems', v); }).join(', ')], ['Early idea votes', (a.newitems || []).map(function (v) { return lab('newitems', v); }).join(', ')]];
       return '<div class="ans"><div class="hd"><b>' + esc(who) + '</b><span>' + esc(new Date(r.at).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' ET</span></div>' +
         picks.filter(function (p) { return p[1]; }).map(function (p) { return '<p><b>' + esc(p[0]) + ':</b> ' + esc(p[1]) + '</p>'; }).join('') +
         TXT.filter(function (t) { return a[t[0]]; }).map(function (t) { return '<p><b>' + esc(t[1]) + ':</b> ' + esc(a[t[0]]) + '</p>'; }).join('') + '</div>';
@@ -72,8 +72,8 @@ input{font:15px Oswald,sans-serif;padding:9px 12px;border-radius:10px;border:1px
     }).catch(function () { $('msg').innerHTML = '<span class="err">Couldn\'t reach the bot.</span>'; });
   };
   $('csv').onclick = function () {
-    var cols = ['when', 'name', 'club', 'plays', 'season', 'season_other', 'like', 'dislike', 'dislike_why', 'like_note', 'fav', 'useless', 'fav_why', 'useless_why', 'newitems', 'new_idea', 'other'];
-    var mapOf = { plays: 'plays', season: 'season', like: 'rules', dislike: 'rules', fav: 'items', useless: 'items', newitems: 'newitems' };
+    var cols = ['when', 'name', 'club', 'plays', 'season', 'season_other', 'like', 'dislike', 'dislike_why', 'like_note', 'fav', 'useless', 'fav_why', 'useless_why', 'newyes', 'newmaybe', 'newno', 'newi_note', 'newitems', 'new_idea', 'other'];
+    var mapOf = { plays: 'plays', season: 'season', like: 'rules', dislike: 'rules', fav: 'items', useless: 'items', newitems: 'newitems', newyes: 'newitems', newmaybe: 'newitems', newno: 'newitems' };
     var q = function (v) { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var rows = [cols.join(',')].concat(ALL.map(function (r) { return cols.map(function (c) {
       if (c === 'when') return q(new Date(r.at).toISOString());

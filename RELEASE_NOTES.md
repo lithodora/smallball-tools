@@ -17,6 +17,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - 📋 **Hill Feedback form** on SmallBall.club (smallball.club/hill/feedback/, 📋 Feedback tab on the Live Hold the Hill Leaderboard): season length, rules you like and like less, favorite and useless items, and votes on new item ideas. No sign-in; see how everyone voted after you send.
+- 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to rate 🔥/🤔/👎, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
 
