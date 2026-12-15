@@ -587,8 +587,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   function loadHill() { hillGet().then(function (H) { hillDraw(H); if (ME.dueO) dueDraw(ME.dueO); }); }
   function dueDraw(o) {
     ME.dueDrawn = 1; if (o) ME.dueO = o; (function () {
-      if (o && HB) { var have = {}; (o.due || []).forEach(function (x) { have[x.me + '>' + x.opp] = 1; });
-        var add = hillDue(HB).filter(function (x) { return !have[x.me + '>' + x.opp]; });
+      if (o && HB) { var have = {}; (o.due || []).forEach(function (x) { have[x.me + '>' + x.opp] = 1; if (x.play) have[x.play] = 1; });   // Tournament Central's rows carry only the Play link (same link), so match on that too
+        var add = hillDue(HB).filter(function (x) { return !have[x.me + '>' + x.opp] && !have[x.play]; });
         if (add.length) o = Object.assign({}, o, { due: (o.due || []).concat(add).sort(function (a, b) { return (a.by || 9e15) - (b.by || 9e15); }) }); }
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
       $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
