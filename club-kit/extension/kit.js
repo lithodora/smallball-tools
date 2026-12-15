@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.219.0";   // filled in by the build
+  const KIT_VERSION = "1.219.1";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.219.1", d: "Dec 15", k: "fix", items: ["🏟 <b>Skins: the blurred side strips are back.</b> When a stadium skin isn\u2019t full art (wide), the strips beside the park show a soft, darkened blur of the skin again instead of plain black bars. Full art skins still fill them with their own art."] },
     { v: "1.219.0", d: "Dec 15", k: "big", items: ["💬 <b>Community Channel chat:</b> 🔮 pick who wins (open through the 3rd inning, tally at the final), 🧾 a recap line at the end of each half inning, 🏁 a final score card, 📌 a pinned line from the channel mods, 👋 who just joined, and 🔥😂👏😱 reactions on anyone\u2019s chat line. 📻 SmallBall Radio starts fresh on each new channel game (and after ⏩ Catch up to LIVE)."] },
     { v: "1.218.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar lists who\u2019s watching by name; chat tabs are now Channel, Game, SmallBall, Twitch, with Channel first; runs that score on the same play make one chat line; win chance no longer runs under the Hill tab. The viewer driving the channel can add a \u201cthis game is LIVE on the SBSN Community Channel\u201d line to the game\u2019s chat (you press Send)."] },
     { v: "1.217.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> channel mods can now bench someone from driving (they can still watch and chat) or make them a ⭐ super driver, and remove chat lines. If you\u2019re benched, the top bar says so. Also fixed: reactions, skips and who\u2019s watching kept updating only when the 📺 Channel chat tab was closed."] },

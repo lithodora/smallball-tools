@@ -16,6 +16,7 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 🏟 **Skins: blurred side strips are back** (Club Kit 1.219.1). On a skin that isn't full art (wide), the strips beside the park show a soft, darkened blur of the skin again instead of plain black bars; full art skins still fill them with their own art.
 - 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
 - 🐞 **CFB Playoff: each quarter posts once** in Discord (it could post the same quarter again every few minutes). Tournament Central 3.83.
 - 📱 **The large Home Screen widget rotates SB Alerts panels:** ⚡ Due Up (every other turn while something's due, with ▶ Play and 📺 Watch buttons), 🥊 Charge the Hill (your rank, record and who you can charge), 📦 Recent scores, the ☀ Morning Round-Up's front page, 🏟 Your clubs, and 📋 a Master Team List with every club you own (all of them, not just the 10 on alerts, a page at a time). The quick buttons stay along the bottom; no re-paste needed (Tournament Central 3.82).
