@@ -86,6 +86,59 @@ function addGame(W, g) {
   W.games++;
 }
 
+// 📅 Daily leaders (Slip, Dec 15: "Daily hitters and pitcher leader board?" … "Could be good for the morning round up"):
+// each BigLeague/ProLeague game also goes into its day (Eastern time, Slip's call), so docs/players/daily.json has
+// today so far and yesterday in full: hits, homers, RBI, pitcher strikeouts, scoreless innings and the fastest pitch
+// (SmallBall's own box score keeps each game's fastest pitch). Read by the Club Kit and the Morning Round-Up.
+const etDay = (iso) => { try { return new Date(iso).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (_) { return ""; } };
+const dayOK = (iso) => { const d = etDay(iso), n = Date.now(); return !!d && (d === etDay(new Date(n).toISOString()) || d === etDay(new Date(n - 864e5).toISOString())); };   // today or yesterday, Eastern
+function addDay(W, g) {
+  const day = etDay(g.finished_at); if (!day) return;
+  W.D = W.D || {};
+  const D = W.D[day] = W.D[day] || { games: 0, P: {}, fast: [] };
+  const R = g.result || {}, P = R.players || {}, ro = g.rosters || {};
+  if (!ro.away || !ro.home) return;
+  const runs = { away: +(g.away_runs ?? R.away_runs ?? 0), home: +(g.home_runs ?? R.home_runs ?? 0) }, tot = {};
+  for (const sd of ["away", "home"]) { const t = tot[sd] = { k: 0, h: 0 }; for (const id of ro[sd].player_ids || []) { const L = P[id] || {}; t.k += +L.k || 0; t.h += +L.h || 0; } }
+  for (const sd of ["away", "home"]) {
+    const op = sd === "away" ? "home" : "away", x = ro[sd];
+    (x.player_ids || []).forEach((id, i) => {
+      const L = P[id] || {}, c = (x.cards || [])[i] || {}, pos = (x.positions || [])[i] || "";
+      const M = D.P[id] = D.P[id] || { n: "", t: 0, s: 0, g: 0, ab: 0, h: 0, hr: 0, rbi: 0, ip: 0, pk: 0, pr: 0, w: 0 };
+      M.n = c.name || M.n; M.t = x.team_id; M.s = +c.skin || 0; M.g++;
+      for (const k of ["ab", "h", "hr", "rbi"]) M[k] += +L[k] || 0;
+      if (pos === "P" && (+L.ip || 0) > 0) { M.ip += +L.ip || 0; M.pk += tot[op].k; M.pr += runs[op]; if (runs[sd] > runs[op]) M.w++; }
+    });
+  }
+  const f = R.fastest; if (f && +f.mph > 0) { const id = String(f.player_id || ""), sd = +f.team_id === +ro.home.team_id ? "home" : "away", i = (ro[sd].player_ids || []).map(String).indexOf(id), c = (ro[sd].cards || [])[i] || {};
+    D.fast.push({ pid: id, n: c.name || "", t: +f.team_id || 0, s: +c.skin || 0, v: Math.round(+f.mph), g: g.game_id }); D.fast.sort((a, b) => b.v - a.v); D.fast.length = Math.min(D.fast.length, 25); }
+  D.games++;
+}
+function dayPrune(W) {   // drop days older than yesterday (Eastern), and their done marks
+  for (const k of Object.keys(W.D || {})) if (!dayOK(k + "T17:00:00Z")) delete W.D[k];
+  for (const [id, d] of Object.entries(W.dd || {})) if (!(W.D || {})[d]) delete W.dd[id];
+}
+function daily(W) {
+  const days = Object.keys(W.D || {}).sort().reverse().slice(0, 2), teams = {};
+  const out = days.map((day) => {
+    const D = W.D[day], all = Object.entries(D.P).map(([pid, M]) => Object.assign({ pid }, M));
+    const top = (list, val, extra) => list.map((m) => ({ m, v: val(m) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v || a.m.ab - b.m.ab).slice(0, 10).map(({ m, v }) => Object.assign({ pid: m.pid, n: m.n, t: m.t, s: m.s, v }, extra ? extra(m) : {}));
+    const bat = all.filter((m) => m.ab > 0), pit = all.filter((m) => m.ip > 0);
+    const lists = {
+      h: { t: "Hits", d: top(bat, (m) => m.h, (m) => ({ x: m.h + "-for-" + m.ab })) },
+      hr: { t: "Home runs", d: top(bat, (m) => m.hr) },
+      rbi: { t: "RBI", d: top(bat, (m) => m.rbi) },
+      pk: { t: "Pitcher strikeouts", d: top(pit, (m) => m.pk, (m) => ({ x: m.ip + " IP" })) },
+      w: { t: "Pitching wins", d: top(pit, (m) => m.w) },
+      zero: { t: "Shutout innings", d: top(pit.filter((m) => m.pr === 0), (m) => m.ip) },
+      fast: { t: "Fastest pitch", u: "mph", d: (D.fast || []).filter((x, i, a) => a.findIndex((y) => y.pid === x.pid) === i).slice(0, 10) },
+    };
+    for (const L of Object.values(lists)) for (const r of L.d) { const T = W.T[r.t]; if (T) teams[r.t] = T; }
+    return { day, games: D.games, lists };
+  });
+  return { v: 1, tz: "America/New_York", updated_at: new Date().toISOString(), days: out, teams };
+}
+
 function addLines(W, g) {
   const R = g.result || {}, P = R.players || {}, ro = g.rosters || {};
   if (!ro.away || !ro.home) return;
@@ -226,11 +279,13 @@ async function main() {
     for (const r of d.rows || []) {
       if (!r.finished_at) continue;
       if (Date.parse(r.finished_at) < since || (r.season_id && r.season_id !== season.season_id)) { reachedOld = true; break; }
-      if (W.back_done && W.tl_back && r.game_id < W.top - 400) { reachedOld = true; break; }   // game numbers come out of order a little: keep a cushion
+      const recent = dayOK(r.finished_at);   // 📅 today and yesterday (Eastern) for the daily leaders
+      if (W.back_done && W.tl_back && r.game_id < W.top - 400 && !recent) { reachedOld = true; break; }   // game numbers come out of order a little: keep a cushion
       // exhibitions don't count toward the leaders, but a shutout one gets a look for a no-hitter
       if (r.kind === "exhibition") { W.xdone = W.xdone || {}; if (!W.xdone[r.game_id] && Math.min(+r.away_runs || 0, +r.home_runs || 0) === 0) todo.push(r); continue; }
       W.tld = W.tld || {};
-      if (W.done[r.game_id] && W.tld[r.game_id]) continue;
+      W.dd = W.dd || {};
+      if (W.done[r.game_id] && W.tld[r.game_id] && (W.dd[r.game_id] || !recent)) continue;
       todo.push(r);
       if (todo.length >= MAX) break;
     }
@@ -250,6 +305,7 @@ async function main() {
         for (const x of nhOf(g)) if (!had.has(x.id + ":" + x.t)) { had.add(x.id + ":" + x.t); H.nh.push(x); newNh++; }
         if (r.kind === "exhibition") { W.xdone[r.game_id] = 1; }
         else {
+          if (!W.dd[r.game_id] && dayOK(r.finished_at)) { addDay(W, g); W.dd[r.game_id] = etDay(r.finished_at); }
           if (!W.done[r.game_id]) { addGame(W, g); W.done[r.game_id] = 1; W.top = Math.max(W.top, r.game_id); W.bottom = W.bottom ? Math.min(W.bottom, r.game_id) : r.game_id; added++; }
           if (!W.tld[r.game_id]) { addLines(W, g); W.tld[r.game_id] = 1; }
         }
@@ -287,6 +343,10 @@ async function main() {
   let prev = null; try { prev = JSON.parse(fs.readFileSync(OUT, "utf8")); } catch (_) {}
   const same = prev && JSON.stringify(Object.assign({}, prev, { updated_at: 0 })) === JSON.stringify(Object.assign({}, out, { updated_at: 0 }));
   if (!same) fs.writeFileSync(OUT, JSON.stringify(out));
+  // 📅 daily leaders (today so far + yesterday, Eastern time)
+  try { dayPrune(W); fs.writeFileSync(WORK, JSON.stringify(W)); } catch (_) {}
+  try { const DF = path.join(path.dirname(OUT), "daily.json"), dd = daily(W); let pd = null; try { pd = JSON.parse(fs.readFileSync(DF, "utf8")); } catch (_) {}
+    if (!pd || JSON.stringify(pd.days) !== JSON.stringify(dd.days)) fs.writeFileSync(DF, JSON.stringify(dd)); } catch (e) { console.log("daily.json: " + (e.message || e)); }
   console.log(`season ${season.name}: +${added} games, +${newNh} no-hitters, ${teamFiles} club files, ${Object.keys(W.tld || {}).length} games with team lines (${W.games} in all, ${Object.keys(W.P).length} players)${W.back_done ? "" : ", still filling in the season"}${authFail ? " · " + authFail.message : ""}${same ? " · no change" : ""}`);
   if (authFail && !added) process.exitCode = 1;
 }

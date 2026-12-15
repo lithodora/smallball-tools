@@ -17,6 +17,12 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 - Nothing yet.
 
+## December 15, 2026 (📅 Today's leaders) · Club Kit 1.209.0
+
+- 📅 **Today's leaders:** a new board in the League center (next to ⭐ Player leaders) with today's top hitters and pitchers so far and yesterday's in full: hits, home runs, RBI, pitcher strikeouts, fastest pitch, shutout innings and wins. 📍 My clubs shows just your men. BigLeague and ProLeague games, days on Eastern time, updated every 30 minutes.
+- ☀ **Morning Round-Up:** a 📅 Yesterday's leaders section (top 3 of each list) rides with the 📊 Leaders pick.
+- Switch: ⚙ → 🏠 Club page → Today's leaders. Computers, iPad and phone.
+
 ## December 15, 2026 (⚾ Pitch line) · Club Kit 1.208.0
 
 - ⚾ **What each pitch was and where it went:** beside SmallBall's MPH in the box score above the park, like "94 MPH · fastball, low and away". SmallBall throws at three efforts, shown as fastball, change-up and slow ball; the strike zone is SmallBall's own.

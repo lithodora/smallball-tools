@@ -6,7 +6,7 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.208.0";   // filled in by the build
+  const KIT_VERSION = "1.209.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -89,7 +89,7 @@
     ["gamedue", "⚡ Game due on the Games page: a small bar above the tabs when any club of yours has a tournament, Hill, Lockout League or CFB Playoff game to start, with ▶ Play as that club (switches the club and opens the opponent; you press SmallBall's Play), plus a 🏟 Leagues tab"],
     ["gamestabs", "📑 Games page tabs: ⚾ BigLeague · ⭐ ProLeague · 🎪 Exhibition · 🏆 Tournaments (and 📺 Live on phone and iPad), one at a time instead of one long page"],
     ["plscout", "🔎 PL Scout in the ProLeague fixtures on the Games page: each opponent's stars, ProLeague record and form right where you press Play, and a 🔎 Scout button for the full report (park, record, last 10, lineup and pitcher)"],
-    ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
+    ["daylead", "📅 Today's leaders in the League center: today's and yesterday's top hitters and pitchers (hits, homers, RBI, strikeouts, fastest pitch, shutout innings)"], ["nohit", "🎯 No-hitters and 🏆 perfect games: a SmallCast slide with the latest, the whole history under 🏅 Honors in the League center, and trophies by the pitchers and clubs who threw them"],
     ["leagues", "🗂️ League center on the Season page: every ProLeague, the BigLeague and every Star League in one place, with each club's ProLeague status and a club finder"],
     ["tabs", "🗂️ Quick tabs: your picked clubs as tabs beside SmallBall's club picker"], ["selector", "🔽 Club picker: easy to read, most recent clubs first"], ["logos", "🖼️ Club logos next to club names"], ["newclub", "🆕 New clubs today: a strip in the Team Explorer listing every club founded today"], ["explook", "🔭 Team Explorer in your SmallBall look: Dark mode carries over, a sticky filter bar, tidier table and the New clubs today strip"], ["vintage", "🕰️ 2005 look button on team pages: one click between the 🕰️ 2005 Classic look (the default) and your other site colors (all of them are in 🎨 Site colors)"], ["peaks", "🏅 Peak badges on team pages, like 2005: a spinning 9★ or 10★ for a club's best-ever stars and the highest ProLeague it has reached, each with a label"], ["honor", "🎖️ Honor badge on every club's page: SBPR (SmallBall Power Rating, this season) with its 🥇🥈🥉 tier, and Honor (the stars of the clubs it has beaten, whole career), linked to the Honor List"], ["logotrim", "✂️ Trim white boxes off logos: a round patch or badge on a white square gets see-through corners (only the white touching the outside edge)"], ["noflags", "🚩 Hide country flags next to club names (off to start)"], ["nokits", "⚪ Hide the round team-color badges (off to start; a club's logo still shows)"], ["logoshare", "🤝 Shared club logos: share yours, and see the ones other Club Kit users shared"], ["kitlogos", "🖼 Club logos in more places: the Team Explorer (list and club drawer) and the Season page standings show each club's logo in place of its team-color badge"],
     ["dash", "🧢 Club dashboard: a card for each of your clubs at the top of the club page"], ["season", "⏳ Season clock: how long the season has left"], ["tier", "📶 Tier watch: how close each club is to its next star tier"], ["train", "⏰ Train times: when each club can train again"], ["totop", "⬆ Back-to-top button (bottom right) that takes you back up to your club cards"], ["clans", "🛡️ Clans: My Clan in the menus, the owner's clan tag next to the club name on team pages, and a one-time note when one of your clubs carries an old clan's tag"], ["explorer", "🔭 Explorer link in the top menu (the site's Team explorer, normally only in the footer)"], ["scout", "🔎 Scouting report (record, lineup card, hot and cold, pitching) and ⚔️ rivalry on other clubs' pages"], ["alerts", "🔔 Alerts and inbox: charges, the Bell, wagers and tournament matches (top right)"], ["tplan", "🧰 Asst. Trainer Kit: a full-page training planner on your club page, and a live board under the trainer"], ["hotcold", "🔥🧊 Hot and cold tags in the squad (last 10 games vs the 15 before)"],
@@ -103,7 +103,7 @@
   // Phone edition: the big picture only. Club cards, quick tabs and a Play button; none of the box-score
   // tools, so it stays light on a phone and on the site.
   const MOBILE = typeof SBX_MOBILE !== "undefined" && !!SBX_MOBILE;
-  const MOBILE_KEEP = ["sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
+  const MOBILE_KEEP = ["daylead", "sbsnch", "sky", "wnpop", "gamedue", "nofs", "xmas", "skinbtn", "tnpromo", "honor", "rvinn", "spdhide", "clip", "clipnudge", "allclubs", "tixinv", "tcodes", "vintage", "daynite", "peaks", "sbsn", "cfbpop", "clans", "mcast", "pog", "nohit", "stattrends", "plscout", "gamestabs", "challas", "gmsel", "dlgclub", "batstats", "bgtrain", "speed", "leagues", "trnlook", "trnzoom", "noflags", "nokits", "games", "mdock", "sqcards", "squadview", "grades", "tnames", "nochase", "bumprest", "keeprest", "onetab", "pinall", "keepp", "fun", "hillmini", "hillpage", "tourpage", "recap", "srank", "totop", "explorer", "scout", "alerts", "tplan", "hotcold", "hillcard", "achtidy", "charge", "live", "cchat", "tabs", "selector", "logos", "logotrim", "newclub", "explook", "kitlogos", "logoshare", "dash", "season", "tier", "train", "alert", "livebar", "cd", "cdding", "cdhide", "freeze", "box", "boxding", "builder", "ptags", "gstars", "opps", "pitching", "notes"];
   const OFF_TO_START = ["sbsnout", "rvinn", "spdhide", "noflags", "nokits", "cdding", "freeze", "boxding", "boxnote", "kboth", "pinall", "bobble"];   // the few features that start off
   // iPad edition (a Safari userscript): the full kit, minus what a userscript can't do there.
   const TABLET = typeof SBX_TABLET !== "undefined" && !!SBX_TABLET;
@@ -3185,7 +3185,7 @@
   // "Save and reload"; the clubs list and the small options save as you change them.
   const SET_GROUPS = [
     ["every", "🌐 Every page", "The top menu, the club bar, the bottom-left 🧰 Club Kit button and the bottom-right chips.", ["tabs", "selector", "allclubs", "tixinv", "alert", "totop", "explorer", "clans", "mdock", "cchat", "alerts", "radio", "skinbtn", "sbsn", "sbsnch"]],
-    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
+    ["clubpage", "🏠 Club page", "What shows on your own club's page and other clubs' pages.", ["dash", "season", "tier", "train", "notes", "games", "stattrends", "sbsnvids", "sbsnout", "pog", "nohit", "daylead", "achtidy", "parks", "opps", "compare", "recap", "plmove", "challas", "scout"]],
     ["squad", "🧢 Squad & lineup", "The squad table and the lineup editor.", ["sqcards", "squadtp", "squadview", "mood", "grades", "hotcold", "pitching", "ptags", "builder", "optimizer", "rotate"]],
     ["lists", "📋 Games, Season & Explorer", "SmallBall's Games page, Season page and Team Explorer.", ["gamedue", "gamestabs", "gmsel", "dlgclub", "plscout", "gstars", "leagues", "livebar", "newclub", "explook"]],
     ["games", "📰 Box scores & spoilers", "Box scores, countdowns and spoiler control.", ["box", "boxding", "boxnote", "cd", "cdding", "cdhide", "freeze"]],
@@ -3391,6 +3391,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.209.0", d: "Dec 15", k: "big", items: ["📅 <b>Today's leaders:</b> a new board in the League center (⭐ Player leaders row → 📅 Today's leaders) with today's top hitters and pitchers so far, and yesterday's in full: hits, home runs, RBI, pitcher strikeouts, fastest pitch, shutout innings and wins. 📍 My clubs shows just your men. Days run on Eastern time. Yesterday's leaders are in the ☀ Morning Round-Up too (in the 📊 Leaders pick). Switch: ⚙ → 🏠 Club page → Today's leaders."] },
     { v: "1.208.0", d: "Dec 15", k: "big", items: ["⚾ <b>Pitch line:</b> beside SmallBall's MPH in the box score above the park, each pitch now says what it was and where it crossed the plate (\"94 MPH · fastball, low and away\"). Game Center's 📈 This game adds ⚾ Pitchers: each pitcher's pitch count, top speed and how many were in the strike zone. Nothing covers the field. Switch: ⚙ → 📺 Game player → Pitch line."], mob: ["⚾ <b>Pitch line</b> (iPad): what each pitch was and where it crossed the plate, beside the MPH, and ⚾ Pitchers in Game Center."] },
     { v: "1.207.0", d: "Dec 15", k: "fix", items: ["📏 <b>Ball flight moved off the field:</b> no more pop-up over the players. The last ball's distance, speed and angle is now a line in the box score above the park (gold for a homer), under SmallBall's own MPH, and in the SBSN Channel's scoreboard."] },
     { v: "1.206.0", d: "Dec 15", k: "big", items: ["📏 <b>Ball flight in every game:</b> when a ball comes down, a pop-up over the park says how far it went, how hard it was hit and at what angle (\"💥 Jack Barker · 325 ft · 104 mph · 47°\", gold for homers, with how high it went and how long it hung in the air). A homer's distance is where it would have landed past the wall. Game Center adds it under each big hit, and 📈 This game gets 📏 Ball flight: the longest homer, the hardest hit and the highest fly. The SBSN Channel's gold home run lines say how far, too. Switch: ⚙ → 📺 Game player → Ball flight."], mob: ["📏 <b>Ball flight</b> (iPad): a pop-up with how far, how hard and at what angle each ball goes, gold for homers, plus the longest homer in Game Center."] },
@@ -14091,6 +14092,36 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const PL_CATS = [["pog", "⭐ Player of the game", "cap"], ["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["avg", "Average", "stance"], ["ops", "OPS", "swing"],
     ["b2", "Doubles", "sprint"], ["b3", "Triples", "slide"], ["bb", "Walks", "loosen"], ["pk", "Strikeouts (P)", "windup"], ["w", "Wins (P)", "stretch"], ["ip", "Innings", "set"], ["ra9", "Runs / 9 (P)", "windup"], ["e", "Sure hands", "scoop"]];
   const PL_ALT = { swing: "stance", stance: "swing", windup: "stretch", stretch: "windup", set: "gun", cap: "clap", sprint: "slide", slide: "sprint", loosen: "breather", scoop: "high" };
+  // 📅 Today's leaders (Slip, Dec 15: "Daily hitters and pitcher leader board?"): today so far and yesterday (Eastern
+  // time), from docs/players/daily.json (the Player leaders robot, every 30 minutes, BigLeague and ProLeague games).
+  const DAILY = { d: null, at: 0, busy: 0 };
+  const DL_CATS = [["h", "Hits", "swing"], ["hr", "Home runs", "swing"], ["rbi", "RBI", "stance"], ["pk", "Strikeouts (P)", "windup"], ["fast", "Fastest pitch", "windup"], ["zero", "Shutout innings", "set"], ["w", "Wins (P)", "stretch"]];
+  function dlLoad() {
+    if (!DAILY.busy && Date.now() - DAILY.at > 300000) { DAILY.busy = 1; liveGet("docs/players/daily.json").then((d) => { if (d && Array.isArray(d.days)) DAILY.d = d; }).catch(() => {}).finally(() => { DAILY.busy = 0; DAILY.at = Date.now(); mountLeagues(); }); }
+    return DAILY.d;
+  }
+  const etToday = (n = 0) => { try { return new Date(Date.now() + n * 864e5).toLocaleDateString("en-CA", { timeZone: "America/New_York" }); } catch (_) { return ""; } };
+  const dlDay = (s) => { try { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d).toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }); } catch (_) { return s; } };
+  function lcDaily(U, mine) {
+    const D = dlLoad();
+    if (!D || !D.days.length) return '<div class="lc-e">' + (D ? "No games counted yet today. The robot that reads every game posts them every 30 minutes." : "Loading today's leaders…") + "</div>";
+    const di = Math.min(D.days.length - 1, U.dd === 1 ? 1 : 0), DY = D.days[di], T = D.teams || {};
+    const pc = U.dpc || "hr", cat = DL_CATS.find((c) => c[0] === pc) || DL_CATS[0], L = (DY.lists || {})[cat[0]] || { d: [] };
+    const days = '<div class="lc-row lc-cats"><i>Day</i>' + D.days.map((x, i) => '<button type="button" data-lcdd="' + i + '" class="' + (i === di ? "on" : "") + '">' + esc(x.day === etToday() ? "📅 Today" : x.day === etToday(-1) ? "Yesterday" : dlDay(x.day)) + " <small>" + x.games + " games</small></button>").join("") + "</div>";
+    const cats = '<div class="lc-row lc-cats"><i></i>' + DL_CATS.filter((c) => (DY.lists || {})[c[0]]).map((c) => '<button type="button" data-lcdp="' + c[0] + '" class="' + (c[0] === cat[0] ? "on" : "") + '">' + c[1] + "</button>").join("") + "</div>";
+    let rows = L.d || []; if (U.f === "mine") rows = rows.filter((r) => mine.has(String(r.t)));
+    const logo = (t) => { const src = logoSrc(String(t)); return src ? '<img class="pl-logo" src="' + esc(src) + '" alt="" loading="lazy">' : '<span class="pl-logo nl">' + esc(((T[t] || {}).n || "?").replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase()) + "</span>"; };
+    const body = rows.length ? '<div class="pl-list">' + rows.map((r, i) => { const tm = T[r.t] || {};
+      return '<div class="pl-r' + (i < 3 ? " top" : "") + (mine.has(String(r.t)) ? " me" : "") + '"><b class="pl-k">' + (i + 1) + '</b>' +
+        '<span class="pl-spr" data-spr="' + cat[2] + "|" + (tm.hat || 0) + "|" + (tm.uni || 0) + "|" + (r.s || 0) + '" title="' + esc(r.n) + '"></span>' +
+        '<span class="pl-who"><b>' + esc(r.n || "#" + r.pid) + '</b><a class="pl-club" href="#/team/' + esc(String(r.t)) + '">' + logo(r.t) + esc(tm.n || "Club " + r.t) + "</a></span>" +
+        '<span class="pl-v"><b>' + (+r.v || 0) + (L.u ? " " + esc(L.u) : "") + "</b>" + (r.x ? "<em>" + esc(r.x) + "</em>" : "") + "</span></div>"; }).join("") + "</div>"
+      : '<div class="lc-e">' + (U.f === "mine" ? "None of your men on this list yet." : "Nobody here yet.") + "</div>";
+    const when = D.updated_at ? new Date(D.updated_at).toLocaleString([], { hour: "numeric", minute: "2-digit" }) : "";
+    return days + cats + '<div class="lc-f"><button type="button" data-lcf="all" class="' + (U.f !== "mine" ? "on" : "") + '">All</button><button type="button" data-lcf="mine" class="' + (U.f === "mine" ? "on" : "") + '">📍 My clubs</button></div>' +
+      '<div class="lc-t">' + esc(cat[1]) + "<span>" + esc(dlDay(DY.day)) + (di === 0 ? " so far" : "") + " · " + DY.games + " games</span></div>" + body +
+      '<div class="lc-k">Days run on Eastern time. BigLeague and ProLeague games only; the fastest pitch is SmallBall\'s own from each box score. Updated ' + esc(when) + ".</div>";
+  }
   function lcPlayers(U, mine) {
     const D = LC.t.pl;
     if (!D) return '<div class="lc-e">' + (LC.fail.pl > Date.now() ? "The player leaders aren't up yet. The robot that reads every game posts them; check back soon." : "Loading the player leaders…") + "</div>";
@@ -14301,6 +14332,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         if (b.dataset.lcss != null) { lcPick(b.dataset.lcss); U.all = false; }
         else if (b.dataset.lcs) { U.sel = b.dataset.lcs; U.all = false; U.q = ""; el.querySelector(".lc-q").value = ""; lcSave(); }
         else if (b.dataset.lcf) { U.f = b.dataset.lcf; lcSave(); }
+        else if (b.dataset.lcdp) U.dpc = b.dataset.lcdp;
+        else if (b.dataset.lcdd != null) U.dd = +b.dataset.lcdd;
         else if (b.dataset.lcp) { U.pc = b.dataset.lcp; U.all = false; try { localStorage.setItem("sbx-lc-pc", U.pc); } catch (_) {} }
         else if (b.dataset.lcall) U.all = true;
         else if (b.dataset.lch) U.hf = b.dataset.lch;
@@ -14367,7 +14400,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "<table><thead><tr><th class=\"n\">#</th><th>Club</th><th class=\"n\">★</th>" + (isQ ? "" : "<th class=\"n\">W–L</th>") + (isStar || q ? "" : '<th class="n hm">+/−</th>') + "<th>ProLeague status" + (isQ ? " · good-match record" : "") + "</th></tr></thead><tbody>" +
       shown.map(({ r, i, s: S }) => '<tr class="' + (mine.has(String(r.team_id)) ? "me" : "") + '"><td class="n">' + (r.rank || i + 1) + '</td><td class="c"><a href="#/team/' + esc(String(r.team_id)) + '">' + esc(r.name || "#" + r.team_id) + "</a><em>" + esc(r.owner_nick || "") + (r.country_name ? " · " + esc(r.country_name) : "") + '</em></td><td class="n">' + (r.star10 != null ? r.star10 : "") + '</td>' + (isQ ? "" : '<td class="n">' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</td>") + (isStar || q ? "" : '<td class="n hm">' + pm(r) + "</td>") + '<td><span class="st ' + S.cls + '">' + esc(S.txt) + "</span>" + (isQ && r.wins != null ? '<span class="gm" title="Good matches (two clubs at the same star rating) this season, out of ' + (+r.played || 0) + ' played. SmallBall goes by this record: a winning good-match record at 5★ or better goes up.">Good matches <b>' + (+r.wins || 0) + "–" + (+r.losses || 0) + "</b></span>" : "") + "</td></tr>").join("") + "</tbody></table>" +
       (total > shown.length ? '<button type="button" class="lc-more" data-lcall="1">Show all ' + total + "</button>" : "");
-    const PL = lcLoad("pl"), HN = honLoad(), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + (on("nohit") ? chip("hon", "🏅 Honors", HN ? HN.nh.length + " no-hitters" : "", false) : "") + "</div>" +
+    const PL = lcLoad("pl"), HN = honLoad(), plRow = '<div class="lc-row"><i>Players</i>' + chip("pl", "⭐ Player leaders", PL && PL.games ? PL.games.toLocaleString() + " games" : "", false) + (on("daylead") ? chip("day", "📅 Today's leaders", "", false) : "") + (on("nohit") ? chip("hon", "🏅 Honors", HN ? HN.nh.length + " no-hitters" : "", false) : "") + "</div>" +
       (on("honor") ? (() => { const HR = honrLoad(), my = HR && HR.clubs ? [...mine].filter((id) => HR.clubs[id] && HR.clubs[id].rk).length : 0; return '<div class="lc-row"><i>Honor</i>' + chip("honr", "🎖️ SBPR & Honor", HR ? (HR.qualified || 0) + " ranked" : "", my > 0) + "</div>"; })() : "");
     if (sel === "scout" && !LC.ss && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcScout(U, mine, L);
@@ -14380,6 +14413,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (sel === "honr" && on("honor") && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcHonor(U, mine);
       const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } return;
+    }
+    if (sel === "day" && on("daylead") && q.length < 2) {
+      const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcDaily(U, mine);
+      const b0 = el.querySelector(".lc-body"); if (b0.dataset.h !== h) { b0.dataset.h = h; b0.innerHTML = h; } sprHydrate(b0); return;
     }
     if (sel === "pl" && q.length < 2) {
       const h = '<div class="lc-row"><i>ProLeague</i>' + proRow + '</div><div class="lc-row"><i>Star Leagues</i>' + starRow + "</div>" + plRow + lcPlayers(U, mine);
