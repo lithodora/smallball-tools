@@ -2,13 +2,13 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.224.1 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.224.1 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.224.1 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.224.1 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.225.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.225.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.225.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.225.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.84 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.85 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 4.03 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
@@ -16,6 +16,13 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- Nothing yet.
+
+## December 15, 2026 (Club Kit 1.225.0 · Tournament Central 3.85)
+- 📱 **SBSN Community Channel, made for phones:** the game stays pinned at the top of the screen and the chat sits right under it, so you can watch and chat at once. Tap the chat box and a big typing box pops up right above your keyboard with the last lines of chat in it; quick lines (👋 Hi all! 🔥 Let's go!) fill the box for you, and you still press Send.
+- 🐞 **Phone chat no longer closes your keyboard mid-message:** two pieces under the game kept trading places every second, which dropped the typing box.
+- 🔍 **No more surprise zoom on iPhone and iPad:** tapping a text box on SmallBall (with the kit) or on SmallBall.Club no longer zooms the page in and leaves it zoomed. Pinch to zoom still works.
+- 📏 Two SmallBall.Club pages fit a phone screen now (Support heading, the Commish chat log's long links).
 - 🏈 **CFB Playoff posts with pizazz:** a 🔴 LIVE post with a Watch link the moment each game starts, then an END OF QUARTER post with the score, who leads and a line of color, and a big FINAL. Tournament Central 3.85.
 - 🎫 **Extra Hill Clubs** (HoldTheHill.gs 4.03): buy room for a 2nd club on Hold the Hill for 2,000 Brawl Bucks (a 3rd for 3,000, 3 at most) in the 🛒 Hill Shop, the Master Form's shop or Discord's shop. Then register the club on the Master Form (same Google account) or with /join: it starts at the bottom of the ladder. The Brawl Bucks you pay are spread evenly across every other owner on Hold the Hill. Yours to keep, season after season; your clubs can't charge each other.
 - 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
