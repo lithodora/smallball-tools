@@ -108,7 +108,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
   </section>
 
   <section class="q"><h2><i>5</i>New items coming to the Shop</h2>
-    <div class="muted">Six new items are on the way. Tell us which ones you'd buy: 🔥 want it, 🤔 maybe, 👎 pass. One item per side per charge and the Ace pays 2×, like today.</div>
+    <div class="muted">Six new items are on the way. Give each one a 👍 or a 👎. One item per side per charge and the Ace pays 2×, like today.</div>
     <div class="rate" id="newi"></div>
     <label class="lb" for="newi_note">Prices, bonuses, how they work: anything you'd change?</label>
     <textarea id="newi_note" maxlength="1200" placeholder="e.g. the 4-Pack should be cheaper, Called Shot should cap at 6…"></textarea>
@@ -173,7 +173,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
       btns.map(function (b) { return '<button type="button" class="' + b[0] + '" data-r="' + b[1] + '" aria-pressed="false" title="' + esc(b[3]) + '">' + b[2] + '</button>'; }).join('') + '</div></div>';
   }
   $('rules').innerHTML = RULES.map(function (r) { return rateRow('rules', r[0], r[1], r[2], r[3], [['g', 'up', '👍', 'I like it'], ['b', 'down', '👎', 'I like it less']]); }).join('');
-  $('newi').innerHTML = NEWI.map(function (r) { return rateRow('newi', r[0], r[1], r[2], r[3], [['g', 'yes', '🔥', 'Want it'], ['m', 'maybe', '🤔', 'Maybe'], ['b', 'no', '👎', 'Pass']]); }).join('');
+  $('newi').innerHTML = NEWI.map(function (r) { return rateRow('newi', r[0], r[1], r[2], r[3], [['g', 'yes', '👍', 'I want it'], ['b', 'no', '👎', 'Pass']]); }).join('');
   function drawItems(list) {
     $('items').innerHTML = list.map(function (it) { return rateRow('items', it.k, it.icon, it.name, it.what, [['g', 'fav', '❤️', 'A favorite'], ['m', 'ok', '😐', 'It\'s fine'], ['b', 'useless', '🗑️', 'Useless / never worth it']]); }).join('');
     paint();
@@ -255,7 +255,7 @@ label.lb+textarea,label.lb+input{margin-top:4px}
     fetch(API, { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (o) {
       var t = (o && o.t) || {};
       $('res').innerHTML = '<h2>📊 How everyone voted so far</h2><div class="muted">' + (o.n || 0) + ' players have answered. Written answers stay private.</div>' +
-        bars('Season length', t.season, SEAS) + bars('🔥 New items players want', t.newyes, NI) + bars('❤️ Favorite items', t.fav, IT) + bars('🗑️ Useless items', t.useless, IT) + bars('👍 Rules players like', t.like, RU) + bars('👎 Rules players like less', t.dislike, RU);
+        bars('Season length', t.season, SEAS) + bars('👍 New items players want', t.newyes, NI) + bars('❤️ Favorite items', t.fav, IT) + bars('🗑️ Useless items', t.useless, IT) + bars('👍 Rules players like', t.like, RU) + bars('👎 Rules players like less', t.dislike, RU);
     }).catch(function () { $('res').innerHTML = '<div class="muted">Couldn\'t load the counts right now.</div>'; });
   }
 })();
