@@ -9,11 +9,13 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.74 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.97 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.98 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
+
+- ⚡ Hill charges go in within seconds, even on a busy night: the Hill's every-minute check now steps aside for a waiting charge (one-tap, Discord or the Master Form) instead of making it wait until the whole check is done (Hold the Hill 3.98).
 
 ## December 15, 2026 (📺 Watch your game live) · Club Kit 1.198.0 · Tournament Central 3.74 · Hold the Hill 3.97
 
