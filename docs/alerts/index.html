@@ -51,6 +51,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
 .hcf a.play,.hcl a.play,.rbox a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
+.rupaper{margin:8px -6px 0;border-radius:6px;overflow-x:auto;box-shadow:0 8px 24px rgba(0,0,0,.4)}.rupaper>div{max-width:none!important}.rupaper a{word-break:break-word}#ru-new{background:var(--gold);color:#1a1200}
 .rbox{background:#08111f;border:1px solid var(--edge);border-radius:12px;padding:6px 10px 10px;margin:-4px 0 10px;overflow-x:auto}.due.res.w{border-left-color:#16a34a}.due.res.l{border-left-color:#64748b}.due.res .sc{font:900 20px Barlow,system-ui,sans-serif;white-space:nowrap}.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
 .due .t{flex:1;min-width:0}
@@ -152,6 +153,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 </div>
 
 <div id="v-me" hidden>
+  <div class="card" id="c-ru" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">☀ Morning Round-Up</h2><span class="cnt" id="ru-new" hidden>NEW</span><select id="ru-day" style="width:auto;flex:none;padding:5px 8px;font-size:13px" title="📚 Past editions"></select></div><div id="ru-top"></div><div class="rupaper" id="ru-paper" hidden></div></div>
   <div class="card" id="c-res" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
@@ -216,6 +218,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       <label class="tog"><input type="checkbox" data-s="n"> 📰 Around SmallBall <small class="muted">(champions, the Hill, no-hitters)</small></label>
       <label class="tog"><input type="checkbox" data-s="l"> 📊 Leaders <small class="muted">(home runs, average, strikeouts)</small></label>
       <label class="tog"><input type="checkbox" data-s="h"> 🩺 State of SmallBall <small class="muted">(community goals, days left)</small></label>
+      <label class="tog"><input type="checkbox" data-s="w"> 📝 From the SBSN desk <small class="muted">(SBSN's written recaps: Hill Report, Tournament Rundown, League Update, and video recaps of your games)</small></label>
     </div>
     <p class="muted" style="margin:6px 0 0">Pick which clubs in the ☀ column of the table above.</p>
     <span class="ok" id="ok-ru"></span><div class="err" id="e-ru"></div>
@@ -290,7 +293,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     try { $('myclubs').innerHTML = (o.clubs || []).map(function (c) { return '<a href="https://play.smallball.com/?sbx_as=' + encodeURIComponent(c) + '" data-cid="' + c + '">⚾ ' + c + '</a>'; }).join(''); $('myclubs').hidden = !(o.clubs || []).length; } catch (x) { }
     hello(o.clubs || []); $('me-email').textContent = o.email; $('t-on').checked = !!o.on;
     ME.deck = o.deck === true; ME.hour = o.deckHour != null ? o.deckHour : 12; ME.prefs = o.prefs || {};
-    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlh'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
+    $('t-deck').checked = ME.deck; $('t-chal').checked = o.chal === true; var ck = o.chalKinds != null ? o.chalKinds : 'pebx'; [].forEach.call($('chal-kinds').querySelectorAll('input'), function (b) { b.checked = ck.indexOf(b.getAttribute('data-k')) >= 0; }); var cm = o.mine != null ? o.mine : 'f'; [].forEach.call($('chal-mine').querySelectorAll('input'), function (b) { b.checked = cm.indexOf(b.getAttribute('data-m')) >= 0; }); $('t-ru').checked = o.ru === true; var rs = o.ruSecs != null ? o.ruSecs : 'dcnlhw'; [].forEach.call($('ru-secs').querySelectorAll('input'), function (b) { b.checked = rs.indexOf(b.getAttribute('data-s')) >= 0; }); $('s-ruh').value = String(o.ruHour != null ? o.ruHour : 5); $('s-hour').value = String(ME.hour);
     $('me-prefs').innerHTML = '<tr style="color:var(--gold);font-weight:700"><td style="padding:6px 4px">Club</td><td style="text-align:center">⚡ Games due</td><td style="text-align:center">✍️ Sign-ups</td><td style="text-align:center">☀</td><td style="text-align:center">⚔</td><td style="text-align:center">🔋</td></tr>' +
       o.clubs.map(function (c) { var P = ME.prefs[c] || {}; return '<tr style="border-top:1px solid var(--edge)"><td style="padding:8px 4px;font-weight:700">' + c + '</td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':d"' + (P.d === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
@@ -299,8 +302,8 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':c"' + (P.c === 0 ? '' : ' checked') + ' style="width:auto"></td>' +
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
-    ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); }
+    ME.push = o.push || ''; ME.noMail = o.noMail || ''; ME.ru = o.ru === true; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
+    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -466,6 +469,32 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     var c = cget('res'); if (c && c.e === ME.e && !ME.resO) resDraw(c.o);
     api({ do: 'results', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; cput('res', { e: ME.e, o: o }); resDraw(o); });
   }
+  // ☀ The Morning Round-Up in the app (Slip, Dec 14: "Cause you should! Yeah build it"; "Have an archive of all the editions"):
+  // today's paper (Tournament Central do:'ru', the same one the email carries) folded to a "today's paper" line until you open it,
+  // ✓ Read it remembers the day on this device (sbx-ru-read), and 📚 the picker opens any past edition the bot has kept.
+  var ME_RU_OPEN = 0;
+  function ruRead() { try { return localStorage.getItem('sbx-ru-read') || ''; } catch (x) { return ''; } }
+  function ruDraw(o, day) {
+    if (!o) return; if (!day) ME.ruO = o; if (ME_RU_OPEN) { ME.ruOpen = 1; ME_RU_OPEN = 0; setTimeout(function () { $('c-ru').scrollIntoView({ block: 'start' }); }, 50); } var today = !o.old, read = today && ruRead() === o.day, open = ME.ruOpen || !today;
+    if (o.off) { $('c-ru').hidden = true; return; }
+    $('c-ru').hidden = false; $('ru-new').hidden = !today || read;
+    var days = o.days || (ME.ruO && ME.ruO.days) || [], fmt = function (d) { var t = new Date(d + 'T12:00:00'); return isNaN(t) ? d : t.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }); };
+    $('ru-day').innerHTML = '<option value="">📰 Today</option>' + days.map(function (d) { return '<option value="' + esc(d) + '"' + (d === day ? ' selected' : '') + '>📚 ' + esc(fmt(d)) + '</option>'; }).join('');
+    $('ru-day').hidden = !days.length;
+    if (!o.html) { $('ru-top').innerHTML = '<p class="muted" style="margin:0">' + (today ? 'Pick at least one club in the ☀ column below and your paper shows up here.' : 'That edition isn\'t in the archive.') + '</p>'; $('ru-paper').hidden = true; return; }
+    $('ru-top').innerHTML = open ? '' : '<div class="row" style="align-items:center;gap:8px;margin:0"><span style="flex:1">' + (read ? '✓ You\'ve read today\'s paper.' : '🗞 Today\'s paper is on the front step.') + '</span><button class="go" id="ru-open">📖 ' + (read ? 'Read again' : 'Read it') + '</button></div>';
+    $('ru-paper').hidden = !open;
+    $('ru-paper').innerHTML = open ? o.html + '<div class="row" style="margin:10px 6px 4px;gap:8px">' + (today ? '<button class="go" id="ru-done">✓ Read it</button>' : '<button class="sec" id="ru-back">📰 Back to today</button>') + '</div>' : '';   // html is built and escaped by Tournament Central (ruMail_)
+    var b = $('ru-open'); if (b) b.onclick = function () { ME.ruOpen = 1; ruDraw(ME.ruO); };
+    b = $('ru-done'); if (b) b.onclick = function () { try { localStorage.setItem('sbx-ru-read', o.day); } catch (x) { } ME.ruOpen = 0; ruDraw(ME.ruO); $('c-ru').scrollIntoView({ block: 'start' }); };
+    b = $('ru-back'); if (b) b.onclick = function () { ME.ruOpen = 0; ruDraw(ME.ruO); };
+  }
+  function loadRu(day) {
+    if (!day) { var c = cget('ru'); if (c && c.e === ME.e && !ME.ruO) ruDraw(c.o); }
+    api({ do: 'ru', email: ME.e, k: ME.k, t: day || '' }, null, null).then(function (o) { if (!o) return; if (!day) cput('ru', { e: ME.e, o: o }); ruDraw(o, day); });
+  }
+  $('ru-day').onchange = function () { var d = this.value; if (d) loadRu(d); else { ME.ruOpen = 0; ruDraw(ME.ruO); } };
+  if (/(^#|&)ru(&|$)/.test(location.hash)) ME_RU_OPEN = 1;
   $('res-all').onclick = function () { resMark(((ME.resO && ME.resO.results) || []).map(function (g) { return String(g.gid); })); resDraw(); };
   // 🐢 Slow Pitch sign-ups (Slip, Dec 14: once a season, no auto re-sign-up, "make it easy to resign up"): your clubs in each
   // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
@@ -643,7 +672,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
     })();
   }
-  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up']];
+  var WAYS = [['m', '🔔 SBTC match opens'], ['d', '⚾ On Deck (games due, once a day)'], ['c', '⚔ Challenged (a game starts)'], ['f', '📦 Final scores'], ['t', '🔋 TP filled up'], ['r', '☀ Morning Round-Up (once a day)']];
   function wayPaint() {
     $('way').innerHTML = '<tr class="h"><td></td><td class="c">📧 Email</td><td class="c">📲 Phone</td></tr>' + WAYS.map(function (w) {
       return '<tr><td>' + w[1] + '</td><td class="c"><input type="checkbox" data-w="e' + w[0] + '"' + (ME.noMail.indexOf(w[0]) < 0 ? ' checked' : '') + '></td>' +
@@ -697,14 +726,14 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         return pcall('sub', { sub: sub.toJSON(), ua: ua }, $('e-ph'));
       }).then(function (o) {
         done(); if (!o) return; ME.devices = o.devices; $('ok-ph').textContent = '✓ Phone alerts on';
-        if (!ME.push) { ME.push = 'mdcft'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
+        if (!ME.push) { ME.push = 'mdcftr'; wayPaint(); saveDeck('✓ Saved', 'way'); }   // first phone: send every alert there too
         phState();
       });
     }).catch(function () { done(); $('e-ph').textContent = 'This phone wouldn\'t turn alerts on. On iPhone, open the app from your Home Screen and try again.'; });
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); loadRu(''); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }

@@ -1354,6 +1354,22 @@ async function pushRoute(req, env, url) {
   if (what === 'key') return out({ ok: true, key: (await vapid(env)).pub });
   if (req.method !== 'POST') return out({ ok: false, error: 'POST only' }, 405);
   const o = await req.json().catch(() => ({}));
+  // 📚 the Morning Round-Up archive (Slip, Dec 14: "Have an archive of all the editions"): Tournament Central saves each address's
+  // paper once a day (ruput) and reads the list or one day back for the alerts app (ruget). Scripts only (shared secret).
+  //   KV 'ru:<email>:<yyyy-mm-dd>' = the paper's HTML, 'rux:<email>' = its days, newest first.
+  if (what === 'ruput' || what === 'ruget') {
+    if (!env.SHARED_SECRET || o.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
+    const email = pushTxt(o.to, 200).toLowerCase(), day = String(o.day || ''); if (!email) return out({ ok: false, error: 'Which address?' }, 400);
+    const ik = 'rux:' + email; let days = []; try { days = JSON.parse((await kv.get(ik)) || '[]') || []; } catch (_) { days = []; }
+    if (what === 'ruput') {
+      const html = String(o.html || ''); if (!/^\d{4}-\d\d-\d\d$/.test(day) || !html || html.length > 400000) return out({ ok: false, error: 'bad paper' }, 400);
+      await kv.put('ru:' + email + ':' + day, html);
+      if (days[0] !== day) await kv.put(ik, JSON.stringify([day].concat(days.filter((d) => d !== day)).slice(0, 3000)));
+      return out({ ok: true });
+    }
+    if (!/^\d{4}-\d\d-\d\d$/.test(day)) return out({ ok: true, days });
+    return out({ ok: true, days, html: (await kv.get('ru:' + email + ':' + day)) || '' });
+  }
   if (what === 'send') {   // from the Apps Scripts
     if (!env.SHARED_SECRET || o.secret !== env.SHARED_SECRET) return out({ ok: false, error: 'not allowed' }, 403);
     const email = pushTxt(o.to, 200).toLowerCase(), rec = await pushRec(env, email);
@@ -1577,7 +1593,7 @@ async function recapRoute(req, env, url) {
   const optOut = async () => { const o = await load('recapOut', []); return new Set((Array.isArray(o) ? o : []).map(String)); };
   const tidy = async (L) => { const old = L.filter((x) => now - x.t > RC_DAYS * 86400e3 || x.st === 'del'); if (!old.length) return L;
     for (const x of old) { try { await R2.delete('r/' + x.k); } catch (e) { /* gone */ } } const keep = L.filter((x) => old.indexOf(x) < 0); await save(keep); return keep; };
-  const pub = (x) => x.type === 'card' ? { k: x.k, type: 'card', fmt: x.fmt, title: x.title, sub: x.sub || '', lines: x.lines || [], rows: x.rows || [], tour: x.tour || '', hill: !!x.hill, lg: x.lg == null ? null : x.lg, t: x.t } : ({ k: x.k, type: 'video', url: url.origin + '/recaps/v/' + x.k, game: x.game, a: x.a, h: x.h, tour: x.tour || '', hill: !!x.hill, fmt: x.fmt || 'recap', title: x.title, ctx: x.ctx, shape: x.shape, secs: x.secs, t: x.t, plays: x.plays || 0 });
+  const pub = (x) => x.type === 'card' ? { k: x.k, type: 'card', fmt: x.fmt, title: x.title, sub: x.sub || '', lines: x.lines || [], rows: x.rows || [], tour: x.tour || '', hill: !!x.hill, lg: x.lg == null ? null : x.lg, clubs: x.clubs || [], t: x.t } : ({ k: x.k, type: 'video', url: url.origin + '/recaps/v/' + x.k, game: x.game, a: x.a, h: x.h, tour: x.tour || '', hill: !!x.hill, fmt: x.fmt || 'recap', title: x.title, ctx: x.ctx, shape: x.shape, secs: x.secs, t: x.t, plays: x.plays || 0 });
   const boss = () => env.SHARED_SECRET && url.searchParams.get('key') === env.SHARED_SECRET;
   if (p === '/recaps' && req.method === 'GET') {
     const L = await tidy(await L0()), O = await optOut(), q = url.searchParams, n = Math.max(1, Math.min(30, Number(q.get('n')) || 8));

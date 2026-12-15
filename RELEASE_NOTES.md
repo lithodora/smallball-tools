@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.198.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.74 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.75 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.98 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- ☀ **The Morning Round-Up is in the alerts app:** today's paper sits at the top of the app (tap 📖 Read it, then ✓ Read it), a 📲 phone alert can tell you it's arrived (turn it on in "How you get each alert"), and 📚 the picker opens any past edition. New section 📝 **From the SBSN desk**: SBSN's written recaps (Hill Report, Tournament Rundown, League Update), the ones about your clubs first, plus video recaps of your games (Tournament Central 3.75).
 - ⚡ Hill charges go in within seconds, even on a busy night: the Hill's every-minute check now steps aside for a waiting charge (one-tap, Discord or the Master Form) instead of making it wait until the whole check is done (Hold the Hill 3.98).
 
 ## December 15, 2026 (📺 Watch your game live) · Club Kit 1.198.0 · Tournament Central 3.74 · Hold the Hill 3.97
