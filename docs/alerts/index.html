@@ -44,6 +44,12 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .openbar a{display:block;width:100%;max-width:532px;text-align:center;background:#c8102e;color:#fff;text-decoration:none;font:800 19px/1 Barlow,system-ui,sans-serif;padding:16px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
 html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-area-inset-top))}html.app .kick{display:none}
 .sechead{display:flex;align-items:center;gap:8px;margin:0 0 10px}.sechead h2{margin:0}.cnt{background:#c8102e;color:#fff;border-radius:999px;font:800 13px/1 Barlow,system-ui,sans-serif;padding:5px 9px}.cnt.dim{background:#15264a;color:var(--muted);border:1px solid var(--edge)}
+.hcl{background:#0b1730;border:1px solid var(--edge);border-left:4px solid #ef4444;border-radius:12px;padding:8px 10px;margin:0 0 8px}.hcl.fm{border-left-color:#22c55e}
+.hcl .hw{display:flex;gap:8px;align-items:baseline;font-weight:800}.hcl .hw .rk{font:900 15px Barlow,system-ui,sans-serif;color:var(--gold)}.hcl .hw .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hcl .hw .rc{color:var(--muted);font-size:13px}
+.hcl .lad{font:800 11px Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.htg{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.ht{display:inline-flex;flex-direction:column;background:#7f1d1d;color:#fff;border-radius:10px;padding:5px 10px;font:800 14px/1.15 Barlow,system-ui,sans-serif;text-decoration:none;max-width:100%}
+.hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
+.hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
 .due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
 .due .t{flex:1;min-width:0}
@@ -148,6 +154,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
+    <div id="hill-wrap" hidden><div class="deckhead">🥊 Charge on the Hill</div><div id="hill-list"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 opens the Master Form with the charge filled in: press <b>Submit</b> there, then start a BigLeague game as the visitor. Nothing is sent until you submit.</p></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
@@ -385,7 +392,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   }
   function loadDue() {
     var c = cget('due'); if (c && c.e === ME.e && !ME.dueDrawn) dueDraw(c.o);
-    api({ do: 'due', email: ME.e, k: ME.k }, null, null).then(function (o) {
+    loadHill(); api({ do: 'due', email: ME.e, k: ME.k }, null, null).then(function (o) {
       if (!o && ME.dueDrawn) return;
       if (o) cput('due', { e: ME.e, o: o }); dueDraw(o);
     });
@@ -432,6 +439,57 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
   }
   function loadSp() { api({ do: 'sp', email: ME.e, k: ME.k }, null, null).then(function (o) { if (o) spDraw(o); }); }
+  // 🥊 Hill charges (Slip, Dec 15: "due up should have options to charge folks on farm or main hill for clubs that are in the ladder"):
+  // who each of your clubs on Hold the Hill or the 🌱 Farm can charge right now, by the same rules as the Club Kit's charge bar
+  // (reach, title shots, the Bell, a 🪜 Ladder Jump, busy fighters, rest after an Ace loss). Each one opens the Master Form with the
+  // charge filled in (opponent + your club ID); the Hill checks it again when it's submitted. It never starts a game.
+  var HB = null, HBat = 0;
+  function hillGet() {
+    if (HB && Date.now() - HBat < 60000) return Promise.resolve(HB);
+    return fetch('../hill/board.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (d) { HB = d; HBat = Date.now(); return d; }).catch(function () { return HB; });
+  }
+  function hcIs(c, sd, p) { var id = c && c[sd + 'Id']; return id ? String(id) === String(p.clubId) : !!c && c[sd] === p.name; }
+  function hcIn(c, p) { return hcIs(c, 'ch', p) || hcIs(c, 'df', p); }
+  function hcOpp(c, p) { return hcIs(c, 'ch', p) ? c.df : c.ch; }
+  function hillViews(H) {
+    var v = [H]; if (H && H.farm && H.farm.ladder) v.push(Object.assign({}, H.farm, { isFarm: true, reach: H.reach, formLink: H.formLink, prefill: H.prefill ? Object.assign({}, H.prefill, { ace: H.prefill.farmAce || H.farm.aceChoice }) : null }));
+    return v.filter(function (x) { return x && x.ladder; });
+  }
+  function chargeUrl(V, t, isAce, meClub) {
+    var P = V.prefill, opt = isAce ? P && P.ace : t && t.opt; if (!P || !P.url || !P.action || !P.opp || !opt) return V.formLink || '../hill/';
+    return P.url + '?usp=pp_url&' + P.action + '=' + encodeURIComponent(P.charge) + '&' + P.opp + '=' + encodeURIComponent(opt) + (P.club && meClub ? '&' + P.club + '=' + encodeURIComponent(meClub) : '');
+  }
+  function hillTargets(V, me) {
+    var r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
+    var chs = (V.charges || []).filter(function (c) { return c.ch && c.df; }), fightOf = function (q) { return chs.filter(function (c) { return hcIn(c, q); })[0]; };
+    var ch = fightOf(me), when = function (iso) { return iso ? new Date(iso).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : ''; };
+    if (ch) { var o = hcOpp(ch, me);
+      if (/reported|airing/i.test(ch.status || '')) return { msg: '📡 Your game vs <b>' + esc(o) + '</b> is in. The result posts once it airs.' };
+      return { msg: hcIs(ch, 'ch', me) ? '🥊 You charged <b>' + esc(o) + '</b>: start a BigLeague game as the visitor' + (ch.deadline ? ' by ' + esc(when(ch.deadline)) : '') + '. It\'s in ⚡ Due Up above.' : '🛡️ <b>' + esc(o) + '</b> charged you. They start the game.' }; }
+    if (r === 0) return { msg: (V.isFarm ? '🌱' : '♠') + ' You hold the mound. Defend it.' };
+    if (me.rest && Date.parse(me.rest) > Date.now()) return { msg: '🩹 Recovering from your last charge at the Ace. You can charge again ' + esc(when(me.rest)) + '.' };
+    var list = [], canAce = r === 1 || (openTo && r <= openTo), need = function (g) { return V.isFarm || g <= 1 ? 1 : g + 1; };
+    if (V.ace && V.ace.name !== me.name && String(V.ace.clubId) !== String(me.clubId)) { if (canAce) list.push({ p: V.ace, ace: 1, cls: 'ace', t: 'title shot · any win' }); else if (B && B.open) list.push({ p: V.ace, ace: 1, cls: 'ace', t: '🔔 Bell · win by ' + (B.margin || 3) + '+' }); }
+    V.ladder.filter(function (p) { var g = r - Number(p.rank); return String(p.clubId) !== String(me.clubId) && p.name !== me.name && g >= 1 && g <= reach; }).sort(function (a, b) { return a.rank - b.rank; })
+      .forEach(function (p) { var n = need(r - Number(p.rank)); list.push({ p: p, t: n > 1 ? 'win by ' + n + '+' : 'just win' }); });
+    if (!V.isFarm) { var j = V.ladder.filter(function (p) { return p.name !== me.name && r - Number(p.rank) === reach + 1; })[0]; if (j) list.push({ p: j, cls: 'jump', t: '🪜 with a Ladder Jump' }); }
+    list.forEach(function (x) { var f = fightOf(x.p); if (f) { x.busy = 1; x.t = '🔒 busy vs ' + hcOpp(f, x.p); } });
+    return { list: list, msg: list.length ? '' : 'Nobody in reach right now. Win a defense or wait for the ladder to move.' };
+  }
+  function hillDraw(H) {
+    var mine = {}, out = ''; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
+    if (H) hillViews(H).forEach(function (V) {
+      ((V.ace ? [V.ace] : []).concat(V.ladder)).filter(function (p) { return mine[String(p.clubId)]; }).forEach(function (me) {
+        var T = hillTargets(V, me), r = Number(me.rank);
+        out += '<div class="hcl' + (V.isFarm ? ' fm' : '') + '"><div class="lad">' + (V.isFarm ? '🌱 Farm Hill' : '⛰️ Hold the Hill') + '</div><div class="hw"><span class="rk">' + (r === 0 ? (V.isFarm ? '🌱' : '♠') : '#' + r) + '</span><span class="nm">' + esc(me.club) + '</span><span class="rc">' + esc(me.w) + '–' + esc(me.l) + '</span></div>' +
+          (T.list && T.list.length ? '<div class="htg">' + T.list.map(function (x) { var nm = (x.ace ? (V.isFarm ? '🌱 ' : '♠ ') : '#' + x.p.rank + ' ') + esc(x.p.name);
+            return x.busy ? '<span class="ht busy">' + nm + '<small>' + esc(x.t) + '</small></span>' : '<a class="ht ' + (x.cls || '') + '" href="' + esc(chargeUrl(V, x.p, !!x.ace, me.clubId)) + '" target="_blank" rel="noopener">🥊 ' + nm + '<small>' + esc(x.t) + '</small></a>'; }).join('') + '</div>' : '') +
+          (T.msg ? '<div class="hm">' + T.msg + '</div>' : '') + '</div>';
+      });
+    });
+    $('hill-wrap').hidden = !out; $('hill-list').innerHTML = out;
+  }
+  function loadHill() { hillGet().then(hillDraw); }
   function dueDraw(o) {
     ME.dueDrawn = 1; (function () {
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
