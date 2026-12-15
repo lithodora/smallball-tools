@@ -9,13 +9,17 @@
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.76 |
-| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.98 |
+| ⛰️ **HoldTheHill.gs** (Apps Script) | 3.99 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (🥊 Knuckles vs the Knockout Punch) · Hold the Hill 3.99
+
+- 🥊 **Brass Knuckles soften a Knockout Punch:** when the Ace is wearing Brass Knuckles and a challenger lands a 💥 Knockout Punch (wins by 4+), the old Ace now falls only halfway down the ladder instead of all the way to the bottom (still no Ace's Revenge). Without knuckles, a Knockout Punch still sends them to the bottom (Hold the Hill 3.99).
 
 ## December 15, 2026 (📺 SBSN Channel, all day) · Club Kit 1.200.0
 
