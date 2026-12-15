@@ -12,6 +12,8 @@
      POST /room { do:'rx', v, e }        a crowd reaction (one of RX), floats over the park on every open channel
      POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
      POST /room { do:'vote', v, for, pick }
+     POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
+     POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
 
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
 
@@ -26,7 +28,7 @@ const VID = /^[a-z0-9]{6,20}$/;
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -34,14 +36,18 @@ export class SbsnLive extends DurableObject {
     if (L.length >= max) { this.lim.set(k, L); return false; }
     L.push(now); this.lim.set(k, L); if (this.lim.size > 5000) this.lim.clear(); return true;
   }
-  roomOut(since) {
+  boothOk() { return this.booth && Date.now() - this.booth.at < 25000 ? this.booth : null; }
+  roomOut(since, lsince) {
     const now = Date.now();
     for (const [k, x] of this.seen) if (now - x > 40000) this.seen.delete(k);
     this.rx = this.rx.filter((r) => now - r.t < 15000);
     const vt = this.vote && now < this.vote.ends + 10 * 60000 ? this.vote : null;
     let vote = null;
     if (vt) { const c = {}; for (const p of Object.values(vt.by)) c[p] = (c[p] || 0) + 1; vote = { for: vt.for, ends: vt.ends, opts: vt.opts.map((o) => Object.assign({ n: c[o.id] || 0 }, o)) }; }
-    return { n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, now };
+    this.lines = this.lines.filter((l) => now - l.t < 120000);
+    const b = this.boothOk();
+    return { n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
+      ln: lsince == null ? [] : this.lines.filter((l) => l.s > lsince).slice(-20).map((l) => ({ s: l.s, g: l.g, who: l.who, text: l.text, ck: l.ck, k: l.k, t: l.t })), now };
   }
   async room(req) {
     const url = new URL(req.url), now = Date.now(), ip = req.headers.get('x-ip') || '?';
@@ -49,7 +55,8 @@ export class SbsnLive extends DurableObject {
     if (req.method === 'GET') {
       const v = url.searchParams.get('v') || '';
       if (VID.test(v) && (this.seen.has(v) || this.seen.size < 5000) && this.limit('h:' + ip, 40, 60000)) this.seen.set(v, now);
-      return J(this.roomOut(Number(url.searchParams.get('s')) || 0));
+      const l = url.searchParams.get('l');
+      return J(this.roomOut(Number(url.searchParams.get('s')) || 0, l == null ? null : Number(l) || 0));
     }
     let o = null; try { o = await req.json(); } catch (_) {}
     if (!o || typeof o !== 'object') return J({ error: 'Bad request.' }, 400);
@@ -75,6 +82,23 @@ export class SbsnLive extends DurableObject {
       if (L.indexOf(o.v) < 0) { if (L.length >= 3) return J({ ok: false, slow: true }, 429); L.push(o.v); }
       vt.by[o.v] = pick;
       return J({ ok: true, vote: this.roomOut(this.seq).vote });
+    }
+    if (o.do === 'booth') {   // 📻 the first kit with its radio on is the booth; it keeps it while it checks in (every ~10 s)
+      if (!VID.test(o.v || '')) return J({ error: 'Bad viewer.' }, 400);
+      const b = this.boothOk();
+      if (o.leave === true) { if (b && b.v === o.v) this.booth = null; }
+      else if (!b || b.v === o.v) this.booth = { v: o.v, g: Number(o.g) || 0, at: now };
+      const cur = this.boothOk(); return J({ ok: true, booth: cur ? { v: cur.v, g: cur.g, at: cur.at } : null });
+    }
+    if (o.do === 'line') {
+      const b = this.boothOk();
+      if (!b || b.v !== o.v) return J({ ok: false, error: 'Not the booth.' }, 409);
+      if (!this.limit('l:' + o.v, 4, 3000) || !this.limit('lh:' + ip, 400, 3600e3)) return J({ ok: false, slow: true }, 429);
+      const text = txt(o.text, 400).trim(); if (!text) return J({ error: 'Empty line.' }, 400);
+      b.at = now; b.g = Number(o.g) || b.g;
+      this.lines.push({ s: ++this.lseq, g: Number(o.g) || 0, who: txt(o.who, 24), text, ck: Number(o.ck) || 0, k: txt(o.k, 16), t: now });
+      if (this.lines.length > 60) this.lines.splice(0, this.lines.length - 60);
+      return J({ ok: true, s: this.lseq });
     }
     return J({ error: 'Unknown action.' }, 400);
   }
