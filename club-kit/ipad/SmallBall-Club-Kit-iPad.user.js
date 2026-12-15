@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.219.1
+// @version      1.219.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.219.1";   // filled in by the build
+  const KIT_VERSION = "1.219.2";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.219.2", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> ⏭ Next game is now a big gold button in the reactions bar (with the vote count when others are watching)."] },
     { v: "1.219.1", d: "Dec 15", k: "fix", items: ["🏟 <b>Skins: the blurred side strips are back.</b> When a stadium skin isn\u2019t full art (wide), the strips beside the park show a soft, darkened blur of the skin again instead of plain black bars. Full art skins still fill them with their own art."] },
     { v: "1.219.0", d: "Dec 15", k: "big", items: ["💬 <b>Community Channel chat:</b> 🔮 pick who wins (open through the 3rd inning, tally at the final), 🧾 a recap line at the end of each half inning, 🏁 a final score card, 📌 a pinned line from the channel mods, 👋 who just joined, and 🔥😂👏😱 reactions on anyone\u2019s chat line. 📻 SmallBall Radio starts fresh on each new channel game (and after ⏩ Catch up to LIVE)."] },
     { v: "1.218.0", d: "Dec 15", k: "fix", items: ["📺 <b>Community Channel:</b> the top bar lists who\u2019s watching by name; chat tabs are now Channel, Game, SmallBall, Twitch, with Channel first; runs that score on the same play make one chat line; win chance no longer runs under the Hill tab. The viewer driving the channel can add a \u201cthis game is LIVE on the SBSN Community Channel\u201d line to the game\u2019s chat (you press Send)."] },
@@ -13298,7 +13299,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-sbw>.sbx-chcard .m{font-size:clamp(16px,1.9vw,24px);margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-chpage .ch-sbw>.sbx-chcard .up{font-size:12px;letter-spacing:.2em;margin:0 0 4px}#sbx-chpage .ch-sbw>.sbx-chcard small{margin-bottom:5px}" +
       "#sbx-chpage .ch-sbw>.sbx-chcard .t{margin-top:4px;font-size:12px}#sbx-chpage .ch-sbw>.sbx-chcard .ar{display:none}#sbx-chpage .ch-sbw>.sbx-chcard .cd{position:absolute;right:18px;top:50%;transform:translateY(-50%);margin:0;font-size:30px}" +
       "@media (max-width:820px){#sbx-chpage .ch-sbw{height:auto;min-height:60px}#sbx-chpage .ch-sbw .ch-sb{grid-template-columns:auto minmax(0,1fr)}#sbx-chpage .ch-sbw .sb-ls tbody th{min-width:0}#sbx-chpage .ch-strip{gap:8px}#sbx-chpage .ch-strip .ch-vb{font-size:11px}#sbx-chpage .ch-strip .ch-vb span{font-size:9px}#sbx-chpage .ch-wps .ch-wp .a,#sbx-chpage .ch-wps .ch-wp .h{font-size:10px}#sbx-chpage .ch-capbar .t{font-size:13px}}" +
-      "#sbx-chpage .ch-snd.ch-skip{width:auto;padding:0 10px;font:800 12px/1 system-ui,sans-serif;white-space:nowrap;color:#e8f1f5}#sbx-chpage .ch-skip[hidden]{display:none}#sbx-chpage .ch-skip.on{background:rgba(253,230,138,.18);color:#fde68a}" +
+      "#sbx-chpage .ch-snd.ch-skip{width:auto;padding:0 14px;height:32px;border-radius:999px;font:900 13px/1 system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap;color:#1a1200;background:linear-gradient(180deg,#fde047,#f59e0b);box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 4px 14px rgba(245,158,11,.4);cursor:pointer}#sbx-chpage .ch-snd.ch-skip:hover{filter:brightness(1.08);transform:translateY(-1px)}#sbx-chpage .ch-skip[hidden]{display:none}#sbx-chpage .ch-skip.on{background:linear-gradient(180deg,#a7f3d0,#10b981);color:#022c22}" +
       "#sbx-chpage .ch-pick{margin-top:8px;border-color:#f5b301}#sbx-chpage .ch-pick .pkx{all:unset;cursor:pointer;margin-left:8px;padding:0 4px;color:#cbd5e1}#sbx-chpage .ch-pick .pkk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}" +
       "#sbx-chpage .ch-pick .pkk>button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#14857a;color:#fff;font:800 13px/1.1 system-ui,sans-serif}#sbx-chpage .ch-pick .pkk>button:hover{filter:brightness(1.15)}#sbx-chpage .ch-pick .pkk em{font-style:normal;font-weight:600;font-size:11px;opacity:.8;margin-left:4px}" +
       "#sbx-chpage .ch-pick .pkn{display:flex;gap:4px;margin-left:auto}#sbx-chpage .ch-pick .pkn input{width:90px;background:#0b1220;color:#fff;border:1px solid var(--chL);border-radius:8px;padding:7px 8px;font:13px system-ui,sans-serif}#sbx-chpage .ch-pick .pkn button{all:unset;cursor:pointer;padding:0 12px;border-radius:8px;background:#f5b301;color:#1a1300;font:800 13px/1 system-ui,sans-serif;display:grid;place-items:center}" +
@@ -13760,7 +13761,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ch-snd ch-skip"; b.dataset.skip = "1"; bar.querySelector("[data-cc]")?.before(b); }
     b.hidden = off;
     const solo = CR.n <= 1, mine = !!(S && (S.by || []).includes(CR.vid));
-    const t = S && S.pass ? "⏭ Pick" : solo ? "⏭ Next game" : "⏭ Skip" + (S && S.n ? " " + S.n + "/" + S.need : "");
+    const t = S && S.pass ? "⏭ Pick the next game" : solo ? "⏭ Next game" : "⏭ Next game" + (S && S.n ? " · " + S.n + "/" + S.need + " votes" : "");
     if (b.textContent !== t) b.textContent = t; b.classList.toggle("on", mine);
     b.title = solo ? "Skip this game and pick another (you're the only one watching)" : mine ? "You voted to skip. Tap to take it back" : "Vote to skip this game: when half the room agrees, anyone picks the next one";
     let pk = el.querySelector("[data-picknext]");
