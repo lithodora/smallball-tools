@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.202.1
+// @version      1.202.2
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.202.1";   // filled in by the build
+  const KIT_VERSION = "1.202.2";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3684,6 +3684,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.202.2", d: "Dec 15", k: "fix", items: ["📱 <b>SBSN Community Channel on phones and iPads:</b> it no longer crashes Safari. The channel shows what's on, and ▶ Watch now opens that game right where the channel is."], mob: ["📱 <b>SBSN Community Channel:</b> it no longer crashes Safari. The channel shows what's on, and ▶ Watch now opens that game right where the channel is."] },
     { v: "1.202.1", d: "Dec 15", items: ["📺 <b>Watch SmallBall Together:</b> the channel chip now says 📺 Watch Together (with a live dot), and a small banner on the Games page points to the SBSN Community Channel (✕ hides it for a week)."], mob: ["📺 <b>Watch SmallBall Together:</b> the channel tab now says 📺 Watch, and a small banner on the Games page points to the SBSN Community Channel (✕ hides it for a week)."] },
     { v: "1.202.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL, BROADCAST LOOK", items: ["🎬 <b>The SBSN Community Channel looks like a real SBSN broadcast now:</b> just the ballpark on black (no pop-ups, buttons or SmallBall's board over the park) with the SBSN bug and the game's tag on screen.", "📺 <b>Community Channel Scoreboard</b> above the game: both teams, the line score, the inning, bases, balls, strikes and outs, who's up and the last pitch.", "💬 <b>Three chats beside it:</b> 🟣 SBSN Twitch chat, 🌐 SmallBall's Community chat and ⚾ this game's own chat, so you can talk about the game without Twitch.", "🎄 The Christmas lights go around the channel's game (never over the chat)."] },
     { v: "1.201.1", d: "Dec 15", k: "fix", t: "📺 SBSN CHANNEL FIX + BUTTON", items: ["📺 <b>The SBSN Community Channel now starts by itself:</b> it was stuck on \"Tuning in…\" because it couldn't read which games were live. Fixed.", "💬 <b>Chat fixes:</b> typing in the channel's Twitch chat works again (the 🎄 lights stay off on that page, since Twitch blocks typing when anything covers its chat box), and the kit's own 💬 chat panel updates again.", "📺 <b>An SBSN button sits up top now</b> (on phones too): teal 📺 SBSN takes you to the channel, and it turns into 🔴 LIVE when Slip is live on Twitch."] },
@@ -12418,7 +12419,10 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const chCornerGet = () => { try { return JSON.parse(localStorage.getItem(CH_CORNER) || "{}") || {}; } catch (_) { return {}; } };
   const chCornerSet = (o) => { try { if (o) localStorage.setItem(CH_CORNER, JSON.stringify(o)); else localStorage.removeItem(CH_CORNER); } catch (_) {} };
   const chOnPage = () => SBXR.kind === "ch" && !!document.getElementById("sbx-chpage");
-  const chCornerWanted = () => on("sbsnch") && !!chCornerGet().on && location.pathname.indexOf("/training") !== 0 && !chOnPage();
+  // 📱 Phones and iPads: a whole SmallBall game inside the SmallBall page is too heavy for Safari ("A problem repeatedly
+  // occurred", Slip's iPhone, Dec 14), so there the channel shows what's on and ▶ Watch opens that game's own page instead.
+  const CH_LITE = (typeof MOBILE !== "undefined" && MOBILE) || (typeof TABLET !== "undefined" && TABLET);
+  const chCornerWanted = () => !CH_LITE && on("sbsnch") && !!chCornerGet().on && location.pathname.indexOf("/training") !== 0 && !chOnPage();
   // What's on: the game On Air has up (ch = {id, t0, spd}), or nothing (On Air is off the air or the relay is quiet)
   function chNow() {
     const s = CH.s, c = s && s.live && s.ch && typeof s.ch === "object" ? s.ch : null;
@@ -12461,6 +12465,14 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     });
     f.src = chSrc(n); host.appendChild(f);
   }
+  function chCard(v, n) {
+    const key = n.id + "|" + n.t0 + "|" + n.live + "|" + n.away + "|" + n.home; let c = v.querySelector(".ch-card");
+    if (c && c.dataset.key === key) { const a = c.querySelector("a"); if (a) a.href = chSrc(n); return; }
+    if (!c) { c = document.createElement("div"); c.className = "ch-card"; v.appendChild(c); }
+    c.dataset.key = key;
+    c.innerHTML = '<small>' + (n.live ? "NOW ON THE CHANNEL · LIVE GAME" : "NOW ON THE CHANNEL · ⟲ REPLAY") + "</small><b>" + esc(n.away || "Game #" + n.id) + "</b><em>at</em><b>" + esc(n.home || "") + "</b>" +
+      '<a class="ch-b" href="' + esc(chSrc(n)) + '">▶ Watch now</a><span>Opens the game where the channel is right now. Come back here for chat.</span>';
+  }
   function chCss() {
     if (document.getElementById("sbx-ch-css")) return;
     const st = document.createElement("style"); st.id = "sbx-ch-css";
@@ -12499,6 +12511,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-vb{position:absolute;left:12px;top:12px;z-index:2;pointer-events:none;display:flex;align-items:stretch;border-radius:6px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.45);font:900 15px/1 system-ui,sans-serif;letter-spacing:.04em}" +
       "#sbx-chpage .ch-vb b{background:#fff;color:#0b1d2a;padding:7px 9px}#sbx-chpage .ch-vb span{background:var(--chA);color:#fff;padding:7px 9px;font-size:11px;display:flex;align-items:center;gap:6px}#sbx-chpage .ch-vb span i{width:7px;height:7px;border-radius:50%;background:#fff;animation:sbxSbsnDot 1.2s infinite}" +
       "#sbx-chpage .ch-vt{position:absolute;right:12px;top:12px;z-index:2;pointer-events:none;background:rgba(8,14,28,.78);color:#fff;border-left:3px solid var(--chA);border-radius:4px;padding:6px 10px;font:800 12px/1 system-ui,sans-serif;letter-spacing:.05em;text-transform:uppercase}#sbx-chpage .ch-vt:empty{display:none}" +
+      "#sbx-chpage .ch-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:40px 16px 14px;background:radial-gradient(ellipse at 50% 120%,#1f6f4a,#0b1d2a 70%)}" +
+      "#sbx-chpage .ch-card small{font:800 11px/1 system-ui,sans-serif;letter-spacing:.08em;color:#5eead4}#sbx-chpage .ch-card b{font:900 20px/1.15 system-ui,sans-serif;color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#sbx-chpage .ch-card em{font-style:normal;color:var(--chM);font-size:13px}" +
+      "#sbx-chpage .ch-card .ch-b{margin-top:10px}#sbx-chpage .ch-card span{color:var(--chM);font-size:12px;margin-top:6px}" +
       "#sbx-chpage .ch-off{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:24px;background:var(--chP)}#sbx-chpage .ch-off b{font-size:20px}#sbx-chpage .ch-off span{color:var(--chM);max-width:420px}" +
       "#sbx-chpage .ch-c{display:flex;flex-direction:column;background:var(--chP);border:1px solid var(--chL);border-radius:10px;overflow:hidden;min-height:420px}" +
       "#sbx-chpage .ch-ch{display:flex;gap:6px;padding:8px;border-bottom:1px solid var(--chL)}#sbx-chpage .ch-ch button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 6px;border-radius:8px;font:800 13px/1 system-ui,sans-serif;color:var(--chM);background:rgba(255,255,255,.04)}" +
@@ -12536,6 +12551,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
         '<div class="ch-own" hidden><div class="ch-ol" aria-live="polite"></div><div class="ch-oe"></div><form class="ch-of"><input maxlength="280" autocomplete="off" enterkeyhint="send"><button type="submit">Send</button></form></div></div></div>' +
         '<div class="ch-tip">📌 Corner box: keep watching while you use SmallBall; drag it anywhere, ⤢ brings you back here. Typing in chat needs a free Twitch account (Log in inside the chat). Bets are in Twitch chat while SBSN is live.</div>';
       host.appendChild(el);
+      if (CH_LITE) { el.querySelector("[data-corner]")?.remove(); const tip = el.querySelector(".ch-tip"); if (tip) tip.textContent = "Typing in Twitch chat needs a free Twitch account (Log in inside the chat). 🌐 SmallBall and ⚾ Game chat work as you, no Twitch needed."; }
       const chat = el.querySelector("[data-chat]");
       const blocked = (e) => { if (!/twitch\.tv/.test(e.blockedURI || "")) return; document.removeEventListener("securitypolicyviolation", blocked); chat.replaceWith(Object.assign(document.createElement("div"), { className: "ch-lines", innerHTML: "" })); chanPaint(); };
       document.addEventListener("securitypolicyviolation", blocked);
@@ -12557,7 +12573,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       const bug = el.querySelector("[data-bug]"); if (bug.dataset.tw !== String(CH.tw)) { bug.dataset.tw = String(CH.tw); bug.innerHTML = chBug(); }
       el.querySelector("[data-g]").innerHTML = n ? chGameLine(n) + (n.tag || n.title ? "<small>" + esc(n.tag || n.title) + "</small>" : "") : "<small>Off the air right now</small>";
       const v = el.querySelector("[data-v]");
-      if (n) { v.querySelector(".ch-off")?.remove(); chFrame(v, n, 0);
+      if (n) { v.querySelector(".ch-off")?.remove(); if (CH_LITE) chCard(v, n); else chFrame(v, n, 0);
         if (!v.querySelector(".ch-vb")) v.insertAdjacentHTML("beforeend", '<div class="ch-vb" aria-hidden="true"><b>SBSN</b><span></span></div><div class="ch-vt" aria-hidden="true"></div>');
         const vb = v.querySelector(".ch-vb span"), vbt = CH.tw ? "<i></i>LIVE ON TWITCH" : n.live ? "<i></i>COMMUNITY CHANNEL" : "⟲ REPLAY · COMMUNITY CHANNEL"; if (vb.innerHTML !== vbt) vb.innerHTML = vbt;
         const vt = v.querySelector(".ch-vt"), tt = String(n.tag || "").replace(/^[^\w]+/, ""); if (vt.textContent !== tt) vt.textContent = tt; }
