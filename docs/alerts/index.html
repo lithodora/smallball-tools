@@ -156,6 +156,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
     <div id="hill-wrap" hidden><div class="deckhead" style="display:flex;justify-content:space-between;align-items:center;gap:8px">🥊 Charge on the Hill<a href="../hill/shop/" style="font-size:13px;background:#ffd166;color:#1b1300;border-radius:999px;padding:6px 12px;text-decoration:none;font-weight:700;white-space:nowrap">🛒 Hill Shop</a></div><div id="hill-list"></div><p class="muted" style="margin:2px 0 10px;font-size:13px">🥊 charges in one tap after you confirm (when your alerts email is your Hill Google email; otherwise it opens the Master Form, filled in). Then ▶ Start the game opens SmallBall as your club with your opponent ready. 🪜 Ladder Jumps still go through the form.</p></div>
+    <div id="gm-wrap" hidden></div>
     <div id="deck-wrap" hidden><div class="deckhead">⚾ On Deck <span class="cnt dim" id="deck-n"></span></div><div id="deck-list"></div></div>
   </div>
   <div class="card" id="c-sp" hidden><div class="sechead"><h2>🏆 Tournament sign-ups</h2><span class="cnt" id="sp-n" hidden></span></div>
@@ -556,8 +557,13 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         var add = hillDue(HB).filter(function (x) { return !have[x.me + '>' + x.opp]; });
         if (add.length) o = Object.assign({}, o, { due: (o.due || []).concat(add).sort(function (a, b) { return (a.by || 9e15) - (b.by || 9e15); }) }); }
       if (!o) { $('due-list').innerHTML = '<p class="muted" style="margin:0">Couldn\'t load your games right now. Pull down to try again.</p>'; return; }
-      $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>' +
-        (o.gm && o.gm.length ? '<div class="frisky"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('') : '');   // 🎯 Slip, Dec 14: good matches only when nothing's due
+      $('due-list').innerHTML = o.due && o.due.length ? o.due.map(function (x) { return dueRow(x, true); }).join('') : '<p class="muted" style="margin:0 0 4px">✅ Nothing due right now for the clubs ticked under ⚡ Games due.</p>';
+      // 🎯 Good matches only when nothing's due (Slip, Dec 14). They sit below 🥊 Charge on the Hill, and ✕ Hide turns them off (Slip, Dec 14).
+      var gmOn = !(o.due && o.due.length) && o.gm && o.gm.length, gmOff = localStorage.getItem('sbx-gm-off') === '1';
+      $('gm-wrap').hidden = !gmOn;
+      $('gm-wrap').innerHTML = !gmOn ? '' : gmOff ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' :
+        '<div class="frisky" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div><button class="sec" data-gm="0" style="flex:none;padding:4px 10px;font-size:13px">✕ Hide</button></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('');
+      [].forEach.call($('gm-wrap').querySelectorAll('[data-gm]'), function (b) { b.onclick = function (e) { e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } dueDraw(ME.dueO); }; });
       var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
