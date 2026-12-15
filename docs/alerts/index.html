@@ -516,6 +516,21 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     });
     return out;
   }
+  // 📡 Slip, Dec 14 ("once we've played the game, what should show up? Like game is found, results soon"): your Hill/Farm
+  // charge games that are found (either side) stay in Due Up as a quiet "game found" row until the result posts.
+  function hillFound(H) {
+    var mine = {}, out = []; ((ME && ME.clubs) || []).forEach(function (id) { mine[String(id)] = 1; });
+    if (H) hillViews(H).forEach(function (V) {
+      ((V.ace ? [V.ace] : []).concat(V.ladder)).filter(function (p) { return mine[String(p.clubId)]; }).forEach(function (me) {
+        (V.charges || []).forEach(function (c) {
+          if (!c.ch || !c.df || !hcIn(c, me) || !/reported|airing|commish/i.test(c.status || '')) return;
+          var rev = /commish/i.test(c.status || '');
+          out.push({ ev: '📡 ' + (V.isFarm ? 'Farm Hill' : 'Hold the Hill') + ' · ' + (rev ? 'with the commish' : 'game found'), line: 'Your ' + me.clubId + ' vs ' + hcOpp(c, me) + (rev ? ' · the commish is checking it' : ' · result soon, once it airs'), url: '../hill/' });
+        });
+      });
+    });
+    return out;
+  }
   function hillTargets(V, me) {
     var r = Number(me.rank), reach = V.isFarm ? 999 : Number(V.reach) || 3, B = V.bell || null, openTo = V.isFarm ? 999 : Number(V.moundOpenTo) || 0;
     var chs = (V.charges || []).filter(function (c) { return c.ch && c.df; }), fightOf = function (q) { return chs.filter(function (c) { return hcIn(c, q); })[0]; };
@@ -598,6 +613,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
       $('gm-wrap').innerHTML = !gmOn ? '' : gmOff ? '<p class="muted" style="margin:6px 0 0;font-size:13px">😎 Feeling frisky? is hidden. <a href="#" data-gm="1">Show good matches</a></p>' :
         '<div class="frisky" style="display:flex;gap:8px;align-items:flex-start"><div style="flex:1"><b>😎 Feeling frisky?</b><span>Here are a few good matches you could start with your teams.</span></div><button class="sec" data-gm="0" style="flex:none;padding:4px 10px;font-size:13px">✕ Hide</button></div>' + o.gm.map(function (x) { return dueRow(x, true); }).join('');
       [].forEach.call($('gm-wrap').querySelectorAll('[data-gm]'), function (b) { b.onclick = function (e) { e.preventDefault(); try { localStorage.setItem('sbx-gm-off', b.getAttribute('data-gm') === '0' ? '1' : '0'); } catch (x) { } dueDraw(ME.dueO); }; });
+      var fd = HB ? hillFound(HB) : []; if (fd.length) $('due-list').insertAdjacentHTML('beforeend', fd.map(function (x) { return dueRow(x, false); }).join(''));
       var dn = (o.due || []).length; $('due-n').hidden = !dn; $('due-n').textContent = dn; $('deck-n').textContent = (o.deck || []).length;
       $('deck-wrap').hidden = !(o.deck && o.deck.length); $('deck-list').innerHTML = (o.deck || []).slice(0, 8).map(function (x) { return dueRow(x, false); }).join('');
       try { if (navigator.setAppBadge && STANDALONE) { var n = (o.due || []).length; if (n) navigator.setAppBadge(n); else navigator.clearAppBadge(); } } catch (x) { }
