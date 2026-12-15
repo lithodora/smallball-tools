@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (phone)
 // @namespace    slipnsliders.smallball
-// @version      1.203.0
+// @version      1.203.1
 // @description  The big picture on your phone: club cards with stars, tier, TP and train times, records and streaks, quick tabs, a one-tap Play button, your Hold the Hill card and tournament matches. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -300,7 +300,7 @@ const SBX_MOBILE = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.203.0";   // filled in by the build
+  const KIT_VERSION = "1.203.1";   // filled in by the build
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -3683,6 +3683,7 @@ const SBX_MOBILE = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.203.1", d: "Dec 15", items: ["⚾ The SBSN Community Channel opens on the game's own chat now (no Twitch needed). 🟣 Twitch and 🌐 SmallBall are a tap away, and the one you pick is remembered."] },
     { v: "1.203.0", d: "Dec 15", k: "big", t: "📺 SBSN CHANNEL ON PHONES", items: [], mob: ["📺 <b>The SBSN Community Channel on your phone:</b> ▶ Watch now opens the game everyone on the channel is watching, at the same moment, with the SBSN bug on the park, Baseball only, and the 🟣 Twitch, 🌐 SmallBall and ⚾ Game chats right under it. When the channel moves to a new game, your page follows."] },
     { v: "1.202.2", d: "Dec 15", k: "fix", items: ["📱 <b>SBSN Community Channel on phones and iPads:</b> it no longer crashes Safari. The channel shows what's on, and ▶ Watch now opens that game right where the channel is."], mob: ["📱 <b>SBSN Community Channel:</b> it no longer crashes Safari. The channel shows what's on, and ▶ Watch now opens that game right where the channel is."] },
     { v: "1.202.1", d: "Dec 15", items: ["📺 <b>Watch SmallBall Together:</b> the channel chip now says 📺 Watch Together (with a live dot), and a small banner on the Games page points to the SBSN Community Channel (✕ hides it for a week)."], mob: ["📺 <b>Watch SmallBall Together:</b> the channel tab now says 📺 Watch, and a small banner on the Games page points to the SBSN Community Channel (✕ hides it for a week)."] },
@@ -12664,7 +12665,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   // /games/<id>/chat like the rest of the kit; nothing is posted unless you press Send (Community: POST /chat as you;
   // Game: SmallBall's own Send form inside the channel's game frame). Remembered in localStorage sbx-chan-chat.
   const CHC_KEY = "sbx-chan-chat", CHC = { sb: new Map(), sbLast: 0, gm: new Map(), gmAfter: 0, gid: 0, at: 0, busy: false, err: "" };
-  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "gm" ? v : "tw"; } catch (_) { return "tw"; } };
+  // ⚾ Game chat first (Slip, Dec 14: "Should default to game chat"); a tab you pick is remembered
+  const chChatCur = () => { try { const v = localStorage.getItem(CHC_KEY); return v === "sb" || v === "tw" ? v : "gm"; } catch (_) { return "gm"; } };
   function chChatMode() {
     const el = document.getElementById("sbx-chpage"); if (!el) return;
     const m = chChatCur();
