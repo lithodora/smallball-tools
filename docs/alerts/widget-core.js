@@ -68,6 +68,8 @@ async function quiet(clubsP) {
 let BIG = false;
 // 📌 The widget's Parameter. Scriptable's args may not reach code the loader runs, so the loader (from Dec 15) hands it over as ARGS.
 const PARAM = () => { for (const A of [typeof ARGS !== "undefined" ? ARGS : null, typeof args !== "undefined" ? args : null, globalThis.args]) { try { if (A && A.widgetParameter) return A.widgetParameter; } catch (e) { } } return ""; };
+// 📋 Slip, Dec 15 ("owners with a LONG list of teams? List1 List2?"): list1, list2, list3… hold one page (9 clubs) each; plain list turns the pages.
+const LPAGE = () => { try { const m = String(PARAM() || "").trim().toLowerCase().match(/^(list|master|mtl|teams)\s*(\d+)$/); return m ? Math.max(1, Number(m[2])) : 0; } catch (e) { return 0; } };
 const want = () => { try { return String(PARAM() || "").trim().toLowerCase().replace(/[^a-z]/g, ""); } catch (e) { return ""; } };
 async function board() {
   try { const r = new Request("https://api.github.com/repos/slipnsliders/smallball-tools/contents/docs/hill/board.json?ref=main"); r.headers = { Accept: "application/vnd.github.raw+json", "User-Agent": "SB-Widget" }; r.timeoutInterval = 20; return await r.loadJSON(); }
@@ -109,7 +111,8 @@ async function mtl(clubs) {
   return out.sort((a, b) => (Number(b.st) || 0) - (Number(a.st) || 0) || String(a.n).localeCompare(String(b.n)));
 }
 function panelMtl(b, D, page) {
-  const L = D.mtl, per = 9, pages = Math.ceil(L.length / per), pg = page % pages, ago = (u) => { if (!u) return ""; const h = (Date.now() / 1000 - u) / 3600; return h < 1 ? "now" : h < 24 ? Math.round(h) + "h" : Math.round(h / 24) + "d"; };
+  const L = D.mtl, per = 9, pages = Math.ceil(L.length / per), fixed = page < 0, pg = fixed ? -page - 1 : page % pages, ago = (u) => { if (!u) return ""; const h = (Date.now() / 1000 - u) / 3600; return h < 1 ? "now" : h < 24 ? Math.round(h) + "h" : Math.round(h / 24) + "d"; };
+  if (fixed && pg >= pages) { txt(b, "You have " + L.length + " clubs, so " + pages + " page" + (pages === 1 ? "" : "s") + " (list1" + (pages > 1 ? " to list" + pages : "") + "). Nothing on page " + (pg + 1) + ". 😎", 12, C.dim, "b"); return; }
   const hd = b.addStack(); txt(hd, L.length + " clubs" + (pages > 1 ? " · page " + (pg + 1) + " of " + pages : ""), 9.5, C.dim, "h"); hd.addSpacer(); txt(hd, "★   BIGLEAGUE   ACTIVE", 8, C.dim, "h");
   L.slice(pg * per, pg * per + per).forEach((t) => {
     const r = b.addStack(); r.backgroundColor = C.row; r.cornerRadius = 7; r.setPadding(3, 8, 3, 8); r.centerAlignContent(); r.url = link("https://play.smallball.com/?sbx_as=" + t.id);
@@ -207,7 +210,7 @@ async function bigBuild(w, img, D) {
   const due = P[0][1] === panelDue && P.length > 1, rest = due ? P.slice(1) : P, pick = pinned || (due && n % 2 === 0 ? P[0] : rest[(due ? n >> 1 : n) % rest.length]);
   strip(w, img, D); w.addSpacer(6); dots(w, pinned ? 0 : P.length, P.indexOf(pick), pick[0]); w.addSpacer(6);
   const b = w.addStack(); b.layoutVertically(); b.spacing = pick[1] === panelMtl ? 3 : 5;
-  let mp = 0; if (pick[1] === panelMtl) { const MF = fm.joinPath(fm.cacheDirectory(), "smallball-mtl-page.txt"); try { mp = Number(fm.readString(MF)) || 0; } catch (e) { } if (config.runsInWidget) try { fm.writeString(MF, String(mp + 1)); } catch (e) { } }
+  let mp = 0; if (pick[1] === panelMtl && LPAGE()) mp = -LPAGE(); else if (pick[1] === panelMtl) { const MF = fm.joinPath(fm.cacheDirectory(), "smallball-mtl-page.txt"); try { mp = Number(fm.readString(MF)) || 0; } catch (e) { } if (config.runsInWidget) try { fm.writeString(MF, String(mp + 1)); } catch (e) { } }
   pick[1](b, D, mp);
   w.addSpacer(); quick(w); return w;
 }
