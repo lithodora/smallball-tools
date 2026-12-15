@@ -8,13 +8,14 @@
 | 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.197.2 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
-| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.72 |
+| 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.73 |
 | ⛰️ **HoldTheHill.gs** (Apps Script) | 3.94 |
 
 Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
+- 📦 **New results** in the alerts app: your clubs' finals from the last 2 days with the score; 📰 Box opens the box score right there (line score, top hitters, homers) with a 📺 Replay link, and a game you've looked at drops off the list (✓ All seen clears it) (Tournament Central 3.73).
 - ⚡ Hill charges go through faster: the Hill's every-minute game check now looks up SmallBall before it makes charges wait, so one-tap, Discord and Master Form charges spend much less time in line (Hold the Hill 3.94).
 
 ## December 15, 2026 (⛰️ Hill cards tidy-up) · Club Kit 1.197.2 · Hold the Hill 3.93

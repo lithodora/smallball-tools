@@ -380,7 +380,7 @@ async function leagueWeb(req, env) {
     const content = String((h && h.content) || '❌ The Hill didn\'t answer. Try again in a minute.');
     return new Response(JSON.stringify({ ok: /^✅/.test(content), content: content, error: /^✅/.test(content) ? '' : content.replace(/^❌\s*/, ''), me: (h && h.data) || null, form: content.indexOf('📧') >= 0 }), { headers: H });
   }
-  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto', 't'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
+  const pick = {}; ['do', 'email', 'city', 'club', 'code', 'k', 'emailOn', 'discordOn', 'auto', 't', 'gid'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 160); });
   ['deck', 'deckHour'].forEach((k) => { if (b[k] != null) pick[k] = String(b[k]).slice(0, 10); });   // ⚾ On Deck settings (alerts page)
   if (b.prefs != null) pick.prefs = String(typeof b.prefs === 'string' ? b.prefs : JSON.stringify(b.prefs)).slice(0, 1200);   // per-club picks, as JSON text
   const o = await call(env, 'tourney', Object.assign(pick, { via: 'web' }));

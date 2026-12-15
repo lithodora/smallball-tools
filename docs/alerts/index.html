@@ -51,7 +51,7 @@ html.app.me .lead{display:none}html.app .wrap{padding-top:calc(10px + env(safe-a
 .hcl.fm .ht{background:#14532d}.ht small{font:700 11.5px Barlow,system-ui,sans-serif;opacity:.85}.ht.ace{background:#a16207}.ht.jump{background:#1e3a8a}.ht.busy{background:#15264a;color:var(--muted)}
 .hcf a.play,.hcl a.play{display:inline-block;background:#c8102e;color:#fff;border-radius:999px;padding:9px 18px;font:900 16px Barlow,system-ui,sans-serif;text-decoration:none}
 .hcl .hm{color:var(--muted);font-size:14px;margin-top:4px}.hcl .hm b{color:var(--ink,#f4ebd9)}
-.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
+.rbox{background:#08111f;border:1px solid var(--edge);border-radius:12px;padding:6px 10px 10px;margin:-4px 0 10px;overflow-x:auto}.due.res.w{border-left-color:#16a34a}.due.res.l{border-left-color:#64748b}.due.res .sc{font:900 20px Barlow,system-ui,sans-serif;white-space:nowrap}.due{display:flex;gap:10px;align-items:center;background:#0b1730;border:1px solid var(--edge);border-left:4px solid #c8102e;border-radius:12px;padding:9px 10px;margin:0 0 8px}
 .due .ic{flex:0 0 30px;height:30px;border-radius:50%;background:#15264a;display:flex;align-items:center;justify-content:center;font-size:16px;align-self:flex-start;margin-top:2px}
 .due .t{flex:1;min-width:0}
 .due .ev{font:700 11px/1.2 Barlow,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:0 0 2px}
@@ -152,6 +152,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
 </div>
 
 <div id="v-me" hidden>
+  <div class="card" id="c-res" data-fold hidden><div class="sechead" style="display:flex;align-items:center;gap:8px"><h2 style="flex:1">📦 New results</h2><span class="cnt" id="res-n">0</span><button class="sec" id="res-all" style="padding:4px 10px;font-size:13px">✓ All seen</button></div><div id="res-list"></div></div>
   <div class="card" id="c-live" data-fold hidden><div class="sechead"><h2>🔴 LIVE now</h2><span class="cnt" id="live-n">0</span></div><div id="live-list"></div></div>
   <div class="card" id="c-due"><div class="sechead"><h2>⚡ Due Up</h2><span class="cnt" id="due-n" hidden></span></div>
     <div id="due-list"><p class="muted" style="margin:0">Checking your games…</p></div>
@@ -299,7 +300,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
         '<td style="text-align:center"><input type="checkbox" data-p="' + c + ':t"' + (P.t === 0 ? '' : ' checked') + ' style="width:auto"></td></tr>'; }).join('');
     [].forEach.call($('me-prefs').querySelectorAll('input'), function (b) { b.onchange = function () { saveDeck('✓ Saved'); }; });
     ME.push = o.push || ''; ME.noMail = o.noMail || ''; wayPaint(); $('s-tp').value = String(o.tpAt != null ? o.tpAt : 60); tpSeen(o.tpSeen || {});
-    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); pushMe(); loadSp(); }
+    if (!ME.loaded) { ME.loaded = 1; loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); }
     if (WZ && !WZ.used) { WZ.used = 1; wzApply(); }
     $('me-clubs').innerHTML = o.clubs.map(function (c) { return '<span class="club">' + c + ' <button data-c="' + c + '" title="Remove">✕</button></span>'; }).join('');
     [].forEach.call($('me-clubs').querySelectorAll('button'), function (b) { b.onclick = function () { var left = ME.clubs.filter(function (c) { return c !== b.getAttribute('data-c'); }); save(left, $('t-on').checked, '✓ Removed'); }; });
@@ -415,6 +416,39 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
     api({ do: 'live', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; ME.liveDrawn = 1; cput('live', { e: ME.e, o: o }); liveDraw(o); });
   }
   setInterval(function () { if (!document.hidden && ME && ME.e && ME.loaded) loadLive(); }, 60000);
+  // 📦 New results (Slip, Dec 14: "a spot to look at box scores on alerts, and they disappear once you see them... a check in on
+  // recent results"): your clubs' finals from the last 2 days. 📰 Box opens the box score right here; once you've opened it (or
+  // tapped ✓), that game is seen and drops off next time. Seen games are kept on this device (sbx-res-seen) for 3 days.
+  function resSeen() { var o = {}; try { o = JSON.parse(localStorage.getItem('sbx-res-seen') || '{}') || {}; } catch (x) { } var t = Date.now(); Object.keys(o).forEach(function (k) { if (t - o[k] > 3 * 864e5) delete o[k]; }); return o; }
+  function resMark(ids) { var o = resSeen(); ids.forEach(function (g) { o[g] = Date.now(); }); try { localStorage.setItem('sbx-res-seen', JSON.stringify(o)); } catch (x) { } }
+  function resDraw(o) {
+    if (o) ME.resO = o; o = ME.resO; if (!o) return;
+    var seen = resSeen(), L = (o.results || []).filter(function (g) { return !seen[g.gid]; });
+    $('c-res').hidden = !L.length; $('res-n').textContent = L.length;
+    $('res-list').innerHTML = L.map(function (g) {
+      var ago = Math.max(1, Math.round((Date.now() - g.at) / 60000)), when = ago < 60 ? ago + ' min ago' : ago < 1440 ? Math.round(ago / 60) + ' h ago' : new Date(g.at).toLocaleDateString([], { weekday: 'short' });
+      return '<div class="due res ' + (g.won ? 'w' : 'l') + '" data-g="' + esc(g.gid) + '"><div class="ic">' + (g.won ? '✅' : '❌') + '</div><div class="t"><div class="ev">' + esc(g.kind) + ' · ' + (g.side === 'started' ? 'you started' : 'you were challenged') + ' · ' + esc(when) + '</div>' +
+        '<div class="ln"><b>' + esc(g.my) + '</b> <span class="sc">' + esc(g.r) + '–' + esc(g.ra) + '</span> vs ' + esc(g.opp) + '</div></div>' +
+        '<button class="sec" data-box="' + esc(g.gid) + '" style="flex:none;padding:6px 10px;font-size:14px">📰 Box</button></div><div class="rbox" id="rb-' + esc(g.gid) + '" hidden></div>';
+    }).join('');
+    [].forEach.call($('res-list').querySelectorAll('[data-box]'), function (b) {
+      b.onclick = function () {
+        var gid = b.getAttribute('data-box'), box = $('rb-' + gid), g = (ME.resO.results || []).filter(function (x) { return String(x.gid) === gid; })[0] || {};
+        if (!box.hidden) { box.hidden = true; return; }
+        box.hidden = false; box.innerHTML = '<p class="muted" style="margin:6px 0">Loading the box score…</p>'; resMark([gid]);
+        var foot = '<div class="row" style="margin-top:8px;gap:8px"><a class="play" href="' + esc(safeUrl(g.url)) + '" target="_blank" rel="noopener" style="background:#1d4ed8">📺 Replay</a><button class="sec" data-done="1">✓ Got it</button></div>';
+        api({ do: 'box', email: ME.e, k: ME.k, gid: gid }, b, null).then(function (o) {
+          box.innerHTML = (o && o.html ? o.html : '<p class="muted" style="margin:6px 0">The box score isn\'t available right now. The replay has the whole game.</p>') + foot;   // html is built and escaped by Tournament Central (chBox_)
+          var d = box.querySelector('[data-done]'); if (d) d.onclick = function () { resDraw(); };
+        });
+      };
+    });
+  }
+  function loadRes() {
+    var c = cget('res'); if (c && c.e === ME.e && !ME.resO) resDraw(c.o);
+    api({ do: 'results', email: ME.e, k: ME.k }, null, null).then(function (o) { if (!o) return; cput('res', { e: ME.e, o: o }); resDraw(o); });
+  }
+  $('res-all').onclick = function () { resMark(((ME.resO && ME.resO.results) || []).map(function (g) { return String(g.gid); })); resDraw(); };
   // 🐢 Slow Pitch sign-ups (Slip, Dec 14: once a season, no auto re-sign-up, "make it easy to resign up"): your clubs in each
   // open Slow Pitch, with 🔁 Sign me up again (clubs from last time) and Withdraw (entries made with this email).
   function spDraw(o) {
@@ -630,7 +664,7 @@ html.app #b-reload{display:grid;place-items:center}#b-reload.spin{animation:spin
   };
   $('b-ptest').onclick = function () { var b = this; busy(b, true); pcall('test', {}, $('e-ph')).then(function (o) { busy(b, false); if (o) { $('ok-ph').textContent = '✓ Sent. It should buzz in a few seconds.'; setTimeout(pushMe, 4000); } }); };
   $('b-poff').onclick = function () { if (!ME.sub) return; var ep = ME.sub.endpoint; ME.sub.unsubscribe().then(function () { return pcall('unsub', { ep: ep }, $('e-ph')); }).then(function (o) { if (o) ME.devices = o.devices; $('ok-ph').textContent = '✓ Off on this phone'; phState(); }); };
-  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); pushMe(); loadSp(); } });   // fresh every time the app comes back up
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ME && ME.e && ME.loaded) { loadDue(); loadLive(); loadRes(); pushMe(); loadSp(); } });   // fresh every time the app comes back up
   // 🔔 Picks from the Club Kit's "Want alerts?" walk-through (#wz=1&want=…&ways=…&tp=…&em=…): kept for this tab, filled in,
   // and saved once the player has confirmed their email code.
   var WZ = null; try { WZ = JSON.parse(sessionStorage.getItem('sbx-wz') || 'null'); } catch (x) { }
