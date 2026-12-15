@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.206.0 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.206.0 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.206.0 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.206.0 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.207.0 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.207.0 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.207.0 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.207.0 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.77 |
@@ -16,6 +16,10 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 ## Unreleased (in the code, coming in the next release)
 
 - Nothing yet.
+
+## December 15, 2026 (📏 Ball flight off the field) · Club Kit 1.207.0
+
+- 📏 Ball flight no longer pops up over the players. The last ball's distance, speed and angle is a line in the box score above the park (gold for a homer), and in the SBSN Channel's scoreboard.
 
 ## December 15, 2026 (📏 Ball flight) · Club Kit 1.206.0
 

@@ -6,7 +6,8 @@
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.206.0";   // filled in by the build
+  const KIT_VERSION = "1.207.0";   // filled in by the build
+  const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
   let PICKED = [];
   // 👥 One saved club order per SmallBall account (Dec 14): PICK_SETS keeps each account's picks, so saving them while
@@ -827,7 +828,7 @@
       #sbx-bstop .cnt { display: flex; flex-direction: column; gap: 3px; font-size: 12px; font-weight: 700; }
       #sbx-bstop .cnt b { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #334155; margin-left: 3px; }
       #sbx-bstop .cnt b.g { background: #22c55e; } #sbx-bstop .cnt b.y { background: #f59e0b; } #sbx-bstop .cnt b.r { background: #ef4444; }
-      #sbx-bstop .ab { flex-basis: 100%; font-size: 13px; } #sbx-bstop .ab b { color: #fff; }
+      #sbx-bstop .ab { flex-basis: 100%; font-size: 13px; } #sbx-bstop .ab b { color: #fff; } #sbx-bstop .ab .fl { color: #bae6fd; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #sbx-bstop .ab .fl.hr, #sbx-bstop .ab .fl.hr b { color: #facc15; }
       #sbx-bstop .pl { display: inline-block; font-size: 11px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: #334155; margin-left: 3px; }
       #sbx-bstop .pl.g { background: #166534; } #sbx-bstop .pl.r { background: #991b1b; } #sbx-bstop .pl.y { background: #854d0e; }
       #sbx-bstop .mu { color: #8fa2c7; }
@@ -2715,7 +2716,7 @@
     let fold = false; try { fold = localStorage.getItem(BXFOLD) === "1"; } catch (_) {}
     const dia = [...document.querySelectorAll("#diamond i")].map((i) => i.dataset.on === "1");
     const NL = bxNative();
-    const sig = [fold, MOBILE, NL ? NL.sig : "", C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, dia, !!C.meta, !!C.coming, !!C.potg, logoVer].join("|");
+    const sig = [fold, MOBILE, NL ? NL.sig : "", C.ev.length, C.score, C.inn, C.outs, C.count, C.batter, C.pitches, C.mph, C.errs, dia, !!C.meta, !!C.coming, !!C.potg, logoVer, FL.last && FL.last.seq].join("|");
     if (el.dataset.sig === sig) return; el.dataset.sig = sig;
     el.classList.toggle("fold", fold); el.classList.toggle("m", !!MOBILE);
     const M = C.meta || {}, A = M.away || ((document.querySelector("#name-a") || {}).textContent || "Away").trim(), H = M.home || ((document.querySelector("#name-b") || {}).textContent || "Home").trim();
@@ -2748,7 +2749,7 @@
       : `<div class="inn">${top === null ? "–" : (top ? "▲" : "▼") + " " + innN}<small>${top === null ? "" : (top ? "TOP " : "BOT ") + ord(innN).toUpperCase()}</small></div>` +
         `<div class="dia" title="Runners on base"><i class="${dia[1] ? "on" : ""}" style="left:21px;top:2px"></i><i class="${dia[0] ? "on" : ""}" style="left:40px;top:21px"></i><i class="${dia[2] ? "on" : ""}" style="left:2px;top:21px"></i></div>` +
         `<div class="cnt"><span>B ${dots(balls, 4, "g")}</span><span>S ${dots(strikes, 3, "y")}</span><span>O ${dots(outs, 3, "r")}</span></div>` +
-        `<div class="ab">${C.batter ? `🏏 <b>${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)}</b> ${(day[C.batter] || []).map(pill).join("") || '<span class="mu">first time up</span>'}` : ""}${C.pitches || C.mph ? `<div>⚾ ${C.pitches ? `<b>${C.pitches}</b> pitches` : ""}${C.mph ? ` · last <b>${C.mph}</b> mph` : ""}${C.fast ? ` · ⚡ ${C.fast} today` : ""}</div>` : ""}</div>`;
+        `<div class="ab">${C.batter ? `🏏 <b>${C.batNum ? "#" + C.batNum + " " : ""}${esc(C.batter)}</b> ${(day[C.batter] || []).map(pill).join("") || '<span class="mu">first time up</span>'}` : ""}${C.pitches || C.mph ? `<div>⚾ ${C.pitches ? `<b>${C.pitches}</b> pitches` : ""}${C.mph ? ` · last <b>${C.mph}</b> mph` : ""}${C.fast ? ` · ⚡ ${C.fast} today` : ""}</div>` : ""}${on("flight") && FL.last && FL.gid === clipGid() ? `<div class="fl${FL.last.hr ? " hr" : ""}" title="${esc(flTip(FL.last))}">${flLine(FL.last)}</div>` : ""}</div>`;
     const n = MOBILE ? 1 : 3, pbp = evs.slice(-n).reverse().map((e, i) => `<div class="${i === 0 && (e.p.scored || e.p.k === "hr") ? "hot" : ""}"><i>${castHalfName(e.h)}</i><span>${esc(e.t)}${e.p.scored ? ` <em>+${e.p.scored}</em>` : e.p.k === "hr" ? " <em>+1</em>" : ""}</span></div>`).join("") || '<div class="mu">First pitch coming up.</div>';
     el.innerHTML = `<div class="ls">${ls}${MOBILE ? "" : `<div class="ctx">${ctx}</div>`}</div><div class="mid">${mid}</div>` +
       `<div class="pbp"><h4><span>📡 SMALL<b>CAST</b></span>${MOBILE ? "" : " · PLAY BY PLAY"}<button type="button" data-bxfold title="Fold the box score to one line">▴</button></h4>${pbp}</div>`;
@@ -3389,6 +3390,7 @@
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.207.0", d: "Dec 15", k: "fix", items: ["📏 <b>Ball flight moved off the field:</b> no more pop-up over the players. The last ball's distance, speed and angle is now a line in the box score above the park (gold for a homer), under SmallBall's own MPH, and in the SBSN Channel's scoreboard."] },
     { v: "1.206.0", d: "Dec 15", k: "big", items: ["📏 <b>Ball flight in every game:</b> when a ball comes down, a pop-up over the park says how far it went, how hard it was hit and at what angle (\"💥 Jack Barker · 325 ft · 104 mph · 47°\", gold for homers, with how high it went and how long it hung in the air). A homer's distance is where it would have landed past the wall. Game Center adds it under each big hit, and 📈 This game gets 📏 Ball flight: the longest homer, the hardest hit and the highest fly. The SBSN Channel's gold home run lines say how far, too. Switch: ⚙ → 📺 Game player → Ball flight."], mob: ["📏 <b>Ball flight</b> (iPad): a pop-up with how far, how hard and at what angle each ball goes, gold for homers, plus the longest homer in Game Center."] },
     { v: "1.205.0", d: "Dec 15", k: "big", items: ["📺 <b>SBSN Community Channel:</b> a 📈 win-chance bar under the scoreboard that swings with every play, and 🔊 channel sound (off until you tap it): a crowd roar on home runs and big plays, and a sting before each new game."] },
     { v: "1.204.1", d: "Dec 15", k: "fix", items: ["⚡ <b>The Asst. Trainer keeps up live.</b> In the Deluxe Trainer, the kit\u2019s 🧢 Your men list and Skill board now show a pick or a send right away (they waited up to a second before). In the Standard trainer, the TP bars on the Trainer Board, the side rails and the board come straight from the trainer instead of the club\u2019s saved numbers, which the kit only re-read every 30 seconds or so."], mob: ["⚡ <b>The Asst. Trainer keeps up live.</b> In the Deluxe Trainer, the kit\u2019s men list shows a pick or a send right away. In the Standard trainer, each man\u2019s TP left comes straight from the trainer instead of numbers up to 30 seconds old."] },
@@ -7942,26 +7944,22 @@ html.sbx-wdash #sbx-wl-btn{display:none}
   const flWhere = (F) => (F.kind === "wall" ? "in " : "to ") + F.dir;
   const flShort = (F) => (F.kind === "gb" ? "" : F.ft + " ft · ") + F.mph + " mph · " + F.la + "°";
   const flMine = (F) => F && !F.foul && F.n;
+  // Slip, Dec 15: "too in the way! We can't keep covering players with stuff" → never over the field. The last ball is a line
+  // in the scoreboard instead: SmallBall's own .sb-msg (under its MPH), the kit's top box score (#sbx-bstop) and the
+  // Community Channel's scoreboard. Gold for a homer.
+  const flLine = (F) => { const nm = String(F.n).replace(/^[!*]+/, "");
+    return F.hr ? `💥 ${esc(nm)} · <b>${F.ft} ft</b> · ${F.mph} mph · ${F.la}° · ${F.peak} ft high · ${F.hang} s`
+      : `📏 ${esc(nm)}: ${FL_KIND[F.kind].toLowerCase()} ${flWhere(F)} · ${flShort(F)}`; };
+  const flTip = (F) => "📏 Ball flight from SmallBall's own game: distance, height and angle are the game's feet and degrees" + (F.proj ? "; a homer's distance is where it would have landed past the wall" : "") + "; speed and hang time are in real-life terms.";
   function flChip(doc, F) {
     if (!doc || !flMine(F)) return;
-    const sw = doc.querySelector(".stage-wrap"); if (!sw) return;
-    let el = doc.getElementById("sbx-flchip");
-    if (!doc.getElementById("sbx-flcss")) { const st = doc.createElement("style"); st.id = "sbx-flcss";
-      st.textContent = "#sbx-flchip{position:absolute;left:50%;bottom:3%;transform:translateX(-50%);z-index:40;pointer-events:none;max-width:92%;text-align:center;font:800 14px/1.25 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;background:rgba(6,24,46,.88);border:2px solid #38bdf8;border-radius:12px;padding:5px 12px;box-shadow:0 4px 16px rgba(0,0,0,.45);text-shadow:0 1px 2px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .4s}" +
-        "#sbx-flchip.hr{font-size:17px;background:linear-gradient(135deg,rgba(120,53,15,.94),rgba(161,98,7,.94));border-color:#facc15;padding:7px 16px}#sbx-flchip small{display:block;font:700 11.5px/1.3 system-ui,sans-serif;color:#cbd5e1}#sbx-flchip.hr small{color:#fde68a}#sbx-flchip.out{opacity:0}";
-      (doc.head || doc.documentElement).appendChild(st); }
-    if (!el) { el = doc.createElement("div"); el.id = "sbx-flchip"; el.setAttribute("role", "status"); }
-    if (el.parentElement !== sw) sw.appendChild(el);
-    if (getComputedStyle(sw).position === "static") sw.style.position = "relative";
-    const nm = String(F.n).replace(/^[!*]+/, "");
-    el.className = F.hr ? "hr" : "";
-    el.innerHTML = F.hr ? `💥 ${esc(nm)} · <b>${F.ft} ft</b> · ${F.mph} mph · ${F.la}°<small>${flWhere(F)} · ${F.peak} ft high · ${F.hang} s in the air${F.proj ? " · where it would land" : ""}</small>`
-      : `🏏 ${esc(nm)}: ${FL_KIND[F.kind]} ${flWhere(F)} · ${flShort(F)}`;
-    el.title = "📏 Ball flight from SmallBall's own game: distance, height and angle are the game's feet and degrees" + (F.proj ? "; a homer's distance is where it would have landed past the wall" : "") + "; speed and hang time are in real-life terms.";
-    clearTimeout(el.__t); clearTimeout(el.__t2);
-    el.__t = setTimeout(() => el.classList.add("out"), F.hr ? 7000 : 4000); el.__t2 = setTimeout(() => el.remove(), F.hr ? 7500 : 4500);
+    const msg = doc.querySelector(".stage-wrap .sb .sb-msg"); if (!msg) return;
+    let el = doc.getElementById("sbx-flmsg");
+    if (!el) { el = doc.createElement("div"); el.id = "sbx-flmsg"; el.setAttribute("role", "status"); el.style.cssText = "font:700 12px/1.3 system-ui,-apple-system,Segoe UI,sans-serif;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"; }
+    if (el.parentElement !== msg) msg.appendChild(el);
+    el.style.color = F.hr ? "#facc15" : "#bae6fd"; el.innerHTML = flLine(F); el.title = flTip(F);
   }
-  document.addEventListener("sbx-gc-flight", (e) => { try { if (!on("flight") || !onWatch()) return; flChip(document, JSON.parse(e.detail || "{}")); } catch (_) {} });
+  document.addEventListener("sbx-gc-flight", (e) => { try { if (!on("flight") || !onWatch()) return; const F = JSON.parse(e.detail || "{}"); if (!flMine(F)) return; FL.last = F; FL.gid = clipGid(); flChip(document, F); } catch (_) {} });
   // the flight that goes with a play-by-play line: the same batter, hit just before the line was written
   const flFor = (L) => { if (!GC.fl.length || !L || L.ck < 0) return null; const t = String(L.t || "");
     for (let i = GC.fl.length - 1; i >= 0; i--) { const F = GC.fl[i]; if (F.ck > L.ck) continue; if (L.ck - F.ck > 16000) break; if (!F.foul && F.n && t.includes(String(F.n).replace(/^[!*]+/, ""))) return F; }
@@ -12426,7 +12424,9 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     const dia = [...d.querySelectorAll("#diamond i")].map((i) => i.dataset.on === "1");
     const bso = [...sb.querySelectorAll(".sb-bso > div")].map((r) => [...r.querySelectorAll("i")].map((i) => i.className.replace(/[^\w -]/g, "")));
     const msg = sb.querySelector(".sb-msg"), now = tx(msg && msg.querySelector("b")), last = tx(msg && msg.querySelector("span")), mph = tx(msg && msg.querySelector(".sb-mph"));
-    const sig = [t.innerHTML, time, dia, bso, now, last, mph, n.away, n.home, n.id].join("|");
+    let F = null; try { F = on("flight") ? JSON.parse(d.documentElement.dataset.sbxFlight || "null") : null; } catch (_) {}
+    if (F && !flMine(F)) F = null;
+    const sig = [t.innerHTML, time, dia, bso, now, last, mph, n.away, n.home, n.id, F && F.seq].join("|");
     if (box.dataset.sig === sig) return; box.dataset.sig = sig; box.hidden = false;
     const head = [...tr[0].children].slice(1).map((c) => '<th class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</th>").join("");
     const row = (r, nm, bat) => "<tr><th title=\"" + esc(nm) + "\">" + (bat ? "<em>▶</em>" : "") + esc(nm) + "</th>" + [...r.querySelectorAll("td")].map((c) => '<td class="' + esc(c.className.replace(/[^\w -]/g, "")) + '">' + esc(tx(c)) + "</td>").join("") + "</tr>";
@@ -12436,7 +12436,8 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       '<div class="sb-mid"><div class="sb-inn">' + (inn ? (top ? "▲" : "▼") + " " + inn + "<small>" + (top ? "TOP " : "BOT ") + ord(inn) + "</small>" : esc(time || "—")) + "</div>" +
       '<div class="sb-dia" aria-label="Bases">' + [0, 1, 2].map((k) => '<b class="' + (dia[k] ? "on" : "") + '"></b>').join("") + "</div>" +
       '<div class="sb-bso">' + dots("B", bso[0]) + dots("S", bso[1]) + dots("O", bso[2]) + "</div></div>" +
-      '<div class="sb-now"><span class="hd">📺 COMMUNITY CHANNEL</span>' + (now ? "<b>" + esc(now.replace(/^Now batting:\s*/i, "🏏 ")) + "</b>" : "") + (last || mph ? "<em>" + esc([last, mph].filter(Boolean).join(" · ")) + "</em>" : "") + "</div>";
+      '<div class="sb-now"><span class="hd">📺 COMMUNITY CHANNEL</span>' + (now ? "<b>" + esc(now.replace(/^Now batting:\s*/i, "🏏 ")) + "</b>" : "") + (last || mph ? "<em>" + esc([last, mph].filter(Boolean).join(" · ")) + "</em>" : "") +
+      (F ? '<em style="color:' + (F.hr ? "#facc15" : "#bae6fd") + '" title="' + esc(flTip(F)) + '">' + flLine(F) + "</em>" : "") + "</div>";
   }
   // 🎄 The Christmas lights go around the channel's game (and its scoreboard) only, never over the Twitch chat:
   // Twitch turns chat typing off when anything covers its box. Same dates and ⚙ switch as the kit's lights.
@@ -12803,7 +12804,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     // 📏 Ball flight: the game's frame posts each ball as it comes down (gc-bridge.js → <html data-sbx-flight>): pop it up over
     // the channel's park, and put a homer's distance in its gold line ("💥 HOME RUN! Gilfoyle · 412 ft · XS 3, OD 2")
     let F = null; try { F = JSON.parse(d.documentElement.dataset.sbxFlight || "null"); } catch (_) {}
-    if (F && F.seq && (CR.flSeq !== F.seq || CR.flId !== n.id)) { const fresh = CR.flId === n.id; CR.flSeq = F.seq; CR.flId = n.id; if (fresh && now - (F.at || 0) < 15000) { if (F.hr) CR.flHr = { ft: F.ft, at: now }; if (!CH_WATCH && on("flight")) try { flChip(d, F); } catch (_) {} } }
+    if (F && F.seq && (CR.flSeq !== F.seq || CR.flId !== n.id)) { const fresh = CR.flId === n.id; CR.flSeq = F.seq; CR.flId = n.id; if (fresh && now - (F.at || 0) < 15000) { if (F.hr) CR.flHr = { ft: F.ft, at: now }; } }
     const flAdd = (t) => /^💥/u.test(t) && on("flight") && CR.flHr && now - CR.flHr.at < 20000 ? (t = t + " · " + CR.flHr.ft + " ft", CR.flHr = null, t) : t;
     const add = (t) => { L.push({ pl: t, at: now }); if (L.length > 40) L.shift(); chChatDraw(); crSnd(/^(💥|🎉|🤯)/u.test(t) ? "big" : /^(🧤|⚡)/u.test(t) ? "ooh" : "run"); };
     const out = tx(d.querySelector("#outcome")), bat = tx(sb.querySelector(".sb-msg b")).replace(/^Now batting:\s*/i, "").replace(/^#\d+\s*/, "").replace(/,\s*\w+$/, "");
