@@ -2,10 +2,10 @@
 
 | Download | Version |
 |---|---|
-| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.223.2 |
-| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.223.2 |
-| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.223.2 |
-| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.223.2 |
+| 🧢 **SmallBall-Club-Kit.zip** (Chrome, Edge, Brave, Firefox) | 1.223.3 |
+| 📱 **SmallBall-Club-Kit.user.js** (phone edition) | 1.223.3 |
+| 📱 **SmallBall-Club-Kit-iPad.user.js** (iPad edition) | 1.223.3 |
+| 🏟 **SmallBall-Skins.user.js** (skins in games on phone/iPad) | 1.223.3 |
 | 📺 **SmallBall-Multiview.zip** | 0.12.3 |
 | 🏆 **SmallBall-Tournament-Kit.zip** | 1.1.2 |
 | 🏆 **SmallBallTournament.gs** (Tournament Central, Apps Script) | 3.82 |
@@ -16,7 +16,6 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 
 ## Unreleased (in the code, coming in the next release)
 
-- 📋 **Master Team List fix:** the 🏋️ Train button was cut off on the right; ▶ Play and 🏋️ Train now stack and long club names wrap, so the table fits. Club Kit 1.223.3.
 - 📌 Large widget: pin a panel with the widget's Parameter (`due`, `hill`, `scores`, `paper`, `clubs`, `list`) and stack several in a Smart Stack to swipe between them (iPhone sets how often widgets refresh, so they can't rotate every few seconds).
 - 📌 Widget fix: the Parameter now reaches the widget (copy the widget script from SB Alerts and paste it into Scriptable once more), and stacked widgets load faster (they share one fetch and load everything at once).
 - 🧭 Widget: new `menu` Parameter turns a large (16 icons) or medium (8 icons) widget into a SmallBall menu where each icon opens its own spot; SB Alerts now has a step-by-step Smart Stack guide with every Parameter word.
@@ -31,6 +30,9 @@ Install: see the website, **https://slipnsliders.github.io/smallball-tools/**
 - 📋 **Hill Feedback form: the 6 new items** (🛡️ Shield, 🩹 Bench Insurance, 🎲 Double or Nothing, 🎯 Called Shot, 🪤 Trap Card, 🚶 Intentional Walk) to vote 👍/👎 on, and every rule explained in full.
 - 🏈 **CFB Playoff posts can move to their own Discord channel** (Tournament Central 3.81): new menu item to pick the channel.
 - 🏈 **CFB Playoff: first round open now.** All four first-round games can be played right away (Tournament Central 3.80). Deadlines are the same: 1 hour before each real kickoff.
+
+## December 15, 2026 (Club Kit 1.223.3)
+- 📋 **Master Team List: the 🏋️ Train button fits again.** It was cut off on the right; ▶ Play and 🏋️ Train now sit one above the other and long club names wrap, so the whole table fits on a computer screen, zoomed in too.
 
 ## December 15, 2026 (Club Kit 1.223.2)
 - 📊 **Deluxe Trainer: the kit's Skill board can't trap you any more.** Scrolling past its bottom used to scroll the trainer behind it and slide the board out of reach (only Back got you out). The Skill board, Gains, Losses and Lineup panels now stay put and scroll on their own, their ✕ stays in view, and Esc closes them.
