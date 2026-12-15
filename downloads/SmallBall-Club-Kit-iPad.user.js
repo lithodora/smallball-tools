@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SmallBall Club Kit (iPad)
 // @namespace    slipnsliders.smallball.ipad
-// @version      1.213.0
+// @version      1.214.0
 // @description  The full SmallBall Club Kit for iPad Safari: dashboard, stadium records, season games, squad views, box scores, your Hold the Hill card, tournament cards and Rotate Bench. Read-only: it never plays, trains or saves for you. Updates itself.
 // @match        https://play.smallball.com/*
 // @run-at       document-idle
@@ -301,7 +301,7 @@ const SBX_TABLET = true;
 
   // Which clubs get tabs and dashboard cards. Empty means "your first four clubs";
   // pick your own with the ⚙ button next to the tabs.
-  const KIT_VERSION = "1.213.0";   // filled in by the build
+  const KIT_VERSION = "1.214.0";   // filled in by the build
   const FL = { last: null, gid: 0 };   // 📏 the last ball in play (Ball flight, near Game Center)
   const PT = { last: null, gid: 0 };   // ⚾ the last pitch (Pitch line, near Game Center)
   const DEFAULT_CLUBS = []; // e.g. [3249, 1008, 8897]; empty = your first four clubs
@@ -3686,6 +3686,7 @@ const SBX_TABLET = true;
   // ───────── Club Kit tools: ✨ What's new · 🩺 Health check · 💾 Back up / restore (in the ⚙ settings) ─────────
   // Newest first. Each release adds a short entry here; people see what's new once, right after they update.
   const CHANGELOG = [
+    { v: "1.214.0", d: "Dec 15", k: "big", items: ["⏭ <b>Skip a game on the SBSN Community Channel:</b> tap ⏭ Skip in the reactions bar. When half the room agrees (or right away if you\u2019re watching alone), everyone gets <b>Pick the next game</b>: a game number, ⛰️ a Hill game, ⭐ a ProLeague game, 🎲 a Big League game (good matches first), or one from the live list. The first pick goes on for everyone; if nobody picks in 45 seconds the channel picks one."] },
     { v: "1.213.0", d: "Dec 15", k: "big", items: ["📺 <b>SBSN Community Channel, new layout: nothing on the field.</b> Full-width scoreboard on top (team names in full, fixed size so the game box never jumps), then a strip with the SBSN bug, win chance and the game\u2019s tag or Hill tab, then the game with nothing over it. Radio captions sit in their own bar under the game, reactions float up from the reactions bar, and the intro and Up next cards cover the scoreboard instead of the game. 🟣 Twitch is the first chat tab, with an ↗ button that opens Twitch chat in its own window."], mob: ["📺 SBSN Community Channel on phones: the SBSN bug, the game\u2019s tag and radio captions moved under the game, off the field."] },
     { v: "1.212.1", d: "Dec 15", k: "big", mob: [], items: ["📻 <b>Everyone hears the same radio on the SBSN Community Channel:</b> the first viewer with SmallBall Radio on is the booth and calls the channel\u2019s game; every other radio says the booth\u2019s lines in its own voices, so the whole room hears one call (captions show it too). If the booth leaves, the next radio takes over; if no lines come for 30 seconds, your radio calls the game itself."] },
     { v: "1.212.0", d: "Dec 15", k: "big", items: ["📻 <b>Shared radio on the SBSN Community Channel (our side):</b> the first viewer with SmallBall Radio on becomes the channel\u2019s booth, and when the radio learns to use it, everyone watching hears the same call. If the booth leaves, the next radio on takes over. New <b>CC</b> captions show the booth\u2019s lines over the crowd for everyone (phones too); tap CC to turn them off."] },
@@ -13120,6 +13121,11 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       "#sbx-chpage .ch-sbw>.sbx-chcard .m{font-size:clamp(16px,1.9vw,24px);margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sbx-chpage .ch-sbw>.sbx-chcard .up{font-size:12px;letter-spacing:.2em;margin:0 0 4px}#sbx-chpage .ch-sbw>.sbx-chcard small{margin-bottom:5px}" +
       "#sbx-chpage .ch-sbw>.sbx-chcard .t{margin-top:4px;font-size:12px}#sbx-chpage .ch-sbw>.sbx-chcard .ar{display:none}#sbx-chpage .ch-sbw>.sbx-chcard .cd{position:absolute;right:18px;top:50%;transform:translateY(-50%);margin:0;font-size:30px}" +
       "@media (max-width:820px){#sbx-chpage .ch-sbw{height:auto;min-height:60px}#sbx-chpage .ch-sbw .ch-sb{grid-template-columns:auto minmax(0,1fr)}#sbx-chpage .ch-sbw .sb-ls tbody th{min-width:0}#sbx-chpage .ch-strip{gap:8px}#sbx-chpage .ch-strip .ch-vb{font-size:11px}#sbx-chpage .ch-strip .ch-vb span{font-size:9px}#sbx-chpage .ch-wps .ch-wp .a,#sbx-chpage .ch-wps .ch-wp .h{font-size:10px}#sbx-chpage .ch-capbar .t{font-size:13px}}" +
+      "#sbx-chpage .ch-snd.ch-skip{width:auto;padding:0 10px;font:800 12px/1 system-ui,sans-serif;white-space:nowrap;color:#e8f1f5}#sbx-chpage .ch-skip[hidden]{display:none}#sbx-chpage .ch-skip.on{background:rgba(253,230,138,.18);color:#fde68a}" +
+      "#sbx-chpage .ch-pick{margin-top:8px;border-color:#f5b301}#sbx-chpage .ch-pick .pkx{all:unset;cursor:pointer;margin-left:8px;padding:0 4px;color:#cbd5e1}#sbx-chpage .ch-pick .pkk{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}" +
+      "#sbx-chpage .ch-pick .pkk>button{all:unset;cursor:pointer;padding:8px 12px;border-radius:8px;background:#14857a;color:#fff;font:800 13px/1.1 system-ui,sans-serif}#sbx-chpage .ch-pick .pkk>button:hover{filter:brightness(1.15)}#sbx-chpage .ch-pick .pkk em{font-style:normal;font-weight:600;font-size:11px;opacity:.8;margin-left:4px}" +
+      "#sbx-chpage .ch-pick .pkn{display:flex;gap:4px;margin-left:auto}#sbx-chpage .ch-pick .pkn input{width:90px;background:#0b1220;color:#fff;border:1px solid var(--chL);border-radius:8px;padding:7px 8px;font:13px system-ui,sans-serif}#sbx-chpage .ch-pick .pkn button{all:unset;cursor:pointer;padding:0 12px;border-radius:8px;background:#f5b301;color:#1a1300;font:800 13px/1 system-ui,sans-serif;display:grid;place-items:center}" +
+      "#sbx-chpage .sbx-pkhide{display:none!important}#sbx-chpage .ch-pick .pkm{margin-top:8px;color:#fde68a;font:700 12px/1.3 system-ui,sans-serif}" +
       // 📈 win chance + 🔊 switch
       "#sbx-chpage .ch-wp{display:grid;grid-template-columns:auto auto minmax(60px,1fr) auto;align-items:center;gap:10px;background:#0b1220;border:1px solid #1e2d45;border-radius:8px;padding:6px 12px;font:800 12px/1 system-ui,sans-serif;color:#e8f1f5}#sbx-chpage .ch-wp[hidden]{display:none}#sbx-chpage .ch-wp .l{font-size:10px;letter-spacing:.12em;color:#7dd3c7}" +
       "#sbx-chpage .ch-wp .br{height:8px;border-radius:999px;background:#f59e0b;overflow:hidden}#sbx-chpage .ch-wp .br i{display:block;height:100%;background:#38bdf8;transition:width .8s ease}#sbx-chpage .ch-wp .a{color:#7dd3fc;white-space:nowrap}#sbx-chpage .ch-wp .h{color:#fcd34d;white-space:nowrap}" +
@@ -13169,7 +13175,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       CR.n = Number(j.n) || 0; CR.vote = j.vote && typeof j.vote === "object" ? j.vote : null;
       const rx = (Array.isArray(j.rx) ? j.rx : []).filter((x) => Array.isArray(x) && x[2] !== CR.vid && CR_RX.includes(x[1]));
       if (CR.seq >= 0) rx.slice(-20).forEach((x, i, L) => setTimeout(() => crFloat(x[1]), Math.round((i * 5500) / Math.max(1, L.length))));
-      CR.seq = Number(j.seq) || 0; crLines(j);
+      CR.seq = Number(j.seq) || 0; crLines(j); CR.skip = j.skip || null; crSkipSeen();
     } finally { CR.busy = false; }
   }
   // 📰 The ticker: the other live games (and finals from the last hour) from SmallBall's own game list
@@ -13371,6 +13377,105 @@ html.sbx-wdash #sbx-wl-btn{display:none}
       if (CRR.role === "listen") document.dispatchEvent(new CustomEvent("sbx-ch-say", { detail: { who: x.who, text: x.text, ck: x.ck, k: x.k, g: x.g, s: x.s } })); }
     CRR.ls = Math.max(CRR.ls, Number(j.lseq) || 0);
   }
+  // ⏭ Skip this game (Slip, Dec 15: "build 1… If its only 1 person watching, they should be able to skip until they find a game
+  // they want… then bring up options for the next game"). ⏭ in the reactions bar votes to skip; the room (sbsn-live /room)
+  // passes it at half the room (at least 2), or at once for a lone viewer. Then everyone gets "Pick the next game": a game #,
+  // ⛰️ a Hill game, ⭐ a ProLeague game, 🎲 a Big League game (good matches first), or a live game from the list. The first pick
+  // goes to the bot (same shared pick as always, prev = this game) and the room tells every kit to swap. Nobody picks in
+  // 45 s: the first skipper's kit picks the best live game. Off while SBSN is live on Twitch (the show runs the channel).
+  const CRK = { busy: false, rows: null, rowsAt: 0, msg: "", doneSeen: 0, auto: 0, open: false };
+  const crSkipOff = () => CH.tw || !!(CH.s && CH.s.live && CH.s.ch && CH.s.ch.id);
+  const crSkipNow = () => { const n = chNow(), S = CR.skip; return n && S && Number(S.g) === n.id ? S : null; };
+  function crSkipSeen() {
+    const S = CR.skip; if (!S || !S.done || CRK.doneSeen === S.done) return;
+    CRK.doneSeen = S.done; if (!(CH.pick && CH.pick.id === S.done)) { CH.pickAt = 0; CH.botAt = CH.botAt || 0; try { chTick(); } catch (_) {} }
+  }
+  async function crSkipVote() {
+    const n = chNow(); if (!n || crSkipOff() || CRK.busy) return; const S = crSkipNow();
+    if (S && S.pass) { CRK.open = true; crPaint(); return; }
+    const mine = !!(S && (S.by || []).includes(CR.vid)); CRK.busy = true;
+    try { const j = await fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "skip", v: CR.vid, g: n.id, on: !mine }) }).then((r) => r.json()).catch(() => null);
+      if (j && j.skip) { CR.skip = j.skip; if (j.skip.pass) CRK.open = true; } } finally { CRK.busy = false; }
+    crPaint();
+  }
+  async function crRows() {
+    if (CRK.rows && Date.now() - CRK.rowsAt < 20000) return CRK.rows;
+    try { const j = await (await fetch("/games/all", { credentials: "same-origin", cache: "no-store" })).json(); CRK.rows = ((j && j.rows) || []).filter((r) => Number(r && r.game_id) && r.live === true); CRK.rowsAt = Date.now(); } catch (_) { CRK.rows = CRK.rows || []; }
+    return CRK.rows;
+  }
+  // one game → the shared pick (live: until SmallBall's end time; an old game plays as a replay from the start)
+  async function crPickOf(id, tag, row) {
+    const nm = (x) => String(x || "").replace(/\s+/g, " ").trim().slice(0, 40);
+    let d = null; try { d = await (await fetch("/games/" + id, { credentials: "same-origin", cache: "no-store" })).json(); } catch (_) {}
+    if (!d || typeof d !== "object" || d.error || !(d.home_name || d.home_team_id || (row && row.home_name))) return null;
+    const now = Date.now(), skew = now - (Date.parse(d.now || "") || now), end = Date.parse(d.live_until || "") + skew;
+    const away = nm(d.away_name || (row && row.away_name)), home = nm(d.home_name || (row && row.home_name));
+    const tg = tag || (d.kind === "pro" ? "⭐ ProLeague" : d.kind === "big" ? "🔥 Big League" : "📡 Live");
+    if (end > now + 60000) return { id, live: true, until: end, t0: now, away, home, tag: ("⏭ " + tg).slice(0, 60), good: !!d.good_match };
+    const a0 = Date.parse(d.first_pitch_at || d.started_at || "") || 0, a1 = Date.parse(d.live_until || "") || 0;
+    const len = Math.max(10 * 60000, Math.min(90 * 60000, a0 && a1 > a0 ? a1 - a0 : 25 * 60000));
+    return { id, live: false, until: now + len + 15000, t0: now, away, home, tag: ("⏭ " + tg).slice(0, 60) };
+  }
+  async function crPickKind(kind, cur) {
+    const rows = (await crRows()).filter((r) => Number(r.game_id) !== cur), rnd = (a) => a.sort(() => Math.random() - 0.5);
+    if (kind === "hill") { const ids = new Map();
+      try { const B = await liveGet("docs/hill/board.json");
+        for (const c of (B && B.charges) || []) if (Number(c && c.game)) ids.set(Number(c.game), "⛰️ Hill");
+        for (const [list, farm] of [[B && B.matches, false], [B && B.farm && B.farm.matches, true]]) for (const m of list || []) if (Number(m && m.game)) ids.set(Number(m.game), (farm ? "🌱 Farm Hill" : "⛰️ Hill") + (/title/i.test(m.type || "") ? " · Title shot" : "")); } catch (_) {}
+      for (const r of rnd(rows.filter((r) => ids.has(Number(r.game_id))))) { const p = await crPickOf(Number(r.game_id), ids.get(Number(r.game_id)), r); if (p && p.live) return p; }
+      return null; }
+    if (kind === "pro") { for (const r of rnd(rows.filter((r) => r.kind === "pro")).slice(0, 5)) { const p = await crPickOf(Number(r.game_id), "⭐ ProLeague", r); if (p && p.live) return p; } return null; }
+    if (kind === "big") {   // 🎲 random Big League game, good matches first
+      const c = rnd(rows.filter((r) => r.kind === "big")).slice(0, 8), ps = [];
+      for (const r of c) { const p = await crPickOf(Number(r.game_id), "🔥 Big League", r); if (p && p.live) { if (p.good) { p.tag = "⏭ 🎯 Good match · Big League"; return p; } ps.push(p); } }
+      return ps[0] || null; }
+    // best: Hill, then ProLeague, then Big League, then anything live
+    return (await crPickKind("hill", cur)) || (await crPickKind("pro", cur)) || (await crPickKind("big", cur)) || (await (async () => { for (const r of rnd(rows).slice(0, 4)) { const p = await crPickOf(Number(r.game_id), "", r); if (p && p.live) return p; } return null; })());
+  }
+  async function crSkipGo(what) {
+    const n = chNow(); if (!n || CRK.busy) return; CRK.busy = true; CRK.msg = "Finding a game…"; crPaint();
+    try {
+      const id = Number(what);
+      const pick = Number.isInteger(id) && id >= 1000 ? (id === n.id ? null : await crPickOf(id, "", null)) : await crPickKind(what, n.id);
+      if (!pick) { CRK.msg = Number.isInteger(id) && id >= 1000 ? (id === n.id ? "That's the game on now." : "Couldn't find game #" + id + ".") : what === "hill" ? "No Hill game is live right now." : what === "pro" ? "No ProLeague game is live right now." : what === "big" ? "No Big League game is live right now." : "No other live game right now."; return; }
+      delete pick.good;
+      const j = await fetch(CH_BOT, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ pick, prev: n.id }) }).then((r) => r.json()).catch(() => null);
+      if (j && j.pick) { CH.pick = j.pick; CH.pickAt = Date.now(); CRK.open = false; CRK.msg = "";
+        fetch(CH_ROOM, { method: "POST", credentials: "omit", headers: { "content-type": "application/json" }, body: JSON.stringify({ do: "skip-done", v: CR.vid, g: n.id, pick: j.pick.id }) }).catch(() => {});
+        CRK.doneSeen = j.pick.id; chanPaint(); }
+      else CRK.msg = (j && j.error) || "Couldn't switch games. Try again.";
+    } finally { CRK.busy = false; crPaint(); }
+  }
+  function crSkipPaint(el, bar) {
+    const n = chNow(), S = crSkipNow(), off = !n || crSkipOff();
+    let b = bar.querySelector("[data-skip]");
+    if (!b) { b = document.createElement("button"); b.type = "button"; b.className = "ch-snd ch-skip"; b.dataset.skip = "1"; bar.querySelector("[data-cc]")?.before(b); }
+    b.hidden = off;
+    const solo = CR.n <= 1, mine = !!(S && (S.by || []).includes(CR.vid));
+    const t = S && S.pass ? "⏭ Pick" : solo ? "⏭ Next game" : "⏭ Skip" + (S && S.n ? " " + S.n + "/" + S.need : "");
+    if (b.textContent !== t) b.textContent = t; b.classList.toggle("on", mine);
+    b.title = solo ? "Skip this game and pick another (you're the only one watching)" : mine ? "You voted to skip. Tap to take it back" : "Vote to skip this game: when half the room agrees, anyone picks the next one";
+    let pk = el.querySelector("[data-picknext]");
+    if (!pk) { pk = document.createElement("div"); pk.className = "ch-vote ch-pick"; pk.dataset.picknext = "1"; pk.hidden = true; bar.after(pk);
+      pk.addEventListener("click", (e) => { const k = e.target.closest("[data-pk]"); if (k) crSkipGo(k.dataset.pk); if (e.target.closest("[data-pkx]")) { CRK.open = false; crPaint(); } if (e.target.closest("[data-pkgo]")) { const v = pk.querySelector("input").value.replace(/\D+/g, ""); if (v) crSkipGo(v); } });
+      pk.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) { const v = e.target.value.replace(/\D+/g, ""); if (v) crSkipGo(v); } }); }
+    const left = S && S.pass && !S.done ? Math.max(0, 45 - Math.floor((Date.now() - S.passAt) / 1000)) : 0;
+    const show = !off && S && S.pass && !S.done && (left > 0 || CRK.busy);
+    el.querySelector("[data-vote]")?.classList.toggle("sbx-pkhide", !!show);   // one "pick the next game" box at a time
+    if (!show) { pk.hidden = true; pk.dataset.sig = ""; }
+    else {
+      const rows = (CRK.rows || []).filter((r) => Number(r.game_id) !== n.id).slice(0, 6), sig = left + "|" + CRK.msg + "|" + CRK.busy + "|" + rows.map((r) => r.game_id).join(",");
+      if (!CRK.rows || Date.now() - CRK.rowsAt > 20000) crRows().then(() => crPaint());
+      if (pk.dataset.sig !== sig) { const keep = pk.querySelector("input")?.value || "", foc = document.activeElement === pk.querySelector("input"); pk.dataset.sig = sig; pk.hidden = false;
+        pk.innerHTML = '<div class="vh"><span>⏭ Pick the next game</span><small>' + (solo ? "Your channel, your pick" : "First pick goes on for everyone") + " · auto pick in " + left + 's <button type="button" class="pkx" data-pkx title="Close (the channel picks by itself)">✕</button></small></div>' +
+          '<div class="pkk"><button type="button" data-pk="hill">⛰️ A Hill game</button><button type="button" data-pk="pro">⭐ A ProLeague game</button><button type="button" data-pk="big">🎲 Big League <em>good matches first</em></button><span class="pkn"><input inputmode="numeric" placeholder="Game #" aria-label="Game number"><button type="button" data-pkgo>Go</button></span></div>' +
+          (rows.length ? '<div class="vo">' + rows.map((r) => '<button type="button" data-pk="' + Number(r.game_id) + '"><span>' + esc(r.away_name || "") + " at " + esc(r.home_name || "") + "</span><em>" + (r.kind === "pro" ? "⭐ ProLeague" : r.kind === "big" ? "🔥 Big League" : "📡 Live") + (r.away_runs != null && r.home_runs != null ? " · " + Number(r.away_runs) + "-" + Number(r.home_runs) : "") + "</em></button>").join("") + "</div>" : "") +
+          (CRK.msg ? '<div class="pkm">' + esc(CRK.msg) + "</div>" : "");
+        const inp = pk.querySelector("input"); if (inp) { inp.value = keep; if (foc) inp.focus(); } }
+    }
+    // nobody picked in 45 s: the first skipper's kit picks the best live game
+    if (S && S.pass && !S.done && left <= 0 && (S.by || [])[0] === CR.vid && CRK.auto !== S.passAt) { CRK.auto = S.passAt; crSkipGo("best"); }
+  }
   const crPlaysSig = () => (CR.plays.get(CHC.gid) || []).length;
   // Everything drawn once a second
   function crPaint() {
@@ -13391,14 +13496,16 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     let bar = el.querySelector("[data-bar]");
     if (!bar) {
       bar = document.createElement("div"); bar.className = "ch-bar"; bar.dataset.bar = "1";
-      bar.innerHTML = '<div class="ch-rx" role="group" aria-label="Crowd reactions">' + CR_RX.map((e) => '<button type="button" data-rx="' + e + '" title="React: everyone watching sees it">' + e + "</button>").join("") + '</div><div class="ch-tk" aria-label="Around SmallBall"><div class="tr"></div></div><button type="button" class="ch-snd ch-cc" data-cc title="Captions: what the shared radio booth is saying, over the park">CC</button><button type="button" class="ch-snd" data-snd></button>';
+      bar.innerHTML = '<div class="ch-rx" role="group" aria-label="Crowd reactions">' + CR_RX.map((e) => '<button type="button" data-rx="' + e + '" title="React: everyone watching sees it">' + e + "</button>").join("") + '</div><div class="ch-tk" aria-label="Around SmallBall"><div class="tr"></div></div><button type="button" class="ch-snd ch-skip" data-skip hidden></button><button type="button" class="ch-snd ch-cc" data-cc title="Captions: what the shared radio booth is saying, over the park">CC</button><button type="button" class="ch-snd" data-snd></button>';
       bar.addEventListener("click", (e) => { const b = e.target.closest("[data-rx]"); if (b) crReact(b.dataset.rx);
+        if (e.target.closest("[data-skip]")) crSkipVote();
         if (e.target.closest("[data-cc]")) { try { localStorage.setItem("sbx-ch-cc", crCcOn() ? "0" : "1"); } catch (_) {} crPaint(); }
         if (e.target.closest("[data-snd]")) { const on2 = !crSndOn(); try { localStorage.setItem("sbx-ch-snd", on2 ? "1" : "0"); } catch (_) {} if (on2) crSynth("sting"); crPaint(); } });
       const cp = el.querySelector("[data-cap]"), v = el.querySelector("[data-v]"); if (cp) cp.after(bar); else if (v) v.after(bar); else el.querySelector(".ch-top")?.after(bar);
     }
     { const cp = el.querySelector("[data-cap]"); if (cp) cp.hidden = !crCcOn(); }
     bar.querySelector("[data-cc]")?.classList.toggle("off", !crCcOn());
+    crSkipPaint(el, bar);
     const sb2 = bar.querySelector("[data-snd]"), sn = crSndOn() ? "🔊" : "🔇"; if (sb2.textContent !== sn) { sb2.textContent = sn; sb2.title = crSndOn() ? "Channel sound is on (crowd on big plays). Tap to turn it off" : "Turn on channel sound: a crowd roar on big plays and a sting between games"; }
     crWp(el, n);
     const tr = bar.querySelector(".tr"), tks = CR.tk.join("");
@@ -13454,7 +13561,7 @@ html.sbx-wdash #sbx-wl-btn{display:none}
     else card.innerHTML = '<div class="in"><small>SBSN COMMUNITY CHANNEL</small><div class="up">UP NEXT</div><div class="m" style="margin-top:12px">' + m + "</div>" + (tg ? '<div class="t">' + tg + "</div>" : "") + '<div class="cd">' + Math.max(1, Math.ceil((CR.slate - now) / 1000)) + "</div>" +
       (CR.tk.length ? '<div class="ar">' + CR.tk.filter((x) => !/class="hd"/.test(x)).slice(0, 3).join(" &nbsp;·&nbsp; ") + "</div>" : "") + (CR.n > 1 ? '<div class="ar">👀 ' + CR.n + " watching with you</div>" : "") + "</div>";
   }
-  setInterval(() => { try { if (chOnPage() && !document.hidden) { crPoll(); crTicker(); } } catch (_) {} }, 1000);
+  setInterval(() => { try { if (chOnPage() && !document.hidden) { crPoll(); crTicker(); if (CR.skip && CR.skip.pass && !CR.skip.done) crPaint(); } } catch (_) {} }, 1000);
   // 🎟 Old ticket codes (⚙ switch "tcodes"; Slip, Dec 9: Commish brought back redeeming 1999–2019 ticket codes).
   // SmallBall's Ticket code box (#inv-code in the trainer's inventory) has no "check only": its Redeem POSTs the code and,
   // if it still works, the ticket lands in this club's tray. So the kit never sends a code by itself. It only finds codes

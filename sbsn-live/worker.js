@@ -13,6 +13,8 @@
      POST /room { do:'vote-open', for, opts:[{id,away,home,tag}] }   late innings: "pick the next game" (2-3 live games)
      POST /room { do:'vote', v, for, pick }
      POST /room { do:'booth', v, g }     📻 shared radio: claim (or keep) the booth; the first kit with its radio on calls the game
+     POST /room { do:'skip', v, g, on }    ⏭ skip this game: passes at half the room (at least 2; a lone viewer skips at once), then anyone picks the next
+     POST /room { do:'skip-done', v, g, pick }   the picker's new game (so every kit swaps right away)
      POST /room { do:'line', v, g, who, text, ck, k }   the booth's line (text only); GET /room?...&l=<lseq> answers ln: lines after lseq
 
    No player data beyond what is already on the stream. Play money only. Paste into Cloudflare: see README.md. */
@@ -28,7 +30,7 @@ const VID = /^[a-z0-9]{6,20}$/;
 const txt = (x, n) => String(x == null ? '' : x).replace(/[<>]/g, '').slice(0, n);
 
 export class SbsnLive extends DurableObject {
-  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; }
+  constructor(ctx, env) { super(ctx, env); this.v = null; this.at = 0; this.seen = new Map(); this.rx = []; this.seq = 0; this.vote = null; this.lim = new Map(); this.booth = null; this.lines = []; this.lseq = 0; this.skip = null; }
   // 📺 The Community Channel's room (its own object, "room"): who's watching (seen in the last 40 s), the last few seconds of
   // crowd reactions, and the next-game vote. Memory only: a restart just empties the room.
   limit(k, max, ms) {
@@ -46,7 +48,12 @@ export class SbsnLive extends DurableObject {
     if (vt) { const c = {}; for (const p of Object.values(vt.by)) c[p] = (c[p] || 0) + 1; vote = { for: vt.for, ends: vt.ends, opts: vt.opts.map((o) => Object.assign({ n: c[o.id] || 0 }, o)) }; }
     this.lines = this.lines.filter((l) => now - l.t < 120000);
     const b = this.boothOk();
-    return { n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
+    let skip = null, sk = this.skip;
+    if (sk && now - (sk.passAt || sk.at) > 5 * 60000) sk = this.skip = null;
+    if (sk) { const need = this.seen.size <= 1 ? 1 : Math.max(2, Math.ceil(this.seen.size / 2)), n = Object.keys(sk.by).filter((v) => this.seen.has(v)).length;
+      if (!sk.passAt && n >= need) sk.passAt = now;
+      skip = { g: sk.g, n, need, pass: !!sk.passAt, passAt: sk.passAt || 0, done: sk.done || 0, by: Object.keys(sk.by).slice(0, 50) }; }
+    return { skip, n: this.seen.size, seq: this.seq, rx: this.rx.filter((r) => r.s > since).map((r) => [r.s, r.e, r.v]), vote, booth: b ? { v: b.v, g: b.g, at: b.at } : null, lseq: this.lseq,
       ln: lsince == null ? [] : this.lines.filter((l) => l.s > lsince).slice(-20).map((l) => ({ s: l.s, g: l.g, who: l.who, text: l.text, ck: l.ck, k: l.k, t: l.t })), now };
   }
   async room(req) {
@@ -82,6 +89,17 @@ export class SbsnLive extends DurableObject {
       if (L.indexOf(o.v) < 0) { if (L.length >= 3) return J({ ok: false, slow: true }, 429); L.push(o.v); }
       vt.by[o.v] = pick;
       return J({ ok: true, vote: this.roomOut(this.seq).vote });
+    }
+    if (o.do === 'skip') {   // ⏭ one vote per viewer per game; taking it back is allowed until it passes
+      const g = Number(o.g) || 0; if (!g || !this.limit('k:' + o.v, 10, 60000)) return J({ ok: false }, 429);
+      if (!this.skip || this.skip.g !== g) this.skip = { g, by: {}, at: now, passAt: 0, done: 0 };
+      if (!this.skip.passAt) { if (o.on === false) delete this.skip.by[o.v]; else this.skip.by[o.v] = now; }
+      return J({ ok: true, skip: this.roomOut(this.seq).skip });
+    }
+    if (o.do === 'skip-done') {
+      const g = Number(o.g) || 0, pk = Number(o.pick) || 0;
+      if (this.skip && this.skip.g === g && this.skip.passAt && pk && !this.skip.done) this.skip.done = pk;
+      return J({ ok: true, skip: this.roomOut(this.seq).skip });
     }
     if (o.do === 'booth') {   // 📻 the first kit with its radio on is the booth; it keeps it while it checks in (every ~10 s)
       if (!VID.test(o.v || '')) return J({ error: 'Bad viewer.' }, 400);
